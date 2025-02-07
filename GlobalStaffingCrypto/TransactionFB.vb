@@ -10,6 +10,7 @@ Namespace EthDTO
         Public Property txid As String
         Public Property blockHeight As Long
         Public Property blockTime As Date
+        Public Property blockHash As String
         Public Property calls As List(Of _Call)
         Public Property fee As BigInteger
         Public Property from As String

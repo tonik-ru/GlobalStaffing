@@ -18,7 +18,7 @@ Imports NBitcoin.Altcoins.HashX11
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
-        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress
+        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress, IGetBlockInfo
 
         Protected _nodeUrl As String
         Protected _rpcUrl As String
@@ -1078,6 +1078,26 @@ Namespace BlockchainAccess.Bitcoin
 
         Public Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
             Return Task.FromResult(False)
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            Dim client = GetRpcClient()
+            Dim ret As New BlockInfo
+            Dim blk As BlockHeader
+            If String.IsNullOrEmpty(blockHash) Then
+                blk = Await client.GetBlockHeaderAsync(Convert.ToInt32(blockNum)).ConfigureAwait(False)
+            Else
+                blk = Await client.GetBlockHeaderAsync(uint256.Parse(blockHash)).ConfigureAwait(False)
+            End If
+            If blk Is Nothing Then Return Nothing
+            If blk.BlockTime.DateTime.Kind = DateTimeKind.Unspecified Then
+                ret.BlockDate = New DateTime(blk.BlockTime.DateTime.Ticks, DateTimeKind.Utc)
+            Else
+                ret.BlockDate = blk.BlockTime.DateTime
+            End If
+            ret.BlockHash = blk.GetHash().ToString()
+            ret.BlockNum = blockNum
+            Return ret
         End Function
     End Class
 End Namespace

@@ -7,7 +7,7 @@ Imports Nethereum.RPC
 
 Namespace BlockchainAccess.Ethereum
     Public Class EthAccessor
-        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions
+        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions, IGetBlockInfo
 
         Protected _eth As EthBase
         Protected _ethMultiSig As EthMultiSig
@@ -189,6 +189,10 @@ Namespace BlockchainAccess.Ethereum
 
         Public Overridable Async Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
             Return Await _eth.IsContractAddressAsync(address)
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            Return Await _eth.GetBlockInfo(blockNum, blockHash).ConfigureAwait(False)
         End Function
     End Class
 End Namespace

@@ -11,4 +11,5 @@
     Step7 = 7
     SentToDestination = 8
     bbBurn = 9
+    RolledBackIncoming = 10
 End Enum

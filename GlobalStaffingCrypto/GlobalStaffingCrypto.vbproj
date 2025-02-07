@@ -314,6 +314,7 @@
     <Compile Include="BlockchainAccess\Wyre\WyreAccessor.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreTxLoader.vb" />
     <Compile Include="BlockchainAccess\Zil\ZilliqaAccessor.vb" />
+    <Compile Include="BlockInfo.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

@@ -17,7 +17,7 @@ Imports Protowire
 Namespace BlockchainAccess.Kaspa
 
     Public Class KaspaAccessor
-        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress
+        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress, IGetBlockInfo
 
         Protected Property KaspadUrl As String
         Protected Property RestUrl As String
@@ -198,7 +198,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req1 = New CreateUnsignedTransactionsRequest With
                     {
                         .Address = toAddress,
-                        .Amount = CULng(amount),
+                        .amount = CULng(amount),
                         .Password = privateKey
                     }
                 req1.From.Add(fromAddress)
@@ -212,7 +212,7 @@ Namespace BlockchainAccess.Kaspa
                         req1a = New CreateUnsignedTransactionsRequest With
                         {
                             .Address = toAddress,
-                            .Amount = CULng(amount),
+                            .amount = CULng(amount),
                             .Password = privateKey,
                             .IsSendAll = True
                         }
@@ -227,7 +227,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req2 = New SignRequest With {.Password = privateKey}
                 req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
                 Dim rawTx = Await client.Client.SignAsync(req2)
-                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64(), .Amount = amount, .SignStatus = eSignTransactionStatus.FullSigned}
+                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.rawTx = rawTx.SignedTransactions.First().ToBase64(), .amount = amount, .SignStatus = eSignTransactionStatus.FullSigned}
             End Using
         End Function
 
@@ -407,6 +407,7 @@ Namespace BlockchainAccess.Kaspa
                                                             .Amount = CDec(x.Amount),
                                                             .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
                                                             .BlockNumber = CULng(B.Header.BlueScore),
+                                                            .BlockHash = B.VerboseData.Hash,
                                                             .From = fromAddress,
                                                             .[To] = x.Script_public_key_address,
                                                             .LogIndex = x.Index
@@ -452,7 +453,7 @@ Namespace BlockchainAccess.Kaspa
             Return New TransactionInfo With {
                 .Date = #1/1/1970#.AddMilliseconds(tx.Block_time).ToLocalTime(),
                 .IsIncoming = isIncome,
-                .Amount = amount
+                .amount = amount
             }
         End Function
 
@@ -506,7 +507,7 @@ Namespace BlockchainAccess.Kaspa
                 {
                     New WalletCoinDetails() With {
                         .Balance = Await GetBalanceAsync(walletAddress, coin),
-                        .Coin = coin,
+                        .coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),
@@ -525,6 +526,25 @@ Namespace BlockchainAccess.Kaspa
 
         Public Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
             Return Task.FromResult(False)
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            Dim B As BlockModel
+            If String.IsNullOrEmpty(blockHash) Then
+                Dim bn = BitConverter.ToUInt64(blockNum.ToByteArray(), 0)
+                Dim bc = Await _rc.GetBlocksAsync(bn, False).ConfigureAwait(False)
+                B = bc.FirstOrDefault()
+                If B Is Nothing Then Throw New ArgumentException("The block is not found", "blockNum")
+                B = Await _rc.GetBlockAsync(B.VerboseData.Hash, False).ConfigureAwait(False)
+            Else
+                B = Await _rc.GetBlockAsync(blockHash, False).ConfigureAwait(False)
+            End If
+            Dim ret As New BlockInfo With {
+                .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
+                .BlockHash = B.VerboseData.Hash,
+                .BlockNum = B.VerboseData.BlueScore
+            }
+            Return ret
         End Function
 
         <Serializable>

@@ -45,4 +45,8 @@ Namespace BlockchainAccess
     Public Interface IGetWalletTransactions
         Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
     End Interface
+
+    Public Interface IGetBlockInfo
+        Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+    End Interface
 End Namespace

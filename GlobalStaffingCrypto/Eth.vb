@@ -985,6 +985,7 @@ Public Class EthBase
                             .Amount = coin.AmountToDecimal(L.data.HexToBigInteger(False)),
                             .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                             .BlockNumber = T.blockHeight,
+                            .BlockHash = T.blockHash,
                             .Coin = coin,
                             .From = NormalizeAddress(L.topics(1)),
                             .[To] = NormalizeAddress(L.topics(2)),
@@ -1011,6 +1012,7 @@ Public Class EthBase
                         .Amount = amount,
                         .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                         .BlockNumber = T.blockHeight,
+                        .BlockHash = T.blockHash,
                         .Coin = coin,
                         .From = T.from,
                         .[To] = T._to,
@@ -1035,6 +1037,7 @@ Public Class EthBase
                                 .Amount = amount,
                                 .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                                 .BlockNumber = T.blockHeight,
+                                .BlockHash = T.blockHash,
                                 .Coin = coin,
                                 .From = C.from,
                                 .[To] = C._to,
@@ -2263,6 +2266,22 @@ Public Class EthBase
             Console.WriteLine($"Error when determining if the address is the contract: {ex}")
             Return False
         End Try
+    End Function
+
+    Friend Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+        Dim b As BlockWithTransactionHashes
+        If Not String.IsNullOrEmpty(blockHash) Then
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
+        Else
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New BlockParameter(blockNum.ToHexBigInteger())).ConfigureAwait(False)
+        End If
+        If b Is Nothing Then Return Nothing
+        Dim ret = New BlockInfo With {
+                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(b.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                .BlockHash = b.BlockHash,
+                .BlockNum = b.Number.Value
+                }
+        Return ret
     End Function
 End Class
 

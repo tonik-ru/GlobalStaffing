@@ -20,6 +20,7 @@ Public Class TransferEvent
         Me.To = ev.Event.To
         Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = ev.Log.BlockNumber.Value
+        Me.BlockHash = ev.Log.BlockHash
         Me.TxID = ev.Log.TransactionHash
         Me.BlockDate = Date.MinValue
         Me.SignStatus = eSignTransactionStatus.FullSigned
@@ -31,6 +32,7 @@ Public Class TransferEvent
         Me.To = ev.Event.To
         Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = ev.Log.BlockNumber.Value
+        Me.BlockHash = ev.Log.BlockHash
         Me.TxID = ev.Log.TransactionHash
         Me.BlockDate = dt
         Me.SignStatus = eSignTransactionStatus.FullSigned
@@ -39,6 +41,7 @@ Public Class TransferEvent
     Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
         Me.Coin = coin
         Me.BlockNumber = receipt.BlockNumber.Value
+        Me.BlockHash = receipt.BlockHash
         Me.TxID = receipt.TransactionHash
         Dim list = receipt.DecodeAllEvents(Of TransferEventDTO)()
         If list.Count > 0 Then
@@ -56,6 +59,7 @@ Public Class TransferEvent
         Else
             Me.BlockNumber = 0
         End If
+        Me.BlockHash = tx.BlockHash
         Me.TxID = tx.TransactionHash
         Me.From = tx.From
         Me.To = tx.To
@@ -79,6 +83,7 @@ Public Class TransferEvent
     Public Property Amount As Decimal
     Public Property BlockNumber As BigInteger
     Public Property BlockDate As Date
+    Public Property BlockHash As String
     Public Property TxID As String
     Public Property RawTx As String
     Public Property RawBtcTx As NBitcoin.Transaction
