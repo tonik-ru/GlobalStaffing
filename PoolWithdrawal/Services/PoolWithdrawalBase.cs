@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using PoolDeposits.Model;
+using System.Runtime.ExceptionServices;
 
 namespace PoolWithdrawal.Services
 {
@@ -116,6 +117,7 @@ namespace PoolWithdrawal.Services
 
         protected IEnumerable<PoolWithdrawalItem> GetSortedAndRanged(IEnumerable<PoolWithdrawalItem> items, DateTime? from = null, DateTime? to = null)
         {
+            //items = items.Where(x=>!new string[] { "LKY", "JKC", "PEP" }.Contains(x.Coin)); // remove unnecessary coins
             items = items.Where(x => x.Coin != "LKY" || !string.IsNullOrWhiteSpace(x.TxId)); // remove empty LKY txIDs
             if (items.Any(x => string.IsNullOrWhiteSpace(x.TxId) || (!string.IsNullOrWhiteSpace(x.Status) && x.Status.ToUpper() != "PAID")))
                 return new List<PoolWithdrawalItem>();
@@ -131,6 +133,9 @@ namespace PoolWithdrawal.Services
 
         public async Task FillWithBlockchain(List<PoolWithdrawalItem> items)
         {
+            if (items.Count == 0) return;
+            var retryCount = 3;
+            var executionLimit = TimeSpan.FromSeconds(20);
             var tasks = items.Select(async item =>
             {
                 var cryptoCoin = await GetCryptoCoin(item.Coin).ConfigureAwait(false);
@@ -154,7 +159,36 @@ namespace PoolWithdrawal.Services
                 BlockchainDetail transDetails = null;
                 try
                 {
-                    transDetails = await GetTransactionDetailsAsync(txId, cryptoCoin).ConfigureAwait(false);
+                    var blockTasks = new List<Task>();
+                    ExceptionDispatchInfo edi = null;
+                    for (var i = 0; i < retryCount; i++) 
+                    {
+                        var task = Task.Run(async () =>
+                        {
+                            try
+                            {
+                                var curTransDetails = await GetTransactionDetailsAsync(txId, cryptoCoin).ConfigureAwait(false);
+                                if (transDetails == null)
+                                    transDetails = curTransDetails;
+                            }
+                            catch (Exception ex)
+                            {
+                                edi = ExceptionDispatchInfo.Capture(ex);
+                            }   
+                        });
+                        blockTasks.Add(task);
+
+                        var completedTask = await Task.WhenAny(task, Task.Delay(executionLimit));
+                        if (completedTask == task)
+                            break;
+                    }
+                    while (transDetails == null && blockTasks.Any())
+                    {
+                        var completed = await Task.WhenAny(blockTasks).ConfigureAwait(false);
+                        blockTasks.Remove(completed);
+                    }
+                    if (transDetails == null)
+                        edi?.Throw();
                 }
                 catch (Exception ex)
                 {
