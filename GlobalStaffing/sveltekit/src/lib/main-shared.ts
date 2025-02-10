@@ -29,15 +29,12 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 		// 	cache: false,
 		// 	loader:false
 		// });
-		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, {cache:false});
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: false });
 		if (request.ok) {
-
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
 			await updatePermissions(set);
-			// if (set && set.headerMenu) {
-			// }
-		
+
 			if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
 				const dateNow = new Date().getTime();
 				let tokenDate = 0;
@@ -47,9 +44,9 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 				} else {
 					tokenDate = new Date(set.tokenDt).getTime();
 				}
-		
+
 				autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
-		
+
 				// SESSION EXPIRATION TIMER IF LOGGED IN
 				if (set.loginStatus === eLoginStatus.Success) {
 					let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
@@ -73,7 +70,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 				}
 			} else if (set && ((set.tokenDt && set.tokenDt.startsWith('000')) || !set.isLoggedIn)) {
 				const sid = storage.get('sid');
-		
+
 				if (sid && sid != 'undefined') {
 					storage.remove('sid');
 					storage.deleteCookie('sid');
@@ -89,9 +86,8 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 			if (set) {
 				sessionSettings.update((value) => (value = set));
 				await storeUpdate(latestLoginStatus, set.loginStatus);
-				}
-				return set;
-			
+			}
+			return set;
 		} else {
 			return undefined;
 		}
@@ -99,7 +95,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 		console.error('Failed to get session settings:', error);
 		return undefined;
 	}
-	
 };
 
 let refreshTmr: NodeJS.Timeout;
@@ -110,14 +105,14 @@ export const handleInit = async () => {
 		announcements: true,
 		pendingInvoices: true
 	});
-	
+
 	let accountInformation = await updateAccountInformation();
 	while (accountInformation === undefined) {
-		await new Promise(resolve => setTimeout(resolve, 100));
+		await new Promise((resolve) => setTimeout(resolve, 100));
 		accountInformation = await updateAccountInformation();
-		console.log('%csrc\routes\+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
+		console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
 	}
-	console.log('%csrc\routes\+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
+	console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
 
 	// HANDLE ANNOUNCEMENTS
 	if (settings) {

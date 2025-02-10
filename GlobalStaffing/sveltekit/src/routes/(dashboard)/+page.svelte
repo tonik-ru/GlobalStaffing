@@ -28,7 +28,6 @@
 		<div class="dash_accounts p-r flex-1">
 			{#if isMounted}
 				<Wallets />
-
 			{:else}
 				<WalletMenuLoader />
 				<WalletGroupLoader />
@@ -55,15 +54,13 @@
 <style>
 	@media (min-width: 992px) {
 		.dash_activity {
-			width:100%;
-			max-width:400px;
-
+			width: 100%;
+			max-width: 400px;
 		}
 	}
 	/* MOBILE ONLY */
 	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.dash_accounts {
-
 			background: var(--bg-body);
 		}
 

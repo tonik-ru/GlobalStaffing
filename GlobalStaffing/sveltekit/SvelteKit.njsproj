@@ -155,7 +155,6 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\destination\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\success\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
@@ -354,7 +353,6 @@
     <Folder Include="src\routes\%28dashboard%29\payments\destination\" />
     <Folder Include="src\routes\%28dashboard%29\payments\success\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
-    <Folder Include="src\routes\%28dashboard%29\request\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
@@ -1917,7 +1915,6 @@
     <Content Include="src\routes\%28dashboard%29\payments\destination\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\success\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\request\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />

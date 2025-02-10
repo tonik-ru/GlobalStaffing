@@ -167,7 +167,7 @@
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
 						{#if menu.route === '/pay'}
-							<span on:click={() => handleWizardOpen(1)} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+							<span on:click={() => handleWizardOpen(1)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 								<SvgIcon icon={menu.icon} size={16} />
 								{#if navigationFull || hoverNav}
 									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
@@ -176,7 +176,7 @@
 								{/if}
 							</span>
 						{:else if menu.route === '/transfer'}
-							<span on:click={() => handleWizardOpen(0)} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+							<span on:click={() => handleWizardOpen(0)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 								<SvgIcon icon={menu.icon} size={16} />
 								{#if navigationFull || hoverNav}
 									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">

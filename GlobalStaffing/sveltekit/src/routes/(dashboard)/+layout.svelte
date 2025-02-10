@@ -10,9 +10,10 @@
 	import { getAccounts, Transactions } from '$lib/components/Dashboard/services';
 	import { accounts, accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { MPCSystemInterface, MPCInterface } from '$lib/components/MPC/services';
-	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
-	import AppShell from '$lib/layouts/AppShell.svelte';
+	import { route } from '$lib/services/utilities/stores';
 	import BackofficeContentShell from '$lib/layouts/BackofficeContentShell.svelte';
+	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	export let data: LayoutData;
 
@@ -38,7 +39,6 @@
 
 {#if isMounted}
 	{#if $permissions.isLoggedIn}
-		<!-- <AppShell allowScroll={$page.data.allowScroll ?? true}> -->
 		<BackofficeContentShell
 			title={$page.data.title || ''}
 			background={$page.data.background ?? true}
@@ -51,13 +51,16 @@
 		>
 			<slot />
 		</BackofficeContentShell>
-		<!-- </AppShell> -->
 	{:else}
 		<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
 			<img class="bbLogo mb-3" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" height="35" />
 			<LoginLoader />
 		</div>
 	{/if}
+{:else if $route.isDashboard}
+	<BackofficeContentShell background={false}>
+		<DashboardLoader />
+	</BackofficeContentShell>
 {:else}
-	<DashboardLoader />
+	<ActivityLoader />
 {/if}

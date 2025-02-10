@@ -137,7 +137,13 @@
 		{/if}
 
 		{#if $pendingInvoices && $permissions.payment}
-			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5" on:click={() => goto('/request')} on:keyup={() => goto('/request')} role="button" tabindex="0">
+			<div
+				class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5"
+				on:click={() => goto('/invoices')}
+				on:keyup={() => goto('/request')}
+				role="button"
+				tabindex="0"
+			>
 				<span class="ms-1 br-100 t-6 d-flex ai-c jc-c bg-warning" style="width:24px; height:24px;">
 					<span class="lh-1">{$pendingInvoices}</span>
 				</span>
