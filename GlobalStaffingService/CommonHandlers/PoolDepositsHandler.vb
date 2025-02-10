@@ -14,10 +14,13 @@ Public Class PoolDepositsHandler
     Private _msgService As MessagesService
     Private _cache As NamedCache
 
-    Protected Overrides Async Function RunAsync() As Task
-        Await GetPoolDeposits().ConfigureAwait(False)
+    Public Sub New()
         _msgService = ServiceFactory.GetMessagesService()
         _cache = ServiceFactory.GetJsonCache()
+    End Sub
+
+    Protected Overrides Async Function RunAsync() As Task
+        Await GetPoolDeposits().ConfigureAwait(False)
     End Function
 
     Private Async Function GetPoolDeposits() As Task
