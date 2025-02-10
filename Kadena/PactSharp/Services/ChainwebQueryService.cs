@@ -262,9 +262,9 @@ namespace PactSharp.Services
                 if (moduleMetadata.TryGetProperty("hash", out JsonElement _))
                 {
                     metadataObject.Hash = moduleMetadata.GetProperty("hash").GetString();
-                    metadataObject.Blessed = moduleMetadata.GetProperty("blessed").EnumerateArray().Select(t => t.GetString()).OfType<string>().ToArray();
+                    //metadataObject.Blessed = moduleMetadata.GetProperty("blessed").EnumerateArray().Select(t => t.GetString()).OfType<string>().ToArray();
                     metadataObject.Code = moduleMetadata.GetProperty("code").GetString();
-                    metadataObject.Governance = moduleMetadata.GetProperty("keyset").GetString();
+                    //metadataObject.Governance = moduleMetadata.GetProperty("keyset").GetString();
                     metadataObject.Interfaces = moduleMetadata.GetProperty("interfaces").EnumerateArray().Select(t => t.GetString()).OfType<string>().ToArray();
                 }
 
