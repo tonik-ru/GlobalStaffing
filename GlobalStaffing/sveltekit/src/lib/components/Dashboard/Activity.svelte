@@ -140,7 +140,7 @@
 			<div
 				class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5"
 				on:click={() => goto('/invoices')}
-				on:keyup={() => goto('/request')}
+				on:keyup={() => goto('/invoices')}
 				role="button"
 				tabindex="0"
 			>
