@@ -685,7 +685,7 @@
 					>
 						<!-- OB TITLE AND ICON -->
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar device-top-padding bg-blur d-flex flex-row ai-c jc-c ai-c p-r gap-1 p-s z10 top-0 w100">
+							<div class="mobileNavBar device-top-padding bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
 								{#if mobileBarClose || mobileBarBack}
 									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose} role="button" tabindex="0">
 										{#if mobileBarBack}
@@ -957,9 +957,10 @@
 		position: fixed;
 		top: 0;
 		width: 100% !important;
-		height: 100vh !important;
-		max-width: 100% !important;
-		max-height: 100vh !important;
+		height: calc(var(--app-height) * 100);
+		max-height: 100vh;
+		max-height: 100dvh;
+		max-height: calc(var(--app-height) * 100);
 		padding: 0 !important;
 		margin: 0 !important;
 	}
@@ -1093,8 +1094,10 @@
 
 		.OBoxWrapper.full,
 		.OBoxWrapper.full .OBox {
-			max-height: 100dvh !important;
-			height: 100dvh !important;
+			height: calc(var(--app-height) * 100);
+			max-height: 100vh;
+			max-height: 100dvh;
+			max-height: calc(var(--app-height) * 100);
 		}
 		/* NEED THIS FOR MOBILE FULL SCREEN MODAL, DON'T REMOVE! */
 		.OBoxWrapper.full .OBContent,

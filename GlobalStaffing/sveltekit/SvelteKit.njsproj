@@ -1560,6 +1560,7 @@
     <Content Include="src\lib\components\elements\Status.svelte" />
     <Content Include="src\lib\components\elements\VirtualList2.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
+    <Content Include="src\lib\components\Header\Navigation.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />

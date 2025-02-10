@@ -217,7 +217,7 @@
 		background-color: var(--bg-frame);
 	}
 
-	.sticky-container {
+	:global(.sticky-container) {
 		position: sticky;
 		top: 0;
 		z-index: 3;
