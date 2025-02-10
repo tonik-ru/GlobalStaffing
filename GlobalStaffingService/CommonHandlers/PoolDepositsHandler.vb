@@ -32,7 +32,7 @@ Public Class PoolDepositsHandler
 
         Dim DT = Await DB.ExecuteDTAsync(CN, "spGetLatestPoolDeposits", Nothing).ConfigureAwait(False)
 
-        Dim DS = Await DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", New SqlParameter() {New SqlParameter("@skipPaused", 1)}).ConfigureAwait(False)
+        Dim DS = Await DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
         DS.Tables(0).TableName = "nft"
         Dim testWhere As String = ""
 
