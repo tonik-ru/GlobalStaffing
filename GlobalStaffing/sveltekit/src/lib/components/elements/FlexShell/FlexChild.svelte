@@ -4,7 +4,7 @@
 	export let mode: 'header' | 'footer' | 'content' = 'content';
 </script>
 
-<flex-child class="bbFlexChild {className} mode-{mode}" {...$$restProps} style={flex ? `flex: ${flex}` : ''}>
+<flex-child class="bbFlexChild {className} mode-{mode} flex-shrink-0" {...$$restProps} style={flex ? `flex: ${flex}` : ''}>
 	<slot />
 </flex-child>
 

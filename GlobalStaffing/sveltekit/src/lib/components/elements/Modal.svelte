@@ -657,7 +657,7 @@
 					class:overflow-x-h={!$device.desktop}
 					style={[
 						'width:100vw',
-						`max-width:${width}px`,
+						`max-width:${$device.desktop && !fullSize ? width : '100%'}px`,
 						!isWizard && isDragging ? `transform:translateX(${currentTranslateX}px)` : '',
 						!isWizard && !isDragging ? 'transition:transform 0.2s ease-out' : ''
 					]

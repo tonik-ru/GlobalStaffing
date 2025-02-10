@@ -5,6 +5,8 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 
+	export let data: PageData;
+
 	let startingType: number = 1;
 	let startingSourceID: null | Record<string, string | number> = null;
 	let startingDestinationID: null | Record<string, string | number> = null;
@@ -32,6 +34,4 @@
 			}
 		}
 	});
-
-	export let data: PageData;
 </script>

@@ -11,7 +11,7 @@
 
 <!-- <SearchExpand bind:searchString={AccountsInterface.ui.searchString} expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={250} /> -->
 <Device type="desktop">
-	<SearchExpand bind:searchString={AccountsInterface.ui.searchString} bind:filteredItems={$DashboardWalletsSearchFiltered} expanded={$device.desktop} items={$accounts} side="right" maxWidth={250} />
+	<SearchExpand bind:searchString={AccountsInterface.ui.searchString} bind:filteredItems={$DashboardWalletsSearchFiltered} expanded={$device.desktop && $device.deviceSizeID > 4 ? true : false} items={$accounts} side="right" maxWidth={250} />
 	<!-- on:complete={() => core.countVisibleAccounts()} -->
 	<!-- <Search bind:searchString={AccountsInterface.ui.searchString} /> -->
 </Device>

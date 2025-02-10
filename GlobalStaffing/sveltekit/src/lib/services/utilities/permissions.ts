@@ -7,6 +7,7 @@ export class GetPermissions {
 	isMasterUser = false;
 	isSuperUser = false;
 	testingLevel = eTestingLevel.None;
+	tester = false;
 	dashboard = false;
 	activity = false;
 	payment = false;
@@ -57,6 +58,7 @@ export class GetPermissions {
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
 		this.isSuperUser = Boolean(_ai['isSuperUser']);
 		this.testingLevel = _ai.testingLevel ?? eTestingLevel.None;
+		this.tester = _ai.testingLevel === eTestingLevel.Alpha || _ai.testingLevel === eTestingLevel.Beta ? true : false;
 
 		this.dashboard = true;
 		this.activity = _permissions.activity;
@@ -93,7 +95,7 @@ export class GetPermissions {
 		this.NFTEdit = _permissions.nftAssetsEdit//Boolean(_m['NFT Assets Edit']);
 
 		// BACKOFFICE
-		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha ? true : false;
+		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester ? true : false;
 	}
 }
 

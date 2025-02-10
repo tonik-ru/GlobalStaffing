@@ -3,6 +3,7 @@
 	import Wallets from '$lib/components/Dashboard/Wallets.svelte';
 	import Activity from '$lib/components/Dashboard/Activity.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
+	import { device } from '$lib/services/utilities/general';
 
 	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '$lib/services/loaders';
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
@@ -23,16 +24,17 @@
 </script>
 
 {#if $permissions.isLoggedIn}
-	<div class="row g-0 g-3 g-lg-4 g-xl-5">
-		<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7 p-4 p-md-0 pt-0">
+	<div class="d-flex gap-{$device.deviceSizeID > 3 ? '5' : '4'} w100 {$device.desktop ? 'flex-row' : 'flex-column p-3'}">
+		<div class="dash_accounts p-r flex-1">
 			{#if isMounted}
 				<Wallets />
+
 			{:else}
 				<WalletMenuLoader />
 				<WalletGroupLoader />
 			{/if}
 		</div>
-		<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5">
+		<div class="dash_activity">
 			{#if isMounted}
 				<Activity />
 			{:else}
@@ -51,9 +53,17 @@
 <ViewTransferRules />
 
 <style>
+	@media (min-width: 992px) {
+		.dash_activity {
+			width:100%;
+			max-width:400px;
+
+		}
+	}
 	/* MOBILE ONLY */
 	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.dash_accounts {
+
 			background: var(--bg-body);
 		}
 

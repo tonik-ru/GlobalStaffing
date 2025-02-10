@@ -9,6 +9,7 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import Storage from '$lib/services/utilities/storage';
 	import { device } from '$lib/services/utilities/general';
+	import { handleWizardOpen } from '$lib/components/Header/Header.svelte';
 
 	export let navigationFull = true;
 	export let hoverNav = false;
@@ -165,14 +166,34 @@
 			<div class="menuGroup d-flex flex-column mb-2">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
-							<SvgIcon icon={menu.icon} size={16} />
-							{#if navigationFull || hoverNav}
-								<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
-									{menu.title}
-								</span>
-							{/if}
-						</a>
+						{#if menu.route === '/pay'}
+							<span on:click={() => handleWizardOpen(1)} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+								<SvgIcon icon={menu.icon} size={16} />
+								{#if navigationFull || hoverNav}
+									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+										{menu.title}
+									</span>
+								{/if}
+							</span>
+						{:else if menu.route === '/transfer'}
+							<span on:click={() => handleWizardOpen(0)} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+								<SvgIcon icon={menu.icon} size={16} />
+								{#if navigationFull || hoverNav}
+									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+										{menu.title}
+									</span>
+								{/if}
+							</span>
+						{:else}
+							<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+								<SvgIcon icon={menu.icon} size={16} />
+								{#if navigationFull || hoverNav}
+									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+										{menu.title}
+									</span>
+								{/if}
+							</a>
+						{/if}
 					{/if}
 				{/each}
 			</div>

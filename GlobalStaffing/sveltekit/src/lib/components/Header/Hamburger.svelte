@@ -11,6 +11,7 @@
 	import Card from './elements/Card.svelte';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import { navigationInterface } from './services';
+	import { handleWizardOpen } from './Header.svelte';
 
 	export let className = '',
 		hamburgerActive = false,
@@ -123,92 +124,28 @@
 			<div class="menuGroup">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem bg-lightgrey">
-							<SvgIcon icon={menu.icon} size={26} />
-							<span class="">
-								{menu.title}
+						{#if menu.route === '/pay'}
+							<span on:click={() => handleWizardOpen(1)} class="menuItem bg-lightgrey">
+								<SvgIcon icon={menu.icon} size={26} />
+								<span class="">
+									{menu.title}
+								</span>
 							</span>
-						</a>
-					{/if}
-				{/each}
-			</div>
-
-			<div class="menuGroup">
-				{#each $navigationInterface.generalMenus.menus as menu, index}
-					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem bg-lightgrey">
-							<SvgIcon icon={menu.icon} size={26} />
-							<span class="">
-								{menu.title}
+						{:else if menu.route === '/transfer'}
+							<span on:click={() => handleWizardOpen(0)} class="menuItem bg-lightgrey">
+								<SvgIcon icon={menu.icon} size={26} />
+								<span class="">
+									{menu.title}
+								</span>
 							</span>
-						</a>
-					{/if}
-				{/each}
-			</div>
-
-			<Label text="Manage" className="w100 mt-4 dti" />
-
-			<div class="menuGroup">
-				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/accounts')?.visibility !== false}
-					<a href="/settings/accounts" class="menuItem bg-lightgrey">
-						<SvgIcon icon="outline/wallet" size={26} />
-						<span class=""> Wallets </span>
-					</a>
-				{/if}
-				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/users')?.visibility !== false}
-					<a href="/settings/users" class="menuItem bg-lightgrey">
-						<SvgIcon icon="outline/users" size={26} />
-						<span class=""> Users </span>
-					</a>
-				{/if}
-				{#if $navigationInterface.backofficeMenus.visibility !== false}
-					<a href="/backoffice" class="menuItem bg-lightgrey">
-						<SvgIcon icon="outline/api-app" size={26} />
-						<span class=""> Backoffice </span>
-					</a>
-				{/if}
-			</div>
-
-			<Label text="Account" className="w100 mt-4 dti" />
-
-			<div class="menuGroup">
-				<a href="/settings" class="menuItem bg-lightgrey">
-					<SvgIcon icon="outline/settings" size={26} />
-					<span class=""> Settings </span>
-				</a>
-				<span
-					class="menuItem bg-lightgrey"
-					on:click={() => {
-						hamburgerActive = false;
-						switchUser();
-					}}
-				>
-					<SvgIcon icon="outline/user-share" size={26} />
-					<span class=""> Switch Account </span>
-				</span>
-				<span
-					class="menuItem bg-lightgrey"
-					on:click={() => {
-						hamburgerActive = false;
-						userLogoff({ auto: false, refresh: true, force: false });
-					}}
-				>
-					<SvgIcon icon="power-off" size={26} />
-					<span class=""> Logoff </span>
-				</span>
-			</div>
-
-			<Label text="General" className="w100 mt-4 dti" />
-
-			<div class="menuGroup">
-				{#each $navigationInterface.mainMenus.menus as menu, index}
-					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem bg-lightgrey">
-							<SvgIcon icon={menu.icon} size={26} />
-							<span class="">
-								{menu.title}
-							</span>
-						</a>
+						{:else}
+							<a href={menu.route} class="menuItem bg-lightgrey">
+								<SvgIcon icon={menu.icon} size={26} />
+								<span class="">
+									{menu.title}
+								</span>
+							</a>
+						{/if}
 					{/if}
 				{/each}
 			</div>

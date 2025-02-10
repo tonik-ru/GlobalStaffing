@@ -191,6 +191,8 @@ body.mounted {
 	--control-size-xl: 55px;
 
 	--border-radius-large: 25px;
+
+	--content-padding: 1.5rem !important
 }
 
 [data-theme='dark'] {
@@ -472,6 +474,10 @@ body .AlignCenter,
 .basis-0 {
 	flex-basis: 0 !important;
 	-webkit-flex-basis: 0 !important;
+}
+
+.p-contentPadding {
+	padding: var(--content-padding) !important;
 }
 
 .p-a {

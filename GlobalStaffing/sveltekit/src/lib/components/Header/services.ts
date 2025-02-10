@@ -13,7 +13,6 @@ import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceRe
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
-	
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -33,20 +32,20 @@ export class ApprovalMethods {
 		modalOpen: false,
 		transactionID: -1,
 		key: new Date().getTime()
-	}
-};
+	};
+}
 export const AnnouncementsInterface = writable(new Announcements());
 
 class Header {
 	ui = {
 		openWizard: false,
 		startingType: 0
-	}
+	};
 }
 export const headerInterface = writable(new Header());
 export const headerInterfaceWizardClose = async () => {
-	await storeUpdate(headerInterface, {"ui.openWizard":false}, {replace:false});
-}
+	await storeUpdate(headerInterface, { 'ui.openWizard': false }, { replace: false });
+};
 
 export const switchCustomer = async (id: string) => {
 	let obj: string[] = [];
@@ -84,8 +83,8 @@ export class Notifications {
 		}
 
 		if (getApprovals && getApprovals.length > 0) {
-			nObj['approvals'] = getApprovals.filter(i=>i.action === eApprovalType.Admin);
-			nObj['mpcSignatures'] = getApprovals.filter(i=>i.action === eApprovalType.MPCSign || i.action === eApprovalType.Recovery);
+			nObj['approvals'] = getApprovals.filter((i) => i.action === eApprovalType.Admin);
+			nObj['mpcSignatures'] = getApprovals.filter((i) => i.action === eApprovalType.MPCSign || i.action === eApprovalType.Recovery);
 			nObj['showNotifications'] = true;
 		}
 
@@ -105,71 +104,70 @@ export class Notifications {
 }
 
 export class Approvals {
-	getApprovals = async (purgeCache=false, type?:eApprovalType) => {
-		let res:ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
+	getApprovals = async (purgeCache = false, type?: eApprovalType) => {
+		let res: ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
-		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:2, forceNewCache:purgeCache});
+		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, { cache: true, cacheMaxAgeSeconds: 2, forceNewCache: purgeCache });
 		let getTransactionsRanInLast2Seconds = false;
 		if (response.ok) {
 			try {
-				const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
+				const a: ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
 				if (a) {
 					let _AccountsInterface = get(AccountsInterface);
-		
+
 					const _MPCSystemInterface = get(MPCSystemInterface);
-					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
+					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map((i) => i.split(/partyKeys-\d+-/)[1]);
 					if (a?.length) {
 						for (let approval of a) {
-							let mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+							let mID: Transactions.TransactionViewDash | undefined = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
 							if (!mID && !getTransactionsRanInLast2Seconds) {
 								const tx = new Transactions();
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								_AccountsInterface = get(AccountsInterface);
-								mID = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+								mID = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
 								getTransactionsRanInLast2Seconds = true;
-								setTimeout(()=>{
+								setTimeout(() => {
 									getTransactionsRanInLast2Seconds = false;
 								}, 2000);
 							}
 							if (mID) {
 								const aID = mID.fromAccountID;
-								const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
-								const coldID = acc ? acc.coldStorageID : "";
+								const acc = _AccountsInterface.objects.accounts.find((i) => i.id === aID);
+								const coldID = acc ? acc.coldStorageID : '';
 								approval._coldStorage = coldID;
-								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
+								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID) : false;
 								approval._accountID = acc ? acc.id : 0;
 								approval._accountName = acc ? acc.name : '';
 								continue;
 							}
 						}
 						res = a;
-						_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
-						_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
-						_AnnouncementsInterface.otherApprovals.data = a.filter(i=>i.action !== eApprovalType.Admin && i.action !== eApprovalType.MPCSign && i.action !== eApprovalType.Recovery);
+						_AnnouncementsInterface.approvals.data = a.filter((i) => i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
+						_AnnouncementsInterface.mpcSignatures.data = a.filter((i) => i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
+						_AnnouncementsInterface.otherApprovals.data = a.filter((i) => i.action !== eApprovalType.Admin && i.action !== eApprovalType.MPCSign && i.action !== eApprovalType.Recovery);
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 					} else {
 						_AnnouncementsInterface = new Announcements();
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
-		
 					}
 				}
-				
-			} catch (error) {
-			}
+			} catch (error) {}
 		}
 
 		return res;
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: boolean, transactionID: number, approveID: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
+	approve = async (e: boolean, transactionID: number, approveID: number, action: eApprovalType, trustDevice: boolean = false, keyPair?: { name: string; key: string }) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
-		
-		if (action === eApprovalType.Admin || action === eApprovalType.MPCSign || action === eApprovalType.Recovery) { 
-			let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+
+		if (action === eApprovalType.Admin || action === eApprovalType.MPCSign || action === eApprovalType.Recovery) {
+			let item: ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(
+				(i) => i.transactionID === transactionID
+			) as ServerAPI.Transactions.processTransactionSignatureResponse;
 			if (!item) {
-				item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
+				item = _AnnouncementsInterface.mpcSignatures.data.find((i) => i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 			}
 			if (!item) {
 				return false;
@@ -179,7 +177,7 @@ export class Approvals {
 				const response = await fetch.POSTJSON('processTransactionApproval', postData);
 				if (response.ok) {
 					// const res = await response.json();
-					await _HelloBar.open({ open: true, title: `Transaction ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
+					await _HelloBar.open({ open: true, title: `Transaction ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
 					await getSessionSettings({ notifications: true });
 					await tx.dashboardRecentTransactions({ clearCache: true });
 					await this.getApprovals(true);
@@ -200,16 +198,16 @@ export class Approvals {
 					try {
 						_MPCSystemInterface.signature.importKeyNeeded = false;
 						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-		
+
 						if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
 							const response = await fetch.POSTJSON('processTransactionSignature', postData);
 							if (response.ok) {
 								await getSessionSettings({ notifications: true });
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								await this.getApprovals(true);
-								const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
+								const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, '', keyPair);
 								if (sign === true) {
-									await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+									await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
 									await getSessionSettings({ notifications: true });
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
@@ -245,17 +243,17 @@ export class Approvals {
 		} else {
 			const postData = { approveID: approveID, transactionID: transactionID, approved: e };
 			const response = await fetch.POSTJSON('processTransactionApproval', postData);
-				if (response.ok) {
-					// const res = await response.json();
-					let title = "New Wallet";
-					if (action === eApprovalType.TransferRule) {
-						title = "Auto-Transfer Rule";
-					}
-					await _HelloBar.open({ open: true, title: `${title} ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
-					await getSessionSettings({ notifications: true });
-					// await tx.dashboardRecentTransactions({ clearCache: true });
-					await this.getApprovals(true);
+			if (response.ok) {
+				// const res = await response.json();
+				let title = 'New Wallet';
+				if (action === eApprovalType.TransferRule) {
+					title = 'Auto-Transfer Rule';
 				}
+				await _HelloBar.open({ open: true, title: `${title} ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
+				await getSessionSettings({ notifications: true });
+				// await tx.dashboardRecentTransactions({ clearCache: true });
+				await this.getApprovals(true);
+			}
 		}
 	};
 }
@@ -268,36 +266,38 @@ export class Navigation {
 		this.accountInformation = get(accountInformation);
 	}
 	mainMenus = {
-		active:true,
-		_groupactive:false,
+		active: true,
+		_groupactive: false,
 		visibility: true,
 		menus: [
-			{title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true},
-			{title: 'Pay', route: '/pay', icon: 'bolt', visibility: true},
-			{title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: true}
+			{ title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true },
+			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: true },
+			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: true },
+			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: this.permissions.tester }
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
+
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},
 		] as UI.tabs[]
 	};
 
 	generalMenus = {
-		active:true,
-		_groupactive:false,
+		active: true,
+		_groupactive: false,
 		visibility: true,
 		menus: [
-			{title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: true},
-			{title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: true},
-			{title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: true}
+			{ title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: true },
+			{ title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: true },
+			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: true }
 		] as UI.tabs[]
-	}
+	};
 
 	settingsMenus = {
-		active:true,
-		_groupactive:false,
+		active: true,
+		_groupactive: false,
 		visibility: true,
 		menus: [
-			{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'outline/user-square'},
-			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield'},
+			{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'outline/user-square' },
+			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield' },
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
 			{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station' },
@@ -332,7 +332,6 @@ export class Navigation {
 				routeName: 'transferrules',
 				icon: 'outline/arrows-split-2',
 				visibility: this.permissions.accounts
-
 			},
 			{
 				title: 'Processing Gateway',
@@ -343,11 +342,11 @@ export class Navigation {
 				visibility: this.permissions.isSuperUser
 			}
 		] as UI.tabs[]
-	}
+	};
 
 	backofficeMenus = {
-		active:true,
-		_groupactive:false,
+		active: true,
+		_groupactive: false,
 		visibility: this.permissions.backoffice,
 		menus: [
 			{
@@ -372,24 +371,36 @@ export class Navigation {
 				visibility: this.permissions.backoffice_mining
 			},
 			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.backoffice_mining },
-			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance, },
-			{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'outline/user-plus', visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37},
-			{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'outline/key', visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37},
+			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance },
+			{
+				title: 'New Customer',
+				route: '/backoffice/newcustomer',
+				routeName: 'newcustomer',
+				icon: 'outline/user-plus',
+				visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37
+			},
+			{
+				title: 'RSA Generate',
+				route: '/backoffice/rsa',
+				routeName: 'rsa',
+				icon: 'outline/key',
+				visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37
+			},
 			{
 				title: 'Playground',
 				route: '/backoffice/playground',
 				routeName: 'playground',
 				icon: 'outline/sandbox',
-				visibility: this.permissions.testingLevel === eTestingLevel.Alpha,
+				visibility: this.permissions.testingLevel === eTestingLevel.Alpha
 			}
 		] as UI.tabs[]
-	}
-	
+	};
+
 	// [
 	// 	{
 	// 		group: {
 	// 			name: 'Account Settings',
-	// 			tabs: 
+	// 			tabs:
 	// 		}
 	// 	},
 	// 	{
@@ -406,3 +417,8 @@ export class Navigation {
 }
 
 export const navigationInterface = writable(new Navigation());
+
+export const tempStore = writable({
+	openWizard: false,
+	startingType: 0
+});

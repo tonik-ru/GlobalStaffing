@@ -1,3 +1,13 @@
+<script context="module" lang="ts">
+	import { tempStore } from './services';
+	export const handleWizardOpen = (type: number) => {
+		tempStore.set({
+			openWizard: true,
+			startingType: type
+		});
+	};
+</script>
+
 <script lang="ts">
 	import { Search } from '$lib/services/elements';
 	import { themeID, route, themeData } from '$lib/services/utilities/stores';
@@ -25,32 +35,28 @@
 	let hamburgerActive = false;
 	let ref, refHeader;
 
-	let openWizard = false;
-	let startingType = 0;
-
-	const handleWizardOpen = (type: number) => {
-		startingType = type;
-		openWizard = true;
-	};
+	// $: openWizard = $tempStore.openWizard;
+	// $: startingType = $tempStore.startingType;
 
 	const headerInit = async () => {
 		setTimeout(async () => {
 			const storage = new Storage();
 
 			if (!$route.params[reservedURLParameters.payment_wizard_key]) {
-				openWizard = false;
+				$tempStore.openWizard = false;
 			} else if (
 				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
 				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
 				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
 			) {
-				startingType = 0;
+				$tempStore.startingType = 0;
 				if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
-					startingType = 1;
+					$tempStore.startingType = 1;
 				} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
-					startingType = 2;
+					$tempStore.startingType = 2;
 				}
-				openWizard = true;
+
+				$tempStore.openWizard = true;
 			}
 		}, 10);
 	};
@@ -115,23 +121,23 @@
 
 	afterNavigate(async () => {
 		if (
-			openWizard &&
+			$tempStore.openWizard &&
 			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
 			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer &&
 			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.withdraw
 		) {
-			openWizard = false;
+			$tempStore.openWizard = false;
 		} else if (
-			(!openWizard && $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) ||
+			(!$tempStore.openWizard && $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) ||
 			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
 			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
 		) {
-			openWizard = true;
-			startingType = 0;
+			$tempStore.openWizard = true;
+			$tempStore.startingType = 0;
 			if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
-				startingType = 1;
+				$tempStore.startingType = 1;
 			} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
-				startingType = 2;
+				$tempStore.startingType = 2;
 			}
 		}
 		// hamburgerActive = false;
@@ -159,9 +165,6 @@
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
 <div id="bbHeader" class="d-flex wide w100 bg-blur device-top-padding" class:dashboard={$route.isDashboard} bind:this={ref}>
-	<!-- {#if $permissions.isLoggedIn}
-		<Notifications />
-	{/if} -->
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1"></div>
@@ -196,8 +199,8 @@
 	{/if}
 </div>
 
-{#if isMounted && openWizard}
-	<Wizard bind:open={openWizard} bind:startingType bind:openParams={$route.params} />
+{#if isMounted && $tempStore.openWizard}
+	<Wizard bind:open={$tempStore.openWizard} bind:startingType={$tempStore.startingType} bind:openParams={$route.params} />
 {/if}
 
 <style>

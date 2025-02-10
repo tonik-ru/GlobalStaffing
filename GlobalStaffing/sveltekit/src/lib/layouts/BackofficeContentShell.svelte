@@ -37,7 +37,7 @@
 </script>
 
 {#if isMounted}
-	<div class="bbContentShell position-relative d-flex flex-1 flex-column fullWidth" {...$$restProps}>
+	<div class="bbContentShell position-relative d-flex flex-1 flex-column fullWidth" class:overflow-visible={!allowScroll} class:h-100={!allowScroll} {...$$restProps}>
 		{#if titleBar}
 			<div class="d-flex flex-grow-0 fs110 t-6 jc-between ai-c bg-frame panel_title {$device.desktop ? (tabs.length ? 'px-4 tabs' : 'bb-1 px-4 py-3') : ''}">
 				{#if $device.desktop}

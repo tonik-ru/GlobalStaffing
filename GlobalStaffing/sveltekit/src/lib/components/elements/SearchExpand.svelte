@@ -24,7 +24,7 @@
 	let ref: any,
 		open = false;
 
-	$: if ($device.change) {
+	$: if ($device.change || expanded ||!expanded) {
 		open = false;
 
 		if ($device.desktop && expanded) {

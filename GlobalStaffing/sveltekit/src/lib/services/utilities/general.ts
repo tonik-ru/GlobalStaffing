@@ -49,6 +49,7 @@ class DeviceMethods {
 	desktop = false;
 	change = false;
 	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+	deviceSizeID = 0 as 0 | 1 | 2 | 3 | 4 | 5;
 	width = 0;
 	height = 0;
 	pwa_standalone = false;
@@ -76,17 +77,24 @@ const checkDevice = (resize = false) => {
 		_DeviceMethods.height = WINDOW.innerHeight;
 		if (WINDOW.innerWidth < 576) {
 			_DeviceMethods.deviceSize = 'xs';
+			_DeviceMethods.deviceSizeID = 0;
 		} else if (WINDOW.innerWidth >= 576 && WINDOW.innerWidth < 768) {
 			_DeviceMethods.deviceSize = 'sm';
+			_DeviceMethods.deviceSizeID = 1;
 		} else if (WINDOW.innerWidth >= 768 && WINDOW.innerWidth < 992) {
 			_DeviceMethods.deviceSize = 'md';
+			_DeviceMethods.deviceSizeID = 2;
 		} else if (WINDOW.innerWidth >= 992 && WINDOW.innerWidth < 1200) {
 			_DeviceMethods.deviceSize = 'lg';
+			_DeviceMethods.deviceSizeID = 3;
 		} else if (WINDOW.innerWidth >= 1200 && WINDOW.innerWidth < 1400) {
 			_DeviceMethods.deviceSize = 'xl';
+			_DeviceMethods.deviceSizeID = 4;
 		} else if (WINDOW.innerWidth >= 1400) {
 			_DeviceMethods.deviceSize = 'xxl';
+			_DeviceMethods.deviceSizeID = 5;
 		}
+
 
 		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches || _DeviceMethods?.UAParse?.device?.type?.toLowerCase() === 'mobile') {
 			if (!_DeviceMethods.mobile) {
@@ -97,7 +105,7 @@ const checkDevice = (resize = false) => {
 			_DeviceMethods.mobile = true;
 			_DeviceMethods.tablet = false;
 			_DeviceMethods.desktop = false;
-		} else if (WINDOW.matchMedia('only screen and (min-width: 768px) and (max-width: 991px)').matches) {
+		} else if (WINDOW.matchMedia('only screen and (min-width: 768px) and (max-width: 992px)').matches) {
 			if (!_DeviceMethods.tablet) {
 				_DeviceMethods.change = true;
 			} else {

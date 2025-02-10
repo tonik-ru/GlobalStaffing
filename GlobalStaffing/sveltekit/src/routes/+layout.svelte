@@ -181,7 +181,7 @@
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />
-
+	
 	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
 		<slot data-sveltekit-noscroll />
 	</AppShell>
