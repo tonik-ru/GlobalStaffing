@@ -1131,6 +1131,8 @@ Public Class Crypto
         Dim ret = Await ica.GetBlockInfo(blockNum, blockHash).ConfigureAwait(False)
         'If String.IsNullOrEmpty(ret.Network) Then
         ret.Network = network
+        ret.Chain = extData?.VariantId
+
         'End If
         Return ret
     End Function
