@@ -185,7 +185,7 @@
 						]}
 					/>
 					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
-					<Button text="Go to reports" kind="default" onClick={() => goto('/backoffice/reports')} />
+					<Button text="Go to reports" kind="default" size="xs" onClick={() => goto('/backoffice/reports')} />
 				</div>
 			{/if}
 		</div>

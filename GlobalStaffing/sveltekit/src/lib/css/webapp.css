@@ -14,10 +14,10 @@ body {
 }
 body {
 	opacity: 1 !important;
-	font-family: "Noto Sans", sans-serif !important;
-  	font-optical-sizing: auto;
-	  overflow: hidden !important;
-	  overscroll-behavior: none !important;
+	font-family: 'Noto Sans', sans-serif !important;
+	font-optical-sizing: auto;
+	overflow: hidden !important;
+	overscroll-behavior: none !important;
 }
 /* body:not(.allowScroll) {
 	overflow: hidden !important;
@@ -28,7 +28,6 @@ body > form {
 	overflow: visible !important;
 	min-height: 100vh;
 }
-
 
 ::selection {
 	background: rgb(87, 96, 197);
@@ -193,6 +192,7 @@ body.mounted {
 	--border-radius-large: 25px;
 
 	--content-padding: 1.5rem !important
+;
 }
 
 [data-theme='dark'] {
@@ -206,10 +206,8 @@ body.mounted {
 
 	--input-bg: #141417;
 	--loader-primary: #22222798;
-	--loader-secondary:rgba(40, 40, 45, 0.559);
+	--loader-secondary: rgba(40, 40, 45, 0.559);
 }
-
-
 
 .scrollbar-track {
 	background: transparent !important;
@@ -1306,7 +1304,7 @@ body .AlignCenter,
 }
 
 .pe-45 {
-	padding-right:2.2rem !important
+	padding-right: 2.2rem !important;
 }
 
 .m0 {
@@ -2364,12 +2362,13 @@ body .bg-none {
 	background-position: -19px -19px;
 }
 
-
-
-
-
 body .bg-blur {
 	background: rgba(255, 255, 255, 0.7) !important;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+body .bg-blur-gray {
+	background-color: rgba(248, 247, 251, 0.75) !important;
 	-webkit-backdrop-filter: blur(10px);
 	backdrop-filter: blur(10px);
 }
@@ -2383,12 +2382,24 @@ body .bg-blur-thin {
 	-webkit-backdrop-filter: blur(10px);
 	backdrop-filter: blur(10px);
 }
+
+body .bg-blur-nobg {
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
 [data-theme='dark'] body .bg-blur,
-[data-theme='dark'] body .bg-blur-light,
-[data-theme='dark'] body .bg-blur-thin {
+[data-theme='dark'] body .bg-blur-light {
 	background: rgba(23, 23, 24, 0.82) !important;
 }
 
+[data-theme='dark'] body .bg-blur-gray {
+	background-color: rgba(18, 18, 18, 0.703) !important;
+}
+
+[data-theme='dark'] body .bg-blur-thin {
+	background: rgba(9, 9, 10, 0.6) !important;
+}
 
 .bg-panels {
 	background: var(--bg-panels) !important;
@@ -2423,7 +2434,7 @@ body .bg-blur-thin {
 	cursor: pointer;
 }
 .c-h {
-	cursor:grab;
+	cursor: grab;
 }
 
 /* DARK MODE */

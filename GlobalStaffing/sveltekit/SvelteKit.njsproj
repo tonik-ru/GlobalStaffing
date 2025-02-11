@@ -171,7 +171,8 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28login%29\login\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28public%29\+layout.tsodl" />
+    <TypeScriptCompile Include="src\routes\%28public%29\404\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\clear\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
@@ -1945,7 +1946,7 @@
     <Content Include="src\routes\%28login%29\login\+page.svelte" />
     <Content Include="src\routes\%28login%29\register\+layout.svelte" />
     <Content Include="src\routes\%28login%29\register\+page.svelte" />
-    <Content Include="src\routes\%28public%29\+layout.svelte" />
+    <Content Include="src\routes\%28public%29\+layout.old" />
     <Content Include="src\routes\%28public%29\404\+page.svelte" />
     <Content Include="src\routes\%28public%29\clear\+layout.svelte" />
     <Content Include="src\routes\%28public%29\clear\+page.svelte" />

@@ -84,7 +84,7 @@
 			});
 		}
 
-		navigationInterface.set(new Navigation());
+		// navigationInterface.set(new Navigation());
 
 		if (isProduction && !location.hostname.includes('globaltest')) {
 			await sentryInit();
@@ -128,12 +128,6 @@
 		$route.page = config.navigation.to?.route?.id;
 		return p;
 	};
-
-	// $: if ($route.allowScroll) {
-	// 	BODY.classList.remove('noScroll');
-	// } else {
-	// 	BODY.classList.add('noScroll');
-	// }
 
 	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
 	// $DownloadMPCKeyInterface.open = true;
@@ -181,7 +175,7 @@
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />
-	
+
 	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
 		<slot data-sveltekit-noscroll />
 	</AppShell>

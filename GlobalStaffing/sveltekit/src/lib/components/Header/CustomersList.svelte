@@ -129,7 +129,14 @@
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
 					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)}>
-						<span class="d-flex flex-row gap-1 ai-c c-p" tabindex="0" role="button" on:keyup={handleKeyUp} on:click={() => gotoAdvanced('/settings/personal/user')}>
+						<span
+							class="d-flex flex-row gap-1 ai-c c-p text-truncate"
+							style="max-width:200px;"
+							tabindex="0"
+							role="button"
+							on:keyup={handleKeyUp}
+							on:click={() => gotoAdvanced('/settings/personal/user')}
+						>
 							{$accountInformation.firstName}
 							{#if $accountInformation.kycApproved}
 								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC approved" />
@@ -146,7 +153,7 @@
 						<Button icon="clipboard" size="xs" kind="default" clipboard={userClipboard} className={clipboard ? 'opacity-1' : 'opacity-0'} />
 					</span>
 					{#if $accountInformation.customerName}
-						<span class="db t-4 fs80 text-muted lh-1" style="padding-top:3px;">
+						<span class="db t-4 fs80 text-muted lh-1 text-truncate" style="max-width:200px; padding-top:3px;">
 							{$accountInformation.customerName}
 						</span>
 					{/if}
@@ -162,7 +169,7 @@
 					kind="white"
 					className="bbCSw_sc_i  "
 				/>
-				<Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
+				<!-- <Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " /> -->
 				<Button
 					data-tip="Logoff"
 					onClick={() => userLogoff({ auto: false, refresh: true, force: false })}

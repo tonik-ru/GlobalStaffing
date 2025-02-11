@@ -257,7 +257,7 @@
 										)}
 								/>
 							{:else if $TransactionDetailsInterface.transaction.name}
-								<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+								<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/addressbook')} />
 							{:else if $TransactionDetailsInterface.transaction.outgoing}
 								<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
 							{:else}

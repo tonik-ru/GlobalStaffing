@@ -117,8 +117,6 @@
 	}
 </script>
 
-
-
 <div id="bbAppShell" class="bbAppShell d-flex flex-column">
 	<div class="pull-spinner pull-to-refresh-ios__spinner">
 		<div class="pull-to-refresh-ios__blade" />
@@ -144,7 +142,7 @@
 				</div>
 				<!-- {/if} -->
 
-				<div class="bbAppShellNavHeader bg-blur d-flex ai-c" class:ps-2={navigationFull} class:jc-c={!navigationFull}>
+				<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={navigationFull} class:jc-c={!navigationFull}>
 					<div class="hamWrap d-flex ai-c jc-c" on:click={navToggle} on:keyup={navToggle} role="button" tabindex="0" style={sideWidth > 51 ? 'margin-left:1px' : ''}>
 						<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={32}>
 							<path
@@ -178,7 +176,12 @@
 					<Header />
 				</div>
 			{/if}
-			<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''}" class:z2={$route.modalComponent.fullscreenModals === 0} class:pwa_sa={$device.pwa_standalone}>
+			<div
+				id="bba"
+				class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''}"
+				class:z2={$route.modalComponent.fullscreenModals === 0}
+				class:pwa_sa={$device.pwa_standalone}
+			>
 				<slot data-sveltekit-noscroll />
 				<!-- <bba-content use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
 				</bba-content> -->
@@ -274,7 +277,11 @@
 		stroke-dasharray: 40 180;
 	}
 
-	.pull-spinner {position: fixed; z-index: 1000; top:6%;}
+	.pull-spinner {
+		position: fixed;
+		z-index: 1000;
+		top: 6%;
+	}
 
 	/* ==========================================================================
    DESKTOP ONLY
@@ -295,7 +302,7 @@
 			width: 100%;
 		}
 		#bbAppShellNav.navFull {
-			border-right: 1px solid var(--border-color);
+			/* border-right: 1px solid var(--border-color); */
 		}
 
 		.hamWrap {

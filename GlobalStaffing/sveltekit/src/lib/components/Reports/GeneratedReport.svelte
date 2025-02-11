@@ -44,7 +44,7 @@
 
 {#if isMounted}
 	{#if $ReportsInterface.generatedReports}
-		<div class=" d-flex jc-between ai-c gap-1 mt-3 bg-lightgrey p-3 b-r">
+		<div class=" d-flex jc-between ai-c gap-1 mt-4 pb-3">
 			{#if !passGenerateData && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType] && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}
 				<div>
 					<h6 class="mb-0 lh-1">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']} Report</h6>
@@ -55,6 +55,7 @@
 				<Dropdown
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
+					size="xs"
 					items={[
 						{ text: 'CSV', value: eFileTypes.CSV },
 						{ text: 'PDF', value: eFileTypes.PDF },
@@ -62,7 +63,7 @@
 						{ text: 'Excel', value: eFileTypes.EXCEL }
 					]}
 				/>
-				<Button text="Download" size="lg" kind="default" validate="bbReport" on:submit={() => core.download()} />
+				<Button text="Download" size="xs" kind="default" validate="bbReport" on:submit={() => core.download()} />
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}

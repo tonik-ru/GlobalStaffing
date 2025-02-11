@@ -271,8 +271,8 @@ export class Navigation {
 		visibility: true,
 		menus: [
 			{ title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true },
-			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: true },
-			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: true },
+			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
+			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
 			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: this.permissions.tester }
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
@@ -281,18 +281,18 @@ export class Navigation {
 	};
 
 	generalMenus = {
-		active: true,
+		active: false,
 		_groupactive: false,
 		visibility: true,
 		menus: [
-			{ title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: true },
-			{ title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: true },
-			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: true }
+			{ title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: this.permissions.activity },
+			{ title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: this.permissions.payment },
+			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: this.permissions.recipients }
 		] as UI.tabs[]
 	};
 
 	settingsMenus = {
-		active: true,
+		active: false,
 		_groupactive: false,
 		visibility: true,
 		menus: [
@@ -300,7 +300,7 @@ export class Navigation {
 			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield' },
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
-			{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station' },
+			{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station', visibility: this.permissions.accounts },
 			{
 				title: 'Billing Information',
 				route: '/settings/billing',
@@ -345,7 +345,7 @@ export class Navigation {
 	};
 
 	backofficeMenus = {
-		active: true,
+		active: false,
 		_groupactive: false,
 		visibility: this.permissions.backoffice,
 		menus: [
@@ -357,7 +357,7 @@ export class Navigation {
 				visibility: this.permissions.reports
 			},
 			{
-				title: 'Assets',
+				title: 'Assets Dashboard',
 				route: '/backoffice/mining',
 				routeName: 'mining',
 				icon: 'outline/cpu',
@@ -370,7 +370,7 @@ export class Navigation {
 				icon: 'outline/click',
 				visibility: this.permissions.backoffice_mining
 			},
-			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.backoffice_mining },
+			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.tester },
 			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance },
 			{
 				title: 'New Customer',

@@ -14,6 +14,7 @@
 	import { MPCKeyValidation } from './services';
 	import { importKey } from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import { RecurringModals } from '../modals/recurringModals';
+	import { themeData } from '$lib/services/utilities/stores';
 
 	export let open = false;
 
@@ -137,7 +138,7 @@
 							{/if}
 						</h3>
 
-						<div class="d-flex w100 flex-column gap-2 AlignCenter br-100 p-2 w70" style="background-color:rgb(255 255 255 / 70%); zoom:0.85;">
+						<div class="d-flex w100 flex-column gap-2 AlignCenter br-100 p-2 w70 bg-blur-thin" style=" zoom:0.85;">
 							<StepsBar
 								className="mt-4"
 								steps={[
@@ -164,7 +165,7 @@
 									>
 									<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 								</div>
-								<div class="d-flex w100 flex-column gap-2 mt-2 mt-mb-3 bg-blur-light b-r z3 p-4">
+								<div class="d-flex w100 flex-column gap-2 mt-2 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-4">
 									<span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
 										<span class="d-flex gap-1 ai-c mmb-2 fs90">
 											<Tip
@@ -187,9 +188,16 @@
 									<div class="d-flex flex-column flex-md-row flex-column-reverse gap-3 bt-1 pt-3">
 										<div class="flex-1 d-flex flex-column gap-1">
 											<span class="t-6 fs90 db mb-2 text-center text-md-start">Ways to store your key</span>
-											<Button text="Copy to Clipboard" iconAlign="left" className="" clipboard={$DownloadMPCKeyInterface.keyString} kind="primary wire" icon="clipboard" />
+											<Button
+												text="Copy to Clipboard"
+												iconAlign="left"
+												className=""
+												clipboard={$DownloadMPCKeyInterface.keyString}
+												kind="primary wire {$themeData.darkMode ? 'light' : ''}"
+												icon="clipboard"
+											/>
 											<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
-											<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire" onClick={handleDownload} />
+											<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire {$themeData.darkMode ? 'light' : ''}" onClick={handleDownload} />
 											<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
 											<SectionReveal text="Show Private Key" textOnShow="Hide Private Key" className="mt-2">
 												<div class="flex-1 d-flex flex-column gap-1">

@@ -101,7 +101,7 @@
 				<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
 					<SvgIcon icon="user-full" size={12} className="text-muted" />
 				</span>
-				<span class="db w100 t-8 bbCSw_fn flex-1">
+				<span class="db w100 t-8 bbCSw_fn flex-1 text-truncate" style="max-width:150px;">
 					{$accountInformation.firstName}
 					{#if $accountInformation.customerName}
 						<span class="db clear w100 t-4 fs80">{$accountInformation.customerName}</span>
@@ -112,6 +112,7 @@
 				<SvgIcon className="bbCSw_ar" icon="arrow-down" size={10} />
 			</div>
 		{/if}
+
 		{#if showSubMenu}
 			<div
 				use:subMenuEnter
@@ -143,7 +144,7 @@
 	.bbCSw {
 		min-width: 190px;
 		cursor: pointer;
-		height: 100%;
+		min-height: 100%;
 	}
 	.bbCSw_fn {
 		font-size: 14px;
