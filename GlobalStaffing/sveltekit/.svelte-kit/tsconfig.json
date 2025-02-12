@@ -1,6 +1,24 @@
 {
 	"compilerOptions": {
 		"paths": {
+			"$components": [
+				"../src/lib/components"
+			],
+			"$components/*": [
+				"../src/lib/components/*"
+			],
+			"$services": [
+				"../src/lib/services"
+			],
+			"$services/*": [
+				"../src/lib/services/*"
+			],
+			"$elements": [
+				"../src/lib/components/elements"
+			],
+			"$elements/*": [
+				"../src/lib/components/elements/*"
+			],
 			"$lib": [
 				"../src/lib"
 			],

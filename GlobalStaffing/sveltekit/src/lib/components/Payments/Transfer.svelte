@@ -18,11 +18,11 @@
 	let isMounted = false;
 
 	onMount(() => {
-		if (startingSourceID) {
+		if (startingSourceID && $PaymentsInterface.transactionInput.fromAccountID <= 0) {
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
 			startingSourceID = 0;
 		}
-		if (startingDestinationID) {
+		if (startingDestinationID && $PaymentsInterface.transactionInput.toAccountID <= 0) {
 			$PaymentsInterface.transactionInput.toAccountID = startingDestinationID;
 			startingDestinationID = 0;
 		}

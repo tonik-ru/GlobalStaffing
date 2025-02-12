@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvgIcon } from '$lib/services/elements';
+	import SvgIcon from '$elements/SvgIcon.svelte'
 
 	export let type: number;
 	export let className: string = '';

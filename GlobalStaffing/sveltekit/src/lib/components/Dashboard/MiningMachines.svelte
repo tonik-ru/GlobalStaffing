@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon, Label, Button } from '$lib/services/elements';
+	import SvgIcon from '$elements/SvgIcon.svelte';
+	import Button from '$elements/Button.svelte';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { FormatString } from '$lib/services/utilities/format';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';

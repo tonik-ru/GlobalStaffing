@@ -611,6 +611,7 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
+						debugger
 						await this.wizardLoading(true, true);
 						const availableExchangeProvidersInput = {
 							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
@@ -2666,7 +2667,7 @@ export class Payments {
 
 		AvailableExchangeProvidersInput.direction = _PaymentsInterface.transactionInput.direction;
 
-		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 3 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();

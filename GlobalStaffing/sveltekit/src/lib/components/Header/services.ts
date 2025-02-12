@@ -13,6 +13,7 @@ import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceRe
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
+import { isProduction } from '$lib/services/utilities/general';
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -273,7 +274,7 @@ export class Navigation {
 			{ title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true },
 			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
-			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: this.permissions.tester }
+			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: !isProduction }
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},

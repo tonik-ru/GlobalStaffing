@@ -5,7 +5,9 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { escrow, gasInfo } from '$lib/services/utilities/stores';
 	import { Lineloader } from '$lib/services/loaders';
-	import { ModalHandler, Tip, Button } from '$lib/services/elements';
+	import ModalHandler from '$components/modals/ModalHandler.svelte';
+	import Tip from '$elements/Tip.svelte';
+	import Button from '$elements/Button.svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { runA11yKeyup } from '$lib/services/utilities/general';

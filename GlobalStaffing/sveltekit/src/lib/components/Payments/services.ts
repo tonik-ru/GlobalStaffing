@@ -442,7 +442,6 @@ export class Payments {
 		_PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].title;
 
 		const paymentMethods = new PaymentMethods();
-
 		if (keepSources) {
 			// will keep source and desctination wallets selected, but only if the same wizard type, on switch it will force clear
 			paymentMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
