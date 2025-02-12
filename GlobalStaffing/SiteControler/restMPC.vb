@@ -41,6 +41,7 @@ Public Class RestMPC
         Else
             r.SessionUuid = sr.SessionUuid
             r.MessageToSign = sr.MessageToSign
+            r.MessagesToSign = sr.MessagesToSign
             r.TxDetails = sr.Details
             r.IsTxDetailsReady = True
         End If
@@ -217,6 +218,7 @@ Public Class RestMPC
         sr.ClientFinishedSigning = True
         sr.ExtSignature = req.ExtSignature
         sr.ErrorMessage = req.ErrorMessage
+        sr.ExtSignatures = req.ExtSignatures
         mrs.RegisterTxSigningRequest(sr)
         Return OK(request)
     End Function
@@ -362,16 +364,16 @@ Public Class RestMPC
         End Try
     End Function
 
-    Private Shared Async Function WaitForWallet(sessionUuid As String) As Task
-        Dim client = New BlockchainAccess.Signer.SignerService()
-        Dim r = Await client.GetCreatedWallet(sessionUuid)
+    'Private Shared Async Function WaitForWallet(sessionUuid As String) As Task
+    '    Dim client = New BlockchainAccess.Signer.SignerService()
+    '    Dim r = Await client.GetCreatedWallet(sessionUuid)
 
-        Dim key = Await Common.SaveVaultStringAsync(r.privateKey).ConfigureAwait(False)
+    '    Dim key = Await Common.SaveVaultStringAsync(r.privateKey).ConfigureAwait(False)
 
 
-        System.IO.File.WriteAllLines($"c:\sce\mpckeys\{sessionUuid}", New String() {key.EncodedKey, r.privateKey})
-        Debug.WriteLine(r.privateKey)
-    End Function
+    '    System.IO.File.WriteAllLines($"c:\sce\mpckeys\{sessionUuid}", New String() {key.EncodedKey, r.privateKey})
+    '    Debug.WriteLine(r.privateKey)
+    'End Function
 
 
     Public Shared Function Signup(request As HttpRequestMessage, req As PartySignupRequestDto) As HttpResponseMessage

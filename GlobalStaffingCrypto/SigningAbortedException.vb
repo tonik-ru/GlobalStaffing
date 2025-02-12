@@ -21,4 +21,9 @@ Public Class SigningAbortedException
     Protected Sub New(info As SerializationInfo, context As StreamingContext)
         MyBase.New(info, context)
     End Sub
+
+    Public Sub New(data As MpcSignatureData, message As String)
+        MyBase.New(message)
+        SignData = data
+    End Sub
 End Class

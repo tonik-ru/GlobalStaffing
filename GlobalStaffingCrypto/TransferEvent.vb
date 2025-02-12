@@ -106,11 +106,13 @@ Public Class MpcSignatureData
     Public Property TransactionId As Integer
     Public Property SessionUuid As String
     Public Property MessageToSign As String
+    Public Property MessagesToSign As List(Of String)
     Public Property Details As String
     Public Property ClientStartedSigning As Boolean
     Public Property ServerStartedSigning As Boolean
     Public Property ClientFinishedSigning As Boolean
     Public Property ExtSignature As String
+    Public Property ExtSignatures As List(Of String)
     Public Property ErrorMessage As String
     Public Property FromAddress As String
     Public Property CreateDate As DateTime

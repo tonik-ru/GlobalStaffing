@@ -911,6 +911,20 @@
         },
         "additionalProperties": false
       },
+      "SignatureResult": {
+        "type": "object",
+        "properties": {
+          "signature": {
+            "type": "string",
+            "nullable": true
+          },
+          "rawSignature": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "SignMessageRequestDto": {
         "type": "object",
         "properties": {
@@ -931,6 +945,13 @@
           "secretKey": {
             "type": "string",
             "nullable": true
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -947,6 +968,17 @@
             "nullable": true
           },
           "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureResult"
+            },
+            "nullable": true
+          },
+          "publicKey": {
             "type": "string",
             "nullable": true
           }

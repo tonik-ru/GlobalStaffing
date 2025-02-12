@@ -198,7 +198,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req1 = New CreateUnsignedTransactionsRequest With
                     {
                         .Address = toAddress,
-                        .amount = CULng(amount),
+                        .Amount = CULng(amount),
                         .Password = privateKey
                     }
                 req1.From.Add(fromAddress)
@@ -212,7 +212,7 @@ Namespace BlockchainAccess.Kaspa
                         req1a = New CreateUnsignedTransactionsRequest With
                         {
                             .Address = toAddress,
-                            .amount = CULng(amount),
+                            .Amount = CULng(amount),
                             .Password = privateKey,
                             .IsSendAll = True
                         }
@@ -227,7 +227,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req2 = New SignRequest With {.Password = privateKey}
                 req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
                 Dim rawTx = Await client.Client.SignAsync(req2)
-                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.rawTx = rawTx.SignedTransactions.First().ToBase64(), .amount = amount, .SignStatus = eSignTransactionStatus.FullSigned}
+                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64(), .Amount = amount, .SignStatus = eSignTransactionStatus.FullSigned}
             End Using
         End Function
 
@@ -453,7 +453,7 @@ Namespace BlockchainAccess.Kaspa
             Return New TransactionInfo With {
                 .Date = #1/1/1970#.AddMilliseconds(tx.Block_time).ToLocalTime(),
                 .IsIncoming = isIncome,
-                .amount = amount
+                .Amount = amount
             }
         End Function
 
@@ -507,7 +507,7 @@ Namespace BlockchainAccess.Kaspa
                 {
                     New WalletCoinDetails() With {
                         .Balance = Await GetBalanceAsync(walletAddress, coin),
-                        .coin = coin,
+                        .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),

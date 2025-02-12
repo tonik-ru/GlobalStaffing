@@ -7,11 +7,11 @@
             Await client.StartCreateWalletAsync(New SignerApi.CreateWalletRequestDto With {.BlockchainType = bcType, .ShareCount = shareCount, .Threshold = threshold, .WalletType = SignerApi.WalletType.MPC, .CreateBackupKey = enableRecovery, .Uuid = sessionUuid}).ConfigureAwait(False)
         End Function
 
-        Public Async Function GetCreatedWallet(sessionUuid As String) As Task(Of NewWallet)
+        Public Async Function GetCreatedWallet(sessionUuid As String, network As String) As Task(Of NewWallet)
             Dim client = ApiClientFactory.GetSignerApiClient()
             Dim r = Await client.GetCreatedWalletAsync(New SignerApi.GetCreatedWalletRequestDto With {.SessionUuid = sessionUuid}).ConfigureAwait(False)
-            Dim w = New NewWallet With {.address = r.Address,
-                .network = r.BlockchainType.ToString(),
+            Dim w = New NewWallet With {.address = Crypto.GetWalletAddress(r.SecretKey, New CryptoCoin With {.Network = network}),
+                .network = network,
                 .privateKey = r.SecretKey
                 }
             Return w
@@ -32,9 +32,9 @@
         'End Function
 
         Public Shared Function ConvertNetworkToBlockchain(network As String) As SignerApi.BlockchainType
-            Dim bcType = SignerApi.BlockchainType.Bitcoin
-            If network = "BTC" Then
-                bcType = SignerApi.BlockchainType.Binance
+            Dim bcType = SignerApi.BlockchainType.Ethereum
+            If Crypto.IsBitcoinLikeNetwork(network) Then
+                bcType = SignerApi.BlockchainType.Bitcoin
             ElseIf network = "ETH" Then
                 bcType = SignerApi.BlockchainType.Ethereum
             Else

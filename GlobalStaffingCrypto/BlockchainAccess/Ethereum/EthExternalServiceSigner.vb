@@ -68,7 +68,12 @@ Namespace BlockchainAccess.Ethereum
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
             If _mpcSd Is Nothing Then
-                _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId.Value, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes), .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
+                _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId.Value,
+                    .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes),
+                    .SessionUuid = Guid.NewGuid().ToString(),
+                    .CreateDate = DateTime.Now,
+                    .MessagesToSign = New List(Of String) From {Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}
+                    }
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})
                 Throw New NotSignedYetException(_mpcSd)
@@ -104,11 +109,25 @@ Namespace BlockchainAccess.Ethereum
                 Throw New NotSignedYetException("Waiting for server to sign transaction")
             End If
 
-            If sm.Signature Is Nothing OrElse sm.RawSignature <> _mpcSd.ExtSignature Then
-                Throw New SigningAbortedException(_mpcSd, sm) '"Something went wrong! Signature from server is empty"
+            'ExtSignature is for backward compatibility only. now we use ExtSignatures
+            'same for sm: use .Results
+            Dim extSignature = _mpcSd.ExtSignature
+            If _mpcSd.ExtSignatures IsNot Nothing Then
+                extSignature = _mpcSd.ExtSignatures(0)
             End If
 
-            Dim sig = ECDSASignature.FromDER(Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.HexToByteArray(sm.Signature))
+            Dim smRawSignature = sm.RawSignature
+            Dim smSignature = sm.Signature
+            If sm.Results IsNot Nothing Then
+                smRawSignature = sm.Results(0).RawSignature
+                smSignature = sm.Results(0).Signature
+            End If
+
+            If smSignature Is Nothing OrElse smRawSignature <> extSignature Then
+                Throw New SigningAbortedException(_mpcSd, sm) '"Something went wrong! Signature from server is empty or incorrect"
+            End If
+
+            Dim sig = ECDSASignature.FromDER(Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.HexToByteArray(smSignature))
             Return sig
         End Function
     End Class

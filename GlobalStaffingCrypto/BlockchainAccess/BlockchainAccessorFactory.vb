@@ -58,7 +58,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = CStr(reader.GetValue("BtcSelectFeeRate", GetType(String)))
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New BitcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New BitcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetLitecoinAccessor() As BitcoinAccessor
@@ -71,7 +72,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = CStr(reader.GetValue("LtcSelectFeeRate", GetType(String)))
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New LitecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New LitecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetZillliqaAccessor() As ZilliqaAccessor
@@ -94,7 +96,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("DogeSelectFeeRate", "")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Dogecoin.DogecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Dogecoin.DogecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetBelAccessor() As Bells.BellsAccessor
@@ -107,7 +110,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("BelSelectFeeRate", "fast")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Bells.BellsAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Bells.BellsAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetLkyAccessor() As Luckycoin.LuckyAccessor
@@ -120,7 +124,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("LkySelectFeeRate", "fast")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetJkcAccessor() As Junkcoin.JunkcoinAccessor
@@ -133,7 +138,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("JkcSelectFeeRate", "fast")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Junkcoin.JunkcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Junkcoin.JunkcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetPepAccessor() As Pepcoin.PepcoinAccessor
@@ -146,7 +152,8 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("PepSelectFeeRate", "fast")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Pepcoin.PepcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Pepcoin.PepcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
         End Function
 
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
@@ -158,7 +165,7 @@ Namespace BlockchainAccess
             Dim nodeUrl = reader.GetValue("KaspaUrl", "http://66.216.18.211:16210")
             'Dim restUrl = reader.GetValue("KaspaRestUrl", "https://api.kaspa.org/")
             Dim restUrl = reader.GetValue("KaspaRestUrl", "http://66.216.18.211:3200")
-            Dim walletUrl = reader.GetValue("KaspaWalletUrl", "66.216.18.211:8182")
+            Dim walletUrl = reader.GetValue("KaspaWalletUrl", "172.20.250.153:8082")
             Return New KaspaAccessor(nodeUrl, restUrl, walletUrl)
         End Function
 

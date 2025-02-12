@@ -15,6 +15,9 @@ Imports Newtonsoft.Json.Linq
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
 Imports GlobalStaffingCrypto.EthDTO
 Imports NBitcoin.Altcoins.HashX11
+Imports Nethereum.Hex.HexConvertors.Extensions
+Imports GlobalStaffingCrypto.Models
+Imports GlobalStaffingCrypto.BlockchainAccess.Signer
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
@@ -38,8 +41,8 @@ Namespace BlockchainAccess.Bitcoin
         'Protected _network As Network = NBitcoin.Network.Main
         Protected Network As Network = NBitcoin.Network.Main
         Protected _bitcoreClient As BitcoreApiClient
-
-        Public Sub New(nodeUrl As String, rpcUrl As String, rpcUsername As String, rpcPassword As String, bitcoreUrl As String, bitcoreClient As BitcoreApiClient, defaultFeeRate As String)
+        Protected _signerClient As SignerApi.SignerApiClient
+        Public Sub New(nodeUrl As String, rpcUrl As String, rpcUsername As String, rpcPassword As String, bitcoreUrl As String, bitcoreClient As BitcoreApiClient, defaultFeeRate As String, signerClient As SignerApi.SignerApiClient)
             _nodeUrl = nodeUrl
             _rpcUrl = rpcUrl
             _rpcUsername = rpcUsername
@@ -47,6 +50,7 @@ Namespace BlockchainAccess.Bitcoin
             _insightUrl = bitcoreUrl
             _defaultFeeRate = defaultFeeRate
             _bitcoreClient = bitcoreClient
+            _signerClient = signerClient
 
             _nativeCoin = New CryptoCoin With {.CoinCode = "BTC", .Decimals = 8, .Network = "BTC"}
             Init()
@@ -126,11 +130,12 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
-            Dim key As New BitcoinSecret(privateKey, Network)
+            'Dim key As New BitcoinSecret(privateKey, Network)
+            Dim fromAddress = GetWalletAddress(privateKey)
             If String.IsNullOrEmpty(toAddress) Then
-                toAddress = "12bYRwRsJXAuQU6kJoWBBUG8BErtrJfM5X" 'got random address from explorer just for calculation
+                toAddress = fromAddress
             End If
-            Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
+            Dim Coins = (Await GetUtxoList(fromAddress, amount, feeRate).ConfigureAwait(False)).ToList
             Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
             If AvailableAmount < amount Then
                 Return Nothing
@@ -139,8 +144,8 @@ Namespace BlockchainAccess.Bitcoin
             Dim t As Transaction = Nothing
             Dim missing As NBitcoin.Money = Nothing
             Try
-                t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(amount, MoneyUnit.Satoshi)) _
-                    .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
+                t = builder.AddCoins(Coins).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
+                    .SetChange(BitcoinAddress.Create(fromAddress, Network)).SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
                     .BuildTransaction(True)
             Catch ex As NBitcoin.NotEnoughFundsException
                 missing = CType(ex.Missing, Money)
@@ -161,8 +166,13 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function PrepareSend2Async(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing, Optional fee As HexBigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
-            Dim key As New BitcoinSecret(privateKey, Network)
-            Dim listCoins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, 0, feeRate, True).ConfigureAwait(False)).ToList
+            Dim key() = New ISecret() {}
+            'do not add mpc key
+            If Not String.IsNullOrEmpty(privateKey) AndAlso privateKey.Length < 512 Then
+                key = {New BitcoinSecret(privateKey, Network)}
+            End If
+            'Dim key As New BitcoinSecret(privateKey, Network)
+            Dim listCoins = (Await GetUtxoList(fromAddress, 0, feeRate, True).ConfigureAwait(False)).ToList
             'Dim tempAmount As Decimal = amount
             'If fee IsNot Nothing Then
             '    tempAmount += CDec(fee.Value * 2)
@@ -201,7 +211,7 @@ Namespace BlockchainAccess.Bitcoin
                 '    End If
                 'Else
                 builder.Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
-                        .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+                        .SetChange(BitcoinAddress.Create(fromAddress, Network))
 
                 Dim enoughFunds As Boolean
                 While (Coins.Count > 0)
@@ -247,8 +257,9 @@ Namespace BlockchainAccess.Bitcoin
             Catch ex As Exception
                 Throw New Exception("Error while building transaction", ex)
             End Try
-            builder.SignTransactionInPlace(t)
-            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = eSignTransactionStatus.FullSigned}
+
+            Dim te = New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = If(key.Any(), eSignTransactionStatus.FullSigned, eSignTransactionStatus.NotSigned)}
+            Return te
         End Function
         Public Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
             Return SendTransaction(Nothing, TE)
@@ -614,8 +625,14 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Function GetWalletAddress(pk As String) As String
-            Dim key As New BitcoinSecret(pk, Network)
-            Return key.GetAddress(ScriptPubKeyType.Legacy).ToString()
+            If pk.Length > 2000 Then
+                Dim mpcKey = Models.ObjectMapper.RestoreFromString(Of MpcKeyDataDto)(pk)
+                Dim pubKey = New PubKey(mpcKey.PublicKey)
+                Return pubKey.GetAddress(ScriptPubKeyType.Legacy, Network).ToString()
+            Else
+                Dim key As New BitcoinSecret(pk, Network)
+                Return key.GetAddress(ScriptPubKeyType.Legacy).ToString()
+            End If
         End Function
 
         Public Function GetWalletAddress(pk As String, coin As CryptoCoin) As Task(Of String) Implements IBlockchainAccess.GetWalletAddress
@@ -1007,7 +1024,7 @@ Namespace BlockchainAccess.Bitcoin
                     .BlockDate = T.blockTime.ToLocalTime(),
                     .BlockNumber = T.blockHeight,
                     .Coin = _nativeCoin,
-                    .From = fromAddress,
+                    .from = fromAddress,
                     .[To] = x.address,
                     .TxID = T.txid
                              }))
@@ -1057,7 +1074,7 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
-            Throw New NotImplementedException()
+            Return SignTransactionWithService(privateKey, te)
         End Function
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
@@ -1098,6 +1115,119 @@ Namespace BlockchainAccess.Bitcoin
             ret.BlockHash = blk.GetHash().ToString()
             ret.BlockNum = blockNum
             Return ret
+        End Function
+
+        Private Async Function GetMessagesToSign(te As TransferEvent) As Task(Of List(Of String))
+            Dim builder = CreateTransactionBuilder()
+            Dim tmpTx = Transaction.Parse(te.RawTx, Network)
+            Dim listCoins = (Await GetUtxoList(te.From, 0, "", True).ConfigureAwait(False)).ToList()
+
+            Dim signReq = New SignerApi.SignMessageRequestDto()
+            Dim messagesToSign = New List(Of String)()
+
+            For Each c1 In tmpTx.Inputs
+                Dim coin = listCoins.FirstOrDefault(Function(x) x.Outpoint = c1.PrevOut)
+                If coin Is Nothing Then Throw New ApplicationException($"Utxo not found. {c1.PrevOut}")
+
+                Dim indexedIn = tmpTx.Inputs.FindIndexedInput(c1.PrevOut)
+                If indexedIn Is Nothing Then Continue For
+                Dim signHash = indexedIn.GetSignatureHash(coin, SigHash.All)
+                messagesToSign.Add(signHash.ToBytes(True).ToHex())
+            Next
+            Return messagesToSign
+        End Function
+
+        Private Async Function FinalizeSignature(te As TransferEvent, sm As SignerApi.SignMessageResponseDto) As Task
+            Dim pubKey = New PubKey(sm.PublicKey.HexToByteArray())
+
+            Dim builder = CreateTransactionBuilder()
+            Dim tmpTx = Transaction.Parse(te.RawTx, Network)
+
+            Dim listCoins = (Await GetAllUtxo(te.From).ConfigureAwait(False)).Select(Function(x) CreateCoinFromBitcoreUtxo(x)).ToList()
+
+            For Each c1 In tmpTx.Inputs
+                Dim coin = listCoins.FirstOrDefault(Function(x) x.Outpoint = c1.PrevOut)
+                If coin Is Nothing Then Throw New ApplicationException($"Utxo not found. {c1.PrevOut}")
+
+                Dim indexedIn = tmpTx.Inputs.FindIndexedInput(c1.PrevOut)
+                If indexedIn Is Nothing Then Continue For
+                Dim signHash = indexedIn.GetSignatureHash(coin, SigHash.All)
+
+                Dim idx2 = te.MpcSignatureData.MessagesToSign.IndexOf(signHash.ToBytes(True).ToHex())
+                Dim tb1 = sm.Results(idx2).Signature.HexToByteArray()
+                Dim txSig = New TransactionSignature(tb1, SigHash.All)
+                builder.AddKnownSignature(pubKey, txSig, coin.Outpoint)
+                builder.AddCoin(coin)
+            Next
+
+            builder.SignTransactionInPlace(tmpTx)
+            Dim r1 = builder.Verify(tmpTx)
+
+            te.SignStatus = eSignTransactionStatus.FullSigned
+            te.RawTx = tmpTx.ToHex()
+        End Function
+
+        Protected Async Function SignTransactionWithService(privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
+            Dim mpcSd = te.MpcSignatureData
+
+            If mpcSd Is Nothing Then
+                Dim msgs = Await GetMessagesToSign(te)
+                Dim uuid = Guid.NewGuid().ToString()
+                uuid = uuid.Substring(0, uuid.Length - 2) & "00"
+                mpcSd = New MpcSignatureData With {.TransactionId = te.TransactionId.Value, .MessagesToSign = msgs, .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
+                Dim normAmount = te.Amount / CDec(Math.Pow(10, te.Coin.Decimals))
+                mpcSd.Details = ObjectMapper.Stringify(New With {.From = te.From, .To = te.To, .Amount = normAmount, .Coin = te.Coin.CoinCode, .RawTx = te.RawTx})
+                Throw New NotSignedYetException(mpcSd)
+            End If
+
+            If mpcSd.CreateDate.AddMinutes(5) < DateTime.Now Then
+                Throw New SigningAbortedException()
+            End If
+
+            If Not mpcSd.ClientStartedSigning Then
+                Throw New NotSignedYetException("Awaiting client to start signing")
+            End If
+
+            If Not mpcSd.ServerStartedSigning Then
+                Await _signerClient.StartSignMessageAsync(New SignerApi.SignMessageRequestDto With {
+                                                          .BlockchainType = SignerApi.BlockchainType.Ethereum,
+                                                          .SecretKey = privateKey,
+                                                          .WalletType = SignerApi.WalletType.MPC,
+                                                          .Messages = mpcSd.MessagesToSign,
+                                                          .Uuid = mpcSd.SessionUuid}).ConfigureAwait(False)
+
+                mpcSd.ServerStartedSigning = True
+                Throw New NotSignedYetException(mpcSd)
+            End If
+
+            If Not mpcSd.ClientFinishedSigning Then
+                Throw New NotSignedYetException("Waiting for all parties to sign transaction")
+            End If
+
+            Dim sm = Await _signerClient.GetSignedMessageAsync(New SignerApi.GetSignedMessageRequestDto With {.SessionUuid = mpcSd.SessionUuid}).ConfigureAwait(False)
+            If sm Is Nothing Then
+                Throw New NotSignedYetException("Waiting for server to sign transaction")
+            End If
+
+            If Not String.IsNullOrWhiteSpace(sm.Error) Then
+                Throw New SigningAbortedException(mpcSd, sm.Error)
+            End If
+
+            If mpcSd.MessagesToSign.Count <> sm.Results.Count Then
+                Throw New SigningAbortedException(mpcSd, "Signer returned incorrect number of signatures")
+            End If
+            If mpcSd.MessagesToSign.Count <> mpcSd.ExtSignatures.Count Then
+                Throw New SigningAbortedException(mpcSd, "Client returned incorrect number of signatures")
+            End If
+
+            For i = 0 To mpcSd.MessagesToSign.Count - 1
+                If sm.Results(i) Is Nothing OrElse sm.Results(i).RawSignature <> mpcSd.ExtSignatures(i) Then
+                    Throw New SigningAbortedException(mpcSd, sm)
+                End If
+            Next
+
+            Await FinalizeSignature(te, sm)
+            Return te
         End Function
     End Class
 End Namespace
