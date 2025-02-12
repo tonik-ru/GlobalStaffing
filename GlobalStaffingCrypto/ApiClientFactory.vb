@@ -72,7 +72,7 @@ Public Class ApiClientFactory
 
     Public Shared Function GetSignerApiClient() As SignerApi.SignerApiClient
         Dim reader = New System.Configuration.AppSettingsReader()
-        Dim url = reader.GetValue("SignerServiceUrl", "https://127.0.0.1:7091")
+        Dim url = reader.GetValue("SignerServiceUrl", "https://66.216.18.211:7090")
 
         Dim client = New SignerApi.SignerApiClient(url, New Net.Http.HttpClient())
         Return client
