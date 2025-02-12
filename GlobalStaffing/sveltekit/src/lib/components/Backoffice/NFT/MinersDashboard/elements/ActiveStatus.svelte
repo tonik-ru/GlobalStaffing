@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Status } from '$lib/services/elements';
+	import Status from '$lib/components/elements/Status.svelte';
 	export let item: iAccountNFTAsset;
 	export let header: Partial<Workers.GetTableColumnsWorkers>;
 	export let className: string = '';

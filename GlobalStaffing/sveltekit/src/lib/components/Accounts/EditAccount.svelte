@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { eWalletType } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
-	import { Button, ToggleButton, Context, Grid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
+	import Button from '$lib/components/elements/Button.svelte';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Link from '$lib/components/elements/Link.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+	
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts, getApps, AccountsManagePageInterface, getForwardToAccounts } from './services';
 	import { device } from '$lib/services/utilities/general';

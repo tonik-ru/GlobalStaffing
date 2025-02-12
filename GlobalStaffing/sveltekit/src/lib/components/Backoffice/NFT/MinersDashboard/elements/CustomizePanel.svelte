@@ -3,14 +3,12 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
 	import { CustomizeGridInterface, CustomizeGrid, AssetDetails, AssetsManagementInterface, type AssetsManagementInterfaceMethods } from '../services';
-	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion, Status, ToggleSwitch } from '$lib/services/elements';
-	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
-	import { FormatString } from '$lib/services/utilities/format';
+
+	import Button from '$lib/components/elements/Button.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+	
 	import { createEventDispatcher } from 'svelte';
-	import { accountInformation } from '$lib/services/utilities/stores';
-	import Dropdown from '$lib/components/elements/Dropdown.svelte';
-	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
-	import ActiveStatus from './ActiveStatus.svelte';
 	import { fly, crossfade } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 

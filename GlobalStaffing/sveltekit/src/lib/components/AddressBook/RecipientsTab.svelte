@@ -1,6 +1,12 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler, Label, Modal } from '$lib/services/elements';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import Row from '$lib/components/elements/Row.svelte';
+	import RowGroup from '$lib/components/elements/RowGroup.svelte';
+	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { AddressBook, AddressBookInterface, ProfileInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';

@@ -1,6 +1,11 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Modal, Input, Dropdown, Button, Label, ToggleButton } from '$lib/services/elements';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { Validate } from '$lib/services/utilities/validate';
 	import { Customers, AddressBookInterface } from './services';

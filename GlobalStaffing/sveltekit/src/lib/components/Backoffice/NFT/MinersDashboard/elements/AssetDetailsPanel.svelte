@@ -1,10 +1,19 @@
 <script lang="ts">
 	import { onMount, onDestroy, tick } from 'svelte';
+
+	import Tabs from '$lib/components/elements/Tabs.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Charts from '$lib/components/elements/Charts.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Accordion from '$lib/components/elements/Accordion.svelte';
+
 	import { permissions } from '$lib/services/utilities/permissions';
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
 	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods, CustomizeGrid } from '../services';
-	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion, Status } from '$lib/services/elements';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { createEventDispatcher } from 'svelte';

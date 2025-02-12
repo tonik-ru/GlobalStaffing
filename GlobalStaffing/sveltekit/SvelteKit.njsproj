@@ -1910,6 +1910,7 @@
     <Content Include="src\routes\%28dashboard%29\helpdesk\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\Payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\amount\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\destination\+page.svelte" />

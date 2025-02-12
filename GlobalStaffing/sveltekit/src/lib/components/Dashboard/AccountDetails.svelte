@@ -1,39 +1,36 @@
 <script lang="ts">
 	import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
 	import PageEmpty from '../modals/PageEmpty.svelte';
-	import {
-		SvgIcon,
-		Label,
-		Button,
-		WalletAddress,
-		Device,
-		Image,
-		Grid,
-		Dropdown,
-		ToggleButton,
-		Charts,
-		ChartsMinimal,
-		Link,
-		ModalHandler,
-		ImageGallery,
-		HoverMenu,
-		InView,
-		Context,
-		Currency,
-		Search
-	} from '$lib/services/elements';
-	import { device, assets, isProduction } from '$lib/services/utilities/general';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+
+	import Button from '$lib/components/elements/Button.svelte';
+	import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Charts from '$lib/components/elements/Charts.svelte';
+	import ChartsMinimal from '$lib/components/elements/ChartsMinimal.svelte';
+	import Link from '$lib/components/elements/Link.svelte';
+	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ImageGallery from '$lib/components/elements/ImageGallery.svelte';
+	import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
+	import InView from '$lib/components/elements/InView.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Currency from '$lib/components/elements/Currency.svelte';
+	import Search from '$lib/components/elements/Search.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	
+	import { device, assets } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import QrDeposit from '../Desposit/QRDeposit.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
+	import { Accounts, Transactions, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { accountsIncludingSub, accounts, accountsTokens } from '$lib/services/utilities/stores';
-	import { fly, fade } from 'svelte/transition';
+	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountEdit } from '$lib/components/Accounts/services';

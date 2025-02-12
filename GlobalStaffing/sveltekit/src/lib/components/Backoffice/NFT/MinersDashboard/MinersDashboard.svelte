@@ -1,33 +1,32 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import {
-		SvgIcon,
-		Modal,
-		Dropzone,
-		Checkbox,
-		CheckboxBasic,
-		Input,
-		ChartsMinimal,
-		Charts,
-		ToggleButton,
-		Tags,
-		Dropdown,
-		MutliSelect,
-		Label,
-		Button,
-		ImageGallery,
-		VirtualList,
-		VirtualListTemp,
-		Grid,
-		Search,
-		ColorSelector,
-		TextArea,
-		Link,
-		Context,
-		HoverMenu,
-		Tabs,
-		QuickEditInline
-	} from '$lib/services/elements';
+
+	import VirtualList from '$lib/components/elements/VirtualList.svelte';
+	import Search from '$lib/components/elements/Search.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Checkbox from '$lib/components/elements/Checkbox.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
+	import Tabs from '$lib/components/elements/Tabs.svelte';
+	import ColorSelector from '$lib/components/elements/ColorSelector.svelte';
+	import TextArea from '$lib/components/elements/TextArea.svelte';
+	import Link from '$lib/components/elements/Link.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Tags from '$lib/components/elements/Tags.svelte';
+	import MutliSelect from '$lib/components/elements/MutliSelect.svelte';
+	import ImageGallery from '$lib/components/elements/ImageGallery.svelte';
+	import Dropzone from '$lib/components/elements/Dropzone.svelte';
+	import CheckboxBasic from '$lib/components/elements/CheckboxBasic.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Charts from '$lib/components/elements/Charts.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	
+	
+
 	import { Miners, MinersInterface, Assets } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';

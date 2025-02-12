@@ -1,6 +1,11 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Search, Context, ColorCircle, Grid, Ticket, Dropdown, SvgIcon, ToggleSwitch, Clipboard } from '$lib/services/elements';
+	import Search from '$lib/components/elements/Search.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import ColorCircle from '$lib/components/elements/ColorCircle.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { AccountsInterface, Accounts, AccountsManagePageInterface, AppSettingsInterface } from './services';

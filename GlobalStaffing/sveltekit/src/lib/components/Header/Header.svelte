@@ -9,7 +9,6 @@
 </script>
 
 <script lang="ts">
-	import { Search } from '$lib/services/elements';
 	import { themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import Data from '$lib/services/utilities/data';

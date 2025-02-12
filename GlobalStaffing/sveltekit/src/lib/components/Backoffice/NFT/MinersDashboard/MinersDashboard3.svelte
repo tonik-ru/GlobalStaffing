@@ -1,42 +1,23 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import {
-		SvgIcon,
-		Modal,
-		Dropzone,
-		Checkbox,
-		CheckboxBasic,
-		Input,
-		ChartsMinimal,
-		Charts,
-		ToggleButton,
-		Tags,
-		Dropdown,
-		MutliSelect,
-		Label,
-		Button,
-		ImageGallery,
-		VirtualList,
-		VirtualListTemp,
-		Grid,
-		Search,
-		ColorSelector,
-		TextArea,
-		Link,
-		Context,
-		HoverMenu,
-		Tabs,
-		Note
-	} from '$lib/services/elements';
-	import { Miners, MinersInterface, Assets, eBulkModes } from './services';
+
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Tags from '$lib/components/elements/Tags.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Search from '$lib/components/elements/Search.svelte';
+	import Link from '$lib/components/elements/Link.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Note from '$lib/components/elements/Note.svelte';
+	import ColorSelector from '$lib/components/elements/ColorSelector.svelte';
+	import TextArea from '$lib/components/elements/TextArea.svelte';
+	
+	import { eBulkModes } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
-	import { fly } from 'svelte/transition';
 	import { device, focusOnMount } from '$lib/services/utilities/general';
-	import Data from '$lib/services/utilities/data';
 	import { ActivityLoader } from '$lib/services/loaders';
-	import { FormatString } from '$lib/services/utilities/format';
-	import { afterNavigate } from '$app/navigation';
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal, BulkOperationsInterface } from './services';
@@ -47,11 +28,6 @@
 	import MobileNotAvailable from '$lib/components/MobileNotAvailable.svelte';
 	import Filters from './elements/Filters.svelte';
 	import CustomizePanel from './elements/CustomizePanel.svelte';
-
-	// const oldcore = new Miners();
-	// let data = new Data();
-
-	// $: assets = $Assets as iAccountNFTAsset[];
 
 	let editTags = false;
 	let filters = false;

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { SvgIcon, Button } from '$lib/services/elements';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
 	import { goto } from '$app/navigation';
 	export let title: string = 'Mobile Not Available';
 	export let message: string = 'This feature is currently not available on mobile devices. Please use a desktop device to access this feature.';

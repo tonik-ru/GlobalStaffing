@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, Grid } from '$lib/services/elements';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import VirtualList from '$lib/components/elements/VirtualList.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
 	import { CreditsInterface, Credits } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { ActivityLoader } from '$lib/services/loaders';

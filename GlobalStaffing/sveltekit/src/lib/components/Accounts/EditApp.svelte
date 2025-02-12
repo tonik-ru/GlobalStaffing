@@ -1,6 +1,7 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, ToggleButton, Context, Grid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { AppSettingsInterface, AccountsInterface, appSettingsSave } from './services';
 	import { device } from '$lib/services/utilities/general';

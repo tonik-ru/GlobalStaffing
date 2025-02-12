@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { eSort } from '$lib/services/misc/types';
 	import { AssetsManagement } from './../services';
-	import { get } from 'svelte/store';
-	import { Checkbox, SvgIcon, Context } from '$lib/services/elements';
+	import Checkbox from '$lib/components/elements/Checkbox.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
 	import { hoverElement, protectGenericClickableElements } from '$lib/services/utilities/general';
 	import { onMount, onDestroy } from 'svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import { createEventDispatcher } from 'svelte';
-	// import VirtualList from 'svelte-tiny-virtual-list';
 	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
 	import VirtualList2 from '$lib/components/elements/VirtualList2.svelte';
-	// import VirtualScroll from 'svelte-virtual-scroll-list';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 

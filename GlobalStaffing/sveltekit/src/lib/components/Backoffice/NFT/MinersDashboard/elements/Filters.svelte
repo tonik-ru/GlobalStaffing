@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { AssetsManagementInterface, AssetsManagement } from '../services';
-	import { Label, Dropdown, Checkbox, MutliSelect, SvgIcon, Button } from '$lib/services/elements';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Checkbox from '$lib/components/elements/Checkbox.svelte';
+	import MutliSelect from '$lib/components/elements/MutliSelect.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	
 	import { FormatString } from '$lib/services/utilities/format';
 	import { fly } from 'svelte/transition';
 

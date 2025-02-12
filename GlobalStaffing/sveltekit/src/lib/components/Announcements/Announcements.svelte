@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Device } from '$lib/services/elements';
 	import PageTitle from '../PageTitle.svelte';
 </script>
 

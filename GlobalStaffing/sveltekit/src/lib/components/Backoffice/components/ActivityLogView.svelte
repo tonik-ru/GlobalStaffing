@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { Grid, Button, Daterange, EachBlock } from '$lib/services/elements';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Daterange from '$lib/components/elements/Daterange.svelte';
+	import EachBlock from '$lib/components/elements/EachBlock.svelte';
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Settings } from '../../Settings/services';

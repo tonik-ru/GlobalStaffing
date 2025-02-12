@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { SvgIcon, Status } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import ActiveStatus from './ActiveStatus.svelte';
 	export let item: iAccountNFTAsset;
@@ -55,8 +54,6 @@
 </div>
 
 <style>
-	.wg-c-item {
-	}
 	.wg-c-item:not(.notGrid) {
 		padding: 2px 4px;
 		font-size: 0.78rem;

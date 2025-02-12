@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, ModalHandler } from '$lib/services/elements';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Daterange from '$lib/components/elements/Daterange.svelte';
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Tabs from '$lib/components/elements/Tabs.svelte';
+	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, SelectedUser, VerifyIdentityUI } from './services';
@@ -66,6 +76,8 @@
 								core.userDetails({ user: user });
 							}
 						}}
+						role="button"
+						tabindex="0"
 					>
 						<div class="g-c">
 							<span class="db">

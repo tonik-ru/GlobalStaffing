@@ -5,7 +5,7 @@
         <Link url="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
 -->
 <script lang="ts">
-	import { Button } from '$lib/services/elements';
+	import Button from '$lib/components/elements/Button.svelte';
 	import { src, assets } from '$lib/services/utilities/general';
 
 	export let title = '';

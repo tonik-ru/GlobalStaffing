@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Device } from '$lib/services/elements';
+	import Device from '$lib/components/helpers/Device.svelte';
 	import { device } from '$lib/services/utilities/general';
 	export let title = '';
 	export let type = 'desktop';

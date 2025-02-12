@@ -1,6 +1,10 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, Grid, Device, ModalHandler } from '$lib/services/elements';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import Device from '$lib/components/helpers/Device.svelte';
+	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Customers, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';

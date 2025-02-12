@@ -1,8 +1,14 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Phone, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link, ModalHandler } from '$lib/services/elements';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Phone from '$lib/components/elements/Phone.svelte';
+	import Label from '$lib/components/elements/Label.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import ImageZoom from '$lib/components/elements/ImageZoom.svelte';
+	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+
 	import { onMount } from 'svelte';
 	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';
-	import { countryCodeToPhoneCode } from '$lib/services/misc/getCountriesStates';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import type { cUserDetails } from '$lib/services/misc/types';

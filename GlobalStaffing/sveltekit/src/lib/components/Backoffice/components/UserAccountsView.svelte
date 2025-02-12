@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, EachBlock } from '$lib/services/elements';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Grid from '$lib/components/elements/Grid.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import EachBlock from '$lib/components/elements/EachBlock.svelte';
+	
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { ComponentType, SvelteComponent } from 'svelte';
 	import Format, { FormatString } from '$lib/services/utilities/format';

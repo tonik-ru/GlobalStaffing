@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import VirtualList from 'svelte-tiny-virtual-list';
-	import { QuickEditInline } from '$lib/services/elements';
+	import QuickEditInline from '$lib/components/elements/QuickEditInline.svelte';
 
 	let items = [
 		{
