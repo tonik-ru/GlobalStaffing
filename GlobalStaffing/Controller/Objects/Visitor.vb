@@ -394,7 +394,7 @@ Public Class Visitor
             OutsideAuthonticationReason = "Fingerprint not available"
 
             LogError("Login", ex.ToString)
-            Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
+            Return New DataItem() With {.ID = 1, .Value = "Browser verification is currently unavailable. Please refresh your browser and try again."}
         End Try
 
 

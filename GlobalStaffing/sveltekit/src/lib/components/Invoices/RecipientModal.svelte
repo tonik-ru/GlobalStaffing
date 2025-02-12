@@ -35,9 +35,8 @@
 		fullRecipient = res.fullRecipient;
 		recipient = res.recipient;
 		countries = await getCountries();
-
-		if (data) {
-			title = 'Edit Customer';
+		if (data > 0) {
+			title = 'Edit Recipient';
 		}
 	});
 

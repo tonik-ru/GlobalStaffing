@@ -20,7 +20,7 @@
 		kindIcon = 'warning-black';
 		kindClass = 'text-warning';
 	} else if (kind === 'info') {
-		kindIcon = 'info';
+		kindIcon = 'outline/info';
 		kindClass = 'text-muted';
 	} else {
 		kindIcon = 'warning-red';
@@ -38,7 +38,7 @@
 		{#if title}
 			<span class="t-6 lh-1 {titleClassName}" class:lh-sm={text}>{title}</span>
 		{/if}
-		<span class="lh-sm fs90 {textClassName}" class:fs90={title}>
+		<span class="lh-sm fs90 mt-1 {textClassName}" class:fs90={title}>
 			{#if !shortenMessage || showAllText}
 				{text}
 			{:else}

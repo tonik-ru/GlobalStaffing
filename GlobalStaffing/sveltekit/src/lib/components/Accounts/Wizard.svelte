@@ -9,6 +9,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
 	import { AccountInterfaceMPCRecoveryWarning } from './services';
+	import Note from '../elements/Note.svelte';
 
 	export let open = false,
 		// data: any = {},
@@ -319,18 +320,24 @@
 
 						{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
 							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
-							<div class="col-12 mt-3">
+							<div class="col-12 mt-3 d-flex flex-column gap-1">
 								<ToggleSwitch
 									disabled={isBBWallet}
 									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
 									label="DeFi Optimize"
-									subText="Gas will auto-replenish to enable immediate transactions"
 									bind:checked={$AccountsInterface.account.autoReplenish}
 									on:check={() => {
 										isBBWallet = false;
 									}}
 									onDestroySetCheckedTo={false}
 								/>
+								{#if $AccountsInterface.account.autoReplenish}
+									<Note
+										kind="info"
+										title="DeFi Wallet Requires a Small Fee"
+										text="A small amount of ≤$1.00 will be deduced from your gas account, in order to activate your DeFi wallet and approve smart contract interactions."
+									/>
+								{/if}
 							</div>
 						{/if}
 					</div>

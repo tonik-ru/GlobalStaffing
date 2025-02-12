@@ -1,4 +1,4 @@
-import { sentryVitePlugin } from "@sentry/vite-plugin";
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
@@ -14,7 +14,7 @@ import type { Plugin } from 'vite';
 
 dns.setDefaultResultOrder('verbatim');
 
-const ICONSSPRITESVERSION = 1020;
+const ICONSSPRITESVERSION = 1021;
 let rebuildAdditionals = false;
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
@@ -34,35 +34,35 @@ function svgSpritePlugin(): Plugin {
 	}
 
 	// Shared function to generate sprite content
-	async function generateSpriteContent(svgFiles: {path: string, name: string}[]): Promise<string> {
+	async function generateSpriteContent(svgFiles: { path: string; name: string }[]): Promise<string> {
 		let spriteContent = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
-		
+
 		// Add symbols with their complete content
 		for (const file of svgFiles) {
 			const content = await fs.promises.readFile(file.path, 'utf-8');
 			const scopeId = generateScopeId();
-			
+
 			// Extract viewBox and preserveAspectRatio
 			const viewBoxMatch = content.match(/viewBox=["']([^"']+)["']/);
 			const viewBox = viewBoxMatch ? ` viewBox="${viewBoxMatch[1]}"` : '';
-			
+
 			const preserveAspectRatioMatch = content.match(/preserveAspectRatio=["']([^"']+)["']/);
 			const preserveAspectRatio = preserveAspectRatioMatch ? ` preserveAspectRatio="${preserveAspectRatioMatch[1]}"` : '';
-			
+
 			// Get the content between opening and closing SVG tags, ignoring XML declaration
 			const svgContentMatch = content.replace(/^<\?xml[^>]*>\s*/i, '').match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
 			if (!svgContentMatch) {
 				console.warn(`Warning: Could not parse SVG content for ${file.path}`);
 				continue;
 			}
-			
+
 			// Extract defs and styles
 			const defsMatch = content.match(/<defs[^>]*>([\s\S]*?)<\/defs>/);
 			const styleMatch = content.match(/<style[^>]*>([\s\S]*?)<\/style>/);
-			
+
 			// Start building symbol content
 			let symbolContent = `<symbol id="${file.name}"${viewBox}${preserveAspectRatio}>`;
-			
+
 			// Generate unique class names for this SVG
 			const classMap = new Map<string, string>();
 			const getUniqueClassName = (originalClass: string) => {
@@ -71,58 +71,52 @@ function svgSpritePlugin(): Plugin {
 				}
 				return classMap.get(originalClass)!;
 			};
-			
+
 			// Add defs section if we have either defs or styles
 			if (defsMatch || styleMatch) {
 				symbolContent += '<defs>';
 				if (defsMatch) {
 					// Add non-style defs content
 					let defsContent = defsMatch[1].replace(/<style[\s\S]*?<\/style>/g, '').trim();
-					
+
 					// Handle gradient and other defs with IDs
 					const idsInDefs = new Set<string>();
 					defsContent.replace(/id="([^"]+)"/g, (_, id) => {
 						idsInDefs.add(id);
 						return '';
 					});
-					
+
 					// Scope the IDs in defs
-					idsInDefs.forEach(id => {
+					idsInDefs.forEach((id) => {
 						const scopedId = `${scopeId}-${id}`;
-						defsContent = defsContent.replace(
-							new RegExp(`(id="|url\\(#)${id}("|\\))`, 'g'),
-							`$1${scopedId}$2`
-						);
+						defsContent = defsContent.replace(new RegExp(`(id="|url\\(#)${id}("|\\))`, 'g'), `$1${scopedId}$2`);
 					});
-					
+
 					if (defsContent) {
 						symbolContent += defsContent;
 					}
 				}
 				if (styleMatch) {
 					let styles = styleMatch[1];
-					
+
 					// Extract all class names from styles
 					const styleClassesMatch = styles.match(/\.([\w-]+)\s*{/g);
 					if (styleClassesMatch) {
-						styleClassesMatch.forEach(classMatch => {
+						styleClassesMatch.forEach((classMatch) => {
 							const className = classMatch.slice(1, -1).trim();
 							const uniqueClassName = getUniqueClassName(className);
-							styles = styles.replace(
-								new RegExp(`\\.${className}\\s*{`, 'g'),
-								`.${uniqueClassName} {`
-							);
+							styles = styles.replace(new RegExp(`\\.${className}\\s*{`, 'g'), `.${uniqueClassName} {`);
 						});
 					}
-					
+
 					// Update url() references in styles
 					styles = styles.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
-					
+
 					symbolContent += `<style>${styles}</style>`;
 				}
 				symbolContent += '</defs>';
 			}
-			
+
 			// Add the main content, excluding defs, styles, and comments
 			let mainContent = svgContentMatch[1]
 				.replace(/<!--[\s\S]*?-->/g, '') // Remove comments
@@ -131,45 +125,50 @@ function svgSpritePlugin(): Plugin {
 				.replace(/<defs>.*?<\/defs>/g, '') // Remove original defs as we've moved them
 				.replace(/<style>.*?<\/style>/g, '') // Remove original styles as we've moved them
 				.trim();
-			
+
 			// Update class references and url() references in the content
 			mainContent = mainContent
 				.replace(/class="([^"]+)"/g, (_, classes) => {
-					const uniqueClasses = classes.split(' ')
-						.map(className => getUniqueClassName(className))
+					const uniqueClasses = classes
+						.split(' ')
+						.map((className) => getUniqueClassName(className))
 						.join(' ');
 					return `class="${uniqueClasses}"`;
 				})
 				.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
-			
+
 			symbolContent += mainContent + '</symbol>';
 			spriteContent += symbolContent;
 		}
-		
+
 		spriteContent += '</svg>';
 		return spriteContent;
 	}
 
 	// Function to recursively get all SVG files from a directory
-	async function getAllSvgFiles(dir: string, baseDir?: string): Promise<{path: string, name: string}[]> {
-		const currentBaseDir = baseDir || dir;  // Use baseDir for relative path calculation if provided
+	async function getAllSvgFiles(dir: string, baseDir?: string): Promise<{ path: string; name: string }[]> {
+		const currentBaseDir = baseDir || dir; // Use baseDir for relative path calculation if provided
 		const entries = await fs.promises.readdir(dir, { withFileTypes: true });
-		const files = await Promise.all(entries.map(async (entry) => {
-			const res = path.resolve(dir, entry.name);
-			if (entry.isDirectory()) {
-				return await getAllSvgFiles(res, currentBaseDir);
-			} else if (entry.name.endsWith('.svg')) {
-				// Get relative path from base directory for the ID
-				const relativePath = path.relative(currentBaseDir, res);
-				// Convert path separators to forward slashes and remove .svg
-				const symbolId = relativePath.replace(/\\/g, '/').replace('.svg', '');
-				return [{
-					path: res,
-					name: symbolId
-				}];
-			}
-			return [];
-		}));
+		const files = await Promise.all(
+			entries.map(async (entry) => {
+				const res = path.resolve(dir, entry.name);
+				if (entry.isDirectory()) {
+					return await getAllSvgFiles(res, currentBaseDir);
+				} else if (entry.name.endsWith('.svg')) {
+					// Get relative path from base directory for the ID
+					const relativePath = path.relative(currentBaseDir, res);
+					// Convert path separators to forward slashes and remove .svg
+					const symbolId = relativePath.replace(/\\/g, '/').replace('.svg', '');
+					return [
+						{
+							path: res,
+							name: symbolId
+						}
+					];
+				}
+				return [];
+			})
+		);
 		return files.flat();
 	}
 
@@ -177,14 +176,14 @@ function svgSpritePlugin(): Plugin {
 	async function generateSprites(baseIconDir: string, outputPath: string, server?: any) {
 		try {
 			console.log('Generating sprites...');
-			
+
 			// Get all SVG files, passing baseIconDir as both current and base directory
 			const svgFiles = await getAllSvgFiles(baseIconDir, baseIconDir);
 			console.log(`Found ${svgFiles.length} SVG files to process`);
-			
+
 			// Generate sprite content
 			const spriteContent = await generateSpriteContent(svgFiles);
-			
+
 			// Write the sprite file
 			await fs.promises.writeFile(outputPath, spriteContent);
 			console.log(`Successfully generated sprite file at ${outputPath} with ${svgFiles.length} icons`);
@@ -230,7 +229,7 @@ function svgSpritePlugin(): Plugin {
 
 						// Ensure the static/assets directory exists
 						await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
-						
+
 						// Copy to all necessary locations
 						await fs.promises.writeFile(devVersionedPath, preservedSpriteContent);
 						await fs.promises.writeFile(devSpritePath, preservedSpriteContent);
@@ -241,16 +240,16 @@ function svgSpritePlugin(): Plugin {
 				}
 			} else if (!production) {
 				const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
-				
+
 				// In dev mode, if we don't want to rebuild and sprites exist, skip generation
 				if (!rebuildAdditionals && (fs.existsSync(devSpritePath) || fs.existsSync(devVersionedPath))) {
 					console.log('Using existing sprites file in development');
 					return;
 				}
-				
+
 				console.log('Generating initial sprites on dev server start...');
 				await generateSprites(baseIconDir, devSpritePath);
-				
+
 				// Also copy to versioned path for production-like testing
 				await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
 				await fs.promises.copyFile(devSpritePath, devVersionedPath);
@@ -273,7 +272,8 @@ function svgSpritePlugin(): Plugin {
 			// Generate sprites once on server start
 			generateSprites(baseIconDir, outputPath).then(() => {
 				// Copy to versioned path for production-like testing
-				fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true })
+				fs.promises
+					.mkdir(path.dirname(devVersionedPath), { recursive: true })
 					.then(() => fs.promises.copyFile(outputPath, devVersionedPath))
 					.catch(console.error);
 			});
@@ -307,7 +307,7 @@ function svgSpritePlugin(): Plugin {
 
 					// Generate sprites
 					await generateSprites(baseIconDir, spritePath);
-					
+
 					// Copy to all necessary locations
 					await fs.promises.copyFile(spritePath, devSpritePath);
 					await fs.promises.copyFile(spritePath, devVersionedPath);
@@ -321,13 +321,13 @@ function svgSpritePlugin(): Plugin {
 					// Ensure directories exist
 					await fs.promises.mkdir(assetsDir, { recursive: true });
 					await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
-					
+
 					// Write to all necessary locations
 					await fs.promises.writeFile(spritePath, preservedSpriteContent);
 					await fs.promises.writeFile(devSpritePath, preservedSpriteContent);
 					await fs.promises.writeFile(devVersionedPath, preservedSpriteContent);
 					console.log('Successfully restored preserved sprite file to all locations');
-					
+
 					preservedSpriteContent = null; // Clear the preserved content
 				} catch (err) {
 					console.error('Error restoring sprite file:', err);
@@ -408,10 +408,12 @@ export default defineConfig({
 				// Removed deleteOldSprites() call since it's now handled in svgSpritePlugin
 			}
 		},
-		production && cloudflareMode ? sentryVitePlugin({
-			org: "minting-dome",
-			project: "javascript-svelte"
-		}) : null
+		production && cloudflareMode
+			? sentryVitePlugin({
+					org: 'minting-dome',
+					project: 'javascript-svelte'
+				})
+			: null
 	],
 	ssr: {
 		noExternal: ['imask', 'svelte-qrcode']

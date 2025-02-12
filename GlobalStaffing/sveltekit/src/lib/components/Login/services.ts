@@ -15,7 +15,7 @@ import { accountInformation, route } from '$lib/services/utilities/stores';
 import { jumpTo } from '$lib/services/utilities/general';
 import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/urls';
 import { clearPermissions } from '$lib/services/utilities/permissions';
-import { goto} from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/stores';
 import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
@@ -126,8 +126,6 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	const account: any = get(accountInformation);
 	if (account && account.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
 	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
-	
-
 
 	if (config.refresh) {
 		if (config.auto) {
@@ -643,6 +641,7 @@ export class Login {
 				this.passObj['userid'] = this.user;
 				this.passObj['pass'] = this.pass;
 			}
+			debugger;
 			if (!this.passObj['fingerprint'] && collectFingerprint()) {
 				this.fp = collectFingerprint();
 				this.passObj['fingerprint'] = this.fp;
@@ -786,7 +785,7 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
-				console.log('%csrc\lib\components\Login\services.ts:790 "login success"', 'color: #007acc;', "login success");
+				console.log('%csrclibcomponentsLoginservices.ts:790 "login success"', 'color: #007acc;', 'login success');
 				if (this.user) {
 					storage.setCookie('lun', this.user, 60 * 60 * 24 * 365);
 					storage.set('lun', this.user);
@@ -795,7 +794,7 @@ export class Login {
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit(); // runs get sessionsettings
 				}
-console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after login success"', 'color: #007acc;', "after handleInit after login success");
+				console.log('%csrclibcomponentsLoginservices.ts:799 "after handleInit after login success"', 'color: #007acc;', 'after handleInit after login success');
 				_account = get(accountInformation);
 
 				/* Sentry Log */
@@ -813,8 +812,6 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 					return;
 				}
 
-				
-
 				if (_LoginInterface.objects.loginObj['lauc']) {
 					storage.setCookie('lauc', _LoginInterface.objects.loginObj['lauc'], 60 * 60 * 24);
 				}
@@ -827,8 +824,8 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 
 				let gotoDashboard = true;
 
-				console.log('%csrc\lib\components\Login\services.ts:818 "loginObj"', 'color: #007acc;', _LoginInterface.objects.loginObj);
-				console.log('%csrc\lib\components\Login\services.ts:833 "gotoDashboard"', 'color: #007acc;', gotoDashboard);
+				console.log('%csrclibcomponentsLoginservices.ts:818 "loginObj"', 'color: #007acc;', _LoginInterface.objects.loginObj);
+				console.log('%csrclibcomponentsLoginservices.ts:833 "gotoDashboard"', 'color: #007acc;', gotoDashboard);
 
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					_LoginInterface = new LoginMethods();
@@ -841,19 +838,19 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 						!storage.getCookie(`pk_noof-${_account.uid}`) &&
 						!storage.get(`pk_noof-${_account.uid}`)
 					) {
-						console.log('%csrc\lib\components\Login\services.ts:840 "offer passkey"', 'color: #007acc;', "offer passkey");
+						console.log('%csrclibcomponentsLoginservices.ts:840 "offer passkey"', 'color: #007acc;', 'offer passkey');
 						_LoginInterface.screens.login = true;
 						_LoginInterface.state = eLoginStates.PasskeyOffer;
 						gotoDashboard = false;
 					}
 
-					console.log('%csrc\lib\components\Login\services.ts:851 "login interface store"', 'color: #007acc;', "login interface store");
+					console.log('%csrclibcomponentsLoginservices.ts:851 "login interface store"', 'color: #007acc;', 'login interface store');
 
 					await storeUpdate(LoginInterface, _LoginInterface, { replace: true });
 
 					/* try recover previous session location or requested path location */
 					if (gotoDashboard) {
-						console.log('%csrc\lib\components\Login\services.ts:857 "gotodash"', 'color: #007acc;', "gotodash");
+						console.log('%csrclibcomponentsLoginservices.ts:857 "gotodash"', 'color: #007acc;', 'gotodash');
 						return this.gotoDashboard(_account.cid);
 					}
 				}
@@ -908,17 +905,15 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 			} else {
 				await this.resetLoginScreen();
 				await loginScreen('login');
-				await loginStateSwitch(eLoginStates.Login);	
+				await loginStateSwitch(eLoginStates.Login);
 				this.passObj = {};
 			}
-
 		}
 	};
 
-
 	gotoDashboard = async (cid?: number) => {
 		const ral = storage.getCookie('ral');
-		console.log('%csrc\lib\components\Login\services.ts:922 ral', 'color: #007acc;', ral);
+		console.log('%csrclibcomponentsLoginservices.ts:922 ral', 'color: #007acc;', ral);
 		if (ral) {
 			storage.deleteCookie('ral');
 			const ral_cid = ral.split('-')[0];
@@ -929,7 +924,7 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 				goto('/');
 			}
 		} else {
-			console.log('%csrc\lib\components\Login\services.ts:931 "goto(/)"', 'color: #007acc;', "goto(/)");
+			console.log('%csrclibcomponentsLoginservices.ts:931 "goto(/)"', 'color: #007acc;', 'goto(/)');
 			goto('/');
 		}
 	};
@@ -1032,7 +1027,7 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 	};
 
 	selectCustomer = async (id: string) => {
-		console.log('%csrc\lib\components\Login\services.ts:1007 "run select customer"', 'color: #007acc;', "run select customer");
+		console.log('%csrclibcomponentsLoginservices.ts:1007 "run select customer"', 'color: #007acc;', 'run select customer');
 		await loginStateSwitch(eLoginStates.Waiting);
 		this.passObj['customerID'] = id;
 		await this.userLogin(this.passObj);
