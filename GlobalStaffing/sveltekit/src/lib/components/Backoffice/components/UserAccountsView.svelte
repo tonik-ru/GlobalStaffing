@@ -2,7 +2,7 @@
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import Input from '$lib/components/elements/Input.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import Context from '$lib/components/elements/Context.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';

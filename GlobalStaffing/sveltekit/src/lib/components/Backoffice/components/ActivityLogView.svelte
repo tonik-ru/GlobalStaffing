@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import Daterange from '$lib/components/elements/Daterange.svelte';
 	import EachBlock from '$lib/components/elements/EachBlock.svelte';

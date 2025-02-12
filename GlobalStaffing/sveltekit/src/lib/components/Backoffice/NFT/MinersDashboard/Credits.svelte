@@ -8,7 +8,7 @@
 	import Label from '$lib/components/elements/Label.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import VirtualList from '$lib/components/elements/VirtualList.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import { CreditsInterface, Credits } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { ActivityLoader } from '$lib/services/loaders';

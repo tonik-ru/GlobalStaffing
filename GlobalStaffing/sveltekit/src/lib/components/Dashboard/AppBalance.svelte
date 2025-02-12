@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { eBalanceViewType, eBalanceViewCoinType } from '$lib/services/misc/types';
+	import { eBalanceViewType } from '$lib/services/misc/types';
 	import { BalanceView } from './services';
 	import { onMount } from 'svelte';
-	import { ToggleButton, Charts, Checkbox } from '$lib/services/elements';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Charts from '$lib/components/elements/Charts.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import WalletLoader from '../loaders/components/WalletLoader.svelte';
 

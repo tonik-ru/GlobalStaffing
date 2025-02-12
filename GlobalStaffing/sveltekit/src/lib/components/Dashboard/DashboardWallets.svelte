@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
-	import { Context, Link, SvgIcon, Button, Input, Device, Currency, Modal } from '$lib/services/elements';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Modal from '$lib/components/elements/Modal.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
-	import { scale, type TransitionConfig } from 'svelte/transition';
 	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface } from './services';
 	import { headerInterface } from '$lib/components/Header/services';
 	import { onMount } from 'svelte';

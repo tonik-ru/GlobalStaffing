@@ -23,9 +23,7 @@
 	import CheckboxBasic from '$lib/components/elements/CheckboxBasic.svelte';
 	import Input from '$lib/components/elements/Input.svelte';
 	import Charts from '$lib/components/elements/Charts.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
-	
-	
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 
 	import { Miners, MinersInterface, Assets } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';

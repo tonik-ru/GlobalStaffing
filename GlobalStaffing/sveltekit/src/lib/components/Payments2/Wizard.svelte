@@ -1,23 +1,17 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck, StepsBar } from '$lib/services/elements';
-	import { fly, fade } from 'svelte/transition';
+	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
+	import StepsBar from '$lib/components/elements/StepsBar.svelte';
+	import { fly } from 'svelte/transition';
 	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, SpritzApp, eSpritzUI } from './services';
 	import { device } from '$lib/services/utilities/general';
-	import { deleteParams, getAllParams } from '$lib/services/utilities/urls';
-	import { permissions } from '$lib/services/utilities/permissions';
-	import { truncate } from '$lib/services/utilities/format';
 	import { Transactions } from '../Dashboard/services';
-	import { route } from '$lib/services/utilities/stores';
-	import { page } from '$app/stores';
-	import { goto, afterNavigate } from '$app/navigation';
-	import { gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
-	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import FlexParent from '$lib/components/elements/FlexShell/FlexParent.svelte';
 	import FlexChild from '$lib/components/elements/FlexShell/FlexChild.svelte';
-
 
 	import PaymentWizardLoader from '$lib/components/loaders/components/PaymentWizardLoader.svelte';
 	import Transfer from './Transfer.svelte';

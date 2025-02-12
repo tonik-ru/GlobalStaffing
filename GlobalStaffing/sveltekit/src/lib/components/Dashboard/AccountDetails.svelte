@@ -5,7 +5,7 @@
 
 	import Button from '$lib/components/elements/Button.svelte';
 	import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Charts from '$lib/components/elements/Charts.svelte';

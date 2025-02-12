@@ -383,7 +383,7 @@ export default defineConfig({
 		}
 	},
 	optimizeDeps: {
-		include: ['nouislider/dist/nouislider.min.mjs','@ionic/core','swiper','chart.js']
+		include: ['nouislider/dist/nouislider.min.mjs']
 	},
 	esbuild: {
 		drop: production ? ['debugger', 'console'] : []

@@ -4,7 +4,7 @@
 	import Daterange from '$lib/components/elements/Daterange.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import Tabs from '$lib/components/elements/Tabs.svelte';
