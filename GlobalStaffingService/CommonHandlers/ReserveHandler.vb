@@ -7,6 +7,7 @@ Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto.ExchangeService
+Imports GlobalStaffing.Core
 
 <WorkingPeriod(15)>
 Public Class ReserveHandler
@@ -529,8 +530,8 @@ Public Class ReserveHandler
             Dim maturitySecondsFrom = GetRequestMaturitySeconds(tr.FromWallet.network)
             Dim maturitySeconds = Math.Max(maturitySecondsTo, maturitySecondsFrom)
 
-            Dim isTr1ToMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.ToWallet.address)
-            Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
+            'Dim isTr1ToMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.ToWallet.address)
+            'Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
 
             Dim isReady = previousTransferRequests.Any(Function(x) x.ReserveRuleId = tr.ReserveRuleId AndAlso
                                                            (x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
@@ -958,7 +959,7 @@ Public Class ReserveHandler
             '    .Sum()
             Dim unknownIncome As Decimal = 0
 
-            Await RefreshWalletBalance(w, coin, unknownIncome).ConfigureAwait(False)
+            Await RefreshWalletBalance(w, coin, unknownIncome).TimeoutAfter(TimeSpan.FromSeconds(5)).ConfigureAwait(False)
         Next
         sw.Stop()
         Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done {poolWallets.Count} wallets for {coin} in {sw.ElapsedMilliseconds} ms", instanceId)
@@ -967,19 +968,13 @@ Public Class ReserveHandler
     Private Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin, unknownIncome As Decimal) As Task
         If coin Is Nothing Then Return
 
-        'Logger.Info("RefreshWalletBalance.Start", $"Wallet: {w.address} {w.coinCode}@{w.network}", instanceId)
         Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unknownIncome)
 
         Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}", instanceId)
 
-        'If unkownIncome <> 0 Then
-        '    Logger.Info("RefreshWalletBalance", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unkownIncome}")
-        'End If
-
         Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance, blockNumber).ConfigureAwait(False)
-        'Logger.Info("RefreshWalletBalance.SaveWalletBalance", "Done", instanceId)
     End Function
 
     Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}

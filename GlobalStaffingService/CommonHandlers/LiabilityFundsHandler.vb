@@ -51,7 +51,7 @@ Public Class LiabilityFundsHandler
         If p.ID = 2 Then Return
 
         For Each pct In _pendingConsolidations.Where(Function(x) x.ReserveId = p.ID)
-            Dim amountUsd = Await CoinRates.GetAmountFromCoinAsync(pct.FromCoinCode, "USD", pct.Amount)
+            Dim amountUsd = Await SafeGetAmountFromCoinAsync(pct.FromCoinCode, "USD", pct.Amount)
             If amountUsd > 200 Then
                 Logger.Info("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
                 Return
@@ -68,7 +68,7 @@ Public Class LiabilityFundsHandler
                 .Sum()
 
             Dim balanceRest = bbr.Sum(Function(x) x.BalanceRest) + spreadPending
-            Dim mintedFiat = Await CoinRates.GetAmountFromCoinAsync(bbr.Key, "USD", balanceRest)
+            Dim mintedFiat = Await SafeGetAmountFromCoinAsync(bbr.Key, "USD", balanceRest)
             coinLiabilities.Add(New CoinLiability With {.Coin = bbr.Key, .MintedAmountCoin = balanceRest, .MintedAmountFiat = mintedFiat})
         Next
 
@@ -113,33 +113,33 @@ Public Class LiabilityFundsHandler
                 .DefaultIfEmpty() _
                 .Sum()
             curL.AvailableAmountCoin += coinBalance
-            curL.AvailableAmountFiat += Await CoinRates.GetAmountFromCoinAsync(curL.Coin, "USD", coinBalance)
+            curL.AvailableAmountFiat += Await SafeGetAmountFromCoinAsync(curL.Coin, "USD", coinBalance)
         Next
     End Function
 
-    Private Async Function PopulateWyreBalance(coinLiabilities As List(Of CoinLiability)) As Task
-        Dim wyreVariants = _wyreApiKeyService.GetAllChainVariants() _
-            .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
+    'Private Async Function PopulateWyreBalance(coinLiabilities As List(Of CoinLiability)) As Task
+    '    Dim wyreVariants = _wyreApiKeyService.GetAllChainVariants() _
+    '        .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
 
-        For Each wvG In wyreVariants
-            Dim apiKey = wvG.First()
-            If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
+    '    For Each wvG In wyreVariants
+    '        Dim apiKey = wvG.First()
+    '        If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
 
-            Dim ma = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc(CryptoExtDataHelper.CreateExtData(apiKey.ChainVariant))
-            For Each af In ma.AvailableBalances
-                Dim balanceFiat = Await CoinRates.GetAmountFromCoinAsync(af.Key, "USD", af.Value)
+    '        Dim ma = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc(CryptoExtDataHelper.CreateExtData(apiKey.ChainVariant))
+    '        For Each af In ma.AvailableBalances
+    '            Dim balanceFiat = Await CoinRates.GetAmountFromCoinAsync(af.Key, "USD", af.Value)
 
-                Dim curL = coinLiabilities.FirstOrDefault(Function(x) x.Coin = af.Key)
-                If curL Is Nothing Then
-                    curL = New CoinLiability With {.Coin = af.Key}
-                    coinLiabilities.Add(curL)
-                End If
+    '            Dim curL = coinLiabilities.FirstOrDefault(Function(x) x.Coin = af.Key)
+    '            If curL Is Nothing Then
+    '                curL = New CoinLiability With {.Coin = af.Key}
+    '                coinLiabilities.Add(curL)
+    '            End If
 
-                curL.AvailableAmountCoin += af.Value
-                curL.AvailableAmountFiat += balanceFiat
-            Next
-        Next
-    End Function
+    '            curL.AvailableAmountCoin += af.Value
+    '            curL.AvailableAmountFiat += balanceFiat
+    '        Next
+    '    Next
+    'End Function
 
     Private Async Function PopulateAvailableFunds(p As ReservePool, coinLiabilities As List(Of CoinLiability)) As Task
         If Not ReservePoolMgr.IsWyrePool(p.ID) Then
@@ -156,7 +156,7 @@ Public Class LiabilityFundsHandler
             If Not wallets.Any() Then Continue For
 
             Dim amountCoin = wallets.Sum(Function(x) x.Balance + x.PendingIncome)
-            Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(curL.Coin, "USD", amountCoin)
+            Dim amountFiat = Await SafeGetAmountFromCoinAsync(curL.Coin, "USD", amountCoin)
 
             curL.AvailableAmountCoin += amountCoin
             curL.AvailableAmountFiat += amountFiat
@@ -177,4 +177,12 @@ Public Class LiabilityFundsHandler
         Dim r = New LiabilityReportInfo With {.Dt = DateTime.Now}
         _cache.Insert("LiabilityLastCheckDate", r, New CreatePolicy(2880), True, False)
     End Sub
+
+    Private Function SafeGetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
+        Try
+            Return CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, Amount)
+        Catch ex As Exception
+            Return Task.FromResult(0D)
+        End Try
+    End Function
 End Class
