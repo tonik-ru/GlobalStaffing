@@ -9,6 +9,11 @@ Namespace Controller.ErrorHandler
 
         Public Function LogAsync(context As ExceptionLoggerContext, cancellationToken As CancellationToken) As Task Implements IExceptionLogger.LogAsync
             If TypeOf context.Exception Is gsException Then
+                'don't log
+            ElseIf TypeOf context.Exception Is gsExceptionEx Then
+                'don't log
+            ElseIf context.Exception.Message.StartsWith("UVE:") OrElse context.Exception.Message.StartsWith("TES:") Then
+                'don't log
             Else
                 Dim errId = LogError(context.Exception.ToString())
                 context.Request.SetLogId(errId)

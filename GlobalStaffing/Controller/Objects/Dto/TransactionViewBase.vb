@@ -28,7 +28,7 @@
 
 
     Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by", "Requesting more gas"}
-    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up", "Account already has pending tasks", "above allowed threshold"}
+    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up", "Account already has pending tasks", "above allowed threshold", "Exchange limit"}
 
     Public Sub New()
 

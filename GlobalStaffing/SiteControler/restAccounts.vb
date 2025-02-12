@@ -218,7 +218,7 @@ Public Class restAccounts
                 W.CheckBalance = req.data.checkBalance
                 If W.CoinCode = "" And exchangeID = eExchangeType.None Then
                     'W.CoinCode = "USDC"
-                    Throw New Exception("Account CoinCode is missing")
+                    Throw New gsException("Account CoinCode is missing")
                 End If
 
                 If req.data.status = eStatus.NewAdded Then

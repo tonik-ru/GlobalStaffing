@@ -263,7 +263,7 @@ Public Class RestMPC
         Dim sm = client.GetSignedMessageAsync(New SignerApi.GetSignedMessageRequestDto With {.SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
 
         If req.ExtSignature <> sm.RawSignature Then
-            Throw New gsExceptionEx($"Invalid Signature", ObjectMapper.Stringify(New With {.ExpectedSignature = sm.RawSignature, .Received = req.ExtSignature}), Nothing)
+            Throw New gsExceptionEx($"Invalid Signature", "", ObjectMapper.Stringify(New With {.ExpectedSignature = sm.RawSignature, .Received = req.ExtSignature}))
         End If
         Return OK(request)
     End Function
@@ -332,7 +332,7 @@ Public Class RestMPC
         mrs.RemoveTxSigningRequestByUuid(req.SessionUuid)
 
         If req.ExtSignature <> sm.RawSignature Then
-            Throw New gsExceptionEx($"Invalid Signature", ObjectMapper.Stringify(New With {.ExpectedSignature = sm.RawSignature, .Received = req.ExtSignature}), Nothing)
+            Throw New gsExceptionEx($"Invalid Signature", "", ObjectMapper.Stringify(New With {.ExpectedSignature = sm.RawSignature, .Received = req.ExtSignature}))
         End If
         Return OK(request)
     End Function

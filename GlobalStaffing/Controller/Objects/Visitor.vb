@@ -616,7 +616,7 @@ Public Class Visitor
     End Function
 
 
-    Public Sub LogError(Location As String, errText As String)
+    Public Function LogError(Location As String, errText As String) As String
         Dim userID As String = "[User --]"
         Dim customerID As String = "[Customer --]"
         If User IsNot Nothing Then
@@ -625,8 +625,12 @@ Public Class Visitor
         If ActiveCustomer IsNot Nothing Then
             customerID = "[Customer " & ActiveCustomer.ID & " - " & ActiveCustomer.Name & "]"
         End If
-        IO.File.AppendAllText("c:\log\webError.txt", Now & " " & Location & ": " & userID & " " & customerID & " -> " & errText & vbCrLf & "--------------------------" & vbCrLf)
-    End Sub
+
+        Dim txt = $"{Now} {Location}: {userID} {customerID} {vbCrLf} {errText}"
+        IO.File.AppendAllText("c:\log\webError.txt", txt & vbCrLf & "--------------------------" & vbCrLf)
+
+        Return txt
+    End Function
 
 
     Public Function Render2faCode(Reset As Boolean) As twoFA

@@ -126,7 +126,7 @@ Public Class Global_asax
                         SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                     End If
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                    Throw New gsExceptionEx("Session Expired", "", "logoff")
+                    Throw New gsExceptionEx("Session Expired", "logoff", "")
                     'Response.Redirect($"~/Login", True)
                     Exit Sub
                 End If
@@ -386,6 +386,10 @@ Public Class Global_asax
     End Sub
 
     Private Sub Global_asax_EndRequest(sender As Object, e As EventArgs) Handles Me.EndRequest
+
+    End Sub
+
+    Private Sub Global_asax_Error(sender As Object, e As EventArgs) Handles Me.[Error]
 
     End Sub
 End Class

@@ -6,6 +6,9 @@ Imports System.Threading.Tasks
 Imports System.Web.Http.ExceptionHandling
 Imports System.Web.Http.Filters
 Imports System.Web.Http.Results
+Imports System.Windows.Interop
+Imports Microsoft.VisualBasic.Logging
+Imports QbOnline.Extensions
 
 Namespace Controller.ErrorHandler
     Public Class CommonExceptionHandler
@@ -26,10 +29,16 @@ Namespace Controller.ErrorHandler
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
             ElseIf ex.Message.StartsWith("TES: ") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
-            ElseIf SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
-                errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. Error reference Code - " & errId & vbCrLf & ex.ToString})
             Else
-                errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. Error reference Code - " & errId})
+                If SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
+                    errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId, .Value3 = ex.ToString})
+                Else
+                    errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId})
+                End If
+
+                Dim txt As String = $"{errId} {vbCrLf} {ex.ToString}"
+                Dim _msgService As New Biz.Services.MessagesService
+                _msgService.EnqueueMessage(eTelegramDestination.BbaAlerts, txt)
             End If
 
             Dim res = context.Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
