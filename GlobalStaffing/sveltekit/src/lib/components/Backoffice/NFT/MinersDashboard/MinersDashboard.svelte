@@ -17,7 +17,7 @@
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Tags from '$lib/components/elements/Tags.svelte';
-	import MutliSelect from '$lib/components/elements/MutliSelect.svelte';
+	import MutliSelect from '$lib/components/elements/MultiSelect.svelte';
 	import ImageGallery from '$lib/components/elements/ImageGallery.svelte';
 	import Dropzone from '$lib/components/elements/Dropzone.svelte';
 	import CheckboxBasic from '$lib/components/elements/CheckboxBasic.svelte';
