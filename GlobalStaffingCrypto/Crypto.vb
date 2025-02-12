@@ -3,6 +3,7 @@ Imports System.Numerics
 Imports System.Runtime.Serialization
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
+Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingCrypto.ExchangeService
@@ -1135,6 +1136,12 @@ Public Class Crypto
 
         'End If
         Return ret
+    End Function
+
+    Public Shared Function IsBitcoinLikeNetwork(network As String) As Boolean
+        Dim accessor = ResolveChainAccessor(network)
+
+        Return accessor.GetType().IsAssignableFrom(GetType(BitcoinAccessor)) OrElse accessor.GetType().IsSubclassOf(GetType(BitcoinAccessor))
     End Function
 End Class
 
