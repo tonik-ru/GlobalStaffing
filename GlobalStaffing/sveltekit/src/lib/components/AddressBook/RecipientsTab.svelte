@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import Context from '$lib/components/elements/Context.svelte';
 	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
-	import Row from '$lib/components/elements/Row.svelte';
+	import Row from '$lib/components/elements/DataGrid/Row.svelte';
 	import RowGroup from '$lib/components/elements/RowGroup.svelte';
 	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
 	import Label from '$lib/components/elements/Label.svelte';

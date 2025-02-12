@@ -3,7 +3,7 @@
 	import Daterange from '$lib/components/elements/Daterange.svelte';
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
-	import Grid from '$lib/components/elements/Grid.svelte';
+	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import { DashboardInterface, Dashboard, powerType } from './services';
 	import { device } from '$lib/services/utilities/general';
 	import { ActivityLoader } from '$lib/services/loaders';
