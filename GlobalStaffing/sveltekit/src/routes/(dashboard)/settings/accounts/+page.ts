@@ -8,6 +8,6 @@ export const load = (async ({url, parent}) => {
 	return {
 		title: 'Manage Wallets',
 		mobileView: 'modal',
-		action: [{ text: 'New', callback: () => core.showWizard() }]
+		action: [{ text: 'New Wallet', callback: () => core.showWizard() }]
 	};
 }) satisfies PageLoad;

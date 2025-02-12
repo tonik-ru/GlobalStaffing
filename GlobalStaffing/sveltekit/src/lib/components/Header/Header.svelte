@@ -186,7 +186,7 @@
 				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
 					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 				</div>
-				{#if $page.data.mobileView !== 'modal'}
+				{#if $page.data.title}
 					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
 				{/if}
 				{#if $route.isDashboard}

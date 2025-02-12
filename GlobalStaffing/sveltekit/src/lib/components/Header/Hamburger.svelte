@@ -104,13 +104,13 @@
 				</div>
 
 				<div class="d-flex flex-row fr cr clearfix position-sticky z10 mt-2" style="top:2px">
-					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} on:click={() => goto('/settings/personal/appearance')} />
+					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => goto('/settings/personal/appearance')} />
 					<Button
 						icon="gear-full"
 						kind="transparent"
 						className="btn-circle"
 						iconSize={18}
-						on:click={() => {
+						onClick={() => {
 							goto('/settings');
 							// hamburgerActive = false;
 						}}

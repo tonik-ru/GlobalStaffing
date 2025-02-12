@@ -904,9 +904,9 @@ export class Accounts {
 		if (response.ok) {
 			res = await response.json();
 			if (!res || !Array.isArray(res)) return;
-			res = res.sort((a: iAccountView3, b: iAccountView3) => {
-				return Number(b?.favorite) - Number(a?.favorite);
-			});
+			// res = res.sort((a: iAccountView3, b: iAccountView3) => {
+			// 	return Number(b?.favorite) - Number(a?.favorite);
+			// });
 
 			// Filtering Wallets from Accounts
 			wallets = res.filter((e: iAccountView3) => {

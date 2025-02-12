@@ -38,11 +38,12 @@
 			active = true;
 		} else if ($page.url.pathname === path && path === '/') {
 			active = true;
-		} else if (!active && Array.isArray($page.data.tabs) && $page.data.tabs?.length && $page.url.pathname.split('/').length > 2) {
+		} else if (!active && Array.isArray($page.data.tabs) && $page.data.tabs?.length && $page.url.pathname.split('/').length > 3) {
 			const pagePathCutByOne = $page.url.pathname
 				.split('/')
 				.slice(0, $page.url.pathname.split('/').length - 1)
 				.join('/');
+				console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
 			if (pagePathCutByOne === path) {
 				active = true;
 			} else if (

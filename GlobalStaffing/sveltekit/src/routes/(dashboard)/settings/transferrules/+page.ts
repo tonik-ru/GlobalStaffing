@@ -8,6 +8,6 @@ export const load = (async ({url, parent}) => {
 	return {
 		title: 'Auto Transfer Rules',
 		mobileView: 'modal',
-		action: [{ text: 'New', callback: () => TransferRulesClass.newTransferRule() }]
+		action: [{ text: 'New Rule', callback: () => TransferRulesClass.newTransferRule() }]
 	};
 }) satisfies PageLoad;

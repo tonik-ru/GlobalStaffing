@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Search, Context, ColorCircle, Grid, Ticket, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
+	import { Button, Search, Context, ColorCircle, Grid, Ticket, Dropdown, SvgIcon, ToggleSwitch, Clipboard } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { AccountsInterface, Accounts, AccountsManagePageInterface, AppSettingsInterface } from './services';
@@ -18,6 +18,7 @@
 	import EditApp from './EditApp.svelte';
 	import BBBadge from '../Dashboard/components/BBBadge.svelte';
 	import Currency from '../elements/Currency.svelte';
+	import { protectGenericClickableElements } from '$lib/services/utilities/general';
 
 	const core = new Accounts();
 
@@ -30,19 +31,6 @@
 
 	onMount(async () => {
 		await core.initManagePage();
-
-		// let _URLParams = new URLParams();
-		// let typeParam: eAccountType = Number(_URLParams.getParam('type')) ?? eAccountType.IncomeWallet;
-		// if (typeParam !== undefined) {
-		// 	// let categories = getCategories();
-		// 	let index = categories.findIndex((e) => {
-		// 		return Number(e.value) == typeParam;
-		// 	});
-		// 	if (index > 0) {
-		// 		filterAccounts = Number(typeParam);
-		// 		await core.toggleList(typeParam);
-		// 	}
-		// }
 		isMounted = true;
 	});
 
@@ -55,44 +43,6 @@
 		}
 	};
 
-	// const accountClick = (node: UI.mouseEventH, account: number, type: string) => {
-	// 	let target = node ? (node.target as Element) : '';
-	// 	if (
-	// 		target &&
-	// 		typeof target !== 'string' &&
-	// 		(target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('iconOnly') || target.closest('.bbToggleSwitch'))
-	// 	) {
-	// 		return;
-	// 	} else if ($AccountsManagePageInterface.accounts.wallets[account].typeAccount == 'apiconnector') {
-	// 		return;
-	// 	}
-
-	// 	if ($AccountsManagePageInterface.accounts.wallets[account].multiCoin) {
-	// 		$AccountsManagePageInterface.accounts.wallets[account].showSubAccounts = !$AccountsManagePageInterface.accounts.wallets[account].showSubAccounts;
-	// 		// $accounts = $accounts;
-	// 	} else {
-	// 		let dt = type == 'wallet' ? $AccountsManagePageInterface.accounts.wallets[account] : $AccountsManagePageInterface.accounts.cards[account];
-	// 		coreDashboard.details(dt);
-	// 	}
-	// };
-
-	// const getCategories = () => {
-	// 	let categories = [{ text: 'All', value: 1 }];
-	// 	if ($AccountsManagePageInterface.accounts.wallets.length > 0) {
-	// 		categories.push({ text: 'Wallets', value: 2 });
-	// 	}
-	// 	if ($AccountsManagePageInterface.accounts.apps.length > 0) {
-	// 		categories.push({ text: 'API Connectors', value: 3 });
-	// 	}
-	// 	if ($AccountsManagePageInterface.accounts.banks.length > 0) {
-	// 		categories.push({ text: 'Bank Connectors', value: 4 });
-	// 	}
-	// 	if ($AccountsManagePageInterface.accounts.cards.length > 0) {
-	// 		categories.push({ text: 'Debit Cards', value: 5 });
-	// 	}
-	// 	return categories;
-	// };
-
 	const handleKeyUp = (e: UI.keyboardEventH, toggleList: Function, type: string) => {
 		runA11yKeyup(e, toggleList, type);
 	};
@@ -103,8 +53,8 @@
 		});
 	};
 
-	const handleClick = (el: UI.mouseEventH, i: number, type: string) => {
-		// accountClick(el, i, type);
+	const handleClick = (el: UI.mouseEventH, wallet: iAccountView3) => {
+		coreDashboard.details(wallet);
 	};
 
 	const getExChangeType = (app) => {
@@ -117,6 +67,7 @@
 		bank: 'Bank Connectors',
 		card: 'Debit Cards'
 	};
+
 </script>
 
 {#if $AccountsDashboard.objects.details}
@@ -124,7 +75,7 @@
 {/if}
 
 {#if isMounted}
-	<div class="d-flex flex-column gap-4">
+	<div class="d-flex flex-column gap-1">
 		<div class="d-flex flex-row jc-between ai-c w100">
 			<div class="d-flex">
 				<!-- <Dropdown
@@ -157,19 +108,34 @@
 				{/if}
 				<div class="account_wrp col-12 col-md-12 col-xxl-12">
 					<div class="db w100 ss p-0 bg-white b-r b-1">
-						<div class="d-flex ai-c jc-c gap-2 py-2 px-3">
+						<div class="d-flex ai-c jc-c gap-2 py-2 px-3" on:click={(e) => {
+							if (protectGenericClickableElements(e)) {
+								handleClick(e, wallet);
+								!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
+							}
+						}}
+						on:keypress={(e) => {
+							if (protectGenericClickableElements(e)) {
+								handleClick(e, wallet);
+								!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
+							}
+						}}
+						role="button"
+						tabindex="0">
 							<div
 								class="align-self-center justify-self-center"
 								data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
 							>
-								<ToggleSwitch
-									size="xs"
-									className="mt-1"
-									disabled={wallet.isDefault || wallet.investType > 0}
-									disabledGrayscale={false}
-									checked={wallet.favorite}
-									on:change={() => core.pinChange(wallet)}
-								/>
+								{#if !wallet.isDefault && wallet.investType <= 0}
+									<ToggleSwitch
+										size="xs"
+										className="mt-1"
+										disabled={wallet.isDefault || wallet.investType > 0}
+										disabledGrayscale={false}
+										checked={wallet.favorite}
+										on:change={() => core.pinChange(wallet)}
+									/>
+								{/if}
 							</div>
 
 							{#if !wallet.multiCoin}
@@ -221,20 +187,20 @@
 										{#each wallet.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')} role="button" tabindex="0">
-													<div class="d-flex jc-around ai-c gap-3">
-														<div class="d-flex flex-row ai-c gap-2 w25">
+												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, sub)} role="button" tabindex="0">
+													<div class="d-flex jc-start ai-c gap-3">
+														<div class="d-flex flex-row ai-c gap-2 ">
 															<span>
 																<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 															</span>
 															<div class="d-flex flex-column ai-s">
 																<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
 															</div>
+															{#if $device.desktop}
+																<span class="lh-1 fs90" style="margin-bottom: 2px;">{sub.address}</span>
+															{/if}
 														</div>
-														<div class="flex-1">
-															<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
-														</div>
-														<div class="d-flex flex-row ai-c jc-c">
+														<div class="d-flex flex-row ai-c jc-c ms-auto">
 															<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
 															<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
 															<Context

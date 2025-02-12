@@ -641,7 +641,6 @@ export class Login {
 				this.passObj['userid'] = this.user;
 				this.passObj['pass'] = this.pass;
 			}
-			debugger;
 			if (!this.passObj['fingerprint'] && collectFingerprint()) {
 				this.fp = collectFingerprint();
 				this.passObj['fingerprint'] = this.fp;

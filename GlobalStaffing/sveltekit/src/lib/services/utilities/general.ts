@@ -24,10 +24,12 @@ export const genericClickableElements = {
 	bbInput: 'bbInput',
 	bbTextArea: 'bbTextArea',
 	bbToggle: 'bbToggle',
+	bbToggleSwitch: 'bbToggleSwitch',
 	bbTicket: 'bbTicket',
 	bbButton: 'btn',
 	bbCheckbox: 'bbCB',
-	bbClip: 'bbClip'
+	bbClip: 'bbClip',
+	bbContext: 'bbContext'
 };
 
 export const protectGenericClickableElements = (node: Event) => {

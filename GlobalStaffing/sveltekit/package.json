@@ -14,10 +14,7 @@
 		"format": "prettier --write .",
 		"test:integration": "playwright test",
 		"test:unit": "vitest",
-		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556",
-		"test:chrome": "npx playwright test --headed --browser=chromium",
-		"test:firefox": "npx playwright test --headed --browser=firefox",
-		"test:safari": "npx playwright test --headed --browser=webkit"
+		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556"
 	},
 	"devDependencies": {
 		"@originjs/vite-plugin-commonjs": "1.0.3",
@@ -32,7 +29,7 @@
 		"bn.js": "5.2.1",
 		"elliptic": "6.5.5",
 		"eslint": "9.11.1",
-		"eslint-config-prettier": "9.1.0",
+		"eslint-config-prettier": "10.0.1",
 		"eslint-plugin-svelte": "2.44.1",
 		"globals": "15.10.0",
 		"js-sha3": "0.9.3",
@@ -40,8 +37,8 @@
 		"localforage": "1.10.0",
 		"lzma-web": "github:bghub1/lzma-web#build",
 		"paillier-bigint": "3.4.3",
-		"prettier": "3.2.5",
-		"prettier-plugin-svelte": "3.2.3",
+		"prettier": "3.5.0",
+		"prettier-plugin-svelte": "3.3.3",
 		"svelte": "4.2.19",
 		"svelte-check": "4.0.4",
 		"svelte-tiny-virtual-list": "github:bghub1/svelte-tiny-virtual-list#master",

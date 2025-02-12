@@ -375,15 +375,18 @@ export default defineConfig({
 	server: {
 		hmr: true,
 		port: 5555,
+		fs: {
+			strict: true
+		},
 		watch: {
 			ignored: ['**/static/**', '**/src/assets/**']
 		}
 	},
 	optimizeDeps: {
-		include: ['nouislider/dist/nouislider.min.mjs']
+		include: ['nouislider/dist/nouislider.min.mjs','@ionic/core','swiper','chart.js']
 	},
 	esbuild: {
-		drop: production ? ['debugger'] : []
+		drop: production ? ['debugger', 'console'] : []
 	},
 	build: {
 		emptyOutDir: true,
