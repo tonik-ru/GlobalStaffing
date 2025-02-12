@@ -144,7 +144,7 @@
 							</div>
 
 							{#if !wallet.multiCoin}
-								{#if wallet.coins.length > 0}
+								{#if Array.isArray(wallet.coins) && wallet.coins.length > 0}
 									<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={false} size={24} />
 								{:else}
 									-
@@ -168,7 +168,7 @@
 
 							<div class="d-flex flex-column ms-auto total text-end">
 								<span class="t-6 fs85 nowrap">
-									<Currency amount={wallet.coins[0].balanceCoin} coinCode={wallet.coins[0].coinCode} forceCoinCode />
+									<Currency amount={wallet?.coins?.[0].balanceCoin} coinCode={wallet?.coins?.[0].coinCode} forceCoinCode />
 									<!-- {FormatString.Currency(wallet.coins[0].balanceCoin, {forceCrypto:true, showCurrency:true, currency:wallet.coins[0].coinCode})} -->
 								</span>
 								<span class="fs80 nowrap">
