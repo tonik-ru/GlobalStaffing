@@ -8,7 +8,7 @@
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import Tabs from '$lib/components/elements/Tabs.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';

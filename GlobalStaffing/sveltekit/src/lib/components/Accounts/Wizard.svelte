@@ -10,7 +10,7 @@
 	import SectionReveal from '$lib/components/elements/SectionReveal.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 
 	import { accountInformation, publicTokens } from '$lib/services/utilities/stores';
 	import { Accounts, AccountsInterface } from './services';

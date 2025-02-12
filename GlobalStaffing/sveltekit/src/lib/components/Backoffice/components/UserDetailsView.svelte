@@ -4,7 +4,7 @@
 	import Phone from '$lib/components/elements/Phone.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	
 	import { onMount } from 'svelte';
 	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';

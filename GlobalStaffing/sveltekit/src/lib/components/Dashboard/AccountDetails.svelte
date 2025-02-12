@@ -11,7 +11,7 @@
 	import Charts from '$lib/components/elements/Charts.svelte';
 	import ChartsMinimal from '$lib/components/elements/ChartsMinimal.svelte';
 	import Link from '$lib/components/elements/Link.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	import ImageGallery from '$lib/components/elements/ImageGallery.svelte';
 	import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
 	import InView from '$lib/components/elements/InView.svelte';

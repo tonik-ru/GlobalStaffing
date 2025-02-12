@@ -4,7 +4,7 @@
 	import Context from '$lib/components/elements/Context.svelte';
 	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import Device from '$lib/components/helpers/Device.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Customers, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';

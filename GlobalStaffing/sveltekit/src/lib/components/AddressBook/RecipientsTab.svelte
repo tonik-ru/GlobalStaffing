@@ -4,7 +4,7 @@
 	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
 	import Row from '$lib/components/elements/DataGrid/Row.svelte';
 	import RowGroup from '$lib/components/elements/RowGroup.svelte';
-	import ModalHandler from '$lib/components/elements/ModalHandler.svelte';
+	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
