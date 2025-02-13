@@ -140,7 +140,7 @@
 		const getApprovals = await approvals.getApprovals();
 		const approval = getApprovals.find((i) => i.transactionID === transaction.id);
 		if (approval) {
-			await approvals.approve(true, approval.transactionID, approval.action);
+			await approvals.approve(true, approval.transactionID, approval.id, approval.action);
 			dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
 			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 		}
@@ -509,7 +509,7 @@
 								{/if}
 							{/if}
 							{#if $TransactionDetailsInterface.transaction.allowSlippage}
-								<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+								<Button icon="percentage" text="Change Slippage" kind="default" size="xs" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
 							{/if}
 
 							{#if isColdTransaction}

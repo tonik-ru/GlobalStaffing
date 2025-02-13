@@ -132,10 +132,12 @@
 				{#if modal}
 					<h6 class="mt-2 mb-3 fs130">Sign With Your Private Key</h6>
 				{/if}
-				<span class="t-4 fs80">Required Key Identifier</span>
-				<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;"
-					>{$MPCSystemInterface.signature.signingItem._accountID}-{$MPCSystemInterface.signature.signingItem._accountName}</span
-				>
+				{#if $MPCSystemInterface.signature.signingItem?._accountID > 0}
+					<span class="t-4 fs80">Required Key Identifier</span>
+					<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;"
+						>{$MPCSystemInterface.signature.signingItem._accountID}-{$MPCSystemInterface.signature.signingItem._accountName}</span
+					>
+				{/if}
 				<ToggleButton
 					className="w100"
 					size={$device.desktop ? 'sm' : 'lg'}

@@ -152,7 +152,7 @@ export class Approvals {
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 					}
 				}
-			} catch (error) {}
+			} catch (error) { }
 		}
 
 		return res;
@@ -188,7 +188,6 @@ export class Approvals {
 				if (action === eApprovalType.Admin) {
 					responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
 				}
-
 				const _MPCSystemInterface = get(MPCSystemInterface);
 				_MPCSystemInterface.signature.signingItem = item;
 				_MPCSystemInterface.signature.importSeekKey = '';

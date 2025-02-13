@@ -14,17 +14,14 @@ import type { Plugin } from 'vite';
 
 dns.setDefaultResultOrder('verbatim');
 
-const ICONSSPRITESVERSION = 1022;
-let rebuildAdditionals = false;
+const ICONSSPRITESVERSION = 1024;
+let rebuildAdditionals = true;
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
 const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined' ? true : false;
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
-if (cloudflareMode) {
-	rebuildAdditionals = true;
-}
 
 // Custom SVG sprite generation plugin
 function svgSpritePlugin(): Plugin {
@@ -36,115 +33,114 @@ function svgSpritePlugin(): Plugin {
 	// Shared function to generate sprite content
 	async function generateSpriteContent(svgFiles: { path: string; name: string }[]): Promise<string> {
 		let spriteContent = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
-
-		// Add symbols with their complete content
+	  
 		for (const file of svgFiles) {
-			const content = await fs.promises.readFile(file.path, 'utf-8');
-			const scopeId = generateScopeId();
-
-			// Extract viewBox and preserveAspectRatio
-			const viewBoxMatch = content.match(/viewBox=["']([^"']+)["']/);
-			const viewBox = viewBoxMatch ? ` viewBox="${viewBoxMatch[1]}"` : '';
-
-			const preserveAspectRatioMatch = content.match(/preserveAspectRatio=["']([^"']+)["']/);
-			const preserveAspectRatio = preserveAspectRatioMatch ? ` preserveAspectRatio="${preserveAspectRatioMatch[1]}"` : '';
-
-			// Get the content between opening and closing SVG tags, ignoring XML declaration
-			const svgContentMatch = content.replace(/^<\?xml[^>]*>\s*/i, '').match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
-			if (!svgContentMatch) {
-				console.warn(`Warning: Could not parse SVG content for ${file.path}`);
-				continue;
+		  const content = await fs.promises.readFile(file.path, 'utf-8');
+		  const scopeId = generateScopeId();
+	  
+		  // Extract viewBox and preserveAspectRatio
+		  const viewBoxMatch = content.match(/viewBox=["']([^"']+)["']/);
+		  const viewBox = viewBoxMatch ? ` viewBox="${viewBoxMatch[1]}"` : '';
+	  
+		  const preserveAspectRatioMatch = content.match(/preserveAspectRatio=["']([^"']+)["']/);
+		  const preserveAspectRatio = preserveAspectRatioMatch ? ` preserveAspectRatio="${preserveAspectRatioMatch[1]}"` : '';
+	  
+		  // Get the inner content of the SVG (ignoring XML declarations)
+		  const svgContentMatch = content.replace(/^<\?xml[^>]*>\s*/i, '').match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
+		  if (!svgContentMatch) {
+			console.warn(`Warning: Could not parse SVG content for ${file.path}`);
+			continue;
+		  }
+	  
+		  // Extract any <defs> (we will remove any nested <style> tags inside defs)
+		  const defsMatch = content.match(/<defs[^>]*>([\s\S]*?)<\/defs>/);
+	  
+		  // Extract the <style> block (if any)
+		  const styleMatch = content.match(/<style[^>]*>([\s\S]*?)<\/style>/);
+		  // Build a map of CSS rules from class selectors to their declaration strings.
+		  const cssRules: Record<string, string> = {};
+		  if (styleMatch) {
+			const styleContent = styleMatch[1];
+			const ruleRegex = /\.([\w-]+)\s*\{([^}]+)\}/g;
+			let rule;
+			while ((rule = ruleRegex.exec(styleContent)) !== null) {
+			  const className = rule[1].trim();
+			  const declarations = rule[2].trim(); // e.g., "fill:#000;stroke:none;"
+			  cssRules[className] = declarations;
 			}
-
-			// Extract defs and styles
-			const defsMatch = content.match(/<defs[^>]*>([\s\S]*?)<\/defs>/);
-			const styleMatch = content.match(/<style[^>]*>([\s\S]*?)<\/style>/);
-
-			// Start building symbol content
-			let symbolContent = `<symbol id="${file.name}"${viewBox}${preserveAspectRatio}>`;
-
-			// Generate unique class names for this SVG
-			const classMap = new Map<string, string>();
-			const getUniqueClassName = (originalClass: string) => {
-				if (!classMap.has(originalClass)) {
-					classMap.set(originalClass, `svg-${scopeId}-${originalClass}`);
-				}
-				return classMap.get(originalClass)!;
-			};
-
-			// Add defs section if we have either defs or styles
-			if (defsMatch || styleMatch) {
-				symbolContent += '<defs>';
-				if (defsMatch) {
-					// Add non-style defs content
-					let defsContent = defsMatch[1].replace(/<style[\s\S]*?<\/style>/g, '').trim();
-
-					// Handle gradient and other defs with IDs
-					const idsInDefs = new Set<string>();
-					defsContent.replace(/id="([^"]+)"/g, (_, id) => {
-						idsInDefs.add(id);
-						return '';
-					});
-
-					// Scope the IDs in defs
-					idsInDefs.forEach((id) => {
-						const scopedId = `${scopeId}-${id}`;
-						defsContent = defsContent.replace(new RegExp(`(id="|url\\(#)${id}("|\\))`, 'g'), `$1${scopedId}$2`);
-					});
-
-					if (defsContent) {
-						symbolContent += defsContent;
-					}
-				}
-				if (styleMatch) {
-					let styles = styleMatch[1];
-
-					// Extract all class names from styles
-					const styleClassesMatch = styles.match(/\.([\w-]+)\s*{/g);
-					if (styleClassesMatch) {
-						styleClassesMatch.forEach((classMatch) => {
-							const className = classMatch.slice(1, -1).trim();
-							const uniqueClassName = getUniqueClassName(className);
-							styles = styles.replace(new RegExp(`\\.${className}\\s*{`, 'g'), `.${uniqueClassName} {`);
-						});
-					}
-
-					// Update url() references in styles
-					styles = styles.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
-
-					symbolContent += `<style>${styles}</style>`;
-				}
-				symbolContent += '</defs>';
+		  }
+	  
+		  // Start building the symbol
+		  let symbolContent = `<symbol id="${file.name}"${viewBox}${preserveAspectRatio}>`;
+	  
+		  // If defs exist, remove any <style> tags inside them and add to the symbol.
+		  if (defsMatch) {
+			let defsContent = defsMatch[1].replace(/<style[\s\S]*?<\/style>/g, '').trim();
+			// Update URL references within defs (scope IDs)
+			const idsInDefs = new Set<string>();
+			defsContent.replace(/id="([^"]+)"/g, (_, id) => {
+			  idsInDefs.add(id);
+			  return '';
+			});
+			idsInDefs.forEach((id) => {
+			  const scopedId = `${scopeId}-${id}`;
+			  defsContent = defsContent.replace(new RegExp(`(id="|url\\(#)${id}(["\\)])`, 'g'), `$1${scopedId}$2`);
+			});
+			if (defsContent) {
+			  symbolContent += `<defs>${defsContent}</defs>`;
 			}
-
-			// Add the main content, excluding defs, styles, and comments
-			let mainContent = svgContentMatch[1]
-				.replace(/<!--[\s\S]*?-->/g, '') // Remove comments
-				.replace(/<title>.*?<\/title>/g, '') // Remove title tags
-				.replace(/<desc>.*?<\/desc>/g, '') // Remove desc tags
-				.replace(/<defs>.*?<\/defs>/g, '') // Remove original defs as we've moved them
-				.replace(/<style>.*?<\/style>/g, '') // Remove original styles as we've moved them
-				.trim();
-
-			// Update class references and url() references in the content
-			mainContent = mainContent
-				.replace(/class="([^"]+)"/g, (_, classes) => {
-					const uniqueClasses = classes
-						.split(' ')
-						.map((className) => getUniqueClassName(className))
-						.join(' ');
-					return `class="${uniqueClasses}"`;
-				})
-				.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
-
-			symbolContent += mainContent + '</symbol>';
-			spriteContent += symbolContent;
+		  }
+	  
+		  // Process the main content: remove unwanted tags (<defs>, <style>, <title>, <desc>, comments)
+		  let mainContent = svgContentMatch[1]
+			.replace(/<!--[\s\S]*?-->/g, '')
+			.replace(/<title>[\s\S]*?<\/title>/g, '')
+			.replace(/<desc>[\s\S]*?<\/desc>/g, '')
+			.replace(/<defs[\s\S]*?<\/defs>/g, '')
+			.replace(/<style[\s\S]*?<\/style>/g, '')
+			.trim();
+	  
+		  // Replace all class="..." attributes by inlining the corresponding styles.
+		  // This regex finds any tag with a class attribute.
+		  mainContent = mainContent.replace(
+			/(<\w+[^>]*?)\s+class="([^"]+)"([^>]*>)/g,
+			(match, startTag, classNames, endTag) => {
+			  const classes = classNames.trim().split(/\s+/);
+			  let inlineStyleFromClasses = '';
+			  classes.forEach((cls) => {
+				if (cssRules[cls]) {
+				  inlineStyleFromClasses += cssRules[cls] + ' ';
+				}
+			  });
+			  inlineStyleFromClasses = inlineStyleFromClasses.trim();
+	  
+			  // Check if there is already an inline style in the tag.
+			  let combinedTag = startTag;
+			  const styleAttrMatch = combinedTag.match(/style="([^"]*)"/);
+			  if (styleAttrMatch) {
+				const existing = styleAttrMatch[1].trim();
+				const combined = (existing + ' ' + inlineStyleFromClasses).trim();
+				combinedTag = combinedTag.replace(/style="[^"]*"/, `style="${combined}"`);
+			  } else if (inlineStyleFromClasses) {
+				combinedTag += ` style="${inlineStyleFromClasses}"`;
+			  }
+			  // Append the rest of the tag, but do not include the original class attribute.
+			  return combinedTag + endTag;
+			}
+		  );
+	  
+		  // Update url() references in the main content to include the scopeId.
+		  mainContent = mainContent.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
+	  
+		  symbolContent += mainContent + '</symbol>';
+		  spriteContent += symbolContent;
 		}
-
+	  
 		spriteContent += '</svg>';
 		return spriteContent;
-	}
-
+	  }
+	  
+	  
 	// Function to recursively get all SVG files from a directory
 	async function getAllSvgFiles(dir: string, baseDir?: string): Promise<{ path: string; name: string }[]> {
 		const currentBaseDir = baseDir || dir; // Use baseDir for relative path calculation if provided
@@ -211,42 +207,8 @@ function svgSpritePlugin(): Plugin {
 			const devSpritePath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
 			const devVersionedPath = path.resolve(process.cwd(), 'static/assets', `sprites-${ICONSSPRITESVERSION}.svg`);
 
-			if (production && !rebuildAdditionals) {
-				try {
-					// Try to find the sprite file in any of the possible locations
-					let sourceFile: string | undefined;
-					if (fs.existsSync(spritePath)) {
-						sourceFile = spritePath;
-					} else if (fs.existsSync(devVersionedPath)) {
-						sourceFile = devVersionedPath;
-					} else if (fs.existsSync(devSpritePath)) {
-						sourceFile = devSpritePath;
-					}
-
-					if (sourceFile) {
-						preservedSpriteContent = await fs.promises.readFile(sourceFile);
-						console.log('Preserved existing sprite file for later restoration');
-
-						// Ensure the static/assets directory exists
-						await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
-
-						// Copy to all necessary locations
-						await fs.promises.writeFile(devVersionedPath, preservedSpriteContent);
-						await fs.promises.writeFile(devSpritePath, preservedSpriteContent);
-						console.log('Copied sprite file to all necessary locations');
-					}
-				} catch (err) {
-					console.warn('Could not preserve sprite file:', err);
-				}
-			} else if (!production) {
+			if (!production) {
 				const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
-
-				// In dev mode, if we don't want to rebuild and sprites exist, skip generation
-				if (!rebuildAdditionals && (fs.existsSync(devSpritePath) || fs.existsSync(devVersionedPath))) {
-					console.log('Using existing sprites file in development');
-					return;
-				}
-
 				console.log('Generating initial sprites on dev server start...');
 				await generateSprites(baseIconDir, devSpritePath);
 
@@ -262,12 +224,6 @@ function svgSpritePlugin(): Plugin {
 			const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
 			const outputPath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
 			const devVersionedPath = path.resolve(process.cwd(), 'static/assets', `sprites-${ICONSSPRITESVERSION}.svg`);
-
-			// In dev mode, if we don't want to rebuild and sprites exist, skip generation
-			if (!rebuildAdditionals && (fs.existsSync(outputPath) || fs.existsSync(devVersionedPath))) {
-				console.log('Using existing sprites file in development server');
-				return;
-			}
 
 			// Generate sprites once on server start
 			generateSprites(baseIconDir, outputPath).then(() => {
@@ -413,9 +369,9 @@ export default defineConfig({
 		},
 		production && cloudflareMode
 			? sentryVitePlugin({
-					org: 'minting-dome',
-					project: 'javascript-svelte'
-				})
+				org: 'minting-dome',
+				project: 'javascript-svelte'
+			})
 			: null
 	],
 	ssr: {

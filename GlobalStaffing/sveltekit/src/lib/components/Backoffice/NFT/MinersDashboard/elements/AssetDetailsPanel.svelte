@@ -247,17 +247,17 @@
 					<div class="mb-3">
 						<div class="d-flex flex-row jc-between ai-c mb-2">
 							<Label className="fs80 t-6 p-0" text="Ownerships" />
-							<Button
+							<!-- <Button
 								icon="payees"
 								text="Change Owner"
-								disabled={assetLockedByOtherUser || $AssetsManagementInterface.search.mode === 0}
+								disabled={assetLockedByOtherUser || $AssetsManagementInterface.search.mode === 1}
 								data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Change Owner'}
 								className="p-1 fs80 t-6 zoom-09"
 								kind="default wire"
 								size="xxs"
 								iconSize={11}
 								onClick={() => coreManagement.changeOwner([$AssetDetailInterface.asset])}
-							/>
+							/> -->
 						</div>
 						{#if Array.isArray($AssetDetailInterface.nft?.owners)}
 							<table class="table-basic fs80 w100">
