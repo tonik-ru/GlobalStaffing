@@ -122,16 +122,13 @@
             processStateText = "Transferring"
         Else 'processing
             Select Case State
-                Case GlobalStaffingCrypto.ExchangeTaskState.New
+                Case GlobalStaffingCrypto.ExchangeTaskState.New, ExchangeTaskState.ColdStorageSigning
                     processState = 2
                     If Common.ConvertInteger(R("confirmStatusBB")) = 4 Then
                         processStateText = "Transfer Started"
                     Else
                         processStateText = "Preparing"
                     End If
-                Case ExchangeTaskState.ColdStorageSigning
-                    processState = 3
-                    processStateText = "Waiting User Signature"
                 Case ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
                     processState = 5
                     processStateText = "Transfer Started"

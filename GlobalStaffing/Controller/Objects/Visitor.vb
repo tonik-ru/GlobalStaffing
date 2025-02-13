@@ -326,9 +326,6 @@ Public Class Visitor
             OutsideAuthonticationNeeded = True
             OutsideAuthonticationReason = "Fingerprint not available"
 
-            'LogError("Login", ex.ToString)
-            'Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
-
             data("connection_type") = ""
             data("proxy") = ""
             data("vpn") = ""
@@ -339,7 +336,7 @@ Public Class Visitor
             data("bot_status") = ""
             data("abuse_velocity") = ""
             data("fraud_score") = 0
-            LogError("Login - ip quality error for [" & url & "]", ex.ToString)
+            'LogError("Login - ip quality error for [" & url & "]", ex.ToString)
         End Try
 
 

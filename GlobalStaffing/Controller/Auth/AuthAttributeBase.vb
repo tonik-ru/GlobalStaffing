@@ -92,7 +92,7 @@ Public Class AuthAttributeBase
             Dim log = $"{Now.ToString }{vbTab}{level.ToString}{vbTab}{methodName}{vbTab}{ipAddress}{vbTab}{user}{vbTab}{customer}{vbTab}{origin}{vbTab}{GetPayload()}{vbTab}{agent}{vbCrLf }"
             For i = 1 To 3
                 Try
-                    System.IO.File.AppendAllText("c:\log\requests.txt", log)
+                    System.IO.File.AppendAllText($"c:\log\requests-{DateTime.Now:yyyy-MM-dd}.txt", log)
                     Exit For
                 Catch ex As Exception
                     Thread.Sleep(100)
