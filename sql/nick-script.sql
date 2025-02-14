@@ -1,6 +1,9 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='grossFee')
+	alter table customernft add grossFee decimal(5,2) null, grossWallet nvarchar(50) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
 	ALTER TABLE users ADD testingLevel tinyint NULL
 GO
@@ -2406,7 +2409,8 @@ as
 	SELECT n.id,n.createDate,n.startDate,n.type,n.tokenID,n.contractTokenID,n.contractAddress,n.mintTaskID,
 		n.name,n.serviceAppID,n.serviceFee,n.vendorAppID,vApp.customerid 'vendorCustomerID', n.vendorFees, n.harvestData,
 		loc.name 'locationName',locationCost,loc.basePriceMarketPairID, 'locationID' = loc.id, 
-		n.harvestData
+		n.harvestData,
+		n.grossFee, n.grossWallet 
 	FROM customerNft n inner join @nids as ids on n.id = ids.id
 		inner join customerNftLocation loc on loc.id = n.locationID  
 		left join customerapp vApp on vApp.id = n.vendorAppID 
@@ -7322,7 +7326,7 @@ SET @nftIDPrm = @nftID
 		set @timeStamp=getdate()
 
 		declare @dt datetime = getdate()
-
+/*
 		insert into nftMining.dbo.nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate)
 		select @nftIDPrm,@id,@dt,
 			DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0),
@@ -7335,6 +7339,28 @@ SET @nftIDPrm = @nftID
 				,hourHashrate bigint
 				,name nvarchar(50)) j right join customerNftAsset a on j.name = a.internalName
 		where a.nftID = @nftIDPrm and a.deleteDate is null
+*/
+
+	drop table if exists #json 
+
+		select j.name,
+			j.minHashrate,
+			j.hourHashrate
+		into #json
+		FROM OPENJSON(@workers)
+			WITH
+				(minHashrate bigint
+				,hourHashrate bigint
+				,name nvarchar(50)) j 
+
+		insert into nftMining.dbo.nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate)
+		select @nftIDPrm nftID, @id statID, @dt createDate,
+					DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0) stamp,
+					a.id assetID,
+					j.minHashrate,
+					j.hourHashrate
+		from #json j right join customerNftAsset a on j.name = a.internalName
+				where a.nftID = @nftIDPrm and a.deleteDate is null
 
 		set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
 		print @msg
@@ -10502,7 +10528,9 @@ as
 		'serviceNetwork' = aF.network,
 		nft.serviceFee,
 		nft.contractTokenID,
-		'hostCustomerID' = nft.customerID
+		'hostCustomerID' = nft.customerID,
+		nft.grossFee,
+		nft.grossWallet 
 	from customerNft nft
 		left join customerApp aF on nft.serviceAppID = af.id 
 	where harvestData is not null

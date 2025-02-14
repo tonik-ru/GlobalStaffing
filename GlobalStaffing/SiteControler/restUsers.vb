@@ -2116,12 +2116,12 @@ Public Class restUsers
         Dim output As New List(Of TransactionApproval)
 
         Dim allowTransfer As Boolean = False
-        Dim superUser As Boolean = user.SuperUser OrElse activeCustomer.MasterUserID = user.ID
+        Dim superUser As Boolean = user.SuperUser OrElse (activeCustomer IsNot Nothing AndAlso activeCustomer.MasterUserID = user.ID)
 
         If superUser Then
             allowTransfer = True
         Else
-            If activeCustomer.Permission.AllowTransfer Then
+            If activeCustomer IsNot Nothing AndAlso activeCustomer.Permission.AllowTransfer Then
                 allowTransfer = True
             End If
         End If

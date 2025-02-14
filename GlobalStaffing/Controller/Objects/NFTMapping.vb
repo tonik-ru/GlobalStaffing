@@ -8,6 +8,8 @@
     Public Property serviceFee As Decimal
     Public Property contractTokenId As Integer
     Public Property hostCustomerID As Integer
+    Public Property grossFee As Decimal
+    Public Property grossAddress As String
 
     Public Property deposits As New List(Of Deposit)
     Public Property holders As New List(Of Holder)
@@ -34,6 +36,8 @@
         serviceAddress = R("serviceAddress").ToString
         serviceCoinCode = R("serviceCoinCode").ToString
         serviceNetwork = R("serviceNetwork").ToString
+        grossFee = Common.ConvertDecimal(R("grossFee"))
+        grossAddress = R("grossWallet").ToString
 
         serviceFee = Common.ConvertDecimal(R("serviceFee"))
         contractTokenId = Common.ConvertInteger(R("contractTokenId"))
