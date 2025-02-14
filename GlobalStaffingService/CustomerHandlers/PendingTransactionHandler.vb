@@ -1331,7 +1331,8 @@ Public Class PendingTransactionHandler
                                     Dim gasPrice = feeRates(If(feeRates.ContainsKey("fast"), speed, speed + netFromCoin.Network))
                                     gasSpeed = $"Special{T.id}"
                                     feeRates(gasSpeed) = gasPrice
-                                    estimatedGas = 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    'estimatedGas = 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    estimatedGas = gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                     balance -= estimatedGas
                                     gasAmount = gas
                                 End If
@@ -1517,7 +1518,7 @@ Public Class PendingTransactionHandler
                                 Else
                                     Dim reserve As Decimal = 0
                                     Dim sendAmount = amount
-                                    If T.fromAmountFixed AndAlso fromCoin.IsNative Then
+                                    If T.fromAmountFixed AndAlso fromCoin.IsNative AndAlso originalFromAmount > -100 Then
                                         st = ExecutionTimeLogger.Start()
                                         Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.EstimateFee({T.id})", st).ConfigureAwait(False)
