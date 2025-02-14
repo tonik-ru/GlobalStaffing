@@ -1810,7 +1810,7 @@ Public Class PendingTransactionHandler
                                 'Send coins to intermediate wallet
                                 Dim reserve As Decimal = 0
                                 Dim sendAmount = amount
-                                If T.fromAmountFixed AndAlso fromCoin.IsNative Then
+                                If T.fromAmountFixed AndAlso fromCoin.IsNative AndAlso originalFromAmount > -100 Then
                                     st = ExecutionTimeLogger.Start()
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, info.wallet.address, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.EstimateFee({T.id})", st).ConfigureAwait(False)
