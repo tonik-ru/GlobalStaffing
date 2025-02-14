@@ -45,6 +45,10 @@ Public Class NftIncomeHandler
 
     Private Async Function ProcessPendingIncome(t As NftIncome) As Task
         Logger.Info("NftIncomeHandler", $"Processing NftIncome Id: {t.Id}")
+        Dim ts = ServiceFactory.GetEtherTokenService()
+
+        'EtherTokenId already contains id of BB coin.
+        Dim etherToken = Await ts.GetById(t.EtherTokenId)
 
         Dim nft = Await nftService.GetNftTokenById(t.TokenId).ConfigureAwait(False)
 
@@ -58,29 +62,29 @@ Public Class NftIncomeHandler
         Dim amountCoinLeft = t.AmountCoin
         Dim amountFiatLeft = t.AmountFiat
 
-        'DONT TAKE ANYTHING BEHIND THE SCENE
-        'Dim ownerAmountCoin = 0D
-        'Dim ownerAmountFiat = 0D
-        'If t.ServiceFeePercent > 0 Then
-        '    ownerAmountCoin = t.AmountCoin * CDec(t.ServiceFeePercent) / 100D
-        '    ownerAmountFiat = t.AmountFiat * CDec(t.ServiceFeePercent) / 100D
+        'now this is hidden fee'
+        Dim m1 = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
+        Dim ownerAmountCoin = 0D
+        Dim ownerAmountFiat = 0D
+        If m1.grossFee > 0 Then
 
-        '    Dim m = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
+            ownerAmountCoin = NormalizeAmount(t.AmountCoin * CDec(m1.grossFee) / 100D, etherToken.Decimals)
+            ownerAmountFiat = NormalizeAmount(t.AmountFiat * CDec(m1.grossFee) / 100D, etherToken.Decimals)
 
-        '    lstDistr.Add(New NftIncomeDistribution With
-        '    {
-        '        .NftIncomeId = t.Id,
-        '        .Address = t.ServiceAddress,
-        '        .Shares = 0,
-        '        .AmountCoin = ownerAmountCoin,
-        '        .AmountFiat = ownerAmountFiat,
-        '        .Status = eNftIncomeDistributionStatus.Pending,
-        '        .CustomerId = t.ServiceCustomerId.Value,
-        '        .CustomerAppID = m.serviceAppID
-        '    })
-        '    amountCoinLeft -= ownerAmountCoin
-        '    amountFiatLeft -= ownerAmountFiat
-        'End If
+            lstDistr.Add(New NftIncomeDistribution With
+            {
+                .NftIncomeId = t.Id,
+                .Address = m1.grossAddress,
+                .Shares = 0,
+                .AmountCoin = ownerAmountCoin,
+                .AmountFiat = ownerAmountFiat,
+                .Status = eNftIncomeDistributionStatus.Pending,
+                .CustomerId = t.ServiceCustomerId.Value,
+                .CustomerAppID = Nothing
+            })
+            amountCoinLeft -= ownerAmountCoin
+            amountFiatLeft -= ownerAmountFiat
+        End If
 
         Dim sharesLeft = 100
         Dim amountCoinToDistribute = amountCoinLeft
@@ -248,5 +252,10 @@ Public Class NftIncomeHandler
                     .bbWallet = bbAddress
                 }
             }
+    End Function
+
+    Private Function NormalizeAmount(amount As Decimal, decimals As Integer) As Decimal
+        Dim normAmount = Math.Truncate(amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
+        Return normAmount
     End Function
 End Class

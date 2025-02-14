@@ -10,7 +10,7 @@
         Public Property BbBookId As Integer?
         Public Property CustomerId As Integer
         Public Property TransactionId As Integer?
-        Public Property CustomerAppID As Integer
+        Public Property CustomerAppID As Integer?
         Public Property TxConfirmStatus As Integer?
         Public Sub New(r As DataRow)
             Id = r.Field(Of Integer)("id")
