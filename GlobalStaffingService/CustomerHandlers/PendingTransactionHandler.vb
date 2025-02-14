@@ -3319,11 +3319,11 @@ Public Class PendingTransactionHandler
                             Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.GetEstimateTransactionFeeAsync({T.id})", st).ConfigureAwait(False)
                             If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
-                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasAmount = gas
                             ElseIf rcoin.isEthBlockchain OrElse rcoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
                                 gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
-                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                 gasAmount = gas
@@ -3332,7 +3332,7 @@ Public Class PendingTransactionHandler
                                 gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(maxGasSpeed)
                                 gasSpeed = $"Special{T.id}"
                                 GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
-                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasAmount = gas
                             End If
                         End If
