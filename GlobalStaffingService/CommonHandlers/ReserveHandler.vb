@@ -178,7 +178,7 @@ Public Class ReserveHandler
 
                     rulesToProcess.Add(r)
                 Catch ex As Exception
-                    Logger.Log($"ProcessConsolidationImpV2, Coin: {r.CoinCode}@{r.Network}", ex)
+                    Logger.Info($"ProcessConsolidationImpV2, Coin: {r.CoinCode}@{r.Network}", ex.ToString())
                 End Try
             Next
 
