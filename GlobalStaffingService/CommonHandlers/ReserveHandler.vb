@@ -959,7 +959,7 @@ Public Class ReserveHandler
             '    .Sum()
             Dim unknownIncome As Decimal = 0
 
-            Await RefreshWalletBalance(w, coin, unknownIncome).TimeoutAfter(TimeSpan.FromSeconds(5)).ConfigureAwait(False)
+            Await RefreshWalletBalance(w, coin, unknownIncome)
         Next
         sw.Stop()
         Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done {poolWallets.Count} wallets for {coin} in {sw.ElapsedMilliseconds} ms", instanceId)
