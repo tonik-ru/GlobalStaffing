@@ -4,6 +4,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='grossFee')
 	alter table customernft add grossFee decimal(5,2) null, grossWallet nvarchar(50) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='distributionCustomerID')
+	alter table customernft add distributionCustomerID int null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
 	ALTER TABLE users ADD testingLevel tinyint NULL
 GO
@@ -5233,7 +5236,7 @@ BEGIN
        ,@type = 6
        ,@destinationProfileID =  th.id 
        ,@fromWallet = appfrom.bankID
-       ,@toWallet = appto.bankID 
+       ,@toWallet = ISNULL(appto.bankID, nid.address)
        ,@fromCoinCode = t.coinCode
        ,@toCoinCode = t.coinCode
 	   ,@fromNetwork = appFrom.network 
@@ -5244,13 +5247,13 @@ BEGIN
        ,@confirmStatus = 1
        ,@notes = CONCAT('NFT income distribution. Id: ', nid.id, ' Package: ', n.name)
        ,@fromWalletBB = appFrom.bbWallet
-       ,@toWalletBB = appTo.bbWallet 
+       ,@toWalletBB = ISNULL(appTo.bbWallet, nid.address)
     FROM dbo.nftIncome ni
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
-		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
+		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = isnull(n.distributionCustomerID, ni.serviceCustomerId)
         INNER JOIN vCustomerApp appFrom ON appFrom.id = ni.appId
-		INNER JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
+		LEFT JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
         INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId
     WHERE nid.id = @nftIncomeDistributionId
           AND nid.transactionId IS NULL;
@@ -5282,8 +5285,9 @@ BEGIN
 
 
         UPDATE dbo.nftIncomeDistribution
-        SET status = 20
-        WHERE id = @nftIncomeDistributionId;
+        SET status = 20,
+		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END
+		WHERE id = @nftIncomeDistributionId;
 
         COMMIT;
     END;
@@ -10534,6 +10538,7 @@ as
 	from customerNft nft
 		left join customerApp aF on nft.serviceAppID = af.id 
 	where harvestData is not null
+	and af.deleteDate is null
 
 	select 
 		c.nftid,
@@ -10547,6 +10552,7 @@ as
 		inner join customerAppNft c on nft.id = c.nftID 
 		inner join customerApp aC on c.appID = aC.id 
 	where nft.harvestData is not null
+	and ac.deleteDate is null
 
 	select dApp.nftID,
 		'depositAppID' = aD.id ,
@@ -10556,8 +10562,10 @@ as
 		'depositNetwork' = aD.network
 	from customerApp aD 
 		inner join customerNftDepositApps dApp on dApp.depositAppID = aD.id
+		inner join customerApp a on dapp.depositAppID = a.id 
 		inner join customerNft nft on nft.id = dApp.nftID 
 	where nft.harvestData is not null
+	and a.deleteDate is null
 GO
 
 ALTER proc [dbo].[spGetNFTClients]

@@ -237,11 +237,11 @@ Public Class NftIncomeHandler
         End If
     End Function
 
-    Private Async Function FindTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
-        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
-        Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
-        Return tx
-    End Function
+    'Private Async Function FindTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
+    '    Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
+    '    Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
+    '    Return tx
+    'End Function
 
     Private Function CreateWallet(appId As Integer, bbAddress As String) As CustomerAccount
         Return New CustomerAccount With

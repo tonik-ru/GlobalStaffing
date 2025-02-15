@@ -392,6 +392,8 @@ Public Class restNFT
             '    Throw New gsException("Management Fees are missing")
             'End If
 
+            Dim ReserveCustomerID As Integer = 33 'should come from customerReserveTable
+
             params.Add(New SqlParameter("@serialNumbers", Join(req.assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
             Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
             dsNFT.Tables(0).TableName = "nft"
@@ -499,7 +501,7 @@ Public Class restNFT
 
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", CreatorCustomerID))
+                    params.Add(New SqlParameter("@customerID", ReserveCustomerID))
                     params.Add(New SqlParameter("@groupID", DBNull.Value))
                     params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
                     params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
@@ -527,7 +529,7 @@ Public Class restNFT
                     End If
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", CreatorCustomerID))
+                    params.Add(New SqlParameter("@customerID", ReserveCustomerID))
                     params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
                     params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
                     params.Add(New SqlParameter("@appID", miningCoin.depositAppId))
@@ -535,7 +537,7 @@ Public Class restNFT
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
                 Next
 
-                SessionBasket.Apps(CreatorCustomerID) = Nothing
+                SessionBasket.Apps(ReserveCustomerID) = Nothing
 
                 Dim harvestXml = ""
                 If req.nftType = Models.eNftContractType.eZil Then
