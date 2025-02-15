@@ -80,13 +80,13 @@ Public Class TransactionFinalizerHandler
                 Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", $"Created finalization txid {ftx.FinalizationTxId}")
                 Await _tfs.SaveTransaction(ftx)
             Catch ex As Exception
-                If ex.Message.Contains("resumePact: pact completed") Then
+                If ex.Message.Contains("resumePact: pact completed") OrElse ex.Message.Contains("Requested defpact execution already completed for defpact") Then
                     ftx.Status = eFinalizationTrasactionStatus.Confirmed
                 End If
             End Try
         End If
 
-        If ftx.Status = eFinalizationTrasactionStatus.Pending Then
+        If ftx.Status = eFinalizationTrasactionStatus.Pending AndAlso Not String.IsNullOrEmpty(ftx.FinalizationRawTx) Then
             Await accessor.SendTransaction(Nothing, New TransferEvent With {.RawTx = ftx.FinalizationRawTx})
             ftx.Status = eFinalizationTrasactionStatus.TxSent
         End If
