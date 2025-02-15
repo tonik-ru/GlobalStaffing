@@ -233,11 +233,12 @@ Namespace BlockchainAccess.Kadena
             Return New BigInteger(rate)
         End Function
 
-        Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
-            Dim feeRate = CDec((Await GetFeeRates().ConfigureAwait(False))(GetDefaultSpeed()))
+        Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
+            Dim feeRate = CDec(GetGasPriceByKey(speed))
+            'Dim feeRate = CDec((Await GetFeeRates().ConfigureAwait(False))(GetDefaultSpeed()))
             Dim gasMult = GetGasMultiplier(coin.CoinCode)
             Dim gasNeeded = gasMult * feeRate
-            Return New BigInteger(gasNeeded)
+            Return Task.FromResult(New BigInteger(gasNeeded))
         End Function
 
         Public Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
