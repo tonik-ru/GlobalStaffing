@@ -1565,6 +1565,10 @@ Public Class restTransactions
             Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.None OrElse preferredExchangeProviderType = eExchangeProviderType.Defi  'OrElse (systemSelected = False AndAlso userSelected = False)
             Dim defiAvailable As Boolean = True
 
+            If fromCoinCode = "PEP" Or toCoinCode = "PEP" Then
+                Throw New gsException("PEP is not available for exchange")
+            End If
+
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
                 defiAvailable = False
             ElseIf req.direction = eTransferDirection.Receiving Then
@@ -1575,6 +1579,8 @@ Public Class restTransactions
                     OrElse fromNetwork.ToUpper = "ETC" OrElse toNetwork.ToUpper = "ETC" _
                     OrElse fromNetwork.ToUpper = "KDA" OrElse toNetwork.ToUpper = "KDA" _
                     OrElse fromNetwork.ToUpper = "BEL" OrElse toNetwork.ToUpper = "BEL" _
+                    OrElse fromNetwork.ToUpper = "LKY" OrElse toNetwork.ToUpper = "LKY" _
+                    OrElse fromNetwork.ToUpper = "JKC" OrElse toNetwork.ToUpper = "JKC" _
                     OrElse fromNetwork.ToUpper = "ZIL" OrElse toNetwork.ToUpper = "ZIL" Then
                 defiAvailable = False
             End If

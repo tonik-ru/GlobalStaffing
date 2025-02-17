@@ -14,4 +14,5 @@ Public Enum eTelegramDestination
     BbaMonitor = 2
     BbaAlerts = 3
     BbaAlertsSql = 4
+    BbaWebAlerts = 5
 End Enum

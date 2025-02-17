@@ -1,6 +1,7 @@
 ﻿Option Strict On
 Imports System.Net.Http
 Imports System.Net.Http.Headers
+Imports System.ServiceModel
 Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Web.Http.ExceptionHandling
@@ -29,6 +30,8 @@ Namespace Controller.ErrorHandler
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
             ElseIf ex.Message.StartsWith("TES: ") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
+            ElseIf TypeOf ex Is EndpointNotFoundException AndAlso ex.ToString.Contains("TokensExchangeService") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Exchange serivce is not available.  Please try again in few minutes"})
             Else
                 If SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
                     errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId, .Value3 = ex.ToString})
@@ -40,9 +43,9 @@ Namespace Controller.ErrorHandler
                     End If
                 End If
 
-                Dim txt As String = $"{errId} {vbCrLf} {ex.ToString}"
+                Dim txt As String = $"{errId} {vbCrLf} {Left(ex.ToString, 1000)}"
                 Dim _msgService As New Biz.Services.MessagesService
-                _msgService.EnqueueMessage(eTelegramDestination.BbaAlerts, txt)
+                _msgService.EnqueueMessage(eTelegramDestination.BbaWebAlerts, txt)
             End If
 
             Dim res = context.Request.CreateResponse(Net.HttpStatusCode.Ambiguous)

@@ -56,6 +56,8 @@ Public Class MessageDispatcherHandler
             Return New BotInfo With {.Key = "5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI", .ChatId = "-690081445"}
         ElseIf dst = eTelegramDestination.MDAlert Then
             Return New BotInfo With {.Key = "6834516985:AAFNgnPZzxJFw-O-hRbQWzguB_OSY4IydII", .ChatId = "-4160767253"}
+        ElseIf dst = eTelegramDestination.BbaWebAlerts Then
+            Return New BotInfo With {.Key = "7721210061:AAHzpvecd14bILMWGu5UxhIb0e3bCIKjw4c", .ChatId = "-4652743130"}
         Else
             Return New BotInfo With {.Key = "5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0", .ChatId = "-644722305"}
         End If
