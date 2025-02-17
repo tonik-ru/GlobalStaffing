@@ -130,6 +130,13 @@ namespace Tron.Api
             return ExecuteRequest<BlockInfo>(req, tx);
         }
 
+        public Task<BlockInfo> GetBlockByHash(string hash)
+        {
+            var tx = new { value = hash };
+            var req = new RestRequest($"/wallet/getblockbyid", Method.POST);
+            return ExecuteRequest<BlockInfo>(req, tx);
+        }
+
         public Task<GetTransactionsByWalletResponse> GetTransactionsByWallet(string walletAddress, int limit = 100, bool orderAsc = false)
         {
             var req = new RestRequest($"/v1/accounts/{walletAddress}/transactions?limit={limit}&only_confirmed=true&search_internal=false&{GetOrderQuery(orderAsc)}", Method.GET);

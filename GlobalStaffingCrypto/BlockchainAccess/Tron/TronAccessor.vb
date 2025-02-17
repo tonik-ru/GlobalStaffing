@@ -9,7 +9,7 @@ Imports Tron.Api.Model
 
 Namespace BlockchainAccess
     Public Class TronAccessor
-        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions
+        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions, IGetBlockInfo
 
         Private _wallet As Wallet
         'Private blockStateManager As BlockStateManager
@@ -465,6 +465,20 @@ Namespace BlockchainAccess
 
         Private Function TxResDtoToTxDataDto(txResDto As TxLogInfo) As TxDataDto
             Return New TxDataDto With {.[date] = txResDto.Timestamp, .txid = txResDto.TxId, .blockHeight = txResDto.BlockNum, .amount = txResDto.Amount}
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            Dim bi As Tron.Api.Model.BlockInfo
+            If Not String.IsNullOrEmpty(blockHash) Then
+                bi = Await GlobalStaffingCrypto.Core.Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockByHash(blockHash), 3).ConfigureAwait(False)
+            Else
+                bi = Await GlobalStaffingCrypto.Core.Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockByNum(CULng(blockNum)), 3).ConfigureAwait(False)
+            End If
+            Return New BlockInfo With {
+                .BlockDate = bi.block_header.raw_data.timestamp.ToLocalTime(),
+                .BlockHash = bi.blockID,
+                .BlockNum = bi.block_header.raw_data.number
+                }
         End Function
     End Class
 End Namespace

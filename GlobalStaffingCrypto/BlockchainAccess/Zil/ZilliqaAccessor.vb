@@ -8,6 +8,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.EthDTO
+Imports NBitcoin
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
 Imports Nethereum.Contracts.MessageEncodingServices
@@ -27,7 +28,7 @@ Imports Newtonsoft.Json.Linq
 
 Namespace BlockchainAccess.Zil
     Public Class ZilliqaAccessor
-        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions
+        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions, IGetBlockInfo
 
         Protected Shared ReadOnly _nativeCoin As New CryptoCoin() With {.CoinCode = "ZIL", .Decimals = 12, .Network = "ZIL"}
         Private Const _evmDecimals As Integer = 18
@@ -543,6 +544,24 @@ Namespace BlockchainAccess.Zil
 
         Private Function GetExplorerUrl(address As String) As String
             Return $"https://devex.zilliqa.com/address/{ToZilAddress(address)}"
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            If Not String.IsNullOrEmpty(blockHash) Then
+                Dim b = Await Executor.ExecuteWithRetryAsync(Function() _web3.Eth.Blocks.GetBlockWithTransactionsByHash.SendRequestAsync(blockHash), 3).ConfigureAwait(False)
+                Return New BlockInfo With {
+                    .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(CDbl(b.Timestamp.Value)), TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                    .BlockHash = b.BlockHash,
+                    .BlockNum = b.Number.Value
+                }
+            Else
+                Dim blockInfo As Zilliqa.GetBlockInfoResponse = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockInfo(CULng(blockNum)), 3).ConfigureAwait(False)
+                Return New BlockInfo With {
+                    .BlockDate = blockInfo.result.header.Timestamp.ToLocalTime(),
+                    .BlockHash = blockInfo.result.body.BlockHash,
+                    .BlockNum = blockInfo.result.header.BlockNum
+                }
+            End If
         End Function
     End Class
 End Namespace

@@ -258,7 +258,7 @@ Namespace BlockchainAccess.Bitcoin
                 Throw New Exception("Error while building transaction", ex)
             End Try
 
-            Dim te = New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = If(key.Any(), eSignTransactionStatus.FullSigned, eSignTransactionStatus.NotSigned)}
+            Dim te = New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = If(key.Any(), eSignTransactionStatus.FullSigned, eSignTransactionStatus.NotSigned)}
             Return te
         End Function
         Public Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
@@ -1023,8 +1023,8 @@ Namespace BlockchainAccess.Bitcoin
                     .Amount = x.value,
                     .BlockDate = T.blockTime.ToLocalTime(),
                     .BlockNumber = T.blockHeight,
-                    .Coin = _nativeCoin,
-                    .from = fromAddress,
+.Coin = _nativeCoin,
+                    .From = fromAddress,
                     .[To] = x.address,
                     .TxID = T.txid
                              }))
@@ -1100,21 +1100,27 @@ Namespace BlockchainAccess.Bitcoin
         Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
             Dim client = GetRpcClient()
             Dim ret As New BlockInfo
-            Dim blk As BlockHeader
             If String.IsNullOrEmpty(blockHash) Then
-                blk = Await client.GetBlockHeaderAsync(Convert.ToInt32(blockNum)).ConfigureAwait(False)
+                Dim blk = Await Executor.ExecuteWithRetryAsync(Function() client.GetBlockHeaderAsync(CType(blockNum, Integer)), 3).ConfigureAwait(False)
+                If blk Is Nothing Then Return Nothing
+                ret.BlockDate = SpecifyingDate(blk.BlockTime)
+                ret.BlockHash = blk.GetHash().ToString()
+                ret.BlockNum = blockNum
             Else
-                blk = Await client.GetBlockHeaderAsync(uint256.Parse(blockHash)).ConfigureAwait(False)
+                Dim response = Await Executor.ExecuteWithRetryAsync(Function() client.SendCommandAsync("getblockheader", uint256.Parse(blockHash)), 3).ConfigureAwait(False)
+                ret.BlockNum = CInt(response.Result("height"))
+                ret.BlockDate = SpecifyingDate(DateTimeOffset.FromUnixTimeSeconds(CLng(response.Result("time"))))
+                ret.BlockHash = response.Result("hash").ToString()
             End If
-            If blk Is Nothing Then Return Nothing
-            If blk.BlockTime.DateTime.Kind = DateTimeKind.Unspecified Then
-                ret.BlockDate = New DateTime(blk.BlockTime.DateTime.Ticks, DateTimeKind.Utc)
-            Else
-                ret.BlockDate = blk.BlockTime.DateTime
-            End If
-            ret.BlockHash = blk.GetHash().ToString()
-            ret.BlockNum = blockNum
             Return ret
+        End Function
+
+        Private Shared Function SpecifyingDate(dOffset As DateTimeOffset) As DateTime
+            If dOffset.DateTime.Kind = DateTimeKind.Unspecified Then
+                Return New DateTime(dOffset.DateTime.Ticks, DateTimeKind.Utc)
+            Else
+                Return dOffset.DateTime
+            End If
         End Function
 
         Private Async Function GetMessagesToSign(te As TransferEvent) As Task(Of List(Of String))

@@ -531,13 +531,12 @@ Namespace BlockchainAccess.Kaspa
         Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
             Dim B As BlockModel
             If String.IsNullOrEmpty(blockHash) Then
-                Dim bn = BitConverter.ToUInt64(blockNum.ToByteArray(), 0)
-                Dim bc = Await _rc.GetBlocksAsync(bn, False).ConfigureAwait(False)
+                Dim bc = Await _rc.GetBlocksAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
                 B = bc.FirstOrDefault()
                 If B Is Nothing Then Throw New ArgumentException("The block is not found", "blockNum")
-                B = Await _rc.GetBlockAsync(B.VerboseData.Hash, False).ConfigureAwait(False)
+                B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
             Else
-                B = Await _rc.GetBlockAsync(blockHash, False).ConfigureAwait(False)
+                B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(blockHash, False), 3).ConfigureAwait(False)
             End If
             Dim ret As New BlockInfo With {
                 .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
