@@ -25,6 +25,5 @@ namespace PoolWithdrawal.Model
         public string TxId { get; set; } = "";
         public long Confirmations { get; set; }
         public string Status { get; internal set; }
-        public eNFTHarvestDataType PoolType { get; set; }
     }
 }

@@ -1143,11 +1143,6 @@ Public Class Crypto
 
         Return accessor.GetType().IsAssignableFrom(GetType(BitcoinAccessor)) OrElse accessor.GetType().IsSubclassOf(GetType(BitcoinAccessor))
     End Function
-
-    Public Shared Function GetReliablleConfirmationCount(coin As CryptoCoin) As Integer
-        Dim accessor = ResolveChainAccessor(coin, Nothing)
-        Return accessor.GetReliableConfirmationCount()
-    End Function
 End Class
 
 <Serializable>
