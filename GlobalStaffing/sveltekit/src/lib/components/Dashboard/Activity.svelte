@@ -220,6 +220,7 @@
 				<span>{$accountInformation.customerName} ({$accountInformation.cid})</span>
 				<span>{$accountInformation.firstName} ({$accountInformation.uid})</span>
 				<span>ThemeID: {$themeID}</span>
+				<span>IconsHash: {process.env.__ICONSVERSION__}</span>
 			</div>
 		</div>
 	{/if}

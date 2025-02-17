@@ -59,7 +59,11 @@
 	};
 
 	const handleClick = (el: UI.mouseEventH, wallet: iAccountView3) => {
-		coreDashboard.details(wallet);
+		let approvalDate = wallet.approveDate && !String(wallet.approveDate).startsWith('000');
+		let walletSigned = !wallet.coldStorageID || (wallet.coldStorageID && wallet.coldStorageApproveBy);
+		if (approvalDate && walletSigned) {
+			coreDashboard.details(wallet);
+		}
 	};
 
 	const getExChangeType = (app) => {

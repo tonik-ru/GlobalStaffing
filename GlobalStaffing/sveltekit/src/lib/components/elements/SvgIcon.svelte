@@ -65,7 +65,7 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-					<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites.svg#${_icon}`} />
+					<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} />
 				</svg>
 			{:else}
 				<svg
@@ -94,7 +94,7 @@
 				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps}
 			>
-				<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites.svg#${_icon}`} />
+				<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} />
 			</svg>
 		{:else}
 			<svg

@@ -360,10 +360,11 @@
 			top: 0;
 			z-index: 5;
 		}
-		:global(#navigation .scroll-content) {
+		:global(#bbAppShellNav .scroll-content) {
 			display: flex;
 			flex-direction: column;
 			gap: 5px;
+			width:100%;
 		}
 		.menuGroup {
 			gap: 2px;
