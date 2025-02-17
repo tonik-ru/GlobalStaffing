@@ -187,30 +187,35 @@ async function IconSpritePlugin() {
         outputPath = path.join(process.cwd(), 'build', 'assets', `sprites-${ICONSSPRITESVERSION}.svg`);
       }
   
+      // Ensure the output directory exists first
+      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
+
       // Clean up old sprite files
-      const outputDir = path.dirname(outputPath);
-      const existingFiles = await fs.promises.readdir(outputDir);
-      for (const file of existingFiles) {
-        if (file.startsWith('sprites-') && file.endsWith('.svg')) {
-          await fs.promises.unlink(path.join(outputDir, file));
+      try {
+        const outputDir = path.dirname(outputPath);
+        const existingFiles = await fs.promises.readdir(outputDir);
+        for (const file of existingFiles) {
+          if (file.startsWith('sprites-') && file.endsWith('.svg')) {
+            await fs.promises.unlink(path.join(outputDir, file));
+          }
         }
+      } catch (error) {
+        // Directory might not exist yet, which is fine
+        console.log('No previous sprite files to clean up');
       }
 
-      // Ensure the output directory exists
-      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
       await fs.promises.writeFile(outputPath, sprite, 'utf8');
     }
   
     return {
       name: 'icon-sprite-plugin',
-      buildStart() {
+      closeBundle() {
         return generateIconSprite();
       }
     };  
   } catch (error) {
     console.error('Error generating icon sprite:', error);
   }
-  
 }
 
 export default defineConfig({
@@ -235,7 +240,6 @@ export default defineConfig({
     sourcemap: true
   },
   plugins: [
-    IconSpritePlugin(),
     // SVG Sprite generation should be first
     // VitePluginSVGSpritemap('src/assets/content/icons/icons/**/*.svg', {
     //   prefix: 'sprite-',
@@ -266,7 +270,11 @@ export default defineConfig({
     {
       name: 'postbuild-commands',
       closeBundle: async () => {
-        // Additional post-build commands can be added here.
+        // Generate icon sprites after everything else is done
+        const iconSpritePlugin = await IconSpritePlugin();
+        if (iconSpritePlugin) {
+          await iconSpritePlugin.closeBundle();
+        }
       }
     },
     production && cloudflareMode
