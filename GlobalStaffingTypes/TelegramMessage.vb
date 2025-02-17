@@ -1,5 +1,6 @@
 ﻿Public Class TelegramMessage
     Public Property Id As Guid
+    Public Property Idx As Integer
     Public Property Message As String
     Public Property CreateDate As DateTime
     Public Property Destination As eTelegramDestination
