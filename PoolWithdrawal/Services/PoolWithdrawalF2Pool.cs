@@ -1,6 +1,7 @@
 ﻿using GlobalStaffing;
 using GlobalStaffingCrypto;
 using Newtonsoft.Json;
+using PoolDeposits.Model;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Model.DTO.F2Pool;
 using System;
@@ -48,7 +49,7 @@ namespace PoolWithdrawal.Services
 
         public PoolWithdrawalF2Pool(ILogger logger) : base("https://www.f2pool.com/", logger)
         {
-            _webClient.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            _httpClient.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
         }
 
         private string CurrencyToCoin(string currency)
@@ -58,7 +59,7 @@ namespace PoolWithdrawal.Services
             return currency.ToUpper();
         }
 
-        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
+        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null, CoinDatePool coinsDate = null, bool fillWithBlockchain = false)
         {
             if (!_coinToCurrencies.TryGetValue(harvestData.coinCode, out var coinCurrencies))
                 throw new Exception($"Not allowed coin code, allowed codes: {string.Join(",", _coinToCurrencies.Keys)}");
@@ -89,13 +90,13 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            return await ComposeResult(harvestData, from, to, totalResult);
+            return await ComposeResult(harvestData, from, to, coinsDate, totalResult, fillWithBlockchain);
         }
 
-        protected override Task BeforeFillBlockchain(List<PoolWithdrawalItem> list)
+        protected override Task PoolListManipulate(List<PoolWithdrawalItem> list)
         {
             FixKadenaTxid(list);
-            return base.BeforeFillBlockchain(list);
+            return base.PoolListManipulate(list);
         }
 
         private void FixKadenaTxid(List<PoolWithdrawalItem> list)

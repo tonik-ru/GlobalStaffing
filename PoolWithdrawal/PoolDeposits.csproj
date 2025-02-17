@@ -48,10 +48,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Model\CoinDates.cs" />
     <Compile Include="Model\DTO\Antpool\AntpoolDto.cs" />
+    <Compile Include="Model\DTO\Antpool\YearningsDto.cs" />
     <Compile Include="Model\DTO\F2Pool\F2PoolDto.cs" />
     <Compile Include="Model\DTO\ViaBtc\ViaBtcDto.cs" />
     <Compile Include="Model\GetPoolWithdrawalResponse.cs" />
+    <Compile Include="Model\GetPoolWithdrawalAntpool.cs" />
     <Compile Include="Model\RequestLimits.cs" />
     <Compile Include="Services\IPoolWithdrawal.cs" />
     <Compile Include="Services\PoolWithdrawalAntpool.cs" />

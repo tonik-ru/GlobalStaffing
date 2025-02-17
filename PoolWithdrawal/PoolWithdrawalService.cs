@@ -1,4 +1,5 @@
 ﻿using GlobalStaffing;
+using PoolDeposits.Model;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Services;
 using System;
@@ -16,7 +17,7 @@ namespace PoolWithdrawal
             return GetPoolWithdrawalAsync(harvestDatas, logger, from, to).GetAwaiter().GetResult();
         }
 
-        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null)
+        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null, CoinDates coinsDate = null, bool fillWithBlockchain = false)
         {
             var result = new List<PoolWithdrawalData>();
 
@@ -36,7 +37,9 @@ namespace PoolWithdrawal
                         logger?.Info("PoolWithdrawalService.GetPoolWithdrawalAsync", $"Error getting pool data: {item.poolURL} -  {ex}");
                         continue;
                     }
-                    var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to);
+                    CoinDatePool poolCoinDates = null;
+                    coinsDate?.Pools.TryGetValue(item.type, out poolCoinDates);
+                    var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to, poolCoinDates);
                     result.Add(poolRes);
                     (pool as PoolWithdrawalBase)?.Dispose();
                 }

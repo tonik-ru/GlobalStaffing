@@ -1,6 +1,7 @@
 ﻿using GlobalStaffing;
 using GlobalStaffingCrypto;
 using Newtonsoft.Json;
+using PoolDeposits.Model;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Model.DTO.ViaBtc;
 using System;
@@ -17,7 +18,7 @@ namespace PoolWithdrawal.Services
         {
         }
 
-        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
+        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null, CoinDatePool coinsDate = null, bool fillWithBlockchain = false)
         {
             var totalResult = new List<PoolWithdrawalItem>();
             var page = 1;
@@ -49,7 +50,7 @@ namespace PoolWithdrawal.Services
                 page++;
             } while (viaBtcObjResp.data.has_next);
 
-            return await ComposeResult(harvestData, from, to, totalResult).ConfigureAwait(false);
+            return await ComposeResult(harvestData, from, to, coinsDate, totalResult, fillWithBlockchain).ConfigureAwait(false);
         }
 
         private async Task<ViaBtcDto> GetWithdrawHistory(int page, string accessKey)
