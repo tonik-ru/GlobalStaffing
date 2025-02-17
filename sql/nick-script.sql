@@ -9072,6 +9072,21 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'SYN','Synapse','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KAS','Kaspa','KAS'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKAS','BB Kaspa','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PYUSD','PYUSD','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPYUSD','BB PYUSD','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BEL','BEL','BEL'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBBEL','BB BEL','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'JKC','JKC','JKC'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBJKC','BB JKC','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEP','PEP','PEP'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEP','BB PEP','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'LKY','LKY','LKY'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBLKY','BB LKY','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PAXG','PAXG','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPAXG','BB PAXG','BB'
+
 
 	INSERT INTO dbo.customerCoinCode
 	(

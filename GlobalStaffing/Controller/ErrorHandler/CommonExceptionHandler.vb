@@ -33,7 +33,11 @@ Namespace Controller.ErrorHandler
                 If SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
                     errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId, .Value3 = ex.ToString})
                 Else
-                    errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId})
+                    If ex.ToString.Contains("timeout") Then
+                        errors.Add(New DataItem With {.ID = "abort", .Value = "System encounterd timeout. Please try again in a few min. Error reference Code - " & errId})
+                    Else
+                        errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. We have been notified. Error reference Code - " & errId})
+                    End If
                 End If
 
                 Dim txt As String = $"{errId} {vbCrLf} {ex.ToString}"

@@ -57,7 +57,12 @@ Public Class NftHarvestStatsHandler
                 Dim data As New List(Of HarvesterFullData)
                 Dim tasks As List(Of Task)
                 Try
-                    Dim dataLock As New SemaphoreSlim(1, 1)
+                    Dim locks As New Dictionary(Of eNFTHarvestDataType, SemaphoreSlim)
+                    locks.Add(eNFTHarvestDataType.viaBTC, New SemaphoreSlim(1, 1))
+                    locks.Add(eNFTHarvestDataType.eZil, New SemaphoreSlim(1, 1))
+                    locks.Add(eNFTHarvestDataType.Antpool, New SemaphoreSlim(1, 1))
+                    locks.Add(eNFTHarvestDataType.niceHash, New SemaphoreSlim(1, 1))
+                    locks.Add(eNFTHarvestDataType.F2Pool, New SemaphoreSlim(1, 1))
 
                     tasks = harvestList.Select(Function(H)
                                                    Return Task.Run(Async Function()
@@ -82,11 +87,11 @@ Public Class NftHarvestStatsHandler
                                                                            End Select
 
                                                                            If hfd.TotalUnits > 0 Then
-                                                                               Await dataLock.WaitAsync.ConfigureAwait(False)
+                                                                               Await locks(H.type).WaitAsync.ConfigureAwait(False)
                                                                                Try
                                                                                    data.Add(hfd)
                                                                                Finally
-                                                                                   dataLock.Release()
+                                                                                   locks(H.type).Release()
                                                                                End Try
                                                                            End If
                                                                        Catch ex As TaskCanceledException
