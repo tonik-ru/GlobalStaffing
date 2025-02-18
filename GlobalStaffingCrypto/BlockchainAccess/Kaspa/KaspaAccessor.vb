@@ -405,7 +405,7 @@ Namespace BlockchainAccess.Kaspa
                                              Select(Function(x)
                                                         Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
                                                             .Amount = CDec(x.Amount),
-                                                            .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)).ToLocalTime,
+                                                            .BlockDate = New DateTime(#1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)).Ticks, DateTimeKind.Utc).ToLocalTime,
                                                             .BlockNumber = CULng(B.Header.BlueScore),
                                                             .BlockHash = B.VerboseData.Hash,
                                                             .From = fromAddress,
