@@ -26,6 +26,8 @@ Public Class MessageDispatcherHandler
                 Logger.Info("MessageDispatcherHandler.RunAsync", $"Failed to dispatch message idx: {msg.Idx}, attempt: {msg.SendAttemptsCount}{Environment.NewLine}{vbTab}{ex}")
                 If msg.SendAttemptsCount < maxSendAttempts Then
                     _msgService.EnqueueToBeginning(msg)
+                Else
+                    _msgService.RemoveMessage(msg)
                 End If
                 waitUntillDate = DateTime.Now.AddSeconds(10)
                 Exit While
