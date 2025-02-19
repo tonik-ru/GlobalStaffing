@@ -1,4 +1,5 @@
 ﻿using GlobalStaffing;
+using PoolDeposits.Model;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Services;
 using System;
@@ -11,12 +12,12 @@ namespace PoolWithdrawal
 {
     public static class PoolWithdrawalService
     {
-        public static GetPoolWithdrawalResponse GetPoolWithdrawal(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null)
+        public static GetPoolWithdrawalResponse GetPoolWithdrawal(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, Filters filters = null, bool fillWithBlockchain = false)
         {
-            return GetPoolWithdrawalAsync(harvestDatas, logger, from, to).GetAwaiter().GetResult();
+            return GetPoolWithdrawalAsync(harvestDatas, logger, filters, fillWithBlockchain).GetAwaiter().GetResult();
         }
 
-        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null)
+        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, Filters filters = null, bool fillWithBlockchain = false)
         {
             var result = new List<PoolWithdrawalData>();
 
@@ -36,7 +37,9 @@ namespace PoolWithdrawal
                         logger?.Info("PoolWithdrawalService.GetPoolWithdrawalAsync", $"Error getting pool data: {item.poolURL} -  {ex}");
                         continue;
                     }
-                    var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to);
+                    PoolFilters poolFilters = null;
+                    filters?.Pools.TryGetValue(item.type, out poolFilters);
+                    var poolRes = await pool.GetPoolWithdrawalAsync(item, poolFilters ?? new PoolFilters { Pages = 1 }, fillWithBlockchain);
                     result.Add(poolRes);
                     (pool as PoolWithdrawalBase)?.Dispose();
                 }

@@ -1132,7 +1132,7 @@ Public Class Crypto
         Dim ret = Await ica.GetBlockInfo(blockNum, blockHash).ConfigureAwait(False)
         'If String.IsNullOrEmpty(ret.Network) Then
         ret.Network = network
-        ret.Chain = extData?.VariantId
+        ret.Chain = If(extData?.VariantId, 0)
 
         'End If
         Return ret
@@ -1142,6 +1142,11 @@ Public Class Crypto
         Dim accessor = ResolveChainAccessor(network)
 
         Return accessor.GetType().IsAssignableFrom(GetType(BitcoinAccessor)) OrElse accessor.GetType().IsSubclassOf(GetType(BitcoinAccessor))
+    End Function
+
+    Public Shared Function GetReliablleConfirmationCount(coin As CryptoCoin) As Integer
+        Dim accessor = ResolveChainAccessor(coin, Nothing)
+        Return accessor.GetReliableConfirmationCount()
     End Function
 End Class
 
