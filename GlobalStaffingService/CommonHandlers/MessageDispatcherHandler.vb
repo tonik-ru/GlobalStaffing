@@ -23,7 +23,7 @@ Public Class MessageDispatcherHandler
             Try
                 Await DispatchMessage(msg).ConfigureAwait(False)
             Catch ex As Exception
-                Logger.Info("MessageDispatcherHandler.RunAsync", $"Failed to dispatch message {Environment.NewLine}{vbTab}{ex}")
+                Logger.Info("MessageDispatcherHandler.RunAsync", $"Failed to dispatch message idx: {msg.Idx}, attempt: {msg.SendAttemptsCount}{Environment.NewLine}{vbTab}{ex}")
                 If msg.SendAttemptsCount < maxSendAttempts Then
                     _msgService.EnqueueToBeginning(msg)
                 End If
