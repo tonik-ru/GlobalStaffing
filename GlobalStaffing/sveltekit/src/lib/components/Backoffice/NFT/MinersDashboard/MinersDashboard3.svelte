@@ -347,19 +347,19 @@
 			<div class="d-flex flex-column gap-3">
 				<div class="d-flex flex-row gap-4 jc-c">
 					<div class="d-flex flex-column gap-1 jc-c ai-c">
-						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.totalEntries}</h3>
+						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.totalEntries ?? 0}</h3>
 						<span class="fs90">Total Entries</span>
 					</div>
 					<div class="d-flex flex-column gap-1 jc-c ai-c">
-						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.skipped}</h3>
+						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.skipped ?? 0}</h3>
 						<span class="fs90">Skipped</span>
 					</div>
 					<div class="d-flex flex-column gap-1 jc-c ai-c">
-						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.matchFound.length}</h3>
+						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.matchFound?.length ?? 0}</h3>
 						<span class="fs90">Match Found</span>
 					</div>
 					<div class="d-flex flex-column gap-1 jc-c ai-c">
-						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.matchNotFound.length}</h3>
+						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.matchNotFound?.length ?? 0}</h3>
 						<span class="fs90">Match Not Found</span>
 					</div>
 				</div>

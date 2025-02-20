@@ -65,8 +65,10 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-					<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} />
-				</svg>
+				<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} 
+				fill="inherit"
+				stroke="inherit" />
+			</svg>
 			{:else}
 				<svg
 					data-cache={'3600'}
@@ -94,8 +96,10 @@
 				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps}
 			>
-				<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} />
-			</svg>
+			<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} 
+			fill="inherit"
+			stroke="inherit" />	
+		</svg>
 		{:else}
 			<svg
 				data-cache={'3600'}

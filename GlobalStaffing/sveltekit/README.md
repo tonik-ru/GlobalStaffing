@@ -1,38 +1,19 @@
-# create-svelte
+# create mobile localhost link for testing on real device
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+1. VS CODE activate a PORT to 5555 which will generate something like https://xxxxx-5555.euw.devtunnels.ms/
+2. make sure https://xxxxx-5555.euw.devtunnels.ms is in domains.json
+3. make sure to add https://www.globaltest.com to your IIS and point it to Build folder
+4. using NGROK make a tunnel to https://www.globaltest.com by running ngrok http --domain=bbadev.ngrok.app https://www.globaltest.com
+5. domains.json should have this setup:
 
-## Creating a project
+{
+"id": 2,
+"domain": "https://hphxqzqk-5555.euw.devtunnels.ms",
+"name": "DEV EZB",
+"api": "https://bbadev.ngrok.app",
+"cf": "local",
+"meta_content": "Demo meta content text..."
+},
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```bash
-# create a new project in the current directory
-npm create svelte@latest
-
-# create a new project in my-app
-npm create svelte@latest my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```bash
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+6. make sure to add SSL exception for https://www.globaltest.com
+7. run https://xxxxx-5555.euw.devtunnels.ms

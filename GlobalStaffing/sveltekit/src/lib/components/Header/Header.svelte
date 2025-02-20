@@ -27,6 +27,7 @@
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accountActivity } from '../Dashboard/services';
+	import { navigationInterface, Navigation } from './services';
 
 	export let wide = true;
 
@@ -38,8 +39,14 @@
 	// $: startingType = $tempStore.startingType;
 
 	const headerInit = async () => {
+		const storage = new Storage();
+		navigationInterface.set(new Navigation());
+		$navigationInterface.generalMenus.active = storage.getCookie('generalMenus') === 'true' ? true : storage.getCookie('generalMenus') === null ? true : false;
+		$navigationInterface.backofficeMenus.active = storage.getCookie('backofficeMenus') === 'true';
+		$navigationInterface.settingsMenus.active = storage.getCookie('settingsMenus') === 'true';
+
 		setTimeout(async () => {
-			const storage = new Storage();
+			
 
 			if (!$route.params[reservedURLParameters.payment_wizard_key]) {
 				$tempStore.openWizard = false;

@@ -129,7 +129,7 @@
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
-					<MutliSelect
+					<Dropdown
 						label="Locks"
 						labelClass="fs80"
 						elementClass="fs90"
@@ -141,7 +141,7 @@
 							{ text: 'Locked by others', value: 4 }
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
-						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.lockState}
+						bind:selectedValue={$AssetsManagementInterface.search.apiParameters.lockState}
 						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>

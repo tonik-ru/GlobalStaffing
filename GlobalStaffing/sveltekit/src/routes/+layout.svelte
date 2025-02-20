@@ -84,8 +84,6 @@
 			});
 		}
 
-		// navigationInterface.set(new Navigation());
-
 		if (isProduction && !location.hostname.includes('globaltest')) {
 			await sentryInit();
 			/* Sentry Log */

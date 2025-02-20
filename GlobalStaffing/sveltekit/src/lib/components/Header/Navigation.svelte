@@ -28,6 +28,7 @@
 		$navigationInterface.generalMenus.active = storage.getCookie('generalMenus') === 'true' ? true : storage.getCookie('generalMenus') === null ? true : false;
 		$navigationInterface.backofficeMenus.active = storage.getCookie('backofficeMenus') === 'true';
 		$navigationInterface.settingsMenus.active = storage.getCookie('settingsMenus') === 'true';
+
 		isMounted = true;
 		checkGroups();
 	});

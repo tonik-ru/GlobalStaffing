@@ -13,6 +13,7 @@ if (browser) {
         let header:HTMLDivElement | null = document.querySelector('#bbHeader');
         if (header) {
             headerHeight = header.offsetHeight;
+            console.log('headerHeight', headerHeight);
         }
         const vh =window.innerHeight * 0.01;
         const vhcotent = (window.innerHeight - headerHeight) * 0.01;
@@ -23,6 +24,9 @@ if (browser) {
 
     // Initial update
     updateHeight();
+    setTimeout(() => {
+        updateHeight();
+    }, 300);
 
     // Update on resize and orientation change
     window.addEventListener('resize', updateHeight);

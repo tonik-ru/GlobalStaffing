@@ -135,8 +135,8 @@
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
-									<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
-										<SvgIcon icon="forward" className="text-success me-1" size={12} />
+									<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'Paused' : ''}">
+										<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'}" size={12} />
 									</span>
 								{/if}
 								{#if account.autoReplenish}

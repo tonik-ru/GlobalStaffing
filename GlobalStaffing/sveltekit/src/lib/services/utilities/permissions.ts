@@ -95,7 +95,7 @@ export class GetPermissions {
 		this.NFTEdit = _permissions.nftAssetsEdit//Boolean(_m['NFT Assets Edit']);
 
 		// BACKOFFICE
-		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester ? true : false;
+		this.backoffice = (this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester) ? true : false;
 	}
 }
 

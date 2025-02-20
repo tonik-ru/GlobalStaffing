@@ -56,6 +56,7 @@
 		.dash_activity {
 			width: 100%;
 			max-width: 400px;
+			min-width: 450px;
 		}
 	}
 	/* MOBILE ONLY */

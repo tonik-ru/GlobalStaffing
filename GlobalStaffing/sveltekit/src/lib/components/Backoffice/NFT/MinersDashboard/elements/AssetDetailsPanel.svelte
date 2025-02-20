@@ -122,7 +122,7 @@
 </script>
 
 {#if $AssetDetailInterface.open}
-	<div class="assetDetailsPanel d-flex flex-column" bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
+	<div class="assetDetailsPanel d-flex flex-column gap-0 jc-s"  bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
 		<div class="resize-handle"></div>
 		{#if $AssetDetailInterface.asset}
 			<!-- {$AssetDetailInterface.asset?.lock?.VersionStamp}
@@ -467,6 +467,7 @@
 		min-width: 500px;
 		max-width: 1000px;
 		height: 100%;
+		max-height: 100%;
 		min-height: 250px;
 		background-color: var(--bg-frame);
 		z-index: 3;

@@ -46,7 +46,7 @@ const locationHostname = typeof window === 'undefined' ? '' : window.location.ho
 // const locationDomain = locationHostname ? locationHostname.split('.').slice(-2).join('.') : '';
 const locationDomainAPI = _themeData.domain.api + '/v1';
 // export const LOCATION_API = isProduction && !isServerMode ? `${locationDomainAPI}` : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
-export const LOCATION_API = isProduction && !isServerMode ? `${locationDomainAPI}` : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
+export const LOCATION_API = isProduction && !isServerMode ? `${locationDomainAPI}` : isServerMode ? 'https://localhost:44339' : locationDomainAPI;
 
 export const LOCALHOST = 'http://localhost:5555';
 export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin : '';

@@ -21,7 +21,7 @@
 				{/if}
 			{:else if header.dataType === 'datetime'}
 				{FormatString.DateWithTime(item[header.bindName])}
-			{:else if header.format === 'date' && header.dataType === 'datetime'}
+			{:else if header.format === 'date' }
 				{FormatString.Date(item[header.bindName])}
 			{:else if header.format === 'currency'}
 				{FormatString.Currency(item[header.bindName])}

@@ -80,6 +80,13 @@ const viteStaticCopyTargets: any[] = [
 ];
 viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 
+if (!production) {
+  const iconSpritePlugin = await IconSpritePlugin();
+  if (iconSpritePlugin) {
+    await iconSpritePlugin.closeBundle();
+  }
+}
+
 async function IconSpritePlugin() {
   try {
     async function getAllSvgFiles(dir: string): Promise<string[]> {
@@ -173,9 +180,9 @@ async function IconSpritePlugin() {
   
       // Create the sprite with all necessary namespaces
       const sprite = `<?xml version="1.0" encoding="UTF-8"?>
-<svg style="display: block;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-  ${symbols}
-</svg>`;
+      <svg style="display: block;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        ${symbols}
+      </svg>`;
       
       // Determine the output path based on environment
       let outputPath;
@@ -240,25 +247,6 @@ export default defineConfig({
     sourcemap: true
   },
   plugins: [
-    // SVG Sprite generation should be first
-    // VitePluginSVGSpritemap('src/assets/content/icons/icons/**/*.svg', {
-    //   prefix: 'sprite-',
-    //   route: '__spritemap',
-    //   output: {
-    //     filename: !production 
-    //       ? 'src/assets/spritemap.svg'
-    //       : `${buildPath}/spritemap.svg`,
-    //     name: 'spritemap.svg'
-    //   },
-    //   svgo: {
-    //     plugins: [
-    //       {
-    //         name: 'removeStyleElement'
-    //       }
-    //     ]
-    //   },
-    //   injectSvgOnDev: true
-    // }),
     deleteViteConfigBackups(),
     sveltekit(),
     ViteWebfontDownload(

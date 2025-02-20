@@ -130,6 +130,9 @@ declare global {
 		Distributions: Distribution[];
 		status: number;
 		isTranfer: boolean;
+		isPause: boolean;
+		approveID: number;
+		approveDate: Date;
 		versionStamp: number;
 	}
 
