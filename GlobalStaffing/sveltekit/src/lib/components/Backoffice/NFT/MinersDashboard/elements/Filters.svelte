@@ -39,7 +39,10 @@
 
 	const recalc = () => {
 		filtersBtn = document.getElementById('filtersBtn');
-		position.left = (filtersBtn?.offsetLeft ?? 0) - filtersWidth + (filtersBtn?.offsetWidth ?? 0);
+		let calculatedLeft = (filtersBtn?.offsetLeft ?? 0) - filtersWidth + (filtersBtn?.offsetWidth ?? 0);
+		
+		// Ensure the container doesn't go beyond the left edge
+		position.left = Math.max(0, calculatedLeft);
 		position.top = (filtersBtn?.offsetTop ?? 0) + (filtersBtn?.offsetHeight ?? 0);
 	};
 
