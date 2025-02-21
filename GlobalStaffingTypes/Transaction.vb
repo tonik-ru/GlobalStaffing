@@ -117,6 +117,8 @@
     Public Property notificationChatID As String
     Public Property CustomerName As String
 
+    Public Property SystemFee As Decimal
+
     Public Property id As Integer
         Get
             Return _id

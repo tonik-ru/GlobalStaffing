@@ -12,7 +12,6 @@ Public Class BBTransactionProcessor
     'Protected CustomerID As Integer
     Protected CN As SqlConnection
     Protected T As Transaction
-    Public SystemFee As Decimal
     Public rtList As List(Of ReserveTransaction)
     Public RT As ReserveTransaction
     Protected bbCoin As CryptoCoin
@@ -39,7 +38,6 @@ Public Class BBTransactionProcessor
 
     Public Sub New(C As Customer, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         Me.Customer = C
-        Me.SystemFee = C.feeExchangeSpread
         Me.finalDestination = finalDestination
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -168,7 +166,7 @@ Public Class BBTransactionProcessor
 
         Dim pList As New List(Of SqlParameter)
 
-        If SystemFee > 0 Then Await ApplySystemFee().ConfigureAwait(False)
+        If T.SystemFee > 0 Then Await ApplySystemFee().ConfigureAwait(False)
 
         If rtList.Count = 0 AndAlso bbCoinTo Is Nothing Then
             ' Start sequence here (1,2)
@@ -534,7 +532,7 @@ Public Class BBTransactionProcessor
         Dim coinAmount As Decimal
         Dim coinCode As String
         'Check if fee applicable
-        If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
+        If T.SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
         'Check if fee applied already
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
@@ -556,7 +554,7 @@ Public Class BBTransactionProcessor
             }
 
         If T.toAmountFixed Then
-            coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            coinAmount = Math.Round(T.fromAmount * T.SystemFee / 100D, fromCoin.Decimals)
             coinCode = T.fromCoinCode
             If Not finalDestination AndAlso rCoin.CoinCode.ToLower = coinCode.ToLower Then
                 rtAmount = amountBB
@@ -567,7 +565,7 @@ Public Class BBTransactionProcessor
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
         Else
-            coinAmount = Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
+            coinAmount = Math.Round(amountBB * T.SystemFee / 100D, fromCoin.Decimals)
             coinCode = T.fromCoinCode
 
             T.toAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, amountBB - coinAmount).ConfigureAwait(False), toCoin.Decimals)
@@ -580,7 +578,7 @@ Public Class BBTransactionProcessor
             '    coinCode = T.fromCoinCode
             'End If
             If Not finalDestination Then
-                rtAmount = amountBB - Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
+                rtAmount = amountBB - Math.Round(amountBB * T.SystemFee / 100D, fromCoin.Decimals)
             End If
         End If
 

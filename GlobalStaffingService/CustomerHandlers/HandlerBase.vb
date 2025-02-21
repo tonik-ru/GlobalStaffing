@@ -443,7 +443,12 @@ Public MustInherit Class HandlerBase
     Property ServiceFee As Decimal
     Property TaxFee As Decimal
     Property FiatCode As String
-    Property SystemFee As Decimal
+    Public _SystemFee As Decimal
+    WriteOnly Property SystemFee As Decimal
+        Set(value As Decimal)
+            _SystemFee = value
+        End Set
+    End Property
     Property StartDate As Date
     Property LastBlock As ULong
     Property LastBlockBB As ULong

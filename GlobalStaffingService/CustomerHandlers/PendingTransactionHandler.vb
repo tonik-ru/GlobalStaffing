@@ -134,6 +134,7 @@ Public Class PendingTransactionHandler
             Dim DeferTask As Task = Nothing
             'If Not GasPriceHandler.GasPriceReady Then Return
             If T.type = eTransactionType.Refund Then Return
+            If T.SystemFee = 0 Then T.SystemFee = Await GetSystemFee(T).ConfigureAwait(False)
             Dim skipDelay As Boolean = True
             Try
                 Dim DeferTaskStart As Long = 0
@@ -298,6 +299,15 @@ Public Class PendingTransactionHandler
             End Try
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function GetSystemFee(T As Transaction) As Task(Of Decimal)
+        Dim path = Await GetTransactionPath(T).ConfigureAwait(False)
+        If path.fromCoin.isStableCoin AndAlso path.toCoin.isStableCoin Then
+            Return 0
+        Else
+            Return _SystemFee
+        End If
     End Function
 
     Private Async Function checkAbortTransaction(T As Transaction) As Task(Of Boolean)
@@ -1657,7 +1667,7 @@ Public Class PendingTransactionHandler
                                 If T.exchangeProviderType = eExchangeProviderType.Defi Then
                                     st = ExecutionTimeLogger.Start()
                                     'here is: T.transactionSpeed = eTransferSpeed.Immediate, take fee from gas account
-                                    Dim feeAmount As Decimal = T.fromAmountFiat * SystemFee / 100D
+                                    Dim feeAmount As Decimal = T.fromAmountFiat * T.SystemFee / 100D
                                     Await InsertTransactionFeeAsync(T.id, 0, -feeAmount, -feeAmount, eTransactrionFeeType.Transaction, "", 0)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.InsertTransactionFeeAsync({T.id})", st).ConfigureAwait(False)
                                 End If
@@ -1931,7 +1941,7 @@ Public Class PendingTransactionHandler
         Dim coinAmount As Decimal
         Dim coinCode As String
         'Check if fee applicable
-        If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return 0
+        If T.SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return 0
         'Check if fee applied already
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
@@ -1948,7 +1958,7 @@ Public Class PendingTransactionHandler
             }
 
         If T.toAmountFixed Then
-            coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            coinAmount = Math.Round(T.fromAmount * T.SystemFee / 100D, fromCoin.Decimals)
             coinCode = T.fromCoinCode
 
             T.fromAmount += coinAmount
@@ -1956,7 +1966,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
         Else
-            coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            coinAmount = Math.Round(T.fromAmount * T.SystemFee / 100D, fromCoin.Decimals)
             coinCode = T.fromCoinCode
 
             T.toAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, T.fromAmount - coinAmount).ConfigureAwait(False), toCoin.Decimals)
@@ -3929,7 +3939,7 @@ Public Class PendingTransactionHandler
                                 'If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
                                 '    taskID = Nothing
                                 'End If
-                                Dim feeToApply = SystemFee
+                                Dim feeToApply = T.SystemFee
                                 If wa Is Nothing AndAlso bbFromCoin IsNot Nothing Then
                                     st = ExecutionTimeLogger.Start()
                                     Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
@@ -4759,10 +4769,10 @@ Public Class PendingTransactionHandler
                         '    filedFee -= realFee
                         '    realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
                         'End If
-                        If SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                        If T.SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                             Dim appliedFee = result.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.TESSystem)?.AmountUSD
                             If appliedFee.HasValue = False Then
-                                appliedFee = T.fromAmount * SystemFee / 100D
+                                appliedFee = T.fromAmount * T.SystemFee / 100D
                             End If
                             filedFee += appliedFee
                         End If
@@ -4901,10 +4911,10 @@ Public Class PendingTransactionHandler
                         filedFee -= filedGasAmount
                         filedGasAmount = 0
                     End If
-                    If SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                    If T.SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                         Dim appliedFee = result.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.TESSystem)?.AmountUSD
                         If appliedFee.HasValue = False Then
-                            appliedFee = T.fromAmount * SystemFee / 100D
+                            appliedFee = T.fromAmount * T.SystemFee / 100D
                         End If
                         filedFee += appliedFee
                     End If
