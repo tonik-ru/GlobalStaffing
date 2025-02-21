@@ -303,7 +303,7 @@ Public Class PendingTransactionHandler
 
     Private Async Function GetSystemFee(T As Transaction) As Task(Of Decimal)
         Dim path = Await GetTransactionPath(T).ConfigureAwait(False)
-        If path.fromCoin.isStableCoin AndAlso path.toCoin.isStableCoin AndAlso path.fromCoin.Network = path.toCoin.Network Then
+        If path.fromCoin.isStableCoin AndAlso path.toCoin.isStableCoin AndAlso T.fromNetwork.ToLower = T.Network.ToLower Then
             Return 0
         Else
             Return _SystemFee
