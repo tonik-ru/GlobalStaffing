@@ -20,16 +20,16 @@ Namespace Controller.ErrorHandler
             Dim errId = context.Request.GetLogId()
 
             Dim errors As New List(Of DataItem)
-            If TypeOf ex Is gsException Then
+            If ex.Message.StartsWith("UVE:") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
+            ElseIf ex.Message.StartsWith("TES: ") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
+            ElseIf TypeOf ex Is gsException Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
             ElseIf TypeOf ex Is ApplicationException Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
             ElseIf TypeOf ex Is gsExceptionEx Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message, .Value2 = DirectCast(ex, gsExceptionEx).Data1, .Value3 = DirectCast(ex, gsExceptionEx).Data2})
-            ElseIf ex.Message.StartsWith("UVE:") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
-            ElseIf ex.Message.StartsWith("TES: ") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
             ElseIf TypeOf ex Is EndpointNotFoundException AndAlso ex.ToString.Contains("TokensExchangeService") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Exchange serivce is not available.  Please try again in few minutes"})
             Else

@@ -3275,6 +3275,11 @@ Public Class SessionBasket
             taskDestination = ExchangeService.TaskDestination.Exchange2
         End If
 
+        Dim feeExchangeSpread = Customer.feeExchangeSpread
+        If InputCoin.isStableCoin AndAlso OutputCoin.isStableCoin AndAlso InputCoin.Network = OutputCoin.Network Then
+            feeExchangeSpread = 0
+        End If
+
         If RequestRequired OrElse RequestAllNetworks Then
             If OutputAmountCurrency.CoinCode <> InputCoin.CoinCode Then
                 Dim tempAmount As Decimal
@@ -3340,11 +3345,6 @@ Public Class SessionBasket
                 InputBlockchain = ExchangeService.Blockchain.Tron
             ElseIf InputCoin.isBtcBlockchain Then
                 InputBlockchain = ExchangeService.Blockchain.BTC
-            End If
-
-            Dim feeExchangeSpread = Customer.feeExchangeSpread
-            If InputCoin.isStableCoin AndAlso OutputCoin.isStableCoin AndAlso InputCoin.Network = OutputCoin.Network Then
-                feeExchangeSpread = 0
             End If
 
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None, False).Type
@@ -3482,8 +3482,13 @@ Public Class SessionBasket
             Dim out As New FeeInfo
 
             If IncludeProfit Then
-                out.ReceivingFee = 0
-                out.SendingFee = x.Amount
+                If Direction = eTransferDirection.Sending Then
+                    out.ReceivingFee = Math.Floor(usdAmount * feeExchangeSpread) / 100
+                    out.SendingFee = x.Amount
+                Else
+                    out.ReceivingFee = 0
+                    out.SendingFee = x.Amount + Math.Floor(usdAmount * feeExchangeSpread) / 100
+                End If
             Else
                 out.ReceivingFee = 0
                 out.SendingFee = gas
