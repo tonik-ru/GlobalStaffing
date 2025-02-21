@@ -11,6 +11,7 @@
 	import BBBadge from './components/BBBadge.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import DeFiBadge from './components/DeFiBadge.svelte';
+	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
 	export let account: iAccountView3;
 
 	let cAnim = 0;
@@ -35,6 +36,7 @@
 	};
 
 	const accountClick = (node: UI.mouseEventH, account: iAccountView3) => {
+		if (!approvalDate && walletSigned) return;
 		let target = node.target;
 		if (target && ((target as Element).classList.contains('bbContext') || (target as Element).closest('.bbContext'))) {
 			return;
@@ -48,6 +50,8 @@
 			// 	account.showSubAccounts = true;
 			// }
 			// $accounts = $accounts;
+		} else if (!walletSigned) {
+			// MPCRUseRequestSignature(account);
 		} else {
 			core.details(account);
 		}
@@ -324,7 +328,7 @@
 			</div>
 		{/if}
 	{:else}
-		<div in:animateWallet data-id={account.id} class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0">
+		<div in:animateWallet data-id={account.id} class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0" on:click={(e) => accountClick(e,account)} on:keypress={(e) => accountClick(e,account)} role="button" tabindex="0">
 			<div class="d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between">
 				<div class="d-flex acc_tl flex-row ai-c gap-2 py-3">
 					<div class="acc_i">
@@ -385,12 +389,15 @@
 					</div>
 				</div>
 				<div class="d-flex ai-c gap-2">
-					<span class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap" data-tip="Admin notified. Once approved, you will be able to use this wallet.">
+					<span class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap" data-tip="{walletSigned ? "Admin notified. Once approved, you will be able to use this wallet" : "MPC wallet must be signed by the owner before it can be used" }">
 						{#if $device.desktop}
-							<SvgIcon icon="outline/user-check" size={14} />
+							<SvgIcon icon="{walletSigned ? "outline/user-check" : "outline/key" }" size={14} />
 						{/if}
-						Pending {$device.desktop ? 'Admin' : ''} Approval</span
-					>
+						{#if walletSigned}
+							Pending {$device.desktop ? 'Admin' : ''} Approval
+						{:else}
+							Signature Required
+						{/if}
 					{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
 						<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
 					{/if}

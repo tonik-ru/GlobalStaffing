@@ -25,25 +25,7 @@
 			"ES2021.String",
 			"dom",
 			"webworker"
-		],
-		"baseUrl": ".",
-		"paths": {
-			"$lib": [
-				"src/lib"
-			],
-			"$lib/*": [
-				"src/lib/*"
-			],
-			"$components/*": [
-				"src/lib/components/*"
-			],
-			"$services/*": [
-				"src/lib/services/*"
-			],
-			"$elements/*": [
-				"src/lib/components/elements/*"
-			]
-		}
+		]
 	},
 	"include": [
 		"**/*.ts",

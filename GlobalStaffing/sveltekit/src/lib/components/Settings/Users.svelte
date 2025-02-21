@@ -212,7 +212,7 @@
 	</div>
 {/if}
 
-{#if !$accountInformation.isMasterUser}
+{#if $accountInformation.isMasterUser}
 	<div class="mb-4">
 		<div class="db p-3 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
 			<h6 class="mb-3">Master User Settings</h6>

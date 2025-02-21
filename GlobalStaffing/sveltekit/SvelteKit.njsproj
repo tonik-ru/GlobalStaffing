@@ -1557,6 +1557,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGridCellItem.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
+    <Content Include="src\lib\components\Dashboard\components\StatsForNerds.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallet.svelte" />
     <Content Include="src\lib\components\elements\Accordion.svelte" />
     <Content Include="src\lib\components\elements\AnimatedDots.svelte" />

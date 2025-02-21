@@ -465,3 +465,13 @@ export class MPCKeyValidation {
 		return r;
 	}
 }
+
+export const MPCRUseRequestSignature = async (account: iAccountView3) => {
+	const _MPCSystemInterface = get(MPCSystemInterface);
+	_MPCSystemInterface.signature.importKeyNeeded = true;
+	_MPCSystemInterface.signature.signingRequestedByUser = true;
+	_MPCSystemInterface.signature.signingItem._accountID = account.id;
+	_MPCSystemInterface.signature.signingItem._accountName = account.name;
+	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+}
+// export const $MPCSystemInterface?.signature?.importKeyNeeded
