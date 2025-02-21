@@ -181,8 +181,13 @@ Public Class SessionBasket
 
             Dim V As Visitor = CType(cache("vistor" & sessionID), Visitor)
 
-            If V IsNot Nothing AndAlso V.ActiveCustomer IsNot Nothing Then 'make sure correct reference is used
-                V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
+            'make sure correct reference is used
+            If V IsNot Nothing AndAlso V.ActiveCustomer IsNot Nothing Then
+                If V.Customers Is Nothing Then
+                    V.ActiveCustomer = Nothing
+                Else
+                    V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
+                End If
             End If
 
             If V Is Nothing Then
@@ -3337,6 +3342,11 @@ Public Class SessionBasket
                 InputBlockchain = ExchangeService.Blockchain.BTC
             End If
 
+            Dim feeExchangeSpread = Customer.feeExchangeSpread
+            If InputCoin.isStableCoin AndAlso OutputCoin.isStableCoin AndAlso InputCoin.Network = OutputCoin.Network Then
+                feeExchangeSpread = 0
+            End If
+
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None, False).Type
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
@@ -3360,7 +3370,7 @@ Public Class SessionBasket
                     .IntermediateWallets = splits,
                     .TaskDestination = taskDestination,
                     .CardProvider = cardProvider,
-                    .SystemCommissionPercent = Customer.feeExchangeSpread,
+                    .SystemCommissionPercent = feeExchangeSpread,
                     .InputBlockchain = InputBlockchain,
                     .MaxSlippagePercent = allowedSlippage,
                     .MaxTransferAttempts = allowedRetries,
@@ -4062,7 +4072,7 @@ Public Class SessionBasket
                             output = DS
                         End Using
 
-                        cache.Insert(key, output, New CreatePolicy(10, True), True, False)
+                        cache.Insert(key, output, New CreatePolicy(5, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)

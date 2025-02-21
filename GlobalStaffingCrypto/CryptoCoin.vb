@@ -128,7 +128,7 @@ Public Class CryptoCoin
 
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
-            Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"
+            Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt", "pyusd", "bbpyusd"
                 Return True
             Case Else
                 Return False
