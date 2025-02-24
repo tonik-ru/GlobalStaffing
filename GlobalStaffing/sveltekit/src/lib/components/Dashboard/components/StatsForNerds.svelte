@@ -31,7 +31,7 @@
 
 	onMount(() => {
 		if ($device.desktop) {
-			hasPlayedBefore = storage.get(COOKIE_NAME) === 'true';
+			hasPlayedBefore = storage.getCookie(COOKIE_NAME) === 'true';
 			if (!hasPlayedBefore) {
 				window.addEventListener('mouseup', clearSelection);
 			}
@@ -121,7 +121,7 @@
 				if (moveTimeout) clearTimeout(moveTimeout);
 				
 				// Set the cookie so they don't have to play again
-				storage.set(COOKIE_NAME, 'true');
+				storage.setCookie(COOKIE_NAME, 'true', 60 * 60 * 24 * 30);
 				hasPlayedBefore = true;
 			}, 6000);
 		}
