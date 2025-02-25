@@ -3485,13 +3485,14 @@ where
 	and isnull(app.autoReplinish,0) = 0 --don't clear wallets that marked for defi trading
 GO
 
+
 ALTER proc [dbo].[spGetNFTforFee]
 as
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	declare @nfts table (nftID int, customerID int, ownerCustomerID int, totalCoin decimal(38, 18), totalFiat money, 
 						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
-						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int )
+						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int, prefFromAccountColdStorage nvarchar(50) )
 
 	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID)
 	select 'nftID' = i.tokenId, tC.customerID, n.customerID,
@@ -3526,7 +3527,8 @@ as
 		prefFromWallet = isnull(payApp.bankID,fwdApp.bankID), 
 		prefFromWalletBB = isnull(payApp.bbWallet,fwdApp.bbWallet), 
 		prefFromCoinCode = isnull(payApp.bankName,fwdApp.bankName), 
-		prefFromNetwork = isnull(payApp.network,fwdApp.network)
+		prefFromNetwork = isnull(payApp.network,fwdApp.network),
+		prefFromAccountColdStorage = isnull(payApp.coldStorageID,fwdApp.coldStorageID)
 	from @nfts as ids inner join customerAppNft app on app.customerID = ids.customerID and app.nftID = ids.nftID 
 		left join customerAccount acc on acc.id = app.preferredFeeAccountID 
 		left join vCustomerApp payApp on payApp.customerID = acc.customerID and payApp.groupID = acc.appGroupID 
@@ -3570,6 +3572,7 @@ as
 			prefFromWalletBB,
 			prefFromCoinCode,
 			prefFromNetwork,
+			prefFromAccountColdStorage,
 			'vendorWalletCredit' = cAppCredit.bankID,
 			'vendorCustomerID' = vapp.customerID,
 			'serviceCustomerID' = sApp.customerID,
@@ -3589,9 +3592,11 @@ as
 		left join (select distinct customerid, bankID from vCustomerApp where isCredit=1) as cAppCredit on n.customerID = cAppCredit.customerID 
 
 	select nfts.nftID, t.createDate,  t.id, t.fromWallet,t.fromWalletBB,t.fromNetwork,t.fromCoinCode,t.toCoinCode,t.toWallet,t.toWalletBB,t.network,t.toGroupID  
+		,'coldStorage' = app.coldStorageID 
 		,'forwardBalance' = case when r.id > 0 then 1 else 0 end
 	from transactions t 
 		inner join @nfts nfts on t.id = nfts.lastDepositID 
+		inner join vCustomerApp app on app.groupID = t.toGroupID  
 		left join customerTransferRule r on t.toGroupID = r.appGroupID and r.typeID=1
 
 	declare @stats table (id int)
@@ -14157,6 +14162,9 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,t.createDate
 	,t.confirmDate 
 	,a.userNote 
+	,'customerID' = t.customerID 
+	,'accountName' = ca1.name 
+	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
@@ -14205,6 +14213,9 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,t.confirmDate 
 	,app.secretKeyID
 	,'userNote' = null
+	,'customerID' = t.customerID 
+	,'accountName' = ca1.name 
+	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
 from transactionsRecovery r inner join transactions t on t.id = r.transactionID  
 	inner join customer c on c.id = t.customerID
 	inner join customerapp app on app.id = r.appID 
@@ -14261,6 +14272,7 @@ where (
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
 	)
+
 GO
 
 create or alter proc spGetSystemExchangeID
@@ -15309,7 +15321,7 @@ create or ALTER proc [dbo].[spGetTransactionForSign]
 @customerID int
 as
 
-select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
+select 'id'=ca1.id, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
@@ -15334,6 +15346,9 @@ select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoi
 	,t.createBy
 	,t.createDate
 	,t.confirmDate 
+	,'customerID' = t.customerID 
+	,'accountName' = ca1.name 
+	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
 from transactions t
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
