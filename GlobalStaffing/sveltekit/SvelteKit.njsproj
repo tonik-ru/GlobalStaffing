@@ -33,6 +33,7 @@
     <TypeScriptCompile Include="src\lib\components\Accounts\accounts.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Accounts\services.ts" />
     <TypeScriptCompile Include="src\lib\components\AddressBook\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Approvals\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\backoffice.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\NFT\Mint\services.ts" />
@@ -131,6 +132,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\minting.d.ts" />
@@ -268,6 +270,7 @@
     <Folder Include="src\lib\components\Accounts\" />
     <Folder Include="src\lib\components\AddressBook\" />
     <Folder Include="src\lib\components\Announcements\" />
+    <Folder Include="src\lib\components\Approvals\" />
     <Folder Include="src\lib\components\AssetsManagement\" />
     <Folder Include="src\lib\components\Backoffice\" />
     <Folder Include="src\lib\components\Backoffice\components\" />
@@ -325,6 +328,7 @@
     <Folder Include="src\routes\" />
     <Folder Include="src\routes\%28dashboard%29\addressbook\" />
     <Folder Include="src\routes\%28dashboard%29\addressbook\customers\" />
+    <Folder Include="src\routes\%28dashboard%29\approvals\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\credits\" />
@@ -1549,6 +1553,7 @@
     <Content Include="src\assets\content\images\modules\missingPayees%402x.png" />
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
+    <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
     <Content Include="src\lib\components\AssetsManagement\AssetsTable.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\ActiveStatus.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\AssetDetailsPanel.svelte" />
@@ -1602,7 +1607,6 @@
     <Content Include="src\lib\layouts\BackofficeContentShell.svelte" />
     <Content Include="src\lib\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
-    <Content Include="src\assets\sprites.svg" />
     <Content Include="src\error.html" />
     <Content Include="src\lib\components\Accounts\EditAccount.svelte" />
     <Content Include="src\lib\components\Accounts\EditApp.svelte" />
@@ -1884,6 +1888,7 @@
     <Content Include="src\ReloadPrompt.svelte" />
     <Content Include="src\routes\%28dashboard%29\addressbook\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\addressbook\customers\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.svelte" />

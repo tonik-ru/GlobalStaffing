@@ -12,9 +12,9 @@ export const load = (async ({parent}) => {
 	}
     return {
         wide:true,
-        title:'Payments BETA TESTERS ONLY!!',
+        title:'Payments',
         contentPadding:0,
-        allowScroll:false
+        allowScroll:true
 
     };
 }) satisfies PageLoad;

@@ -103,7 +103,6 @@
 		items.forEach((item) => {
 			item['checked'] = !areAllChecked;
 		});
-		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:93 "asdads"', 'color: #007acc;', 'asdads');
 		items = [...items];
 	};
 

@@ -248,7 +248,7 @@
 					
 				{/if} -->
 
-				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
+				<!-- {#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET} -->
 					<!-- <SectionReveal bind:reveal={revealAdvanced}> -->
 					<div class="row g-3">
 						{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
@@ -274,20 +274,6 @@
 								/>
 							</div>
 						{/if}
-
-						<!-- {#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
-								<div class="col-12">
-									<Dropdown
-										disabled
-										label="Auto-Forward To"
-										forceDefault={[{ name: 'Off', GroupID: 0 }]}
-										items={$AccountsInterface.objects.forwardToWallets}
-										itemsConstructor="text:name,value:GroupID"
-										bind:selectedValue={$AccountsInterface.account.forwardToGroupID}
-									/>
-									<small>Auto-Forward setup temporarily disabled.</small>
-								</div>
-							{/if} -->
 
 						{#if $AccountsInterface.ui.createType == eWalletType.COLD_WALLET}
 							<div class="col-12">
@@ -351,9 +337,16 @@
 							</div>
 						{/if}
 					</div>
+
+					{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
+						<!-- <div class="col-12">
+							<ToggleSwitch label="Monitor Wallet" bind:checked={$AccountsInterface.account.monitorWallet} />
+						</div> -->
+					{/if}
+
 					<!-- </SectionReveal> -->
 				{/if}
-			{/if}
+			<!-- {/if} -->
 
 			<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
 			{#if $AccountsInterface.account.type == eAccountType.Exchange}

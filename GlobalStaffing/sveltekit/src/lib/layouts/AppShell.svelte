@@ -15,6 +15,7 @@
 	import Hamburger from '$lib/components/Header/Hamburger.svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import SmoothScrollbar from 'smooth-scrollbar';
+	import { navigationInterface } from '$lib/components/Header/services';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -23,14 +24,16 @@
 	let deviceName = 'd';
 	let pull: any = undefined;
 	$: sideWidth = 250;
-	$: navigationFull = storage.getCookie('navexp') ? true : false;
+	$navigationInterface.navigationFull = storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
 	let navWrap: HTMLDivElement;
 	let scrollBar: any;
-	$: if (navigationFull) {
+	$: if ($navigationInterface.navigationFull) {
 		sideWidth = 230;
+		// $navigationInterface.navigationFull = true;
 	} else {
 		sideWidth = 51;
+		// $navigationInterface.navigationFull = false;
 	}
 	$: onMount(() => {
 		if ($device.desktop) {
@@ -74,8 +77,8 @@
 	});
 
 	const navToggle = () => {
-		navigationFull = !navigationFull;
-		storage.setCookie('navexp', `${navigationFull ? '1' : ''}`, 60 * 60 * 24 * 30);
+		$navigationInterface.navigationFull = !$navigationInterface.navigationFull;
+		storage.setCookie('navexp', `${$navigationInterface.navigationFull ? '1' : ''}`, 60 * 60 * 24 * 30);
 	};
 
 	const createScrollBar = (node: any) => {
@@ -100,19 +103,19 @@
 	$: if (navWrap) {
 		createScrollBar(navWrap);
 		navWrap.addEventListener('mouseenter', () => {
-			hoverNav = navigationFull ? false : true;
+			hoverNav = $navigationInterface.navigationFull ? false : true;
 			// clearTimeout(hoverTmr);
 			// hoverTmr = setTimeout(() => {}, 55);
 		});
 	}
-	$: if (navigationFull) {
+	$: if ($navigationInterface.navigationFull) {
 		hoverNav = false;
 	}
 	$: if ($device.width < 1100) {
-		navigationFull = false;
+		$navigationInterface.navigationFull = false;
 	} else {
 		if (storage.getCookie('navexp') == true) {
-			navigationFull = true;
+			$navigationInterface.navigationFull = true;
 		}
 	}
 </script>
@@ -135,14 +138,14 @@
 
 	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
-			<div id="bbAppShellNav" class="d-flex flex-column hviewport overflow-visible position-relative" class:navFull={navigationFull} style="width: {sideWidth}px; min-width: {sideWidth}px;">
+			<div id="bbAppShellNav" class="d-flex flex-column hviewport overflow-visible position-relative" class:navFull={$navigationInterface.navigationFull} style="width: {sideWidth}px; min-width: {sideWidth}px;">
 				<!-- {#if navigationFull} -->
 				<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={() => goto('/')}>
 					<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 				</div>
 				<!-- {/if} -->
 
-				<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={navigationFull} class:jc-c={!navigationFull}>
+				<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={$navigationInterface.navigationFull} class:jc-c={!$navigationInterface.navigationFull}>
 					<div class="hamWrap d-flex ai-c jc-c" on:click={navToggle} on:keyup={navToggle} role="button" tabindex="0" style={sideWidth > 51 ? 'margin-left:1px' : ''}>
 						<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={32}>
 							<path
@@ -159,7 +162,7 @@
 				</div>
 				{#if $device.desktop}
 					<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
-						<Navigation bind:navigationFull hoverNav={false} />
+						<Navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
 					</div>
 				{/if}
 			</div>

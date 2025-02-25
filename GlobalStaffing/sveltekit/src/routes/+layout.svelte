@@ -20,10 +20,11 @@
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 	import { Navigation, navigationInterface } from '$lib/components/Header/services';
-
+	
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
-
+	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte'; 
+	
 	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
@@ -210,6 +211,8 @@
 	{#if $ApprovalRequestInterface.open}
 		<ApprovalRequestNote />
 	{/if}
+
+	<ActivityDetails />
 {:else}
 	<LoginLoader />
 {/if}

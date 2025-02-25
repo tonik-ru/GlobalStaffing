@@ -52,9 +52,14 @@
 						{approval.detail}
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
-					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate" data-tip={approval.type}>
+					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 text-truncate" data-tip={approval.type}>
 						{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
 					</span>
+					{#if approval.userNote}
+						<span class="text-truncate fs80 t-i">
+							{approval.userNote}
+						</span>
+					{/if}
 				{:else if approval.action === eApprovalType.TransferRule}
 					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate">New Auto-Transfer Rule</span>
 				{/if}

@@ -209,12 +209,12 @@
 	<StatsForNerds />
 </div>
 
-<ActivityDetails
+<!-- <ActivityDetails
 	on:open={() => {
 		clearTimeout(refreshTimer);
 	}}
 	on:close={handleActivityDetailsCloseEvents}
-/>
+/> -->
 
 <style>
 	:global(html[data-theme='dark'] .statsfornerds) {

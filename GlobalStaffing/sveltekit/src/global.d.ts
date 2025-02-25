@@ -886,11 +886,14 @@ declare global {
 				type: string;
 				thirdParty: boolean;
 				recovery: ServerAPI.MPC.mpcRecoveryDetails;
-				
+				userNote: string;
+				accountName: string;
+				coldWallet: boolean;
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;
 				_accountID: number;
 				_accountName: string;
+				_accountDisplayName: string;
 			}
 		}
 
@@ -2264,6 +2267,7 @@ declare global {
 		col?: number;
 		component?: string;
 		visible?: boolean;
+		width?: number;
 	}
 
 	interface iInvoiceItem {

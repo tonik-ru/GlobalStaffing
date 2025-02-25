@@ -1703,7 +1703,8 @@ h2,
 h3,
 h4,
 h5,
-h6 {
+h6,
+h7 {
 	font-weight: 600;
 }
 p,
@@ -1719,6 +1720,10 @@ h5 {
 h6,
 .h6 {
 	font-size: 0.9rem;
+}
+h7,
+.h7 {
+	font-size: 0.8rem;
 }
 
 .nowrap {
@@ -3591,6 +3596,21 @@ table.modv2 > thead > tr > th {
 /* EXTRAS */
 .dp:before {
 	background: #214ee2;
+}
+
+.notificationDot {
+	width:18px;
+	height:18px;
+	border-radius:50%;
+	background:var(--color-danger);
+	color:white;
+	font-size:10px;
+	line-height:10px;
+	font-weight:600;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	user-select:none;
 }
 
 /* ==========================================================================

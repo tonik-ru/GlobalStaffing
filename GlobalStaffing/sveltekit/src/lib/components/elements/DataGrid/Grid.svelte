@@ -723,7 +723,7 @@
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h fs100 dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
@@ -747,6 +747,7 @@
 								on:keyup={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 								role="button"
 								tabindex="0"
+								style:width={header.width ? `${header.width}px` : ''}
 							>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}
@@ -891,11 +892,10 @@
 		width: 100%;
 		display: table-row;
 		vertical-align: middle;
-		border-top: 1px solid var(--table-th-border-color);
-		border-bottom: 1px solid var(--table-th-border-color);
-		background: var(--table-th-bg);
+		/* background: var(--table-th-bg); */
 		color: var(--table-th-text-color);
-		font-weight: bold;
+		font-weight: 600;
+		font-size: 0.73rem;
 	}
 
 	.isTable .dataGrid {
@@ -904,8 +904,8 @@
 	}
 	:global(.isTable .g-h) {
 		height: 32px;
-		font-size: 13px;
 	}
+
 	:global(.isTable.compact .g-h) {
 		height: 40px;
 	}
@@ -935,10 +935,12 @@
 		vertical-align: middle;
 	}
 	:global(.isTable .g-h .g-c) {
-		padding: 0 9px;
+		padding: 0px 5px;
 		height: auto;
 		vertical-align: middle;
 		text-transform: capitalize;
+		border-top: 1px solid var(--table-th-border-color);
+		border-bottom: 1px solid var(--table-th-border-color);
 	}
 	:global(.isTable .g-h .action) {
 		width: 5%;
@@ -971,20 +973,20 @@
 	/* TABLE AND DESKTOP */
 	@media (min-width: 768px) {
 		:global(.isTable .g-h .g-c:first-child) {
-			padding-left: 15px;
+			padding-left: 10px;
 		}
 		:global(.isTable .g-h .flex-column:last-child) {
-			padding-right: 15px;
+			padding-right: 10px;
 		}
 		:global(.isTable .g-r .g-c:first-child, .dynamic_h.hdr_stick .g-c:first-child) {
-			padding-left: 15px;
+			padding-left: 10px;
 		}
 		:global(.isTable .g-r .g-c:last-child, .dynamic_h.hdr_stick .g-c:last-child) {
-			padding-right: 15px;
+			padding-right: 10px;
 		}
 		:global(.isTable .g-c) {
 			display: table-cell;
-			padding: 10px 10px;
+			padding: 8px 5px;
 		}
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;

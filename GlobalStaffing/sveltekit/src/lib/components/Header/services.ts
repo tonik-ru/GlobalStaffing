@@ -139,6 +139,7 @@ export class Approvals {
 								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID) : false;
 								approval._accountID = acc ? acc.id : 0;
 								approval._accountName = acc ? acc.name : '';
+								approval._accountDisplayName = acc ? acc.displayName : '';
 								continue;
 							}
 						}
@@ -263,6 +264,7 @@ export class Approvals {
 }
 
 export class Navigation {
+	navigationFull = storage.getCookie('navexp') ? true : false;
 	permissions = get(permissions);
 	accountInformation = get(accountInformation);
 	constructor() {
@@ -291,7 +293,8 @@ export class Navigation {
 		menus: [
 			{ title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: this.permissions.activity },
 			{ title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: this.permissions.payment },
-			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: this.permissions.recipients }
+			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: this.permissions.recipients },
+			{ title: 'Pending Approvals', route: '/approvals', icon: 'outline/user-check', visibility: true }
 		] as UI.tabs[]
 	};
 
