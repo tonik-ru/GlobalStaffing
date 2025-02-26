@@ -294,7 +294,7 @@ export class Navigation {
 			{ title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: this.permissions.activity },
 			{ title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: this.permissions.payment },
 			{ title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: this.permissions.recipients },
-			{ title: 'Pending Approvals', route: '/approvals', icon: 'outline/user-check', visibility: true }
+			{ title: 'Pending Approvals', route: '/approvals', icon: 'outline/user-check', visibility: this.permissions.tester }
 		] as UI.tabs[]
 	};
 
