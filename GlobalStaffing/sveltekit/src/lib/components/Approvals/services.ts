@@ -1,5 +1,5 @@
 import { eApprovalType } from "$services/misc/types";
-import { writable } from "svelte/store";
+import { get, writable } from "svelte/store";
 import { Approvals } from "$components/Header/services";
 import { storeUpdate } from "$services/utilities/stores";
 import { getAccounts } from "$components/Dashboard/services";
@@ -11,6 +11,7 @@ export class PendingApprovals {
 
     pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
     checked_pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
+    pendingTransactionApprovals_order = [] as string[];
 
     headers = {
         transactions: [] as iDataGridDynamicHeader[],
@@ -27,10 +28,57 @@ export class PendingApprovals {
         await storeUpdate(pendingApprovalsInterface, this);
     }
 
+    reinit = async () => {
+        const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+        const _itemsOrder = get(itemsOrder);
+        const currentState = structuredClone({
+            headers: JSON.parse(JSON.stringify(_pendingApprovalsInterface.headers)),
+            pendingItems: [..._pendingApprovalsInterface.pendingTransactionApprovals],
+            checkedItems: [..._pendingApprovalsInterface.checked_pendingTransactionApprovals],
+            pendingItemsOrder: [..._itemsOrder]
+        });
+
+        await this.init();
+
+        this.headers = currentState.headers;
+        if (currentState.pendingItemsOrder.length > 0) {
+            const idOrderMap = new Map();
+            currentState.pendingItemsOrder.forEach((item, index) => {
+                idOrderMap.set(item, index);
+            });
+            
+            this.pendingTransactionApprovals.sort((a, b) => {
+                const aPos = idOrderMap.has(a.id) ? idOrderMap.get(a.id) : 999999;
+                const bPos = idOrderMap.has(b.id) ? idOrderMap.get(b.id) : 999999;
+                return aPos - bPos;
+            });
+        }
+
+        if (currentState.checkedItems.length > 0) {
+            const checkedIds = currentState.checkedItems.map(item => item.id);
+            
+            this.checked_pendingTransactionApprovals = this.pendingTransactionApprovals
+                .filter(item => checkedIds.includes(item.id));
+                
+            const checkedOrderMap = new Map();
+            currentState.checkedItems.forEach((item, index) => {
+                checkedOrderMap.set(item.id, index);
+            });
+            
+            this.checked_pendingTransactionApprovals.sort((a, b) => {
+                const aPos = checkedOrderMap.has(a.id) ? checkedOrderMap.get(a.id) : 999999;
+                const bPos = checkedOrderMap.has(b.id) ? checkedOrderMap.get(b.id) : 999999;
+                return aPos - bPos;
+            });
+        }
+        
+        await storeUpdate(pendingApprovalsInterface, this);
+    }
+
     approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
         const _approvals = new Approvals();
         await _approvals.approve(e, item.transactionID, item.id, item.action);
-        await this.init();
+        await this.reinit();
     }
 
     prepareApprovalItems = async (pendingApprovals: (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[]) => {
@@ -40,7 +88,6 @@ export class PendingApprovals {
             if (approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign) {
                 approval._checked = false;
                 transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
                 // transactionApprovals.push(approval);
                 // transactionApprovals.push(approval);
                 // transactionApprovals.push(approval);
@@ -79,13 +126,13 @@ export class PendingApprovals {
                 _format:"date",
                 dataType:"datetime",
                 pin:false,
-                width:150
+                width:140
             },
             {
                 text: "Transaction",
                 id: "transactionID",
                 visible: true,
-                width:100,
+                width:110,
                 pin:false
             },
             {
@@ -97,7 +144,6 @@ export class PendingApprovals {
                 text: "Customer",
                 id: "customer",
                 visible: true,
-            
             },
             {
                 text: "Trigger By",
@@ -108,8 +154,7 @@ export class PendingApprovals {
             {
                 text: "Details",
                 id: "detail",
-                visible: true,
-             
+                visible: true
                 
             },
             {
@@ -140,3 +185,5 @@ export class PendingApprovals {
 }
 
 export const pendingApprovalsInterface = writable(new PendingApprovals());
+
+export const itemsOrder = writable([]); // should be kept separate to avoid re-rendering the component when the order changes

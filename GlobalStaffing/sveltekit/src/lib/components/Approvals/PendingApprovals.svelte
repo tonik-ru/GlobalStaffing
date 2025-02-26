@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from "svelte";
-	import { pendingApprovalsInterface, PendingApprovals } from "./services";
+	import { pendingApprovalsInterface, PendingApprovals, itemsOrder } from "./services";
     import { FormatString } from "$services/utilities/format";
     import { device } from "$services/utilities/general";
     import { transactionDetailsInit } from "$components/Transactions/services";
@@ -35,14 +35,16 @@
     let searchFiltered: any[] = [];
 
     $: {
-        // First set base items from store
-        const baseItems = Array.isArray($pendingApprovalsInterface.pendingTransactionApprovals) 
-            ? $pendingApprovalsInterface.pendingTransactionApprovals 
-            : [];
-            
-        // Then apply search filter if needed
-        items = (searchString && !isSearching) ? searchFiltered : baseItems;
-    }
+		$pendingApprovalsInterface.checked_pendingTransactionApprovals = $pendingApprovalsInterface?.pendingTransactionApprovals?.filter((i: any) => i._checked) ?? [];
+	}
+
+    // $: {
+    //     const baseItems = Array.isArray($pendingApprovalsInterface.pendingTransactionApprovals) 
+    //         ? $pendingApprovalsInterface.pendingTransactionApprovals 
+    //         : [];
+    //     items = (searchString && !isSearching) ? searchFiltered : baseItems;
+    //     $pendingApprovalsInterface.checked_pendingTransactionApprovals = items.filter((i: any) => i._checked) ?? [];
+    // }
 
 </script>
 
@@ -82,7 +84,7 @@
             </div>
         </div>
 
-        <GridVirtual {items} enableReordering={false} headerItems={$pendingApprovalsInterface.headers.transactions} bind:checkedRows={$pendingApprovalsInterface.checked_pendingTransactionApprovals} itemRowClassName="fs90">
+        <GridVirtual bind:items={$pendingApprovalsInterface.pendingTransactionApprovals} bind:itemsOrder={$itemsOrder} enableReordering={false} checkedKey="_checked" headerItems={$pendingApprovalsInterface.headers.transactions}  itemRowClassName="fs90">
             <svelte:fragment slot="cell" let:header let:item>
                 {#if header.id === 'id'}
                     <div class="d-flex flex-row ai-c gap-1 text-truncate">

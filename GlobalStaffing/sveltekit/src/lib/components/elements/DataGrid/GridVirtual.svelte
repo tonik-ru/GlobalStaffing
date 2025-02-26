@@ -13,6 +13,8 @@
 	type T = $$Generic;
 	// Props
 	export let items: Array<T> = [];
+	export let itemsOrderKey: string = "id";
+	export let itemsOrder: Array<typeof itemsOrderKey> = [];
 	export let headerItems: Array<iDataGridDynamicHeader> = [];
 	export let itemHeight = 30;
 	export let expandedItemHeight = 300;
@@ -23,7 +25,8 @@
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
 	export let customCellComponent: any = null;
-	export let checkedRows: Array<T> = [];
+	// export let checkedRows: Array<T> = [];
+	export let checkedKey: string = 'checked';
 	export let showActionsColumn = true;
 	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
@@ -48,24 +51,24 @@
 	$: unpinnedHeaders = headerItems.filter((header) => !header.pin) as iDataGridDynamicHeader[];
 	
 	// Two-way binding for checkedRows
-	$: internalCheckedRows = items.filter((item) => item['checked'] || item['_checked']);
-	$: if (isMounted && JSON.stringify(internalCheckedRows) !== JSON.stringify(checkedRows)) {
-		checkedRows = [...internalCheckedRows];
-	}
-	
+	// $: internalCheckedRows = items.filter((item) => item[checkedKey]);
+	// $: if (isMounted && JSON.stringify(internalCheckedRows) !== JSON.stringify(checkedRows)) {
+	// 	checkedRows = [...internalCheckedRows];
+	// }
+
 	// Handle changes from parent component
-	$: if (isMounted && checkedRows && items.length > 0) {
-		// Create a map of checked item IDs for efficient lookup
-		const checkedIds = new Set(checkedRows.map(row => row[idField]));
+	// $: if (isMounted && checkedRows && items.length > 0) {
+	// 	// Create a map of checked item IDs for efficient lookup
+	// 	const checkedIds = new Set(checkedRows.map(row => row[idField]));
 		
-		// Update checked state of items based on checkedRows
-		items.forEach(item => {
-			const shouldBeChecked = checkedIds.has(item[idField]);
-			if (item['checked'] !== shouldBeChecked) {
-				item['checked'] = shouldBeChecked;
-			}
-		});
-	}
+	// 	// Update checked state of items based on checkedRows
+	// 	items.forEach(item => {
+	// 		const shouldBeChecked = checkedIds.has(item[idField]);
+	// 		if (item[checkedKey] !== shouldBeChecked) {
+	// 			item[checkedKey] = shouldBeChecked;
+	// 		}
+	// 	});
+	// }
 
 	// Create event dispatcher
 	const dispatch = createEventDispatcher();
@@ -181,8 +184,8 @@
 		document.addEventListener('keydown', handleKeyDown);
 		document.addEventListener('keyup', handleKeyUp);
 		document.addEventListener('selectionchange', handleSelectingText);
-		
-		// Set up ResizeObserver to detect container size changes
+		itemsOrder = items.map(item => item[itemsOrderKey]);
+
 		if (typeof ResizeObserver !== 'undefined' && gridContainer) {
 			resizeObserver = new ResizeObserver(() => {
 				handleHeaderResizeCaller();
@@ -303,20 +306,21 @@
 					: (aValue < bValue ? 1 : aValue > bValue ? -1 : 0);
 			});
 		}
-		
+		itemsOrder = items.map(item => item[itemsOrderKey]);
 		dispatch('sort', { header, direction: header._sort === 1 ? 'asc' : header._sort === 2 ? 'desc' : 'none' });
 	}
 
 	// Selection handling
 	const handleCheckboxClickAll = () => {
-		const areAllChecked = items.every((item) => item['checked']);
+		const areAllChecked = items.every((item) => item[checkedKey]);
 		items.forEach((item) => {
-			item['checked'] = !areAllChecked;
+			item[checkedKey] = !areAllChecked;
 		});
 		items = [...items];
+		itemsOrder = items.map(item => item[itemsOrderKey]);
 		// Update checkedRows
-		checkedRows = items.filter(item => item['checked']);
-		dispatch('selectionChange', { selectedItems: checkedRows });
+		// checkedRows = items.filter(item => item[checkedKey]);
+		// dispatch('selectionChange', { selectedItems: checkedRows });
 	};
 
 	const handleCheckboxClick = (index: number, checked: boolean) => {
@@ -325,13 +329,13 @@
 			const end = Math.max(lastClickedCheckbox, index);
 			const rangeToUpdate = items.slice(start, end + 1);
 			for (let item of rangeToUpdate) {
-				item['checked'] = checked;
+				item[checkedKey] = checked;
 			}
 			// Force reactivity
 			items = [...items];
-			// Update checkedRows
-			checkedRows = items.filter(item => item['checked']);
-			dispatch('selectionChange', { selectedItems: checkedRows });
+			// checkedRows = items.filter(item => item[checkedKey]);
+			itemsOrder = items.map(item => item[itemsOrderKey]);
+			// dispatch('selectionChange', { selectedItems: checkedRows });
 		}
 		lastClickedCheckbox = index;
 	};
@@ -651,31 +655,31 @@
 	// Export methods to parent component
 	export const exportedMethods = {
 		refreshLayout,
-		isItemSelected: (itemId: any) => items.find(item => item[idField] === itemId)?.['checked'] || false,
+		isItemSelected: (itemId: any) => items.find(item => item[idField] === itemId)?.[checkedKey] || false,
 		selectItem: (itemId: any, selected: boolean) => {
 			const item = items.find(item => item[idField] === itemId);
 			if (item) {
-				item['checked'] = selected;
+				item[checkedKey] = selected;
 				items = [...items];
-				// Update checkedRows
-				checkedRows = items.filter(item => item['checked']);
-				dispatch('selectionChange', { selectedItems: checkedRows });
+				// checkedRows = items.filter(item => item[checkedKey]);
+				itemsOrder = items.map(item => item[itemsOrderKey]);
+				// dispatch('selectionChange', { selectedItems: checkedRows });
 			}
 		},
-		getSelectedItems: () => checkedRows,
+		// getSelectedItems: () => checkedRows,
 		clearSelection: () => {
-			items.forEach(item => item['checked'] = false);
+			items.forEach(item => item[checkedKey] = false);
 			items = [...items];
-			// Update checkedRows
-			checkedRows = [];
-			dispatch('selectionChange', { selectedItems: [] });
+			// checkedRows = [];
+			itemsOrder = items.map(item => item[itemsOrderKey]);
+			// dispatch('selectionChange', { selectedItems: [] });
 		},
 		selectAll: () => {
-			items.forEach(item => item['checked'] = true);
+			items.forEach(item => item[checkedKey] = true);
 			items = [...items];
-			// Update checkedRows
-			checkedRows = [...items];
-			dispatch('selectionChange', { selectedItems: checkedRows });
+			// checkedRows = [...items];
+			itemsOrder = items.map(item => item[itemsOrderKey]);
+			// dispatch('selectionChange', { selectedItems: checkedRows });
 		}
 	};
 
@@ -933,16 +937,16 @@
 					<div class="pinned-columns">
 						{#if showCheckboxes}
 							<div class="grid-tick ns">
-								{#if hoverIndex === rowIndex || items[rowIndex]['checked']}
+								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
 									<Checkbox
 										size="sm"
-										checked={items[rowIndex]['checked']}
+										checked={items[rowIndex][checkedKey]}
 										on:change={() => {
-											items[rowIndex]['checked'] = !items[rowIndex]['checked'];
-											handleCheckboxClick(rowIndex, items[rowIndex]['checked'] ?? false);
+											items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
+											handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false);
 											// Update checkedRows after checkbox change
-											checkedRows = items.filter(item => item['checked']);
-											dispatch('selectionChange', { selectedItems: checkedRows });
+											// checkedRows = items.filter(item => item[checkedKey]);
+											// dispatch('selectionChange', { selectedItems: checkedRows });
 										}}
 									/>
 								{:else}
