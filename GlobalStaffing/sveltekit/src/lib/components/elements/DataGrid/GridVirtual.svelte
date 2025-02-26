@@ -19,13 +19,13 @@
 	export let tableClassName = '';
 	export let headerClassName = '';
 	export let itemRowClassName = '';
-	export let enableSelection = true;
 	export let showCheckboxes = true;
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
 	export let customCellComponent: any = null;
 	export let checkedRows: Array<T> = [];
 	export let showActionsColumn = true;
+	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
 
 	// Internal state
@@ -535,7 +535,7 @@
 	let isDragging = false;
 
 	function handleDragStart(e: DragEvent, header: iDataGridDynamicHeader) {
-		if (!e.dataTransfer) return;
+		if (!e.dataTransfer || !enableReordering) return;
 		body?.classList.add('resizing');
 		
 		// Prevent drag if we're trying to resize
@@ -554,7 +554,7 @@
 	}
 
 	function handleDragOver(e: DragEvent, header: iDataGridDynamicHeader) {
-		if (!draggedHeader || draggedHeader === header) return;
+		if (!draggedHeader || draggedHeader === header || !enableReordering) return;
 		const t = e.target as HTMLElement;
 		const cell = t.closest('.grid-cell');
 		cell?.classList.add('drag-over');
@@ -564,7 +564,18 @@
 		dragOverHeader = header;
 	}
 
+	function handleDragLeave(e: DragEvent, header: iDataGridDynamicHeader) {
+		if (!enableReordering) return;
+		if (dragOverHeader === header) {
+			dragOverHeader = null;
+		}
+		const t = e.target as HTMLElement;
+		const cell = t.closest('.grid-cell');
+		cell?.classList.remove('drag-over');
+	}
+
 	function handleDragEnd() {
+		if (!enableReordering) return;
 		const headerCellTexts = document.querySelectorAll('.headerCellText');
 		headerCellTexts.forEach((headerCellText) => {
 			headerCellText.classList.remove('dragging');
@@ -614,15 +625,6 @@
 		isDragging = false;
 		draggedHeader = null;
 		dragOverHeader = null;
-	}
-
-	function handleDragLeave(e: DragEvent, header: iDataGridDynamicHeader) {
-		if (dragOverHeader === header) {
-			dragOverHeader = null;
-		}
-		const t = e.target as HTMLElement;
-		const cell = t.closest('.grid-cell');
-		cell?.classList.remove('drag-over');
 	}
 
 	// Render cell content
@@ -784,7 +786,7 @@
 	}
 </script>
 
-<div bind:this={gridContainer} id="gridVirtual" class="grid-container {tableClassName}" tabindex="0" role="grid" style="--actions-width: {actionsColumnWidth}px;">
+<div bind:this={gridContainer} id="gridVirtual" class="grid-container {tableClassName}" class:reorderable={enableReordering} tabindex="0" role="grid" style="--actions-width: {actionsColumnWidth}px;">
 	{#if showResizeIndicator}
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
@@ -806,7 +808,7 @@
 							>
 								<div
 									class="headerCellText flex-1"
-									draggable="true"
+									draggable={enableReordering ? "true" : "false"}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
@@ -844,7 +846,7 @@
 							>
 								<div
 									class="headerCellText flex-1"
-									draggable="true"
+									draggable={enableReordering ? "true" : "false"}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
@@ -1269,7 +1271,7 @@
 		user-select: none !important;
 	}
 
-	.headerCellText {
+	.reorderable .headerCellText {
 		cursor: grab;
 	}
 

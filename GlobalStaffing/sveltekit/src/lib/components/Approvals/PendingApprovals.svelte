@@ -83,7 +83,7 @@
             </div>
         </div>
 
-        <GridVirtual {items} headerItems={$pendingApprovalsInterface.headers.transactions} bind:checkedRows={$pendingApprovalsInterface.checked_pendingTransactionApprovals} itemRowClassName="fs90">
+        <GridVirtual {items} enableReordering={false} headerItems={$pendingApprovalsInterface.headers.transactions} bind:checkedRows={$pendingApprovalsInterface.checked_pendingTransactionApprovals} itemRowClassName="fs90">
             <svelte:fragment slot="cell" let:header let:item>
                 {#if header.id === 'id'}
                     <div class="d-flex flex-row ai-c gap-1 text-truncate">
