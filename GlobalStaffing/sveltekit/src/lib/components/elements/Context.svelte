@@ -28,6 +28,7 @@
 	}
 
 	/* Element options */
+	export let viewport: Window | HTMLElement = window;
 	export let items: (iContextItem | null | undefined)[] = [];
 	export let itemsIconSize: number | undefined = undefined;
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
@@ -39,7 +40,9 @@
 	export let icon = 'menu-dots';
 	export let iconSize: string | number = 'xxs';
 	export let kind: '' | 'default' | 'white' | 'transparent' | 'default wire' | 'primary light' | 'primary' = ''; // white
-	export let size: '' | 'sm' | 'xs' | 'xxs' = ''; //sm
+	export let size: '' | 'sm' | 'xs' | 'xxs' | number = ''; //sm
+	export let sizeX: number = 0;
+	export let sizeY: number = 0;
 	export let title = '';
 	/* End element options */
 
@@ -178,8 +181,8 @@
 				if (!context) return;
 				let contextPosition = context?.getBoundingClientRect();
 
-				let parent: Window | HTMLElement = window as Window;
-				const parentElement = document.getElementById('bbGridMin');
+				let parent: Window | HTMLElement = viewport;
+				const parentElement = document.getElementById('bbGridMin') || document.getElementById('gridVirtual') || viewport;
 				if (parentElement) parent = parentElement as HTMLElement;
 				const { left, top, bottom, right } = getRelativePosition(context, parent);
 
@@ -263,13 +266,14 @@
 {#if isMounted}
 	<div
 		bind:this={ref}
-		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size} {$$slots.customButton ? 'customButton' : ''}"
+		class="bbContext b-r {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size} {$$slots.customButton ? 'customButton' : ''}"
 		class:active={open}
 		class:round
 		class:hasTitle={title || className.includes('hasTitle')}
 		on:click|self|stopPropagation|preventDefault={handleClick}
 		role="button"
 		tabindex="0"
+		style="{sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''}"
 		{...$$restProps}
 	>
 		{#if $$slots.customButton}

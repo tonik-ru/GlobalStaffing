@@ -3,6 +3,7 @@
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 	import { device } from '$lib/services/utilities/general';
+	import { browser } from '$app/environment';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -210,6 +211,23 @@
 		}
 	};
 
+	// Function to clean up resources
+	function cleanup() {
+		if (browser && parentElement) {
+			// Remove event listeners
+			if (typeof parentElement.removeEventListener === 'function') {
+				parentElement.removeEventListener('scroll', handle_scroll, false);
+			}
+			
+			// Clear timers
+			if (rfrTmr) clearTimeout(rfrTmr);
+			if (sTmr) clearTimeout(sTmr);
+		}
+		
+		// Reset state
+		mounted = false;
+	}
+
 	onMount(async () => {
 		if (parentElement === window) {
 			// parentElement = document.querySelector('.bba_content');
@@ -225,13 +243,24 @@
 			if (!parent) return;
 			parentElement = parent;
 		}
-		parentElement.addEventListener('scroll', handle_scroll, false);
+		
+		if (parentElement && typeof parentElement.addEventListener === 'function') {
+			parentElement.addEventListener('scroll', handle_scroll, false);
+		}
 		mounted = true;
 	});
 
 	onDestroy(() => {
-		parent.removeEventListener('scroll', handle_scroll, false);
+		cleanup();
 	});
+
+	// Handle HMR (Hot Module Replacement)
+	if (browser && import.meta.hot) {
+		import.meta.hot.accept();
+		import.meta.hot.dispose(() => {
+			cleanup();
+		});
+	}
 </script>
 
 <!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->

@@ -189,7 +189,7 @@
 	<vlh bind:offsetHeight={virtualHeaderHeight}>
 		<slot name="header" />
 	</vlh>
-	<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; position:absolute; height:100%; width:100%;">
+	<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; position:absolute; height:calc(100% - {virtualHeaderHeight}px); width:100%;">
 		{#each visible as row}
 			<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
 			<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>

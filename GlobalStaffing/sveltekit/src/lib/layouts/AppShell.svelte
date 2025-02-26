@@ -175,7 +175,7 @@
 
 		<app-shell-main id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll use:pullManage scroll-y>
 			{#if $permissions.isLoggedIn && allowHeader}
-				<div class="{allowScroll ? 'sticky-container' : 'position-relative'} d-flex flex-row">
+				<div id="bbHeaderShell" class="{allowScroll ? 'sticky-container' : 'position-relative'} d-flex flex-row">
 					<Header />
 				</div>
 			{/if}

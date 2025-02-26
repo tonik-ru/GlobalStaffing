@@ -1,0 +1,1356 @@
+﻿<script lang="ts">
+	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
+	import { SvgIcon, Dropdown, CheckboxBasic } from '$lib/services/elements';
+	import { device, src, assets } from '$lib/services/utilities/general';
+	import { sortTable, filterTable } from '$lib/services/utilities/tablehandler';
+	import { deepSearch } from '$lib/services/utilities/array';
+	import { hoverElement, protectGenericClickableElements } from '$lib/services/utilities/general';
+	import VirtualList2 from '$lib/components/elements/VirtualList2.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import Checkbox from '$lib/components/elements/Checkbox.svelte';
+	import GridVirtualCell from './GridVirtualCell.svelte';
+
+	type T = $$Generic;
+	// Props
+	export let items: Array<T> = [];
+	export let headerItems: Array<iDataGridDynamicHeader> = [];
+	export let itemHeight = 30;
+	export let expandedItemHeight = 300;
+	export let tableClassName = '';
+	export let headerClassName = '';
+	export let itemRowClassName = '';
+	export let enableSelection = true;
+	export let showCheckboxes = true;
+	export let activeRowId: number | string | null = null;
+	export let idField = 'id';
+	export let customCellComponent: any = null;
+	export let checkedRows: Array<T> = [];
+	export let showActionsColumn = true;
+	export let actionsColumnWidth = 65;
+
+	// Internal state
+	let body: HTMLElement;
+	let gridContainer: HTMLElement;
+	let gridHeader: HTMLElement;
+	let hoverIndex = -1;
+	let focusedCell = { row: -1, cellKey: '' };
+	let isMounted = false;
+	let lastClickedCheckbox: number | undefined = undefined;
+	let shiftIsHeld = false;
+	let isSelectingText = false;
+	let initialLayoutComplete = false;
+	// No longer need originalItems array or isSorting flag
+	// let originalItems: Array<T> = [];
+	// let isSorting = false;
+
+	// Create pinnedHeaders and unpinnedHeaders derived from headerItems
+	$: pinnedHeaders = headerItems.filter((header) => header.pin) as iDataGridDynamicHeader[];
+	$: unpinnedHeaders = headerItems.filter((header) => !header.pin) as iDataGridDynamicHeader[];
+	
+	// Two-way binding for checkedRows
+	$: internalCheckedRows = items.filter((item) => item['checked'] || item['_checked']);
+	$: if (isMounted && JSON.stringify(internalCheckedRows) !== JSON.stringify(checkedRows)) {
+		checkedRows = [...internalCheckedRows];
+	}
+	
+	// Handle changes from parent component
+	$: if (isMounted && checkedRows && items.length > 0) {
+		// Create a map of checked item IDs for efficient lookup
+		const checkedIds = new Set(checkedRows.map(row => row[idField]));
+		
+		// Update checked state of items based on checkedRows
+		items.forEach(item => {
+			const shouldBeChecked = checkedIds.has(item[idField]);
+			if (item['checked'] !== shouldBeChecked) {
+				item['checked'] = shouldBeChecked;
+			}
+		});
+	}
+
+	// Create event dispatcher
+	const dispatch = createEventDispatcher();
+
+	// Keyboard event handlers
+	const handleKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'Shift') shiftIsHeld = true;
+	};
+
+	const handleKeyUp = (e: KeyboardEvent) => {
+		if (e.key === 'Shift') shiftIsHeld = false;
+	};
+
+	const handleSelectingText = () => {
+		const selection = window.getSelection();
+		isSelectingText = (selection && selection.toString().length > 0) || false;
+		return isSelectingText;
+	};
+
+	// Header management
+	const handleHeaderResize = () => {
+		if (!gridContainer || !isMounted) return;
+
+		const gridWidth = gridContainer.clientWidth;
+		if (gridWidth <= 0) return; // Skip if grid is not visible yet
+		
+		// Include checkbox column width and actions column width in static columns calculation
+		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0); 
+		
+		// Get headers with explicit width
+		const headerItemsWithWidth = headerItems.filter((header) => header.width);
+		
+		// Calculate total width of fixed-width columns
+		const totalWidth = headerItemsWithWidth.reduce((acc, header) => {
+			const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+			return acc + width;
+		}, 0) + staticColsWidth;
+		
+		// Calculate remaining width for auto-width columns
+		const remainingWidth = Math.max(0, gridWidth - totalWidth);
+		const remainingHeaders = headerItems.filter((header) => !header.width);
+		const widthPerHeader = remainingHeaders.length ? remainingWidth / remainingHeaders.length : 0;
+		
+		// Apply auto width to columns without explicit width
+		remainingHeaders.forEach((header) => {
+			header._autoWidth = Math.max(100, Math.floor(widthPerHeader)); // Floor to ensure pixel precision
+		});
+		
+		// Force reactivity
+		headerItems = [...headerItems];
+		dispatch('headerUpdate', { headers: headerItems });
+		
+		// Trigger a redraw to ensure alignment
+		if (isMounted) {
+			ensureGridWidths();
+		}
+	};
+
+	// Function to ensure all grid elements have proper widths
+	function ensureGridWidths() {
+		setTimeout(() => {
+			if (gridContainer) {
+				// Force a reflow
+				const width = gridContainer.offsetWidth;
+				gridContainer.style.width = width + 'px';
+				requestAnimationFrame(() => {
+					gridContainer.style.width = '';
+					syncGridLayout();
+				});
+			}
+		}, 0);
+	}
+
+	// Window resize handling with additional optimization
+	let resizeTimeout: NodeJS.Timeout | undefined;
+	const handleHeaderResizeCaller = () => {
+		clearTimeout(resizeTimeout);
+		resizeTimeout = setTimeout(() => {
+			if (gridContainer && document.body.contains(gridContainer)) {
+				requestAnimationFrame(handleHeaderResize);
+			}
+		}, 100);
+	};
+
+	// Add a ResizeObserver to handle container size changes
+	let resizeObserver: ResizeObserver | undefined;
+	onMount(() => {
+		body = document.body;
+		
+		// Apply original indexes when component mounts
+		applyOriginalIndexes();
+		
+		// Initial load with a short timeout for basic layout
+		setTimeout(() => {
+			handleHeaderResize();
+		}, 50);
+		
+		// Secondary load with longer timeout to ensure DOM is fully rendered
+		setTimeout(() => {
+			handleHeaderResize();
+			syncGridLayout();
+			
+			// Force a third calculation after component has fully rendered
+			setTimeout(() => {
+				handleHeaderResize();
+				ensureInitialWidths();
+				initialLayoutComplete = true;
+			}, 300);
+		}, 150);
+		
+		isMounted = true;
+
+		document.addEventListener('keydown', handleKeyDown);
+		document.addEventListener('keyup', handleKeyUp);
+		document.addEventListener('selectionchange', handleSelectingText);
+		
+		// Set up ResizeObserver to detect container size changes
+		if (typeof ResizeObserver !== 'undefined' && gridContainer) {
+			resizeObserver = new ResizeObserver(() => {
+				handleHeaderResizeCaller();
+				syncGridLayout(); // Sync after resize
+			});
+			resizeObserver.observe(gridContainer);
+		}
+	});
+
+	onDestroy(() => {
+		document.removeEventListener('keydown', handleKeyDown);
+		document.removeEventListener('keyup', handleKeyUp);
+		document.removeEventListener('selectionchange', handleSelectingText);
+		
+		// Clean up ResizeObserver
+		if (resizeObserver) {
+			resizeObserver.disconnect();
+		}
+	});
+
+	// Add function to refresh layout from outside
+	function refreshLayout() {
+		handleHeaderResize();
+		setTimeout(() => {
+			syncGridLayout();
+			ensureInitialWidths(); // Add this to force width recalculation
+		}, 10); // Allow time for the DOM to update
+	}
+
+	// Header operations
+	function toggleVisible(header: iDataGridDynamicHeader) {
+		header.visible = !header.visible;
+		headerItems = [...headerItems];
+		dispatch('headerUpdate', { headers: headerItems });
+	}
+
+	function togglePin(header: iDataGridDynamicHeader) {
+		header.pin = !header.pin;
+		headerItems = [...headerItems];
+		dispatch('headerUpdate', { headers: headerItems });
+	}
+
+	function toggleSort(header: iDataGridDynamicHeader, direction?: 'asc' | 'desc' | 'clear') {
+		// Use _sort property directly
+		if (header._sort === undefined) {
+			header._sort = 0;
+		}
+		
+		// Determine the new sort state
+		let newSortState: number;
+		if (direction === 'asc') {
+			newSortState = 1;
+		} else if (direction === 'desc') {
+			newSortState = 2;
+		} else if (direction === 'clear') {
+			newSortState = 0;
+		} else {
+			// Toggle between states if no direction provided
+			newSortState = header._sort === 1 ? 2 : header._sort === 2 ? 0 : 1;
+		}
+		
+		// Set the new sort state
+		header._sort = newSortState;
+
+		// Clear other sorts
+		headerItems.forEach(h => {
+			if (h !== header) h._sort = 0;
+		});
+
+		headerItems = [...headerItems];
+		
+		// If clearing sort, restore original order using _originalIndex
+		if (newSortState === 0) {
+			items = [...items].sort((a, b) => {
+				const aIndex = a['_originalIndex'] !== undefined ? a['_originalIndex'] : 0;
+				const bIndex = b['_originalIndex'] !== undefined ? b['_originalIndex'] : 0;
+				return aIndex - bIndex;
+			});
+		} 
+		// Otherwise, sort by the specified column
+		else if (header.id != null) {
+			const sortDirection = header._sort === 1 ? 'asc' : 'desc';
+			const headerId = header.id.toString();
+			
+			// Create a new sorted array
+			items = [...items].sort((a, b) => {
+				let aValue = a;
+				let bValue = b;
+				
+				// Handle nested properties using the header.id path
+				const path = headerId.split('.');
+				for (const key of path) {
+					aValue = aValue && typeof aValue === 'object' ? aValue[key] : null;
+					bValue = bValue && typeof bValue === 'object' ? bValue[key] : null;
+				}
+				
+				// Handle different value types
+				if (aValue === null || aValue === undefined) return sortDirection === 'asc' ? -1 : 1;
+				if (bValue === null || bValue === undefined) return sortDirection === 'asc' ? 1 : -1;
+				
+				// Compare dates if values are date objects
+				if (aValue instanceof Date && bValue instanceof Date) {
+					return sortDirection === 'asc' 
+						? aValue.getTime() - bValue.getTime()
+						: bValue.getTime() - aValue.getTime();
+				}
+				
+				// Compare strings case-insensitively
+				if (typeof aValue === 'string' && typeof bValue === 'string') {
+					return sortDirection === 'asc'
+						? aValue.localeCompare(bValue)
+						: bValue.localeCompare(aValue);
+				}
+				
+				// Default numeric comparison
+				return sortDirection === 'asc'
+					? (aValue > bValue ? 1 : aValue < bValue ? -1 : 0)
+					: (aValue < bValue ? 1 : aValue > bValue ? -1 : 0);
+			});
+		}
+		
+		dispatch('sort', { header, direction: header._sort === 1 ? 'asc' : header._sort === 2 ? 'desc' : 'none' });
+	}
+
+	// Selection handling
+	const handleCheckboxClickAll = () => {
+		const areAllChecked = items.every((item) => item['checked']);
+		items.forEach((item) => {
+			item['checked'] = !areAllChecked;
+		});
+		items = [...items];
+		// Update checkedRows
+		checkedRows = items.filter(item => item['checked']);
+		dispatch('selectionChange', { selectedItems: checkedRows });
+	};
+
+	const handleCheckboxClick = (index: number, checked: boolean) => {
+		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
+			const start = Math.min(lastClickedCheckbox, index);
+			const end = Math.max(lastClickedCheckbox, index);
+			const rangeToUpdate = items.slice(start, end + 1);
+			for (let item of rangeToUpdate) {
+				item['checked'] = checked;
+			}
+			// Force reactivity
+			items = [...items];
+			// Update checkedRows
+			checkedRows = items.filter(item => item['checked']);
+			dispatch('selectionChange', { selectedItems: checkedRows });
+		}
+		lastClickedCheckbox = index;
+	};
+
+	// Row click handling
+	const handleRowClick = (node: Event, index: number) => {
+		if (!items[index] || items[index]['_loading']) return;
+		
+		let s = isSelectingText ?? false;
+		setTimeout(() => {
+			if (window && window.getSelection()?.toString()) {
+				s = true;
+			}
+			// ignore if double click or clicking on specific elements like checkboxes
+			if (node.type === 'click' && !s && protectGenericClickableElements(node)) {
+				dispatch('rowClick', { index, item: items[index] });
+			}
+		}, 200);
+	};
+
+	// Cell width adjustment
+	const handleIncreaseWidth = (header: iDataGridDynamicHeader) => {
+		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
+		if (!headerElement) return;
+		
+		const headerWidthMeasure = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
+		const currentWidth = typeof header.width === 'number' 
+			? header.width 
+			: parseInt(header.width as string, 10) || header._autoWidth || 100;
+			
+		header.width = currentWidth + 50;
+		headerItems = [...headerItems];
+		dispatch('headerUpdate', { headers: headerItems });
+	};
+
+	// Header context menu
+	const headerContextItems = (header: iDataGridDynamicHeader) => {
+		return [
+			// { text: header.visible ? 'Hide Column' : 'Show Column', icon: 'eye', onClick: () => toggleVisible(header) },
+			{ text: header.pin ? 'Unpin Column' : 'Pin Column', icon: 'pin', onClick: () => togglePin(header) },
+			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => toggleSort(header, 'asc'), class: header._sort === 1 ? 't-6 text-primary' : '' },
+			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => toggleSort(header, 'desc'), class: header._sort === 2 ? 't-6 text-primary' : '' },
+			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => toggleSort(header, 'clear') },
+			{ text: 'Increase Cell Width', icon: 'outline/viewport-wide', onClick: () => handleIncreaseWidth(header) }
+		];
+	};
+
+	// Column resizing
+	let resizing = false;
+	let resizeHeader: iDataGridDynamicHeader | null = null;
+	let startX = 0;
+	let startWidth = 0;
+	let resizeIndicatorPosition = 0;
+	let showResizeIndicator = false;
+	let initialIndicatorPosition = 0;
+
+	function handleResizeStart(e: MouseEvent, header: iDataGridDynamicHeader) {
+		e.stopPropagation();
+		body.classList.add('resizing');
+		resizing = true;
+		resizeHeader = header;
+
+		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
+		if (!headerElement) return;
+		
+		const computedWidth = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
+		const currentWidth = typeof header.width === 'number' 
+			? header.width 
+			: parseInt(header.width as string, 10) || header._autoWidth || 100;
+			
+		header.width = computedWidth || currentWidth;
+
+		const resizeHandle = e.target as HTMLElement;
+		const headerCell = resizeHandle.closest('.grid-cell');
+		if (headerCell) {
+			const containerRect = gridContainer.getBoundingClientRect();
+			const headerRect = headerCell.getBoundingClientRect();
+
+			// Calculate initial positions
+			initialIndicatorPosition = headerRect.right - containerRect.left;
+			resizeIndicatorPosition = initialIndicatorPosition;
+			startX = e.clientX;
+			startWidth = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || header._autoWidth || 100;
+
+			// Store the header's left edge position for minimum width calculations
+			const headerLeft = headerRect.left - containerRect.left;
+			(resizeHandle as HTMLElement).dataset.headerLeft = headerLeft.toString();
+
+			showResizeIndicator = true;
+		}
+
+		// Add event listeners
+		window.addEventListener('mousemove', handleResizeMove);
+		window.addEventListener('mouseup', handleResizeEnd);
+	}
+
+	function handleResizeMove(e: MouseEvent) {
+		if (!resizing || !resizeHeader) return;
+		const containerRect = gridContainer.getBoundingClientRect();
+		const headerElement = document.querySelector(`[data-key="${resizeHeader.id}"]`);
+		if (!headerElement) return;
+
+		// Get minimum width from CSS or from header
+		const minWidthFromCSS = parseFloat(window.getComputedStyle(headerElement).minWidth) || 0;
+		const minWidthFromHeader = typeof resizeHeader.minWidth === 'number' 
+			? resizeHeader.minWidth 
+			: parseInt(resizeHeader.minWidth as string, 10) || 0;
+			
+		const minWidth = Math.max(minWidthFromCSS, minWidthFromHeader, 100);
+		const headerRect = headerElement.getBoundingClientRect();
+		const headerLeft = headerRect.left - containerRect.left;
+		const minPosition = headerLeft + minWidth;
+
+		// Calculate new position
+		const diff = e.clientX - startX;
+		const newPosition = initialIndicatorPosition + diff;
+		resizeIndicatorPosition = Math.max(minPosition, newPosition);
+	}
+
+	function handleResizeEnd() {
+		if (resizing && resizeHeader) {
+			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
+			
+			// Apply the exact width (round to whole pixels for consistency)
+			const newWidth = Math.max(100, Math.round(startWidth + widthDiff));
+			
+			// Set explicit width and clear auto width
+			resizeHeader.width = newWidth;
+			resizeHeader._autoWidth = undefined;
+			
+			// Force reactivity
+			headerItems = [...headerItems];
+			
+			// After changing one column width, recalculate all other columns' auto widths
+			handleHeaderResize();
+			
+			// Notify parent component
+			dispatch('headerUpdate', { headers: headerItems });
+			
+			// Ensure layout is synchronized with new widths
+			setTimeout(() => {
+				// Force all cells with this header to have the exact width
+				const headerCells = document.querySelectorAll(`[data-key="${resizeHeader?.id}"]`);
+				headerCells.forEach(cell => {
+					(cell as HTMLElement).style.width = `${newWidth}px`;
+				});
+				
+				// Then force a full layout refresh
+				syncGridLayout();
+				ensureInitialWidths();
+			}, 0);
+		}
+
+		// Clean up
+		showResizeIndicator = false;
+		resizing = false;
+		resizeHeader = null;
+		window.removeEventListener('mousemove', handleResizeMove);
+		window.removeEventListener('mouseup', handleResizeEnd);
+		body?.classList.remove('resizing');
+	}
+
+	// Add a function to sync grid layout after DOM updates
+	function syncGridLayout() {
+		if (!gridContainer || !gridHeader) return;
+		
+		// Ensure all headers have their widths correctly applied
+		headerItems.forEach(header => {
+			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			const width = getCellWidth(header);
+			
+			headerCells.forEach(cell => {
+				(cell as HTMLElement).style.width = width;
+			});
+		});
+		
+		// Apply actions column styling
+		if (showActionsColumn) {
+			const actionsCells = document.querySelectorAll('.actions-cell');
+			actionsCells.forEach(cell => {
+				(cell as HTMLElement).style.width = `${actionsColumnWidth}px`;
+				(cell as HTMLElement).style.minWidth = `${actionsColumnWidth}px`;
+				(cell as HTMLElement).style.maxWidth = `${actionsColumnWidth}px`;
+				
+				// Allow menus to overflow the cell
+				(cell as HTMLElement).style.overflow = 'visible';
+			});
+			
+			// Ensure the right-pinned column containers have proper styles
+			const rightPinnedColumns = document.querySelectorAll('.right-pinned-columns');
+			rightPinnedColumns.forEach(container => {
+				(container as HTMLElement).style.borderLeft = '1px solid var(--border-color)';
+				// (container as HTMLElement).style.boxShadow = '-2px 0 4px -2px rgba(0, 0, 0, 0.1)';
+			});
+		}
+	}
+
+	// Column drag-and-drop
+	let draggedHeader: iDataGridDynamicHeader | null = null;
+	let dragOverHeader: iDataGridDynamicHeader | null = null;
+	let isDragging = false;
+
+	function handleDragStart(e: DragEvent, header: iDataGridDynamicHeader) {
+		if (!e.dataTransfer) return;
+		body?.classList.add('resizing');
+		
+		// Prevent drag if we're trying to resize
+		if ((e.target as HTMLElement).classList.contains('resize-handle')) {
+			e.preventDefault();
+			return;
+		}
+
+		draggedHeader = header;
+		isDragging = true;
+		e.dataTransfer.effectAllowed = 'move';
+
+		// Add dragging class to header for styling
+		const headerEl = e.target as HTMLElement;
+		headerEl.classList.add('dragging');
+	}
+
+	function handleDragOver(e: DragEvent, header: iDataGridDynamicHeader) {
+		if (!draggedHeader || draggedHeader === header) return;
+		const t = e.target as HTMLElement;
+		const cell = t.closest('.grid-cell');
+		cell?.classList.add('drag-over');
+		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		headerCellTexts.forEach((headerCellText) => headerCellText.classList.remove('dragging'));
+		e.preventDefault();
+		dragOverHeader = header;
+	}
+
+	function handleDragEnd() {
+		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		headerCellTexts.forEach((headerCellText) => {
+			headerCellText.classList.remove('dragging');
+			headerCellText.closest('.grid-cell')?.classList.remove('drag-over');
+		});
+		body?.classList.remove('resizing');
+		
+		if (!draggedHeader || !dragOverHeader) {
+			isDragging = false;
+			draggedHeader = null;
+			dragOverHeader = null;
+			return;
+		}
+
+		// Determine if we're working with pinned or unpinned headers
+		const sourceArray = draggedHeader.pin ? pinnedHeaders : unpinnedHeaders;
+		const targetArray = dragOverHeader.pin ? pinnedHeaders : unpinnedHeaders;
+
+		// Get indices
+		const fromIndex = sourceArray.indexOf(draggedHeader);
+		const toIndex = targetArray.indexOf(dragOverHeader);
+
+		// Remove from source array
+		sourceArray.splice(fromIndex, 1);
+
+		// Add to target array
+		targetArray.splice(toIndex, 0, draggedHeader);
+
+		// Update frozen status if moving between pinned/unpinned
+		if (sourceArray !== targetArray) {
+			draggedHeader.pin = dragOverHeader.pin;
+		}
+
+		// Update headerItems to reflect the new order
+		headerItems = [...pinnedHeaders, ...unpinnedHeaders];
+		
+		// Recalculate column widths after reordering
+		handleHeaderResize();
+		
+		// Notify parent component
+		dispatch('headerUpdate', { headers: headerItems });
+		
+		// Sync layout after column reordering
+		setTimeout(syncGridLayout, 10);
+
+		// Reset drag state
+		isDragging = false;
+		draggedHeader = null;
+		dragOverHeader = null;
+	}
+
+	function handleDragLeave(e: DragEvent, header: iDataGridDynamicHeader) {
+		if (dragOverHeader === header) {
+			dragOverHeader = null;
+		}
+		const t = e.target as HTMLElement;
+		const cell = t.closest('.grid-cell');
+		cell?.classList.remove('drag-over');
+	}
+
+	// Render cell content
+	function renderCellContent(item: any, header: iDataGridDynamicHeader) {
+		// If there's a custom component, the parent component should handle rendering
+		if (header.component || customCellComponent) {
+			return null;
+		}
+
+		// Get the value from the item based on header id (formerly bindName)
+		const id = header.id?.toString() || '';
+		const value = id.split('.').reduce((obj, key) => (obj && obj[key] !== undefined ? obj[key] : null), item as any);
+
+		// Format based on header _format property
+		if (header._format === '~icon~') {
+			return { type: 'icon', value };
+		} else if (header._format === '~boolean~') {
+			return { type: 'boolean', value };
+		} else {
+			return { type: 'text', value: value !== null && value !== undefined ? value.toString() : '' };
+		}
+	}
+
+	// Export methods to parent component
+	export const exportedMethods = {
+		refreshLayout,
+		isItemSelected: (itemId: any) => items.find(item => item[idField] === itemId)?.['checked'] || false,
+		selectItem: (itemId: any, selected: boolean) => {
+			const item = items.find(item => item[idField] === itemId);
+			if (item) {
+				item['checked'] = selected;
+				items = [...items];
+				// Update checkedRows
+				checkedRows = items.filter(item => item['checked']);
+				dispatch('selectionChange', { selectedItems: checkedRows });
+			}
+		},
+		getSelectedItems: () => checkedRows,
+		clearSelection: () => {
+			items.forEach(item => item['checked'] = false);
+			items = [...items];
+			// Update checkedRows
+			checkedRows = [];
+			dispatch('selectionChange', { selectedItems: [] });
+		},
+		selectAll: () => {
+			items.forEach(item => item['checked'] = true);
+			items = [...items];
+			// Update checkedRows
+			checkedRows = [...items];
+			dispatch('selectionChange', { selectedItems: checkedRows });
+		}
+	};
+
+	// Trigger a resize when items change to ensure correct layout
+	$: if (isMounted && items && items.length > 0) {
+		// When items change, we might need to adjust layout
+		setTimeout(() => {
+			handleHeaderResizeCaller();
+			if (initialLayoutComplete) {
+				// Additional call to ensure widths are correctly applied
+				setTimeout(ensureInitialWidths, 50);
+			}
+		}, 50);
+	}
+
+	// Helper function to calculate consistent cell width
+	function getCellWidth(header: iDataGridDynamicHeader): string {
+		let width: number;
+		
+		if (header.width) {
+			// Use explicit width if provided
+			width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10);
+		} else if (header._autoWidth) {
+			// Use auto width if calculated
+			width = Math.max(100, Math.floor(header._autoWidth)); // Floor to ensure pixel precision
+		} else {
+			// Fallback to minimum width
+			width = header.minWidth ? (typeof header.minWidth === 'number' ? header.minWidth : parseInt(header.minWidth as string, 10)) : 100;
+		}
+		
+		// Ensure we have a valid number
+		return `${Math.max(width || 100, 100)}px`;
+	}
+
+	// Helper function to set minimum width for a cell
+	function getCellMinWidth(header: iDataGridDynamicHeader): string {
+		return `${header.minWidth || 100}px`;
+	}
+
+	// Add function to ensure initial widths are applied correctly
+	function ensureInitialWidths() {
+		if (!gridContainer || !gridHeader) return;
+		
+		// First, get all header cells
+		const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter(h => h.visible !== false);
+		
+		// Process in two passes - first set all widths
+		allHeaders.forEach(header => {
+			// Calculate cell width before assignment
+			const width = getCellWidth(header);
+			
+			// Get all cells with this header's key
+			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			
+			// Set width on all matching cells (both header and data cells)
+			headerCells.forEach(cell => {
+				(cell as HTMLElement).style.width = width;
+			});
+		});
+		
+		// Set actions column width - apply all three properties for consistency
+		if (showActionsColumn) {
+			const actionsCells = document.querySelectorAll('.actions-cell');
+			actionsCells.forEach(cell => {
+				(cell as HTMLElement).style.width = `${actionsColumnWidth}px`;
+				(cell as HTMLElement).style.minWidth = `${actionsColumnWidth}px`;
+				(cell as HTMLElement).style.maxWidth = `${actionsColumnWidth}px`;
+				(cell as HTMLElement).style.overflow = 'visible';
+			});
+			
+			// // Ensure right-pinned columns have correct styling for proper stickiness
+			// const rightPinnedColumns = document.querySelectorAll('.right-pinned-columns');
+			// rightPinnedColumns.forEach(container => {
+			// 	(container as HTMLElement).style.borderLeft = '2px solid var(--border-color)';
+			// 	(container as HTMLElement).style.boxShadow = '-2px 0 4px -2px rgba(0, 0, 0, 0.1)';
+			// });
+		}
+		
+		// Second pass - force reflows to ensure widths are applied
+		allHeaders.forEach(header => {
+			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			const width = getCellWidth(header);
+			
+			headerCells.forEach(cell => {
+				// Force a reflow
+				void (cell as HTMLElement).offsetWidth;
+				(cell as HTMLElement).style.width = width;
+			});
+		});
+		
+		// Force a final container reflow
+		void gridContainer.offsetWidth;
+	}
+
+	// Add function to track original indexes
+	function applyOriginalIndexes() {
+		if (items.length > 0) {
+			items.forEach((item, index) => {
+				// Use Symbol to avoid property name collisions
+				item['_originalIndex'] = index;
+			});
+		}
+	}
+
+	// Add reactive statement to apply original indexes when items change (not during sort)
+	$: if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
+		applyOriginalIndexes();
+	}
+</script>
+
+<div bind:this={gridContainer} id="gridVirtual" class="grid-container {tableClassName}" tabindex="0" role="grid" style="--actions-width: {actionsColumnWidth}px;">
+	{#if showResizeIndicator}
+		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
+	{/if}
+	{#if isMounted && items.length}
+		<VirtualList2 {items} {itemHeight} height="100%">
+			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
+				<div class="pinned-columns">
+					{#if showCheckboxes}
+						<div class="grid-tick ns d-flex align-items-center justify-content-center">
+							<Checkbox size="sm" on:change={() => handleCheckboxClickAll()} />
+						</div>
+					{/if}
+					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
+						{#if header.visible !== false}
+							<div 
+								class="grid-cell" 
+								class:data-icon-only={header._format === '~icon~'} 
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+							>
+								<div
+									class="headerCellText flex-1"
+									draggable="true"
+									on:dragstart={(e) => handleDragStart(e, header)}
+									on:dragover={(e) => handleDragOver(e, header)}
+									on:dragleave={(e) => handleDragLeave(e, header)}
+									on:dragend={handleDragEnd}
+									role="cell"
+									tabindex="0"
+								>
+									{header.text}
+								</div>
+								<div class="header-actions">
+									<span class="cursor-pointer t-4">
+										<Context
+											items={headerContextItems(header)}
+											size="xxs"
+											icon="arrow-down"
+											iconSize={10}
+											itemsIconSize={12}
+											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
+											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
+										/>
+									</span>
+								</div>
+								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+							</div>
+						{/if}
+					{/each}
+				</div>
+				<div class="unpinned-columns">
+					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
+						{#if header.visible !== false}
+							<div 
+								class="grid-cell" 
+								class:data-icon-only={header._format === '~icon~'} 
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+							>
+								<div
+									class="headerCellText flex-1"
+									draggable="true"
+									on:dragstart={(e) => handleDragStart(e, header)}
+									on:dragover={(e) => handleDragOver(e, header)}
+									on:dragleave={(e) => handleDragLeave(e, header)}
+									on:dragend={handleDragEnd}
+									role="cell"
+									tabindex="0"
+								>
+									{header.text}
+								</div>
+								<div class="header-actions">
+									<span class="cursor-pointer t-4">
+										<Context
+											items={headerContextItems(header)}
+											size="xxs"
+											icon="arrow-down"
+											iconSize={10}
+											itemsIconSize={12}
+											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
+											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
+										/>
+									</span>
+								</div>
+								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+							</div>
+						{/if}
+					{/each}
+				</div>
+				{#if showActionsColumn}
+					<div class="right-pinned-columns">
+						<div 
+							class="grid-cell actions-cell" 
+							style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
+							data-key="actions-column"
+						>
+							<div class="headerCellText flex-1" style="pointer-events: none;">
+								<!-- Empty header for actions column -->
+							</div>
+						</div>
+					</div>
+				{/if}
+			</div>
+
+			<div
+				data-index={rowIndex}
+				slot="item"
+				let:index={rowIndex}
+				let:style
+				{style}
+				class="grid-row {itemRowClassName}"
+				use:hoverElement={{ enabled: true, delay: 0 }}
+				class:rowActive={items[rowIndex] && items[rowIndex][idField] === activeRowId}
+				on:mouseenter={() => (hoverIndex = rowIndex)}
+				on:mouseleave={() => (hoverIndex = -1)}
+				on:click={(e) => handleRowClick(e, rowIndex)}
+				on:keyup={(e) => handleRowClick(e, rowIndex)}
+				role="row"
+				tabindex={0}
+			>
+				{#if items[rowIndex] && items[rowIndex]['_loading']}
+					<div class="unpinned-columns">
+						<div class="grid-tick ns position-relative" style="z-index: 2; background:none !important;">
+							<span class="text-muted-light fs90">{rowIndex + 1}</span>
+						</div>
+						<div class="grid-cell ps-2 position-relative" style="width: 200px; z-index: 2; background:none !important;">
+							<span class="text-muted-light fs90">Loading...</span>
+						</div>
+						<div class="position-absolute translate-middle-y start-0 w100 z1" style="top: 50%;">
+							<!-- Loading indicator -->
+							<div class="content-loader"></div>
+						</div>
+					</div>
+					{#if showActionsColumn}
+						<div class="right-pinned-columns">
+							<div 
+								class="grid-cell actions-cell" 
+								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
+								data-key="actions-column"
+							>
+								<!-- Empty during loading -->
+							</div>
+						</div>
+					{/if}
+				{:else}
+					<div class="pinned-columns">
+						{#if showCheckboxes}
+							<div class="grid-tick ns">
+								{#if hoverIndex === rowIndex || items[rowIndex]['checked']}
+									<Checkbox
+										size="sm"
+										checked={items[rowIndex]['checked']}
+										on:change={() => {
+											items[rowIndex]['checked'] = !items[rowIndex]['checked'];
+											handleCheckboxClick(rowIndex, items[rowIndex]['checked'] ?? false);
+											// Update checkedRows after checkbox change
+											checkedRows = items.filter(item => item['checked']);
+											dispatch('selectionChange', { selectedItems: checkedRows });
+										}}
+									/>
+								{:else}
+									<span class="text-muted-light fs90">{rowIndex + 1}</span>
+								{/if}
+							</div>
+						{/if}
+						{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
+							{#if header.visible !== false}
+								<div
+									data-key={header.id}
+									class="grid-cell"
+									class:data-icon-only={header._format === '~icon~'}
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									role="cell"
+									tabindex="0"
+								>
+								<slot name="cell" {header} item={items[rowIndex]}>
+									{#if customCellComponent}
+										<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+									{:else if header.component}
+										<!-- Only render component if it's a valid component -->
+										{@const component = header.component}
+										{#if typeof component === 'function' || typeof component === 'object'}
+											<svelte:component this={component} {header} item={items[rowIndex]} />
+										{:else}
+											<span class="cell-text">Invalid component</span>
+										{/if}
+									{:else}
+										<GridVirtualCell item={items[rowIndex]} {header} />
+									{/if}
+								</slot>
+								</div>
+							{/if}
+						{/each}
+					</div>
+					<div class="unpinned-columns">
+						{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
+							{#if header.visible !== false}
+								<div
+									data-key={header.id}
+									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''}"
+									class:data-icon-only={header._format === '~icon~'}
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									role="cell"
+									tabindex="0"
+								>
+								<slot name="cell" {header} item={items[rowIndex]}>
+									{#if customCellComponent}
+										<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+									{:else if header.component}
+										<!-- Only render component if it's a valid component -->
+										{@const component = header.component}
+										{#if typeof component === 'function' || typeof component === 'object'}
+											<svelte:component this={component} {header} item={items[rowIndex]} />
+										{:else}
+											<span class="cell-text">Invalid component</span>
+										{/if}
+									{:else}
+										<GridVirtualCell item={items[rowIndex]} {header} />
+									{/if}
+								</slot>
+								</div>
+							{/if}
+						{/each}
+					</div>
+					{#if showActionsColumn}
+						<div class="right-pinned-columns">
+							<div 
+								class="grid-cell actions-cell" 
+								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
+								data-key="actions-column"
+								role="cell"
+								tabindex="0"
+							>
+								<slot name="actions" item={items[rowIndex]} {rowIndex}>
+									<!-- Default empty actions column -->
+								</slot>
+							</div>
+						</div>
+					{/if}
+				{/if}
+			</div>
+		</VirtualList2>
+	{:else if !items.length && isMounted}
+		<span class="w100 db text-center t-6">No data found</span>
+	{:else}
+		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
+			<span class="text-muted">Loading...</span>
+		</div>
+	{/if}
+</div>
+
+<svelte:window on:resize={handleHeaderResizeCaller} />
+
+<style>
+	/* Add this at the beginning of the style block to ensure all elements use the same box-sizing model */
+	.grid-container *,
+	.grid-container *::before,
+	.grid-container *::after {
+		box-sizing: border-box;
+	}
+
+	.grid-container {
+		position: relative;
+		overflow: hidden;
+		overflow-x: auto;
+		min-width: 0;
+		width: 100%;
+		height: -webkit-fill-available !important;
+		height: 100%;
+		border-right: 1px solid var(--border-color);
+		border-bottom: 1px solid var(--border-color);
+		margin-bottom: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	
+	.grid-header {
+		display: flex;
+		position: sticky;
+		top: 0;
+		background: var(--bg-frame);
+		z-index: 2;
+		min-width: 100%;
+		border-bottom: 1px solid var(--border-color);
+		border-top: 1px solid var(--border-color);
+		width: fit-content;
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: #656f7d;
+		height: 34px;
+		white-space: nowrap;
+	}
+	
+	.grid-header .right-pinned-columns {
+		position: sticky;
+		right: 0;
+		z-index: 3;
+		background: var(--bg-frame);
+		/* border-left: 2px solid var(--border-color); */
+		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
+		height: 100%;
+	}
+	
+	.grid-header .grid-cell {
+		background: var(--bg-frame);
+		min-width: 100px;
+		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+		height: 100%;
+	}
+	
+	.grid-header .grid-cell.data-icon-only {
+		min-width: 65px;
+	}
+	
+	.grid-header .grid-cell > div {
+		padding: 2px 4px;
+		font-size: 0.72rem;
+	}
+	
+	.grid-header .grid-tick {
+		background: var(--bg-frame);
+		width: 30px !important;
+		min-width: 30px !important;
+		max-width: 30px !important;
+		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+	}
+	
+	.pinned-columns,
+	.unpinned-columns {
+		display: flex;
+		overflow-x: visible;
+		width: 100%;
+	}
+	
+	.pinned-columns {
+		position: sticky;
+		left: 0;
+		z-index: 3;
+	}
+	
+	.unpinned-columns {
+		overflow-x: visible;
+		flex: 1;
+	}
+	
+	.right-pinned-columns {
+		position: sticky;
+		right: 0;
+		z-index: 3;
+		background: var(--bg-frame);
+		/* box-shadow: -2px 0 4px -2px rgba(0, 0, 0, 0.1); */
+	}
+
+	.right-pinned-columns:focus-within {
+		z-index: 4;
+	}
+	
+	.grid-row {
+		display: flex;
+		min-width: 100%;
+		width: fit-content;
+		border-bottom: 1px solid var(--border-color);
+		transform: none !important;
+	}
+	
+	.grid-row:last-of-type {
+		border-bottom-right-radius: 8px;
+		border-bottom-left-radius: 8px;
+	}
+	
+	.grid-row .pinned-columns {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+	}
+	
+	.grid-row .unpinned-columns {
+		display: flex;
+		flex: 1;
+	}
+	
+	.grid-cell {
+		display: flex;
+		overflow-x: visible;
+		flex-direction: row;
+		justify-content: start;
+		align-items: center;
+		background: var(--bg-frame);
+		min-width: 100px;
+		position: relative;
+		padding: 0 8px;
+		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+	}
+	
+	.pinned-columns .grid-cell:last-of-type {
+		border-right: 2px solid var(--border-color);
+	}
+	
+	.grid-cell.data-icon-only {
+		min-width: 65px;
+	}
+
+	.grid-tick {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px !important;
+		min-width: 30px !important;
+		max-width: 30px !important;
+		font-size: 11px;
+		line-height: 12px;
+		background: var(--bg-frame);
+		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+	}
+
+	.cell-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.85rem;
+	}
+
+	/* Grid hover and active states */
+	:global(
+			#gridVirtual .grid-row.hover,
+			#gridVirtual .grid-row.hover .grid-cell,
+			#gridVirtual .grid-row.hover .grid-tick,
+			#gridVirtual .grid-row.rowActive .grid-cell,
+			#gridVirtual .grid-row.rowActive .grid-tick
+		) {
+		background-color: var(--primary-light);
+	}
+	:global(#gridVirtual .grid-row.rowActive .grid-cell, #gridVirtual .grid-row.rowActive .grid-tick) {
+		border-top: 1px solid var(--primary-light-border);
+		border-bottom: 1px solid var(--primary-light-border);
+	}
+
+	.grid-header:hover .grid-cell {
+		outline: 1px solid var(--border-color);
+	}
+
+	.grid-cell.focused {
+		outline: 2px solid #2196f3;
+		outline-offset: -2px;
+		background-color: rgb(236, 246, 255);
+	}
+
+	.grid-container:focus {
+		outline: none;
+	}
+
+	.header-actions {
+		display: flex;
+		padding: 0 !important;
+		margin-left: auto;
+		margin-right: 2px;
+		cursor: pointer;
+	}
+
+	.grid-cell {
+		justify-content: start;
+		gap: 4px;
+	}
+
+	.resize-handle {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		cursor: col-resize;
+		transition: background-color 0.2s;
+		padding: 0 !important;
+		z-index: 2;
+	}
+
+	.resize-handle:hover {
+		background-color: #2196f3;
+	}
+
+	/* Resize cursor styles */
+	:global(body.resizing) {
+		cursor: col-resize;
+		user-select: none !important;
+	}
+
+	.headerCellText {
+		cursor: grab;
+	}
+
+	.grid-cell.dragging {
+		opacity: 0.5;
+		cursor: grabbing;
+	}
+
+	.grid-cell.drag-over {
+		border-left: 2px solid #2196f3;
+	}
+
+	.headerCellText.dragging {
+		opacity: 0.5;
+		cursor: grabbing !important;
+	}
+
+	:global(.resize-indicator) {
+		position: absolute;
+		width: 2px;
+		background-color: #2196f3;
+		box-shadow: 0 0 4px rgba(33, 150, 243, 0.5);
+		z-index: 1000;
+		pointer-events: none;
+		height: 100% !important;
+		top: 0;
+		bottom: 0;
+	}
+
+	.content-loader {
+		height: 10px;
+		background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+		background-size: 200% 100%;
+		animation: loading 1.5s infinite;
+	}
+
+	@keyframes loading {
+		0% {
+			background-position: 200% 0;
+		}
+		100% {
+			background-position: -200% 0;
+		}
+	}
+
+	.grid-header .grid-cell.actions-cell {
+		justify-content: center;
+		background: var(--bg-frame);
+		/* border-left: 2px solid var(--border-color); */
+		position: relative;
+		z-index: 4;
+		/* box-shadow: -2px 0 4px -2px rgba(0, 0, 0, 0.1); */
+		border-right: none !important;
+		overflow: visible !important;
+		max-width: var(--actions-width, 80px) !important;
+	}
+	
+	.grid-cell.actions-cell {
+		justify-content: end;
+		background: var(--bg-frame);
+		overflow: visible !important;
+		max-width: var(--actions-width, 80px) !important;
+		height: 100%;
+		position: relative;
+		z-index: 3;
+	}
+	
+	:global(
+			#gridVirtual .grid-row.hover .right-pinned-columns .grid-cell,
+			#gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell
+		) {
+		background-color: var(--primary-light);
+	}
+
+	.grid-header:hover .grid-cell {
+		outline: 1px solid var(--border-color);
+	}
+
+	.unpinned-columns .grid-cell:last-child {
+		border-right: none;
+	}
+	
+
+</style>

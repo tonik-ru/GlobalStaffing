@@ -14,6 +14,8 @@
 		stickyHeader?: boolean;
 	};
 
+	type T = $$Generic;
+
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
@@ -30,15 +32,16 @@
 		semiCompact = false,
 		selectable = false,
 		sortable = false,
+		sortableColumnsIndex: string | string[] | undefined = undefined,
 		allowToggle = true,
 		sortingID: string | number | undefined = undefined,
 		sortDecending = false,
 		noApiSorting: boolean = false,
-		sortableColumnsIndex: string | string[] | undefined = undefined,
 		allowHorizontalScroll = false,
 		fixColWidths = false, // recommended to set to true when using with virtual list
 		headerConfiguration: tHeaderConfiguration = {} as tHeaderConfiguration,
 		headerConstructor = '',
+		items: Array<T> = [],
 		dynamicData: any = [],
 		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
 		minTHWidth: number = 50,
@@ -94,7 +97,7 @@
 		gridRows: HTMLElement,
 		THs: { text: string; value: number }[] = [],
 		recSearchTmr: NodeJS.Timeout,
-		searchIsolate: number,
+		searchIsolate: number = 0,
 		prevSortingID: string | number | undefined = undefined,
 		floatScroll = true,
 		scrollDivWidth: number,
@@ -428,6 +431,13 @@
 			sortDecending = !sortDecending;
 		}
 		prevSortingID = sortingID;
+		if (items.length && sortingID !== undefined) {
+			items = items.sort((a, b) => {
+				const aVal = a[sortingID as keyof typeof a];
+				const bVal = b[sortingID as keyof typeof b];
+				return sortDecending ? (aVal < bVal ? 1 : -1) : (aVal > bVal ? 1 : -1);
+			});
+		}
 		dispatch('sorted');
 	};
 
@@ -736,7 +746,7 @@
 								i === Object.keys(dynamicHeaders).length - 1
 									? 'p-s l-r'
 									: ''}"
-								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + `min-width:${minTHWidth}px;`}
+								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
@@ -747,7 +757,9 @@
 								on:keyup={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 								role="button"
 								tabindex="0"
-								style:width={header.width ? `${header.width}px` : ''}
+								style:width={header.width ? `${typeof header.width === 'number' ? header.width + 'px' : header.width}` : ''}
+								style:min-Width={header.minWidth ? `${typeof header.minWidth === 'number' ? header.minWidth + 'px' : header.minWidth}` : minTHWidth ? `${minTHWidth}px` : ''}
+								style:max-Width={header.maxWidth ? `${typeof header.maxWidth === 'number' ? header.maxWidth + 'px' : header.maxWidth}` : ''}
 							>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}
@@ -986,7 +998,7 @@
 		}
 		:global(.isTable .g-c) {
 			display: table-cell;
-			padding: 8px 5px;
+			padding: 4px 5px;
 		}
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;

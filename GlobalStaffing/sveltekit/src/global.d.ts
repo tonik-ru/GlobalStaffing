@@ -2265,9 +2265,16 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		component?: string;
+		component?: string | SvelteComponent;
 		visible?: boolean;
-		width?: number;
+		pin?: boolean;
+		width?: number|string;
+		minWidth?: number|string;
+		maxWidth?: number|string;
+		_autoWidth?: number;
+		_sort?: number;
+		_format?: string;
+		dataType?: "datetime" | "date" | "currency" | "boolean" | "icon" | "text";
 	}
 
 	interface iInvoiceItem {

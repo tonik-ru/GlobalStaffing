@@ -34,6 +34,22 @@ export class PendingApprovals {
             if (approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign) {
                 approval._checked = false;
                 transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
+                // transactionApprovals.push(approval);
             }
         }
         return transactionApprovals;
@@ -41,61 +57,75 @@ export class PendingApprovals {
 
     constructHeaders = () => {
         this.headers.transactions = [
-            {
-                text: "",
-                id: "",
-                visible: true,
-                width: 30
-            },
+            // {
+            //     text: "",
+            //     id: "",
+            //     visible: true,
+            //     width: 30,
+            //     minWidth:30, 
+            //     maxWidth:30,
+            //     pin:true,
+            // },
             {
                 text: "Date",
                 id: "createDate",
                 visible: true,
-                width:135
+                _format:"date",
+                dataType:"datetime",
+                pin:false,
+                width:150
             },
             {
                 text: "Transaction",
                 id: "transactionID",
                 visible: true,
-                width:100
+                width:100,
+                pin:false
             },
             {
                 text: "Source Wallet",
                 id: "id",
                 visible: true,
-                width:150
             },
             {
                 text: "Customer",
                 id: "customer",
                 visible: true,
-                width:120
+            
             },
             {
                 text: "Trigger By",
                 id: "triggerBy",
                 visible: true,
-                width:140
+            
+            },
+            {
+                text: "Details",
+                id: "detail",
+                visible: true,
+             
+                
             },
             {
                 text: "Note",
                 id: "type",
                 visible: true,
-                
             },
             {
                 text: "Amount",
-                id: "amount",
+                id: "amountFiat",
                 visible: true,
-                
+                _format:"currency",
+             
             },
-            {
-                text: "",
-                id: "",
-                visible: true,
-                width: 60
+            // {
+            //     text: "",
+            //     id: "",
+            //     visible: true,
+              
+            //     pin:true,
                 
-            }
+            // }
         ];  
         return this.headers;
     }

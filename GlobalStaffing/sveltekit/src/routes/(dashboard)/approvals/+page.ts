@@ -8,8 +8,10 @@ export const load = (async ({ url, parent }) => {
 	const _permissions = get(permissions);
 	return {
 		title: 'Pending Approvals',
-		wide: false,
+		wide: true,
 		autoScale: true,
+		contentPadding: 0,
+		allowScroll:false,
 		action: [_permissions?.isMasterUser ? { text: 'Approval Rules', callback: () => goto('/settings/security/approval') } : null]
 	};
 }) satisfies PageLoad;

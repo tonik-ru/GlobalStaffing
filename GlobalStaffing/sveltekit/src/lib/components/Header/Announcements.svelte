@@ -123,7 +123,7 @@
 	{/if}
 
 	{#if (list && list.length) || pendingApprovalsAndSignatures}
-		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p"
+		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
 			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 		>
 	{/if}
@@ -215,6 +215,8 @@
 		right: -6px;
 		transition: all 0.2s ease;
 		transform: translateZ(0);
+		font-size: 9px;
+		line-height: 9px;
 	}
 	span.pending {
 		padding: 4px 5px;
