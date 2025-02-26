@@ -4060,7 +4060,7 @@ Public Class PendingTransactionHandler
                                         st = ExecutionTimeLogger.Start()
                                         Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                         bp.rtList.Clear()
-                                        bp.RT = Nothing
+                                        'bp.RT = Nothing
                                         Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.bbProcess({T.id})", st).ConfigureAwait(False)
                                         If status = eTransactionStatus.Cancelled Then
