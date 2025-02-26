@@ -43,7 +43,6 @@
         // Then apply search filter if needed
         items = (searchString && !isSearching) ? searchFiltered : baseItems;
     }
-    
 
 </script>
 
@@ -119,8 +118,8 @@
                         <SvgIcon icon="warning-black" className="svg-warning" data-tippy="MPC signature of this transaction is possible only from {item.customer} customer account." size={14} />
                     {/if}
                     <Context sizeX={30} sizeY={20} round={false} items={[
-                        {text:'Approve',onClick:()=>{}},
-                        {text:'Reject',onClick:()=>{}},
+                        {text:'Approve',onClick:()=>core.approve(true, item)},
+                        {text:'Reject',onClick:()=>core.approve(false, item)},
                     ]}/>
             </svelte:fragment>
         </GridVirtual>

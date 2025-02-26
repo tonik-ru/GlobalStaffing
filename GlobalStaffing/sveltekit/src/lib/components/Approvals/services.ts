@@ -27,6 +27,12 @@ export class PendingApprovals {
         await storeUpdate(pendingApprovalsInterface, this);
     }
 
+    approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
+        const _approvals = new Approvals();
+        await _approvals.approve(e, item.transactionID, item.id, item.action);
+        await this.init();
+    }
+
     prepareApprovalItems = async (pendingApprovals: (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[]) => {
         // const accounts = await getAccounts();
         const transactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];

@@ -62,6 +62,11 @@
 					{/if}
 				{:else if approval.action === eApprovalType.TransferRule}
 					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate">New Auto-Transfer Rule</span>
+					{#if approval.userNote}
+						<span class="text-truncate fs80 t-i">
+							{approval.userNote}
+						</span>
+					{/if}
 				{/if}
 				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>
 				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">
