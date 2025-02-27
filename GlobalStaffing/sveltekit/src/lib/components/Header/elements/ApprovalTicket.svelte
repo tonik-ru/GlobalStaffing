@@ -54,9 +54,8 @@
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
-						on:click={() => pendingApprovalDetails(approval)}
-						on:keyup={() => pendingApprovalDetails(approval)}
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1  c-p text-truncate"
+						
 						role="button"
 						tabindex="0"
 					>

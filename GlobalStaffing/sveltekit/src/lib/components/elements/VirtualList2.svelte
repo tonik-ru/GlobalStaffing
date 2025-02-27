@@ -3,7 +3,7 @@
 
 	// props
 	export let items;
-	export let height: number | string = '99.9%'; // prevents tiny height differences causing scrollbar to appear
+	export let height: number | string = '100%';
 	export let itemHeight;
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;
@@ -23,11 +23,24 @@
 	let virtualHeaderHeight;
 	let itemsLength = items.length;
 	let previousItemsLength = 0;
+	let horizontalScrollbarHeight = 0;
 
 	$: visible = items.slice(start, end).map((data, i) => {
 		return { index: i + start, data };
 	});
 	$: virtualHeightCombined = viewport_height - virtualHeaderHeight;
+
+	// Calculate horizontal scrollbar height
+	function getHorizontalScrollbarHeight() {
+		if (!viewport) return 0;
+		
+		// Calculate scrollbar height by comparing offset and client heights
+		const hasHorizontalScrollbar = viewport.scrollWidth > viewport.clientWidth;
+		if (!hasHorizontalScrollbar) return 0;
+		
+		// Get the height of the horizontal scrollbar
+		return viewport.offsetHeight - viewport.clientHeight;
+	}
 
 	// whenever `items` changes, invalidate the current heightmap
 	// $: if (mounted) refresh(items, virtualHeightCombined, itemHeight);
@@ -85,7 +98,11 @@
 
 		const remaining = items.length - end;
 		average_height = (top + content_height) / end;
-		bottom = remaining * average_height + virtualHeightCombined;
+		
+		// Update horizontal scrollbar height
+		horizontalScrollbarHeight = getHorizontalScrollbarHeight();
+		bottom = remaining * average_height + virtualHeightCombined - horizontalScrollbarHeight;
+		
 		height_map.length = items.length;
 
 		if (!scrollToTop) {
@@ -138,8 +155,11 @@
 			}
 
 			while (i < items.length) height_map[i++] = average_height;
+			
+			// Update horizontal scrollbar height before calculating bottom padding
+			horizontalScrollbarHeight = getHorizontalScrollbarHeight();
 			const c = remaining * average_height;
-			bottom = Math.ceil(c + virtualHeightCombined);
+			bottom = Math.ceil(c + virtualHeightCombined - horizontalScrollbarHeight);
 
 			// TODO if we overestimated the space these
 			// rows would occupy we may need to add some
@@ -202,7 +222,7 @@
 <style>
 	svelte-virtual-list-viewport {
 		position: relative;
-		overflow-y: auto;
+		overflow-y: scroll;
 		-webkit-overflow-scrolling: touch;
 		display: block;
 		scrollbar-width: thin;

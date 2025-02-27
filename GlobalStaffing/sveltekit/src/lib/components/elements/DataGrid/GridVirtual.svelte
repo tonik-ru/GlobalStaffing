@@ -92,9 +92,14 @@
 	const handleHeaderResize = () => {
 		if (!gridContainer || !isMounted) return;
 
-		const gridWidth = gridContainer.clientWidth;
+		const virtualListComp:HTMLElement = document.querySelector('vlh') as HTMLElement;
+		let virtualListScrollbarWidth = 30;
+		if (virtualListComp) {
+			virtualListScrollbarWidth = gridContainer.offsetWidth - virtualListComp.offsetWidth;
+			virtualListScrollbarWidth = virtualListScrollbarWidth < 30 ? virtualListScrollbarWidth : 30;
+		}
+		const gridWidth = gridContainer.clientWidth - virtualListScrollbarWidth;
 		if (gridWidth <= 0) return; // Skip if grid is not visible yet
-		
 		// Include checkbox column width and actions column width in static columns calculation
 		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0); 
 		
@@ -106,7 +111,6 @@
 			const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
 			return acc + width;
 		}, 0) + staticColsWidth;
-		
 		// Calculate remaining width for auto-width columns
 		const remainingWidth = Math.max(0, gridWidth - totalWidth);
 		const remainingHeaders = headerItems.filter((header) => !header.width);
@@ -611,28 +615,6 @@
 		dragOverHeader = null;
 	}
 
-	// Render cell content
-	function renderCellContent(item: any, header: iDataGridDynamicHeader) {
-		// If there's a custom component, the parent component should handle rendering
-		if (header.component || customCellComponent) {
-			return null;
-		}
-
-		// Get the value from the item based on header id (formerly bindName)
-		const id = header.id?.toString() || '';
-		const value = id.split('.').reduce((obj, key) => (obj && obj[key] !== undefined ? obj[key] : null), item as any);
-
-		// Format based on header _format property
-		if (header._format === '~icon~') {
-			return { type: 'icon', value };
-		} else if (header._format === '~boolean~') {
-			return { type: 'boolean', value };
-		} else {
-			return { type: 'text', value: value !== null && value !== undefined ? value.toString() : '' };
-		}
-	}
-
-	// Export methods to parent component
 	export const exportedMethods = {
 		refreshLayout,
 		isItemSelected: (itemId: any) => items.find(item => item[idField] === itemId)?.[checkedKey] || false,
@@ -677,16 +659,12 @@
 
 	// Helper function to calculate consistent cell width
 	function getCellWidth(header: iDataGridDynamicHeader): string {
-		let width: number;
-		
+		let width: number;	
 		if (header.width) {
-			// Use explicit width if provided
 			width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10);
 		} else if (header._autoWidth) {
-			// Use auto width if calculated
 			width = Math.max(100, Math.floor(header._autoWidth)); // Floor to ensure pixel precision
 		} else {
-			// Fallback to minimum width
 			width = header.minWidth ? (typeof header.minWidth === 'number' ? header.minWidth : parseInt(header.minWidth as string, 10)) : 100;
 		}
 		
