@@ -20,32 +20,20 @@
     const core = new PendingApprovals();
     let isMounted = false;
 
+	let items: any[] = [];
 	onMount(async () => {
 		await core.init();
+        items = $pendingApprovalsInterface.pendingTransactionApprovals;
         isMounted = true;
-       
 	});
 
 	onDestroy(() => {
 	
 	});
 
-    let searchString = '';
-    let isSearching = false;
-    let items: any[] = [];
-    let searchFiltered: any[] = [];
-
     $: {
-		$pendingApprovalsInterface.checked_pendingTransactionApprovals = $pendingApprovalsInterface?.pendingTransactionApprovals?.filter((i: any) => i._checked) ?? [];
+		$pendingApprovalsInterface.checked_pendingTransactionApprovals = items?.filter((i: any) => i._checked) ?? [];
 	}
-
-    // $: {
-    //     const baseItems = Array.isArray($pendingApprovalsInterface.pendingTransactionApprovals) 
-    //         ? $pendingApprovalsInterface.pendingTransactionApprovals 
-    //         : [];
-    //     items = (searchString && !isSearching) ? searchFiltered : baseItems;
-    //     $pendingApprovalsInterface.checked_pendingTransactionApprovals = items.filter((i: any) => i._checked) ?? [];
-    // }
 
 </script>
 
@@ -55,11 +43,12 @@
             <div class="d-flex flex-column p-r">
                 <h7 class="m0 p0 d-flex flex-row jc-sb ai-c gap-2">
                     <span>
-                        {#if $device.desktop}
+                        Transactions
+                        <!-- {#if $device.desktop}
                             Pending Transaction Approvals
                         {:else}
                             Transactions
-                        {/if}
+                        {/if} -->
                     </span>
                     {#if $pendingApprovalsInterface.pendingTransactionApprovals.length}
                         <span class="notificationDot">
@@ -80,12 +69,12 @@
 						</div>
 					{/if}
                 {#if $pendingApprovalsInterface.pendingTransactionApprovals.length > 3}
-                    <Search disabled size="sm" bind:searchString bind:isSearching items={$pendingApprovalsInterface.pendingTransactionApprovals} bind:filteredItems={searchFiltered} />
+                    <Search size="sm" items={$pendingApprovalsInterface.pendingTransactionApprovals} on:clear={()=>{items = $pendingApprovalsInterface.pendingTransactionApprovals}} on:filtered={(e)=>{items = e.detail.items}} />
                 {/if}
             </div>
         </div>
 
-        <GridVirtual bind:items={$pendingApprovalsInterface.pendingTransactionApprovals} bind:itemsOrder={$itemsOrder} enableReordering={false} checkedKey="_checked" headerItems={$pendingApprovalsInterface.headers.transactions}  itemRowClassName="fs90">
+        <GridVirtual bind:items={items} bind:itemsOrder={$itemsOrder} enableReordering={false} checkedKey="_checked" headerItems={$pendingApprovalsInterface.headers.transactions}  itemRowClassName="fs90">
             <svelte:fragment slot="cell" let:header let:item>
                 {#if header.id === 'id'}
                     <div class="d-flex flex-row ai-c gap-1 text-truncate">
@@ -127,124 +116,6 @@
             </svelte:fragment>
         </GridVirtual>
 
-        <!-- <Grid
-            dynamicHeaders={$pendingApprovalsInterface.headers.transactions}
-            mobileFlex={false}
-            tabletColumnsIndex="0,1,2,3,8,9"
-            mobileColumnsIndex="0,1,2,8,9"
-            allowToggle={true}
-            componentClass=""
-            sortable={true}
-            allowHorizontalScroll={true}
-            bind:items={items}
-            >
-                <VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r " topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
-                    <div class="ffff g-r">
-                        <div class="g-c fs80 text-muted" class:pin={$pendingApprovalsInterface.headers.transactions[0].pin}>
-                            <Checkbox
-									size="sm"
-									checked={items[index]['_checked']}
-									on:change={() => {
-										items[index]['_checked'] = !items[index]['_checked'];
-										handleCheckboxClick(index, items[index]['_checked'] ?? false);
-										// items = [...items];
-									}}
-								/>
-                        </div>
-                        <div class="g-c fs80 text-muted wrap" class:pin={$pendingApprovalsInterface.headers.transactions[1].pin}>
-                            {FormatString.DateWithTime(item.createDate)}
-                        </div>
-                        <div class="g-c fs80 text-primary text-decoration-underline" class:pin={$pendingApprovalsInterface.headers.transactions[2].pin} on:click={()=>{transactionDetailsInit(item.transactionID)}} on:keyup={(e)=>{if(e.key === 'Enter') {transactionDetailsInit(item.transactionID)}}} role="button" tabindex="0">
-                            {item.transactionID}
-                        </div>
-                        <div class="g-c fs80">
-                            <span class="d-flex flex-row ai-c gap-1 text-truncate">
-                                {#if item.coldWallet}
-                                    <SvgIcon icon="outline/key" data-tippy="Requires MPC Key" size={10} />
-                                {/if}
-                                <span data-tippy={item._accountDisplayName ?? item.accountName}>
-                                    {item._accountDisplayName ?? item.accountName}
-                                </span>
-                            </span>
-                        </div>
-                        <div class="g-c fs80 text-truncate " data-tippy={item.customer}>
-                       
-                                {item.customer}
-                       
-                        </div>
-                        <div class="g-c fs80 text-truncate" data-tippy={item.triggerBy}>
-                           
-                                {item.triggerBy}
-                           
-                        </div>
-                        <div class="g-c fs80 text-truncate " data-tippy={item.detail}>
-                           
-                                {item.detail}
-                           
-                        </div>
-                        <div class="g-c fs80 text-truncate" >
-                            <div class="d-flex flex-column lh-sm">
-                                <span data-tippy={item.type}>{item.type}</span>
-                                {#if item.userNote}
-                                    <span class="t-4 fs90 t-i text-truncate" data-tippy={item.userNote}>
-                                        {item.userNote}
-                                    </span>
-                                {/if}
-
-                            </div>
-                        </div>
-                        <div class="g-c fs80 nowrap">
-                            <span class="d-flex flex-row ai-c gap-1 t-6">
-                                {#if item.amountCoin < 0}
-                                    DUST
-                                {:else}
-                                    {FormatString.Currency(item.amountCoin, {currency: item.coinCode,forceCrypto:true})} <span class="t-4">(~{FormatString.Currency(item.amountFiat)})</span>
-                                {/if}
-                            </span>
-                        </div>
-                        <div class="g-c">
-                            <div class=" d-flex jc-e ai-c">
-                                {#if item.thirdParty && item.coldWallet}
-                                    <SvgIcon icon="warning-black" className="svg-warning" data-tippy="MPC signature of this transaction is possible only from {item.customer} customer account." size={14} />
-                                {/if}
-                                <Context size="xs" round={false} items={[
-                                    {text:'Approve',onClick:()=>{}},
-                                    {text:'Reject',onClick:()=>{}},
-                                ]}/>
-                             </div>
-                        </div>
-                    </div>
-                </VirtualList>
-        </Grid> -->
-
-    <!-- <div bind:this={gridContainer} id="bbGridMin" class="grid-container" tabindex="0" tabIndex={0} role="grid">
-        <VirtualList2 items={$pendingApprovalsInterface.pendingApprovalsView ?? []} itemHeight={30} >
-            <div slot="header" class="grid-header">
-				{#each $pendingApprovalsInterface.gridHeaders as header}
-                    <div class="grid-cell" style="width:100px;">
-                        {header}
-                    </div>
-                {/each}
-            </div>
-   
-            <div
-                data-index={index}
-                slot="item"
-                let:index
-                let:style
-                {style}
-                class="grid-row"
-                role="cell"
-                tabindex={0}
-                >
-                    <div class="d-flex flex-row">
-                        <div class="d-flex flex-column">
-                            <span class="t-6">{$pendingApprovalsInterface.pendingApprovalsView[index].transactionID}</span>
-                        </div>
-                    </div>
-                </div>
-        </VirtualList2>
-    </div> -->
     {:else}
         <div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
             <span class=" t-6">No pending approvals</span>

@@ -493,7 +493,7 @@
 	}
 
 	:global(.bbTabs:not(.side):not(.nav) .bbTab.active:after, .bbTabs.sub:not(.nav) .bbTab.active:after) {
-		height: 3px;
+		height: 2px;
 		background: var(--text-color);
 		bottom: -1px;
 		z-index: 3;
@@ -532,7 +532,7 @@
 			position: relative;
 		}
 		:global(.bbTabs:not(.side):not(.minimal) .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after) {
-			height: 3px;
+			height: 2px;
 			background: var(--text-color);
 			bottom: -1px;
 			z-index: 3;

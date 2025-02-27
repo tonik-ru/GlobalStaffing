@@ -132,6 +132,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.ts" />
@@ -329,6 +330,7 @@
     <Folder Include="src\routes\%28dashboard%29\addressbook\" />
     <Folder Include="src\routes\%28dashboard%29\addressbook\customers\" />
     <Folder Include="src\routes\%28dashboard%29\approvals\" />
+    <Folder Include="src\routes\%28dashboard%29\approvals\others\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\credits\" />
@@ -1893,6 +1895,7 @@
     <Content Include="src\routes\%28dashboard%29\addressbook\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\addressbook\customers\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\approvals\others\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.svelte" />

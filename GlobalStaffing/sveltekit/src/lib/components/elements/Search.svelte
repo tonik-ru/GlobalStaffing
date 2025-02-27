@@ -49,27 +49,30 @@
 	};
 
 	const handleSearch = () => {
+		if (searchString.length === 1) {
+			return;
+		} else if (searchString === '') {
+			dispatch('clear');
+		}
 		if (api) {
 			handleAPISearch();
 			return;
 		}
 
+		isSearching = true;
 		clearTimeout(recSearchTmr);
-
 		recSearchTmr = setTimeout(() => {
-			isSearching = true;
 			hasResult = [];
-
 			// Handle items array search if provided
 			if (items.length > 0) {
-				if (searchString) {
+				if (searchString && searchString.length > 1) {
 					filteredItems = items.filter((item) => deepSearch(item, searchString));
 					hasResult = new Array(filteredItems.length).fill(1);
 					dispatch('filtered', { items: filteredItems });
 				} else {
 					hasResult = [];
 					filteredItems = [];
-					dispatch('filtered', { items: [] });
+					// dispatch('filtered', { items: [] });
 				}
 				isSearching = false;
 				totalVisible = hasResult.length;
@@ -104,7 +107,7 @@
 				totalVisible = hasResult.length;
 				dispatch('complete');
 			}, 150);
-		}, 1);
+		}, 100);
 	};
 
 	const handleAPISearch = async () => {
@@ -129,6 +132,7 @@
 		searchString = '';
 		filteredItems = [];
 		dispatch('filtered', { items: [] });
+		dispatch('clear');
 		handleSearch();
 	};
 
@@ -138,12 +142,6 @@
 			clearSearch();
 		}
 	}
-
-	// $: if (searchString === '') {
-	// 	console.log('%csrclibcomponentselementsSearch.svelte:153 "empty"', 'color: #007acc;', 'empty');
-	// 	filteredItems = [];
-	// 	dispatch('filtered', { items: [] });
-	// }
 
 	const focusSearch = () => {
 		if (!ref) return;

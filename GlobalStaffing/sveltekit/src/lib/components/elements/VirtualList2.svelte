@@ -3,7 +3,7 @@
 
 	// props
 	export let items;
-	export let height: number | string = '100%';
+	export let height: number | string = '99.9%'; // prevents tiny height differences causing scrollbar to appear
 	export let itemHeight;
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;

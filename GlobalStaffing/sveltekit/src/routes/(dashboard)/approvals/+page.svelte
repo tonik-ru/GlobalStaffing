@@ -5,5 +5,4 @@
 	export let data: PageData;
 </script>
 
-
 <PendingApprovals />

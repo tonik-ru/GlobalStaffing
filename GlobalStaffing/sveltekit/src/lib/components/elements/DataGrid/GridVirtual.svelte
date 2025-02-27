@@ -511,26 +511,6 @@
 				(cell as HTMLElement).style.width = width;
 			});
 		});
-		
-		// Apply actions column styling
-		if (showActionsColumn) {
-			const actionsCells = document.querySelectorAll('.actions-cell');
-			actionsCells.forEach(cell => {
-				(cell as HTMLElement).style.width = `${actionsColumnWidth}px`;
-				(cell as HTMLElement).style.minWidth = `${actionsColumnWidth}px`;
-				(cell as HTMLElement).style.maxWidth = `${actionsColumnWidth}px`;
-				
-				// Allow menus to overflow the cell
-				(cell as HTMLElement).style.overflow = 'visible';
-			});
-			
-			// Ensure the right-pinned column containers have proper styles
-			const rightPinnedColumns = document.querySelectorAll('.right-pinned-columns');
-			rightPinnedColumns.forEach(container => {
-				(container as HTMLElement).style.borderLeft = '1px solid var(--border-color)';
-				// (container as HTMLElement).style.boxShadow = '-2px 0 4px -2px rgba(0, 0, 0, 0.1)';
-			});
-		}
 	}
 
 	// Column drag-and-drop
@@ -740,24 +720,6 @@
 			});
 		});
 		
-		// Set actions column width - apply all three properties for consistency
-		if (showActionsColumn) {
-			const actionsCells = document.querySelectorAll('.actions-cell');
-			actionsCells.forEach(cell => {
-				(cell as HTMLElement).style.width = `${actionsColumnWidth}px`;
-				(cell as HTMLElement).style.minWidth = `${actionsColumnWidth}px`;
-				(cell as HTMLElement).style.maxWidth = `${actionsColumnWidth}px`;
-				(cell as HTMLElement).style.overflow = 'visible';
-			});
-			
-			// // Ensure right-pinned columns have correct styling for proper stickiness
-			// const rightPinnedColumns = document.querySelectorAll('.right-pinned-columns');
-			// rightPinnedColumns.forEach(container => {
-			// 	(container as HTMLElement).style.borderLeft = '2px solid var(--border-color)';
-			// 	(container as HTMLElement).style.boxShadow = '-2px 0 4px -2px rgba(0, 0, 0, 0.1)';
-			// });
-		}
-		
 		// Second pass - force reflows to ensure widths are applied
 		allHeaders.forEach(header => {
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
@@ -795,7 +757,7 @@
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
 	{#if isMounted && items.length}
-		<VirtualList2 {items} {itemHeight} height="100%">
+		<VirtualList2 {items} {itemHeight}>
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
 					{#if showCheckboxes}
@@ -1032,7 +994,9 @@
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}
-		<span class="w100 db text-center t-6">No data found</span>
+	<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
+		<span class=" t-6">No data found</span>
+	</div>
 	{:else}
 		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
 			<span class="text-muted">Loading...</span>
@@ -1087,7 +1051,7 @@
 		right: 0;
 		z-index: 3;
 		background: var(--bg-frame);
-		/* border-left: 2px solid var(--border-color); */
+		border-left: 1px solid var(--border-color);
 		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
 		height: 100%;
 	}
@@ -1139,7 +1103,7 @@
 		right: 0;
 		z-index: 3;
 		background: var(--bg-frame);
-		/* box-shadow: -2px 0 4px -2px rgba(0, 0, 0, 0.1); */
+		border-left: 1px solid var(--border-color);
 	}
 
 	.right-pinned-columns:focus-within {
