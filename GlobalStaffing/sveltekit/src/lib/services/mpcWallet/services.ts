@@ -200,7 +200,6 @@ export class MpcWallet {
 
 		// quick key validity check
 		let validKey = false;
-		debugger
 		if (storedKey && Array.isArray(storedKey.VssSchemes) && storedKey.VssSchemes[0].Parameters !== undefined) {
 			validKey = true;
 		}
@@ -209,7 +208,6 @@ export class MpcWallet {
 			return "Invalid Key";
 		}
 
-		
 		if (storedKey && typeof storedKey !== "string") {
 			const smInput:MpcWallet.Model.SignMessageInput = {
 				uuid: uuid,

@@ -14,6 +14,7 @@ import fetch from '$lib/services/utilities/fetch';
 import * as bigintConversion from 'bigint-conversion';
 import { Accounts, getApp, paddedBigintToHex, saveApp } from '../Accounts/services';
 import { getAccounts } from '../Dashboard/services';
+import { pendingApprovalsInterface } from '$components/Approvals/services';
 
 const recurringModals = new RecurringModals();
 
@@ -71,13 +72,14 @@ export class MPCBulkClass {
 
 	updateAvailableKeys = async (item: ServerAPI.Transactions.processTransactionSignatureResponse, imported: { imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
 		const _MPCBulkInterface = get(MPCBulkInterface);
-		item._coldKeyAvailable = imported.imported ? true : false;
-		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id] ?? [];
+		// item._coldKeyAvailable = imported.imported ? true : false;
+		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id];
+		let newArray:any[] = [];
 		for (let i of array) {
-			i._coldKeyAvailable = imported.imported ? true : false;
+			newArray.push({...i, _coldKeyAvailable: imported.imported ? true : false});
 		}
 		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
-		_MPCBulkInterface.signature.requestsByWalletID[item.id] = array;
+		_MPCBulkInterface.signature.requestsByWalletID[item.id] = newArray;
 		await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
 	}
 }
@@ -387,6 +389,11 @@ export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), { replace: true });
 	await storeUpdate(MPCBulkInterface, new MPCBulkClass(), { replace: true });
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), { replace: true });
+	await storeUpdate(MPCKeysImportMethodInterface, new MPCKeysImportMethod(), { replace: true });
+	
+	const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+	_pendingApprovalsInterface.bulkSigningInProgress = false;
+	await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
 }
 
 export const MPCWalletCreateInterfaceReset = async () => {

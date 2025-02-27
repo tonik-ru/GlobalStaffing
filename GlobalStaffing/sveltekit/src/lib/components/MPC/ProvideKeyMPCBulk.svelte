@@ -16,7 +16,7 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { Button, Dropzone, SvgIcon, ToggleButton } from '$lib/services/elements';
-	import { MPCBulkInterface, MPCKeysImport, MPCBulkClass, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
+	import { MPCBulkInterface, MPCKeysImport, MPCBulkClass, MPCKeysImportMethodInterface, MPCKeysImportMethod, MPCSystemInterfaceReset } from './services';
 	import { fly, fade } from 'svelte/transition';
 	import { PendingApprovals } from '$lib/components/Approvals/services';
 	import Checkbox from '$elements/Checkbox.svelte';
@@ -105,9 +105,8 @@
 		return imported;
 	};
 
-	const handleCancel = () => {
-		$MPCBulkInterface = new MPCBulkClass();
-		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
+	const handleCancel = async () => {
+		await MPCSystemInterfaceReset();
 	};
 
 	const clearKeyDrop = () => {

@@ -121,27 +121,33 @@ export class PendingApprovals {
         const _MPCBulkInterface = get(MPCBulkInterface);
         const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
         if (e) {
-            _pendingApprovalsInterface.bulkSigningInProgress = true;
-            await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
-            for (const [index, item] of checkedItems.entries()) {
-                _MPCOperationalStepsInterface.mpcBulkSigningSteps = checkedItems.length;
-                _MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
-                _MPCOperationalStepsInterface.mpcBulkSigningActiveStep++;
-                await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-                let keyPair = imported?.keyPair;
-                let sign= true;
-                if (_MPCBulkInterface.signature.requiresDifferentMPCKeys) {
-                    keyPair = _MPCBulkInterface.signature.bulkKeys.find(k => String(k.name.replace(/partyKeys-\d+-/, "")) === item._coldStorage) ?? undefined;
-                    sign = keyPair ? true : false;
+            try {
+                _pendingApprovalsInterface.bulkSigningInProgress = true;
+                await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
+                for (const [index, item] of checkedItems.entries()) {
+                    _MPCOperationalStepsInterface.mpcBulkSigningSteps = checkedItems.length;
+                    _MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
+                    _MPCOperationalStepsInterface.mpcBulkSigningActiveStep++;
+                    await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+                    let keyPair = imported?.keyPair;
+                    let sign= true;
+                    if (_MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+                        keyPair = _MPCBulkInterface.signature.bulkKeys.find(k => String(k.name.replace(/partyKeys-\d+-/, "")) === item._coldStorage) ?? undefined;
+                        sign = keyPair ? true : false;
+                    }
+                    if (sign) {
+                        let r = await _approvals.approve(e, item.transactionID, item.id, item.action, false, keyPair ?? undefined);
+                    }
                 }
-                if (sign) {
-                    let r = await _approvals.approve(e, item.transactionID, item.id, item.action, false, keyPair ?? undefined);
-                }
+                await this.reinit();
+                _pendingApprovalsInterface.bulkSigningInProgress = false;
+                await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
+                await MPCSystemInterfaceReset();
+            } catch (error) {
+                await this.reinit();
+                await MPCSystemInterfaceReset();
+                throw error;
             }
-            await this.reinit();
-            _pendingApprovalsInterface.bulkSigningInProgress = false;
-            await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
-            await MPCSystemInterfaceReset();
         } else {
             for (const [index, item] of checkedItems.entries()) {
                 await _approvals.approve(e, item.transactionID, item.id, item.action);
