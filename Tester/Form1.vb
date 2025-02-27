@@ -286,7 +286,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 344)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 377)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
-
+        Await RunStress(TimeSpan.FromMinutes(60)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NetworkRollbackHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBalanceTrackingHandler))
@@ -322,6 +322,33 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function RunStress(tm As TimeSpan) As Task
+        Dim t = GetType(GlobalStaffingService.NetworkRollbackHandler)
+        Dim hb = GetType(HandlerBase)
+        Dim chb = GetType(CommonHandlerBase)
+
+        Dim hi = HandlerInfoFactory.CreateHandlerInfo(t)
+        If t.IsSubclassOf(hb) Then
+            hi.InstanceStarter = Function(x) HandlerBase.RunAsync(x)
+            hi.ReadyToRun = Function(x) HandlerBase.ReadyToRun(x)
+        ElseIf t.IsSubclassOf(chb) Then
+            hi.InstanceStarter = Function(x) CommonHandlerBase.RunAsync(x)
+            hi.ReadyToRun = Function(x) CommonHandlerBase.ReadyToRun(x)
+        End If
+        Dim endTime = Now + tm
+        Dim serv As New Service1()
+        While Now < endTime
+            Dim t1 = hi.StarterTask
+            If (t1 Is Nothing OrElse t1.IsCompleted OrElse t1.IsFaulted OrElse t1.IsCanceled) Then
+                If serv.IsHandlerReadyToRun(hi) Then
+                    hi.StarterTask = Task.Run(Function() hi.InstanceStarter(hi))
+                End If
+            End If
+
+            Await Task.Delay(100).ConfigureAwait(False)
+        End While
+    End Function
 
     Private Async Function ExecuteSteps(id As Integer) As Task
         Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(HandlerBase.CN, "spGetTransactions", {New SqlParameter("@customerID", -1), New SqlParameter("@type", -1), New SqlParameter("@id", id)}).ConfigureAwait(False)

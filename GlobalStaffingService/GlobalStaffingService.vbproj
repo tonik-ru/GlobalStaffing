@@ -273,6 +273,7 @@
     <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />
     <Compile Include="CommonHandlers\LiabilityFundsHandler.vb" />
     <Compile Include="CommonHandlers\MessageDispatcherHandler.vb" />
+    <Compile Include="CommonHandlers\NetworkRollbackHandler.vb" />
     <Compile Include="CommonHandlers\NftFeeHandler.vb" />
     <Compile Include="CommonHandlers\NftHarvestStatsHandler.vb" />
     <Compile Include="CommonHandlers\NftIncomeHandler.vb" />

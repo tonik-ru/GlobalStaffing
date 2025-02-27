@@ -142,7 +142,7 @@ Public Class Service1
         Next
     End Sub
 
-    Private Function IsHandlerReadyToRun(hi As HandlerInfo) As Boolean
+    Public Function IsHandlerReadyToRun(hi As HandlerInfo) As Boolean
         If hi.ReadyToRun?.Invoke(hi) Then Return True
 
         If totalTaskCount > 500 Then

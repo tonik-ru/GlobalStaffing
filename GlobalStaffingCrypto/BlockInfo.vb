@@ -7,4 +7,12 @@ Public Class BlockInfo
     Public Property BlockHash As String
     Public Property BlockDate As Date
 
+    Public Property UpdateAction As eBlockInfoUpdate
+
 End Class
+
+Public Enum eBlockInfoUpdate As Byte
+    Ignore
+    Update
+    Remove
+End Enum

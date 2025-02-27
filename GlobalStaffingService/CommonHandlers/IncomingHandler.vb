@@ -1,6 +1,7 @@
 ﻿Imports System.CodeDom
 Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Numerics
 Imports System.Runtime.Versioning
 Imports System.Text
 Imports System.Threading
@@ -18,7 +19,7 @@ Public Class IncomingHandler
     Inherits CommonHandlerBase
 
     Protected Shared Shadows Logger As New Logger With {.Prefix = "Incoming"}
-    Protected Shared Blockchains As New List(Of BlockchainInfo)
+    Friend Shared Blockchains As New List(Of BlockchainInfo)
 
     Protected Shared AllAddresses As Dictionary(Of String, Integer)
     Protected _currentAddressList As Dictionary(Of String, Integer)
@@ -39,6 +40,7 @@ Public Class IncomingHandler
         Public Property LastBlock As Long
         Public Property OldLastBlock As Long
         Public Property Task As Task
+        Public Property RollbackDetected As ULong
 
         Public Sub New()
 
@@ -170,13 +172,17 @@ Public Class IncomingHandler
         'otherwise we will reload last block on every handler run
         'the best solution will be tracking of Block Hash
         'but for BB we reload, even if no new blocks exist
-        If blockchain.LastBlock = blockchain.Height AndAlso blockchain.Network <> CryptoCoin.NetworkBB Then Return 0
+        If blockchain.LastBlock = blockchain.Height AndAlso blockchain.Network <> CryptoCoin.NetworkBB AndAlso blockchain.RollbackDetected = 0 Then Return 0
 
         Dim ret As Integer = 0
         If isInitialRun Then
             startBlock -= GetReorgDepth(blockchain)
         End If
-
+        If blockchain.RollbackDetected > 0 AndAlso startBlock > blockchain.RollbackDetected Then
+            startBlock = blockchain.RollbackDetected
+            blockchain.RollbackDetected = 0
+            Logger.Info($"IncomingHandler.RollbackDetected", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {startBlock}")
+        End If
         If startBlock < 1 Then startBlock = 1
         Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0UL, 2000UL)
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {blockchain.Height}")
@@ -288,23 +294,25 @@ Public Class IncomingHandler
             SyncLock incomingTransferLog
                 incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}"", amount:{TE.Amount}{If(TE.LogIndex > 0, ", idx:" & TE.LogIndex.ToString, "")}")
             End SyncLock
-            Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@amount", TE.Amount))
-            pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
-            pList.Add(New SqlParameter("@blockNum", CLng(TE.BlockNumber)))
-            pList.Add(New SqlParameter("@coinCode", TE.Coin.CoinCode))
-            pList.Add(New SqlParameter("@network", TE.Coin.Network))
-            pList.Add(New SqlParameter("@fromAddress", TE.From))
-            pList.Add(New SqlParameter("@gasLimit", CLng(TE.GasLimit)))
-            pList.Add(New SqlParameter("@gasPrice", CLng(TE.GasPrice)))
-            pList.Add(New SqlParameter("@nonce", CLng(TE.Nonce)))
+            Dim pList As List(Of SqlParameter) = {
+                New SqlParameter("@amount", TE.Amount),
+                New SqlParameter("@blockDate", TE.BlockDate),
+                New SqlParameter("@blockNum", CLng(TE.BlockNumber)),
+                New SqlParameter("@blockHash", CLng(TE.BlockHash)),
+                New SqlParameter("@coinCode", TE.Coin.CoinCode),
+                New SqlParameter("@network", TE.Coin.Network),
+                New SqlParameter("@fromAddress", TE.From),
+                New SqlParameter("@gasLimit", CLng(TE.GasLimit)),
+                New SqlParameter("@gasPrice", CLng(TE.GasPrice)),
+                New SqlParameter("@nonce", CLng(TE.Nonce)),
+                New SqlParameter("@toAddress", TE.To),
+                New SqlParameter("@txID", TE.TxID),
+                New SqlParameter("@logIndex", TE.LogIndex),
+                New SqlParameter("@customerID", _currentAddressList(TE.To.ToLower()))
+                }.ToList()
             If Not String.IsNullOrEmpty(TE.RawTx) Then
                 pList.Add(New SqlParameter("@rawTx", TE.RawTx))
             End If
-            pList.Add(New SqlParameter("@toAddress", TE.To))
-            pList.Add(New SqlParameter("@txID", TE.TxID))
-            pList.Add(New SqlParameter("@logIndex", TE.LogIndex))
-            pList.Add(New SqlParameter("@customerID", _currentAddressList(TE.To.ToLower())))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
         Next
         If blockchain.Network = "WYRE" Then
@@ -458,5 +466,12 @@ Public Class IncomingHandler
                 End If
             End If
         Next
+    End Sub
+
+    Friend Shared Sub Rollback(network As String, chain As Integer, rollbackNum As BigInteger)
+        Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = network.ToLower AndAlso x.VariantID = chain)
+        If B IsNot Nothing Then
+            B.RollbackDetected = rollbackNum
+        End If
     End Sub
 End Class
