@@ -14,10 +14,13 @@ import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
+import { page } from '$app/stores';
+import { PendingApprovals } from '$lib/components/Approvals/services';
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
 const _HelloBar = new HelloBar();
+
 
 class Announcements {
 	key: Date = new Date();
@@ -105,10 +108,13 @@ export class Notifications {
 }
 
 export class Approvals {
+
+	PendingApprovals = new PendingApprovals();
+
 	getApprovals = async (purgeCache = false, type?: eApprovalType) => {
 		let res: ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
-		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, { cache: true, cacheMaxAgeSeconds: 2, forceNewCache: purgeCache });
+		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: purgeCache });
 		let getTransactionsRanInLast2Seconds = false;
 		if (response.ok) {
 			try {
@@ -151,6 +157,11 @@ export class Approvals {
 					} else {
 						_AnnouncementsInterface = new Announcements();
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+					}
+
+					const _page = get(page);
+					if (_page.route?.id?.startsWith("/(dashboard)/approvals")) {
+						await this.PendingApprovals.appendFreshApprovals(a);
 					}
 				}
 			} catch (error) { }
@@ -246,11 +257,12 @@ export class Approvals {
 			const response = await fetch.POSTJSON('processTransactionApproval', postData);
 			if (response.ok) {
 				// const res = await response.json();
-				let title = 'New Wallet';
+				let title = 'Transaction';
 				if (action === eApprovalType.TransferRule) {
 					title = 'Auto-Transfer Rule';
 				}
 				if (action === eApprovalType.Wallet) {
+					title = 'New Wallet';
 					await getAccounts({ cache:true, forceNewCache:true});
 				}
 

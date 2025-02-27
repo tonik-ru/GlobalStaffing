@@ -15,12 +15,13 @@
 	import { LoginLoader } from '$lib/services/loaders';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
-	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface } from '$lib/components/MPC/services';
+	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface, MPCBulkInterface } from '$lib/components/MPC/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 	import { Navigation, navigationInterface } from '$lib/components/Header/services';
-	
+	import { pendingApprovalsInterface } from '$lib/components/Approvals/services';
+
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte'; 
@@ -31,7 +32,9 @@
 
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
+	import ProvideKeyMPCBulk from '$lib/components/MPC/ProvideKeyMPCBulk.svelte';
 	import DownloadMPCKeysRich from '$lib/components/MPC/DownloadMPCKeysRich.svelte';
+	import MPCBulkSigningLoader from '$lib/components/MPC/MPCBulkSigningLoader.svelte';
 	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
 	import MPCRecoveryAdmin from '$lib/components/MPC/MPCRecoveryAdmin.svelte';
 	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
@@ -196,6 +199,13 @@
 	{/if}
 	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
 		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
+	{/if}
+
+	{#if $MPCBulkInterface?.signature?.open}
+		<ProvideKeyMPCBulk bind:open={$MPCBulkInterface.signature.open} />
+	{/if}
+	{#if $pendingApprovalsInterface.bulkSigningInProgress}
+		<MPCBulkSigningLoader />
 	{/if}
 
 	{#if $DownloadMPCKeyInterface.open}

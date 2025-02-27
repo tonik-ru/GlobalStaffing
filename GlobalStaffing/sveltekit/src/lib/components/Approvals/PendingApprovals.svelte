@@ -15,6 +15,7 @@
     import Checkbox from "$elements/Checkbox.svelte";
     import GridVirtual from "$elements/DataGrid/GridVirtual.svelte";
     import GridVirtualCell from "$elements/DataGrid/GridVirtualCell.svelte";
+    import MPCBulkSigningLoader from "$components/MPC/MPCBulkSigningLoader.svelte";
 
     const core = new PendingApprovals();
     let isMounted = false;
@@ -73,13 +74,13 @@
             <div class="d-flex flex-row ai-c gap-2">
                 {#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
 						<div class="d-flex ai-c jc-c ms-auto">
-							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[]}
+							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
 								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
 							>
 						</div>
 					{/if}
                 {#if $pendingApprovalsInterface.pendingTransactionApprovals.length > 3}
-                    <Search size="sm" bind:searchString bind:isSearching items={$pendingApprovalsInterface.pendingTransactionApprovals} bind:filteredItems={searchFiltered} />
+                    <Search disabled size="sm" bind:searchString bind:isSearching items={$pendingApprovalsInterface.pendingTransactionApprovals} bind:filteredItems={searchFiltered} />
                 {/if}
             </div>
         </div>
@@ -252,6 +253,8 @@
 {:else}
     <ActivityLoader />
 {/if}
+
+
 
 <style>
     .grid-container {

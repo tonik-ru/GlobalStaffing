@@ -1,0 +1,48 @@
+<script lang="ts">
+	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { Progress } from '$lib/services/elements';
+	import { MPCOperationalStepsInterface, MPCSystemInterface } from './services';
+	import { cancelMPCSignature } from '../Transactions/services';
+	import { fly, fade } from 'svelte/transition';
+
+	// $MPCOperationalStepsInterface.prepareStepsTotal = 10;
+	// $MPCOperationalStepsInterface.prepareStepsActive = 1;
+	// $MPCOperationalStepsInterface.activeStepText = 'Signing Transaction 1 of 10';
+
+	$: totalSteps = $MPCOperationalStepsInterface.prepareStepsTotal + $MPCOperationalStepsInterface.mpcSpecificSteps;
+	$: currentStep = $MPCOperationalStepsInterface.prepareStepsActive + $MPCOperationalStepsInterface.mpcSpecificActiveStep;
+	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
+
+	const handleAbort = async () => {
+		window.location.href = '/';
+	};
+</script>
+
+<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-e flex-column gap-1 p-r ns floating bg-blur">
+	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-4">
+		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 p-r">
+			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 p-a" style="width:100% !important; top:0;">
+				<Progress animated progress={prog} />
+			</span>
+			<div class="d-flex ai-c jc-c flex-column gap-1">
+				<!-- <CubeLoader /> -->
+				<h6 class="m0 p0 fs90">
+					{$MPCOperationalStepsInterface.activeStepText}
+				</h6>
+				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
+					{$MPCOperationalStepsInterface.activeStepText}
+				</span> -->
+				
+				<!-- <span class="t-6 fs80 lh-sm text-center">This may take a while.</span> -->
+
+			</div>
+			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
+		</div>
+		<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
+	</div>
+</div>
+
+<style>
+	
+</style>

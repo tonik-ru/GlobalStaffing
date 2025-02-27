@@ -21,6 +21,7 @@
 		onFocus: any = undefined,
 		onBlur: any = undefined,
 		autoFocus = false,
+		disabled = false,
 		searchString = '',
 		isExpanded = true, // for SearchExpand
 		maxWidth: number | undefined = undefined,
@@ -182,6 +183,7 @@
 		{/if}
 		<Input
 			type="text"
+			disabled={disabled}
 			{autoFocus}
 			{size}
 			id="recSearchA"

@@ -3,15 +3,21 @@ import { get, writable } from "svelte/store";
 import { Approvals } from "$components/Header/services";
 import { storeUpdate } from "$services/utilities/stores";
 import { getAccounts } from "$components/Dashboard/services";
+import { page } from "$app/stores";
+import { RecurringModals } from "$components/modals/recurringModals";
+import { MPCBulkInterface, MPCOperationalStepsInterface, MPCSystemInterfaceReset } from "$components/MPC/services";
 
+
+
+const _RecurringModals = new RecurringModals();
 
 export class PendingApprovals {
 
     pendingApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
-
     pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
     checked_pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
-    pendingTransactionApprovals_order = [] as string[];
+
+    bulkSigningInProgress = false;
 
     headers = {
         transactions: [] as iDataGridDynamicHeader[],
@@ -81,12 +87,71 @@ export class PendingApprovals {
         await this.reinit();
     }
 
+    approveBulkInit = async () => {
+        const _approvals = new Approvals();
+        const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+        const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
+        const itemsRequiringMPC = checkedItems.filter(item => item.coldWallet);
+        const requiresDifferentMPCKeys = new Set(itemsRequiringMPC.map(i => i.id)).size > 1;
+        if (requiresDifferentMPCKeys) {
+            await _RecurringModals.hellobar_error({open:true, type: 'error', title: 'Not Allowed', message: 'Bulk signature of multiple MPC wallets is not allowed.'});
+            return;
+        }
+        if (itemsRequiringMPC.length > 0) {
+            const _MPCBulkInterface = get(MPCBulkInterface);
+            _MPCBulkInterface.signature.transactionID = itemsRequiringMPC[0].transactionID;
+            _MPCBulkInterface.signature.signingItem = itemsRequiringMPC[0];
+            _MPCBulkInterface.signature.signingItems = itemsRequiringMPC;
+            _MPCBulkInterface.signature.importSeekKey = itemsRequiringMPC[0]._coldStorage;
+            _MPCBulkInterface.signature.open = true;
+            await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
+        } else {
+            await this.approveBulk(true);
+        }
+    }
+
+    approveBulk = async (e: boolean, imported?:{ imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
+        debugger
+        const _approvals = new Approvals();
+        const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+        const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+        const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
+        this.bulkSigningInProgress = true;
+        await storeUpdate(pendingApprovalsInterface, this, { replace: true });
+        for (const [index, item] of checkedItems.entries()) {
+            _MPCOperationalStepsInterface.prepareStepsTotal = checkedItems.length;
+            _MPCOperationalStepsInterface.activeStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
+            _MPCOperationalStepsInterface.prepareStepsActive++;
+            await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+            await _approvals.approve(e, item.transactionID, item.id, item.action, false, imported?.keyPair ?? undefined);
+        }
+        await this.reinit();
+        this.bulkSigningInProgress = false;
+        await storeUpdate(pendingApprovalsInterface, this, { replace: true });
+        await MPCSystemInterfaceReset();
+    }
+
+    appendFreshApprovals = async (res: ServerAPI.Transactions.processTransactionSignatureResponse[]) => {
+        const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+        const resIds = res.map(r => r.transactionID);
+        _pendingApprovalsInterface.pendingApprovals = res;
+        _pendingApprovalsInterface.pendingTransactionApprovals = _pendingApprovalsInterface.pendingTransactionApprovals.filter(item => resIds.includes(item.transactionID));
+        // also replace pendingtransactionapproval item if id is found but the action key is different
+        _pendingApprovalsInterface.pendingTransactionApprovals.forEach(item => {
+            const resItem = res.find(r => r.transactionID === item.transactionID);
+            if (resItem && resItem.action !== item.action) {
+                item.action = resItem.action;
+            }
+        });
+        await storeUpdate(pendingApprovalsInterface, {pendingApprovals: _pendingApprovalsInterface.pendingApprovals, pendingTransactionApprovals: _pendingApprovalsInterface.pendingTransactionApprovals}, { replace: false });
+    }
+
     prepareApprovalItems = async (pendingApprovals: (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[]) => {
         // const accounts = await getAccounts();
         const transactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & {_checked?: boolean})[];
         for (const approval of pendingApprovals) {
             if (approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign) {
-                approval._checked = false;
+                approval._checked = approval._checked ?? false;
                 transactionApprovals.push(approval);
                 // transactionApprovals.push(approval);
                 // transactionApprovals.push(approval);
@@ -136,7 +201,7 @@ export class PendingApprovals {
                 pin:false
             },
             {
-                text: "Source Wallet",
+                text: "Paying Wallet",
                 id: "id",
                 visible: true,
             },

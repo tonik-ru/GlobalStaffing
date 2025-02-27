@@ -150,7 +150,7 @@
 			if (gridContainer && document.body.contains(gridContainer)) {
 				requestAnimationFrame(handleHeaderResize);
 			}
-		}, 100);
+		}, 1);
 	};
 
 	// Add a ResizeObserver to handle container size changes
@@ -692,7 +692,7 @@
 				// Additional call to ensure widths are correctly applied
 				setTimeout(ensureInitialWidths, 50);
 			}
-		}, 50);
+		}, 1);
 	}
 
 	// Helper function to calculate consistent cell width
