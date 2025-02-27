@@ -57,23 +57,29 @@ export class MPCInterface {
 	}
 }
 
-export class MPCBulkInterfaceMethod {
+export class MPCBulkClass {
 	signature = {
 		open: false,
 		transactionID: 0,
 		signingItems: [] as ServerAPI.Transactions.processTransactionSignatureResponse[],
-		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
+		signingItem: undefined as ServerAPI.Transactions.processTransactionSignatureResponse | undefined,
+		requiresDifferentMPCKeys: false,
+		requestsByWalletID: {} as Record<string, ServerAPI.Transactions.processTransactionSignatureResponse[]>,
+		bulkKeys: [] as { name: string, key: string, cid?: string }[],
 		importSeekKey: '',
 	}
 
-	// precofig = async (sync: boolean = false) => {
-	// 	const keys = await MPCKeysGetAllStored(sync);
-	// 	await storeUpdate(MPCSystemInterface, { 'signature.keysAvailable': keys.map((k) => k.key) }, { replace: false });
-	// }
-
-	// requestSignatureDetails = async () => {
-
-	// }
+	updateAvailableKeys = async (item: ServerAPI.Transactions.processTransactionSignatureResponse, imported: { imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
+		const _MPCBulkInterface = get(MPCBulkInterface);
+		item._coldKeyAvailable = imported.imported ? true : false;
+		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id] ?? [];
+		for (let i of array) {
+			i._coldKeyAvailable = imported.imported ? true : false;
+		}
+		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
+		_MPCBulkInterface.signature.requestsByWalletID[item.id] = array;
+		await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
+	}
 }
 
 export class MPCKeysExport {
@@ -147,6 +153,9 @@ export class MPCKeysImport {
 			let keysAlreadyExist = 0;
 			let givenKeyPairNames: string[] = [];
 			for (let keyParsed of keysArray) {
+				if (keyParsed === "") {
+					continue;
+				}
 				if (keyParsed) {
 					keyPair = keyParsed.split('~~!!!!~~');
 				}
@@ -359,7 +368,7 @@ export const MPCWalletCreateInterface = writable(new MPCGenerate);
 export const MPCKeysExportInterface = writable(new MPCKeysExport);
 export const MPCKeysImportInterface = writable(new MPCKeysImport);
 export const MPCSystemInterface = writable(new MPCInterface);
-export const MPCBulkInterface = writable(new MPCBulkInterfaceMethod);
+export const MPCBulkInterface = writable(new MPCBulkClass);
 export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps);
 export const MPCRecoverInterface = writable(new MPCRecovery);
 export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin);
@@ -376,7 +385,7 @@ export const MPCImportPrivateKeyModal = async (account: iAccountView3) => {
 
 export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), { replace: true });
-	await storeUpdate(MPCBulkInterface, new MPCBulkInterfaceMethod(), { replace: true });
+	await storeUpdate(MPCBulkInterface, new MPCBulkClass(), { replace: true });
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), { replace: true });
 }
 

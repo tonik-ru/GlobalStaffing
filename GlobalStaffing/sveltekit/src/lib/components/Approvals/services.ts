@@ -92,17 +92,21 @@ export class PendingApprovals {
         const _pendingApprovalsInterface = get(pendingApprovalsInterface);
         const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
         const itemsRequiringMPC = checkedItems.filter(item => item.coldWallet);
+        const allKeysAvailable = itemsRequiringMPC.every(item => item._coldKeyAvailable);
         const requiresDifferentMPCKeys = new Set(itemsRequiringMPC.map(i => i.id)).size > 1;
-        if (requiresDifferentMPCKeys) {
-            await _RecurringModals.hellobar_error({open:true, type: 'error', title: 'Not Allowed', message: 'Bulk signature of multiple MPC wallets is not allowed.'});
-            return;
-        }
-        if (itemsRequiringMPC.length > 0) {
+        const requestsByWalletID = itemsRequiringMPC.reduce((acc, item) => {
+            acc[item.id] = acc[item.id] ?? [];
+            acc[item.id].push(item);
+            return acc;
+        }, {} as Record<string, ServerAPI.Transactions.processTransactionSignatureResponse[]>);
+        if (itemsRequiringMPC.length > 0 && !allKeysAvailable) {
             const _MPCBulkInterface = get(MPCBulkInterface);
             _MPCBulkInterface.signature.transactionID = itemsRequiringMPC[0].transactionID;
-            _MPCBulkInterface.signature.signingItem = itemsRequiringMPC[0];
+            _MPCBulkInterface.signature.signingItem = itemsRequiringMPC.length === 1 ? itemsRequiringMPC[0] : undefined;
+            _MPCBulkInterface.signature.importSeekKey = itemsRequiringMPC.length === 1 ?itemsRequiringMPC[0]._coldStorage : "";
             _MPCBulkInterface.signature.signingItems = itemsRequiringMPC;
-            _MPCBulkInterface.signature.importSeekKey = itemsRequiringMPC[0]._coldStorage;
+            _MPCBulkInterface.signature.requiresDifferentMPCKeys = requiresDifferentMPCKeys;
+            _MPCBulkInterface.signature.requestsByWalletID = requestsByWalletID;
             _MPCBulkInterface.signature.open = true;
             await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
         } else {
@@ -114,6 +118,7 @@ export class PendingApprovals {
         const _approvals = new Approvals();
         const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
         const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+        const _MPCBulkInterface = get(MPCBulkInterface);
         const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
         if (e) {
             _pendingApprovalsInterface.bulkSigningInProgress = true;
@@ -123,7 +128,15 @@ export class PendingApprovals {
                 _MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
                 _MPCOperationalStepsInterface.mpcBulkSigningActiveStep++;
                 await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-                let r = await _approvals.approve(e, item.transactionID, item.id, item.action, false, imported?.keyPair ?? undefined);
+                let keyPair = imported?.keyPair;
+                let sign= true;
+                if (_MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+                    keyPair = _MPCBulkInterface.signature.bulkKeys.find(k => String(k.name.replace(/partyKeys-\d+-/, "")) === item._coldStorage) ?? undefined;
+                    sign = keyPair ? true : false;
+                }
+                if (sign) {
+                    let r = await _approvals.approve(e, item.transactionID, item.id, item.action, false, keyPair ?? undefined);
+                }
             }
             await this.reinit();
             _pendingApprovalsInterface.bulkSigningInProgress = false;
@@ -133,6 +146,7 @@ export class PendingApprovals {
             for (const [index, item] of checkedItems.entries()) {
                 await _approvals.approve(e, item.transactionID, item.id, item.action);
             }
+            await this.reinit();
         }
     }
 
@@ -158,21 +172,6 @@ export class PendingApprovals {
             if (approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign) {
                 approval._checked = approval._checked ?? false;
                 transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
-                // transactionApprovals.push(approval);
             }
         }
         return transactionApprovals;
@@ -180,15 +179,6 @@ export class PendingApprovals {
 
     constructHeaders = () => {
         this.headers.transactions = [
-            // {
-            //     text: "",
-            //     id: "",
-            //     visible: true,
-            //     width: 30,
-            //     minWidth:30, 
-            //     maxWidth:30,
-            //     pin:true,
-            // },
             {
                 text: "Date",
                 id: "createDate",
@@ -238,15 +228,7 @@ export class PendingApprovals {
                 visible: true,
                 _format:"currency",
              
-            },
-            // {
-            //     text: "",
-            //     id: "",
-            //     visible: true,
-              
-            //     pin:true,
-                
-            // }
+            }
         ];  
         return this.headers;
     }
@@ -255,5 +237,19 @@ export class PendingApprovals {
 }
 
 export const pendingApprovalsInterface = writable(new PendingApprovals());
-
 export const itemsOrder = writable([]); // should be kept separate to avoid re-rendering the component when the order changes
+
+
+export const pendingApprovalDetails = async(item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
+    const _pendingApprovalDetailsInterface = get(pendingApprovalDetailsInterface); 
+    _pendingApprovalDetailsInterface.open = true;
+    _pendingApprovalDetailsInterface.item = item;
+    await storeUpdate(pendingApprovalDetailsInterface, _pendingApprovalDetailsInterface, { replace: true });
+
+}
+class PendingApprovalDetails {
+    open = false;
+    item: ServerAPI.Transactions.processTransactionSignatureResponse | undefined = undefined;
+}
+export const pendingApprovalDetailsInterface = writable(new PendingApprovalDetails());
+

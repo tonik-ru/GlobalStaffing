@@ -328,7 +328,12 @@ interface hcOptions {
 	delay?: number;
 }
 
-export const hover = (node: any, config = { enabled: true }) => {
+interface hoverOptions {
+	enabled?: boolean;
+	ignoreElements?: string[];
+}
+
+export const hover = (node: any, config: hoverOptions = { enabled: true, ignoreElements: [] as string[] }) => {
 	if (!config.enabled) return;
 	const _DeviceMethods = get(device);
 	if (_DeviceMethods.desktop) {
@@ -346,6 +351,18 @@ export const hover = (node: any, config = { enabled: true }) => {
 		const nodeMouseLeave = (event: any) => {
 			clearTimeout(tmr);
 			tmr = setTimeout(() => {
+				const t = event.toElement;
+				if (t) {
+					if (!config.ignoreElements) {
+						config.ignoreElements = [];
+					}
+					for (let i = 0; i < config.ignoreElements.length; i++) {
+						const el = config.ignoreElements[i];
+						if (t.closest("." + el) || t.classList.contains(el) || t.closest("#" + el)) {
+							return;
+						}
+					}
+				}
 				if (node.classList.contains('active')) {
 					node.dispatchEvent(new CustomEvent('out'));
 					node.classList.remove('active');

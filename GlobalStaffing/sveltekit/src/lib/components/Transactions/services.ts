@@ -36,7 +36,7 @@ export const getTransactionDetails = async (id: number, config: Fetch.Cache): Pr
 
 export const activityDetailsRefresh = async (id: number) => {
 	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
-	const r = transactions?.transactions[0] ?? ({} as Transactions.iTransactionView1);
+	const r = transactions?.transactions?.[0] ?? ({} as Transactions.iTransactionView1);
 	if (transactions.transactions[0]) {
 		await storeUpdate(TransactionDetailsInterface, { transaction: r } as TransactionDetails);
 		await storeUpdate(TransactionDetailsInterfaceUpdater, new Date());
@@ -730,7 +730,6 @@ export const transactionDetailsInit = async (id: number) => {
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	
-	// Account - get MPC info if available
 	const account = transaction.Account;
 	if (account?.id) {
 		const _accounts = get(accountsIncludingSub);

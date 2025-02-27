@@ -95,7 +95,7 @@
 	const documentClick = (event: any) => {
 		if (!event) return;
 		let t = event.target;
-		if (t.closest('.bbAnnouncements') || t.classList.contains('bbAnnouncements')) {
+		if (t.closest('.bbAnnouncements') || t.classList.contains('bbAnnouncements') || t.closest('.bbModal')) {
 			return;
 		} else {
 			return showMenuFunc(false);
@@ -105,7 +105,7 @@
 
 <div
 	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''}"
-	use:hover={{ enabled: true }}
+	use:hover={{ enabled: true, ignoreElements: ['bbModal'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={() => showMenuFunc(true)}
@@ -113,23 +113,25 @@
 	tabindex="0"
 	on:keyup={() => showMenuFunc(true)}
 >
-	{#if $device.desktop}
-		{#if pendingApprovalsAndSignatures}
-			<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
-				<SvgIcon icon="nopack/animated-loader.svg" size={14} />
-				<span>Pending Approvals</span>
-			</span>
+	<div id="bbAnnouncements" class=" p-r d-flex ai-c jc-c gap-1">
+		{#if $device.desktop}
+			{#if pendingApprovalsAndSignatures}
+				<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
+					<SvgIcon icon="nopack/animated-loader.svg" size={14} />
+					<span>Pending Approvals</span>
+				</span>
+			{/if}
 		{/if}
-	{/if}
 
-	{#if (list && list.length) || pendingApprovalsAndSignatures}
-		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
-			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
-		>
-	{/if}
-	<span class="">
-		<SvgIcon icon="bell-o" size={18} className="c-p " />
-	</span>
+		{#if (list && list.length) || pendingApprovalsAndSignatures}
+			<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
+				>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
+			>
+		{/if}
+		<span class="">
+			<SvgIcon icon="bell-o" size={18} className="c-p " />
+		</span>
+	</div>
 	{#if $device.desktop && showMenu}
 		<div class="bbAnn_w b-r bg-frame shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">

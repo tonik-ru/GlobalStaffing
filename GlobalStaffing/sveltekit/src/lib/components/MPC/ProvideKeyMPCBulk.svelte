@@ -16,20 +16,33 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { Button, Dropzone, SvgIcon, ToggleButton } from '$lib/services/elements';
-	import { MPCBulkInterface, MPCKeysImport, MPCBulkInterfaceMethod, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
+	import { MPCBulkInterface, MPCKeysImport, MPCBulkClass, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
 	import { fly, fade } from 'svelte/transition';
 	import { PendingApprovals } from '$lib/components/Approvals/services';
+	import Checkbox from '$elements/Checkbox.svelte';
+	import Modal from '$elements/Modal.svelte';
 	export let open = false;
 
 	const _MPCKeysImport = new MPCKeysImport();
+	const _MPCBulkClass = new MPCBulkClass();
 	export let allowProceed = false;
+
+	$: allKeysProvided = false;
+	$: {
+		if ($MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+			allKeysProvided = Object.values($MPCBulkInterface.signature.requestsByWalletID).every(item => item.length > 0 && item[0]._coldKeyAvailable);
+		} else {
+			if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
+				allowProceed = true;
+			}
+			if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim() === '' && uploadMode === 1) {
+				allowProceed = false;
+			}
+			allKeysProvided = allowProceed;
+		}
+	}
+
 	$: droppedFile = '';
-	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
-		allowProceed = true;
-	}
-	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim() === '' && uploadMode === 1) {
-		allowProceed = false;
-	}
 
 	onMount(() => {
 		$MPCKeysImportMethodInterface.trustDevice = false;
@@ -44,7 +57,9 @@
 		}
 		if (keys.length) {
 			droppedFile = keys[0].file.path ?? 'BBK File';
-			allowProceed = true;
+			if (!$MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+				allowProceed = true;
+			}
 		}
 	};
 
@@ -53,17 +68,17 @@
 		allowProceed = false;
 		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
-	const handleImport = async () => {
+	const handleImport = async (approveRun=true) => {
 		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? $MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		const imported = await _MPCKeysImport.importKeys(
 			keys,
 			false,
-			$MPCBulkInterface.signature.importSeekKey,
+			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?._coldStorage ?? "",
 			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
 			$MPCKeysImportMethodInterface.trustDevice
 		);
-		if (imported?.imported) {
+		if (imported?.imported && approveRun) {
 			open = false;
 			const _PendingApprovals = new PendingApprovals();
 			await _PendingApprovals.approveBulk(true, imported);
@@ -91,7 +106,7 @@
 	};
 
 	const handleCancel = () => {
-		$MPCBulkInterface = new MPCBulkInterfaceMethod();
+		$MPCBulkInterface = new MPCBulkClass();
 		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
 	};
 
@@ -103,78 +118,128 @@
 	};
 
 	$: uploadMode = 0;
+
+	$: provideKeyModal = false;
+	$: provideKeyItem = undefined as ServerAPI.Transactions.processTransactionSignatureResponse | undefined;
+	const provideKey = (item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
+		clearKeyDrop();
+		provideKeyItem = item;
+		provideKeyModal = true;
+	}
+	const handleProvideKey = async () => {
+		let imported = await handleImport(false);
+		if (imported?.imported && provideKeyItem) {
+			await _MPCBulkClass.updateAvailableKeys(provideKeyItem, imported);
+			provideKeyItem = undefined;
+			provideKeyModal = false;
+		}
+	}
+
+	const action = async () => {
+		if (!$MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+			await handleImport();
+		} else {
+			open = false;
+			const _PendingApprovals = new PendingApprovals();
+			await _PendingApprovals.approveBulk(true);
+		}
+	}
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class='mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating'>
-		<!-- {#if signingInProgress}
-			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
-				<CubeLoader />
-				<h6 class="mt-2 fs90 t-6">Verifying Your Signature <AnimatedDots /></h6>
-			</div>
-		{/if} -->
-
+	<div transition:fade={{ duration: 100 }} class='mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r  bg-blur floating' class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}>
 		<div
 			transition:fly={{ y: 100, duration: 500 }}
 			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket"
 		>
-			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p bg-blur overflow-hidden position-relative p-4">
-				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key</h6>
-				{#if $MPCBulkInterface.signature.signingItem?._accountID > 0}
-					<span class="t-4 fs80">Required Key Identifier</span>
-					<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;"
-						>{$MPCBulkInterface.signature.signingItem._accountID}-{$MPCBulkInterface.signature.signingItem._accountName}</span
-					>
-				{/if}
-				<ToggleButton
-					className="w100"
-					size={$device.desktop ? 'sm' : 'lg'}
-					nav
-					items={[
-						{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
-						{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
-					]}
-					bind:selectedValue={uploadMode}
-					on:select={clearKeyDrop}
-				/>
-
-				{#if uploadMode == 0}
-					<div class="position-relative mb-3">
-						<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
-							{#if droppedFile}
-								<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
-							{:else}
-								<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
-									<SvgIcon icon="outline/file-upload" size={30} />
-									Drop your BBK file here to proceed
-								</span>
-							{/if}
-							<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
-						</Dropzone>
-						{#if droppedFile}
-							<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
-								><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
-							>
+			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 bg-blur overflow-hidden position-relative p-4 w100">
+				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys?"s":""}</h6>
+				
+				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
+					<div class="d-flex flex-column gap-1 w100">
+						{#if $MPCBulkInterface.signature.requestsByWalletID}
+							{#each Object.keys($MPCBulkInterface.signature.requestsByWalletID) as key}
+								{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
+									<div class="d-flex bg-blur w100 p-2 b-r fs90 ai-c jc-between gap-2">
+										<div class="d-flex ai-c jc-c gap-1">
+											<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? "success" : "danger"}" size={12} />
+											<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountName}</span>
+										</div>
+										<div class="d-flex ai-c jc-c gap-1">
+											{#if $MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable}
+												<span class="t-6 lh-1 fs90 text-success d-flex ai-c jc-c gap-1" style:height="var(--control-size-xs)">
+													<SvgIcon icon="check" size={12} />
+													Key Provided
+												</span>
+											{:else}
+												<Button text="Provide Key" icon="outline/key" iconSize={10} kind="default" size="xs" className="align-self-center" onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])} />
+											{/if}
+										</div>
+									</div>
+								{/if}
+							{/each}
 						{/if}
 					</div>
-				{:else if !droppedFile}
-					<div class="d-flex flex-column ai-c w100 mt-1">
-						<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
-							<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+
+				{:else}
+					{#if $MPCBulkInterface.signature.signingItem && $MPCBulkInterface.signature.signingItem._accountID > 0}
+						<span class="t-4 fs80">Required Key Identifier</span>
+						<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;"
+							>{$MPCBulkInterface.signature.signingItem._accountID}-{$MPCBulkInterface.signature.signingItem._accountName}</span
+						>
+					{/if}
+					<ToggleButton
+						className="w100"
+						size={$device.desktop ? 'sm' : 'lg'}
+						nav
+						items={[
+							{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
+							{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
+						]}
+						bind:selectedValue={uploadMode}
+						on:select={clearKeyDrop}
+					/>
+
+					{#if uploadMode == 0}
+						<div class="position-relative mb-3">
+							<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
+								{#if droppedFile}
+									<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+								{:else}
+									<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+										<SvgIcon icon="outline/file-upload" size={30} />
+										Drop your BBK file here to proceed
+									</span>
+								{/if}
+								<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+							</Dropzone>
+							{#if droppedFile}
+								<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+									><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
+								>
+							{/if}
 						</div>
-					</div>
+					{:else if !droppedFile}
+						<div class="d-flex flex-column ai-c w100 mt-1">
+							<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+								<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+							</div>
+						</div>
+					{/if}
 				{/if}
 				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
 					{#if $MPCBulkInterface.signature.signingItems.length > 0}
-						<span class="fs90 lh-sm text-ceenter mb-2 db" style="max-width:250px;">You are about to bulk sign <span class="t-6">{ $MPCBulkInterface.signature.signingItems.length } transactions</span> using your provided private key.</span>
+						<span class="fs90 lh-sm text-ceenter mb-2 db" style="max-width:250px;">You will bulk sign <span class="t-6">{ $MPCBulkInterface.signature.signingItems.length } transactions.</span></span>
 					{/if}
+					
+						
 					<Button
 						kind="primary"
-						disabled={!allowProceed}
+						disabled={!allowProceed && !allKeysProvided}
 						text='Bulk Sign'
 						size="lg"
 						className="w100"
-						onClick={() => handleImport()}
+						onClick={() => action()}
 					/>
 					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 				</div>
@@ -186,7 +251,70 @@
 	</div>
 {/if}
 
+<Modal bind:open={provideKeyModal} title="Provide Key" modalClass="z1000" actionText="Provide Key" width={400} on:submit={() => handleProvideKey()} closeButtonText="Close">
+	{#if provideKeyItem}
+		<div class="d-flex flex-column gap-2 text-center ai-c">
+			{#if provideKeyItem._accountID > 0}
+				<span class="t-4 fs80">Required Key Identifier</span>
+				<span class="t-6 fs90 db mb-2" style="max-width:250px; break-word:break-all;"
+					>{provideKeyItem._accountID}-{provideKeyItem._accountName}</span
+				>
+			{/if}
+			<ToggleButton
+				className="w100"
+				size={$device.desktop ? 'sm' : 'lg'}
+				nav
+				items={[
+					{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
+					{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
+				]}
+				bind:selectedValue={uploadMode}
+				on:select={clearKeyDrop}
+			/>
+
+			{#if uploadMode == 0}
+				<div class="position-relative mb-3">
+					<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
+						{#if droppedFile}
+							<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+						{:else}
+							<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+								<SvgIcon icon="outline/file-upload" size={30} />
+								Drop your BBK file here to proceed
+							</span>
+						{/if}
+						<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+					</Dropzone>
+					{#if droppedFile}
+						<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+							><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
+						>
+					{/if}
+				</div>
+			{:else if !droppedFile}
+				<div class="d-flex flex-column ai-c w100 mt-1">
+					<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+						<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+					</div>
+				</div>
+			{/if}
+
+			<div class="d-flex flex-column ai-c w100 mt-2 gap-1">
+				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+				<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store this key on this device for faster future access.</span>
+			</div>
+		
+		</div>
+	{/if}
+</Modal>
+
 <style>
+
+	.multipleSign .keyimported {
+		width: 100%;
+		max-width: 440px;
+	}
+
 	textarea {
 		height: 200px;
 		max-height: 200px;

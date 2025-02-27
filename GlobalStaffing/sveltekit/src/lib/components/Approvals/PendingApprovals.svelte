@@ -16,6 +16,7 @@
     import GridVirtual from "$elements/DataGrid/GridVirtual.svelte";
     import GridVirtualCell from "$elements/DataGrid/GridVirtualCell.svelte";
     import MPCBulkSigningLoader from "$components/MPC/MPCBulkSigningLoader.svelte";
+    import Button from "$elements/Button.svelte";
 
     const core = new PendingApprovals();
     let isMounted = false;
@@ -62,10 +63,12 @@
             </div>
             <div class="d-flex flex-row ai-c gap-2">
                 {#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
-						<div class="d-flex ai-c jc-c ms-auto">
-							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
+						<div class="d-flex ai-c jc-c ms-auto gap-1">
+							<!-- <Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
 								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
-							>
+							> -->
+                                <Button text="Approve" kind="primary light" size="xs" className="" onClick={()=>core.approveBulkInit()} />
+                                <Button text="Reject" kind="default wire" size="xs" className="" onClick={()=>core.approveBulk(false)} />
 						</div>
 					{/if}
                 {#if $pendingApprovalsInterface.pendingTransactionApprovals.length > 3}
@@ -79,7 +82,7 @@
                 {#if header.id === 'id'}
                     <div class="d-flex flex-row ai-c gap-1 text-truncate">
                         {#if item.coldWallet}
-                            <SvgIcon icon="outline/key" data-tippy="Requires MPC Key" size={10} />
+                            <SvgIcon icon="outline/key" className="text-danger" data-tippy="Requires MPC Key" size={10} />
                         {/if}
                         <span >
                         {item._accountDisplayName ?? item.accountName}

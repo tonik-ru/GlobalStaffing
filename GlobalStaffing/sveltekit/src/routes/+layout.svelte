@@ -19,8 +19,7 @@
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
-	import { Navigation, navigationInterface } from '$lib/components/Header/services';
-	import { pendingApprovalsInterface } from '$lib/components/Approvals/services';
+	import { pendingApprovalsInterface, pendingApprovalDetailsInterface } from '$lib/components/Approvals/services';
 
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
@@ -39,6 +38,8 @@
 	import MPCRecoveryAdmin from '$lib/components/MPC/MPCRecoveryAdmin.svelte';
 	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
 	import ApprovalRequestNote from '$lib/components/Settings/Security/ApprovalRequestNote.svelte';
+	import PendingApprovalDetails from '$lib/components/Approvals/OtherApprovalDetails.svelte';
+
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 	import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
@@ -223,6 +224,10 @@
 
 	{#if $ApprovalRequestInterface.open}
 		<ApprovalRequestNote />
+	{/if}
+
+	{#if $pendingApprovalDetailsInterface.open}
+		<PendingApprovalDetails />
 	{/if}
 
 	<ActivityDetails />

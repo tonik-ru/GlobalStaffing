@@ -10,6 +10,7 @@
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import { AnnouncementsInterface, ApprovalMethods } from '$lib/components/Header/services';
 	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
+	import { pendingApprovalDetails } from '$lib/components/Approvals/services';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
 	export let core: Approvals;
@@ -40,7 +41,7 @@
 			<div class="d-flex minW0 flex-column jc-c {size === 'lg' ? '' : ''}">
 				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p"
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
 						on:click={() => transactionDetailsInit(Number(approval.transactionID))}
 						on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
 						role="button"
@@ -52,7 +53,13 @@
 						{approval.detail}
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
-					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 text-truncate" data-tip={approval.type}>
+					<span
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						on:click={() => pendingApprovalDetails(approval)}
+						on:keyup={() => pendingApprovalDetails(approval)}
+						role="button"
+						tabindex="0"
+					>
 						{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
 					</span>
 					{#if approval.userNote}

@@ -1555,6 +1555,7 @@
     <Content Include="src\assets\content\images\modules\missingPayees%402x.png" />
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
+    <Content Include="src\lib\components\Approvals\OtherApprovalDetails.svelte" />
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
     <Content Include="src\lib\components\AssetsManagement\AssetsTable.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\ActiveStatus.svelte" />
