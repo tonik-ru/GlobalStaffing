@@ -111,24 +111,29 @@ export class PendingApprovals {
     }
 
     approveBulk = async (e: boolean, imported?:{ imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
-        debugger
         const _approvals = new Approvals();
         const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
         const _pendingApprovalsInterface = get(pendingApprovalsInterface);
         const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
-        this.bulkSigningInProgress = true;
-        await storeUpdate(pendingApprovalsInterface, this, { replace: true });
-        for (const [index, item] of checkedItems.entries()) {
-            _MPCOperationalStepsInterface.prepareStepsTotal = checkedItems.length;
-            _MPCOperationalStepsInterface.activeStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
-            _MPCOperationalStepsInterface.prepareStepsActive++;
-            await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-            await _approvals.approve(e, item.transactionID, item.id, item.action, false, imported?.keyPair ?? undefined);
+        if (e) {
+            _pendingApprovalsInterface.bulkSigningInProgress = true;
+            await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
+            for (const [index, item] of checkedItems.entries()) {
+                _MPCOperationalStepsInterface.mpcBulkSigningSteps = checkedItems.length;
+                _MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
+                _MPCOperationalStepsInterface.mpcBulkSigningActiveStep++;
+                await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+                let r = await _approvals.approve(e, item.transactionID, item.id, item.action, false, imported?.keyPair ?? undefined);
+            }
+            await this.reinit();
+            _pendingApprovalsInterface.bulkSigningInProgress = false;
+            await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
+            await MPCSystemInterfaceReset();
+        } else {
+            for (const [index, item] of checkedItems.entries()) {
+                await _approvals.approve(e, item.transactionID, item.id, item.action);
+            }
         }
-        await this.reinit();
-        this.bulkSigningInProgress = false;
-        await storeUpdate(pendingApprovalsInterface, this, { replace: true });
-        await MPCSystemInterfaceReset();
     }
 
     appendFreshApprovals = async (res: ServerAPI.Transactions.processTransactionSignatureResponse[]) => {

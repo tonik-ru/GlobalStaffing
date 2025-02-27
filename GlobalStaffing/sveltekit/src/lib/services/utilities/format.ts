@@ -120,7 +120,6 @@ export default class Format {
 				let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				if (!amount && ref) {
 					amount = number(ref.value);
-					console.log(amount, ref.value);
 				}
 				if (mask) {
 					if (clear) {

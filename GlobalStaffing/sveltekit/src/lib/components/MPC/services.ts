@@ -24,6 +24,10 @@ export class MPCGenerateSteps { // used for both generating and signing
 	mpcSpecificSteps = 0;
 	mpcSpecificActiveStep = 0;
 	mpcSpecificActiveStepText = "";
+
+	mpcBulkSigningSteps = 0;
+	mpcBulkSigningActiveStep = 0;
+	mpcBulkSigningActiveStepText = "";
 }
 export class MPCGenerate {
 	generating: boolean = false;

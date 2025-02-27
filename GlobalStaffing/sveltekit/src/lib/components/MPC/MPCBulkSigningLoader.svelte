@@ -10,8 +10,8 @@
 	// $MPCOperationalStepsInterface.prepareStepsActive = 1;
 	// $MPCOperationalStepsInterface.activeStepText = 'Signing Transaction 1 of 10';
 
-	$: totalSteps = $MPCOperationalStepsInterface.prepareStepsTotal + $MPCOperationalStepsInterface.mpcSpecificSteps;
-	$: currentStep = $MPCOperationalStepsInterface.prepareStepsActive + $MPCOperationalStepsInterface.mpcSpecificActiveStep;
+	$: totalSteps = $MPCOperationalStepsInterface.mpcBulkSigningSteps;
+	$: currentStep = $MPCOperationalStepsInterface.mpcBulkSigningActiveStep;
 	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
 
 	const handleAbort = async () => {
@@ -19,8 +19,8 @@
 	};
 </script>
 
-<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-e flex-column gap-1 p-r ns floating bg-blur">
-	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-4">
+<div transition:fade={{ duration: 100 }} class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 p-r ns floating" class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress} class:additional={$MPCSystemInterface?.signature?.signingInProgress}>
+	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-5">
 		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 p-r">
 			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 p-a" style="width:100% !important; top:0;">
 				<Progress animated progress={prog} />
@@ -28,7 +28,7 @@
 			<div class="d-flex ai-c jc-c flex-column gap-1">
 				<!-- <CubeLoader /> -->
 				<h6 class="m0 p0 fs90">
-					{$MPCOperationalStepsInterface.activeStepText}
+					{$MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
 				</h6>
 				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
 					{$MPCOperationalStepsInterface.activeStepText}
@@ -44,5 +44,14 @@
 </div>
 
 <style>
-	
+	:global(.mpcgenloader.bulk-signing-loader) {
+		position: fixed !important;
+		z-index: 10;
+	}
+	:global(.mpcgenloader.bulk-signing-loader.additional) {
+		z-index: 11 !important;
+	}
+	:global(.mpcgenloader.bulk-signing-loader.additional:before) {
+		display: none !important;
+	}
 </style>
