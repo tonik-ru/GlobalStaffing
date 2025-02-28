@@ -70,10 +70,10 @@ AS
 		blockNum=@blockNum
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name = 'blockHash')
-	alter table transferEvents ADD blockHash nvarchar(300) null
+	alter table transferEvents ADD blockHash nvarchar(128) null
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name = 'blockHash')
-	alter table transactions ADD blockHash nvarchar(300) null
+	alter table transactions ADD blockHash nvarchar(128) null
 GO
 create or alter proc spSaveTransferEvent
 	@id bigint=-1,
