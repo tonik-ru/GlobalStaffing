@@ -849,6 +849,7 @@ export class Login {
 
 					/* try recover previous session location or requested path location */
 					if (gotoDashboard) {
+
 						console.log('%csrclibcomponentsLoginservices.ts:857 "gotodash"', 'color: #007acc;', 'gotodash');
 						return this.gotoDashboard(_account.cid);
 					}
@@ -913,6 +914,9 @@ export class Login {
 	gotoDashboard = async (cid?: number) => {
 		const ral = storage.getCookie('ral');
 		console.log('%csrclibcomponentsLoginservices.ts:922 ral', 'color: #007acc;', ral);
+
+		await this.resetLoginScreen();
+
 		if (ral) {
 			storage.deleteCookie('ral');
 			const ral_cid = ral.split('-')[0];
