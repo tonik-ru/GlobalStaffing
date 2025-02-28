@@ -1342,39 +1342,156 @@ Public Class restNFT
                     subjects.Add(asset)
 
                     Dim data = req.rows.FirstOrDefault(Function(x) String.Compare(x(colSerial), asset.serialNumber, True) = 0)
+                    Dim err As Boolean = False
+
                     Try
                         asset.address = ParseInput(data, asset.address, colAddress, t.GetProperty("address"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
                         asset.description = ParseInput(data, asset.description, colDescription, t.GetProperty("description"), False)
-                        asset.internalName = ParseInput(data, asset.internalName, colInternal, t.GetProperty("internalName"), False)
-                        asset.ipAddress = ParseInput(data, asset.ipAddress, colIP, t.GetProperty("ipAddress"), False)
-                        asset.macAddress = ParseInput(data, asset.macAddress, colMac, t.GetProperty("macAddress"), False)
-                        asset.psuSerialNumber = ParseInput(data, asset.psuSerialNumber, colPSU, t.GetProperty("psuSerialNumber"), False)
-                        asset.hostingType = ParseInput(data, asset.hostingType, colHostingType, t.GetProperty("hostingType"), True)
-                        asset.sellerWarrantyDate = ParseInput(data, asset.sellerWarrantyDate, colSellerWarrantyDate, t.GetProperty("sellerWarrantyDate"), False)
-                        asset.manufWarrantyDate = ParseInput(data, asset.manufWarrantyDate, colManufWarrantyDate, t.GetProperty("manufWarrantyDate"), False)
-                        asset.errorID = ParseInput(data, asset.errorID, colErrorID, t.GetProperty("errorID"), False)
-                        asset.stageID = ParseInput(data, asset.stageID, colStageID, t.GetProperty("stageID"), False)
-                        asset.unitCost = ParseInput(data, asset.unitCost, colunitCost, t.GetProperty("unitCost"), True)
-                        asset.unitCostFinal = ParseInput(data, asset.unitCostFinal, colunitCostFinal, t.GetProperty("unitCostFinal"), False)
-                        asset.purchaseDate = ParseInput(data, asset.purchaseDate, colpurchaseDate, t.GetProperty("purchaseDate"), False)
-                        asset.purchasePO = ParseInput(data, asset.purchasePO, colpurchasePO, t.GetProperty("purchasePO"), False)
-                        asset.poID = ParseInput(data, asset.poID, colpoID, t.GetProperty("poID"), False)
-                        asset.soID = ParseInput(data, asset.soID, colsoID, t.GetProperty("soID"), False)
-                        asset.shipDate = ParseInput(data, asset.shipDate, colshipDate, t.GetProperty("shipDate"), False)
-                        asset.orderDate = ParseInput(data, asset.orderDate, colOrderDate, t.GetProperty("orderDate"), False)
-                        asset.deliveryDate = ParseInput(data, asset.deliveryDate, colDeliveryDate, t.GetProperty("deliveryDate"), False)
-                        asset.soIDqty = ParseInput(data, asset.soIDqty, colsoIDqty, t.GetProperty("soIDqty"), False)
-                        asset.managementID = ParseInput(data, asset.managementID, colManagementID, t.GetProperty("managementID"), True)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
 
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.internalName = ParseInput(data, asset.internalName, colInternal, t.GetProperty("internalName"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.ipAddress = ParseInput(data, asset.ipAddress, colIP, t.GetProperty("ipAddress"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.macAddress = ParseInput(data, asset.macAddress, colMac, t.GetProperty("macAddress"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.psuSerialNumber = ParseInput(data, asset.psuSerialNumber, colPSU, t.GetProperty("psuSerialNumber"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.hostingType = ParseInput(data, asset.hostingType, colHostingType, t.GetProperty("hostingType"), True)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.sellerWarrantyDate = ParseInput(data, asset.sellerWarrantyDate, colSellerWarrantyDate, t.GetProperty("sellerWarrantyDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.manufWarrantyDate = ParseInput(data, asset.manufWarrantyDate, colManufWarrantyDate, t.GetProperty("manufWarrantyDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.errorID = ParseInput(data, asset.errorID, colErrorID, t.GetProperty("errorID"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.stageID = ParseInput(data, asset.stageID, colStageID, t.GetProperty("stageID"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.unitCost = ParseInput(data, asset.unitCost, colunitCost, t.GetProperty("unitCost"), True)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.unitCostFinal = ParseInput(data, asset.unitCostFinal, colunitCostFinal, t.GetProperty("unitCostFinal"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.purchaseDate = ParseInput(data, asset.purchaseDate, colpurchaseDate, t.GetProperty("purchaseDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.purchasePO = ParseInput(data, asset.purchasePO, colpurchasePO, t.GetProperty("purchasePO"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.poID = ParseInput(data, asset.poID, colpoID, t.GetProperty("poID"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.soID = ParseInput(data, asset.soID, colsoID, t.GetProperty("soID"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.shipDate = ParseInput(data, asset.shipDate, colshipDate, t.GetProperty("shipDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.orderDate = ParseInput(data, asset.orderDate, colOrderDate, t.GetProperty("orderDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.deliveryDate = ParseInput(data, asset.deliveryDate, colDeliveryDate, t.GetProperty("deliveryDate"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.soIDqty = ParseInput(data, asset.soIDqty, colsoIDqty, t.GetProperty("soIDqty"), False)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+                    Try
+                        asset.managementID = ParseInput(data, asset.managementID, colManagementID, t.GetProperty("managementID"), True)
+                    Catch ex As Exception
+                        err = True
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
+
+                    If err = False Then
                         asset.id = row("assetID")
                         asset.status = eStatus.Updated
 
                         asset.lock.status = eStatus.Updated
                         asset.lock.systemLock = True
-                    Catch ex As gsException
+                    Else
                         output.skipped += 1
-                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
-                    End Try
+                    End If
                 End If
             Next
 
@@ -1423,7 +1540,7 @@ Public Class restNFT
                     Return CDec(Source(index))
             End Select
         Catch ex As Exception
-            Throw New gsException($"Data {Source(index)} cannot be converted to {dataType.Name}")
+            Throw New gsException($"{prop.Name} - Data {Source(index)} cannot be converted to {dataType.Name}")
         End Try
     End Function
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
