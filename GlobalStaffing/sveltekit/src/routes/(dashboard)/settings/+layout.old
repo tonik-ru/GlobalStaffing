@@ -76,7 +76,7 @@
 									{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'shield', iconSize: 14 },
 									{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 14 },
 									{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'commenting-o', iconSize: 14 },
-									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 14 },
+									{ title: 'Fees Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 14 },
 									{
 										title: 'Billing Information',
 										route: '/settings/billing',

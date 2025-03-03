@@ -7,7 +7,7 @@ const $permissions = get(permissions);
 export const load = (async () => {
 	return {
 		mobileView: 'modal',
-		title: 'Gas Station',
+		title: 'Fees Center',
 		autoScale:true,
 		wide:false,
 		tabs: [

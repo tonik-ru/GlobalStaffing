@@ -5,8 +5,8 @@
 
 <div class="d-flex flex-column mt-4 gap-2 mb-4">
 	<span class="t-6 mb-1 dt w100"
-		>Gas Station
-		<Tip title="Gas Station" text="Gas Station provides information about blockchains current conditions and transaction fees.">
+		>Fees Center
+		<Tip title="Fees Center" text="Fees Center provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 mb-2 db">Blockchain Gas Prices</span>
 			<p>"Gas" is a cost to initiate a transaction of coins between two wallet addresses.</p>
 			<p>
@@ -18,8 +18,8 @@
 			</p>
 			<p>Our gas price analytic will show you current and daily average gas prices.</p>
 			<br />
-			<span class="h6 mb-2 db">Your Gas Account</span>
-			<p>Prepaid gas account is used to cover gas expenses along with any fees that might occur while initiating transactions.</p>
+			<span class="h6 mb-2 db">Your Fees Account</span>
+			<p>Prepaid fees account is used to cover gas expenses along with any fees that might occur while initiating transactions.</p>
 		</Tip>
 	</span>
 

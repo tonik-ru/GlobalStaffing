@@ -332,10 +332,10 @@ selectAccType	Select Account Type
 Manual Fee Replenishment	Manual Fee Replenishment
 Available Replenish Packages	Available Replenish Packages
 free	free
-Gas Account	Gas Account
+Gas Account	Fees Account
 Fee Account	Fee Account
 Fee Details	Fee Details
-Gas Account Balance	Gas Account Balance
+Gas Account Balance	Fees Account Balance
 Billing Information	Billing Information
 Available	Available
 Transaction History	Transaction History

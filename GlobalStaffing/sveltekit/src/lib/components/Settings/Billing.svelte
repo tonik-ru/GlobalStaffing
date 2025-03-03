@@ -115,7 +115,7 @@
 							<Button text="Fund Primary Account" size="xs" kind="default" className="round mt-3" icon="exchange" onClick={() => handleFundPrimaryAccount(primaryAccount.id)} />
 						</span>
 					{/if}
-					<p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
+					<p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.</p>
 					<Button text="Fund Manually" className="round btn-w1" size="md" onClick={() => coreSettings.openModal('fundManual')} />
 				</div>
 			{/if}
@@ -243,8 +243,8 @@
 					<!-- <span>+$30 free</span> -->
 				</Ticket>
 			</div>
-			<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
-			<p>Gas Account is used to pay for future transactions and doesn't expire</p>
+			<p>Above amount will be deducted from your account right away. It will appear in your Fees Account within few min</p>
+			<p>Fees Account is used to pay for future transactions and doesn't expire</p>
 			{#if amount}
 				<span class="d-flex jc-between">
 					<p>

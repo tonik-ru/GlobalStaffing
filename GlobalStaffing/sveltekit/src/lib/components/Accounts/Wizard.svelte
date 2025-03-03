@@ -331,7 +331,7 @@
 									<Note
 										kind="info"
 										title="DeFi Wallet Requires a Small Fee"
-										text="A small amount of ≤$1.00 will be deduced from your gas account, in order to activate your DeFi wallet and approve smart contract interactions."
+										text="A small amount of ≤$1.00 will be deduced from your fees account, in order to activate your DeFi wallet and approve smart contract interactions."
 									/>
 								{/if}
 							</div>

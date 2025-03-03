@@ -656,7 +656,7 @@ export class Payments {
 							modal.modalKind = 'warning';
 							modal.modalOpen = true;
 							modal.modalTitle = 'Fee Charge Confirmation';
-							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
+							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Fees Account and complete this transaction.`;
 							modal.modalOnSubmit = () => this.confirmFees();
 							modal.modalCloseOnSubmit = true;
 							modal.modalProps = { width: 450, actionText: 'Confirm & Transfer' };
@@ -1615,7 +1615,7 @@ export class Payments {
 				modal.modalKind = 'warning';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Fee Charge Confirmation';
-				modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
+				modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Fees Account and complete this transaction.`;
 				modal.modalOnSubmit = () => this.confirmFees();
 				modal.modalCloseOnSubmit = true;
 				modal.modalProps = { width: 450, actionText: 'Confirm & Transfer' };
