@@ -478,9 +478,9 @@ export class MPCKeyValidation {
 				const finish = await fetch.POSTJSONSILENT('mpcKeyValidationFinishSigning', { TransactionId: 0, SessionUuid: message.SessionUuid, ExtSignature: prepSignature });
 				if (finish.ok) {
 					r = true;
-					if (r && account) {
+					if (r && account?.id) {
 						const _accountInformation = get(accountInformation);
-						const app = await getApp(account.appID);
+						const app = await getApp(account.appID, true);
 						if (app) {
 							const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
 							if (savedApp) {

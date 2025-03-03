@@ -40,8 +40,8 @@ export const getApps = async (forcePull = false) => {
 	return res;
 };
 
-export const getApp = async (appID: number) => {
-	const apps = await getApps();
+export const getApp = async (appID: number, forcePull = false) => {
+	const apps = await getApps(forcePull);
 	const app: AddressBook.app | undefined = apps.find((e: AddressBook.app) => e.id === appID);
 	return app;
 };

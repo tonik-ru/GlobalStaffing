@@ -1948,7 +1948,7 @@ export class Payments {
 	wizardAccounts = async (source?: number) => {
 		// source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
 		const _PaymentsInterface = get(PaymentsInterface);
-		let _accounts: any = get(accountsIncludingSub);
+		let _accounts: iAccountView3[] = get(accountsIncludingSub);
 
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
@@ -1968,8 +1968,7 @@ export class Payments {
 				isPush = true;
 			}
 			if (!isPush) continue;
-			if (a.balanceFiat > 0.01 && a.type !== 6) {
-				// type 6 = debit card for fund card functionality
+			if (a.balanceFiat > 0.01 && a.type !== 6 && a.approveDate && !String(a.approveDate).startsWith('000')) {
 				_PaymentsInterface.objects.fromAccounts.push(a);
 			}
 
@@ -1985,8 +1984,8 @@ export class Payments {
 			if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
 				_PaymentsInterface.objects.transactionSettings.fromAccount = a;
 
-				_PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
-				_PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				_PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
+				_PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : "";
 				_PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
 				_PaymentsInterface.transactionInput.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}

@@ -112,6 +112,8 @@
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
 		on:keyup|preventDefault|stopPropagation={handleCopy}
+		role="button"
+		tabindex="0"
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
 	>
 		<div class="d-flex flex-row jc-c ai-c">
