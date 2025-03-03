@@ -15,6 +15,7 @@
 	import { importKey } from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import { RecurringModals } from '../modals/recurringModals';
 	import { themeData } from '$lib/services/utilities/stores';
+	import { getAccounts } from '$components/Dashboard/services';
 
 	export let open = false;
 
@@ -78,24 +79,22 @@
 		return false;
 	};
 
-	const handleSign = async () => {
-		debugger;
+	const handleSign = async (accountID: number) => {
 		const key = await importKey();
 		if (!key) return await signFailedMessage();
-		const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
-		const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
+		// const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
+		// const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
+		const accounts = await getAccounts();
+		const account = accounts.find((a) => a.id === accountID) ?? undefined;
+		if (!account) return await _recurringModals.hellobar_error({ open: true, type: 'error', title: 'Issue verifying signature, please try again' });
 		const mpcKeyValidation = new MPCKeyValidation();
-		debugger;
-		const message = await mpcKeyValidation.mpcKeyValidationGetMessage($DownloadMPCKeyInterface.account?.account?.address ?? '');
-		debugger;
+		const message = await mpcKeyValidation.mpcKeyValidationGetMessage(account.address ?? '');
 		const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);
-		debugger;
 		if (!start || !message) return await signFailedMessage();
 		if (Array.isArray(start) && !start[0]?.r) {
 			return await signFailedMessage();
 		}
 		const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
-		debugger;
 		if (finish) {
 			await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Signature verified. Your new MPC wallet has been added to your account.' });
 			handleClose();
@@ -235,10 +234,12 @@
 						</FlexChild>
 						<FlexChild mode="footer">
 							<div class="mt-3 d-flex ai-c jc-c flex-column gap-2">
-								{#if activeStep === 1}
-									<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={handleSign} disabled={!doneAccepted} />
-								{:else}
-									<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={handleSign} disabled={!verifyEnabled} />
+								{#if $DownloadMPCKeyInterface.account?.account?.id}
+									{#if activeStep === 1}
+										<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={()=>handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)} disabled={!doneAccepted} />
+									{:else}
+										<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={()=>handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)} disabled={!verifyEnabled} />
+									{/if}
 								{/if}
 							</div>
 						</FlexChild>

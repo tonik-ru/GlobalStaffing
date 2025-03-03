@@ -479,7 +479,6 @@ export class MPCKeyValidation {
 				if (finish.ok) {
 					r = true;
 					if (r && account) {
-						const _accounts = new Accounts();
 						const _accountInformation = get(accountInformation);
 						const app = await getApp(account.appID);
 						if (app) {
