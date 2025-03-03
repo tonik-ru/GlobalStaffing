@@ -62,7 +62,7 @@
 		allowFootSlot = false,
 		allowTopClose = true,
 		actionText: string = '',
-		closeButtonText: string = 'Cancel',
+		closeButtonText: string = 'Close',
 		hideCloseButton: boolean = false,
 		differentiateCloseClick: boolean = false, // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
 		validate: any = '', // ID or Class or parent to validate elements in OR true/false to detect parent automatically

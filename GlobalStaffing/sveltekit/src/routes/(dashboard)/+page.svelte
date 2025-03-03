@@ -49,11 +49,11 @@
 	<AddTransferRule />
 {/if}
 
-<ViewTransferRules />
+
 
 <style>
 	@media (min-width: 992px) {
-		.dash_activity {
+		:global(.dash_activity) {
 			width: 100%;
 			max-width: 400px;
 			min-width: 450px;
@@ -61,7 +61,7 @@
 	}
 	/* MOBILE ONLY */
 	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
-		.dash_accounts {
+		:global(.dash_accounts) {
 			background: var(--bg-body);
 		}
 

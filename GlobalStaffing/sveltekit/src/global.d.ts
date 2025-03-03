@@ -881,6 +881,7 @@ declare global {
 				customer: string;
 				detail: string;
 				id: number;
+				parentID: number;
 				transactionID: number;
 				triggerBy: string;
 				type: string;

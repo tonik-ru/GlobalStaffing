@@ -449,11 +449,13 @@ export class TransferRules {
 		return totalPercentage;
 	};
 
-	viewRule = async (id) => {
+	viewRule = async (id, pullRules = false) => {
+		if (pullRules) {
+			await this.getTransferRules(true);
+		}
 		const _rules = get(TransferRulesInterface).rules;
 		const rule = _rules.find((r) => r.id === id);
 		if (rule) {
-			
 			const _TransferRulesInterface = get(TransferRulesInterface);
 			_TransferRulesInterface.ui.viewRule = true;
 			_TransferRulesInterface.viewRule = rule;

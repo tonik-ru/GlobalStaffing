@@ -176,4 +176,3 @@
 {/if}
 
 <AddTransferRule />
-<ViewTransferRule />

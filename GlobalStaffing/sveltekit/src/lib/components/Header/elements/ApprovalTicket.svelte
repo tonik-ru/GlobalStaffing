@@ -1,3 +1,7 @@
+<script context="module" lang="ts" >
+	
+</script>
+
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
@@ -9,7 +13,6 @@
 	import { eApprovalType } from '$lib/services/misc/types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import { AnnouncementsInterface, ApprovalMethods } from '$lib/components/Header/services';
-	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
 	import { pendingApprovalDetails } from '$lib/components/Approvals/services';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
@@ -54,8 +57,9 @@
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1  c-p text-truncate"
-						
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						on:click={() => pendingApprovalDetails(approval)}
+						on:keyup={() => pendingApprovalDetails(approval)}
 						role="button"
 						tabindex="0"
 					>
@@ -67,7 +71,15 @@
 						</span>
 					{/if}
 				{:else if approval.action === eApprovalType.TransferRule}
-					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate">New Auto-Transfer Rule</span>
+					<span
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						on:click={() => pendingApprovalDetails(approval)}
+						on:keyup={() => pendingApprovalDetails(approval)}
+						role="button"
+						tabindex="0"
+					>
+						New Auto-Transfer Rule
+					</span>
 					{#if approval.userNote}
 						<span class="text-truncate fs80 t-i">
 							{approval.userNote}
@@ -102,6 +114,7 @@
 					<Button
 						text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 						size="sm"
+						kind="primary light"
 						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 						onClick={() => approve(true, approval, approval.action)}
 					/>
@@ -109,7 +122,7 @@
 					<Button
 						text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
 						size="sm"
-						kind="default"
+						kind="default wire"
 						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
 						onClick={() => approve(false, approval, approval.action)}
 					/>

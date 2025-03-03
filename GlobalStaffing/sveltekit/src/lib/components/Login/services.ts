@@ -621,6 +621,7 @@ export class Login {
 
 	device = get(device);
 
+	autoLoginRetry=0;
 	userLogin = async (object?: any) => {
 		// await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -641,8 +642,8 @@ export class Login {
 				this.passObj['userid'] = this.user;
 				this.passObj['pass'] = this.pass;
 			}
-			if (!this.passObj['fingerprint'] && collectFingerprint()) {
-				this.fp = collectFingerprint();
+			if (!this.passObj['fingerprint'] && (await collectFingerprint())) {
+				this.fp = await collectFingerprint();
 				this.passObj['fingerprint'] = this.fp;
 			}
 		} else {
@@ -876,6 +877,7 @@ export class Login {
 					modal.create();
 				}
 			}
+			debugger
 			// BAD CAPTCHA ERROR HANDLER
 			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();
@@ -884,6 +886,11 @@ export class Login {
 				// INVITATION EXPIRATION ERROR HANDLER
 				this.passObj['inviteData'] = undefined;
 				return goto(`/login`);
+			} else if (Array.isArray(err) && err?.[0]?.Value2 == 'browserIdentError' && this.autoLoginRetry === 0) {
+				this.autoLoginRetry++;
+				this.fp = await collectFingerprint();
+				this.passObj['fingerprint'] = this.fp;
+				return await this.userLogin(this.passObj);
 			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
 				// BAD 2FA ERROR HANDLER
 				if (_LoginInterface.state !== eLoginStates.Create2fa) {

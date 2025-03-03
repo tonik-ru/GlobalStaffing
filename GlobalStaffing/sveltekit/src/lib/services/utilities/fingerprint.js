@@ -174,7 +174,7 @@ function client() {
 	return cl;
 }
 
-export function collectFingerprint() {
+export async function collectFingerprint() {
 	//plugin list
 	var x = navigator.plugins.length;
 	var plugins = '';

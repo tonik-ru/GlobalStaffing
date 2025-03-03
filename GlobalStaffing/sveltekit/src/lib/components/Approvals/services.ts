@@ -253,7 +253,7 @@ export const pendingApprovalDetails = async(item: ServerAPI.Transactions.process
     await storeUpdate(pendingApprovalDetailsInterface, _pendingApprovalDetailsInterface, { replace: true });
 
 }
-class PendingApprovalDetails {
+export class PendingApprovalDetails {
     open = false;
     item: ServerAPI.Transactions.processTransactionSignatureResponse | undefined = undefined;
 }
