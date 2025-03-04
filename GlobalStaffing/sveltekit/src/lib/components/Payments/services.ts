@@ -1837,9 +1837,9 @@ export class Payments {
 						_Transactions.dashboardRecentTransactions({ clearCache: true });
 						getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 						// getSessionSettings({ notifications: true });
-						// setTimeout(async () => {
-						// 	await approvals.getApprovals(true);
-						// }, 500);
+						setTimeout(async () => {
+							await approvals.getApprovals(true);
+						}, 50);
 					}
 	
 				} else {
