@@ -552,14 +552,16 @@ Namespace BlockchainAccess.Zil
                 Return New BlockInfo With {
                     .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(CDbl(b.Timestamp.Value)), TimeZoneInfo.Utc, TimeZoneInfo.Local),
                     .BlockHash = b.BlockHash,
-                    .BlockNum = b.Number.Value
+                    .BlockNum = b.Number.Value,
+                    .ParentBlockHashes = {b.ParentHash}.ToList
                 }
             Else
                 Dim blockInfo As Zilliqa.GetBlockInfoResponse = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockInfo(CULng(blockNum)), 3).ConfigureAwait(False)
                 Return New BlockInfo With {
                     .BlockDate = blockInfo.result.header.Timestamp.ToLocalTime(),
                     .BlockHash = blockInfo.result.body.BlockHash,
-                    .BlockNum = blockInfo.result.header.BlockNum
+                    .BlockNum = blockInfo.result.header.BlockNum,
+                    .ParentBlockHashes = {blockInfo.result.header.PrevBlockHash}.ToList
                 }
             End If
         End Function

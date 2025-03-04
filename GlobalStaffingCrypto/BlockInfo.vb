@@ -5,6 +5,7 @@ Public Class BlockInfo
     Public Property Chain As Integer
     Public Property BlockNum As BigInteger
     Public Property BlockHash As String
+    Public Property ParentBlockHashes As List(Of String)
     Public Property BlockDate As Date
 
     Public Property UpdateAction As eBlockInfoUpdate

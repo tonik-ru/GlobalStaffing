@@ -1022,6 +1022,7 @@ Namespace BlockchainAccess.Bitcoin
                     list.AddRange(T.to.Where(Function(z) Not from.Contains(z.address)).Select(Function(x) New TransferEvent With {
                     .Amount = x.value,
                     .BlockDate = T.blockTime.ToLocalTime(),
+                    .BlockHash = T.blockHash,
                     .BlockNumber = T.blockHeight,
 .Coin = _nativeCoin,
                     .From = fromAddress,
@@ -1105,7 +1106,9 @@ Namespace BlockchainAccess.Bitcoin
                 If blk Is Nothing Then Return Nothing
                 ret.BlockDate = SpecifyingDate(blk.BlockTime)
                 ret.BlockHash = blk.GetHash().ToString()
+                ret.ParentBlockHashes = {blk.HashPrevBlock.ToString}.ToList
                 ret.BlockNum = blockNum
+
             Else
                 Dim response = Await Executor.ExecuteWithRetryAsync(Function() client.SendCommandAsync("getblockheader", uint256.Parse(blockHash)), 3).ConfigureAwait(False)
                 ret.BlockNum = CInt(response.Result("height"))

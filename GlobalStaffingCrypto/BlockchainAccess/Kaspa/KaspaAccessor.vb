@@ -541,7 +541,8 @@ Namespace BlockchainAccess.Kaspa
             Dim ret As New BlockInfo With {
                 .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
                 .BlockHash = B.VerboseData.Hash,
-                .BlockNum = B.VerboseData.BlueScore
+                .BlockNum = B.VerboseData.BlueScore,
+                .ParentBlockHashes = B.Header.Parents.SelectMany(Function(x) x.ParentHashes).ToList
             }
             Return ret
         End Function

@@ -81,6 +81,7 @@ Namespace EthDTO
         Public Property txid As String
         Public Property blockHeight As Long
         Public Property blockTime As Date
+        Public Property blockHash As String
         Public Property fee As Decimal
         Public Property size As Decimal
         Public Property value As Decimal

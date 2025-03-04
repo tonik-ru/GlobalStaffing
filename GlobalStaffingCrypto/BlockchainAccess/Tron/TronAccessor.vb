@@ -477,7 +477,8 @@ Namespace BlockchainAccess
             Return New BlockInfo With {
                 .BlockDate = bi.block_header.raw_data.timestamp.ToLocalTime(),
                 .BlockHash = bi.blockID,
-                .BlockNum = bi.block_header.raw_data.number
+                .BlockNum = bi.block_header.raw_data.number,
+                .ParentBlockHashes = {bi.block_header.raw_data.parentHash}.ToList
                 }
         End Function
     End Class

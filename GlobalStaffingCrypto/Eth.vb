@@ -2279,6 +2279,7 @@ Public Class EthBase
         Dim ret = New BlockInfo With {
                 .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(b.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local),
                 .BlockHash = b.BlockHash,
+                .ParentBlockHashes = {b.ParentHash}.ToList,
                 .BlockNum = b.Number.Value
                 }
         Return ret
