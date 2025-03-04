@@ -12,7 +12,7 @@ Imports PactSharp.Types
 
 Namespace BlockchainAccess.Kadena
     Public Class KadenaAccessor
-        Implements IBlockchainAccess, IAddressVariants, IIsContractAddress, IGetWalletTransactions
+        Implements IBlockchainAccess, IAddressVariants, IIsContractAddress, IGetWalletTransactions, IGetBlockInfo
 
         Protected Shared ReadOnly _nativeCoin As New CryptoCoin() With {.CoinCode = "KDA", .Decimals = 12, .Network = "KDA"}
 
@@ -558,6 +558,21 @@ Namespace BlockchainAccess.Kadena
 
         Private Function GetExplorerUrl(walledAddress As String) As String
             Return $"https://explorer.chainweb.com/mainnet/account/{walledAddress}?token=coin"
+        End Function
+
+        Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
+            Dim bi As PactSharp.Types.ChainwebBlockHeader
+            If Not String.IsNullOrEmpty(blockHash) Then
+                bi = Await GlobalStaffingCrypto.Core.Executor.ExecuteWithRetryAsync(Function() _client.GetBlockHeaderAsync(_chain, blockHash), 3).ConfigureAwait(False)
+            Else
+                bi = (Await GlobalStaffingCrypto.Core.Executor.ExecuteWithRetryAsync(Function() _client.GetBlockHeadersAsync(_chain, CInt(blockNum), CInt(blockNum)), 3).ConfigureAwait(False))?.First()
+            End If
+            Return New BlockInfo With {
+                .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(bi.CreationTime).ToLocalTime(),
+                .BlockHash = bi.Hash,
+                .BlockNum = bi.Height,
+                .ParentBlockHashes = {bi.Parent}.ToList
+                }
         End Function
     End Class
 End Namespace
