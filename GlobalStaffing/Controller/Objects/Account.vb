@@ -543,24 +543,27 @@ Public Class Account
             lastTransactionDate = Source.lastTransactionDate
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
-                Dim appR As DataRow
+                Dim appR As DataRow = Nothing
                 Try
                     appR = SessionBasket.Apps.Select("id = " & appID)(0)
                 Catch ex As Exception
-                    Throw New gsException($"App wasn't found int store cache [id:{appID}]")
+                    Me.status = eStatus.Deleted
                 End Try
-                Dim App = New App(appR)
-                Dim rows = appR.GetChildRows("TransferRule")
-                If rows IsNot Nothing Then
-                    transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
-                    isPassThrough = transferRules.Any(Function(x) x.typeID = appTransferRule.eRuleType.AutoForwardDust OrElse x.typeID = appTransferRule.eRuleType.AutoForwardSplit)
-                End If
-                autoReplenish = App.autoReplenish
-                coldStorageID = App.coldStorageID
-                approveDate = App.approveDate
-                coldStorageApproveBy = App.coldStorageApproveBy
-                If App.mpcRecovery IsNot Nothing Then
-                    recoveryAvailable = App.mpcRecovery.available
+
+                If Me.status <> eStatus.Deleted Then
+                    Dim App = New App(appR)
+                    Dim rows = appR.GetChildRows("TransferRule")
+                    If rows IsNot Nothing Then
+                        transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
+                        isPassThrough = transferRules.Any(Function(x) x.typeID = appTransferRule.eRuleType.AutoForwardDust OrElse x.typeID = appTransferRule.eRuleType.AutoForwardSplit)
+                    End If
+                    autoReplenish = App.autoReplenish
+                    coldStorageID = App.coldStorageID
+                    approveDate = App.approveDate
+                    coldStorageApproveBy = App.coldStorageApproveBy
+                    If App.mpcRecovery IsNot Nothing Then
+                        recoveryAvailable = App.mpcRecovery.available
+                    End If
                 End If
             End If
 

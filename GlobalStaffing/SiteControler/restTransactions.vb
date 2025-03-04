@@ -1408,6 +1408,20 @@ Public Class restTransactions
 
                     SessionBasket.GetTransactionApprovals(appFrom.mpcRecovery.admin1ID) = Nothing
                 End If
+            Else
+                Dim user = SessionBasket.CurrentVisitor.User
+                If holdPayment IsNot Nothing Then
+                    SessionBasket.GetTransactionApprovals(user.ID) = Nothing
+
+                    Dim DS = SessionBasket.GetTransactionApprovals(user.ID)
+                    output.neededApprovals.AddRange(DS.Tables(0).Select($"transactionID={output.transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminApprove, user, ActiveCustomer)).ToList)
+                End If
+                If appFrom.coldStorageID <> "" Then
+                    SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
+
+                    DT = SessionBasket.GetTransactionForSign(ActiveCustomer.ID)
+                    output.neededApprovals.AddRange(DT.Select($"transactionID={output.transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.Sign, user, ActiveCustomer)))
+                End If
             End If
 
             'Dim th = New Threading.Thread(New ThreadStart(Sub()

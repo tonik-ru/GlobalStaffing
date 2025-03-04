@@ -21,7 +21,7 @@ Public Class restAccounts
         If req.all Then
             output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, Nothing)).ToList
         ElseIf req.dashboard Then
-            output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).ToList
+            output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).Where(Function(x) x.status <> eStatus.Deleted).ToList
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
