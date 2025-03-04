@@ -25,7 +25,7 @@
 
 	<Lineloader height="50" contentR={25} />
 
-	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
+	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Fees Prices Tracker</span>
 
 	<Lineloader height="100" contentR={5} />
 </div>

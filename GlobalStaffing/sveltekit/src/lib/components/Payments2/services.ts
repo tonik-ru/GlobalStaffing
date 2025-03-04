@@ -59,7 +59,7 @@ class PaymentMethodsObjects {
 			type: 'success'
 		},
 		authOpen: false,
-		transactionConfirmationData: {} as tCreateTransactionResult & typeof PMO_transactionSettings,
+		transactionConfirmationData: {} as iCreateTransactionResult & typeof PMO_transactionSettings,
 		apps: [] as AddressBook.app[],
 		selectedApp: {} as AddressBook.app,
 		withdrawAppID: 0,
@@ -1807,7 +1807,7 @@ export class Payments {
 
 		try {
 			if (response?.ok) {
-				const res = await response.json();
+				const res: iCreateTransactionResult = await response.json();
 				const _ui = _PaymentsInterface.ui;
 	
 				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });

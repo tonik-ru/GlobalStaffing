@@ -11,6 +11,7 @@ import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
 import { eLoginStatus } from './services/misc/types';
+import { page } from '$app/stores';
 
 const storage = new Storage();
 const _data = new Data();
@@ -25,10 +26,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 			await userLogoff({ auto: false, refresh: true, force: true });
 			return undefined;
 		}
-		// const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
-		// 	cache: false,
-		// 	loader:false
-		// });
 		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: false });
 		if (request.ok) {
 			const set = await request.json();
@@ -163,12 +160,15 @@ export const handleInit = async () => {
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
-	function handleVisibilityChange() {
+	async function handleVisibilityChange() {
 		const _latestLoginStatus = get(latestLoginStatus);
+		allowSessionless();
 		if (_latestLoginStatus === 200) {
 			if (document.visibilityState == 'visible') {
-				getSessionSettings();
-
+				let ss = await getSessionSettings();
+				if (ss && ss?.isLoggedIn === false && !allowSessionless()) {
+					await userLogoff({ auto: 'expired', refresh: true, force: true });
+				}
 				startSessionUpdate();
 				clearTimeout(tabTmr);
 			} else {
@@ -178,6 +178,9 @@ export const handleInit = async () => {
 				}
 			}
 		} else {
+			if (!allowSessionless()) {
+				await userLogoff({ auto: 'expired', refresh: true, force: true });
+			}
 			clearInterval(refreshTmr);
 		}
 	}
@@ -195,3 +198,19 @@ export const handleInit = async () => {
 
 	return settings;
 };
+
+
+export const allowSessionless = () => {
+	const _page = get(page);
+	let allow = false;
+	if (_page?.route?.id?.includes("/(login)")) {
+		allow = true;
+	}
+	if (_page?.route?.id?.includes("/(register)")) {
+		allow = true;
+	}
+	if (_page?.route?.id?.includes("/(public)")) {
+		allow = true;
+	}
+	return allow;
+}

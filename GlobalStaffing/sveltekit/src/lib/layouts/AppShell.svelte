@@ -27,6 +27,7 @@
 	$navigationInterface.navigationFull = storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
 	let navWrap: HTMLDivElement;
+	let navigation: HTMLDivElement;
 	let scrollBar: any;
 	$: if ($navigationInterface.navigationFull) {
 		sideWidth = 230;
@@ -105,8 +106,16 @@
 		navWrap.addEventListener('mouseenter', () => {
 			hoverNav = $navigationInterface.navigationFull ? false : true;
 			// clearTimeout(hoverTmr);
-			// hoverTmr = setTimeout(() => {}, 55);
+			// hoverTmr = setTimeout(() => {
+			// 	hoverNav = $navigationInterface.navigationFull ? false : true;
+			// }, 50);
 		});
+		// if (navigation) {
+		// 	navigation.addEventListener('mouseleave', () => {
+		// 		clearTimeout(hoverTmr);
+		// 		// hoverNav = false;
+		// 	});
+		// }
 	}
 	$: if ($navigationInterface.navigationFull) {
 		hoverNav = false;
@@ -162,13 +171,13 @@
 				</div>
 				{#if $device.desktop}
 					<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
-						<Navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
+						<Navigation bind:navigation={navigation} bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
 					</div>
 				{/if}
 			</div>
 			{#if $device.desktop && hoverNav}
 				<div class="d-flex navWrapFloat bg-blur b-r flex-1 position-fixed ss">
-					<Navigation bind:hoverNav floatingMode className="fs95" />
+					<Navigation bind:navigation={navigation} bind:hoverNav floatingMode className="fs95" />
 				</div>
 			{/if}
 		{/if}

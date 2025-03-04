@@ -59,7 +59,7 @@ class PaymentMethodsObjects {
 			type: 'success'
 		},
 		authOpen: false,
-		transactionConfirmationData: {} as tCreateTransactionResult & typeof PMO_transactionSettings,
+		transactionConfirmationData: {} as iCreateTransactionResult & typeof PMO_transactionSettings,
 		apps: [] as AddressBook.app[],
 		selectedApp: {} as AddressBook.app,
 		withdrawAppID: 0,
@@ -1805,7 +1805,7 @@ export class Payments {
 
 		try {
 			if (response?.ok) {
-				const res = await response.json();
+				const res: iCreateTransactionResult = await response.json();
 				const _ui = _PaymentsInterface.ui;
 	
 				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });
@@ -1834,12 +1834,12 @@ export class Payments {
 					if (_PaymentsInterface.ui.accountsNeedsReloading) {
 						const approvals = new Approvals();
 						const _Transactions = new Transactions();
-						await _Transactions.dashboardRecentTransactions({ clearCache: true });
-						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-						await getSessionSettings({ notifications: true });
-						setTimeout(async () => {
-							await approvals.getApprovals(true);
-						}, 500);
+						_Transactions.dashboardRecentTransactions({ clearCache: true });
+						getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+						// getSessionSettings({ notifications: true });
+						// setTimeout(async () => {
+						// 	await approvals.getApprovals(true);
+						// }, 500);
 					}
 	
 				} else {
@@ -1854,8 +1854,6 @@ export class Payments {
 				if (success) {
 					authOpen = false;
 				}
-	
-				// _PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
 	
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
@@ -1967,8 +1965,8 @@ export class Payments {
 				pAccounts.push(a);
 				isPush = true;
 			}
-			if (!isPush) continue;
-			if (a.balanceFiat > 0.01 && a.type !== 6 && a.approveDate && !String(a.approveDate).startsWith('000')) {
+			if (!isPush || !a.approveDate || String(a.approveDate).startsWith('000')) continue;
+			if (a.balanceFiat > 0.01 && a.type !== 6) {
 				_PaymentsInterface.objects.fromAccounts.push(a);
 			}
 

@@ -2090,12 +2090,13 @@ declare global {
 	}
 
 	interface iCreateTransactionResult {
-		auth: iUserAuthenticationResult;
+		authentication: iUserAuthenticationResult;
 		errors: iDataItem[];
 		transactionID: number;
 		profile: iProfileViewFull;
 		sourcewallet: string;
 		blockchain: string;
+		neededApprovals: ServerAPI.Transactions.processTransactionSignatureResponse[];
 	}
 
 	interface iCreateTransactionPayload {

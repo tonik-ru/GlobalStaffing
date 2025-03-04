@@ -3,6 +3,8 @@
 <script lang="ts">
 	import { Modal } from '$lib/services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
+	import Button from '$elements/Button.svelte';
+	import SvgIcon from '$elements/SvgIcon.svelte';
 
 	export let open = false;
 	export let title = 'Error Occurred';
@@ -15,8 +17,13 @@
 	let bigError = false;
 	let securityError = false;
 	let replaceTitleWithText = false;
+	let criticalError = false;
+	$: showDetails = false;
 
 	onMount(() => {
+		if (Array.isArray(data) && data?.[0]?.ID == 'critical') {
+			criticalError = true;
+		}
 		if (data.length && Array.isArray(data) && data.length && data[0] && data[0].ID) {
 			if (data[0].ID == 'info') {
 				// info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
@@ -86,8 +93,9 @@
 		{title}
 		{kind}
 		{text}
-		hideContent={replaceTitleWithText}
+		hideContent={criticalError ? false : replaceTitleWithText}
 		{width}
+		contentClass="pb-0"
 		on:close={() => dispatch('close')}
 		on:clickclose={() => dispatch('clickclose')}
 	>
@@ -106,6 +114,18 @@
 				<span class="db mb-1 text-wrap text-break userselect-all text-center">{error['Value']}</span>
 			{/each}
 		{/if}
+		{#if criticalError}
+			<div class="d-flex flex-row gap-2 w100 ai-c {showDetails ? "jc-between": "jc-c"} mb-1">
+				<Button icon="add-plus" iconSize={10} text="{showDetails ? "Hide": "Show"} Details" kind="default" size="xxs" onClick={() => (showDetails = !showDetails)} />
+				{#if showDetails}
+					<Button icon="clipboard" text="Copy to Clipboard" kind="default" size="xxs" iconSize={10} clipboard={JSON.stringify(data)} />
+				{/if}
+			</div>
+			{#if showDetails}
+				<textarea name="fullErrorLog" id="fullErrorLog" class="w100 form-control" style="max-height: 300px; height:150px; overflow: auto; font-size: 11px;">{JSON.stringify(data, null, 0).trim()}</textarea>
+			{/if}
+		{/if}
+
 	</svelte:component>
 {/if}
 

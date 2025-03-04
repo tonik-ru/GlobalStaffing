@@ -188,7 +188,7 @@
 	{:else if !$device.desktop}
 		<BottomSheet bind:open={showMenu} fullHeight>
 			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-				<span class="t-6 fs110 mb-3 db">Pending Approvals</span>
+				<span class="t-6 fs85 py-1 ">Transactions Approval</span>
 			{/if}
 			<div class="d-flex flex-column gap-2">
 				{#if $AnnouncementsInterface.mpcSignatures.data.length}
@@ -201,6 +201,12 @@
 						<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
 					{/each}
 				{/if}
+				{#if $AnnouncementsInterface.otherApprovals.data.length}
+						<span class="t-6 fs85 ">Other Approvals</span>
+						{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
+							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+						{/each}
+					{/if}
 			</div>
 		</BottomSheet>
 	{/if}

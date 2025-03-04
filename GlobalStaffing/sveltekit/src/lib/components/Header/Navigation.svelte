@@ -18,7 +18,7 @@
 
 	const storage = new Storage();
 	let isMounted = false;
-	let navigation: HTMLDivElement;
+	export let navigation: HTMLDivElement;
 	let navigationInner: HTMLDivElement;
 	let scrollBar;
 	let manuallyToggledGroups = new Set<string>();

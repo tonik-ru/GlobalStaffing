@@ -204,14 +204,6 @@ declare global {
 		directRoute: boolean;
 	};
 
-	type tCreateTransactionResult = {
-		transactionID: number;
-		profile: tProfileViewFull;
-		sourcewallet: string;
-		blockchain: string;
-		authentication: tUserAuthenticationResult;
-		errors: any[];
-	};
 
 	type tPaymentMethodsRecipient = {
 		name: string;

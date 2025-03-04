@@ -192,7 +192,6 @@
 						<Input required label="Wallet Address *" pattern={walletAddrPattern} placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
 					</div>
 				{/if}
-
 				<!-- ONLY IF NEW WALLET -->
 				{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 					<!-- <div class="col-12">

@@ -9,6 +9,7 @@ import { isProduction, sleep } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID, fetchPendingEndpoints } from './stores';
 import { gotoAdvanced } from './urls';
+import * as Sentry from "@sentry/svelte";
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -627,13 +628,23 @@ const sessionErrorsHandler = async (error: any, options?: fetchOptions) => {
 			modal.modalKind = 'error';
 			modal.modalOpen = true;
 			if (options?.errorHandler?.onErrorClose) {
-				modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => '')); //TODO TEST IF THIS WORKS
+				modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => ''));
 			} else {
 				modal.modalOnClose = () => {
 					fetchAPIErrorID.update((n) => '');
 				};
 			}
 			await modal.create();
+
+			// sentry report error
+			try {
+				if (Sentry && isProduction) {
+					Sentry.captureException(new Error(`API request failed: ${JSON.stringify(error)}`));
+				}
+			} catch (error) {
+				console.error('Sentry error:', error);
+			}
+
 		} else {
 			await storeUpdate(fetchAPIErrorID, '', { replace: true });
 		}

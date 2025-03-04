@@ -71,9 +71,8 @@
                                 <Button text="Reject" kind="default wire" size="xs" className="" onClick={()=>core.approveBulk(false)} />
 						</div>
 					{/if}
-                {#if $pendingApprovalsInterface.pendingTransactionApprovals.length > 3}
                     <Search size="sm" items={$pendingApprovalsInterface.pendingTransactionApprovals} on:clear={()=>{items = $pendingApprovalsInterface.pendingTransactionApprovals}} on:filtered={(e)=>{items = e.detail.items}} />
-                {/if}
+                
             </div>
         </div>
 

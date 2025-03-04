@@ -131,10 +131,27 @@
 				navBGSet(selectedValue);
 			}
 		} else {
+			// Always update the direct selectedValue for reference when in multiple mode
 			selectedValue = value;
 			selectedValue2 = value2;
+			
 			if (multiple || valueToArray) {
+				// Call handleValueArray which will maintain the array selection
 				handleValueArray(selectedValue, selectedValue2);
+				
+				// Now update the main selectedValue to match the first item in the array (if any)
+				if (selectedValueArray.length > 0) {
+					if (typeof selectedValueArray[0] === 'object') {
+						selectedValue = selectedValueArray[0][itemValueKey];
+						selectedValue2 = hasValue2 ? selectedValueArray[0][itemValue2Key] : undefined;
+					} else {
+						selectedValue = selectedValueArray[0];
+						selectedValue2 = undefined;
+					}
+				} else {
+					selectedValue = undefined;
+					selectedValue2 = undefined;
+				}
 			}
 		}
 
@@ -149,21 +166,33 @@
 
 	const updateActive = (where) => {
 		for (let item of items || []) {
+			item._active = false; // Reset active state
+			
 			if (selectedValueArray.length > 0) {
+				// Handle selection from array
 				for (let selectedValueArrayItem of selectedValueArray || []) {
-					if (selectedValueArrayItem && selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
-						item._active = true;
-						if (selectedValue2 && selectedValueArrayItem[itemValue2Key] !== item[itemValue2Key]) {
-							item._active = false;
-						}
-						if (item._active) {
-							break;
+					// Handle both primitive values and object values
+					if (typeof selectedValueArrayItem === 'object') {
+						if (selectedValueArrayItem && selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
+							item._active = true;
+							// Additional check for value2 if needed
+							if (hasValue2 && selectedValueArrayItem[itemValue2Key] !== item[itemValue2Key]) {
+								item._active = false;
+							}
+							if (item._active) {
+								break;
+							}
 						}
 					} else {
-						item._active = false;
+						// Handle primitive values (string, number, boolean)
+						if (selectedValueArrayItem === item[itemValueKey]) {
+							item._active = true;
+							break;
+						}
 					}
 				}
 			} else {
+				// Handle direct selection via selectedValue
 				item._active = item[itemValueKey] === selectedValue ? true : false;
 				if (selectedValue2 && item._active) {
 					item._active = item[itemValue2Key] === selectedValue2 ? true : false;
@@ -229,29 +258,36 @@
 	};
 
 	const handleValueArray = (value: number | string | boolean | undefined, value2: number | string | boolean | undefined = undefined, initial: boolean = false) => {
+		const singleValue = hasValue2 ? false : true;
 		let valueExists = false;
 		let value2Exists = false;
-		let index: number = selectedValueArray.indexOf(value);
-		if (!hasValue2 && index > -1) {
-			valueExists = true;
-		} else if (hasValue2 && selectedValueArray.length && selectedValueArray.filter((a: any) => a[itemValueKey] == value).length) {
-			valueExists = true;
-			if (selectedValueArray.filter((a: any) => a[itemValue2Key] == value2).length) {
-				value2Exists = true;
+		
+		if (singleValue) {
+			valueExists = selectedValueArray.includes(value);
+		} else {
+			valueExists = !!selectedValueArray.filter((a: any) => a[itemValueKey] == value).length;
+			if (valueExists) {
+				value2Exists = !!selectedValueArray.filter((a: any) => a[itemValue2Key] == value2).length;
 			}
 		}
-		let singleValue = hasValue2 ? false : true;
-		if (value === undefined) return;
+		
+		// Early return only if we're not in initial mode and value is undefined
+		if (value === undefined && !initial) {
+			return;
+		}
 
+		// For single selection mode with valueToArray, we clear the array first
 		if (!multiple && valueToArray) {
 			selectedValueArray = [];
 		}
 
+		// Enforce maxSelect limit
 		if (selectedValueArray.length >= maxSelect) {
 			selectedValueArray.pop();
 		}
 
-		if (!valueExists || !value2Exists) {
+		// Add to array if value doesn't exist yet
+		if (value !== undefined && (!valueExists || !value2Exists)) {
 			if (singleValue) {
 				selectedValueArray.push(value);
 			} else {
@@ -259,44 +295,123 @@
 			}
 			selectedValueArray = selectedValueArray;
 		}
-		if (valueExists && !initial) {
+		// Toggle off if clicking an already selected item (and not in initial mode)
+		else if (valueExists && !initial) {
 			if (singleValue) {
-				selectedValueArray.splice(index, 1);
+				const index = selectedValueArray.indexOf(value);
+				if (index > -1) {
+					selectedValueArray.splice(index, 1);
+				}
 			} else {
 				if (value2Exists) {
 					let findIndex = selectedValueArray.findIndex((a: any) => a[itemValueKey] == value && a[itemValue2Key] == value2);
-					selectedValueArray.splice(findIndex, 1); // removes previously selected item if the same was clicked (toggle)
+					if (findIndex > -1) {
+						selectedValueArray.splice(findIndex, 1); // removes previously selected item if the same was clicked (toggle)
+					}
 				}
 			}
 			selectedValueArray = selectedValueArray;
 		}
 
-		if (!selectedValueArray.length) {
-			selectedValue = undefined;
-			selectedValue2 = undefined;
-		}
-
+		// Update checked state
 		if (selectedValueArray.length) {
 			checked = true;
 		} else {
 			checked = false;
+			selectedValue = undefined;
+			selectedValue2 = undefined;
+		}
+
+		// Update direct selectedValue in multiple mode to reference the first item
+		if (multiple && selectedValueArray.length > 0) {
+			if (singleValue) {
+				selectedValue = selectedValueArray[0];
+				selectedValue2 = undefined;
+			} else {
+				selectedValue = selectedValueArray[0][itemValueKey];
+				selectedValue2 = selectedValueArray[0][itemValue2Key];
+			}
+		}
+		// For single selection mode, always update selectedValue from the array
+		else if (!multiple && selectedValueArray.length === 1) {
+			if (singleValue) {
+				selectedValue = selectedValueArray[0];
+			} else {
+				selectedValue = selectedValueArray[0][itemValueKey];
+				selectedValue2 = selectedValueArray[0][itemValue2Key];
+			}
 		}
 
 		dispatchSelect();
 	};
 
 	$: if (multiple !== prevMultiple) {
-		if ($$props.selectedValueArray !== undefined) {
-			const r_value = selectedValue;
-			const r_value2 = selectedValue2;
-			const r_arrayValue = selectedValueArray?.[0] ?? undefined;
-
+		// Store the current state before any changes
+		const previousSelectedValue = selectedValue;
+		const previousSelectedValue2 = selectedValue2;
+		const previousSelectedValueArray = [...selectedValueArray];
+		
+		// Determine which items in our current selection are still valid
+		const stillValidItems = items.filter(item => {
+			if (previousSelectedValue !== undefined && item[itemValueKey] === previousSelectedValue) {
+				if (hasValue2) {
+					return previousSelectedValue2 === undefined || item[itemValue2Key] === previousSelectedValue2;
+				}
+				return true;
+			}
+			
+			// Also check in the array if we had array selections
+			if (previousSelectedValueArray.length > 0) {
+				return previousSelectedValueArray.some(selected => {
+					if (typeof selected === 'object') {
+						return selected[itemValueKey] === item[itemValueKey] && 
+							(!hasValue2 || selected[itemValue2Key] === item[itemValue2Key]);
+					} else {
+						return selected === item[itemValueKey];
+					}
+				});
+			}
+			
+			return false;
+		});
+		
+		// If we have valid items, ensure they stay selected through the transition
+		if (stillValidItems.length > 0) {
+			if (multiple) {
+				// Going from single to multiple
+				// Keep the direct selectedValue pointing to the first item
+				selectedValue = stillValidItems[0][itemValueKey];
+				selectedValue2 = hasValue2 ? stillValidItems[0][itemValue2Key] : undefined;
+				
+				// Build the array format
+				selectedValueArray = stillValidItems.map(item => {
+					if (hasValue2) {
+						return { [itemValueKey]: item[itemValueKey], [itemValue2Key]: item[itemValue2Key] };
+					}
+					return item[itemValueKey];
+				});
+			} else {
+				// Going from multiple to single
+				// Keep only the first item
+				selectedValue = stillValidItems[0][itemValueKey];
+				selectedValue2 = hasValue2 ? stillValidItems[0][itemValue2Key] : undefined;
+				
+				// Create a single-item array to match
+				if (hasValue2) {
+					selectedValueArray = [{ [itemValueKey]: selectedValue, [itemValue2Key]: selectedValue2 }];
+				} else {
+					selectedValueArray = [selectedValue];
+				}
+			}
+		} else {
+			// No valid items, clear everything
 			selectedValue = undefined;
 			selectedValue2 = undefined;
 			selectedValueArray = [];
-
-			updateActive('266');
 		}
+		
+		// Ensure the component knows about the updated state
+		updateActive('multiple-toggle');
 		prevMultiple = multiple;
 	}
 
@@ -310,17 +425,52 @@
 			originalDataSelectedValue = $$props.selectedValue;
 			// SELECTED VALUE FROM DATA (CASES LIKE EDIT MODES)
 		}
-
+		
 		if (selectedValue && originalDataSelectedValue && selectedValue !== originalDataSelectedValue) {
 		}
 		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
-				selectedValue = undefined;
-				selectedValue2 = undefined;
-				selectedValueArray = [];
-				initSelect();
+				
+				// Check if current selections still exist in the new items array
+				if (multiple) {
+					// For multiple selection, keep only valid selections that still exist in items
+					const validSelections = selectedValueArray.filter((selected: any) => 
+						items.some((item: any) => 
+							item[itemValueKey] === selected[itemValueKey] && 
+							(!hasValue2 || item[itemValue2Key] === selected[itemValue2Key])
+						)
+					);
+					
+					if (validSelections.length > 0) {
+						selectedValueArray = validSelections;
+					} else {
+						// If no valid selections remain, clear everything
+						selectedValue = undefined;
+						selectedValue2 = undefined;
+						selectedValueArray = [];
+					}
+				} else {
+					// For single selection, check if the current selection still exists
+					const selectionStillValid = items.some((item: any) => 
+						item[itemValueKey] === selectedValue && 
+						(!hasValue2 || item[itemValue2Key] === selectedValue2)
+					);
+					
+					if (!selectionStillValid) {
+						selectedValue = undefined;
+						selectedValue2 = undefined;
+						selectedValueArray = [];
+					}
+				}
+				
+				// Only run initSelect if nothing is selected
+				if (!selectedValue && selectedValueArray.length === 0) {
+					initSelect();
+				} else {
+					updateActive('modified');
+				}
 			} else if (preselectItem && selectedValue == undefined) {
 				initSelect();
 			}
@@ -329,9 +479,22 @@
 		if (!userInteraction && itemsWPreselectData.length) {
 			if (items.length > 0 && currentItems.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
-				selectedValue = undefined;
-				selectedValue2 = undefined;
-				selectedValueArray = [];
+				
+				// Check if preselected items still exist in new items array
+				const validPreselectedItems = itemsWPreselectData.filter((preselected: any) => 
+					items.some((item: any) => 
+						item[itemValueKey] === preselected[itemValueKey] && 
+						(!hasValue2 || item[itemValue2Key] === preselected[itemValue2Key])
+					)
+				);
+				
+				if (validPreselectedItems.length === 0) {
+					// If no valid preselected items remain, clear everything
+					selectedValue = undefined;
+					selectedValue2 = undefined;
+					selectedValueArray = [];
+				}
+				
 				initSelect();
 			}
 		}
@@ -341,10 +504,9 @@
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 
-		if (itemsChanged && (multiple || valueToArray)) {
+		if (itemsChanged && (multiple || valueToArray) && !selectedValueArray.length) {
 			selectedValue = undefined;
 			selectedValue2 = undefined;
-			selectedValueArray = [];
 			handleValueArray(selectedValue, selectedValue2);
 		}
 
@@ -545,8 +707,21 @@
 		}, 150);
 	});
 
-	// onDestroy(async () => {
-	// 	updateActive('484');
+	// onDestroy(() => {
+	// 	// Properly clean up all selections and state
+	// 	selectedValue = undefined;
+	// 	selectedValue2 = undefined;
+	// 	selectedValueArray = [];
+	// 	checked = false;
+		
+	// 	// Make sure the active state of items is cleared
+	// 	if (items && items.length) {
+	// 		for (let item of items) {
+	// 			if (item._active) {
+	// 				item._active = false;
+	// 			}
+	// 		}
+	// 	}
 	// });
 
 	const animate = (node: any = '', args: any) => (args.animateCondition ? fly(node, args) : fly(node, { duration: 0 }));

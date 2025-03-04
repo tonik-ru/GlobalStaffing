@@ -316,9 +316,17 @@
 
 	// Selection handling
 	const handleCheckboxClickAll = () => {
-		const areAllChecked = items.every((item) => item[checkedKey]);
+		// Count how many items are currently checked
+		const checkedCount = items.filter((item) => item[checkedKey]).length;
+		
+		// If all items are already checked, uncheck all
+		// Otherwise, check all items (even if some were already checked)
+		const allChecked = checkedCount === items.length;
+		const newCheckedState = !allChecked;
+		
+		// Apply the new state to all items
 		items.forEach((item) => {
-			item[checkedKey] = !areAllChecked;
+			item[checkedKey] = newCheckedState;
 		});
 		items = [...items];
 		itemsOrder = items.map(item => item[itemsOrderKey]);
@@ -340,6 +348,11 @@
 			// checkedRows = items.filter(item => item[checkedKey]);
 			itemsOrder = items.map(item => item[itemsOrderKey]);
 			// dispatch('selectionChange', { selectedItems: checkedRows });
+		} else {
+			// When not using shift selection, just update this item
+			items[index][checkedKey] = checked;
+			items = [...items]; // Force reactivity
+			itemsOrder = items.map(item => item[itemsOrderKey]);
 		}
 		lastClickedCheckbox = index;
 	};
@@ -740,7 +753,11 @@
 				<div class="pinned-columns">
 					{#if showCheckboxes}
 						<div class="grid-tick ns d-flex align-items-center justify-content-center">
-							<Checkbox size="sm" on:change={() => handleCheckboxClickAll()} />
+							<Checkbox 
+								size="sm" 
+								checked={items.length > 0 && items.every(item => item[checkedKey])}
+								on:change={() => handleCheckboxClickAll()} 
+							/>
 						</div>
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
