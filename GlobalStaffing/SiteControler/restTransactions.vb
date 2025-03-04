@@ -1414,13 +1414,13 @@ Public Class restTransactions
                     SessionBasket.GetTransactionApprovals(user.ID) = Nothing
 
                     Dim DS = SessionBasket.GetTransactionApprovals(user.ID)
-                    output.neededApprovals.AddRange(DS.Tables(0).Select($"transactionID={output.transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminApprove, user, ActiveCustomer)).ToList)
+                    output.neededApprovals.AddRange(DS.Tables(0).Select($"transactionID={transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminApprove, user, ActiveCustomer)).ToList)
                 End If
                 If appFrom.coldStorageID <> "" Then
                     SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
 
                     DT = SessionBasket.GetTransactionForSign(ActiveCustomer.ID)
-                    output.neededApprovals.AddRange(DT.Select($"transactionID={output.transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.Sign, user, ActiveCustomer)))
+                    output.neededApprovals.AddRange(DT.Select($"transactionID={transactionID}").Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.Sign, user, ActiveCustomer)))
                 End If
             End If
 
