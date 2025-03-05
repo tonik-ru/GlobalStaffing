@@ -11457,38 +11457,38 @@ as
 			,a.recreateInterval
 			,a.recreateCheckDate 
 			,a.[name]
-			,[exchangeID]
-			,[apiKey]
+			,a.[exchangeID]
+			,a.[apiKey]
 			,a.[secretKeyID]
-			,[signerKeyID]
-			,[bankID]
-			,'bankName' = case when bankName is null and exchangeID is null then 'USDC' else [bankName] end
+			,a.[signerKeyID]
+			,a.[bankID]
+			,'bankName' = case when a.bankName is null and a.exchangeID is null then 'USDC' else a.[bankName] end
 			,a.network
 			,a.[plaidID]
-			,cardExternalID 
-			,wyreUserID 
-			,[proxyID]
-			,[createDate]
+			,a.cardExternalID 
+			,a.wyreUserID 
+			,a.[proxyID]
+			,a.[createDate]
 			,a.[deleteDate]
 			,a.[updateDate]
 			,a.[updateBy]
-			,[locked]
-			,[lockedType]
-			,autoReplinish 
-			,autoReplinishMinTrigger
-			,autoReplinishAmount
-			,archiveDate 
+			,a.[locked]
+			,a.[lockedType]
+			,a.autoReplinish 
+			,a.autoReplinishMinTrigger
+			,a.autoReplinishAmount
+			,a.archiveDate 
 		
-			,investTypeID
-			,investAccountID
-			,investAccessKey
-			,investSecretKeyID
-			,investUsername
-			,investPassword
+			,a.investTypeID
+			,a.investAccountID
+			,a.investAccessKey
+			,a.investSecretKeyID
+			,a.investUsername
+			,a.investPassword
 
-			,multisig
-			,useIntermediate
-			,clearGas
+			,a.multisig
+			,a.useIntermediate
+			,a.clearGas
 			,a.tag
 			,a.bbWallet
 			,a.bbSecretKeyID
@@ -11503,10 +11503,12 @@ as
 			,a.coldStorageApproveBy
 			,a.approveDate 
 			,a.gasReplenishAppGroupID 
+			,'gasReplenishAppID' = gas.id
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
 			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
 			left join etherToken t2 on a.bankName = t2.coinCode and a.network=t2.network
+			left join vCustomerApp gas on a.gasReplenishAppGroupID = gas.groupID  
 		where a.deleteDate is null
 		and ((@runBatch = 1 and acc.appGroupID is not null) or (@runBatch = 0 and a.customerID = @customerID))
 		and a.archiveDate is null
