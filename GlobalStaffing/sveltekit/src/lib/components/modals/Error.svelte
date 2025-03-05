@@ -21,7 +21,7 @@
 	$: showDetails = false;
 
 	onMount(() => {
-		if (Array.isArray(data) && data?.[0]?.ID == 'critical') {
+		if (Array.isArray(data) && data?.[0]?.ID == 'critical' || Array.isArray(data) && data?.[0]?.ID == 'abort') {
 			criticalError = true;
 		}
 		if (data.length && Array.isArray(data) && data.length && data[0] && data[0].ID) {
