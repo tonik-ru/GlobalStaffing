@@ -1540,6 +1540,8 @@ Public Class siteUsers
         If country <> "" Then params.Add(New SqlParameter("@country", country))
         If phone <> "" Then params.Add(New SqlParameter("@phone", phone))
 
+        params.Add(New SqlParameter("@allowGasReplenish", 1))
+
         If mining Then
             params.Add(New SqlParameter("@allowSystemExchange", 1))
 

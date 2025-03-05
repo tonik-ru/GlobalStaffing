@@ -492,6 +492,7 @@ Public Class Account
         Public Property endAmountCoin1month As Decimal
         Public Property lastTransactionDate As DateTime
         Public Property approveDate As DateTime
+        Public Property gasReplenishAppID As Integer
 
         Public Property subAccounts As New List(Of AccountView3)
 
@@ -564,6 +565,8 @@ Public Class Account
                     If App.mpcRecovery IsNot Nothing Then
                         recoveryAvailable = App.mpcRecovery.available
                     End If
+
+                    gasReplenishAppID = App.gasReplenishAppID
                 End If
             End If
 

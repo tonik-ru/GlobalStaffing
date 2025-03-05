@@ -475,6 +475,13 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetGasBalance(<FromBody> req As GetGasBalanceInput) As HttpResponseMessage
+        Return restAccounts.GetGasBalance(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function requestSpritzUserKey(<FromBody> req As RequestSpritzUserKeyInput) As HttpResponseMessage
         Return restAccounts.RequestSpritzUserKey(Request, req)
     End Function

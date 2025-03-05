@@ -85,7 +85,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "getaccounts", "getappbalancetimeline", "gettotalbalancetimeline", "refreshspritzuser", "requestspritzuserkey", "gettransferrule"
+                    Case "getaccounts", "getappbalancetimeline", "gettotalbalancetimeline", "refreshspritzuser", "requestspritzuserkey", "gettransferrule", "getgasbalance"
                         'accounts new - open permission
                         Return True
                     Case "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp",

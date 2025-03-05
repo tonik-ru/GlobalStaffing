@@ -35,6 +35,8 @@ Public Class App
     Public Property secretKeyExposedDate As DateTime
     Public Property coldStorageID As String
     Public Property coldStorageApproveBy As Integer
+    Public Property gasReplenishAppGroupID As Integer
+    Public Property gasReplenishAppID As Integer
 
     Public Property type As eAppType
     Public Property withdrawAvailable As Boolean
@@ -83,6 +85,8 @@ Public Class App
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         coldStorageID = R("coldStorageID").ToString
         coldStorageApproveBy = Common.ConvertInteger(R("coldStorageApproveBy"))
+        gasReplenishAppGroupID = Common.ConvertInteger(R("gasReplenishAppGroupID"))
+        gasReplenishAppID = Common.ConvertInteger(R("gasReplenishAppID"))
         provider = Common.ConvertInteger(R("providerId"))
         approveDate = Common.ConvertDate(R("approveDate"))
 

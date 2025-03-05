@@ -1,6 +1,12 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='allowGasReplenish')
+begin
+	ALTER TABLE dbo.customer ADD allowGasReplenish bit NULL
+	ALTER TABLE dbo.customer ADD CONSTRAINT DF_customer_allowGasReplenish DEFAULT 1 FOR allowGasReplenish
+end
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='grossFee')
 	alter table customernft add grossFee decimal(5,2) null, grossWallet nvarchar(50) null
 GO
@@ -21,6 +27,9 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('custome
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='coldStorageApproveBy')
 	ALTER TABLE dbo.customerApp ADD coldStorageApproveBy int NULL
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='gasReplenishAppGroupID')
+	alter table customerapp add gasReplenishAppGroupID int null
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='approveDate')
 	ALTER TABLE dbo.customerTransferRule ADD approveDate datetime NULL
@@ -1576,13 +1585,14 @@ BEGIN
 END
 GO
 
+
 ALTER VIEW [dbo].[vCustomerApp]
-WITH SCHEMABINDING 
+  WITH SCHEMABINDING
 AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.coldStorageApproveBy, a.approveDate
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.coldStorageApproveBy, a.approveDate, a.gasReplenishAppGroupID
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -3276,6 +3286,8 @@ select
 	,app.isCredit
 	,app.providerId
 	,app.coldStorageApproveBy
+	,app.gasReplenishAppGroupID
+	,'gasReplenishAppID' = gas.id 
 	,'coinAmount1day' = b1.amountCoin 
 	,'fiatAmount1day' = b1.amountFiat 
 	,'startAmountFiat1day' = b1.startAmountFiat 
@@ -3292,6 +3304,7 @@ select
 from customerAccount w 
 	inner join @accountIDs ids on w.id = ids.accID 
 	inner join vCustomerApp app on app.groupID = w.appGroupID 
+	left join vCustomerApp gas on app.gasReplenishAppGroupID = gas.groupID  
 	left join @balances as b1 on b1.accountID = w.id and b1.balanceType = 1
 	left join @balances as b30 on b30.accountID = w.id and b30.balanceType = 2
 	left join proxyZoneitem zi on app.proxyID = zi.id 
@@ -3933,6 +3946,8 @@ SET NOCOUNT ON;
 		,app.coldStorageData
 		,app.coldStorageApproveBy
 		,app.approveDate 
+		,app.gasReplenishAppGroupID 
+		,'gasReplenishAppID' = gas.id 
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
 		,'startAmountFiat1day' = 0 
@@ -3951,7 +3966,8 @@ SET NOCOUNT ON;
 		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )
 		inner join @apps apps on apps.groupID = w.appGroupID 
 		inner join vCustomerApp app on apps.appID = app.id 
-		left join etherToken t on app.bankName = t.coinCode and app.network=t.network and isnull(bbWallet,'') != ''
+		left join vCustomerApp gas on app.gasReplenishAppGroupID = gas.groupID  
+		left join etherToken t on app.bankName = t.coinCode and app.network=t.network and isnull(app.bbWallet,'') != ''
 	where w.deleteDate is null
 	and app.deleteDate is null
 
@@ -7982,7 +7998,8 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @createLinkNftID int = null,
 @providerData NVARCHAR(512) = NULL,
 @providerId INT = NULL,
-@approveRuleId int = null
+@approveRuleId int = null,
+@gasReplenishAppGroupID int = null
 as
 
 DECLARE @reserveId INT
@@ -8073,7 +8090,8 @@ begin
 		coldStorageApproveBy,
 		providerId,
 		providerData,
-		approveDate
+		approveDate,
+		gasReplenishAppGroupID
 )
 	select
 		@customerID,
@@ -8118,7 +8136,8 @@ begin
 		@coldStorageApproveBy,
 		@providerId,
 		@providerData,
-		case when @approveRuleId is null then getdate() else null end
+		case when @approveRuleId is null then getdate() else null end,
+		@gasReplenishAppGroupID
 
 	select @id = SCOPE_IDENTITY()
 
@@ -8216,6 +8235,7 @@ begin
 		providerId = isnull(@providerId,providerId),
 		providerData = isnull(@providerData,providerData),  
 		coldStorageApproveBy = isnull(@coldStorageApproveBy,coldStorageApproveBy),
+		gasReplenishAppGroupID = isnull(@gasReplenishAppGroupID,gasReplenishAppGroupID),
 		updateDate = getdate(),
 		updateBy = @updateBy
 	where id = @id
@@ -8947,6 +8967,7 @@ ALTER proc [dbo].[spSaveCustomer]
 @bbWallet NVARCHAR(50) = NULL,
 @bbSecretKeyID NVARCHAR(512) = NULL,
 @allowSystemExchange bit = null,
+@allowGasReplenish bit = null,
 
 @miningHostingWallet nvarchar(50) = null, --new mining facility
 @miningHostingPrivateKeyID nvarchar(500) = null
@@ -8989,7 +9010,7 @@ begin
 				,feeAnonymous,feeAnonymousMin,feeAnonymousMax,feeAnonymousType,feeCard,feeCardType
 				,feeWithdrawCB,feeWithdrawCBType,feeWithdrawCBMin,feeWithdrawCBMax,feeWithdrawSWusdc,feeWithdrawSWusdcType,feeWithdrawSWusdcMin,feeWithdrawSWusdcMax
 				,feeWithdrawSWoth,feeWithdrawSWothType,feeWithdrawSWothMin,feeWithdrawSWothMax,feeExchangeSpread
-				,maxEthGasPrice,[language],allowSystemExchange
+				,maxEthGasPrice,[language],allowSystemExchange,allowGasReplenish
 				,company,address1,address2,city,state,zip,country,phone,merchantApiKey,merchantApiSecret
 )
 	select @name,
@@ -9040,7 +9061,8 @@ begin
 		@feeExchangeSpread,
 		@maxEthGasPrice,
 		@language,
-		@allowSystemExchange
+		@allowSystemExchange,
+		@allowGasReplenish
 		,@company,@address1,@address2,@city,@state,@zip,@country,@phone,@merchantApiKey,@merchantApiSecret
 
 	select @id = SCOPE_IDENTITY()
@@ -9319,6 +9341,7 @@ begin
 		  ,maxEthGasPrice = isnull(@maxEthGasPrice,maxEthGasPrice)
 		  ,[language] = isnull(@language,[language])
 		  ,allowSystemExchange = isnull(@allowSystemExchange,allowSystemExchange)
+		  ,allowGasReplenish = isnull(@allowGasReplenish,allowGasReplenish)
 		  ,merchantApiKey =isnull(@MerchantApiKey,MerchantApiKey)
 		  ,merchantApiSecret = isnull(@merchantApiSecret,merchantApiSecret)
 	 WHERE id = @id
@@ -11479,6 +11502,7 @@ as
 			,a.coldStorageData
 			,a.coldStorageApproveBy
 			,a.approveDate 
+			,a.gasReplenishAppGroupID 
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
 			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''

@@ -778,6 +778,7 @@ Public Class restAccounts
             If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
             params.Add(New SqlParameter("@providerId", app.provider))
             params.Add(New SqlParameter("@coldStorageID", app.coldStorageID))
+            params.Add(New SqlParameter("@gasReplenishAppGroupID", app.gasReplenishAppGroupID))
             If app.coldStorageApproveBy > 0 Then params.Add(New SqlParameter("@coldStorageApproveBy", app.coldStorageApproveBy))
             If app.coldStorageID <> "" AndAlso app.mpcRecovery IsNot Nothing Then
                 If app.mpcRecovery.available = True Then
@@ -1437,6 +1438,10 @@ Public Class restAccounts
         Return OK(request, New SaveAppResult With {.app = app})
     End Function
 
+    Public Shared Function GetGasBalance(request As HttpRequestMessage, req As GetGasBalanceInput) As HttpResponseMessage
+        '   GetGasBalanceResult
+    End Function
+
     Friend Shared Function CheckAppAllowance(appRow As DataRow) As Boolean
         If SessionBasket.IsLocalAccess Then
             Return True
@@ -1519,4 +1524,6 @@ Public Class restAccounts
 
         Return True
     End Function
+
+
 End Class
