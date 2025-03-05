@@ -828,7 +828,7 @@ export class Approvals {
 	getRulesData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getApprovalRules', {}, { cache: true, cacheMaxAgeSeconds: 20 });
+		const response = await fetch.POSTJSON('getApprovalRules', {}, { cache: true, cacheMaxAgeSeconds: 3 });
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
@@ -913,8 +913,8 @@ export class Approvals {
 			_SettingsInterface.states.approvalEdit = false;
 			// refreshRules();
 			await storeUpdate(SettingsInterface, _SettingsInterface);
-			recurringModals.hellobar_success({open:true, type:'success', title:'Approval Rule Saved'});
-			this.getRulesData();
+			await recurringModals.hellobar_success({open:true, type:'success', title:'Approval Rule Saved'});
+			await this.getRulesData();
 		}
 	};
 }
