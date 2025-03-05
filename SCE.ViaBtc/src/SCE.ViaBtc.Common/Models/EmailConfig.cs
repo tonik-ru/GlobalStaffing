@@ -12,5 +12,6 @@ namespace SCE.ViaBtc.Common.Models
 
         public EncryptionType EncryptionType { get; set; }
         public ServerType ServerType { get; set; }
+        public string OAuthToken { get; set; }
     }
 }

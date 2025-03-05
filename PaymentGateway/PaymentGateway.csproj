@@ -167,6 +167,8 @@
     <Compile Include="Models\BBA\Payments\GetChargeStatusResponse.cs" />
     <Compile Include="Models\BBA\User\AddNFTAssetsRequest.cs" />
     <Compile Include="Models\BBA\User\AddNFTAssetsResponse.cs" />
+    <Compile Include="Models\BBA\User\AddNFTCoinsRequest.cs" />
+    <Compile Include="Models\BBA\User\AddNFTCoinsResponse.cs" />
     <Compile Include="Models\BBA\User\CreateNewCustomerRequest.cs" />
     <Compile Include="Models\BBA\User\CreateNewCustomerResponse.cs" />
     <Compile Include="Models\BBA\User\GetCustomersByEmailRequest.cs" />

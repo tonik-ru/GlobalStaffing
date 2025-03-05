@@ -278,7 +278,7 @@ Namespace Controller.Auth
                             Return True
                         End If
                     Case "savenftasset", "savenftassettag", "savenftassettagorder", "savenftassetbulk", "getnftclients", "savenftclient", "mintnft", "savenftlocations",
-                         "addnftassets", "savenftlocation", "exportnftassets"
+                         "addnftassets", "savenftlocation", "exportnftassets", "addnftcoins"
                         If p.IsInRole("AllowNftAssetsEdit") Then
                             Return True
                         End If

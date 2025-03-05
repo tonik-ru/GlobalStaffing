@@ -4,6 +4,7 @@
     {
         //SMTP,
         IMAP,
-        POP
+        POP,
+        OAUTH2IMAP
     }
 }

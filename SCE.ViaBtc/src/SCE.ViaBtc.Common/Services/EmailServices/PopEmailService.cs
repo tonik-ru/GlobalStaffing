@@ -12,7 +12,7 @@ using ActiveUp.Net.Security;
 
 namespace SCE.ViaBtc.Common.Services.EmailServices
 {
-    public class PopEmailService : BaseEmailService, IEmailService
+    public class PopEmailService : BaseEmailActiveUpService, IEmailService
     {
         private Pop3Client _client;
 
@@ -46,6 +46,8 @@ namespace SCE.ViaBtc.Common.Services.EmailServices
         public void Disconnect()
         {
             _client?.Disconnect();
+            _client?.Dispose();
+            _client = null;
         }
 
         public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, IEnumerable<string> emailsFrom, string subject, string codeRegex, CancellationToken cancellationTokenSource)

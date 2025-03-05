@@ -177,6 +177,14 @@ namespace SCE.ViaBtc.Common.Services
             return res;
         }
 
+        private static readonly HashSet<string> _webCoins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "zilliqa-etc",
+            "luckycoin",
+            "pepecoin",
+            "junkcoin",
+        };
+
         private void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, ApiClient f2pool, MiningUserInfo miningUserInfo)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
@@ -201,7 +209,7 @@ namespace SCE.ViaBtc.Common.Services
                     _logger?.LogTrace($"{logPrefix} {a.Coin} already has the required address => {curCoinValue.address}");
                 else
                 {
-                    if (currency == "zilliqa-etc")
+                    if (_webCoins.Contains(currency))
                         SetWalletViaWeb(user, miningUserInfo.mining_user_name, currency, a.Address, coin);
                     else
                         walletsEditAddress.Add(new Wallet { address = a.Address, currency = currency });

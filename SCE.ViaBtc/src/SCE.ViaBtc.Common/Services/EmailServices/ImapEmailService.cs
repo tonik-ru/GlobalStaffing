@@ -16,7 +16,7 @@ using SCE.ViaBtc.Common.Models;
 
 namespace SCE.ViaBtc.Common.Services.EmailServices
 {
-    public class ImapEmailService : BaseEmailService, IEmailService
+    public class ImapEmailService : BaseEmailActiveUpService, IEmailService
     {
         private Imap4Client _imapClient;
         private const string inboxFolder = "INBOX";
@@ -61,6 +61,8 @@ namespace SCE.ViaBtc.Common.Services.EmailServices
         public void Disconnect()
         {
             _imapClient?.Disconnect();
+            _imapClient?.Dispose();
+            _imapClient = null;
         }
 
         public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, IEnumerable<string> emailsFrom, string subject, string codeRegex, System.Threading.CancellationToken cancellationTokenSource)
@@ -106,7 +108,7 @@ namespace SCE.ViaBtc.Common.Services.EmailServices
             return null;
         }
 
-        private Imap4Client GetImapClient(EmailConfig srv)
+        protected virtual Imap4Client GetImapClient(EmailConfig srv)
         {
             var imapClient = new ActiveUp.Net.Mail.Imap4Client();
             if (srv.EncryptionType == Enums.EncryptionType.SSL || srv.EncryptionType == Enums.EncryptionType.TLS)

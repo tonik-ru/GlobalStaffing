@@ -47,6 +47,9 @@ namespace F2Pool
                 { "ZIL", new CoinData { Name = "zilliqa-etc-zil" } },
                 { "ETC", new CoinData { Name = "zilliqa-etc" } },
                 { "KAS", new CoinData { Name = "kaspa" } },
+                { "LKY", new CoinData { Name = "luckycoin" } },
+                { "PEP", new CoinData { Name = "pepecoin" } },
+                { "JKC", new CoinData { Name = "junkcoin" } },
             };
         }
 

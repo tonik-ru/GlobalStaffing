@@ -6,6 +6,7 @@ Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports OfficeOpenXml.LoadFunctions
 Imports Twilio.Rest.Preview.TrustedComms.Business
@@ -320,6 +321,101 @@ Public Class restNFT
         Return output
     End Function
 
+    Private Shared Function GetReserveCustomerFromCustomerApp(CN As SqlConnection, id As Integer) As Integer
+        Dim pl1 = ParametersList.Create("id", id)
+        Dim dt = DB.ExecuteDTAsyncV2(CN, "select top 1 CustomerID from customerApp where id=@id;", pl1).ConfigureAwait(False).GetAwaiter().GetResult()
+        Return Common.ConvertInteger(dt.Rows(0)("CustomerID"))
+    End Function
+
+    Public Shared Function AddNFTCoins(req As AddNFTCoinsInput) As AddNFTCoinsResult
+        Try
+            If req?.coins Is Nothing OrElse req.coins.Count = 0 Then
+                Throw New gsException("Coins list is required")
+            End If
+
+            If req.nfts Is Nothing OrElse req.nfts.Count = 0 Then
+                Throw New gsException("NFT IDs are required")
+            End If
+
+            Dim output As New AddNFTCoinsResult With {.nfts = New List(Of AddNftCoinsItem)}
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+
+            Dim params As New List(Of SqlParameter)
+
+            For Each id In req.nfts
+                Dim totalCoins As New List(Of MiningCoin)
+                Dim addedCoins As New List(Of MiningCoin)
+
+                Dim nftCoinsItem = New AddNftCoinsItem With {.nftId = id, .coins = New List(Of MiningCoin)}
+                output.nfts.Add(nftCoinsItem)
+                params.Clear()
+                params.Add(New SqlParameter("@id", id))
+                Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+                dsNFT.Tables(0).TableName = "nft"
+                dsNFT.Tables(1).TableName = "deposits"
+                dsNFT.Tables(2).TableName = "details"
+                dsNFT.Tables(3).TableName = "customer"
+
+                'Dim CreatorCustomerID = dsNFT.Tables("nft")(0)("vendorCustomerID") ' need to test
+                Dim ReserveCustomerID = GetReserveCustomerFromCustomerApp(CN, Common.ConvertInteger(dsNFT.Tables("deposits")(0)("depositAppID")))
+
+                Dim ids = dsNFT.Tables("customer").Rows.Cast(Of DataRow).Select(Function(x) x("customerID").ToString).Distinct.ToArray
+                Dim names As String() = dsNFT.Tables("customer").Rows.Cast(Of DataRow).Select(Function(x) x("name").ToString).Distinct.ToArray
+
+                For Each rCustomer In dsNFT.Tables("customer").Rows
+                    Dim customerID = rCustomer("customerID") ' 346
+                    Dim cust = cs.GetById(customerID).GetAwaiter().GetResult()
+                    Dim reserveProvider = ReservePoolMgr.GetReserveProvider(cust)
+                    Dim nftStorageApp = SessionBasket.Apps(customerID).Select("id = " & rCustomer("appID"))(0)
+
+                    Dim list = dsNFT.Tables("deposits").Select.Select(Function(x) New MiningCoin() With {.coinCode = x("bankName").ToString, .depositAddress = x("bankID").ToString, .depositAppId = x("depositAppID")}).ToList
+                    totalCoins.AddRange(list)
+                    For Each coin In req.coins
+                        Dim existCoin = list.FirstOrDefault(Function(x) coin.coinCode.Equals(x.coinCode, StringComparison.OrdinalIgnoreCase))
+                        If existCoin IsNot Nothing Then
+                            nftCoinsItem.coins.Add(existCoin)
+                            Continue For
+                        End If
+
+                        Dim miningCoin = New MiningCoin With {.coinCode = coin.coinCode, .network = coin.network}
+                        AddCoinToNFT(ReserveCustomerID, cust, CN, ids, names, miningCoin)
+
+                        nftCoinsItem.coins.Add(miningCoin)
+                        totalCoins.Add(miningCoin)
+                        addedCoins.Add(miningCoin)
+
+                        AddStorageCoinToNFT(CN, id, dsNFT, customerID, reserveProvider, nftStorageApp, miningCoin)
+                    Next
+                Next
+
+                If addedCoins.Count > 0 Then
+                    SessionBasket.Apps(ReserveCustomerID) = Nothing
+
+                    Dim bbwallets = Join(addedCoins.Select(Function(x) $"{x.bbWallet.Address}^{x.coinCode}").ToArray, ",")
+                    For Each miningCoin In nftCoinsItem.coins
+                        miningCoin.network = Nothing ' For idempotence with existing coins
+                        miningCoin.bbWallet = Nothing ' For idempotence with existing coins
+                    Next
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", id))
+                    params.Add(New SqlParameter("@depostAppIDs", String.Join(",", totalCoins.Select(Function(x) x.depositAppId))))
+                    params.Add(New SqlParameter("@bbWallets", bbwallets))
+
+                    DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
+                End If
+            Next
+
+            Return output
+        Catch ex As gsException
+            Throw
+        Catch ex As Exception
+            Throw New Exception(ex.ToString & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(req))
+        End Try
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput, CreatorCustomerID As Integer) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -334,6 +430,11 @@ Public Class restNFT
 
                 miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+
+                miningCoins.Add(New MiningCoin With {.coinCode = "LKY", .network = "LKY"})
+                miningCoins.Add(New MiningCoin With {.coinCode = "JKC", .network = "JKC"})
+                miningCoins.Add(New MiningCoin With {.coinCode = "PEP", .network = "PEP"})
+
                 req.name = "LTC-DOGE"
             ElseIf req.nftType = Models.eNftContractType.eZil Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
@@ -483,8 +584,6 @@ Public Class restNFT
                 output.depositAddresses = New List(Of DataItem)
 
                 For Each miningCoin In miningCoins
-
-                    Dim depositWallet As WalletBasket
                     Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
                     'we take some owner. and create deposit address
                     'if we have owners in different reserves, this will be solved on distribution stage
@@ -492,49 +591,8 @@ Public Class restNFT
                     ValidateNftOwners(req, coin).GetAwaiter().GetResult()
                     Dim someOwner = req.owners.First()
                     Dim cust = cs.GetById(someOwner.customerID).GetAwaiter().GetResult()
-
-                    depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
-                    output.depositAddresses.Add(New DataItem With {.ID = miningCoin.coinCode, .Value = depositWallet.Address})
-
-                    coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
-                    miningCoin.bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-
-                    params.Clear()
-                    params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", ReserveCustomerID))
-                    params.Add(New SqlParameter("@groupID", DBNull.Value))
-                    params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
-                    params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
-                    params.Add(New SqlParameter("@BankID", depositWallet.Address))
-                    params.Add(New SqlParameter("@BankName", miningCoin.coinCode))
-                    params.Add(New SqlParameter("@network", miningCoin.network))
-                    params.Add(New SqlParameter("@ClearGas", eChoice.No))
-                    params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
-                    params.Add(New SqlParameter("@locked", 1))
-                    params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
-                    params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
-                    params.Add(New SqlParameter("@bbwallet", miningCoin.bbWallet.Address))
-                    params.Add(New SqlParameter("@bbSecretKeyID", miningCoin.bbWallet.EncodedKey))
-                    'If Not String.IsNullOrEmpty(depositWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", depositWallet.Network))
-                    params.Add(New SqlParameter("@providerData", depositWallet.Wallet.walletData))
-                    params.Add(New SqlParameter("@providerId", depositWallet.Provider))
-
-                    DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                    miningCoin.depositAppId = DT.Rows(0).Item("id")
-                    miningCoin.depositAddress = depositWallet.Address
-
-                    If depositWallet.Provider = eNetworkProvider.Wyre Then
-                        Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
-                        wcwSvc.ResetCache()
-                    End If
-                    params.Clear()
-                    params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", ReserveCustomerID))
-                    params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
-                    params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
-                    params.Add(New SqlParameter("@appID", miningCoin.depositAppId))
-                    params.Add(New SqlParameter("@favorite ", 0))
-                    DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+                    Dim da = AddCoinToNFT(ReserveCustomerID, cust, CN, ids, names, miningCoin)
+                    output.depositAddresses.Add(da)
                 Next
 
                 SessionBasket.Apps(ReserveCustomerID) = Nothing
@@ -692,46 +750,8 @@ Public Class restNFT
 
                 'create nftStorage by Coin
                 For Each miningCoin In miningCoins
-
-                    If SessionBasket.Apps(R("CustomerID")).Select("bankName = '" & miningCoin.coinCode & "' and network = '" & miningCoin.network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
-                        params.Clear()
-                        params.Add(New SqlParameter("@id", -1))
-                        params.Add(New SqlParameter("@customerID", R("CustomerID")))
-                        params.Add(New SqlParameter("@groupID", DBNull.Value))
-                        params.Add(New SqlParameter("@name", "Mining Assets " & miningCoin.coinCode))
-                        params.Add(New SqlParameter("@SecretKeyID", DBNull.Value))
-                        params.Add(New SqlParameter("@BankID", nftStorageApp("BankID")))
-                        params.Add(New SqlParameter("@bbwallet", nftStorageApp("bbwallet")))
-                        params.Add(New SqlParameter("@bbSecretKeyID", nftStorageApp("bbSecretKeyID")))
-                        params.Add(New SqlParameter("@BankName", miningCoin.coinCode))
-                        params.Add(New SqlParameter("@network", miningCoin.network))
-                        params.Add(New SqlParameter("@ClearGas", eChoice.No))
-                        params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
-                        params.Add(New SqlParameter("@locked", 1))
-                        params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
-                        params.Add(New SqlParameter("@tag", "asset"))
-                        params.Add(New SqlParameter("@createLinkCustomerID", dsNFT.Tables("nft")(0)("vendorCustomerID")))
-                        params.Add(New SqlParameter("@createLinkNftID", output.nftID))
-                        If reserveProvider <> eNetworkProvider.Blockchain Then params.Add(New SqlParameter("@providerId", reserveProvider))
-
-                        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                        appID = DT.Rows(0)("id")
-
-                        params.Clear()
-                        params.Add(New SqlParameter("@id", -1))
-                        params.Add(New SqlParameter("@customerID", R("CustomerID")))
-                        params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-                        params.Add(New SqlParameter("@name", "Mining Assets " & miningCoin.coinCode))
-                        params.Add(New SqlParameter("@appID", appID))
-                        params.Add(New SqlParameter("@favorite ", 1))
-                        params.Add(New SqlParameter("@partOfTotal ", 1))
-
-                        DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
-
-                        SessionBasket.Apps(R("CustomerID")) = Nothing
-                    End If
+                    AddStorageCoinToNFT(CN, output.nftID, dsNFT, R("CustomerID"), reserveProvider, nftStorageApp, miningCoin)
                 Next
-
             Next
 
 
@@ -794,6 +814,94 @@ Public Class restNFT
             Throw New Exception(ex.ToString & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(req))
         End Try
     End Function
+
+    Private Shared Function AddCoinToNFT(ReserveCustomerID As Integer, cust As Customer, CN As SqlConnection, ids() As String, names() As String, ByRef miningCoin As MiningCoin) As DataItem
+        Dim depositWallet As WalletBasket
+        Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
+
+        depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
+
+        coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+        miningCoin.bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", ReserveCustomerID))
+        params.Add(New SqlParameter("@groupID", DBNull.Value))
+        params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
+        params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
+        params.Add(New SqlParameter("@BankID", depositWallet.Address))
+        params.Add(New SqlParameter("@BankName", miningCoin.coinCode))
+        params.Add(New SqlParameter("@network", miningCoin.network))
+        params.Add(New SqlParameter("@ClearGas", eChoice.No))
+        params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+        params.Add(New SqlParameter("@locked", 1))
+        params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
+        params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+        params.Add(New SqlParameter("@bbwallet", miningCoin.bbWallet.Address))
+        params.Add(New SqlParameter("@bbSecretKeyID", miningCoin.bbWallet.EncodedKey))
+        'If Not String.IsNullOrEmpty(depositWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", depositWallet.Network))
+        params.Add(New SqlParameter("@providerData", depositWallet.Wallet.walletData))
+        params.Add(New SqlParameter("@providerId", depositWallet.Provider))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        miningCoin.depositAppId = DT.Rows(0).Item("id")
+        miningCoin.depositAddress = depositWallet.Address
+
+        If depositWallet.Provider = eNetworkProvider.Wyre Then
+            Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+            wcwSvc.ResetCache()
+        End If
+        params.Clear()
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", ReserveCustomerID))
+        params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
+        params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
+        params.Add(New SqlParameter("@appID", miningCoin.depositAppId))
+        params.Add(New SqlParameter("@favorite ", 0))
+        DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+        Return New DataItem With {.ID = miningCoin.coinCode, .Value = depositWallet.Address}
+    End Function
+
+    Private Shared Sub AddStorageCoinToNFT(CN As SqlConnection, nftID As Integer, dsNFT As DataSet, customerId As Integer, reserveProvider As eNetworkProvider, nftStorageApp As Object, miningCoin As MiningCoin)
+        If SessionBasket.Apps(customerId).Select("bankName = '" & miningCoin.coinCode & "' and network = '" & miningCoin.network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", customerId)) ' 346
+            params.Add(New SqlParameter("@groupID", DBNull.Value))
+            params.Add(New SqlParameter("@name", "Mining Assets " & miningCoin.coinCode))
+            params.Add(New SqlParameter("@SecretKeyID", DBNull.Value))
+            params.Add(New SqlParameter("@BankID", nftStorageApp("BankID")))
+            params.Add(New SqlParameter("@bbwallet", nftStorageApp("bbwallet")))
+            params.Add(New SqlParameter("@bbSecretKeyID", nftStorageApp("bbSecretKeyID")))
+            params.Add(New SqlParameter("@BankName", miningCoin.coinCode))
+            params.Add(New SqlParameter("@network", miningCoin.network))
+            params.Add(New SqlParameter("@ClearGas", eChoice.No))
+            params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+            params.Add(New SqlParameter("@locked", 1))
+            params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
+            params.Add(New SqlParameter("@tag", "asset"))
+            params.Add(New SqlParameter("@createLinkCustomerID", dsNFT.Tables("nft")(0)("vendorCustomerID")))
+            params.Add(New SqlParameter("@createLinkNftID", nftID))
+            If reserveProvider <> eNetworkProvider.Blockchain Then params.Add(New SqlParameter("@providerId", reserveProvider))
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            Dim appID = DT.Rows(0)("id")
+
+            params.Clear()
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", customerId))
+            params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
+            params.Add(New SqlParameter("@name", "Mining Assets " & miningCoin.coinCode))
+            params.Add(New SqlParameter("@appID", appID))
+            params.Add(New SqlParameter("@favorite ", 1))
+            DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+            SessionBasket.Apps(customerId) = Nothing
+        End If
+    End Sub
+
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1919,7 +2027,7 @@ Public Class restNFT
 
         Dim r = DT.Select($"id={req.customerID }").FirstOrDefault
         If r IsNot Nothing Then
-            output.ManagerView = (r("manager").ToString = "1")
+            output.managerView = (r("manager").ToString = "1")
             output.ownerView = (r("owner").ToString = "1")
         End If
 

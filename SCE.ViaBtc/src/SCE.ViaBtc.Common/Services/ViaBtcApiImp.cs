@@ -30,9 +30,19 @@ namespace SCE.ViaBtc.Common.Services
             if (string.Equals(response.Message, "Account name already exists"))
                 throw new ServiceException(
                     $"Account name already exists! Send [ExistingSubAccountId] to update");
-            if (!string.Equals(response.Message, "OK"))
+            if (!string.Equals(response.Message, "OK") && !SetWarning(response))
                 throw new ServiceException(
                     $"Error with {methodName}! Code [{response.Code}]. Message [{response.Message}]");
+        }
+
+        private bool SetWarning(BaseResponse response)
+        {
+            if (response.Message == "Automatic withdrawal is not available")
+            {
+                response.Message = $"Warning: {response.Message}";
+                return true;
+            }
+            return false;
         }
 
         private int GetExistingAccountId(ViaBtcClient viaBtc, string subAccountName, ViaBtcUser user)
@@ -117,7 +127,7 @@ namespace SCE.ViaBtc.Common.Services
                     if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
                 }
 
-                SetAllWithdrawAddresses(user, request, viaBtc);
+                var addressesRses = SetAllWithdrawAddresses(user, request, viaBtc);
 
                 //try
                 //{
@@ -162,10 +172,12 @@ namespace SCE.ViaBtc.Common.Services
 
                 SaveHarvestData(bbaClient, request, newAcc.Data.Id.ToString(), user, watcher?.access_key, nftData?.harvestList);
 
+                var warnMsg = string.Join("; ", addressesRses.Where(x => !string.IsNullOrWhiteSpace(x.Message)).Select(x => $"Coin: {x.Coin} > {x.Message}"));
+
                 return new SubAccountResponse
                 {
                     SubAccountId = newAcc.Data.Id,
-                    Message = "Success!",
+                    Message = string.IsNullOrWhiteSpace(warnMsg) ? "Success!" : warnMsg,
                     WatcherLink = watcher?.url
                 };
             }
@@ -236,7 +248,7 @@ namespace SCE.ViaBtc.Common.Services
             return newAcc;
         }
 
-        public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, ViaBtcClient viaBtc)
+        public List<WithdrawAddress> SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, ViaBtcClient viaBtc)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
 
@@ -257,8 +269,8 @@ namespace SCE.ViaBtc.Common.Services
                 else
                 {
                     bool processed = false;
-                    if (DateTime.Now - RequestTimes(user).LastEmailRequestTime < TimeSpan.FromMinutes(10) 
-                        && RequestTimes(user).LastEmailRequestTime > RequestTimes(user).LastEmailReceiveTime 
+                    if (DateTime.Now - RequestTimes(user).LastEmailRequestTime < TimeSpan.FromMinutes(10)
+                        && RequestTimes(user).LastEmailRequestTime > RequestTimes(user).LastEmailReceiveTime
                         && ReferenceEquals(a, allAddresses.First())) // this case if email recieved too late and it's firt loop
                     {
                         try
@@ -285,6 +297,7 @@ namespace SCE.ViaBtc.Common.Services
                 }
             }
             emailService.Disconnect();
+            return allAddresses;
         }
 
         private void FixSpecificMinAmount(AccountWithdrawalSettings curCoinAddress, WithdrawAddress a)
@@ -332,6 +345,9 @@ namespace SCE.ViaBtc.Common.Services
                 email_captcha = emailCode,
                 verify_code = GuardService.ComputeCode(user.GuardSecretKey)
             }));
+
+            if (withdrawAddress.Message?.StartsWith("Warning") == true)
+                a.Message = withdrawAddress.Message;
         }
 
         private void RequestEmailCode(ViaBtcUser user, ViaBtcClient viaBtc)

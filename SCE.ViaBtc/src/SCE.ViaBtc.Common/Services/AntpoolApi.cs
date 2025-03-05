@@ -312,33 +312,41 @@ namespace SCE.ViaBtc.Common.Services
                 && mergeWalletData.wallet == mergeAddressRequest.wallet);
         }
 
-        private DateTime ProcessMergeDoge(ViaBtcUser user, AntpoolClient antpool, IEmailService emailService, DateTime receivedFrom, string address, string userId)
+        private static Dictionary<string, string> _mergeCoins = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            var logPrefix = $"[{_serviceName}][{nameof(ProcessMergeDoge)}]";
+            { "DOGE", "DOC" },
+            { "LKY", "LKY" },
+            { "PEP", "PEP" },
+            { "JKC", "JKC" },
+        };
+
+        private DateTime ProcessMergeCoin(ViaBtcUser user, AntpoolClient antpool, IEmailService emailService, DateTime receivedFrom, MergeCoinDTO mergeCoinDto)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(ProcessMergeCoin)}]";
 
             var mergeAddrReq = new MergeAddressRequest
             {
-                coinType = "LTC",
-                mergeCoin = "DOC",
-                userId = userId,
-                wallet = address,
+                coinType = mergeCoinDto.CoinType,
+                mergeCoin = mergeCoinDto.MergeCoin,
+                userId = mergeCoinDto.UserID,
+                wallet = mergeCoinDto.Address,
             };
-            var curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(userId, mergeAddrReq.coinType, mergeAddrReq.mergeCoin));
+            var curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(mergeCoinDto.UserID, mergeCoinDto.CoinType, mergeCoinDto.MergeCoin));
             if (CheckExistMergeWallet(curDogeWallet.data, mergeAddrReq))
             {
-                _logger?.LogTrace($"{logPrefix} DOGE already has the required merged address => {address}");
+                _logger?.LogTrace($"{logPrefix} {mergeCoinDto.CoinName} already has the required merged address => {mergeCoinDto.Address}");
                 return receivedFrom;
             }
 
             RequestTimes(user).LastEmailRequestTime = DateTime.Now;
             MakeApiCallWithCheck(user, () => antpool.MergeAddress(mergeAddrReq));
-            receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, "DOC", address);
+            receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, mergeCoinDto.MergeCoin, mergeCoinDto.Address);
 
             Retry(() => // we are waiting for the changes to be applied on the server
             {
-                curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(userId, mergeAddrReq.coinType, mergeAddrReq.mergeCoin));
+                curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(mergeCoinDto.UserID, mergeAddrReq.coinType, mergeAddrReq.mergeCoin));
                 if (!CheckExistMergeWallet(curDogeWallet.data, mergeAddrReq))
-                    throw new ServiceException($"failed to install Merge Address [{mergeAddrReq?.coinType} / {address} / {mergeAddrReq.mergeCoin}]!");
+                    throw new ServiceException($"failed to install Merge Address [{mergeAddrReq?.coinType} / {mergeCoinDto.Address} / {mergeAddrReq.mergeCoin}]!");
             }, 5, TimeSpan.FromSeconds(10));
 
             return receivedFrom;
@@ -371,8 +379,15 @@ namespace SCE.ViaBtc.Common.Services
                     currentAddresses.FirstOrDefault(x => x.coinType.ToUpper() == coin);
                 if (curCoinAddress == null)
                 {
-                    if (coin == "DOGE")
-                        receivedFrom = ProcessMergeDoge(user, antpool, emailService, receivedFrom, a.Address, request.SubAccountName);
+                    if (_mergeCoins.TryGetValue(coin, out var mergeCoin))
+                        receivedFrom = ProcessMergeCoin(user, antpool, emailService, receivedFrom, new MergeCoinDTO
+                        {
+                            Address = a.Address,
+                            UserID = request.SubAccountName,
+                            CoinName = coin,
+                            CoinType = "LTC",
+                            MergeCoin = mergeCoin,
+                        });
                     else
                         _logger?.LogTrace($"{logPrefix} Unsupported coin could not be setted. Coin: {coin}");
                     continue;

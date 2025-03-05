@@ -25,6 +25,8 @@ namespace SCE.ViaBtc.Common.Services
                 return new ImapEmailService(logger, srv);
             else if (srv.ServerType == Enums.ServerType.POP)
                 return new PopEmailService(logger, srv);
+            else if (srv.ServerType == Enums.ServerType.OAUTH2IMAP)
+                return new OAuth2HotmailEmailService(logger, srv);
             throw new ArgumentException("Unknown server type");
         }
     }

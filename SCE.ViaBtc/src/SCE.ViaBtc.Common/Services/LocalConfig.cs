@@ -6,8 +6,7 @@ namespace SCE.ViaBtc.Common.Services
 {
     public class LocalConfig
     {
-        private const string FILE_NAME = "ViaBtcConfig.json";
-
+        private readonly string _fileName = "ViaBtcConfig.json";
         private static LocalConfig _instance = null;
         private static readonly object _lockObject = new object();
 
@@ -15,6 +14,11 @@ namespace SCE.ViaBtc.Common.Services
 
         private LocalConfig()
         {
+            string variableValue = Environment.GetEnvironmentVariable("ViaBtc", EnvironmentVariableTarget.User);
+            if (variableValue == "local")
+                _fileName = "ViaBtcConfig_debug.json";
+            else
+                _fileName = "ViaBtcConfig.json";
         }
 
         public static LocalConfig Instance
@@ -42,7 +46,7 @@ namespace SCE.ViaBtc.Common.Services
             {
                 if (_settings == null)
                 {
-                    _settings = SerializerService.ReadFromJsonFile<Settings>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FILE_NAME));
+                    _settings = SerializerService.ReadFromJsonFile<Settings>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _fileName));
                 }
 
                 return _settings;
@@ -56,7 +60,7 @@ namespace SCE.ViaBtc.Common.Services
                 if (_settings == null)
                     return;
 
-                SerializerService.WriteToJsonFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FILE_NAME), _settings);
+                SerializerService.WriteToJsonFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _fileName), _settings);
             }
         }
     }

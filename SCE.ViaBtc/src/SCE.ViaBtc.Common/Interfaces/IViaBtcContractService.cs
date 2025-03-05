@@ -78,6 +78,7 @@ namespace SCE.ViaBtc.Common.Interfaces
         public string Coin { get; set; }
         public string Address { get; set; }
         public string MinimalPaymentAmount { get; set; }
+        public string Message { get; set; }
     }
 
     public class SubAccountResponse

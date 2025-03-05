@@ -120,7 +120,6 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-               
                 var res = GS.restNFT.MintNFT(req.MintNFTInput, int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)));
                 return new MintNFTResponse { IsSuccessful = true, MintNFTResult = res };
             }
@@ -132,6 +131,28 @@ namespace PaymentGateway.Controllers
             {
                 var id = Guid.NewGuid().ToString();
                 FileLogger.ReportToLog(id, "MintNFT", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
+        [Route("api/User/AddNFTCoins")]
+        [HMACAuthentication]
+        [HttpPost]
+        public AddNFTCoinsResponse AddNFTCoins(AddNFTCoinsRequest req)
+        {
+            try
+            {
+                var res = GS.restNFT.AddNFTCoins(req.AddNFTCoinsInput);
+                return new AddNFTCoinsResponse { IsSuccessful = true, AddNFTCoinsResult = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new AddNFTCoinsResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "AddNFTCoins", e);
                 throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
