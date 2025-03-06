@@ -113,6 +113,8 @@ Public Class Customer
     Public Property themeURL As String
     Public Property allowSystemExchange As Boolean
     Public Property allowGasReplenish As Boolean
+    Public Property allowHotWallet As Boolean
+    Public Property allowReserve As Boolean
     Public Property notificationChatID As String
 
     Public Property kycBlockReason As String
@@ -240,6 +242,8 @@ Public Class Customer
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
             .allowSystemExchange = Common.ConvertBoolean(R("allowSystemExchange"))
             .allowGasReplenish = Common.ConvertBoolean(R("allowGasReplenish"))
+            .allowHotWallet = Common.ConvertBoolean(R("allowHotWallet"))
+            .allowReserve = Common.ConvertBoolean(R("allowReserve"))
             .notificationChatID = R("notificationChatID").ToString
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
@@ -786,6 +790,8 @@ Public Class Customer
         Public Property feeWithdrawSWothMax As Decimal
         Public Property allowSystemExchange As Boolean
         Public Property allowGasReplenish As Boolean
+        Public Property allowHotWallet As Boolean
+        Public Property allowReserve As Boolean
         Public Property notificationChatID As String
 
         Public Property tempWalletPrivateKey As String 'writeonly
@@ -870,6 +876,8 @@ Public Class Customer
             Me.feeWithdrawSWothMax = C.feeWithdrawSWothMax
             Me.allowSystemExchange = C.allowSystemExchange
             Me.allowGasReplenish = C.allowGasReplenish
+            Me.allowHotWallet = C.allowHotWallet
+            Me.allowReserve = C.allowReserve
             Me.notificationChatID = C.notificationChatID
         End Sub
     End Class

@@ -1,7 +1,7 @@
 ﻿Public Class GetGasBalanceResult
-    Public Property balances As List(Of Balance)
+    Public Property balances As New List(Of balance)
 
-    Public Class balace
+    Public Class balance
         Public Property appID As Integer
         Public Property network As String
         Public Property coinCode As String

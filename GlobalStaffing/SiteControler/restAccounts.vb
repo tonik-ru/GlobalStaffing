@@ -3,6 +3,7 @@ Imports System.Net.Http
 Imports System.Runtime.InteropServices
 Imports System.Threading.Tasks
 Imports System.Web.Mvc
+Imports GlobalStaffing.Core
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
@@ -1439,7 +1440,55 @@ Public Class restAccounts
     End Function
 
     Public Shared Function GetGasBalance(request As HttpRequestMessage, req As GetGasBalanceInput) As HttpResponseMessage
-        '   GetGasBalanceResult
+        Dim output As New GetGasBalanceResult
+
+        Dim delayMs = 30000
+        Dim lock As New Object
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim Apps = SessionBasket.Apps
+        Dim allTasks = New List(Of Task)
+
+
+        For Each appID In req.appIDs
+            Dim t = Threading.Tasks.Task.Run(Async Function()
+                                                 Try
+                                                     Dim app = Apps.Select($"id={appID}").Select(Function(x) New App(x)).FirstOrDefault
+                                                     Dim coin As CryptoCoin = Nothing
+                                                     If app.network = "ETH" Then
+                                                         coin = New CryptoCoin With {.CoinCode = "ETH", .Network = "ETH", .Decimals = 18}
+                                                     ElseIf app.network = "TRX" Then
+                                                         coin = New CryptoCoin With {.CoinCode = "TRX", .Network = "TRX", .Decimals = 6}
+                                                     End If
+                                                     Dim res = New GetGasBalanceResult.balance With {.appID = appID,
+                                                                                                    .coinCode = app.bankName,
+                                                                                                    .network = app.network}
+
+                                                     SyncLock lock
+                                                         output.balances.Add(res)
+                                                     End SyncLock
+
+                                                     If coin Is Nothing Then
+                                                         Return res
+                                                     End If
+
+                                                     Dim Amount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin)) / CDec(Math.Pow(10, coin.Decimals))
+
+                                                     res.coinBalance = Amount
+                                                     res.fiatBalance = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USDC", Amount).ConfigureAwait(False))
+
+                                                     Return res
+                                                 Catch ex As Exception
+                                                     Throw ex
+                                                 End Try
+
+                                             End Function).TimeoutAfter(delayMs)
+            allTasks.Add(t)
+        Next
+
+        Dim batch = Task.WhenAll(allTasks)
+        Threading.Tasks.Task.Run(Async Sub() Await batch).GetAwaiter.GetResult()
+
+        Return OK(request, output)
     End Function
 
     Friend Shared Function CheckAppAllowance(appRow As DataRow) As Boolean

@@ -7,6 +7,12 @@ begin
 	ALTER TABLE dbo.customer ADD CONSTRAINT DF_customer_allowGasReplenish DEFAULT 1 FOR allowGasReplenish
 end
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='allowGasReplenish')
+begin
+	ALTER TABLE dbo.customer ADD allowHotWallet bit NULL
+	ALTER TABLE dbo.customer ADD allowReserve bit NULL
+end
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='grossFee')
 	alter table customernft add grossFee decimal(5,2) null, grossWallet nvarchar(50) null
 GO
@@ -8968,6 +8974,8 @@ ALTER proc [dbo].[spSaveCustomer]
 @bbSecretKeyID NVARCHAR(512) = NULL,
 @allowSystemExchange bit = null,
 @allowGasReplenish bit = null,
+@allowHotWallet bit = NULL,
+@allowReserve bit = NULL,
 
 @miningHostingWallet nvarchar(50) = null, --new mining facility
 @miningHostingPrivateKeyID nvarchar(500) = null
@@ -9010,7 +9018,7 @@ begin
 				,feeAnonymous,feeAnonymousMin,feeAnonymousMax,feeAnonymousType,feeCard,feeCardType
 				,feeWithdrawCB,feeWithdrawCBType,feeWithdrawCBMin,feeWithdrawCBMax,feeWithdrawSWusdc,feeWithdrawSWusdcType,feeWithdrawSWusdcMin,feeWithdrawSWusdcMax
 				,feeWithdrawSWoth,feeWithdrawSWothType,feeWithdrawSWothMin,feeWithdrawSWothMax,feeExchangeSpread
-				,maxEthGasPrice,[language],allowSystemExchange,allowGasReplenish
+				,maxEthGasPrice,[language],allowSystemExchange,allowGasReplenish,allowHotWallet,allowReserve 
 				,company,address1,address2,city,state,zip,country,phone,merchantApiKey,merchantApiSecret
 )
 	select @name,
@@ -9062,7 +9070,9 @@ begin
 		@maxEthGasPrice,
 		@language,
 		@allowSystemExchange,
-		@allowGasReplenish
+		@allowGasReplenish,
+		@allowHotWallet,
+		@allowReserve 
 		,@company,@address1,@address2,@city,@state,@zip,@country,@phone,@merchantApiKey,@merchantApiSecret
 
 	select @id = SCOPE_IDENTITY()
@@ -9342,6 +9352,8 @@ begin
 		  ,[language] = isnull(@language,[language])
 		  ,allowSystemExchange = isnull(@allowSystemExchange,allowSystemExchange)
 		  ,allowGasReplenish = isnull(@allowGasReplenish,allowGasReplenish)
+		  ,allowHotWallet = isnull(@allowHotWallet,allowHotWallet)
+		  ,allowReserve = isnull(@allowReserve,allowReserve)
 		  ,merchantApiKey =isnull(@MerchantApiKey,MerchantApiKey)
 		  ,merchantApiSecret = isnull(@merchantApiSecret,merchantApiSecret)
 	 WHERE id = @id
