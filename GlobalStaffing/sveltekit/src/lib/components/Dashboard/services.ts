@@ -157,7 +157,7 @@ interface getAccountsOptions {
 	cacheMaxAgeSeconds?: number;
 }
 export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => {
-	// Define default values
+	const _permissions = get(permissions);
 	const defaultOptions = {
 		forceRerender: false,
 		loader: false,
@@ -166,59 +166,52 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		forceNewCache: false,
 		cacheMaxAgeSeconds: 3600
 	};
-	// Combine provided options with defaults. Provided options will override defaults if present
 	const combinedOptions = { ...defaultOptions, ...options };
-	const request: iAccountView3[] = await data.download('getAccounts', { dashboard: true }, { ...combinedOptions });
-	console.log(request);
-	if (!request) return [];
-	const d = await processAccounts(request);
-	if (!d) return [];
-	accountsLength = d.length;
-
-	// preprocess accounts list with subaccounts
-	const as: iAccountView3[] = [];
-
-	const accountsTokensList: string[] = [];
-
-	for (const account of d) {
-		if (account.nftStore) {
-			account.isPaymentAllowed = false;
-			account.isTransferAllowed = false;
-			account.isDepositAllowed = false;
-		}
-		if (account.subAccounts && account.subAccounts.length) {
-			for (const sub of account.subAccounts) {
-				as.push(sub);
-				if (sub.coins[0]?.coinCode && !accountsTokensList.includes(sub.coins[0]?.coinCode)) {
-					accountsTokensList.push(sub.coins[0].coinCode);
+	const request = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { ...combinedOptions });
+	if (request.ok) {
+		const res: iAccountView3[] = await request.json();
+		const d = await processAccounts(res);
+		if (!d) return [];
+		accountsLength = d.length;
+		const as: iAccountView3[] = [];
+		const accountsTokensList: string[] = [];
+		for (const account of d) {
+			if (account.nftStore) {
+				account.isPaymentAllowed = false;
+				account.isTransferAllowed = false;
+				account.isDepositAllowed = false;
+			}
+			if (account.subAccounts && account.subAccounts.length) {
+				for (const sub of account.subAccounts) {
+					as.push(sub);
+					if (sub.coins[0]?.coinCode && !accountsTokensList.includes(sub.coins[0]?.coinCode)) {
+						accountsTokensList.push(sub.coins[0].coinCode);
+					}
+				}
+			} else {
+				as.push(account);
+				if (account.coins[0]?.coinCode && !accountsTokensList.includes(account.coins[0]?.coinCode)) {
+					accountsTokensList.push(account.coins[0].coinCode);
 				}
 			}
-		} else {
-			as.push(account);
-			if (account.coins[0]?.coinCode && !accountsTokensList.includes(account.coins[0]?.coinCode)) {
-				accountsTokensList.push(account.coins[0].coinCode);
-			}
 		}
-	}
-
-	await storeUpdate(accountsTokens, accountsTokensList.sort());
-	
-	// TODO: this causes dashboard wallets to flicker (especially machines chart)
-	if (options.forceRerender) {
-		// reset accounts view to recreate after store updates
+		await storeUpdate(accountsTokens, accountsTokensList.sort());
+		if (options.forceRerender) {
+			updateStore.store = accounts;
+			updateStore.value = [];
+			await updateStore.update();
+		}
 		updateStore.store = accounts;
-		updateStore.value = [];
+		updateStore.value = d;
 		await updateStore.update();
+		updateStore.store = accountsIncludingSub;
+		updateStore.value = as;
+		await updateStore.update();
+		return options.returnIncludingSubAccounts ? as : d;
+	} else {
+		return [];
 	}
-
-	updateStore.store = accounts;
-	updateStore.value = d;
-	await updateStore.update();
-
-	updateStore.store = accountsIncludingSub;
-	updateStore.value = as;
-	await updateStore.update();
-	return options.returnIncludingSubAccounts ? as : d;
+	
 };
 
 export const processAccounts = async (accounts: iAccountView3[]) => {
@@ -230,8 +223,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
 	_AccountsInterface.objects.accountsTotalIncludingHidden = 0;
-
-	const _AccountsMethods = new AccountsMethods();
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
@@ -246,7 +237,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 			}
 			if (a.nftStore) {
 				a.typeName = 'Mining Machines';
-
 				const nfts = a.nfts;
 				const listOfCoinsInSubAccounts: Record<string, { pendingBalance: number; pendingBalanceFiat: number }> = {};
 				if (nfts && nfts.length > 0) {
@@ -278,7 +268,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 					if (a.multiCoin && sub.coins[0].balanceFiat) {
 						sumMultiCoins += sub.coins[0].balanceFiat;
 					}
-					// a._coins.push(sub.coins[0].coinCode);
 
 					coinsWithDates.push({
 						coinCode: sub.coins[0].coinCode,
@@ -311,19 +300,15 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				_AccountsInterface.objects.accountsTotal += a.balanceFiat;
 			}
 		}
-
 		if (countDashboardList > 10) {
 			_AccountsInterface.ui.largeList = true;
 		} else {
 			_AccountsInterface.ui.largeList = false;
 		}
 	}
-
-	// update global availableassets store
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;
 	await updateStore.update();
-
 	updateStore.store = AccountsInterface;
 	updateStore.object = 'objects';
 	updateStore.value = _AccountsInterface.objects;
@@ -336,12 +321,32 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 /* ACCOUNTS SERVICES */
 /* ACCOUNTS SERVICES */
 
+export class AccountsGasMatrix {
+	gasBalancesMatrix: Record<number, iGetGasBalanceResult> = {};
+	getGasBalances = async (appIDs: number[]) => {
+		const request = await fetch.POSTJSONSILENT('GetGasBalance', { appIDs: appIDs }, { cache: true, cacheMaxAgeSeconds: 5 });
+		if (request.ok) {
+			const res: iGetGasBalanceResult = await request.json();
+			return res;
+		}
+		return { balances: [] };
+	}
+
+	gasBalancesRequest = async (accounts: iAccountView3[]) => {
+		const appIDs = accounts.filter(a => a.gasReplenishPossible).map(a => a.appID);
+		const balances = await this.getGasBalances(appIDs);
+		console.log(balances);
+		debugger
+	}
+
+	
+}
+export const GasBalancesInterface: Writable<Record<number, iGetGasBalanceResult>> = writable({});
+
 export class Accounts {
 	TransferRules = new TransferRules();
 	accInfo = get(accountInformation);
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
-
-
 
 	favoriteAccount = async (account: iAccountView3) => {
 		if (account.subAccounts?.length) {

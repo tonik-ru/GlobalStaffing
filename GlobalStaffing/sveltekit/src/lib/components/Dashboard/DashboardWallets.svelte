@@ -9,7 +9,7 @@
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
-	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface } from './services';
+	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface, AccountsGasMatrix } from './services';
 	import { headerInterface } from '$lib/components/Header/services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
@@ -30,6 +30,7 @@
 
 	let core = new Accounts(),
 		_sortable: Sortable,
+		accountsGasMatrix = new AccountsGasMatrix(),
 		isMounted = false;
 
 	const storage = new Storage();
@@ -71,10 +72,11 @@
 				core.details(account);
 			} else {
 				let params = deleteParams({ [reservedURLParameters.account_id_key]: null }, true);
-				// goto($page.route, params, { mode: 'replace' });
 				gotoAdvanced($page.url.pathname, params, { replaceState: true, replaceParams: true });
 			}
 		}
+
+		await accountsGasMatrix.gasBalancesRequest($accountsIncludingSub);
 
 		isMounted = true;
 	});

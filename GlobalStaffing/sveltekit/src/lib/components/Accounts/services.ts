@@ -895,81 +895,60 @@ export class Accounts {
 
 	initManagePage = async (forcePull = false) => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
-		const response = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
-
-		let res = [];
+		// const response = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
+		const accounts = await getAccounts({ cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let wallets: (AddressBook.account & { _type: string })[] = [];
 		let apps: (AddressBook.account & { _type: string })[] = [];
 		let cards: (AddressBook.account & { _type: string })[] = [];
 		let banks: (AddressBook.app & { _type: string })[] = [];
-		if (response.ok) {
-			res = await response.json();
-			if (!res || !Array.isArray(res)) return;
-			// res = res.sort((a: iAccountView3, b: iAccountView3) => {
-			// 	return Number(b?.favorite) - Number(a?.favorite);
-			// });
 
-			// Filtering Wallets from Accounts
-			wallets = res.filter((e: iAccountView3) => {
-				return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
-			});
-			for (let index = 0; index < wallets.length; index++) {
-				wallets[index].showSubAccounts = true;
-			}
-
-			let responseApps: (AddressBook.app & { _type: string })[] = await getApps(forcePull) as (AddressBook.app & { _type: string })[];
-			if (responseApps.length) {
-				apps = res.filter((e: iAccountView3) => {
-					return e.type === eAccountType.Exchange;
-				});
-				for (let index = 0; index < apps.length; index++) {
-					apps[index].app = responseApps.filter((e) => {
-						return e.id == apps[index].appID;
-					});
-				}
-
-				// Filtering Cards
-				cards = res.filter((e: iAccountView3) => {
-					return e.type === eAccountType.DebitCard;
-				});
-
-				for (let index = 0; index < cards.length; index++) {
-					cards[index].app = responseApps.filter((e: AddressBook.app) => {
-						return e.id == cards[index].appID;
-					});
-				}
-
-				// Filtering Banks
-				banks = responseApps.filter((i) => i.withdrawAvailable);
-			}
-
-			wallets.forEach(i => i._type = "wallet");
-			apps.forEach(i => i._type = "app");
-			cards.forEach(i => i._type = "card");
-			banks.forEach(i => i._type = "bank");
-
-			const accs = [...wallets, ...apps, ...cards, ...banks];
-
-
-
-			multiUpdateStore.store = AccountsManagePageInterface;
-			multiUpdateStore.set = [
-				{ object: 'accounts', value: accs },
-				// { object: 'accounts', key: 'wallets', value: wallets },
-				// { object: 'accounts', key: 'apps', value: apps },
-				// { object: 'accounts', key: 'cards', value: cards },
-				// { object: 'accounts', key: 'accounts', value: res },
-				// { object: 'accounts', key: 'banks', value: banks },
-				{ object: 'states', key: 'isLoad', value: true },
-				// { object: 'states', key: 'showEmpty', value: _AccountsManagePageInterface.accounts.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
-				// { object: 'ui', key: 'w_count', value: wallets.length },
-				// { object: 'ui', key: 'a_count', value: apps.length },
-				// { object: 'ui', key: 'c_count', value: cards.length },
-				// { object: 'ui', key: 'b_count', value: banks.length }
-			];
-			multiUpdateStore.update();
+		wallets = accounts?.filter((e: iAccountView3) => {
+			return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
+		}).map(item => ({ ...item, _type: 'wallet' })) ?? [{app:[] as AddressBook.app[], _type: 'wallet'}];
+		for (let index = 0; index < wallets.length; index++) {
+			wallets[index].showSubAccounts = true;
 		}
+
+		let responseApps: (AddressBook.app & { _type: string })[] = await getApps(forcePull) as (AddressBook.app & { _type: string })[];
+		if (responseApps.length) {
+			apps = accounts.filter((e: iAccountView3) => {
+				return e.type === eAccountType.Exchange;
+			}).map(item => ({ ...item, _type: 'exchange' }));
+			for (let index = 0; index < apps.length; index++) {
+				apps[index].app = responseApps.filter((e) => {
+					return e.id == apps[index].appID;
+				});
+			}
+
+			// Filtering Cards
+			cards = accounts.filter((e: iAccountView3) => {
+				return e.type === eAccountType.DebitCard;
+			}).map(item => ({ ...item, _type: 'card' }));
+
+			for (let index = 0; index < cards.length; index++) {
+				cards[index].app = responseApps.filter((e: AddressBook.app) => {
+					return e.id == cards[index].appID;
+				});
+			}
+
+			// Filtering Banks
+			banks = responseApps.filter((i) => i.withdrawAvailable);
+		}
+
+		wallets.forEach(i => i._type = "wallet");
+		apps.forEach(i => i._type = "app");
+		cards.forEach(i => i._type = "card");
+		banks.forEach(i => i._type = "bank");
+
+		const accs = [...wallets, ...apps, ...cards, ...banks];
+
+		multiUpdateStore.store = AccountsManagePageInterface;
+		multiUpdateStore.set = [
+			{ object: 'accounts', value: accs },
+			{ object: 'states', key: 'isLoad', value: true },
+		];
+		await multiUpdateStore.update();
 	};
 
 	pinChange = async (e: iAccountView3) => {

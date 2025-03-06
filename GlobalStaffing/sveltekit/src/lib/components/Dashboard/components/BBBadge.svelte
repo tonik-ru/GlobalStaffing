@@ -1,14 +1,15 @@
 <script lang="ts">
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	export let className = '';
+	export let style = '';
 </script>
 
-<span class="br-100 fs80 text-default t-6 lh-1 ns bbCoinBadge p-r {className}" {...$$restProps}>
-	<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
+<span class="b-r fs70 text-default t-6 lh-1 p-r px-1 {className}"
+	style="background:var(--bg-default);color:var(--bba-primary) !important;height: 12px !important;line-height: 1 !important;justify-content: center;align-items: center;display: inline-flex; {style}"
+>
+	<SvgIcon icon="filled/bolt" size={9} className="bba-primary bbCoinBolt" />BB
 </span>
 
 <style>
-	.bbCoinBadge {
-		padding: 2px 4px;
-	}
+
 </style>

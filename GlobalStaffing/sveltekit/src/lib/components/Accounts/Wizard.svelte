@@ -53,7 +53,6 @@
 		dispatch('close');
 		await accounts.resetWizard();
 		if (reinitAccountsOnDestroy) {
-			// const globalAccounts = new GlobalAccounts();
 			await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 		}
 	});

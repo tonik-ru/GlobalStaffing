@@ -257,6 +257,7 @@
     <Folder Include="src\assets\content\icons\icons\app\" />
     <Folder Include="src\assets\content\icons\icons\app\devices\" />
     <Folder Include="src\assets\content\icons\icons\crypto\" />
+    <Folder Include="src\assets\content\icons\icons\filled\" />
     <Folder Include="src\assets\content\icons\icons\outline\" />
     <Folder Include="src\assets\content\icons\nopack\" />
     <Folder Include="src\assets\content\icons\nopack\multicolor\" />
@@ -1410,6 +1411,7 @@
     <Content Include="src\assets\content\icons\icons\external-link.svg" />
     <Content Include="src\assets\content\icons\icons\eye.svg" />
     <Content Include="src\assets\content\icons\icons\file.svg" />
+    <Content Include="src\assets\content\icons\icons\filled\bolt.svg" />
     <Content Include="src\assets\content\icons\icons\filter.svg" />
     <Content Include="src\assets\content\icons\icons\fire.svg" />
     <Content Include="src\assets\content\icons\icons\flag.svg" />
@@ -1565,6 +1567,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGridCellItem.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
+    <Content Include="src\lib\components\Dashboard\components\GasBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\StatsForNerds.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallet.svelte" />
     <Content Include="src\lib\components\elements\Accordion.svelte" />

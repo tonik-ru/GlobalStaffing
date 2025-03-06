@@ -50,13 +50,17 @@
 {/if}
 
 
-
 <style>
-	@media (min-width: 992px) {
+	:global(.dash_activity) {
+		width: 100%;
+		max-width: 400px;
+		min-width: 450px;
+	}
+	@media (max-width: 991px) {
 		:global(.dash_activity) {
 			width: 100%;
-			max-width: 400px;
-			min-width: 450px;
+			max-width: 100%;
+			min-width: 100%;
 		}
 	}
 	/* MOBILE ONLY */

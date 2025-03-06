@@ -12,6 +12,7 @@
 	import ColdBadge from './components/ColdBadge.svelte';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
+	import GasBadge from './components/GasBadge.svelte';
 	export let account: iAccountView3;
 
 	let cAnim = 0;
@@ -125,26 +126,30 @@
 					</div>
 					<div class="acc_n d-flex flex-{accountSmallList ? 'row w100' : 'column'}">
 						{#if !accountSmallList}
-							<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
+							<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1 d-flex flex-row ai-c gap-1">
 								{#if !account.nftStore && account.typeAccount != 'apiconnector' && account.typeAccount != 'rewardswallet' && account.typeAccount != 'bankconnector' && account.typeAccount != 'debitcard' && !account.isCreditAccount && account.coins && account.coins.length > 0 && account.coins[0].coinCodeDisplay}
 									{account.coins[0].coinCodeDisplay}
 								{/if}
 								{account.typeName}
 								{!account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? ' | View Only' : ''}
 								{#if account.isBB}
-									<BBBadge style="top-1px" />
+									<BBBadge />
 								{/if}
 								{#if account.coldStorageID}
 									<ColdBadge />
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
-									<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'Paused' : ''}">
+									<span class="br-100 fs80 text-default t-5 lh-1 p-r" data-tip="Auto Transfer {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'Paused' : ''}">
 										<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'}" size={12} />
 									</span>
 								{/if}
 								{#if account.autoReplenish}
 									<DeFiBadge />
+								{/if}
+
+								{#if account.gasReplenishPossible}
+									<GasBadge/>
 								{/if}
 							</span>
 						{/if}
@@ -160,9 +165,9 @@
 
 				<!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
 				<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-2'} align-self-stretch ai-c">
-					<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap ms-auto nowrap text-end p-r pt-1">
+					<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap ms-auto nowrap text-end p-r">
 						{#if !account.isPassThrough}
-							<span class="d-inline-flex ai-c jc-c p-a lh-1" data-tip="Last 30 days average balance change" style="top:-5px;">
+							<span class="d-inline-flex ai-c jc-c p-a lh-1" data-tip="Last 30 days average balance change" style="top:-8px;">
 								<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(account)}%</span>
 								{#if calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) !== 0}
 									<SvgIcon icon="arrow-full-left" size={9} className={calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'} />

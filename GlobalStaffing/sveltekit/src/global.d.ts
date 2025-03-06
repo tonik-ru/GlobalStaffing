@@ -1470,7 +1470,23 @@ declare global {
 		isPassThrough: boolean;
 		lastTransactionDate: Date;
 		_ui_hidden?: boolean;
-		_coins: string[],
+		_coins: string[];
+
+		gasReplenishAppID: number;
+		gasReplenishPossible: boolean;
+		_gasBalance?: iGetGasBalanceResult;
+	}
+
+	interface iGetGasBalanceResult {
+		balances: Array<iGasBalance>;
+	}
+
+	interface iGasBalance {
+		appID: number;
+		network: string;
+		coinCode: string;
+		coinBalance: number;
+		fiatBalance: number;
 	}
 
 	type tSpritzAccountData = {
