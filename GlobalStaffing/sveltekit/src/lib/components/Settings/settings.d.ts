@@ -73,9 +73,13 @@ declare global {
 		feeWithdrawSWothMin: number;
 		feeWithdrawSWothMax: number;
 		allowSystemExchange: boolean;
+		allowGasReplenish: boolean;
+		allowHotWallet: boolean;
+		allowReserves: boolean;
 		tempWalletPrivateKey: null | string;
 		refundWalletPrivateKey: null | string;
 		entryWalletPrivateKey: null | string;
+		notificationChatID: number;
 	}
 
 	type tGetCoinBalancesObject = {

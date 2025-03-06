@@ -319,7 +319,7 @@ export class Navigation {
 			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield' },
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
-			{ title: 'Fees Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station', visibility: this.permissions.accounts },
+			{ title: 'Fees Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station', visibility: this.permissions.accounts && (this.permissions?.settingsData?.customer?.allowGasReplenish ?? false) },
 			{
 				title: 'Billing Information',
 				route: '/settings/billing',

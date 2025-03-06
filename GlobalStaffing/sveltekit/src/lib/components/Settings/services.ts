@@ -50,7 +50,7 @@ class SettingsMethods {
 			invites: [] as InviteView[]
 		},
 		userData: {} as UserViewPermissions,
-		loggedUser: {} as UserViewPermissions,
+		loggedUser: {} as iUserView1 & { status?: eStatus, emailCode?: string },
 		authentication: {},
 		customer: {} as iCustomerView3,
 		initialCustomerData: {} as iCustomerView3,
@@ -142,17 +142,19 @@ class AccessMethods {
 export const AccessInterface = writable(new AccessMethods());
 
 export class Settings {
-	getSettingsData = async (newCache?) => {
+	getSettingsData = async (forceNewCache?: boolean, cacheMaxAgeSeconds: number = 60 * 30) => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSONSILENT('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120, forceNewCache: newCache ? true : false });
+		const response = await fetch.POSTJSONSILENT('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: cacheMaxAgeSeconds, forceNewCache: forceNewCache ? true : false });
 
+		let r: Settings.getSettingsDataResult = {} as Settings.getSettingsDataResult;
 		if (response.ok) {
-			const res = await response.json();
-			_SettingsInterface.data.customer = res.customer;
-			_SettingsInterface.data.loggedUser = res.user;
+			r = await response.json();
+			_SettingsInterface.data.customer = r.customer;
+			_SettingsInterface.data.loggedUser = r.user;
 			_SettingsInterface.data.initialCustomerData = new SettingsMethods().data.customer;
 			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
+		return r;
 	};
 
 	getEventLog = async (userID?: number, fromDt?: string | Date, toDt?: string | Date) => {
@@ -828,7 +830,7 @@ export class Approvals {
 	getRulesData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getApprovalRules', {}, { cache: true, cacheMaxAgeSeconds: 3 });
+		const response = await fetch.POSTJSON('getApprovalRules', {}, { cache: true, cacheMaxAgeSeconds: 1 });
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.approvalRules = res;

@@ -1,8 +1,15 @@
 import { writable, get } from 'svelte/store';
 import { getSessionSettings } from '$lib/main-shared';
 import { eTestingLevel } from '../misc/types';
+import { storeUpdate } from './stores';
+import fetch from './fetch';
+import { Settings } from '$lib/components/Settings/services';
+
+const coreSettings = new Settings();
 
 export class GetPermissions {
+	settingsData = {} as Settings.getSettingsDataResult;
+
 	isLoggedIn = false;
 	isMasterUser = false;
 	isSuperUser = false;
@@ -49,10 +56,12 @@ export class GetPermissions {
 	NFTView = false;
 	NFTEdit = false;
 
-	constructor(sessionsettings?: Session.sessionSettingsResult) {
+	constructor(sessionsettings?: Session.sessionSettingsResult, settingsData?: Settings.getSettingsDataResult) {
 		const _ai: Partial<Session.sessionSettingsResult> = sessionsettings ? sessionsettings : {};
 		// const _m: UI.menus = sessionsettings && sessionsettings.headerMenu ? sessionsettings.headerMenu : {};
 		const _permissions = sessionsettings && sessionsettings.permissions ? sessionsettings.permissions : {} as Session.Permissions;
+
+		this.settingsData = settingsData ? settingsData : {} as Settings.getSettingsDataResult;
 
 		this.isLoggedIn = Boolean(_ai['isLoggedIn']);
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
@@ -103,13 +112,18 @@ export const permissions = writable<GetPermissions>(new GetPermissions());
 
 export const updatePermissions = async (sessionSettings?: Session.sessionSettingsResult) => {
 	let ss = sessionSettings;
+	let cid = sessionSettings?.cid ?? -1;
 	if (!ss) {
 		const res = await getSessionSettings({ menu: true });
 		if (typeof res !== 'boolean' && typeof res !== 'undefined') {
 			ss = res;
+			cid = ss.cid;
 		}
 	}
-	permissions.update((value) => (value = new GetPermissions(ss)));
+	const settingsData = ss?.isLoggedIn && ss.cid > 0 ? await coreSettings.getSettingsData() : {} as Settings.getSettingsDataResult;
+	await storeUpdate(permissions, new GetPermissions(ss, settingsData));
+	return cid
+	// permissions.update((value) => (value = new GetPermissions(ss)));
 };
 
 export const clearPermissions = async () => {

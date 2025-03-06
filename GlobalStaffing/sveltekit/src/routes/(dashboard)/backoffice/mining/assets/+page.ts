@@ -59,7 +59,6 @@ export const load = (async ({url, parent}) => {
 	} else {
 		mode = availableNftView.ownerView ? 1 : 0;
 	}
-	console.log('%csrc\routes\(backoffice)\backoffice\mining\assets\+page.ts:48 availableNftView', 'color: #007acc;', availableNftView);
 
 	_AssetsManagementInterface.search.mode = mode as 0 | 1;
 

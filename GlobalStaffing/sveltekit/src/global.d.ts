@@ -562,6 +562,12 @@ declare global {
 
 	namespace Settings {
 
+		interface getSettingsDataResult {
+			customer: iCustomerView3;
+			user: iUserView1;
+		}
+
+
 		namespace User {
 			interface userLookup {
 				id: number;
