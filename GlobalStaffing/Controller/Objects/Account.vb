@@ -493,6 +493,7 @@ Public Class Account
         Public Property lastTransactionDate As DateTime
         Public Property approveDate As DateTime
         Public Property gasReplenishAppID As Integer
+        Public Property gasReplenishPossible As Boolean
 
         Public Property subAccounts As New List(Of AccountView3)
 
@@ -566,9 +567,17 @@ Public Class Account
                         recoveryAvailable = App.mpcRecovery.available
                     End If
 
-                    gasReplenishAppID = App.gasReplenishAppID
+                    If ActiveCustomer.allowGasReplenish = False AndAlso
+                        isBB = False AndAlso isCreditAccount = False AndAlso multiCoin = False AndAlso type = eAccountType.StorageWallet AndAlso
+                        App.network = "ETH" AndAlso App.bankName <> "ETH" Then
+
+                        gasReplenishAppID = App.gasReplenishAppID
+                        gasReplenishPossible = True
+                    Else
+                        gasReplenishPossible = False
+                    End If
                 End If
-            End If
+                End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then
                 isRemoveAllowed = False

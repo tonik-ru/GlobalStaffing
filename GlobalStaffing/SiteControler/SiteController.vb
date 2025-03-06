@@ -392,7 +392,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveTransferRule(<FromBody> req As SaveTransferRuleInput) As HttpResponseMessage
-        Return restAccounts.saveTransferRule(Request, req)
+        Return restAccounts.SaveTransferRule(Request, req)
     End Function
 
     <HttpPost>

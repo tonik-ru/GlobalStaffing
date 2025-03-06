@@ -7,7 +7,7 @@ begin
 	ALTER TABLE dbo.customer ADD CONSTRAINT DF_customer_allowGasReplenish DEFAULT 1 FOR allowGasReplenish
 end
 GO
-if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='allowGasReplenish')
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='allowHotWallet')
 begin
 	ALTER TABLE dbo.customer ADD allowHotWallet bit NULL
 	ALTER TABLE dbo.customer ADD allowReserve bit NULL
