@@ -30,6 +30,8 @@ Public Class TransactionView1
     Public Property estimateFee As Decimal
     Public Property network As String
     Public Property reserveCount As Integer
+    Public Property reserveWallet As String
+    Public Property reserveTx As String
     Public Property cancelBy As Integer
     'Public Property Details As List(Of TransactionDetail)
     Public Property fromWalletBB As String
@@ -103,6 +105,8 @@ Public Class TransactionView1
         network = Common.ConvertString(R("network"))
         If R.Table.Columns.Contains("reserveCount") Then
             reserveCount = Common.ConvertInteger(R("reserveCount"))
+            reserveWallet = R("reserveWallet").ToString
+            reserveTx = R("reserveTx").ToString
         End If
         cancelBy = Common.ConvertInteger(R("cancelBy"))
 

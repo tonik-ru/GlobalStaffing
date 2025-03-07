@@ -485,6 +485,8 @@ Public Class restReports
                 dtOutput.Columns.Add(New DataColumn("ToWallet", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("FromAccount", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("ToAccount", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("FromReserveWallet", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("ReserveTx", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("Running Balance", GetType(Decimal)))
                 dtOutput.Columns.Add(New DataColumn("ID", GetType(Integer)))
                 For Each row As DataRow In DT.Rows
@@ -512,6 +514,8 @@ Public Class restReports
                     newRow("ToWallet") = row("toWallet")
                     newRow("FromAccount") = row("fromAccountName")
                     newRow("ToAccount") = row("toAccountName")
+                    newRow("FromReserveWallet") = row("reserveWallet").ToString
+                    newRow("ReserveTx") = row("reserveTx").ToString
                     newRow("Running Balance") = Val(row("runningBalance").ToString)
                     newRow("ID") = row("id")
                     dtOutput.Rows.Add(newRow)

@@ -6035,6 +6035,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		  ,t.exchangeProviderAppID 
 		  --,'additionalReserve' = reserves.amount 
 		  ,'reserveCount' = null--reserve.ct 
+		  ,'reserveWallet' = reserveDetail.fromWallet 
+		  ,'reserveTx' = reserveDetail.txID 
 		  ,t.cancelBy 
 		  ,t.lostTxID
 		  ,t.sendTxDate
@@ -6078,6 +6080,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)  --and t.toWallet = @walletAddress 
 			left join customerAccount ca1 WITH(NOLOCK) on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
 			left join customerAccount ca2 WITH(NOLOCK) on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+			left join reserveTransactions reserveDetail on reserveDetail.parentTransactionID = t.id and reserveDetail.coinCode = t.fromCoinCode and reserveDetail.confirmStatus = 2
 		order by sortOrder desc
 	else
 		SELECT top (@recCount) 
@@ -6179,6 +6182,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		  ,t.exchangeProviderAppID 
 		  --,'additionalReserve' = reserves.amount 
 		  ,'reserveCount' = reserve.ct 
+		  ,'reserveWallet' = reserveDetail.fromWallet 
+		  ,'reserveTx' = reserveDetail.txID 
 		  ,t.cancelBy 
 		  ,t.lostTxID
 		  ,t.sendTxDate
@@ -6245,6 +6250,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			--		  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
 			--left join (select coinCode, 'amount' = sum(amount), 'tID' = parentTransactionID from reserveTransactions where confirmStatus = 2 group by parentTransactionID, coinCode) as reserves on t.id = reserves.tID  and t.fromCoinCode = reserves.coinCode 
 			left join (select coinCode, 'ct' = count(*), 'tID' = parentTransactionID from reserveTransactions where confirmStatus != 3 group by parentTransactionID, coinCode) as reserve on t.id = reserve.tID  and t.fromCoinCode = reserve.coinCode 
+			left join reserveTransactions reserveDetail on reserveDetail.parentTransactionID = t.id and reserveDetail.coinCode = t.fromCoinCode and reserveDetail.confirmStatus = 2
 			left join users u on u.id = t.createBy 
 			left join (select transactionID, min(agreementID) 'agreementID' from transactionAgreements group by transactionID)  ta on t.id = ta.transactionID 
 			left join agreement ag on ag.id= ta.agreementID 

@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Runtime.InteropServices
+Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Web.Mvc
 Imports GlobalStaffing.Core
@@ -9,6 +10,7 @@ Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
+Imports Soss.Client
 Imports VaultClient
 
 Public Class restAccounts
@@ -1442,7 +1444,7 @@ Public Class restAccounts
     Public Shared Function GetGasBalance(request As HttpRequestMessage, req As GetGasBalanceInput) As HttpResponseMessage
         Dim output As New GetGasBalanceResult
 
-        Dim delayMs = 30000
+        Dim delayMs = 10000
         Dim lock As New Object
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim Apps = SessionBasket.Apps
@@ -1451,6 +1453,7 @@ Public Class restAccounts
 
         For Each appID In req.appIDs
             Dim t = Threading.Tasks.Task.Run(Async Function()
+                                                 Dim res = New GetGasBalanceResult.balance
                                                  Try
                                                      Dim app = Apps.Select($"id={appID}").Select(Function(x) New App(x)).FirstOrDefault
                                                      Dim coin As CryptoCoin = Nothing
@@ -1459,9 +1462,10 @@ Public Class restAccounts
                                                      ElseIf app.network = "TRX" Then
                                                          coin = New CryptoCoin With {.CoinCode = "TRX", .Network = "TRX", .Decimals = 6}
                                                      End If
-                                                     Dim res = New GetGasBalanceResult.balance With {.appID = appID,
-                                                                                                    .coinCode = app.bankName,
-                                                                                                    .network = app.network}
+
+                                                     res.appID = appID
+                                                     res.coinCode = app.bankName
+                                                     res.network = app.network
 
                                                      SyncLock lock
                                                          output.balances.Add(res)
@@ -1475,18 +1479,26 @@ Public Class restAccounts
 
                                                      res.coinBalance = Amount
                                                      res.fiatBalance = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USDC", Amount).ConfigureAwait(False))
-
-                                                     Return res
+                                                     res.success = True
+                                                     res.status = "ok"
                                                  Catch ex As Exception
-                                                     Throw ex
+                                                     res.status = ex.Message
                                                  End Try
 
-                                             End Function).TimeoutAfter(delayMs)
+                                                 Return res
+                                             End Function)
             allTasks.Add(t)
         Next
 
-        Dim batch = Task.WhenAll(allTasks)
-        Threading.Tasks.Task.Run(Async Sub() Await batch).GetAwaiter.GetResult()
+        Dim batch = Task.WhenAny(Task.WhenAll(allTasks), Task.Delay(delayMs))
+        batch.GetAwaiter.GetResult()
+
+        output.balances.ForEach(Sub(x)
+                                    If x.status = "" AndAlso x.success = False Then
+                                        x.status = "timeout"
+                                    End If
+                                End Sub)
+
 
         Return OK(request, output)
     End Function

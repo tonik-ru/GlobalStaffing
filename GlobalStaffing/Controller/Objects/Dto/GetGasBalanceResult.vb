@@ -7,6 +7,8 @@
         Public Property coinCode As String
         Public Property coinBalance As Decimal
         Public Property fiatBalance As Decimal
+        Public Property success As Boolean
+        Public Property status As String
     End Class
 
 End Class
