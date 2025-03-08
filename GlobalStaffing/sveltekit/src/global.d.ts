@@ -260,6 +260,9 @@ declare global {
 			approveDate: Date;
 			approveID: number;
 			mpcRecovery: mpcRecoveryInfo;
+
+			gasReplenishAppGroupID: number;
+			gasReplenishAppID: number;
 		}
 
 		interface mpcRecoveryInfo {

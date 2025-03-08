@@ -20,6 +20,7 @@ import { goto } from '$app/navigation';
 import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
 import { permissions } from '$lib/services/utilities/permissions';
+import { saveAppThroughAccount } from '../Accounts/services';
 
 const data = new Data();
 const storage = new Storage();
@@ -1123,7 +1124,7 @@ export class GasReplenishWalletModify {
 	saveAccount = async (account: iAccountView3) => {
 		const _GasReplenishWalletModifyInterface = get(GasReplenishWalletModifyInterface);
 		const accountSettings = new AccountSettings();
-		await accountSettings.saveAccount({...account, gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID, status: eStatus.Updated});
+		await saveAppThroughAccount(account, {gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID});
 		await this.clear();
 		await recurringModals.hellobar_success({open:true, type:'success', title:'Gas Replenish Wallet Updated'});
 	}

@@ -1191,6 +1191,23 @@ export const saveApp = async (e: AddressBook.app) => {
 	}
 	return res;
 };
+export const saveAppThroughAccount = async (account: iAccountView3, update: Partial<AddressBook.app>) => {
+	const appID = account.appID;
+	const app = await getApp(appID) ?? undefined;
+	if (app) {
+		const response = await fetch.POSTJSON('SaveApp', { data: {...app, ...update, status: eStatus.Updated} });
+		let res: AddressBook.app | undefined = undefined;
+		if (response.ok) {
+			res = (await response.json()) as AddressBook.app;
+			if (res.errors && res.errors.length) {
+				res = undefined;
+			}
+		}
+		return res;
+	} else {
+		return undefined;
+	}
+};
 
 export const deleteApp = async (e: AddressBook.app) => {
 	const _appData = e;
