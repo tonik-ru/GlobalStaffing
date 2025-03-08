@@ -277,7 +277,7 @@
 											</td>
 										</tr>
 										<tr>
-											<td class="text-uppercase t-6 fs85">Gas Refill Wallet:</td>
+											<td class="text-uppercase t-6 fs85">Replenish Source:</td>
 											<td>
 												<div class="d-flex gap-2 ai-c">
 													<span class="fs90" >
