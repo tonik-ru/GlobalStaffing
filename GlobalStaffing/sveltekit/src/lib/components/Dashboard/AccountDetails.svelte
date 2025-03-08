@@ -280,7 +280,14 @@
 											<td class="text-uppercase t-6 fs85">Gas Refill Wallet:</td>
 											<td>
 												<div class="d-flex gap-2 ai-c">
-													{account.appID}
+													<span class="fs90" >
+														{#if account.gasReplenishAppID !== 0}
+															{$accounts.find((i)=>i.appID === account.gasReplenishAppID)?.displayNameShort ?? "Unknown"}
+														{:else}
+															None
+														{/if}
+
+													</span>
 													<Button text="Change" size={22} kind="default round" icon="gas" iconSize={10} iconSizeH={10} className="px-2 fs90 t-6" onClick={() => coreGasReplenishWalletModify.openModal(account)} />
 												</div>
 											</td>
@@ -703,15 +710,15 @@
 		on:submit={() => coreGasReplenishWalletModify.saveAccount($GasReplenishWalletModifyInterface.wallet)}
 	>
 		<div class="d-flex flex-column gap-2">
-			{$GasReplenishWalletModifyInterface.gasReplenishAppID}
 			<Dropdown
 				size="xl"
 				search
 				accounts={$GasReplenishWalletModifyInterface.availableWallets}
-				forceDefault={[{ displayNameShort: 'None', appID: 0 }]}
+				forceDefault={[{ displayNameShort: 'None', appID: 0, GroupID: 0 }]}
 				label="Gas Replenish Wallet"
-				itemsConstructor="text:displayNameShort,value:appID"
+				itemsConstructor="text:displayNameShort,value:appID,value2:GroupID"
 				bind:selectedValue={$GasReplenishWalletModifyInterface.gasReplenishAppID}
+				bind:selectedValue2={$GasReplenishWalletModifyInterface.gasReplenishAppGroupID}
 				disabled={false}
 			/>
 		</div>

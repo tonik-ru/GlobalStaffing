@@ -1094,12 +1094,14 @@ export class GasReplenishWalletModify {
 	open: boolean = false;
 	wallet: iAccountView3;
 	gasReplenishAppID: number;
+	gasReplenishAppGroupID: number;
 	availableWallets: iAccountView3[] = []; // all wallets but filter by ETH network
 
 	constructor() {
 		this.open = false;
 		this.wallet = {} as iAccountView3;
 		this.gasReplenishAppID = 0;
+		this.gasReplenishAppGroupID = 0;
 		this.availableWallets = [];
 	}
 
@@ -1107,7 +1109,7 @@ export class GasReplenishWalletModify {
 		this.open = true;
 		this.wallet = wallet;
 		this.gasReplenishAppID = wallet.gasReplenishAppID;
-		const availableAccounts = get(accounts).filter(i=>i.coins?.length && i.coins[0].network == 'ETH');
+		const availableAccounts = get(accounts).filter(i=>i.coins?.length && i.coins[0].network == 'ETH' && i.id !== wallet.id);
 		this.availableWallets = availableAccounts;
 		console.log(this.availableWallets);
 		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
@@ -1117,6 +1119,7 @@ export class GasReplenishWalletModify {
 		this.open = false;
 		this.wallet = {} as iAccountView3;
 		this.gasReplenishAppID = 0;
+		this.gasReplenishAppGroupID = 0;
 		this.availableWallets = [];
 		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
 	}
@@ -1124,7 +1127,7 @@ export class GasReplenishWalletModify {
 	saveAccount = async (account: iAccountView3) => {
 		const _GasReplenishWalletModifyInterface = get(GasReplenishWalletModifyInterface);
 		const accountSettings = new AccountSettings();
-		await saveAppThroughAccount(account, {gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID});
+		await saveAppThroughAccount(account, {gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID, gasReplenishAppGroupID: _GasReplenishWalletModifyInterface.gasReplenishAppGroupID});
 		await this.clear();
 		await recurringModals.hellobar_success({open:true, type:'success', title:'Gas Replenish Wallet Updated'});
 	}
