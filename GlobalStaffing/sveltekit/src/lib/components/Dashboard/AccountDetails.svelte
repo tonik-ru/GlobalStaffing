@@ -703,19 +703,22 @@
 {#if $GasReplenishWalletModifyInterface.open}
 	<ModalHandler
 		bind:open={$GasReplenishWalletModifyInterface.open}
-		title="Change Gas Replenish Wallet"
+		title="Gas Refill Wallet"
 		actionText="Confirm"
 		kind="crystal"
 		width={500}
 		on:submit={() => coreGasReplenishWalletModify.saveAccount($GasReplenishWalletModifyInterface.wallet)}
 	>
 		<div class="d-flex flex-column gap-2">
+			<h7 class="fs100">
+				Select the wallet that will be used to replenish the gas for this account.
+			</h7>
 			<Dropdown
 				size="xl"
 				search
 				accounts={$GasReplenishWalletModifyInterface.availableWallets}
 				forceDefault={[{ displayNameShort: 'None', appID: 0, GroupID: 0 }]}
-				label="Gas Replenish Wallet"
+				label="Gas Refill Wallet"
 				itemsConstructor="text:displayNameShort,value:appID,value2:GroupID"
 				bind:selectedValue={$GasReplenishWalletModifyInterface.gasReplenishAppID}
 				bind:selectedValue2={$GasReplenishWalletModifyInterface.gasReplenishAppGroupID}

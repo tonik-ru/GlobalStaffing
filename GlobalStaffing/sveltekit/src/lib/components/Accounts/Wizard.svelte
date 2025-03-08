@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MPCGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
 	
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
@@ -158,7 +159,7 @@
 						iconPosition="right"
 						iconSize={26}
 						items={[
-							{ text: 'New Wallet', value: eWalletType.DEFAULT_WALLET },
+							$permissions.settingsData.customer.allowHotWallet ? { text: 'New Wallet', value: eWalletType.DEFAULT_WALLET } : null,
 							{ text: 'New MPC Wallet', icon: 'cold-badge', value: eWalletType.COLD_WALLET },
 							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
@@ -315,16 +316,18 @@
 						{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
 							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
 							<div class="col-12 mt-3 d-flex flex-column gap-1">
-								<ToggleSwitch
-									disabled={isBBWallet}
-									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
-									label="DeFi Optimize"
-									bind:checked={$AccountsInterface.account.autoReplenish}
-									on:check={() => {
-										isBBWallet = false;
-									}}
-									onDestroySetCheckedTo={false}
-								/>
+								{#if $permissions.settingsData.customer.allowReserve}
+									<ToggleSwitch
+										disabled={isBBWallet}
+										data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
+										label="DeFi Optimize"
+										bind:checked={$AccountsInterface.account.autoReplenish}
+										on:check={() => {
+											isBBWallet = false;
+										}}
+										onDestroySetCheckedTo={false}
+										/>
+								{/if}
 								{#if $AccountsInterface.account.autoReplenish}
 									<Note
 										kind="info"

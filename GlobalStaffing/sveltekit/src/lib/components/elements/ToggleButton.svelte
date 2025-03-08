@@ -166,6 +166,7 @@
 
 	const updateActive = (where) => {
 		for (let item of items || []) {
+			if (!item) continue;
 			item._active = false; // Reset active state
 			
 			if (selectedValueArray.length > 0) {
@@ -795,7 +796,7 @@
 				: ''} {componentClass}"
 			{...$$restProps}
 		>
-			{#each items as item, i}
+			{#each items.filter(i=>i) as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] !== undefined && item[itemVisibilityKey] !== false}
 						<span

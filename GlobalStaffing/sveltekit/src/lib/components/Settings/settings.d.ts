@@ -75,7 +75,7 @@ declare global {
 		allowSystemExchange: boolean;
 		allowGasReplenish: boolean;
 		allowHotWallet: boolean;
-		allowReserves: boolean;
+		allowReserve: boolean;
 		tempWalletPrivateKey: null | string;
 		refundWalletPrivateKey: null | string;
 		entryWalletPrivateKey: null | string;

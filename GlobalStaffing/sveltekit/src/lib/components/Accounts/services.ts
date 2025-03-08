@@ -135,8 +135,9 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 }
 
 class AccountsMethods {
+	permissions = get(permissions);
 	ui = {
-		createType: eWalletType.DEFAULT_WALLET, // used on UI to determine what account type is being created
+		createType:  this.permissions?.settingsData?.customer?.allowHotWallet ? eWalletType.DEFAULT_WALLET : eWalletType.COLD_WALLET, // used on UI to determine what account type is being created
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
@@ -975,6 +976,7 @@ export class Accounts {
 
 	updateAccount = async (fromDashboard = false) => {
 		let result;
+		let _permissions = get(permissions);
 
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		const app = _AccountsManagePageInterface.accountEditInterface.app.id
@@ -995,7 +997,7 @@ export class Accounts {
 				// const app: AddressBook.app | undefined = _AccountsManagePageInterface.accountEditInterface.app[0] ?? undefined;
 				if (app) {
 					app.status = 3;
-					app.autoReplenish = _AccountsManagePageInterface.accountEditInterface.data.autoReplenish;
+					app.autoReplenish = _permissions.settingsData.customer.allowReserve ? _AccountsManagePageInterface.accountEditInterface.data.autoReplenish : false;
 					await saveApp(app);
 				}
 			}
@@ -1191,7 +1193,7 @@ export const saveApp = async (e: AddressBook.app) => {
 	}
 	return res;
 };
-export const saveAppThroughAccount = async (account: iAccountView3, update: Partial<AddressBook.app>) => {
+export const updateAppFromAccount = async (account: iAccountView3, update: Partial<AddressBook.app>) => {
 	const appID = account.appID;
 	const app = await getApp(appID) ?? undefined;
 	if (app) {

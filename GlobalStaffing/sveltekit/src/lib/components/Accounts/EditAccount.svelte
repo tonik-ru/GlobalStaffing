@@ -1,5 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import Button from '$lib/components/elements/Button.svelte';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
@@ -113,7 +114,7 @@
 						</div>
 					{/if}
 
-					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet && $AccountsManagePageInterface.accountEditInterface.data.coldStorageID == ''}
+					{#if $permissions.settingsData.customer.allowReserve && !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet && $AccountsManagePageInterface.accountEditInterface.data.coldStorageID == ''}
 						<div class="col-12">
 							<div class="d-flex gap-1">
 								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />
