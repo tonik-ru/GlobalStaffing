@@ -24,7 +24,7 @@
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { Accounts, Transactions, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
+	import { Accounts, Transactions, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts, GasBalancesInterface, GasReplenishWalletModifyInterface, GasReplenishWalletModify } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -38,6 +38,7 @@
 	import BBBadge from './components/BBBadge.svelte';
 	import AppBalance from './AppBalance.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
+	import GasBadge from './components/GasBadge.svelte';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -46,6 +47,7 @@
 	export let data: iAccountView3;
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
+	const coreGasReplenishWalletModify = new GasReplenishWalletModify();
 	const dispatch = createEventDispatcher();
 	const _TransferRules = new TransferRules();
 
@@ -171,7 +173,7 @@
 	>
 		<div slot="subtitle">
 			{#if singleAssetWallet && !$device.desktop}
-				<div class="p-f bg-primary b-r btl0 bbl0 d-flex ai-c jc-c" style="left:-1px; top:31%; z-index:11; height:53px">
+				<div class="p-f bg-primary b-r btl0 bbl0 d-flex ai-c jc-c" style="left:-1px; top:23%; z-index:11; height:53px">
 					<Button icon="edit-full" kind="transparent" size="md" iconSize={20} className="bg-primary-text" onClick={() => accountEdit(account)} />
 				</div>
 			{/if}
@@ -224,24 +226,25 @@
 							<div class="d-flex flex-row flex-lg-column justify-content-center justify-content-lg-start">
 								<table class="fs90 walletTable lh-md">
 									<tr>
-										<td>Network</td>
+										<td class="text-uppercase t-6 fs85">Network:</td>
 										<td>{account.coins[0].network}</td>
 									</tr>
 									{#if account.balanceFiat}
 										<tr>
-											<td>Coin Price</td>
+											<td class="text-uppercase t-6 fs85">Coin Price:</td>
 											<td>1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
 										</tr>
 									{/if}
+									
 									{#if account.coldStorageID}
 										<tr>
-											<td>Key Identifier</td>
-											<td><span class="bg-default p-1 px-2 br-100 lh-sm fs90">{account.id}-{account.name}</span></td>
+											<td class="text-uppercase t-6 fs85">MPC Key ID:</td>
+											<td><span class="lh-1 fs85 t-6">{account.id}-{account.name}</span></td>
 										</tr>
 									{/if}
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
 										<tr>
-											<td>Pending Balance</td>
+											<td class="text-uppercase t-6 fs85">Pending Balance:</td>
 											<td>
 												{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalanceFiat)}
 												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalance} {account.coins[0].coinCode}</span>
@@ -249,11 +252,11 @@
 										</tr>
 									{/if}
 									<tr>
-										<td>Auto Transfer</td>
+										<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
 										{#if account.transferRules?.length}
 											<td class="text-start AlignLeft">
 												<span class="t-6 lh-1 bbLink d-flex ai-c jc-c" on:click={() => _TransferRules.viewRules(account)}>
-													<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'} me-1" size={14} />{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''} {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
+													<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'} me-1" size={12} />{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''} {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
 												>
 											</td>
 										{/if}
@@ -266,6 +269,23 @@
 											</td>
 										{/if}
 									</tr>
+									{#if account.gasReplenishPossible}
+										<tr>
+											<td class="text-uppercase t-6 fs85 pt-3">Gas Balance:</td>
+											<td class="pt-3">
+												<GasBadge appID={account.appID} showAll />
+											</td>
+										</tr>
+										<tr>
+											<td class="text-uppercase t-6 fs85">Gas Refill Wallet:</td>
+											<td>
+												<div class="d-flex gap-2 ai-c">
+													{account.appID}
+													<Button text="Change" size={22} kind="default round" icon="gas" iconSize={10} iconSizeH={10} className="px-2 fs90 t-6" onClick={() => coreGasReplenishWalletModify.openModal(account)} />
+												</div>
+											</td>
+										</tr>
+									{/if}
 								</table>
 							</div>
 
@@ -578,7 +598,7 @@
 			{#await promise}
 				<ActivityLoader height="160" />
 			{:then activities}
-				<div class="recent p-3 p-md-0">
+				<div class="recent p-3 p-md-0 px-md-3 mb-0 mb-md-3 mt-0 mt-md-3">
 					<div class="row gx-lg-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
 							{#if $permissions.activity || $permissions.payment}
@@ -671,6 +691,31 @@
 			{/await}
 		{/if}
 	</svelte:component>
+{/if}
+
+{#if $GasReplenishWalletModifyInterface.open}
+	<ModalHandler
+		bind:open={$GasReplenishWalletModifyInterface.open}
+		title="Change Gas Replenish Wallet"
+		actionText="Confirm"
+		kind="crystal"
+		width={500}
+		on:submit={() => coreGasReplenishWalletModify.saveAccount($GasReplenishWalletModifyInterface.wallet)}
+	>
+		<div class="d-flex flex-column gap-2">
+			{$GasReplenishWalletModifyInterface.gasReplenishAppID}
+			<Dropdown
+				size="xl"
+				search
+				accounts={$GasReplenishWalletModifyInterface.availableWallets}
+				forceDefault={[{ displayNameShort: 'None', appID: 0 }]}
+				label="Gas Replenish Wallet"
+				itemsConstructor="text:displayNameShort,value:appID"
+				bind:selectedValue={$GasReplenishWalletModifyInterface.gasReplenishAppID}
+				disabled={false}
+			/>
+		</div>
+	</ModalHandler>
 {/if}
 
 {#if $DashboardAccountsInterface.modals.HelpDeskModal.open}

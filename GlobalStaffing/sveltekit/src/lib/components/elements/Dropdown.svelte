@@ -309,6 +309,9 @@
 	};
 
 	const processForceDefault = () => {
+		if (accounts && accounts.length) {
+			items = accounts;
+		}
 		let _items = clone(items);
 		if (forceDefault.length == 1) {
 			if (!Object.values(_items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
@@ -331,6 +334,10 @@
 		}
 
 		items = _items;
+		if (accounts && accounts.length) {
+			accounts = items;
+		}
+
 	};
 
 	const handleItemClick = async (selValue: any) => {
@@ -1073,8 +1080,8 @@
 				role="button"
 				tabindex="0"
 			>
-				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
-					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
+				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
+					<SvgIcon coinCode={accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
 				{/if}
 
 				{#if coins}
@@ -1095,7 +1102,7 @@
 					<span class="muted-light">+{selectedItem['phoneCode']}</span>
 				{/if}
 
-				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
+				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
 						<span class="text-muted fs90 t-6 lh-1">
 							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}

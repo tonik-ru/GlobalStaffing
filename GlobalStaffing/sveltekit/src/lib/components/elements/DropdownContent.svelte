@@ -100,7 +100,7 @@
 							{/if}
 							<span class="dn-i">{item[itemValue2Key]}</span>
 						</span>
-						{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
+						{#if accounts[i]?.coins?.[0] && accounts[i]?.coins?.[0]?.balanceFiat != undefined}
 							<div class="d-flex flex-row gap-2 ai-c">
 								<span class="text-muted fs90 t-6">
 									{FormatString.Currency(accounts[i].coins[0].balanceFiat)}

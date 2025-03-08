@@ -149,7 +149,7 @@
 								{/if}
 
 								{#if account.gasReplenishPossible}
-									<GasBadge/>
+									<GasBadge appID={account.appID} className="ms-1" />
 								{/if}
 							</span>
 						{/if}

@@ -1487,6 +1487,8 @@ declare global {
 		coinCode: string;
 		coinBalance: number;
 		fiatBalance: number;
+		status: string;
+		success: boolean;
 	}
 
 	type tSpritzAccountData = {

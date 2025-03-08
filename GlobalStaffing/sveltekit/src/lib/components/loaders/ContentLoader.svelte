@@ -11,7 +11,7 @@
 		animate = true,
 		baseUrl = '',
 		height: string | number = '150',
-		width = '100%',
+		width: string | number = '100%',
 		speed = 2,
 		uniqueKey = randomN;
 

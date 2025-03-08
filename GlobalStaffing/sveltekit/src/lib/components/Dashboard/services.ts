@@ -1,4 +1,4 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy, eStatus } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch, { abortFetch } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -6,7 +6,7 @@ import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
 import Storage from '$lib/services/utilities/storage';
 import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
-import { generatePDFfromBlob, isProduction, jumpTo } from '$lib/services/utilities/general';
+import { generatePDFfromBlob, isProduction, jumpTo, sleep } from '$lib/services/utilities/general';
 import { calculatePercentage } from '$lib/services/utilities/math';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
@@ -207,6 +207,10 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		updateStore.store = accountsIncludingSub;
 		updateStore.value = as;
 		await updateStore.update();
+		const _accountsGasMatrix = new AccountsGasMatrix();
+		if (options.forceNewCache) {
+			_accountsGasMatrix.gasBalancesRequest(as);
+		}
 		return options.returnIncludingSubAccounts ? as : d;
 	} else {
 		return [];
@@ -322,7 +326,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 /* ACCOUNTS SERVICES */
 
 export class AccountsGasMatrix {
-	gasBalancesMatrix: Record<number, iGetGasBalanceResult> = {};
+	gasBalancesMatrix: Record<number, iGasBalance> = {};
 	getGasBalances = async (appIDs: number[]) => {
 		const request = await fetch.POSTJSONSILENT('GetGasBalance', { appIDs: appIDs }, { cache: true, cacheMaxAgeSeconds: 5 });
 		if (request.ok) {
@@ -334,14 +338,39 @@ export class AccountsGasMatrix {
 
 	gasBalancesRequest = async (accounts: iAccountView3[]) => {
 		const appIDs = accounts.filter(a => a.gasReplenishPossible).map(a => a.appID);
-		const balances = await this.getGasBalances(appIDs);
-		console.log(balances);
-		debugger
-	}
+		let balancesMap: Record<number, iGasBalance> = {};
+		balancesMap = appIDs.reduce((acc, curr) => {
+			acc[curr] = {appID:curr, network: '', coinCode: '', coinBalance: 0, fiatBalance: 0, status: 'pending', success: false} as iGasBalance;
+			return acc;
+		}, {} as Record<number, iGasBalance>);
+		await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
 
-	
+		let response;
+		if (appIDs.length <= 20) {
+			response = await this.getGasBalances(appIDs);
+			if (response && Array.isArray(response.balances)) {
+				balancesMap = response.balances.reduce((acc, curr) => {
+					acc[curr.appID] = curr;
+					return acc;
+				}, {} as Record<number, iGasBalance>);
+			}
+			await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
+		} else {
+			const runs = Math.ceil(appIDs.length / 20);
+			for (let i = 0; i < runs; i++) {
+				const runAppIDs = appIDs.slice(i * 20, (i + 1) * 20);
+				const runResponse = await this.getGasBalances(runAppIDs);
+				if (runResponse && Array.isArray(runResponse.balances)) {
+					runResponse.balances.forEach(balance => {
+						balancesMap[balance.appID] = balance;
+					});
+				}
+				await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
+			}
+		}
+	}
 }
-export const GasBalancesInterface: Writable<Record<number, iGetGasBalanceResult>> = writable({});
+export const GasBalancesInterface: Writable<Record<number, iGasBalance>> = writable({});
 
 export class Accounts {
 	TransferRules = new TransferRules();
@@ -1059,6 +1088,47 @@ export class Accounts {
 		return collectArray;
 	};
 }
+
+export class GasReplenishWalletModify {
+	open: boolean = false;
+	wallet: iAccountView3;
+	gasReplenishAppID: number;
+	availableWallets: iAccountView3[] = []; // all wallets but filter by ETH network
+
+	constructor() {
+		this.open = false;
+		this.wallet = {} as iAccountView3;
+		this.gasReplenishAppID = 0;
+		this.availableWallets = [];
+	}
+
+	openModal = async (wallet: iAccountView3) => {
+		this.open = true;
+		this.wallet = wallet;
+		this.gasReplenishAppID = wallet.gasReplenishAppID;
+		const availableAccounts = get(accounts).filter(i=>i.coins?.length && i.coins[0].network == 'ETH');
+		this.availableWallets = availableAccounts;
+		console.log(this.availableWallets);
+		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
+	}
+
+	clear = async () => {
+		this.open = false;
+		this.wallet = {} as iAccountView3;
+		this.gasReplenishAppID = 0;
+		this.availableWallets = [];
+		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
+	}
+
+	saveAccount = async (account: iAccountView3) => {
+		const _GasReplenishWalletModifyInterface = get(GasReplenishWalletModifyInterface);
+		const accountSettings = new AccountSettings();
+		await accountSettings.saveAccount({...account, gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID, status: eStatus.Updated});
+		await this.clear();
+		await recurringModals.hellobar_success({open:true, type:'success', title:'Gas Replenish Wallet Updated'});
+	}
+}
+export const GasReplenishWalletModifyInterface = writable(new GasReplenishWalletModify());
 
 /* TRANSACTIONS SERVICES */
 /* TRANSACTIONS SERVICES */

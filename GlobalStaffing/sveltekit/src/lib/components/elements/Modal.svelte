@@ -584,7 +584,7 @@
 	};
 
 	const animateContent = (node: any) => {
-		if (fullSize) {
+		if (fullSize && $device.desktop) {
 			return fly(node, {
 				y: 50,
 				opacity: 0,
