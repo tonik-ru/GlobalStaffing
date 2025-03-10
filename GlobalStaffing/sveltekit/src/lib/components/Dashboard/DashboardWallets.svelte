@@ -76,8 +76,6 @@
 			}
 		}
 
-		// accountsGasMatrix.gasBalancesRequest($accountsIncludingSub);
-
 		isMounted = true;
 	});
 

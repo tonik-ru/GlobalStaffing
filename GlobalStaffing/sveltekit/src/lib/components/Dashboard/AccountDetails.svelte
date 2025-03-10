@@ -254,7 +254,7 @@
 									<tr>
 										<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
 										{#if account.transferRules?.length}
-											<td class="text-start AlignLeft">
+											<td class="">
 												<span class="t-6 lh-1 bbLink d-flex ai-c jc-c" on:click={() => _TransferRules.viewRules(account)}>
 													<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'} me-1" size={12} />{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''} {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
 												>

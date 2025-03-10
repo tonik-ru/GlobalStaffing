@@ -58,7 +58,6 @@
 
 	const showMenuFunc = (answer: boolean) => {
 		showMenu = answer;
-
 		if (answer) {
 			document.addEventListener('click', documentClick, true);
 		} else {
@@ -81,13 +80,13 @@
 	};
 
 	const handleApprovals = (details) => {
-		inDuration = 0;
-		inFly = 0;
-		showMenu = pendingApprovalsAndSignatures ? true : false;
-		setTimeout(() => {
-			inDuration = 200;
-			inFly = 25;
-		}, 1000);
+		// inDuration = 0;
+		// inFly = 0;
+		// showMenu = true;
+		// setTimeout(() => {
+		// 	inDuration = 200;
+		// 	inFly = 25;
+		// }, 1000);
 	};
 
 	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length;
@@ -105,7 +104,7 @@
 
 <div
 	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''}"
-	use:hover={{ enabled: true, ignoreElements: ['bbModal'] }}
+	use:hover={{ enabled: true, ignoreElements: ['bbModal', 'loadingAnimation'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={() => showMenuFunc(true)}

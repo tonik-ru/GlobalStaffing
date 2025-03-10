@@ -189,7 +189,6 @@ export class Approvals {
 			if (action === eApprovalType.Admin && !item._coldStorage) {
 				const response = await fetch.POSTJSON('processTransactionApproval', postData);
 				if (response.ok) {
-					// const res = await response.json();
 					await _HelloBar.open({ open: true, title: `Transaction ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
 					await getSessionSettings({ notifications: true });
 					await tx.dashboardRecentTransactions({ clearCache: true });

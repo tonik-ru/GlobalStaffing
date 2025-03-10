@@ -208,9 +208,12 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		updateStore.store = accountsIncludingSub;
 		updateStore.value = as;
 		await updateStore.update();
+
+		if (!_permissions.settingsData.customer.allowGasReplenish) {
 		const _accountsGasMatrix = new AccountsGasMatrix();
-		if (options.forceNewCache) {
-			_accountsGasMatrix.gasBalancesRequest(as);
+			if (options.forceNewCache) {
+				_accountsGasMatrix.gasBalancesRequest(as);
+			}
 		}
 		return options.returnIncludingSubAccounts ? as : d;
 	} else {
