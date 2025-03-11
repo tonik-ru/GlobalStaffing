@@ -2008,9 +2008,9 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Purchase PO", .group = "Organization", .bindName = "purchasePO", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "PO id", .group = "Organization", .bindName = "poID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "SO id", .group = "Organization", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Shipped", .group = "Organization", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Shipped", .group = "Organization", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Ordered", .group = "Organization", .bindName = "orderDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Delivered", .group = "Organization", .bindName = "deliveryDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Delivered", .group = "Organization", .bindName = "deliveryDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "SO id qty", .group = "Organization", .bindName = "soIDqty", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
 
 
