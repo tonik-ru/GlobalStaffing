@@ -319,9 +319,9 @@
 									<Input
 										label={item.displayName}
 										disabled={!item.allowEdit}
-										type={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : 'text'}
+										format={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : ''}
 										size="sm"
-										bind:value={editedAsset[item.bindName]}
+										bind:valueUnmasked={editedAsset[item.bindName]}
 									/>
 								</div>
 							{/each}

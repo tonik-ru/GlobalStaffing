@@ -268,6 +268,11 @@
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
 
+		// Synchronize valueUnmasked with value when no formatting is applied
+		if (isMounted && format === '' && value !== valueUnmasked) {
+			valueUnmasked = value;
+		}
+
 		if (hadErrorState) {
 			hadErrorState = errorHandler();
 		}
