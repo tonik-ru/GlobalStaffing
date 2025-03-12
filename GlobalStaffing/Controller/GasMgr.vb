@@ -390,7 +390,7 @@ Public Class GasMgr
     End Function
 
     Private Shared Function GetRecommendedFeeRate(network As String) As Task(Of CoinFeeRate)
-        Dim coin = CryptoCoinService.Instance.ResolveCoin(network, network)
+        Dim coin = CryptoCoinService.Instance.GetNativeCoinForNetwork(network)
         If coin Is Nothing Then
             Return Task.FromResult(Of CoinFeeRate)(Nothing)
         End If

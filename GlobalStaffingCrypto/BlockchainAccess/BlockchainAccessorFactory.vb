@@ -7,6 +7,7 @@ Imports GlobalStaffingCrypto.Services
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Arbitrum
 
 Namespace BlockchainAccess
     Public Class BlockchainAccessorFactory
@@ -84,6 +85,10 @@ Namespace BlockchainAccess
 
         Public Shared Function GetEtcAccessor() As EtcAccessor
             Return New EtcAccessor(New EtcEth())
+        End Function
+
+        Public Shared Function GetArbAccessor() As ArbAccessor
+            Return New ArbAccessor(New ArbEth())
         End Function
 
         Public Shared Function GetDogeAccessor() As BitcoinAccessor

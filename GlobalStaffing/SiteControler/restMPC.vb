@@ -271,8 +271,8 @@ Public Class RestMPC
     Public Shared Function KeyValidationGetMessage(request As HttpRequestMessage, req As KeyValidationGetMessageRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim strToSign = $"Key Validation for {req.Address}"
-        Dim bytes = Encoding.Default.GetBytes(strToSign)
-        Dim mpcSd = New MpcSignatureData With {.FromAddress = req.Address, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes), .Details = strToSign, .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
+        Dim hashBytes = HashTools.GetHash(Encoding.Default.GetBytes(strToSign))
+        Dim mpcSd = New MpcSignatureData With {.FromAddress = req.Address, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(hashBytes), .Details = strToSign, .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
 
         Dim apps = SessionBasket.Apps().Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = req.Address).FirstOrDefault()

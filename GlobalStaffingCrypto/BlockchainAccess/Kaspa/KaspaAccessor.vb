@@ -428,7 +428,7 @@ Namespace BlockchainAccess.Kaspa
         End Function
 
         Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
-            Return 6
+            Return 60
         End Function
 
         Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction

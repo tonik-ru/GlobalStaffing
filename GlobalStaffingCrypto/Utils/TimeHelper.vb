@@ -14,5 +14,9 @@ Namespace Utils
         Public Shared Function ConvertFromMicroseconds(val As Long) As DateTime
             Return New DateTime(1970, 1, 1).AddMilliseconds(val / 1000)
         End Function
+
+        Public Shared Function ConvertFromUnixSeconds(val As Long) As DateTime
+            Return New DateTime(1970, 1, 1).AddSeconds(val)
+        End Function
     End Class
 End Namespace

@@ -70,6 +70,7 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkLky, Function() BlockchainAccessorFactory.GetLkyAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkJkc, Function() BlockchainAccessorFactory.GetJkcAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkPep, Function() BlockchainAccessorFactory.GetPepAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkArbitrum, Function() BlockchainAccessorFactory.GetArbAccessor())
         RegisterKadenaAccessors()
 
         'wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
@@ -1142,6 +1143,12 @@ Public Class Crypto
         Dim accessor = ResolveChainAccessor(network)
 
         Return accessor.GetType().IsAssignableFrom(GetType(BitcoinAccessor)) OrElse accessor.GetType().IsSubclassOf(GetType(BitcoinAccessor))
+    End Function
+
+    Public Shared Function IsEthLikeNetwork(network As String) As Boolean
+        Dim accessor = ResolveChainAccessor(network)
+
+        Return accessor.GetType().IsAssignableFrom(GetType(EthAccessor)) OrElse accessor.GetType().IsSubclassOf(GetType(EthAccessor))
     End Function
 
     Public Shared Function GetReliablleConfirmationCount(coin As CryptoCoin) As Integer

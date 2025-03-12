@@ -40,7 +40,7 @@ Namespace BlockchainAccess.Ethereum
         End Function
 
         Public Async Function GetLastBlockAsync() As Task(Of BigInteger) Implements IBlockchainAccess.GetLastBlockAsync
-            Dim r = Await _eth.GetParityLastBlockAsync().ConfigureAwait(False)
+            Dim r = Await _eth.GetNodeLastBlockAsync().ConfigureAwait(False)
             Return New BigInteger(r)
         End Function
 
@@ -152,7 +152,7 @@ Namespace BlockchainAccess.Ethereum
             Throw New NotImplementedException()
         End Function
 
-        Public Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+        Public Overridable Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Return _eth.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing)
         End Function
 

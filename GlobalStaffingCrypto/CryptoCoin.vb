@@ -23,6 +23,7 @@ Public Class CryptoCoin
     Public Const NetworkLky As String = "LKY"
     Public Const NetworkJkc As String = "JKC"
     Public Const NetworkPep As String = "PEP"
+    Public Const NetworkArbitrum As String = "ARBEVM"
 
     Private _CoinCode As String
     Public Property ContractAddress As String
@@ -126,6 +127,10 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkLky, True) = 0
     End Function
 
+    Public Function isArbitrumBlockchain() As Boolean
+        Return String.Compare(Network, NetworkArbitrum, True) = 0
+    End Function
+
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt", "pyusd", "bbpyusd"
@@ -198,6 +203,7 @@ Public Class CryptoCoin
             If isKasBlockchain() Then Return "KAS"
             If isbbEthBlockchain() Then Return "BB"
             If isBelBlockchain() Then Return "BEL"
+            If isArbitrumBlockchain() Then Return "ETH"
             Return Network
             Return Nothing
         End Get

@@ -281,6 +281,8 @@
     <Compile Include="BlockchainAccess\BlockchainAccessorFactory.vb" />
     <Compile Include="BlockchainAccess\BlockStateManager.vb" />
     <Compile Include="BlockchainAccess\Dogecoin\DogecoinAccessor.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Arbitrum\ArbAccessor.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Arbitrum\ArbEth.vb" />
     <Compile Include="BlockchainAccess\Ethereum\BBAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EtcAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />

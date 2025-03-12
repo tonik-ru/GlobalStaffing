@@ -560,6 +560,7 @@
     <Compile Include="Controller\Biz\Services\CustomerAppService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerClosingService.vb" />
     <Compile Include="Controller\Biz\Services\FinalizationTransactionService.vb" />
+    <Compile Include="Controller\Biz\Services\HashTools.vb" />
     <Compile Include="Controller\Biz\Services\MpcRequestsService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateDataProvider.vb" />
     <Compile Include="Controller\Biz\Services\Rates\GateIoRateDataProvider.vb" />

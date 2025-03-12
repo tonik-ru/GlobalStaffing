@@ -786,28 +786,28 @@ Public Class EthBase
         Return dt
     End Function
 
-    Friend Async Function GetLastBlockAsync() As Task(Of ULong)
-        Await Log("GetLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
+    'Friend Async Function GetLastBlockAsync() As Task(Of ULong)
+    '    Await Log("GetLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
 
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-            Dim st = ExecutionTimeLogger.Start()
-            Dim latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
-            Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
-            Dim retVal As Decimal = 0
-            Decimal.TryParse(latest.Value.ToString(), retVal)
-            Return retVal
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
-    End Function
+    '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+    '    Try
+    '        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+    '        Dim st = ExecutionTimeLogger.Start()
+    '        Dim latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
+    '        Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
+    '        Dim retVal As Decimal = 0
+    '        Decimal.TryParse(latest.Value.ToString(), retVal)
+    '        Return retVal
+    '    Finally
+    '        NodeAccessLimit.Release(1)
+    '    End Try
+    'End Function
 
     Protected lastBlockValue As ULong
     Protected lastBlockDate As DateTime = DateTime.MinValue
     Protected lastBlockLock As New SemaphoreSlim(1, 1)
 
-    Public Async Function GetParityLastBlockAsync() As Task(Of ULong)
+    Public Overridable Async Function GetNodeLastBlockAsync() As Task(Of ULong)
         Await lastBlockLock.WaitAsync.ConfigureAwait(False)
         Try
             If lastBlockDate.AddSeconds(5) > Now Then
@@ -860,7 +860,7 @@ Public Class EthBase
         Try
             If GetLastBlockDt.AddSeconds(30) < Now Then
                 GetLastBlockDt = Now
-                GetLastBlockValue = Await GetParityLastBlockAsync.ConfigureAwait(False)
+                GetLastBlockValue = Await GetNodeLastBlockAsync.ConfigureAwait(False)
             End If
         Finally
             StrictNodeAccessLimit.Release(1)
@@ -922,7 +922,7 @@ Public Class EthBase
         Return If(res, t.AbiType)
     End Function
 
-    Private Function NormalizeAddress(address As String) As String
+    Protected Function NormalizeAddress(address As String) As String
         If String.IsNullOrEmpty(address) Then Return address
         If address.Length <= 42 Then Return address
         Return "0x" & address.Substring(26)
@@ -1944,7 +1944,7 @@ Public Class EthBase
         End Try
     End Function
 
-    Public Async Function GetGasPrices1559() As Task(Of FeeSuggestion1559)
+    Public Overridable Async Function GetGasPrices1559() As Task(Of FeeSuggestion1559)
         Await Log("GetGasPrices1559").ConfigureAwait(False)
         Dim ret As New FeeSuggestion1559
         Try
@@ -2056,7 +2056,7 @@ Public Class EthBase
             Throw New Exception("Error on getting fee1559 per gas", ex)
         End Try
     End Function
-    Public Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
+    Public Overridable Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
         Await Log("GetGasPrices").ConfigureAwait(False)
         Dim ret As New Dictionary(Of String, BigInteger)
         Try
@@ -2283,6 +2283,75 @@ Public Class EthBase
                 .BlockNum = b.Number.Value
                 }
         Return ret
+    End Function
+
+    'without indexer
+    Public Async Function GetBlockTransactionsFromNodeAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+        If startBlock <> endBlock Then Throw New ArgumentException($"StartBlock != EndBlock")
+
+        Dim res = New List(Of TransferEvent)()
+        Dim r1 = Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber.SendRequestAsync(New BlockParameter(startBlock)).ConfigureAwait(False)
+
+        Dim nativeCoin = coins.FirstOrDefault(Function(x) x.IsNative)
+
+        If nativeCoin IsNot Nothing Then
+            For Each T In r1.Transactions
+                If T.Value.Value.IsZero Then Continue For
+
+                Dim amount As Decimal
+                Try
+                    amount = CDec(T.Value.Value)
+                Catch ex As OverflowException
+                    amount = Decimal.MaxValue
+                End Try
+
+                Dim ev As New TransferEvent With {
+                    .Amount = amount,
+                    .BlockDate = Utils.TimeHelper.ConvertFromUnixSeconds(CLng(r1.Timestamp.Value)).ToLocalTime(),
+                    .BlockNumber = r1.Number,
+                    .BlockHash = T.BlockHash,
+                    .Coin = nativeCoin,
+                    .From = T.From,
+                    .[To] = T.To,
+                    .TxID = T.TransactionHash,
+                    .GasLimit = T.Gas,
+                    .GasPrice = T.GasPrice,
+                    .Nonce = T.Nonce,
+                    .LogIndex = 0
+                    }
+                res.Add(ev)
+            Next
+        End If
+
+        Dim logs = Await web3.Eth.Filters.GetLogs.SendRequestAsync(New NewFilterInput With {
+                                                                     .FromBlock = New BlockParameter(startBlock),
+                                                                     .ToBlock = New BlockParameter(startBlock),
+                                                                     .Topics = New String() {"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"}}).ConfigureAwait(False)
+        For Each L In logs
+            Dim coin = coins.FirstOrDefault(Function(x) String.Compare(x.ContractAddress, L.Address, True) = 0)
+            If coin Is Nothing Then Continue For
+
+            Dim tx = r1.Transactions.FirstOrDefault(Function(x) x.TransactionHash = L.TransactionHash)
+            If tx Is Nothing Then Continue For 'this should not happen
+
+            Dim ev As New TransferEvent With {
+                        .Amount = coin.AmountToDecimal(L.Data.HexToBigInteger(False)),
+                        .BlockDate = Utils.TimeHelper.ConvertFromUnixSeconds(CLng(r1.Timestamp.Value)).ToLocalTime(),
+                        .BlockNumber = r1.Number,
+                        .BlockHash = r1.BlockHash,
+                        .Coin = coin,
+                        .From = NormalizeAddress($"{L.Topics(1)}"),
+                        .[To] = NormalizeAddress($"{L.Topics(2)}"),
+                        .TxID = L.TransactionHash,
+                        .GasLimit = tx.Gas,
+                        .GasPrice = tx.GasPrice,
+                        .Nonce = tx.Nonce,
+                        .LogIndex = CInt(L.LogIndex.Value)
+                        }
+            res.Add(ev)
+        Next
+
+        Return res
     End Function
 End Class
 

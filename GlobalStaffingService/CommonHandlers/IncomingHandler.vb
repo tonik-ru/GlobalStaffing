@@ -275,7 +275,7 @@ Public Class IncomingHandler
             Case CryptoCoin.NetworkBel
                 Return 6
             Case Else
-                Return 0
+                Return GlobalStaffingCrypto.Crypto.GetReliablleConfirmationCount(New CryptoCoin With {.Network = blockchain.Network})
         End Select
     End Function
 

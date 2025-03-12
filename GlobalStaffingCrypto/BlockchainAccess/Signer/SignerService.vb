@@ -35,7 +35,7 @@
             Dim bcType = SignerApi.BlockchainType.Ethereum
             If Crypto.IsBitcoinLikeNetwork(network) Then
                 bcType = SignerApi.BlockchainType.Bitcoin
-            ElseIf network = "ETH" Then
+            ElseIf Crypto.IsEthLikeNetwork(network) Then
                 bcType = SignerApi.BlockchainType.Ethereum
             Else
                 Throw New ApplicationException($"Network :{network} not supported")

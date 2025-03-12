@@ -50,7 +50,8 @@ Public Class WalletPoolMgr
                 String.Compare(network, CryptoCoin.NetworkBel, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkLky, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkJkc, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkPep, True) = 0
+                String.Compare(network, CryptoCoin.NetworkPep, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkArbitrum, True) = 0
     End Function
 
     Public Shared Function IsWyreSupportedNetwok(network As String)
