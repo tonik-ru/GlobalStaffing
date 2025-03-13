@@ -178,11 +178,11 @@ Public Class LiabilityFundsHandler
         _cache.Insert("LiabilityLastCheckDate", r, New CreatePolicy(2880), True, False)
     End Sub
 
-    Private Function SafeGetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
+    Private Async Function SafeGetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
         Try
-            Return CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, Amount)
+            Return Await CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, Amount)
         Catch ex As Exception
-            Return Task.FromResult(0D)
+            Return 0
         End Try
     End Function
 End Class
