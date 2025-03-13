@@ -6,12 +6,14 @@
 	import { writable } from 'svelte/store';
 	import { ReportsInterface, type passBuild } from './services';
 	import { eFileTypes } from '$lib/services/misc/types';
+	import { RecurringModals } from '$components/modals/recurringModals';
 
 	export let core: any;
 	export let passGenerateData: passBuild | undefined = undefined;
 	export let parent: any = undefined;
-
+	
 	let vlBind: any = [];
+	let recurringModals = new RecurringModals();
 
 	let isMounted = false;
 	onMount(async () => {
@@ -40,6 +42,146 @@
 	const handleVLRefresh = () => {
 		vlBind[1].refreshVirtualList();
 	};
+
+	// Function to copy grid data as table for spreadsheet compatibility
+	const copyGridAsTable = () => {
+		if (!$ReportsInterface.generatedReports) return;
+
+		// Create a table element
+		const table = document.createElement('table');
+		const thead = document.createElement('thead');
+		const tbody = document.createElement('tbody');
+		table.appendChild(thead);
+		table.appendChild(tbody);
+
+		// Add header row
+		const headerRow = document.createElement('tr');
+		const headers = $ReportsInterface.generatedReports.columns || [];
+		headers.forEach(header => {
+			const th = document.createElement('th');
+			th.textContent = header.Name || '';
+			headerRow.appendChild(th);
+		});
+		thead.appendChild(headerRow);
+
+		// Add data rows - handle different report types
+		if ($ReportsInterface.reports.buildType === 1) {
+			// PNL Report - combine income, expenses, and net rows
+			const addRowsToTable = (rows) => {
+				rows.forEach(row => {
+					// Add main row
+					if (row.Values && row.Values.length) {
+						const tr = document.createElement('tr');
+						row.Values.forEach(cell => {
+							const td = document.createElement('td');
+							if (cell.DataType === 'System.Decimal' && cell.Value) {
+								// Only include non-zero values when the original UI does
+								if (cell.Value != 0) {
+									td.textContent = FormatString.Currency(Number(cell.Value)) || '';
+								} else {
+									td.textContent = '';
+								}
+							} else if (cell.DataType === 'System.DateTime' && cell.Value) {
+								td.textContent = FormatString.Date(cell.Value) || '';
+							} else if (cell.Value) {
+								// Only include non-zero values when the original UI does
+								if (cell.Value != 0) {
+									td.textContent = cell.Value || '';
+								} else {
+									td.textContent = '';
+								}
+							} else {
+								td.textContent = '';
+							}
+							tr.appendChild(td);
+						});
+						tbody.appendChild(tr);
+					}
+
+					// Add sub-rows if they exist
+					if (row.Rows && row.Rows.length) {
+						row.Rows.forEach(subRow => {
+							if (subRow.Values && subRow.Values.length) {
+								const tr = document.createElement('tr');
+								subRow.Values.forEach(cell => {
+									const td = document.createElement('td');
+									if (cell.DataType === 'System.Decimal' && cell.Value) {
+										// Only include non-zero values when the original UI does
+										if (cell.Value != 0) {
+											td.textContent = FormatString.Currency(Number(cell.Value)) || '';
+										} else {
+											td.textContent = '';
+										}
+									} else if (cell.DataType === 'System.DateTime' && cell.Value) {
+										td.textContent = FormatString.Date(cell.Value) || '';
+									} else if (cell.Value) {
+										// Only include non-zero values when the original UI does
+										if (cell.Value != 0) {
+											td.textContent = cell.Value || '';
+										} else {
+											td.textContent = '';
+										}
+									} else {
+										td.textContent = '';
+									}
+									tr.appendChild(td);
+								});
+								tbody.appendChild(tr);
+							}
+						});
+					}
+				});
+			};
+
+			// Add income rows
+			addRowsToTable(reportPNL_income);
+			// Add expense rows
+			addRowsToTable(reportPNL_expenses);
+			// Add net rows
+			addRowsToTable(reportPNL_net);
+		} else if ($ReportsInterface.generatedReports.Items) {
+			// Standard report with Items array
+			$ReportsInterface.generatedReports.Items.forEach(item => {
+				if (item && item.Values) {
+					const tr = document.createElement('tr');
+					item.Values.forEach(column => {
+						const td = document.createElement('td');
+						if (column.DataType === 'System.DateTime' && column.Value) {
+							td.textContent = FormatString.Date(column.Value) || '';
+						} else if (column.DataType === 'System.Decimal' && column.Value) {
+							td.textContent = FormatString.Currency(Number(column.Value)) || '';
+						} else {
+							td.textContent = column.Value || '';
+						}
+						tr.appendChild(td);
+					});
+					tbody.appendChild(tr);
+				}
+			});
+		}
+
+		// Hide the table but add it to the DOM
+		table.style.position = 'absolute';
+		table.style.left = '-9999px';
+		document.body.appendChild(table);
+
+		// Select and copy the table
+		const range = document.createRange();
+		range.selectNode(table);
+		window.getSelection()?.removeAllRanges();
+		window.getSelection()?.addRange(range);
+		
+		try {
+			document.execCommand('copy');
+			 recurringModals.hellobar_success({open: true, type: 'success', message: 'Table copied to clipboard'});
+		} catch (err) {
+			console.error('Unable to copy to clipboard', err);
+		}
+
+		// Clean up
+		window.getSelection()?.removeAllRanges();
+		document.body.removeChild(table);
+	};
 </script>
 
 {#if isMounted}
@@ -52,6 +194,7 @@
 			{/if}
 
 			<div class="d-flex ai-e gap-1 ms-auto">
+				<Button text="Copy to Clipboard" size="xs" iconSize={10} kind="default" icon="clipboard" className="me-2" onClick={() => copyGridAsTable()} />
 				<Dropdown
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
@@ -64,6 +207,7 @@
 					]}
 				/>
 				<Button text="Download" size="xs" kind="default" validate="bbReport" on:submit={() => core.download()} />
+				
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}
@@ -122,7 +266,7 @@
 				fixColWidths
 				allowHorizontalScroll
 				dynamicHeaders={$ReportsInterface.generatedReports.columns}
-				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250 : 120, unit: 'px' } } }}
+				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250 : 120, unit: 'px', searchFiltered: null } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
 				minTHWidth={100}
@@ -154,18 +298,18 @@
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
 													{:else if column.Value}
-													{#if column.DataType == 'System.Decimal'}
-														{FormatString.Currency(Number(column.Value))}
-													{:else}
-														{column.Value}
-													{/if}
-														<!-- {#if column.Value != 0}
-														{/if} -->
+														{#if column.Value != 0}
+															{#if column.DataType == 'System.Decimal'}
+																{FormatString.Currency(Number(column.Value))}
+															{:else}
+																{column.Value}
+															{/if}
+														{/if}
 													{/if}
 												{:else if column.Value}
-												{column.Value}
-													<!-- {#if column.Value != 0}
-													{/if} -->
+													{#if column.Value != 0}
+														{column.Value}
+													{/if}
 												{/if}
 											</div>
 										{/each}
@@ -182,18 +326,18 @@
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
 														{:else if column.Value}
-															<!-- {#if column.Value != 0} -->
+															{#if column.Value != 0}
 																{#if column.DataType == 'System.Decimal'}
 																	{FormatString.Currency(Number(column.Value))}
 																{:else}
 																	{column.Value}
 																{/if}
-															<!-- {/if} -->
+															{/if}
 														{/if}
 													{:else if column.Value}
-														<!-- {#if column.Value != 0} -->
+														{#if column.Value != 0}
 															{column.Value}
-														<!-- {/if} -->
+														{/if}
 													{/if}
 												</div>
 											{/if}
@@ -217,18 +361,18 @@
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
 															{:else if column.Value}
-																<!-- {#if column.Value != 0} -->
+																{#if column.Value != 0}
 																	{#if column.DataType == 'System.Decimal'}
 																		{FormatString.Currency(Number(column.Value))}
 																	{:else}
 																		{column.Value}
 																	{/if}
-																<!-- {/if} -->
+																{/if}
 															{/if}
 														{:else if column.Value}
-															<!-- {#if column.Value != 0} -->
+															{#if column.Value != 0}
 																{column.Value}
-															<!-- {/if} -->
+															{/if}
 														{/if}
 													</div>
 												{/each}
@@ -254,18 +398,18 @@
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
 											{:else if column.Value}
-												<!-- {#if column.Value != 0} -->
+												{#if column.Value != 0}
 													{#if column.DataType == 'System.Decimal'}
 														{FormatString.Currency(Number(column.Value))}
 													{:else}
 														{column.Value}
 													{/if}
-												<!-- {/if} -->
+												{/if}
 											{/if}
 										{:else if column.Value}
-											<!-- {#if column.Value != 0} -->
+											{#if column.Value != 0}
 												{column.Value}
-											<!-- {/if} -->
+											{/if}
 										{/if}
 									</div>
 								{/each}
@@ -324,18 +468,18 @@
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
 													{:else if column.Value}
-														<!-- {#if column.Value != 0} -->
+														{#if column.Value != 0}
 															{#if column.DataType == 'System.Decimal'}
 																{FormatString.Currency(Number(column.Value))}
 															{:else}
 																{column.Value}
 															{/if}
-														<!-- {/if} -->
+														{/if}
 													{/if}
 												{:else if column.Value}
-													<!-- {#if column.Value != 0} -->
+													{#if column.Value != 0}
 														{column.Value}
-													<!-- {/if} -->
+													{/if}
 												{/if}
 											</div>
 										{/each}
@@ -352,18 +496,18 @@
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
 														{:else if column.Value}
-															<!-- {#if column.Value != 0} -->
+															{#if column.Value != 0}
 																{#if column.DataType == 'System.Decimal'}
 																	{FormatString.Currency(Number(column.Value))}
 																{:else}
 																	{column.Value}
 																{/if}
-															<!-- {/if} -->
+															{/if}
 														{/if}
 													{:else if column.Value}
-														<!-- {#if column.Value != 0} -->
+														{#if column.Value != 0}
 															{column.Value}
-														<!-- {/if} -->
+														{/if}
 													{/if}
 												</div>
 											{/if}
@@ -387,18 +531,18 @@
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
 															{:else if column.Value}
-																<!-- {#if column.Value != 0} -->
+																{#if column.Value != 0}
 																	{#if column.DataType == 'System.Decimal'}
 																		{FormatString.Currency(Number(column.Value))}
 																	{:else}
 																		{column.Value}
 																	{/if}
-																<!-- {/if} -->
+																{/if}
 															{/if}
 														{:else if column.Value}
-															<!-- {#if column.Value != 0} -->
+															{#if column.Value != 0}
 																{column.Value}
-															<!-- {/if} -->
+															{/if}
 														{/if}
 													</div>
 												{/each}
@@ -424,18 +568,18 @@
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
 											{:else if column.Value}
-												<!-- {#if column.Value != 0} -->
+												{#if column.Value != 0}
 													{#if column.DataType == 'System.Decimal'}
 														{FormatString.Currency(Number(column.Value))}
 													{:else}
 														{column.Value}
 													{/if}
-												<!-- {/if} -->
+												{/if}
 											{/if}
 										{:else if column.Value}
-											<!-- {#if column.Value != 0} -->
+											{#if column.Value != 0}
 												{column.Value}
-											<!-- {/if} -->
+											{/if}
 										{/if}
 									</div>
 								{/each}
