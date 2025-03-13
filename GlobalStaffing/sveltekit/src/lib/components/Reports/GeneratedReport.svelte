@@ -154,18 +154,18 @@
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
 													{:else if column.Value}
-														{#if column.Value != 0}
-															{#if column.DataType == 'System.Decimal'}
-																{FormatString.Currency(Number(column.Value))}
-															{:else}
-																{column.Value}
-															{/if}
-														{/if}
-													{/if}
-												{:else if column.Value}
-													{#if column.Value != 0}
+													{#if column.DataType == 'System.Decimal'}
+														{FormatString.Currency(Number(column.Value))}
+													{:else}
 														{column.Value}
 													{/if}
+														<!-- {#if column.Value != 0}
+														{/if} -->
+													{/if}
+												{:else if column.Value}
+												{column.Value}
+													<!-- {#if column.Value != 0}
+													{/if} -->
 												{/if}
 											</div>
 										{/each}
@@ -182,18 +182,18 @@
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
 														{:else if column.Value}
-															{#if column.Value != 0}
+															<!-- {#if column.Value != 0} -->
 																{#if column.DataType == 'System.Decimal'}
 																	{FormatString.Currency(Number(column.Value))}
 																{:else}
 																	{column.Value}
 																{/if}
-															{/if}
+															<!-- {/if} -->
 														{/if}
 													{:else if column.Value}
-														{#if column.Value != 0}
+														<!-- {#if column.Value != 0} -->
 															{column.Value}
-														{/if}
+														<!-- {/if} -->
 													{/if}
 												</div>
 											{/if}
@@ -217,18 +217,18 @@
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
 															{:else if column.Value}
-																{#if column.Value != 0}
+																<!-- {#if column.Value != 0} -->
 																	{#if column.DataType == 'System.Decimal'}
 																		{FormatString.Currency(Number(column.Value))}
 																	{:else}
 																		{column.Value}
 																	{/if}
-																{/if}
+																<!-- {/if} -->
 															{/if}
 														{:else if column.Value}
-															{#if column.Value != 0}
+															<!-- {#if column.Value != 0} -->
 																{column.Value}
-															{/if}
+															<!-- {/if} -->
 														{/if}
 													</div>
 												{/each}
@@ -254,18 +254,18 @@
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
 											{:else if column.Value}
-												{#if column.Value != 0}
+												<!-- {#if column.Value != 0} -->
 													{#if column.DataType == 'System.Decimal'}
 														{FormatString.Currency(Number(column.Value))}
 													{:else}
 														{column.Value}
 													{/if}
-												{/if}
+												<!-- {/if} -->
 											{/if}
 										{:else if column.Value}
-											{#if column.Value != 0}
+											<!-- {#if column.Value != 0} -->
 												{column.Value}
-											{/if}
+											<!-- {/if} -->
 										{/if}
 									</div>
 								{/each}
@@ -324,18 +324,18 @@
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
 													{:else if column.Value}
-														{#if column.Value != 0}
+														<!-- {#if column.Value != 0} -->
 															{#if column.DataType == 'System.Decimal'}
 																{FormatString.Currency(Number(column.Value))}
 															{:else}
 																{column.Value}
 															{/if}
-														{/if}
+														<!-- {/if} -->
 													{/if}
 												{:else if column.Value}
-													{#if column.Value != 0}
+													<!-- {#if column.Value != 0} -->
 														{column.Value}
-													{/if}
+													<!-- {/if} -->
 												{/if}
 											</div>
 										{/each}
@@ -352,18 +352,18 @@
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
 														{:else if column.Value}
-															{#if column.Value != 0}
+															<!-- {#if column.Value != 0} -->
 																{#if column.DataType == 'System.Decimal'}
 																	{FormatString.Currency(Number(column.Value))}
 																{:else}
 																	{column.Value}
 																{/if}
-															{/if}
+															<!-- {/if} -->
 														{/if}
 													{:else if column.Value}
-														{#if column.Value != 0}
+														<!-- {#if column.Value != 0} -->
 															{column.Value}
-														{/if}
+														<!-- {/if} -->
 													{/if}
 												</div>
 											{/if}
@@ -387,18 +387,18 @@
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
 															{:else if column.Value}
-																{#if column.Value != 0}
+																<!-- {#if column.Value != 0} -->
 																	{#if column.DataType == 'System.Decimal'}
 																		{FormatString.Currency(Number(column.Value))}
 																	{:else}
 																		{column.Value}
 																	{/if}
-																{/if}
+																<!-- {/if} -->
 															{/if}
 														{:else if column.Value}
-															{#if column.Value != 0}
+															<!-- {#if column.Value != 0} -->
 																{column.Value}
-															{/if}
+															<!-- {/if} -->
 														{/if}
 													</div>
 												{/each}
@@ -424,18 +424,18 @@
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
 											{:else if column.Value}
-												{#if column.Value != 0}
+												<!-- {#if column.Value != 0} -->
 													{#if column.DataType == 'System.Decimal'}
 														{FormatString.Currency(Number(column.Value))}
 													{:else}
 														{column.Value}
 													{/if}
-												{/if}
+												<!-- {/if} -->
 											{/if}
 										{:else if column.Value}
-											{#if column.Value != 0}
+											<!-- {#if column.Value != 0} -->
 												{column.Value}
-											{/if}
+											<!-- {/if} -->
 										{/if}
 									</div>
 								{/each}

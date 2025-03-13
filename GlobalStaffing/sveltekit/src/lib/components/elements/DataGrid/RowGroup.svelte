@@ -20,8 +20,11 @@
 
 	onMount(async () => {});
 
-	const handleToggle = () => {
-		toggled = !toggled;
+	const handleToggle = (event) => {
+		// Only toggle if no text is selected
+		if (!window.getSelection()?.toString()) {
+			toggled = !toggled;
+		}
 	};
 </script>
 
@@ -40,7 +43,7 @@
 	class:hideCellsOnToggle
 >
 	{#if cellCount <= 1 && !$$slots.cells}
-		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns flex-1 jc-between" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
+		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c flex-1 jc-between" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
 			<div class="d-flex gap-1 ai-c flex-1 jc-between">
 				{name}
 				{#if toggle}
@@ -51,7 +54,7 @@
 	{:else if $$slots.cells}
 		{#if toggle}
 			<div class="g-c bg-frame" class:p-s={pin} class:l-l={pin}>
-				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns flex-1 jc-between">
+				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c flex-1 jc-between">
 					<div class="d-flex gap-1 ai-s flex-1 jc-between">
 						{name}
 						{#if toggle}
@@ -67,7 +70,7 @@
 		{#each Array.from(Array(cellCount).keys()) as e, i}
 			{#if i === 0}
 				<div class="g-c" class:p-s={pin} class:l-l={pin}>
-					<div class="bb_rowGroup_preinner align-vm ai-c flex-1 jc-between d-flex ns">
+					<div class="bb_rowGroup_preinner align-vm ai-c flex-1 jc-between d-flex">
 						<div class="d-flex gap-1 ai-c flex-1 jc-between">
 							{name}
 							{#if toggle}
