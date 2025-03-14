@@ -106,7 +106,8 @@ Public Class MpcSignatureData
     Public Property TransactionId As Integer
     Public Property SessionUuid As String
     Public Property MessageToSign As String
-    Public Property MessagesToSign As List(Of String)
+    'Public Property MessagesToSign As List(Of String)
+    Public Property MessagesToSign As List(Of MsgToSign)
     Public Property Details As String
     Public Property ClientStartedSigning As Boolean
     Public Property ServerStartedSigning As Boolean
@@ -116,6 +117,11 @@ Public Class MpcSignatureData
     Public Property ErrorMessage As String
     Public Property FromAddress As String
     Public Property CreateDate As DateTime
+End Class
+
+Public Class MsgToSign
+    Public Property Uuid As String
+    Public Property Message As String
 End Class
 
 Public Enum eTransferEventDirection

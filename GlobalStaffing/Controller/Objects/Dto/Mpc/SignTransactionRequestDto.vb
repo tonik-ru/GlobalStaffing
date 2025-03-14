@@ -11,9 +11,14 @@
         Public Property SessionUuid As String
         Public Property IsTxDetailsReady As Boolean
         Public Property MessageToSign As String
-        Public Property MessagesToSign As List(Of String)
+        Public Property MessagesToSign As List(Of MsgToSignDto)
         Public Property TxDetails As String
         Public Property TransactionId As Integer
+    End Class
+
+    Public Class MsgToSignDto
+        Public Property Uuid As String
+        Public Property Message As String
     End Class
 
     Public Class SignTransactionRequestDto

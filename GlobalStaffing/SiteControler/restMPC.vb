@@ -7,6 +7,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Objects.Dto.Mpc
 Imports GlobalStaffingCrypto.Core
 Imports Soss.Client
+Imports Twilio.Rest.Chat.V2.Service.User
 
 Public Class RestMPC
     Inherits RestBase
@@ -41,7 +42,7 @@ Public Class RestMPC
         Else
             r.SessionUuid = sr.SessionUuid
             r.MessageToSign = sr.MessageToSign
-            r.MessagesToSign = sr.MessagesToSign
+            r.MessagesToSign = sr.MessagesToSign.Select(Function(x) New MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList()
             r.TxDetails = sr.Details
             r.IsTxDetailsReady = True
         End If

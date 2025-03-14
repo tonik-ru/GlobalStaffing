@@ -68,11 +68,12 @@ Namespace BlockchainAccess.Ethereum
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
             If _mpcSd Is Nothing Then
+                Dim uuid = Guid.NewGuid().ToString(),
                 _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId.Value,
                     .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes),
-                    .SessionUuid = Guid.NewGuid().ToString(),
+                    .SessionUuid = uuid,
                     .CreateDate = DateTime.Now,
-                    .MessagesToSign = New List(Of String) From {Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}
+                    .MessagesToSign = New List(Of MsgToSign) From {New MsgToSign With {.Uuid = uuid, .Message = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}}
                     }
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})

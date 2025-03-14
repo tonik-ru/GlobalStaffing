@@ -1126,22 +1126,32 @@ Namespace BlockchainAccess.Bitcoin
             End If
         End Function
 
-        Private Async Function GetMessagesToSign(te As TransferEvent) As Task(Of List(Of String))
+        Private Function GetNextReqUuid(uuid As String, msgIdx As Integer) As String
+            Dim s1 = uuid.Substring(0, uuid.Length - 2)
+            Dim lb = Convert.ToByte(uuid.Substring(uuid.Length - 2, 2), 16)
+            Dim suff = CByte(lb + msgIdx)
+            Return $"{s1}{suff:x}"
+        End Function
+
+
+        Private Async Function GetMessagesToSign(te As TransferEvent, uuid As String) As Task(Of List(Of MsgToSign))
             Dim builder = CreateTransactionBuilder()
             Dim tmpTx = Transaction.Parse(te.RawTx, Network)
             Dim listCoins = (Await GetUtxoList(te.From, 0, "", True).ConfigureAwait(False)).ToList()
 
-            Dim signReq = New SignerApi.SignMessageRequestDto()
-            Dim messagesToSign = New List(Of String)()
+            Dim messagesToSign = New List(Of MsgToSign)()
+            Dim idx = 0
 
             For Each c1 In tmpTx.Inputs
                 Dim coin = listCoins.FirstOrDefault(Function(x) x.Outpoint = c1.PrevOut)
                 If coin Is Nothing Then Throw New ApplicationException($"Utxo not found. {c1.PrevOut}")
 
+                Dim msgUuid = GetNextReqUuid(uuid, idx)
+                idx += 1
                 Dim indexedIn = tmpTx.Inputs.FindIndexedInput(c1.PrevOut)
                 If indexedIn Is Nothing Then Continue For
                 Dim signHash = indexedIn.GetSignatureHash(coin, SigHash.All)
-                messagesToSign.Add(signHash.ToBytes(True).ToHex())
+                messagesToSign.Add(New MsgToSign With {.Uuid = uuid, .Message = signHash.ToBytes(True).ToHex()})
             Next
             Return messagesToSign
         End Function
@@ -1162,7 +1172,7 @@ Namespace BlockchainAccess.Bitcoin
                 If indexedIn Is Nothing Then Continue For
                 Dim signHash = indexedIn.GetSignatureHash(coin, SigHash.All)
 
-                Dim idx2 = te.MpcSignatureData.MessagesToSign.IndexOf(signHash.ToBytes(True).ToHex())
+                Dim idx2 = te.MpcSignatureData.MessagesToSign.FindIndex(Function(x) String.Compare(x.Message, signHash.ToBytes(True).ToHex(), True) = 0)
                 Dim tb1 = sm.Results(idx2).Signature.HexToByteArray()
                 Dim txSig = New TransactionSignature(tb1, SigHash.All)
                 builder.AddKnownSignature(pubKey, txSig, coin.Outpoint)
@@ -1180,10 +1190,10 @@ Namespace BlockchainAccess.Bitcoin
             Dim mpcSd = te.MpcSignatureData
 
             If mpcSd Is Nothing Then
-                Dim msgs = Await GetMessagesToSign(te)
                 Dim uuid = Guid.NewGuid().ToString()
                 uuid = uuid.Substring(0, uuid.Length - 2) & "00"
-                mpcSd = New MpcSignatureData With {.TransactionId = te.TransactionId.Value, .MessagesToSign = msgs, .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
+                Dim msgs = Await GetMessagesToSign(te, uuid)
+                mpcSd = New MpcSignatureData With {.TransactionId = te.TransactionId.Value, .MessagesToSign = msgs, .SessionUuid = uuid, .CreateDate = DateTime.Now}
                 Dim normAmount = te.Amount / CDec(Math.Pow(10, te.Coin.Decimals))
                 mpcSd.Details = ObjectMapper.Stringify(New With {.From = te.From, .To = te.To, .Amount = normAmount, .Coin = te.Coin.CoinCode, .RawTx = te.RawTx})
                 Throw New NotSignedYetException(mpcSd)
@@ -1202,7 +1212,7 @@ Namespace BlockchainAccess.Bitcoin
                                                           .BlockchainType = SignerApi.BlockchainType.Ethereum,
                                                           .SecretKey = privateKey,
                                                           .WalletType = SignerApi.WalletType.MPC,
-                                                          .Messages = mpcSd.MessagesToSign,
+                                                          .MessagesV2 = mpcSd.MessagesToSign.Select(Function(x) New SignerApi.MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList(),
                                                           .Uuid = mpcSd.SessionUuid}).ConfigureAwait(False)
 
                 mpcSd.ServerStartedSigning = True
