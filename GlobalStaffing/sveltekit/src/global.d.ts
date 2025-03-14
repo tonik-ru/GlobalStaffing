@@ -848,11 +848,17 @@ declare global {
 				Threshold: number;
 			}
 
+			interface MsgToSignDto {
+				Uuid:string;
+				Message:string;
+			}
+
 			interface TransactionSigningDetailsResponseDto {
 				SessionUuid:string;
 				SessionUuid:string;
 				IsTxDetailsReady:boolean;
-				MessageToSign:string;
+				MessageToSign:string | null;
+				MessagesToSign: MsgToSignDto[] | null;
 				TxDetails:string;
 				TransactionId:number;
 			}

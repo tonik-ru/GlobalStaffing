@@ -85,7 +85,6 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 			if (res.IsTxDetailsReady) {
 				const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid: res.SessionUuid });
 				if (startTransactionSigning.ok) {
-					// const signStartRes = await startTransactionSigning.json();
 					const module = await import('$lib/services/mpcWallet/services');
 					const mpcWallet = new module.MpcWallet();
 					const p: MpcWallet.Model.GenerateKeyParams = {
@@ -99,12 +98,17 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
 					let r = false;
-					if (Array.isArray(mpc) && mpc.length > 0 && !(mpc[0] instanceof Response)) {
-						const sig = mpc[0] ?? undefined;
-						if (sig) {
-							// const test = paddedBigintToHex(10n).padStart(64, '0');
-							const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
-							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', { TransactionId: TransactionId, SessionUuid: res.SessionUuid, ExtSignature: prepSignature });
+					if (Array.isArray(mpc) && mpc.length && !(mpc[0] instanceof Response)) {
+						let extSignatures:string[] = [];
+						for (let i = 0; i < mpc.length; i++) {
+							const sig = mpc[i] ?? undefined;
+							if (sig) {
+								const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
+								extSignatures.push(prepSignature);
+							}
+						}
+						if (extSignatures.length) {
+							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', { TransactionId: TransactionId, SessionUuid: res.SessionUuid, ExtSignatures: extSignatures });
 							if (finish.ok) {
 								r = true;
 								_MPCSystemInterface.signature.signingSuccess = true;

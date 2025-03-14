@@ -60,11 +60,19 @@ export class MpcWallet {
 		this.resetLists();
 		const partyNums = [3];
 
+		let uuids = [p.uuid];
+
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
-			const messageBytes = hexStringToArrayBuffer(r.MessageToSign);
+			let messageBytes: Uint8Array | Uint8Array[] = []; 
+			if (Array.isArray(r.MessagesToSign) && r.MessagesToSign.length) {
+				messageBytes = r.MessagesToSign.map(m => hexStringToArrayBuffer(m.Message));
+				uuids = r.MessagesToSign.map(m => m.Uuid);
+			} else {
+				messageBytes = hexStringToArrayBuffer(r.MessageToSign);
+			}
 			try {
-				await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
+				await this.signMessageWorker(uuids, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
 			} catch (error) {
 				await cancelMPCSignature(r.TransactionId, false);
 				throw error;
@@ -126,7 +134,7 @@ export class MpcWallet {
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message), 1234 );
+				this.signMessageWorker([p.uuid], k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message), 1234 );
 			}, 1 + i * 1000);
 		}
 
@@ -175,7 +183,7 @@ export class MpcWallet {
 		}
 	};
 
-	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
+	signMessageWorker = async (uuid:string[], partyNum:number, keyID: string, message:Uint8Array | Uint8Array[], transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
 		let storedKey;
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
@@ -208,43 +216,50 @@ export class MpcWallet {
 			return "Invalid Key";
 		}
 
+		const messageBytes = Array.isArray(message) ? message : [message];
+
 		if (storedKey && typeof storedKey !== "string") {
-			const smInput:MpcWallet.Model.SignMessageInput = {
-				uuid: uuid,
-				message: message,
-				partyKeyPair: storedKey
-			}
-			const sign = new SigningClient();
-			let signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
-			while (signingAttempt < 1) {
-				try {
-					if (signingAttempt > 0) {
-						await sleep(1000);
-					}
-					signed = await sign.signMessage(smInput);
-					if (signed instanceof Response && signed.error) {
-						signingAttempt = 99;
-						sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
-					}
-					break;
-				} catch (error) {
-					signingAttempt += 1;
-					console.log('%csrc\lib\services\mpcWallet\services.ts:203 signingAttempt', 'color: #007acc;', signingAttempt);
-					if (error === "Server Error") {
-						signingAttempt = 99;
-						sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
-						return "Server Error";
-					}
-					if (signingAttempt >= 4) {
-						sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
-						await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
-						throw error;
+			let signed : MpcWallet.Model.SignatureRecid[] = [];
+			for (let i = 0; i < messageBytes.length; i++) {
+				const smInput:MpcWallet.Model.SignMessageInput = {
+					uuid: uuid[i],
+					message: messageBytes[i],
+					partyKeyPair: storedKey
+				}
+				const sign = new SigningClient();
+				let _signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
+				while (signingAttempt < 1) {
+					try {
+						if (signingAttempt > 0) {
+							await sleep(1000);
+						}
+						_signed = await sign.signMessage(smInput);
+						if (_signed instanceof Response && _signed.error) {
+							signingAttempt = 99;
+							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+						}
+						break;
+					} catch (error) {
+						signingAttempt += 1;
+						console.log('%csrc\lib\services\mpcWallet\services.ts:203 signingAttempt', 'color: #007acc;', signingAttempt);
+						if (error === "Server Error") {
+							signingAttempt = 99;
+							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+							return "Server Error";
+						}
+						if (signingAttempt >= 4) {
+							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+							await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
+							throw error;
+						}
 					}
 				}
+				const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+				ls.push(_signed as MpcWallet.Model.SignatureRecid);
+				sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+				signed.push(_signed as MpcWallet.Model.SignatureRecid);
 			}
-			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
-			ls.push(signed as MpcWallet.Model.SignatureRecid);
-			sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+			
 			this.resetLists();
 			return signed;
 		} else {

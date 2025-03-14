@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, SpritzApp, eSpritzUI, eWizardType } from './services';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
 	import StepsBar from '$lib/components/elements/StepsBar.svelte';
 	import { fly } from 'svelte/transition';
-	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, SpritzApp, eSpritzUI } from './services';
 	import { device } from '$lib/services/utilities/general';
 	import { Transactions } from '../Dashboard/services';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
@@ -27,7 +27,7 @@
 	let startingDestinationID: number = 0;
 	
 	onMount(async () => {
-		$PaymentsInterface.ui.wizardType = 0;
+		$PaymentsInterface.ui.wizardType = eWizardType.Transfer;
 		if (!$PaymentsInterface.objects.fromAccounts.length) {
 			await payments.wizardAccounts();
 		}
@@ -157,7 +157,7 @@
 				<StepsBar
 					className="mt-5 dmb--2 mmb-3"
 					completed={$PaymentsInterface.ui.transactionSuccess}
-					steps={$PaymentsInterface.ui.wizardType === 0
+					steps={$PaymentsInterface.ui.wizardType === eWizardType.Transfer
 						? [
 								{ step: 1, name: 'Destination' },
 								{ step: 2, name: 'Amount' },
@@ -237,11 +237,11 @@
 
 		{#if $WizardNavigatingInProgress}
 			<PaymentWizardLoader />
-		{:else if $PaymentsInterface.ui.wizardType == 0}
+		{:else if $PaymentsInterface.ui.wizardType == eWizardType.Transfer}
 			<Transfer {payments} {startingSourceID} {startingDestinationID} />
-		{:else if $PaymentsInterface.ui.wizardType == 1}
+		{:else if $PaymentsInterface.ui.wizardType == eWizardType.Pay}
 			<Pay {payments} {startingSourceID} />
-		{:else if $PaymentsInterface.ui.wizardType == 2}
+		{:else if $PaymentsInterface.ui.wizardType == eWizardType.Withdraw}
 			<Withdraw {payments} {startingSourceID} />
 		{/if}
 		<div class="d-flex flex-row ai-c jc-e mt-4 gap-2">

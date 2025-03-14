@@ -74,11 +74,17 @@ class PaymentMethodsObjects {
 	};
 }
 
+export enum eWizardType {
+	Transfer = 0,
+	Pay = 1,
+	Withdraw = 2
+}
+
 class PaymentMethods extends PaymentMethodsObjects {
 	_permissions = get(permissions);
 	ui = {
 		startingType: 0,
-		wizardType: 0,
+		wizardType: eWizardType.Transfer,
 		wizardStep: 1,
 		wizardSkipSteps: [] as number[],
 		wizardGlobalStepsBar: 1, // used for visual step bar on wizard top, steps are slightly altered
@@ -89,9 +95,9 @@ class PaymentMethods extends PaymentMethodsObjects {
 		wizardCloseText: 'Cancel',
 		wizardStepsBar: {
 			initial: [
-				{ text: 'Transfer', value: 0, icon: 'exchange', title: 'Transfer' },
-				{ text: 'Pay', value: 1, icon: 'bolt', title: 'Pay Someone' },
-				{ text: 'Withdraw', value: 2, icon: 'bank', title: 'Withdraw', visibility: false }
+				{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
+				{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
+				{ text: 'Withdraw', value: eWizardType.Withdraw, icon: 'bank', title: 'Withdraw', visibility: false }
 			],
 			transfer: [
 				{ text: 'Sending Amount', value: 1 },
@@ -458,12 +464,12 @@ export class Payments {
 		await this.wizardAccounts();
 		_PaymentsInterface = get(PaymentsInterface);
 		
-		if (wizardType == 0) {
+		if (wizardType == eWizardType.Transfer) {
 			_PaymentsInterface.ui.wizardTitle = 'Transfer';
-		} else if (wizardType == 2) {
+		} else if (wizardType == eWizardType.Withdraw) {
 			_PaymentsInterface.ui.wizardTitle = 'Withdraw To Bank';
 			_PaymentsInterface.ui.wizardSubtitle = '';
-		} else if (wizardType == 1) {
+		} else if (wizardType == eWizardType.Pay) {
 			_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
 			_PaymentsInterface.ui.wizardSubtitle = '';
 			const recipients = await this.recipientsGet();
@@ -533,9 +539,9 @@ export class Payments {
 		} else {
 				_PaymentsInterface.ui.wizardActionText = 'Save';
 			}
-		} else if (_PaymentsInterface.ui.wizardType == 0 && _PaymentsInterface.ui.wizardStep == 3 && !_PaymentsInterface.ui.transactionSuccess) {
+		} else if (_PaymentsInterface.ui.wizardType == eWizardType.Transfer && _PaymentsInterface.ui.wizardStep == 3 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
-		} else if (_PaymentsInterface.ui.wizardType == 1 && _PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
+		} else if (_PaymentsInterface.ui.wizardType == eWizardType.Pay && _PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Pay Now';
 		} else if (_PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Continue';
@@ -598,7 +604,7 @@ export class Payments {
 					return await this.stopNavigate();
 				}
 			} else if (
-				((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) &&
+				((wizardType === eWizardType.Transfer && activeStep === 3) || (wizardType === eWizardType.Pay && activeStep === 4)) &&
 				!_PaymentsInterface.objects.exchangeTypes.directRoute &&
 				!_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length
 			) {
@@ -610,7 +616,7 @@ export class Payments {
 			/* /////////////////////////////////// */
 
 			switch (wizardType) {
-				case 0:
+				case eWizardType.Transfer:
 					// TRANSFER
 					if (activeStep == 1) {
 						//_PaymentsInterface.ui.wizardStep = 2;
@@ -681,7 +687,7 @@ export class Payments {
 						}
 					}
 					break;
-				case 1: {
+				case eWizardType.Pay: {
 					// PAY
 					if (activeStep == 1) {
 						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
@@ -730,7 +736,7 @@ export class Payments {
 					}
 					break;
 				}
-				case 2: {
+				case eWizardType.Withdraw: {
 					// WITHDRAW
 					if (activeStep == 1) {
 					} else if (activeStep == 2) {
@@ -773,7 +779,7 @@ export class Payments {
 			_PaymentsInterface.objects.wireApps = [];
 
 			switch (wizardType) {
-				case 0: {
+				case eWizardType.Transfer: {
 					if (activeStep == 1) {
 						_PaymentsInterface.ui.balanceConvertedToWorkingCoin = '';
 					} else if (activeStep === 2) {
@@ -782,7 +788,7 @@ export class Payments {
 					}
 					break;
 				}
-				case 1: {
+				case eWizardType.Pay: {
 					if (activeStep == 1) {
 						/* empty */
 					} else if (activeStep == 2) {
@@ -969,7 +975,7 @@ export class Payments {
 		/* /////////////////////////////////////// */
 
 		switch (wizardType) {
-			case 1: {
+			case eWizardType.Pay: {
 				// PAY
 				// PREPARE STEP 3
 				if (activeStep === 3) {
@@ -993,7 +999,7 @@ export class Payments {
 				}
 				break;
 			}
-			case 2: {
+			case eWizardType.Withdraw: {
 				// WITHDRAW
 				// PREPARE STEP 2
 				if (activeStep === 2) {
@@ -1005,7 +1011,7 @@ export class Payments {
 			}
 		}
 		// AMOUNT SCREEN CHECK EXCHANGE TYPES BEFOREHAND
-		if (wizardType !== 2 && activeStep === 2) {
+		if (wizardType !== eWizardType.Withdraw && activeStep === 2) {
 			const availableExchangeProvidersInput: availableExchangeProvidersInput = {
 				fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 				fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -2052,7 +2058,7 @@ export class Payments {
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
 
-		if (_PaymentsInterface.ui.wizardType === 1) {
+		if (_PaymentsInterface.ui.wizardType === eWizardType.Pay) {
 			let profile: Record<string, any> = _PaymentsInterface.profile;
 			if (profile && !profile.data) {
 				profile.data = await this.profileGet(profile.id);
@@ -2112,7 +2118,7 @@ export class Payments {
 				{ object: 'ui', value: _PaymentsInterface.ui }
 			];
 			await multiUpdateStore.update();
-		} else if (_PaymentsInterface.ui.wizardType === 2) {
+		} else if (_PaymentsInterface.ui.wizardType === eWizardType.Withdraw) {
 		}
 
 		await this.changeDirection(this.isInvoice ? false : true);
@@ -2648,9 +2654,9 @@ export class Payments {
 		console.log(walletToWallet);
 		if (_transInput.fromCoin.coinCode && _transInput.fromCoin.coinCode === _transInput.toCoin.coinCode && walletToWallet) {
 			requireET = false;
-		} else if (_ui.wizardType === 0 && !walletToWallet) {
+		} else if (_ui.wizardType === eWizardType.Transfer && !walletToWallet) {
 			requireET = false;
-		} else if (_ui.wizardType === 1 && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type !== eDestinationTypes.Wallet && _PaymentsInterface.profile.data.type !== eDestinationTypes.Withdraw) {
+		} else if (_ui.wizardType === eWizardType.Pay && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type !== eDestinationTypes.Wallet && _PaymentsInterface.profile.data.type !== eDestinationTypes.Withdraw) {
 			requireET = false;
 		}
 
