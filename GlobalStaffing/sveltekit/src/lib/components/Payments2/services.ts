@@ -562,6 +562,15 @@ export class Payments {
 		return _PaymentsInterface;
 	};
 
+	navigate2 = async (next = true) => {
+		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
+		const wizardType = _PaymentsInterface.ui.wizardType;
+		let activeStep = _PaymentsInterface.ui.wizardStep;
+
+		
+		
+	}
+
 	navigate = async (next = true) => {
 		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;

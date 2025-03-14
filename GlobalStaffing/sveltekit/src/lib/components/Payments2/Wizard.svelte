@@ -34,7 +34,7 @@
 		isMounted = true;
 	});
 
-	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
+	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
 
 	onDestroy(async () => {
 		// if (payments && !$PaymentsInterface.ui.isInvoice) {
@@ -246,9 +246,9 @@
 		{/if}
 		<div class="d-flex flex-row ai-c jc-e mt-4 gap-2">
 			{#if $PaymentsInterface.ui.wizardStep > 1}
-				<Button text="Back" kind="default" size="lg" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-4" />
+				<Button text="Back" kind="default" size="lg" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-4" onClick={() => payments.navigate2(false)} />
 			{/if}
-			<Button text="Continue" kind="primary" size="lg" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" />
+			<Button text="Continue" kind="primary" size="lg" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" onClick={() => payments.navigate2()} />
 		</div>
 	</div>
 	
