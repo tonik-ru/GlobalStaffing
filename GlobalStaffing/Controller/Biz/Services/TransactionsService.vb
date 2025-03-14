@@ -142,6 +142,7 @@ Namespace Biz.Services
         End Function
 
         Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String, Optional state As ExchangeTaskState = ExchangeTaskState.[New], Optional exchangeTicketId As Integer = 0, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of Boolean)
+            If T.id <= 0 Then Return False
             If errText <> "" AndAlso T.LastError = errText Then
                 T.errorDelaySeconds = errorDelay(errText) * 2
                 Return False

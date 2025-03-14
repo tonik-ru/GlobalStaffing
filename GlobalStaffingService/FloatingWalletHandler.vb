@@ -22,6 +22,7 @@ Public Class FloatingWalletHandler
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
                 For Each R As DataRow In ds.Tables(0).Select("isnull(runBatch,0)=0 and activeStatus=1")
                     Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+                    Dim allowGasReplenish = GlobalStaffing.Common.ConvertBoolean(R("allowGasReplenish"))
                     Dim FiatCode As String = GlobalStaffing.Common.ConvertString(R("fiatCode"))
                     Dim dsPlaids = GlobalStaffing.SessionBasket.Plaids(CustomerID)
                     Dim Plaids = dsPlaids.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
@@ -188,9 +189,11 @@ Public Class FloatingWalletHandler
                                     balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest") * GasMgr.GetGasMultiplier(coin))
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GetGasMultiplier(coin)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "").ConfigureAwait(False)
-                                    If String.IsNullOrEmpty(id) Then
-                                        Continue For
+                                    If allowGasReplenish Then
+                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
+                                        If String.IsNullOrEmpty(id) Then
+                                            Continue For
+                                        End If
                                     End If
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GetGasMultiplier(coin)
                                 Else

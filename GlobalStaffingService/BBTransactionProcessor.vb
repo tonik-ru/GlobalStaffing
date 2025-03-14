@@ -223,8 +223,8 @@ Public Class BBTransactionProcessor
                     Throw New Exception("Not enough available funds in the source wallet")
                 End If
 
-                If PendingTransactionHandler.IsEthReplenishmentAvailable(Customer.themeURL, bbCoin) Then
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
+                If Customer.allowGasReplenish AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Customer.themeURL, bbCoin) Then
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress, False, Customer.Apps).ConfigureAwait(False)
                 End If
 
                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False, False).ConfigureAwait(False)
@@ -369,9 +369,9 @@ Public Class BBTransactionProcessor
                                 Return eTransactionStatus.Pending
                             End If
                             'Replenish source wallet with eth for gas if needed before sending coins
-                            If PendingTransactionHandler.IsEthReplenishmentAvailable(Customer.themeURL, rCoin) Then
+                            If Customer.allowGasReplenish AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Customer.themeURL, rCoin) Then
                                 Dim ethamount As Decimal = If(rCoin.IsNative, rtAmount, 0)
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, PendingTransactionHandler.ReserveReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, PendingTransactionHandler.ReserveReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress, False, Customer.Apps).ConfigureAwait(False)
                                 If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                     Return eTransactionStatus.Pending
                                 End If

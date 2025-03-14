@@ -10,6 +10,7 @@ Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.Models
 
 <WorkingPeriod(15, 60)>
+<ObsoleteHandlerAttribute("Not used anymore")>
 Public Class NetworkRollbackHandler
     Inherits CommonHandlerBase
 
@@ -18,6 +19,7 @@ Public Class NetworkRollbackHandler
     Private blocksSync As New SemaphoreSlim(1, 1)
 
     Protected Overrides Async Function RunAsync() As Task
+        Return
         If Not Await runLimit.WaitAsync(0).ConfigureAwait(False) Then Return
         Try
             If IncomingHandler.Blockchains.Count = 0 Then Return
@@ -81,7 +83,7 @@ Public Class NetworkRollbackHandler
                     End Try
                 End If
             Next
-            If rollback > 0 Then IncomingHandler.Rollback(Network, Chain, rollback)
+            'If rollback > 0 Then IncomingHandler.Rollback(Network, Chain, rollback)
             Dim lastBlock = Blocks.FirstOrDefault(Function(x) x.Network = Network AndAlso x.Chain = Chain AndAlso x.BlockNum = lb)
             Dim lst = bList.Where(Function(x) x.UpdateAction = eBlockInfoUpdate.Ignore).ToList
             For Each B In lst

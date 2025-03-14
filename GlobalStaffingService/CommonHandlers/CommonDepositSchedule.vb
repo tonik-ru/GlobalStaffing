@@ -161,13 +161,13 @@ Public Class CommonDepositSchedule
 
                         End If
                     Else
-                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(GlobalStaffing.Common.ConvertString(C("themeURL")), fromCoin) Then
+                        If GlobalStaffing.Common.ConvertBoolean(C("allowGasReplenish")) AndAlso fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(GlobalStaffing.Common.ConvertString(C("themeURL")), fromCoin) Then
                             Dim reserve As Decimal = 0
                             If fromCoin.CoinCode.ToLower = "eth" Then
                                 reserve = amount
                             End If
                             Dim replConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(GlobalStaffing.Common.ConvertString(C("themeURL")), Nothing, 0, 0, 0, replConfig, fromApp.bankID, GlobalStaffing.Common.ConvertString(C("fiatCode")), reserve, fromCoin, "").ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(GlobalStaffing.Common.ConvertString(C("themeURL")), Nothing, 0, 0, 0, replConfig, fromApp.bankID, GlobalStaffing.Common.ConvertString(C("fiatCode")), reserve, fromCoin, "", False, Apps).ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If

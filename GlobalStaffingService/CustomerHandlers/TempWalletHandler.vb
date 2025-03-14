@@ -43,12 +43,14 @@ Public Class TempWalletHandler
                             Dim CoinAmount As Decimal = Math.Floor(CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals - 2))) / 100
 
                             If String.IsNullOrEmpty(TempWalletAgreementHook) OrElse String.IsNullOrEmpty(TempWalletRightSignatureAPI) Then
-                                Dim reserve As Numerics.BigInteger = 0
-                                If T.Coin.CoinCode.ToLower = "eth" Then reserve = CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
-                                Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent}
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, x, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True).ConfigureAwait(False)
-                                If String.IsNullOrEmpty(id) Then
-                                    Return
+                                If Customer.allowGasReplenish Then
+                                    Dim reserve As Numerics.BigInteger = 0
+                                    If T.Coin.CoinCode.ToLower = "eth" Then reserve = CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
+                                    Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent}
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, x, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True, Apps).ConfigureAwait(False)
+                                    If String.IsNullOrEmpty(id) Then
+                                        Return
+                                    End If
                                 End If
 
                                 Dim TT As New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
@@ -81,13 +83,15 @@ Public Class TempWalletHandler
                             If Not waitForSignAgrrement Then
                                 Await Logger.SendEmailNotificationAsync("agreement", $"{CoinAmount.ToString()} arriving. customer email: {SignerEmail}")
                                 newStatus = 3
-                                Dim reserve As Decimal = 0
-                                If T.Coin.CoinCode.ToLower = "eth" Then
-                                    reserve = T.Amount
-                                End If
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True).ConfigureAwait(False)
-                                If String.IsNullOrEmpty(id) Then
-                                    Return
+                                If Customer.allowGasReplenish Then
+                                    Dim reserve As Decimal = 0
+                                    If T.Coin.CoinCode.ToLower = "eth" Then
+                                        reserve = T.Amount
+                                    End If
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True, Apps).ConfigureAwait(False)
+                                    If String.IsNullOrEmpty(id) Then
+                                        Return
+                                    End If
                                 End If
                                 Dim TT As New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
                                 Dim tr = Await PendingTransactionHandler.SendAsync(CN, TT, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, tempWalletPrivateKeyID, Nothing, IncomingAddress, T.Coin, T.Amount, Nothing, Nothing, False, True).ConfigureAwait(False)

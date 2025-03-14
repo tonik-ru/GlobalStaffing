@@ -59,6 +59,10 @@ Public Class CustomerApp
 
         Provider = Common.ConvertInteger(R("providerId"))
         ProviderData = Common.ConvertString(R("providerData"))
+
+        If R.Table.Columns.Contains("gasReplenishAppGroupID") Then ReplenishAppGroupID = Common.ConvertInteger(R("gasReplenishAppGroupID"))
+        If R.Table.Columns.Contains("gasReplenishAppID") Then ReplenishAppID = Common.ConvertInteger(R("gasReplenishAppID"))
+
         If R.Table.TableName <> "Archives" Then
             For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
                 Archives.Add(New CustomerApp(aR, Proxy))
@@ -143,6 +147,9 @@ Public Class CustomerApp
     Public Property Provider As eNetworkProvider
     Public Property ProviderData As String
     Public Property ColdStorageID As String
+
+    Public Property ReplenishAppID As Integer
+    Public Property ReplenishAppGroupID As Integer
 
     Private _SecretKey As String
     Private _SignerKey As String

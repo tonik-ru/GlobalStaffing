@@ -12,6 +12,8 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
+Imports Org.BouncyCastle.Asn1
+Imports SumSub.Models
 Imports WyreApi.Model
 
 <WorkingPeriod(30, 300)>
@@ -20,6 +22,8 @@ Public Class IncomingHandler
 
     Protected Shared Shadows Logger As New Logger With {.Prefix = "Incoming"}
     Friend Shared Blockchains As New List(Of BlockchainInfo)
+    Protected Blocks As List(Of BlockInfo)
+    Private blocksSync As New SemaphoreSlim(1, 1)
 
     Protected Shared AllAddresses As Dictionary(Of String, Integer)
     Protected _currentAddressList As Dictionary(Of String, Integer)
@@ -40,8 +44,6 @@ Public Class IncomingHandler
         Public Property LastBlock As Long
         Public Property OldLastBlock As Long
         Public Property Task As Task
-        Public Property RollbackDetected As ULong
-
         Public Sub New()
 
         End Sub
@@ -94,6 +96,25 @@ Public Class IncomingHandler
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
 
+
+            Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
+            Dim dt = cache.GetOrAddWithPolling("BlockInfo", Function()
+                                                                Return GlobalStaffing.DB.ExecuteDTV2(CN, "spGetBlockInfo")
+                                                            End Function, 60)
+            Await blocksSync.WaitAsync().ConfigureAwait(False)
+            Try
+                Blocks = dt.Select().Select(Function(x)
+                                                Return New BlockInfo With {
+                                            .BlockDate = x("blockDate"),
+                                            .BlockHash = x("blockHash"),
+                                            .BlockNum = New BigInteger(Convert.ToUInt64(x("blockNum"))),
+                                            .Chain = x("chain"),
+                                            .Network = x("network")}
+                                            End Function).ToList()
+            Finally
+                blocksSync.Release()
+            End Try
+
             Blockchains.ForEach(Sub(x)
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
                                         Logger.Info($"IncomingHandler.RunAsync", $"Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
@@ -133,6 +154,7 @@ Public Class IncomingHandler
             Do
                 x.ct.ThrowIfCancellationRequested()
                 Dim cnt = Await ProcessBlockchain(x, isInitialRun, oldLastBlock).ConfigureAwait(False)
+                Await SaveBlockInfo(x).ConfigureAwait(False)
                 isInitialRun = False
                 If cnt > 0 Then
                     Await CommonIncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
@@ -149,6 +171,7 @@ Public Class IncomingHandler
         Catch ex As Exception
             Logger.Log($"IncomingHandler.StartProcessBlockchain - Network: {x.Network}, Variant: {x.VariantID}", ex)
         End Try
+
         Logger.Info($"IncomingHandler.StartProcessBlockchain.Finished", $"Blockchain: {x.Network}, Variant: {x.VariantID}, LastBlock: {x.LastBlock}, Height: {x.Height}")
     End Function
 
@@ -172,18 +195,33 @@ Public Class IncomingHandler
         'otherwise we will reload last block on every handler run
         'the best solution will be tracking of Block Hash
         'but for BB we reload, even if no new blocks exist
-        If blockchain.LastBlock = blockchain.Height AndAlso blockchain.Network <> CryptoCoin.NetworkBB AndAlso blockchain.RollbackDetected = 0 Then Return 0
+        If blockchain.LastBlock = blockchain.Height AndAlso blockchain.Network <> CryptoCoin.NetworkBB Then Return 0
 
         Dim ret As Integer = 0
         If isInitialRun Then
             startBlock -= GetReorgDepth(blockchain)
         End If
-        If blockchain.RollbackDetected > 0 AndAlso startBlock > blockchain.RollbackDetected Then
-            startBlock = blockchain.RollbackDetected
-            blockchain.RollbackDetected = 0
-            Logger.Info($"IncomingHandler.RollbackDetected", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {startBlock}")
-        End If
         If startBlock < 1 Then startBlock = 1
+
+        Dim bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        Dim prevBI As BlockInfo
+        Await blocksSync.WaitAsync().ConfigureAwait(False)
+        Try
+            prevBI = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = New BigInteger(startBlock - 1))
+        Finally
+            blocksSync.Release()
+        End Try
+        While prevBI IsNot Nothing AndAlso bi.ParentBlockHashes.Contains(prevBI.BlockHash) = False
+            startBlock = New BigInteger(startBlock - 1)
+            bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+            Await blocksSync.WaitAsync().ConfigureAwait(False)
+            Try
+                prevBI = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = New BigInteger(startBlock - 1))
+            Finally
+                blocksSync.Release()
+            End Try
+        End While
+
         Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0UL, 2000UL)
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {blockchain.Height}")
         Dim endBlock = Math.Min(startBlock + pageSize, lastBlockRead)
@@ -227,6 +265,7 @@ Public Class IncomingHandler
                 End Try
             End If
         End While
+
         If faultedBlocks.Count > 0 Then
             If faultedBlocks.Count = 1 Then
                 Throw New Exception("Error in ProcessBlockchain", faultedBlocks.Keys(0).Exception)
@@ -234,6 +273,21 @@ Public Class IncomingHandler
                 Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Key.Exception))
             End If
         End If
+
+        Dim lastBlock As BlockInfo
+        Dim lst As List(Of BlockInfo)
+        Await blocksSync.WaitAsync().ConfigureAwait(False)
+        Try
+            lastBlock = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = endBlock)
+            lst = Blocks.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.UpdateAction = eBlockInfoUpdate.Ignore).ToList
+        Finally
+            blocksSync.Release()
+        End Try
+
+        For Each B In lst
+            If (endBlock - B.BlockNum) <= 10 Then Continue For
+            If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then B.UpdateAction = eBlockInfoUpdate.Remove
+        Next
         Return ret
     End Function
 
@@ -282,6 +336,28 @@ Public Class IncomingHandler
     'Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
     'Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
+        Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+
+        Dim B = Blocks.FirstOrDefault(Function(x) x.Network.ToLower() = blockchain.Network.ToLower() AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = nBlock)
+        If B IsNot Nothing Then
+            If B.BlockHash <> info.BlockHash Then
+                Await ProcessRolledBack(B).ConfigureAwait(False)
+                B.BlockHash = info.BlockHash
+                B.BlockDate = info.BlockDate
+                B.UpdateAction = eBlockInfoUpdate.Update
+            Else
+                B.UpdateAction = eBlockInfoUpdate.Ignore
+            End If
+        Else
+            info.UpdateAction = eBlockInfoUpdate.Update
+            Await blocksSync.WaitAsync().ConfigureAwait(False)
+            Try
+                Blocks.Add(info)
+            Finally
+                blocksSync.Release()
+            End Try
+        End If
+
         Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlock", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
@@ -290,7 +366,7 @@ Public Class IncomingHandler
         'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
         Dim trList = trans.Where(Function(x) x.To IsNot Nothing AndAlso _currentAddressList.ContainsKey(x.To.ToLower)).ToList
         For Each TE In trList
-            If CommonIncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString()) Then Continue For
+            If CommonIncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString() & "-" & TE.BlockHash) Then Continue For
             SyncLock incomingTransferLog
                 incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}"", amount:{TE.Amount}{If(TE.LogIndex > 0, ", idx:" & TE.LogIndex.ToString, "")}")
             End SyncLock
@@ -468,10 +544,24 @@ Public Class IncomingHandler
         Next
     End Sub
 
-    Friend Shared Sub Rollback(network As String, chain As Integer, rollbackNum As BigInteger)
-        Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = network.ToLower AndAlso x.VariantID = chain)
-        If B IsNot Nothing Then
-            B.RollbackDetected = rollbackNum
-        End If
-    End Sub
+    Private Async Function ProcessRolledBack(B As BlockInfo) As Task
+        Try
+            Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateRolledBackTransactions", {New SqlParameter("@blockHash", B.BlockHash)}).ConfigureAwait(False)
+        Catch ex As Exception
+            Logger.Log($"NetworkRollbackHandler.ProcessRolledBack({B.Network}, {B.BlockNum}, {B.BlockHash})", ex)
+        End Try
+    End Function
+
+    Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
+        Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(Blocks.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.UpdateAction <> eBlockInfoUpdate.Ignore))
+        Await blocksSync.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim newDT = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
+            Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
+            cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
+        Finally
+            blocksSync.Release()
+        End Try
+    End Function
 End Class

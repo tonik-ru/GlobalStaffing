@@ -184,7 +184,7 @@ Public Class ReplenishmentHandler
 
                 If coinNeededAmount > coinBalance Then
                     Dim wait As Boolean = True 'wait in order to record fees
-                    Await ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), gasCoin, "", wait).ConfigureAwait(False)
+                    Await ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), gasCoin, "", wait, Apps).ConfigureAwait(False)
                 End If
             Next
 
@@ -303,7 +303,31 @@ Public Class ReplenishmentHandler
         End If
     End Function
 
-    Public Shared Async Function ReplenishGasIfNeeded(ThemeURL As String, T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
+    Public Shared Async Function ReplenishGasIfNeeded(ThemeURL As String, T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, WaitComplete As Boolean, Apps As List(Of CustomerApp)) As Task(Of String)
+        Dim config As ReplenishmentConfig = replenishmentConfig
+        If Apps IsNot Nothing Then
+            Dim toApp As CustomerApp = Apps.FirstOrDefault(Function(x) x.bankID.ToLower = toAddress.ToLower AndAlso x.Network.ToLower = coin.Network.ToLower AndAlso x.bankName.ToLower = coin.CoinCode.ToLower)
+            If toApp IsNot Nothing AndAlso toApp.ReplenishAppID > 0 Then
+                Dim A As CustomerApp = Apps.FirstOrDefault(Function(x) x.ID = toApp.ReplenishAppID)
+                If A IsNot Nothing Then
+                    Dim amountFiat As Decimal = 0
+                    Dim lowLimit As Decimal = 0
+                    If replenishmentConfig.Replenishment IsNot Nothing Then
+                        amountFiat = replenishmentConfig.Replenishment.AmountFiat
+                        lowLimit = replenishmentConfig.Replenishment.LowLimit
+                    End If
+                    config = New ReplenishmentConfig With {
+                        .AllowNativeCoinReplenishment = replenishmentConfig.AllowNativeCoinReplenishment,
+                        .ReplenishmentType = replenishmentConfig.ReplenishmentType,
+                        .Replenishment = New Replenishment(A, amountFiat, lowLimit)
+                    }
+                End If
+            End If
+        End If
+        Return Await ReplenishGasIfNeededInternal(ThemeURL, T, tiID, trID, iID, config, toAddress, FiatCode, reserve, coin, originalToAddress, WaitComplete).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function ReplenishGasIfNeededInternal(ThemeURL As String, T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
         If coin.isbbEthBlockchain Then
             Return Await ReplenishBBGasIfNeeded(ThemeURL, T, tiID, trID, iID, replenishmentConfig, toAddress, FiatCode, reserve, coin.CoinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
         End If
@@ -803,6 +827,18 @@ Public Class Replenishment
         PrivateKeyId = T.PrivateKeyId
         PrivateKey = T.PrivateKey
         'ProfileId = T.ProfileId
+    End Sub
+
+    Public Sub New(A As CustomerApp, amountFiat As Decimal, lowLimit As Decimal)
+        Type = eReplenishmentType.Customer
+        Network = A.Network
+        CustomerId = A.customerID
+        ThemeId = 0
+        Me.AmountFiat = If(amountFiat > 0, amountFiat, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount")))
+        Me.LowLimit = If(lowLimit > 0, lowLimit, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit")))
+        FromAddress = A.bankID
+        PrivateKeyId = A.secretKeyID
+        PrivateKey = A.SecretKey
     End Sub
 
     Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)

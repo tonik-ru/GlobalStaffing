@@ -310,12 +310,12 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
+                If Customer.allowGasReplenish AndAlso coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True, Apps).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Return
                     End If
@@ -1014,12 +1014,12 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
+                If Customer.allowGasReplenish AndAlso coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True, Apps).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Await SaveTransactionError(T, "Waiting gas replenishment available").ConfigureAwait(False)
                         Return

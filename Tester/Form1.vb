@@ -27,6 +27,7 @@ Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
 Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
+Imports System.Numerics
 
 Public Class Form1
     Private mainThread As Thread
@@ -271,7 +272,9 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         'TransactionProcessor.ExitRequested = True
 
-        'Await ExecuteSteps(236647).ConfigureAwait(False)
+        Await ReplenishmentTest().ConfigureAwait(False)
+
+        'Await ExecuteSteps(247096).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -286,7 +289,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 344)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 377)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
-        Await RunStress(TimeSpan.FromMinutes(60)).ConfigureAwait(False)
+        'Await RunStress(TimeSpan.FromMinutes(60)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NetworkRollbackHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBalanceTrackingHandler))
@@ -322,6 +325,23 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function ReplenishmentTest() As Task
+        Try
+
+            Dim C = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = 59)
+            If C Is Nothing Then Return
+            Dim config As New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
+            Dim T As New Transaction With {.id = -1}
+            Dim toA = "0x588DA98d8EF09Fdfd39752B3e7B13990634a1933"
+            Dim cList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+            Dim coin = cList.FindCoin("USDC", "ETH")
+            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(C.themeURL, T, 0, 0, 0, config, toA, C.fiatCode, BigInteger.Zero, coin, toA, False, C.Apps).ConfigureAwait(False)
+            id.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
 
     Private Async Function RunStress(tm As TimeSpan) As Task
         Dim t = GetType(GlobalStaffingService.NetworkRollbackHandler)
@@ -1352,6 +1372,9 @@ Public Class Form1
             Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(HandlerBase.bbWalletAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
             If bal >= frm.Amount Then
                 Dim TE = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(HandlerBase.bbWalletAddress, HandlerBase.bbWalletPrivateKey, Nothing, address, coin, amount * CDec(Math.Pow(10, coin.Decimals)), "fast", Nothing).ConfigureAwait(False)
+                If TE.SignStatus <> eSignTransactionStatus.FullSigned Then
+                    TE = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
+                End If
                 If Not String.IsNullOrEmpty(TE?.TxID) Then
                     TE = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
                     Dim status = (Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)).Status

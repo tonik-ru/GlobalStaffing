@@ -3,4 +3,5 @@
     Intermediate
     Refund
     Reserve
+    Customer
 End Enum
