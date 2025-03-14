@@ -89,7 +89,7 @@ Public Class ReplenishmentHandler
         Dim Theme = SessionBasket.CurrentTheme(themeURL)
         Select Case replType
             Case eReplenishmentType.Regular
-                If network = CryptoCoin.NetworkEth AndAlso Theme.ethReplenishKey <> "" Then
+                If {CryptoCoin.NetworkEth, CryptoCoin.NetworkArbitrum}.Contains(network) AndAlso Theme.ethReplenishKey <> "" Then
                     repl = New Replenishment(Theme, network, replType)
                 ElseIf network = CryptoCoin.NetworkTron AndAlso Theme.trxReplenishKey <> "" Then
                     repl = New Replenishment(Theme, network, replType)
@@ -834,8 +834,17 @@ Public Class Replenishment
         Network = A.Network
         CustomerId = A.customerID
         ThemeId = 0
-        Me.AmountFiat = If(amountFiat > 0, amountFiat, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount")))
-        Me.LowLimit = If(lowLimit > 0, lowLimit, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit")))
+        Select Case Network.ToLower
+            Case CryptoCoin.NetworkEth.ToLower
+                Me.AmountFiat = If(amountFiat > 0, amountFiat, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount")))
+                Me.LowLimit = If(lowLimit > 0, lowLimit, CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit")))
+            Case CryptoCoin.NetworkTron.ToLower
+                Me.AmountFiat = If(amountFiat > 0, amountFiat, CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount")))
+                Me.LowLimit = If(lowLimit > 0, lowLimit, CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentLowLimit")))
+            Case CryptoCoin.NetworkArbitrum.ToLower
+                Me.AmountFiat = If(amountFiat > 0, amountFiat, CDec(ConfigurationManager.AppSettings.Item("ArbReplenishmentAmount")))
+                Me.LowLimit = If(lowLimit > 0, lowLimit, CDec(ConfigurationManager.AppSettings.Item("ArbReplenishmentLowLimit")))
+        End Select
         FromAddress = A.bankID
         PrivateKeyId = A.secretKeyID
         PrivateKey = A.SecretKey
@@ -847,11 +856,18 @@ Public Class Replenishment
         Me.CustomerId = Theme.masterCustomerID
         Me.ThemeId = Theme.ID
 
-        If Network = CryptoCoin.NetworkEth Then
+        If Network = CryptoCoin.NetworkEth OrElse Network = CryptoCoin.NetworkArbitrum Then
             Select Case Type
                 Case eReplenishmentType.Regular
-                    Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
-                    Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+
+                    If Network = CryptoCoin.NetworkEth Then
+                        Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
+                        Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+                    ElseIf Network = CryptoCoin.NetworkArbitrum Then
+                        Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("ArbReplenishmentAmount"))
+                        Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("ArbReplenishmentLowLimit"))
+                    End If
+
                     Me.FromAddress = Theme.ethReplenishAddress
                     Me.PrivateKeyId = Theme.ethReplenishKeyID
                     Me.PrivateKey = Theme.ethReplenishKey
