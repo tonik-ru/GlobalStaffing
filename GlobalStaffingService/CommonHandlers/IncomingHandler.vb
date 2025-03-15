@@ -338,7 +338,13 @@ Public Class IncomingHandler
     Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
 
-        Dim B = Blocks.FirstOrDefault(Function(x) x.Network.ToLower() = blockchain.Network.ToLower() AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = nBlock)
+        Dim B As BlockInfo
+        Await blocksSync.WaitAsync().ConfigureAwait(False)
+        Try
+            B = Blocks.FirstOrDefault(Function(x) x.Network.ToLower() = blockchain.Network.ToLower() AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = nBlock)
+        Finally
+            blocksSync.Release()
+        End Try
         If B IsNot Nothing Then
             If B.BlockHash <> info.BlockHash Then
                 Await ProcessRolledBack(B).ConfigureAwait(False)
@@ -554,9 +560,9 @@ Public Class IncomingHandler
     End Function
 
     Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
-        Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(Blocks.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.UpdateAction <> eBlockInfoUpdate.Ignore))
         Await blocksSync.WaitAsync().ConfigureAwait(False)
         Try
+            Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(Blocks.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.UpdateAction <> eBlockInfoUpdate.Ignore))
             Dim newDT = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
             Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
             cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
