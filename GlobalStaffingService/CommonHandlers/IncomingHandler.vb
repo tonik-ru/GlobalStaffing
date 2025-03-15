@@ -374,7 +374,7 @@ Public Class IncomingHandler
                 New SqlParameter("@amount", TE.Amount),
                 New SqlParameter("@blockDate", TE.BlockDate),
                 New SqlParameter("@blockNum", CLng(TE.BlockNumber)),
-                New SqlParameter("@blockHash", CLng(TE.BlockHash)),
+                New SqlParameter("@blockHash", TE.BlockHash),
                 New SqlParameter("@coinCode", TE.Coin.CoinCode),
                 New SqlParameter("@network", TE.Coin.Network),
                 New SqlParameter("@fromAddress", TE.From),
