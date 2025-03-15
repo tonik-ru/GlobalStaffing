@@ -637,6 +637,9 @@ Public Class restTransactions
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         'DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
+        If DS.Tables(0).Rows.Count = 0 Then
+            Throw New gsException($"Transaction ID {req.ID} does not exist.")
+        End If
         If DS.Tables(0).Rows(0)("customerID") <> ActiveCustomer.ID Then
             Throw New gsException("Forbidden. Transaction does not belong to current account.")
         End If

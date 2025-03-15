@@ -1,6 +1,21 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.tables where name='blockInfo')
+	CREATE TABLE dbo.blockInfo(
+		network nvarchar(20) NOT NULL,
+		chain int NULL,
+		blockNum bigint NOT NULL,
+		blockHash nvarchar(128) NULL,
+		blockDate datetime NOT NULL
+		)  ON [PRIMARY]
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name = 'blockHash')
+	alter table transferEvents ADD blockHash nvarchar(128) null
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name = 'blockHash')
+	alter table transactions ADD blockHash nvarchar(128) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='allowGasReplenish')
 begin
 	ALTER TABLE dbo.customer ADD allowGasReplenish bit NULL
@@ -11,6 +26,20 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('custome
 begin
 	ALTER TABLE dbo.customer ADD allowHotWallet bit NULL
 	ALTER TABLE dbo.customer ADD allowReserve bit NULL
+end
+GO
+if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftAssetMissing')) 
+begin
+	CREATE TABLE dbo.customerNftAssetMissing
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		nftID int NULL,
+		poolURL nvarchar(200) NULL,
+		workerName nvarchar(50) NULL,
+		createDate datetime NULL,
+		deleteDate datetime NULL
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.customerNftAssetMissing ADD CONSTRAINT PK_customerNftAssetMissing PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 end
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernft') and name='grossFee')
@@ -1075,11 +1104,11 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8,10) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3,10)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -1122,7 +1151,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3,10)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
 	end
 	else
 	begin
@@ -1211,11 +1240,11 @@ BEGIN
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0)),
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8)) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8,10)) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3) or @includePending=2 and confirmStatus not in (-2,-1,2,3)) and toCoinCode = @coinCode
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and toCoinCode = @coinCode
 
 			if @includePending = 2
 			select
@@ -1264,7 +1293,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3) or @includePending=2 and confirmStatus not in (-2,-1,2,3)) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and fromCoinCode = @coinCode 
 	end
 	else
 	begin
@@ -6814,7 +6843,8 @@ ALTER proc [dbo].[spInsertIncomingTransaction]
 	@txIDBB nvarchar(128)=null,
 	@confirmStatusBB int=null,
 	@invoiceID int=null,
-	@logIndex int=null
+	@logIndex int=null,
+	@blockHash nvarchar(128)=null
 AS
 	if @id<=0 and @fromWallet = @toWallet 
 	begin
@@ -6985,7 +7015,8 @@ AS
 			txIDBB,
 			confirmStatusBB,
 			externalPrivateInvoiceID,
-			logIndex
+			logIndex,
+			blockHash
 			)
 		select @customerID,
 			@profileID,
@@ -7012,7 +7043,8 @@ AS
 			@txIDBB,
 			@confirmStatusBB,
 			@invoiceID,
-		   	@logIndex
+		   	@logIndex,
+			@blockHash
 
 		select @newid = SCOPE_IDENTITY()
 
@@ -8261,6 +8293,7 @@ create or alter proc spSaveTransferEvent
 	@amount decimal(38,0)=null,
     @blockDate datetime=null,
     @blockNum bigint=null,
+	@blockHash nvarchar(300)=null,
     @coinCode nvarchar(20)=null,
     @network nvarchar(10)=null,
     @fromAddress nvarchar(50)=null,
@@ -8277,8 +8310,8 @@ as
 	begin
 		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress and logIndex=@logindex)
 		begin
-			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex,customerID)
-			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex,@customerID
+			insert transferEvents(amount,blockDate,blockNum,blockHash, coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex,customerID)
+			select 	@amount,@blockDate,@blockNum,@blockHash,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex,@customerID
 
 			select SCOPE_IDENTITY() id 
 		end
@@ -11069,7 +11102,7 @@ begin
 		'time' = cast(t.createDate as time),
 		pname,
 		aname,
-		amount,
+		out.amount,
 		cat,
 		'type' = case when expense = 0 then 'income' when expense = 1 then 'expense' else 'withdraw' end,
 		'transactionID' = t.id,
@@ -11080,8 +11113,12 @@ begin
 		'toCoin' = t.toCoinCode, 
 		'toCoinAmount' = t.toAmount,
 		'txID' = case when t.txID != t.txIDBB then t.txID end,
-		'txIDbb' = t.txIDBB 
-	from @output out inner join transactions t on out.id = t.id
+		'txIDbb' = t.txIDBB,
+		'reserveWallet' = reserveDetail.fromWallet,
+		'reserveTx' = reserveDetail.txID 
+	from @output out 
+		inner join transactions t on out.id = t.id
+		left join reserveTransactions reserveDetail on reserveDetail.parentTransactionID = t.id and reserveDetail.coinCode = t.fromCoinCode and reserveDetail.confirmStatus = 2
 end
 GO
 
@@ -14394,7 +14431,7 @@ as
 		select t.id, c.themeID, c.fiatCode, c.name,c.notificationChatID  
 		FROM [dbo].[transactions] t WITH(READPAST) 
 			inner join dbo.customer c ON c.id = t.customerID
-		where t.confirmStatus in(1,4,5,6,7,8,9) 
+		where t.confirmStatus in(1,4,5,6,7,8,9) -- exclude negative,0,2,3 and 10
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
 			and t.type = @type 
@@ -14409,12 +14446,10 @@ as
 		select t.id, c.themeID, c.fiatCode, c.name,c.notificationChatID  
 		FROM [dbo].[transactions] t WITH(READPAST) 
 			inner join dbo.customer c ON c.id = t.customerID
-		where t.confirmStatus in(1,4,5,6,7,8,9) 
+		where t.confirmStatus in(1,4,5,6,7,8,9)  -- exclude negative,0,2,3 and 10
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
 			and (t.id in (81701,82227) or t.id>90000)
-
-
 
 	SELECT 
       t.[confirmStatus]
@@ -16157,4 +16192,79 @@ begin
 		) as pt on p1.nftID = pt.nftID and p1.poolTypeID = pt.poolTypeID and p1.coinCode = pt.coinCode
 	WHERE transactionDate >= dateadd(day,-@daysBeforeLastTx,pt.lastTxDate)
 end;
+GO
+create or alter proc spGetBlockInfo
+AS
+	select * from blockInfo
+GO
+create or alter proc spSaveBlockInfos
+	@json AS NVARCHAR(MAX)
+as
+	merge blockInfo bi
+	using (select network, chain, blockNum, blockHash, blockDate
+		from OPENJSON(@json)
+		with (Network nvarchar(20),
+			Chain int,
+			BlockNum bigint,
+			BlockHash nvarchar(128),
+			BlockDate datetime2,
+			UpdateAction tinyint) j
+		where UpdateAction=1) b
+	on (bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum)
+	when MATCHED and bi.blockHash <> b.blockHash then
+		update set blockHash = b.blockHash, blockDate = b.blockDate
+	when NOT MATCHED THEN
+		insert (network, chain, blockNum, blockHash, blockDate)
+		values (b.network, b.chain, b.blockNum, b.blockHash, b.blockDate) ;
+
+	merge blockInfo bi
+	using (select network, chain, blockNum
+		from OPENJSON(@json)
+		with (Network nvarchar(20),
+			Chain int,
+			BlockNum bigint,
+			BlockHash nvarchar(128),
+			BblockDate datetime2,
+			UpdateAction tinyint) j
+		where UpdateAction=2) b
+	on (bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum)
+	when MATCHED then delete ;
+
+	select * from blockInfo;
+GO
+create or alter proc spSaveBlockInfo
+	@network nvarchar(20),
+	@chain int = NULL,
+	@blockNum bigint,
+	@blockHash nvarchar(128),
+	@blockDate datetime
+AS
+	if exists(select top 1 1 from blockInfo where network=@network and isnull(chain,-1)=isnull(@chain,-1) and blockNum=@blockNum)
+		update blockinfo
+		set blockHash = @blockHash,
+			blockDate = @blockDate
+		where network=@network and
+			isnull(chain,-1)=isnull(@chain,-1) and
+			blockNum=@blockNum;
+	else
+		insert blockInfo(network,chain,blockNum,blockHash,blockDate)
+		select @network,@chain,@blockNum,@blockHash,@blockDate;
+	select *
+	from blockinfo
+	where network=@network and
+		isnull(chain,-1)=isnull(@chain,-1) and
+		blockNum=@blockNum
+GO
+create or alter proc spUpdateRolledBackTransactions
+	@blockHash nvarchar(300)
+as
+begin
+	if len(@blockHash)=0
+	begin
+		RAISERROR ('Error: Block hash is empty', 16, 1)
+		return -1
+	end
+	delete from transferEvents where blockHash = @blockHash
+	update transactions set confirmStatus = 10 where confirmStatus=2 and type=1 and blockHash=@blockHash
+end
 GO
