@@ -533,7 +533,9 @@ Namespace BlockchainAccess.Kaspa
             If String.IsNullOrEmpty(blockHash) Then
                 Dim bc = Await _rc.GetBlocksAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
                 B = bc.FirstOrDefault()
-                If B Is Nothing Then Throw New ArgumentException("The block is not found", "blockNum")
+                If B Is Nothing Then
+                    Throw New ArgumentException($"The block {blockNum} is not found", "blockNum")
+                End If
                 B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
             Else
                 B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(blockHash, False), 3).ConfigureAwait(False)

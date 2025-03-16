@@ -336,34 +336,37 @@ Public Class IncomingHandler
     'Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
     'Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
-        Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-
-        Dim B As BlockInfo
-        Await blocksSync.WaitAsync().ConfigureAwait(False)
         Try
-            B = Blocks.FirstOrDefault(Function(x) x.Network.ToLower() = blockchain.Network.ToLower() AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = nBlock)
-        Finally
-            blocksSync.Release()
-        End Try
-        If B IsNot Nothing Then
-            If B.BlockHash <> info.BlockHash Then
-                Await ProcessRolledBack(B).ConfigureAwait(False)
-                B.BlockHash = info.BlockHash
-                B.BlockDate = info.BlockDate
-                B.UpdateAction = eBlockInfoUpdate.Update
-            Else
-                B.UpdateAction = eBlockInfoUpdate.Ignore
-            End If
-        Else
-            info.UpdateAction = eBlockInfoUpdate.Update
+            Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+
+            Dim B As BlockInfo
             Await blocksSync.WaitAsync().ConfigureAwait(False)
             Try
-                Blocks.Add(info)
+                B = Blocks.FirstOrDefault(Function(x) x.Network.ToLower() = blockchain.Network.ToLower() AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = nBlock)
             Finally
                 blocksSync.Release()
             End Try
-        End If
-
+            If B IsNot Nothing Then
+                If B.BlockHash <> info.BlockHash Then
+                    Await ProcessRolledBack(B).ConfigureAwait(False)
+                    B.BlockHash = info.BlockHash
+                    B.BlockDate = info.BlockDate
+                    B.UpdateAction = eBlockInfoUpdate.Update
+                Else
+                    B.UpdateAction = eBlockInfoUpdate.Ignore
+                End If
+            Else
+                info.UpdateAction = eBlockInfoUpdate.Update
+                Await blocksSync.WaitAsync().ConfigureAwait(False)
+                Try
+                    Blocks.Add(info)
+                Finally
+                    blocksSync.Release()
+                End Try
+            End If
+        Catch ex As ArgumentException
+            If ex.ParamName <> "blockNum" Then Throw
+        End Try
         Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlock", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
