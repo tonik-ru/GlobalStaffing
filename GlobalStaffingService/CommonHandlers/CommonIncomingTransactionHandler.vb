@@ -1089,7 +1089,7 @@ Public Class CommonIncomingTransactionHandler
     Public Async Function RemoveEvent(T As TransferEvent) As Task
         Await EventsSync.WaitAsync().ConfigureAwait(False)
         Try
-            SavedEvents.Add(T.TxID.ToLower & "-" & T.To.ToLower() & "-" & T.LogIndex.ToString())
+            SavedEvents.Add($"{T.TxID.ToLower}-{T.To.ToLower()}-{T.LogIndex}-{T.BlockHash}")
             If Events IsNot Nothing Then
                 Events.Remove(T)
             End If
