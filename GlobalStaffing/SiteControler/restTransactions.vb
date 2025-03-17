@@ -2530,6 +2530,9 @@ Public Class restTransactions
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New GetTransactionsResult
 
+        If req.walletAddresses IsNot Nothing AndAlso req.walletAddresses.Count > 0 Then
+            req.walletAddress = Join(req.walletAddresses.ToArray, ",")
+        End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))

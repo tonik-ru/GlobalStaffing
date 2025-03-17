@@ -6,6 +6,7 @@
     Public Property includePendingRefund As Boolean
 
     Public Property walletAddress As String
+    Public Property walletAddresses As List(Of String)
     Public Property coinCode As String
     Public Property multiCoin As Boolean
     Public Property accountID As Integer
