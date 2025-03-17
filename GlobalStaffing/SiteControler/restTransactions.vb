@@ -599,6 +599,10 @@ Public Class restTransactions
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         End If
 
+        If req.walletAddresses IsNot Nothing AndAlso req.walletAddresses.Count > 0 Then
+            req.walletAddress = Join(req.walletAddresses.ToArray, ",")
+        End If
+
         If req.recentOnly Then
             Return GetTransactionRecent(Request, req, ActiveCustomer)
         ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
@@ -2529,10 +2533,6 @@ Public Class restTransactions
     Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New GetTransactionsResult
-
-        If req.walletAddresses IsNot Nothing AndAlso req.walletAddresses.Count > 0 Then
-            req.walletAddress = Join(req.walletAddresses.ToArray, ",")
-        End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
