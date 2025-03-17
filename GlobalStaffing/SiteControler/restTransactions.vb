@@ -1811,9 +1811,9 @@ Public Class restTransactions
                         If WalletFrom.IsBB Then
                             Dim pool = Task.Run(Async Function() Await ReservePoolMgr.ReservePoolAsync(ActiveCustomer.ReserveID, "BTC", "BTC")).GetAwaiter.GetResult()
                             Dim w = ReservePoolMgr.GetPoolConsolidationWallet(pool, "BTC", "BTC")
-                            networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(w.PrivateKey, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                            networkFee = Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(w.PrivateKey, Nothing, CoinFrom, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
                         Else
-                            networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                            networkFee = Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(WalletFrom.PrivateKey, Nothing, CoinFrom, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
                         End If
                         networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / CDec(Math.Pow(10, CoinFrom.Decimals)))).GetAwaiter.GetResult
                     Else
