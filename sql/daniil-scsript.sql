@@ -188,3 +188,35 @@ end
 
 select id, customerID from customerNFT where id  = @id
 GO
+
+CREATE OR ALTER PROC [dbo].[spSaveMissedWorkers]
+	@nftID as integer,
+	@poolURL nvarchar(200) = null,
+	@workers nvarchar(max) = null
+AS
+SET NOCOUNT ON;
+	
+	IF @workers is null return
+
+	declare @workerTable table (workerName nvarchar(50))
+	insert @workerTable 
+	select value from string_split(@workers,',')
+
+	insert into customerNftAssetMissing (nftID, poolURL, workerName, createDate)
+	select
+		@nftID,
+		@poolURL,
+		wt.workerName,
+		getdate()
+	from @workerTable as wt
+		left join customerNftAsset as cna on cna.internalName like wt.workerName and cna.nftID = @nftID
+		left join customerNftAssetMissing as cnam on cnam.workerName like wt.workerName and cnam.nftID = @nftID
+	where cna.id is null and cnam.id is null
+
+	UPDATE customerNftAssetMissing
+	SET deleteDate = getdate()
+	FROM customerNftAsset as cna
+		inner join customerNftAssetMissing as cnam on cna.internalName like cnam.workerName
+	WHERE cna.nftID = @nftID
+		AND cnam.deleteDate is null
+GO

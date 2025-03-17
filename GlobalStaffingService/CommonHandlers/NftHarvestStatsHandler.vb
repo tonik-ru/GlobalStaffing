@@ -86,6 +86,11 @@ Public Class NftHarvestStatsHandler
                                                                                    Await ProcessF2PoolBalance(rNFT, hfd, H)
                                                                            End Select
 
+                                                                           If hfd.WorkerData?.Count > 0 Then
+                                                                               Dim workerNames = String.Join(",", hfd.WorkerData.Where(Function(x) Not String.IsNullOrWhiteSpace(x.name)).Select(Function(x) x.name))
+                                                                               Await ProcessMissedWorkers(GlobalStaffing.Common.ConvertInteger(rNFT("id")), workerNames, H.poolURL)
+                                                                           End If
+
                                                                            If hfd.TotalUnits > 0 Then
                                                                                Await locks(H.type).WaitAsync.ConfigureAwait(False)
                                                                                Try
@@ -172,6 +177,17 @@ Public Class NftHarvestStatsHandler
         End Try
 
 
+    End Function
+
+    Private Async Function ProcessMissedWorkers(nftId As Integer, workerNames As String, poolURL As String) As Task
+        If String.IsNullOrWhiteSpace(workerNames) Then
+            Return
+        End If
+
+        Dim pList = ParametersList.Create("@nftID", nftId) _
+                                .Add("@poolURL", poolURL) _
+                                .Add("@workers", workerNames)
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveMissedWorkers", pList.ToArray, 180).ConfigureAwait(False)
     End Function
 
     Private Async Function SaveUnitData(rNft As DataRow, hfd As HarvesterFullData, alerts As List(Of alert)) As Task
