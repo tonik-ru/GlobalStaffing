@@ -1151,7 +1151,7 @@ Namespace BlockchainAccess.Bitcoin
                 Dim indexedIn = tmpTx.Inputs.FindIndexedInput(c1.PrevOut)
                 If indexedIn Is Nothing Then Continue For
                 Dim signHash = indexedIn.GetSignatureHash(coin, SigHash.All)
-                messagesToSign.Add(New MsgToSign With {.Uuid = uuid, .Message = signHash.ToBytes(True).ToHex()})
+                messagesToSign.Add(New MsgToSign With {.Uuid = msgUuid, .Message = signHash.ToBytes(True).ToHex()})
             Next
             Return messagesToSign
         End Function
