@@ -157,6 +157,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\amount\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\destination\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\success\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
