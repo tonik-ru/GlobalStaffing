@@ -37,6 +37,9 @@ declare global {
 		exchangeProviderType: eExchangeProviderType;
 		exchangeProviderAppID: number;
 		lossAmountFiat: number;
+
+		_key?: Date;
+		_loading?: boolean;
 	};
 
 	type tCreateTransactionPayload = {

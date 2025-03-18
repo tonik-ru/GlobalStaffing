@@ -20,7 +20,6 @@
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 	import { pendingApprovalsInterface, pendingApprovalDetailsInterface } from '$lib/components/Approvals/services';
-	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
 
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
@@ -138,6 +137,8 @@
 		return p;
 	};
 
+	
+
 	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
 	// $DownloadMPCKeyInterface.open = true;
 </script>
@@ -181,62 +182,62 @@
 </svelte:head>
 
 {#if appStarted}
-	<ReloadPrompt />
-	<HelloBar />
-	<BBALoader />
+		<ReloadPrompt />
+		<HelloBar />
+		<BBALoader />
 
-	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
-		<slot data-sveltekit-noscroll />
-	</AppShell>
+		<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
+			<slot data-sveltekit-noscroll />
+		</AppShell>
 
-	<AuthGlobal />
-	<ModalHandler bind:open={modalOpen} uniqueID={1} />
-	{#if !$device.desktop}
-		<BSHandler className="app_BSH" />
-	{/if}
+		<AuthGlobal />
+		<ModalHandler bind:open={modalOpen} uniqueID={1} />
+		{#if !$device.desktop}
+			<BSHandler className="app_BSH" />
+		{/if}
 
-	{#if $MPCWalletCreateInterface.generating}
-		<MpcGeneratingLoader floating type="generating" />
-	{/if}
-	{#if $MPCSystemInterface?.signature?.signingInProgress}
-		<MpcGeneratingLoader floating type="signing" />
-	{/if}
-	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
-		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
-	{/if}
+		{#if $MPCWalletCreateInterface.generating}
+			<MpcGeneratingLoader floating type="generating" />
+		{/if}
+		{#if $MPCSystemInterface?.signature?.signingInProgress}
+			<MpcGeneratingLoader floating type="signing" />
+		{/if}
+		{#if $MPCSystemInterface?.signature?.importKeyNeeded}
+			<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
+		{/if}
 
-	{#if $MPCBulkInterface?.signature?.open}
-		<ProvideKeyMPCBulk bind:open={$MPCBulkInterface.signature.open} />
-	{/if}
-	{#if $pendingApprovalsInterface.bulkSigningInProgress}
-		<MPCBulkSigningLoader />
-	{/if}
+		{#if $MPCBulkInterface?.signature?.open}
+			<ProvideKeyMPCBulk bind:open={$MPCBulkInterface.signature.open} />
+		{/if}
+		{#if $pendingApprovalsInterface.bulkSigningInProgress}
+			<MPCBulkSigningLoader />
+		{/if}
 
-	{#if $DownloadMPCKeyInterface.open}
-		<DownloadMPCKeysRich bind:open={$DownloadMPCKeyInterface.open} />
-	{/if}
-	{#if $MPCRecoverInterface.open}
-		<MPCRecovery bind:open={$MPCRecoverInterface.open} />
-	{/if}
-	{#if $MPCRecoverAdminInterface.open}
-		<MPCRecoveryAdmin bind:open={$MPCRecoverAdminInterface.open} />
-	{/if}
-	{#if $AnnouncementsInterface.approvals.states.modalOpen}
-		<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
-	{/if}
+		{#if $DownloadMPCKeyInterface.open}
+			<DownloadMPCKeysRich bind:open={$DownloadMPCKeyInterface.open} />
+		{/if}
+		{#if $MPCRecoverInterface.open}
+			<MPCRecovery bind:open={$MPCRecoverInterface.open} />
+		{/if}
+		{#if $MPCRecoverAdminInterface.open}
+			<MPCRecoveryAdmin bind:open={$MPCRecoverAdminInterface.open} />
+		{/if}
+		{#if $AnnouncementsInterface.approvals.states.modalOpen}
+			<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
+		{/if}
 
-	{#if $ApprovalRequestInterface.open}
-		<ApprovalRequestNote />
-	{/if}
+		{#if $ApprovalRequestInterface.open}
+			<ApprovalRequestNote />
+		{/if}
 
-	{#if $pendingApprovalDetailsInterface.open}
-		<PendingApprovalDetails />
-	{/if}
+		{#if $pendingApprovalDetailsInterface.open}
+			<PendingApprovalDetails />
+		{/if}
 
-	<ViewTransferRule />
-	<ViewTransferRules />
-	
-	<ActivityDetails />
+		<ViewTransferRule />
+		<ViewTransferRules />
+		
+		<ActivityDetails />
 {:else}
 	<LoginLoader />
 {/if}

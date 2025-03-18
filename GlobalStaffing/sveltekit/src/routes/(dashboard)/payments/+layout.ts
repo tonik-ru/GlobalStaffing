@@ -15,11 +15,10 @@ export const load = (async ({parent, url}) => {
 	}
 
     const $payments = get(PaymentsInterface);
-    const valid = await $payments.navigateValidate(url.pathname);
+    const valid = await $payments.validateStepSource(url.pathname);
     if (!valid) {
         throw redirect(302, '/payments');
     }
-    // console.log(url.pathname);
 
     return {
         wide:true,

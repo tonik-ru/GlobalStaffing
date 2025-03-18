@@ -61,6 +61,7 @@ export interface fetchOptions {
 	forceNewCache?: boolean;
 	singleInstance?: boolean;
 	signal?: AbortSignal;
+	silent?: boolean;
 	errorHandler?: {
 		customErrorHandler?: boolean;
 		onErrorClose?: () => void | Promise<void>;
@@ -212,7 +213,7 @@ export class Fetch extends BaseFetch {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		data = JSON.stringify(data);
-		return runFetch(actionName, BaseFetch._config({ body: data, signal: this.signal }), false, options);
+		return runFetch(actionName, BaseFetch._config({ body: data, signal: this.signal }), options?.silent || false, options);
 	}
 	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
 		await this.handleSessionID();

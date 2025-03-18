@@ -20,51 +20,133 @@
 	export let showInput: boolean = false;
 	export let shortCuts: number[] = [];
 	export let className: string = '';
+	export let showInputOnly: boolean = false;
 	export let inputSuffixSymbol: string = '';
+	export let inputSize: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'sm';
 
 	let slider;
 	let interacted = false;
 	let inputRef;
+	let showPopover = false;
+	let containerRef;
+	let popoverSlider;
+	let sliderInitialized = false;
+	let popoverSliderInitialized = false;
+	let blurTimeout;
+	let popoverRef;
+
+	// Reset popover slider initialization flag when popover closes
+	$: if (!showPopover && popoverSliderInitialized) {
+		destroySlider(popoverSlider);
+		popoverSliderInitialized = false;
+	}
 
 	onMount(() => {
-		if (slider) {
-			initSlider(slider);
+		if (showInputOnly) {
+			document.addEventListener('click', handleClickOutside);
 		}
 	});
 
 	onDestroy(() => {
-		if (slider) {
-			slider.noUiSlider.off();
+		destroySlider(slider);
+		destroySlider(popoverSlider);
+		
+		if (showInputOnly) {
+			document.removeEventListener('click', handleClickOutside);
 		}
+		
+		clearTimeout(blurTimeout);
 	});
+
+	const handleClickOutside = (event) => {
+		const t = event.target
+		if (!showPopover || containerRef.contains(t) || t.closest('.bbSliderComponent') || t.classList.contains('bbSliderComponent')) {
+			return;
+		}
+		if (containerRef && !containerRef.contains(t)) {
+			console.log(t)
+			showPopover = false;
+			popoverSliderInitialized = false;
+		}
+	};
 
 	var formatter = new Intl.NumberFormat($accountLocale?.locale, {
 		minimumFractionDigits: 2
 	});
 
-	const initSlider = (node) => {
-		console.log(slider);
-		noUiSlider.create(slider, {
-			start: minValue,
-			connect: true,
-			range: {
-				min: min,
-				max: max
-			},
-			step: step,
-			format: {
-				from: function (value) {
-					return value;
-				},
-				to: function (value) {
-					return number(formatter.format(value));
+	const destroySlider = (node) => {
+		if (node && node.noUiSlider) {
+			try {
+				node.noUiSlider.off();
+				node.noUiSlider.destroy();
+				if (node === slider) {
+					sliderInitialized = false;
+				} else if (node === popoverSlider) {
+					popoverSliderInitialized = false;
 				}
+			} catch (e) {
+				console.error("Error destroying slider:", e);
 			}
-		});
-		slider.noUiSlider.on('set', handleSet);
-		slider.noUiSlider.on('change', handleChange);
-		slider.noUiSlider.on('slide', handleSlide);
+		}
 	};
+
+	const initSlider = (node) => {
+		if (!node) return;
+		
+		// Check if slider already initialized
+		if ((node === slider && sliderInitialized) || 
+			(node === popoverSlider && popoverSliderInitialized)) {
+			return;
+		}
+		
+		// Destroy any existing slider on this node
+		destroySlider(node);
+		
+		try {
+			noUiSlider.create(node, {
+				start: minValue,
+				connect: true,
+				range: {
+					min: min,
+					max: max
+				},
+				step: step,
+				format: {
+					from: function (value) {
+						return value;
+					},
+					to: function (value) {
+						return number(formatter.format(value));
+					}
+				}
+			});
+			node.noUiSlider.on('set', handleSet);
+			node.noUiSlider.on('change', handleChange);
+			node.noUiSlider.on('slide', handleSlide);
+			
+			if (node === slider) {
+				sliderInitialized = true;
+			} else if (node === popoverSlider) {
+				popoverSliderInitialized = true;
+			}
+		} catch (e) {
+			console.error("Error initializing slider:", e);
+		}
+	};
+
+	// Initialize main slider when available
+	$: if (slider && !sliderInitialized && !showInputOnly) {
+		setTimeout(() => {
+			initSlider(slider);
+		}, 0);
+	}
+
+	// Initialize popover slider when popover is shown
+	$: if (showPopover && popoverSlider && !popoverSliderInitialized) {
+		setTimeout(() => {
+			initSlider(popoverSlider);
+		}, 50);
+	}
 
 	let t1;
 	const handleChange = (values) => {
@@ -75,7 +157,6 @@
 			minValue = number(values[0]) ?? 0;
 			maxValue = number(values[1]) ?? 0;
 			dispatch('change', { minValue, maxValue });
-			console.log('change');
 		}, 5);
 		clearTimeout(t3);
 		t3 = setTimeout(() => {
@@ -92,7 +173,6 @@
 			minValue = values[0] ?? 0;
 			maxValue = values[1] ?? 0;
 			dispatch('set', { minValue, maxValue });
-			console.log('set');
 		}, 1);
 		clearTimeout(t3);
 		t3 = setTimeout(() => {
@@ -118,17 +198,25 @@
 
 	const handleInputInput = (mv?) => {
 		mv = mv ?? minValue;
+		const targetSlider = showInputOnly ? popoverSlider : slider;
+		
+		if (!targetSlider || (showInputOnly && !popoverSliderInitialized) || (!showInputOnly && !sliderInitialized)) {
+			// Just update the value directly if no slider is available
+			minValue = number(mv);
+			dispatch('change', { minValue, maxValue });
+			dispatch('set', { minValue, maxValue });
+			return;
+		}
+		
 		if (!inputMax) {
-			slider.noUiSlider.set([mv, maxValue], true, true);
+			targetSlider.noUiSlider.set([mv, maxValue], true, true);
 		} else {
 			if (mv <= max) {
-				debugger;
-				slider.noUiSlider.set([mv, maxValue], true, true);
+				targetSlider.noUiSlider.set([mv, maxValue], true, true);
 			} else {
 				if (mv > inputMax) {
 					mv = inputMax;
 					minValue = number(mv);
-
 					dispatch('change', { minValue, maxValue });
 					dispatch('set', { minValue, maxValue });
 				} else {
@@ -138,34 +226,106 @@
 			}
 		}
 	};
+
+	const openPopover = () => {
+		if (showInputOnly) {
+			if (!showPopover) {
+				// If opening the popover, reset the slider initialization flag
+				popoverSliderInitialized = false;
+			}
+			showPopover = true;
+		}
+		
+		// Select the input text when focused
+		inputRef?.select();
+	};
+	
+	const handleInputBlur = (event) => {
+		return;
+		// Use a small delay to allow for click events to trigger first
+		clearTimeout(blurTimeout);
+		blurTimeout = setTimeout(() => {
+			// Only close popover if interacting outside both the input and popover
+			const relatedTarget = event.relatedTarget;
+			if (showInputOnly && showPopover) {
+				// Check if the new focus target is outside both input and popover
+				const isOutsidePopover = popoverRef && !popoverRef.contains(relatedTarget);
+				const isOutsideInput = inputRef && inputRef !== relatedTarget;
+				const isOutsideContainer = !containerRef.contains(relatedTarget);
+				
+				if (isOutsidePopover && isOutsideInput && isOutsideContainer) {
+					showPopover = false;
+				}
+			}
+		}, 150);
+	};
 </script>
 
-<div class="d-flex gap-3 ai-s pt-2 {className}">
-	<div class="flex-1 ns">
-		<div bind:this={slider} id="slider" />
-		{#if shortCuts.length > 0}
-			<div class="d-flex flex-1 gap-1 mt-2 jc-between ai-c">
-				{#each shortCuts as shortcut}
-					<Button kind="default " className="flex-1 px-1 py-2 lh-a fs90 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
-				{/each}
-			</div>
+<div class="bbSliderComponent d-flex gap-2 ai-s  {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly={showInputOnly}>
+	{#if !showInputOnly}
+		<!-- Standard view with slider and optional input -->
+		<div class="flex-1 ns">
+			<div bind:this={slider} id="slider" />
+			{#if shortCuts.length > 0}
+				<div class="d-flex flex-1 gap-1 mt-2 jc-between ai-c">
+					{#each shortCuts as shortcut}
+						<Button kind="default " className="flex-1 px-1 py-2 lh-a fs80 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
+					{/each}
+				</div>
+			{/if}
+		</div>
+
+		{#if !range && showInput}
+			<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} p-r maxW30 px-2">
+				<input
+					class="wfc w100 fs85"
+					bind:this={inputRef}
+					lang={$accountLocale?.locale}
+					bind:value={minValue}
+					max={inputMax ?? max}
+					{min}
+					type="number"
+					on:click={() => inputRef?.select()}
+					on:change={() => handleInputInput()}
+				/>
+				{inputSuffixSymbol}
+			</span>
 		{/if}
-	</div>
-	{#if !range && showInput}
-		<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} p-r maxW30 px-2">
-			<input
-				class="wfc w100 fs90"
-				bind:this={inputRef}
-				lang={$accountLocale?.locale}
-				bind:value={minValue}
-				max={inputMax ?? max}
-				{min}
-				type="number"
-				on:click={() => inputRef?.select()}
-				on:change={() => handleInputInput()}
-			/>
-			{inputSuffixSymbol}
-		</span>
+	{:else}
+		<!-- Input-only view with popover -->
+		<div class="w100">
+			<span class="form-control  {inputSize} w100 d-flex ai-c p-2  p-r input-only-control ">
+				<input
+					class="w100 fs85 "
+					bind:this={inputRef}
+					lang={$accountLocale?.locale}
+					bind:value={minValue}
+					max={inputMax ?? max}
+					{min}
+					type="number"
+					on:focus={openPopover}
+					on:blur={handleInputBlur}
+					on:change={() => handleInputInput()}
+				/>
+				{inputSuffixSymbol}
+			</span>
+
+			{#if showPopover}
+				<div class="popover-content shadow_l p-3" bind:this={popoverRef}>
+					<div class="slider-container  {showInputOnly ? 'mb-1 mt-1' : 'mb-3 mt-2'}">
+						<div bind:this={popoverSlider} id="popoverSlider" class="slider-element" />
+					</div>
+					
+					{#if shortCuts.length > 0}
+						<div class="d-flex flex-1 gap-1 {showInputOnly ? 'mt-2' : 'mt-3'} jc-between ai-c">
+							{#each shortCuts as shortcut}
+								<Button kind="default " className="flex-1 px-1 py-2 lh-a fs80 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -180,16 +340,16 @@
 	}
 
 	:global(.noUi-horizontal) {
-		height: 4px !important;
+		height: 3px !important;
 		background: var(--bg-default) !important;
 		border: none !important;
 		border-radius: 9px !important;
 	}
 	:global(.noUi-horizontal .noUi-handle) {
-		width: 20px !important;
-		height: 20px !important;
+		width: 15px !important;
+		height: 15px !important;
 		border-radius: 20px !important;
-		top: -10px !important;
+		top: -8px !important;
 		right: -13px !important;
 		cursor: grab !important;
 		background: var(--bba-primary) !important;
@@ -197,5 +357,44 @@
 	}
 	:global(.noUi-handle:after, .noUi-handle:before) {
 		display: none !important;
+	}
+
+	.position-relative {
+		position: relative;
+	}
+
+	.popover-content {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		background: white;
+		border-radius: 4px;
+		margin-top: 2px;
+		width: 300px;
+	}
+	
+	.input-only-control {
+		width: 100px;
+		cursor: pointer;
+	}
+	
+	.slider-container {
+		width: 100%;
+		min-height: 20px;
+	}
+	
+	.showInputOnly .slider-container {
+		min-height: 12px;
+	}
+
+	.slider-element {
+		width: 100%;
+		display: block;
+	}
+	
+	.w100 {
+		width: 100%;
 	}
 </style>

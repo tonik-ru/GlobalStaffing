@@ -158,6 +158,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\amount\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\confirm\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\destination\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\success\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
@@ -359,6 +360,7 @@
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\Payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\amount\" />
+    <Folder Include="src\routes\%28dashboard%29\payments\confirm\" />
     <Folder Include="src\routes\%28dashboard%29\payments\destination\" />
     <Folder Include="src\routes\%28dashboard%29\payments\success\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
@@ -1602,6 +1604,7 @@
     <Content Include="src\lib\components\Payments2\Components\Destination.svelte" />
     <Content Include="src\lib\components\Payments2\Components\EditDestination.svelte" />
     <Content Include="src\lib\components\Payments2\Components\ExchangeConfig.svelte" />
+    <Content Include="src\lib\components\Payments2\Components\RouteSettings.svelte" />
     <Content Include="src\lib\components\Payments2\Components\SpritzAppDestination.svelte" />
     <Content Include="src\lib\components\Payments2\Components\SpritzConfig.svelte" />
     <Content Include="src\lib\components\Payments2\Components\TransactionSuccessMessage.svelte" />
@@ -1932,6 +1935,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\Payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\amount\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\payments\confirm\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\destination\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\success\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />

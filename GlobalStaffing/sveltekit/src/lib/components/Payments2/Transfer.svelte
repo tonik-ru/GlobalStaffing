@@ -26,10 +26,10 @@
 				size="xl"
 				search
 				required
-				placeholder={$PaymentsInterface.accounts.from.length ? 'Select Source' : 'No Funded Accounts Available'}
-				accounts={$PaymentsInterface.accounts.from}
+				placeholder={$PaymentsInterface.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
+				accounts={$PaymentsInterface.accounts.fromList}
 				label="Source"
-				disabled={!$PaymentsInterface.accounts.from.length}
+				disabled={!$PaymentsInterface.accounts.fromList.length}
 				bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
 				on:select={() => $PaymentsInterface.accountsInit(1)}
 			/>
@@ -39,7 +39,7 @@
 				search
 				required
 				placeholder="Select Destination"
-				accounts={$PaymentsInterface.accounts.to}
+				accounts={$PaymentsInterface.accounts.toList}
 				label="Destination"
 				bind:selectedValue={$PaymentsInterface.transaction.toAccountID}
 				on:select={() => $PaymentsInterface.accountsInit(2)}

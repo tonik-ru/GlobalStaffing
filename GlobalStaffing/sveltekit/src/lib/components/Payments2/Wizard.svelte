@@ -158,7 +158,7 @@
 						? [
 								{ step: eWizardStep.Source, name: 'Source' },
 								{ step: eWizardStep.Amount, name: 'Amount' },
-								{ step: eWizardStep.Success, name: 'Confirm' },
+								{ step: eWizardStep.Confirm, name: 'Confirm' },
 							]
 						: [
 								{ step: eWizardStep.Recipient, name: 'Recipient' },

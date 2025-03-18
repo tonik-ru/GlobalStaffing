@@ -36,6 +36,7 @@ export enum eWizardStep {
 	Amount = "/(dashboard)/payments/amount",	
 	Destination = "/(dashboard)/payments/destination",
 	Recipient = "/(dashboard)/payments/recipient",
+	Confirm = "/(dashboard)/payments/confirm",
 	Success = "/(dashboard)/payments/success"
 }
 
@@ -49,6 +50,24 @@ export enum eSpritzUI {
 	EditProfile = 6,
 	EnterBankingInformation = 7,
 	LinkAccountEnterCode = 8
+}
+
+class UI_Data {
+	allowedRetries = [
+		{ text: 'No Retries', value: 1 },
+		{ text: 1, value: 2 },
+		{ text: 2, value: 3 },
+		{ text: 3, value: 4 },
+		{ text: 4, value: 5 },
+		{ text: 5, value: 6 },
+		{ text: 'Many (retry for 5 hours)', value: 600 }
+	]
+
+	exchange = {
+		exchangeTypes: [] as Array<iLookupItem>,
+		exchangeProviders: [] as Array<iLookupItem>,
+		directRoute: false	
+	} as tAvailableExchangeProvidersResult;
 }
 
 export class UI {
@@ -68,11 +87,19 @@ export class UI {
 
 	settings = {
 		isInvoice: false,
+		isSpritz: false,
+		allowCreateTransaction: false,
 		enableModifyDirection: true,
 		amountFormat: '',
 		availableAssets: [] as Array<{ text: string; value: string; value2: string }>,
-		balanceConvertedToWorkingCoin: ''
+		balanceConvertedToWorkingCoin: '',
+		ignoreRecipient: false,
+		allowedRetries: 1,
+		accountsNeedsReloading: false,
+		transactionSuccess: false,
 	}
+
+	
 }
 class SpritzAppObject {
 	ui = {
@@ -181,31 +208,46 @@ class Transaction implements iCreateTransactionPayload {
 	_convertedSlippageToAmount = 0;
 	_fromAccount = {} as iAccountView3;
 	_toAccount = {} as iAccountView3;
+	_destinationProfile = undefined as iProfileViewFull | undefined;
+	_dynamicWalletAddress = '';
+	_wireNote = '';
 };
 
 export class Payments {
 	ui: UI = new UI();
+	uiData: UI_Data = new UI_Data();
 	transaction: Transaction = new Transaction();
 	spritz: SpritzAppObject = new SpritzAppObject();
 	modals: Modals = new Modals();
 	accounts = {
 		available: [] as AddressBook.account[],
-		from: [] as AddressBook.account[],
-		to: [] as AddressBook.account[],
+		fromList: [] as AddressBook.account[],
+		toList: [] as AddressBook.account[]
 	}
+	estimate: tEstimateTransactionResult | undefined = undefined;
+	
 
 	navigate = async (next = true) => {
-		const wizardType = this.ui.wizardType;
-		let activeStep = this.ui.wizardStep;
+		const $payments = get(PaymentsInterface);
+		const wizardType = $payments.ui.wizardType;
+		let activeStep = $payments.ui.wizardStep;
 
 		switch (wizardType) {
 			case eWizardType.Transfer:
 				if (next) {
-					if (activeStep == eWizardStep.Source) {
-						goto(`/payments/amount`);
-					} 
+					if (activeStep === eWizardStep.Source) {
+						const valid = await this.validateStepSource("");
+						if (valid) {
+							goto(`/payments/amount`);
+						}
+					} else if (activeStep === eWizardStep.Amount) {
+						const valid = await this.validateStepAmount();
+						if (valid) {
+							goto(`/payments/confirm`);
+						}
+					}
 				} else {
-					goto(`/payments`);
+					window.history.back();
 				}
 				break;
 			case eWizardType.Pay:
@@ -214,7 +256,7 @@ export class Payments {
 		}
 	}
 
-	navigateValidate = async (pathname: string) => {
+	validateStepSource = async (pathname: string) => {
 		const $payments = get(PaymentsInterface);
 		const $route = get(route);
 		let valid = true;
@@ -225,11 +267,19 @@ export class Payments {
 			}
 		}
 
-		// Skip redirect if we're already on the main payments page
 		if (!valid && pathname === '/payments') {
 			return true;
 		}
 
+		return valid;
+	}
+
+	validateStepAmount = async () => {
+		const $payments = get(PaymentsInterface);
+		let valid = true;
+		if (!$payments.estimate || !$payments.estimate?.toAmount || $payments.estimate?._loading) {
+			valid = false;
+		}
 		return valid;
 	}
 
@@ -243,8 +293,8 @@ export class Payments {
 		}
 		const pAccounts: Array<iAccountView3> = [];
 
-		$payments.accounts.from = [];
-		$payments.accounts.to = [];
+		$payments.accounts.fromList = [];
+		$payments.accounts.toList = [];
 
 		for (const a of _accounts) {
 			let isPush = false;
@@ -258,15 +308,15 @@ export class Payments {
 			if (!isPush) continue;
 			if (a.balanceFiat > 0.01 && a.type !== 6) {
 				// type 6 = debit card for fund card functionality
-				$payments.accounts.from.push(a);
+				$payments.accounts.fromList.push(a);
 			}
 
 			if (this.transaction.fromAccountID) {
 				if (a.id != this.transaction.fromAccountID && a.isTransferToAllowed) {
-					$payments.accounts.to.push(a);
+					$payments.accounts.toList.push(a);
 				}
 			} else if (a.isTransferToAllowed) {
-				$payments.accounts.to.push(a);
+				$payments.accounts.toList.push(a);
 			}
 
 			// set coin currency
@@ -378,18 +428,17 @@ export class Payments {
 		} else {
 			$payments.transaction.prefill = 0;
 		}
-		$payments.transaction.fromAmount = 0;
-		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: $payments.transaction });
-		if (response.ok) {
-			const res: tEstimateTransactionResult = await response.json();
-			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
+		$payments.transaction.fromAmount = null;
 
-			const maxInWallet = res['maxCoinCurrency'];
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		const res: tEstimateTransactionResult = await this.estimateAmount(true, false);
+		if (res) {
+			const decimals = res && res.CoinCurrency && res.CoinCurrency.decimals ? res.CoinCurrency.decimals : 2;
+			const maxInWallet = res.maxCoinCurrency;
 			const prefilled = Number((maxInWallet * prefill) / 100);
-
 			$payments.transaction.fromAmount = round(prefilled, decimals);
-
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
+			await this.estimateAmount(true, false); // update estimate with new from amount
 		}
 	};
 
@@ -403,7 +452,7 @@ export class Payments {
 		if (!$payments.transaction.coinCurrency.coinCode) return;
 
 		if (!$payments.transaction.coinCurrency.coinCode.startsWith('USD')) {
-			const fromAmount = $payments.accounts.from[0].coins[0].balanceCoin;
+			const fromAmount = $payments.transaction._fromAccount?.coins?.[0]?.balanceCoin ?? 0;
 			const convAmount: any = await this.convertAmount(
 				fromAmount,
 				$payments.transaction.fromCoin.coinCode,
@@ -429,6 +478,324 @@ export class Payments {
 		}
 		return res;
 	};
+
+	estimateClear = async () => {
+		const $payments = get(PaymentsInterface);
+		$payments.estimate = undefined;
+		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	}
+
+	estimateAmount = async (updateStore = false, initial = false) => {
+		const $payments = get(PaymentsInterface);
+
+		await storeUpdate(PaymentsInterface, {estimate: {_loading: true} as tEstimateTransactionResult}, {replace:false});
+
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: $payments.transaction }, {singleInstance: true, silent: true});
+		let res = {} as tEstimateTransactionResult;
+		if (response.ok) {
+			res = await response.json();
+			$payments.estimate = res;
+			$payments.estimate._loading = false;
+
+			$payments.ui.settings.allowCreateTransaction = true;
+			$payments.transaction.largeAmountDirective = eLargeAmountDirective.None;
+			$payments.transaction.estimateID = res.estimateID;
+			$payments.estimate._key = new Date();
+
+			const _accountsIncludingSub = get(accountsIncludingSub);
+			const fromAccount = _accountsIncludingSub.find((i) => i.id === $payments.transaction.fromAccountID);
+			if (fromAccount?.autoReplenish && initial) {
+				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
+				$payments.transaction.allowedSlippage = 0.5;
+				$payments.transaction.speed = 10;
+				$payments.transaction.exchangeProviderType = eExchangeProviderType.Defi;
+			}
+		
+			if ($payments.transaction.fromAmount && res.newFromAmount && res.newFromAmount > $payments.transaction.fromAmount) {
+				$payments.transaction.fromAmount = res.newFromAmount;
+			}
+
+			if (updateStore) {
+				$payments.transaction.fees = res.fromFeesFiat;
+
+				// multiUpdateStore.store = PaymentsInterface;
+				// multiUpdateStore.set = [
+				// 	{ object: 'objects.transactionSettings.transferEstimate', value: res },
+				// 	{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
+				// 	{ object: 'ui', value: _PaymentsInterface.ui }
+				// ];
+				// await multiUpdateStore.update();
+				await storeUpdate(PaymentsInterface, $payments, { replace: true });
+			} else {
+				// multiUpdateStore.store = PaymentsInterface;
+				// multiUpdateStore.set = [{ object: 'ui', value: _PaymentsInterface.ui }];
+				// await multiUpdateStore.update();
+				await storeUpdate(PaymentsInterface, {ui: $payments.ui} as Payments, { replace: false });
+			}
+		} else {
+			$payments.ui.settings.allowCreateTransaction = false;
+			await storeUpdate(PaymentsInterface, $payments, { replace: true });
+		}
+		return res;
+	};
+
+	estimateAmountWithLoader = async (updateStore = false, initial = false) => {
+		// await this.wizardLoading(true, false);
+		const res = await this.estimateAmount(updateStore, initial);
+		// await this.wizardLoading(false);
+		return res;
+	}
+
+	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
+		config = { ...new CreateTransactionConfig(), ...config };
+		const $payments = get(PaymentsInterface);
+		
+		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
+			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
+			return;
+		}
+		
+		if (config.resetPrefill) {
+			$payments.transaction.prefill = undefined;
+		}
+		
+		$payments.transaction.toAmount = $payments.estimate.toAmount;
+		
+		if (config.confirmedCoinAmountByUser) {
+			$payments.transaction.fromAmount = config.confirmedCoinAmountByUser;
+		}
+		
+		if (!authed) {
+			$payments.transaction.authentication = {};
+		}
+		
+		if (!$payments.transaction.toAddress && $payments.transaction._dynamicWalletAddress) {
+			// INSERT DYNAMIC WALLET ADDRESS CASE
+			$payments.transaction.toAddress = $payments.transaction._dynamicWalletAddress;
+		}
+		
+		if ($payments.ui.settings.isInvoice) {
+			$payments.transaction.receipt = this.invoiceObject.items;
+			$payments.transaction.invoicePublicURL = this.invoiceObject.publicURL;
+		}
+		
+		if ($payments.transaction.direction === 2 && $payments.transaction.prefill) {
+			// PREFILL CAN'T EXIST ON RECEIVING AMOUNT DIRECTION
+			$payments.transaction.prefill = undefined;
+		}
+		
+		if ($payments.transaction.exchangeProviderType === eExchangeProviderType.Defi) {
+			// given loss from server + slippage $ amount
+			let lossAmountServer = $payments.estimate.lossAmountFiat;
+			if (lossAmountServer > 0) lossAmountServer = 0; // only care about negative numbers, positive means gain on cex/dex
+			$payments.transaction.allowedFiatLoss = Math.abs(lossAmountServer - $payments.transaction._convertedSlippageToAmount);
+			
+			// Prevent Dusting if DEFI
+			if ($payments.transaction.prefill === 100 && $payments.estimate.CoinFrom.isNative) {
+				if ($payments.transaction.fromAmount) {
+					const rate = $payments.estimate.fromAmountFiat / $payments.estimate.fromAmount;
+					debugger;
+					let suggestDeFiAmount = number($payments.estimate.fromAmount) - $payments.estimate.fromFeesCoin * 2;
+					if (suggestDeFiAmount < 0) suggestDeFiAmount = 0;
+					const suggestDeFiAmountFiat = suggestDeFiAmount * rate;
+					
+					if (suggestDeFiAmountFiat > 0) {
+						$payments.modals.defiDustingDirective.modalOpen = true;
+						$payments.modals.defiDustingDirective.modalData = { newFromAmountCoin: suggestDeFiAmount, newFromAmountFiat: suggestDeFiAmountFiat };
+						$payments.modals.defiDustingDirective.modalOnSubmit = async () => {
+							await this.prefillAmount(0);
+							$payments.transaction.fromAmount = suggestDeFiAmount;
+							await storeUpdate(PaymentsInterface, $payments, {replace:true});
+							await this.estimateAmountWithLoader(true);
+							await this.createTransaction(false);
+						};
+					} else {
+						await recurringModals.error({ title: 'Dusting Not Possible', text: 'The account balance is insufficient to cover the estimated fees.' });
+					}
+					
+					await storeUpdate(PaymentsInterface, $payments, {replace:true});
+					return false;
+				} else {
+					return recurringModals.error({ title: 'Dusting Not Possible', text: 'Dusting is not allowed when using DeFi. Please enter an exact amount to transfer.' });
+				}
+			}
+		}
+		
+		if (!$payments.transaction.fromAmount || !$payments.transaction.toAmount) {
+			if (!$payments.transaction.startRecovery) { // recovery gets prefill 100
+				return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
+			}
+		}
+		// await this.wizardLoading();
+		const response = await fetch.POSTJSON('CreateTransaction', $payments.transaction, {cache:false, errorHandler:{customErrorHandler:true}});
+		let success = false;
+
+		try {
+			if (response?.ok) {
+				const res: iCreateTransactionResult = await response.json();
+				const _ui = $payments.ui;
+	
+				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });
+	
+				if (res && res.authentication && res.authentication.success) {
+					success = true;
+					// _ui.transactionSuccess = true;
+					// _ui.wizardCloseText = 'Close';
+					// _ui.accountsNeedsReloading = true;
+					
+					// _PaymentsInterface.ui = _ui;
+					// _PaymentsInterface.objects.transactionConfirmationData = { ..._PaymentsInterface.objects.transactionSettings, ...res };
+					// await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
+	
+					if ($payments.ui.settings.isInvoice) {
+						let _Invoices = new Invoices();
+						await _Invoices.sendSelectedPaymentMethod({
+							publicID: this.invoiceObject.publicURL,
+							coinCode: $payments.transaction.coinCurrency.coinCode,
+							network: $payments.transaction.coinCurrency.network,
+							walletAddress: $payments.transaction.toAddress
+						});
+						await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
+					}
+					
+					if ($payments.ui.settings.accountsNeedsReloading) {
+						const approvals = new Approvals();
+						const _Transactions = new Transactions();
+						await _Transactions.dashboardRecentTransactions({ clearCache: true });
+						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+						await getSessionSettings({ notifications: true });
+						setTimeout(async () => {
+							await approvals.getApprovals(true);
+						}, 500);
+					}
+	
+				} else {
+					success = false;
+					$payments.ui.settings.transactionSuccess = false;
+				}
+	
+				// await this.wizardLoading(false);
+				const _PaymentsMethods = new PaymentMethods();
+	
+				let authOpen = true;
+				if (success) {
+					authOpen = false;
+				}
+
+				// multiUpdateStore.store = PaymentsInterface;
+				// multiUpdateStore.set = [
+				// 	success ? { object: 'objects.transactionConfirmationData', value: { ..._PaymentsInterface.objects.transactionSettings, ...res } } : null,
+				// 	success ? { object: 'transactionInput', value: _PaymentsMethods.transactionInput } : null,
+				// 	success ? { object: 'objects', key: 'transactionSettings', value: _PaymentsMethods.objects.transactionSettings } : null,
+				// 	success ? { object: 'ui', value: _ui } : null,
+				// 	!success && res.authentication ? { object: 'transactionInput', key: 'authentication', value: res.authentication } : null,
+				// 	{ object: 'objects', key: 'authOpen', value: authOpen }
+				// ];
+				// await multiUpdateStore.update();
+				// await bbaLoaderComponent({open:false, identifier: 'createTransaction' });
+				await storeUpdate(PaymentsInterface, $payments, {replace:true});
+				
+			} else if (response !== undefined) {
+				const res: iCreateTransactionResult = await response?.json();
+				if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
+					const warningModal = $payments.modals.transactionDirectiveConfirmation;
+					warningModal.modalOpen = true;
+					if (res.errors[0]?.Value) {
+						warningModal.modalText = res.errors[0]?.Value;
+					}
+					$payments.modals.transactionDirectiveConfirmation = warningModal;
+					await storeUpdate(PaymentsInterface, $payments, { replace: true });
+				} else if (response.status >= 200 && response.status <= 300) {
+					if (res.errors?.length) {
+						let title = res.errors[0].Value ?? 'Error';
+						let text = res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await recurringModals.error({ title: title, text: text });
+					} else if (Array.isArray(res) && res[0]?.ID) {
+						const errorTextLong = res[0].Value.length > 80 ? true: false;
+						let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
+						let text = errorTextLong ? res[0]?.Value : res[0]?.Value2 ?? res[0]?.Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await recurringModals.error({ title: title, text: text });
+					}
+				} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
+					const errorTextLong = res[0].Value.length > 80 ? true: false;
+					let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
+					let text = errorTextLong ? res[0].Value : res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+					await recurringModals.error({ title: title, text: text });
+				} else {
+					await recurringModals.hellobar_success({open:true,type:"error", title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
+				}
+				if (Array.isArray(res) && res.length) {
+					// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
+					multiUpdateStore.store = PaymentsInterface;
+					multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
+					await multiUpdateStore.update();
+				}
+			}			
+		} catch (error) {
+			await bbaLoaderComponent({ open: false, identifier: 'createTransaction' });
+			throw new Error(`Error creating transaction: ${error}`);
+		}
+
+		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
+		// await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
+		// await this.wizardLoading(false);
+
+		await storeUpdate(PaymentsInterface, _PaymentsInterface_afterUpdate, { replace: true });
+
+		return success;
+	};
+
+	availableExchangeProviders = async () => {
+		const exchangeTypes: tAvailableExchangeProvidersResult = {
+			exchangeTypes: [] as Array<iLookupItem>,
+			exchangeProviders: [] as Array<iLookupItem>,
+			directRoute: false
+		};
+		const $payments = get(PaymentsInterface);
+
+		let AvailableExchangeProvidersInput: availableExchangeProvidersInput = {
+			fromCoinCode: $payments.transaction.fromCoin.coinCode,
+			fromNetwork: $payments.transaction.fromCoin.network,
+			toCoinCode: $payments.transaction.toCoin.coinCode,
+			toNetwork: $payments.transaction.toCoin.network,
+			fromAccountID: $payments.transaction.fromAccountID,
+			toAccountID: $payments.transaction.toAccountID,
+			direction: $payments.transaction.direction
+		};
+
+
+
+		if ($payments.transaction.fromAccountID) {
+			let accountCoins = $payments.accounts.available.find((i) => i.id == $payments.transaction.fromAccountID);
+			let fromAccountCoin = accountCoins ? accountCoins.coins[0] : undefined;
+			if (fromAccountCoin) {
+				AvailableExchangeProvidersInput.fromCoinCode = fromAccountCoin.coinCode;
+				AvailableExchangeProvidersInput.fromNetwork = fromAccountCoin.network;
+			}
+		}
+
+		AvailableExchangeProvidersInput.direction = $payments.transaction.direction;
+
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 3, singleInstance: true });
+		let res = {} as tAvailableExchangeProvidersResult;
+		if (response.ok) {
+			res = await response.json();
+
+			exchangeTypes.exchangeTypes = res.exchangeTypes;
+			exchangeTypes.exchangeProviders = res.exchangeProviders;
+			exchangeTypes.directRoute = res.directRoute;
+
+			const exchangeTypeSelected = (res.exchangeTypes.find((i) => i.Selected)?.ID as number) ?? 0;
+			const exchangeProviderSelected = (res.exchangeProviders.find((i) => i.Selected)?.ID as number) ?? 0;
+
+			$payments.uiData.exchange = exchangeTypes;
+			$payments.transaction.exchangeProviderType = exchangeTypeSelected;
+			$payments.transaction.exchangeProviderAppID = exchangeProviderSelected;
+
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+		return $payments;
+	};
 }
 export const PaymentsInterface = writable(new Payments());
 
@@ -436,12 +803,13 @@ export const PaymentsPageInit = async (routeID: string) => {
 	const $payments = get(PaymentsInterface);
 	$payments.ui.wizardStep = routeID as eWizardStep;
 	const payments = new Payments();
-	
 
 	if ($payments.ui.wizardStep === eWizardStep.Source) {
 		await payments.accountsInit();
+		await payments.estimateClear();
 	} else if ($payments.ui.wizardStep === eWizardStep.Amount) {
 		$payments.ui.settings.availableAssets = await payments.extractAssets();
+		await payments.availableExchangeProviders();
 		await payments.changeCoinCurrency(true);
 	}
 
