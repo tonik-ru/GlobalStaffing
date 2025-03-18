@@ -3,7 +3,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, Link, Input, Dropdown, SectionReveal, Steps, Slider, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
 	import { FormatString, number } from '$lib/services/utilities/format';
-	import { PaymentsInterface, type Payments, SpritzApp } from './services';
+	import { PaymentsInterface, type Payments } from './services';
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
 	import DefiTradingWalletInfoModal from './Components/DefiTradingWalletInfoModal.svelte';
 

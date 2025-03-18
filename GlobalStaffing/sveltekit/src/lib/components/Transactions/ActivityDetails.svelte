@@ -5,7 +5,7 @@
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater, cancelMPCSignature } from '$lib/components/Transactions//services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
-	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { gotoAdvanced, URLParams } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
@@ -18,6 +18,7 @@
 	const dispatch = createEventDispatcher();
 
 	const _Transactions = new Transactions();
+	const _URLParams = new URLParams();
 
 	let showAccountDetails = false;
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
@@ -43,6 +44,10 @@
 	onMount(async () => {
 		handleWarnings();
 		isMounted = true;
+
+		if (!$TransactionDetailsInterface.open) {
+			_URLParams.deleteTrace('td');
+		}
 	});
 
 	onDestroy(async () => {

@@ -3,8 +3,8 @@
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { SvgIcon, ToggleButton, Input, Dropdown, SectionReveal, Label, Button, Ticket, TicketsGroup, RegexMatch, Tip, ToggleSwitch } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
-	import AmountScreen from './AmountScreen.svelte';
-	import Estimates from './Estimates.svelte';
+	// import AmountScreen from './AmountScreen.svelte';
+	// import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
 	import WalletConfig from '$lib/components/Payments2/Components/WalletConfig.svelte';
 	import WireConfig from '$lib/components/Payments2/Components/WireConfig.svelte';

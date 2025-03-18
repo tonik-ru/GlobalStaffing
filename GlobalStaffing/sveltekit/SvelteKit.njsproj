@@ -155,6 +155,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\deposit\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\destination\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\success\+page.ts" />
@@ -1594,7 +1595,7 @@
     <Content Include="src\lib\components\MPC\MPCRecoveryAdmin.svelte" />
     <Content Include="src\lib\components\MPC\NoKeyAvailableImport.svelte" />
     <Content Include="src\lib\components\MPC\ProvideKeyMPCBulk.svelte" />
-    <Content Include="src\lib\components\Payments2\AmountScreen.svelte" />
+    <Content Include="src\lib\components\Payments2\Amount.svelte" />
     <Content Include="src\lib\components\Payments2\BankInformation.svelte" />
     <Content Include="src\lib\components\Payments2\Components\DefiTradingWalletInfoModal.svelte" />
     <Content Include="src\lib\components\Payments2\Components\Destination.svelte" />

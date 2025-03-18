@@ -61,7 +61,7 @@ class TransactionMethods {
 		choScheduleProfile: '',
 		cboQBStatus: 0,
 		txtIDMobile: '',
-		walletAddress: '',
+		walletAddresses: [] as string[],
 		accountID: '',
 		accountType: 1,
 		resultsLoading: false,
@@ -146,19 +146,19 @@ export class Transactions {
 		_ui.txtID = _ui.txtID !== '' ? _ui.txtID?.replace(/\D/g, '') : '';
 		multiUpdateStore.store = TransactionsInterface;
 		multiUpdateStore.set = [{ object: 'ui', value: _ui }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	setURL = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
 
-		gotoAdvanced('', { id: _TransactionsInterface.ui.id, txtID: _TransactionsInterface.ui.txtID }, { replaceState: true });
+		// Only include non-empty parameters
+		const params: Record<string, string> = {};
+		if (_TransactionsInterface.ui.id) params.id = _TransactionsInterface.ui.id;
+		if (_TransactionsInterface.ui.txtID) params.txtID = _TransactionsInterface.ui.txtID;
 
-		// const _URLParams = new URLParams();
-
-		// _URLParams.set('id', _TransactionsInterface.ui.id);
-		// _URLParams.set('txtID', _TransactionsInterface.ui.txtID);
-		// _URLParams.push();
+		// Use replaceParams to ensure old parameters are removed
+		gotoAdvanced('', params, { replaceParams: true });
 	};
 
 	initData = async () => {
@@ -186,19 +186,19 @@ export class Transactions {
 						}
 						if (findAccount.length) {
 							_TransactionsInterface.ui.accountID = findAccount[0].id;
-							_TransactionsInterface.ui.walletAddress = findAccount[0].address;
+							_TransactionsInterface.ui.walletAddresses = [findAccount[0].address];
 							_TransactionsInterface.ui.accountType = findAccount[0].type;
 						}
 					}
 				} else if (id === 'all') {
 					_TransactionsInterface.ui.accountID = 'all';
-					_TransactionsInterface.ui.walletAddress = id;
+					_TransactionsInterface.ui.walletAddresses = [];
 					_TransactionsInterface.ui.accountType = 0;
 				} else {
 					const findAccount = _accountsIncludingSub.filter((i: any) => i.id == id);
 					if (findAccount.length) {
 						_TransactionsInterface.ui.accountID = findAccount[0].id;
-						_TransactionsInterface.ui.walletAddress = findAccount[0].address;
+						_TransactionsInterface.ui.walletAddresses = [findAccount[0].address];
 						_TransactionsInterface.ui.accountType = findAccount[0].type;
 					}
 				}
@@ -208,7 +208,7 @@ export class Transactions {
 
 		updateStore.store = TransactionsInterface;
 		updateStore.value = _TransactionsInterface;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	getProfiles = async () => {
@@ -258,13 +258,13 @@ export class Transactions {
 			// sendObj['status'] = _TransactionsInterface.ui.cboStatus;
 			sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
 
-			if (_TransactionsInterface.ui.walletAddress && _TransactionsInterface.ui.walletAddress.length > 20) {
-				sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
-				source = _TransactionsInterface.ui.walletAddress;
+			if (Array.isArray(_TransactionsInterface.ui.walletAddresses) && _TransactionsInterface.ui.walletAddresses.length) {
+				sendObj['walletAddresses'] = _TransactionsInterface.ui.walletAddresses;
+				source = _TransactionsInterface.ui.walletAddresses;
 			} else if (_TransactionsInterface.ui.accountID === 'all') {
 				sendObj['walletAddress'] = 'all';
 				source = 'all';
-			} else {
+			}  else {
 				sendObj['accountID'] = _TransactionsInterface.ui.accountID;
 				source = _TransactionsInterface.ui.accountID;
 			}
@@ -465,7 +465,7 @@ export class Transactions {
 	switchAccount = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
 		const id = _TransactionsInterface.ui.accountID;
-		const address = _TransactionsInterface.ui.walletAddress;
+		const addresses = _TransactionsInterface.ui.walletAddresses;
 		const type = _TransactionsInterface.ui.accountType;
 
 		_TransactionsInterface.debit.gridByAccountType = type;
@@ -498,17 +498,16 @@ export class Transactions {
 		}
 
 		let param = '';
-		if (address && address.length > 20) {
-			param = address;
+		if (addresses && addresses.length === 1) {
+			param = addresses[0];
 		} else {
-			param = id;
+			param = "";
 		}
 		_TransactionsInterface.ui.id = param;
 		updateStore.store = TransactionsInterface;
 		updateStore.object = 'ui';
 		updateStore.value = _TransactionsInterface.ui;
 		await updateStore.update();
-		// return window.history.pushState(null, null, `${param ? `?id=${param}` : ``}`);
 		await this.setURL();
 	};
 
@@ -726,10 +725,10 @@ class TransactionDetails {
 	};
 }
 export const transactionDetailsInit = async (id: number) => {
-	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true });
+	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id } });
+	
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
-	
 	const account = transaction.Account;
 	if (account?.id) {
 		const _accounts = get(accountsIncludingSub);

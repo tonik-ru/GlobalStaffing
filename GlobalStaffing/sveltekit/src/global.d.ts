@@ -2177,6 +2177,8 @@ declare global {
 		startRecovery: boolean;
 
 		_convertedSlippageToAmount: number;
+		_fromAccount: iAccountView3;
+		_toAccount: iAccountView3;
 	}
 
 	interface iSaveAppResult {

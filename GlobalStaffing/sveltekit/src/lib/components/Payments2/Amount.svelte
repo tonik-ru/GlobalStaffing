@@ -4,10 +4,8 @@
 	import Data from '$lib/services/utilities/data';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { isSafe, device } from '$lib/services/utilities/general';
-	import { PaymentsInterface, type Payments } from './services';
+	import { PaymentsInterface } from './services';
 	import { eDestinationTypes } from '$lib/services/misc/types';
-
-	export let payments: Payments;
 
 	onMount(async () => {});
 
@@ -15,7 +13,7 @@
 </script>
 
 <div class="col-12">
-	{#if Array.isArray($PaymentsInterface?.objects?.transactionSettings?.fromAccount?.coins) && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
+	<!-- {#if Array.isArray($PaymentsInterface?.objects?.transactionSettings?.fromAccount?.coins) && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
 		<div class="w100 text-center mb-3">
 			<h6>
 				Available: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceFiat)}
@@ -24,7 +22,7 @@
 				{/if}
 			</h6>
 		</div>
-	{/if}
+	{/if} -->
 	<div class="w100 p-r">
 		<Input
 			id="wiz_amount"
@@ -33,43 +31,43 @@
 			required="silent"
 			size="xxl"
 			autofocus
-			disabled={$PaymentsInterface.ui.isInvoice}
-			placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
+			disabled={$PaymentsInterface.ui.settings.isInvoice}
+			placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
-			bind:valueUnmasked={$PaymentsInterface.transactionInput.fromAmount}
-			format={$PaymentsInterface.ui.amountFormat}
-			onInput={() => payments.clearPrefill()}
+			bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
+			format={$PaymentsInterface.ui.settings.amountFormat}
+			onInput={() => $PaymentsInterface.clearPrefill()}
 		/>
 
-		{#if $PaymentsInterface.ui.isInvoice}
+		{#if $PaymentsInterface.ui.settings.isInvoice}
 			<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
 		{/if}
 
-		{#if $PaymentsInterface.objects.availableAssets.length > 1}
+		{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
 			<Dropdown
 				coins
 				minimal={$device.mobile}
-				disabled={$PaymentsInterface.ui.isInvoice}
+				disabled={$PaymentsInterface.ui.settings.isInvoice}
 				className="p-a wa wiz_cc_dd"
 				height={52}
-				items={$PaymentsInterface.objects.availableAssets}
-				bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}
-				bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network}
+				items={$PaymentsInterface.ui.settings.availableAssets}
+				bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
+				bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
 				on:select={() => {
-					payments.changeCoinCurrency(true);
+					$PaymentsInterface.changeCoinCurrency(true);
 					document.getElementById('wiz_amount')?.focus();
 				}}
 			/>
 		{/if}
 	</div>
 </div>
-{#if $PaymentsInterface.transactionInput.direction == 1}
+{#if $PaymentsInterface.transaction.direction == 1}
 	<div class="col-12 mb-1">
 		<div class="d-flex flex-row gap-1 ai-c jc-c">
-			<Toggle text="25%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(25)} />
-			<Toggle text="50%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(50)} />
-			<Toggle text="75%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(75)} />
-			<Toggle text="100%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(100)} />
+			<Toggle text="25%" size="xs" kind="pill" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
+			<Toggle text="50%" size="xs" kind="pill" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
+			<Toggle text="75%" size="xs" kind="pill" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
+			<Toggle text="100%" size="xs" kind="pill" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
 		</div>
 	</div>
 {/if}

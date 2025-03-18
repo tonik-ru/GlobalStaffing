@@ -224,7 +224,9 @@ export class MpcWallet {
 				const smInput:MpcWallet.Model.SignMessageInput = {
 					uuid: uuid[i],
 					message: messageBytes[i],
-					partyKeyPair: storedKey
+					partyKeyPair: storedKey,
+					_messages: messageBytes,
+					_messageIndex: i
 				}
 				const sign = new SigningClient();
 				let _signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
@@ -254,12 +256,11 @@ export class MpcWallet {
 						}
 					}
 				}
-				const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
-				ls.push(_signed as MpcWallet.Model.SignatureRecid);
 				sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
 				signed.push(_signed as MpcWallet.Model.SignatureRecid);
 			}
-			
+			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+			ls.push(...signed);
 			this.resetLists();
 			return signed;
 		} else {

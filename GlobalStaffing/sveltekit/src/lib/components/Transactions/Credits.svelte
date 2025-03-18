@@ -139,7 +139,7 @@
 </div>
 
 <div>
-	<Button text="Show Activity" kind="primary" size="{$device.desktop ? "md" : "lg"}" className="btn-w2  {$device.desktop ? "mt-2" : "mt-3 w100"}" onClick={() => core.search(2)} />
+	<Button text="Show Activity" validate="bbContentPanel" kind="primary" size="{$device.desktop ? "md" : "lg"}" className="btn-w2  {$device.desktop ? "mt-2" : "mt-3 w100"}" onClick={() => core.search(2)} />
 </div>
 
 <div class="mt-5 mb-3">

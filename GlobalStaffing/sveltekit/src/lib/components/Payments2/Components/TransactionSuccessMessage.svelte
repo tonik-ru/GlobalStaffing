@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SvgIcon, Label, Button } from '$lib/services/elements';
-	import { PaymentsInterface, SpritzApp } from '../services';
+	import { PaymentsInterface } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 </script>

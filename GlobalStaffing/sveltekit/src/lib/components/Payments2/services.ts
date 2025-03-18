@@ -2,7 +2,7 @@ import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccoun
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate, route } from '$lib/services/utilities/stores';
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
 import { FormatString, round, number, numberPrepForUI } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
@@ -13,7 +13,6 @@ import { getAccounts, Transactions } from '$lib/components//Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { permissions } from '$lib/services/utilities/permissions';
 import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
-import { page } from '$app/stores';
 import { createWyreUser, profileSave } from '$lib/components/AddressBook/services';
 import { deleteApp } from '$lib/components/Accounts/services';
 import { profileArchive, profileRemove } from '$lib/components/AddressBook/services';
@@ -21,11 +20,440 @@ import { Approvals } from '$lib/components/Header/services';
 import { getAllParams } from '$lib/services/utilities/urls';
 import { goto } from '$app/navigation';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
+import { redirect } from '@sveltejs/kit';
+import { page } from '$app/stores';
+
+const modal = new ModalCreate();
+const recurringModals = new RecurringModals();
+
+export enum eWizardType {
+	Transfer = 0,
+	Pay = 1,
+	Withdraw = 2
+}
+export enum eWizardStep {
+	Source = "/(dashboard)/payments",
+	Amount = "/(dashboard)/payments/amount",	
+	Destination = "/(dashboard)/payments/destination",
+	Recipient = "/(dashboard)/payments/recipient",
+	Success = "/(dashboard)/payments/success"
+}
+
+export enum eSpritzUI {
+	None = 0,
+	CreateApp = 1,
+	SelectApp = 2,
+	SelectProfile = 3,
+	SelectSpritzPayType = 4,
+	SpritzEnterAccount = 5,
+	EditProfile = 6,
+	EnterBankingInformation = 7,
+	LinkAccountEnterCode = 8
+}
+
+export class UI {
+	wizardType: eWizardType = eWizardType.Transfer;
+	wizardStep: eWizardStep = eWizardStep.Source;
+	wizardStepsBar = {
+		initial: [
+			{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
+			{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
+			{ text: 'Withdraw', value: eWizardType.Withdraw, icon: 'bank', title: 'Withdraw', visibility: false }
+		],
+		transfer: [
+			{ text: 'Sending Amount', value: 1 },
+			{ text: 'Receiving Amount', value: 2 }
+		]
+	};
+
+	settings = {
+		isInvoice: false,
+		enableModifyDirection: true,
+		amountFormat: '',
+		availableAssets: [] as Array<{ text: string; value: string; value2: string }>,
+		balanceConvertedToWorkingCoin: ''
+	}
+}
+class SpritzAppObject {
+	ui = {
+		step: 0 as eSpritzUI,
+		newBillAccount: true,
+		kyc: {
+			showNotification: false,
+			kycURL: '',
+			appID: 0
+		}
+	};
+	id: number = 0;
+	userData: tSpritzAccountData = {} as tSpritzAccountData;
+	spritzApps: AddressBook.app[] = [] as AddressBook.app[];
+	spritzConstructor = {
+		accountEmail: '',
+		billTypes: [] as Array<iDataItem>,
+		billTypeID: -1,
+		billTypeName: '',
+		searchPhrase: '',
+		searchedPhrase: '',
+		billAccounts: [] as Array<iDataItem>,
+		billAccountID: -1,
+		institutions: [] as Array<iDataItem>,
+		institutiontID: '',
+		institutionSelected: {} as iDataItem,
+		toAddress: '',
+		destinationName: '',
+		bankInformation: {
+			accountNumber: '',
+			routingNumber: '',
+			subType: eBankAccountType.Checking as eBankAccountType,
+			holder: '',
+			ownedByUser: false
+		},
+		linkExisting: false,
+		linkExistingCode: '',
+	};
+}
+class Modals {
+	transactionDirectiveConfirmation = {
+		modalOpen: false,
+		modalKind: 'warning',
+		modalTitle: 'Large Amount Directive',
+		modalText: '',
+		modalData: transactionDirectiveConfirmationData
+	} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>;
+	defiDustingDirective = {
+		modalOpen: false,
+		modalKind: 'warning',
+		modalTitle: 'Dusting Not Allowed on DeFi',
+		modalText: 'The amount will be adjusted to be as close to zero as possible for sending.',
+		modalData: {} as { newFromAmountCoin: number; newFromAmountFiat: number }
+	} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>;
+}
+const transactionDirectiveConfirmationData = {
+	label: 'Proceed With',
+	choices: [
+		{ text: 'Split transaction into multiple smaller transactions', value: eLargeAmountDirective.Split }, // Assuming eLargeAmountDirective.Split is 'Split'
+		{ text: 'Force push transaction as a single transaction', value: eLargeAmountDirective.Bulk } // Assuming eLargeAmountDirective.Bulk is 'Bulk'
+	]
+};
+class Transaction implements iCreateTransactionPayload {
+	allowedSlippage = 0.1;
+	authentication_atempt = 0;
+	authentication = {};
+	fromAccountID = 0;
+	toAccountID = 0;
+	toProfileID = 0;
+	toAddress = '';
+	toNetwork = ''; // alternative networks (override in case of destination wallets)
+	coinCurrency = {
+		coinCode: '',
+		network: ''
+	};
+	fromCoin = {
+		coinCode: '',
+		network: ''
+	};
+	toCoin = {
+		coinCode: '',
+		network: ''
+	};
+	estimateID = "";
+	direction = 1;
+	gurantee = false;
+	fromAmount : number | null = null;
+	toAmount : number | null = null;
+	prefill : number | undefined = undefined;
+	speed = 3;
+	fees = 0;
+	feeType = undefined;
+	receipt = [] as iInvoiceV2Item[];
+	invoicePublicURL = '';
+	wireNote = '';
+	frequency = undefined;
+	executeDate = undefined;
+	exchangeProviderType = 0;
+	exchangeProviderAppID = 0;
+
+	allowedFiatLoss = 0; // given loss from server + slippage $ amount
+	allowedRetries = 1;
+	largeAmountDirective = eLargeAmountDirective.None;
+	startRecovery = false;
+
+	_convertedSlippageToAmount = 0;
+	_fromAccount = {} as iAccountView3;
+	_toAccount = {} as iAccountView3;
+};
+
+export class Payments {
+	ui: UI = new UI();
+	transaction: Transaction = new Transaction();
+	spritz: SpritzAppObject = new SpritzAppObject();
+	modals: Modals = new Modals();
+	accounts = {
+		available: [] as AddressBook.account[],
+		from: [] as AddressBook.account[],
+		to: [] as AddressBook.account[],
+	}
+
+	navigate = async (next = true) => {
+		const wizardType = this.ui.wizardType;
+		let activeStep = this.ui.wizardStep;
+
+		switch (wizardType) {
+			case eWizardType.Transfer:
+				if (next) {
+					if (activeStep == eWizardStep.Source) {
+						goto(`/payments/amount`);
+					} 
+				} else {
+					goto(`/payments`);
+				}
+				break;
+			case eWizardType.Pay:
+				goto(`/payments/amount`);
+				break;
+		}
+	}
+
+	navigateValidate = async (pathname: string) => {
+		const $payments = get(PaymentsInterface);
+		const $route = get(route);
+		let valid = true;
+		console.log($route);
+		if ($route.page !== eWizardStep.Source) {
+			if ($payments.transaction.fromAccountID === 0) {
+				valid = false;
+			}
+		}
+
+		// Skip redirect if we're already on the main payments page
+		if (!valid && pathname === '/payments') {
+			return true;
+		}
+
+		return valid;
+	}
+
+	accountsInit = async (source?: number) => {
+		
+		const $payments = get(PaymentsInterface);
+		let _accounts: any = get(accountsIncludingSub);
+
+		if (!_accounts || !_accounts.length) {
+			_accounts = await getAccounts({ cache: true });
+		}
+		const pAccounts: Array<iAccountView3> = [];
+
+		$payments.accounts.from = [];
+		$payments.accounts.to = [];
+
+		for (const a of _accounts) {
+			let isPush = false;
+			if (
+				(a.isTransferAllowed && (!a.nftStore || a.subAccount) && (a.typeAccount != 'apiconnector' || a.isTransferAllowed || a.isPaymentAllowed) && !a.isCreditAccount && !a.multiCoin) ||
+				a.type === 6
+			) {
+				pAccounts.push(a);
+				isPush = true;
+			}
+			if (!isPush) continue;
+			if (a.balanceFiat > 0.01 && a.type !== 6) {
+				// type 6 = debit card for fund card functionality
+				$payments.accounts.from.push(a);
+			}
+
+			if (this.transaction.fromAccountID) {
+				if (a.id != this.transaction.fromAccountID && a.isTransferToAllowed) {
+					$payments.accounts.to.push(a);
+				}
+			} else if (a.isTransferToAllowed) {
+				$payments.accounts.to.push(a);
+			}
+
+			// set coin currency
+			if (this.transaction.fromAccountID == a.id) {
+				this.transaction._fromAccount = a;
+
+				this.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+				this.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				this.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				this.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
+			}
+
+			if (source === 2 && this.transaction.toAccountID == a.id) {
+				this.transaction._toAccount = a;
+				this.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				this.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
+			}
+		}
+		// clear to wallet if from is the same
+		if (
+			(this.transaction.fromAccountID || this.transaction.toAccountID) &&
+			this.transaction.toAccountID == this.transaction.fromAccountID
+		) {
+			this.transaction._toAccount = {} as iAccountView3;
+			this.transaction.toAccountID = 0;
+		}
+
+		$payments.accounts.available = pAccounts;
+
+		// multiUpdateStore.store = PaymentsInterface;
+		// multiUpdateStore.set = [
+		// 	{ object: 'objects', key: 'accounts', value: _PaymentsInterface.objects.accounts },
+		// 	{ object: 'objects.fromAccounts', value: _PaymentsInterface.objects.fromAccounts },
+		// 	{ object: 'objects.toAccounts', value: _PaymentsInterface.objects.toAccounts },
+		// 	source != undefined ? { object: 'objects.transactionSettings.fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount } : null,
+		// 	source != undefined ? { object: 'transactionInput', value: _PaymentsInterface.transactionInput } : null
+		// ];
+		// await multiUpdateStore.update();
+		await storeUpdate(PaymentsInterface, $payments);
+		return pAccounts;
+		
+	}
+
+	changeDirection = async (clearAmount = true) => {
+		const $payments = get(PaymentsInterface);
+
+		$payments.transaction.prefill = undefined;
+
+		const direction = $payments.transaction.direction; // sending 1, receiving 2
+		const from = $payments.transaction.fromCoin;
+		const to = $payments.transaction.toCoin;
+
+		// _PaymentsInterface.transactionInput.exchangeProviderType = 0;
+
+		if (direction == 1 || !to.coinCode) {
+			$payments.transaction.coinCurrency.coinCode = from.coinCode;
+			$payments.transaction.coinCurrency.network = from.network;
+		} else {
+			$payments.transaction.coinCurrency.coinCode = to.coinCode;
+			$payments.transaction.coinCurrency.network = to.network;
+		}
+
+		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+
+		// await this.changeCoinCurrency(clearAmount);
+		// this.focusAmountInput();
+	};
+
+	clearPrefill = async () => {
+		const $payments = get(PaymentsInterface);
+		$payments.transaction.prefill = undefined;
+		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	};
+
+	extractAssets = async () => {
+		const $payments = get(PaymentsInterface);
+		const _accountLocale: any = get(accountLocale);
+		let localCurrency = _accountLocale.currency;
+		if (localCurrency.split('-').length > 1) localCurrency = localCurrency.split('-')[0];
+		let assets: any[] = [];
+		assets = [localCurrency];
+
+		if ($payments.transaction.fromCoin.coinCode) {
+			assets.push($payments.transaction.fromCoin.coinCode + '-' + $payments.transaction.fromCoin.network);
+		}
+		if ($payments.transaction.toCoin.coinCode) {
+			assets.push($payments.transaction.toCoin.coinCode + '-' + $payments.transaction.toCoin.network);
+		}
+
+		const uniqueAssets = [...new Set(assets)];
+
+		const assetItems: any[] = [];
+		for (const ua of uniqueAssets) {
+			const coin = ua.split('-')[0];
+			const network = ua.split('-')[1];
+
+			if (coin == 'USD') {
+				if (uniqueAssets.filter((c) => c.split('-')[0] == 'USDC' || c.split('-')[0] == 'USDT').length > 0) continue; // skip USD if USDC,USDT in array
+			}
+			assetItems.push({ text: coin, value: coin, value2: network });
+		}
+		return assetItems;
+	};
+
+	prefillAmount = async (prefill: number) => {
+		const $payments = get(PaymentsInterface);
+		if (prefill === 100) {
+			$payments.transaction.prefill = prefill;
+		} else {
+			$payments.transaction.prefill = 0;
+		}
+		$payments.transaction.fromAmount = 0;
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: $payments.transaction });
+		if (response.ok) {
+			const res: tEstimateTransactionResult = await response.json();
+			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
+
+			const maxInWallet = res['maxCoinCurrency'];
+			const prefilled = Number((maxInWallet * prefill) / 100);
+
+			$payments.transaction.fromAmount = round(prefilled, decimals);
+
+			await storeUpdate(PaymentsInterface, $payments, { replace: true });
+		}
+	};
+
+	changeCoinCurrency = async (clearAmount = true) => {
+		const $payments = get(PaymentsInterface);
+		if (clearAmount) {
+			$payments.transaction.fromAmount = null;
+		}
+		$payments.ui.settings.amountFormat = `currency-${$payments.transaction.coinCurrency.coinCode}`;
+
+		if (!$payments.transaction.coinCurrency.coinCode) return;
+
+		if (!$payments.transaction.coinCurrency.coinCode.startsWith('USD')) {
+			const fromAmount = $payments.accounts.from[0].coins[0].balanceCoin;
+			const convAmount: any = await this.convertAmount(
+				fromAmount,
+				$payments.transaction.fromCoin.coinCode,
+				$payments.transaction.fromCoin.network,
+				$payments.transaction.coinCurrency.coinCode,
+				$payments.transaction.coinCurrency.network
+			);
+			if (convAmount && convAmount.amountCoin) {
+				$payments.ui.settings.balanceConvertedToWorkingCoin = convAmount.amountCoin + ' ' + $payments.transaction.coinCurrency.coinCode;
+			}
+		} else {
+			$payments.ui.settings.balanceConvertedToWorkingCoin = '';
+		}
+
+		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	};
+
+	convertAmount = async (fromAmount: string | number, fromCoinCode: string | number, fromNetwork: string | number, toCoinCode: string | number, toNetwork: string | number) => {
+		let res = undefined;
+		const response = await fetch.POSTJSONSILENT('convertAmount', { fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork });
+		if (response.ok) {
+			res = await response.json();
+		}
+		return res;
+	};
+}
+export const PaymentsInterface = writable(new Payments());
+
+export const PaymentsPageInit = async (routeID: string) => {
+	const $payments = get(PaymentsInterface);
+	$payments.ui.wizardStep = routeID as eWizardStep;
+	const payments = new Payments();
+	
+
+	if ($payments.ui.wizardStep === eWizardStep.Source) {
+		await payments.accountsInit();
+	} else if ($payments.ui.wizardStep === eWizardStep.Amount) {
+		$payments.ui.settings.availableAssets = await payments.extractAssets();
+		await payments.changeCoinCurrency(true);
+	}
+
+
+	await storeUpdate(PaymentsInterface, $payments, {replace: true});
+}
+
+
+
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
-const modal = new ModalCreate();
-const recurringModals = new RecurringModals();
 
 const PMO_transactionSettings = {
 	transferEstimate: {} as tEstimateTransactionResult,
@@ -74,77 +502,72 @@ class PaymentMethodsObjects {
 	};
 }
 
-export enum eWizardType {
-	Transfer = 0,
-	Pay = 1,
-	Withdraw = 2
-}
 
 class PaymentMethods extends PaymentMethodsObjects {
 	_permissions = get(permissions);
-	ui = {
-		startingType: 0,
-		wizardType: eWizardType.Transfer,
-		wizardStep: 1,
-		wizardSkipSteps: [] as number[],
-		wizardGlobalStepsBar: 1, // used for visual step bar on wizard top, steps are slightly altered
-		transactionSuccess: false,
-		wizardTitle: '',
-		wizardSubtitle: '',
-		wizardActionText: 'Continue',
-		wizardCloseText: 'Cancel',
-		wizardStepsBar: {
-			initial: [
-				{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
-				{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
-				{ text: 'Withdraw', value: eWizardType.Withdraw, icon: 'bank', title: 'Withdraw', visibility: false }
-			],
-			transfer: [
-				{ text: 'Sending Amount', value: 1 },
-				{ text: 'Receiving Amount', value: 2 }
-			]
-		},
-		enableModifyDirection: true,
-		showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
-		doneButtonFunction: undefined as (() => Promise<void>) | undefined,
-		amountFormat: '',
-		selectDestination: false,
-		editFromDestination: false,
-		newRecipient: false,
-		editRecipient: false,
-		editRecipientBank: false,
-		newRecipientBank: false,
-		newRecipientAccounting: false,
-		newRecipientDetails: false,
-		allowAccounting: false,
-		profileSetRecipientUpdate: false,
-		ignoreRecipient: false, // one-time payment
-		warnAutomaticNetworkSelect: false,
-		newProfile: false,
-		editProfile: false,
-		newProfileAdvanced: false,
-		profileAvailableNetworks: [],
-		profileLimitType: 0,
-		balanceConvertedToWorkingCoin: '',
-		enterDynamicWalletAddress: false,
-		dynamicWalletAddress: '',
-		accountsNeedsReloading: false,
-		isInvoice: false,
-		isSpritz: false,
-		allowCreateTransaction: false,
+	// ui = {
+	// 	startingType: 0,
+	// 	wizardType: eWizardType.Transfer,
+	// 	wizardStep: 1,
+	// 	wizardSkipSteps: [] as number[],
+	// 	wizardGlobalStepsBar: 1, // used for visual step bar on wizard top, steps are slightly altered
+	// 	transactionSuccess: false,
+	// 	wizardTitle: '',
+	// 	wizardSubtitle: '',
+	// 	wizardActionText: 'Continue',
+	// 	wizardCloseText: 'Cancel',
+	// 	wizardStepsBar: {
+	// 		initial: [
+	// 			{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
+	// 			{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
+	// 			{ text: 'Withdraw', value: eWizardType.Withdraw, icon: 'bank', title: 'Withdraw', visibility: false }
+	// 		],
+	// 		transfer: [
+	// 			{ text: 'Sending Amount', value: 1 },
+	// 			{ text: 'Receiving Amount', value: 2 }
+	// 		]
+	// 	},
+	// 	enableModifyDirection: true,
+	// 	showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
+	// 	doneButtonFunction: undefined as (() => Promise<void>) | undefined,
+	// 	amountFormat: '',
+	// 	selectDestination: false,
+	// 	editFromDestination: false,
+	// 	newRecipient: false,
+	// 	editRecipient: false,
+	// 	editRecipientBank: false,
+	// 	newRecipientBank: false,
+	// 	newRecipientAccounting: false,
+	// 	newRecipientDetails: false,
+	// 	allowAccounting: false,
+	// 	profileSetRecipientUpdate: false,
+	// 	ignoreRecipient: false, // one-time payment
+	// 	warnAutomaticNetworkSelect: false,
+	// 	newProfile: false,
+	// 	editProfile: false,
+	// 	newProfileAdvanced: false,
+	// 	profileAvailableNetworks: [],
+	// 	profileLimitType: 0,
+	// 	balanceConvertedToWorkingCoin: '',
+	// 	enterDynamicWalletAddress: false,
+	// 	dynamicWalletAddress: '',
+	// 	accountsNeedsReloading: false,
+	// 	isInvoice: false,
+	// 	isSpritz: false,
+	// 	allowCreateTransaction: false,
 
-		transactionSettings: {
-			allowedRetries: [
-				{ text: 'No Retries', value: 1 },
-				{ text: 1, value: 2 },
-				{ text: 2, value: 3 },
-				{ text: 3, value: 4 },
-				{ text: 4, value: 5 },
-				{ text: 5, value: 6 },
-				{ text: 'Many (retry for 5 hours)', value: 600 }
-			]
-		}
-	};
+	// 	transactionSettings: {
+	// 		allowedRetries: [
+	// 			{ text: 'No Retries', value: 1 },
+	// 			{ text: 1, value: 2 },
+	// 			{ text: 2, value: 3 },
+	// 			{ text: 3, value: 4 },
+	// 			{ text: 4, value: 5 },
+	// 			{ text: 5, value: 6 },
+	// 			{ text: 'Many (retry for 5 hours)', value: 600 }
+	// 		]
+	// 	}
+	// };
 
 	transactionInput: iCreateTransactionPayload = {
 		allowedSlippage: 0.1,
@@ -203,37 +626,16 @@ class PaymentMethods extends PaymentMethodsObjects {
 		id: 0
 	};
 
-	modals = {
-		transactionDirectiveConfirmation: {
-			modalOpen: false,
-			modalKind: 'warning',
-			modalTitle: 'Large Amount Directive',
-			modalText: '',
-			modalData: transactionDirectiveConfirmationData
-		} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>,
-		defiDustingDirective: {
-			modalOpen: false,
-			modalKind: 'warning',
-			modalTitle: 'Dusting Not Allowed on DeFi',
-			modalText: 'The amount will be adjusted to be as close to zero as possible for sending.',
-			modalData: {} as { newFromAmountCoin: number; newFromAmountFiat: number }
-		} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>
-	};
+	
 }
 
-const transactionDirectiveConfirmationData = {
-	label: 'Proceed With',
-	choices: [
-		{ text: 'Split transaction into multiple smaller transactions', value: eLargeAmountDirective.Split }, // Assuming eLargeAmountDirective.Split is 'Split'
-		{ text: 'Force push transaction as a single transaction', value: eLargeAmountDirective.Bulk } // Assuming eLargeAmountDirective.Bulk is 'Bulk'
-	]
-};
+
 
 // const PaymentsMethods: any = {
 // 	objects: {}
 // };
 
-export const PaymentsInterface = writable(new PaymentMethods());
+export const PaymentsInterfaceOLD = writable(new PaymentMethods());
 export const WizardLoading = writable(false);
 export const WizardNavigatingInProgress = writable(false);
 
@@ -323,70 +725,35 @@ class NewProfileMethod implements iProfileViewFull {
 
 export const NewProfile = writable(new NewProfileMethod());
 
-export enum eSpritzUI {
-	None = 0,
-	CreateApp = 1,
-	SelectApp = 2,
-	SelectProfile = 3,
-	SelectSpritzPayType = 4,
-	SpritzEnterAccount = 5,
-	EditProfile = 6,
-	EnterBankingInformation = 7,
-	LinkAccountEnterCode = 8
-}
 
-class SpritzAppObject {
-	ui = {
-		step: 0 as eSpritzUI,
-		newBillAccount: true,
-		kyc: {
-			showNotification: false,
-			kycURL: '',
-			appID: 0
-		}
-	};
-	id: number = 0;
-	userData: tSpritzAccountData = {} as tSpritzAccountData;
-	spritzApps: AddressBook.app[] = [] as AddressBook.app[];
-	spritzConstructor = {
-		accountEmail: '',
-		billTypes: [] as Array<iDataItem>,
-		billTypeID: -1,
-		billTypeName: '',
-		searchPhrase: '',
-		searchedPhrase: '',
-		billAccounts: [] as Array<iDataItem>,
-		billAccountID: -1,
-		institutions: [] as Array<iDataItem>,
-		institutiontID: '',
-		institutionSelected: {} as iDataItem,
-		toAddress: '',
-		destinationName: '',
-		bankInformation: {
-			accountNumber: '',
-			routingNumber: '',
-			subType: eBankAccountType.Checking as eBankAccountType,
-			holder: '',
-			ownedByUser: false
-		},
-		linkExisting: false,
-		linkExistingCode: '',
-	};
-}
-export const SpritzApp = writable(new SpritzAppObject());
 
 class invoicePaySupport {
 	isInvoice = false;
 }
 export const InvoicePaySupport = writable(new invoicePaySupport());
 
-export class Payments {
+
+
+
+export class Payments_OLD extends UI {
 	isInvoice = false;
 	invoiceInterface: iInvoicesInterface = {} as iInvoicesInterface;
 	invoiceObject: iInvoiceV2 = {} as iInvoiceV2;
 	invoiceObjectFull: iGetInvoicesResult = {} as iGetInvoicesResult;
 	invoiceMatchedRecipient: iAddress = {} as iAddress;
 
+	navigate = async (next = true) => {
+		
+		const wizardType = this.wizardType;
+		let activeStep = this.wizardStep;
+
+		if (next) {
+			goto(`/payments/amount`);
+		} else {
+
+		}
+		
+	}
 	wizardLoading = async (loading:boolean=true, navigating:boolean=false) => {
 		await storeUpdate(WizardLoading, loading, { replace: true });
 		await storeUpdate(WizardNavigatingInProgress, navigating, { replace: true });
@@ -568,16 +935,9 @@ export class Payments {
 		return _PaymentsInterface;
 	};
 
-	navigate2 = async (next = true) => {
-		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
-		const wizardType = _PaymentsInterface.ui.wizardType;
-		let activeStep = _PaymentsInterface.ui.wizardStep;
+	
 
-		
-		
-	}
-
-	navigate = async (next = true) => {
+	navigateOLD = async (next = true) => {
 		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;
 		let activeStep = _PaymentsInterface.ui.wizardStep;

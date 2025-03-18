@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, SpritzApp, eSpritzUI, eWizardType } from './services';
+	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, eWizardType, eWizardStep } from './services';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
@@ -27,10 +27,6 @@
 	let startingDestinationID: number = 0;
 	
 	onMount(async () => {
-		$PaymentsInterface.ui.wizardType = eWizardType.Transfer;
-		if (!$PaymentsInterface.objects.fromAccounts.length) {
-			await payments.wizardAccounts();
-		}
 		isMounted = true;
 	});
 
@@ -114,6 +110,7 @@
 </script>
 
 {#if isMounted}
+	<FlexParent>
 	<!-- <svelte:component
 		this={Modal}
 		bind:open
@@ -150,26 +147,26 @@
 	> -->
 
 
-	<div id="wizardStepsMenu" class="d-flex w100 jc-c ai-c p-r">
+	<div id="wizardStepsMenu" class="d-flex w100 jc-c ai-c p-r mb-2">
 		<div id="wizardStepsMenuInner" class="d-flex flex-column ai-c jc-c w100">
 
 			{#if _UIMobile}
 				<StepsBar
 					className="mt-5 dmb--2 mmb-3"
-					completed={$PaymentsInterface.ui.transactionSuccess}
+					completed={$PaymentsInterface.ui.wizardStep === eWizardStep.Success}
 					steps={$PaymentsInterface.ui.wizardType === eWizardType.Transfer
 						? [
-								{ step: 1, name: 'Destination' },
-								{ step: 2, name: 'Amount' },
-								{ step: 3, name: 'Confirm' }
+								{ step: eWizardStep.Source, name: 'Source' },
+								{ step: eWizardStep.Amount, name: 'Amount' },
+								{ step: eWizardStep.Success, name: 'Confirm' },
 							]
 						: [
-								{ step: 1, name: 'Recipient' },
-								{ step: 2, name: 'Destination' },
-								{ step: 3, name: 'Amount' },
-								{ step: 4, name: 'Confirm' }
+								{ step: eWizardStep.Recipient, name: 'Recipient' },
+								{ step: eWizardStep.Destination, name: 'Destination' },
+								{ step: eWizardStep.Amount, name: 'Amount' },
+								{ step: eWizardStep.Success, name: 'Confirm' }
 							]}
-					bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
+					bind:activeStep={$PaymentsInterface.ui.wizardStep}
 				/>
 			{:else}
 				<div id="wizardStepsMenuD" class="d-flex flex-column gap-1 ai-s jc-s bg-lightgrey p-4 b-r p-a">
@@ -181,61 +178,20 @@
 		</div>
 	</div>
 
-	<div id="payWrap" class="d-flex flex-column align-self-center mw100  mb-4 {_UIMobile ? 'mt-4' : 'mt-4'}">
+	<div id="payWrap" class="d-flex flex-column align-self-center mw100 mb-4 {_UIMobile ? 'mt-4' : 'mt-4'}">
 		
-			{#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
+			<!-- {#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="p-a" style="left:0;">
 					<Button icon="arrow-left" kind="transparent" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
 				</div>
-			{/if}
+			{/if} -->
 
 
-		{#if !$PaymentsInterface.ui.transactionSuccess}
-			<div class="d-flex flex-row ai-c jc-between mb-4">
-				{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
-					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
-						<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
-					</div>
-				{/if}
+		<div id="payWrapSlot" class="d-flex flex-column gap-3 w100">
+			<slot />
+		</div>
 
-				{#if !$WizardNavigatingInProgress}
-					<!-- WIZARD STEPS BAR-->
-					{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-						<div class="wiz_sbar w100 z2 d-flex flex-row ai-s jc-s mt-1 mt-lg-0 mb-3">
-							{#if $PaymentsInterface.ui.wizardStep == 1}
-								<ToggleButton
-									nav
-									className="AlignCenter dminW60"
-									iconPosition="left"
-									iconSize={18}
-									forceInitialRun
-									equalButtonSize
-									spread
-									disabled={$WizardLoading}
-									items={$PaymentsInterface.ui.wizardStepsBar.initial}
-									bind:selectedValue={$PaymentsInterface.ui.wizardType}
-									on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
-								/>
-							{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-								{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-									
-								{:else}
-									
-								{/if}
-							{:else}
-								<div class="d-flex flex-column gap-1 ai-c jc-c">
-									<h6 class="w100 text-center m0 p0 lh-1">
-										{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
-									</h6>
-								</div>
-							{/if}
-						</div>
-					{/if}
-				{/if}
-			</div>
-		{/if}
-
-		{#if $WizardNavigatingInProgress}
+		<!-- {#if $WizardNavigatingInProgress}
 			<PaymentWizardLoader />
 		{:else if $PaymentsInterface.ui.wizardType == eWizardType.Transfer}
 			<Transfer {payments} {startingSourceID} {startingDestinationID} />
@@ -243,12 +199,12 @@
 			<Pay {payments} {startingSourceID} />
 		{:else if $PaymentsInterface.ui.wizardType == eWizardType.Withdraw}
 			<Withdraw {payments} {startingSourceID} />
-		{/if}
-		<div class="d-flex flex-row ai-c jc-e mt-4 gap-2">
-			{#if $PaymentsInterface.ui.wizardStep > 1}
-				<Button text="Back" kind="default" size="lg" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-4" onClick={() => payments.navigate2(false)} />
+		{/if} -->
+		<div class="d-flex flex-row ai-c mt-4 gap-2">
+			{#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
+				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />
 			{/if}
-			<Button text="Continue" kind="primary" size="lg" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" onClick={() => payments.navigate2()} />
+			<Button text="Continue" validate="payWrap" kind="primary round" size="lg" className="ms-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" onClick={() => payments.navigate()} />
 		</div>
 	</div>
 	
@@ -277,13 +233,15 @@
 	{/if} -->
 
 
-	{#if $PaymentsInterface.objects.authOpen && !$PaymentsInterface.ui.transactionSuccess}
+	<!-- {#if $PaymentsInterface.objects.authOpen && !$PaymentsInterface.ui.transactionSuccess}
 		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={async () => await payments.createTransaction(true)} />
 	{/if}
 
 	{#if $AppSettingsInterface.ui.open}
 		<EditApp bind:open={$AppSettingsInterface.ui.open} />
-	{/if}
+	{/if} -->
+
+</FlexParent>
 {/if}
 
 <style>
@@ -301,6 +259,9 @@
 			width:100%;
 			max-width:680px;
 			min-width:550px;
+		}
+		#payWrapSlot {
+			min-height: 250px;
 		}
 		#wizardStepsMenuInner {
 			max-width:450px;

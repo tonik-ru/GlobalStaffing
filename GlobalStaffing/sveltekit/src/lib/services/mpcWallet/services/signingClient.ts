@@ -54,7 +54,7 @@ export class SigningClient {
 				const keypair = smInput.partyKeyPair;
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 1/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 1}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -99,7 +99,7 @@ export class SigningClient {
 				
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 3;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 2/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 2}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -166,7 +166,7 @@ export class SigningClient {
 
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 4;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 3/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 3}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -272,7 +272,7 @@ export class SigningClient {
 
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 5;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 4/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 4}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -333,7 +333,7 @@ export class SigningClient {
 
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 6;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 5/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 5}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				
@@ -405,7 +405,7 @@ export class SigningClient {
 
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
-				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 6/6";
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 6}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 

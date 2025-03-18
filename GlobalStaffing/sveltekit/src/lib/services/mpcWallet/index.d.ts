@@ -175,6 +175,8 @@ declare namespace MpcWallet {
 			uuid: string;
 			message: Uint8Array;
 			partyKeyPair: PartyKeyPair;
+			_messages: Uint8Array[];
+			_messageIndex: number;
 		}
 
 		export interface SignStage1Input {
