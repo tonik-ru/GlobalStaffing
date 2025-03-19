@@ -51,10 +51,10 @@
     </div>
 {:else if $PaymentsInterface.estimate}
     {#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
-        <div class="d-flex flex-column mt-2 gap-2 w100 bg-lightgrey p-3 b-r">
-            <span class="fs90 t-6 lh-sm mb-2">Route Settings</span>
+        <div class="d-flex flex-column gap-2 w100  {fullMode ? '' : ''}">
+            <span class="fs90 t-6 lh-sm ">Route Settings</span>
             <div class="d-flex flex-row gap-1 w100">
-                <div class="d-flex flex-column" class:routeSettingItem={$PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}>
+                <div class="d-flex flex-column routeSettingItem" >
                     <span class="fs75 lh-1 db mb-2 t-6 text-muted">Exchange Type</span>
                     <Dropdown
                         size="sm"
@@ -118,6 +118,33 @@
                         />
                     </div>
                 {/if}
+                
+                {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
+                    <div class="routeSettingItem d-flex flex-column">
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted">Transfer Speed:</span>
+                        <div class="ps-2">
+                            {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
+                                <SvgIcon icon="app/pay-bill" size={18} /> Instant
+                            {:else}
+                                <Dropdown
+                                    size="sm"
+                                    items={[
+                                        { text: 'Fast', value: 3 },
+                                        { text: 'Immediate', value: 10 }
+                                    ]}
+                                    bind:selectedValue={$PaymentsInterface.transaction.speed}
+                                    on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
+                                />
+                                <!-- {#if $PaymentsInterface.transactionInput.speed == 3}
+                                Fast
+                            {:else if $PaymentsInterface.transactionInput.speed == 10}
+                                <SvgIcon icon="fire" size={18} /> Immediate
+                            {/if} -->
+                            {/if}
+                        </div>
+                    </div>
+                {/if}
+               
             </div>
         </div>
 
@@ -148,31 +175,7 @@
                     </td>
                 </tr>
             {/if}
-            {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
-                <tr>
-                    <td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
-                    <td class="ps-2">
-                        {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
-                            <SvgIcon icon="app/pay-bill" size={18} /> Instant
-                        {:else}
-                            <Dropdown
-                                size="sm"
-                                items={[
-                                    { text: 'Fast', value: 3 },
-                                    { text: 'Immediate', value: 10 }
-                                ]}
-                                bind:selectedValue={$PaymentsInterface.transaction.speed}
-                                on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
-                            />
-                            <!-- {#if $PaymentsInterface.transactionInput.speed == 3}
-                            Fast
-                        {:else if $PaymentsInterface.transactionInput.speed == 10}
-                            <SvgIcon icon="fire" size={18} /> Immediate
-                        {/if} -->
-                        {/if}
-                    </td>
-                </tr>
-            {/if}
+            
             {#if $PaymentsInterface.transaction.gurantee}
                 <tr>
                     <td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
@@ -192,10 +195,8 @@
                 </tr>
             {/if}
         {/if}
-    {/if}
 
-    {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
-        <div class="mt-3">
+        {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
             <div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
                 <span class="d-flex ai-s gap-1">
                     <SvgIcon icon="warning-black" className=" text-warning" size={18} />
@@ -212,12 +213,12 @@
                             /></span
                         >
                         <span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
-
+    
                         <ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
                     </div>
                 </span>
             </div>
-        </div>
+        {/if}
     {/if}
    
     {#if defiTradingWalletInfoModal}
@@ -231,6 +232,7 @@
     .routeSettingItem {
         width: 100%;
         min-width: 50px;
+       
     }
 }
 

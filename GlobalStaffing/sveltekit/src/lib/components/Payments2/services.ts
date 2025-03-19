@@ -68,6 +68,14 @@ class UI_Data {
 		exchangeProviders: [] as Array<iLookupItem>,
 		directRoute: false	
 	} as tAvailableExchangeProvidersResult;
+
+	transactionDirectiveConfirmationData = {
+		label: 'Proceed With',
+		choices: [
+			{ text: 'Split transaction into multiple smaller transactions', value: eLargeAmountDirective.Split }, // Assuming eLargeAmountDirective.Split is 'Split'
+			{ text: 'Force push transaction as a single transaction', value: eLargeAmountDirective.Bulk } // Assuming eLargeAmountDirective.Bulk is 'Bulk'
+		]
+	};
 }
 
 export class UI {
@@ -98,6 +106,8 @@ export class UI {
 		accountsNeedsReloading: false,
 		transactionSuccess: false,
 	}
+
+	authOpen = false;
 
 	
 }
@@ -139,14 +149,14 @@ class SpritzAppObject {
 		linkExistingCode: '',
 	};
 }
-class Modals {
+class Modals extends UI_Data {
 	transactionDirectiveConfirmation = {
 		modalOpen: false,
 		modalKind: 'warning',
 		modalTitle: 'Large Amount Directive',
 		modalText: '',
-		modalData: transactionDirectiveConfirmationData
-	} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>;
+		modalData: this.transactionDirectiveConfirmationData
+	} as UI.ModalInterface<typeof this.transactionDirectiveConfirmationData>;
 	defiDustingDirective = {
 		modalOpen: false,
 		modalKind: 'warning',
@@ -155,13 +165,7 @@ class Modals {
 		modalData: {} as { newFromAmountCoin: number; newFromAmountFiat: number }
 	} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>;
 }
-const transactionDirectiveConfirmationData = {
-	label: 'Proceed With',
-	choices: [
-		{ text: 'Split transaction into multiple smaller transactions', value: eLargeAmountDirective.Split }, // Assuming eLargeAmountDirective.Split is 'Split'
-		{ text: 'Force push transaction as a single transaction', value: eLargeAmountDirective.Bulk } // Assuming eLargeAmountDirective.Bulk is 'Bulk'
-	]
-};
+
 class Transaction implements iCreateTransactionPayload {
 	allowedSlippage = 0.1;
 	authentication_atempt = 0;
@@ -232,6 +236,10 @@ export class Payments {
 		const wizardType = $payments.ui.wizardType;
 		let activeStep = $payments.ui.wizardStep;
 
+		if ($payments.estimate?._loading) {
+			return;
+		}
+
 		switch (wizardType) {
 			case eWizardType.Transfer:
 				if (next) {
@@ -244,6 +252,11 @@ export class Payments {
 						const valid = await this.validateStepAmount();
 						if (valid) {
 							goto(`/payments/confirm`);
+						}
+					} else if (activeStep === eWizardStep.Confirm) {
+						const valid = await this.validateStepConfirm();
+						if (valid) {
+							await this.createTransaction(false);
 						}
 					}
 				} else {
@@ -278,6 +291,15 @@ export class Payments {
 		const $payments = get(PaymentsInterface);
 		let valid = true;
 		if (!$payments.estimate || !$payments.estimate?.toAmount || $payments.estimate?._loading) {
+			valid = false;
+		}
+		return valid;
+	}
+
+	validateStepConfirm = async () => {
+		const $payments = get(PaymentsInterface);
+		let valid = true;
+		if ($payments.estimate?._loading) {
 			valid = false;
 		}
 		return valid;
@@ -377,7 +399,7 @@ export class Payments {
 			$payments.transaction.coinCurrency.coinCode = to.coinCode;
 			$payments.transaction.coinCurrency.network = to.network;
 		}
-		await this.estimateClear();
+		await this.clearEstimate();
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
 		await this.availableExchangeProviders();
 		await this.changeCoinCurrency(clearAmount);
@@ -480,11 +502,18 @@ export class Payments {
 		return res;
 	};
 
-	estimateClear = async () => {
+	clearEstimate = async () => {
 		const $payments = get(PaymentsInterface);
 		$payments.estimate = undefined;
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
 	}
+
+	clearTransaction = async () => {
+		const $payments = get(PaymentsInterface);
+		$payments.transaction = new Transaction();
+		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	}
+
 
 	estimateAmount = async (updateStore = false, initial = false) => {
 		const $payments = get(PaymentsInterface);
@@ -636,6 +665,8 @@ export class Payments {
 				const res: iCreateTransactionResult = await response.json();
 				const _ui = $payments.ui;
 	
+				$payments.transaction.authentication = res.authentication;
+
 				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });
 	
 				if (res && res.authentication && res.authentication.success) {
@@ -678,9 +709,9 @@ export class Payments {
 				// await this.wizardLoading(false);
 				const _PaymentsMethods = new PaymentMethods();
 	
-				let authOpen = true;
+				$payments.ui.authOpen = true;
 				if (success) {
-					authOpen = false;
+					$payments.ui.authOpen = false;
 				}
 
 				// multiUpdateStore.store = PaymentsInterface;
@@ -807,7 +838,8 @@ export const PaymentsPageInit = async (routeID: string) => {
 	if ($payments.ui.wizardStep === eWizardStep.Source) {
 		console.log('source');
 		await payments.accountsInit();
-		await payments.estimateClear();
+		await payments.clearEstimate();
+		await payments.clearTransaction();
 	} else if ($payments.ui.wizardStep === eWizardStep.Amount) {
 		console.log('amount');
 		$payments.ui.settings.availableAssets = await payments.extractAssets();
@@ -819,6 +851,9 @@ export const PaymentsPageInit = async (routeID: string) => {
 		if ($payments.transaction.fromAmount) {
 			await payments.estimateAmount(true);
 		}
+	} else if ($payments.ui.wizardStep === eWizardStep.Confirm) {
+		console.log('confirm');
+		await payments.estimateAmount(true);
 	}
 	await storeUpdate(PaymentsInterface, $payments, {replace: true});
 }

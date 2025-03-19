@@ -235,18 +235,13 @@
 			}}
 		/>
 	{/if} -->
-
-
-	<!-- {#if $PaymentsInterface.objects.authOpen && !$PaymentsInterface.ui.transactionSuccess}
-		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={async () => await payments.createTransaction(true)} />
-	{/if}
-
-	{#if $AppSettingsInterface.ui.open}
-		<EditApp bind:open={$AppSettingsInterface.ui.open} />
-	{/if} -->
-
 </FlexParent>
 {/if}
+
+{#if $AppSettingsInterface.ui.open}
+	<EditApp bind:open={$AppSettingsInterface.ui.open} />
+{/if}
+
 
 <style>
 	.wiz_sbar {
