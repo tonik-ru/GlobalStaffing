@@ -45,7 +45,7 @@ Public Class MessageDispatcherHandler
         End If
 
         Dim Bot = New Telegram.Bot.TelegramBotClient(botInfo.Key)
-        Dim parseMode? = If(msg.Destination = eTelegramDestination.MDAlert, Telegram.Bot.Types.Enums.ParseMode.Html, Telegram.Bot.Types.Enums.ParseMode.MarkdownV2)
+        Dim parseMode? = If(msg.Destination = eTelegramDestination.MDAlert, Telegram.Bot.Types.Enums.ParseMode.Html, Telegram.Bot.Types.Enums.ParseMode.Markdown)
         Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(botInfo.ChatId), msg.Message, parseMode).ConfigureAwait(False)
         _msgService.RemoveMessage(msg)
     End Function
