@@ -4182,6 +4182,30 @@ begin
 		select @id, cast(value as int)
 		from string_split(@depostAppIDs,',')
 	end
+
+	if isnull(@bbWallets, '') != ''
+	begin
+		DECLARE @destProfCustomerID INT, @destProfAddrID INT, @destProfName NVARCHAR(200);
+
+		SELECT TOP 1
+			@destProfCustomerID = dProf.customerID,
+			@destProfAddrID = dProf.addressID,
+			@destProfName = dProf.name
+		FROM customerNftDepositApps dApps
+		INNER JOIN customerApp vApp ON vApp.id = dApps.depositAppID
+		INNER JOIN destinationProfile dProf ON dProf.destinationWallet = vApp.bbWallet AND dProf.toCoinCode = vApp.bankName
+		WHERE dApps.nftID = @id AND dProf.destinationWallet NOT IN (select left(value,charindex('^',value,0)-1) from string_split(@bbWallets,','));
+
+		IF @destProfCustomerID IS NOT NULL
+		BEGIN
+			insert into destinationProfile(customerID,addressID,profileType,name,createDate,destinationWallet,incomingWallet,toCoinCode)      
+			select @destProfCustomerID,@destProfAddrID,1,@destProfName,getdate(),
+				left(value,charindex('^',value,0)-1), 
+				left(value,charindex('^',value,0)-1), 
+				SUBSTRING(value, charindex('^',value,0)+1,20)
+			from string_split(@bbWallets,',')
+		END
+	end
 end
 
 select id, customerID from customerNFT where id  = @id
@@ -16267,4 +16291,49 @@ begin
 	delete from transferEvents where blockHash = @blockHash
 	update transactions set confirmStatus = 10 where confirmStatus=2 and type=1 and blockHash=@blockHash
 end
+GO
+
+CREATE OR ALTER PROC [dbo].[spSaveMissedWorkers]
+	@nftID as integer,
+	@poolURL nvarchar(200) = null,
+	@workers nvarchar(max) = null
+AS
+SET NOCOUNT ON;
+	
+	IF @workers is null return
+
+	declare @workerTable table (workerName nvarchar(50))
+	insert @workerTable 
+	select value from string_split(@workers,',')
+
+	insert into customerNftAssetMissing (nftID, poolURL, workerName, createDate)
+	select
+		@nftID,
+		@poolURL,
+		wt.workerName,
+		getdate()
+	from @workerTable as wt
+		left join customerNftAsset as cna on cna.internalName like wt.workerName and cna.nftID = @nftID
+		left join customerNftAssetMissing as cnam on cnam.workerName like wt.workerName and cnam.nftID = @nftID
+	where cna.id is null and cnam.id is null
+
+	UPDATE customerNftAssetMissing
+	SET deleteDate = getdate()
+	FROM customerNftAsset as cna
+		inner join customerNftAssetMissing as cnam on cna.internalName like cnam.workerName
+	WHERE cna.nftID = @nftID
+		AND cnam.deleteDate is null
+GO
+
+create or alter proc spGetMissingWorkers
+@nftIDs nvarchar(max),
+@fromDt datetime,
+@toDt datetime
+as
+
+select nftID 'ID', workerName, createDate 'Detected', poolURL
+from customerNftAssetMissing m
+	inner join string_split(@nftIds,',') ids on m.nftID = cast(ids.value as int)
+where deleteDate is null and createDate > = @fromDt and createDate < dateadd(day,1,@toDt )
+order by nftID, createDate desc
 GO

@@ -322,6 +322,21 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 18, .name = "Unknown Assets"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-7), .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today, .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
+            Dim creteria = R.creterias.Last
+            Dim ids = Join(SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Select(Function(x) x("nftID").ToString).Distinct.ToArray, ",")
+            For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
+            Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -716,6 +731,17 @@ Public Class restReports
             Case 17 'System Custody
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetCoinBalances", Nothing)
                 breakdownList.Add(DT.Select())
+            Case 18 'Unknown assets
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim nftIDs = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                params.Add(New SqlParameter("@nftIDs", nftIDs))
+                params.Add(New SqlParameter("@fromDt", fromDt))
+                params.Add(New SqlParameter("@toDt", toDt))
+
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetMissingWorkers", params.ToArray)
+                breakdownList.Add(dt.Select())
         End Select
 
 
