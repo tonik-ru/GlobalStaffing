@@ -203,25 +203,26 @@ Public Class IncomingHandler
         End If
         If startBlock < 1 Then startBlock = 1
 
-        Dim bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-        Dim prevBI As BlockInfo
-        Await blocksSync.WaitAsync().ConfigureAwait(False)
-        Try
-            prevBI = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = New BigInteger(startBlock - 1))
-        Finally
-            blocksSync.Release()
-        End Try
-        While prevBI IsNot Nothing AndAlso bi.ParentBlockHashes.Contains(prevBI.BlockHash) = False
-            startBlock = New BigInteger(startBlock - 1)
-            bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        If blockchain.Network <> CryptoCoin.NetworkKas Then
+            Dim bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+            Dim prevBI As BlockInfo
             Await blocksSync.WaitAsync().ConfigureAwait(False)
             Try
                 prevBI = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = New BigInteger(startBlock - 1))
             Finally
                 blocksSync.Release()
             End Try
-        End While
-
+            While prevBI IsNot Nothing AndAlso bi.ParentBlockHashes.Contains(prevBI.BlockHash) = False
+                startBlock = New BigInteger(startBlock - 1)
+                bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+                Await blocksSync.WaitAsync().ConfigureAwait(False)
+                Try
+                    prevBI = Blocks.FirstOrDefault(Function(x) x.Network.ToLower = blockchain.Network.ToLower AndAlso x.Chain = blockchain.VariantID AndAlso x.BlockNum = New BigInteger(startBlock - 1))
+                Finally
+                    blocksSync.Release()
+                End Try
+            End While
+        End If
         Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0UL, 2000UL)
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {blockchain.Height}")
         Dim endBlock = Math.Min(startBlock + pageSize, lastBlockRead)
