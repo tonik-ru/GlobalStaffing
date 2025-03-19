@@ -22,11 +22,28 @@
 
 
 	
-	<div class="d-flex flex-column gap-3 ai-c bg-lightgrey p-4 b-r">
+	<div class="d-flex flex-column gap-3  ai-c">
 
-		{#if $PaymentsInterface?.transaction?.fromCoin?.coinCode && $PaymentsInterface?.transaction?._fromAccount?.balanceFiat}
-		<div class="w100 d-flex flex-row mb-0 ai-c jc-between px-0 gap-2">
-			<div class="d-flex flex-column ai-s jc-s flex-1-truncate">
+	{#if $PaymentsInterface?.transaction?.fromCoin?.coinCode && $PaymentsInterface?.transaction?._fromAccount?.balanceFiat}
+		<div class="w100 d-flex flex-row mb-0 ai-c jc-c  gap-2">
+
+			<div class="d-flex flex-column jc-c ai-c" data-tip={$PaymentsInterface.transaction._fromAccount.displayNameDashboard}>
+				<Label text="Available in {$PaymentsInterface.transaction._fromAccount.displayNameShort}" className="p-0 m-0 text-truncate" />
+
+				<div class="d-flex flex-column ai-c jc-c mt-1">
+
+					<!-- <span class="fs90 lh-sm t-6 d-block w-100 text-truncate" data-tip={$PaymentsInterface.transaction._fromAccount.displayNameDashboard}>{$PaymentsInterface.transaction._fromAccount.displayNameShort}</span>
+				 -->
+					<span class="fs110 lh-1 t-6 d-block w-100 text-truncate text-center">
+						{FormatString.Currency($PaymentsInterface.transaction._fromAccount.balanceFiat)}
+						{#if $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}
+							<span class="t-4 fs80">({$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin})</span>
+						{/if}
+					</span>
+				</div>
+			</div>
+
+			<!-- <div class="d-flex flex-column ai-s jc-s flex-1-truncate">
 				<Label text="Source Wallet" className="p-0 m-0" />
 				<span class="fs90 lh-sm t-6 d-block w-100 text-truncate" data-tip={$PaymentsInterface.transaction._fromAccount.displayNameDashboard}>{$PaymentsInterface.transaction._fromAccount.displayNameShort}</span>
 			</div>
@@ -35,17 +52,16 @@
 				<span class="fs90 lh-sm t-6 d-block w-100 text-truncate text-center">
 					{FormatString.Currency($PaymentsInterface.transaction._fromAccount.balanceFiat)}
 					{#if $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}
-					<span class="t-4 fs90">({$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin})</span>
-				{/if}
+						<span class="t-4 fs90">({$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin})</span>
+					{/if}
 				</span>
 			</div>
 			<div class="d-flex flex-column ai-e jc-s flex-1-truncate">
 				<Label text="Input Currency" className="p-0 m-0" />
 				<span class="fs90 lh-sm t-6 d-block w-100 text-truncate text-end">{$PaymentsInterface.transaction.coinCurrency.coinCode}</span>
-			</div>
+			</div> -->
 		</div>
 	{/if}
-
 		<div class="w100 p-r">
 			<Input
 				id="wiz_amount"

@@ -46,16 +46,16 @@
 </script>
 
 {#if $PaymentsInterface.estimate?._loading}
-    <div class="d-flex flex-column ">
-        <ActivityLoader height="80" />
+    <div class="d-flex flex-column w100">
+        <ActivityLoader height="120" />
     </div>
 {:else if $PaymentsInterface.estimate}
     {#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
-        <div class="d-flex flex-column mt-2 gap-1">
+        <div class="d-flex flex-column mt-2 gap-2 w100 bg-lightgrey p-3 b-r">
             <span class="fs90 t-6 lh-sm mb-2">Route Settings</span>
-            <div class="d-flex flex-row gap-2 w100">
+            <div class="d-flex flex-row gap-1 w100">
                 <div class="d-flex flex-column" class:routeSettingItem={$PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}>
-                    <span class="fs75 lh-1 db mb-2">Exchange Type</span>
+                    <span class="fs75 lh-1 db mb-2 t-6 text-muted">Exchange Type</span>
                     <Dropdown
                         size="sm"
                         items={$PaymentsInterface.uiData.exchange.exchangeTypes}
@@ -72,7 +72,7 @@
                 </div>
                 {#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}
                     <div class="routeSettingItem d-flex flex-column ">
-                        <span class="fs75 lh-1 db mb-2">Allowed Slippage</span>
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted">Allowed Slippage</span>
                         <Slider
                             bind:minValue={$PaymentsInterface.transaction.allowedSlippage}
                             min={0}
@@ -90,7 +90,7 @@
                         />
                     </div>
                     <div class="routeSettingItem d-flex flex-column p-r ">
-                        <span class="fs75 lh-1 db mb-2">Allowed Retries</span>
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted">Allowed Retries</span>
                             <Dropdown
                                 size="sm"
                                 items={$PaymentsInterface.uiData.allowedRetries}
@@ -101,17 +101,12 @@
                                         await $PaymentsInterface.estimateAmountWithLoader(true);
                                         convertSlippageToAmount;
                                     }}
-                            />
-                        {#if $PaymentsInterface.transaction.allowedRetries > 1}
-                            <span class="fs75 text-muted db text-center lh-sm pt-1 p-a nowrap" style="bottom:-10px; z-index:3;"
-                                >Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)} fee</span
-                            >
-                        {/if}
+                            /> 
                     </div>
                 {/if}
                 {#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.uiData.exchange.exchangeProviders.length}
                     <div class="routeSettingItem d-flex flex-column ">
-                        <span class="fs75 lh-1 db mb-2">Exchange User App:</span>
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted">Exchange User App:</span>
                         <Dropdown
                             size="sm"
                             items={$PaymentsInterface.uiData.exchange.exchangeProviders}
@@ -125,6 +120,17 @@
                 {/if}
             </div>
         </div>
+
+        {#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}
+            <div class="d-flex flex-column ai-s mt-2">
+                {#if $PaymentsInterface.transaction.allowedRetries > 1}
+                    <span class="fs75 text-muted db text-center lh-sm nowrap">*  Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)} fee</span>
+                    {#if $PaymentsInterface.transaction.allowedRetries === 600}
+                        <span class="fs75 text-muted db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
+                    {/if}
+                {/if}
+            </div>
+        {/if}
     {:else if !$PaymentsInterface.uiData.exchange.directRoute && !$PaymentsInterface.uiData.exchange.exchangeTypes.length}
         <div class="d-flex ai-c jc-c js-c gap-2">
             <SvgIcon icon="warning-red" />
@@ -188,7 +194,6 @@
         {/if}
     {/if}
 
-
     {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
         <div class="mt-3">
             <div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
@@ -225,7 +230,7 @@
 @media (min-width: 992px) {
     .routeSettingItem {
         width: 100%;
-        max-width: 110px;
+        min-width: 50px;
     }
 }
 

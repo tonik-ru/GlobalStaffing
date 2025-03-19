@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, eWizardType, eWizardStep } from './services';
+	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, eWizardType, eWizardStep, PaymentsIntefraceClear } from './services';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
@@ -28,6 +28,10 @@
 	
 	onMount(async () => {
 		isMounted = true;
+	});
+
+	onDestroy(async () => {
+		await PaymentsIntefraceClear();
 	});
 
 	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;

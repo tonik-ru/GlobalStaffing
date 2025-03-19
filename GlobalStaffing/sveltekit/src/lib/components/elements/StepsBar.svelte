@@ -33,7 +33,7 @@
 
 <div class="bbStepsBar w100 d-flex flex-row ai-c {className}">
 	{#each steps as step, i}
-		<span in:scale={{ duration: 500, start: isMounted ? 0.8 : 1 }} class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"
+		<span  class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"
 			><i />{step.name}</span
 		>
 	{/each}

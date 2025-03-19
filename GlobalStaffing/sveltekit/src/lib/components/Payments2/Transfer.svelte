@@ -33,7 +33,6 @@
 				bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
 				on:select={() => $PaymentsInterface.accountsInit(1)}
 			/>
-			<!-- ADD DEBIT CARD HERE AS WELL // TYPE 6-->
 			<Dropdown
 				size="xl"
 				search

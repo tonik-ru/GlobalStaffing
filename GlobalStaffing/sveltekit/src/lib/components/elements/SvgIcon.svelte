@@ -82,7 +82,7 @@
 				/>
 			{/if}
 			<!-- {/key} -->
-			<span class="ms-1 nowrap lh-normal fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode.toUpperCase() : ''}{text}</span>
+			<span class="ms-1 nowrap lh-normal fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode?.toUpperCase() ?? '' : ''}{text}</span>
 		</span>
 	{:else}
 		<!-- {#key icon} -->

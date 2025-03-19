@@ -60,7 +60,7 @@ class UI_Data {
 		{ text: 3, value: 4 },
 		{ text: 4, value: 5 },
 		{ text: 5, value: 6 },
-		{ text: 'Many (retry for 5 hours)', value: 600 }
+		{ text: 'Many', value: 600 }
 	]
 
 	exchange = {
@@ -284,7 +284,6 @@ export class Payments {
 	}
 
 	accountsInit = async (source?: number) => {
-		
 		const $payments = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
@@ -311,8 +310,8 @@ export class Payments {
 				$payments.accounts.fromList.push(a);
 			}
 
-			if (this.transaction.fromAccountID) {
-				if (a.id != this.transaction.fromAccountID && a.isTransferToAllowed) {
+			if ($payments.transaction.fromAccountID) {
+				if (a.id !== $payments.transaction.fromAccountID && a.isTransferToAllowed) {
 					$payments.accounts.toList.push(a);
 				}
 			} else if (a.isTransferToAllowed) {
@@ -320,28 +319,28 @@ export class Payments {
 			}
 
 			// set coin currency
-			if (this.transaction.fromAccountID == a.id) {
-				this.transaction._fromAccount = a;
+			if ($payments.transaction.fromAccountID == a.id) {
+				$payments.transaction._fromAccount = a;
 
-				this.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
-				this.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
-				this.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				this.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
+				$payments.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+				$payments.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				$payments.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				$payments.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 
-			if (source === 2 && this.transaction.toAccountID == a.id) {
-				this.transaction._toAccount = a;
-				this.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				this.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
+			if (source === 2 && $payments.transaction.toAccountID == a.id) {
+				$payments.transaction._toAccount = a;
+				$payments.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				$payments.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 		}
 		// clear to wallet if from is the same
 		if (
-			(this.transaction.fromAccountID || this.transaction.toAccountID) &&
-			this.transaction.toAccountID == this.transaction.fromAccountID
+			($payments.transaction.fromAccountID || $payments.transaction.toAccountID) &&
+			$payments.transaction.toAccountID == $payments.transaction.fromAccountID
 		) {
-			this.transaction._toAccount = {} as iAccountView3;
-			this.transaction.toAccountID = 0;
+			$payments.transaction._toAccount = {} as iAccountView3;
+			$payments.transaction.toAccountID = 0;
 		}
 
 		$payments.accounts.available = pAccounts;
@@ -378,10 +377,12 @@ export class Payments {
 			$payments.transaction.coinCurrency.coinCode = to.coinCode;
 			$payments.transaction.coinCurrency.network = to.network;
 		}
-
+		await this.estimateClear();
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+		await this.availableExchangeProviders();
+		await this.changeCoinCurrency(clearAmount);
+		
 
-		// await this.changeCoinCurrency(clearAmount);
 		// this.focusAmountInput();
 	};
 
@@ -517,7 +518,6 @@ export class Payments {
 
 			if (updateStore) {
 				$payments.transaction.fees = res.fromFeesFiat;
-
 				// multiUpdateStore.store = PaymentsInterface;
 				// multiUpdateStore.set = [
 				// 	{ object: 'objects.transactionSettings.transferEstimate', value: res },
@@ -533,6 +533,7 @@ export class Payments {
 				await storeUpdate(PaymentsInterface, {ui: $payments.ui} as Payments, { replace: false });
 			}
 		} else {
+			$payments.estimate = {_loading: false} as tEstimateTransactionResult;
 			$payments.ui.settings.allowCreateTransaction = false;
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
 		}
@@ -776,7 +777,7 @@ export class Payments {
 
 		AvailableExchangeProvidersInput.direction = $payments.transaction.direction;
 
-		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 3, singleInstance: true });
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10, singleInstance: true });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
@@ -803,18 +804,27 @@ export const PaymentsPageInit = async (routeID: string) => {
 	const $payments = get(PaymentsInterface);
 	$payments.ui.wizardStep = routeID as eWizardStep;
 	const payments = new Payments();
-
 	if ($payments.ui.wizardStep === eWizardStep.Source) {
+		console.log('source');
 		await payments.accountsInit();
 		await payments.estimateClear();
 	} else if ($payments.ui.wizardStep === eWizardStep.Amount) {
+		console.log('amount');
 		$payments.ui.settings.availableAssets = await payments.extractAssets();
 		await payments.availableExchangeProviders();
-		await payments.changeCoinCurrency(true);
+		await payments.changeCoinCurrency(false);
+		if ($payments.transaction.fromAmount === null && number($payments.estimate?.newFromAmount ?? 0)) {
+			$payments.transaction.fromAmount = $payments.estimate?.newFromAmount ?? 0;
+		}
+		if ($payments.transaction.fromAmount) {
+			await payments.estimateAmount(true);
+		}
 	}
-
-
 	await storeUpdate(PaymentsInterface, $payments, {replace: true});
+}
+
+export const PaymentsIntefraceClear = async () => {
+	await storeUpdate(PaymentsInterface, new Payments(), {replace: true});
 }
 
 

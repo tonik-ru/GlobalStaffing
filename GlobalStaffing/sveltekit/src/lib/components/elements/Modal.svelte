@@ -304,7 +304,6 @@
 
 	afterNavigate(async (path) => {
 		await tick();
-		debugger
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$route.params[key]) {

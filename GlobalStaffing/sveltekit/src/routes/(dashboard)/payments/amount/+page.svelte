@@ -8,6 +8,9 @@
     import RouteSettings from '$components/Payments2/Components/RouteSettings.svelte';
     import { route } from '$services/utilities/stores';
     import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
+	import { FormatString } from '$services/utilities/format';
+	import SvgIcon from '$elements/SvgIcon.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
     export let data: PageData;
 
@@ -18,6 +21,8 @@
     });
 
     $: feeDeductionModeText = $PaymentsInterface.ui.wizardStepsBar.transfer[$PaymentsInterface.transaction.direction - 1]?.text || '';
+
+    $:console.log($PaymentsInterface.estimate)
 </script>
 
 
@@ -42,9 +47,68 @@
     <Amount />
 
     {#if $PaymentsInterface.estimate}
-        <RouteSettings />
+        <div class="d-flex flex-row gap-3 w100 mt-2">
+            <div class="d-flex flex-column w100">
+                <RouteSettings />
+            </div>
+            {#if !$PaymentsInterface.estimate._loading}
+                <div class="d-flex flex-column w45">
+                    <div class="d-flex flex-column mt-2 w100 gap-2 bg-lightgrey p-3 b-r">
+                        <span class="fs90 t-6 lh-sm mb-2">Quick Estimation</span>
+                        <div id="quickEstimates" class="d-flex flex-row gap-3 w100 nowrap gap-2">
+                            <div class="quickEstimatesCol d-flex flex-column">
+                                <span class="fs75 lh-1 db mb-2 t-6 text-muted">Sending</span>
+                                <span class="fs95 t-6 lh-1 db d-flex ai-c gap-1">
+                                    {FormatString.Currency($PaymentsInterface.estimate.fromAmount, {forceCrypto: true, currency: $PaymentsInterface.estimate.CoinFrom?.coinCode, showCurrency:false})}
+                                    <SvgIcon coinCode={$PaymentsInterface.estimate.CoinFrom?.coinCode} size={12} showCoinCode={true} />
+                                
+                                </span>
+
+                                {#if $PaymentsInterface.estimate.fromFeesFiat}
+                                    <span class="fs75 lh-1 db mt-1">
+                                        Fee: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}
+                                    </span>
+                                {/if}
+                            </div>
+                            <!-- <div class="separator-line"></div> -->
+                            <div class="quickEstimatesCol d-flex flex-column">
+                                <span class="fs75 lh-1 db mb-2 t-6 text-muted">Receiving</span>
+                                {#if $PaymentsInterface.estimate._loading}
+                                    <ContentLoader height="28"  width="50"/>
+                                {:else}
+                                    <span class="fs95 t-6 lh-1 db d-flex ai-c gap-1">
+                                        {FormatString.Currency($PaymentsInterface.estimate.toAmount, {forceCrypto: true, currency: $PaymentsInterface.estimate.CoinTo?.coinCode, showCurrency:false})}
+                                        <SvgIcon coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} size={12} showCoinCode={true} />
+                                    </span>
+                                    {#if $PaymentsInterface.estimate.toFees}
+                                        <span class="fs75 lh-1 db  mt-1">
+                                            Fee: ~{FormatString.Currency($PaymentsInterface.estimate.toFees)}
+                                        </span>
+                                    {/if}
+                                {/if}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {/if}
+        </div>
+    {:else}
+        <div class="d-flex flex-column w100" style="height: 50px;">
+           
+        </div>
     {/if}
 {:else}
     <ActivityLoader height="170" />
 {/if}
 <!-- <Estimates /> -->
+
+<style>
+    .separator-line {
+        width: 2px;
+        height: 100%;
+        background:linear-gradient(to bottom, #ffffff00, #b6b6b65d, rgba(224, 224, 224, 0));
+        margin: 0 2px;
+    }
+
+    .quickEstimatesCol {min-width: 80px;}
+</style>
