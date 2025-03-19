@@ -555,12 +555,12 @@ Public Class IncomingHandler
     End Sub
 
     Private Async Function ProcessRolledBack(B As BlockInfo) As Task
-        Try
-            Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateRolledBackTransactions", {New SqlParameter("@blockHash", B.BlockHash)}).ConfigureAwait(False)
-        Catch ex As Exception
-            Logger.Log($"NetworkRollbackHandler.ProcessRolledBack({B.Network}, {B.BlockNum}, {B.BlockHash})", ex)
-        End Try
+        'Try
+        '    Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        '    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateRolledBackTransactions", {New SqlParameter("@blockHash", B.BlockHash)}).ConfigureAwait(False)
+        'Catch ex As Exception
+        '    Logger.Log($"NetworkRollbackHandler.ProcessRolledBack({B.Network}, {B.BlockNum}, {B.BlockHash})", ex)
+        'End Try
     End Function
 
     Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
