@@ -12,6 +12,7 @@
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
     import Note from '$elements/Note.svelte';
+    import Label from '$elements/Label.svelte';
 
     export let data: PageData;
 
@@ -26,23 +27,21 @@
     $:console.log($PaymentsInterface.estimate)
 </script>
 
-
-
-<ToggleButton
-    nav
-    className="AlignCenter"
-    iconPosition="left"
-    iconSize={18}
-    disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
-    items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-    bind:selectedValue={$PaymentsInterface.transaction.direction}
-    on:select={() => $PaymentsInterface.changeDirection(true)}
-/>
-<div class="d-flex flex-column gap-1 mx-auto ai-c mb-2">
-    <span class="fs90 t-6 lh-sm mt-2">Fee Deduction Mode: {feeDeductionModeText}</span>
-    <span class="fs80 t-4 lh-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
-
+<div class="d-flex flex-column gap-2 w100 ai-c my-2">
+    <h6 class=" t-6 lh-sm m-0 p-0">Transfer Details</h6>
 </div>
+
+<div class="d-flex flex-column gap-2 w100">
+    <Label text="Fee Deduction Mode" className="fs90 t-6 lh-sm m-0 p-0" subText={$PaymentsInterface.transaction.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'} />
+    
+    <ToggleButton
+        disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
+        items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+        bind:selectedValue={$PaymentsInterface.transaction.direction}
+        on:select={() => $PaymentsInterface.changeDirection(true)}
+    />
+</div>
+
 
 {#if isMounted}
     <Amount />
