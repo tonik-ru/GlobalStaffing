@@ -28,8 +28,8 @@ SET NOCOUNT ON;
 	SET deleteDate = null
 	from @workerTable as wt
 		left join customerNftAsset as cna on cna.internalName like wt.workerName and cna.nftID = @nftID
-		left join customerNftAssetMissing as cnam on cnam.workerName like wt.workerName and cnam.nftID = @nftID
-	where cna.id is null and cnam.id is null
+		join customerNftAssetMissing as cnam on cnam.workerName like wt.workerName and cnam.nftID = @nftID
+	where cna.id is null and cnam.deleteDate is not null
 
 	-- Set the deleteDate if the worker appears in assets or is missing from the actual @workerTable (which means it is either absent from the pool or has been inactive for 24 hours).
 	UPDATE customerNftAssetMissing
