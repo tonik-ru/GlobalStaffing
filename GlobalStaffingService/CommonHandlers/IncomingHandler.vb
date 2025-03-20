@@ -235,6 +235,7 @@ Public Class IncomingHandler
         Next
         Dim faultedBlocks As New Dictionary(Of Task(Of Integer), ULong)
         Dim lastCompleted As ULong = 0
+
         While qBlk.Count > 0 OrElse taskLst.Count > 0
             If oldLastBlock <> blockchain.OldLastBlock Then Return 0
             blockchain.ct.ThrowIfCancellationRequested()
@@ -285,10 +286,12 @@ Public Class IncomingHandler
             blocksSync.Release()
         End Try
 
-        For Each B In lst
-            If (endBlock - B.BlockNum) <= 10 Then Continue For
-            If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then B.UpdateAction = eBlockInfoUpdate.Remove
-        Next
+        If lastBlock IsNot Nothing Then
+            For Each B In lst
+                If (endBlock - B.BlockNum) <= 10 Then Continue For
+                If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then B.UpdateAction = eBlockInfoUpdate.Remove
+            Next
+        End If
         Return ret
     End Function
 
