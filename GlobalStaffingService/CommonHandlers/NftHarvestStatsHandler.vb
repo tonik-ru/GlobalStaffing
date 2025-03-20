@@ -87,7 +87,7 @@ Public Class NftHarvestStatsHandler
                                                                            End Select
 
                                                                            If hfd.WorkerData?.Count > 0 Then
-                                                                               Dim workerNames = String.Join(",", hfd.WorkerData.Where(Function(x) Not String.IsNullOrWhiteSpace(x.name)).Select(Function(x) x.name))
+                                                                               Dim workerNames = String.Join(",", hfd.WorkerData.Where(Function(x) Not String.IsNullOrWhiteSpace(x.name) AndAlso x.dayHashrate > 0).Select(Function(x) x.name))
                                                                                Await ProcessMissedWorkers(GlobalStaffing.Common.ConvertInteger(rNFT("id")), workerNames, H.poolURL)
                                                                            End If
 
@@ -579,7 +579,7 @@ Public Class NftHarvestStatsHandler
                     End Try
 
                     If viaBTCWorkerRes.message <> "OK" Then
-                        LogError(eLogErrorType.viaBTC,"NftHarvestStatsHandler.CollectViaBtcData", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
+                        LogError(eLogErrorType.viaBTC, "NftHarvestStatsHandler.CollectViaBtcData", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
                         Return
                     End If
                 End Using
@@ -591,7 +591,8 @@ Public Class NftHarvestStatsHandler
                 hfd.WorkerData.AddRange(viaBTCWorkerRes.data.data.Select(Function(x) New viaBTCWorkerDetailshort With {
                                                                                                   .name = x.name,
                                                                                                   .minHashrate = CLng(x.hashrate_10min),
-                                                                                                  .hourHashrate = CLng(x.hashrate_1hour)}).ToList)
+                                                                                                  .hourHashrate = CLng(x.hashrate_1hour),
+                                                                                                  .dayHashrate = CLng(x.hashrate_1day)}).ToList)
 
                 Await Task.Delay(1000).ConfigureAwait(False)
 
@@ -707,15 +708,25 @@ Public Class NftHarvestStatsHandler
         '                                                     .hourHashrate = CLng(CDec(x.hash_rate_info.h1_hash_rate) * multiplier)}))
         If coinUnits.Value > 0 Then
             For Each wrkr In workersRes.workers
-                Dim worker = Await client.GetWorkersHarshrateHistorical(h.accountName, currency, wrkr.hash_rate_info.name, 10 * 60, 60 * 60)
+                Dim worker = Await client.GetWorkersHarshrateHistorical(h.accountName, currency, wrkr.hash_rate_info.name, 10 * 60, 24 * 60 * 60)
                 CheckF2PoolResponse(worker)
                 If worker?.history Is Nothing OrElse Not worker.history.Any() Then Continue For
                 hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                                         .name = wrkr.hash_rate_info.name,
-                                        .minHashrate = CLng(worker.history.Last().hash_rate),
-                                        .hourHashrate = CLng(worker.history.Average(Function(x) x.hash_rate))})
+                                        .minHashrate = GetF2PoolHasrateInterval(worker.history, TimeSpan.FromMinutes(10)),
+                                        .hourHashrate = GetF2PoolHasrateInterval(worker.history, TimeSpan.FromHours(1)),
+                                        .dayHashrate = CLng(worker.history.Average(Function(x) x.hash_rate))})
             Next
         End If
+    End Function
+
+    Private Shared Function GetF2PoolHasrateInterval(history As IEnumerable(Of F2Pool.Model.MiningHistoryItem), interval As TimeSpan) As Long
+        Dim startTimestampMs As Long = New DateTimeOffset(DateTime.UtcNow - interval).ToUnixTimeMilliseconds()
+        Dim hashes = history.Where(Function(x) x.timestamp >= startTimestampMs)
+        If Not hashes.Any() Then
+            Return 0
+        End If
+        Return CLng(hashes.Average(Function(x) x.hash_rate))
     End Function
 
     Private Shared Async Function ProcessCollectF2PoolDataV1(hfd As HarvesterFullData, h As NFTHarvestData, currency As String) As Task
@@ -761,7 +772,8 @@ Public Class NftHarvestStatsHandler
                 hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                  .name = worker(0).ToString(),
                  .minHashrate = CLng(worker(1)),
-                 .hourHashrate = CLng(worker(2))})
+                 .hourHashrate = CLng(worker(2)),
+                 .dayHashrate = CLng(CDec(worker(4)) / 86400)}) ' 86400 - these are seconds in a day
             Next
         End If
     End Function
@@ -895,7 +907,8 @@ Public Class NftHarvestStatsHandler
                 hfd.WorkerData.AddRange(workers.data.rows.Select(Function(x) New viaBTCWorkerDetailshort With {
                                                                      .name = x.worker.ToLower.Replace($"{h.userID.ToLower }.", ""),
                                                                      .minHashrate = CLng(CDec(x.last10m) * multiplier),
-                                                                     .hourHashrate = CLng(CDec(x.last1h) * multiplier)}))
+                                                                     .hourHashrate = CLng(CDec(x.last1h) * multiplier),
+                                                                     .dayHashrate = CLng(CDec(x.last1d) * multiplier)}))
                 If pageNum >= workers.data.totalPage Then Exit While
                 pageNum += 1
                 Await Task.Delay(100)
@@ -946,9 +959,8 @@ Public Class NftHarvestStatsHandler
         hfd.TotalUnits += rigs.Count()
         hfd.ActiveUnits += rigs.Where(Function(x) x.MinerStatus.HasValue AndAlso x.MinerStatus.Value = MinerStatusEnum.MINING).Count()
 
-        Dim oneHourAgo = New DateTimeOffset(DateTime.Now.AddHours(-1)).ToUnixTimeMilliseconds
-        oneHourAgo = CLng((oneHourAgo / 300000L)) * 300000L - 1 'we do it in multiples of five minutes downwards
-        Dim tenMinAgo = oneHourAgo + 50 * 60 * 1000
+        Dim oneDayAgo = New DateTimeOffset(DateTime.UtcNow.AddHours(-1)).ToUnixTimeMilliseconds
+        oneDayAgo = CLng((oneDayAgo / 300000L)) * 300000L - 1 'we do it in multiples of five minutes downwards
 
         For Each rig In rigs
             Dim algo = rig.Stats?.FirstOrDefault()?.Algorithm.Description
@@ -956,16 +968,19 @@ Public Class NftHarvestStatsHandler
 
             usedAlgos.Add(algo)
             Dim algoInfo = FindNHAlgorithmId(algo)
-            Dim rigStats = mp.GetRigStatsAlgo1(rig.RigId, algoInfo.Order, oneHourAgo)
+            Dim rigStats = mp.GetRigStatsAlgo1(rig.RigId, algoInfo.Order, oneDayAgo)
             Dim timeIndex = rigStats.Columns.IndexOf("time")
             Dim speedAcceptedIndex = rigStats.Columns.IndexOf("speed_accepted")
-            Dim HourAvg = rigStats.Data.Average(Function(x) CDec(x(speedAcceptedIndex)))
-            Dim MinuteAvg = rigStats.Data.Where(Function(x) CLng(x(timeIndex)) > tenMinAgo).Average(Function(x) CDec(x(speedAcceptedIndex)))
+            If Not rigStats.Data.Any() Then Continue For
+            Dim DayAvg = CLng(rigStats.Data.Average(Function(x) CDec(x(speedAcceptedIndex))))
+            Dim MinuteAvg = GetNiceHashHasrateInterval(rigStats.Data, timeIndex, speedAcceptedIndex, TimeSpan.FromMinutes(10))
+            Dim HourAvg = GetNiceHashHasrateInterval(rigStats.Data, timeIndex, speedAcceptedIndex, TimeSpan.FromHours(1))
 
             hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                                                             .name = rig.RigId,
-                                                            .minHashrate = CLng(MinuteAvg),
-                                                            .hourHashrate = CLng(HourAvg)})
+                                                            .minHashrate = MinuteAvg,
+                                                            .hourHashrate = HourAvg,
+                                                            .dayHashrate = DayAvg})
         Next
 
         For Each algo In usedAlgos
@@ -1027,6 +1042,15 @@ Public Class NftHarvestStatsHandler
         Next
 
         Await Task.Delay(1000).ConfigureAwait(False)
+    End Function
+
+    Private Shared Function GetNiceHashHasrateInterval(history As List(Of List(Of Object)), timeIndex As Integer, speedAcceptedIndex As Integer, interval As TimeSpan) As Long
+        Dim startTimestampMs As Long = New DateTimeOffset(DateTime.UtcNow - interval).ToUnixTimeMilliseconds()
+        Dim hashes = history.Where(Function(x) CLng(x(timeIndex)) >= startTimestampMs)
+        If Not hashes.Any() Then
+            Return 0
+        End If
+        Return CLng(hashes.Average(Function(x) CDec(x(speedAcceptedIndex))))
     End Function
 
     Private lastCollection As DateTime = DateTime.MinValue
@@ -1310,6 +1334,7 @@ Public Class NftHarvestStatsHandler
         Public Property user As String
     End Class
     Public Class viaBTCWorkerDetailshort
+        Public Property dayHashrate As Long
         Public Property minHashrate As Long
         Public Property hourHashrate As Long
         Public Property name As String
