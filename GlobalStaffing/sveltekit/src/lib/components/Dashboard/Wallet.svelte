@@ -76,7 +76,7 @@
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class="account_w shadow-ticket msn d-flex flex-column bg-white b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
+			class="account_w ss msn d-flex flex-column bg-white b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
 			class:type-nft={account.nftStore}
 			class:type-credit={account.isCreditAccount}
 			class:shadow-fly={account.coins && account.coins.length > 1 && !$AccountsInterface.ui.dashSettings}

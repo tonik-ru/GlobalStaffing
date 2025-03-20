@@ -29,7 +29,8 @@
 	let rejectedFiles = [],
 		isParentOver = false,
 		rejectedDueExisting = 0,
-		flashRejectedFiles = false;
+		flashRejectedFiles = false,
+		dropzoneRef: any = null;
 
 	const dispatch = createEventDispatcher();
 
@@ -95,7 +96,23 @@
 		acceptedFiles = [];
 		rejectedFiles = [];
 
-		let files: File[] = node.detail.acceptedFiles;
+		let files: File[] = [];
+		
+		// Handle iOS file input change events that might not properly trigger the drop event
+		if (node.target && node.target.files && node.target.files.length > 0) {
+			// Direct file input change event
+			files = Array.from(node.target.files);
+		} else if (node.detail && node.detail.acceptedFiles) {
+			// Regular drop event
+			files = node.detail.acceptedFiles;
+		} else if (node.dataTransfer && node.dataTransfer.files && node.dataTransfer.files.length > 0) {
+			// Direct dataTransfer object (for compatibility)
+			files = Array.from(node.dataTransfer.files);
+		} else if (node.event && node.event.target && node.event.target.files && node.event.target.files.length > 0) {
+			// Event wrapped in svelte-file-dropzone event
+			files = Array.from(node.event.target.files);
+		}
+
 		let optimizedFiles: { file: File; blob: string }[] = [];
 
 		for (let file of files) {
@@ -115,7 +132,11 @@
 			}
 		}
 		acceptedFiles = optimizedFiles;
-		rejectedFiles = node.detail.fileRejections;
+		
+		if (node.detail && node.detail.fileRejections) {
+			rejectedFiles = node.detail.fileRejections;
+		}
+		
 		if ((rejectedFiles && rejectedFiles.length) || rejectedDueExisting > 0) {
 			dispatch('reject');
 			flashRejectedFiles = true;
@@ -130,9 +151,25 @@
 		}
 		return { acceptedFiles, rejectedFiles };
 	};
+
+	// Add an event listener for the iOS file input specifically
+	onMount(() => {
+		// Wait until component is fully mounted to get references
+		setTimeout(() => {
+			if (dropzoneRef) {
+				const fileInput = dropzoneRef.querySelector('input[type="file"]');
+				if (fileInput) {
+					fileInput.addEventListener('change', (event) => {
+						handleDrop(event);
+					});
+				}
+			}
+		}, 100);
+	});
 </script>
 
 <Dropzone
+	bind:this={dropzoneRef}
 	inputElement
 	containerClasses="{customDropzone ? '' : 'b-r-i bg-lightgrey c-p p-1 mb-2 w100 '} {containerClasses} {customDropzone ? 'custom' : ''} BBDropZone"
 	{accept}

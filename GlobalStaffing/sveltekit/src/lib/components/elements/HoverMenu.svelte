@@ -9,7 +9,7 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 
 	export let items: any = [];
-	export let selectedValue = undefined;
+	export let selectedValue:any = undefined;
 	export let triggerClass = '';
 	export let menuClass = '';
 	export let title = '';
@@ -17,11 +17,13 @@
 	export let beforeOpen: any = undefined;
 	export let allowReselect = true; // will to select item with same value, same item
 	export let click = false; // can replace hover with click
+	export let closeOnClick = true; // will close menu on click
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
 
 	let prevSelectedValue: any = undefined;
+	let preventReopenTimeout: any = null;
 
 	let ref: any;
 	let showMenu = false;
@@ -62,6 +64,10 @@
 	};
 
 	const showMenuFunc = async (show: boolean, ignoreLatestStatus = false) => {
+		if (show && preventReopenTimeout) {
+			return;
+		}
+		
 		if (show) {
 			document.addEventListener('click', documentClick, true);
 			if (beforeOpen) {
@@ -93,6 +99,18 @@
 			prevSelectedValue = selectedValue;
 			selectedValue = item[itemValueKey];
 			dispatch('select', { selectedValue });
+			
+			if (closeOnClick) {
+				// Force close with slight delay to ensure event processing completes
+				showMenu = false;
+				document.removeEventListener('click', documentClick, true);
+				
+				// Prevent immediate reopening
+				clearTimeout(preventReopenTimeout);
+				preventReopenTimeout = setTimeout(() => {
+					preventReopenTimeout = null;
+				}, 300);
+			}
 		}
 	};
 
@@ -140,12 +158,16 @@
 	const documentClick = (event: any) => {
 		let target = event.target;
 		if (target && ref && !ref.contains(target) && !target.closest('#bbHM')) {
-			showMenuFunc(false, true);
+			if (closeOnClick) {
+				showMenuFunc(false, true);
+			}
 		}
 		if (target.closest('.bbHM_slot') || target.classList.contains('bbHM_slot')) {
-			setTimeout(() => {
-				showMenuFunc(false, true);
-			}, 100);
+			if (closeOnClick) {
+				setTimeout(() => {
+					showMenuFunc(false, true);
+				}, 100);
+			}
 		}
 	};
 </script>
@@ -154,7 +176,7 @@
 	id="bbHM"
 	class="bbHM p-r pos_{clientPosition}"
 	bind:this={ref}
-	use:hover={{ enabled: false }}
+	use:hover={{ enabled: !click }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={click ? () => showMenuFunc(true) : undefined}
@@ -180,7 +202,12 @@
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}
-								<span class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)} on:keyup>
+								<span 
+									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue ? 't-6 text-primary' : ''}" 
+									on:click={(e) => {
+									e.stopPropagation();
+									handleItemSelect(item);
+								}} on:keyup>
 									{item[itemTextKey]}
 								</span>
 							{/each}
@@ -211,7 +238,8 @@
 	}
 
 	.bbHM_item:hover {
-		font-weight: 600;
-		letter-spacing: -0.2px;
+		font-weight: 400;
+		color:var(--color-primary);
+		letter-spacing: 0px;
 	}
 </style>

@@ -293,10 +293,10 @@
 		{/if}
 	{:else}
 		<!-- Input-only view with popover -->
-		<div class="w100">
-			<span class="form-control  {inputSize} w100 d-flex ai-c p-2  p-r input-only-control ">
+		<div class="d-flex jc-e">
+			<span class="form-control {inputSize} d-flex ai-c p-2 p-r input-only-control">
 				<input
-					class="w100 fs85 "
+					class="w100 fs85"
 					bind:this={inputRef}
 					lang={$accountLocale?.locale}
 					bind:value={minValue}
@@ -366,8 +366,8 @@
 	.popover-content {
 		position: absolute;
 		top: 100%;
-		left: 0;
 		right: 0;
+		left: auto;
 		z-index: 100;
 		background: white;
 		border-radius: 4px;
