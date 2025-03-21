@@ -1,9 +1,8 @@
 import type { LayoutLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { PaymentsInterface } from '$lib/components/Payments2/services';
-import { storeUpdate } from '$services/utilities/stores';
-import { get } from 'svelte/store';
+// import { PaymentsInterface } from '$lib/components/Payments3/services';
+// import { get } from 'svelte/store';
 
 export const load = (async ({parent, url}) => {
 	const parentData = await parent();
@@ -14,17 +13,17 @@ export const load = (async ({parent, url}) => {
 		throw redirect(302, '/');
 	}
 
-    const $payments = get(PaymentsInterface);
-    const valid = await $payments.validateStepSource(url.pathname);
-    if (!valid) {
-        throw redirect(302, '/payments');
-    }
+    // const $payments = get(PaymentsInterface);
+    // const valid = await $payments.validateStepSource(url.pathname);
+    // if (!valid) {
+    //     throw redirect(302, '/paymentssinglepage');
+    // }
 
     return {
-        wide:true,
-        title:'Payments',
-        contentPadding:0,
-        allowScroll:true
-
+        wide:false,
+        title: '',
+		autoScale:false,
+		contentPadding:4,
+		background:false
     };
 }) satisfies LayoutLoad;
