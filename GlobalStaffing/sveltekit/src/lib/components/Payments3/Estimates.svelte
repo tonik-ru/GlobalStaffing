@@ -204,71 +204,7 @@
 
 {/if}
 
-{#if $PaymentsInterface.modals.transactionDirectiveConfirmation?.modalOpen}
-	<Modal
-		bind:open={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalOpen}
-		kind={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalKind}
-		title={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalTitle}
-		text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalText}
-		validate
-		keepOpen={false}
-		differentiateCloseClick
-		on:clickclose={() => ($PaymentsInterface.transaction.largeAmountDirective = eLargeAmountDirective.None)}
-		on:submit={() => $PaymentsInterface.createTransaction(false)}
-	>
-		<div class="d-flex ai-c flex-column">
-			<Label text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.label} />
-			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsInterface.transaction.largeAmountDirective} className="d-flex flex-column gap-1">
-				{#if $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.choices.length}
-					{#each $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
-						<Ticket
-							group="warningChoiceTrans"
-							value={choice.value}
-							selectable
-							required
-							bind:groupSelectedValue={$PaymentsInterface.transaction.largeAmountDirective}
-							on:select={() => console.log('select', i)}
-							on:unselect={() => console.log('unselect', i)}
-							className="d-flex ai-c jc-s gap-2"
-						>
-							<div class="d-flex gap-1 jc-s ai-s">
-								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsInterface.transaction.largeAmountDirective} value={choice.value} class="mt-1" />
-								{choice.text}
-								{#if choice.value === eLargeAmountDirective.Bulk}
-									<SvgIcon icon="warning-black" data-tip="Transaction might not succeed. Proceed with caution and at your own discretion." className="text-warning" size={18} />
-								{/if}
-							</div>
-						</Ticket>
-					{/each}
-				{/if}
-			</TicketsGroup>
-		</div>
-	</Modal>
-{/if}
 
-{#if $PaymentsInterface.modals.defiDustingDirective}
-	<Modal
-		bind:open={$PaymentsInterface.modals.defiDustingDirective.modalOpen}
-		kind={$PaymentsInterface.modals.defiDustingDirective.modalKind}
-		title={$PaymentsInterface.modals.defiDustingDirective.modalTitle}
-		text={$PaymentsInterface.modals.defiDustingDirective.modalText}
-		differentiateCloseClick
-		width={450}
-		keepOpen={false}
-		on:submit={$PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
-	>
-		<div class="d-flex ai-c flex-column">
-			<Label text="Prefilled Amount" />
-			<span class="fs120 t-6"
-				>{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountCoin, {
-					forceCrypto: true,
-					currency: $PaymentsInterface.transaction.fromCoin.coinCode
-				})}</span
-			>
-			<span>~{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
-		</div>
-	</Modal>
-{/if}
 
 
 <style>
