@@ -8,9 +8,12 @@
 	import Transfer from '$lib/components/Payments3/Transfer.svelte';
 	import Amount from '$lib/components/Payments3/Amount.svelte';
 	import Pay from '$lib/components/Payments3/Pay.svelte';
-
+	import Wizard from '$lib/components/Payments3/Wizard.svelte';
 
 	export let data: PageData;
 </script>
 
 
+<Wizard>
+	<slot />
+</Wizard>

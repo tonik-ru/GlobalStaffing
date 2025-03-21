@@ -5,6 +5,4 @@
 	export let data: LayoutData;
 </script>
 
-<Wizard>
-	<slot />
-</Wizard>
+<slot />

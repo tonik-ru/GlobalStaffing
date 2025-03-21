@@ -165,10 +165,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\success\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\amount\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\confirm\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\destination\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\success\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
@@ -374,10 +371,7 @@
     <Folder Include="src\routes\%28dashboard%29\Payments2\destination\" />
     <Folder Include="src\routes\%28dashboard%29\Payments2\success\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
-    <Folder Include="src\routes\%28dashboard%29\payments\amount\" />
-    <Folder Include="src\routes\%28dashboard%29\payments\confirm\" />
-    <Folder Include="src\routes\%28dashboard%29\payments\destination\" />
-    <Folder Include="src\routes\%28dashboard%29\payments\success\" />
+    <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
@@ -1975,10 +1969,7 @@
     <Content Include="src\routes\%28dashboard%29\Payments2\success\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\payments\amount\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\payments\confirm\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\payments\destination\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\payments\success\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />

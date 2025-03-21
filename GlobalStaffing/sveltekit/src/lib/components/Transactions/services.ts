@@ -745,3 +745,5 @@ export const transactionDetailsInit = async (id: number) => {
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
 export const TransactionDetailsInterfaceUpdater = writable(0);
+
+

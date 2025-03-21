@@ -290,7 +290,7 @@ export class Navigation {
 			{ title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true },
 			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
-			{ title: 'Payments BETA', route: '/paymentssinglepage', icon: 'bolt', visibility: !isProduction }
+			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: !isProduction }
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},
