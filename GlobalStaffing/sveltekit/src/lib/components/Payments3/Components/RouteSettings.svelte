@@ -50,11 +50,7 @@
 			$PaymentsInterface.estimate.fromAmountFiatTotal : 0;
 </script>
 
-{#if $PaymentsInterface.estimate?._loading}
-    <div class="d-flex flex-column w100">
-        <ActivityLoader height="80" />
-    </div>
-{:else if $PaymentsInterface.estimate}
+{#if $PaymentsInterface.estimate}
 
     {#if $PaymentsInterface.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.estimate.CoinFrom.coinCode === 'XRP'}
         <div class="wiz_transfer_estimate_ft_nb">

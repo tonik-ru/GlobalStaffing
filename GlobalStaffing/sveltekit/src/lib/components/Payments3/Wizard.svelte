@@ -28,11 +28,32 @@
 	let startingSourceID: number = 0;
 	let startingDestinationID: number = 0;
 	
+	let summaryWrapHeight = 0;
+	let summaryWrapEl;
+	
+	// Set the min-height after component mounts
 	onMount(async () => {
 		await payments.accountsInit();
 		await SourceDestinationProcess();
 		isMounted = true;
+		
+		// Set initial height after a small delay to ensure content is rendered
+		setTimeout(() => {
+			if (summaryWrapEl) {
+				summaryWrapHeight = summaryWrapEl.offsetHeight;
+			}
+		}, 100);
 	});
+
+	// Watch for wizard type changes and update the min-height
+	$: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined) {
+		// Allow a small delay for the UI to update
+		setTimeout(() => {
+			if (summaryWrapEl) {
+				summaryWrapHeight = summaryWrapEl.offsetHeight;
+			}
+		}, 100);
+	}
 
 	onDestroy(async () => {
 		await PaymentsIntefraceClear();
@@ -76,7 +97,12 @@
 
 		</div>
 
-		<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s  mw100 mmaxW100" style="width:100%; min-width:380px; max-width:380px;">
+		<div 
+			id="summaryWrap" 
+			class="d-flex flex-column gap-4 ai-s mw100 mmaxW100" 
+			bind:this={summaryWrapEl}
+			style={summaryWrapHeight ? `width:100%; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;` : 'width:100%; min-width:380px; max-width:380px;'}
+		>
 			<Summary />
 			<!-- {#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
 				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />
