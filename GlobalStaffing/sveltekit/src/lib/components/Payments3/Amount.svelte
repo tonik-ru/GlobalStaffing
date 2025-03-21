@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { isSafe, device } from '$lib/services/utilities/general';
@@ -11,6 +10,10 @@
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import HoverMenu from '$elements/HoverMenu.svelte';
+	import Input from '$elements/Input.svelte';
+	import Dropdown from '$elements/Dropdown.svelte';
+	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
+	import Toggle from '$elements/Toggle.svelte';
 
 	onMount(async () => {});
 
@@ -20,6 +23,7 @@
 	const estimateHandleInput = async () => {
 		clearTimeout(estimateTmr);
 		estimateTmr = setTimeout(async () => {
+			if (!$PaymentsInterface.transaction.fromAmount) return;
 			await $PaymentsInterface.estimateAmount(true, false);
 		}, 700);
 	}
@@ -38,7 +42,7 @@
 </div> -->
 
 
-<div class="d-flex flex-column w100">
+<div class="d-flex flex-column w100" class:disabled={!$PaymentsInterface.ui.settings.allowEstimate}>
 	{#if $PaymentsInterface.ui.settings.isInvoice}
 		<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
 	{/if}
@@ -46,17 +50,26 @@
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
 
 		<div class="d-flex flex-column gap-0 text-muted">
-			<span class="fs95 t-6 lh-sm" style="margin-bottom:1px;">Amount {$PaymentsInterface.transaction.direction === 1 ? 'Sending' : 'Received'}</span>
-			<span class="fs90 text-default t-5 lh-md">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span>
+			<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount</span>
+			<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
 		</div>
 
 		<div class="ms-auto">
-			<HoverMenu
+			<ToggleSwitch
+				size="sm"	
+				disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
+				label="Receive Exact Amount"
+				className="fs110 t-5"
+				on:check={() => $PaymentsInterface.transaction.direction = 2}
+				on:uncheck={() => $PaymentsInterface.transaction.direction = 1}
+				on:change={() => $PaymentsInterface.changeDirection(true)}
+			/>
+			<!-- <HoverMenu
 				click={true}
 
 				triggerClass=" ms-auto"
 				items={[
-					{text: 'Deduct Fee from Withdrawal Amount', value: 1},
+					{text: 'Deduct Fee from sending amount', value: 1},
 					{text: 'Received amount will equal your entered amount', value: 2}
 				]}
 				bind:selectedValue={$PaymentsInterface.transaction.direction}
@@ -64,7 +77,7 @@
 				<svelte:fragment slot="trigger">
 					<Button icon="pencil-square-o" iconSize={10}  size={30} kind="default" className="round nft_c_btn fs95 lh-1" text="Fee Deduction Mode" />
 				</svelte:fragment>
-			</HoverMenu>
+			</HoverMenu> -->
 		</div>
 	</div>
 
@@ -72,18 +85,18 @@
 
 	<div class="d-flex flex-row gap-0">
 		<Input
-		id="wiz_amount"
-		type="text"
-		inputmode="decimal"
-		required="silent"
-		size="xl"
-		disabled={$PaymentsInterface.ui.settings.isInvoice}
-		placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
-		nativeAutocomplete={false}
-		componentClass="t-6 fs120 btr0 bbr0"
-		bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
-		on:enterKey={() => $PaymentsInterface.estimateAmountWithLoader()}
-		format={$PaymentsInterface.ui.settings.amountFormat}
+			id="wiz_amount"
+			type="text"
+			inputmode="decimal"
+			required="silent"
+			size="xl"
+			disabled={$PaymentsInterface.ui.settings.isInvoice || !$PaymentsInterface.ui.settings.allowEstimate}
+			placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
+			nativeAutocomplete={false}
+			componentClass="t-6 fs120 btr0 bbr0"
+			bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
+			on:enterKey={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
+			format={$PaymentsInterface.ui.settings.amountFormat}
 			onInput={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
 		/>
 	
@@ -106,8 +119,13 @@
 		/>
 	{/if}
 	</div>
-	<div class="col-12 mt-2">
-		<div class="d-flex flex-row gap-1 ai-c jc-c">
+	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c p-r">
+		{#if $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}
+			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
+				<span class="fs80 text-muted">Available (converted from {$PaymentsInterface.transaction.fromCoin.coinCode} to {$PaymentsInterface.transaction.toCoin.coinCode})</span>
+				<span class="t-6 lh-sm" style="user-select:all;">{$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}</span></span>
+		{/if}
+		<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto">
 			<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
 			<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
 			<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />

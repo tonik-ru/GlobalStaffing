@@ -293,8 +293,8 @@
 		{/if}
 	{:else}
 		<!-- Input-only view with popover -->
-		<div class="d-flex jc-e">
-			<span class="form-control {inputSize} d-flex ai-c p-2 p-r input-only-control">
+		<div class="d-flex jc-e w100">
+			<span class="form-control {inputSize} d-flex ai-c p-2 p-r input-only-control w100">
 				<input
 					class="w100 fs85"
 					bind:this={inputRef}
@@ -307,7 +307,9 @@
 					on:blur={handleInputBlur}
 					on:change={() => handleInputInput()}
 				/>
-				{inputSuffixSymbol}
+				<span class="me-2">
+					{inputSuffixSymbol}
+				</span>
 			</span>
 
 			{#if showPopover}

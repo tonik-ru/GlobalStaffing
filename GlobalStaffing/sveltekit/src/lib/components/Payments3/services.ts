@@ -96,6 +96,7 @@ export class UI {
 	settings = {
 		isInvoice: false,
 		isSpritz: false,
+		allowEstimate: false,
 		allowCreateTransaction: false,
 		enableModifyDirection: true,
 		amountFormat: '',
@@ -831,10 +832,14 @@ export const SourceDestinationProcess = async () => {
 	// validate source and destination selection
 	if ($payments.ui.wizardType === eWizardType.Transfer) {
 		if ($payments.transaction.fromAccountID && $payments.transaction.toAccountID) {
+			$payments.ui.settings.allowEstimate = true;
 			$payments.ui.settings.availableAssets = await payments.extractAssets();
 			await payments.availableExchangeProviders();
-			await payments.changeCoinCurrency(false);
-			await payments.estimateAmount(true);
+			await payments.changeCoinCurrency(true);
+			if ($payments.transaction.fromAmount !== null) {
+				await payments.estimateAmount(true);
+
+			}
 		}
 	}
 

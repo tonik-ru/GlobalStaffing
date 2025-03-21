@@ -198,7 +198,7 @@
 			</div>
 		{/if}
 	
-		<RouteSettings fullMode />
+		<RouteSettings />
 	</div>
 
 

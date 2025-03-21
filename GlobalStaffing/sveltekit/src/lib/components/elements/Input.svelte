@@ -1091,6 +1091,7 @@
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 			on:input={onInput || undefined}
+			on:paste={onInput || undefined}
 			on:input={preventPattern ? handlePreventPattern : undefined}
 			on:keypress={handleKeyPress || undefined}
 			on:keydown={isDate ? handleInputKeyPress : undefined}

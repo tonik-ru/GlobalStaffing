@@ -49,10 +49,10 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex flex-column flex-md-row gap-4 w100">
+	<div class="d-flex flex-column flex-md-row gap-3 w100">
 		<div id="payWrapSlot" class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
 			
-			<div class=" mw100 w100">
+			<div class=" mw100 w100 mb-2">
 				<ToggleButton
 					nav
 					className="w100"
@@ -68,13 +68,15 @@
 				<!-- on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} -->
 			</div>
 			
-			<Transfer />
+			<div class="d-flex flex-column gap-4 mb-3">
+				<Transfer />
+			</div>
 			
 			<Amount />
 
 		</div>
 
-		<div class="d-flex flex-column gap-4 ai-s  mw100 mmaxW100" style="width:100%; min-width:350px; max-width:350px;">
+		<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s  mw100 mmaxW100" style="width:100%; min-width:380px; max-width:380px;">
 			<Summary />
 			<!-- {#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
 				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />

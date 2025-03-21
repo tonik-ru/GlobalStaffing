@@ -43,11 +43,16 @@
 		($PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._destinationProfile?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.SpritzBank);
 
+
+    	
+	$: dexImpact =
+		$PaymentsInterface.estimate ? (($PaymentsInterface.estimate.lossAmountFiat + $PaymentsInterface.estimate.fromFeesFiat) * 100) /
+			$PaymentsInterface.estimate.fromAmountFiatTotal : 0;
 </script>
 
 {#if $PaymentsInterface.estimate?._loading}
     <div class="d-flex flex-column w100">
-        <ActivityLoader height="120" />
+        <ActivityLoader height="80" />
     </div>
 {:else if $PaymentsInterface.estimate}
 
@@ -97,12 +102,13 @@
                         </div>
                         <div class="routeSettingItem d-flex flex-row p-r ">
                             <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Allowed Retries</span>
-                            <div class="d-flex flex-column gap-1 w100">
+                            <div class="d-flex flex-column gap-0 w100">
                                 <Dropdown
                                     size="sm"
                                     items={$PaymentsInterface.uiData.allowedRetries}
                                     required
                                     elementClass="fs90"
+                                    className="z2 p-r"
                                     bind:selectedValue={$PaymentsInterface.transaction.allowedRetries}
                                         on:select={async () => {
                                             await $PaymentsInterface.estimateAmountWithLoader(true);
@@ -110,14 +116,14 @@
                                         }}
                                 /> 
 
-                                <div class="d-flex flex-column ai-s ">
-                                    {#if $PaymentsInterface.transaction.allowedRetries > 1}
-                                        <span class="fs70 text-muted db text-center lh-md nowrap">*  Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}</span> fee</span>
-                                        {#if $PaymentsInterface.transaction.allowedRetries === 600}
-                                            <span class="fs70 text-muted db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
-                                        {/if}
-                                    {/if}
-                                </div>
+                                {#if $PaymentsInterface.transaction.allowedRetries > 1}
+                                    <div class="d-flex flex-column ai-s bg-lightgrey p-2 b-1 b-r btl0 btr0 bt-0 p-r" style="margin-top:-2px; z-index:-1;">
+                                            <span class="fs70 text-muted db text-center lh-md nowrap">*  Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}</span> fee</span>
+                                            {#if $PaymentsInterface.transaction.allowedRetries === 600}
+                                                <span class="fs70 text-muted db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
+                                            {/if}
+                                    </div>
+                                {/if}
                             </div>
                         </div>
                     {/if}
@@ -135,6 +141,37 @@
                             />
                         </div>
                     {/if}
+
+                    {#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.estimate.lossAmountFiat}
+                        <div class="routeSettingItem d-flex flex-row ">
+                            <span class="fs75 lh-1t-6 text-muted routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
+                                <span class="t-6">
+                                    DEX Loss
+                                </span>
+                                <Tip size={12} title="DEX Loss"text="The DEX Loss is the amount of crypto that is lost in the exchange process. This is due to the fact that the exchange rate is not 1:1. The DEX Loss is calculated based on the current market price of the crypto you are exchanging."/>
+                            </span>
+                                 
+                            <div class="d-flex flex-row gap-3 pt-1 w100 ai-c jc-s">
+
+                                <span class="fs90 t-6">
+                                    ~{FormatString.Currency($PaymentsInterface.estimate.lossAmountFiat)}
+                                </span>
+                               
+                                <span class="fs85 d-flex ms-auto p-r" style="margin-top:-1px;">
+                                    <span class="d-flex ai-c jc-e gap-1 text-muted fs90 me-2">Impact</span>
+                                    
+                                        <span class="br-100 t-5 fs90" style="padding:2px 5px;"
+                                        class:bg-default={dexImpact <= 1}
+                                        class:text-default={dexImpact <= 1}
+                                        class:bg-danger={dexImpact > 4}
+                                        class:bg-danger-text={dexImpact > 4}
+                                        class:bg-warning={dexImpact > 1 && dexImpact <= 4}
+                                        class:bg-warning-text={dexImpact > 1 && dexImpact <= 4}>~{Math.abs(dexImpact).toFixed(2)}% </span>
+                                </span>
+                            </div>
+                        </div>
+                    {/if}
+
                     
                     {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
                         <div class="routeSettingItem d-flex flex-column">
