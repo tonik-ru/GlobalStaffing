@@ -78,7 +78,7 @@ Public Class DB
                     ExecutionTimeLogger.Stop("DB.ExecuteDT.Disconnect", st).GetAwaiter().GetResult()
                     Return DT
                 End Using
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -157,7 +157,7 @@ Public Class DB
 
                     Return DT
                 End Using
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -211,7 +211,7 @@ Public Class DB
                     ExecutionTimeLogger.Stop("DB.ExecuteDS.Disconnect", st).GetAwaiter().GetResult()
                     Return DS
                 End Using
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -264,7 +264,7 @@ Public Class DB
                     Return DS
                 End Using
 
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -336,7 +336,7 @@ Public Class DB
                     Await ExecutionTimeLogger.Stop("DB.ExecuteTextDTAsync.Disconnect", st).ConfigureAwait(False)
                     Return DT
                 End Using
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -387,7 +387,7 @@ Public Class DB
                     End Try
                 End Using
 
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As Exception
@@ -545,7 +545,7 @@ Public Class DB
                         End If
                     End Try
                 End Using
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As SqlException
@@ -593,7 +593,7 @@ Public Class DB
 
                 End Using
 
-            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2 OrElse ex.Message.IndexOf("Rerun the transaction") >= 0
                 retryCount += 1
                 err = ex
             Catch ex As SqlException
