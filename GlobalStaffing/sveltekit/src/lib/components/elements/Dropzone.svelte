@@ -13,6 +13,12 @@
 	import { createEventDispatcher } from 'svelte';
 	import { scale } from 'svelte/transition';
 
+	// Add detection for iOS
+	const isIOS = () => {
+		return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	};
+
 	export let maxSize: any = 6000000, //bytes 6mb
 		accept: string | string[] | undefined = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
 		containerClasses: string = '',
@@ -26,13 +32,26 @@
 		customDropzone: boolean = false,
 		showUploadManager: boolean = true;
 
-	let rejectedFiles = [],
+	// Define rejection type
+	type FileRejection = {
+		file: File;
+		errors: { code: string; message: string }[];
+	};
+
+	let rejectedFiles: FileRejection[] = [],
 		isParentOver = false,
 		rejectedDueExisting = 0,
 		flashRejectedFiles = false,
-		dropzoneRef: any = null;
+		fileInput: HTMLInputElement;
 
 	const dispatch = createEventDispatcher();
+
+	onMount(() => {
+		// Initialize iOS support
+		if (isIOS() && fileInput) {
+			fileInput.addEventListener('change', handleFileInputChange);
+		}
+	});
 
 	const readFileAsync = async (file: any) => {
 		return new Promise((resolve, reject) => {
@@ -91,28 +110,67 @@
 		}
 	};
 
+	// New handler for iOS file input change
+	const handleFileInputChange = async (event: Event) => {
+		const input = event.target as HTMLInputElement;
+		if (!input.files || input.files.length === 0) return;
+
+		acceptedFiles = [];
+		rejectedFiles = [];
+		
+		const files = Array.from(input.files);
+		let optimizedFiles: { file: File; blob: string }[] = [];
+
+		for (let file of files) {
+			// Process all files on iOS - don't filter by type (iOS handles this already)
+			// Only check for existing files
+			if (existingFiles.length && existingFiles.includes(file.name)) {
+				rejectedDueExisting += 1;
+				continue;
+			}
+			
+			if (optimizeImage) {
+				let oI = await handleBlob(file);
+				optimizedFiles.push({ file, blob: oI });
+			} else {
+				let fileBuffer: any = await readFileAsync(file);
+				let cleanfileBuffer = fileBuffer.split(',')[1];
+				optimizedFiles.push({ file, blob: encodeURIComponent(cleanfileBuffer) });
+			}
+		}
+		
+		acceptedFiles = optimizedFiles;
+		
+		if (rejectedDueExisting > 0) {
+			dispatch('reject');
+			flashRejectedFiles = true;
+			setTimeout(() => {
+				flashRejectedFiles = false;
+				rejectedDueExisting = 0;
+			}, 4000);
+		}
+
+		if (acceptedFiles.length > 0) {
+			// Match exactly the format of the handleDrop event dispatch
+			dispatch('accept', { acceptedFiles });
+			
+			// Also directly call handleDrop to maintain compatibility
+			const mockDropEvent = {
+				detail: {
+					acceptedFiles: files,
+					fileRejections: []
+				}
+			};
+			handleDrop(mockDropEvent);
+		}
+	};
+
 	const handleDrop = async (node: any) => {
 		if (!node) return;
 		acceptedFiles = [];
 		rejectedFiles = [];
 
-		let files: File[] = [];
-		
-		// Handle iOS file input change events that might not properly trigger the drop event
-		if (node.target && node.target.files && node.target.files.length > 0) {
-			// Direct file input change event
-			files = Array.from(node.target.files);
-		} else if (node.detail && node.detail.acceptedFiles) {
-			// Regular drop event
-			files = node.detail.acceptedFiles;
-		} else if (node.dataTransfer && node.dataTransfer.files && node.dataTransfer.files.length > 0) {
-			// Direct dataTransfer object (for compatibility)
-			files = Array.from(node.dataTransfer.files);
-		} else if (node.event && node.event.target && node.event.target.files && node.event.target.files.length > 0) {
-			// Event wrapped in svelte-file-dropzone event
-			files = Array.from(node.event.target.files);
-		}
-
+		let files: File[] = node.detail.acceptedFiles;
 		let optimizedFiles: { file: File; blob: string }[] = [];
 
 		for (let file of files) {
@@ -132,11 +190,7 @@
 			}
 		}
 		acceptedFiles = optimizedFiles;
-		
-		if (node.detail && node.detail.fileRejections) {
-			rejectedFiles = node.detail.fileRejections;
-		}
-		
+		rejectedFiles = node.detail.fileRejections;
 		if ((rejectedFiles && rejectedFiles.length) || rejectedDueExisting > 0) {
 			dispatch('reject');
 			flashRejectedFiles = true;
@@ -152,30 +206,30 @@
 		return { acceptedFiles, rejectedFiles };
 	};
 
-	// Add an event listener for the iOS file input specifically
-	onMount(() => {
-		// Wait until component is fully mounted to get references
-		setTimeout(() => {
-			if (dropzoneRef) {
-				const fileInput = dropzoneRef.querySelector('input[type="file"]');
-				if (fileInput) {
-					fileInput.addEventListener('change', (event) => {
-						handleDrop(event);
-					});
-				}
-			}
-		}, 100);
-	});
+	// Method to trigger file input click for iOS
+	const triggerFileInput = () => {
+		if (fileInput) {
+			fileInput.click();
+		}
+	};
+
+	// Add a wrapper click handler for iOS with customDropzone
+	const handleWrapperClick = () => {
+		if (isIOS() && customDropzone) {
+			triggerFileInput();
+		}
+	};
 </script>
 
 <Dropzone
-	bind:this={dropzoneRef}
-	inputElement
 	containerClasses="{customDropzone ? '' : 'b-r-i bg-lightgrey c-p p-1 mb-2 w100 '} {containerClasses} {customDropzone ? 'custom' : ''} BBDropZone"
 	{accept}
 	{maxSize}
 	{multiple}
 	on:drop={handleDrop}
+	on:dropaccepted={handleDrop}
+	bind:inputElement={fileInput}
+	on:click={handleWrapperClick}
 >
 	<slot />
 	{#if !customDropzone}
@@ -187,7 +241,8 @@
 				</div>
 			</div>
 		{/if}
-		<div class="p-2 d-flex gap-2 ai-c ns ni">
+		<!-- Add on:click for iOS -->
+		<div class="p-2 d-flex gap-2 ai-c ns ni" on:click={triggerFileInput}>
 			<SvgIcon icon="upload" className="text-default" size="sm" />
 			<span class="db text-start t-6 text-default">{uploadInstructions}</span>
 		</div>
