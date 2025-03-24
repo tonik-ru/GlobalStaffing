@@ -514,7 +514,9 @@ export class Payments {
 	estimateAmount = async (updateStore = false, initial = false) => {
 		const $payments = get(PaymentsInterface);
 
-		await storeUpdate(PaymentsInterface, {estimate: {_loading: true} as tEstimateTransactionResult}, {replace:false});
+		$payments.estimate = {} as tEstimateTransactionResult;
+		$payments.estimate._loading = true;
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: $payments.transaction }, {singleInstance: true, silent: true});
 		let res = {} as tEstimateTransactionResult;
@@ -558,7 +560,7 @@ export class Payments {
 				await storeUpdate(PaymentsInterface, {ui: $payments.ui} as Payments, { replace: false });
 			}
 		} else {
-			$payments.estimate = {_loading: false} as tEstimateTransactionResult;
+			// $payments.estimate = {_loading: false} as tEstimateTransactionResult;
 			$payments.ui.settings.allowCreateTransaction = false;
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
 		}

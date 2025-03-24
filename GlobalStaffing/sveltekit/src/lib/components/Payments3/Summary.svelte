@@ -19,9 +19,6 @@
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.SpritzBank);
 
     $: hasEstimate = $PaymentsInterface.estimate && !$PaymentsInterface.estimate._loading;
-
-
-    // $PaymentsInterface.estimate._loading = true;
 </script>
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->

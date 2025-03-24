@@ -1,25 +1,20 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { eLargeAmountDirective } from '$services/misc/types';
-	import { WizardLoading, WizardNavigatingInProgress, Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess } from './services';
+	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess } from './services';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
-	import StepsBar from '$lib/components/elements/StepsBar.svelte';
-	import { fly } from 'svelte/transition';
+
 	import { device, isProduction } from '$lib/services/utilities/general';
 	import { Transactions } from '../Dashboard/services';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
-	import FlexParent from '$lib/components/elements/FlexShell/FlexParent.svelte';
-	import FlexChild from '$lib/components/elements/FlexShell/FlexChild.svelte';
+
 	import { navigationInterface } from '$components/Header/services';
 	import { FormatString } from '$services/utilities/format';
-
-	import PaymentWizardLoader from '$lib/components/loaders/components/PaymentWizardLoader.svelte';
 	import Transfer from './Transfer.svelte';
-	import Pay from './Pay.svelte';
-	import Withdraw from './Withdraw.svelte';
+
 	import Amount from './Amount.svelte';
 	import Summary from './Summary.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
@@ -86,8 +81,8 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex flex-column flex-md-row gap-4 w100">
-		<div id="payWrapSlot" class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
+	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100">
+		<div  class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
 			
 			<div class=" mw100 w100 mb-2">
 				<ToggleButton
@@ -174,7 +169,7 @@
 	</Modal>
 {/if}
 
-{#if $PaymentsInterface.modals.defiDustingDirective}
+{#if $PaymentsInterface.modals.defiDustingDirective.modalOpen}
 	<Modal
 		bind:open={$PaymentsInterface.modals.defiDustingDirective.modalOpen}
 		kind={$PaymentsInterface.modals.defiDustingDirective.modalKind}
@@ -183,7 +178,7 @@
 		differentiateCloseClick
 		width={450}
 		keepOpen={false}
-		on:submit={$PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
+		on:submit={() => $PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
 	>
 		<div class="d-flex ai-c flex-column">
 			<Label text="Prefilled Amount" />
