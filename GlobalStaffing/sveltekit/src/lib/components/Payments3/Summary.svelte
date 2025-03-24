@@ -220,7 +220,7 @@
                     <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your Destination Wallet</span>
                 </span>
                 <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-                    {#if $PaymentsInterface.transaction.fromAmount}
+                    {#if $PaymentsInterface.transaction.fromAmount && $PaymentsInterface.transaction.fromAmount > 0 }
                         <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
                     {:else}
                     <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>

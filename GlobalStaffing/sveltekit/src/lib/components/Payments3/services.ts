@@ -84,7 +84,7 @@ export class UI {
 	wizardStepsBar = {
 		initial: [
 			{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
-			{ text: 'Pay Someone', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
+			{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
 			{ text: 'Invoices', value: eWizardType.Withdraw, icon: 'bank', title: 'Invoices', visibility: true }
 		],
 		transfer: [

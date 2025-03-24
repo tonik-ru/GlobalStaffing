@@ -119,7 +119,9 @@
 			<!-- {#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
 				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />
 			{/if} -->
-			<Button disabled={$PaymentsInterface.estimate?.estimateID ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
+			{#if $PaymentsInterface.transaction.fromAccountID && $PaymentsInterface.transaction.toAccountID}
+				<Button disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
+			{/if}
 		</div>
 	</div>
 {/if}
