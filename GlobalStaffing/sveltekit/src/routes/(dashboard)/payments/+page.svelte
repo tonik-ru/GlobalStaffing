@@ -8,6 +8,3 @@
 <Wizard>
 	<slot />
 </Wizard>
-
-
-<a href="/payments/status">Status</a>

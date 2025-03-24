@@ -47,6 +47,7 @@ body > form {
 :root {
 	--body-bg: #f9f9f9;
 	--text-color: #1e1f21;
+	--text-neutral: #686b82;
 	--text-muted: #6a768b;
 	--text-muted-dark: #566175;
 	--text-muted-light: #a3acbd;
@@ -276,6 +277,9 @@ div[role='button']:focus-visible {
 }
 .text-default {
 	color: var(--text-color) !important;
+}
+.text-neutral {
+	color: var(--text-neutral) !important;
 }
 .text-white {
 	color: white !important;

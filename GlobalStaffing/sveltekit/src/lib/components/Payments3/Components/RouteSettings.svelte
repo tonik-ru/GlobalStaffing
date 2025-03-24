@@ -58,9 +58,9 @@
         </div>
     {:else}
 
-        {#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
-            <div class="d-flex flex-column gap-2 w100 ">
-                <div class="d-flex flex-column gap-1 w100">
+        <div class="d-flex flex-column gap-2 w100 ">
+            <div class="d-flex flex-column gap-1 w100">
+                {#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
                     <div class="d-flex flex-row routeSettingItem" >
                         <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Swapping Route</span>
                         <Dropdown
@@ -126,7 +126,7 @@
                     {#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.uiData.exchange.exchangeProviders.length}
                         <div class="routeSettingItem d-flex flex-row ">
                             <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Exchange App</span>
-                                <Dropdown
+                            <Dropdown
                                 size="sm"
                                 items={$PaymentsInterface.uiData.exchange.exchangeProviders}
                                 itemsConstructor="text:Value,value:ID"
@@ -170,96 +170,88 @@
 
                     
                     {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
-                        <div class="routeSettingItem d-flex flex-column">
+                        <div class="routeSettingItem d-flex flex-row ">
                             <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Transfer Speed</span>
-                            <div class="ps-2">
-                                {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
-                                    <SvgIcon icon="app/pay-bill" size={18} /> Instant
-                                {:else}
-                                    <Dropdown
-                                        size="sm"
-                                        items={[
-                                            { text: 'Fast', value: 3 },
-                                            { text: 'Immediate', value: 10 }
-                                        ]}
-                                        bind:selectedValue={$PaymentsInterface.transaction.speed}
-                                        on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
-                                    />
-                                    <!-- {#if $PaymentsInterface.transactionInput.speed == 3}
-                                    Fast
-                                {:else if $PaymentsInterface.transactionInput.speed == 10}
-                                    <SvgIcon icon="fire" size={18} /> Immediate
-                                {/if} -->
-                                {/if}
-                            </div>
+                            {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
+                                <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 bba-primary"><SvgIcon icon="bolt" size={14} /> Instant</span>
+                            {:else}
+                                <Dropdown
+                                    size="sm"
+                                    items={[
+                                        { text: 'Fast', value: 3 },
+                                        { text: 'Immediate', value: 10 }
+                                    ]}
+                                    bind:selectedValue={$PaymentsInterface.transaction.speed}
+                                    on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
+                                />
+                            {/if}
                         </div>
                     {/if}
+                {/if}
                 
-                </div>
-            </div>
+                
 
-            
-        {:else if !$PaymentsInterface.uiData.exchange.directRoute && !$PaymentsInterface.uiData.exchange.exchangeTypes.length}
+                {#if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
+                    {#if isBankWithdraw}
+                        <div class="routeSettingItem d-flex flex-row ">
+                            <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Wire Note</span>
+                            <Input placeholder="Add note..." size="sm" bind:value={$PaymentsInterface.transaction._wireNote} />
+                        </div>
+                    {/if}
+                    
+                    {#if $PaymentsInterface.transaction.gurantee}
+                        <div class="routeSettingItem d-flex flex-row ">
+                            <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Guarantee Rate</span>
+                            <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> Guaranteed</span>
+                        </div>
+                    {/if}
+                    {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
+                        <div class="routeSettingItem d-flex flex-row ">
+                            <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-muted routeSettingItemLabel">
+                                BB Transfer <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." size={11} />
+                            </span>
+                            <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
+                        </div>
+                    {/if}
+                {/if}
+
+            </div>
+        </div>
+
+
+
+        
+
+        {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
+            <div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
+                <span class="d-flex ai-s gap-1">
+                    <SvgIcon icon="warning-black" className=" text-warning" size={18} />
+                    <div class="d-flex flex-column">
+                        <span class="fs100 t-6 lh-1 mb-2"
+                            >Switching To Trading Wallet <Link
+                                className="d-inline-flex float-end fs90 t-4"
+                                kind="default"
+                                icon="info"
+                                size="xs"
+                                iconSize={10}
+                                text="More"
+                                onClick={() => (defiTradingWalletInfoModal = true)}
+                            /></span
+                        >
+                        <span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
+    
+                        <ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
+                    </div>
+                </span>
+            </div>
+        {/if}
+
+        {#if !$PaymentsInterface.uiData.exchange.directRoute && !$PaymentsInterface.uiData.exchange.exchangeTypes.length}
             <div class="d-flex ai-c jc-c js-c gap-2">
                 <SvgIcon icon="warning-red" />
                 <span class="t-6 fs110">Exchange provider is not available</span>
             </div>
         {/if}
-
-
-            {#if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
-                {#if isBankWithdraw}
-                    <tr>
-                        <td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
-                        <td class="text-start text-lg-end ps-2">
-                            <Input componentClass="line text-start text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transaction._wireNote} />
-                        </td>
-                    </tr>
-                {/if}
-                
-                {#if $PaymentsInterface.transaction.gurantee}
-                    <tr>
-                        <td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-                        <td class="text-start text-lg-start ps-2">
-                            <SvgIcon size={18} icon="check-circle-green" />
-                        </td>
-                    </tr>
-                {/if}
-                {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
-                    <tr>
-                        <td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
-                            <SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
-                        </td>
-                        <td class="text-start text-lg-start ps-2">
-                            <SvgIcon size={18} icon="check-circle-green" />
-                        </td>
-                    </tr>
-                {/if}
-            {/if}
-
-            {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
-                <div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
-                    <span class="d-flex ai-s gap-1">
-                        <SvgIcon icon="warning-black" className=" text-warning" size={18} />
-                        <div class="d-flex flex-column">
-                            <span class="fs100 t-6 lh-1 mb-2"
-                                >Switching To Trading Wallet <Link
-                                    className="d-inline-flex float-end fs90 t-4"
-                                    kind="default"
-                                    icon="info"
-                                    size="xs"
-                                    iconSize={10}
-                                    text="More"
-                                    onClick={() => (defiTradingWalletInfoModal = true)}
-                                /></span
-                            >
-                            <span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
-        
-                            <ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
-                        </div>
-                    </span>
-                </div>
-            {/if}
 
     
         {#if defiTradingWalletInfoModal}

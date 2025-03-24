@@ -208,27 +208,27 @@
             <div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
                 <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
                     {#if $PaymentsInterface.transaction._fromAccount?.id}
-                        <SvgIcon icon="check" size={20} className="svg-success"/>
+                        <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
                     {:else}
-                        <span class="b-2 lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-muted" style="width:20px; height:20px;">1</span>
+                        <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">1</span>
                     {/if}
-                    <span class="lh-sm" style="padding-top:2px;">Select your Source Wallet</span>
+                    <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your Source Wallet</span>
                 </span>
                 <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
                     {#if $PaymentsInterface.transaction._toAccount?.id}
-                        <SvgIcon icon="check" size={20} className="svg-success"/>
+                        <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
                     {:else}
-                        <span class="b-2 lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-muted" style="width:20px; height:20px;">2</span>
+                    <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
                     {/if}
-                    <span class="lh-sm" style="padding-top:2px;">Select your Destination Wallet</span>
+                    <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your Destination Wallet</span>
                 </span>
                 <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
                     {#if $PaymentsInterface.transaction.fromAmount}
-                        <SvgIcon icon="check" size={20} className="svg-success"/>
+                        <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
                     {:else}
-                        <span class="b-2 lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-muted" style="width:20px; height:20px;">3</span>
+                    <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
                     {/if}
-                    <span class="lh-sm" style="padding-top:2px;">Enter the Amount to transfer</span>
+                    <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the Amount to transfer</span>
                 </span>
                 <Note kind="info" showBackground={true} iconSize={15} title="Receive Exact Amount Setting" text='Enable "Receive Exact Amount" to guarantee the exact amount received.' className="fs95 mt-3" />
             </div>
