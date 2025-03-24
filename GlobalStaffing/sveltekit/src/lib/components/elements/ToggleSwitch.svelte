@@ -7,7 +7,8 @@
 -->
 <script lang="ts">
 	//import { onDestroy } from "svelte";
-	import { Tip } from '$lib/services/elements';
+	import Tip from './Tip.svelte';
+	import SvgIcon from './SvgIcon.svelte';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 
 	export let label: string = '',
@@ -22,6 +23,9 @@
 		labelGap = 2,
 		tip: string | undefined = undefined,
 		size: '' | 'sm' | 'xs' = '', //sm
+		icon: string | undefined = undefined,
+		iconSize: number | undefined = undefined,
+		iconClassName: string | undefined = undefined,
 		onDestroySetCheckedTo: undefined | boolean = undefined;
 
 	let ref: any,
@@ -73,6 +77,9 @@
 			<span class="d-flex flex-column">
 				<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
 					<span class="d-flex flex-row gap-1 ai-c">
+						{#if icon}
+							<SvgIcon icon={icon} size={iconSize} className={iconClassName} />
+						{/if}
 						{label}
 						{#if tip}
 							<Tip title={label} text={tip} />

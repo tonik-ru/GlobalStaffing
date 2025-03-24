@@ -129,7 +129,7 @@
 		</div>
 	{/if}
 
-	{#if !$PaymentsInterface.ui.ignoreRecipient}
+	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 		<div class="col-12">
 			<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
 		</div>
@@ -138,12 +138,12 @@
 				required
 				label="Preferred Exchange Provider"
 				tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
-				placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
+				placeholder={$PaymentsInterface.uiData.exchange.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
 				placeholderRemoveIfSingleItem
-				disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ||
-					($PaymentsInterface.transactionInput.fromCoin.coinCode === $PaymentsInterface.transactionInput.toCoin.coinCode &&
-						$PaymentsInterface.transactionInput.fromCoin.network === $PaymentsInterface.transactionInput.toCoin.network)}
-				items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+				disabled={!$PaymentsInterface.uiData.exchange.exchangeTypes.length ||
+					($PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode &&
+						$PaymentsInterface.transaction.fromCoin.network === $PaymentsInterface.transaction.toCoin.network)}
+				items={$PaymentsInterface.uiData.exchange.exchangeTypes}
 				itemsConstructor="text:Value,value:ID"
 				bind:selectedValue={$NewProfile.preferredExchangeProviderType}
 			/>
@@ -155,8 +155,8 @@
 			label="Preferred User Exchange Apps"
 			placeholder="Select User Exchange App"
 			required
-			items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
-			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+			items={$PaymentsInterface.uiData.exchange.exchangeProviders}
+			disabled={!$PaymentsInterface.uiData.exchange.exchangeProviders.length}
 			itemsConstructor="text:Value,value:ID"
 			bind:selectedValue={$NewProfile.preferredExchangeProviderAppID}
 		/>
@@ -172,7 +172,7 @@
 		bind:selectedValue={$NewProfile.type}
 	/>
 
-	{#if !$PaymentsInterface.ui.ignoreRecipient}
+	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 		<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
 			<div class="row g-3">
 				<div class="col-12">
@@ -184,7 +184,7 @@
 
 						<Dropdown
 							placeholder="Address Origin"
-							items={$PaymentsInterface.objects.destinationWalletOrigins}
+							items={$PaymentsInterface.uiData.destinationWalletOrigins}
 							itemsConstructor="text:Value,value:ID"
 							bind:selectedValue={$NewProfile.destinationWalletOriginID}
 						/>

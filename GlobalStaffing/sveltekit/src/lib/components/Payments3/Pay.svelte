@@ -19,6 +19,7 @@
     import ToggleSwitch from '$elements/ToggleSwitch.svelte';
     import SvgIcon from '$elements/SvgIcon.svelte';
     import RegexMatch from '$elements/RegexMatch.svelte';
+	import WalletConfig from './Components/WalletConfig.svelte';
     
     
 	// import RecipientInformation from './RecipientInformation.svelte';
@@ -88,24 +89,51 @@
 
         <div class="d-flex flex-column gap-2">
             <div class="d-flex jc-between gap-1">
-                <div class="d-flex flex-column">
-                    <span class="d-flex flex-row gap-2 ai-c">
-                        <Label text="Who are you paying?" className="m0 p0" />
-                        <Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
-                    </span>
-                    <span class="db fs80 text-muted lh-sm ">Type a new recipient's name or select existing from the list</span>
-                </div>
-                {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
-                    <div>
-                        <Button
-                            kind="white"
-                            icon="addressbook"
-                            size={$device.desktop ? 'xs' : 'md'}
-                            className={showRecentPayees ? 'active' : ''}
-                            text="Recent"
-                            onClick={() => (showRecentPayees = !showRecentPayees)}
-                        />
+
+                {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                    <div class="d-flex flex-column">
+                        <span class="d-flex flex-row gap-2 ai-c">
+                            <Label text="Who are you paying?" className="m0 p0" />
+                            <Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
+                        </span>
+                        <span class="db fs80 text-muted lh-sm ">Type a new recipient's name or select existing from the list</span>
                     </div>
+                    {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
+                        <div>
+                            <Button
+                                kind="white"
+                                icon="addressbook"
+                                size={$device.desktop ? 'xs' : 'md'}
+                                className={showRecentPayees ? 'active' : ''}
+                                text="Recent"
+                                onClick={() => (showRecentPayees = !showRecentPayees)}
+                            />
+                        </div>
+                    {/if}
+                {:else}
+                    <div class="d-flex flex-column">
+                        <span class="d-flex flex-row gap-2 ai-c">
+                            <Label text="Recipient destination address" className="m0 p0" />
+                            <!-- <Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." /> -->
+                        </span>
+                        <span class="db fs80 text-muted lh-sm ">Enter recipient's wallet address, coin code and network</span>
+                    </div>
+                {/if}
+
+                {#if !$PaymentsInterface.ui.settings.isInvoice}
+                    <ToggleSwitch
+                        label="Quick Pay"
+                        size="sm"
+                        icon="bolt"
+                        iconSize={16}
+                        data-tip="Skip Recipient"
+                        className="t-5 text-neutral mt-1 {$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient ? 'text-primary' : ''}"
+                        bind:checked={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                        on:change={() => {
+                            $PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
+                            $PaymentsInterface.recipient.name = '';
+                        }}
+                    />
                 {/if}
             </div>
 
@@ -143,78 +171,71 @@
                 </div>
             {/if}
 
-            <div class="d-flex flex-row gap-1">
-                <Input
-                    id="wizardRecipient"
-                    className="flex-1"
-                    size="xl"
-                    required="silent"
-                    max="1"
-                    placeholder="Existing or new recipient's name..."
-                    disabled={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                    bind:value={$PaymentsInterface.recipient.name}
-                    bind:acItemNoMatch={$PaymentsInterface.ui.settings.paymentWizard.newRecipient}
-                    bind:acSelect={$PaymentsInterface.recipient.id}
-                    bind:acMobileModalOpen
-                    icon={$PaymentsInterface.ui.settings.paymentWizard.newRecipient ? 'outline/user-plus' : 'outline/users'}
-                    iconSize={16}
-                    on:enterKey={() => payments.navigate(true)}
-                    autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
-                    acItem2OptionIcon="trash-o"
-                    acItem2OptionText="Remove"
-                    on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
-                    acItem1OptionIcon="pencil-square-o"
-                    acItem1OptionText="Edit"
-                    on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
-                    acConstructor="text:name,value:id,value2:_addresses,tag:tag"
-                    acItemsLabel="Recipients in your address book"
-                    acItemDetailsShow="toggle"
-                    acItemDetailsArrayKey="profilesFull"
-                    acItemDetailsKey="toAddress"
-                    acItemDetailsFilter={[{ active: true }]}
-                    acItemDetailsMaxLength={4}
-                    acItemDetailsMaxLengthReverse
-                    acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
-                    acItemDetailsCoinCodeKey="toCoinCode"
-                    actItemDetailsArrayMaxLength={7}
-                >
-                    <svelte:fragment slot="acTop">
-                        {#if $PaymentsInterface.recipient.name}
-                            <RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-                                <div
-                                    class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
-                                    role="button"
-                                    tabindex="0"
-                                    on:click={() => {
-                                        payments.paySomeoneNew();
-                                        acMobileModalOpen = false;
-                                    }}
-                                >
-                                    <SvgIcon icon="user-add" size={20} />
-                                    <span class="fs110">
-                                        Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
-                                    </span>
-                                </div>
-                            </RegexMatch>
-                        {/if}
-                    </svelte:fragment>
-                </Input>
-                {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
-                    <Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
-                {/if}
-            </div>
-            {#if !$PaymentsInterface.ui.settings.isInvoice}
-                    <ToggleSwitch
-                        label="Quick Pay (Skip Recipient)"
-                        size="sm"
-                        subText="Fast one-time crypto payments"
-                        className="t-5 text-neutral mt-1"
-                        bind:checked={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                        on:change={() => {
-                            $PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
-                            $PaymentsInterface.recipient.name = '';
-                        }}
-                    />
+            {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                <div class="d-flex flex-row gap-1">
+                    <Input
+                        id="wizardRecipient"
+                        className="flex-1"
+                        size="xl"
+                        required="silent"
+                        max="1"
+                        placeholder="Existing or new recipient's name..."
+                        disabled={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                        bind:value={$PaymentsInterface.recipient.name}
+                        bind:acItemNoMatch={$PaymentsInterface.ui.settings.paymentWizard.newRecipient}
+                        bind:acSelect={$PaymentsInterface.recipient.id}
+                        bind:acMobileModalOpen
+                        icon={$PaymentsInterface.ui.settings.paymentWizard.newRecipient ? 'outline/user-plus' : 'outline/users'}
+                        iconSize={16}
+                        on:enterKey={() => payments.navigate(true)}
+                        autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
+                        acItem2OptionIcon="trash-o"
+                        acItem2OptionText="Remove"
+                        on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
+                        acItem1OptionIcon="pencil-square-o"
+                        acItem1OptionText="Edit"
+                        on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
+                        acConstructor="text:name,value:id,value2:_addresses,tag:tag"
+                        acItemsLabel="Recipients in your address book"
+                        acItemDetailsShow="toggle"
+                        acItemDetailsArrayKey="profilesFull"
+                        acItemDetailsKey="toAddress"
+                        acItemDetailsFilter={[{ active: true }]}
+                        acItemDetailsMaxLength={4}
+                        acItemDetailsMaxLengthReverse
+                        acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
+                        acItemDetailsCoinCodeKey="toCoinCode"
+                        actItemDetailsArrayMaxLength={7}
+                    >
+                        <svelte:fragment slot="acTop">
+                            {#if $PaymentsInterface.recipient.name}
+                                <RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
+                                    <div
+                                        class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
+                                        role="button"
+                                        tabindex="0"
+                                        on:click={() => {
+                                            payments.paySomeoneNew();
+                                            acMobileModalOpen = false;
+                                        }}
+                                    >
+                                        <SvgIcon icon="user-add" size={20} />
+                                        <span class="fs110">
+                                            Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
+                                        </span>
+                                    </div>
+                                </RegexMatch>
+                            {/if}
+                        </svelte:fragment>
+                    </Input>
+                    {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
+                        <Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
+                    {/if}
+                </div>
+
+            {:else}
+                <WalletConfig />
+                <!-- <Input size="md" required clearValueOnDisable bind:value={$PaymentsInterface.transaction._dynamicWalletAddress} /> -->
             {/if}
         </div>
 

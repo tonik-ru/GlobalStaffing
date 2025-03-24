@@ -69,6 +69,8 @@ class UI_Data {
 		directRoute: false	
 	} as tAvailableExchangeProvidersResult;
 
+	destinationWalletOrigins = [] as Array<iLookupItem>;
+
 	transactionDirectiveConfirmationData = {
 		label: 'Proceed With',
 		choices: [
