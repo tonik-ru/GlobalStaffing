@@ -222,6 +222,7 @@ export class Payments {
 	ui: UI = new UI();
 	uiData: UI_Data = new UI_Data();
 	transaction: Transaction = new Transaction();
+	transactionResults: (Transaction & iCreateTransactionResult) | undefined = undefined;
 	spritz: SpritzAppObject = new SpritzAppObject();
 	modals: Modals = new Modals();
 	accounts = {
@@ -661,6 +662,7 @@ export class Payments {
 				const _ui = $payments.ui;
 	
 				$payments.transaction.authentication = res.authentication;
+				$payments.transactionResults = { ...$payments.transaction, ...res };
 
 				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });
 	
@@ -685,16 +687,16 @@ export class Payments {
 						await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
 					}
 					
-					if ($payments.ui.settings.accountsNeedsReloading) {
-						const approvals = new Approvals();
-						const _Transactions = new Transactions();
-						await _Transactions.dashboardRecentTransactions({ clearCache: true });
-						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-						await getSessionSettings({ notifications: true });
-						setTimeout(async () => {
-							await approvals.getApprovals(true);
-						}, 500);
-					}
+					// if ($payments.ui.settings.accountsNeedsReloading) {
+					// 	const approvals = new Approvals();
+					// 	const _Transactions = new Transactions();
+					// 	await _Transactions.dashboardRecentTransactions({ clearCache: true });
+					// 	const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+					// 	await getSessionSettings({ notifications: true });
+					// 	setTimeout(async () => {
+					// 		await approvals.getApprovals(true);
+					// 	}, 500);
+					// }
 	
 				} else {
 					success = false;
@@ -720,7 +722,7 @@ export class Payments {
 				// ];
 				// await multiUpdateStore.update();
 				// await bbaLoaderComponent({open:false, identifier: 'createTransaction' });
-				await storeUpdate(PaymentsInterface, $payments, {replace:true});
+				// await storeUpdate(PaymentsInterface, $payments, {replace:true});
 				
 			} else if (response !== undefined) {
 				const res: iCreateTransactionResult = await response?.json();
@@ -731,7 +733,7 @@ export class Payments {
 						warningModal.modalText = res.errors[0]?.Value;
 					}
 					$payments.modals.transactionDirectiveConfirmation = warningModal;
-					await storeUpdate(PaymentsInterface, $payments, { replace: true });
+					// await storeUpdate(PaymentsInterface, $payments, { replace: true });
 				} else if (response.status >= 200 && response.status <= 300) {
 					if (res.errors?.length) {
 						let title = res.errors[0].Value ?? 'Error';
@@ -751,23 +753,27 @@ export class Payments {
 				} else {
 					await recurringModals.hellobar_success({open:true,type:"error", title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}
-				if (Array.isArray(res) && res.length) {
-					// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
-					multiUpdateStore.store = PaymentsInterface;
-					multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
-					await multiUpdateStore.update();
-				}
+				// if (Array.isArray(res) && res.length) {
+				// 	// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
+				// 	// multiUpdateStore.store = PaymentsInterface;
+				// 	// multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
+				// 	// await multiUpdateStore.update();
+				// 	await storeUpdate(PaymentsInterface, $payments, {replace:true});
+				// }
 			}			
 		} catch (error) {
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 			await bbaLoaderComponent({ open: false, identifier: 'createTransaction' });
 			throw new Error(`Error creating transaction: ${error}`);
 		}
 
-		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
-		// await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
-		// await this.wizardLoading(false);
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 
-		await storeUpdate(PaymentsInterface, _PaymentsInterface_afterUpdate, { replace: true });
+		// const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
+		// // await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
+		// // await this.wizardLoading(false);
+
+		// await storeUpdate(PaymentsInterface, _PaymentsInterface_afterUpdate, { replace: true });
 
 		return success;
 	};

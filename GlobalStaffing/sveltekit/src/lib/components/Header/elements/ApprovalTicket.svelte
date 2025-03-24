@@ -21,11 +21,14 @@
 
 	const dispatch = createEventDispatcher();
 
+	let approveTmr: NodeJS.Timeout | undefined = undefined;
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
-		await core.approve(e, item.transactionID ?? 0, item.id, action);
-		await core.getApprovals();
-		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
-		let transactionID_isolated = false;
+		clearTimeout(approveTmr);
+		approveTmr = setTimeout(async () => {
+			await core.approve(e, item.transactionID ?? 0, item.id, action);
+			await core.getApprovals(true);
+			const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
+			let transactionID_isolated = false;
 		if (item.transactionID && $AnnouncementsInterface.approvals.states.transactionID === item.transactionID) {
 			$AnnouncementsInterface.approvals.states.transactionID = -1;
 			transactionID_isolated = true;
@@ -33,8 +36,9 @@
 		if (!combineApprovals.length || transactionID_isolated) {
 			const approvalsMethods = new ApprovalMethods();
 			$AnnouncementsInterface.approvals.states = approvalsMethods.states;
-		}
-		dispatch('approve', { item });
+			}
+			dispatch('approve', { item });
+		}, 100);
 	};
 </script>
 

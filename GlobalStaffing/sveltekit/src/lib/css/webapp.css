@@ -61,6 +61,7 @@ body > form {
 	--bg-white: #fff;
 	--bg-whitesmoke: #f8f9fb;
 	--bg-primary: #214ee2;
+	--bg-primary-alt: #5117d6;
 	--bg-primary-rgb: 28, 96, 214;
 	--bg-primary-text: white;
 	--bg-primary-hover: #1c407b;
@@ -2835,6 +2836,12 @@ html.no-touch .btn-danger.wire:hover {
 	color: var(--color-primary);
 	background: none;
 	border: 2px solid var(--bg-primary);
+}
+.btn-primary.alt {
+	background: var(--bg-primary-alt);
+	border-color: var(--bg-primary-alt);
+	color: var(--bg-primary-text);
+
 }
 html.no-touch .btn-primary.wire:hover {
 	color: white;

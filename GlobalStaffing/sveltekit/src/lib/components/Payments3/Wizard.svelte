@@ -7,7 +7,7 @@
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
 	import StepsBar from '$lib/components/elements/StepsBar.svelte';
 	import { fly } from 'svelte/transition';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 	import { Transactions } from '../Dashboard/services';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
@@ -27,10 +27,13 @@
 	import TicketsGroup from '$lib/components/elements/TicketsGroup.svelte';
 	import Ticket from '$lib/components/elements/Ticket.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import { goto } from '$app/navigation';
+	import Storage from '$services/utilities/storage';
 
 
 	const payments = new Payments(),
 		transactions = new Transactions();
+	const storage = new Storage();
 
 	let isMounted = false;
 	let startingSourceID: number = 0;
@@ -38,6 +41,7 @@
 	
 	let summaryWrapHeight = 0;
 	let summaryWrapEl;
+	let destroyStore = true;
 	
 	// Set the min-height after component mounts
 	onMount(async () => {
@@ -52,28 +56,32 @@
 			}
 		}, 100);
 	});
+	onDestroy(async () => {
+		if (destroyStore) {
+			await PaymentsIntefraceClear();
+		}
+	});
 
-	// Watch for wizard type changes and update the min-height
+	const handleAuthSubmit = async () => {
+		const success = await payments.createTransaction(true);
+		console.log('$PaymentsInterface before redirect', $PaymentsInterface);
+		if (success) {
+			destroyStore = false;
+			if (!isProduction) {
+				storage.set('$PaymentsInterface', JSON.stringify($PaymentsInterface));
+			}
+			goto('/payments/status');
+		}
+	}
+
 	$: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined) {
-		// Allow a small delay for the UI to update
 		setTimeout(() => {
 			if (summaryWrapEl) {
 				summaryWrapHeight = summaryWrapEl.offsetHeight;
 			}
 		}, 100);
 	}
-
-	onDestroy(async () => {
-		await PaymentsIntefraceClear();
-	});
-
 	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
-
-	onDestroy(async () => {
-
-	});
-
-
 	
 </script>
 
@@ -115,7 +123,7 @@
 			<!-- {#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
 				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />
 			{/if} -->
-			<Button text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
+			<Button disabled={$PaymentsInterface.estimate?.estimateID ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
 		</div>
 	</div>
 {/if}
@@ -191,7 +199,7 @@
 {/if}
 
 {#if $PaymentsInterface.ui.authOpen}
-    <AuthCheck bind:open={$PaymentsInterface.ui.authOpen} bind:data={$PaymentsInterface.transaction.authentication} on:submit={async () => await $PaymentsInterface.createTransaction(true)} />
+    <AuthCheck bind:open={$PaymentsInterface.ui.authOpen} bind:data={$PaymentsInterface.transaction.authentication} on:submit={handleAuthSubmit} />
 {/if}
 
 <style>

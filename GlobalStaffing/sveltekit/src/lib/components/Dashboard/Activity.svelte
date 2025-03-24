@@ -86,7 +86,7 @@
 	};
 
 	const startTransactionsTimer = async (timer?) => {
-		const t = timer ?? 30;
+		const t = timer || 30;
 		refreshTimer = setTimeout(async () => {
 			await updateDashboardTransactions();
 		}, 1000 * t);
