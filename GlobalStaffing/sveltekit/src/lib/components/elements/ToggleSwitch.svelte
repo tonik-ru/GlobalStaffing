@@ -59,7 +59,7 @@
 	// });
 </script>
 
-<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps} aria-disabled={disabled} aria-checked={checked} data-required={required}>
+<div class="bbToggleSwitch d-flex checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps} aria-disabled={disabled} aria-checked={checked} data-required={required}>
 	<label
 		for="switch{randomN}"
 		class="d-inline-flex flex-row gap-{labelGap} ai-c {labelClass}"

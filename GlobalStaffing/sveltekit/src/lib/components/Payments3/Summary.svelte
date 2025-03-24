@@ -183,7 +183,7 @@
             {/if}
         </div>
     {:else if $PaymentsInterface.estimate?._loading}
-        <div class="d-flex flex-column gap-1 ai-s w100">
+        <div id="paymentsSummaryLoading" class="d-flex flex-column gap-1 ai-s w100">
             <div class="d-flex flex-column gap-2 ai-s p-4">
                 <span class="t-6 lh-sm mb-2 p-0">Sending</span>
                 <ContentLoader height="15" width="150" />
@@ -238,5 +238,9 @@
 </div>
 
 <style>
-    .routeSettings tr td {padding:3px 0;}
+    @media (min-width: 992px) {
+        #paymentsSummaryLoading {
+            min-height: 271px;
+        }
+    }
 </style>

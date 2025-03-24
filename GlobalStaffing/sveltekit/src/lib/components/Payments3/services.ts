@@ -102,10 +102,14 @@ export class UI {
 		amountFormat: '',
 		availableAssets: [] as Array<{ text: string; value: string; value2: string }>,
 		balanceConvertedToWorkingCoin: '',
-		ignoreRecipient: false,
 		allowedRetries: 1,
 		accountsNeedsReloading: false,
 		transactionSuccess: false,
+
+		paymentWizard: {
+			ignoreRecipient: false,
+			newRecipient: false,
+		}
 	}
 
 	authOpen = false;
@@ -231,6 +235,8 @@ export class Payments {
 		toList: [] as AddressBook.account[]
 	}
 	estimate: tEstimateTransactionResult | undefined = undefined;
+	recipient: iAddress = {} as iAddress;
+	recipients: iAddress[] = [] as iAddress[];
 	
 
 	// navigate = async (next = true) => {
@@ -450,14 +456,14 @@ export class Payments {
 		$payments.transaction.fromAmount = null;
 
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
-		const res: tEstimateTransactionResult = await this.estimateAmount(true, false);
+		const res: tEstimateTransactionResult|undefined = await this.estimateAmount(true, false, true);
 		if (res) {
 			const decimals = res && res.CoinCurrency && res.CoinCurrency.decimals ? res.CoinCurrency.decimals : 2;
 			const maxInWallet = res.maxCoinCurrency;
 			const prefilled = Number((maxInWallet * prefill) / 100);
 			$payments.transaction.fromAmount = round(prefilled, decimals);
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
-			await this.estimateAmount(true, false); // update estimate with new from amount
+			await this.estimateAmount(true, false, true); // update estimate with new from amount
 		}
 	};
 
@@ -511,8 +517,12 @@ export class Payments {
 	}
 
 
-	estimateAmount = async (updateStore = false, initial = false) => {
+	estimateAmount = async (updateStore = false, initial = false, allowEmpty = false) => {
 		const $payments = get(PaymentsInterface);
+
+		if (!$payments.transaction.fromAmount && !allowEmpty) {
+			return;
+		}
 
 		$payments.estimate = {} as tEstimateTransactionResult;
 		$payments.estimate._loading = true;
@@ -837,7 +847,7 @@ export const PaymentsInterface = writable(new Payments());
 export const SourceDestinationProcess = async () => {
 	const $payments = get(PaymentsInterface);
 	const payments = new Payments();
-	// validate source and destination selection
+
 	if ($payments.ui.wizardType === eWizardType.Transfer) {
 		if ($payments.transaction.fromAccountID && $payments.transaction.toAccountID) {
 			$payments.ui.settings.allowEstimate = true;
@@ -876,9 +886,22 @@ export const SourceDestinationProcess = async () => {
 	await storeUpdate(PaymentsInterface, $payments, {replace: true});
 }
 
+export const initWizardType = async () => {
+	console.log('init wizard type');
+	const payments = new Payments();
+	const $payments = get(PaymentsInterface);
+	const freshPayments = new Payments();
+	freshPayments.ui.wizardType = $payments.ui.wizardType;
+	freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
+	await storeUpdate(PaymentsInterface, freshPayments, {replace: true});
+	await payments.accountsInit();
+	await SourceDestinationProcess();
+}
+
 export const PaymentsIntefraceClear = async () => {
 	await storeUpdate(PaymentsInterface, new Payments(), {replace: true});
 }
+
 
 
 

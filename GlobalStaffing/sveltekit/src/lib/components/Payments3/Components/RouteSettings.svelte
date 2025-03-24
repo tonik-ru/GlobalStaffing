@@ -96,7 +96,7 @@
                                 on:set={() => handleSlippageChange(true)}
                             />
                         </div>
-                        <div class="routeSettingItem d-flex flex-row p-r ">
+                        <div class="routeSettingItem d-flex flex-row ">
                             <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Allowed Retries</span>
                             <div class="d-flex flex-column gap-0 w100">
                                 <Dropdown
@@ -104,7 +104,7 @@
                                     items={$PaymentsInterface.uiData.allowedRetries}
                                     required
                                     elementClass="fs90"
-                                    className="z2 p-r"
+                                    className=""
                                     bind:selectedValue={$PaymentsInterface.transaction.allowedRetries}
                                         on:select={async () => {
                                             await $PaymentsInterface.estimateAmountWithLoader(true);
@@ -113,7 +113,7 @@
                                 /> 
 
                                 {#if $PaymentsInterface.transaction.allowedRetries > 1}
-                                    <div class="d-flex flex-column ai-s bg-lightgrey p-2 b-1 b-r btl0 btr0 bt-0 p-r" style="margin-top:-2px; z-index:-1;">
+                                    <div class="d-flex flex-column ai-s mt-1">
                                             <span class="fs70 text-muted db text-center lh-md nowrap">*  Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}</span> fee</span>
                                             {#if $PaymentsInterface.transaction.allowedRetries === 600}
                                                 <span class="fs70 text-muted db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
@@ -223,7 +223,7 @@
         
 
         {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
-            <div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
+            <div class="d-flex flex-column gap-1 fs90 mt-4 bt-1 pt-4">
                 <span class="d-flex ai-s gap-1">
                     <SvgIcon icon="warning-black" className=" text-warning" size={18} />
                     <div class="d-flex flex-column">
@@ -238,9 +238,9 @@
                                 onClick={() => (defiTradingWalletInfoModal = true)}
                             /></span
                         >
-                        <span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
+                        <span class="fs90 mb-3 lh-sm text-neutral">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
     
-                        <ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
+                        <ToggleSwitch required className="fs90 t-6" label="I agree and wish to proceed" />
                     </div>
                 </span>
             </div>

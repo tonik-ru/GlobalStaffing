@@ -20,12 +20,20 @@
 	onDestroy(async () => {});
 
 	let estimateTmr: NodeJS.Timeout;
-	const estimateHandleInput = async () => {
+	const estimateHandleInput = async (timeout = 700) => {
+
+		// if ($PaymentsInterface.transaction.toAmount === null || $PaymentsInterface.transaction.toAmount === 0) {
+		// 	return false;
+		// }
+
+		if ($PaymentsInterface.estimate) {
+			$PaymentsInterface.ui.settings.allowCreateTransaction = false;
+		}
 		clearTimeout(estimateTmr);
 		estimateTmr = setTimeout(async () => {
 			if (!$PaymentsInterface.transaction.fromAmount) return;
 			await $PaymentsInterface.estimateAmount(true, false);
-		}, 700);
+		}, timeout);
 	}
 </script>
 
@@ -95,7 +103,7 @@
 			nativeAutocomplete={false}
 			componentClass="t-6 fs120 btr0 bbr0"
 			bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
-			on:enterKey={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
+			on:enterKey={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput(0)}}
 			format={$PaymentsInterface.ui.settings.amountFormat}
 			onInput={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
 		/>

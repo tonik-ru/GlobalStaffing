@@ -1,20 +1,19 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
 	import { eLargeAmountDirective } from '$services/misc/types';
-	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess } from './services';
+	import { onDestroy, onMount } from 'svelte';
+	import { FormatString } from '$services/utilities/format';
+	import { device, isProduction } from '$lib/services/utilities/general';
+	import { Transactions } from '../Dashboard/services';
+	import { AppSettingsInterface } from '$lib/components/Accounts/services';
+	import { navigationInterface } from '$components/Header/services';
+	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType } from './services';
+
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
-
-	import { device, isProduction } from '$lib/services/utilities/general';
-	import { Transactions } from '../Dashboard/services';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
-	import { AppSettingsInterface } from '$lib/components/Accounts/services';
-
-	import { navigationInterface } from '$components/Header/services';
-	import { FormatString } from '$services/utilities/format';
 	import Transfer from './Transfer.svelte';
-
+	import Pay from './Pay.svelte';
 	import Amount from './Amount.svelte';
 	import Summary from './Summary.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
@@ -35,21 +34,18 @@
 	let startingDestinationID: number = 0;
 	
 	let summaryWrapHeight = 0;
-	let summaryWrapEl;
+	let wrapEl;
 	let destroyStore = true;
 	
-	// Set the min-height after component mounts
 	onMount(async () => {
-		await payments.accountsInit();
-		await SourceDestinationProcess();
+		await initWizardType();
 		isMounted = true;
 		
-		// Set initial height after a small delay to ensure content is rendered
 		setTimeout(() => {
-			if (summaryWrapEl) {
-				summaryWrapHeight = summaryWrapEl.offsetHeight;
+			if (wrapEl) {
+				summaryWrapHeight = wrapEl.offsetHeight;
 			}
-		}, 100);
+		}, 0);
 	});
 	onDestroy(async () => {
 		if (destroyStore) {
@@ -71,18 +67,18 @@
 
 	$: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined) {
 		setTimeout(() => {
-			if (summaryWrapEl) {
-				summaryWrapHeight = summaryWrapEl.offsetHeight;
+			if (wrapEl) {
+				summaryWrapHeight = wrapEl.offsetHeight;
 			}
 		}, 100);
 	}
-	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
+	// $: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
 	
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100">
-		<div  class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
+	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100 ai-s" >
+		<div bind:this={wrapEl}  class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
 			
 			<div class=" mw100 w100 mb-2">
 				<ToggleButton
@@ -96,12 +92,17 @@
 					size="lg"
 					items={$PaymentsInterface.ui.wizardStepsBar.initial}
 					bind:selectedValue={$PaymentsInterface.ui.wizardType}
+					on:select={initWizardType}
 				/>
 				<!-- on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} -->
 			</div>
 			
 			<div class="d-flex flex-column gap-4 mb-3">
-				<Transfer />
+				{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+					<Transfer />
+				{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+					<Pay />
+				{/if}
 			</div>
 			
 			<Amount />
@@ -111,7 +112,7 @@
 		<div 
 			id="summaryWrap" 
 			class="d-flex flex-column gap-4 ai-s mw100 mmaxW100" 
-			bind:this={summaryWrapEl}
+			
 			style={summaryWrapHeight ? `width:100%; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;` : 'width:100%; min-width:380px; max-width:380px;'}
 		>
 			<Summary />

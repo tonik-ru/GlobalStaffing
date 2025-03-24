@@ -1081,7 +1081,6 @@
 			on:blur={onBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}  {actionIcon !== '' ? 'bbInput_withActionIcon' : ''}"
 			class:error
-			class:t-i={placeholder && !value}
 			bind:this={ref}
 			bind:value
 			on:input={ref ? userInteracted : undefined}
