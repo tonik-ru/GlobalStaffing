@@ -36,7 +36,7 @@
                 {/if}
             </div>
 
-            <div class="d-flex flex-row gap-1 ai-s">
+            <div class="d-flex flex-row gap-2 ai-s">
                 <div class="d-flex flex-row gap-2 ai-s align-self-start">
                     <SvgIcon size={20} showCoinCode={false} coinCode={$PaymentsInterface.estimate?.CoinFrom?.coinCode} />
                 </div>

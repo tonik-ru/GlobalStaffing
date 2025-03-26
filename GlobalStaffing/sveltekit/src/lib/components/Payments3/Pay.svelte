@@ -191,7 +191,6 @@
                         on:select={() => {
                             payments.recipientSelect();
                         }}
-                        on:enterKey={() => payments.navigate(true)}
                         autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
                         acItem2OptionIcon="trash-o"
                         acItem2OptionText="Remove"

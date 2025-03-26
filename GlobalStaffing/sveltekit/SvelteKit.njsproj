@@ -1593,6 +1593,7 @@
     <Content Include="src\lib\components\elements\FlexShell\FlexChild.svelte" />
     <Content Include="src\lib\components\elements\FlexShell\FlexParent.svelte" />
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />
+    <Content Include="src\lib\components\elements\SideModal.svelte" />
     <Content Include="src\lib\components\elements\Status.svelte" />
     <Content Include="src\lib\components\elements\VirtualList2.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />

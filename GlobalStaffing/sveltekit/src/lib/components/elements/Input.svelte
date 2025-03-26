@@ -16,7 +16,7 @@
 	import Format, { FormatString, shorten } from '$lib/services/utilities/format';
 	import { Label, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { fade } from 'svelte/transition';
-	import Storage from '$lib/services/utilities/storage';
+	import Storage, {getUserStorage, setUserStorage} from '$lib/services/utilities/storage';
 
 	const storage = new Storage();
 
@@ -91,7 +91,7 @@
 		acItemDetailsWrapClass = '',
 		acItemDetailsCoinCodeKey = '';
 
-	let acItemDetailsShowToggle = false;
+	let acItemDetailsShowToggle = getUserStorage('acItemDetailsShowToggle') || false;
 
 	let acResults: any = [],
 		acMatchedItem: any = undefined,
@@ -1036,7 +1036,7 @@
 	const handleInputKeyUp = (node: any) => handleKeyUp(node);
 
 	const handleAcItemDetailsShow = () => {
-		storage.setCookie(`${id}_acdetai`, acItemDetailsShowToggle ? '1' : '0', 365);
+		setUserStorage('acItemDetailsShowToggle', acItemDetailsShowToggle);
 	};
 </script>
 

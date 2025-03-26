@@ -143,3 +143,19 @@ export default class Storage {
 	// 	// });
 	// }
 }
+
+export const setUserStorage = (key: string, value: any) => {
+	try {
+		const userStorage = localStorage.getItem("userStorage") ?? "{}";
+		const userStorageObj = JSON.parse(userStorage);
+		userStorageObj[key] = value;
+		localStorage.setItem("userStorage", JSON.stringify(userStorageObj));
+	} catch (error) {
+		throw new Error(error as string);
+	}
+}
+
+export const getUserStorage = (key: string) => {
+	const userStorage = localStorage.getItem("userStorage");
+	return userStorage ? JSON.parse(userStorage)[key] : null;
+}
