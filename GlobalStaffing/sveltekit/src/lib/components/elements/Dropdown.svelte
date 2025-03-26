@@ -21,7 +21,7 @@
 <script context="module" lang="ts">
 	import { writable } from 'svelte/store';
 	// let sharedItemsObj: any = [];
-	let interacted = false;
+	
 	// let groupSelectedItems: Record<string, string | number | undefined> = {};
 	// export const groupSelectedItems = writable(new Set());
 </script>
@@ -38,11 +38,18 @@
 	import { BottomSheet } from '$lib/services/elements';
 	import DropdownContent from './DropdownContent.svelte';
 
+	type T = $$Generic;
+
+	interface $$Slots {
+		'dropdownItem': { item?: T }
+	}
+
 	const dispatch = createEventDispatcher();
 	let randomN = Math.floor(Math.random() * 10000);
-
+	let dropdown: HTMLDivElement;
+	$: interacted = false;
 	/* Element options */
-	export let items: Array<any> = [],
+	export let items: Array<T> = [],
 		allowInitialRun = false, // IMPORTANT - IF YOU NEED DROPDOWN TO TRIGGER SELECT EVENTS ON MOUNT, THIS PROP NEEDS TO BE SET TO TRUE
 		forceDefault: Array<any> = [], // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
 		itemsConstructor: string = '', // adjust keys of response array keys if not matching the element construct
@@ -63,6 +70,7 @@
 		// sequential = '',
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
+		dropdownMinWidth: number | undefined = undefined,
 		/* End element options */
 		selectedValue: number | string | null | undefined = undefined,
 		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
@@ -89,10 +97,12 @@
 		itemAddonTextClass = '',
 		itemAddonSubText = '', //similar to itemsConstructor, set key name for text
 		itemAddonSubTextClass = '',
+		itemSvgIconKey = '',
+		itemSvgCoinCodeKey = '',
 		addonTitle = '', //similar to itemsConstructor, set key name for title/subtitle
 		addonTitleClass = '',
 		addonParentClass = '', // set class name for
-		addonFlexDirection: 'row' | 'column' = 'column',
+		addonFlexDirection: 'row' | 'column' = 'row',
 		destroyCleanupValue: any = -999,
 		selectedIndex: number | undefined = undefined,
 		itemFunction1Icon = '',
@@ -116,9 +126,9 @@
 		itemValue3Key = 'value3',
 		itemValue4Key = 'value4',
 		itemIconKey = 'icon',
-		prevItems: Array<[]> = [],
+		prevItems: Array<T> = [],
 		prevSelectedValue: number | string | null | undefined = undefined,
-		sharedItems: { ID: string; sharedItems: Array<[]> } | undefined = undefined,
+		sharedItems: { ID: string; sharedItems: Array<T> } | undefined = undefined,
 		parentItemsConstructor: { ID: string; itemsConstructor: string } | undefined = undefined;
 	/* items data constructor if server object has different keys that don't match Dropdown element */
 
@@ -323,14 +333,14 @@
 				if (selectedValue == undefined && placeholder == '') setSelectedValue(forceDefault[0][itemValueKey]);
 			}
 		} else if (forceDefault.length > 1) {
-			let forcedItems: string[] = [];
+			let forcedItems: Array<T> = [];
 			for (let f of forceDefault) {
 				if (!Object.values(_items).find((r) => r[itemValueKey] == f[itemValueKey])) {
 					forcedItems.push(f);
 					if (selectedValue == undefined && placeholder == '') setSelectedValue(f[itemValueKey]);
 				}
 			}
-			_items.unshift(forcedItems);
+			_items.unshift(...forcedItems);
 		}
 
 		items = _items;
@@ -367,7 +377,7 @@
 			itemValue2Key = 'address';
 			// console.log('dd-accountsparse');
 		}
-
+		
 		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}
@@ -414,7 +424,7 @@
 
 		items = items && Object.values(items).length > 0 ? Object.values(items) : [];
 		isArray = Array.isArray(items);
-
+		
 		/* consturct object if array of not objects */
 		if (items.length > 0 && !items[0][itemTextKey] && items[0][itemTextKey] !== '') {
 			if (newItemsObj.length == 0) {
@@ -525,7 +535,7 @@
 				ref.classList.remove('error');
 			}
 		}
-
+		
 		// if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
 		// 	delete sharedItemsObj[deselectedItem[itemValueKey]];
 		// }
@@ -535,19 +545,20 @@
 		// 		sharedItemsObj[selectedValue] = selectedValue;
 		// 	}
 		// }
-
+		
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 		if (!dispatchSelect && selectedValue !== undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-
+		
 		if (selectedValue !== undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
-
+		
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
-
+		// console.log('dd', selectedValue, prevSelectedValue, dispatchSelect);
 		// if (ddReset) dispatchSelect = true;
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
 			// console.log(selectedValue, selectedItem);
 			// CONFIRM A SELECTION
+			
 			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
 				// console.log('dd_select');
 				// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
@@ -689,6 +700,7 @@
 
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
 	const sendDispatchSelect = () => {
+		
 		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
 			// console.log('dd-select');
 			previousDispatchedSelectedValue = selectedValue;
@@ -743,6 +755,18 @@
 						itemIconKey = cRepl;
 						if (items.length > 0 && items[items.length - 1][itemIconKey] == undefined) {
 							itemIconKey = 'icon';
+						}
+						break;
+					case 'svgIcon':
+						itemSvgIconKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemSvgIconKey] == undefined) {
+							itemSvgIconKey = 'svgIcon';
+						}
+						break;
+					case 'svgCoinCode':
+						itemSvgCoinCodeKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemSvgCoinCodeKey] == undefined) {
+							itemSvgCoinCodeKey = 'svgCoinCode';
 						}
 						break;
 				}
@@ -806,7 +830,7 @@
 		if (!ref) return;
 		let _items: HTMLElement[] = [],
 			_visible: HTMLElement[] = [],
-			filteredItems: HTMLElement[] = [];
+			filteredItems: any = [];
 		_items = ref.querySelectorAll('.gs_cm_item');
 		if (_items.length > 0) {
 			for (let i = 0; i < _items.length; i++) {
@@ -816,7 +840,7 @@
 			}
 		}
 		_visible.forEach(function (item, index) {
-			items.forEach((element) => {
+			items.forEach((element:any) => {
 				if (itemValueKey != 'id' || (itemValueKey == 'id' && item.getAttribute('value') == element.id)) {
 					filteredItems.push(element);
 				}
@@ -1090,6 +1114,15 @@
 				{#if icon && selectedItem[itemIconKey]}
 					<span class="wfc nowrap d-flex ai-c"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
 				{/if}
+				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
+					<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+				{/if}
+				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
+					<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+				{/if}
+				{#if itemSvgCoinCodeKey && selectedItem[itemSvgCoinCodeKey]}
+					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemSvgCoinCodeKey]} /></span>
+				{/if}
 				{#if flags}
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
@@ -1152,7 +1185,7 @@
 			</span>
 		{/if}
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column" class:search={search && items?.length > 10} in:ddAnimate>
+			<div bind:this={dropdown} class="gs_cmw d-flex flex-column" class:search={search && items?.length > 10} in:ddAnimate style={dropdownMinWidth ? `min-width: ${dropdownMinWidth}px;` : undefined}>
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
@@ -1184,6 +1217,8 @@
 							{addonFlexDirection}
 							{itemAddonTextClass}
 							{itemAddonSubTextClass}
+							{itemSvgIconKey}
+							{itemSvgCoinCodeKey}
 							{addonTitle}
 							{addonTitleClass}
 							{itemFunction1Icon}
@@ -1192,11 +1227,18 @@
 							{itemFunction2Icon}
 							{itemFunction2ClassName}
 							{itemFunction2IconSize}
+							slots={$$slots}
 							bind:interacted
 							on:select={handleSelection}
 							on:itemF1Click={(e) => handleItemFunctionClick(e, 1, e.detail)}
 							on:itemF2Click={(e) => handleItemFunctionClick(e, 2, e.detail)}
-						/>
+							{...$$restProps}>
+								<div slot="dropdownItem" let:item let:i>
+									{#if item}
+										<slot name="dropdownItem" item={item} />
+									{/if}
+								</div>
+						</DropdownContent>
 					</div>
 				{/if}
 			</div>
@@ -1228,6 +1270,8 @@
 				{addonParentClass}
 				{itemAddonTextClass}
 				{itemAddonSubTextClass}
+				{itemSvgIconKey}
+				{itemSvgCoinCodeKey}
 				{addonTitle}
 				{addonTitleClass}
 				{addonFlexDirection}
@@ -1237,8 +1281,11 @@
 				{itemFunction2Icon}
 				{itemFunction2ClassName}
 				{itemFunction2IconSize}
+				slots={$$slots}
 				bind:interacted
-			/>
+				{...$$restProps}>
+				<slot name="dropdownItem" slot="ddItem" />
+			</DropdownContent>
 		</BottomSheet>
 	{/if}
 </div>
@@ -1303,7 +1350,8 @@
 
 	.gs_cmw {
 		background: var(--input-bg);
-		min-width: 200px;
+		min-width: 150px;
+		max-width: 100%;
 		/* min-width: 100% !important; */
 		right: 0;
 		left: 0;
@@ -1339,4 +1387,14 @@
 		height: 16px;
 		min-width: 24px;
 	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+@media (min-width: 992px) {
+	.gs_cmw {
+		min-width: 150px;
+		max-width: 100%;
+	}
+}
 </style>

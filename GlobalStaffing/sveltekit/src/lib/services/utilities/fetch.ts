@@ -55,19 +55,7 @@ export const getToken = async () => {
 };
 
 // Type definitions
-export interface fetchOptions {
-	cache?: boolean;
-	cacheMaxAgeSeconds?: number;
-	forceNewCache?: boolean;
-	singleInstance?: boolean;
-	signal?: AbortSignal;
-	silent?: boolean;
-	errorHandler?: {
-		customErrorHandler?: boolean;
-		onErrorClose?: () => void | Promise<void>;
-	};
-	isRetry?: boolean;
-}
+
 
 // Track active requests for singleInstance handling
 const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
@@ -155,7 +143,7 @@ export class abortFetch extends BaseFetch {
 		}
 	}
 
-	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
+	public async POSTJSONSILENT(actionName = '', data: any = null, options?: Fetch.FetchOptions) {
 		await this.handleSessionID();
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
@@ -177,7 +165,7 @@ export class Fetch extends BaseFetch {
 		return runFetch(actionName, BaseFetch._config());
 	}
 
-	public async POST(actionName = '', data: any = null, stringify = true, options?: fetchOptions) {
+	public async POST(actionName = '', data: any = null, stringify = true, options?: Fetch.FetchOptions) {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		if (stringify) data = JSON.stringify(data);
@@ -208,14 +196,14 @@ export class Fetch extends BaseFetch {
 		return runFetch(actionName, BaseFetch._config({ body: data }));
 	}
 
-	public async POSTJSON(actionName = '', data: any = null, options?: fetchOptions) {
+	public async POSTJSON(actionName = '', data: any = null, options?: Fetch.FetchOptions) {
 		// , stringify = true
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		data = JSON.stringify(data);
 		return runFetch(actionName, BaseFetch._config({ body: data, signal: this.signal }), options?.silent || false, options);
 	}
-	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
+	public async POSTJSONSILENT(actionName = '', data: any = null, options?: Fetch.FetchOptions) {
 		await this.handleSessionID();
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
@@ -306,7 +294,7 @@ export const startSessionExpireCountdown = () => {
 };
 
 let fetchCount = 0;
-const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
+const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
 	let loaderRequested = false;
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
@@ -532,6 +520,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					console.log('Fetch aborted:', actionName);
 					return {
 						ok: false,
+						status: 499,
 						error: new APIError('Request Aborted', 0, actionName)
 					};
 				}
@@ -540,6 +529,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		} else {
 			run = {
 				ok: true,
+				status: 200,
 				json: async () => await promise()
 			} as Response;
 		}
@@ -547,6 +537,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		if (run === undefined) {
 			run = {
 				ok: false,
+				status: 500,
 				error: new APIError('Server Error', 500, actionName, runClone)
 			} as Response;
 		} else if (run?.ok === false) {
@@ -573,7 +564,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	}
 };
 
-const sessionErrorsHandler = async (error: any, options?: fetchOptions) => {
+const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) => {
 	const _route = get(route);
 
 	if (_route?.params?.ignoreErrors !== undefined) return;

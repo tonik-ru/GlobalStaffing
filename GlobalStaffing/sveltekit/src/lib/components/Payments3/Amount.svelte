@@ -21,11 +21,6 @@
 
 	let estimateTmr: NodeJS.Timeout;
 	const estimateHandleInput = async (timeout = 700) => {
-
-		// if ($PaymentsInterface.transaction.toAmount === null || $PaymentsInterface.transaction.toAmount === 0) {
-		// 	return false;
-		// }
-
 		if ($PaymentsInterface.estimate) {
 			$PaymentsInterface.ui.settings.allowCreateTransaction = false;
 		}
@@ -58,7 +53,7 @@
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
 
 		<div class="d-flex flex-column gap-0 text-muted">
-			<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount</span>
+			<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
 			<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
 		</div>
 
@@ -107,7 +102,6 @@
 			format={$PaymentsInterface.ui.settings.amountFormat}
 			onInput={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
 		/>
-	
 
 	{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
 		<Dropdown
@@ -116,6 +110,7 @@
 			disabled={$PaymentsInterface.ui.settings.isInvoice}
 			className="w30 wiz_cc_dd"
 			elementClass="btl0 bbl0 bl-0"
+			dropdownMinWidth={50}
 			size="xl"
 			items={$PaymentsInterface.ui.settings.availableAssets}
 			bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}

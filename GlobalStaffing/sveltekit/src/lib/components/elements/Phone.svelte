@@ -98,6 +98,7 @@
 				elementClass="br-h btr0 bbr0"
 				className="codesDD"
 				flags
+				dropdownMinWidth={300}
 				codes
 				minimal
 				itemsConstructor="text:name,value:code,value2:phoneCode"

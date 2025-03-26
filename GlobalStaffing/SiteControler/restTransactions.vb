@@ -1639,7 +1639,6 @@ Public Class restTransactions
     End Function
     Public Shared Function EstimateTransaction(Request As HttpRequestMessage, req As EstimateTransactionInput) As HttpResponseMessage
         Dim output As New EstimateTransactionResult With {.errors = New List(Of DataItem)}
-
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing

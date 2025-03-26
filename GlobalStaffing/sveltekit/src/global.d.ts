@@ -832,6 +832,20 @@ declare global {
 	}
 
 	namespace Fetch {
+		export interface FetchOptions {
+			cache?: boolean;
+			cacheMaxAgeSeconds?: number;
+			forceNewCache?: boolean;
+			singleInstance?: boolean;
+			signal?: AbortSignal;
+			silent?: boolean;
+			errorHandler?: {
+				customErrorHandler?: boolean;
+				onErrorClose?: () => void | Promise<void>;
+			};
+			isRetry?: boolean;
+		}
+
 		interface Cache {
 			cache?: boolean;
 			cacheMaxAgeSeconds?: number;

@@ -132,10 +132,11 @@
 									<Dropdown
 										required
 										search
+										dropdownMinWidth={600}
 										placeholder="Select Destination Wallet"
 										accounts={$accountsIncludingSub}
 										hideArrow={!$device.desktop}
-										className="w55 minW55 maxW55"
+										className="{$TransferRulesInterface.ui.Distributions.length > 1 ? "w55 minW55 maxW55" : ""}"
 										itemsConstructor="text:displayNameShort,value:GroupID"
 										bind:selectedValue={distribution.appGroupID}
 									/>
@@ -145,7 +146,8 @@
 										search
 										placeholder="Select Destination Profile"
 										items={$TransferRulesInterface.dictionary.profiles}
-										className="w55 minW55 maxW55"
+										className="{$TransferRulesInterface.ui.Distributions.length > 1 ? "w55 minW55 maxW55" : ""}"
+										dropdownMinWidth={600}
 										hideArrow={!$device.desktop}
 										itemsConstructor="text:mergedName,value:id"
 										itemAddonSubText="toAddress"

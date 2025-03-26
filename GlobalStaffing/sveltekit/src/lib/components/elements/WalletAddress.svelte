@@ -16,6 +16,8 @@
 		coinCode: string,
 		network: string,
 		className = '',
+		componentClass = '',
+		iconSize = 14,
 		shorten = false,
 		shortenMobile = true;
 	// export let tiny = false;
@@ -117,10 +119,10 @@
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
 		data-tip={shorten && $device.desktop ? address : undefined}
 	>
-		<div class="d-flex flex-row jc-c ai-c">
+		<div class="d-flex flex-row jc-c ai-c {componentClass}" >
 			<div class="fs90 d-flex flex-row ai-c gap-2">
 				{walletAddress}
-				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={14} />
+				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
 				<!-- {#if !copied}
 			{:else}
 				<span class="fs80 t-6 d-flex flex-row gap-2 ai-c jc-c"><SvgIcon icon="clipboard" size={10} /> Address Copied</span>

@@ -38,16 +38,14 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await payments.getDestinationWalletOrigins();
+		// await payments.getDestinationWalletOrigins();
 		isMounted = true;
 	});
 </script>
 
 {#if isMounted}
-	<div class="col-12">
 		<ToggleButton
 			coins
-			label="Coin *"
 			disabled={$PaymentsInterface.ui.editProfile}
 			required
 			preselectItem={false}
@@ -64,9 +62,7 @@
 				getAvailableExchangeProviders();
 			}}
 		/>
-	</div>
 	{#if $NewProfile.toCoinCode && $PaymentsInterface.ui.profileAvailableNetworks.length}
-		<div class="col-12">
 			<ToggleButton
 				required
 				disabled={$PaymentsInterface.ui.editProfile}
@@ -86,12 +82,12 @@
 				}}
 				bind:selectedValue={$NewProfile.preferredNetwork}
 			/>
-		</div>
 	{/if}
-	<div class="col-12">
-		<span class="d-flex flex-row gap-1 jc-between ai-c">
-			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
-			{#if !$PaymentsInterface.ui.ignoreRecipient}
+
+	<div class="d-flex flex-column gap-2 jc-s ai-s">
+		<div class="d-flex flex-row gap-1 jc-between ai-c w100">
+			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
+			{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 				<ToggleSwitch
 					disabled={$PaymentsInterface.ui.editProfile || $NewProfile.toCoinCode === 'XRP'}
 					label="Dynamic Wallet"
@@ -100,18 +96,21 @@
 					bind:checked={$NewProfile._dynamicWallet}
 				/>
 			{/if}
-		</span>
-		<Input
-			pattern={walletAddrPattern}
-			required={!$NewProfile._dynamicWallet}
-			clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
-			disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
-			bind:value={$NewProfile.toAddress}
-		/>
+		</div>
+		<div class="flex-1 w100">
+			<Input
+				pattern={walletAddrPattern}
+				required={!$NewProfile._dynamicWallet}
+				clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
+				disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
+				bind:value={$NewProfile.toAddress}
+			/>
+		</div>
 	</div>
+	
 
 	{#if $NewProfile.toCoinCode === 'XRP'}
-		<div class="col-12">
+		<div>
 			<span class="d-flex flex-row gap-1 jc-between ai-c">
 				<Label
 					text="Destination Tag"
@@ -119,8 +118,6 @@
 				/>
 			</span>
 			<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile} bind:value={$NewProfile.destinationTransactionNote} />
-		</div>
-		<div class="col-12">
 			<Note
 				title="Destination Tag Note"
 				text="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required."
@@ -130,10 +127,7 @@
 	{/if}
 
 	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-		<div class="col-12">
 			<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
-		</div>
-		<div class="col-12">
 			<Dropdown
 				required
 				label="Preferred Exchange Provider"
@@ -147,7 +141,6 @@
 				itemsConstructor="text:Value,value:ID"
 				bind:selectedValue={$NewProfile.preferredExchangeProviderType}
 			/>
-		</div>
 	{/if}
 
 	{#if $NewProfile.preferredExchangeProviderType == 3}
@@ -184,7 +177,7 @@
 
 						<Dropdown
 							placeholder="Address Origin"
-							items={$PaymentsInterface.uiData.destinationWalletOrigins}
+							items={$PaymentsInterface.objects.destinationWalletOrigins}
 							itemsConstructor="text:Value,value:ID"
 							bind:selectedValue={$NewProfile.destinationWalletOriginID}
 						/>
@@ -194,7 +187,6 @@
 		</SectionReveal>
 	{/if}
 {/if}
-
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">
         <Label text="Limit" />

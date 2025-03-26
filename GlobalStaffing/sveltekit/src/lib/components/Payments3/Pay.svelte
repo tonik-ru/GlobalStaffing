@@ -9,7 +9,7 @@
 	
 	import { NewRecipient, NewProfile, eSpritzUI } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { PaymentsInterface, Payments } from './services';
+	import { PaymentsInterface, Payments, initWizardType } from './services';
 
     import Dropdown from '$elements/Dropdown.svelte';
     import Label from '$elements/Label.svelte';
@@ -82,9 +82,10 @@
             required
             placeholder={$PaymentsInterface.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
             accounts={$PaymentsInterface.accounts.fromList}
-            label="Source of payment"
+            label="Source of payment *"
             bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
             disabled={!$PaymentsInterface.accounts.fromList.length}
+            on:select={() => $PaymentsInterface.payInit()}
         />
 
         <div class="d-flex flex-column gap-2">
@@ -93,12 +94,12 @@
                 {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
                     <div class="d-flex flex-column">
                         <span class="d-flex flex-row gap-2 ai-c">
-                            <Label text="Who are you paying?" className="m0 p0" />
+                            <Label text="Who are you paying? *" className="m0 p0" />
                             <Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
                         </span>
                         <span class="db fs80 text-muted lh-sm ">Type a new recipient's name or select existing from the list</span>
                     </div>
-                    {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
+                    <!-- {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
                         <div>
                             <Button
                                 kind="white"
@@ -109,14 +110,13 @@
                                 onClick={() => (showRecentPayees = !showRecentPayees)}
                             />
                         </div>
-                    {/if}
+                    {/if} -->
                 {:else}
                     <div class="d-flex flex-column">
                         <span class="d-flex flex-row gap-2 ai-c">
                             <Label text="Recipient destination address" className="m0 p0" />
-                            <!-- <Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." /> -->
                         </span>
-                        <span class="db fs80 text-muted lh-sm ">Enter recipient's wallet address, coin code and network</span>
+                        <span class="db fs80 text-muted lh-sm ">Enter recipient's wallet address, receiving coin and network</span>
                     </div>
                 {/if}
 
@@ -132,12 +132,13 @@
                         on:change={() => {
                             $PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
                             $PaymentsInterface.recipient.name = '';
+                            initWizardType();
                         }}
                     />
                 {/if}
             </div>
 
-            {#if showRecentPayees}
+            <!-- {#if showRecentPayees}
                 <div class="d-flex flex-column b-1 p-2 b-r mt-1 mb-3">
                     <Label text="Recent Paid Addresses" className="px-2 pt-1" />
                     <div class="d-flex flex-column gap-2 gap-lg-1">
@@ -169,7 +170,7 @@
                         {/each}
                     </div>
                 </div>
-            {/if}
+            {/if} -->
 
             {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
                 <div class="d-flex flex-row gap-1">
@@ -187,6 +188,9 @@
                         bind:acMobileModalOpen
                         icon={$PaymentsInterface.ui.settings.paymentWizard.newRecipient ? 'outline/user-plus' : 'outline/users'}
                         iconSize={16}
+                        on:select={() => {
+                            payments.recipientSelect();
+                        }}
                         on:enterKey={() => payments.navigate(true)}
                         autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
                         acItem2OptionIcon="trash-o"
@@ -228,20 +232,45 @@
                             {/if}
                         </svelte:fragment>
                     </Input>
-                    {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
+                    <!-- {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
                         <Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
-                    {/if}
+                    {/if} -->
+                </div>
+                <div class="d-flex flex-column gap-2 mt-2">
+                    <Dropdown 
+                        label="Available destinations *"
+                        size="xl"
+                        search
+                        required
+                        placeholder="Select recipient's destination"
+                        addonFlexDirection="column"
+                        items={$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active) ?? []}
+                        itemAddonSubText="toAddress"
+                        itemAddonSubTextClass="text-truncate"
+                        itemSvgCoinCodeKey="toCoinCode"
+                        itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
+                        bind:selectedValue={$PaymentsInterface.transaction.toProfileID}
+                        on:select={() => $PaymentsInterface.payInit()}
+                    >
+                    
+                    <svelte:fragment slot="dropdownItem" let:item>
+                        <div class="d-flex flex-row gap-2 ai-c py-1">
+                            <SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
+                            <div class="d-flex flex-column gap-1">
+                                <span class="lh-1">{item?.name || 'Unknown'}</span>
+                                <span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
+                            </div>
+                        </div>
+                    </svelte:fragment>
+                </Dropdown>
                 </div>
 
             {:else}
-                <WalletConfig />
-                <!-- <Input size="md" required clearValueOnDisable bind:value={$PaymentsInterface.transaction._dynamicWalletAddress} /> -->
+                <div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
+                    <WalletConfig />
+                </div>	
             {/if}
         </div>
-
-
-
-
         <!-- NEW RECIPIENT -->
         <!-- {#if $PaymentsInterface.ui.wizardStep == 2}
             {#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
@@ -308,8 +337,8 @@
                         {/if}
                     {/if}
                 </div>
-            {/if} -->
-        <!-- {/if} -->
+            {/if}
+        {/if} -->
 {/if}
 
 <style>

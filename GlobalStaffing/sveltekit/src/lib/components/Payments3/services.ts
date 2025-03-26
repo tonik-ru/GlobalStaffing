@@ -22,6 +22,7 @@ import { goto } from '$app/navigation';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import { redirect } from '@sveltejs/kit';
 import { page } from '$app/stores';
+import { recipientsGet, recipientGet } from '$lib/components/AddressBook/services';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
@@ -111,6 +112,7 @@ export class UI {
 		paymentWizard: {
 			ignoreRecipient: false,
 			newRecipient: false,
+			warnAutomaticNetworkSelect: false
 		}
 	}
 
@@ -219,7 +221,7 @@ class Transaction implements iCreateTransactionPayload {
 	_convertedSlippageToAmount = 0;
 	_fromAccount = {} as iAccountView3;
 	_toAccount = {} as iAccountView3;
-	_destinationProfile = undefined as iProfileViewFull | undefined;
+	// _destinationProfile = undefined as iProfileViewFull | undefined;
 	_dynamicWalletAddress = '';
 	_wireNote = '';
 };
@@ -239,7 +241,7 @@ export class Payments {
 	estimate: tEstimateTransactionResult | undefined = undefined;
 	recipient: iAddress = {} as iAddress;
 	recipients: iAddress[] = [] as iAddress[];
-	
+	profile :iProfileViewFull | undefined = undefined;
 
 	// navigate = async (next = true) => {
 	// 	const $payments = get(PaymentsInterface);
@@ -381,8 +383,85 @@ export class Payments {
 
 		await storeUpdate(PaymentsInterface, $payments);
 		await SourceDestinationProcess();
-		return pAccounts;
+		return $payments;
+	}
+
+	payInit = async () => {
+		let $payments = get(PaymentsInterface);
 		
+		if ($payments.transaction.fromAccountID) {
+			$payments =await this.accountsInit(1);
+		}
+
+		if ($payments.transaction.fromAccountID && $payments.transaction.toProfileID) {
+			$payments.ui.settings.allowEstimate = true;
+		} else {
+			$payments.ui.settings.allowEstimate = false;
+		}
+		if ($payments.transaction.toProfileID) {
+			const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
+			if (!profileExists) {
+				$payments.transaction.toProfileID = 0;
+			}
+		}
+
+		if ($payments.ui.settings.allowEstimate) {
+			$payments.profile = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
+			if ($payments.profile) {
+				$payments = await this.payPrepareTransaction($payments.profile);
+			} else {
+				$payments.ui.settings.allowEstimate = false;
+			}
+		}
+		await storeUpdate(PaymentsInterface, $payments);
+	}
+
+	payPrepareTransaction = async (selectedProfile: iProfileViewFull) => {
+		const $payments = get(PaymentsInterface);
+		if (!selectedProfile) $payments;
+	
+		if (!selectedProfile.preferredNetwork) {
+			const toCoinCode = selectedProfile.toCoinCode;
+			const _publickTokens = get(publicTokens);
+			if (_publickTokens) {
+				const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
+				if (findToken.length) {
+					selectedProfile.preferredNetwork = findToken[0].network;
+					$payments.ui.settings.paymentWizard.warnAutomaticNetworkSelect = true;
+				}
+			}
+		}
+		let profileToAddress = '';
+		if (selectedProfile.toCoinCode) {
+			$payments.transaction.coinCurrency.coinCode = selectedProfile.toCoinCode;
+			$payments.transaction.coinCurrency.network = selectedProfile.preferredNetwork;
+		} else {
+			$payments.transaction.coinCurrency.coinCode = $payments.transaction._fromAccount?.coins?.[0]?.coinCode ?? "";
+			$payments.transaction.coinCurrency.network = $payments.transaction._fromAccount?.coins?.[0]?.network ?? "";
+		}
+
+		$payments.transaction.toProfileID = selectedProfile.id;
+		$payments.transaction.toCoin.coinCode = selectedProfile.toCoinCode;
+		$payments.transaction.toCoin.network = selectedProfile.preferredNetwork;
+
+		profileToAddress = selectedProfile.toAddress;
+		if ((selectedProfile.type === eDestinationTypes.Wallet || selectedProfile.type === eDestinationTypes.Withdraw) && !profileToAddress && ($payments.ui.settings.paymentWizard.ignoreRecipient)) {
+			// INSERT DYNAMIC WALLET ADDRESS CASE
+			const newProfile = get(NewProfile);
+			profileToAddress = newProfile.toAddress;
+		}
+		$payments.transaction.toNetwork = selectedProfile.preferredNetwork;
+		$payments.transaction.toAddress = profileToAddress;
+
+		const coin = $payments.transaction.coinCurrency.coinCode;
+		if (coin) {
+			$payments.ui.settings.amountFormat = `currency-${coin}`;
+		}
+
+		$payments.ui.settings.availableAssets = await this.extractAssets();
+		await this.availableExchangeProviders();
+		await this.changeCoinCurrency(true);
+		return $payments;
 	}
 
 	changeDirection = async (clearAmount = true) => {
@@ -572,8 +651,10 @@ export class Payments {
 				await storeUpdate(PaymentsInterface, {ui: $payments.ui} as Payments, { replace: false });
 			}
 		} else {
-			// $payments.estimate = {_loading: false} as tEstimateTransactionResult;
 			$payments.ui.settings.allowCreateTransaction = false;
+			if (response.status !== 499) {
+				$payments.estimate._loading = false;
+			}
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
 		}
 		return res;
@@ -807,6 +888,7 @@ export class Payments {
 			toNetwork: $payments.transaction.toCoin.network,
 			fromAccountID: $payments.transaction.fromAccountID,
 			toAccountID: $payments.transaction.toAccountID,
+			profileID: $payments.transaction.toProfileID ?? undefined,
 			direction: $payments.transaction.direction
 		};
 
@@ -843,6 +925,29 @@ export class Payments {
 		}
 		return $payments;
 	};
+
+	recipientSelect = async () => {
+		const $payments = get(PaymentsInterface);
+		const recipient = await recipientGet($payments.recipient.id);
+		if (recipient && recipient?.recipients?.length) {
+			$payments.recipient = recipient.recipients[0];
+
+			if ($payments.transaction.toProfileID) {
+				const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
+				if (!profileExists) {
+					$payments.transaction.toProfileID = 0;
+					$payments.ui.settings.allowEstimate = false;
+				} else {
+					$payments.ui.settings.allowEstimate = true;
+				}
+			}
+
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+			return $payments.recipient
+		} else {
+			return null;
+		}
+	}
 }
 export const PaymentsInterface = writable(new Payments());
 
@@ -858,9 +963,11 @@ export const SourceDestinationProcess = async () => {
 			await payments.changeCoinCurrency(true);
 			if ($payments.transaction.fromAmount !== null) {
 				await payments.estimateAmount(true);
-
 			}
 		}
+	} else if ($payments.ui.wizardType === eWizardType.Pay) {
+		const recipients = await recipientsGet();
+		$payments.recipients = recipients.recipients;
 	}
 
 	// $payments.ui.wizardStep = routeID as eWizardStep;
@@ -895,6 +1002,7 @@ export const initWizardType = async () => {
 	const freshPayments = new Payments();
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
+	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
 	await storeUpdate(PaymentsInterface, freshPayments, {replace: true});
 	await payments.accountsInit();
 	await SourceDestinationProcess();
@@ -905,6 +1013,92 @@ export const PaymentsIntefraceClear = async () => {
 }
 
 
+class newRecipientClass implements iAddress {
+	id = -1;
+	name = '';
+	company = '';
+	address1 = '';
+	address2 = '';
+	city = '';
+	state = '';
+	zip = '';
+	country = '';
+	phone = '';
+	accountingVendor = '';
+	accountingCategory = ''; // -1 new record
+	emailAddress = '';
+	ein = '';
+	bankCompanyType = 0;
+	bankAccountType = 0;
+	bankCurrency = 'USD';
+	bankFirstName = '';
+	bankLastName = '';
+	bankAccountNum = '';
+	bankRoutingNum = '';
+	bankSwiftBic = '';
+	bankCountry = '';
+	categoryID = 0;
+	typeID = 1;
+	triggerID = 0;
+	linkedCustomerID = 0;
+	status = 2;
+	accountingVendorNewName = '';
+	accountingCategoryNewName = '';
+	lastTransactionDt = '';
+	profiles = [];
+	profilesFull = [];
+	receipt = [];
+	tag = '';
+};
+
+export const NewRecipient = writable(new newRecipientClass());
+
+class NewProfileMethod implements iProfileViewFull {
+	id = -1;
+	type = 1; // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
+	segment = 1; // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
+	name = '';
+	toAddress = '';
+	description = '';
+	addressID = 0;
+	publicAddressID = 0;
+	withdrawApiKey = '';
+	withdrawBankName = '';
+	withdrawAppID = 0;
+	lastTransaction = '';
+	lastAmount = 0;
+	addressName = '';
+	publicAddressName = '';
+	withdrawExchangeID = 0;
+	withdrawBankID = '';
+	withdrawProxy = '';
+	createDate = new Date().toUTCString();
+	locked = false;
+	bankSettings = {} as iBankSettings;
+	withdrawSecretKeyID = '';
+	isClone = false;
+	recipient = {} as iAddress;
+	availableExchangeProviderType = {} as iLookupItem2;
+	destinationTransactionNote = '';
+	toCoinCode = '';
+	preferredNetwork = '';
+	fiatLimit7Day = 0;
+	fiatLimit30Day = 0;
+	Anonymous = 0;
+	exchangeDelay = 0;
+	exchangeSplit = 0;
+	accountingCompanySale = '';
+	accountingCompanySaleProxyID = 0;
+	preferredExchangeProviderAppID = 0;
+	preferredExchangeProviderType = 0;
+	destinationWalletOriginID = 0;
+	incomingWallet = ''; // customer mapping (manual mapping from transactions, not used in wizard)
+	status = eStatus.NewAdded;
+	active = true; // will make profile active // 0 is deactivated
+	_dynamicWallet = false;
+}
+
+export const NewProfile = writable(new NewProfileMethod());
 
 
 
@@ -1095,91 +1289,7 @@ export const PaymentsInterfaceOLD = writable(new PaymentMethods());
 export const WizardLoading = writable(false);
 export const WizardNavigatingInProgress = writable(false);
 
-const newRecipientMethod = {
-	id: -1,
-	name: '',
-	company: '',
-	address1: '',
-	address2: '',
-	city: '',
-	state: '',
-	zip: '',
-	country: '',
-	phone: '',
-	accountingVendor: '',
-	accountingCategory: '', // -1 new record
-	emailAddress: '',
-	ein: '',
-	bankCompanyType: 0,
-	bankAccountType: 0,
-	bankCurrency: 'USD',
-	bankFirstName: '',
-	bankLastName: '',
-	bankAccountNum: '',
-	bankRoutingNum: '',
-	bankSwiftBic: '',
-	bankCountry: '',
-	categoryID: 0,
-	typeID: 1,
-	triggerID: 0,
-	linkedCustomerID: 0,
-	status: 2,
-	accountingVendorNewName: '',
-	accountingCategoryNewName: '',
-	lastTransactionDt: '',
-	profiles: [],
-	profilesFull: [],
-	receipt: [],
-	tag: ''
-} as iAddress;
 
-export const NewRecipient = writable(clone(newRecipientMethod));
-class NewProfileMethod implements iProfileViewFull {
-	id = -1;
-	type = 1; // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
-	segment = 1; // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
-	name = '';
-	toAddress = '';
-	description = '';
-	addressID = 0;
-	publicAddressID = 0;
-	withdrawApiKey = '';
-	withdrawBankName = '';
-	withdrawAppID = 0;
-	lastTransaction = '';
-	lastAmount = 0;
-	addressName = '';
-	publicAddressName = '';
-	withdrawExchangeID = 0;
-	withdrawBankID = '';
-	withdrawProxy = '';
-	createDate = new Date().toUTCString();
-	locked = false;
-	bankSettings = {} as iBankSettings;
-	withdrawSecretKeyID = '';
-	isClone = false;
-	recipient = {} as iAddress;
-	availableExchangeProviderType = {} as iLookupItem2;
-	destinationTransactionNote = '';
-	toCoinCode = '';
-	preferredNetwork = '';
-	fiatLimit7Day = 0;
-	fiatLimit30Day = 0;
-	Anonymous = 0;
-	exchangeDelay = 0;
-	exchangeSplit = 0;
-	accountingCompanySale = '';
-	accountingCompanySaleProxyID = 0;
-	preferredExchangeProviderAppID = 0;
-	preferredExchangeProviderType = 0;
-	destinationWalletOriginID = 0;
-	incomingWallet = ''; // customer mapping (manual mapping from transactions, not used in wizard)
-	status = eStatus.NewAdded;
-	active = true; // will make profile active // 0 is deactivated
-	_dynamicWallet = false;
-}
-
-export const NewProfile = writable(new NewProfileMethod());
 
 
 

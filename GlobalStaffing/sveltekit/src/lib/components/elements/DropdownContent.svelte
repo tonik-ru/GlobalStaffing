@@ -6,7 +6,13 @@
 	import DeFiBadge from '../Dashboard/components/DeFiBadge.svelte';
 	import ColdBadge from '../Dashboard/components/ColdBadge.svelte';
 
-	export let items: Array<any>,
+	type T = $$Generic;
+	interface $$Slots {
+		'ddItem': { item?: T | null, i?: number },
+		'dropdownItem': { item?: T | null, i?: number }
+	}
+
+	export let items: Array<T>,
 		id: string,
 		itemAddonText: string,
 		itemAddonSubText: string,
@@ -26,6 +32,8 @@
 		addonParentClass: string,
 		itemAddonTextClass: string,
 		itemAddonSubTextClass: string,
+		itemSvgIconKey: string,
+		itemSvgCoinCodeKey: string,
 		addonTitle: string,
 		addonTitleClass: string,
 		addonFlexDirection: 'row' | 'column',
@@ -35,7 +43,8 @@
 		itemFunction1IconSize: number,
 		itemFunction2Icon: string,
 		itemFunction2ClassName: string,
-		itemFunction2IconSize: number;
+		itemFunction2IconSize: number,
+		slots: any;
 
 	const dispatch = createEventDispatcher();
 
@@ -82,7 +91,6 @@
 				{#if icon && item[itemIconKey]}
 					<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
 				{/if}
-
 				{#if accounts.length > 0 && accounts[i]}
 					<span class="d-flex flex-column gap-1">
 						<span class="d-flex flex-row gap-2 ai-c">
@@ -147,11 +155,11 @@
 	{/each}
 {:else}
 	{#each items as item, i}
-		{#if !item.hidden && !item._group_hidden}
+		{#if !item['hidden'] && !item['_group_hidden']}
 			<span
 				class="gs_cm_item minW100 maxW100 w100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
-				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden}
+				class:dn-i={(hideSelectedFromList && selectedItem == item) || item['hidden'] || item['_group_hidden']}
 				class:hover={hoverItem == item}
 				data-value={item[itemValueKey]}
 				on:click={() => handleItemClick(item[itemValueKey])}
@@ -160,65 +168,81 @@
 				role="button"
 				tabindex="0"
 			>
-				<div class="d-flex jc-s gap-1 w100">
-					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100">
-						<div class="d-flex flex-row gap-1 ai-c">
-							{#if flags}
-								<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
-							{/if}
-							{#if coins}
-								<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-							{/if}
-
-							{#if icon && item[itemIconKey]}
-								<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
-							{/if}
-
+				<div class="d-flex jc-s gap-1 w100 overflow-hidden">
+					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100 flex-1 flex-grow-1 text-truncate">
+						{#if slots?.dropdownItem}
+							<slot name="dropdownItem" item={item} {i} />
+						{:else}
+							<!-- <div class="d-flex flex-row gap-1 ai-c"> -->
+								{#if flags}
+									<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+								{/if}
+								{#if coins}
+									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+								{/if}
+								{#if itemSvgIconKey}
+									<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={item[itemSvgIconKey]} /></span>
+								{/if}
+								{#if itemSvgCoinCodeKey}
+									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemSvgCoinCodeKey]} /></span>
+								{/if}
+								{#if icon && item[itemIconKey]}
+									<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
+								{/if}
+							<!-- </div> -->
 							<!-- GENERAL ITEM DISPLAY -->
 							<span class="wfc text-break" class:nowrap={$device.desktop}>
 								{item[itemTextKey]}
 							</span>
-						</div>
 
-						{#if flags && codes && item['phoneCode']}
-							<span class="muted-light ms-2">+{item['phoneCode']}</span>
-						{/if}
+							{#if flags && codes && item['phoneCode']}
+								<span class="muted-light ms-2">+{item['phoneCode']}</span>
+							{/if}
 
-						<!-- ADDON -->
-						{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-							<div class="BBdd_addon text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
-								{#if item[itemAddonText]}
-									<span class="BBdd_addon_title fs90 text-break {item[itemAddonTextClass] || undefined}">
-										{item[itemAddonText]}
-									</span>
-								{/if}
-								{#if itemAddonSubText && item[itemAddonSubText]}
-									<span class="BBdd_addon_subtitle fs80 text-break overflow-x-hidden {item[itemAddonSubTextClass] || undefined}">
-										{item[itemAddonSubText]}
-									</span>
-								{/if}
-								{#if addonTitle}
-									<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
-										{addonTitle}
-									</span>
-								{/if}
-							</div>
+							<!-- ADDON -->
+							{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+								<div class="BBdd_addon word-break text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+									{#if item[itemAddonText]}
+										<span class="BBdd_addon_title fs90 text-break {item[itemAddonTextClass] || undefined}">
+											{item[itemAddonText]}
+										</span>
+									{/if}
+									{#if itemAddonSubText && item[itemAddonSubText]}
+										<span class="BBdd_addon_subtitle fs80 text-break overflow-x-hidden {item[itemAddonSubTextClass] || undefined}">
+											{item[itemAddonSubText]}
+										</span>
+									{/if}
+									{#if addonTitle}
+										<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
+											{addonTitle}
+										</span>
+									{/if}
+								</div>
+							{/if}
 						{/if}
 					</div>
 
 					{#if (itemFunction1Icon || itemFunction2Icon) && $device.desktop}
-						<span class="d-flex ms-auto BBdd_itemF_wrap gap-1">
+						<div class="d-flex ms-auto BBdd_itemF_wrap gap-1 flex-grow-0 flex-shrink-0 " style="min-width: 0;">
 							{#if itemFunction1Icon}
-								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)} on:keyup>
+								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)} on:keyup={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										handleACOption(e, item, 1);
+									}
+								}} role="button" tabindex="0">
 									<SvgIcon icon={itemFunction1Icon} size={itemFunction1IconSize} className={itemFunction1ClassName} />
 								</span>
 							{/if}
 							{#if itemFunction2Icon}
-								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 2)} on:keyup>
+								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 2)} on:keyup={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										handleACOption(e, item, 2);
+									}
+								}} role="button" tabindex="0">
 									<SvgIcon icon={itemFunction2Icon} size={itemFunction2IconSize} className={itemFunction2ClassName} />
 								</span>
 							{/if}
-						</span>
+						</div>
 					{/if}
 				</div>
 			</span>
@@ -230,7 +254,7 @@
 	/* bordered style // accounts example */
 
 	:global(.gs_cmw_i .scroll-content) {
-		width: fit-content;
+		width:100%;
 		min-width: 100%;
 	}
 	:global(.bbDropDown.bordered .gs_cmw) {

@@ -38,7 +38,7 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 	return res;
 };
 
-export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as fetchOptions) => {
+export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as Fetch.FetchOptions) => {
 	const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true}, configCache);
 	let r;
 	if (response.ok) {
@@ -46,6 +46,29 @@ export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeco
 		r = res;
 	}
 	return r as iGetRecipientsResult;
+};
+
+export const recipientGet = async (id: string | number, configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as Fetch.FetchOptions) => {
+	const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, configCache);
+	let r: iGetRecipientsResult = {} as iGetRecipientsResult;
+	if (response.ok) {
+		const res = await response.json();
+		if (id === -1) {
+			res.recipients = [];
+		} else {
+			res.recipients = res.recipients.filter((i: any) => i.id == id);
+		}
+
+		if (Array.isArray(res.recipients) && res.recipients.length) {
+			for (const recipient of res.recipients) {
+				if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+					recipient['_addresses'] = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
+				}
+			}
+		}
+		r = res;
+	}
+	return r;
 };
 
 class AddressBookMethods {

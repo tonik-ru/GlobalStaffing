@@ -78,7 +78,7 @@
 
 {#if isMounted}
 	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100 ai-s" >
-		<div bind:this={wrapEl}  class="d-flex flex-column gap-4 w100  bg-frame p-4 b-r ss">
+		<div bind:this={wrapEl} class="d-flex flex-column gap-4 bg-frame p-4 b-r ss" style="min-width: 0; flex: 1;">
 			
 			<div class=" mw100 w100 mb-2">
 				<ToggleButton
@@ -111,15 +111,14 @@
 
 		<div 
 			id="summaryWrap" 
-			class="d-flex flex-column gap-4 ai-s mw100 mmaxW100" 
-			
-			style={summaryWrapHeight ? `width:100%; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;` : 'width:100%; min-width:380px; max-width:380px;'}
+			class="d-flex flex-column gap-4 ai-s" 
+			style="width:380px; min-width:380px; max-width:380px; min-height: {summaryWrapHeight}px;"
 		>
 			<Summary />
 			<!-- {#if $PaymentsInterface.ui.wizardStep !== eWizardStep.Source}
 				<Button text="Back" kind="default round wire" size="lg" className="px-3" icon="arrow-left" iconAlign="left" iconSize={6} iconClass="me-2" onClick={() => payments.navigate(false)} />
 			{/if} -->
-			{#if $PaymentsInterface.transaction.fromAccountID && $PaymentsInterface.transaction.toAccountID}
+			{#if $PaymentsInterface.transaction.fromAccountID && ($PaymentsInterface.transaction.toAccountID || $PaymentsInterface.transaction.toProfileID)}
 				<Button disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
 			{/if}
 		</div>

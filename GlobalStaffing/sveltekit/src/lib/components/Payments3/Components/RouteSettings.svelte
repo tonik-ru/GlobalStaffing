@@ -40,8 +40,8 @@
 	};
 
     $: isBankWithdraw =
-		($PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._destinationProfile?.segment == eProfileSegments.Bank) ||
-		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.SpritzBank);
+		($PaymentsInterface?.profile?.type == eDestinationTypes.Exchange && $PaymentsInterface?.profile?.segment == eProfileSegments.Bank) ||
+		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface?.profile?.type == eDestinationTypes.SpritzBank);
 
 
     	
@@ -131,6 +131,7 @@
                                 items={$PaymentsInterface.uiData.exchange.exchangeProviders}
                                 itemsConstructor="text:Value,value:ID"
                                 itemSelectedKey="Selected"
+                                elementClass="fs90"
                                 required
                                     bind:selectedValue={$PaymentsInterface.transaction.exchangeProviderAppID}
                                     on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
@@ -177,6 +178,7 @@
                             {:else}
                                 <Dropdown
                                     size="sm"
+                                    elementClass="fs90"
                                     items={[
                                         { text: 'Fast', value: 3 },
                                         { text: 'Immediate', value: 10 }
@@ -188,10 +190,27 @@
                         </div>
                     {/if}
                 {/if}
-                
-                
-
                 {#if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
+                    <div class="d-flex flex-row routeSettingItem" >
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">{$PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode ? 'Route' : 'Swapping Route'}</span>
+                        {#if $PaymentsInterface.uiData?.exchange?.exchangeTypes?.length}
+                            <Dropdown
+                                size="sm"
+                                items={$PaymentsInterface.uiData.exchange.exchangeTypes}
+                                itemsConstructor="text:Value,value:ID"
+                                itemSelectedKey="Selected"
+                                elementClass="fs90"
+                                required
+                                bind:selectedValue={$PaymentsInterface.transaction.exchangeProviderType}
+                                on:select={async () => {
+                                    await $PaymentsInterface.estimateAmountWithLoader(true, false);
+                                    convertSlippageToAmount;
+                                }}
+                                />
+                        {:else if $PaymentsInterface.uiData.exchange.directRoute}
+                            <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> Instant Transfer</span>
+                        {/if}
+                    </div>
                     {#if isBankWithdraw}
                         <div class="routeSettingItem d-flex flex-row ">
                             <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Wire Note</span>
@@ -214,14 +233,15 @@
                         </div>
                     {/if}
                 {/if}
+                {#if $PaymentsInterface?.profile && $PaymentsInterface.profile.toCoinCode === 'XRP'}
+                    <div class="routeSettingItem d-flex flex-row ">
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel" data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span>
+                        <Input  placeholder="" size="sm" bind:value={$PaymentsInterface.profile.destinationTransactionNote} />
+                    </div>
+                {/if}
 
             </div>
         </div>
-
-
-
-        
-
         {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
             <div class="d-flex flex-column gap-1 fs90 mt-4 bt-1 pt-4">
                 <span class="d-flex ai-s gap-1">
@@ -252,7 +272,6 @@
                 <span class="t-6 fs110">Exchange provider is not available</span>
             </div>
         {/if}
-
     
         {#if defiTradingWalletInfoModal}
             <DefiTradingWalletInfoModal bind:open={defiTradingWalletInfoModal} />
