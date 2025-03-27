@@ -7,7 +7,9 @@
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { navigationInterface } from '$components/Header/services';
 	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType } from './services';
-
+	import Storage from '$services/utilities/storage';
+	import { goto } from '$app/navigation';
+	
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
@@ -21,8 +23,8 @@
 	import TicketsGroup from '$lib/components/elements/TicketsGroup.svelte';
 	import Ticket from '$lib/components/elements/Ticket.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
-	import { goto } from '$app/navigation';
-	import Storage from '$services/utilities/storage';
+	import SideModal from '$elements/SideModal.svelte';
+	import RecipientInformation from './RecipientInformation.svelte';
 
 
 	const payments = new Payments(),
@@ -37,6 +39,8 @@
 	let wrapEl;
 	let destroyStore = true;
 	
+	let sideModalOpen = false;
+
 	onMount(async () => {
 		await initWizardType();
 		isMounted = true;
@@ -78,7 +82,7 @@
 
 {#if isMounted}
 	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100 ai-s" >
-		<div bind:this={wrapEl} class="d-flex flex-column gap-4 bg-frame p-4 b-r ss" style="min-width: 0; flex: 1;">
+		<div bind:this={wrapEl} class="d-flex flex-column gap-4 bg-frame-alt p-4 b-r ss" style="min-width: 0; flex: 1;">
 			
 			<div class=" mw100 w100 mb-2">
 				<ToggleButton
@@ -167,6 +171,11 @@
 		</div>
 	</Modal>
 {/if}
+<span class="fs120 t-6" on:click={() => sideModalOpen = true}>Open Side Modal</span>
+
+<SideModal bind:open={sideModalOpen} title="Recipient Information">
+	<RecipientInformation />
+</SideModal>
 
 {#if $PaymentsInterface.modals.defiDustingDirective.modalOpen}
 	<Modal

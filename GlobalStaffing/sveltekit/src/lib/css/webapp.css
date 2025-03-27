@@ -59,6 +59,7 @@ body > form {
 	--color-warning: #ffc107;
 	--color-muted: #6a768b;
 	--bg-frame: #fff;
+	--bg-frame-alt: #fff;
 	--bg-white: #fff;
 	--bg-whitesmoke: #f8f9fb;
 	--bg-primary: #214ee2;
@@ -122,6 +123,7 @@ body > form {
 	--default-wire-border: #5a5d607e;
 	--bg-navigation-active: #2b2b2f;
 	--bg-frame: #121213;
+	--bg-frame-alt: #0f0f10;
 	--bg-white: #242428;
 	--bg-whitesmoke: #1d1d20;
 	--border-color: #2a2a31;
@@ -2342,6 +2344,12 @@ body .bg-none {
 }
 .bg-frame {
 	background: var(--bg-frame) !important;
+}
+.bg-frame-alt {
+	background: var(--bg-frame-alt) !important;
+}
+html[data-theme='dark'] .bg-frame-alt {
+	background: var(--bg-frame-alt) !important;
 }
 .bg-whitesmoke {
 	background: var(--bg-whitesmoke) !important;

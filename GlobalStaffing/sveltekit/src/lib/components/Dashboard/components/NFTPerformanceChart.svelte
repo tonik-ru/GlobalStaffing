@@ -79,7 +79,7 @@
 		<span class="t-6 mb-2 dt w100">Mining Performance</span>
 	{/if}
 	<!--bg-lightgrey-->
-	<div class="bg-white ss p-0 pt-1 b-r w100 {className}" class:pt0={!$device.desktop}>
+	<div class="bg-frame-alt ss p-0 pt-1 b-r w100 {className}" class:pt0={!$device.desktop}>
 		{#if isMounted}
 			{#key series}
 				<div class="d-flex flex-column p-r z3">

@@ -24,7 +24,7 @@
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
-<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame b-r ss">
+<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss">
     {#if hasEstimate}
         <div  class="d-flex flex-column gap-2 p-4 pb-2">
             <div class="d-flex flex-row gap-2 ai-s">
