@@ -25,6 +25,7 @@
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import SideModal from '$elements/SideModal.svelte';
 	import RecipientInformation from './RecipientInformation.svelte';
+	import RecipientDestinations from './RecipientDestinations.svelte';
 
 
 	const payments = new Payments(),
@@ -38,8 +39,6 @@
 	let summaryWrapHeight = 0;
 	let wrapEl;
 	let destroyStore = true;
-	
-	let sideModalOpen = false;
 
 	onMount(async () => {
 		await initWizardType();
@@ -171,11 +170,32 @@
 		</div>
 	</Modal>
 {/if}
-<span class="fs120 t-6" on:click={() => sideModalOpen = true}>Open Side Modal</span>
 
-<SideModal bind:open={sideModalOpen} title="Recipient Information">
-	<RecipientInformation />
-</SideModal>
+{#if $PaymentsInterface.ui.settings.recipient.modalOpen}
+	<SideModal bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen} title="Recipient Information" on:submit={() => payments.recipientSave()}>
+		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+			<Button kind="default" icon="outline/wallet" iconAlign="right" iconSize={12} text="Destinations" size="sm" className="fs80 t-6" onClick={() => {
+				$PaymentsInterface.ui.settings.recipient.modalOpen = false;
+				payments.recipientDestinationsView($PaymentsInterface.recipient.id);
+			}} />
+		</div>
+		<RecipientInformation />
+	</SideModal>
+{/if}
+
+{#if $PaymentsInterface.ui.settings.destinations.modalOpen}
+	<SideModal bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen} title="Recipient Destinations" on:submit={() => payments.recipientSave()}>
+		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+			<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
+				$PaymentsInterface.ui.settings.destinations.modalOpen = false;
+				payments.recipientEdit($PaymentsInterface.recipient.id);
+			}} />
+		</div>
+		<RecipientDestinations />
+	</SideModal>
+{/if}
+
+
 
 {#if $PaymentsInterface.modals.defiDustingDirective.modalOpen}
 	<Modal

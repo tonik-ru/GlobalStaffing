@@ -1,36 +1,50 @@
+<script context="module" lang="ts">
+    export let openNumber: number = 0;
+</script>
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, onDestroy } from "svelte";
 	import Button from '$elements/Button.svelte';
     import Portal from 'svelte-portal';
 	import { fly } from "svelte/transition";
 	import { quartInOut } from "svelte/easing";
 	import Scrollbar from 'smooth-scrollbar';
+    import { createEventDispatcher } from 'svelte';
 
     export let open = false;
     export let title = '';
     export let width = 550;
+    export let action= true;
+    export let actionText = 'Save';
+    export let actionCloseOnSubmit = true;
+    export let validateElement = 'sideModalForm';
 
     let contentElement: HTMLElement;
     let scrollbar: any;
+    let isMounted = false;
+    const dispatch = createEventDispatcher();
 
 	onMount(() => {
-		console.log('SideModal mounted');
 		if (contentElement) {
 			scrollbar = Scrollbar.init(contentElement, {
-				damping: 0.1,
 				thumbMinSize: 20
 			});
 		}
+        setTimeout(() => {
+            openNumber += 1;
+        }, 200);
+        isMounted = true;
 	});
-	
+    onDestroy(() => {
+        isMounted = false;
+        setTimeout(() => {
+            openNumber -= 1;
+        }, 200);
+    });
 	$: if (open && contentElement && !scrollbar) {
-		// Initialize scrollbar when modal opens if not already initialized
 		scrollbar = Scrollbar.init(contentElement, {
-			damping: 0.1,
 			thumbMinSize: 20
 		});
 	} else if (!open && scrollbar) {
-		// Destroy scrollbar when modal closes
 		scrollbar.destroy();
 		scrollbar = null;
 	}
@@ -42,29 +56,44 @@
 	function stopPropagation(event: Event) {
 		event.stopPropagation();
 	}
+
+    function handleAction() {
+        dispatch('submit');
+        if (actionCloseOnSubmit) {
+            open = false;
+        }
+    }
 </script>
 
+{#if isMounted}
 <Portal target={document.body}>
-{#if open}
-	<div id="bbSM" class="sideModalWrap d-flex ai-s jc-e" on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
-        <div in:fly={{ duration: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
-            <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
-                <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-                    <div class="sideModalTitle t-6 fs110 lh-1 ">
-                        {title}
+    {#if open}
+        <div id="bbSM" class="sideModalWrap d-flex ai-s jc-e" on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
+            <div in:fly|global={{ duration: openNumber > 0 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
+                <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
+                    <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+                        <div class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
+                            {title} {openNumber}
+                            <slot name="titleAdditional" />
+                        </div>
+                        <div class="sideModalClose">
+                            <Button kind="transparent" icon="close" size="sm" iconOnly iconSize={14} onClick={() => open = false} />
+                        </div>
                     </div>
-                    <div class="sideModalClose">
-                        <Button kind="default round" icon="close" iconOnly iconSize={14} onClick={() => open = false} />
+                    <div bind:this={contentElement} class="sideModalForm scrollable-content p-3">
+                        <slot />
                     </div>
-                </div>
-                <div bind:this={contentElement} class="scrollable-content p-3">
-                    <slot />
+                    {#if action}
+                        <div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="">
+                            <Button kind="primary" className="w100" validate="{validateElement}" text="{actionText}" on:submit={handleAction} />
+                        </div>
+                    {/if}
                 </div>
             </div>
         </div>
-	</div>
-{/if}
+    {/if}
 </Portal>
+{/if}
 
 <style>
     .sideModalWrap {

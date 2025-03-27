@@ -836,6 +836,7 @@ declare global {
 			cache?: boolean;
 			cacheMaxAgeSeconds?: number;
 			forceNewCache?: boolean;
+			purgeEndpointCache?: boolean;
 			singleInstance?: boolean;
 			signal?: AbortSignal;
 			silent?: boolean;

@@ -383,7 +383,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		let serveCache = false;
 		let cachedResponse: any = undefined;
 		let _fetchCache = get(fetchCache);
-		if (options && options.cache && !options.forceNewCache) {
+		if (options && options.cache && !options.forceNewCache && !options.purgeEndpointCache) {
 			let _fetchCacheFind: FetchCacheObject | undefined = undefined;
 			let index = -1;
 			if (config && config.body) {
@@ -403,11 +403,16 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				}
 			}
 		} else {
-			const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
-			const _fetchCacheFind = _fetchCache[index];
-			if (_fetchCacheFind) {
-				_fetchCache = _fetchCache.splice(index, 1);
-				await storeUpdate(fetchCache, _fetchCache);
+			if (options && options.purgeEndpointCache) {
+				_fetchCache = _fetchCache.filter((i) => i.cacheName !== actionName);
+				await storeUpdate(fetchCache, _fetchCache, {replace: true});
+			} else {
+				const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+				const _fetchCacheFind = _fetchCache[index];
+				if (_fetchCacheFind) {
+					_fetchCache = _fetchCache.splice(index, 1);
+					await storeUpdate(fetchCache, _fetchCache);
+				}
 			}
 		}
 

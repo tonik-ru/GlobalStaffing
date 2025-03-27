@@ -231,9 +231,9 @@
                             {/if}
                         </svelte:fragment>
                     </Input>
-                    <!-- {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
+                    {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
                         <Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
-                    {/if} -->
+                    {/if}
                 </div>
                 <div class="d-flex flex-column gap-2 mt-2">
                     <Dropdown 

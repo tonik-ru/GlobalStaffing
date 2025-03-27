@@ -113,6 +113,18 @@ export class UI {
 			ignoreRecipient: false,
 			newRecipient: false,
 			warnAutomaticNetworkSelect: false
+		},
+
+		recipient: {
+			modalOpen: false,
+			editMode: false,
+			details: false,
+			banking: false,
+			accounting: false,
+		},
+
+		destinations: {
+			modalOpen: false,
 		}
 	}
 
@@ -240,6 +252,7 @@ export class Payments {
 	}
 	estimate: tEstimateTransactionResult | undefined = undefined;
 	recipient: iAddress = {} as iAddress;
+	recipientDetails: iGetRecipientsResult | undefined = undefined;
 	recipients: iAddress[] = [] as iAddress[];
 	profile :iProfileViewFull | undefined = undefined;
 
@@ -926,12 +939,16 @@ export class Payments {
 		return $payments;
 	};
 
+	/////////////            /////////////
+	///////////// RECIPIENTS /////////////
+	/////////////            /////////////
+
 	recipientSelect = async () => {
 		const $payments = get(PaymentsInterface);
 		const recipient = await recipientGet($payments.recipient.id);
 		if (recipient && recipient?.recipients?.length) {
 			$payments.recipient = recipient.recipients[0];
-
+			$payments.recipientDetails = recipient;
 			if ($payments.transaction.toProfileID) {
 				const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
 				if (!profileExists) {
@@ -941,12 +958,105 @@ export class Payments {
 					$payments.ui.settings.allowEstimate = true;
 				}
 			}
-
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 			return $payments.recipient
 		} else {
 			return null;
 		}
+	}
+	recipientEdit = async (id: number) => {
+		const $payments = get(PaymentsInterface);
+		const recipient = await recipientGet(id);
+		if (recipient && recipient?.recipients?.length) {
+			$payments.recipient = recipient.recipients[0];
+			$payments.recipientDetails = recipient;
+			$payments.ui.settings.recipient.editMode = true;
+
+			if ($payments.recipientDetails.qboExists) {
+				$payments.ui.settings.recipient.accounting = true;
+			}
+			if ($payments.recipient?.profilesFull?.length && $payments.recipient.profilesFull.filter((i: any) => i.type == 5 && i.active).length) {
+				$payments.ui.settings.recipient.details = true;
+			} else {
+				if (
+					$payments.recipient.bankCompanyType == 1 ||
+					$payments.recipient.address1 ||
+					$payments.recipient.emailAddress ||
+					$payments.recipient.bankAccountNum ||
+					$payments.recipient.accountingCategory ||
+					$payments.recipient.accountingVendor
+				) {
+					$payments.ui.settings.recipient.details = true;
+				}
+			}
+			if ($payments.recipient.bankAccountNum) {
+				$payments.ui.settings.recipient.banking = true;
+			}
+			if ($payments.recipient.categoryID) {
+				$payments.ui.settings.recipient.accounting = true;
+			}
+			
+			$payments.ui.settings.recipient.modalOpen = true;
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+	}
+
+	recipientSave = async (generic = false) => {
+		const $payments = get(PaymentsInterface);
+		// if (!_PaymentsInterface.ui.newRecipientDetails) {
+		// 	delete _newRecipientMethod.id;
+		// 	delete _newRecipientMethod.typeID;
+		// 	delete _newRecipientMethod.status;
+		// 	delete _newRecipientMethod.name;
+		// 	delete _newRecipientMethod.company;
+		// 	delete _newRecipientMethod.receipt;
+		// 	mergeRecipientData = true;
+		// }
+		// if (_NewRecipient.status !== eStatus.NewAdded) {
+		// 	delete _newRecipientMethod.id;
+		// 	mergeRecipientData = true;
+		// }
+		if (!generic) {
+			if (!$payments.recipient.company) {
+				$payments.recipient.company = $payments.recipient.name;
+			}
+		} else {
+			$payments.recipient.name = 'Generic';
+			$payments.recipient.company = 'Generic';
+			$payments.recipient.emailAddress = '';
+		}
+
+		const response = await fetch.POSTJSON('recipientSave', $payments.recipient);
+		if (response.ok) {
+			const res = await response.json();
+			if (res.recipient.profilesFull === undefined) {
+				res.recipient.profilesFull = [];
+			}
+			const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
+			$payments.recipients = recipients.recipients;
+			$payments.recipient = res.recipient;
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+			// const dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] };
+			// multiUpdateStore.store = PaymentsInterface;
+			// multiUpdateStore.set = [
+			// 	{ object: 'recipient.id', value: res.recipient.id },
+			// 	{ object: 'recipient.name', value: res.recipient.name },
+			// 	{ object: 'recipient.data', value: dataObj }
+			// ];
+			// await multiUpdateStore.update();
+		}
+		// await this.wizardLoading(false);
+	}
+
+	/////////////              /////////////
+	///////////// DESTINATIONS /////////////
+	/////////////              /////////////
+
+
+	recipientDestinationsView = async (recipientID: number) => {
+		const $payments = get(PaymentsInterface);
+		$payments.ui.settings.destinations.modalOpen = true;
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
 }
 export const PaymentsInterface = writable(new Payments());

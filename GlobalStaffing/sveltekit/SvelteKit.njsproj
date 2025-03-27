@@ -1642,6 +1642,7 @@
     <Content Include="src\lib\components\Payments3\Components\WithdrawConfig.svelte" />
     <Content Include="src\lib\components\Payments3\Estimates.svelte" />
     <Content Include="src\lib\components\Payments3\Pay.svelte" />
+    <Content Include="src\lib\components\Payments3\RecipientDestinations.svelte" />
     <Content Include="src\lib\components\Payments3\RecipientInformation.svelte" />
     <Content Include="src\lib\components\Payments3\Summary.svelte" />
     <Content Include="src\lib\components\Payments3\Transfer.svelte" />
