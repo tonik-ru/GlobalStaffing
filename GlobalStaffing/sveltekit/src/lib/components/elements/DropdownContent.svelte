@@ -284,7 +284,8 @@
 	/* DESKTOP ONLY */
 	@media only screen and (min-width: 992px) {
 		.gs_cm_item:hover {
-			font-weight: 600;
+			/* font-weight: 600; */
+			background: var(--bg-whitesmoke);
 		}
 
 		:global(.bbDropDown.bordered .gs_cm_item:hover) {

@@ -195,6 +195,9 @@
 	.bbTicket.selectable {
 		cursor: pointer;
 	}
+	.bbTicket.notselectable {
+		cursor: default;
+	}
 	.bbTicket.selectable:hover {
 		background: var(--bg-default);
 	}

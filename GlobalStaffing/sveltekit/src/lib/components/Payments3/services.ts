@@ -22,7 +22,7 @@ import { goto } from '$app/navigation';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import { redirect } from '@sveltejs/kit';
 import { page } from '$app/stores';
-import { recipientsGet, recipientGet } from '$lib/components/AddressBook/services';
+import { recipientsGet, recipientGet, recipientRemove } from '$lib/components/AddressBook/services';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
@@ -32,14 +32,12 @@ export enum eWizardType {
 	Pay = 1,
 	Withdraw = 2
 }
-// export enum eWizardStep {
-// 	Source = "/(dashboard)/paymentssinglepage",
-// 	Amount = "/(dashboard)/paymentssinglepage/amount",	
-// 	Destination = "/(dashboard)/paymentssinglepage/destination",
-// 	Recipient = "/(dashboard)/paymentssinglepage/recipient",
-// 	Confirm = "/(dashboard)/paymentssinglepage/confirm",
-// 	Success = "/(dashboard)/paymentssinglepage/success"
-// }
+export enum eDestinationsWizard {
+	None = 0,
+	New = 1,
+	Edit = 2,
+	View = 3
+}
 
 export enum eSpritzUI {
 	None = 0,
@@ -54,6 +52,9 @@ export enum eSpritzUI {
 }
 
 class UI_Data {
+	availableNetworks: tNetworks = [] as tNetworks;
+	_availableNetworksLoading = false;
+
 	allowedRetries = [
 		{ text: 'No Retries', value: 1 },
 		{ text: 1, value: 2 },
@@ -125,6 +126,7 @@ export class UI {
 
 		destinations: {
 			modalOpen: false,
+			mode: eDestinationsWizard.None
 		}
 	}
 
@@ -1013,9 +1015,16 @@ export class Payments {
 		}
 	}
 
-	recipientSave = async (generic = false, edit = false) => {
+	recipientSave = async (generic = false, newDestination = false) => {
 		const $payments = get(PaymentsInterface);
 		const newRecipient = get(NewRecipient);
+
+		if ($payments.ui.settings.recipient.editMode) {
+			newRecipient.status = eStatus.Updated;
+		} else {
+			newRecipient.status = eStatus.NewAdded;
+		}
+
 		if (!generic) {
 			if (!newRecipient.company) {
 				newRecipient.company = newRecipient.name;
@@ -1025,9 +1034,6 @@ export class Payments {
 			newRecipient.company = 'Generic';
 			newRecipient.emailAddress = '';
 		}
-
-		newRecipient.status = eStatus.Updated;
-
 		const response = await fetch.POSTJSON('recipientSave', newRecipient);
 		if (response.ok) {
 			const res = await response.json();
@@ -1039,7 +1045,35 @@ export class Payments {
 			$payments.recipient = res.recipient;
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 			await storeUpdate(NewRecipient, new newRecipientClass() , {replace:true});
+
+			if (newDestination) {
+				await this.recipientDestinationsNew($payments.recipient.id);
+			}
 		}
+	}
+	recipientRemove = async (id: number) => {
+		let $payments = get(PaymentsInterface);
+		const remove = await recipientRemove(id);
+		if (remove) {
+			const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
+			$payments.recipients = recipients.recipients;
+			if ($payments.recipient.id === id) {
+				$payments = await this.recipientSelectClear(false);
+				$payments = await this.recipientDestinationSelectClear(false);
+			}
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+		return $payments;
+	}
+
+	recipientSelectClear = async (updateStore = true) => {
+		const $payments = get(PaymentsInterface);
+		$payments.recipient = {} as iAddress;
+		$payments.recipientDetails = {} as iGetRecipientsResult;
+		if (updateStore) {
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+		return $payments;
 	}
 
 	/////////////              /////////////
@@ -1048,13 +1082,63 @@ export class Payments {
 	recipientDestinationsView = async (recipientID: number) => {
 		const $payments = get(PaymentsInterface);
 		$payments.ui.settings.destinations.modalOpen = true;
+		$payments.ui.settings.destinations.mode = eDestinationsWizard.View;
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
 	recipientDestinationsNew = async (recipientID: number) => {
 		const $payments = get(PaymentsInterface);
 		$payments.ui.settings.destinations.modalOpen = true;
+		$payments.ui.settings.destinations.mode = eDestinationsWizard.New;
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
+	recipientDestinationsEdit = async (recipientID: number) => {
+		const $payments = get(PaymentsInterface);
+		$payments.ui.settings.destinations.modalOpen = true;
+		$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	}
+	recipientDestinationsRemove = async (profileID:number) => {
+
+	}
+	recipientDestinationsArchive = async (profile:iProfileViewFull) => {
+
+	}
+	recipientDestinationSelectClear = async (updateStore = true) => {
+		const $payments = get(PaymentsInterface);
+		$payments.transaction.toProfileID = 0;
+		$payments.profile = {} as iProfileViewFull;
+		$payments.ui.settings.allowEstimate = false;
+		if (updateStore) {
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+		return $payments;
+	}
+
+
+	// MISCELLANEOUS
+	availableNetworks = async (coinCode: string) => {
+		if (!coinCode) return;
+		const _Accounts = new Accounts();
+		const $payments = get(PaymentsInterface);
+		$payments.uiData._availableNetworksLoading = true;
+		await storeUpdate(PaymentsInterface, $payments, {replace: true});
+		const response = await _Accounts.availableNetworks(coinCode, false);
+		if (response) {
+			response.sort((a, b) => {
+				const aIsDefault = a.isDefault ?? false;
+				const bIsDefault = b.isDefault ?? false;
+			
+				if (aIsDefault && !bIsDefault) return -1;
+				if (!aIsDefault && bIsDefault) return 1;
+				return a.title.localeCompare(b.title);
+			});
+			$payments.uiData.availableNetworks = response;
+			
+		}
+		$payments.uiData._availableNetworksLoading = false;
+		await storeUpdate(PaymentsInterface, $payments, {replace: true});
+		return response;
+	};
 }
 export const PaymentsInterface = writable(new Payments());
 

@@ -16,7 +16,9 @@
     export let action= true;
     export let actionText = 'Save';
     export let actionCloseOnSubmit = true;
+    export let actionButtonClass = '';
     export let validateElement = 'sideModalForm';
+    export let footerClass = '';
 
     let contentElement: HTMLElement;
     let scrollbar: any;
@@ -94,8 +96,9 @@
                         <slot />
                     </div>
                     {#if action}
-                        <div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="">
-                            <Button kind="primary" className="w100" validate="{validateElement}" text="{actionText}" on:submit={handleAction} />
+                        <div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15 {footerClass}" style="">
+                            <slot name="actionButton" />
+                            <Button kind="primary" className="w100 {actionButtonClass}" validate="{validateElement}" text="{actionText}" on:submit={handleAction} />
                         </div>
                     {/if}
                 </div>
@@ -114,7 +117,7 @@
         height: 100%;
         backdrop-filter: blur(1px);
         background-color: rgba(0, 0, 0, 0.1);
-        z-index: 10;
+        z-index: 3;
     }
 
     .sideModalContent {

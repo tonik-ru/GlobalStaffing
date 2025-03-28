@@ -178,14 +178,14 @@
 		}
 	};
 
-	const handleValidateOnClick = async () => {
+	const handleValidateOnClick = async (event) => {
 		// if (loadingShowOnClick) {
 		// 	loading = true;
 		// }
 		if (onClick && validateFunction) {
 			valid = await validateFunction(validate);
 			if (valid && typeof onClick == 'function') {
-				await onClickHandler();
+				await onClickHandler(event);
 			}
 		}
 	};
@@ -208,14 +208,14 @@
 		});
 	};
 
-	const onClickHandler = async () => {
+	const onClickHandler = async (event) => {
 		if (onClick) {
 			const rW = ref?.style.width;
 			if (ref) {
 				ref.style.width = ref.offsetWidth + 'px';
 			}
 			loading = true;
-			Promise.resolve(onClick()).then(() => {
+			Promise.resolve(onClick(event)).then(() => {
 				if (ref && ref.style && rW) {
 					ref.style.width = rW;
 				}

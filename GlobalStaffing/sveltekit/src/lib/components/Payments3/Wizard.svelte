@@ -6,7 +6,7 @@
 	import { Transactions } from '../Dashboard/services';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { navigationInterface } from '$components/Header/services';
-	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType } from './services';
+	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType, eDestinationsWizard } from './services';
 	import Storage from '$services/utilities/storage';
 	import { goto } from '$app/navigation';
 	
@@ -75,6 +75,7 @@
 			}
 		}, 100);
 	}
+	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	// $: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
 	
 </script>
@@ -172,26 +173,49 @@
 {/if}
 
 {#if $PaymentsInterface.ui.settings.recipient.modalOpen}
-	<SideModal bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen} title="Recipient Information" on:submit={() => payments.recipientSave()}>
+	<SideModal
+		bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen}
+		title="Recipient Information"
+		footerClass="gap-2 flex-row-reverse"
+		actionButtonClass="{!$PaymentsInterface.ui.settings.recipient.editMode ? "btn-primary wire" : ""}"
+		on:submit={() => payments.recipientSave()}>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
-			<Button kind="default" icon="outline/wallet" iconAlign="right" iconSize={12} text="Destinations" size="sm" className="fs80 t-6" onClick={() => {
-				$PaymentsInterface.ui.settings.recipient.modalOpen = false;
-				payments.recipientDestinationsView($PaymentsInterface.recipient.id);
-			}} />
+			{#if $PaymentsInterface.ui.settings.recipient.editMode}
+				<Button kind="default" icon="outline/wallet" iconAlign="right" iconSize={12} text="Destinations" size="sm" className="fs80 t-6" onClick={() => {
+					$PaymentsInterface.ui.settings.recipient.modalOpen = false;
+					payments.recipientDestinationsView($PaymentsInterface.recipient.id);
+				}} />
+			{/if}
 		</div>
 		<RecipientInformation />
+		<div slot="actionButton" style="{!$PaymentsInterface.ui.settings.recipient.editMode ? "min-width: 50%;" : ""}" class:w50={!$PaymentsInterface.ui.settings.recipient.editMode}>
+			{#if !$PaymentsInterface.ui.settings.recipient.editMode}
+				<Button kind="primary" validate="sideModalWrap"  icon="arrow-right" iconAlign="right" iconSize={10} iconSizeH={10} text="Save & Continue" size="lg" className="w100" onClick={() => payments.recipientSave(false, true)} />
+			{/if}
+		</div>
 	</SideModal>
 {/if}
 
 {#if $PaymentsInterface.ui.settings.destinations.modalOpen}
-	<SideModal bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen} title="Recipient Destinations" action={false} on:submit={() => payments.recipientSave()}>
-		<div slot="titleAdditional" class="d-flex ms-auto me-2">
-			<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
-				$PaymentsInterface.ui.settings.destinations.modalOpen = false;
-				payments.recipientEdit($PaymentsInterface.recipient.id);
-			}} />
-		</div>
-		<RecipientDestinations />
+	<SideModal
+		bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen}
+		title={destinationInformationTitle}
+		action={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.View}
+		footerClass="gap-2"
+		on:submit={() => payments.recipientSave()}
+		>
+			<div slot="titleAdditional" class="d-flex ms-auto me-2">
+				<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
+					$PaymentsInterface.ui.settings.destinations.modalOpen = false;
+					payments.recipientEdit($PaymentsInterface.recipient.id);
+				}} />
+			</div>
+			<RecipientDestinations />
+			<div slot="actionButton">
+				{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+					<Button kind="default" icon="arrow-left" iconAlign="left" iconSize={12} text="Back" size="lg" className="" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
+				{/if}
+			</div>
 	</SideModal>
 {/if}
 

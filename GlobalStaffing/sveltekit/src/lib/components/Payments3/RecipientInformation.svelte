@@ -1,28 +1,27 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { onMount } from 'svelte';
+	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
+	import { accountLocale } from '$lib/services/utilities/stores';
+	import BankInformation from './BankInformation.svelte';
+	import { PaymentsInterface, NewRecipient, Payments } from './services';
+	
+	import ToggleButton from '$elements/ToggleButton.svelte';
+	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import Input from '$elements/Input.svelte';
 	import Label from '$elements/Label.svelte';
 	import Phone from '$elements/Phone.svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Button from '$elements/Button.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
-	import ToggleButton from '$elements/ToggleButton.svelte';
-	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
-	import { accountLocale } from '$lib/services/utilities/stores';
-	import BankInformation from './BankInformation.svelte';
-	import { PaymentsInterface, NewRecipient } from './services';
-	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
+	import Modal from '$components/elements/Modal.svelte';
 
-	export let profileEditStep = false;
-
+	const payments = new Payments();
 	let countries: any, states: any;
 	let recipientTag: boolean = false;
 	let detailsView: 'details' | 'bank' | 'accounting' = 'details';
 
 	onMount(async () => {
-		countries = await getCountries();
-
 		if ($NewRecipient) {
 			if ($NewRecipient.tag === 'spritz') {
 				recipientTag = true;
@@ -30,18 +29,12 @@
 				recipientTag = false;
 			}
 
-			// if (checkForRecipientDetails()) {
-			// 	recipientTag = false;
-			// 	allowTypeChange = false;
-			// } else {
-			// 	allowTypeChange = true;
-			// }
-
 			if (!$NewRecipient.country) {
 				$NewRecipient.country = $accountLocale?.countryCode ?? '';
 			}
 		}
 
+		countries = await getCountries();
 		if ($NewRecipient.country) {
 			await requestStates($NewRecipient.country);
 		}
@@ -69,26 +62,14 @@
 			$PaymentsInterface.ui.settings.recipient.accounting = !$PaymentsInterface.ui.settings.recipient.accounting;
 		}
 
-		// if (checkForRecipientDetails()) {
-		// 	recipientTag = false;
-		// 	allowTypeChange = false;
-		// } else {
-		// 	allowTypeChange = true;
-		// }
 	};
 
-	// const checkForRecipientDetails = () => {
-	// 	let r = false;
-	// 	if ($PaymentsInterface.ui.newRecipientDetails || $PaymentsInterface.ui.newRecipientBank || $PaymentsInterface.ui.newRecipientAccounting) {
-	// 		r = true;
-	// 	}
-	// 	return r;
-	// };
+	$: confirmRemoveRecipient = false;
+
 </script>
 
 {#if $NewRecipient}
 	<div class="d-flex flex-column gap-3">
-
 		<span class="fs85 text-muted bg-lightgrey p-3 b-r">
 			<span class="t-6">Tip:</span>
 			only the recipient's name or tag is required for wallet-to-wallet transfers; additional details required only for bank transfers, withdrawals, and accounting.
@@ -337,5 +318,17 @@
 			iconAlign="right"
 			onClick={() => handleRecipientDetails('details')}
 		/>
+
+		<div>
+			<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => confirmRemoveRecipient = true} />
+		</div>
 	</div>
+{/if}
+
+{#if confirmRemoveRecipient}
+	<Modal bind:open={confirmRemoveRecipient} kind="warning" title="Remove Recipient" on:submit={() => payments.recipientRemove($PaymentsInterface.recipient.id)}>
+		<div>
+			<span>Are you sure you want to remove this recipient?</span>
+		</div>
+	</Modal>
 {/if}

@@ -71,6 +71,15 @@ export const recipientGet = async (id: string | number, configCache = { cache: t
 	return r;
 };
 
+export const recipientRemove = async (id: number) => {
+	const response = await fetch.POSTJSON('recipientSave', { id, status: 4 });
+	let res = undefined;
+	if (response.ok) {
+		res = await response.json();
+	}
+	return res;
+};
+
 class AddressBookMethods {
 	states = {
 		editRecipeint: false,

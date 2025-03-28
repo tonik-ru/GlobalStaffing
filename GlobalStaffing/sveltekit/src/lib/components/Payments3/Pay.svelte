@@ -195,8 +195,16 @@
                                         
                                         <div class="d-flex flex-row gap-2">
                                             <div class="ddRecipientsActions d-flex flex-row b-1 b-r">
-                                                <Button tip="Edit recipient" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" />
-                                                <Button tip="Remove recipient" kind="transparent" icon="trash-o" iconSize={12} size="xxs" />
+                                                <Button tip="Edit recipient" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" onClick={(event) => {
+                                                   event?.preventDefault();
+                                                   event?.stopPropagation();
+                                                    payments.recipientEdit(item.id);
+                                                }} />
+                                                <Button tip="Remove recipient" kind="transparent" icon="trash-o" iconSize={12} size="xxs" onClick={(event) => {
+                                                    event?.preventDefault();
+                                                    event?.stopPropagation();
+                                                    payments.recipientRemove(item.id);
+                                                }} />
                                             </div>
                                             {#if !String(item.lastTransactionDt).startsWith('000')}
                                                 <div class="d-flex flex-column gap-0 fs80 text-end  flex-shrink-0" style="min-width: 0;">
@@ -290,7 +298,7 @@
                             {#if $PaymentsInterface.recipient.id}
                                 <Button tip="Edit recipient" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
                             {/if}
-                            <Button tip="Add new recipient" text="" kind="primary light" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/user-plus" iconSize={14} size="xl" onClick={() => payments.recipientNew()} />
+                            <Button tip="Add new recipient" text="" kind="default" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/user-plus" iconSize={14} size="xl" onClick={() => payments.recipientNew()} />
                         {/if}
                     </div>
                     <div class="d-flex flex-column mt-3">
@@ -326,7 +334,7 @@
                                 {#if $PaymentsInterface?.transaction?.toProfileID}
                                     <Button tip="Edit Destination" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
                                 {/if}
-                                <Button tip="Add new destination" text="" kind="primary light" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)} />
+                                <Button tip="Add new destination" text="" kind="default" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)} />
                             {/if}
                         </div>
                     </div>

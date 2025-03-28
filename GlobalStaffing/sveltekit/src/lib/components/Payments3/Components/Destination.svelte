@@ -9,13 +9,14 @@
 	export let removeProfileFunction: (profile: iProfileViewFull) => void;
 	export let archiveProfileFunction: (profile: iProfileViewFull) => void;
 	export let selectable = false;
-	export let selectedProfileID: number;
+	export let selectedProfileID: number = -1;
+	export let disabled = false;
 
 	$: recipientData = recipient;
 	$: profileData = profile;
 </script>
 
-<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
+<Ticket value={profileData.id} {selectable} disabled={disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
 	{#if !profileData.active}
 		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
 	{/if}

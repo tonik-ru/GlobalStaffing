@@ -6,6 +6,8 @@ type tAvailableNetworks = {
 };
 
 declare global {
+
+
 	type tEstimateTransactionResult = {
 		errors: any[];
 		fromFeesFiat: number;

@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { eDestinationTypes } from '$lib/services/misc/types';
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note, SectionReveal } from '$lib/services/elements';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
-	import { PaymentsInterface, NewProfile, Payments } from '../services';
-	import { onMount } from 'svelte';
+	import { PaymentsInterface, NewProfile, Payments, eDestinationsWizard } from '../services';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
 	let payments = new Payments();
 	let walletAddrPattern: any;
@@ -14,8 +15,8 @@
 		if ($NewProfile.toCoinCode && getNetworks) {
 			await payments.availableNetworks($NewProfile.toCoinCode);
 		}
-		if ($PaymentsInterface.ui?.profileAvailableNetworks?.length && $NewProfile.preferredNetwork) {
-			$PaymentsInterface.ui.profileAvailableNetworks.forEach((element: any) => {
+		if ($PaymentsInterface.uiData.availableNetworks?.length && $NewProfile.preferredNetwork) {
+			$PaymentsInterface.uiData.availableNetworks.forEach((element: any) => {
 				if (element.network === $NewProfile.preferredNetwork) walletAddrPattern = element.regex;
 			});
 		}
@@ -23,16 +24,11 @@
 
 	const getAvailableExchangeProviders = async () => {
 		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
-			console.log($PaymentsInterface.transactionInput.fromCoin.coinCode);
-			await payments.availableExchangeProviders({
-				fromCoinCode: $PaymentsInterface.transactionInput.fromCoin.coinCode,
-				fromNetwork: $PaymentsInterface.transactionInput.fromCoin.network,
-				toCoinCode: $NewProfile.toCoinCode,
-				toNetwork: $NewProfile.preferredNetwork
-			});
-			if (!nameInputUserTyped && !$PaymentsInterface.ui.editProfile) {
-				$NewProfile.name = await payments.defaultDestinationName($NewProfile);
-			}
+			console.log($PaymentsInterface.transaction.fromCoin.coinCode);
+			await payments.availableExchangeProviders();
+			// if (!nameInputUserTyped && !$PaymentsInterface.ui.editProfile) {
+			// 	$NewProfile.name = await payments.defaultDestinationName($NewProfile);
+			// }
 		}
 	};
 
@@ -45,8 +41,9 @@
 
 {#if isMounted}
 		<ToggleButton
+			label="Coin *"
 			coins
-			disabled={$PaymentsInterface.ui.editProfile}
+			disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 			required
 			preselectItem={false}
 			items={$publicTokensConsolidated}
@@ -62,26 +59,31 @@
 				getAvailableExchangeProviders();
 			}}
 		/>
-	{#if $NewProfile.toCoinCode && $PaymentsInterface.ui.profileAvailableNetworks.length}
-			<ToggleButton
-				required
-				disabled={$PaymentsInterface.ui.editProfile}
-				label="Preferred Network *"
-				items={$PaymentsInterface.ui.profileAvailableNetworks}
-				itemsConstructor="text:title,value:network,sub:network"
-				preselectItem
-				maxShowItems={1}
-				itemSelectedKey="isDefault"
-				moreItemsText="Show more networks"
-				lessItemsText="Show less networks"
-				moreItemsTop
-				ticket
-				on:select={() => {
-					getNetworksPattern(false);
-					getAvailableExchangeProviders();
-				}}
-				bind:selectedValue={$NewProfile.preferredNetwork}
-			/>
+	{#if $NewProfile.toCoinCode}
+			{#if $PaymentsInterface.uiData._availableNetworksLoading}
+				<ContentLoader width="40%" height="14" />
+				<ContentLoader width="100%" height="40" />
+			{:else if $PaymentsInterface.uiData.availableNetworks.length}
+				<ToggleButton
+					required
+					disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+					label="Preferred Network *"
+					items={$PaymentsInterface.uiData.availableNetworks}
+					itemsConstructor="text:title,value:network,sub:network"
+					preselectItem
+					maxShowItems={1}
+					itemSelectedKey="isDefault"
+					moreItemsText="Show more networks"
+					lessItemsText="Show less networks"
+					moreItemsTop
+					ticket
+					on:select={() => {
+						getNetworksPattern(false);
+						getAvailableExchangeProviders();
+					}}
+					bind:selectedValue={$NewProfile.preferredNetwork}
+				/>
+			{/if}
 	{/if}
 
 	<div class="d-flex flex-column gap-2 jc-s ai-s">
@@ -89,7 +91,7 @@
 			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
 			{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 				<ToggleSwitch
-					disabled={$PaymentsInterface.ui.editProfile || $NewProfile.toCoinCode === 'XRP'}
+					disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit || $NewProfile.toCoinCode === 'XRP'}
 					label="Dynamic Wallet"
 					size="sm"
 					tip="Enter wallet address at the time of each transfer."
@@ -101,13 +103,12 @@
 			<Input
 				pattern={walletAddrPattern}
 				required={!$NewProfile._dynamicWallet}
-				clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
-				disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
+				clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
+				disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				bind:value={$NewProfile.toAddress}
 			/>
 		</div>
 	</div>
-	
 
 	{#if $NewProfile.toCoinCode === 'XRP'}
 		<div>
@@ -117,7 +118,7 @@
 					tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."
 				/>
 			</span>
-			<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile} bind:value={$NewProfile.destinationTransactionNote} />
+			<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit} bind:value={$NewProfile.destinationTransactionNote} />
 			<Note
 				title="Destination Tag Note"
 				text="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required."
@@ -166,7 +167,7 @@
 	/>
 
 	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-		<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+		<SectionReveal text="Advanced Options" size="lg" className="mt-3">
 			<div class="row g-3">
 				<div class="col-12">
 					<Input label="Description" tip="Optional description information for your own bookkeeping, which will be visible on transaction detail." bind:value={$NewProfile.description} />
@@ -177,7 +178,7 @@
 
 						<Dropdown
 							placeholder="Address Origin"
-							items={$PaymentsInterface.objects.destinationWalletOrigins}
+							items={$PaymentsInterface.uiData.destinationWalletOrigins}
 							itemsConstructor="text:Value,value:ID"
 							bind:selectedValue={$NewProfile.destinationWalletOriginID}
 						/>
