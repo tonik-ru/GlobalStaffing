@@ -17,6 +17,12 @@
     export let actionText = 'Save';
     export let actionCloseOnSubmit = true;
     export let actionButtonClass = '';
+    export let actionSecondary= false;
+    export let actionSecondaryText = 'Close';
+    export let actionSecondaryButtonClass = '';
+    export let actionSecondaryKind = 'default';
+    export let actionSecondaryValidate = true;
+
     export let validateElement = 'sideModalForm';
     export let footerClass = '';
 
@@ -75,6 +81,13 @@
             open = false;
         }
     }
+
+    function handleActionSecondary() {
+        dispatch('submitSecondary');
+        if (actionCloseOnSubmit) {
+            open = false;
+        }
+    }
 </script>
 
 {#if isMounted}
@@ -99,6 +112,9 @@
                         <div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15 {footerClass}" style="">
                             <slot name="actionButton" />
                             <Button kind="primary" className="w100 {actionButtonClass}" validate="{validateElement}" text="{actionText}" on:submit={handleAction} />
+                            {#if actionSecondary}
+                                <Button kind="{actionSecondaryKind}" className="w100 {actionSecondaryButtonClass}" validate="{ actionSecondaryValidate ? validateElement : "" }" text="{actionSecondaryText}" on:submit={handleActionSecondary} />
+                            {/if}
                         </div>
                     {/if}
                 </div>

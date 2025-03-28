@@ -1060,6 +1060,7 @@ export class Payments {
 			if ($payments.recipient.id === id) {
 				$payments = await this.recipientSelectClear(false);
 				$payments = await this.recipientDestinationSelectClear(false);
+				$payments.ui.settings.recipient.modalOpen = false;
 			}
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 		}
@@ -1089,6 +1090,7 @@ export class Payments {
 		const $payments = get(PaymentsInterface);
 		$payments.ui.settings.destinations.modalOpen = true;
 		$payments.ui.settings.destinations.mode = eDestinationsWizard.New;
+		await this.recipientDestinationFormClear();
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
 	recipientDestinationsEdit = async (recipientID: number) => {
@@ -1097,11 +1099,74 @@ export class Payments {
 		$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
-	recipientDestinationsRemove = async (profileID:number) => {
+	recipientDestinationsSave = async () => {
+		const $payments = get(PaymentsInterface);
+		let res: SaveProfileResult | undefined = undefined;
+		const profile = get(NewProfile);
+		const recipientObject: tPaymentMethodsRecipient = {
+			name: $payments.recipient.name,
+			id: $payments.recipient.id,
+			data: $payments.recipientDetails as iGetRecipientsResult & { receipt?: any[] }
+		}
+		const save = await profileSave({ recipient: recipientObject, profile: profile, editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false });
 
+		if (save) {
+			const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
+			$payments.recipients = recipients.recipients;
+			const affectedRecipientID = save.profile?.addressID ?? 0;
+			let matchRecipient = false;
+			if ($payments.recipient.id === affectedRecipientID) {
+				$payments.recipient = recipients.recipients.find((i:any) => i.id == $payments.recipient.id) ?? $payments.recipient;
+				matchRecipient = true;
+			}
+			if ($payments.profile?.id === save.profile.id) {
+				$payments.profile = save.profile;
+				$payments.transaction.toProfileID = save.profile.id;
+			}
+			if (matchRecipient) {
+				$payments.profile = save.profile;
+				$payments.transaction.toProfileID = save.profile.id;
+			}
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+
+		// if (save?.useExistingAccount) {
+		// 	updateStore.store = PaymentsInterface;
+		// 	updateStore.object = 'profile.id';
+		// 	updateStore.value = save.profile.id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+		// 	await updateStore.update();
+		// } else if (save) {
+		// 	multiUpdateStore.store = PaymentsInterface;
+		// 	multiUpdateStore.set = [
+		// 		{ object: 'profile.id', value: save.profile.id },
+		// 		{ object: 'profile.data', value: save.profile },
+		// 		{ object: 'objects.withdrawalApps', value: [] },
+		// 		{ object: 'objects.wireApps', value: save?.wireApps && save.wireApps.length ? save.wireApps : [] }
+		// 	];
+		// 	await multiUpdateStore.update();
+		// }
+		res = save;
+		return res;
+	};
+	recipientDestinationsRemove = async (profile:iProfileViewFull) => {
+		let $payments = get(PaymentsInterface);
+		const remove = await profileRemove(profile);
+		if (remove) {
+			const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
+			$payments.recipients = recipients.recipients;
+			const matchProfile = $payments.recipient.profilesFull.find((i:any) => i.id == profile.id);
+			if (matchProfile) {
+				$payments.recipient = recipients.recipients.find((i:any) => i.id == $payments.recipient.id) ?? $payments.recipient as iAddress;
+				$payments = await this.recipientDestinationSelectClear(false);
+			}
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
 	}
 	recipientDestinationsArchive = async (profile:iProfileViewFull) => {
 
+	}
+	recipientDestinationFormClear = async () => {
+		await storeUpdate(NewProfile, new NewProfileMethod(), {replace:true});
 	}
 	recipientDestinationSelectClear = async (updateStore = true) => {
 		const $payments = get(PaymentsInterface);

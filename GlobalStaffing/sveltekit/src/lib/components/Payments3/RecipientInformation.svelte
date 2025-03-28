@@ -307,6 +307,8 @@
 				</div>
 			</div>
 		{/if}
+
+		
 		<Button
 			kind="default round"
 			text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
@@ -319,16 +321,15 @@
 			onClick={() => handleRecipientDetails('details')}
 		/>
 
-		<div>
-			<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => confirmRemoveRecipient = true} />
-		</div>
+		{#if $PaymentsInterface.ui.settings.recipient.editMode}
+			<div class="db mt-3">
+				<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => confirmRemoveRecipient = true} />
+			</div>
+		{/if}
 	</div>
 {/if}
 
 {#if confirmRemoveRecipient}
-	<Modal bind:open={confirmRemoveRecipient} kind="warning" title="Remove Recipient" on:submit={() => payments.recipientRemove($PaymentsInterface.recipient.id)}>
-		<div>
-			<span>Are you sure you want to remove this recipient?</span>
-		</div>
+	<Modal bind:open={confirmRemoveRecipient} kind="warning" keepOpen={false} title="Remove Recipient" text="Are you sure you want to remove this recipient?" on:submit={() => payments.recipientRemove($PaymentsInterface.recipient.id)}>
 	</Modal>
 {/if}

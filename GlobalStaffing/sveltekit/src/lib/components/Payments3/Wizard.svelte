@@ -176,9 +176,14 @@
 	<SideModal
 		bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen}
 		title="Recipient Information"
-		footerClass="gap-2 flex-row-reverse"
+		footerClass="gap-2 "
 		actionButtonClass="{!$PaymentsInterface.ui.settings.recipient.editMode ? "btn-primary wire" : ""}"
-		on:submit={() => payments.recipientSave()}>
+		actionSecondary={!$PaymentsInterface.ui.settings.recipient.editMode}
+		actionSecondaryText="Save & Continue"
+		actionSecondaryKind="primary"
+		on:submit={() => payments.recipientSave()}
+		on:submitSecondary={() => payments.recipientSave(false, true)}
+		>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			{#if $PaymentsInterface.ui.settings.recipient.editMode}
 				<Button kind="default" icon="outline/wallet" iconAlign="right" iconSize={12} text="Destinations" size="sm" className="fs80 t-6" onClick={() => {
@@ -188,11 +193,11 @@
 			{/if}
 		</div>
 		<RecipientInformation />
-		<div slot="actionButton" style="{!$PaymentsInterface.ui.settings.recipient.editMode ? "min-width: 50%;" : ""}" class:w50={!$PaymentsInterface.ui.settings.recipient.editMode}>
+		<!-- <div slot="actionButton" style="{!$PaymentsInterface.ui.settings.recipient.editMode ? "min-width: 50%;" : ""}" class:w50={!$PaymentsInterface.ui.settings.recipient.editMode}>
 			{#if !$PaymentsInterface.ui.settings.recipient.editMode}
 				<Button kind="primary" validate="sideModalWrap"  icon="arrow-right" iconAlign="right" iconSize={10} iconSizeH={10} text="Save & Continue" size="lg" className="w100" onClick={() => payments.recipientSave(false, true)} />
 			{/if}
-		</div>
+		</div> -->
 	</SideModal>
 {/if}
 
@@ -202,7 +207,7 @@
 		title={destinationInformationTitle}
 		action={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.View}
 		footerClass="gap-2"
-		on:submit={() => payments.recipientSave()}
+		on:submit={() => payments.recipientDestinationsSave()}
 		>
 			<div slot="titleAdditional" class="d-flex ms-auto me-2">
 				<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {

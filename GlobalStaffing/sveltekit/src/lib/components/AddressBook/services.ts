@@ -314,13 +314,11 @@ type tProfileSaveConfig =
 			recipient: tPaymentMethodsRecipient;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile?: boolean;
-			withdrawAppID?: number;
 	  }
 	| {
 			recipient?: tPaymentMethodsRecipient;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile: boolean;
-			withdrawAppID?: number;
 	  };
 
 export const profileSave = async (config: tProfileSaveConfig) => {
@@ -330,47 +328,9 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		config.recipient = {} as tPaymentMethodsRecipient;
 	}
 	const _NewProfile = config.profile;
-	// const _PaymentsInterface = get(PaymentsInterface);
 	let save = true;
-
 	let wireApps: any[] = [];
-
 	_NewProfile.active = true;
-
-	// if (_NewProfile.type == eDestinationTypes.Wire) {
-	// 	// WIRE TRANSFER
-	// 	if (_NewProfile.type == eDestinationTypes.Wire) {
-	// 		let recipientData = config.recipient.data.recipients[0];
-	// 		if (!recipientData.bankFirstName) {
-	// 			const _NewRecipient = get(NewRecipient);
-	// 			recipientData = _NewRecipient;
-	// 		}
-
-	// 		if (_NewProfile.name === '') {
-	// 			if (recipientData.company) {
-	// 				_NewProfile.name = recipientData.company;
-	// 			} else {
-	// 				_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
-	// 			}
-	// 		}
-	// 		_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
-	// 		_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
-	// 		if (!_NewProfile.withdrawAppID) {
-	// 			const genericWire = await createWyreUser();
-	// 			if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
-	// 				save = false;
-	// 			} else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
-	// 				_NewProfile.withdrawAppID = genericWire[0].id;
-	// 				wireApps = genericWire;
-	// 			}
-	// 		}
-	// 	} else {
-	// 		// BANK WITHDRAWAL
-	// 		if (!config.withdrawAppID) save = false;
-	// 		_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
-	// 		_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0;
-	// 	}
-	// } else {
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
@@ -410,10 +370,9 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		}
 		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 	}
-	// }
 
 	if (config.editProfile) {
-		_NewProfile.status = 3; // update profile
+		_NewProfile.status = 3;
 	}
 
 	if (!_NewProfile.segment) {
@@ -422,29 +381,12 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	}
 
 	if (save) {
-		const storeType = _NewProfile.type;
-		// if (_NewProfile.type == eDestinationTypes.Withdraw) {
-		// 	_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
-		// }
-		
+		const storeType = _NewProfile.type;		
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
 			res = await response.json();
 			if (!res) return undefined;
 			if (wireApps.length) res.wireApps = wireApps;
-
-			// multiUpdateStore.store = PaymentsInterface;
-			// multiUpdateStore.set = [
-			// 	{ object: 'profile.id', value: res.profile.id },
-			// 	{ object: 'profile.data', value: res.profile },
-			// 	{ object: 'objects.withdrawalApps', value: withdrawalApps },
-			// 	{ object: 'objects.wireApps', value: wireApps }
-			// ];
-			// multiUpdateStore.update();
-		} else {
-			// if (storeType == eDestinationTypes.Withdraw) {
-			// 	_NewProfile.type = eDestinationTypes.Withdraw;
-			// }
 		}
 	}
 	return res;

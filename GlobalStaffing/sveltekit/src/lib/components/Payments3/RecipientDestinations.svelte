@@ -44,7 +44,7 @@ onMount(() => {
                             bind:profile
                             disabled={profile.active ? false : true}
                             editProfileFunction={() => payments.recipientDestinationsEdit(profile.id)}
-                            removeProfileFunction={() => payments.recipientDestinationsRemove(profile.id)}
+                            removeProfileFunction={() => payments.recipientDestinationsRemove(profile)}
                             archiveProfileFunction={() => payments.recipientDestinationsArchive(profile)}
                         />
                     {/each}
