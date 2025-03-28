@@ -298,7 +298,7 @@
                             {#if $PaymentsInterface.recipient.id}
                                 <Button tip="Edit recipient" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
                             {/if}
-                            <Button tip="Add new recipient" text="" kind="default" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/user-plus" iconSize={14} size="xl" onClick={() => payments.recipientNew()} />
+                            <Button tip="Add new recipient" text="" kind="{$PaymentsInterface.recipients?.length ? "default" : "primary light"}" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/user-plus" iconSize={14} size="xl" onClick={() => payments.recipientNew()} />
                         {/if}
                     </div>
                     <div class="d-flex flex-column mt-3">
