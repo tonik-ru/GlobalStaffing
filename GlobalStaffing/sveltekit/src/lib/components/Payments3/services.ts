@@ -1120,12 +1120,10 @@ export class Payments {
 				matchRecipient = true;
 			}
 			if ($payments.profile?.id === save.profile.id) {
-				$payments.profile = save.profile;
-				$payments.transaction.toProfileID = save.profile.id;
+				await this.recipientDestinationSelect(save.profile);
 			}
 			if (matchRecipient) {
-				$payments.profile = save.profile;
-				$payments.transaction.toProfileID = save.profile.id;
+				await this.recipientDestinationSelect(save.profile);
 			}
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 		}
@@ -1167,6 +1165,13 @@ export class Payments {
 	}
 	recipientDestinationFormClear = async () => {
 		await storeUpdate(NewProfile, new NewProfileMethod(), {replace:true});
+	}
+	recipientDestinationSelect = async (profile:iProfileViewFull) => {
+		const $payments = get(PaymentsInterface);
+		$payments.profile = profile;
+		$payments.transaction.toProfileID = profile.id;
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		await this.payInit();
 	}
 	recipientDestinationSelectClear = async (updateStore = true) => {
 		const $payments = get(PaymentsInterface);
