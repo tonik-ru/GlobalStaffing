@@ -13,13 +13,14 @@
 		height: string | number = '150',
 		width: string | number = '100%',
 		speed = 2,
-		uniqueKey = randomN;
+		uniqueKey = randomN,
+		className = '';
 
 	$: idClip = uniqueKey ? `${uniqueKey}-idClip` : uid();
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();
 </script>
 
-<svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw">
+<svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw {className}">
 	<!-- yangqs -->
 	<!-- ria-labelledby="loading-aria" -->
 	<title id="loading-aria">Loading...</title>

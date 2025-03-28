@@ -3,9 +3,10 @@
 	import _ from '$lib/services/utilities/languages';
 	import { onMount } from 'svelte';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { device } from '$lib/services/utilities/general';
+	import { device, hover, hoverClass } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Validate } from '$lib/services/utilities/validate';
+    import { getUserStorage, setUserStorage } from '$services/utilities/storage';
 	
 	import { NewRecipient, NewProfile, eSpritzUI } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -20,6 +21,8 @@
     import SvgIcon from '$elements/SvgIcon.svelte';
     import RegexMatch from '$elements/RegexMatch.svelte';
 	import WalletConfig from './Components/WalletConfig.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import ToggleButton from '$components/elements/ToggleButton.svelte';
     
     
 	// import RecipientInformation from './RecipientInformation.svelte';
@@ -33,9 +36,10 @@
 	let isMounted = false;
 	let acMobileModalOpen = false;
 
-	// $: sourceAccounts = handleSourceAccounts();
-	$: recentPayees = [] as iAddress[];
-	$: showRecentPayees = false;
+    $: recipientsSortType = getUserStorage('recipientsSortType') ?? 0;
+    $: recipientsSorted = $PaymentsInterface?.recipients?.filter((i) => !i._hidden).sort((a, b) => recipientsSortType == 1 ? (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1) : (a.name < b.name ? -1 : 1)) ?? [];
+
+
 
 	onMount(async () => {
 		// handleSourceAccounts();
@@ -46,22 +50,7 @@
 	// 	return $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
 	// };
 
-	$: {
-		recentPayees = $PaymentsInterface.recipients?.filter((i) => !i.lastTransactionDt.startsWith('000') && i.name !== 'Generic') ?? [];
-
-		recentPayees = recentPayees.filter((i) => {
-			i.profilesFull = i.profilesFull.filter((j) => !j.lastTransaction.startsWith('000'));
-			if (i.profilesFull.length) {
-				return i;
-			}
-		});
-		recentPayees = recentPayees.sort((a, b) => (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1));
-		recentPayees = recentPayees.slice(0, 5);
-		recentPayees.forEach((i) => {
-			i.profilesFull = i.profilesFull.sort((a, b) => (a.lastTransaction < b.lastTransaction ? 1 : -1));
-		});
-	}
-
+	
 	const handleRecentPayeeSelect = async (recipient) => {
 		// debugger;
 		// $PaymentsInterface.recipient.id = recipient.id;
@@ -173,97 +162,179 @@
             {/if} -->
 
             {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                <div class="d-flex flex-row gap-1">
-                    <Input
-                        id="wizardRecipient"
-                        className="flex-1"
-                        size="xl"
-                        required="silent"
-                        max="1"
-                        placeholder="Existing or new recipient's name..."
-                        disabled={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                        bind:value={$PaymentsInterface.recipient.name}
-                        bind:acItemNoMatch={$PaymentsInterface.ui.settings.paymentWizard.newRecipient}
-                        bind:acSelect={$PaymentsInterface.recipient.id}
-                        bind:acMobileModalOpen
-                        icon={$PaymentsInterface.ui.settings.paymentWizard.newRecipient ? 'outline/user-plus' : 'outline/users'}
-                        iconSize={16}
-                        on:select={() => {
-                            payments.recipientSelect();
-                        }}
-                        autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
-                        acItem2OptionIcon="trash-o"
-                        acItem2OptionText="Remove"
-                        on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
-                        acItem1OptionIcon="pencil-square-o"
-                        acItem1OptionText="Edit"
-                        on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
-                        acConstructor="text:name,value:id,value2:_addresses,tag:tag"
-                        acItemsLabel="Recipients in your address book"
-                        acItemDetailsShow="toggle"
-                        acItemDetailsArrayKey="profilesFull"
-                        acItemDetailsKey="toAddress"
-                        acItemDetailsFilter={[{ active: true }]}
-                        acItemDetailsMaxLength={4}
-                        acItemDetailsMaxLengthReverse
-                        acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
-                        acItemDetailsCoinCodeKey="toCoinCode"
-                        actItemDetailsArrayMaxLength={7}
-                    >
-                        <svelte:fragment slot="acTop">
-                            {#if $PaymentsInterface.recipient.name}
-                                <RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-                                    <div
-                                        class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
-                                        role="button"
-                                        tabindex="0"
-                                        on:click={() => {
-                                            payments.paySomeoneNew();
-                                            acMobileModalOpen = false;
-                                        }}
-                                    >
-                                        <SvgIcon icon="user-add" size={20} />
-                                        <span class="fs110">
-                                            Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
-                                        </span>
-                                    </div>
-                                </RegexMatch>
-                            {/if}
-                        </svelte:fragment>
-                    </Input>
-                    {#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
-                        <Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
-                    {/if}
-                </div>
-                <div class="d-flex flex-column gap-2 mt-2">
-                    <Dropdown 
-                        label="Available destinations *"
-                        size="xl"
-                        search
-                        required
-                        placeholder="Select recipient's destination"
-                        addonFlexDirection="column"
-                        items={$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active) ?? []}
-                        itemAddonSubText="toAddress"
-                        itemAddonSubTextClass="text-truncate"
-                        itemSvgCoinCodeKey="toCoinCode"
-                        itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
-                        bind:selectedValue={$PaymentsInterface.transaction.toProfileID}
-                        on:select={() => $PaymentsInterface.payInit()}
-                    >
-                    
-                    <svelte:fragment slot="dropdownItem" let:item>
-                        <div class="d-flex flex-row gap-2 ai-c py-1">
-                            <SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
-                            <div class="d-flex flex-column gap-1">
-                                <span class="lh-1">{item?.name || 'Unknown'}</span>
-                                <span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
-                            </div>
-                        </div>
-                    </svelte:fragment>
-                </Dropdown>
-                </div>
+                <!-- {#if $PaymentsInterface?.recipients?.length} -->
+                    <div class="d-flex flex-row gap-0">
+                        <Dropdown
+                            items={recipientsSorted}
+                            placeholder="Select recipient"
+                            itemsConstructor="text:name,value:id,value2:_addresses,tag:tag"
+                            elementClass="{$PaymentsInterface?.recipient?.id ? "btr0 bbr0" : ""}"
+                            size="xl"
+                            required
+                            search
+                            dropdownMinWidth={650}
+                            bind:selectedValue={$PaymentsInterface.recipient.id}
+                            on:select={() => {
+                                payments.recipientSelect();
+                            }}
+                        >
+                            <svelte:fragment slot="dropdownItem" let:item>
+                                {#if item}
+                                    <div class="ddCustomRecipients d-flex flex-row gap-1 ai-c jc-between w100 overflow-hidden" use:hoverClass>
+                                        <div class="d-flex flex-column gap-1 ai-s overflow-hidden text-truncate">
+                                            {item.name}
+                                            <div class="fs80 d-flex flex-row gap-1 ai-c jc-s">
+                                                {#each item.profilesFull.filter((i) => i.active && i.toCoinCode && i.toAddress ) as profile}
+                                                    <span class="d-flex flex-row gap-1 ai-c jc-s lh-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress.slice(-4)}</span>
+                                                {/each}
+                                            </div>
+                                            <div class="d-none">
+                                                {JSON.stringify(item.profilesFull)}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="d-flex flex-row gap-2">
+                                            <div class="ddRecipientsActions d-flex flex-row b-1 b-r">
+                                                <Button tip="Edit recipient" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" />
+                                                <Button tip="Remove recipient" kind="transparent" icon="trash-o" iconSize={12} size="xxs" />
+                                            </div>
+                                            {#if !String(item.lastTransactionDt).startsWith('000')}
+                                                <div class="d-flex flex-column gap-0 fs80 text-end  flex-shrink-0" style="min-width: 0;">
+                                                    <span class="fs75 text-muted lh-sm">Last Used</span>
+                                                    <span class="fs80 lh-sm">{Dates.TimeAgo(item.lastTransactionDt)}</span>
+                                                </div>
+                                            {/if}
+                                            
+                                        </div>
 
+                                    </div>
+                                    
+                                {/if}
+                            </svelte:fragment>
+                            <svelte:fragment slot="searchRightSlot">
+                                <div class="d-flex flex-column gap-1 ai-c" style="width: 95px; min-width: 95px;">
+                                    <span class="fs75 lh-1 text-muted t-5">
+                                        Sort By
+                                    </span>
+                                <ToggleButton
+                                    nav={true}
+                                    className="w100 zoom-09"
+                                    buttonClass="fs80"
+                                    size="xs"
+                                    items={[{text: 'A-Z', value: 0}, {text: 'Used', value:1 }]}
+                                    bind:selectedValue={recipientsSortType}
+                                    on:select={(e) => {
+                                        setUserStorage('recipientsSortType',recipientsSortType);
+                                    }}
+                                    />
+                                </div>
+                            </svelte:fragment>
+                        </Dropdown>
+                        <!-- <Input
+                            id="wizardRecipient"
+                            className="flex-1"
+                            componentClass="fs100 t-5 {$PaymentsInterface.recipient?.name && $PaymentsInterface.recipient?.id ? "btr0 bbr0" : ""}"
+                            size="xl"
+                            required="silent"
+                            max="1"
+                            placeholder="Existing or new recipient's name..."
+                            disabled={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                            bind:value={$PaymentsInterface.recipient.name}
+                            bind:acItemNoMatch={$PaymentsInterface.ui.settings.paymentWizard.newRecipient}
+                            bind:acSelect={$PaymentsInterface.recipient.id}
+                            bind:acMobileModalOpen
+                            on:select={() => {
+                                payments.recipientSelect();
+                            }}
+                            autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
+                            acItem2OptionIcon="trash-o"
+                            acItem2OptionText="Remove"
+                            on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
+                            acItem1OptionIcon="pencil-square-o"
+                            acItem1OptionText="Edit"
+                            on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
+                            acConstructor="text:name,value:id,value2:_addresses,tag:tag"
+                            acItemsLabel="Recipients in your address book"
+                            acItemDetailsShow="toggle"
+                            acItemDetailsArrayKey="profilesFull"
+                            acItemDetailsKey="toAddress"
+                            acItemDetailsFilter={[{ active: true }]}
+                            acItemDetailsMaxLength={4}
+                            acItemDetailsMaxLengthReverse
+                            acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
+                            acItemDetailsCoinCodeKey="toCoinCode"
+                            actItemDetailsArrayMaxLength={7}
+                        > 
+                            <svelte:fragment slot="acTop">
+                                {#if $PaymentsInterface.recipient.name}
+                                    <RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
+                                        <div
+                                            class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
+                                            role="button"
+                                            tabindex="0"
+                                            on:click={() => {
+                                                payments.paySomeoneNew();
+                                                acMobileModalOpen = false;
+                                            }}
+                                        >
+                                            <SvgIcon icon="user-add" size={20} />
+                                            <span class="fs110">
+                                                Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
+                                            </span>
+                                        </div>
+                                    </RegexMatch>
+                                {/if}
+                            </svelte:fragment>
+                        </Input> -->
+                        {#if $permissions.recipients}
+                            {#if $PaymentsInterface.recipient.id}
+                                <Button tip="Edit recipient" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
+                            {/if}
+                            <Button tip="Add new recipient" text="" kind="primary light" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/user-plus" iconSize={14} size="xl" onClick={() => payments.recipientNew()} />
+                        {/if}
+                    </div>
+                    <div class="d-flex flex-column mt-3">
+                        <Label text="Available destinations *" className="m0 p0" />
+                        <div class="d-flex flex-row gap-0 mt-2">
+                            <Dropdown 
+                                size="xl"
+                                search
+                                required
+                                elementClass="{$PaymentsInterface.transaction.toProfileID ? "btr0 bbr0" : ""}"
+                                placeholder="Select recipient's destination"
+                                addonFlexDirection="column"
+                                items={$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active) ?? []}
+                                itemAddonSubText="toAddress"
+                                itemAddonSubTextClass="text-truncate"
+                                itemSvgCoinCodeKey="toCoinCode"
+                                itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
+                                dropdownMinWidth={650}
+                                bind:selectedValue={$PaymentsInterface.transaction.toProfileID}
+                                on:select={() => $PaymentsInterface.payInit()}
+                            >
+                                <svelte:fragment slot="dropdownItem" let:item>
+                                    <div class="d-flex flex-row gap-2 ai-c py-1">
+                                        <SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
+                                        <div class="d-flex flex-column gap-1">
+                                            <span class="lh-1">{item?.name || 'Unknown'}</span>
+                                            <span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
+                                        </div>
+                                    </div>
+                                </svelte:fragment>
+                            </Dropdown>
+                            {#if $permissions.recipients && $PaymentsInterface.recipient?.id}
+                                {#if $PaymentsInterface?.transaction?.toProfileID}
+                                    <Button tip="Edit Destination" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
+                                {/if}
+                                <Button tip="Add new destination" text="" kind="primary light" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)} />
+                            {/if}
+                        </div>
+                    </div>
+                <!-- {:else}
+                    <ContentLoader width="100%" height="55" />
+                    <ContentLoader width="50%" height="18" className="mt-3" />
+                    <ContentLoader width="100%" height="55" /> -->
+                <!-- {/if} -->
             {:else}
                 <div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
                     <WalletConfig />
@@ -351,13 +422,19 @@
 		top: 0px;
 		right: 0;
 	}
-
+    
 	/* ==========================================================================
-   DESKTOP ONLY
-   ========================================================================== */
+    DESKTOP ONLY
+    ========================================================================== */
 	@media (min-width: 992px) {
-		.recentPayee:hover > div {
-			opacity: 1 !important;
+        .recentPayee:hover > div {
+            opacity: 1 !important;
 		}
+        :global(.ddRecipientsActions) {
+            opacity: 0 !important;
+        }
+        :global(.ddCustomRecipients:hover .ddRecipientsActions) {
+            opacity: 1 !important;
+        }
 	}
 </style>

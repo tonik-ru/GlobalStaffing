@@ -481,7 +481,7 @@
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
 	const highlightOnFocus = () => {
-		if ((selectAll && value !== '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0') {
+		if (selectAll && ( ( value !== '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0' )) {
 			ref.select();
 		}
 	};
@@ -1061,14 +1061,14 @@
 			<span
 				class:disabled
 				class="bbInput_ac_reset d-flex ai-c jc-c h100-b p-a c-p h-default b-r"
-				style="right:1px; top:1px; width:60px"
+				style="right:1px; top:1px; width:50px"
 				role="button"
 				tabindex="0"
 				on:keyup={handleSpanKeyUp}
 				on:click|preventDefault|stopPropagation={resetToACItems}
 				in:fade={{ duration: 100 }}
 			>
-				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
+				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={14} />
 			</span>
 		{/if}
 		<input

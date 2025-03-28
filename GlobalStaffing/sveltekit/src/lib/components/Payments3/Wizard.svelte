@@ -184,7 +184,7 @@
 {/if}
 
 {#if $PaymentsInterface.ui.settings.destinations.modalOpen}
-	<SideModal bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen} title="Recipient Destinations" on:submit={() => payments.recipientSave()}>
+	<SideModal bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen} title="Recipient Destinations" action={false} on:submit={() => payments.recipientSave()}>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
 				$PaymentsInterface.ui.settings.destinations.modalOpen = false;

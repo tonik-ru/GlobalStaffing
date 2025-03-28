@@ -251,10 +251,12 @@ export class Payments {
 		toList: [] as AddressBook.account[]
 	}
 	estimate: tEstimateTransactionResult | undefined = undefined;
+	recipients: iAddress[] = [] as iAddress[];
 	recipient: iAddress = {} as iAddress;
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
-	recipients: iAddress[] = [] as iAddress[];
 	profile :iProfileViewFull | undefined = undefined;
+	profileNew: iProfileViewFull | undefined = undefined;
+
 
 	// navigate = async (next = true) => {
 	// 	const $payments = get(PaymentsInterface);
@@ -964,6 +966,15 @@ export class Payments {
 			return null;
 		}
 	}
+	recipientNew = async () => {
+		const $payments = get(PaymentsInterface);
+		const newRecipient = await recipientGet(-1);
+		const settingsRecipientNew = new Payments().ui.settings.recipient;
+		$payments.ui.settings.recipient = settingsRecipientNew;
+		$payments.ui.settings.recipient.modalOpen = true;
+		await storeUpdate(NewRecipient, new newRecipientClass() , {replace:true});
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	}
 	recipientEdit = async (id: number) => {
 		const $payments = get(PaymentsInterface);
 		const recipient = await recipientGet(id);
@@ -997,36 +1008,27 @@ export class Payments {
 			}
 			
 			$payments.ui.settings.recipient.modalOpen = true;
+			await storeUpdate(NewRecipient, $payments.recipient, {replace:true});
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 		}
 	}
 
-	recipientSave = async (generic = false) => {
+	recipientSave = async (generic = false, edit = false) => {
 		const $payments = get(PaymentsInterface);
-		// if (!_PaymentsInterface.ui.newRecipientDetails) {
-		// 	delete _newRecipientMethod.id;
-		// 	delete _newRecipientMethod.typeID;
-		// 	delete _newRecipientMethod.status;
-		// 	delete _newRecipientMethod.name;
-		// 	delete _newRecipientMethod.company;
-		// 	delete _newRecipientMethod.receipt;
-		// 	mergeRecipientData = true;
-		// }
-		// if (_NewRecipient.status !== eStatus.NewAdded) {
-		// 	delete _newRecipientMethod.id;
-		// 	mergeRecipientData = true;
-		// }
+		const newRecipient = get(NewRecipient);
 		if (!generic) {
-			if (!$payments.recipient.company) {
-				$payments.recipient.company = $payments.recipient.name;
+			if (!newRecipient.company) {
+				newRecipient.company = newRecipient.name;
 			}
 		} else {
-			$payments.recipient.name = 'Generic';
-			$payments.recipient.company = 'Generic';
-			$payments.recipient.emailAddress = '';
+			newRecipient.name = 'Generic';
+			newRecipient.company = 'Generic';
+			newRecipient.emailAddress = '';
 		}
 
-		const response = await fetch.POSTJSON('recipientSave', $payments.recipient);
+		newRecipient.status = eStatus.Updated;
+
+		const response = await fetch.POSTJSON('recipientSave', newRecipient);
 		if (response.ok) {
 			const res = await response.json();
 			if (res.recipient.profilesFull === undefined) {
@@ -1036,24 +1038,19 @@ export class Payments {
 			$payments.recipients = recipients.recipients;
 			$payments.recipient = res.recipient;
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
-			// const dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] };
-			// multiUpdateStore.store = PaymentsInterface;
-			// multiUpdateStore.set = [
-			// 	{ object: 'recipient.id', value: res.recipient.id },
-			// 	{ object: 'recipient.name', value: res.recipient.name },
-			// 	{ object: 'recipient.data', value: dataObj }
-			// ];
-			// await multiUpdateStore.update();
+			await storeUpdate(NewRecipient, new newRecipientClass() , {replace:true});
 		}
-		// await this.wizardLoading(false);
 	}
 
 	/////////////              /////////////
 	///////////// DESTINATIONS /////////////
 	/////////////              /////////////
-
-
 	recipientDestinationsView = async (recipientID: number) => {
+		const $payments = get(PaymentsInterface);
+		$payments.ui.settings.destinations.modalOpen = true;
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	}
+	recipientDestinationsNew = async (recipientID: number) => {
 		const $payments = get(PaymentsInterface);
 		$payments.ui.settings.destinations.modalOpen = true;
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});

@@ -42,6 +42,7 @@
 
 	interface $$Slots {
 		'dropdownItem': { item?: T }
+		'searchRightSlot': any
 	}
 
 	const dispatch = createEventDispatcher();
@@ -199,7 +200,7 @@
 		}
 	};
 
-	const setSelectedValue = (value: string | number | undefined) => {
+	const setSelectedValue = (value: string | number | null | undefined) => {
 		selectedValue = value;
 
 		// if (group) {
@@ -377,7 +378,7 @@
 			itemValue2Key = 'address';
 			// console.log('dd-accountsparse');
 		}
-		
+		debugger
 		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}
@@ -389,8 +390,10 @@
 				setSelectedValue(undefined);
 			} else if (findItem && findItem[itemTextKey] !== selectedItem[itemTextKey]) {
 				// If ITEMS changed, check if selectedValue is still in the list
-				setSelectedItem(findItem);
-				setSelectedValue(undefined);
+				if (findItem[itemValueKey] === selectedValue) {
+					setSelectedItem(findItem);
+					setSelectedValue(selectedValue);
+				}
 			}
 
 			return;
@@ -1190,8 +1193,9 @@
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
 					{#if search && items.length > 5}
-						<div class="p-3">
-							<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
+						<div class="d-flex flex-row gap-2 ai-c p-3 w100">
+							<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="w100" />
+							<slot name="searchRightSlot" />
 						</div>
 					{/if}
 					<div class="gs_cmw_i w100 h100 c-p py-2" class:p0={accounts.length > 0 || search} use:createScrollBar>
@@ -1233,7 +1237,7 @@
 							on:itemF1Click={(e) => handleItemFunctionClick(e, 1, e.detail)}
 							on:itemF2Click={(e) => handleItemFunctionClick(e, 2, e.detail)}
 							{...$$restProps}>
-								<div slot="dropdownItem" let:item let:i>
+								<div slot="dropdownItem" let:item let:i >
 									{#if item}
 										<slot name="dropdownItem" item={item} />
 									{/if}
@@ -1327,6 +1331,10 @@
 		border-color: var(--border-color-active);
 	}
 
+	:global(.gs_cm_item.active)	 {
+		background-color: var(--bg-whitesmoke) !important;
+	}
+
 	:global(.bbDropDown.xl > span) {
 		height: var(--control-size-xl) !important;
 	}
@@ -1372,7 +1380,7 @@
 	.gs_cmw.search {
 		padding-top: 0px;
 	}
-	.gs_cm_item.active {
+	:global(.gs_cm_item.active) {
 		color: var(--bba-primary) !important;
 		font-weight: 600 !important;
 	}
@@ -1386,6 +1394,10 @@
 		width: 24px;
 		height: 16px;
 		min-width: 24px;
+	}
+
+	div[slot="dropdownItem"] {
+		width: 100%;
 	}
 
 	/* ==========================================================================

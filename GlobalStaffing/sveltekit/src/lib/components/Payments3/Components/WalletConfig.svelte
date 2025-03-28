@@ -14,7 +14,7 @@
 		if ($NewProfile.toCoinCode && getNetworks) {
 			await payments.availableNetworks($NewProfile.toCoinCode);
 		}
-		if ($PaymentsInterface.ui.profileAvailableNetworks.length && $NewProfile.preferredNetwork) {
+		if ($PaymentsInterface.ui?.profileAvailableNetworks?.length && $NewProfile.preferredNetwork) {
 			$PaymentsInterface.ui.profileAvailableNetworks.forEach((element: any) => {
 				if (element.network === $NewProfile.preferredNetwork) walletAddrPattern = element.regex;
 			});

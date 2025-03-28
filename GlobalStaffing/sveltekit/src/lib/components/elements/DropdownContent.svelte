@@ -169,7 +169,7 @@
 				tabindex="0"
 			>
 				<div class="d-flex jc-s gap-1 w100 overflow-hidden">
-					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100 flex-1 flex-grow-1 text-truncate">
+					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100 flex-1 flex-grow-1 text-truncate w100">
 						{#if slots?.dropdownItem}
 							<slot name="dropdownItem" item={item} {i} />
 						{:else}
@@ -273,6 +273,7 @@
 	:global(.gs_cm_item) {
 		width: 100%;
 		text-align: left;
+		font-weight: 400 !important;
 	}
 
 	.BBdd_addon span {

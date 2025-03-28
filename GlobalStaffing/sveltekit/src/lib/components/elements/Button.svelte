@@ -19,7 +19,7 @@
 		successMessage: string = '',
 		icon: string = '',
 		iconAlign: 'left' | 'right' | 'center' = 'left',
-		iconSize: string | number = 16,
+		iconSize: string | number = 14,
 		iconSizeH: number | undefined = undefined,
 		iconOnly: boolean | undefined = undefined,
 		iconClass: string = '',

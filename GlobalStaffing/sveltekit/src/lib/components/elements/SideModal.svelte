@@ -23,6 +23,12 @@
     let isMounted = false;
     const dispatch = createEventDispatcher();
 
+    function handleEscapeKey(event: KeyboardEvent) {
+        if (event.key === 'Escape' && open) {
+            open = false;
+        }
+    }
+
 	onMount(() => {
 		if (contentElement) {
 			scrollbar = Scrollbar.init(contentElement, {
@@ -33,12 +39,16 @@
             openNumber += 1;
         }, 200);
         isMounted = true;
+        
+        document.addEventListener('keydown', handleEscapeKey);
 	});
     onDestroy(() => {
         isMounted = false;
         setTimeout(() => {
             openNumber -= 1;
         }, 200);
+        
+        document.removeEventListener('keydown', handleEscapeKey);
     });
 	$: if (open && contentElement && !scrollbar) {
 		scrollbar = Scrollbar.init(contentElement, {
@@ -73,7 +83,7 @@
                 <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
                     <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
                         <div class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
-                            {title} {openNumber}
+                            {title}
                             <slot name="titleAdditional" />
                         </div>
                         <div class="sideModalClose">

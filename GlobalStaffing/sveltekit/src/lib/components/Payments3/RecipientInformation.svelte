@@ -11,7 +11,7 @@
 	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
-	import { PaymentsInterface } from './services';
+	import { PaymentsInterface, NewRecipient } from './services';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 
 	export let profileEditStep = false;
@@ -23,8 +23,8 @@
 	onMount(async () => {
 		countries = await getCountries();
 
-		if ($PaymentsInterface.recipient) {
-			if ($PaymentsInterface.recipient.tag === 'spritz') {
+		if ($NewRecipient) {
+			if ($NewRecipient.tag === 'spritz') {
 				recipientTag = true;
 			} else {
 				recipientTag = false;
@@ -37,13 +37,13 @@
 			// 	allowTypeChange = true;
 			// }
 
-			if (!$PaymentsInterface.recipient.country) {
-				$PaymentsInterface.recipient.country = $accountLocale?.countryCode ?? '';
+			if (!$NewRecipient.country) {
+				$NewRecipient.country = $accountLocale?.countryCode ?? '';
 			}
 		}
 
-		if ($PaymentsInterface.recipient.country) {
-			await requestStates($PaymentsInterface.recipient.country);
+		if ($NewRecipient.country) {
+			await requestStates($NewRecipient.country);
 		}
 	});
 
@@ -53,9 +53,9 @@
 
 	const handleRecipientTag = async () => {
 		if (recipientTag) {
-			$PaymentsInterface.recipient.tag = 'spritz';
+			$NewRecipient.tag = 'spritz';
 		} else {
-			$PaymentsInterface.recipient.tag = '';
+			$NewRecipient.tag = '';
 		}
 	};
 
@@ -86,7 +86,7 @@
 	// };
 </script>
 
-{#if $PaymentsInterface.recipient}
+{#if $NewRecipient}
 	<div class="d-flex flex-column gap-3">
 
 		<span class="fs85 text-muted bg-lightgrey p-3 b-r">
@@ -97,7 +97,7 @@
 		<Input
 			label="Recipient's Name *"
 			required
-			bind:value={$PaymentsInterface.recipient.name}
+			bind:value={$NewRecipient.name}
 		/>
 
 		<div class="col-12">
@@ -111,219 +111,231 @@
 		</div>
 
 
-		<div class="d-flex flex-column gap-2">
-
-			<ToggleButton nav={true} size="sm" label="Recipient Details" bind:selectedValue={detailsView} items={[{text: 'Details', value: 'details'}, {text: 'Accounting', value: 'accounting', disabled: !$PaymentsInterface.ui.settings.recipient.accounting}, {text: 'Bank', value: 'bank', disabled:true}]} />
-			<div class="d-flex flex-column gap-2 bg-lightgrey p-3 b-r">
-				{#if $PaymentsInterface.recipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails && detailsView === 'details'}
-					<div class="col-12">
-						<Input label="Company" bind:value={$PaymentsInterface.recipient.company} />
-					</div>
-					<div class="col-12">
-						<Input
-							label="Email Address{$PaymentsInterface.recipientDetails.aggreementTrigger.length || $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting
-								? ' *'
-								: ''}"
-							type="email"
-							required={$PaymentsInterface.recipientDetails.aggreementTrigger.length || $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting
-								? true
-								: false}
-							bind:value={$PaymentsInterface.recipient.emailAddress}
-						/>
-					</div>
-					<div class="col-12">
-						<Phone label="Phone number" defaultPhoneCountry={$PaymentsInterface.recipient.country} bind:fullNumber={$PaymentsInterface.recipient.phone} />
-					</div>
-					<div class="col-12">
-						<Label text="Tax ID" subText="Required only for wire transfers or withdrawals" />
-						<Input bind:value={$PaymentsInterface.recipient.ein} />
-					</div>
-					<div class="col-12">
-						<Dropdown
-							destroyCleanupValue="0"
-							label="Category"
-							forceDefault={[{ Value: 'None', ID: '' }]}
-							items={$PaymentsInterface.recipientDetails.addressCategories}
-							itemsConstructor="text:Value,value:ID"
-							bind:selectedValue={$PaymentsInterface.recipient.categoryID}
-						/>
-					</div>
-		
-					<div class="col-12">
-						<Dropdown
-							allowInitialRun
-							id="kyc_country"
-							label="Country{$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							addressAutocomplete={{
-								addressInputID: 'kyc_address1',
-								postcodeInputID: 'kyc_zip',
-								stateSelectID: 'kyc_state',
-								cityInputID: 'kyc_city'
-							}}
-							items={countries}
-							search
-							flags
-							placeholder="Choose Country{$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-							itemsConstructor="text:name,value:code"
-							bind:selectedValue={$PaymentsInterface.recipient.country}
-							on:select={() => requestStates($PaymentsInterface.recipient.country)}
-						/>
-					</div>
-					<div class="col-12">
-						<Input
-							disabled={!$PaymentsInterface.recipient.country}
-							id="kyc_address1"
-							label="{_.GetLabel('Address')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							placeholder="{_.GetLabel('Address')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-							size="lg"
-							bind:value={$PaymentsInterface.recipient.address1}
-						/>
-					</div>
-		
-					<div class="col-12">
-						<Input id="kyc_address2" label={_.GetLabel('Address 2')} disabled={!$PaymentsInterface.recipient.country} placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$PaymentsInterface.recipient.address2} />
-					</div>
-					<div class="col-12">
-						<Input
-							id="kyc_city"
-							size="lg"
-							disabled={!$PaymentsInterface.recipient.country}
-							label="{_.GetLabel('City')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							placeholder="{_.GetLabel('City')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-							required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-							bind:value={$PaymentsInterface.recipient.city}
-						/>
-					</div>
-					<!-- states && states[0] && states[0].Value != 'XX' -->
-		
-					<div class="row g-2">
-						<div class={states && states[0] && states[0].Value == 'XX' ? 'col-12' : 'col-3'}>
+		{#if $PaymentsInterface.ui.settings.recipient.details}
+			<div class="d-flex flex-column gap-2 mt-2">
+				<ToggleButton nav={true} size="sm" label="Recipient Details" bind:selectedValue={detailsView} items={[{text: 'Details', value: 'details'}, {text: 'Accounting', value: 'accounting', disabled: !$PaymentsInterface.ui.settings.recipient.accounting}, {text: 'Bank', value: 'bank', disabled:true}]} />
+				<div class="d-flex flex-column gap-2 bg-lightgrey p-3 b-r">
+					{#if $NewRecipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails && detailsView === 'details'}
+						<div class="col-12">
+							<Input label="Company" bind:value={$NewRecipient.company} />
+						</div>
+						<div class="col-12">
 							<Input
-								id="kyc_zip"
-								disabled={!$PaymentsInterface.recipient.country}
-								label="{_.GetLabel('Zip')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-								placeholder="{_.GetLabel('Zip')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-								required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-								bind:value={$PaymentsInterface.recipient.zip}
+								label="Email Address{$PaymentsInterface.recipientDetails.aggreementTrigger.length || $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting
+									? ' *'
+									: ''}"
+								type="email"
+								required={$PaymentsInterface.recipientDetails.aggreementTrigger.length || $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting
+									? true
+									: false}
+								bind:value={$NewRecipient.emailAddress}
 							/>
 						</div>
-						<div class="col-9">
+						<div class="col-12">
+							<Phone label="Phone number" defaultPhoneCountry={$NewRecipient.country} bind:fullNumber={$NewRecipient.phone} />
+						</div>
+						<div class="col-12">
+							<Label text="Tax ID" subText="Required only for wire transfers or withdrawals" />
+							<Input bind:value={$NewRecipient.ein} />
+						</div>
+						<div class="col-12">
 							<Dropdown
-								id="kyc_state"
-								label="{_.GetLabel('State')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-								allowProgrammaticUpdate
-								disabled={!$PaymentsInterface.recipient.country}
-								preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
-								placeholder="{_.GetLabel('State')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
-								required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-								search
-								items={states}
-								className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
-								bind:selectedValue={$PaymentsInterface.recipient.state}
+								destroyCleanupValue="0"
+								label="Category"
+								forceDefault={[{ Value: 'None', ID: '' }]}
+								items={$PaymentsInterface.recipientDetails.addressCategories}
 								itemsConstructor="text:Value,value:ID"
+								bind:selectedValue={$NewRecipient.categoryID}
 							/>
 						</div>
-					</div>
-				{/if}
-		
-				{#if $PaymentsInterface.recipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails}
-					{#if $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
-						<!-- <BankInformation bind:$PaymentsInterface.recipient bind:payments {profileEditStep} on:remove={() => handleRecipientDetails('wire')} /> -->
-					{/if}
-		
-					{#if $PaymentsInterface.ui.settings.recipient.accounting}
-						<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
-							<span class="db fs100 t-6">Accounting Information</span>
-							<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => handleRecipientDetails('accounting')} />
+			
+						<div class="col-12">
+							<Dropdown
+								allowInitialRun
+								id="kyc_country"
+								label="Country{$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								addressAutocomplete={{
+									addressInputID: 'kyc_address1',
+									postcodeInputID: 'kyc_zip',
+									stateSelectID: 'kyc_state',
+									cityInputID: 'kyc_city'
+								}}
+								items={countries}
+								search
+								flags
+								placeholder="Choose Country{$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+								itemsConstructor="text:name,value:code"
+								bind:selectedValue={$NewRecipient.country}
+								on:select={() => requestStates($NewRecipient.country)}
+							/>
 						</div>
-						<div class="row g-3 mt-1">
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue="0"
-									label="Agreement"
-									disabled
-									forceDefault={[{ Value: 'None', ID: '' }]}
-									items={$PaymentsInterface.recipientDetails.aggreementTrigger}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$PaymentsInterface.recipient.triggerID}
+						<div class="col-12">
+							<Input
+								disabled={!$NewRecipient.country}
+								id="kyc_address1"
+								label="{_.GetLabel('Address')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								placeholder="{_.GetLabel('Address')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+								size="lg"
+								bind:value={$NewRecipient.address1}
+							/>
+						</div>
+			
+						<div class="col-12">
+							<Input id="kyc_address2" label={_.GetLabel('Address 2')} disabled={!$NewRecipient.country} placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$NewRecipient.address2} />
+						</div>
+						<div class="col-12">
+							<Input
+								id="kyc_city"
+								size="lg"
+								disabled={!$NewRecipient.country}
+								label="{_.GetLabel('City')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								placeholder="{_.GetLabel('City')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+								required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+								bind:value={$NewRecipient.city}
+							/>
+						</div>
+						<!-- states && states[0] && states[0].Value != 'XX' -->
+			
+						<div class="row g-2">
+							<div class={states && states[0] && states[0].Value == 'XX' ? 'col-12' : 'col-3'}>
+								<Input
+									id="kyc_zip"
+									disabled={!$NewRecipient.country}
+									label="{_.GetLabel('Zip')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+									placeholder="{_.GetLabel('Zip')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+									required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+									bind:value={$NewRecipient.zip}
 								/>
 							</div>
-							<div class="col-12">
+							<div class="col-9">
 								<Dropdown
-									destroyCleanupValue=""
-									label="QBO Category"
-									forceDefault={[
-										{ Value: 'None', ID: '' },
-										{ Value: 'New', ID: '-1' }
-									]}
-									items={$PaymentsInterface.recipientDetails.accountingCategory}
+									id="kyc_state"
+									label="{_.GetLabel('State')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+									allowProgrammaticUpdate
+									disabled={!$NewRecipient.country}
+									preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
+									placeholder="{_.GetLabel('State')} {$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting ? ' *' : ''}"
+									required={$PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+									search
+									items={states}
+									className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
+									bind:selectedValue={$NewRecipient.state}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$PaymentsInterface.recipient.accountingCategory}
-								/>
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue=""
-									label="QBO Vendor"
-									forceDefault={[{ Value: 'None', ID: '' }]}
-									items={$PaymentsInterface.recipientDetails.accountingVendor}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$PaymentsInterface.recipient.accountingVendor}
 								/>
 							</div>
 						</div>
 					{/if}
-		
-					<div class="row g-1 mt-3">
-							<!-- <div class="col-12 mt-3">
-								<Button
-									kind="default round"
-									text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
-									sub={!$PaymentsInterface.ui.settings.recipient.details ? 'Optional' : ''}
-									size="md"
-									className="w55 mw100 px-4 py-2"
-									textAlign="left"
-									icon={!$PaymentsInterface.ui.settings.recipient.details ? 'add-plus' : 'minus'}
-									iconAlign="right"
-									onClick={() => handleRecipientDetails('details')}
-								/>
-							</div>			 -->
-							<!-- {#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
-							<div class="col-12">
-								<Button
-									kind="default round"
-									text="Add Wire Information"
-									sub="Optional (required for wire transfers only)"
-									size="md"
-									className="w55 mw100 px-4 py-2"
-									textAlign="left"
-									icon="add-plus"
-									iconAlign="right"
-									onClick={() => handleRecipientDetails('wire')}
-								/>
+			
+					{#if $NewRecipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails}
+						{#if $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
+							<!-- <BankInformation bind:$NewRecipient bind:payments {profileEditStep} on:remove={() => handleRecipientDetails('wire')} /> -->
+						{/if}
+			
+						{#if $PaymentsInterface.ui.settings.recipient.accounting}
+							<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
+								<span class="db fs100 t-6">Accounting Information</span>
+								<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => handleRecipientDetails('accounting')} />
 							</div>
-						{/if} -->
-		
-						<!-- {#if $PaymentsInterface.ui.settings.recipient.allowAccounting}
-							<div class="col-12">
-								<Button
-									kind="default round"
-									text="Add Accounting Information"
-									sub="Optional"
-									size="md"
-									className="w55 mw100 px-4 py-2"
-									textAlign="left"
-									icon="add-plus"
-									iconAlign="right"
-									onClick={() => handleRecipientDetails('accounting')}
-								/>
+							<div class="row g-3 mt-1">
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue="0"
+										label="Agreement"
+										disabled
+										forceDefault={[{ Value: 'None', ID: '' }]}
+										items={$PaymentsInterface.recipientDetails.aggreementTrigger}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.triggerID}
+									/>
+								</div>
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue=""
+										label="QBO Category"
+										forceDefault={[
+											{ Value: 'None', ID: '' },
+											{ Value: 'New', ID: '-1' }
+										]}
+										items={$PaymentsInterface.recipientDetails.accountingCategory}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.accountingCategory}
+									/>
+								</div>
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue=""
+										label="QBO Vendor"
+										forceDefault={[{ Value: 'None', ID: '' }]}
+										items={$PaymentsInterface.recipientDetails.accountingVendor}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.accountingVendor}
+									/>
+								</div>
 							</div>
-						{/if} -->
-					</div>
-				{/if}
+						{/if}
+			
+						<div class="row g-1 mt-3">
+								<!-- <div class="col-12 mt-3">
+									<Button
+										kind="default round"
+										text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
+										sub={!$PaymentsInterface.ui.settings.recipient.details ? 'Optional' : ''}
+										size="md"
+										className="w55 mw100 px-4 py-2"
+										textAlign="left"
+										icon={!$PaymentsInterface.ui.settings.recipient.details ? 'add-plus' : 'minus'}
+										iconAlign="right"
+										onClick={() => handleRecipientDetails('details')}
+									/>
+								</div>			 -->
+								<!-- {#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
+								<div class="col-12">
+									<Button
+										kind="default round"
+										text="Add Wire Information"
+										sub="Optional (required for wire transfers only)"
+										size="md"
+										className="w55 mw100 px-4 py-2"
+										textAlign="left"
+										icon="add-plus"
+										iconAlign="right"
+										onClick={() => handleRecipientDetails('wire')}
+									/>
+								</div>
+							{/if} -->
+			
+							<!-- {#if $PaymentsInterface.ui.settings.recipient.allowAccounting}
+								<div class="col-12">
+									<Button
+										kind="default round"
+										text="Add Accounting Information"
+										sub="Optional"
+										size="md"
+										className="w55 mw100 px-4 py-2"
+										textAlign="left"
+										icon="add-plus"
+										iconAlign="right"
+										onClick={() => handleRecipientDetails('accounting')}
+									/>
+								</div>
+							{/if} -->
+						</div>
+					{/if}
+				</div>
 			</div>
-		</div>
+		{/if}
+		<Button
+			kind="default round"
+			text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
+			sub={!$PaymentsInterface.ui.settings.recipient.details ? 'Optional' : ''}
+			size="md"
+			className="w100 ps-3 t-6 fs90"
+			textAlign="left"
+			icon={!$PaymentsInterface.ui.settings.recipient.details ? 'add-plus' : 'minus'}
+			iconAlign="right"
+			onClick={() => handleRecipientDetails('details')}
+		/>
 	</div>
 {/if}
