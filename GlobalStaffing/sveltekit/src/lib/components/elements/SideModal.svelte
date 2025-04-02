@@ -105,7 +105,7 @@
                             <Button kind="transparent" icon="close" size="sm" iconOnly iconSize={14} onClick={() => open = false} />
                         </div>
                     </div>
-                    <div bind:this={contentElement} class="sideModalForm scrollable-content p-3">
+                    <div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">
                         <slot />
                     </div>
                     {#if action}
@@ -145,5 +145,9 @@
         flex: 1;
         overflow: hidden;
         position: relative;
+        height: 100%;
+    }
+    :global(.sideModalForm .scroll-content) {
+        height: 100%;
     }
 </style>

@@ -69,7 +69,7 @@
 </script>
 
 {#if $NewRecipient}
-	<div class="d-flex flex-column gap-3">
+	<div class="d-flex flex-column gap-3 h-100">
 		<span class="fs85 text-muted bg-lightgrey p-3 b-r">
 			<span class="t-6">Tip:</span>
 			only the recipient's name or tag is required for wallet-to-wallet transfers; additional details required only for bank transfers, withdrawals, and accounting.
@@ -322,7 +322,7 @@
 		/>
 
 		{#if $PaymentsInterface.ui.settings.recipient.editMode}
-			<div class="db mt-3">
+			<div class="db mt-auto">
 				<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => confirmRemoveRecipient = true} />
 			</div>
 		{/if}
