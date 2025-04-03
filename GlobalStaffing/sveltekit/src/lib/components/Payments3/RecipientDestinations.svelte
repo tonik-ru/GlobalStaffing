@@ -21,9 +21,13 @@ onMount(() => {
 {#if isMounted}
     <h6 class="d-flex flex-row gap-2 ai-s mb-4 mt-1"><SvgIcon icon="outline/users" size={18} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">{$PaymentsInterface.recipient.name}</span></h6>
 
-    {#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+    {#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New || $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
         <div class="d-flex flex-row gap-2 ai-c mb-3 mt-2 jc-between">
-            <h7 class="fs90 lh-sm">New Destination Information</h7>
+            {#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+                <h7 class="fs90 lh-sm">New Destination Information</h7>
+            {:else}
+                <h7 class="fs90 lh-sm">Edit Destination Information</h7>
+            {/if}
             <!-- <Button kind="primary" icon="add-plus" iconAlign="right" size="sm" iconSize={12} text="Add Destination" className="fs80 t-6" /> -->
         </div>
         <div class="d-flex flex-column gap-3">

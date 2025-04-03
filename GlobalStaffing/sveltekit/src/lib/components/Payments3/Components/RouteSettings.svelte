@@ -189,8 +189,7 @@
                             {/if}
                         </div>
                     {/if}
-                {/if}
-                {#if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
+                {:else if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
                     <div class="d-flex flex-row routeSettingItem" >
                         <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">{$PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode ? 'Route' : 'Swapping Route'}</span>
                         {#if $PaymentsInterface.uiData?.exchange?.exchangeTypes?.length}
@@ -211,28 +210,28 @@
                             <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> Instant Transfer</span>
                         {/if}
                     </div>
-                    {#if isBankWithdraw}
-                        <div class="routeSettingItem d-flex flex-row ">
-                            <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Wire Note</span>
-                            <Input placeholder="Add note..." size="sm" bind:value={$PaymentsInterface.transaction._wireNote} />
-                        </div>
-                    {/if}
-                    
-                    {#if $PaymentsInterface.transaction.gurantee}
-                        <div class="routeSettingItem d-flex flex-row ">
-                            <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Guarantee Rate</span>
-                            <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> Guaranteed</span>
-                        </div>
-                    {/if}
-                    {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
-                        <div class="routeSettingItem d-flex flex-row ">
-                            <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-muted routeSettingItemLabel">
-                                BB Transfer <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." size={11} />
-                            </span>
-                            <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
-                        </div>
-                    {/if}
                 {/if}
+                {#if isBankWithdraw}
+                    <div class="routeSettingItem d-flex flex-row ">
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Wire Note</span>
+                        <Input placeholder="Add note..." size="sm" bind:value={$PaymentsInterface.transaction._wireNote} />
+                    </div>
+                {/if}
+                
+                {#if $PaymentsInterface.transaction.gurantee}
+                    <div class="routeSettingItem d-flex flex-row ">
+                        <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Guarantee Rate</span>
+                        <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> Guaranteed</span>
+                    </div>
+                {/if}
+                <!-- {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
+                    <div class="routeSettingItem d-flex flex-row ">
+                        <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-muted routeSettingItemLabel">
+                            BB Transfer <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." size={11} />
+                        </span>
+                        <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
+                    </div>
+                {/if} -->
                 {#if $PaymentsInterface?.profile && $PaymentsInterface.profile.toCoinCode === 'XRP'}
                     <div class="routeSettingItem d-flex flex-row ">
                         <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel" data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span>

@@ -399,4 +399,6 @@
 	.w100 {
 		width: 100%;
 	}
+
+	.form-control input {color:var(--text-default)}
 </style>

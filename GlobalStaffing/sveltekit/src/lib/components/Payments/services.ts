@@ -14,7 +14,7 @@ import { getSessionSettings } from '$lib/main-shared';
 import { permissions } from '$lib/services/utilities/permissions';
 import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
 import { page } from '$app/stores';
-import { createWyreUser, profileSave } from '$lib/components/AddressBook/services';
+import { createWyreUser, profileSaveWizard } from '$lib/components/AddressBook/services';
 import { deleteApp } from '$lib/components/Accounts/services';
 import { profileArchive, profileRemove } from '$lib/components/AddressBook/services';
 import { Approvals } from '$lib/components/Header/services';
@@ -183,7 +183,9 @@ class PaymentMethods extends PaymentMethodsObjects {
 		largeAmountDirective: eLargeAmountDirective.None,
 		startRecovery:false,
 
-		_convertedSlippageToAmount: 0
+		_convertedSlippageToAmount: 0,
+		_fromAccount: {} as iAccountView3,
+		_toAccount: {} as iAccountView3
 	};
 
 	recipient = {
@@ -2513,7 +2515,7 @@ export class Payments {
 		if (Validate('wiz_transfer')) {
 			await this.wizardLoading();
 			config.profile = config.profile ? config.profile : get(NewProfile);
-			const save = await profileSave({ recipient: config.recipient, profile: config.profile, editProfile: config.editProfile, withdrawAppID: config.withdrawAppID });
+			const save = await profileSaveWizard({ recipient: config.recipient, profile: config.profile, editProfile: config.editProfile, withdrawAppID: config.withdrawAppID });
 
 			if (save?.useExistingAccount) {
 				updateStore.store = PaymentsInterface;

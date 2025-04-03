@@ -314,14 +314,78 @@ type tProfileSaveConfig =
 			recipient: tPaymentMethodsRecipient;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile?: boolean;
+			withdrawAppID?: number;
 	  }
 	| {
 			recipient?: tPaymentMethodsRecipient;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile: boolean;
+			withdrawAppID?: number;
 	  };
 
 export const profileSave = async (config: tProfileSaveConfig) => {
+	let res: (SaveProfileResult & { existingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
+	let existingAccount = false;
+	if (!config.recipient) {
+		config.recipient = {} as tPaymentMethodsRecipient;
+	}
+	const _NewProfile = config.profile;
+	let save:boolean = true;
+	let wireApps: any[] = [];
+	_NewProfile.active = true;
+	debugger
+	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
+		const recipientData = config.recipient.data.recipients[0];
+		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
+			const matchExistingProfile = recipientData.profiles.filter(
+				(i: any) =>
+					i.toAddress &&
+					i.toAddress === _NewProfile.toAddress &&
+					i.toCoinCode === _NewProfile.toCoinCode &&
+					i.preferredNetwork === _NewProfile.preferredNetwork &&
+					i.preferredExchangeProviderType === _NewProfile.preferredExchangeProviderType &&
+					i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
+			);
+			if (matchExistingProfile.length && !existingAccount) {
+				existingAccount = true;
+				save = false;
+			}
+		}
+	}
+	if (config.recipient && config.recipient.name === 'Generic') {
+		_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+		_NewProfile.active = false;
+		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
+	} else {
+		if (_NewProfile.name == '') {
+			_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+		}
+		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
+	}
+	if (config.editProfile) {
+		_NewProfile.status = 3;
+	}
+	if (!_NewProfile.segment) {
+		// FAILSAFE if segmant is 0 don't save!
+		save = false;
+	}
+	if (save && !existingAccount) {
+		const storeType = _NewProfile.type;		
+		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
+		if (response.ok) {
+			res = await response.json();
+			if (!res) return undefined;
+			if (wireApps.length) res.wireApps = wireApps;
+		}
+	} else if (existingAccount) {
+		res = { errors: [], qbURL: '', profile: undefined, existingAccount };
+	} else {
+		res = undefined;
+	}
+	return res;
+};
+
+export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 	let res: (SaveProfileResult & { useExistingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let useExistingAccount = false;
 	if (!config.recipient) {
@@ -344,6 +408,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 					i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
 			);
 			if (matchExistingProfile.length && !useExistingAccount) {
+				const storeConfig = config;
 				modal.modalKind = 'warning';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Existing destination found';
@@ -359,7 +424,6 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 			}
 		}
 	}
-
 	if (config.recipient && config.recipient.name === 'Generic') {
 		_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 		_NewProfile.active = false;
@@ -370,16 +434,13 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		}
 		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 	}
-
-	if (config.editProfile) {
+	if (config.editProfile || useExistingAccount) {
 		_NewProfile.status = 3;
 	}
-
 	if (!_NewProfile.segment) {
 		// FAILSAFE if segmant is 0 don't save!
 		save = false;
 	}
-
 	if (save) {
 		const storeType = _NewProfile.type;		
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
@@ -388,6 +449,8 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 			if (!res) return undefined;
 			if (wireApps.length) res.wireApps = wireApps;
 		}
+	} else {
+		res = undefined;
 	}
 	return res;
 };

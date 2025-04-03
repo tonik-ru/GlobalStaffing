@@ -376,9 +376,7 @@
 			itemTextKey = 'displayName';
 			itemValueKey = 'id';
 			itemValue2Key = 'address';
-			// console.log('dd-accountsparse');
 		}
-		debugger
 		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}

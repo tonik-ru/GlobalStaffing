@@ -15,7 +15,7 @@
     export let width = 550;
     export let action= true;
     export let actionText = 'Save';
-    export let actionCloseOnSubmit = true;
+    export let keepOpen = false;
     export let actionButtonClass = '';
     export let actionSecondary= false;
     export let actionSecondaryText = 'Close';
@@ -77,14 +77,14 @@
 
     function handleAction() {
         dispatch('submit');
-        if (actionCloseOnSubmit) {
+        if (!keepOpen) {
             open = false;
         }
     }
 
     function handleActionSecondary() {
         dispatch('submitSecondary');
-        if (actionCloseOnSubmit) {
+        if (!keepOpen) {
             open = false;
         }
     }

@@ -321,18 +321,45 @@
                                 on:select={() => $PaymentsInterface.payInit()}
                             >
                                 <svelte:fragment slot="dropdownItem" let:item>
-                                    <div class="d-flex flex-row gap-2 ai-c py-1">
-                                        <SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
-                                        <div class="d-flex flex-column gap-1">
-                                            <span class="lh-1">{item?.name || 'Unknown'}</span>
-                                            <span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
+                                    {#if item}
+                                        <div class="ddCustomRecipients d-flex flex-row gap-2 ai-c">
+                                            <div class="d-flex flex-row gap-2 ai-c py-1">
+                                                <SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
+                                                <div class="d-flex flex-column gap-1">
+                                                    <span class="lh-1">{item?.name || 'Unknown'}</span>
+                                                    <span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex flex-row gap-2 ms-auto">
+                                                <div class="ddRecipientsActions d-flex flex-row b-1 b-r">
+                                                    <Button tip="Edit Destionation" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" onClick={(event) => {
+                                                        event?.preventDefault();
+                                                        event?.stopPropagation();
+                                                        payments.recipientDestinationsEdit(item.id);
+                                                    }} />
+                                                    <Button tip="Remove Destination" kind="transparent" icon="trash-o" iconSize={12} size="xxs" onClick={(event) => {
+                                                        event?.preventDefault();
+                                                        event?.stopPropagation();
+                                                        payments.recipientDestinationsRemove(item);
+                                                    }} />
+                                                </div>
+                                                {#if !String(item.lastTransaction).startsWith('000')}
+                                                    <div class="d-flex flex-column gap-0 fs80 text-end  flex-shrink-0" style="min-width: 0;">
+                                                        <span class="fs75 text-muted lh-sm">Last Used</span>
+                                                        <span class="fs80 lh-sm">{Dates.TimeAgo(item.lastTransaction)}</span>
+                                                    </div>
+                                                {/if}
+                                                
+                                            </div>
+
                                         </div>
-                                    </div>
+                                    {/if}
                                 </svelte:fragment>
                             </Dropdown>
                             {#if $permissions.recipients && $PaymentsInterface.recipient?.id}
                                 {#if $PaymentsInterface?.transaction?.toProfileID}
-                                    <Button tip="Edit Destination" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
+                                    <Button tip="Edit Destinations" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
                                 {/if}
                                 <Button tip="Add new destination" text="" kind="{$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active).length ? "default" : "primary light"}" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)} />
                             {/if}

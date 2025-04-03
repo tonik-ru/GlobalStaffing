@@ -78,6 +78,7 @@
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	// $: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
 	
+
 </script>
 
 {#if isMounted}
@@ -207,6 +208,7 @@
 		title={destinationInformationTitle}
 		action={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.View}
 		footerClass="gap-2"
+		keepOpen
 		on:submit={() => payments.recipientDestinationsSave()}
 		>
 			<div slot="titleAdditional" class="d-flex ms-auto me-2">
@@ -218,6 +220,8 @@
 			<RecipientDestinations />
 			<div slot="actionButton">
 				{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+					<Button kind="default" icon="arrow-left" iconAlign="left" iconSize={12} text="Back" size="lg" className="" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
+				{:else if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
 					<Button kind="default" icon="arrow-left" iconAlign="left" iconSize={12} text="Back" size="lg" className="" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
 				{/if}
 			</div>
