@@ -88,6 +88,7 @@ export enum eWalletType {
 }
 
 export enum eDestinationTypes {
+	None = 0,
 	Wallet = 1,
 	Exchange = 2,
 	BitPay = 4,

@@ -5,7 +5,7 @@
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { PaymentsInterface, NewProfile, Payments, SpritzApp, eSpritzUI } from '../services';
+	import { PaymentsInterface, NewProfile, Payments, eSpritzUI } from '../services';
 	import SpritzAppDestination from './SpritzAppDestination.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
@@ -26,37 +26,34 @@
 	// };
 </script>
 
-<!-- 
-<div class="col-12">
-	<Dropdown label="Spritz Application *" items={$PaymentsInterface.objects.spritzApps} itemsConstructor="text:_providerSpritzDataEmail,value:_providerSpritzDataID" />
-</div> -->
-{#if $SpritzApp.ui.step === eSpritzUI.CreateApp}
+
+{#if $PaymentsInterface.spritz.ui.step === eSpritzUI.CreateApp}
 	<div class="row g-4">
 		<div class="col-12">
-			<Input required label="Your email address *" pattern={Regex.Email()} bind:value={$SpritzApp.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
+			<Input required label="Your email address *" pattern={Regex.Email()} bind:value={$PaymentsInterface.spritz.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
 		</div>
 		<div class="col-12">
-			<ToggleSwitch label="Link Existing Account" bind:checked={$SpritzApp.spritzConstructor.linkExisting} subText="For existing Spritz users to connect their accounts" />
+			<ToggleSwitch label="Link Existing Account" bind:checked={$PaymentsInterface.spritz.spritzConstructor.linkExisting} subText="For existing Spritz users to connect their accounts" />
 		</div>
 	</div>
-{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
-	<SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} />
-{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount || $SpritzApp.ui.step === eSpritzUI.EditProfile}
-	{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
+{:else if $PaymentsInterface.spritz.ui.step === eSpritzUI.SelectApp || $PaymentsInterface.spritz.ui.step === eSpritzUI.SelectProfile}
+	<SpritzAppDestination bind:spritzData={$PaymentsInterface.spritz.spritzApps} {payments} />
+{:else if $PaymentsInterface.spritz.ui.step === eSpritzUI.SpritzEnterAccount || $PaymentsInterface.spritz.ui.step === eSpritzUI.EditProfile}
+	{#if $PaymentsInterface.spritz.ui.step === eSpritzUI.SpritzEnterAccount}
 		<div class="d-flex ai-c jc-c mb-4">
 			<div class="d-flex flex-column gap-2 ai-c jc-c">
-				<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2} />
-				<span class="t-6 fs90 lh-1">{$SpritzApp.spritzConstructor.institutionSelected.Value}</span>
+				<Image maxWidth={30} maxHeight={30} src={$PaymentsInterface.spritz.spritzConstructor.institutionSelected.Value2} />
+				<span class="t-6 fs90 lh-1">{$PaymentsInterface.spritz.spritzConstructor.institutionSelected.Value}</span>
 			</div>
 		</div>
 	{/if}
 	<div class="row g-4">
-		{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
+		{#if $PaymentsInterface.spritz.ui.step === eSpritzUI.SpritzEnterAccount}
 			<div class="col-12">
 				<Input
-					label="Add your {$SpritzApp.spritzConstructor.institutionSelected.Value} account *"
+					label="Add your {$PaymentsInterface.spritz.spritzConstructor.institutionSelected.Value} account *"
 					required
-					bind:value={$SpritzApp.spritzConstructor.toAddress}
+					bind:value={$PaymentsInterface.spritz.spritzConstructor.toAddress}
 					onInput={() => payments.spritzDestinationName()}
 					on:enterKey={() => payments.navigate(true)}
 					placeholder="Enter account number"
@@ -64,12 +61,12 @@
 			</div>
 		{/if}
 		<div class="col-12">
-			<Input required label="Destination name" bind:value={$SpritzApp.spritzConstructor.destinationName} on:enterKey={() => payments.navigate(true)} placeholder="Recipient's destination name..." />
+			<Input required label="Destination name" bind:value={$PaymentsInterface.spritz.spritzConstructor.destinationName} on:enterKey={() => payments.navigate(true)} placeholder="Recipient's destination name..." />
 		</div>
 	</div>
-{:else if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
-	{#if !$SpritzApp.ui.newBillAccount}
-		{#if $SpritzApp.spritzConstructor.billAccounts.length}
+{:else if $PaymentsInterface.spritz.ui.step === eSpritzUI.SelectSpritzPayType}
+	{#if !$PaymentsInterface.spritz.ui.newBillAccount}
+		{#if $PaymentsInterface.spritz.spritzConstructor.billAccounts.length}
 			No Existing Bill Accounts Found
 		{:else}
 			No Existing Bill Accounts Found
@@ -85,26 +82,26 @@
 				</div>
 				<Dropdown
 					placeholder="Bill type"
-					items={$SpritzApp.spritzConstructor.billTypes}
-					bind:selectedValue={$SpritzApp.spritzConstructor.billTypeID}
-					bind:selectedValue2={$SpritzApp.spritzConstructor.billTypeName}
+					items={$PaymentsInterface.spritz.spritzConstructor.billTypes}
+					bind:selectedValue={$PaymentsInterface.spritz.spritzConstructor.billTypeID}
+					bind:selectedValue2={$PaymentsInterface.spritz.spritzConstructor.billTypeName}
 					itemsConstructor="text:Value,value:ID,value2:Value"
 				/>
 			</div>
 			<!-- <div class="col-12">
 				<Label text="Or enter banking information manually" />
 			</div> -->
-			{#if $SpritzApp.spritzConstructor.billTypeName}
+			{#if $PaymentsInterface.spritz.spritzConstructor.billTypeName}
 				<div class="col-12">
 					<Label text="Search for your bill provider *" />
 					<div class="d-flex gap-2">
-						<Input required bind:value={$SpritzApp.spritzConstructor.searchPhrase} on:enterKey={() => payments.spritzInstitutionsSearch()} placeholder="Search..." />
+						<Input required bind:value={$PaymentsInterface.spritz.spritzConstructor.searchPhrase} on:enterKey={() => payments.spritzInstitutionsSearch()} placeholder="Search..." />
 						<Button text="Search" className="btn-w2" kind="default" icon="search-find" onClick={() => payments.spritzInstitutionsSearch()} />
 					</div>
 				</div>
 			{/if}
 
-			{#if $SpritzApp.spritzConstructor.institutions.length}
+			{#if $PaymentsInterface.spritz.spritzConstructor.institutions.length}
 				<div class="col-12">
 					<Dropdown
 						required
@@ -112,14 +109,14 @@
 						placeholder="Select a provider"
 						icon
 						search
-						items={$SpritzApp.spritzConstructor.institutions}
-						bind:selectedValue={$SpritzApp.spritzConstructor.institutiontID}
+						items={$PaymentsInterface.spritz.spritzConstructor.institutions}
+						bind:selectedValue={$PaymentsInterface.spritz.spritzConstructor.institutiontID}
 						itemsConstructor="text:Value,value:ID,icon:Value2"
 					/>
 				</div>
-			{:else if !$SpritzApp.spritzConstructor.institutions.length && $SpritzApp.spritzConstructor.searchedPhrase}
+			{:else if !$PaymentsInterface.spritz.spritzConstructor.institutions.length && $PaymentsInterface.spritz.spritzConstructor.searchedPhrase}
 				<span class="t-6 fs110 mfs90 {!$device.desktop ? 'bg-lightgrey px-3 py-2 br-100' : ''}"
-					>We couldn’t find a bill provider matching your search <span class="t-i">"{$SpritzApp.spritzConstructor.searchedPhrase}"</span></span
+					>We couldn’t find a bill provider matching your search <span class="t-i">"{$PaymentsInterface.spritz.spritzConstructor.searchedPhrase}"</span></span
 				>
 			{/if}
 
@@ -131,14 +128,14 @@
 			</div>
 		</div>
 	{/if}
-{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
+{:else if $PaymentsInterface.spritz.ui.step === eSpritzUI.EnterBankingInformation}
 	<div class="row g-4">
 		<div class="col-12">
-			<Input label="Account number" bind:value={$SpritzApp.spritzConstructor.bankInformation.accountNumber} />
+			<Input label="Account number" bind:value={$PaymentsInterface.spritz.spritzConstructor.bankInformation.accountNumber} />
 		</div>
 
 		<div class="col-12">
-			<Input label="ACH routing number" bind:value={$SpritzApp.spritzConstructor.bankInformation.routingNumber} />
+			<Input label="ACH routing number" bind:value={$PaymentsInterface.spritz.spritzConstructor.bankInformation.routingNumber} />
 		</div>
 
 		<div class="col-12">
@@ -150,21 +147,21 @@
 					{ text: 'Checking', value: eBankAccountType.Checking },
 					{ text: 'Saving', value: eBankAccountType.Saving }
 				]}
-				bind:selectedValue={$SpritzApp.spritzConstructor.bankInformation.subType}
+				bind:selectedValue={$PaymentsInterface.spritz.spritzConstructor.bankInformation.subType}
 				itemsConstructor="text:Value,value:ID,icon:Value2"
 			/>
 		</div>
 		<div class="col-12">
-			<Input label="Account holder name" bind:value={$SpritzApp.spritzConstructor.bankInformation.holder} />
+			<Input label="Account holder name" bind:value={$PaymentsInterface.spritz.spritzConstructor.bankInformation.holder} />
 		</div>
 	</div>
-{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
+{:else if $PaymentsInterface.spritz.ui.step === eSpritzUI.LinkAccountEnterCode}
 	<div class="row g-3">
 		<div class="col-12">
-			<Note kind="info" customIcon="envelope-o" className="t-6" text="OTP code has been sent to {$SpritzApp.spritzConstructor.accountEmail ?? 'your email address.'}" />
+			<Note kind="info" customIcon="envelope-o" className="t-6" text="OTP code has been sent to {$PaymentsInterface.spritz.spritzConstructor.accountEmail ?? 'your email address.'}" />
 		</div>
 		<div class="col-12">
-			<Input label="Verification code" required bind:value={$SpritzApp.spritzConstructor.linkExistingCode} placeholder="Enter your OTP code..." />
+			<Input label="Verification code" required bind:value={$PaymentsInterface.spritz.spritzConstructor.linkExistingCode} placeholder="Enter your OTP code..." />
 		</div>
 	</div>
 {/if}

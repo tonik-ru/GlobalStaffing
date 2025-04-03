@@ -182,7 +182,12 @@
                                 {#if item}
                                     <div class="ddCustomRecipients d-flex flex-row gap-1 ai-c jc-between w100 overflow-hidden" use:hoverClass>
                                         <div class="d-flex flex-column gap-1 ai-s overflow-hidden text-truncate">
-                                            {item.name}
+                                            <div class="d-flex flex-row gap-1 ai-c jc-s">
+                                                {item.name}
+                                                {#if item.tag}
+                                                    <span class="bg-default br-100 fs75 lh-1 py-1 px-2 tt-c t-5 ">{item.tag}</span>
+                                                {/if}
+                                            </div>
                                             <div class="fs80 d-flex flex-row gap-1 ai-c jc-s">
                                                 {#each item.profilesFull.filter((i) => i.active && i.toCoinCode && i.toAddress ) as profile}
                                                     <span class="d-flex flex-row gap-1 ai-c jc-s lh-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress.slice(-4)}</span>

@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { eDestinationTypes } from "$services/misc/types";
 import { PaymentsInterface, Payments, eDestinationsWizard } from "./services";
 
 import Label from "$elements/Label.svelte";
@@ -8,9 +9,12 @@ import Destination from "./Components/Destination.svelte";
 import SvgIcon from "$elements/SvgIcon.svelte";
 import Button from "$elements/Button.svelte";
 import WalletConfig from "./Components/WalletConfig.svelte";
+import SpritzConfig from "./Components/SpritzConfig.svelte";
+import ToggleButton from "$elements/ToggleButton.svelte";
 
 const payments = new Payments();
 let isMounted = false;
+let mode = 1
 
 onMount(() => {
     isMounted = true;
@@ -31,7 +35,25 @@ onMount(() => {
             <!-- <Button kind="primary" icon="add-plus" iconAlign="right" size="sm" iconSize={12} text="Add Destination" className="fs80 t-6" /> -->
         </div>
         <div class="d-flex flex-column gap-3">
-            <WalletConfig />
+
+            {#if $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.New}
+                <div class="d-flex flex-column gap-2 jc-s ai-s">
+                    <Label text="Destination Type" />
+                    <ToggleButton
+                        items={[
+                            { text: 'Wallet', value: eDestinationTypes.Wallet },
+                            { text: 'Spritz', value: eDestinationTypes._SpritzUniversal }
+                        ]}
+                        bind:selectedValue={$PaymentsInterface.ui.settings.destinations.type}
+                    />
+                </div>
+            {/if}
+
+            {#if $PaymentsInterface.ui.settings.destinations.type === eDestinationTypes.Wallet}
+                <WalletConfig />
+            {:else if $PaymentsInterface.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal}
+                <SpritzConfig />
+            {/if}
         </div>
     {:else}
         <div class="d-flex flex-row gap-2 ai-c mb-2 mt-2 jc-between">

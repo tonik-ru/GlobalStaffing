@@ -124,7 +124,8 @@ export class UI {
 
 		destinations: {
 			modalOpen: false,
-			mode: eDestinationsWizard.None
+			mode: eDestinationsWizard.None,
+			type: eDestinationTypes.Wallet
 		}
 	}
 
@@ -236,6 +237,7 @@ class Transaction implements iCreateTransactionPayload {
 	// _destinationProfile = undefined as iProfileViewFull | undefined;
 	_dynamicWalletAddress = '';
 	_wireNote = '';
+	_profile = undefined as iProfileViewFull | undefined;
 };
 
 export class Payments {
@@ -254,8 +256,6 @@ export class Payments {
 	recipients: iAddress[] = [] as iAddress[];
 	recipient: iAddress = {} as iAddress;
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
-	profile :iProfileViewFull | undefined = undefined;
-	profileNew: iProfileViewFull | undefined = undefined;
 
 
 	// navigate = async (next = true) => {
@@ -417,13 +417,13 @@ export class Payments {
 			const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
 			if (!profileExists) {
 				$payments.transaction.toProfileID = 0;
+				$payments.transaction._profile = undefined;
 			}
 		}
 
 		if ($payments.ui.settings.allowEstimate) {
-			$payments.profile = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
-			if ($payments.profile) {
-				$payments = await this.payPrepareTransaction($payments.profile);
+			if ($payments.transaction.toProfileID) {
+				$payments = await this.payPrepareTransaction($payments.transaction.toProfileID);
 			} else {
 				$payments.ui.settings.allowEstimate = false;
 			}
@@ -431,10 +431,18 @@ export class Payments {
 		await storeUpdate(PaymentsInterface, $payments);
 	}
 
-	payPrepareTransaction = async (selectedProfile: iProfileViewFull) => {
+	payPrepareTransaction = async (profileID: number) => {
 		const $payments = get(PaymentsInterface);
-		if (!selectedProfile) $payments;
-	
+		let selectedProfile = $payments.recipient?.profilesFull?.find((i) => i.id === profileID) ?? undefined;
+		if (!selectedProfile) {
+			const get = await profileGet(profileID);
+			selectedProfile = Array.isArray(get) ? get[0] : undefined;
+		}
+
+		if (!selectedProfile) {
+			return $payments;
+		}
+		
 		if (!selectedProfile.preferredNetwork) {
 			const toCoinCode = selectedProfile.toCoinCode;
 			const _publickTokens = get(publicTokens);
@@ -456,6 +464,7 @@ export class Payments {
 		}
 
 		$payments.transaction.toProfileID = selectedProfile.id;
+		$payments.transaction._profile = selectedProfile;
 		$payments.transaction.toCoin.coinCode = selectedProfile.toCoinCode;
 		$payments.transaction.toCoin.network = selectedProfile.preferredNetwork;
 
@@ -956,6 +965,7 @@ export class Payments {
 				const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
 				if (!profileExists) {
 					$payments.transaction.toProfileID = 0;
+					$payments.transaction._profile = undefined;
 					$payments.ui.settings.allowEstimate = false;
 				} else {
 					$payments.ui.settings.allowEstimate = true;
@@ -1099,7 +1109,7 @@ export class Payments {
 		if (Array.isArray(profile) && profile.length) {
 			await this.recipientDestinationEditInit(profile[0]);
 			$payments.transaction.toProfileID = profile[0].id;
-			$payments.profile = profile[0];
+			$payments.transaction._profile = profile[0];
 			$payments.ui.settings.destinations.modalOpen = true;
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
@@ -1126,9 +1136,9 @@ export class Payments {
 				const affectedRecipientID = save.profile?.addressID ?? 0;
 				let matchRecipient = ($payments.recipient.id === affectedRecipientID) || false;
 
-				if ($payments.profile?.id === save.profile.id || matchRecipient) {
-					$payments.profile = save.profile;
+				if ($payments.transaction.toProfileID === save.profile.id || matchRecipient) {
 					$payments.transaction.toProfileID = save.profile.id;
+					$payments.transaction._profile = save.profile;
 					if (matchRecipient) {
 						const recipientFilter = recipients.recipients.filter((i:any) => i.id === $payments.recipient.id);
 						recipients.recipients = recipientFilter;
@@ -1160,7 +1170,7 @@ export class Payments {
 					recipients.recipients = recipientFilter;
 					$payments.recipientDetails = recipients;
 					$payments.transaction.toProfileID = 0;
-					$payments.profile = {} as iProfileViewFull;
+					$payments.transaction._profile = undefined;
 					$payments.ui.settings.allowEstimate = false;
 				}
 				await storeUpdate(PaymentsInterface, $payments, {replace:true});
@@ -1190,8 +1200,8 @@ export class Payments {
 	}
 	recipientDestinationSelect = async (profile:iProfileViewFull, updateStore = true) => {
 		const $payments = get(PaymentsInterface);
-		$payments.profile = profile;
 		$payments.transaction.toProfileID = profile.id;
+		$payments.transaction._profile = profile;
 		if (updateStore) {
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 			await this.payInit();
@@ -1201,7 +1211,7 @@ export class Payments {
 	recipientDestinationSelectClear = async (updateStore = true) => {
 		const $payments = get(PaymentsInterface);
 		$payments.transaction.toProfileID = 0;
-		$payments.profile = {} as iProfileViewFull;
+		$payments.transaction._profile = undefined;
 		$payments.ui.settings.allowEstimate = false;
 		if (updateStore) {
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});

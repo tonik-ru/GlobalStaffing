@@ -16,8 +16,8 @@
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
 
     $: isBankWithdraw =
-		($PaymentsInterface?.profile?.type == eDestinationTypes.Exchange && $PaymentsInterface?.profile?.segment == eProfileSegments.Bank) ||
-		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface?.profile?.type == eDestinationTypes.SpritzBank);
+		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
+		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
 
     $: hasEstimate = $PaymentsInterface.estimate && !$PaymentsInterface.estimate._loading;
 </script>
@@ -132,9 +132,9 @@
         
                             <span class="d-flex flex-column gap-1">
                                 {#if $PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.profile?.toCoinCode}</span>
+                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.transaction._profile?.toCoinCode}</span>
                                 {:else}
-                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.profile?.name}</span>
+                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.transaction._profile?.name}</span>
                                 {/if}
                                 <span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"><WalletAddress shorten iconSize={10} className="ms-0" componentClass="lh-1 p-0 fs100 bg-none" address={$PaymentsInterface.transaction.toAddress} coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} network={$PaymentsInterface.estimate.CoinTo?.network} /></span>
                                 <span class="fs70 lh-md">Network: {$PaymentsInterface.estimate.CoinTo?.network}</span>

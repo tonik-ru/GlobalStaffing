@@ -176,14 +176,6 @@ enum eTransactionType {
 	'12' = 'ForwardIncoming'
 }
 
-enum eProfileTypes {
-	'1' = 'Wallet / Wallet',
-	'2' = 'Exchange / Wallet',
-	'3' = 'Exmo / Wallet',
-	'4' = 'Bitpay',
-	'5' = 'Wallet / Withdraw'
-}
-
 enum eSegment {
 	None = 0,
 	Vendor = 1,

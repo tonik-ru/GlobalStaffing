@@ -40,8 +40,8 @@
 	};
 
     $: isBankWithdraw =
-		($PaymentsInterface?.profile?.type == eDestinationTypes.Exchange && $PaymentsInterface?.profile?.segment == eProfileSegments.Bank) ||
-		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface?.profile?.type == eDestinationTypes.SpritzBank);
+		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
+		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
 
 
     	
@@ -232,14 +232,14 @@
                         <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
                     </div>
                 {/if} -->
-                {#if $PaymentsInterface?.profile && $PaymentsInterface.profile.toCoinCode === 'XRP'}
+                {#if $PaymentsInterface.transaction._profile && $PaymentsInterface.transaction._profile.toCoinCode === 'XRP'}
                     <div class="routeSettingItem d-flex flex-row ">
                         <span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel" data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span>
-                        <Input  placeholder="" size="sm" bind:value={$PaymentsInterface.profile.destinationTransactionNote} />
+                        <Input  placeholder="" size="sm" bind:value={$PaymentsInterface.transaction._profile.destinationTransactionNote} />
                     </div>
                 {/if}
 
-            </div>
+            </div>  
         </div>
         {#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
             <div class="d-flex flex-column gap-1 fs90 mt-4 bt-1 pt-4">

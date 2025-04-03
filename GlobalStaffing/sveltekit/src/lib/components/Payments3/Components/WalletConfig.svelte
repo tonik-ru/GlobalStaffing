@@ -5,6 +5,7 @@
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
 	import { PaymentsInterface, NewProfile, Payments, eDestinationsWizard } from '../services';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import Toggle from '$components/elements/Toggle.svelte';
 
 	let payments = new Payments();
 	let walletAddrPattern: any;
@@ -40,7 +41,8 @@
 </script>
 
 {#if isMounted}
-		<ToggleButton
+
+			<ToggleButton
 			label="Coin *"
 			coins
 			disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
@@ -59,101 +61,103 @@
 				getAvailableExchangeProviders();
 			}}
 		/>
-	{#if $NewProfile.toCoinCode}
-			{#if $PaymentsInterface.uiData._availableNetworksLoading}
-				<ContentLoader width="40%" height="14" />
-				<ContentLoader width="100%" height="40" />
-			{:else if $PaymentsInterface.uiData.availableNetworks.length}
-				<ToggleButton
+		{#if $NewProfile.toCoinCode}
+				{#if $PaymentsInterface.uiData._availableNetworksLoading}
+					<ContentLoader width="40%" height="14" />
+					<ContentLoader width="100%" height="40" />
+				{:else if $PaymentsInterface.uiData.availableNetworks.length}
+					<ToggleButton
+						required
+						disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+						label="Preferred Network *"
+						items={$PaymentsInterface.uiData.availableNetworks}
+						itemsConstructor="text:title,value:network,sub:network"
+						preselectItem
+						maxShowItems={1}
+						itemSelectedKey="isDefault"
+						moreItemsText="Show more networks"
+						lessItemsText="Show less networks"
+						moreItemsTop
+						ticket
+						on:select={() => {
+							getNetworksPattern(false);
+							getAvailableExchangeProviders();
+						}}
+						bind:selectedValue={$NewProfile.preferredNetwork}
+					/>
+				{/if}
+		{/if}
+
+		<div class="d-flex flex-column gap-2 jc-s ai-s">
+			<div class="d-flex flex-row gap-1 jc-between ai-c w100">
+				<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
+				{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+					<ToggleSwitch
+						disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit || $NewProfile.toCoinCode === 'XRP'}
+						label="Dynamic Wallet"
+						size="sm"
+						tip="Enter wallet address at the time of each transfer."
+						bind:checked={$NewProfile._dynamicWallet}
+					/>
+				{/if}
+			</div>
+			<div class="flex-1 w100">
+				<Input
+					pattern={walletAddrPattern}
+					required={!$NewProfile._dynamicWallet}
+					clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
+					disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+					bind:value={$NewProfile.toAddress}
+				/>
+			</div>
+		</div>
+
+		{#if $NewProfile.toCoinCode === 'XRP'}
+			<div>
+				<span class="d-flex flex-row gap-1 jc-between ai-c">
+					<Label
+						text="Destination Tag"
+						tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."
+					/>
+				</span>
+				<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit} bind:value={$NewProfile.destinationTransactionNote} />
+				<Note
+					title="Destination Tag Note"
+					text="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required."
+					kind="warning"
+				/>
+			</div>
+		{/if}
+
+		{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+				<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
+				<Dropdown
 					required
-					disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
-					label="Preferred Network *"
-					items={$PaymentsInterface.uiData.availableNetworks}
-					itemsConstructor="text:title,value:network,sub:network"
-					preselectItem
-					maxShowItems={1}
-					itemSelectedKey="isDefault"
-					moreItemsText="Show more networks"
-					lessItemsText="Show less networks"
-					moreItemsTop
-					ticket
-					on:select={() => {
-						getNetworksPattern(false);
-						getAvailableExchangeProviders();
-					}}
-					bind:selectedValue={$NewProfile.preferredNetwork}
+					label="Preferred Exchange Provider"
+					tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
+					placeholder={$PaymentsInterface.uiData.exchange.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
+					placeholderRemoveIfSingleItem
+					disabled={!$PaymentsInterface.uiData.exchange.exchangeTypes.length ||
+						($PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode &&
+							$PaymentsInterface.transaction.fromCoin.network === $PaymentsInterface.transaction.toCoin.network)}
+					items={$PaymentsInterface.uiData.exchange.exchangeTypes}
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={$NewProfile.preferredExchangeProviderType}
 				/>
-			{/if}
-	{/if}
+		{/if}
 
-	<div class="d-flex flex-column gap-2 jc-s ai-s">
-		<div class="d-flex flex-row gap-1 jc-between ai-c w100">
-			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
-			{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-				<ToggleSwitch
-					disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit || $NewProfile.toCoinCode === 'XRP'}
-					label="Dynamic Wallet"
-					size="sm"
-					tip="Enter wallet address at the time of each transfer."
-					bind:checked={$NewProfile._dynamicWallet}
-				/>
-			{/if}
-		</div>
-		<div class="flex-1 w100">
-			<Input
-				pattern={walletAddrPattern}
-				required={!$NewProfile._dynamicWallet}
-				clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-				disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
-				bind:value={$NewProfile.toAddress}
-			/>
-		</div>
-	</div>
-
-	{#if $NewProfile.toCoinCode === 'XRP'}
-		<div>
-			<span class="d-flex flex-row gap-1 jc-between ai-c">
-				<Label
-					text="Destination Tag"
-					tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."
-				/>
-			</span>
-			<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit} bind:value={$NewProfile.destinationTransactionNote} />
-			<Note
-				title="Destination Tag Note"
-				text="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required."
-				kind="warning"
-			/>
-		</div>
-	{/if}
-
-	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-			<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
+		{#if $NewProfile.preferredExchangeProviderType == 3}
 			<Dropdown
+				label="Preferred User Exchange Apps"
+				placeholder="Select User Exchange App"
 				required
-				label="Preferred Exchange Provider"
-				tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
-				placeholder={$PaymentsInterface.uiData.exchange.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
-				placeholderRemoveIfSingleItem
-				disabled={!$PaymentsInterface.uiData.exchange.exchangeTypes.length ||
-					($PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode &&
-						$PaymentsInterface.transaction.fromCoin.network === $PaymentsInterface.transaction.toCoin.network)}
-				items={$PaymentsInterface.uiData.exchange.exchangeTypes}
+				items={$PaymentsInterface.uiData.exchange.exchangeProviders}
+				disabled={!$PaymentsInterface.uiData.exchange.exchangeProviders.length}
 				itemsConstructor="text:Value,value:ID"
-				bind:selectedValue={$NewProfile.preferredExchangeProviderType}
+				bind:selectedValue={$NewProfile.preferredExchangeProviderAppID}
 			/>
-	{/if}
+		{/if}
 
-	{#if $NewProfile.preferredExchangeProviderType == 3}
-		<Dropdown
-			label="Preferred User Exchange Apps"
-			placeholder="Select User Exchange App"
-			required
-			items={$PaymentsInterface.uiData.exchange.exchangeProviders}
-			disabled={!$PaymentsInterface.uiData.exchange.exchangeProviders.length}
-			itemsConstructor="text:Value,value:ID"
-			bind:selectedValue={$NewProfile.preferredExchangeProviderAppID}
-		/>
 	{/if}
 
 	<Dropdown
@@ -187,7 +191,7 @@
 			</div>
 		</SectionReveal>
 	{/if}
-{/if}
+
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">
         <Label text="Limit" />

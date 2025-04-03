@@ -2,7 +2,7 @@
 	import { TicketsGroup, Ticket, SvgIcon, Button, Modal, Input } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { eDestinationTypes } from '$lib/services/misc/types';
-	import { Payments, SpritzApp, eSpritzUI, PaymentsInterface } from '../services';
+	import { Payments, eSpritzUI, PaymentsInterface } from '../services';
 	import { hover } from '$lib/services/utilities/general';
 	import { Dates } from '$lib/services/utilities/dates';
 
@@ -12,10 +12,10 @@
 </script>
 
 {#if type === 'app'}
-	<TicketsGroup required group="spritzApps" bind:value={$SpritzApp.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
+	<TicketsGroup required group="spritzApps" bind:value={$PaymentsInterface.spritz.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
 		{#each spritzData as spritz}
 			{#if spritz.providerSpritzData}
-				<Ticket value={spritz.id} selectable={spritz.providerSpritzData.kycComplete} group="spritzApps" bind:groupSelectedValue={$SpritzApp.id}>
+				<Ticket value={spritz.id} selectable={spritz.providerSpritzData.kycComplete} group="spritzApps" bind:groupSelectedValue={$PaymentsInterface.spritz.id}>
 					<div class="d-flex gap-2 ai-c">
 						<div class="overflow-h">
 							<span class="db fs70 lh-1 text-muted mb-1">
@@ -95,10 +95,10 @@
 			{/if}
 		{/each}
 	</TicketsGroup>
-{:else if $PaymentsInterface.recipient.data?.recipients.length}
-	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
-		{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as destination}
-			<Ticket value={destination.id} selectable group="spritzProfile" bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+{:else if $PaymentsInterface.recipients?.length}
+	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.transaction.toProfileID} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
+		{#each $PaymentsInterface.recipient?.profilesFull as destination}
+			<Ticket value={destination.id} selectable group="spritzProfile" bind:groupSelectedValue={$PaymentsInterface.transaction.toProfileID}>
 				<div class="d-flex gap-2 ai-c">
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
@@ -137,20 +137,20 @@
 	}}
 />
 
-{#if $SpritzApp.ui.kyc.showNotification}
+{#if $PaymentsInterface.spritz.ui.kyc.showNotification}
 	<Modal
-		bind:open={$SpritzApp.ui.kyc.showNotification}
+		bind:open={$PaymentsInterface.spritz.ui.kyc.showNotification}
 		title="Pending KYC"
 		icon="nopack/animated-fixed-loader"
 		text="You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed."
 		kind="message"
 		actionText="Proceed"
-		on:close={() => payments.refreshSpritzUser($SpritzApp.ui.kyc.appID, true, true)}
+		on:close={() => payments.refreshSpritzUser($PaymentsInterface.spritz.ui.kyc.appID, true, true)}
 	>
 		<div class="d-flex ai-c jc-c flex-column pt-2">
-			<div class="d-flex gap-1">
-				<Input size="sm" value={$SpritzApp.ui.kyc.kycURL} disabled />
-				<Button icon="clipboard" size="sm" iconSize="s" clipboard={$SpritzApp.ui.kyc.kycURL} kind="default" />
+			<div class="d-flex gap-1">	
+				<Input size="sm" value={$PaymentsInterface.spritz.ui.kyc.kycURL} disabled />
+				<Button icon="clipboard" size="sm" iconSize="s" clipboard={$PaymentsInterface.spritz.ui.kyc.kycURL} kind="default" />
 			</div>
 			<span class="fs80 text-muted mt-2"> Use the link above in case you were not automatically redirected. </span>
 		</div>
