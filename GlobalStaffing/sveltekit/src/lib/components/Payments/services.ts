@@ -62,6 +62,7 @@ class PaymentMethodsObjects {
 		transactionConfirmationData: {} as iCreateTransactionResult & typeof PMO_transactionSettings,
 		apps: [] as AddressBook.app[],
 		selectedApp: {} as AddressBook.app,
+		destinationWalletOrigins: [] as iDataItem[],
 		withdrawAppID: 0,
 		withdrawalApps: [] as AddressBook.app[],
 		wireApps: [] as AddressBook.app[],
@@ -70,7 +71,6 @@ class PaymentMethodsObjects {
 			exchangeProviders: [] as Array<iLookupItem>,
 			directRoute: false
 		} as tAvailableExchangeProvidersResult,
-		destinationWalletOrigins: [] as iDataItem[]
 	};
 }
 

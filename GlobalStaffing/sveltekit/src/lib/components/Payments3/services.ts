@@ -126,7 +126,10 @@ export class UI {
 			modalOpen: false,
 			mode: eDestinationsWizard.None,
 			type: eDestinationTypes.Wallet
-		}
+		},
+
+		apps: [] as AddressBook.app[],
+		selectedApp: {} as AddressBook.app,
 	}
 
 	authOpen = false;
@@ -136,6 +139,7 @@ export class UI {
 class SpritzAppObject {
 	ui = {
 		step: 0 as eSpritzUI,
+		stepModal: false,
 		newBillAccount: true,
 		kyc: {
 			showNotification: false,
@@ -256,83 +260,6 @@ export class Payments {
 	recipients: iAddress[] = [] as iAddress[];
 	recipient: iAddress = {} as iAddress;
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
-
-
-	// navigate = async (next = true) => {
-	// 	const $payments = get(PaymentsInterface);
-	// 	const wizardType = $payments.ui.wizardType;
-	// 	let activeStep = $payments.ui.wizardStep;
-
-	// 	if ($payments.estimate?._loading) {
-	// 		return;
-	// 	}
-
-	// 	switch (wizardType) {
-	// 		case eWizardType.Transfer:
-	// 			if (next) {
-	// 				if (activeStep === eWizardStep.Source) {
-	// 					const valid = await this.validateStepSource("");
-	// 					if (valid) {
-	// 						goto(`/payments/amount`);
-	// 					}
-	// 				} else if (activeStep === eWizardStep.Amount) {
-	// 					const valid = await this.validateStepAmount();
-	// 					if (valid) {
-	// 						goto(`/payments/confirm`);
-	// 					}
-	// 				} else if (activeStep === eWizardStep.Confirm) {
-	// 					const valid = await this.validateStepConfirm();
-	// 					if (valid) {
-	// 						await this.createTransaction(false);
-	// 					}
-	// 				}
-	// 			} else {
-	// 				window.history.back();
-	// 			}
-	// 			break;
-	// 		case eWizardType.Pay:
-	// 			goto(`/payments/amount`);
-	// 			break;
-	// 	}
-	// }
-
-	// validateStepSource = async (pathname: string) => {
-	// 	const $payments = get(PaymentsInterface);
-	// 	const $route = get(route);
-	// 	let valid = true;
-	// 	console.log($route);
-	// 	if ($route.page !== eWizardStep.Source) {
-	// 		if ($payments.transaction.fromAccountID === 0) {
-	// 			valid = false;
-	// 		}
-	// 	}
-
-	// 	if (!valid && pathname === '/payments') {
-	// 		return true;
-	// 	}
-
-	// 	return valid;
-	// }
-
-	// validateStepAmount = async () => {
-	// 	const $payments = get(PaymentsInterface);
-	// 	let valid = true;
-	// 	if (!$payments.estimate || !$payments.estimate?.toAmount || $payments.estimate?._loading) {
-	// 		valid = false;
-	// 	}
-	// 	return valid;
-	// }
-
-	// validateStepConfirm = async () => {
-	// 	const $payments = get(PaymentsInterface);
-	// 	let valid = true;
-	// 	if ($payments.estimate?._loading) {
-	// 		valid = false;
-	// 	}
-	// 	return valid;
-	// }
-
-	
 
 	accountsInit = async (source?: number) => {
 		const $payments = get(PaymentsInterface);
@@ -960,7 +887,6 @@ export class Payments {
 		if (recipient && recipient?.recipients?.length) {
 			$payments.recipient = recipient.recipients[0];
 			$payments.recipientDetails = recipient;
-			debugger
 			if ($payments.transaction.toProfileID) {
 				const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
 				if (!profileExists) {
@@ -1102,6 +1028,17 @@ export class Payments {
 		await this.recipientDestinationFormClear();
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
+	recipientDestinationsNewTypeInit = async () => {
+		const $payments = get(PaymentsInterface);
+		if ($payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal) {
+			$payments.spritz.ui.step = eSpritzUI.SelectApp;
+			const apps = await getSpritzApps();
+			$payments.spritz.spritzApps = apps;
+		}
+		console.log($payments.spritz.spritzApps)
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		return $payments;
+	}
 	recipientDestinationsEdit = async (profileID: number) => {
 		const $payments = get(PaymentsInterface);
 		const profile = await profileGet(profileID);
@@ -1112,6 +1049,7 @@ export class Payments {
 			$payments.transaction._profile = profile[0];
 			$payments.ui.settings.destinations.modalOpen = true;
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
+			$payments.ui.settings.destinations.type = profile[0].type;
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 			res = profile[0];
 		}
@@ -1219,6 +1157,32 @@ export class Payments {
 		return $payments;
 	}
 
+
+	// SPRITZ
+	spritzStepModalInit = async () => {
+		const $payments = get(PaymentsInterface);
+		$payments.spritz.ui.stepModal = true;
+		await this.recipientDestinationsNewTypeInit();
+		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	}
+	spritzConstruct = async () => {
+		await spritzConstruct();
+	}
+	spritzInstitutionsSearch = async () => {
+		await spritzInstitutionsSearch();
+	}
+	createSpritzUser = async () => {
+		let $payments = get(PaymentsInterface);
+		const user = await createSpritzUser();
+		if (user && (user.errors === null || user.errors?.length === 0)) {
+			if (String(user.app?.approveDate).startsWith('000')) {
+				await recurringModals.message({title: 'Spritz Account Pending Admin Approval', text: 'Your Spritz account is pending approval. Once approved, you will be able to use it as a payment destination.'});
+			}
+			$payments = await this.recipientDestinationsNewTypeInit();
+			$payments.spritz.ui.stepModal = false;
+			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		}
+	}
 
 	// MISCELLANEOUS
 	availableNetworks = async (coinCode: string) => {
@@ -1575,6 +1539,236 @@ class PaymentMethods extends PaymentMethodsObjects {
 	
 }
 
+const getWizardApps = async (forcePull=false) => {
+	const $payments = get(PaymentsInterface);
+	const apps = await getApps(forcePull);
+	if (!apps.length) return undefined;
+	const bankWithdrawalApps = apps.filter((i: any) => i.withdrawAvailable);
+	const wireApps = apps.filter((i: any) => i.wireAvailable);
+	// multiUpdateStore.store = PaymentsInterface;
+	// multiUpdateStore.set = [
+	// 	{ object: 'ui.settings.apps', value: apps },
+	// 	// { object: 'objects.withdrawalApps', value: bankWithdrawalApps },
+	// 	// { object: 'objects.wireApps', value: wireApps }
+	// ];
+	// await multiUpdateStore.update();
+	$payments.ui.settings.apps = apps;
+	await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	return { apps, bankWithdrawalApps, wireApps };
+};
+
+const createSpritzUser = async () => {
+	// const _SpritzApp = get(SpritzApp);
+	const $payments = get(PaymentsInterface);
+	const _SpritzApp = $payments.spritz;
+	// const _accountInformation = get(accountInformation);
+	// _accountInformation.emailAddress = 'xishnik19+3@yahoo.com';
+
+	let payload = {
+		Email: _SpritzApp.spritzConstructor.accountEmail
+	};
+	if (_SpritzApp.spritzConstructor.linkExisting && _SpritzApp.spritzConstructor.linkExistingCode) {
+		payload["useExisting"] = true;
+		payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode.trim();
+	}
+
+	const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 10 });
+	let spritzRes:iSaveAppResult|undefined = undefined
+	if (response.ok) {
+		const res:iSaveAppResult = await response.json();
+		spritzRes = res;
+	}
+	return spritzRes;
+};
+
+// const initSpritzAppSelector = async () => {
+// 	let spritzApps = await getSpritzApps();
+// 	if (!spritzApps.length) {
+// 		// await this.createSpritzUser();
+// 		// spritzApps = await this.getSpritzApps();
+// 	}
+// 	return spritzApps;
+// };
+
+const getSpritzApps = async (apps?: AddressBook.app[], forcePull?) => {
+	const _apps = apps ?? (await getWizardApps(forcePull));
+	const spritzApps = Array.isArray(_apps) ? _apps?.filter((i) => i.provider === eNetworkProvider.Spritz) ?? [] : _apps?.apps?.filter((i) => i.provider === eNetworkProvider.Spritz) ?? [];
+	for (let i in spritzApps) {
+		if (spritzApps[i].providerSpritzData?.id) {
+			spritzApps[i]['_providerSpritzDataID'] = spritzApps[i].providerSpritzData.id;
+			spritzApps[i]['_providerSpritzDataEmail'] = spritzApps[i].providerSpritzData.email;
+		}
+	}
+	return spritzApps;
+};
+
+// lastKYCCheckDate: Record<number, Date> = {};
+
+const refreshSpritzUser = async (AppId, slientRefresh = false, purgeCache = false) => {
+	const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
+	if (response.ok) {
+		const res = await response.json();
+		await this.getSpritzApps(undefined, true, true);
+		const timeNow = new Date();
+		const _spritzApp = get(SpritzApp);
+		this.lastKYCCheckDate[AppId] = timeNow;
+		if (res && res.app?.providerSpritzData?.kycComplete) {
+			// await getApps(true);
+		} else {
+			if (!slientRefresh) {
+				const _SpritzApp = get(SpritzApp);
+				_SpritzApp.ui.kyc.showNotification = true;
+				_SpritzApp.ui.kyc.kycURL = res.app.providerSpritzData.kycUrl;
+				_SpritzApp.ui.kyc.appID = AppId;
+				// recurringModals.message({
+				// 	title: 'Pending KYC',
+				// 	text: "You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed.",
+				// 	onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
+				// });
+				windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
+				await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+			}
+		}
+		return res;
+	}
+};
+
+const getSpritzBillTypes = async () => {
+	const response = await fetch.POSTJSONSILENT('getSpritzBillTypes', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+	if (response.ok) {
+		const res = await response.json();
+		// for each of list find item and look for Value and captialize letters in the string and put space between words example  Value: "AutoLoan" -> Value: "Auto Loan"
+		const billTypes = res.map((item: any) => {
+			return {
+				...item,
+				Value: item.Value.replace(/([A-Z])/g, ' $1').trim()
+			};
+		});
+		return billTypes;
+	}
+};
+
+const spritzConstruct = async () => {
+	const $payments = get(PaymentsInterface)
+	const _SpritzApp = $payments.spritz;
+
+	if (!$payments.ui.settings?.apps?.length) {
+		const apps = await getSpritzApps();
+		$payments.ui.settings.apps = apps ?? ([] as AddressBook.app[]);
+	}
+	const spritzApps = await getSpritzApps($payments.ui.settings.apps);
+	_SpritzApp.userData = spritzApps.find((i) => i.id === _SpritzApp.id)?.providerSpritzData ?? ({} as tSpritzAccountData);
+
+	if (!_SpritzApp.spritzConstructor.billTypes.length) {
+		_SpritzApp.spritzConstructor.billTypes = await getSpritzBillTypes();
+	}
+	await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	return _SpritzApp;
+};
+
+const getSpritzInstitutions = async (searchPhrase: string, billTypeID?: number) => {
+	// const _spritzApp = get(SpritzApp);
+	const $payments = get(PaymentsInterface);
+	const _SpritzApp = $payments.spritz;
+	let payload = {
+		Keyword: searchPhrase,
+		BillType: Number(billTypeID) ?? undefined
+	};
+	let institutions: Array<iDataItem> = [] as Array<iDataItem>;
+	const response = await fetch.POSTJSONSILENT('getSpritzInstitutions', payload, { cache: true, cacheMaxAgeSeconds: 10 });
+	if (response.ok) {
+		const res = await response.json();
+		institutions = res;
+	}
+	$payments.spritz.spritzConstructor.institutions = institutions;
+	$payments.spritz.spritzConstructor.searchedPhrase = searchPhrase;
+	await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	return institutions;
+};
+
+const spritzInstitutionsSearch = async () => {
+	const $payments = get(PaymentsInterface);
+	const _SpritzApp = $payments.spritz;
+	if (_SpritzApp.spritzConstructor.searchPhrase) {
+		await getSpritzInstitutions(_SpritzApp.spritzConstructor.searchPhrase, _SpritzApp.spritzConstructor.billTypeID);
+	}
+};
+
+const getSpritzBillAccounts = async (appID) => {
+	const response = await fetch.POSTJSONSILENT('getSpritzBillAccounts', { AppId: appID }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+	let billAccounts = [];
+	if (response.ok) {
+		const res = await response.json();
+		billAccounts = res;
+		await storeUpdate(SpritzApp, { 'spritzConstructor.billAccounts': res }, { replace: false });
+	}
+	return billAccounts;
+};
+
+const spritzSaveProfile = async (_SpritzApp: SpritzAppObject) => {
+	const _NewProfile = get(NewProfile);
+	_NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
+	_NewProfile.status = eStatus.Updated;
+	let res;
+	const response: Response = await fetch.POSTJSON('saveProfile', {
+		data: _NewProfile
+	});
+	if (response.ok) {
+		res = response.json();
+	}
+	return res;
+};
+
+const spritzDestinationName = async () => {
+	const _SpritzApp = get(SpritzApp);
+	const toAddress = _SpritzApp.spritzConstructor.toAddress;
+	const toAddressProcess = toAddress ? toAddress.substring(toAddress.length - 4) : '';
+	const destName = `${_SpritzApp.spritzConstructor.institutionSelected.Value}${toAddressProcess ? ' (' + toAddressProcess + ')' : ''}`;
+	await storeUpdate(SpritzApp, { 'spritzConstructor.destinationName': destName }, { replace: false });
+	return destName;
+};
+
+const wizardRemoveSpritzApp = async (spritzApp) => {
+	const res = await deleteApp(spritzApp);
+	let _spritzApps = await this.getSpritzApps(undefined, true);
+	const _SpritzApp = get(SpritzApp);
+	_SpritzApp.spritzApps = _spritzApps;
+	if (!_spritzApps.length) {
+		_SpritzApp.ui.step = eSpritzUI.CreateApp;
+	} else {
+		_SpritzApp.ui.step = eSpritzUI.SelectApp;
+	}
+	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+	return res;
+};
+
+const spritzUINewApp = async (type) => {
+	const _SpritzApp = get(SpritzApp);
+	const _PaymentsInterface = get(PaymentsInterface);
+	const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profilesFull.filter(
+		(i) => i.type === eDestinationTypes.SpritzBill || i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard
+	);
+	const spritzApps = await this.getSpritzApps(undefined, true);
+	_SpritzApp.spritzApps = spritzApps;
+
+	if (spritzApps.length && type !== 'app') {
+		_SpritzApp.ui.step = eSpritzUI.SelectApp;
+	} else {
+		_SpritzApp.ui.step = eSpritzUI.CreateApp;
+	}
+
+	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+
+	// $SpritzApp.ui.step = eSpritzUI.CreateApp;
+};
+
+const spritzBankMode = async () => {
+	const _SpritzApp = get(SpritzApp);
+	const _PaymentsInterface = get(PaymentsInterface);
+	_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
+	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+};
+
 
 
 // const PaymentsMethods: any = {
@@ -1585,14 +1779,11 @@ export const PaymentsInterfaceOLD = writable(new PaymentMethods());
 export const WizardLoading = writable(false);
 export const WizardNavigatingInProgress = writable(false);
 
-
-
-
-
 class invoicePaySupport {
 	isInvoice = false;
 }
 export const InvoicePaySupport = writable(new invoicePaySupport());
+
 
 
 
@@ -4454,205 +4645,5 @@ export class Payments_OLD extends UI {
 	///// SPRITZ /////
 	//////////////////
 
-	createSpritzUser = async () => {
-		const _SpritzApp = get(SpritzApp);
-		// const _accountInformation = get(accountInformation);
-		// _accountInformation.emailAddress = 'xishnik19+3@yahoo.com';
-
-		let payload = {
-			Email: _SpritzApp.spritzConstructor.accountEmail
-		};
-		if (_SpritzApp.spritzConstructor.linkExisting && _SpritzApp.spritzConstructor.linkExistingCode) {
-			payload["useExisting"] = true;
-			payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode.trim();
-		}
-
-		const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 10 });
-		let spritzRes:iSaveAppResult|undefined = undefined
-		if (response.ok) {
-			const res:iSaveAppResult = await response.json();
-			spritzRes = res;
-		}
-		return spritzRes;
-	};
-
-	initSpritzAppSelector = async () => {
-		let spritzApps = await this.getSpritzApps();
-		if (!spritzApps.length) {
-			// await this.createSpritzUser();
-			// spritzApps = await this.getSpritzApps();
-		}
-		return spritzApps;
-	};
-
-	getSpritzApps = async (apps?: AddressBook.app[], forcePull?, saveSpritzStore = false) => {
-		const _apps = apps ?? (await getApps(forcePull));
-		const spritzApps = _apps.filter((i) => i.provider === eNetworkProvider.Spritz);
-		for (let i in spritzApps) {
-			if (spritzApps[i].providerSpritzData?.id) {
-				spritzApps[i]['_providerSpritzDataID'] = spritzApps[i].providerSpritzData.id;
-				spritzApps[i]['_providerSpritzDataEmail'] = spritzApps[i].providerSpritzData.email;
-			}
-		}
-		if (saveSpritzStore) {
-			await storeUpdate(SpritzApp, { spritzApps: spritzApps }, { replace: false });
-		}
-		return spritzApps;
-	};
-
-	lastKYCCheckDate: Record<number, Date> = {};
-
-	refreshSpritzUser = async (AppId, slientRefresh = false, purgeCache = false) => {
-		const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
-		if (response.ok) {
-			const res = await response.json();
-			await this.getSpritzApps(undefined, true, true);
-			const timeNow = new Date();
-			const _spritzApp = get(SpritzApp);
-			this.lastKYCCheckDate[AppId] = timeNow;
-			if (res && res.app?.providerSpritzData?.kycComplete) {
-				// await getApps(true);
-			} else {
-				if (!slientRefresh) {
-					const _SpritzApp = get(SpritzApp);
-					_SpritzApp.ui.kyc.showNotification = true;
-					_SpritzApp.ui.kyc.kycURL = res.app.providerSpritzData.kycUrl;
-					_SpritzApp.ui.kyc.appID = AppId;
-					// recurringModals.message({
-					// 	title: 'Pending KYC',
-					// 	text: "You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed.",
-					// 	onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
-					// });
-					windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
-					await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-				}
-			}
-			return res;
-		}
-	};
-
-	getSpritzBillTypes = async () => {
-		const response = await fetch.POSTJSONSILENT('getSpritzBillTypes', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
-		if (response.ok) {
-			const res = await response.json();
-			return res;
-		}
-	};
-
-	spritzConstruct = async () => {
-		const _SpritzApp = get(SpritzApp);
-		const _PaymentsInterface = get(PaymentsInterface);
-
-		if (!_PaymentsInterface.objects.apps.length) {
-			_PaymentsInterface.objects.apps = (await this.wizardGetApps())?.apps ?? ([] as AddressBook.app[]);
-		}
-		const spritzApps = await this.getSpritzApps(_PaymentsInterface.objects.apps);
-		_SpritzApp.userData = spritzApps.find((i) => i.id === _SpritzApp.id)?.providerSpritzData ?? ({} as tSpritzAccountData);
-
-		if (!_SpritzApp.spritzConstructor.billTypes.length) {
-			_SpritzApp.spritzConstructor.billTypes = await this.getSpritzBillTypes();
-		}
-
-		return _SpritzApp;
-	};
-
-	getSpritzInstitutions = async (searchPhrase: string, billTypeID?: number) => {
-		const _spritzApp = get(SpritzApp);
-		let payload = {
-			Keyword: searchPhrase,
-			BillType: Number(billTypeID) ?? undefined
-		};
-		let institutions: Array<iDataItem> = [] as Array<iDataItem>;
-		const response = await fetch.POSTJSONSILENT('getSpritzInstitutions', payload, { cache: true, cacheMaxAgeSeconds: 10 });
-		if (response.ok) {
-			const res = await response.json();
-			institutions = res;
-		}
-
-		await storeUpdate(SpritzApp, { 'spritzConstructor.institutions': institutions, 'spritzConstructor.searchedPhrase': searchPhrase }, { replace: false });
-
-		return institutions;
-	};
-
-	spritzInstitutionsSearch = async () => {
-		const _SpritzApp = get(SpritzApp);
-		if (_SpritzApp.spritzConstructor.searchPhrase) {
-			await this.getSpritzInstitutions(_SpritzApp.spritzConstructor.searchPhrase, _SpritzApp.spritzConstructor.billTypeID);
-		}
-	};
-
-	getSpritzBillAccounts = async (appID) => {
-		const response = await fetch.POSTJSONSILENT('getSpritzBillAccounts', { AppId: appID }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
-		let billAccounts = [];
-		if (response.ok) {
-			const res = await response.json();
-			billAccounts = res;
-			await storeUpdate(SpritzApp, { 'spritzConstructor.billAccounts': res }, { replace: false });
-		}
-		return billAccounts;
-	};
-
-	spritzSaveProfile = async (_SpritzApp: SpritzAppObject) => {
-		const _NewProfile = get(NewProfile);
-		_NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
-		_NewProfile.status = eStatus.Updated;
-		let res;
-		const response: Response = await fetch.POSTJSON('saveProfile', {
-			data: _NewProfile
-		});
-		if (response.ok) {
-			res = response.json();
-		}
-		return res;
-	};
-
-	spritzDestinationName = async () => {
-		const _SpritzApp = get(SpritzApp);
-		const toAddress = _SpritzApp.spritzConstructor.toAddress;
-		const toAddressProcess = toAddress ? toAddress.substring(toAddress.length - 4) : '';
-		const destName = `${_SpritzApp.spritzConstructor.institutionSelected.Value}${toAddressProcess ? ' (' + toAddressProcess + ')' : ''}`;
-		await storeUpdate(SpritzApp, { 'spritzConstructor.destinationName': destName }, { replace: false });
-		return destName;
-	};
-
-	wizardRemoveSpritzApp = async (spritzApp) => {
-		const res = await deleteApp(spritzApp);
-		let _spritzApps = await this.getSpritzApps(undefined, true);
-		const _SpritzApp = get(SpritzApp);
-		_SpritzApp.spritzApps = _spritzApps;
-		if (!_spritzApps.length) {
-			_SpritzApp.ui.step = eSpritzUI.CreateApp;
-		} else {
-			_SpritzApp.ui.step = eSpritzUI.SelectApp;
-		}
-		await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-		return res;
-	};
-
-	spritzUINewApp = async (type) => {
-		const _SpritzApp = get(SpritzApp);
-		const _PaymentsInterface = get(PaymentsInterface);
-		const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profilesFull.filter(
-			(i) => i.type === eDestinationTypes.SpritzBill || i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard
-		);
-		const spritzApps = await this.getSpritzApps(undefined, true);
-		_SpritzApp.spritzApps = spritzApps;
-
-		if (spritzApps.length && type !== 'app') {
-			_SpritzApp.ui.step = eSpritzUI.SelectApp;
-		} else {
-			_SpritzApp.ui.step = eSpritzUI.CreateApp;
-		}
-
-		await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-
-		// $SpritzApp.ui.step = eSpritzUI.CreateApp;
-	};
-
-	spritzBankMode = async () => {
-		const _SpritzApp = get(SpritzApp);
-		const _PaymentsInterface = get(PaymentsInterface);
-		_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
-		await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-	};
+	
 }

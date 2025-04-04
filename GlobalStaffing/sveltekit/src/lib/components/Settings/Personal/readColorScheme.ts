@@ -15,7 +15,7 @@ export const readColorScheme = async () => {
 	if (html) {
 		html.setAttribute('data-theme', mode);
 	}
-	await storeUpdate(themeData, [{ darkMode: mode == 'dark' ? true : false }]);
+	await storeUpdate(themeData, [{ darkMode: mode === 'dark' ? true : false }]);
 	updateStatusBarColor();
 	return mode;
 };

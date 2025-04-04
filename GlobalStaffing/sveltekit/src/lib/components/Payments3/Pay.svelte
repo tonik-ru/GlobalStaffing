@@ -370,11 +370,20 @@
                             {/if}
                         </div>
                     </div>
-                <!-- {:else}
-                    <ContentLoader width="100%" height="55" />
-                    <ContentLoader width="50%" height="18" className="mt-3" />
-                    <ContentLoader width="100%" height="55" /> -->
-                <!-- {/if} -->
+                
+                    {#if $PaymentsInterface.transaction._profile?.toAddress === ""}
+                        <div class="flex-1 w100 mt-3">
+                            <!-- pattern={walletAddrPattern} -->
+                            <!-- clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
+                            disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit} -->
+                            <Input
+                                label="Wallet Address *"
+                                required
+                                bind:value={$NewProfile.toAddress}
+                            />
+                        </div>
+                    {/if}
+
             {:else}
                 <div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
                     <WalletConfig />

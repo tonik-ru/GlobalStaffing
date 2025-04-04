@@ -10,6 +10,9 @@
 	import Scrollbar from 'smooth-scrollbar';
     import { createEventDispatcher } from 'svelte';
 
+    let randomID = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+
+    export let id = `bbSM-${randomID}`;
     export let open = false;
     export let title = '';
     export let width = 550;
@@ -23,7 +26,7 @@
     export let actionSecondaryKind = 'default';
     export let actionSecondaryValidate = true;
 
-    export let validateElement = 'sideModalForm';
+    export let validateElement = 'self';
     export let footerClass = '';
 
     let contentElement: HTMLElement;
@@ -43,6 +46,11 @@
 				thumbMinSize: 20
 			});
 		}
+
+        if (validateElement === 'self') {
+            validateElement = id;
+        }
+
         setTimeout(() => {
             openNumber += 1;
         }, 200);
@@ -93,7 +101,7 @@
 {#if isMounted}
 <Portal target={document.body}>
     {#if open}
-        <div id="bbSM" class="sideModalWrap d-flex ai-s jc-e" on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
+        <div id="{id}" class="sideModalWrap d-flex ai-s jc-e" data-multi={openNumber > 0 ? "true" : "false"} on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
             <div in:fly|global={{ duration: openNumber > 0 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
                 <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
                     <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
@@ -134,6 +142,10 @@
         backdrop-filter: blur(1px);
         background-color: rgba(0, 0, 0, 0.1);
         z-index: 3;
+    }
+
+    :global(.sideModalWrap[data-multi="true"]) {
+        background: none !important;
     }
 
     .sideModalContent {

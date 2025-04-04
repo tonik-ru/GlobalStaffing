@@ -38,13 +38,20 @@ onMount(() => {
 
             {#if $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.New}
                 <div class="d-flex flex-column gap-2 jc-s ai-s">
-                    <Label text="Destination Type" />
+                    <!-- <Label text="Destination Type" /> -->
                     <ToggleButton
+                        equalButtonSize
+                        className="w100"
+                        nav
+                        size="sm"
+                        iconSize={14}
                         items={[
-                            { text: 'Wallet', value: eDestinationTypes.Wallet },
-                            { text: 'Spritz', value: eDestinationTypes._SpritzUniversal }
+                            { text: 'Wallet', value: eDestinationTypes.Wallet, icon: 'outline/wallet' },
+                            { text: 'Spritz', value: eDestinationTypes._SpritzUniversal, icon: 'outline/plug' }
                         ]}
                         bind:selectedValue={$PaymentsInterface.ui.settings.destinations.type}
+                        forceInitialRun
+                        on:select={() => payments.recipientDestinationsNewTypeInit()}
                     />
                 </div>
             {/if}

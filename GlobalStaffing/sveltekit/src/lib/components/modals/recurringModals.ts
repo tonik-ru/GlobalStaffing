@@ -22,7 +22,7 @@ export class RecurringModals {
 	};
 
 	message = async (config: modalConfig = { title: '', text: '', onCloseRun: undefined }) => {
-		modal.modalKind = 'empty';
+		modal.modalKind = 'message';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text ?? '';
