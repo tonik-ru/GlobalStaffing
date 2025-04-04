@@ -144,7 +144,23 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings: Session.
 	}
 	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
 	if (publicTokens) {
-		publicTokens = publicTokens.filter((item: any) => !item.isCredit);
+		// sort by network and coinCode but all USDxxx coins sort on top then ETH network coins then the rest
+		publicTokens = publicTokens.filter((item: any) => !item.isCredit).sort((a, b) => {
+			// First prioritize USD tokens
+			if (a.coinCode.startsWith('USD') && !b.coinCode.startsWith('USD')) return -1;
+			if (!a.coinCode.startsWith('USD') && b.coinCode.startsWith('USD')) return 1;
+			
+			// Then prioroitize BTC network tokens
+			if (a.network === 'BTC' && b.network !== 'BTC') return -1;
+			if (a.network !== 'BTC' && b.network === 'BTC') return 1;
+
+			// Then prioritize ETH network tokens
+			if (a.network === 'ETH' && b.network !== 'ETH') return -1;
+			if (a.network !== 'ETH' && b.network === 'ETH') return 1;
+			
+			// Finally sort by network and then by coinCode
+			return a.network.localeCompare(b.network) || a.coinCode.localeCompare(b.coinCode);
+		});
 		return publicTokens;
 	}
 });

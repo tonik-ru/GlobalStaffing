@@ -53,13 +53,34 @@
 								<span class="t-6 fs95 lh-md">{item.name}</span>
 								<span class="t-6 fs80 lh-1">{item.providerSpritzData?.email}</span>
 							</div>
-							<div class="d-flex flex-row ai-c gap-1 ms-auto">
-								<SvgIcon
+							<div class="d-flex flex-column ai-e jc-c ms-auto">
+								<div class="d-flex flex-column ai-c jc-e ">
+									{#if item.providerSpritzData.kycUrl && item.providerSpritzData.kycComplete !== true}
+										<Button text="KYC Form" kind="default" icon="outline/file-upload" iconSize={8} size={19} className="p-1 fs80 lh-1 " onClick={() => window.open(item.providerSpritzData.kycUrl, '_blank')} />
+									{/if}
+								</div>
+								<div class="d-flex flex-row ai-c gap-1 fs85">
+									<SvgIcon
+										icon={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
+									size={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 11 : 9}
+									className={item.providerSpritzData.kycComplete ? 'svg-success' : 'svg-danger'}
+									/>
+									{#if item.providerSpritzData.kycComplete === true}
+										<span class="fs85 ">KYC Verified</span>
+									{:else}
+									{#if item.providerSpritzData.kycStatus == null}
+										<span class="fs85  text-capitalize">KYC Not Provided</span>
+									{:else}
+											<span class="fs85  text-capitalize">KYC {item.providerSpritzData.kycStatus ?? 'Pending'}</span>
+										{/if}
+									{/if}
+								</div>
+								<!-- <SvgIcon
 									icon={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 									size={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 11 : 9}
 									className={item.providerSpritzData.kycComplete ? 'svg-success' : 'svg-danger'}
 								/>
-								<span class="t-6 fs80 lh-1">{item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 'KYC Pending' : 'KYC Verified'}</span>
+								<span class="t-6 fs80 lh-1">{item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 'KYC Pending' : 'KYC Verified'}</span> -->
 							</div>
 						</div>
 					{/if}
@@ -81,8 +102,13 @@
 						{#if !spritzSelectedApp.archiveLastTransferDate.startsWith("000")}
 							<span class="fs80 lh-sm text-default text-end"><span class="t-5 fs90 text-muted">Last Used</span> <br>{Dates.TimeAgo(spritzSelectedApp.archiveLastTransferDate)}</span>
 						{/if}
-						<div class="d-flex flex-column ai-c mt-1 t-5">
-							<div class="d-flex flex-row ai-c gap-1">
+						<div class="d-flex flex-column ai-e mt-1 t-5">
+							<div class="d-flex flex-column ai-c gap-1 mb-1">
+								{#if spritzSelectedApp.providerSpritzData.kycUrl && spritzSelectedApp.providerSpritzData.kycComplete !== true}
+									<Button text="Open KYC Form" kind="primary" icon="outline/file-upload" iconSize={9} size={21} className="p-1  fs80 lh-1 ms-1" onClick={() => window.open(spritzSelectedApp.providerSpritzData.kycUrl, '_blank')} />
+								{/if}
+							</div>
+							<div class="d-flex flex-row ai-c gap-1 fs90">
 								<SvgIcon
 									icon={spritzSelectedApp.providerSpritzData.kycStatus && !spritzSelectedApp.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 								size={spritzSelectedApp.providerSpritzData.kycStatus && !spritzSelectedApp.providerSpritzData.kycComplete ? 11 : 9}
@@ -91,17 +117,17 @@
 								{#if spritzSelectedApp.providerSpritzData.kycComplete === true}
 									<span class="fs85 ms-1">KYC Verified</span>
 								{:else}
-									<span class="fs85 ms-1 text-capitalize">KYC {spritzSelectedApp.providerSpritzData.kycStatus ?? 'Pending'}</span>
+								{#if spritzSelectedApp.providerSpritzData.kycStatus == null}
+									<span class="fs85 ms-1 text-capitalize">KYC Not Provided</span>
+								{:else}
+										<span class="fs85 ms-1 text-capitalize">KYC {spritzSelectedApp.providerSpritzData.kycStatus ?? 'Pending'}</span>
+									{/if}
 								{/if}
-							</div>
-							<div class="d-flex flex-column ai-c gap-1">
 								{#if spritzSelectedApp.providerSpritzData.kycComplete !== true}
-								<Button text="Update" kind="primary light" icon="refresh" iconSize={8} size={20} className="p-1 fs80 lh-1 ms-1" onClick={() => payments.refreshSpritzUser(spritz.id)} />
-								{/if}
-								{#if spritzSelectedApp.providerSpritzData.kycUrl}
-									<Button text="View KYC" kind="primary light" icon="eye" iconSize={8} size={20} className="p-1 fs80 lh-1 ms-1" onClick={() => window.open(spritzSelectedApp.providerSpritzData.kycUrl, '_blank')} />
+									<Button tip="Refresh" kind="primary light" icon="refresh" iconSize={8} size={20} className="p-1 fs80 lh-1 ms-1" onClick={() => payments.refreshSpritzUser(spritzSelectedApp.id)} />
 								{/if}
 							</div>
+							
 							<!-- {#if spritzSelectedApp.lastKYCCheckDate[spritzSelectedApp.id]}
 								<span class="fs70 text-muted t-i lh-1 ms-2">KYC updated {Dates.TimeAgo(spritzSelectedApp.lastKYCCheckDate[spritzSelectedApp.id])}</span>
 							{/if} -->

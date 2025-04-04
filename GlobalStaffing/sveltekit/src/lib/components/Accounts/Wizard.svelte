@@ -207,13 +207,13 @@
 					</div> -->
 					<div class="col-12">
 						<ToggleButton
-							label="Coins *"
+							label="Coin *"
 							multiple={isBBWallet && allowMC && $AccountsInterface.ui.createType !== eWalletType.COLD_WALLET}
 							coins
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens?.filter((i) => i.walletSupport && ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET ? i.isColdStorage : true))}
+							items={$publicTokens?.filter((i) => ($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) || ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage))}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {

@@ -262,7 +262,7 @@ export class Payments {
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
 
 	accountsInit = async (source?: number) => {
-		const $payments = get(PaymentsInterface);
+		let state = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
 		if (!_accounts || !_accounts.length) {
@@ -270,8 +270,8 @@ export class Payments {
 		}
 		const pAccounts: Array<iAccountView3> = [];
 
-		$payments.accounts.fromList = [];
-		$payments.accounts.toList = [];
+		state.accounts.fromList = [];
+		state.accounts.toList = [];
 
 		for (const a of _accounts) {
 			let isPush = false;
@@ -285,89 +285,93 @@ export class Payments {
 			if (!isPush) continue;
 			if (a.balanceFiat > 0.01 && a.type !== 6) {
 				// type 6 = debit card for fund card functionality
-				$payments.accounts.fromList.push(a);
+				state.accounts.fromList.push(a);
 			}
 
-			if ($payments.transaction.fromAccountID) {
-				if (a.id !== $payments.transaction.fromAccountID && a.isTransferToAllowed) {
-					$payments.accounts.toList.push(a);
+			if (state.transaction.fromAccountID) {
+				if (a.id !== state.transaction.fromAccountID && a.isTransferToAllowed) {
+					state.accounts.toList.push(a);
 				}
 			} else if (a.isTransferToAllowed) {
-				$payments.accounts.toList.push(a);
+				state.accounts.toList.push(a);
 			}
 
 			// set coin currency
-			if ($payments.transaction.fromAccountID == a.id) {
-				$payments.transaction._fromAccount = a;
+			if (state.transaction.fromAccountID == a.id) {
+				state.transaction._fromAccount = a;
 
-				$payments.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
-				$payments.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
-				$payments.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				$payments.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
+				state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+				state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				state.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				state.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 
-			if (source === 2 && $payments.transaction.toAccountID == a.id) {
-				$payments.transaction._toAccount = a;
-				$payments.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				$payments.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
+			if (source === 2 && state.transaction.toAccountID == a.id) {
+				state.transaction._toAccount = a;
+				state.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				state.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 		}
 		// clear to wallet if from is the same
 		if (
-			($payments.transaction.fromAccountID || $payments.transaction.toAccountID) &&
-			$payments.transaction.toAccountID == $payments.transaction.fromAccountID
+			(state.transaction.fromAccountID || state.transaction.toAccountID) &&
+			state.transaction.toAccountID == state.transaction.fromAccountID
 		) {
-			$payments.transaction._toAccount = {} as iAccountView3;
-			$payments.transaction.toAccountID = 0;
+			state.transaction._toAccount = {} as iAccountView3;
+			state.transaction.toAccountID = 0;
 		}
 
-		$payments.accounts.available = pAccounts;
+		state.accounts.available = pAccounts;
 
-		await storeUpdate(PaymentsInterface, $payments);
-		await SourceDestinationProcess();
-		return $payments;
+		state = await SourceDestinationProcess({state: state});
+		await storeUpdate(PaymentsInterface, state);
+		return state;
 	}
 
 	payInit = async () => {
-		let $payments = get(PaymentsInterface);
+		let state = get(PaymentsInterface);
 		
-		if ($payments.transaction.fromAccountID) {
-			$payments =await this.accountsInit(1);
+		if (state.transaction.fromAccountID) {
+			state = await this.accountsInit(1);
 		}
 
-		if ($payments.transaction.fromAccountID && $payments.transaction.toProfileID) {
-			$payments.ui.settings.allowEstimate = true;
+		if (state.transaction.fromAccountID && state.transaction.toProfileID) {
+			state.ui.settings.allowEstimate = true;
 		} else {
-			$payments.ui.settings.allowEstimate = false;
+			state.ui.settings.allowEstimate = false;
 		}
-		if ($payments.transaction.toProfileID) {
-			const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
+		if (state.transaction.toProfileID) {
+			const profileExists = state.recipient?.profilesFull?.find((i) => i.id === state.transaction.toProfileID) ?? undefined;
 			if (!profileExists) {
-				$payments.transaction.toProfileID = 0;
-				$payments.transaction._profile = undefined;
+				state.transaction.toProfileID = 0;
+				state.transaction._profile = undefined;
 			}
 		}
 
-		if ($payments.ui.settings.allowEstimate) {
-			if ($payments.transaction.toProfileID) {
-				$payments = await this.payPrepareTransaction($payments.transaction.toProfileID);
+		if (state.ui.settings.allowEstimate) {
+			if (state.transaction.toProfileID) {
+				state = await this.payPrepareTransaction({state: state, profileID: state.transaction.toProfileID});
 			} else {
-				$payments.ui.settings.allowEstimate = false;
+				state.ui.settings.allowEstimate = false;
 			}
 		}
-		await storeUpdate(PaymentsInterface, $payments);
+		await storeUpdate(PaymentsInterface, state, {replace: true});
 	}
 
-	payPrepareTransaction = async (profileID: number) => {
-		const $payments = get(PaymentsInterface);
-		let selectedProfile = $payments.recipient?.profilesFull?.find((i) => i.id === profileID) ?? undefined;
+	payPrepareTransaction = async (config: {state?: Payments, profileID?: number} = {}) => {
+		let {
+			state = get(PaymentsInterface),
+			profileID = state.transaction.toProfileID
+		} = config;
+debugger
+		let selectedProfile = state.recipient?.profilesFull?.find((i) => i.id === profileID) ?? undefined;
 		if (!selectedProfile) {
 			const get = await profileGet(profileID);
 			selectedProfile = Array.isArray(get) ? get[0] : undefined;
 		}
 
 		if (!selectedProfile) {
-			return $payments;
+			return state;
 		}
 		
 		if (!selectedProfile.preferredNetwork) {
@@ -377,69 +381,73 @@ export class Payments {
 				const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
 				if (findToken.length) {
 					selectedProfile.preferredNetwork = findToken[0].network;
-					$payments.ui.settings.paymentWizard.warnAutomaticNetworkSelect = true;
+					state.ui.settings.paymentWizard.warnAutomaticNetworkSelect = true;
 				}
 			}
 		}
 		let profileToAddress = '';
 		if (selectedProfile.toCoinCode) {
-			$payments.transaction.coinCurrency.coinCode = selectedProfile.toCoinCode;
-			$payments.transaction.coinCurrency.network = selectedProfile.preferredNetwork;
+			state.transaction.coinCurrency.coinCode = selectedProfile.toCoinCode;
+			state.transaction.coinCurrency.network = selectedProfile.preferredNetwork;
 		} else {
-			$payments.transaction.coinCurrency.coinCode = $payments.transaction._fromAccount?.coins?.[0]?.coinCode ?? "";
-			$payments.transaction.coinCurrency.network = $payments.transaction._fromAccount?.coins?.[0]?.network ?? "";
+			state.transaction.coinCurrency.coinCode = state.transaction._fromAccount?.coins?.[0]?.coinCode ?? "";
+			state.transaction.coinCurrency.network = state.transaction._fromAccount?.coins?.[0]?.network ?? "";
 		}
 
-		$payments.transaction.toProfileID = selectedProfile.id;
-		$payments.transaction._profile = selectedProfile;
-		$payments.transaction.toCoin.coinCode = selectedProfile.toCoinCode;
-		$payments.transaction.toCoin.network = selectedProfile.preferredNetwork;
+		state.transaction.toProfileID = selectedProfile.id;
+		state.transaction._profile = selectedProfile;
+		state.transaction.toCoin.coinCode = selectedProfile.toCoinCode;
+		state.transaction.toCoin.network = selectedProfile.preferredNetwork;
 
 		profileToAddress = selectedProfile.toAddress;
-		if ((selectedProfile.type === eDestinationTypes.Wallet || selectedProfile.type === eDestinationTypes.Withdraw) && !profileToAddress && ($payments.ui.settings.paymentWizard.ignoreRecipient)) {
+		if ((selectedProfile.type === eDestinationTypes.Wallet || selectedProfile.type === eDestinationTypes.Withdraw) && !profileToAddress && (state.ui.settings.paymentWizard.ignoreRecipient)) {
 			// INSERT DYNAMIC WALLET ADDRESS CASE
 			const newProfile = get(NewProfile);
 			profileToAddress = newProfile.toAddress;
 		}
-		$payments.transaction.toNetwork = selectedProfile.preferredNetwork;
-		$payments.transaction.toAddress = profileToAddress;
+		state.transaction.toNetwork = selectedProfile.preferredNetwork;
+		state.transaction.toAddress = profileToAddress;
 
-		const coin = $payments.transaction.coinCurrency.coinCode;
+		const coin = state.transaction.coinCurrency.coinCode;
 		if (coin) {
-			$payments.ui.settings.amountFormat = `currency-${coin}`;
+			state.ui.settings.amountFormat = `currency-${coin}`;
 		}
 
-		$payments.ui.settings.availableAssets = await this.extractAssets();
-		await this.availableExchangeProviders();
-		await this.changeCoinCurrency(true);
-		return $payments;
+		state.ui.settings.availableAssets = await this.extractAssets();
+		state =await this.availableExchangeProviders({state: state});
+		state = await this.changeCoinCurrency({state: state, clearAmount: true});
+		return state;
 	}
 
-	changeDirection = async (clearAmount = true) => {
-		const $payments = get(PaymentsInterface);
+	changeDirection = async (config: {clearAmount?: boolean, state?: Payments} = {}) => {
+		let {
+			clearAmount = true,
+			state = get(PaymentsInterface)
+		} = config;
 
-		$payments.transaction.prefill = undefined;
+		state.transaction.prefill = undefined;
 
-		const direction = $payments.transaction.direction; // sending 1, receiving 2
-		const from = $payments.transaction.fromCoin;
-		const to = $payments.transaction.toCoin;
+		const direction = state.transaction.direction; // sending 1, receiving 2
+		const from = state.transaction.fromCoin;
+		const to = state.transaction.toCoin;
 
 		// _PaymentsInterface.transactionInput.exchangeProviderType = 0;
 
 		if (direction == 1 || !to.coinCode) {
-			$payments.transaction.coinCurrency.coinCode = from.coinCode;
-			$payments.transaction.coinCurrency.network = from.network;
+			state.transaction.coinCurrency.coinCode = from.coinCode;
+			state.transaction.coinCurrency.network = from.network;
 		} else {
-			$payments.transaction.coinCurrency.coinCode = to.coinCode;
-			$payments.transaction.coinCurrency.network = to.network;
+			state.transaction.coinCurrency.coinCode = to.coinCode;
+			state.transaction.coinCurrency.network = to.network;
 		}
-		await this.clearEstimate();
-		await storeUpdate(PaymentsInterface, $payments, { replace: true });
-		await this.availableExchangeProviders();
-		await this.changeCoinCurrency(clearAmount);
-		
+		state = await this.clearEstimate({state: state});
+		state = await this.availableExchangeProviders({state: state});
+		state = await this.changeCoinCurrency({state: state, clearAmount: clearAmount});
 
-		// this.focusAmountInput();
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
+		return state;
 	};
 
 	clearPrefill = async () => {
@@ -479,52 +487,58 @@ export class Payments {
 	};
 
 	prefillAmount = async (prefill: number) => {
-		const $payments = get(PaymentsInterface);
+		let state = get(PaymentsInterface);
 		if (prefill === 100) {
-			$payments.transaction.prefill = prefill;
+			state.transaction.prefill = prefill;
 		} else {
-			$payments.transaction.prefill = 0;
+			state.transaction.prefill = 0;
 		}
-		$payments.transaction.fromAmount = null;
+		state.transaction.fromAmount = null;
 
-		await storeUpdate(PaymentsInterface, $payments, {replace:true});
-		const res: tEstimateTransactionResult|undefined = await this.estimateAmount(true, false, true);
+		await storeUpdate(PaymentsInterface, state, {replace:true});
+		const res: tEstimateTransactionResult|undefined = (await this.estimateAmount({state: state, initial: true, allowEmpty: true}))?.response;
 		if (res) {
 			const decimals = res && res.CoinCurrency && res.CoinCurrency.decimals ? res.CoinCurrency.decimals : 2;
 			const maxInWallet = res.maxCoinCurrency;
 			const prefilled = Number((maxInWallet * prefill) / 100);
-			$payments.transaction.fromAmount = round(prefilled, decimals);
-			await storeUpdate(PaymentsInterface, $payments, { replace: true });
-			await this.estimateAmount(true, false, true); // update estimate with new from amount
+			state.transaction.fromAmount = round(prefilled, decimals);
+			state = (await this.estimateAmount({state: state, initial: true, allowEmpty: true}))?.state; // update estimate with new from amount
 		}
+		await storeUpdate(PaymentsInterface, state, { replace: true });
 	};
 
-	changeCoinCurrency = async (clearAmount = true) => {
-		const $payments = get(PaymentsInterface);
+	changeCoinCurrency = async (config: {clearAmount?: boolean, state?: Payments} = {}) => {
+		const {
+			clearAmount = true,
+			state = get(PaymentsInterface)
+		} = config;
 		if (clearAmount) {
-			$payments.transaction.fromAmount = null;
+			state.transaction.fromAmount = null;
 		}
-		$payments.ui.settings.amountFormat = `currency-${$payments.transaction.coinCurrency.coinCode}`;
+		state.ui.settings.amountFormat = `currency-${state.transaction.coinCurrency.coinCode}`;
 
-		if (!$payments.transaction.coinCurrency.coinCode) return;
+		if (!state.transaction.coinCurrency.coinCode) return state;
 
-		if (!$payments.transaction.coinCurrency.coinCode.startsWith('USD')) {
-			const fromAmount = $payments.transaction._fromAccount?.coins?.[0]?.balanceCoin ?? 0;
+		if (!state.transaction.coinCurrency.coinCode.startsWith('USD')) {
+			const fromAmount = state.transaction._fromAccount?.coins?.[0]?.balanceCoin ?? 0;
 			const convAmount: any = await this.convertAmount(
 				fromAmount,
-				$payments.transaction.fromCoin.coinCode,
-				$payments.transaction.fromCoin.network,
-				$payments.transaction.coinCurrency.coinCode,
-				$payments.transaction.coinCurrency.network
+				state.transaction.fromCoin.coinCode,
+				state.transaction.fromCoin.network,
+				state.transaction.coinCurrency.coinCode,
+				state.transaction.coinCurrency.network
 			);
 			if (convAmount && convAmount.amountCoin) {
-				$payments.ui.settings.balanceConvertedToWorkingCoin = convAmount.amountCoin + ' ' + $payments.transaction.coinCurrency.coinCode;
+				state.ui.settings.balanceConvertedToWorkingCoin = convAmount.amountCoin + ' ' + state.transaction.coinCurrency.coinCode;
 			}
 		} else {
-			$payments.ui.settings.balanceConvertedToWorkingCoin = '';
+			state.ui.settings.balanceConvertedToWorkingCoin = '';
 		}
 
-		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, {replace:true});
+		}
+		return state;
 	};
 
 	convertAmount = async (fromAmount: string | number, fromCoinCode: string | number, fromNetwork: string | number, toCoinCode: string | number, toNetwork: string | number) => {
@@ -536,10 +550,15 @@ export class Payments {
 		return res;
 	};
 
-	clearEstimate = async () => {
-		const $payments = get(PaymentsInterface);
-		$payments.estimate = undefined;
-		await storeUpdate(PaymentsInterface, $payments, { replace: true });
+	clearEstimate = async (config: {state?: Payments} = {}) => {
+		let {
+			state = get(PaymentsInterface)
+		} = config;
+		state.estimate = undefined;
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
+		return state;
 	}
 
 	clearTransaction = async () => {
@@ -549,66 +568,63 @@ export class Payments {
 	}
 
 
-	estimateAmount = async (updateStore = false, initial = false, allowEmpty = false) => {
-		const $payments = get(PaymentsInterface);
+	estimateAmount = async (config: {state?: Payments, initial?: boolean, allowEmpty?: boolean} = {}) => {
+		const {
+			state = get(PaymentsInterface),
+			initial = false,
+			allowEmpty = false
+		} = config;
 
-		if (!$payments.transaction.fromAmount && !allowEmpty) {
-			return;
+		if (!state.transaction.fromAmount && !allowEmpty) {
+			return {state: state, response: undefined};
 		}
 
-		$payments.estimate = {} as tEstimateTransactionResult;
-		$payments.estimate._loading = true;
-		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		state.estimate = {} as tEstimateTransactionResult;
+		state.estimate._loading = true;
+		await storeUpdate(PaymentsInterface, state, {replace:true});
 
-		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: $payments.transaction }, {singleInstance: true, silent: true});
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: state.transaction }, {singleInstance: true, silent: true});
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
 			res = await response.json();
-			$payments.estimate = res;
-			$payments.estimate._loading = false;
+			state.estimate = res;
+			state.estimate._loading = false;
 
-			$payments.ui.settings.allowCreateTransaction = true;
-			$payments.transaction.largeAmountDirective = eLargeAmountDirective.None;
-			$payments.transaction.estimateID = res.estimateID;
-			$payments.estimate._key = new Date();
+			state.ui.settings.allowCreateTransaction = true;
+			state.transaction.largeAmountDirective = eLargeAmountDirective.None;
+			state.transaction.estimateID = res.estimateID;
+			state.estimate._key = new Date();
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
-			const fromAccount = _accountsIncludingSub.find((i) => i.id === $payments.transaction.fromAccountID);
+			const fromAccount = _accountsIncludingSub.find((i) => i.id === state.transaction.fromAccountID);
 			if (fromAccount?.autoReplenish && initial) {
 				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
-				$payments.transaction.allowedSlippage = 0.5;
-				$payments.transaction.speed = 10;
-				$payments.transaction.exchangeProviderType = eExchangeProviderType.Defi;
+				state.transaction.allowedSlippage = 0.5;
+				state.transaction.speed = 10;
+				state.transaction.exchangeProviderType = eExchangeProviderType.Defi;
 			}
 		
-			if ($payments.transaction.fromAmount && res.newFromAmount && res.newFromAmount > $payments.transaction.fromAmount) {
-				$payments.transaction.fromAmount = res.newFromAmount;
+			if (state.transaction.fromAmount && res.newFromAmount && res.newFromAmount > state.transaction.fromAmount) {
+				state.transaction.fromAmount = res.newFromAmount;
 			}
 
-			if (updateStore) {
-				$payments.transaction.fees = res.fromFeesFiat;
-				// multiUpdateStore.store = PaymentsInterface;
-				// multiUpdateStore.set = [
-				// 	{ object: 'objects.transactionSettings.transferEstimate', value: res },
-				// 	{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
-				// 	{ object: 'ui', value: _PaymentsInterface.ui }
-				// ];
-				// await multiUpdateStore.update();
-				await storeUpdate(PaymentsInterface, $payments, { replace: true });
-			} else {
-				// multiUpdateStore.store = PaymentsInterface;
-				// multiUpdateStore.set = [{ object: 'ui', value: _PaymentsInterface.ui }];
-				// await multiUpdateStore.update();
-				await storeUpdate(PaymentsInterface, {ui: $payments.ui} as Payments, { replace: false });
-			}
+			if (!config.state) {
+				state.transaction.fees = res.fromFeesFiat;
+				await storeUpdate(PaymentsInterface, state, { replace: true });
+			} 
+			// else {
+			// 	await storeUpdate(PaymentsInterface, {ui: state.ui} as Payments, { replace: false });
+			// }
 		} else {
-			$payments.ui.settings.allowCreateTransaction = false;
+			state.ui.settings.allowCreateTransaction = false;
 			if (response.status !== 499) {
-				$payments.estimate._loading = false;
+				state.estimate._loading = false;
 			}
-			await storeUpdate(PaymentsInterface, $payments, { replace: true });
+			if (!config.state) {
+				await storeUpdate(PaymentsInterface, state, { replace: true });
+			}
 		}
-		return res;
+		return {state: state, response: res};
 	};
 
 	estimateAmountWithLoader = async (updateStore = false, initial = false) => {
@@ -824,39 +840,40 @@ export class Payments {
 		return success;
 	};
 
-	availableExchangeProviders = async () => {
+	availableExchangeProviders = async (config: { state?: Payments, availableExchangeProvidersInput?: availableExchangeProvidersInput} = {}) => {
+		let {
+			state = get(PaymentsInterface),
+			availableExchangeProvidersInput = {} as availableExchangeProvidersInput
+		} = config;
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [] as Array<iLookupItem>,
 			exchangeProviders: [] as Array<iLookupItem>,
 			directRoute: false
 		};
-		const $payments = get(PaymentsInterface);
 
-		let AvailableExchangeProvidersInput: availableExchangeProvidersInput = {
-			fromCoinCode: $payments.transaction.fromCoin.coinCode,
-			fromNetwork: $payments.transaction.fromCoin.network,
-			toCoinCode: $payments.transaction.toCoin.coinCode,
-			toNetwork: $payments.transaction.toCoin.network,
-			fromAccountID: $payments.transaction.fromAccountID,
-			toAccountID: $payments.transaction.toAccountID,
-			profileID: $payments.transaction.toProfileID ?? undefined,
-			direction: $payments.transaction.direction
+		availableExchangeProvidersInput = config.availableExchangeProvidersInput ?? {
+			fromCoinCode: state.transaction.fromCoin.coinCode,
+			fromNetwork: state.transaction.fromCoin.network,
+			toCoinCode: state.transaction.toCoin.coinCode,
+			toNetwork: state.transaction.toCoin.network,
+			fromAccountID: state.transaction.fromAccountID,
+			toAccountID: state.transaction.toAccountID,
+			profileID: state.transaction.toProfileID ?? undefined,
+			direction: state.transaction.direction
 		};
 
-
-
-		if ($payments.transaction.fromAccountID) {
-			let accountCoins = $payments.accounts.available.find((i) => i.id == $payments.transaction.fromAccountID);
+		if (state.transaction.fromAccountID) {
+			let accountCoins = state.accounts.available.find((i) => i.id == state.transaction.fromAccountID);
 			let fromAccountCoin = accountCoins ? accountCoins.coins[0] : undefined;
 			if (fromAccountCoin) {
-				AvailableExchangeProvidersInput.fromCoinCode = fromAccountCoin.coinCode;
-				AvailableExchangeProvidersInput.fromNetwork = fromAccountCoin.network;
+				availableExchangeProvidersInput.fromCoinCode = fromAccountCoin.coinCode;
+				availableExchangeProvidersInput.fromNetwork = fromAccountCoin.network;
 			}
 		}
 
-		AvailableExchangeProvidersInput.direction = $payments.transaction.direction;
+		availableExchangeProvidersInput.direction = state.transaction.direction;
 
-		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10, singleInstance: true });
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', availableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 60, singleInstance: true });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
@@ -868,13 +885,15 @@ export class Payments {
 			const exchangeTypeSelected = (res.exchangeTypes.find((i) => i.Selected)?.ID as number) ?? 0;
 			const exchangeProviderSelected = (res.exchangeProviders.find((i) => i.Selected)?.ID as number) ?? 0;
 
-			$payments.uiData.exchange = exchangeTypes;
-			$payments.transaction.exchangeProviderType = exchangeTypeSelected;
-			$payments.transaction.exchangeProviderAppID = exchangeProviderSelected;
+			state.uiData.exchange = exchangeTypes;
+			state.transaction.exchangeProviderType = exchangeTypeSelected;
+			state.transaction.exchangeProviderAppID = exchangeProviderSelected;
 
-			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+			if (!config.state) {
+				await storeUpdate(PaymentsInterface, state, {replace:true});
+			}
 		}
-		return $payments;
+		return state;
 	};
 
 	/////////////            /////////////
@@ -1022,11 +1041,17 @@ export class Payments {
 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
 	}
 	recipientDestinationsNew = async (recipientID: number) => {
-		const $payments = get(PaymentsInterface);
-		$payments.ui.settings.destinations.modalOpen = true;
-		$payments.ui.settings.destinations.mode = eDestinationsWizard.New;
+		let state = get(PaymentsInterface);
+		state.ui.settings.destinations.modalOpen = true;
+		state.ui.settings.destinations.mode = eDestinationsWizard.New;
 		await this.recipientDestinationFormClear();
-		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		state = await this.availableExchangeProviders({state: state, availableExchangeProvidersInput: {
+			fromCoinCode: "",
+			fromNetwork: "",
+			toCoinCode: "",
+			toNetwork: ""
+		}});
+		await storeUpdate(PaymentsInterface, state, {replace:true});
 	}
 	recipientDestinationsNewTypeInit = async () => {
 		const $payments = get(PaymentsInterface);
@@ -1183,6 +1208,9 @@ export class Payments {
 			await storeUpdate(PaymentsInterface, $payments, {replace:true});
 		}
 	}
+	refreshSpritzUser = async (appID: number,) => {
+		await refreshSpritzUser(appID);
+	}
 
 	// MISCELLANEOUS
 	availableNetworks = async (coinCode: string) => {
@@ -1211,48 +1239,32 @@ export class Payments {
 }
 export const PaymentsInterface = writable(new Payments());
 
-export const SourceDestinationProcess = async () => {
-	const $payments = get(PaymentsInterface);
+export const SourceDestinationProcess = async (config: {state?: Payments} = {}) => {
+	let {
+		state = get(PaymentsInterface)
+	} = config;
 	const payments = new Payments();
 
-	if ($payments.ui.wizardType === eWizardType.Transfer) {
-		if ($payments.transaction.fromAccountID && $payments.transaction.toAccountID) {
-			$payments.ui.settings.allowEstimate = true;
-			$payments.ui.settings.availableAssets = await payments.extractAssets();
-			await payments.availableExchangeProviders();
-			await payments.changeCoinCurrency(true);
-			if ($payments.transaction.fromAmount !== null) {
-				await payments.estimateAmount(true);
+	if (state.ui.wizardType === eWizardType.Transfer) {
+		if (state.transaction.fromAccountID && state.transaction.toAccountID) {
+			state.ui.settings.allowEstimate = true;
+			state.ui.settings.availableAssets = await payments.extractAssets();
+			state = await payments.availableExchangeProviders({state: state});
+			state = await payments.changeCoinCurrency({state: state});
+		
+			if (state.transaction.fromAmount !== null) {
+				state = (await payments.estimateAmount({state: state, initial: true, allowEmpty: false}))?.state;
 			}
 		}
-	} else if ($payments.ui.wizardType === eWizardType.Pay) {
+	} else if (state.ui.wizardType === eWizardType.Pay) {
 		const recipients = await recipientsGet();
-		$payments.recipients = recipients.recipients;
+		state.recipients = recipients.recipients;
 	}
 
-	// $payments.ui.wizardStep = routeID as eWizardStep;
-	// const payments = new Payments();
-	// if ($payments.ui.wizardStep === eWizardStep.Source) {
-	// 	console.log('source');
-	// 	await payments.accountsInit();
-	// 	await payments.clearEstimate();
-	// 	await payments.clearTransaction();
-	// } else if ($payments.ui.wizardStep === eWizardStep.Amount) {
-	// 	console.log('amount');
-	// 	$payments.ui.settings.availableAssets = await payments.extractAssets();
-	// 	await payments.availableExchangeProviders();
-	// 	await payments.changeCoinCurrency(false);
-	// 	if ($payments.transaction.fromAmount === null && number($payments.estimate?.newFromAmount ?? 0)) {
-	// 		$payments.transaction.fromAmount = $payments.estimate?.newFromAmount ?? 0;
-	// 	}
-	// 	if ($payments.transaction.fromAmount) {
-	// 		await payments.estimateAmount(true);
-	// 	}
-	// } else if ($payments.ui.wizardStep === eWizardStep.Confirm) {
-	// 	console.log('confirm');
-	// 	await payments.estimateAmount(true);
-	// }
-	await storeUpdate(PaymentsInterface, $payments, {replace: true});
+	if (!config.state) {
+		await storeUpdate(PaymentsInterface, state, {replace: true});
+	}
+	return state;
 }
 
 export const initWizardType = async () => {
@@ -1607,26 +1619,21 @@ const getSpritzApps = async (apps?: AddressBook.app[], forcePull?) => {
 const refreshSpritzUser = async (AppId, slientRefresh = false, purgeCache = false) => {
 	const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
 	if (response.ok) {
+		const $payments = get(PaymentsInterface);
 		const res = await response.json();
-		await this.getSpritzApps(undefined, true, true);
+		const apps = await getSpritzApps(undefined, true);
 		const timeNow = new Date();
-		const _spritzApp = get(SpritzApp);
-		this.lastKYCCheckDate[AppId] = timeNow;
+		const _spritzApp = $payments.spritz;
+		// this.lastKYCCheckDate[AppId] = timeNow;
 		if (res && res.app?.providerSpritzData?.kycComplete) {
 			// await getApps(true);
 		} else {
 			if (!slientRefresh) {
-				const _SpritzApp = get(SpritzApp);
-				_SpritzApp.ui.kyc.showNotification = true;
-				_SpritzApp.ui.kyc.kycURL = res.app.providerSpritzData.kycUrl;
-				_SpritzApp.ui.kyc.appID = AppId;
-				// recurringModals.message({
-				// 	title: 'Pending KYC',
-				// 	text: "You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed.",
-				// 	onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
-				// });
+				_spritzApp.ui.kyc.showNotification = true;
+				_spritzApp.ui.kyc.kycURL = res.app.providerSpritzData.kycUrl;
+				_spritzApp.ui.kyc.appID = AppId;
 				windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
-				await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+				await storeUpdate(PaymentsInterface, $payments, { replace: true });
 			}
 		}
 		return res;
