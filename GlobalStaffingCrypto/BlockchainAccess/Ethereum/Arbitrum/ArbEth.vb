@@ -19,7 +19,7 @@ Public Class ArbEth
 
         Dim reader = New System.Configuration.AppSettingsReader()
 
-        Url = reader.GetValue("ArbUrl", "http://172.20.250.132:8547")
+        Url = reader.GetValue("ArbUrl", "http://66.216.18.211:8547")
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
