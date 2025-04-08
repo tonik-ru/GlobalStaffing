@@ -294,7 +294,7 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBalanceTrackingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.SpreadBookHandler))
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransferRuleHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)

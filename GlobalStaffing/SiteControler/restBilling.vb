@@ -139,7 +139,7 @@ Public Class restBilling
         Dim errors As New List(Of DataItem)
 
         If req.replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-        If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0) < 0 Then
+        If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0, True) < 0 Then
             errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
         End If
 

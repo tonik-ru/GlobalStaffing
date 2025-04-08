@@ -4516,6 +4516,16 @@ begin
 		from payoutInvoiceItem 
 		where invoiceID = @clonePublicInvoiceID
 	end
+
+	if isnull(@toWalletBB,'')='' and exists(select * from customerApp where bankid=@toWallet and bbWallet is not null and bankName = @toCoinCode and network=@network)
+	begin
+		declare @toCust int, @toCustReserve int, @reserveID int
+		declare @bbW nvarchar(300)
+		select @toCust = customerID, @bbW=bbWallet from customerApp where bankid=@toWallet and bbWallet is not null and bankName = @toCoinCode and network=@network
+		select @toCustReserve = reserveID from customer where id=@toCust
+		select @reserveID = reserveID from customer where id=@customerID
+		if @reserveID=@toCustReserve select @toWalletBB = @bbW
+	end
 end
 else --update
 begin

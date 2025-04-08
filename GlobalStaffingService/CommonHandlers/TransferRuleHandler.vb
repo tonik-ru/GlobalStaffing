@@ -8,7 +8,7 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports Microsoft.Win32.SafeHandles
 
-<WorkingPeriod(30)>
+<WorkingPeriod(15)>
 Public Class TransferRuleHandler
     Inherits CommonHandlerBase
 
@@ -215,7 +215,7 @@ Public Class TransferRuleHandler
                     End If
                 End If
 
-                If inAmountUSD > 0 Then
+                If inAmountUSD > 0 AndAlso fundApp IsNot Nothing AndAlso fundProfile IsNot Nothing Then
                     params = New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", rule.customerID))
