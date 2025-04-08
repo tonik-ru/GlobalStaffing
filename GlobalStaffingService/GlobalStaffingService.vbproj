@@ -288,7 +288,7 @@
     <Compile Include="AddressChangeAttackException.vb" />
     <Compile Include="CommonHandlers\IntermediateBalanceHandler.vb" />
     <Compile Include="CommonHandlers\ReserveHandler.vb" />
-    <Compile Include="CommonHandlers\TranferRuleHandler.vb" />
+    <Compile Include="CommonHandlers\TransferRuleHandler.vb" />
     <Compile Include="CommonHandlers\TransactionDurationCheckHandler.vb" />
     <Compile Include="CommonHandlers\TransactionFinalizerHandler.vb" />
     <Compile Include="CommonHandlers\UnloggedTransactionHandler.vb" />
