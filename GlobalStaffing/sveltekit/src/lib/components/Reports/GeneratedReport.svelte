@@ -219,9 +219,9 @@
 					round={false}
 					kind="default wire"
 					items={[
-						{ text: 'Copy to Clipboard (All)', value: 'copy', onClick: () => copyGridAsTable("all") },
-						{ text: 'Copy to Clipboard (Excl. Totals)', value: 'copy-no-totals', onClick: () => copyGridAsTable("excltotals") },
-						{text: 'Copy to Clipboard (Only Totals)', value: 'copy-only-totals', onClick: () => copyGridAsTable("onlytotals") }
+						{ text: 'Copy to Clipboard', value: 'copy', onClick: () => copyGridAsTable("all") },
+						$ReportsInterface?.reports?.buildType === 1 ?{ text: 'Copy to Clipboard (Excl. Totals)', value: 'copy-no-totals', onClick: () => copyGridAsTable("excltotals") } : null,
+						$ReportsInterface?.reports?.buildType === 1 ?{text: 'Copy to Clipboard (Only Totals)', value: 'copy-only-totals', onClick: () => copyGridAsTable("onlytotals") } : null
 					]}
 				/>
 
