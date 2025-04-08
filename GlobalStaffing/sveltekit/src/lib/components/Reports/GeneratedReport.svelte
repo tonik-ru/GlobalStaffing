@@ -80,7 +80,7 @@
 							if (cell.DataType === 'System.Decimal' && cell.Value) {
 								// Only include non-zero values when the original UI does
 								if (cell.Value != 0) {
-									td.textContent = FormatString.Currency(Number(cell.Value)) || '';
+									td.textContent = cell.Value;
 								} else {
 									td.textContent = '';
 								}
@@ -113,7 +113,7 @@
 									if (cell.DataType === 'System.Decimal' && cell.Value) {
 										// Only include non-zero values when the original UI does
 										if (cell.Value != 0) {
-											td.textContent = FormatString.Currency(Number(cell.Value)) || '';
+											td.textContent = cell.Value;
 										} else {
 											td.textContent = '';
 										}
@@ -154,7 +154,7 @@
 						if (column.DataType === 'System.DateTime' && column.Value) {
 							td.textContent = FormatString.Date(column.Value) || '';
 						} else if (column.DataType === 'System.Decimal' && column.Value) {
-							td.textContent = FormatString.Currency(Number(column.Value)) || '';
+							td.textContent = column.Value;
 						} else {
 							td.textContent = column.Value || '';
 						}

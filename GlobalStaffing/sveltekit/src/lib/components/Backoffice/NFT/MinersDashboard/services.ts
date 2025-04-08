@@ -1099,7 +1099,7 @@ export class AssetsManagement {
 						complete: async function (results: any) {
 							let columns = results.data[0];
 							let rows = results.data.slice(1);
-							const limit = 5;
+							const limit = 30;
 							let uploadChunks = Math.ceil(rows.length / limit);
 							let collectResults: iSaveNFTAssetBulkResult[] = [];
 							let chunksStatuses: boolean[] = [];
