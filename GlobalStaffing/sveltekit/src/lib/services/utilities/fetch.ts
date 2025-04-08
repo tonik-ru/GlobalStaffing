@@ -27,6 +27,9 @@ interface FetchCacheObject {
 	forceNewCache?: boolean;
 }
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
+// const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
+// Modified map to store only controllers, keyed by normalized URL
+const activeRequests = new Map<string, AbortController>();
 
 export async function purgeCacheByEndpoint(actionNames: string | string[]): Promise<void> {
 	let urlsToPurge: string[];
@@ -44,6 +47,19 @@ export async function purgeCacheByEndpoint(actionNames: string | string[]): Prom
 		await storeUpdate(fetchCache, _fetchCache, { replace: true });
 	}
 }
+
+export const cancelFetch = async (actionName: string) => {
+	const normalizedUrl = handleURL(actionName); // Normalize the name first
+	const controller = activeRequests.get(normalizedUrl);
+	if (controller) {
+        console.log(`Cancelling request for: ${normalizedUrl}`);
+		controller.abort();
+        activeRequests.delete(normalizedUrl); // Remove on cancel
+	} else {
+        console.log(`No active request found to cancel for: ${normalizedUrl}`);
+    }
+}
+
 
 function handleURL(actionName = '') {
 	if (actionName.startsWith('http')) return actionName;
@@ -75,7 +91,7 @@ export const getToken = async () => {
 
 
 // Track active requests for singleInstance handling
-const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
+
 
 declare global {
 	interface Window {
@@ -313,47 +329,62 @@ export const startSessionExpireCountdown = () => {
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
 	let loaderRequested = false;
+    const controller = new AbortController(); // Create controller for this request
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
 		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
 		
 		// Handle single instance requests
-		if (options?.singleInstance && !options?.isRetry) {
-			const existingRequest = activeRequests.get(actionName);
-			if (existingRequest) {
-				// Abort the existing request
-				existingRequest.controller.abort();
-				activeRequests.delete(actionName);
-			}
+		// if (options?.singleInstance && !options?.isRetry) {
+		// 	const existingRequest = activeRequests.get(actionName);
+		// 	if (existingRequest) {
+		// 		// Abort the existing request
+		// 		existingRequest.controller.abort();
+		// 		activeRequests.delete(actionName);
+		// 	}
+		// 
+		// 	// Create new controller for this request
+		// 	const controller = new AbortController();
+		// 	config = { ...config, signal: controller.signal };
+		// 
+		// 	// Create a cleanup function to remove from activeRequests
+		// 	const cleanup = () => {
+		// 		const current = activeRequests.get(actionName);
+		// 		if (current?.controller === controller) {
+		// 			activeRequests.delete(actionName);
+		// 		}
+		// 	};
+		// 
+		// 	// Store the new request immediately to prevent race conditions
+		// 	const promise = (async () => {
+		// 		try {
+		// 			const result = await runFetch(actionName, config, silent, { ...options, singleInstance: false, isRetry: true });
+		// 			cleanup();
+		// 			return result;
+		// 		} catch (error) {
+		// 			cleanup();
+		// 			throw error;
+		// 		}
+		// 	})();
+		// 
+		// 	activeRequests.set(actionName, { controller, promise });
+		// 	return promise;
+        // }
 
-			// Create new controller for this request
-			const controller = new AbortController();
-			config = { ...config, signal: controller.signal };
+        // Revised Single Instance Handling
+        if (options?.singleInstance) {
+            const existingController = activeRequests.get(actionName);
+            if (existingController) {
+                console.log(`SingleInstance: Aborting previous request for ${actionName}`);
+                existingController.abort();
+                // activeRequests.delete(actionName); // Remove the old one explicitly
+            }
+        }
 
-			// Create a cleanup function to remove from activeRequests
-			const cleanup = () => {
-				const current = activeRequests.get(actionName);
-				if (current?.controller === controller) {
-					activeRequests.delete(actionName);
-				}
-			};
-
-			// Store the new request immediately to prevent race conditions
-			const promise = (async () => {
-				try {
-					const result = await runFetch(actionName, config, silent, { ...options, singleInstance: false, isRetry: true });
-					cleanup();
-					return result;
-				} catch (error) {
-					cleanup();
-					throw error;
-				}
-			})();
-
-			activeRequests.set(actionName, { controller, promise });
-			return promise;
-		}
+        // Track *all* requests
+        activeRequests.set(actionName, controller);
+        config = { ...config, signal: controller.signal }; // Ensure signal is in config
 		
 		if (lastErrorID === actionName) {
 			return {
@@ -453,16 +484,21 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				// Ensure we pass the signal through to the actual fetch call
 				run = await fetch(actionName, {
 					...config,
-					signal: config.signal // Make sure signal is passed through
+					// signal: config.signal // Make sure signal is passed through
+                    signal: controller.signal // Use the created controller's signal
 				});
 				
 				// Check if request was aborted before proceeding
-				if (config.signal?.aborted) {
-					return {
-						ok: false,
-						error: new APIError('Request Aborted', 0, actionName)
-					};
-				}
+				// if (config.signal?.aborted) {
+                //     return {
+                //         ok: false,
+                //         error: new APIError('Request Aborted', 0, actionName)
+                //     };
+                // }
+                if (controller.signal.aborted) {
+                    // Already aborted, likely by cancelFetch or singleInstance
+                    throw new Error('Fetch Aborted'); // Throw to be caught below
+                }
 
 				const contentType = run.headers.get('content-type');
 				const contentLength = run.headers?.get('content-length');
@@ -539,10 +575,10 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				}
 			} catch (error) {
 				if (error instanceof Error && error.name === 'AbortError') {
-					console.log('Fetch aborted:', actionName);
+					console.log('Fetch aborted by signal:', actionName);
 					return {
 						ok: false,
-						status: 499,
+						status: 499, // Client Closed Request
 						error: new APIError('Request Aborted', 0, actionName)
 					};
 				}
@@ -568,9 +604,19 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		return run;
 
 	} catch (error) {
+        activeRequests.delete(actionName); // Final cleanup for the request
+		if (error instanceof Error && error.name === 'AbortError') {
+			console.log('Fetch aborted by signal:', actionName);
+			return {
+				ok: false,
+				status: 499, // Client Closed Request
+				error: new APIError('Request Aborted', 0, actionName)
+			};
+		}
 		console.error('Fetch error:', error);
 		throw error;
 	} finally {
+        activeRequests.delete(actionName); // Final cleanup for the request
 		if (loaderRequested) {
 			fetchCount -= 1;
 			if (fetchCount < 0) fetchCount = 0;

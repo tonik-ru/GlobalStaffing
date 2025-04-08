@@ -921,10 +921,11 @@ debugger
 		return success;
 	};
 
-	availableExchangeProviders = async (config: { state?: Payments, availableExchangeProvidersInput?: availableExchangeProvidersInput} = {}) => {
+	availableExchangeProviders = async (config: { state?: Payments, availableExchangeProvidersInput?: availableExchangeProvidersInput, forceNewCache?: boolean} = {}) => {
 		let {
 			state = get(PaymentsInterface),
-			availableExchangeProvidersInput = {} as availableExchangeProvidersInput
+			availableExchangeProvidersInput = {} as availableExchangeProvidersInput,
+			forceNewCache = false
 		} = config;
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [] as Array<iLookupItem>,
@@ -954,7 +955,7 @@ debugger
 
 		availableExchangeProvidersInput.direction = state.transaction.direction;
 
-		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', availableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 60, singleInstance: true });
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', availableExchangeProvidersInput, { cache: true, forceNewCache: forceNewCache, cacheMaxAgeSeconds: 60, singleInstance: true });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
@@ -1145,12 +1146,6 @@ debugger
 		state.ui.settings.destinations.modalOpen = true;
 		state.ui.settings.destinations.mode = eDestinationsWizard.New;
 		await this.recipientDestinationFormClear();
-		state = await this.availableExchangeProviders({state: state, availableExchangeProvidersInput: {
-			fromCoinCode: "",
-			fromNetwork: "",
-			toCoinCode: "",
-			toNetwork: ""
-		}});
 		await storeUpdate(PaymentsInterface, state, {replace:true});
 	}
 	recipientDestinationsNewTypeInit = async (config: {state?: Payments} = {}) => {
@@ -1162,7 +1157,7 @@ debugger
 			const apps = await getSpritzApps();
 			state.spritz.spritzApps = apps;
 		} else if (state.ui.settings.destinations.type === eDestinationTypes.Wallet) {
-			state = await this.availableExchangeProviders({state: state});
+			state = await this.availableExchangeProviders({state: state, forceNewCache: true});
 			const origins = await this.getDestinationWalletOrigins({state: state});
 			state = origins.state;
 			state.uiData.destinationWalletOrigins = origins.response;

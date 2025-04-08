@@ -122,7 +122,6 @@ export const gotoAdvanced = async (
 	if (!finalOpts.hasOwnProperty('noScroll')) {
 		finalOpts.noScroll = false;
 	}
-	
 	await goto(goToPath, finalOpts);
 };
 

@@ -20,14 +20,15 @@
 	import { ActivityLoader } from '$lib/services/loaders';
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
-	import { exportAssetsModal, BulkOperationsInterface } from './services';
-	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading, CustomizeGridInterface, BulkOperations } from './services';
+	import { exportAssetsModal, BulkOperationsInterface, BulkUploadingAssets } from './services';
+	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading, CustomizeGridInterface, BulkUploadingAssetsClass } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
 	import MobileNotAvailable from '$lib/components/MobileNotAvailable.svelte';
 	import Filters from './elements/Filters.svelte';
 	import CustomizePanel from './elements/CustomizePanel.svelte';
+	import Progress from '$components/elements/Progress.svelte';
 
 	let editTags = false;
 	let filters = false;
@@ -50,6 +51,7 @@
 	let isMounted = false;
 	let core = new AssetsManagement();
 	let coreDetails = new AssetDetails();
+	const _BulkUploadingAssetsClass = new BulkUploadingAssetsClass();
 
 	onMount(async () => {
 		$route.allowScroll = false;
@@ -691,6 +693,20 @@
 				bind:selectedValue={$AssetsManagementInterface.owner.nftID}
 				bind:selectedValue2={$AssetsManagementInterface.owner.customerID}
 			/>
+		</div>
+	</Modal>
+{/if}
+
+{#if $BulkUploadingAssets.loading}
+	<Modal bind:open={$BulkUploadingAssets.loading} title="Bulk Updating Assets" kind="message" actionText="Cancel" width={500} on:close={() => _BulkUploadingAssetsClass.cancelBulkUpload()}>
+		<div class="d-flex flex-row gap-2 ai-c jc-c">
+			<SvgIcon icon="nopack/animated-loader" size={20} className="text-muted" />
+			<span class="t-6">Updating assets in progress</span>
+		</div>
+		<div class="d-flex flex-row gap-2 ai-c jc-c mt-3">
+			<div class="w50 mW100 bg-default p-2 br-100">
+				<Progress progress={$BulkUploadingAssets.current} />
+			</div>
 		</div>
 	</Modal>
 {/if}

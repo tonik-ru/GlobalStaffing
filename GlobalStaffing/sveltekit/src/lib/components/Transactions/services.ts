@@ -158,7 +158,7 @@ export class Transactions {
 		if (_TransactionsInterface.ui.txtID) params.txtID = _TransactionsInterface.ui.txtID;
 
 		// Use replaceParams to ensure old parameters are removed
-		gotoAdvanced('', params, { replaceParams: true });
+		gotoAdvanced('/activity', params, { replaceParams: true });
 	};
 
 	initData = async () => {

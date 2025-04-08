@@ -1,5 +1,6 @@
 <script context="module" lang="ts">
-    export let openNumber: number = 0;
+    import { writable } from 'svelte/store';
+    export let openNumber = writable(0);
 </script>
 <script lang="ts">
 	import { onMount, onDestroy } from "svelte";
@@ -52,7 +53,7 @@
         }
 
         setTimeout(() => {
-            openNumber += 1;
+            openNumber.update(n => n + 1);
         }, 200);
         isMounted = true;
         
@@ -61,7 +62,7 @@
     onDestroy(() => {
         isMounted = false;
         setTimeout(() => {
-            openNumber -= 1;
+            openNumber.update(n => n - 1);
         }, 200);
         
         document.removeEventListener('keydown', handleEscapeKey);
@@ -101,12 +102,12 @@
 {#if isMounted}
 <Portal target={document.body}>
     {#if open}
-        <div id="{id}" class="sideModalWrap d-flex ai-s jc-e" data-multi={openNumber > 0 ? "true" : "false"} on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
-            <div in:fly|global={{ duration: openNumber > 0 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
+        <div id="{id}" class="sideModalWrap d-flex ai-s jc-e" data-multi={$openNumber > 1 ? "true" : "false"} on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
+            <div in:fly|global={{ duration: $openNumber > 1 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
                 <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
                     <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
                         <div class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
-                            {title}
+                            {title} {JSON.stringify($openNumber)}
                             <slot name="titleAdditional" />
                         </div>
                         <div class="sideModalClose">
