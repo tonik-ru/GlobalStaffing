@@ -10895,6 +10895,15 @@ declare @raw table (dt datetime, groupID int, type int, amountFiat money, coinAm
 declare @raw2 table (dt datetime, groupID int, rate decimal(38,18))
 declare @output table (id int primary key, dt datetime, pname nvarchar(100),aname nvarchar(100),amount money,pid int,aID int,catID int,cat nvarchar(100),expense int)
 
+drop table if exists #groupIDs
+drop table if exists #raw2
+
+create table #raw2 (dt datetime, groupID int, rate decimal(18,6))
+create table #groupIDs  (id int, dt datetime, rate decimal(18,6))
+
+--select  @customerID= 364,
+--@walletAddress= '0x43Dba550146AAEBBc7Ab85E43C9f4f566FF0E367,0x7533d7AfdBbB17b3D947c0e6Edfc1a4FFdb46Ee5,0xa9c3D40abC80A235C13dEd4d20EffB9dfa872D5b,0xbD14E885A7b9EAAfED2B83c430D5ae30e3203C32,1Jee7hoPVtU6gd1nwKa7MP715qfEQhpKS7,0x4d2D0aE7C47D92265735C7285c96fe8F4981552c,0xDdFe45Eb4C528894A43f46155DFa164728e5abcD,0x4625F2253f8af7d37Ae669aEE9DF45f19397d8D2,0xD8f42c016766bDfDb01813E7C4EC52F2E3424F21,0x4fE65DFC19895CCb3D8c46307e71AbC720c94292,0x0C0515d9aaAa593aD2F14DD6Cb09564112f0512b,0xfd54d27A510515163AAC579aEC4085854A21e063,Lb2n3scJmCQx4Wqa87tD3JTWg7DsrLWtDE,0xbAe4975576746bf1886210Ab077009128480a96C,kaspa:qzt388mx5y2s8ax32l2erse2a82mx4xn4p477kj760a94d89f8jkxzq6x79pq,kaspa:qr46u3z4turqxnthdqzwgudnl3fl4fnjmmn796j9zw0dxad5amqrvu5untn86,BBBTsb4KdB86Gys7K7yMGFm4rfuYQTbXzT,LQ2bLQpygKj8Enfb33RZM3Kfgs4qiadXSF,DQbPyT2bn13pv8NW9gZzAGxPjJS9Kmgkyy,0x9431bB02912C57CEe653464B55A6E02317eAfB4c,D78Xw2HzDHtsTk3rrhdWSN9UkGqJqhcGfx,DU41uAPimt5xc4LbqquDrVfv7cWsGwgE7U,0xA0e1e9a99C7a32f232726e71DF09D17DEF016f5a,0x5a7dD83EE1470516a3Cceae51Fa53F703A1bA791,0xCF3716d8B8Dc3A01149D85FB0Fc4fa0EfaFd5045,0x8275b2D1C8a27660E91E846d83cd7999E57ab316,0xFDC7107b206aAa82fbCA88DCcE14932c956E0aC9,bc1q9hvnwv3fn79vyxf65dxdsanw8wcz4eg746xpt5,0x96f6FF7f27EBf52e64Fb80954e93ABEF17042F87,0xa6B498aAE019149549a8333612a6a7fF3a1796cE,0xa8BE761082e6c28ee1362b4a5c2dA315ac4A5c70,15aYF4beK4GmvqhCB4fWwbV93Jo2HkrXwL,0xB4e24C8f69ed0E7aEADb001Eca1E0eD26a1EB0E0,0x5Bf53f2c854f0759F178505e4A403A067246B13f,0x1d1c380E41799f26b74Ef3bde8f865a9F12d23a0,kaspa:qp0faakj4zdtf5qdqxz4dn8vdguqa8xn2sjxukdsdm8ezyuy0m2f2ps9f9sak,ltc1qtqnzslath9yxlqxy6nd9l7r0a2apyh7kwnnuy9,0xcf5f6A8fC2293840C36d4D3fe8EC36bf51e10175,kaspa:qqpgj47qx6vw779mmjew3hhvt5t32seju9hlw9ff8lhqk6z4gzc37t5nultjp,LeRq64i79TKcj2ENpvZXBG1UmyUSv8r1SG,0xd3b851f93112203A1429fb47C79dB6A477E3C6D1,0xcf5f6A8fC2293840C36d4D3fe8EC36bf51e10175,0x52e97c54D36c9AC227a6d3977aEDC1e7f2FBfb5D,0xCA45c463511e6eA5f37B7C9cc26B44E68f34cf20,0xcf5f6A8fC2293840C36d4D3fe8EC36bf51e10175,0x285488903A5e33a39253CB5Eec3d8DD7452a6dfd,0x285488903A5e33a39253CB5Eec3d8DD7452a6dfd,0x285488903A5e33a39253CB5Eec3d8DD7452a6dfd,0x3D83D621965f49B0eF065fEE588F3DC948eede5e,0x4dF71342d67CAe207F66D67cF0dc2DDF547bbEef,0xbb75B5BfcC42C04E8Ab6ad81Fe8F6c1140d02574,0xfec2eA95e3c2ED89B3B6Bf0B7b00B47394adde1A,0xf9331890370A832E0DF296A13fC6B959fcd184F7,0xEcc4067Ca1a13477044374aD545eD15bD953fb40,0x81Eb37Cc897dfB0EF584E52783895b1A7D8C8150,0xEcc4067Ca1a13477044374aD545eD15bD953fb40,DEqakD8p6EWRqtweg3i8zj5LwYgv5v1ScG,0x7D54166d311df846c89746c851E1F07C5bf61233,0xc8718cE33C5824DbEC615150463d0815D2d8691a,0x159a212661e7565032ECfA3311620Fd1E2D33B88,0x159a212661e7565032ECfA3311620Fd1E2D33B88,0x7F2871d01E417512ee19E2bF71E673Bbd11d391e,0x6D9BEd133Ebbf1b80ddd177f710859ECd8202e25,0x03B5355ED5a0C590fb88b925e221070f40E57944,0xA160880264ECcf12A930e0e2F7d647C9d3edd5Ef,0xEACa596dC6791A3A1c533582b3262Fa0E6204D53,0x036DBf0b4E4e6366D0Bce1F34bCE737Be78b6659,0xfc150839FF89D6E75708242Fc582419ad739bd19,0xc5F1d0698cea73652De1A51CAd0bB228612D4736,0xd50791Fc270cE1fDf7B41128c841B7E236248f79,0xBFCF44d9B82e0E581F458343862077724526ff88,0x0E47507c8AC406c85d7e0233d378533966376ba7,0x0E47507c8AC406c85d7e0233d378533966376ba7,0x0E47507c8AC406c85d7e0233d378533966376ba7,0x9c4a28998AF4A7d4ad74741b3D63b4a6211788F8,0x6Fd8589A47C153e974568AEE37094D68035BFB8d,0x00aE80949eC4DbB6B0f1155Ac9311A5c089A1F60,0xaD20891DC3d125Ba39F9d5146908260A40265DE2,0x9F878dd40167E7FF8AA8fba90D5AF75DCCBE43B3,0xFFa24EAc0aF2b34288CFfBB4540627364BdFe730,0x4e4c64e64788aef8a5538a1516d91305ab27cB06,0xA76a96F345CA7BAba07001d51ac4E86430a28121,0xF9047c59f498d5aAfF8C12c494F6636A7a8777ae,128Nqb7bV7pjMCpsigsBUMSLL2GmVH1eud,0xa41d71dE11c10ce884577110D0A52B4E2EC64111,0x867fF50464C67a266A2d535e6D2D476c54918E1F,0x931D970FeCFd9F80C6A0FBf8b50eC013080fC729,0x2BCEfE7A3156C7cb8BBE01de4557762E131c5c9f,0x6C897a09D6A9789E1E19e215F401Fbdb15C5E0e1,0xaE65Eb4389c0f4DB5ff4c3b5518F9582e0F979eb,0xC54e8386190285812Ce19a421A60DC38Cb6D0920,0x47b125A25801E33eC11a1BBF73396CfA4227E00E,0x32798aEaFA2408B9fa9Ee254F1b3C22Ed0722106,0x03923E265f7619ca19a345D29E60f85F025398a5,DU1LguDVhz4dGEafKfz6uZPWwFPRXj5FN8,LbTK1VGMmzLJBknAveVT2UE5T6eWJnTzWV,0x4C65DD3166247AB4f49601788a75E5b4146F3798,0x4C65DD3166247AB4f49601788a75E5b4146F3798,DGZe5bCL1RnDsSfQbjRtgCx2iTpoG5NaVH,DTmqPoZ1s6Sr8s2vEyoy7Ub8nSNVU7vRCG,ltc1q2neg36746m5a4497kjw4a6kafmar3mrlmp5w4w,0x9fb14bd06f2Dee9514d2B3F2821313643e53c09b,0x55ccF8c31EFbFab6ef4f4728f9D1bdd361e9772F,0x3717e8355b5e4cb83084Ab854eCd2F38B3936944,0x6Fd8589A47C153e974568AEE37094D68035BFB8d,0x76Bd8d1Cc10c1c0a3ca26876bacaeAda1Fc085CA,0x4073993912c725728f84767B71FD132845Fb015a,0x1d52CB7A974b7FaF185F4e9757880A63B618C918,0xe45efa11D647fD7a53cFfeEE215Ac64675B6E24F,0x1766C43EE354e9dE1890E0b8c6C8D15A4630Da79,1K3QBd1r5qYnQbbuYeFWRTEi9Nr2nreVAf,1Fq1GHeTX6KfSszdkrkHLAaAXvSdhLRPZV,bc1q9h3ymqrlavqd48clw49evevf92kyqkth05u52z,0x58A783a85C9750D0c3bC3Ed2686B37fa07Ebd831,0x91F62576fC6d74154C70185c73622A4541520018,0xbF1523Ac88F71048398E3405B53e112f1B3A9Efa,1KRuNM4timBbh7b4igH5qTk7rxyQGiuvpv,0x63A0e27C7b9A0A0Dd06c4c7D3B56005E6112D526,0x2f2A4e18F113a1D3BECcfA6140ba3449Bd4CB5E4,0x2f2A4e18F113a1D3BECcfA6140ba3449Bd4CB5E4,0x2f2A4e18F113a1D3BECcfA6140ba3449Bd4CB5E4',
+--@fromDt= '01/01/2024',@toDt= '12/31/2024'
 
 insert into @groupIDs
 select groupID 
@@ -10925,12 +10934,46 @@ and (t.type in (1) and t.toGroupID in (select id from @groupIDs)
 and t.createDate >= @fromDt 
 and t.createDate < dateadd(day,1,@toDt) 
 
-insert @raw2
+insert #raw2
 select cast(dt as date), groupID, sum(amountFiat) / sum(coinAmount)
 from @raw as out 
 where type = 1
 group by cast(dt as date), groupID 
 
+/***********************************************************************************************************************************************/
+;with cte as
+(
+	select TOP 500 ROW_NUMBER() OVER(ORDER BY object_id) rn,  dateadd(day,ROW_NUMBER() OVER(ORDER BY object_id)-1,@fromDt) dt
+	FROM sys.objects
+)
+, CRS AS
+(
+	select groupID id, dt
+	from vCustomerApp app inner join (select distinct value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
+	cross join CTE
+	where app.customerid = @customerID and app.network != '' and dt <= @toDt
+)
+insert into #groupIDs (id, dt, rate)
+select t.id, t.dt, r2.rate
+from CRS t left join #raw2 r2 on t.id = r2.groupID and t.dt = r2.dt
+order by id, t.dt
+
+/***************************************************************************************************************************************************/
+--select * from @groupIDs
+--select * from @groupIDsNft
+--select * from @withdrawPlofiles
+--select * from @raw 
+--select * from #raw2 order by groupID
+--select * from #groupIDs     (44286 rows affected)
+
+insert @raw2 (dt, groupID, rate)
+select  t.dt, t.id
+,CASE WHEN T.rate IS NULL THEN (select top 1 rate from #raw2 where #raw2.groupID = t.id and t.dt > #raw2.dt and t.rate IS NULL order by id, dt desc) 
+	ELSE T.rate END
+from #groupIDs t left join #raw2 r2 on t.id = r2.groupID and t.dt = r2.dt
+order by t.id, t.dt
+/*
+declare @RC table (id int IDENTITY PRIMARY KEY, RowsCount int, dt datetime, groupID VARCHAR(MAX))
 declare @dt datetime 
 select @dt = @fromDt
 while @dt <= @toDt 
@@ -10941,10 +10984,18 @@ begin
 	from @groupIDs as ids
 	where not exists(select 1 from @raw2 where groupID = ids.id and dt = @dt) 
 
+	--insert @RC
+	--select @@ROWCOUNT,@dt, string_agg(cast(ids.id as varchar(9)), ',')
+	--from @groupIDs as ids
+	--where not exists(select 1 from @raw2 where groupID = ids.id and dt = @dt) 
+
 	select @dt = dateadd(day,1,@dt)
 
 end
+*/
+--select * from @RC
 
+--select * from @raw2 order by groupID, DT
 
 insert into @raw 
 select t.createDate,t.fromGroupID,3,t.fromAmount * rate-t.toAmountFiat,null, t.id  
@@ -11136,7 +11187,7 @@ begin
 		'time' = cast(t.createDate as time),
 		pname,
 		aname,
-		out.amount,
+		'amouuntFiat' = out.amount,
 		cat,
 		'type' = case when expense = 0 then 'income' when expense = 1 then 'expense' else 'withdraw' end,
 		'transactionID' = t.id,
