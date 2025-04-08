@@ -330,6 +330,10 @@
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			let params = deleteParams({ [key]: null }, true);
+			const currentURL = new URL(location.href);
+			if (currentURL.pathname !== $page.url.pathname) {
+				return;
+			}
 			gotoAdvanced($page.url.pathname, { ...params }, { noScroll: true });
 		}
 	});

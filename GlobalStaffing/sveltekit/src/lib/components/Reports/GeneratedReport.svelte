@@ -7,6 +7,7 @@
 	import { ReportsInterface, type passBuild } from './services';
 	import { eFileTypes } from '$lib/services/misc/types';
 	import { RecurringModals } from '$components/modals/recurringModals';
+	import Context from '$components/elements/Context.svelte';
 
 	export let core: any;
 	export let passGenerateData: passBuild | undefined = undefined;
@@ -44,7 +45,7 @@
 	};
 
 	// Function to copy grid data as table for spreadsheet compatibility
-	const copyGridAsTable = () => {
+	const copyGridAsTable = (mode: 'all' | 'excltotals' | 'onlytotals' = 'all') => {
 		if (!$ReportsInterface.generatedReports) return;
 
 		// Create a table element
@@ -71,6 +72,8 @@
 				rows.forEach(row => {
 					// Add main row
 					if (row.Values && row.Values.length) {
+						if (mode === 'excltotals' && row.Type === 2) return;
+						if (mode === 'onlytotals' && row.Type !== 2) return;
 						const tr = document.createElement('tr');
 						row.Values.forEach(cell => {
 							const td = document.createElement('td');
@@ -102,6 +105,8 @@
 					if (row.Rows && row.Rows.length) {
 						row.Rows.forEach(subRow => {
 							if (subRow.Values && subRow.Values.length) {
+								if (mode === 'excltotals' && subRow.Type === 2) return;
+								if (mode === 'onlytotals' && subRow.Type !== 2) return;
 								const tr = document.createElement('tr');
 								subRow.Values.forEach(cell => {
 									const td = document.createElement('td');
@@ -194,8 +199,9 @@
 			{/if}
 
 			<div class="d-flex ai-e gap-1 ms-auto">
-				<Button text="Copy to Clipboard" size="xs" iconSize={10} kind="default" icon="clipboard" className="me-2" onClick={() => copyGridAsTable()} />
-				<Dropdown
+				<!-- <Button text="Copy to Clipboard" size="xs" iconSize={10} kind="default" icon="clipboard" className="me-2" onClick={() => copyGridAsTable()} /> -->
+				
+					<Dropdown
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
 					size="xs"
@@ -208,6 +214,17 @@
 				/>
 				<Button text="Download" size="xs" kind="default" validate="bbReport" on:submit={() => core.download()} />
 				
+				<Context
+					size="xs"
+					round={false}
+					kind="default wire"
+					items={[
+						{ text: 'Copy to Clipboard (All)', value: 'copy', onClick: () => copyGridAsTable("all") },
+						{ text: 'Copy to Clipboard (Excl. Totals)', value: 'copy-no-totals', onClick: () => copyGridAsTable("excltotals") },
+						{text: 'Copy to Clipboard (Only Totals)', value: 'copy-only-totals', onClick: () => copyGridAsTable("onlytotals") }
+					]}
+				/>
+
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}
