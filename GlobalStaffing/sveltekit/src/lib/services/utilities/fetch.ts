@@ -28,6 +28,23 @@ interface FetchCacheObject {
 }
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 
+export async function purgeCacheByEndpoint(actionNames: string | string[]): Promise<void> {
+	let urlsToPurge: string[];
+	if (typeof actionNames === 'string') {
+		urlsToPurge = [handleURL(actionNames)];
+	} else {
+		urlsToPurge = actionNames.map(name => handleURL(name));
+	}
+
+	let _fetchCache = get(fetchCache);
+	const initialLength = _fetchCache.length;
+	_fetchCache = _fetchCache.filter((i) => !urlsToPurge.includes(i.cacheName));
+
+	if (_fetchCache.length < initialLength) {
+		await storeUpdate(fetchCache, _fetchCache, { replace: true });
+	}
+}
+
 function handleURL(actionName = '') {
 	if (actionName.startsWith('http')) return actionName;
 	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);

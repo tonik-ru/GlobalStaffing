@@ -1,6 +1,6 @@
 import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType, eBankAccountType, eLargeAmountDirective, eExchangeProviderType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
-import fetch, { refreshToken } from '$lib/services/utilities/fetch';
+import fetch, { refreshToken, purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate, route } from '$lib/services/utilities/stores';
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
@@ -20,7 +20,7 @@ import { goto } from '$app/navigation';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import { redirect } from '@sveltejs/kit';
 import { page } from '$app/stores';
-import { createWyreUser, profileSave, profileArchive, profileRemove, profileGet, recipientsGet, recipientGet, recipientRemove } from '$lib/components/AddressBook/services';
+import { createWyreUser, profileSave, profileArchive, profileRemove, profileGet, recipientsGet, recipientGet, recipientRemove, profilesGet } from '$lib/components/AddressBook/services';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
@@ -110,6 +110,8 @@ export class UI {
 
 		paymentWizard: {
 			ignoreRecipient: false,
+			offerExistingProfile: undefined as iProfileViewFull | undefined,
+			dynamicAddress: false,
 			newRecipient: false,
 			warnAutomaticNetworkSelect: false
 		},
@@ -239,7 +241,6 @@ class Transaction implements iCreateTransactionPayload {
 	_fromAccount = {} as iAccountView3;
 	_toAccount = {} as iAccountView3;
 	// _destinationProfile = undefined as iProfileViewFull | undefined;
-	_dynamicWalletAddress = '';
 	_wireNote = '';
 	_profile = undefined as iProfileViewFull | undefined;
 };
@@ -328,9 +329,12 @@ export class Payments {
 		return state;
 	}
 
-	payInit = async () => {
-		let state = get(PaymentsInterface);
-		
+	payInit = async (config: {state?: Payments} = {}) => {
+		let $NewProfile = get(NewProfile);
+		let {
+			state = get(PaymentsInterface),
+		} = config;
+
 		if (state.transaction.fromAccountID) {
 			state = await this.accountsInit(1);
 		}
@@ -340,14 +344,84 @@ export class Payments {
 		} else {
 			state.ui.settings.allowEstimate = false;
 		}
-		if (state.transaction.toProfileID) {
-			const profileExists = state.recipient?.profilesFull?.find((i) => i.id === state.transaction.toProfileID) ?? undefined;
-			if (!profileExists) {
-				state.transaction.toProfileID = 0;
-				state.transaction._profile = undefined;
+		
+		if (state.ui.settings.paymentWizard.ignoreRecipient) {
+			state.ui.settings.paymentWizard.dynamicAddress = true;
+
+			if ($NewProfile.toAddress) {
+				state.ui.settings.allowEstimate = true;
+				if (state.ui.settings.paymentWizard.ignoreRecipient && state.recipient?.id) {
+					let genericProfiles = state.recipient.profilesFull.filter((i:any) => i.name?.startsWith('Generic') && i.toCoinCode === $NewProfile.toCoinCode && i.preferredNetwork === $NewProfile.preferredNetwork);
+					let genericProfile: iProfileViewFull | undefined = undefined;
+					if (genericProfiles.length === 1) {
+						genericProfile = genericProfiles[0];
+					} else if (genericProfiles.length > 1) {
+						genericProfile = genericProfiles.find((i:any) => i.id === state.transaction._profile?.id);
+						if (!genericProfile) {
+							genericProfile = genericProfiles[0];
+						}
+					}
+					let requiresProfileSave = true;
+					let overrideProfile = false;
+		debugger
+					if (genericProfile) {
+						if (genericProfile.toAddress === $NewProfile.toAddress) {
+							requiresProfileSave = false;
+							state.transaction.toProfileID = genericProfile.id;
+							state.transaction._profile = genericProfile;
+						} else {
+							requiresProfileSave = true;
+							overrideProfile = true;
+							$NewProfile = {...genericProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated}
+						}
+					}
+					if (requiresProfileSave) {
+						const pmRecipient: tPaymentMethodsRecipient = {
+							id: state.recipient.id,
+							name: state.recipient.name,
+							data: state.recipientDetails ?? {} as iGetRecipientsResult & { receipt?: any[] }
+						}
+						const profile = await profileSave({recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile});
+						if (profile?.profile?.id) {
+							state.transaction.toProfileID = profile.profile?.id ?? 0;
+							state.transaction._profile = profile?.profile ?? undefined;
+							state = await this.recipientSelect({state: state, cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: true});
+						}
+					}
+				}
+
+			} else {
+				state.ui.settings.allowEstimate = false;
+			}
+		} else {
+			if (state.transaction.toProfileID && state.transaction.toProfileID > 0) {
+				const profile = state.recipient?.profilesFull?.find((i) => i.id === state.transaction.toProfileID) ?? undefined;
+				if (!profile) {
+					state.transaction.toProfileID = 0;
+					state.transaction._profile = undefined;
+				}
+				state.transaction._profile = profile;
+				if (profile) {
+					if ((profile.type === eDestinationTypes.Wallet || profile.type === eDestinationTypes.Withdraw) && profile.toAddress == '') {
+						state.ui.settings.paymentWizard.dynamicAddress = true;
+						if ($NewProfile.toAddress == '') {
+							state.ui.settings.allowEstimate = false;
+						} else{
+							state.ui.settings.allowEstimate = true;
+						}
+					} else {
+						state.ui.settings.paymentWizard.dynamicAddress = false;
+						state.ui.settings.allowEstimate = true;
+					}
+				} else {
+					state.ui.settings.paymentWizard.dynamicAddress = false;
+				}
+			} else {
+				state.ui.settings.paymentWizard.dynamicAddress = false;
+				$NewProfile.toAddress = '';
+				await storeUpdate(NewProfile, $NewProfile, {replace: true});
 			}
 		}
-
 		if (state.ui.settings.allowEstimate) {
 			if (state.transaction.toProfileID) {
 				state = await this.payPrepareTransaction({state: state, profileID: state.transaction.toProfileID});
@@ -355,7 +429,11 @@ export class Payments {
 				state.ui.settings.allowEstimate = false;
 			}
 		}
-		await storeUpdate(PaymentsInterface, state, {replace: true});
+
+		if (!config.state) {	
+			await storeUpdate(PaymentsInterface, state, {replace: true});
+		}
+		return state;
 	}
 
 	payPrepareTransaction = async (config: {state?: Payments, profileID?: number} = {}) => {
@@ -414,7 +492,7 @@ debugger
 		}
 
 		state.ui.settings.availableAssets = await this.extractAssets();
-		state =await this.availableExchangeProviders({state: state});
+		state = await this.availableExchangeProviders({state: state});
 		state = await this.changeCoinCurrency({state: state, clearAmount: true});
 		return state;
 	}
@@ -569,15 +647,17 @@ debugger
 
 
 	estimateAmount = async (config: {state?: Payments, initial?: boolean, allowEmpty?: boolean} = {}) => {
-		const {
+		let {
 			state = get(PaymentsInterface),
 			initial = false,
 			allowEmpty = false
 		} = config;
-
+		const $NewProfile = get(NewProfile);
 		if (!state.transaction.fromAmount && !allowEmpty) {
 			return {state: state, response: undefined};
 		}
+
+		
 
 		state.estimate = {} as tEstimateTransactionResult;
 		state.estimate._loading = true;
@@ -629,7 +709,7 @@ debugger
 
 	estimateAmountWithLoader = async (updateStore = false, initial = false) => {
 		// await this.wizardLoading(true, false);
-		const res = await this.estimateAmount(updateStore, initial);
+		const res = await this.estimateAmount({initial: initial});
 		// await this.wizardLoading(false);
 		return res;
 	}
@@ -637,7 +717,7 @@ debugger
 	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
 		config = { ...new CreateTransactionConfig(), ...config };
 		const $payments = get(PaymentsInterface);
-		
+		const $NewProfile = get(NewProfile);
 		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
 			return;
@@ -657,9 +737,10 @@ debugger
 			$payments.transaction.authentication = {};
 		}
 		
-		if (!$payments.transaction.toAddress && $payments.transaction._dynamicWalletAddress) {
+		if (!$payments.transaction.toAddress && $payments.ui.settings.paymentWizard.dynamicAddress) {
+			// UPDATE: dynamic just populates toAddress now....
 			// INSERT DYNAMIC WALLET ADDRESS CASE
-			$payments.transaction.toAddress = $payments.transaction._dynamicWalletAddress;
+			$payments.transaction.toAddress = $NewProfile.toAddress;
 		}
 		
 		if ($payments.ui.settings.isInvoice) {
@@ -900,27 +981,37 @@ debugger
 	///////////// RECIPIENTS /////////////
 	/////////////            /////////////
 
-	recipientSelect = async () => {
-		const $payments = get(PaymentsInterface);
-		const recipient = await recipientGet($payments.recipient.id);
+	recipientSelect = async (config: {state?: Payments, cache?: boolean, cacheMaxAgeSeconds?: number, forceNewCache?: boolean} = {}) => {
+		let {
+			state = get(PaymentsInterface),
+			cache = true,
+			cacheMaxAgeSeconds = 60 * 3,
+			forceNewCache = false
+		} = config;
+		debugger
+		const $NewProfile = get(NewProfile);
+		const recipient = await recipientGet(state.recipient.id, { cache, cacheMaxAgeSeconds, forceNewCache });
 		if (recipient && recipient?.recipients?.length) {
-			$payments.recipient = recipient.recipients[0];
-			$payments.recipientDetails = recipient;
-			if ($payments.transaction.toProfileID) {
-				const profileExists = $payments.recipient?.profilesFull?.find((i) => i.id === $payments.transaction.toProfileID) ?? undefined;
+			state.recipient = recipient.recipients[0];
+			state.recipientDetails = recipient;
+			if (state.transaction.toProfileID) {
+				const profileExists = state.recipient?.profilesFull?.find((i) => i.id === state.transaction.toProfileID) ?? undefined;
 				if (!profileExists) {
-					$payments.transaction.toProfileID = 0;
-					$payments.transaction._profile = undefined;
-					$payments.ui.settings.allowEstimate = false;
+					state.transaction.toProfileID = 0;
+					state.transaction._profile = undefined;
+					state.ui.settings.allowEstimate = false;
+					state.ui.settings.paymentWizard.dynamicAddress = false;
+					$NewProfile.toAddress = '';
+					await storeUpdate(NewProfile, $NewProfile, {replace: true});
 				} else {
-					$payments.ui.settings.allowEstimate = true;
+					state.ui.settings.allowEstimate = true;
 				}
 			}
-			await storeUpdate(PaymentsInterface, $payments, {replace:true});
-			return $payments.recipient
-		} else {
-			return null;
+			if (!config.state) {
+				await storeUpdate(PaymentsInterface, state, {replace:true});
+			}
 		}
+		return state
 	}
 	recipientNew = async () => {
 		const $payments = get(PaymentsInterface);
@@ -969,11 +1060,16 @@ debugger
 		}
 	}
 
-	recipientSave = async (generic = false, newDestination = false) => {
-		const $payments = get(PaymentsInterface);
+	recipientSave = async (config: {state?: Payments, generic?: boolean, newDestination?: boolean} = {}) => {
+		let {
+			state = get(PaymentsInterface),
+			generic = false,
+			newDestination = false
+		} = config;
+
 		const newRecipient = get(NewRecipient);
 
-		if ($payments.ui.settings.recipient.editMode) {
+		if (state.ui.settings.recipient.editMode) {
 			newRecipient.status = eStatus.Updated;
 		} else {
 			newRecipient.status = eStatus.NewAdded;
@@ -989,21 +1085,25 @@ debugger
 			newRecipient.emailAddress = '';
 		}
 		const response = await fetch.POSTJSON('recipientSave', newRecipient);
+		let res: AddressBook.SaveRecipientResult | undefined = undefined;
 		if (response.ok) {
-			const res = await response.json();
-			if (res.recipient.profilesFull === undefined) {
+			res = await response.json();
+			if (res && res.recipient.profilesFull === undefined) {
 				res.recipient.profilesFull = [];
 			}
 			const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
-			$payments.recipients = recipients.recipients;
-			$payments.recipient = res.recipient;
-			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+			state.recipients = recipients.recipients;
+			state.recipient = res?.recipient ?? {} as iAddress;
+			if (!config.state) {
+				await storeUpdate(PaymentsInterface, state, {replace:true});
+			}
 			await storeUpdate(NewRecipient, new newRecipientClass() , {replace:true});
 
 			if (newDestination) {
-				await this.recipientDestinationsNew($payments.recipient.id);
+				await this.recipientDestinationsNew(state.recipient.id);
 			}
 		}
+		return {state: state, response: res};
 	}
 	recipientRemove = async (id: number) => {
 		let $payments = get(PaymentsInterface);
@@ -1053,19 +1153,28 @@ debugger
 		}});
 		await storeUpdate(PaymentsInterface, state, {replace:true});
 	}
-	recipientDestinationsNewTypeInit = async () => {
-		const $payments = get(PaymentsInterface);
-		if ($payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal) {
-			$payments.spritz.ui.step = eSpritzUI.SelectApp;
+	recipientDestinationsNewTypeInit = async (config: {state?: Payments} = {}) => {
+		let {
+			state = get(PaymentsInterface)
+		} = config;
+		if (state.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal) {
+			state.spritz.ui.step = eSpritzUI.SelectApp;
 			const apps = await getSpritzApps();
-			$payments.spritz.spritzApps = apps;
+			state.spritz.spritzApps = apps;
+		} else if (state.ui.settings.destinations.type === eDestinationTypes.Wallet) {
+			state = await this.availableExchangeProviders({state: state});
+			const origins = await this.getDestinationWalletOrigins({state: state});
+			state = origins.state;
+			state.uiData.destinationWalletOrigins = origins.response;
 		}
-		console.log($payments.spritz.spritzApps)
-		await storeUpdate(PaymentsInterface, $payments, {replace:true});
-		return $payments;
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, {replace:true});
+		}
+		return state;
 	}
 	recipientDestinationsEdit = async (profileID: number) => {
 		const $payments = get(PaymentsInterface);
+		let $NewProfile = get(NewProfile);
 		const profile = await profileGet(profileID);
 		let res: iProfileViewFull | undefined = undefined;
 		if (Array.isArray(profile) && profile.length) {
@@ -1089,6 +1198,13 @@ debugger
 			id: $payments.recipient.id,
 			data: $payments.recipientDetails as iGetRecipientsResult & { receipt?: any[] }
 		}
+
+		const valid = await this.recipientDestinationsValidate({profile: profile, recipient: recipientObject});
+
+		if (!valid) {
+			return await recurringModals.hellobar_error({open:true, type:"error", title: 'Invalid Destination', message: 'Please fill out all required fields.'});
+		}
+
 		const save = await profileSave({ recipient: recipientObject, profile: profile, editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false });
 		if (save) {
 			if (save.existingAccount) {
@@ -1096,6 +1212,7 @@ debugger
 				res = undefined;
 			} else {
 				const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true});
+				await purgeCacheByEndpoint('getProfiles');
 				const affectedRecipientID = save.profile?.addressID ?? 0;
 				let matchRecipient = ($payments.recipient.id === affectedRecipientID) || false;
 
@@ -1118,6 +1235,18 @@ debugger
 		res = save;
 		return res;
 	};
+	recipientDestinationsValidate = async (config: {profile: iProfileViewFull, recipient: tPaymentMethodsRecipient}) => {
+		let {
+			profile,
+			recipient
+		} = config;
+		if (profile.type === eDestinationTypes.Wallet) {
+			if (profile.toAddress && profile.toCoinCode && profile.preferredNetwork && profile.name) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	recipientDestinationsRemove = async (profile:iProfileViewFull, confirm=false) => {
 		let $payments = get(PaymentsInterface);
@@ -1161,16 +1290,78 @@ debugger
 	recipientDestinationFormClear = async () => {
 		await storeUpdate(NewProfile, new NewProfileMethod(), {replace:true});
 	}
-	recipientDestinationSelect = async (profile:iProfileViewFull, updateStore = true) => {
-		const $payments = get(PaymentsInterface);
-		$payments.transaction.toProfileID = profile.id;
-		$payments.transaction._profile = profile;
-		if (updateStore) {
-			await storeUpdate(PaymentsInterface, $payments, {replace:true});
-			await this.payInit();
+	recipientDestinationGenericInit = async (config: {state?: Payments} = {}) => {
+		let {
+			state = get(PaymentsInterface)
+		} = config;
+		const recipients = Array.isArray(state.recipients) && state.recipients.length ? state.recipients : (await recipientsGet({cache:true, cacheMaxAgeSeconds: 60, forceNewCache: false}))?.recipients ?? [];
+		const genericRecipient = recipients.find((i:any) => i.name === 'Generic');
+		if (!genericRecipient) {
+			const res = await this.recipientSave({state: state, generic: true, newDestination: false});
+			state = res.state;
+		} else {
+			state.recipient = genericRecipient;
 		}
-		return $payments;
+		if (state.recipient?.id) {
+			state = await this.recipientSelect({state: state});
+		}
+
+		const genericRecipientID = state.recipient.id;
+		const $NewProfile = get(NewProfile);
+		if ($NewProfile.toAddress && $NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
+			const getProfiles = await profilesGet();
+			const profile = getProfiles.find((i:any) => i.toAddress === $NewProfile.toAddress && i.addressID !== genericRecipientID);
+			if (profile) {
+				state.ui.settings.paymentWizard.offerExistingProfile = profile;
+			} else {
+				state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+			}
+		} else {
+			state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+		}
+
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, {replace:true});
+		}
+
+		await this.payInit();
+		return state;
+
 	}
+	recipientDestinationGenericSwitchToExisting = async (profile:iProfileViewFull | undefined) => {
+		let state = get(PaymentsInterface);
+		if (profile) {
+			const matchRecipient = state.recipients.find((i:any) => i.id === profile.addressID);
+			if (!matchRecipient) return;
+			state.recipient = matchRecipient;
+			state = await this.recipientSelect({state: state});
+			state.transaction.toProfileID = profile.id;
+			state.transaction._profile = profile;
+			state.ui.settings.paymentWizard.ignoreRecipient = false;
+			state = await this.payInit({state: state});
+			await storeUpdate(PaymentsInterface, state, {replace:true});
+
+			// state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+			// state.recipient = rememberSwitched.recipient;
+			// state.recipientDetails = rememberSwitched.recipientDetails as iGetRecipientsResult;
+			// state = await this.recipientSelect({state: state});
+			// state.transaction.toProfileID = rememberSwitched.profile.id;
+			// state.transaction._profile = rememberSwitched.profile;
+			// await storeUpdate(PaymentsInterface, state, {replace:true});
+
+
+		}
+	}
+	// recipientDestinationSelect = async (profile:iProfileViewFull, updateStore = true) => {
+	// 	const $payments = get(PaymentsInterface);
+	// 	$payments.transaction.toProfileID = profile.id;
+	// 	$payments.transaction._profile = profile;
+	// 	if (updateStore) {
+	// 		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+	// 		await this.payInit();
+	// 	}
+	// 	return $payments;
+	// }
 	recipientDestinationSelectClear = async (updateStore = true) => {
 		const $payments = get(PaymentsInterface);
 		$payments.transaction.toProfileID = 0;
@@ -1181,14 +1372,32 @@ debugger
 		}
 		return $payments;
 	}
+	getDestinationWalletOrigins = async (config: {state?: Payments} = {}) => {
+		let {
+			state = get(PaymentsInterface)
+		} = config;
+		if (state.uiData.destinationWalletOrigins.length) return {state: state, response: state.uiData.destinationWalletOrigins};
+		const response = await fetch.POSTJSONSILENT('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 60 });
+		let r:iLookupItem[] = [] as iLookupItem[];
+		if (response.ok) {
+			const res = await response.json();
+			r = res as iLookupItem[];
+		}
+
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
+
+		return {state: state, response: r};
+	};
 
 
 	// SPRITZ
 	spritzStepModalInit = async () => {
-		const $payments = get(PaymentsInterface);
-		$payments.spritz.ui.stepModal = true;
-		await this.recipientDestinationsNewTypeInit();
-		await storeUpdate(PaymentsInterface, $payments, {replace:true});
+		let state = get(PaymentsInterface);
+		state.spritz.ui.stepModal = true;
+		state = await this.recipientDestinationsNewTypeInit({state: state});
+		await storeUpdate(PaymentsInterface, state, {replace:true});
 	}
 	spritzConstruct = async () => {
 		await spritzConstruct();
@@ -1197,15 +1406,15 @@ debugger
 		await spritzInstitutionsSearch();
 	}
 	createSpritzUser = async () => {
-		let $payments = get(PaymentsInterface);
+		let state = get(PaymentsInterface);
 		const user = await createSpritzUser();
 		if (user && (user.errors === null || user.errors?.length === 0)) {
 			if (String(user.app?.approveDate).startsWith('000')) {
 				await recurringModals.message({title: 'Spritz Account Pending Admin Approval', text: 'Your Spritz account is pending approval. Once approved, you will be able to use it as a payment destination.'});
 			}
-			$payments = await this.recipientDestinationsNewTypeInit();
-			$payments.spritz.ui.stepModal = false;
-			await storeUpdate(PaymentsInterface, $payments, {replace:true});
+			state = await this.recipientDestinationsNewTypeInit({state: state});
+			state.spritz.ui.stepModal = false;
+			await storeUpdate(PaymentsInterface, state, {replace:true});
 		}
 	}
 	refreshSpritzUser = async (appID: number,) => {
@@ -1257,7 +1466,7 @@ export const SourceDestinationProcess = async (config: {state?: Payments} = {}) 
 			}
 		}
 	} else if (state.ui.wizardType === eWizardType.Pay) {
-		const recipients = await recipientsGet();
+		const recipients = await recipientsGet({cache:true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: false});
 		state.recipients = recipients.recipients;
 	}
 
@@ -1270,6 +1479,7 @@ export const SourceDestinationProcess = async (config: {state?: Payments} = {}) 
 export const initWizardType = async () => {
 	console.log('init wizard type');
 	const payments = new Payments();
+	await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsInterface);
 	const freshPayments = new Payments();
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
@@ -1277,7 +1487,7 @@ export const initWizardType = async () => {
 	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
 	await storeUpdate(PaymentsInterface, freshPayments, {replace: true});
 	await payments.accountsInit();
-	await SourceDestinationProcess();
+	// await SourceDestinationProcess();
 }
 
 export const PaymentsIntefraceClear = async () => {

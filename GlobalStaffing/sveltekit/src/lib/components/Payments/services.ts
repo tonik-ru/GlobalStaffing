@@ -1414,7 +1414,7 @@ export class Payments {
 		return { _PaymentsInterface, proceed, keepStep };
 	};
 	PAY_INVOICE_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
-		const profiles = await this.profilesGet();
+		const profiles = await this.profilesGet({cache:true, cacheMaxAgeSeconds: 3, forceNewCache: true});
 		console.log(profiles);
 	};
 	PAY_SPRITZ_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {

@@ -642,7 +642,7 @@
 		if ((selectedValue || selectedValue === 0) && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
 		}
-		if (sendSelect) {
+		if (sendSelect && !disabled) {
 			dispatch('select', selectedValue);
 			ready = true;
 		}

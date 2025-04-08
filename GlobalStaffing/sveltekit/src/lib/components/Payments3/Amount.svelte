@@ -27,7 +27,7 @@
 		clearTimeout(estimateTmr);
 		estimateTmr = setTimeout(async () => {
 			if (!$PaymentsInterface.transaction.fromAmount) return;
-			await $PaymentsInterface.estimateAmount(true, false);
+			await $PaymentsInterface.estimateAmount({initial:true, allowEmpty:false});
 		}, timeout);
 	}
 </script>
@@ -65,7 +65,7 @@
 				className="fs110 t-5"
 				on:check={() => $PaymentsInterface.transaction.direction = 2}
 				on:uncheck={() => $PaymentsInterface.transaction.direction = 1}
-				on:change={() => $PaymentsInterface.changeDirection(true)}
+				on:change={() => $PaymentsInterface.changeDirection({clearAmount:true})}
 			/>
 			<!-- <HoverMenu
 				click={true}
@@ -116,7 +116,7 @@
 			bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
 			bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
 			on:select={() => {
-				$PaymentsInterface.changeCoinCurrency(true);
+				$PaymentsInterface.changeCoinCurrency({clearAmount:true});
 				document.getElementById('wiz_amount')?.focus();
 			}}
 		/>

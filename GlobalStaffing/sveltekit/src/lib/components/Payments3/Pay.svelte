@@ -1,16 +1,12 @@
 <script lang="ts">
-	import { eDestinationTypes, eProfileSegments, eTestingLevel } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
 	import { onMount } from 'svelte';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { device, hover, hoverClass } from '$lib/services/utilities/general';
-	import { FormatString } from '$lib/services/utilities/format';
-	import { Validate } from '$lib/services/utilities/validate';
+	import { hoverClass } from '$lib/services/utilities/general';
     import { getUserStorage, setUserStorage } from '$services/utilities/storage';
-	
-	import { NewRecipient, NewProfile, eSpritzUI } from './services';
+
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { PaymentsInterface, Payments, initWizardType } from './services';
+	import { PaymentsInterface, Payments, initWizardType, NewProfile } from './services';
 
     import Dropdown from '$elements/Dropdown.svelte';
     import Label from '$elements/Label.svelte';
@@ -19,9 +15,7 @@
     import Input from '$elements/Input.svelte';
     import ToggleSwitch from '$elements/ToggleSwitch.svelte';
     import SvgIcon from '$elements/SvgIcon.svelte';
-    import RegexMatch from '$elements/RegexMatch.svelte';
 	import WalletConfig from './Components/WalletConfig.svelte';
-	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
     
     
@@ -37,9 +31,7 @@
 	let acMobileModalOpen = false;
 
     $: recipientsSortType = getUserStorage('recipientsSortType') ?? 0;
-    $: recipientsSorted = $PaymentsInterface?.recipients?.filter((i) => !i._hidden).sort((a, b) => recipientsSortType == 1 ? (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1) : (a.name < b.name ? -1 : 1)) ?? [];
-
-
+    $: recipientsSorted = $PaymentsInterface?.recipients?.filter((i) => !i._hidden && i.name !== 'Generic').sort((a, b) => recipientsSortType == 1 ? (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1) : (a.name < b.name ? -1 : 1)) ?? [];
 
 	onMount(async () => {
 		// handleSourceAccounts();
@@ -370,8 +362,7 @@
                             {/if}
                         </div>
                     </div>
-                
-                    {#if $PaymentsInterface.transaction._profile?.toAddress === ""}
+                    {#if $PaymentsInterface.ui.settings.paymentWizard.dynamicAddress}
                         <div class="flex-1 w100 mt-3">
                             <!-- pattern={walletAddrPattern} -->
                             <!-- clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
@@ -380,10 +371,10 @@
                                 label="Wallet Address *"
                                 required
                                 bind:value={$NewProfile.toAddress}
+                                onInput={()=> payments.payInit()}
                             />
                         </div>
                     {/if}
-
             {:else}
                 <div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
                     <WalletConfig />

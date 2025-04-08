@@ -402,6 +402,32 @@
 						</table>
 					</div>
 				{/if}
+				{#if $AssetsManagementInterface.ui.csvImportReport.response?.matchNotFound?.length}
+					<div class="d-flex flex-column">
+						<div class="d-flex flex-row gap-2 ai-c mb-3">
+							<SvgIcon icon="warning-black" className="text-warning" size={18} />
+							<h6 class="m-0 p-0">Not Found Items</h6>
+						</div>
+						<table class="table-basic fs80 w100">
+							<thead>
+								<tr>
+									<th class="w5">#</th>
+									<th>Asset Address</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each $AssetsManagementInterface.ui.csvImportReport.response?.matchNotFound as match, index}
+									<tr>
+										<td class="fs80 text-muted">{index + 1}</td>
+										<td>
+											{match}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
 			</div>
 		{/if}
 	</Modal>

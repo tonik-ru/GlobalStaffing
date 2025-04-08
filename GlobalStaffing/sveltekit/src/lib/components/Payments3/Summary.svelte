@@ -126,17 +126,22 @@
                                 </div>
                             {:else}
                                 <div class="d-flex flex-row gap-2 ai-s align-self-start">
-                                    <SvgIcon size={16} showCoinCode={false} coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} />
+                                    <SvgIcon size={16} showCoinCode={false} coinCode={$PaymentsInterface.transaction._profile?.toCoinCode} />
                                 </div>
                             {/if}
         
                             <span class="d-flex flex-column gap-1">
                                 {#if $PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
                                     <span class="fs90 lh-sm wb-all">{$PaymentsInterface.transaction._profile?.toCoinCode}</span>
-                                {:else}
-                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.transaction._profile?.name}</span>
+                                    {#if $PaymentsInterface.transaction._profile?.toAddress}
+                                        <span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"><WalletAddress shorten iconSize={10} className="ms-0" componentClass="lh-1 p-0 fs100 bg-none" address={$PaymentsInterface.transaction._profile?.toAddress} coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} network={$PaymentsInterface.estimate.CoinTo?.network} /></span>
+                                    {/if}
+                                {:else if $PaymentsInterface.transaction?._profile?.name}
+                                    <span class="fs90 lh-sm wb-all">{$PaymentsInterface.transaction._profile.name}</span>
+                                    {#if $PaymentsInterface.ui.settings.paymentWizard.dynamicAddress && $NewProfile.toAddress}
+                                        <span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"><WalletAddress shorten iconSize={10} className="ms-0" componentClass="lh-1 p-0 fs100 bg-none" address={$NewProfile.toAddress} coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} network={$PaymentsInterface.estimate.CoinTo?.network} /></span>
+                                    {/if}
                                 {/if}
-                                <span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"><WalletAddress shorten iconSize={10} className="ms-0" componentClass="lh-1 p-0 fs100 bg-none" address={$PaymentsInterface.transaction.toAddress} coinCode={$PaymentsInterface.estimate.CoinTo?.coinCode} network={$PaymentsInterface.estimate.CoinTo?.network} /></span>
                                 <span class="fs70 lh-md">Network: {$PaymentsInterface.estimate.CoinTo?.network}</span>
                             </span>
      
@@ -236,7 +241,7 @@
                         {/if}
                         <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your source wallet</span>
                     </span>
-                    {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                    {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient && !$PaymentsInterface.ui.settings.paymentWizard.dynamicAddress}
                         <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
                                 {#if $PaymentsInterface.recipient?.id}
                                     <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
@@ -245,22 +250,36 @@
                                 {/if}
                                 <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select recipient</span>
                         </span>
-                        <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-                            {#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+                            <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
                                 {#if $PaymentsInterface.transaction.toProfileID}
                                     <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
                                 {:else}
                                     <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
                                 {/if}
                                 <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination</span>
-                            {/if}
-                        </span>
+                            </span>
                     {:else}
                         <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-                            {#if $NewProfile._dynamicWallet}
-                            <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
-                        {:else}
-                            <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+                            {#if $PaymentsInterface.recipient?.id}
+                                <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
+                            {:else}
+                                <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+                            {/if}
+                            <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select recipient</span>
+                        </span>
+                        <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+                            {#if $PaymentsInterface.transaction.toProfileID}
+                                <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
+                            {:else}
+                                <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+                            {/if}
+                            <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination</span>
+                        </span>
+                        <span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+                            {#if $PaymentsInterface.ui.settings.paymentWizard.dynamicAddress && $NewProfile.toAddress}
+                                <SvgIcon icon="check-circle-green" size={20} className="svg-success"/>
+                            {:else}
+                                <span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
                         {/if}
                         <span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter recipient's wallet details</span>
                     </span>

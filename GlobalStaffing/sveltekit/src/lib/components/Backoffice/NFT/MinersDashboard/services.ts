@@ -2084,12 +2084,38 @@ export class AssetsManagement {
 						complete: async function (results: any) {
 							let columns = results.data[0];
 							let rows = results.data.slice(1);
-							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows }, { errorHandler: { customErrorHandler: true } });
+							let uploadChunks = Math.ceil(rows.length / 30);
+							let collectResults: iSaveNFTAssetBulkResult[] = [];
+							let chunksStatuses: boolean[] = [];
+							let firstFailedResponse: Response | undefined = undefined;
+							for (let i = 0; i < uploadChunks; i++) {
+								const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows: rows.slice(i * 30, (i + 1) * 30) }, { errorHandler: { customErrorHandler: true } });
+								chunksStatuses[i] = response.ok;
+								if (response.ok) {
+									const res: iSaveNFTAssetBulkResult = await response.json();
+									collectResults.push(res);
+								} else {
+									if (!firstFailedResponse) {
+										firstFailedResponse = response;
+										if (i === 0) {
+											break;
+										}
+									}
+								}
+							}
 
 							const assetsManagement = new AssetsManagement();
-							if (response.ok) {
+							if (chunksStatuses.every((i: boolean) => i)) {
 								try {
-									const res: iSaveNFTAssetBulkResult = await response.json();
+									const res: iSaveNFTAssetBulkResult = collectResults.reduce((acc: iSaveNFTAssetBulkResult, curr: iSaveNFTAssetBulkResult) => {
+										acc.errors = [...(acc.errors ?? []), ...(curr.errors ?? [])];
+										acc.matchNotFound = [...(acc.matchNotFound ?? []), ...(curr.matchNotFound ?? [])];
+										acc.matchFound = [...(acc.matchFound ?? []), ...(curr.matchFound ?? [])];
+										acc.skipped = (acc.skipped ?? 0) + (curr.skipped ?? 0);
+										acc.totalEntries = (acc.totalEntries ?? 0) + (curr.totalEntries ?? 0);
+										return acc;
+									}, { errors: [], matchNotFound: [], skipped: 0, totalEntries: 0, matchFound: [] });
+
 									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : null;
 
 									if (res && res.errors && res.errors.length) {
@@ -2116,24 +2142,35 @@ export class AssetsManagement {
 									throw new Error('Error Processing CSV: ' + error);
 								}
 							} else {
-								try {
-									const res: iSaveNFTAssetBulkResult = await response.json();
-									if (res) {
-										console.log('%csrc\lib\components\Backoffice\NFT\MinersDashboard\services.ts:2092 "errored"', 'color: #007acc;', res);
-										// await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
-										multiUpdateStore.store = AssetsManagementInterface;
-										multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
-										await multiUpdateStore.update();
-										if (res.totalEntries === res.skipped) {
-											await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Error Processing CSV' });
+								// Use the captured firstFailedResponse here
+								if (firstFailedResponse && firstFailedResponse.status >= 400) {
+									await recurringModals.hellobar_error({ open: true, type: 'error', title: `Bulk upload failed with status ${firstFailedResponse.status}` });
+								} else {
+									try {
+										// Attempt to parse the body of the first failed response if available
+										if (firstFailedResponse) {
+											const res: iSaveNFTAssetBulkResult = await firstFailedResponse.json();
+											if (res) {
+												console.log('%csrc\\lib\\components\\Backoffice\\NFT\\MinersDashboard\\services.ts:2092 "errored"', 'color: #007acc;', res);
+												multiUpdateStore.store = AssetsManagementInterface;
+												multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
+												await multiUpdateStore.update();
+												if (res.totalEntries === res.skipped) {
+													await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Error Processing CSV' });
+												} else {
+													await recurringModals.hellobar_success({ open: true, type: 'success', title: 'CSV uploaded partially.' });
+													await assetsManagement.loadAssets(true);
+												}
+											}
 										} else {
-											await recurringModals.hellobar_success({ open: true, type: 'success', title: 'CSV uploaded partially.' });
-											await assetsManagement.loadAssets(true);
+											// Handle case where no specific failed response was captured (should theoretically not happen if chunksStatuses has false)
+											await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Bulk upload failed with unknown error.' });
 										}
-
+									} catch (error) {
+										// Handle JSON parsing error or other errors
+										await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Error processing failed CSV upload response.' });
+										console.error('Error Processing CSV response:', error);
 									}
-								} catch (error) {
-									throw new Error('Error Processing CSV: ' + error);
 								}
 							}
 							await storeUpdate(AssetsManagementInterface, { csv: { files: [], uploadID: Math.random() } }, { replace: false });

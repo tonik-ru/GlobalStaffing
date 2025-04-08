@@ -9,9 +9,14 @@ import { eStatus } from '$lib/services/misc/types';
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 
-export const profilesGet = async () => {
+export const profilesGet = async (config: { cache?: boolean, cacheMaxAgeSeconds?: number, forceNewCache?: boolean } = {}) => {
+	let {
+		cache = true,
+		cacheMaxAgeSeconds = 60 * 3,
+		forceNewCache = false
+	} = config;
 	let profile = [] as Array<iProfileViewFull>;
-	const response: Response = await fetch.POSTJSONSILENT('getProfiles', {});
+	const response: Response = await fetch.POSTJSONSILENT('getProfiles', {}, { cache, cacheMaxAgeSeconds, forceNewCache });
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
@@ -48,8 +53,13 @@ export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeco
 	return r as iGetRecipientsResult;
 };
 
-export const recipientGet = async (id: string | number, configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as Fetch.FetchOptions) => {
-	const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, configCache);
+export const recipientGet = async (id: string | number, config: { cache?: boolean, cacheMaxAgeSeconds?: number, forceNewCache?: boolean } = {}) => {
+	let {
+		cache = true,
+		cacheMaxAgeSeconds = 60 * 3,
+		forceNewCache = false
+	} = config;
+	const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache, cacheMaxAgeSeconds, forceNewCache });
 	let r: iGetRecipientsResult = {} as iGetRecipientsResult;
 	if (response.ok) {
 		const res = await response.json();
@@ -284,9 +294,15 @@ class Profile {
 }
 export const ProfileInterface = writable(new Profile());
 
-export const profileGet = async (id: number | string = -1) => {
+export const profileGet = async (id: number | string = -1, configCache = { } as Fetch.FetchOptions) => {
+	let {
+		cache = true,
+		cacheMaxAgeSeconds = 60,
+		forceNewCache = false,
+		purgeEndpointCache = false
+	} = configCache;
 	let profile = [] as Array<iProfileViewFull>;
-	const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id });
+	const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id }, {singleInstance: true, cache, cacheMaxAgeSeconds, forceNewCache, purgeEndpointCache});
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;

@@ -183,7 +183,7 @@
 		actionSecondaryText="Save & Continue"
 		actionSecondaryKind="primary"
 		on:submit={() => payments.recipientSave()}
-		on:submitSecondary={() => payments.recipientSave(false, true)}
+		on:submitSecondary={() => payments.recipientSave({newDestination: true})}
 		>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			{#if $PaymentsInterface.ui.settings.recipient.editMode}

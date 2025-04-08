@@ -299,6 +299,11 @@ declare global {
 			coldStorageID: string;
 			mpcRecovery: mpcRecoveryInfo;
 		}
+
+		interface SaveRecipientResult {
+			recipient: iAddress;
+			errors: iDataItem[];
+		}
 	}
 
 	namespace Transactions {

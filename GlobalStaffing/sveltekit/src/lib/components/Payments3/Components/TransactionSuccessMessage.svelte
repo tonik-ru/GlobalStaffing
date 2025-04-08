@@ -106,42 +106,42 @@
 		{#if $PaymentsInterface.transactionResults}
 			<div id="destinationBox" class="d-flex flex-row b-1 p-4 b-r gap-3 AlignCenter ai-s jc-between">
 				{#if $PaymentsInterface.ui.wizardType === 0}
-						{#if $PaymentsInterface.transactionResults._toAccount}
-							
-								<div class="d-flex flex-column">
-									<Label text="Destination Wallet" className="p-0 m-0" />
-									<span class="fs100 t-6 db w100 lh-sm ">{$PaymentsInterface.transactionResults._toAccount.displayNameDashboard}</span>
-									{#if $PaymentsInterface.transactionResults._toAccount.address}
-										<span class="fs85 t-6 db w100 lh-sm "><WalletAddress shorten address={$PaymentsInterface.transactionResults._toAccount.address} coinCode={$PaymentsInterface.transactionResults.toCoin.coinCode} network={$PaymentsInterface.transactionResults.toCoin.network} /></span>
-									{/if}
-								</div>
-							
-								{#if $PaymentsInterface.estimate}
-									<div class="d-flex flex-column jc-s ai-e">
-										<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsInterface.estimate.toAmount, {forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode})}</span>
-										<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
-										<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
-									</div>
-								{/if}	
-							
-						{/if}
-				{:else}
-					<div class="">
-						<Label text="Recipient Information" className="AlignCenter mb-0" />
-						<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.transactionResults?.profile.name}</span>
-						{#if $PaymentsInterface.ui.settings.isSpritz}
-							<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.transactionResults?.profile.name}</span>
-							<span class="fs70 t-4 db w100 text-center">{$PaymentsInterface.transactionResults?.profile.description}</span>
-						{:else if $PaymentsInterface.transactionResults?.profile.toAddress}
-							<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.transactionResults?.profile.toAddress}</span>
-						{/if}
-					</div>
-					{#if $PaymentsInterface.estimate}
-						<div class="">
-							<Label text="Total Amount" className="AlignCenter mb-0" />
-							<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</h5>
-							<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+					{#if $PaymentsInterface.transactionResults._toAccount}
+						<div class="d-flex flex-column text-start">
+							<Label text="Destination Wallet" className="p-0 m-0" />
+							<span class="fs100 t-6 db w100 lh-sm ">{$PaymentsInterface.transactionResults._toAccount.displayNameDashboard}</span>
+							{#if $PaymentsInterface.transactionResults._toAccount.address}
+								<span class="fs85 t-6 db w100 lh-sm "><WalletAddress shorten address={$PaymentsInterface.transactionResults._toAccount.address} coinCode={$PaymentsInterface.transactionResults.toCoin.coinCode} network={$PaymentsInterface.transactionResults.toCoin.network} /></span>
+							{/if}
 						</div>
+					
+						{#if $PaymentsInterface.estimate}
+							<div class="d-flex flex-column jc-s ai-e">
+								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsInterface.estimate.toAmount, {forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode})}</span>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							</div>
+						{/if}
+					{/if}
+				{:else}
+					{#if $PaymentsInterface.transactionResults?.profile}
+						<div class="d-flex flex-column text-start">
+							<Label text="Recipient Information" className="p-0 m-0" />
+							<span class="fs100 t-6 db w100 lh-sm ">{$PaymentsInterface.recipient?.name}</span>
+							{#if $PaymentsInterface.ui.settings.isSpritz}
+								<span class="fs85 t-6 db w100 text-start">{$PaymentsInterface.transaction?._profile?.name}</span>
+								<span class="fs70 t-4 db w100 text-start">{$PaymentsInterface.transaction?._profile?.description}</span>
+							{:else if $PaymentsInterface.transactionResults?.toAddress}
+								<span class="fs85 t-6 db w100 lh-sm ">{$PaymentsInterface.transactionResults?.toAddress}</span>
+							{/if}
+						</div>
+						{#if $PaymentsInterface.estimate}
+							<div class="d-flex flex-column jc-s ai-e">
+								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsInterface.estimate.toAmount, {forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode})}</span>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							</div>
+						{/if}
 					{/if}
 				{/if}
 			</div>	
@@ -150,7 +150,7 @@
 		
 
 		{#if txDetails?.id}
-			<div class="transactionStatusCheck d-flex flex-column mx-auto gap-2">
+			<div class="transactionStatusCheck d-flex flex-column mx-auto gap-2 mt-3">
 				<div class="transactionStatusCheckItem txid d-flex flex-row gap-2 ai-s jc-cs t-5 ">
 					<SvgIcon icon="check-circle-green" size={14} />
 					<span class="d-flex flex-column lh-sm">
@@ -178,7 +178,7 @@
 
 			
 
-			<div class="d-flex flex-row gap-2 wfc AlignCenter  mt-1">
+			<div class="d-flex flex-row gap-2 wfc AlignCenter  mt-3">
 				{#if $PaymentsInterface.transactionResults?.sourcewallet}
 				<Button
 					text="Account Activity"
