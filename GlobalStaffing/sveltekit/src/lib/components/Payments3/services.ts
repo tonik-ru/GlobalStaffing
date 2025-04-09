@@ -1230,14 +1230,21 @@ debugger
 		res = save;
 		return res;
 	};
-	recipientDestinationsValidate = async (config: {profile: iProfileViewFull, recipient: tPaymentMethodsRecipient}) => {
+	recipientDestinationsValidate = async (config: {profile: NewProfileMethod, recipient: tPaymentMethodsRecipient}) => {
 		let {
 			profile,
 			recipient
 		} = config;
+		// const $payments = get(PaymentsInterface);
 		if (profile.type === eDestinationTypes.Wallet) {
-			if (profile.toAddress && profile.toCoinCode && profile.preferredNetwork && profile.name) {
-				return true;
+			if (profile._dynamicWallet) {
+				if (profile.toAddress === "" && profile.toCoinCode && profile.preferredNetwork && profile.name) {
+					return true;
+				}
+			} else {
+				if (profile.toAddress && profile.toCoinCode && profile.preferredNetwork && profile.name) {
+					return true;
+				}
 			}
 		}
 		return false;

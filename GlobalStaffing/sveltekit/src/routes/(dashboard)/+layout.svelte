@@ -43,6 +43,7 @@
 			title={$page.data.title || ''}
 			background={$page.data.background ?? true}
 			contentPadding={$page.data.contentPadding ?? 4}
+			contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
 			fullWidth={$page.data.wide ?? false}
 			action={$page.data.action ?? []}
 			tabs={$page.data.tabs ?? []}

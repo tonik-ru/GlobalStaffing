@@ -15,6 +15,8 @@
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
 
+    export let device: 'mobile' | 'desktop' = 'desktop';
+
     $: isBankWithdraw =
 		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
@@ -193,7 +195,7 @@
                 <ContentLoader height="15" width="80" />
             </div>
         </div>
-    {:else}
+    {:else if device === 'desktop'}
         <div in:scale={{start:0.99}} class="d-flex flex-column gap-1 ai-s w100">
             {#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
                 <span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2 ">

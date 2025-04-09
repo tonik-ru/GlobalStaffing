@@ -356,9 +356,9 @@
                             </Dropdown>
                             {#if $permissions.recipients && $PaymentsInterface.recipient?.id}
                                 {#if $PaymentsInterface?.transaction?.toProfileID}
-                                    <Button tip="Edit Destinations" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
+                                    <Button tip="Edit Destination" text="" kind="default wire" className="btl0 bbl0 bl-0 px-0" style="width:55px; min-width: 55px;" icon="pencil-square-o" size="xl" onClick={() => payments.recipientDestinationsEdit($PaymentsInterface.transaction.toProfileID)} />
                                 {/if}
-                                <Button tip="Add new destination" text="" kind="{$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active).length ? "default" : "primary light"}" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)} />
+                                <Button tip="Manage destinations" text="" kind="{$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active).length ? "default" : "primary light"}" style="width:55px; min-width: 55px;" className="px-0 ms-2" icon="outline/wallet-add" iconSize={14} size="xl" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
                             {/if}
                         </div>
                     </div>

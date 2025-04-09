@@ -2,6 +2,8 @@
 	import { Ticket, SvgIcon } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { eDestinationTypes } from '$lib/services/misc/types';
+	import { truncate } from '$services/utilities/format';
+	import Button from '$components/elements/Button.svelte';
 
 	export let profile: iProfileViewFull;
 	export let recipient: iAddress;
@@ -14,6 +16,7 @@
 
 	$: recipientData = recipient;
 	$: profileData = profile;
+	$: isSpritzDestination = profileData.type === eDestinationTypes.SpritzBank || profileData.type === eDestinationTypes._SpritzUniversal || profileData.type === eDestinationTypes.SpritzCard || profileData.type === eDestinationTypes.SpritzBill ? true : false;
 </script>
 
 <Ticket value={profileData.id} {selectable} disabled={disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
@@ -65,6 +68,21 @@
 					{/if}
 				</span>
 			</div>
+		{:else if isSpritzDestination}
+			<!-- {console.log(profileData)} -->
+			<div class="overflow-h">
+				<span class="d-flex ai-c gap-1 fs70 lh-1 text-neutral">
+					<SvgIcon icon="spritz" showCoinCode={false} size={40} sizeH={20} />
+					{profileData.type === eDestinationTypes.SpritzBank ? 'Bank' : profileData.type === eDestinationTypes.SpritzCard ? 'Card' : profileData.type === eDestinationTypes.SpritzBill ? 'Bill' : ''} Connector
+				</span>
+				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
+				<span class="db fs85 mfs75 lh-1 wrap">
+					{#if profileData.toAddress}
+						{profileData.withdrawBankName} <span class="fs90 text-neutral">({truncate(profileData.withdrawBankID, 12)}) <Button icon="clipboard" size={12} clipboard={profileData.withdrawBankID} iconSize={8} className="p-0 minW0" kind="white" /></span>
+					{/if}
+				</span>
+			</div>
+		
 		{:else if profileData.type == eDestinationTypes.Exchange}
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="plug" size={16} />

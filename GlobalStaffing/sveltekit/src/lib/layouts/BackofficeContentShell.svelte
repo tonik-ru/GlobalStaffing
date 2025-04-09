@@ -12,18 +12,20 @@
 	export let tabs: UI.tabs[] = [];
 	export let fullWidth = false;
 	export let contentPadding = 4;
+	export let contentPaddingMobile = 3;
 	export let autoScale = true;
 	export let background = true;
 	export let allowScroll = true;
 	let activePath: string;
 	let isMounted = false;
 
-	let contentPaddingMobile = 3;
-	$: if ($route.isDashboard) {
-		contentPaddingMobile = 0;
-	} else {
-		contentPaddingMobile = 3;
-	}
+	// $: if ($route.isDashboard) {
+	// 	contentPaddingMobile = 0;
+	// } else if ($$props.contentPaddingMobile !== undefined) {
+	// 	contentPaddingMobile = $$props.contentPaddingMobile;
+	// } else {
+	// 	contentPaddingMobile = 3;
+	// }
 
 	$: titleBar = title || action?.length ? true : false;
 

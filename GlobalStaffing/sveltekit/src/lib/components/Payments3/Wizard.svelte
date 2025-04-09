@@ -40,6 +40,10 @@
 	let wrapEl;
 	let destroyStore = true;
 
+	$: mobileStep = 1;
+	$: mainActionDisabled = ($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0) || !$device.desktop ? false : true;
+	$: mainActionText = $device.desktop ? $PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay' : mobileStep === 1 ? 'Continue' :  $PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay';
+	
 	onMount(async () => {
 		await initWizardType();
 		isMounted = true;
@@ -76,54 +80,86 @@
 		}, 100);
 	}
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
-	// $: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : true;
+	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
 	
+	const handleSubmit = () => {
+		if (mobileStep === 1) {
+			mobileStep = 2;
+		} else {
+			$PaymentsInterface.createTransaction(false);
+		}
+	}
 
 </script>
 
 {#if isMounted}
 	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-4 w100 ai-s" >
-		<div bind:this={wrapEl} class="d-flex flex-column gap-4 bg-frame-alt p-4 b-r ss" style="min-width: 0; flex: 1;">
+		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column gap-4  {_UIMobile ? "p-3" : "p-4 bg-frame-alt"} b-r ss w100" style="min-width: 0; flex: 1;">
 			
-			<div class=" mw100 w100 mb-2">
-				<ToggleButton
-					nav
-					className="w100"
-					iconPosition="left"
-					iconSize={$device.desktop ? 14 : 18}
-					forceInitialRun
-					spread
-					equalButtonSize
-					size="lg"
-					items={$PaymentsInterface.ui.wizardStepsBar.initial}
-					bind:selectedValue={$PaymentsInterface.ui.wizardType}
-					on:select={initWizardType}
-				/>
-				<!-- on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} -->
-			</div>
-			
-			<div class="d-flex flex-column gap-4 mb-3">
-				{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
-					<Transfer />
-				{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
-					<Pay />
-				{/if}
-			</div>
-			
-			<Amount />
-
-		</div>
-
-		<div 
-			id="summaryWrap" 
-			class="d-flex flex-column gap-4 ai-s" 
-			style="width:380px; min-width:380px; max-width:380px; min-height: {summaryWrapHeight}px;"
-		>
-			<Summary />
-			{#if $PaymentsInterface.transaction.fromAccountID && ($PaymentsInterface.transaction.toAccountID || $PaymentsInterface.transaction.toProfileID)}
-				<Button disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100 mt-auto" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
+			{#if mobileStep === 1 || $device.desktop}
+				<div id="payWrapContainerS1" class="d-flex flex-column gap-4 w100 ai-s">
+					<div class=" mw100 w100 mb-2">
+						<ToggleButton
+							nav
+							className="w100"
+							iconPosition="left"
+							iconSize={$device.desktop ? 14 : 18}
+							forceInitialRun
+							spread
+							equalButtonSize
+							size="lg"
+							items={$PaymentsInterface.ui.wizardStepsBar.initial}
+							bind:selectedValue={$PaymentsInterface.ui.wizardType}
+							on:select={initWizardType}
+						/>
+						<!-- on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} -->
+					</div>
+					
+					<div class="d-flex flex-column gap-4 mb-3 w100">
+						{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+							<Transfer />
+						{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+							<Pay />
+						{/if}
+					</div>
+					
+					{#if $device.desktop}
+						<Amount />
+					{/if}
+				</div>
+			{:else}
+				<div id="payWrapContainerS2" class="d-flex flex-column gap-4 mb-3">
+					<div class="d-flex flex-column ai-c jc-c p-r mb-3">
+						<span class="p-a l-l px-2 py-3" on:click={() => mobileStep = 1}>
+							<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
+						</span>
+						<span class="m-0 p-0 fs110 t-6">Transaction Estimate</span>
+					</div>
+					<Amount />
+					<Summary device="mobile" />
+				</div>
 			{/if}
+
 		</div>
+
+		{#if $device.desktop}
+			<div 
+				id="summaryWrap" 
+				class="d-flex flex-column gap-4 ai-s mW100" 
+				style="{_UIMobile ? "width:100%;" : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}"
+			>
+				<Summary device="desktop" />
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto">
+					<!-- {#if $PaymentsInterface.transaction.fromAccountID && ($PaymentsInterface.transaction.toAccountID || $PaymentsInterface.transaction.toProfileID)} -->
+						<Button disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true} text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" validate="payWrapSlot" kind="primary round" size="xl" className="w100" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={()=>$PaymentsInterface.createTransaction(false)} />
+					<!-- {/if} -->
+				</div>
+			</div>
+		{:else}
+			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur px-3 py-2">
+				<Button disabled={mainActionDisabled} text={mainActionText} validate="payWrapSlot" kind="primary round" size="xl" className="w100 opacity-1" icon="arrow-right" iconAlign="right" iconSize={6} iconClass="ms-4" on:submit={handleSubmit} />
+			</div>
+		{/if}
 	</div>
 {/if}
 
@@ -264,5 +300,14 @@
 		#payWrapSlot {
 			min-height: 250px;
 		}
+	}
+
+	/* MOBILE ONLY */
+	@media (max-width: 991px) {
+		#payWrapSlot {
+			height: 100%;
+			
+		}
+		#transactionMainAction {position:fixed; bottom:0; left:0; right:0; z-index:3;}
 	}
 </style>

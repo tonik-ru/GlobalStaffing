@@ -2,12 +2,25 @@
 	import { device } from '$lib/services/utilities/general';
 	import { Button, Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
-
+	import { route } from '$lib/services/utilities/stores';
 	export let title: string = '';
 	export let action: UI.Layout.Action = [];
 	export let tabs: UI.tabs[] = [];
+	export let fullWidth = false;
+	export let contentPadding = 4;
+	export let autoScale = true;
+	export let background = true;
+	export let allowScroll = true;
 
 	let activePath: string;
+
+	let contentPaddingMobile = 3;
+	$: if ($route.isDashboard) {
+		contentPaddingMobile = 0;
+	} else {
+		contentPaddingMobile = 3;
+	}
+
 
 	const handleTabNav = () => {
 		goto(activePath);
@@ -38,9 +51,21 @@
 			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 		</div>
 	{/key}
-	<div id="panel-content" class="p-3 mt-3">
+	<!-- <div id="panel-content" class="p-3 mt-3">
 		<slot />
-	</div>
+	</div> -->
+	<div
+			id="panel-content"
+			class="bbContentPanel {background ? 'bg-frame' : ''} {allowScroll ? 'allowScroll' : ''} b-r d-flex flex-column {allowScroll
+				? ''
+				: 'flex-1 flex-grow-1'} h-100 position-relative p-{$device.desktop ? contentPadding : contentPaddingMobile} {fullWidth || (autoScale && $device.width < 1250)
+				? 'fullWidth'
+				: background
+					? ''
+					: ''}"
+		>
+			<slot />
+		</div>
 </div>
 
 <style>

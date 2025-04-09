@@ -184,13 +184,13 @@
 
 		<app-shell-main id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll use:pullManage scroll-y>
 			{#if $permissions.isLoggedIn && allowHeader}
-				<div id="bbHeaderShell" class="{allowScroll ? 'sticky-container' : 'position-relative'} d-flex flex-row">
+				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'position-relative'} d-flex flex-row">
 					<Header />
 				</div>
 			{/if}
 			<div
 				id="bba"
-				class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''}"
+				class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
 				class:z2={$route.modalComponent.fullscreenModals === 0}
 				class:pwa_sa={$device.pwa_standalone}
 			>
@@ -332,6 +332,16 @@
 			left: 50px;
 			top: 0;
 			height: 45px;
+		}
+	}
+
+	/* MOBILE ONLY */
+	@media (max-width: 991px) {
+		#bbHeaderShell {
+			top:0;
+			left:0;
+			right:0;
+			z-index:3;
 		}
 	}
 </style>

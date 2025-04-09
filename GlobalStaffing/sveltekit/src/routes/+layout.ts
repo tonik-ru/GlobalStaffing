@@ -45,7 +45,8 @@ const redirects = () => {
 
 type mobileView = 'page' | 'modal';
 
-export const load = async () => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
 	_route.params = await updateRouteParams(location.search, false);
@@ -79,7 +80,9 @@ export const load = async () => {
 		mobileView: 'page' as mobileView,
 		autoScale: true,
 		allowScroll:true,
+		contentPadding:url.pathname === "/" ? 4 : 4,
+		contentPaddingMobile:url.pathname === "/" ? 0 : 3,
 		slug: '',
 		tabs: [] as UI.tabs[]
 	};
-};
+}) satisfies LayoutLoad;
