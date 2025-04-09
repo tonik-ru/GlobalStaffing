@@ -51,7 +51,7 @@
 	const customAnimates = {
 		pulling: (d, opts) => {
 			// Only show movement after 20px threshold
-			const adjustedDistance = d <= 30 ? 0 : d - 30;
+			const adjustedDistance = d <= 50 ? 0 : d - 50;
 			// Use the original animation with adjusted distance
 			return ptrAnimatesIos.pulling(adjustedDistance, opts);
 		},

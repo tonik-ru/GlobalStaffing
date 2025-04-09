@@ -56,6 +56,12 @@
 	let touchStartTime = 0;
 	let isAnimating = false;
 	let animationTimeoutId: number | null = null;
+	
+	// Direction locking variables
+	let gestureDirection: 'horizontal' | 'vertical' | 'undetermined' = 'undetermined';
+	let swipeStartY = 0;
+	let swipeCurrentY = 0;
+	let directionLockThreshold = 10; // pixels to determine direction
 
 	onMount(async () => {
 		await initWizardType();
@@ -112,6 +118,182 @@
 		}
 	}
 
+	// Swipe animation function
+	function animateToStep(step: number) {
+		if (isAnimating) return;
+		isAnimating = true;
+		
+		mobileStep = step;
+		const targetPercent = step === 1 ? 0 : 50;
+		
+		if (wrapperEl) {
+			wrapperEl.style.transition = `transform 300ms cubic-bezier(0.33, 1, 0.68, 1)`;
+			wrapperEl.style.transform = `translateX(-${targetPercent}%)`;
+			currentSwipePercent = targetPercent;
+			
+			if (animationTimeoutId !== null) clearTimeout(animationTimeoutId);
+			animationTimeoutId = window.setTimeout(() => {
+				isAnimating = false;
+				wrapperEl.style.transition = '';
+			}, 300);
+		}
+	}
+
+	// Touch event handlers
+	function handleTouchStart(e: TouchEvent) {
+		if (isAnimating) return;
+		
+		swipeStartX = e.touches[0].clientX;
+		swipeStartY = e.touches[0].clientY; // Track Y position too
+		swipeCurrentX = swipeStartX;
+		swipeCurrentY = swipeStartY;
+		isDragging = true;
+		touchStartTime = Date.now();
+		gestureDirection = 'undetermined'; // Reset direction at start of gesture
+		
+		if (wrapperEl) {
+			wrapperEl.style.transition = '';
+			wrapperEl.style.willChange = 'transform';
+		}
+	}
+
+	function handleTouchMove(e: TouchEvent) {
+		if (!isDragging) return;
+		
+		const touch = e.touches[0];
+		swipeCurrentX = touch.clientX;
+		swipeCurrentY = touch.clientY;
+		
+		const deltaX = swipeCurrentX - swipeStartX;
+		const deltaY = swipeCurrentY - swipeStartY;
+		const absDeltaX = Math.abs(deltaX);
+		const absDeltaY = Math.abs(deltaY);
+		
+		// Determine gesture direction if not already locked
+		if (gestureDirection === 'undetermined') {
+			// Only determine direction once we have enough movement to be intentional
+			if (absDeltaX > directionLockThreshold || absDeltaY > directionLockThreshold) {
+				gestureDirection = absDeltaX > absDeltaY ? 'horizontal' : 'vertical';
+				
+				// If vertical, exit early to let native scroll take over
+				if (gestureDirection === 'vertical') {
+					return;
+				}
+			} else {
+				// Not enough movement to determine direction yet
+				return;
+			}
+		} else if (gestureDirection === 'vertical') {
+			// Already determined this is a vertical gesture - let browser handle it
+			return;
+		}
+		
+		// Continue with horizontal swipe handling
+		const screenWidth = window.innerWidth;
+		
+		// Apply dead zone of 50px
+		if (absDeltaX < 50) {
+			// Inside dead zone, don't move content
+			if (wrapperEl) {
+				wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
+			}
+			return;
+		}
+		
+		// Calculate movement accounting for dead zone
+		const effectiveDeltaX = deltaX > 0 ? deltaX - 50 : deltaX + 50;
+		const movePercent = (effectiveDeltaX / screenWidth) * 50;
+		
+		// Apply resistance at boundaries
+		let newPercent = currentSwipePercent - movePercent;
+		
+		// Boundary resistance
+		if (newPercent < 0) {
+			newPercent = -Math.pow(-newPercent, 0.8);
+		} else if (newPercent > 50) {
+			newPercent = 50 + Math.pow((newPercent - 50), 0.8);
+		}
+		
+		// Apply the transform
+		if (wrapperEl) {
+			wrapperEl.style.transform = `translateX(-${newPercent}%)`;
+		}
+		
+		// Prevent default only for horizontal swipes
+		if (gestureDirection === 'horizontal') {
+			e.preventDefault();
+			isSwiping = true;
+		}
+	}
+
+	function handleTouchEnd(e: TouchEvent) {
+		if (!isDragging) return;
+		isDragging = false;
+		
+		// If we were in vertical mode or never determined direction, exit
+		if (gestureDirection === 'vertical' || gestureDirection === 'undetermined' || !isSwiping) {
+			if (wrapperEl) {
+				wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
+			}
+			gestureDirection = 'undetermined';
+			isSwiping = false;
+			return;
+		}
+		
+		isSwiping = false;
+		gestureDirection = 'undetermined';
+		
+		// Calculate velocity
+		const touchEndTime = Date.now();
+		const touchDuration = touchEndTime - touchStartTime;
+		const deltaX = swipeCurrentX - swipeStartX;
+		const velocity = Math.abs(deltaX) / touchDuration;
+		
+		// Choose transition duration based on velocity
+		let transitionDuration = 300;
+		if (velocity > 1.5) {
+			transitionDuration = 250;
+		} else if (velocity < 0.5) {
+			transitionDuration = 350;
+		}
+		
+		// Determine where to snap based on position and velocity
+		let targetStep = mobileStep;
+		const threshold = 20; // percentage threshold to trigger step change
+		
+		if (currentSwipePercent === 0) {
+			// Currently at step 1
+			if (deltaX < -threshold || (deltaX < 0 && velocity > 0.5)) {
+				targetStep = 2;
+			}
+		} else {
+			// Currently at step 2
+			if (deltaX > threshold || (deltaX > 0 && velocity > 0.5)) {
+				targetStep = 1;
+			}
+		}
+		
+		animateToStep(targetStep);
+	}
+
+	function handleTouchCancel() {
+		if (!isDragging) return;
+		isDragging = false;
+		isSwiping = false;
+		gestureDirection = 'undetermined';
+		
+		// Snap back to current position
+		if (wrapperEl) {
+			wrapperEl.style.transition = `transform 300ms cubic-bezier(0.33, 1, 0.68, 1)`;
+			wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
+			
+			if (animationTimeoutId !== null) clearTimeout(animationTimeoutId);
+			animationTimeoutId = window.setTimeout(() => {
+				wrapperEl.style.transition = '';
+			}, 300);
+		}
+	}
+
 </script>
 
 {#if isMounted}
@@ -156,8 +338,12 @@
                 <div 
                     id="mobileStepWrapper"
 					class="d-flex flex-row w100"
-					style="width:200%; min-width:200%; max-width:200%;"
+					style="width:200%; min-width:200%; max-width:200%; transform: translateX(-{currentSwipePercent}%);"
                     bind:this={wrapperEl}
+                    on:touchstart={handleTouchStart}
+                    on:touchmove={handleTouchMove}
+                    on:touchend={handleTouchEnd}
+                    on:touchcancel={handleTouchCancel}
                 >
 					<div id="payWrapContainerS1" class="d-flex flex-column gap-4 ai-s" style="width: 50%; flex: 0 0 50%; padding: 1rem; height: 100%; overflow-y: auto;">
 						<div class="mw100 w100 mb-2">
