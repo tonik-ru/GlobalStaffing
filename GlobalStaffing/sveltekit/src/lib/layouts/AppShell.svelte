@@ -16,6 +16,7 @@
 	import Storage from '$lib/services/utilities/storage';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { navigationInterface } from '$lib/components/Header/services';
+	import { page } from '$app/stores';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -46,13 +47,26 @@
 		}
 	});
 
+	// Custom animation with dead zone
+	const customAnimates = {
+		pulling: (d, opts) => {
+			// Only show movement after 20px threshold
+			const adjustedDistance = d <= 30 ? 0 : d - 30;
+			// Use the original animation with adjusted distance
+			return ptrAnimatesIos.pulling(adjustedDistance, opts);
+		},
+		refreshing: ptrAnimatesIos.refreshing,
+		aborting: ptrAnimatesIos.aborting,
+		restoring: ptrAnimatesIos.restoring
+	};
+
 	const pullManage = (node) => {
 		try {
 			if ($device.desktop) return;
 
 			pull = pullToRefresh({
 				container: document.querySelector('#bbAppShell'),
-				animates: ptrAnimatesIos,
+				animates: customAnimates,
 				scrollable: document.querySelector('#bbAppShellMain'),
 				threshold: 300,
 
@@ -105,17 +119,7 @@
 		createScrollBar(navWrap);
 		navWrap.addEventListener('mouseenter', () => {
 			hoverNav = $navigationInterface.navigationFull ? false : true;
-			// clearTimeout(hoverTmr);
-			// hoverTmr = setTimeout(() => {
-			// 	hoverNav = $navigationInterface.navigationFull ? false : true;
-			// }, 50);
 		});
-		// if (navigation) {
-		// 	navigation.addEventListener('mouseleave', () => {
-		// 		clearTimeout(hoverTmr);
-		// 		// hoverNav = false;
-		// 	});
-		// }
 	}
 	$: if ($navigationInterface.navigationFull) {
 		hoverNav = false;

@@ -39,8 +39,8 @@
 		}
 		//made compatible even if icon name passed with/wihtout .svg extension
 		if (typeof coinCode == 'string') {
-			_icon = coinCode == '' ? _icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
-			_icon = _icon.startsWith('/') ? _icon.substring(1) : _icon;
+			_icon = coinCode == '' ? _icon?.replace(/\.svg+$/g, '') : 'crypto/' + coinCode?.replace(/\.svg+$/g, '').toLowerCase();
+			_icon = _icon?.startsWith('/') ? _icon?.substring(1) : _icon;
 		}
 	}
 

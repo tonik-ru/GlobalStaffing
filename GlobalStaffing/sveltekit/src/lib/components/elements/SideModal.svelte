@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from "svelte";
 	import Button from '$elements/Button.svelte';
+    import { device } from '$lib/services/utilities/general';
     import Portal from 'svelte-portal';
 	import { fly } from "svelte/transition";
 	import { quartInOut } from "svelte/easing";
@@ -103,7 +104,7 @@
 <Portal target={document.body}>
     {#if open}
         <div id="{id}" class="sideModalWrap d-flex ai-s jc-e" data-multi={$openNumber > 1 ? "true" : "false"} on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
-            <div in:fly|global={{ duration: $openNumber > 1 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {width}px">
+            <div in:fly|global={{ duration: $openNumber > 1 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {$device.desktop ? width + 'px' : '100%'}">
                 <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
                     <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
                         <div class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
