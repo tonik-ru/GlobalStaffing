@@ -26,6 +26,8 @@
 	import SideModal from '$elements/SideModal.svelte';
 	import RecipientInformation from './RecipientInformation.svelte';
 	import RecipientDestinations from './RecipientDestinations.svelte';
+	import SlideWrapper from '$elements/MobileSlidePages/SlideWrapper.svelte';
+	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 
 
 	const payments = new Payments(),
@@ -40,33 +42,14 @@
 	let wrapEl;
 	let destroyStore = true;
 
-	$: mobileStep = 1;
+	let mobileStep = 0; // Use 0-based index for slides
 	$: mainActionDisabled = ($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0) || !$device.desktop ? false : true;
-	$: mainActionText = $device.desktop ? $PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay' : mobileStep === 1 ? 'Continue' :  $PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay';
+	$: mainActionText = $device.desktop ? ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay') : (mobileStep === 0 ? 'Continue' : ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'));
 	
-	// Swipe state variables
-	let sliderEl;
-	let wrapperEl;
-	let swipeStartX = 0;
-	let swipeCurrentX = 0;
-	let isDragging = false;
-	let isSwiping = false;
-	let currentSwipePercent = 0;
-	let canSwipeBack = false;
-	let touchStartTime = 0;
-	let isAnimating = false;
-	let animationTimeoutId: number | null = null;
-	
-	// Direction locking variables
-	let gestureDirection: 'horizontal' | 'vertical' | 'undetermined' = 'undetermined';
-	let swipeStartY = 0;
-	let swipeCurrentY = 0;
-	let directionLockThreshold = 10; // pixels to determine direction
 
 	onMount(async () => {
 		await initWizardType();
 		isMounted = true;
-		currentSwipePercent = mobileStep === 1 ? 0 : 50;
 		setTimeout(() => {
 			if (wrapEl && $device.desktop) {
 				summaryWrapHeight = wrapEl.offsetHeight;
@@ -75,7 +58,6 @@
 	});
 
 	onDestroy(async () => {
-		if (animationTimeoutId !== null) clearTimeout(animationTimeoutId);
 		if (destroyStore) {
 			await PaymentsIntefraceClear();
 		}
@@ -104,8 +86,8 @@
 	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
 	
 	const handleSubmit = () => {
-		if (!$device.desktop && mobileStep === 1) {
-			animateToStep(2);
+		if (!$device.desktop && mobileStep === 0) {
+			mobileStep = 1; // Tell the SlideWrapper to go to the next slide
 		} else {
 			$PaymentsInterface.createTransaction(false);
 		}
@@ -113,184 +95,8 @@
 
 	// Mobile back button click handler
 	function handleBackClick() {
-		if (mobileStep === 2) {
-			animateToStep(1);
-		}
-	}
-
-	// Swipe animation function
-	function animateToStep(step: number) {
-		if (isAnimating) return;
-		isAnimating = true;
-		
-		mobileStep = step;
-		const targetPercent = step === 1 ? 0 : 50;
-		
-		if (wrapperEl) {
-			wrapperEl.style.transition = `transform 300ms cubic-bezier(0.33, 1, 0.68, 1)`;
-			wrapperEl.style.transform = `translateX(-${targetPercent}%)`;
-			currentSwipePercent = targetPercent;
-			
-			if (animationTimeoutId !== null) clearTimeout(animationTimeoutId);
-			animationTimeoutId = window.setTimeout(() => {
-				isAnimating = false;
-				wrapperEl.style.transition = '';
-			}, 300);
-		}
-	}
-
-	// Touch event handlers
-	function handleTouchStart(e: TouchEvent) {
-		if (isAnimating) return;
-		
-		swipeStartX = e.touches[0].clientX;
-		swipeStartY = e.touches[0].clientY; // Track Y position too
-		swipeCurrentX = swipeStartX;
-		swipeCurrentY = swipeStartY;
-		isDragging = true;
-		touchStartTime = Date.now();
-		gestureDirection = 'undetermined'; // Reset direction at start of gesture
-		
-		if (wrapperEl) {
-			wrapperEl.style.transition = '';
-			wrapperEl.style.willChange = 'transform';
-		}
-	}
-
-	function handleTouchMove(e: TouchEvent) {
-		if (!isDragging) return;
-		
-		const touch = e.touches[0];
-		swipeCurrentX = touch.clientX;
-		swipeCurrentY = touch.clientY;
-		
-		const deltaX = swipeCurrentX - swipeStartX;
-		const deltaY = swipeCurrentY - swipeStartY;
-		const absDeltaX = Math.abs(deltaX);
-		const absDeltaY = Math.abs(deltaY);
-		
-		// Determine gesture direction if not already locked
-		if (gestureDirection === 'undetermined') {
-			// Only determine direction once we have enough movement to be intentional
-			if (absDeltaX > directionLockThreshold || absDeltaY > directionLockThreshold) {
-				gestureDirection = absDeltaX > absDeltaY ? 'horizontal' : 'vertical';
-				
-				// If vertical, exit early to let native scroll take over
-				if (gestureDirection === 'vertical') {
-					return;
-				}
-			} else {
-				// Not enough movement to determine direction yet
-				return;
-			}
-		} else if (gestureDirection === 'vertical') {
-			// Already determined this is a vertical gesture - let browser handle it
-			return;
-		}
-		
-		// Continue with horizontal swipe handling
-		const screenWidth = window.innerWidth;
-		
-		// Apply dead zone of 50px
-		if (absDeltaX < 50) {
-			// Inside dead zone, don't move content
-			if (wrapperEl) {
-				wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
-			}
-			return;
-		}
-		
-		// Calculate movement accounting for dead zone
-		const effectiveDeltaX = deltaX > 0 ? deltaX - 50 : deltaX + 50;
-		const movePercent = (effectiveDeltaX / screenWidth) * 50;
-		
-		// Apply resistance at boundaries
-		let newPercent = currentSwipePercent - movePercent;
-		
-		// Boundary resistance
-		if (newPercent < 0) {
-			newPercent = -Math.pow(-newPercent, 0.8);
-		} else if (newPercent > 50) {
-			newPercent = 50 + Math.pow((newPercent - 50), 0.8);
-		}
-		
-		// Apply the transform
-		if (wrapperEl) {
-			wrapperEl.style.transform = `translateX(-${newPercent}%)`;
-		}
-		
-		// Prevent default only for horizontal swipes
-		if (gestureDirection === 'horizontal') {
-			e.preventDefault();
-			isSwiping = true;
-		}
-	}
-
-	function handleTouchEnd(e: TouchEvent) {
-		if (!isDragging) return;
-		isDragging = false;
-		
-		// If we were in vertical mode or never determined direction, exit
-		if (gestureDirection === 'vertical' || gestureDirection === 'undetermined' || !isSwiping) {
-			if (wrapperEl) {
-				wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
-			}
-			gestureDirection = 'undetermined';
-			isSwiping = false;
-			return;
-		}
-		
-		isSwiping = false;
-		gestureDirection = 'undetermined';
-		
-		// Calculate velocity
-		const touchEndTime = Date.now();
-		const touchDuration = touchEndTime - touchStartTime;
-		const deltaX = swipeCurrentX - swipeStartX;
-		const velocity = Math.abs(deltaX) / touchDuration;
-		
-		// Choose transition duration based on velocity
-		let transitionDuration = 300;
-		if (velocity > 1.5) {
-			transitionDuration = 250;
-		} else if (velocity < 0.5) {
-			transitionDuration = 350;
-		}
-		
-		// Determine where to snap based on position and velocity
-		let targetStep = mobileStep;
-		const threshold = 20; // percentage threshold to trigger step change
-		
-		if (currentSwipePercent === 0) {
-			// Currently at step 1
-			if (deltaX < -threshold || (deltaX < 0 && velocity > 0.5)) {
-				targetStep = 2;
-			}
-		} else {
-			// Currently at step 2
-			if (deltaX > threshold || (deltaX > 0 && velocity > 0.5)) {
-				targetStep = 1;
-			}
-		}
-		
-		animateToStep(targetStep);
-	}
-
-	function handleTouchCancel() {
-		if (!isDragging) return;
-		isDragging = false;
-		isSwiping = false;
-		gestureDirection = 'undetermined';
-		
-		// Snap back to current position
-		if (wrapperEl) {
-			wrapperEl.style.transition = `transform 300ms cubic-bezier(0.33, 1, 0.68, 1)`;
-			wrapperEl.style.transform = `translateX(-${currentSwipePercent}%)`;
-			
-			if (animationTimeoutId !== null) clearTimeout(animationTimeoutId);
-			animationTimeoutId = window.setTimeout(() => {
-				wrapperEl.style.transition = '';
-			}, 300);
+		if (mobileStep === 1) {
+			mobileStep = 0; // Tell the SlideWrapper to go back
 		}
 	}
 
@@ -301,7 +107,7 @@
 		<div 
             id="payWrapContainer" 
             bind:this={wrapEl} 
-            class="d-flex flex-column {_UIMobile ? "p-0" : "p-4 bg-frame-alt"} b-r ss w100"
+            class="d-flex flex-column {_UIMobile ? "p-0 full-content-height" : "p-4 bg-frame-alt"} b-r ss w100"
         >
 			
 			{#if $device.desktop}
@@ -334,88 +140,82 @@
 					<Amount />
 				</div>
 			{:else}
-                <!-- ====== MOBILE VIEW (SWIPE) ====== -->
-                <div 
-                    id="mobileStepWrapper"
-					class="d-flex flex-row w100"
-					style="width:200%; min-width:200%; max-width:200%; transform: translateX(-{currentSwipePercent}%);"
-                    bind:this={wrapperEl}
-                    on:touchstart={handleTouchStart}
-                    on:touchmove={handleTouchMove}
-                    on:touchend={handleTouchEnd}
-                    on:touchcancel={handleTouchCancel}
-                >
-					<div id="payWrapContainerS1" class="d-flex flex-column gap-4 ai-s" style="width: 50%; flex: 0 0 50%; padding: 1rem; height: 100%; overflow-y: auto;">
-						<div class="mw100 w100 mb-2">
-							<ToggleButton
-								nav
-								className="w100"
-								iconPosition="left"
-								iconSize={18}
-								forceInitialRun
-								spread
-								equalButtonSize
-								size="lg"
-								items={$PaymentsInterface.ui.wizardStepsBar.initial}
-								bind:selectedValue={$PaymentsInterface.ui.wizardType}
-								on:select={initWizardType}
-							/>
-						</div>
+                <!-- ====== MOBILE VIEW (SLIDER) ====== -->
+				<SlideWrapper bind:activeSlide={mobileStep} numSlides={2}>
+					<Slide slideWidthPercent={50}>
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+							<div class="mw100 w100 mb-2">
+								<ToggleButton
+									nav
+									className="w100"
+									iconPosition="left"
+									iconSize={18}
+									forceInitialRun
+									spread
+									equalButtonSize
+									size="lg"
+									items={$PaymentsInterface.ui.wizardStepsBar.initial}
+									bind:selectedValue={$PaymentsInterface.ui.wizardType}
+									on:select={initWizardType}
+								/>
+							</div>
+							
+							<div class="d-flex flex-column gap-4 mb-3 w100">
+								{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+									<Transfer />
+								{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+									<Pay />
+								{/if}
+							</div>
 						
-						<div class="d-flex flex-column gap-4 mb-3 w100">
-							{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
-								<Transfer />
-							{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
-								<Pay />
-							{/if}
-						</div>
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br /><br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br /><br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br /><br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-						<br />
-					</div>
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
+							<br />
 
-					<!-- Mobile Step 2 -->
-					<div id="payWrapContainerS2" class="d-flex flex-column gap-4 ai-s" style="width: 50%; flex: 0 0 50%; padding: 1rem; height: 100%; overflow-y: auto;">
-						<div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
-							<span class="p-a l-l px-2 py-3 cursor-pointer" on:click={handleBackClick}>
-								<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
-							</span>
-							<span class="m-0 p-0 fs110 t-6">Transaction Estimate</span>
 						</div>
-						<Amount />
-						<Summary device="mobile" />
-					</div>
-				</div>
+					</Slide>
+
+					<Slide slideWidthPercent={50}>
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+							<div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
+								<span class="p-a l-l px-2 py-3 cursor-pointer" on:click={handleBackClick}>
+									<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
+								</span>
+								<span class="m-0 p-0 fs110 t-6">Transaction Estimate</span>
+							</div>
+							<Amount />
+							<Summary device="mobile" />
+						</div>
+					</Slide>
+				</SlideWrapper>
 			{/if}
 
 		</div>
@@ -449,18 +249,18 @@
 			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
+					<span class="dot" class:active={mobileStep === 0}></span>
 					<span class="dot" class:active={mobileStep === 1}></span>
-					<span class="dot" class:active={mobileStep === 2}></span>
 				</div>
 				<!-- Main Action Button -->
 				<Button 
                     disabled={mainActionDisabled} 
                     text={mainActionText} 
-                    validate="payWrapContainerS1" 
+                    validate="payWrapContainer" 
                     kind="primary round" 
                     size="xl" 
                     className="w100 opacity-1" 
-                    icon={mobileStep === 1 ? "arrow-right" : undefined} 
+                    icon={mobileStep === 0 ? "arrow-right" : undefined} 
                     iconAlign="right" 
                     iconSize={6} 
                     iconClass="ms-4" 
@@ -522,7 +322,7 @@
 		bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen}
 		title="Recipient Information"
 		footerClass="gap-2 "
-		actionButtonClass="{!$PaymentsInterface.ui.settings.recipient.editMode ? "btn-primary wire" : ""}"
+		actionButtonClass="{!$PaymentsInterface.ui.settings.recipient.editMode ? 'btn-primary wire' : ''}"
 		actionSecondary={!$PaymentsInterface.ui.settings.recipient.editMode}
 		actionSecondaryText="Save & Continue"
 		actionSecondaryKind="primary"
@@ -611,28 +411,15 @@
             flex-direction: column;
 		}
         #payWrapContainer {
-            flex-grow: 1;
+            flex-grow: 1; /* Let this container grow to fill available space */
             position: relative;
             display: flex;
             flex-direction: column;
-        }
-        #mobileStepWrapper {
-            width: 100%;
-            height: 100%;
-            flex-grow: 1;
-            position: relative;
+			/* Removed fixed height calculation */
+			min-height: 0; /* Necessary for flex-grow in some contexts */
         }
 
-        #payWrapContainerS1, #payWrapContainerS2 {
-            width: 50%;
-            height: 100%;
-            position: relative;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-        }
-
-		/* Sticky footer for action button */
+		/* Sticky footer for action button - Reverted */
 		#summaryWrap { 
             flex-shrink: 0;
             position: sticky; 
@@ -663,6 +450,11 @@
 		.dot.active {
 			background: var(--bba-primary);
 			border-color: var(--bba-primary);
+		}
+		
+		/* Keep helper class */
+		.full-content-height {
+			height: 100%;
 		}
 	}
 </style>
