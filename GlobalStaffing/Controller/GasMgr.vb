@@ -251,7 +251,7 @@ Public Class GasMgr
                 Dim grRes = Await gr.ConfigureAwait(False)
                 If grRes Is Nothing Then Continue For
                 PopulateGasPrices(grRes.Coin, output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
-                loadedGas(grRes.Coin.CoinCode) = True
+                loadedGas(grRes.Coin.Network) = True
             Catch ex As Exception
 
             End Try
@@ -403,7 +403,7 @@ Public Class GasMgr
     End Function
 
     Private Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)
-        loadedGas(coin.CoinCode) = False
+        loadedGas(coin.Network) = False
         'If coin.isBtcBlockchain() Then Await Task.Delay(35000)
 
         Dim prices = Await GlobalStaffingCrypto.Crypto.GetFeeRates(coin).ConfigureAwait(False)
