@@ -172,7 +172,7 @@ Public Class PendingTransactionHandler
 
                     Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
 
-                    If T.confirmStatus = eTransactionStatus.Pending AndAlso Not AllowToProceed(txs) Then Continue While
+                    If T.confirmStatus = eTransactionStatus.Pending AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso Not AllowToProceed(txs) Then Continue While
 
                     If (T.confirmStatus = eTransactionStatus.Pending OrElse
                         T.confirmStatus = eTransactionStatus.Step6) AndAlso
