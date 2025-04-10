@@ -161,7 +161,7 @@ Public Class IncomingHandler
                 If cnt > 0 Then
                     Await CommonIncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
                 End If
-            Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE" AndAlso oldLastBlock = x.OldLastBlock)
+            Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE" AndAlso oldLastBlock <= x.OldLastBlock)
         Catch ex As AggregateException
             If ex.InnerExceptions.Count = 1 AndAlso TypeOf (ex.InnerExceptions(0)) Is NodeNotReadyException Then
 
@@ -170,6 +170,8 @@ Public Class IncomingHandler
             End If
         Catch ex As NodeNotReadyException
 
+        Catch ex As OperationCanceledException
+            Logger.Info($"IncomingHandler.StartProcessBlockchain.Canceled", $"Blockchain: {x.Network}, Variant: {x.VariantID}, LastBlock: {x.LastBlock}, Height: {x.Height}")
         Catch ex As Exception
             Logger.Log($"IncomingHandler.StartProcessBlockchain - Network: {x.Network}, Variant: {x.VariantID}", ex)
         End Try
@@ -239,46 +241,50 @@ Public Class IncomingHandler
         Next
         Dim faultedBlocks As New Dictionary(Of Task(Of Integer), ULong)
         Dim lastCompleted As ULong = 0
+        Try
+            While qBlk.Count > 0 OrElse taskLst.Count > 0
+                If oldLastBlock > blockchain.OldLastBlock AndAlso qBlk.Any Then qBlk.Clear()
+                blockchain.ct.ThrowIfCancellationRequested()
+                If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
+                    Dim nBlock = qBlk.Dequeue()
+                    taskLst.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock), nBlock)
+                ElseIf taskLst.Count > 0 Then
+                    Dim t As Task(Of Integer)
+                    t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
+                    If t.IsCompleted Then
+                        ret += t.Result
+                        taskLst.Remove(t)
+                    ElseIf t.IsFaulted OrElse t.IsCanceled Then
+                        faultedBlocks.Add(t, taskLst(t))
+                        taskLst.Remove(t)
+                        qBlk.Clear()
+                    End If
+                End If
+                Dim lb = endBlock
+                If qBlk.Count > 0 Then lb = Math.Min(lb, qBlk.Min() - 1)
+                If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Values.Min - 1)
+                If faultedBlocks.Count = 0 AndAlso ((qBlk.Count = 0 AndAlso taskLst.Count = 0) OrElse lb >= blockchain.LastBlock + 100UL) Then
+                    Await BlockchainsSync.WaitAsync().ConfigureAwait(False)
+                    Try
+                        If oldLastBlock <= blockchain.OldLastBlock Then
+                            SetLastBlock(blockchain.Network, blockchain.VariantID, lb)
+                        End If
+                    Finally
+                        BlockchainsSync.Release()
+                    End Try
+                End If
+            End While
 
-        While qBlk.Count > 0 OrElse taskLst.Count > 0
-            If oldLastBlock <> blockchain.OldLastBlock Then Return 0
-            blockchain.ct.ThrowIfCancellationRequested()
-            If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
-                Dim nBlock = qBlk.Dequeue()
-                taskLst.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock), nBlock)
-            ElseIf taskLst.Count > 0 Then
-                Dim t As Task(Of Integer)
-                t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
-                If t.IsCompleted Then
-                    ret += t.Result
-                    taskLst.Remove(t)
-                ElseIf t.IsFaulted OrElse t.IsCanceled Then
-                    faultedBlocks.Add(t, taskLst(t))
-                    taskLst.Remove(t)
-                    qBlk.Clear()
+            If faultedBlocks.Count > 0 Then
+                If faultedBlocks.Count = 1 Then
+                    Throw New Exception("Error in ProcessBlockchain", faultedBlocks.Keys(0).Exception)
+                Else
+                    Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Key.Exception))
                 End If
             End If
-            Dim lb = endBlock
-            If qBlk.Count > 0 Then lb = Math.Min(lb, qBlk.Min() - 1)
-            If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Values.Min - 1)
-            If faultedBlocks.Count = 0 AndAlso ((qBlk.Count = 0 AndAlso taskLst.Count = 0) OrElse lb >= blockchain.LastBlock + 100UL) Then
-                Await BlockchainsSync.WaitAsync().ConfigureAwait(False)
-                Try
-                    If oldLastBlock <> blockchain.OldLastBlock Then Return 0 ' this value can potentially change in another thread. If this happens, we should re-process this blockchain in the next run
-                    SetLastBlock(blockchain.Network, blockchain.VariantID, lb)
-                Finally
-                    BlockchainsSync.Release()
-                End Try
-            End If
-        End While
-
-        If faultedBlocks.Count > 0 Then
-            If faultedBlocks.Count = 1 Then
-                Throw New Exception("Error in ProcessBlockchain", faultedBlocks.Keys(0).Exception)
-            Else
-                Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Key.Exception))
-            End If
-        End If
+        Catch ex As OperationCanceledException
+            ' let it finish operations when cancellation token has triggered
+        End Try
 
         Dim lastBlock As BlockInfo = Nothing
         Dim lst As List(Of BlockInfo)
@@ -291,9 +297,15 @@ Public Class IncomingHandler
         End Try
 
         If lastBlock IsNot Nothing Then
+            Dim maxToDelete = 2000
             For Each B In lst
+
                 If (endBlock - B.BlockNum) <= 10 Then Continue For
-                If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then B.UpdateAction = eBlockInfoUpdate.Remove
+                If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then
+                    B.UpdateAction = eBlockInfoUpdate.Remove
+                    maxToDelete -= 1
+                End If
+                If maxToDelete = 0 Then Exit For
             Next
         End If
         Return ret
@@ -347,24 +359,24 @@ Public Class IncomingHandler
         Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Try
             Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlockInfo", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+            'Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlockInfo", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
             Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
             Dim B As BlockInfo
             Await blocksSync.WaitAsync().ConfigureAwait(False)
             Try
-                Logger.Info($"IncomingHandler.LookupNewTransactions.CP1a", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1a", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
                 B = Nothing
                 _Blocks.TryGetValue(nBlock, B)
-                Logger.Info($"IncomingHandler.LookupNewTransactions.CP1b", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1b", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
             Finally
                 blocksSync.Release()
             End Try
-            Logger.Info($"IncomingHandler.LookupNewTransactions.CP1", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+            'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
             If B IsNot Nothing Then
                 If B.BlockHash <> info.BlockHash Then
-                    Logger.Info($"IncomingHandler.LookupNewTransactions.CP4", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                    'Logger.Info($"IncomingHandler.LookupNewTransactions.CP4", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
                     Await ProcessRolledBack(B).ConfigureAwait(False)
-                    Logger.Info($"IncomingHandler.LookupNewTransactions.CP5", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                    'Logger.Info($"IncomingHandler.LookupNewTransactions.CP5", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
                     B.BlockHash = info.BlockHash
                     B.BlockDate = info.BlockDate
                     B.UpdateAction = eBlockInfoUpdate.Update
@@ -372,7 +384,7 @@ Public Class IncomingHandler
                     B.UpdateAction = eBlockInfoUpdate.Ignore
                 End If
             Else
-                Logger.Info($"IncomingHandler.LookupNewTransactions.CP2", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP2", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
                 info.UpdateAction = eBlockInfoUpdate.Update
                 Await blocksSync.WaitAsync().ConfigureAwait(False)
                 Try
@@ -380,7 +392,7 @@ Public Class IncomingHandler
                 Finally
                     blocksSync.Release()
                 End Try
-                Logger.Info($"IncomingHandler.LookupNewTransactions.CP3", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP3", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
             End If
         Catch ex As ArgumentException
             If ex.ParamName <> "blockNum" Then Throw
