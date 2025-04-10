@@ -297,7 +297,7 @@ Public Class IncomingHandler
         End Try
 
         If lastBlock IsNot Nothing Then
-            Dim maxToDelete = 2000
+            Dim maxToDelete = 8000
             For Each B In lst
 
                 If (endBlock - B.BlockNum) <= 10 Then Continue For
