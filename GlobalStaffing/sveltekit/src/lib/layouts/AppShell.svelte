@@ -7,9 +7,7 @@
 	import { goto } from '$app/navigation';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
-	import pullToRefresh from 'mobile-pull-to-refresh';
-	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
-	import ReloadPrompt, { externalUpdatePWA } from '../../../src/ReloadPrompt.svelte';
+	
 	import Header from '$lib/components/Header/Header.svelte';
 	import Navigation from '$lib/components/Header/Navigation.svelte';
 	import Hamburger from '$lib/components/Header/Hamburger.svelte';
@@ -17,25 +15,41 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { page } from '$app/stores';
+	import PullToRefresh, {pullManage} from '$lib/components/elements/PullToRefresh.svelte';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
 
 	const storage = new Storage();
 	let deviceName = 'd';
-	let pull: any = undefined;
+	// let pull: any = undefined;
 	$: sideWidth = 250;
 	$navigationInterface.navigationFull = storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
 	let navWrap: HTMLDivElement;
 	let navigation: HTMLDivElement;
 	let scrollBar: any;
+	let appShellMain: HTMLDivElement;
+
+	$: if ($page.data.customPull) {
+		customPullManage(null);
+	} else if (appShellMain) {
+		customPullManage(appShellMain);
+	}
+	const customPullManage = (node) => {
+		if ($page.data.customPull) {
+			console.log('customPullManage', $page.data.customPull);
+			pullManage(null);
+		} else {
+			console.log('regular pullManage', node);
+			 pullManage(node);
+		}
+	}
+
 	$: if ($navigationInterface.navigationFull) {
 		sideWidth = 230;
-		// $navigationInterface.navigationFull = true;
 	} else {
 		sideWidth = 51;
-		// $navigationInterface.navigationFull = false;
 	}
 	$: onMount(() => {
 		if ($device.desktop) {
@@ -47,49 +61,14 @@
 		}
 	});
 
-	// Custom animation with dead zone
-	const customAnimates = {
-		pulling: (d, opts) => {
-			// Only show movement after 20px threshold
-			const adjustedDistance = d <= 50 ? 0 : d - 50;
-			// Use the original animation with adjusted distance
-			return ptrAnimatesIos.pulling(adjustedDistance, opts);
-		},
-		refreshing: ptrAnimatesIos.refreshing,
-		aborting: ptrAnimatesIos.aborting,
-		restoring: ptrAnimatesIos.restoring
-	};
-
-	const pullManage = (node) => {
-		try {
-			if ($device.desktop) return;
-
-			pull = pullToRefresh({
-				container: document.querySelector('#bbAppShell'),
-				animates: customAnimates,
-				scrollable: document.querySelector('#bbAppShellMain'),
-				threshold: 300,
-
-				refresh() {
-					return new Promise(async (resolve) => {
-						await externalUpdatePWA();
-						window.location.reload();
-					});
-				}
-			});
-		} catch (error) {
-			console.error(error);
-		}
-	};
-
-	onBSClose(() => {
-		pullManage(null);
-	});
-	onBSOpen(() => {
-		if (pull) {
-			pull();
-		}
-	});
+	// onBSClose(() => {
+	// 	pullManage(null);
+	// });
+	// onBSOpen(() => {
+	// 	if (pull) {
+	// 		pull();
+	// 	}
+	// });
 
 	const navToggle = () => {
 		$navigationInterface.navigationFull = !$navigationInterface.navigationFull;
@@ -134,20 +113,7 @@
 </script>
 
 <div id="bbAppShell" class="bbAppShell d-flex flex-column">
-	<div class="pull-spinner pull-to-refresh-ios__spinner">
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-		<div class="pull-to-refresh-ios__blade" />
-	</div>
+	<PullToRefresh />
 
 	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
@@ -186,7 +152,7 @@
 			{/if}
 		{/if}
 
-		<app-shell-main id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll use:pullManage scroll-y>
+		<app-shell-main bind:this={appShellMain} id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll scroll-y>
 			{#if $permissions.isLoggedIn && allowHeader}
 				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'position-relative'} d-flex flex-row">
 					<Header />
@@ -199,8 +165,6 @@
 				class:pwa_sa={$device.pwa_standalone}
 			>
 				<slot data-sveltekit-noscroll />
-				<!-- <bba-content use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
-				</bba-content> -->
 			</div>
 		</app-shell-main>
 	</div>
@@ -291,12 +255,6 @@
 	}
 	.ham1 .bottom {
 		stroke-dasharray: 40 180;
-	}
-
-	.pull-spinner {
-		position: fixed;
-		z-index: 1000;
-		top: 6%;
 	}
 
 	/* ==========================================================================

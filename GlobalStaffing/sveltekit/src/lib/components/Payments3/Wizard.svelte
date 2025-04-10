@@ -103,7 +103,7 @@
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="d-flex flex-column flex-md-row gap-0 gap-md-4 w100 ai-s" >
+	<div id="payWrapSlot" class="w100 {_UIMobile ? "h-100" : "d-flex flex-column flex-md-row gap-4 ai-s"}" >
 		<div 
             id="payWrapContainer" 
             bind:this={wrapEl} 
@@ -143,7 +143,7 @@
                 <!-- ====== MOBILE VIEW (SLIDER) ====== -->
 				<SlideWrapper bind:activeSlide={mobileStep} numSlides={2}>
 					<Slide slideWidthPercent={50}>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+						<div class="d-flex flex-column gap-4 ai-s p-3">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
 									nav
@@ -405,11 +405,6 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 991px) {
-		#payWrapSlot {
-			height: 100%;
-            display: flex;
-            flex-direction: column;
-		}
         #payWrapContainer {
             flex-grow: 1; /* Let this container grow to fill available space */
             position: relative;

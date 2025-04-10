@@ -293,6 +293,7 @@
     <Folder Include="src\lib\components\elements\DataGrid\" />
     <Folder Include="src\lib\components\elements\FlexShell\" />
     <Folder Include="src\lib\components\elements\GridView\" />
+    <Folder Include="src\lib\components\elements\MobileSlidePages\" />
     <Folder Include="src\lib\components\Header\" />
     <Folder Include="src\lib\components\Header\elements\" />
     <Folder Include="src\lib\components\Helpdesk\" />
@@ -1588,6 +1589,9 @@
     <Content Include="src\lib\components\elements\DataGrid\GridVirtualCell.svelte" />
     <Content Include="src\lib\components\elements\FlexShell\FlexChild.svelte" />
     <Content Include="src\lib\components\elements\FlexShell\FlexParent.svelte" />
+    <Content Include="src\lib\components\elements\MobileSlidePages\Slide.svelte" />
+    <Content Include="src\lib\components\elements\MobileSlidePages\SlideWrapper.svelte" />
+    <Content Include="src\lib\components\elements\PullToRefresh.svelte" />
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />
     <Content Include="src\lib\components\elements\SideModal.svelte" />
     <Content Include="src\lib\components\elements\Status.svelte" />
