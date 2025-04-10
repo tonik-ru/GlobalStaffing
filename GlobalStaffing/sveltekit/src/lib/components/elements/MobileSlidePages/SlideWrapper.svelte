@@ -2,6 +2,8 @@
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { tweened } from 'svelte/motion';
+	import { setContext } from 'svelte';
+	import { writable } from 'svelte/store';
 
 	export let activeSlide: number = 0;
 	export let numSlides: number = 1;
@@ -11,6 +13,10 @@
 	export let slideWidthPercent: number = 100;
 
 	const dispatch = createEventDispatcher();
+
+	// Create a writable store for active slide
+	const activeSlideStore = writable(activeSlide);
+	setContext('activeSlideIndex', activeSlideStore);
 
 	let wrapperEl: HTMLDivElement | null = null;
 	let swipeStartX = 0;
@@ -35,6 +41,8 @@
 			const targetPercent = (activeSlide * (100 / numSlides));
 			currentOffsetPercent.set(targetPercent);
 		}
+		// Update store when activeSlide changes
+		$activeSlideStore = activeSlide;
 	}
 
 	onMount(() => {
@@ -212,6 +220,7 @@
 <div
     id="bbPSCont"
 	class="slide-container"
+	class:swiping={isSwiping}
 	on:touchstart={handleTouchStart}
 	on:touchmove={handleTouchMove}
 	on:touchend={handleTouchEnd}
@@ -223,8 +232,7 @@
 		class={wrapperClass}
 		style="{wrapperStyle}"
 	>
-
-		<slot></slot>
+		<slot {activeSlide}></slot>
 	</div>
 </div>
 
@@ -240,5 +248,9 @@
 		display: flex;
 		height: 100%;
 		/* No transition needed here, tweened store handles it */
+	}
+
+	:global(.slide-container.swiping .bbPSSlide) {
+		overflow: visible !important;
 	}
 </style>

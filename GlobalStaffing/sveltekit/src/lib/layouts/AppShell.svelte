@@ -31,19 +31,13 @@
 	let scrollBar: any;
 	let appShellMain: HTMLDivElement;
 
-	$: if ($page.data.customPull) {
-		customPullManage(null);
-	} else if (appShellMain) {
-		customPullManage(appShellMain);
-	}
-	const customPullManage = (node) => {
-		if ($page.data.customPull) {
-			console.log('customPullManage', $page.data.customPull);
-			pullManage(null);
-		} else {
-			console.log('regular pullManage', node);
-			 pullManage(node);
-		}
+	let lastPullMode = null as null|"shell";
+	$: if (!$device.desktop && $page.data.customPull === true && lastPullMode !== null) {
+		pullManage(null, null);
+		lastPullMode = null;
+	} else if (!$device.desktop && appShellMain && lastPullMode !== "shell") {
+		pullManage("#bbAppShell", "#bbAppShellMain");
+		lastPullMode = "shell";
 	}
 
 	$: if ($navigationInterface.navigationFull) {

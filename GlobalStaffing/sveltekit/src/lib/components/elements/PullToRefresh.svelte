@@ -1,4 +1,4 @@
-<script context="module">
+<script context="module" lang="ts">
     import ReloadPrompt, { externalUpdatePWA } from '../../../../src/ReloadPrompt.svelte';
     import pullToRefresh from 'mobile-pull-to-refresh';
     import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
@@ -17,16 +17,27 @@
     const unsubscribe = device.subscribe(value => {
         _device = value;
     });
-    let pull = null;
+    let pull: any = null;
 
-    export const pullManage = (node) => {
-		try {
-			if (_device.desktop) return;
-
+	let tmr: NodeJS.Timeout;
+    export const pullManage = (container, scrollable) => {
+		clearTimeout(tmr);
+		tmr = setTimeout(() => {
+			try {
+				if (_device.desktop) return;
+			if (pull !== null) {
+				pull();
+			}
+			const containerEl = document.querySelector(container)
+			const scrollableEl = document.querySelector(scrollable)
+			if (!containerEl || !scrollableEl) {
+				return;
+			};
+			console.log('pullManage', containerEl, scrollableEl);
 			pull = pullToRefresh({
-				container: document.querySelector("#bbAppShell"),
+				container: containerEl,
 				animates: customAnimates,
-				scrollable: document.querySelector("#bbAppShellMain"),
+				scrollable: scrollableEl,
 				threshold: 300,
 
 				refresh() {
@@ -37,8 +48,9 @@
 				}
 			});
 		} catch (error) {
-			console.error(error);
-		}
+				console.error(error);
+			}
+		}, 300);
 	};
 
 

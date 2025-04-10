@@ -3,8 +3,6 @@
 	import { device } from '$lib/services/utilities/general';
 	import { Button, Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
-	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
-	import { route } from '$lib/services/utilities/stores';
 
 	export let title: string = '';
 	export let titleComponent: UI.Layout.TitleComponent | undefined = undefined;
@@ -18,14 +16,6 @@
 	export let allowScroll = true;
 	let activePath: string;
 	let isMounted = false;
-
-	// $: if ($route.isDashboard) {
-	// 	contentPaddingMobile = 0;
-	// } else if ($$props.contentPaddingMobile !== undefined) {
-	// 	contentPaddingMobile = $$props.contentPaddingMobile;
-	// } else {
-	// 	contentPaddingMobile = 3;
-	// }
 
 	$: titleBar = title || action?.length ? true : false;
 
@@ -47,15 +37,6 @@
 						<span class="py-2">
 							{title}
 						</span>
-						<!-- {#if titleComponent?.component === 'ToggleButton'}
-							<ToggleButton
-								nav={true}
-								size="sm"
-								items={titleComponent.values}
-								bind:selectedValue={titleComponent.selectedValue}
-								on:select={() => titleComponent.callback(titleComponent.selectedValue)}
-							/>
-						{/if} -->
 					</div>
 				{/if}
 				{#if action?.length}

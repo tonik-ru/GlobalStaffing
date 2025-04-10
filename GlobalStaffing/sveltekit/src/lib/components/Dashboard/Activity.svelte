@@ -129,7 +129,7 @@
 	};
 </script>
 
-<div id="rcTr" class="mb-4_5 px-3 px-lg-0">
+<div id="rcTr" class="mb-4_5 px-0">
 	{#if isMounted}
 		{#if tempFindMiningWallet?._coins?.length > 0}
 			<NFTPerformanceChart className="mb-4" coinCodes={tempFindMiningWallet._coins} />

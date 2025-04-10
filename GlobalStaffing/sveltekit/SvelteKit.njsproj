@@ -1912,7 +1912,6 @@
     <Content Include="src\lib\css\webapp-tablet.css" />
     <Content Include="src\lib\css\webapp.css" />
     <Content Include="src\lib\css\webapp_low.css" />
-    <Content Include="src\lib\layouts\SettingsContentShell.svelte" />
     <Content Include="src\lib\services\elements.js" />
     <Content Include="src\lib\services\loaders.js" />
     <Content Include="src\lib\services\misc\Boundary\Boundary.svelte" />

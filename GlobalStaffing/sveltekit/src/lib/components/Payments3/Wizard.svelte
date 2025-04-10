@@ -142,7 +142,7 @@
 			{:else}
                 <!-- ====== MOBILE VIEW (SLIDER) ====== -->
 				<SlideWrapper bind:activeSlide={mobileStep} numSlides={2}>
-					<Slide slideWidthPercent={50}>
+					<Slide slideWidthPercent={50} index={0}>
 						<div class="d-flex flex-column gap-4 ai-s p-3">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
@@ -203,7 +203,7 @@
 						</div>
 					</Slide>
 
-					<Slide slideWidthPercent={50}>
+					<Slide slideWidthPercent={50} index={1}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
 							<div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
 								<span class="p-a l-l px-2 py-3 cursor-pointer" on:click={handleBackClick}>
