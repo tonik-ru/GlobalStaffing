@@ -1097,7 +1097,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
+				class="d-flex word-break gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={handleClick}
 				on:keyup
@@ -1128,7 +1128,7 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span style="overflow: hidden;flex: 1;line-height: 1.2;">
+					<span class="d-flex " style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
 						{selectedItem[itemTextKey]}
 					</span>
 				{/if}
@@ -1286,7 +1286,11 @@
 				slots={$$slots}
 				bind:interacted
 				{...$$restProps}>
-				<slot name="dropdownItem" slot="ddItem" />
+				<div slot="dropdownItem" let:item let:i >
+					{#if item}
+						<slot name="dropdownItem" item={item} />
+					{/if}
+				</div>
 			</DropdownContent>
 		</BottomSheet>
 	{/if}
@@ -1301,6 +1305,7 @@
 <style>
 	.bbDD {
 		width: 100%;
+		flex-grow: 0;
 	}
 
 	.bbDropDown {

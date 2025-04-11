@@ -28,15 +28,14 @@
 	import { reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accountActivity } from '../Dashboard/services';
 	import { navigationInterface, Navigation } from './services';
+	import { fly } from 'svelte/transition';
+	import Button from '$lib/components/elements/Button.svelte';
 
 	export let wide = true;
 
 	let data = new Data();
 	let hamburgerActive = false;
 	let ref, refHeader;
-
-	// $: openWizard = $tempStore.openWizard;
-	// $: startingType = $tempStore.startingType;
 
 	const headerInit = async () => {
 		const storage = new Storage();
@@ -87,18 +86,6 @@
 			}, 150);
 		};
 	};
-	const subMenuEnter = (el: any) => {
-		clearTimeout(subTmr);
-		inSubMenu = true;
-	};
-
-	const subMenuLeave = (el: any) => {
-		clearTimeout(subTmr);
-		subTmr = setTimeout(() => {
-			inSubMenu = false;
-			showSubMenu = false;
-		}, 300);
-	};
 
 	let thdr = document.getElementById('thdr');
 	if (thdr) thdr.remove();
@@ -112,7 +99,6 @@
 			$route.isDashboard = false;
 		}
 		updateStatusBarColor();
-		// if ($route.isDashboard) pageTitle = ''; //  || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {
@@ -146,7 +132,6 @@
 				$tempStore.startingType = 2;
 			}
 		}
-		// hamburgerActive = false;
 	});
 
 	let isMounted = false;
@@ -155,17 +140,13 @@
 			await headerInit();
 		}
 		isMounted = true;
+
+		
 	});
+
 
 	onDestroy(() => {});
 
-	const handleKeyUp = (type: number) => (e: any) => {
-		runA11yKeyup(e, handleWizardOpen, type);
-	};
-
-	const handleKeyUp2 = (path: string) => (e: any) => {
-		runA11yKeyup(e, goto, path);
-	};
 </script>
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
@@ -190,9 +171,21 @@
 		{:else}
 			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
 				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
-					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+					{#if $route.data?.mobileUI?.headerBackButton && typeof $route.data.mobileUI.headerBackButton === 'function'}
+						<div in:fly={{ y: -20, delay: 50 }} class="d-flex ai-c jc-c">
+							<Button size="xs" kind="transparent" className="" icon="arrow-left" onClick={$route.data.mobileUI.headerBackButton} />
+						</div>
+					{:else}
+						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+					{/if}
 				</div>
-				{#if $page.data.title}
+				{#if $page.data.isDashboard}
+					<div class="">
+						<img class="bbLogo c-p" height="25" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
+					</div>
+				{:else if $route.data.title}
+					<div in:fly={{ y: 20 }} class="pageName t-6 fs110 d-flex ai-c jc-c">{$route.data.title}</div>
+				{:else if $page.data.title}
 					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
 				{/if}
 				{#if $route.isDashboard}

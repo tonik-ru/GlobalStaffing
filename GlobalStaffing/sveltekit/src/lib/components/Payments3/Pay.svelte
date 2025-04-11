@@ -191,7 +191,7 @@
                                         </div>
                                         
                                         <div class="d-flex flex-row gap-2">
-                                            <div class="ddRecipientsActions d-flex flex-row b-1 b-r">
+                                            <div class="ddRecipientsActions flex-row b-1 b-r d-none d-md-flex">
                                                 <Button tip="Edit recipient" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" onClick={(event) => {
                                                    event?.preventDefault();
                                                    event?.stopPropagation();
@@ -329,7 +329,7 @@
                                             </div>
 
                                             <div class="d-flex flex-row gap-2 ms-auto">
-                                                <div class="ddRecipientsActions d-flex flex-row b-1 b-r">
+                                                <div class="ddRecipientsActions d-none d-md-flex flex-row b-1 b-r">
                                                     <Button tip="Edit Destionation" kind="transparent" icon="pencil-square-o" iconSize={12} size="xxs" onClick={(event) => {
                                                         event?.preventDefault();
                                                         event?.stopPropagation();

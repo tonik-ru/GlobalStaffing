@@ -234,6 +234,13 @@ class routeObject {
 		modals: 0,
 		fullscreenModals: 0
 	};
+	data: {
+		title?: string;
+		mobileUI: {
+			headerBackButton?: undefined | (() => void);
+		},
+		customData?: Record<string, any>;
+	} = {mobileUI: {}};
 }
 export const route: Writable<routeObject> = writable(new routeObject());
 

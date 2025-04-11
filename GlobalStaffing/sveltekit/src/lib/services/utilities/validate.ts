@@ -24,6 +24,14 @@ export function Validate(parent: any) {
 				let elParentClass;
 				if (elParent) {
 					elParentClass = elParent.classList;
+					const isSlide = el.closest('.bbPSSlide');
+					if (isSlide) {
+						const slideIndex = isSlide.getAttribute('data-slide');
+						const activeSlide = isSlide.closest('#bbPSCont').getAttribute('data-active-slide');
+						if (slideIndex != activeSlide) {
+							continue;
+						}
+					}
 					if (el.classList.contains('error')) {
 						valid = false;
 						continue;

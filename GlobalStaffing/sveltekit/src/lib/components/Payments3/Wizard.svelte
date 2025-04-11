@@ -9,6 +9,8 @@
 	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType, eDestinationsWizard } from './services';
 	import Storage from '$services/utilities/storage';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import { route } from '$services/utilities/stores';
 	
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
@@ -29,7 +31,6 @@
 	import SlideWrapper from '$elements/MobileSlidePages/SlideWrapper.svelte';
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 
-
 	const payments = new Payments(),
 		transactions = new Transactions();
 	const storage = new Storage();
@@ -46,6 +47,15 @@
 	$: mainActionDisabled = ($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0) || !$device.desktop ? false : true;
 	$: mainActionText = $device.desktop ? ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay') : (mobileStep === 0 ? 'Continue' : ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'));
 	
+	$: if (mobileStep === 1) {
+		$route.data.title = 'Transaction Estimate';
+		$route.data.mobileUI.headerBackButton = () => {
+			mobileStep = 0;
+		};
+	} else {
+		$route.data.title = undefined;
+		$route.data.mobileUI.headerBackButton = undefined;
+	}
 
 	onMount(async () => {
 		await initWizardType();
@@ -86,17 +96,10 @@
 	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
 	
 	const handleSubmit = () => {
-		if (!$device.desktop && mobileStep === 0) {
-			mobileStep = 1; // Tell the SlideWrapper to go to the next slide
+		if (!$device.desktop && mobileStep <= 0) {
+			mobileStep = 1;
 		} else {
 			$PaymentsInterface.createTransaction(false);
-		}
-	}
-
-	// Mobile back button click handler
-	function handleBackClick() {
-		if (mobileStep === 1) {
-			mobileStep = 0; // Tell the SlideWrapper to go back
 		}
 	}
 
@@ -205,12 +208,12 @@
 
 					<Slide slideWidthPercent={50} index={1}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
-							<div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
+							<!-- <div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
 								<span class="p-a l-l px-2 py-3 cursor-pointer" on:click={handleBackClick}>
 									<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
 								</span>
 								<span class="m-0 p-0 fs110 t-6">Transaction Estimate</span>
-							</div>
+							</div> -->
 							<Amount />
 							<Summary device="mobile" />
 						</div>
@@ -252,7 +255,6 @@
 					<span class="dot" class:active={mobileStep === 0}></span>
 					<span class="dot" class:active={mobileStep === 1}></span>
 				</div>
-				<!-- Main Action Button -->
 				<Button 
                     disabled={mainActionDisabled} 
                     text={mainActionText} 

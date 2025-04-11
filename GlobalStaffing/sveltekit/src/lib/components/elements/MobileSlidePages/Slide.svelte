@@ -30,7 +30,7 @@
 
 </script>
 
-<div id="{slideId}" class="bbPSSlide" style="width: {slideWidthPercent}%; flex-shrink: 0;">
+<div id="{slideId}" data-slide={index+1} class="bbPSSlide" style="width: {slideWidthPercent}%; flex-shrink: 0;">
     <slot></slot>
 </div>
 

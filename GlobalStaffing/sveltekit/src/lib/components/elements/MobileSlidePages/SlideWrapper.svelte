@@ -221,6 +221,8 @@
     id="bbPSCont"
 	class="slide-container"
 	class:swiping={isSwiping}
+	data-slides={numSlides}
+	data-active-slide={activeSlide+1}
 	on:touchstart={handleTouchStart}
 	on:touchmove={handleTouchMove}
 	on:touchend={handleTouchEnd}

@@ -205,6 +205,7 @@ body.mounted {
 	--control-size-xl: 55px;
 
 	--border-radius-large: 25px;
+	--border-radius-medium: 15px;
 
 	--content-padding: 1.5rem !important
 ;
@@ -2134,7 +2135,9 @@ img.img-40 {
 .br-100 {
 	border-radius: 100px;
 }
-
+.b-r-medium {
+	border-radius: var(--border-radius-medium);
+}
 .b-r-large {
 	border-radius: var(--border-radius-large);
 }

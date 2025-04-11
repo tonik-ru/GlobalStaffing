@@ -112,11 +112,9 @@
 	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
 			<div id="bbAppShellNav" class="d-flex flex-column hviewport overflow-visible position-relative" class:navFull={$navigationInterface.navigationFull} style="width: {sideWidth}px; min-width: {sideWidth}px;">
-				<!-- {#if navigationFull} -->
 				<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={() => goto('/')}>
 					<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 				</div>
-				<!-- {/if} -->
 
 				<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={$navigationInterface.navigationFull} class:jc-c={!$navigationInterface.navigationFull}>
 					<div class="hamWrap d-flex ai-c jc-c" on:click={navToggle} on:keyup={navToggle} role="button" tabindex="0" style={sideWidth > 51 ? 'margin-left:1px' : ''}>
