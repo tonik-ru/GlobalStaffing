@@ -184,7 +184,12 @@ Public Class IncomingHandler
         If Not sameBlockchainCoins.Any() Then Return 0
 
         Dim coin = sameBlockchainCoins.First()
-        Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
+        Dim _Blocks As Dictionary(Of ULong, BlockInfo) = Nothing
+        Blocks.TryGetValue($"{blockchain.Network.ToLower}_{blockchain.VariantID}", _Blocks)
+        If _Blocks Is Nothing Then
+            Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}") = New Dictionary(Of ULong, BlockInfo)
+            _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
+        End If
 
         Dim startBlock As ULong = blockchain.LastBlock + 1
         blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
@@ -253,6 +258,7 @@ Public Class IncomingHandler
                     t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
                     If t.IsCompleted Then
                         ret += t.Result
+                        lastCompleted = Math.Max(lastCompleted, taskLst(t))
                         taskLst.Remove(t)
                     ElseIf t.IsFaulted OrElse t.IsCanceled Then
                         faultedBlocks.Add(t, taskLst(t))
@@ -290,7 +296,7 @@ Public Class IncomingHandler
         Dim lst As List(Of BlockInfo)
         Await blocksSync.WaitAsync().ConfigureAwait(False)
         Try
-            _Blocks.TryGetValue(endBlock, lastBlock)
+            lastBlock = _Blocks(_Blocks.Values.Max(Function(x) CULng(x?.BlockNum)))
             lst = _Blocks.Values.Where(Function(x) x.UpdateAction = eBlockInfoUpdate.Ignore).ToList
         Finally
             blocksSync.Release()
@@ -300,7 +306,7 @@ Public Class IncomingHandler
             Dim maxToDelete = 8000
             For Each B In lst
 
-                If (endBlock - B.BlockNum) <= 10 Then Continue For
+                If (lastBlock.BlockNum - B.BlockNum) <= 10 Then Continue For
                 If B.BlockDate.AddMinutes(3) < lastBlock.BlockDate Then
                     B.UpdateAction = eBlockInfoUpdate.Remove
                     maxToDelete -= 1
