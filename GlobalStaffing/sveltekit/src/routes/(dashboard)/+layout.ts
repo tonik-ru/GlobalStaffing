@@ -5,13 +5,13 @@ import { get } from 'svelte/store';
 export const ssr = false;
 export const prerender = false;
 
-export const load = (async ({url, parent}) => {
+export const load = (async ({ url, parent }) => {
 	await parent();
-	
+
 	const _permissions = get(permissions);
-	return  {
+	return {
 		permissions: _permissions,
 		wide: false,
 		title: ''
-	}
+	};
 }) satisfies LayoutLoad;

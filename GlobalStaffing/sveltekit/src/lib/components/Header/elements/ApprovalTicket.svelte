@@ -1,5 +1,4 @@
-<script context="module" lang="ts" >
-	
+<script context="module" lang="ts">
 </script>
 
 <script lang="ts">
@@ -16,8 +15,10 @@
 	import { pendingApprovalDetails } from '$lib/components/Approvals/services';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
-	export let core: Approvals;
+	export let core: Approvals | undefined = undefined;
 	export let size: 'sm' | 'lg' = 'lg';
+	export let className: string = '';
+	export let approveButtonType: 'primary light' | 'primary alt' = 'primary light';
 
 	const dispatch = createEventDispatcher();
 
@@ -25,24 +26,27 @@
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
 		clearTimeout(approveTmr);
 		approveTmr = setTimeout(async () => {
+			if (!core) {
+				core = new Approvals();
+			}
 			await core.approve(e, item.transactionID ?? 0, item.id, action);
 			await core.getApprovals(true);
 			const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
 			let transactionID_isolated = false;
-		if (item.transactionID && $AnnouncementsInterface.approvals.states.transactionID === item.transactionID) {
-			$AnnouncementsInterface.approvals.states.transactionID = -1;
-			transactionID_isolated = true;
-		}
-		if (!combineApprovals.length || transactionID_isolated) {
-			const approvalsMethods = new ApprovalMethods();
-			$AnnouncementsInterface.approvals.states = approvalsMethods.states;
+			if (item.transactionID && $AnnouncementsInterface.approvals.states.transactionID === item.transactionID) {
+				$AnnouncementsInterface.approvals.states.transactionID = -1;
+				transactionID_isolated = true;
+			}
+			if (!combineApprovals.length || transactionID_isolated) {
+				const approvalsMethods = new ApprovalMethods();
+				$AnnouncementsInterface.approvals.states = approvalsMethods.states;
 			}
 			dispatch('approve', { item });
 		}, 100);
 	};
 </script>
 
-<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r">
+<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r {className}">
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column jc-c minW0">
 			<div class="d-flex minW0 flex-column jc-c {size === 'lg' ? '' : ''}">
@@ -118,7 +122,7 @@
 					<Button
 						text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 						size="sm"
-						kind="primary light"
+						kind={approveButtonType}
 						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 						onClick={() => approve(true, approval, approval.action)}
 					/>

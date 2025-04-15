@@ -5,7 +5,7 @@
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
 	import { PaymentsInterface, NewRecipient, Payments } from './services';
-	
+
 	import ToggleButton from '$elements/ToggleButton.svelte';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import Input from '$elements/Input.svelte';
@@ -61,11 +61,9 @@
 		} else {
 			$PaymentsInterface.ui.settings.recipient.accounting = !$PaymentsInterface.ui.settings.recipient.accounting;
 		}
-
 	};
 
 	$: confirmRemoveRecipient = false;
-
 </script>
 
 {#if $NewRecipient}
@@ -75,13 +73,9 @@
 			only the recipient's name or tag is required for wallet-to-wallet transfers; additional details required only for bank transfers, withdrawals, and accounting.
 		</span>
 
-		<Input
-			label="Recipient's Name *"
-			required
-			bind:value={$NewRecipient.name}
-		/>
+		<Input label="Recipient's Name *" required bind:value={$NewRecipient.name} />
 
-		<div class="col-12">
+		<!-- <div class="col-12">
 			<Label text="Spritz Support" />
 			<div class="d-flex flex-column pt-1 gap-2">
 				<ToggleSwitch className="d-flex" labelGap={1} bind:checked={recipientTag} on:change={handleRecipientTag} disabled={$PaymentsInterface.ui.settings.recipient.editMode}>
@@ -89,12 +83,21 @@
 				</ToggleSwitch>
 				<span class="fs85 t-4 mt-0 mb-2 db text-neutral">Special recipient type for Spritz.Finance support. Note that this type can only be selected when adding a new recipient and cannot be modified later.</span>
 			</div>
-		</div>
-
+		</div> -->
 
 		{#if $PaymentsInterface.ui.settings.recipient.details}
 			<div class="d-flex flex-column gap-2 mt-2">
-				<ToggleButton nav={true} size="sm" label="Recipient Details" bind:selectedValue={detailsView} items={[{text: 'Details', value: 'details'}, {text: 'Accounting', value: 'accounting', disabled: !$PaymentsInterface.ui.settings.recipient.accounting}, {text: 'Bank', value: 'bank', disabled:true}]} />
+				<ToggleButton
+					nav={true}
+					size="sm"
+					label="Recipient Details"
+					bind:selectedValue={detailsView}
+					items={[
+						{ text: 'Details', value: 'details' },
+						{ text: 'Accounting', value: 'accounting', disabled: !$PaymentsInterface.ui.settings.recipient.accounting },
+						{ text: 'Bank', value: 'bank', disabled: true }
+					]}
+				/>
 				<div class="d-flex flex-column gap-2 bg-lightgrey p-3 b-r">
 					{#if $NewRecipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails && detailsView === 'details'}
 						<div class="col-12">
@@ -102,7 +105,9 @@
 						</div>
 						<div class="col-12">
 							<Input
-								label="Email Address{$PaymentsInterface.recipientDetails.aggreementTrigger.length || $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting
+								label="Email Address{$PaymentsInterface.recipientDetails.aggreementTrigger.length ||
+								$PaymentsInterface.ui.settings.recipient.banking ||
+								$PaymentsInterface.ui.settings.recipient.accounting
 									? ' *'
 									: ''}"
 								type="email"
@@ -129,7 +134,7 @@
 								bind:selectedValue={$NewRecipient.categoryID}
 							/>
 						</div>
-			
+
 						<div class="col-12">
 							<Dropdown
 								allowInitialRun
@@ -162,7 +167,7 @@
 								bind:value={$NewRecipient.address1}
 							/>
 						</div>
-			
+
 						<div class="col-12">
 							<Input id="kyc_address2" label={_.GetLabel('Address 2')} disabled={!$NewRecipient.country} placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$NewRecipient.address2} />
 						</div>
@@ -178,7 +183,7 @@
 							/>
 						</div>
 						<!-- states && states[0] && states[0].Value != 'XX' -->
-			
+
 						<div class="row g-2">
 							<div class={states && states[0] && states[0].Value == 'XX' ? 'col-12' : 'col-3'}>
 								<Input
@@ -208,12 +213,12 @@
 							</div>
 						</div>
 					{/if}
-			
+
 					{#if $NewRecipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails}
 						{#if $PaymentsInterface.ui.settings.recipient.banking || $PaymentsInterface.ui.settings.recipient.accounting}
 							<!-- <BankInformation bind:$NewRecipient bind:payments {profileEditStep} on:remove={() => handleRecipientDetails('wire')} /> -->
 						{/if}
-			
+
 						{#if $PaymentsInterface.ui.settings.recipient.accounting}
 							<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
 								<span class="db fs100 t-6">Accounting Information</span>
@@ -256,9 +261,9 @@
 								</div>
 							</div>
 						{/if}
-			
+
 						<div class="row g-1 mt-3">
-								<!-- <div class="col-12 mt-3">
+							<!-- <div class="col-12 mt-3">
 									<Button
 										kind="default round"
 										text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
@@ -271,7 +276,7 @@
 										onClick={() => handleRecipientDetails('details')}
 									/>
 								</div>			 -->
-								<!-- {#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
+							<!-- {#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
 								<div class="col-12">
 									<Button
 										kind="default round"
@@ -286,7 +291,7 @@
 									/>
 								</div>
 							{/if} -->
-			
+
 							<!-- {#if $PaymentsInterface.ui.settings.recipient.allowAccounting}
 								<div class="col-12">
 									<Button
@@ -308,7 +313,6 @@
 			</div>
 		{/if}
 
-		
 		<Button
 			kind="default round"
 			text={!$PaymentsInterface.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
@@ -323,13 +327,19 @@
 
 		{#if $PaymentsInterface.ui.settings.recipient.editMode}
 			<div class="db mt-auto">
-				<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => confirmRemoveRecipient = true} />
+				<Button text="Remove Recipient" kind="transparent" size="xs" className="" iconClass="svg-danger" icon="trash-o" iconAlign="right" onClick={() => (confirmRemoveRecipient = true)} />
 			</div>
 		{/if}
 	</div>
 {/if}
 
 {#if confirmRemoveRecipient}
-	<Modal bind:open={confirmRemoveRecipient} kind="warning" keepOpen={false} title="Remove Recipient" text="Are you sure you want to remove this recipient?" on:submit={() => payments.recipientRemove($PaymentsInterface.recipient.id)}>
-	</Modal>
+	<Modal
+		bind:open={confirmRemoveRecipient}
+		kind="warning"
+		keepOpen={false}
+		title="Remove Recipient"
+		text="Are you sure you want to remove this recipient?"
+		on:submit={() => payments.recipientRemove($PaymentsInterface.recipient.id)}
+	></Modal>
 {/if}

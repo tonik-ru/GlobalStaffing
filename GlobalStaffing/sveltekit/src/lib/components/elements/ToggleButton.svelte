@@ -134,11 +134,11 @@
 			// Always update the direct selectedValue for reference when in multiple mode
 			selectedValue = value;
 			selectedValue2 = value2;
-			
+
 			if (multiple || valueToArray) {
 				// Call handleValueArray which will maintain the array selection
 				handleValueArray(selectedValue, selectedValue2);
-				
+
 				// Now update the main selectedValue to match the first item in the array (if any)
 				if (selectedValueArray.length > 0) {
 					if (typeof selectedValueArray[0] === 'object') {
@@ -168,7 +168,7 @@
 		for (let item of items || []) {
 			if (!item) continue;
 			item._active = false; // Reset active state
-			
+
 			if (selectedValueArray.length > 0) {
 				// Handle selection from array
 				for (let selectedValueArrayItem of selectedValueArray || []) {
@@ -262,7 +262,7 @@
 		const singleValue = hasValue2 ? false : true;
 		let valueExists = false;
 		let value2Exists = false;
-		
+
 		if (singleValue) {
 			valueExists = selectedValueArray.includes(value);
 		} else {
@@ -271,7 +271,7 @@
 				value2Exists = !!selectedValueArray.filter((a: any) => a[itemValue2Key] == value2).length;
 			}
 		}
-		
+
 		// Early return only if we're not in initial mode and value is undefined
 		if (value === undefined && !initial) {
 			return;
@@ -351,31 +351,30 @@
 		const previousSelectedValue = selectedValue;
 		const previousSelectedValue2 = selectedValue2;
 		const previousSelectedValueArray = [...selectedValueArray];
-		
+
 		// Determine which items in our current selection are still valid
-		const stillValidItems = items.filter(item => {
+		const stillValidItems = items.filter((item) => {
 			if (previousSelectedValue !== undefined && item[itemValueKey] === previousSelectedValue) {
 				if (hasValue2) {
 					return previousSelectedValue2 === undefined || item[itemValue2Key] === previousSelectedValue2;
 				}
 				return true;
 			}
-			
+
 			// Also check in the array if we had array selections
 			if (previousSelectedValueArray.length > 0) {
-				return previousSelectedValueArray.some(selected => {
+				return previousSelectedValueArray.some((selected) => {
 					if (typeof selected === 'object') {
-						return selected[itemValueKey] === item[itemValueKey] && 
-							(!hasValue2 || selected[itemValue2Key] === item[itemValue2Key]);
+						return selected[itemValueKey] === item[itemValueKey] && (!hasValue2 || selected[itemValue2Key] === item[itemValue2Key]);
 					} else {
 						return selected === item[itemValueKey];
 					}
 				});
 			}
-			
+
 			return false;
 		});
-		
+
 		// If we have valid items, ensure they stay selected through the transition
 		if (stillValidItems.length > 0) {
 			if (multiple) {
@@ -383,9 +382,9 @@
 				// Keep the direct selectedValue pointing to the first item
 				selectedValue = stillValidItems[0][itemValueKey];
 				selectedValue2 = hasValue2 ? stillValidItems[0][itemValue2Key] : undefined;
-				
+
 				// Build the array format
-				selectedValueArray = stillValidItems.map(item => {
+				selectedValueArray = stillValidItems.map((item) => {
 					if (hasValue2) {
 						return { [itemValueKey]: item[itemValueKey], [itemValue2Key]: item[itemValue2Key] };
 					}
@@ -396,7 +395,7 @@
 				// Keep only the first item
 				selectedValue = stillValidItems[0][itemValueKey];
 				selectedValue2 = hasValue2 ? stillValidItems[0][itemValue2Key] : undefined;
-				
+
 				// Create a single-item array to match
 				if (hasValue2) {
 					selectedValueArray = [{ [itemValueKey]: selectedValue, [itemValue2Key]: selectedValue2 }];
@@ -410,7 +409,7 @@
 			selectedValue2 = undefined;
 			selectedValueArray = [];
 		}
-		
+
 		// Ensure the component knows about the updated state
 		updateActive('multiple-toggle');
 		prevMultiple = multiple;
@@ -426,24 +425,21 @@
 			originalDataSelectedValue = $$props.selectedValue;
 			// SELECTED VALUE FROM DATA (CASES LIKE EDIT MODES)
 		}
-		
+
 		if (selectedValue && originalDataSelectedValue && selectedValue !== originalDataSelectedValue) {
 		}
 		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
-				
+
 				// Check if current selections still exist in the new items array
 				if (multiple) {
 					// For multiple selection, keep only valid selections that still exist in items
-					const validSelections = selectedValueArray.filter((selected: any) => 
-						items.some((item: any) => 
-							item[itemValueKey] === selected[itemValueKey] && 
-							(!hasValue2 || item[itemValue2Key] === selected[itemValue2Key])
-						)
+					const validSelections = selectedValueArray.filter((selected: any) =>
+						items.some((item: any) => item[itemValueKey] === selected[itemValueKey] && (!hasValue2 || item[itemValue2Key] === selected[itemValue2Key]))
 					);
-					
+
 					if (validSelections.length > 0) {
 						selectedValueArray = validSelections;
 					} else {
@@ -454,18 +450,15 @@
 					}
 				} else {
 					// For single selection, check if the current selection still exists
-					const selectionStillValid = items.some((item: any) => 
-						item[itemValueKey] === selectedValue && 
-						(!hasValue2 || item[itemValue2Key] === selectedValue2)
-					);
-					
+					const selectionStillValid = items.some((item: any) => item[itemValueKey] === selectedValue && (!hasValue2 || item[itemValue2Key] === selectedValue2));
+
 					if (!selectionStillValid) {
 						selectedValue = undefined;
 						selectedValue2 = undefined;
 						selectedValueArray = [];
 					}
 				}
-				
+
 				// Only run initSelect if nothing is selected
 				if (!selectedValue && selectedValueArray.length === 0) {
 					initSelect();
@@ -480,22 +473,19 @@
 		if (!userInteraction && itemsWPreselectData.length) {
 			if (items.length > 0 && currentItems.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
-				
+
 				// Check if preselected items still exist in new items array
-				const validPreselectedItems = itemsWPreselectData.filter((preselected: any) => 
-					items.some((item: any) => 
-						item[itemValueKey] === preselected[itemValueKey] && 
-						(!hasValue2 || item[itemValue2Key] === preselected[itemValue2Key])
-					)
+				const validPreselectedItems = itemsWPreselectData.filter((preselected: any) =>
+					items.some((item: any) => item[itemValueKey] === preselected[itemValueKey] && (!hasValue2 || item[itemValue2Key] === preselected[itemValue2Key]))
 				);
-				
+
 				if (validPreselectedItems.length === 0) {
 					// If no valid preselected items remain, clear everything
 					selectedValue = undefined;
 					selectedValue2 = undefined;
 					selectedValueArray = [];
 				}
-				
+
 				initSelect();
 			}
 		}
@@ -714,7 +704,7 @@
 	// 	selectedValue2 = undefined;
 	// 	selectedValueArray = [];
 	// 	checked = false;
-		
+
 	// 	// Make sure the active state of items is cleared
 	// 	if (items && items.length) {
 	// 		for (let item of items) {
@@ -796,7 +786,7 @@
 				: ''} {componentClass}"
 			{...$$restProps}
 		>
-			{#each items.filter(i=>i) as item, i}
+			{#each items.filter((i) => i) as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] !== undefined && item[itemVisibilityKey] !== false}
 						<span
@@ -818,7 +808,11 @@
 								easing: circOut
 							}}
 							on:click={() => handleSelect(item)}
-							on:keyup
+							on:keyup={(e) => {
+								if (e.key === 'Enter') {
+									handleSelect(item);
+								}
+							}}
 						>
 							{#if item.icon && !coins && !hideIcons && iconPosition != 'right'}
 								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className={iconPosition == 'left' ? '' : 'mb-2'} />

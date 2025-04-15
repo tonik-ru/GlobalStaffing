@@ -1,46 +1,48 @@
 <script context="module" lang="ts">
-    import { writable } from 'svelte/store';
-    export let openNumber = writable(0);
+	import { writable } from 'svelte/store';
+	export let openNumber = writable(0);
 </script>
+
 <script lang="ts">
-	import { onMount, onDestroy } from "svelte";
+	import { onMount, onDestroy } from 'svelte';
 	import Button from '$elements/Button.svelte';
-    import { device } from '$lib/services/utilities/general';
-    import Portal from 'svelte-portal';
-	import { fly } from "svelte/transition";
-	import { quartInOut } from "svelte/easing";
+	import { device } from '$lib/services/utilities/general';
+	import Portal from 'svelte-portal';
+	import { fly } from 'svelte/transition';
+	import { quartInOut } from 'svelte/easing';
 	import Scrollbar from 'smooth-scrollbar';
-    import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
 
-    let randomID = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+	let randomID = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 
-    export let id = `bbSM-${randomID}`;
-    export let open = false;
-    export let title = '';
-    export let width = 550;
-    export let action= true;
-    export let actionText = 'Save';
-    export let keepOpen = false;
-    export let actionButtonClass = '';
-    export let actionSecondary= false;
-    export let actionSecondaryText = 'Close';
-    export let actionSecondaryButtonClass = '';
-    export let actionSecondaryKind = 'default';
-    export let actionSecondaryValidate = true;
+	export let id = `bbSM-${randomID}`;
+	export let open = false;
+	export let title = '';
+	export let width = 550;
+	export let action = true;
+	export let actionText = 'Save';
+	export let keepOpen = false;
+	export let actionButtonClass = '';
+	export let actionSecondary = false;
+	export let actionSecondaryText = 'Close';
+	export let actionSecondaryButtonClass = '';
+	export let actionSecondaryKind = 'default';
+	export let actionSecondaryValidate = true;
 
-    export let validateElement = 'self';
-    export let footerClass = '';
+	export let validateElement = 'self';
+	export let footerClass = '';
 
-    let contentElement: HTMLElement;
-    let scrollbar: any;
-    let isMounted = false;
-    const dispatch = createEventDispatcher();
+	let contentElement: HTMLElement;
+	let scrollbar: any;
+	let isMounted = false;
+	const dispatch = createEventDispatcher();
+	let backdropMouseDown = false;
 
-    function handleEscapeKey(event: KeyboardEvent) {
-        if (event.key === 'Escape' && open) {
-            open = false;
-        }
-    }
+	function handleEscapeKey(event: KeyboardEvent) {
+		if (event.key === 'Escape' && open) {
+			open = false;
+		}
+	}
 
 	onMount(() => {
 		if (contentElement) {
@@ -49,25 +51,25 @@
 			});
 		}
 
-        if (validateElement === 'self') {
-            validateElement = id;
-        }
+		if (validateElement === 'self') {
+			validateElement = id;
+		}
 
-        setTimeout(() => {
-            openNumber.update(n => n + 1);
-        }, 200);
-        isMounted = true;
-        
-        document.addEventListener('keydown', handleEscapeKey);
+		setTimeout(() => {
+			openNumber.update((n) => n + 1);
+		}, 200);
+		isMounted = true;
+
+		document.addEventListener('keydown', handleEscapeKey);
 	});
-    onDestroy(() => {
-        isMounted = false;
-        setTimeout(() => {
-            openNumber.update(n => n - 1);
-        }, 200);
-        
-        document.removeEventListener('keydown', handleEscapeKey);
-    });
+	onDestroy(() => {
+		isMounted = false;
+		setTimeout(() => {
+			openNumber.update((n) => n - 1);
+		}, 200);
+
+		document.removeEventListener('keydown', handleEscapeKey);
+	});
 	$: if (open && contentElement && !scrollbar) {
 		scrollbar = Scrollbar.init(contentElement, {
 			thumbMinSize: 20
@@ -76,92 +78,127 @@
 		scrollbar.destroy();
 		scrollbar = null;
 	}
-	
-	function handleBackdropClick() {
-		open = false;
-	}
-	
+
 	function stopPropagation(event: Event) {
 		event.stopPropagation();
 	}
 
-    function handleAction() {
-        dispatch('submit');
-        if (!keepOpen) {
-            open = false;
-        }
-    }
+	function handleBackdropMouseDown(event: MouseEvent) {
+		if (event.target === event.currentTarget) {
+			backdropMouseDown = true;
+		}
+	}
 
-    function handleActionSecondary() {
-        dispatch('submitSecondary');
-        if (!keepOpen) {
-            open = false;
-        }
-    }
+	function handleBackdropMouseUp(event: MouseEvent) {
+		if (event.target === event.currentTarget && backdropMouseDown) {
+			open = false;
+		}
+		backdropMouseDown = false;
+	}
+
+	function handleAction() {
+		dispatch('submit');
+		if (!keepOpen) {
+			open = false;
+		}
+	}
+
+	function handleActionSecondary() {
+		dispatch('submitSecondary');
+		if (!keepOpen) {
+			open = false;
+		}
+	}
 </script>
 
 {#if isMounted}
-<Portal target={document.body}>
-    {#if open}
-        <div id="{id}" class="sideModalWrap d-flex ai-s jc-e" data-multi={$openNumber > 1 ? "true" : "false"} on:click={handleBackdropClick} role="button" on:keyup={handleBackdropClick} tabindex="0">
-            <div in:fly|global={{ duration: $openNumber > 1 ? 0: 200, x: 100, easing: quartInOut }} class="sideModalInner d-flex flex-column ai-s full-height p-3" on:click={stopPropagation} on:keyup={stopPropagation} role="button" tabindex="0" style="width: {$device.desktop ? width + 'px' : '100%'}">
-                <div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
-                    <div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-                        <div class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
-                            {title} {JSON.stringify($openNumber)}
-                            <slot name="titleAdditional" />
-                        </div>
-                        <div class="sideModalClose">
-                            <Button kind="transparent" icon="close" size="sm" iconOnly iconSize={14} onClick={() => open = false} />
-                        </div>
-                    </div>
-                    <div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">
-                        <slot />
-                    </div>
-                    {#if action}
-                        <div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15 {footerClass}" style="">
-                            <slot name="actionButton" />
-                            <Button kind="primary" className="w100 {actionButtonClass}" validate="{validateElement}" text="{actionText}" on:submit={handleAction} />
-                            {#if actionSecondary}
-                                <Button kind="{actionSecondaryKind}" className="w100 {actionSecondaryButtonClass}" validate="{ actionSecondaryValidate ? validateElement : "" }" text="{actionSecondaryText}" on:submit={handleActionSecondary} />
-                            {/if}
-                        </div>
-                    {/if}
-                </div>
-            </div>
-        </div>
-    {/if}
-</Portal>
+	<Portal target={document.body}>
+		{#if open}
+			<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+			<div
+				{id}
+				class="sideModalWrap d-flex ai-s jc-e"
+				data-multi={$openNumber > 1 ? 'true' : 'false'}
+				on:mousedown={handleBackdropMouseDown}
+				on:mouseup={handleBackdropMouseUp}
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="sideModalTitle-{id}"
+				tabindex="-1"
+			>
+				<div
+					in:fly|global={{ duration: $openNumber > 1 ? 0 : 200, x: 100, easing: quartInOut }}
+					class="sideModalInner d-flex flex-column ai-s full-height p-3"
+					on:click={stopPropagation}
+					on:keydown
+					role="button"
+					tabindex="0"
+					style="width: {$device.desktop ? width + 'px' : '100%'}"
+				>
+					<div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
+						<div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+							<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
+								{title}
+								{JSON.stringify($openNumber)}
+								<slot name="titleAdditional" />
+							</div>
+							<div class="sideModalClose">
+								<Button kind="transparent" icon="close" size="sm" iconOnly iconSize={14} onClick={() => (open = false)} />
+							</div>
+						</div>
+						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">
+							<slot />
+						</div>
+						{#if action}
+							<div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15 {footerClass}" style="">
+								<slot name="actionButton" />
+								<Button kind="primary" className="w100 {actionButtonClass}" validate={validateElement} text={actionText} on:submit={handleAction} />
+								{#if actionSecondary}
+									<Button
+										kind={actionSecondaryKind}
+										className="w100 {actionSecondaryButtonClass}"
+										validate={actionSecondaryValidate ? validateElement : ''}
+										text={actionSecondaryText}
+										on:submit={handleActionSecondary}
+									/>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				</div>
+			</div>
+		{/if}
+	</Portal>
 {/if}
 
 <style>
-    .sideModalWrap {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        backdrop-filter: blur(1px);
-        background-color: rgba(0, 0, 0, 0.1);
-        z-index: 3;
-    }
+	.sideModalWrap {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		backdrop-filter: blur(1px);
+		background-color: rgba(0, 0, 0, 0.1);
+		z-index: 3;
+	}
 
-    :global(.sideModalWrap[data-multi="true"]) {
-        background: none !important;
-    }
+	:global(.sideModalWrap[data-multi='true']) {
+		background: none !important;
+	}
 
-    .sideModalContent {
-        width: 100%;
-        height: 100%;
-    }
-    
-    .scrollable-content {
-        flex: 1;
-        overflow: hidden;
-        position: relative;
-        height: 100%;
-    }
-    :global(.sideModalForm .scroll-content) {
-        height: 100%;
-    }
+	.sideModalContent {
+		width: 100%;
+		height: 100%;
+	}
+
+	.scrollable-content {
+		flex: 1;
+		overflow: hidden;
+		position: relative;
+		height: 100%;
+	}
+	:global(.sideModalForm .scroll-content) {
+		height: 100%;
+	}
 </style>

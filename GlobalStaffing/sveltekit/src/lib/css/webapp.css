@@ -123,7 +123,6 @@ body > form {
 	--status-error-text: rgba(192, 2, 2, 0.87);
 }
 
-
 [data-theme='dark'] {
 	--text-muted-dark: #8e949f;
 	--body-bg: #1b1b1e;
@@ -673,7 +672,7 @@ body .AlignCenter,
 
 .flex-1-truncate {
 	flex: 1;
-	min-width: 0; 
+	min-width: 0;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
@@ -2222,6 +2221,9 @@ img.img-40 {
 .b-primary {
 	border-color: var(--bg-primary) !important;
 }
+.b-primary-alt {
+	border-color: var(--bg-primary-alt) !important;
+}
 
 .bt-lightgrey {
 	border-top: 1px solid var(--border-color-light);
@@ -2352,6 +2354,10 @@ body .bg-none {
 }
 .bg-primary-hover-text {
 	color: var(--bg-primary-hover-text) !important;
+}
+.bg-primary-alt {
+	background: var(--bg-primary-alt) !important;
+	color: var(--bg-primary-text) !important;
 }
 .bg-white {
 	background: var(--bg-white) !important;
@@ -2867,7 +2873,6 @@ html.no-touch .btn-danger.wire:hover {
 	background: var(--bg-primary-alt);
 	border-color: var(--bg-primary-alt);
 	color: var(--bg-primary-text);
-
 }
 html.no-touch .btn-primary.wire:hover {
 	color: white;
@@ -3646,18 +3651,18 @@ table.modv2 > thead > tr > th {
 }
 
 .notificationDot {
-	width:18px;
-	height:18px;
-	border-radius:50%;
-	background:var(--color-danger);
-	color:white;
-	font-size:10px;
-	line-height:10px;
-	font-weight:600;
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	user-select:none;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--color-danger);
+	color: white;
+	font-size: 10px;
+	line-height: 10px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	user-select: none;
 }
 
 /* ==========================================================================

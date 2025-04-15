@@ -1,5 +1,5 @@
 import { Selectors } from './general';
-import { Unformat } from './format';
+import { number, Unformat } from './format';
 import { Regex } from './regex';
 
 export function Validate(parent: any) {
@@ -131,6 +131,10 @@ export function Validate(parent: any) {
 					} else if (elParentClass.contains('bbDD') && !el.getAttribute('aria-disabled')) {
 						// DROPDOWN
 						if (!el.getAttribute('aria-selected') || el.getAttribute('aria-selected') == 'false' || !el.getAttribute('data-selected')) {
+							el.classList.add('error');
+							valid = false;
+							continue;
+						} else if (el.getAttribute('data-selected') && number(el.getAttribute('data-selected')) < 0) {
 							el.classList.add('error');
 							valid = false;
 							continue;

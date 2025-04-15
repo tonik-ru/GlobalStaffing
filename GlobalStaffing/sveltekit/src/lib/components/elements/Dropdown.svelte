@@ -21,7 +21,7 @@
 <script context="module" lang="ts">
 	import { writable } from 'svelte/store';
 	// let sharedItemsObj: any = [];
-	
+
 	// let groupSelectedItems: Record<string, string | number | undefined> = {};
 	// export const groupSelectedItems = writable(new Set());
 </script>
@@ -32,17 +32,18 @@
 	import { onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual, assets } from '$lib/services/utilities/general';
 	import { Search, SvgIcon, Label, Image } from '$lib/services/elements';
-	import { FormatString, capitalize } from '$lib/services/utilities/format';
+	import { FormatString, capitalize, number } from '$lib/services/utilities/format';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import { BottomSheet } from '$lib/services/elements';
 	import DropdownContent from './DropdownContent.svelte';
+	import { key } from 'localforage';
 
 	type T = $$Generic;
 
 	interface $$Slots {
-		'dropdownItem': { item?: T }
-		'searchRightSlot': any
+		dropdownItem: { item?: T };
+		searchRightSlot: any;
 	}
 
 	const dispatch = createEventDispatcher();
@@ -348,7 +349,6 @@
 		if (accounts && accounts.length) {
 			accounts = items;
 		}
-
 	};
 
 	const handleItemClick = async (selValue: any) => {
@@ -425,7 +425,7 @@
 
 		items = items && Object.values(items).length > 0 ? Object.values(items) : [];
 		isArray = Array.isArray(items);
-		
+
 		/* consturct object if array of not objects */
 		if (items.length > 0 && !items[0][itemTextKey] && items[0][itemTextKey] !== '') {
 			if (newItemsObj.length == 0) {
@@ -528,6 +528,8 @@
 			} else {
 				pass = false;
 			}
+		} else if (selectedValue !== undefined && (typeof selectedValue === 'string' || typeof selectedValue === 'number') && number(selectedValue) < 0) {
+			pass = false;
 		} else {
 			pass = true;
 			error = false;
@@ -536,7 +538,7 @@
 				ref.classList.remove('error');
 			}
 		}
-		
+
 		// if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
 		// 	delete sharedItemsObj[deselectedItem[itemValueKey]];
 		// }
@@ -546,20 +548,20 @@
 		// 		sharedItemsObj[selectedValue] = selectedValue;
 		// 	}
 		// }
-		
+
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 		if (!dispatchSelect && selectedValue !== undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-		
+
 		if (selectedValue !== undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
-		
+
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
 		// console.log('dd', selectedValue, prevSelectedValue, dispatchSelect);
 		// if (ddReset) dispatchSelect = true;
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
 			// console.log(selectedValue, selectedItem);
 			// CONFIRM A SELECTION
-			
+
 			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
 				// console.log('dd_select');
 				// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
@@ -701,7 +703,6 @@
 
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
 	const sendDispatchSelect = () => {
-		
 		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
 			// console.log('dd-select');
 			previousDispatchedSelectedValue = selectedValue;
@@ -841,7 +842,7 @@
 			}
 		}
 		_visible.forEach(function (item, index) {
-			items.forEach((element:any) => {
+			items.forEach((element: any) => {
 				if (itemValueKey != 'id' || (itemValueKey == 'id' && item.getAttribute('value') == element.id)) {
 					filteredItems.push(element);
 				}
@@ -1053,7 +1054,7 @@
 	}
 
 	function handleMouseDown(event: any) {
-		onMouseDown(event.target);
+		onMouseDown(event?.target);
 	}
 
 	const handleItemFunctionClick = (event, number, item) => {
@@ -1088,7 +1089,11 @@
 		data-selected={selectedValue}
 		aria-disabled={disabled || undefined}
 		on:click|self={handleClick}
-		on:keyup
+		on:keyup={(e) => {
+			if (e.key === 'Enter') {
+				handleMouseDown(e);
+			}
+		}}
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		role="listbox"
@@ -1128,7 +1133,7 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span class="d-flex " style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
+					<span class="d-flex" style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
 						{selectedItem[itemTextKey]}
 					</span>
 				{/if}
@@ -1234,12 +1239,13 @@
 							on:select={handleSelection}
 							on:itemF1Click={(e) => handleItemFunctionClick(e, 1, e.detail)}
 							on:itemF2Click={(e) => handleItemFunctionClick(e, 2, e.detail)}
-							{...$$restProps}>
-								<div slot="dropdownItem" let:item let:i >
-									{#if item}
-										<slot name="dropdownItem" item={item} />
-									{/if}
-								</div>
+							{...$$restProps}
+						>
+							<div slot="dropdownItem" let:item let:i>
+								{#if item}
+									<slot name="dropdownItem" {item} />
+								{/if}
+							</div>
 						</DropdownContent>
 					</div>
 				{/if}
@@ -1285,10 +1291,11 @@
 				{itemFunction2IconSize}
 				slots={$$slots}
 				bind:interacted
-				{...$$restProps}>
-				<div slot="dropdownItem" let:item let:i >
+				{...$$restProps}
+			>
+				<div slot="dropdownItem" let:item let:i>
 					{#if item}
-						<slot name="dropdownItem" item={item} />
+						<slot name="dropdownItem" {item} />
 					{/if}
 				</div>
 			</DropdownContent>
@@ -1334,7 +1341,7 @@
 		border-color: var(--border-color-active);
 	}
 
-	:global(.gs_cm_item.active)	 {
+	:global(.gs_cm_item.active) {
 		background-color: var(--bg-whitesmoke) !important;
 	}
 
@@ -1399,17 +1406,17 @@
 		min-width: 24px;
 	}
 
-	div[slot="dropdownItem"] {
+	div[slot='dropdownItem'] {
 		width: 100%;
 	}
 
 	/* ==========================================================================
    DESKTOP ONLY
    ========================================================================== */
-@media (min-width: 992px) {
-	.gs_cmw {
-		min-width: 150px;
-		max-width: 100%;
+	@media (min-width: 992px) {
+		.gs_cmw {
+			min-width: 150px;
+			max-width: 100%;
+		}
 	}
-}
 </style>

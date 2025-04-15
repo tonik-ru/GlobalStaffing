@@ -38,7 +38,7 @@
 
 	$: {
 		if (numSlides > 1 && wrapperEl) {
-			const targetPercent = (activeSlide * (100 / numSlides));
+			const targetPercent = activeSlide * (100 / numSlides);
 			currentOffsetPercent.set(targetPercent);
 		}
 		// Update store when activeSlide changes
@@ -47,7 +47,7 @@
 
 	onMount(() => {
 		if (numSlides > 1) {
-			const initialPercent = (activeSlide * (100 / numSlides));
+			const initialPercent = activeSlide * (100 / numSlides);
 			currentOffsetPercent.set(initialPercent, { duration: 0 });
 		}
 	});
@@ -59,16 +59,17 @@
 	function animateToSlide(slideIndex: number, duration = transitionDuration) {
 		if (slideIndex < 0 || slideIndex >= numSlides) return;
 		isAnimating = true;
-		
+
 		activeSlide = slideIndex;
 		dispatch('change', { activeSlide });
-		
-		const targetPercent = (slideIndex * (100 / numSlides));
-		currentOffsetPercent.set(targetPercent, { duration })
+
+		const targetPercent = slideIndex * (100 / numSlides);
+		currentOffsetPercent
+			.set(targetPercent, { duration })
 			.then(() => {
 				isAnimating = false;
 			})
-			.catch(err => {
+			.catch((err) => {
 				isAnimating = false;
 				console.error('Animation error:', err);
 			});
@@ -76,7 +77,7 @@
 
 	function handleTouchStart(e: TouchEvent) {
 		if (numSlides <= 1) return;
-		
+
 		swipeStartX = e.touches[0].clientX;
 		swipeStartY = e.touches[0].clientY;
 		swipeCurrentX = swipeStartX;
@@ -84,7 +85,7 @@
 		isDragging = true;
 		touchStartTime = Date.now();
 		gestureDirection = 'undetermined';
-		
+
 		if (wrapperEl) {
 			wrapperEl.style.willChange = 'transform';
 		}
@@ -92,24 +93,24 @@
 
 	function handleTouchMove(e: TouchEvent) {
 		if (!isDragging) return;
-		
+
 		const touch = e.touches[0];
 		swipeCurrentX = touch.clientX;
 		swipeCurrentY = touch.clientY;
-		
+
 		const deltaX = swipeCurrentX - swipeStartX;
 		const deltaY = swipeCurrentY - swipeStartY;
 		const absDeltaX = Math.abs(deltaX);
 		const absDeltaY = Math.abs(deltaY);
-		
+
 		if (gestureDirection === 'undetermined') {
 			if (absDeltaX > directionLockThreshold || absDeltaY > directionLockThreshold) {
 				gestureDirection = absDeltaX > absDeltaY ? 'horizontal' : 'vertical';
 				if (gestureDirection === 'vertical') {
 					isDragging = false;
-                    if (wrapperEl) {
-                        wrapperEl.style.willChange = 'auto';
-                    }
+					if (wrapperEl) {
+						wrapperEl.style.willChange = 'auto';
+					}
 					return;
 				}
 			} else {
@@ -118,20 +119,20 @@
 		} else if (gestureDirection === 'vertical') {
 			return;
 		}
-		
+
 		e.preventDefault();
 		isSwiping = true;
 
 		const screenWidth = window.innerWidth;
 		const initialPosition = activeSlide * (100 / numSlides);
-		
+
 		const movePercent = (deltaX / screenWidth) * 100;
 		const scaledMovePercent = movePercent * (1 / numSlides);
 		const newPercent = initialPosition - scaledMovePercent;
-		
-		const maxOffsetPercent = 100 - (100 / numSlides);
+
+		const maxOffsetPercent = 100 - 100 / numSlides;
 		let targetPercent = newPercent;
-		
+
 		if (targetPercent < 0) {
 			const overflow = -targetPercent;
 			targetPercent = -Math.pow(overflow, 0.7);
@@ -139,7 +140,7 @@
 			const overflow = targetPercent - maxOffsetPercent;
 			targetPercent = maxOffsetPercent + Math.pow(overflow, 0.7);
 		}
-		
+
 		currentOffsetPercent.set(targetPercent, { duration: 0 });
 	}
 
@@ -156,21 +157,21 @@
 		if (!isDragging) {
 			return;
 		}
-		
+
 		const wasHorizontalSwipe = gestureDirection === 'horizontal';
 		const wasSwiping = isSwiping;
 		resetSwipeState();
-		
+
 		if (!wasHorizontalSwipe || !wasSwiping) {
 			return;
 		}
-		
+
 		const touchEndTime = Date.now();
 		const touchDuration = touchEndTime - touchStartTime;
 		const deltaX = swipeCurrentX - swipeStartX;
 		const absDeltaX = Math.abs(deltaX);
 		const velocity = absDeltaX / touchDuration;
-		
+
 		let targetSlide = activeSlide;
 		const threshold = window.innerWidth * 0.3;
 
@@ -181,14 +182,14 @@
 				targetSlide = activeSlide - 1;
 			}
 		}
-		
-		let dynamicDuration = transitionDuration - (velocity * 150);
+
+		let dynamicDuration = transitionDuration - velocity * 150;
 		dynamicDuration = Math.max(150, Math.min(dynamicDuration, transitionDuration));
 
 		if (isAnimating) {
 			isAnimating = false;
 		}
-		
+
 		setTimeout(() => {
 			animateToSlide(targetSlide, dynamicDuration);
 		}, 10);
@@ -197,15 +198,15 @@
 	function handleTouchCancel() {
 		if (!isDragging) return;
 		resetSwipeState();
-		
+
 		const currentPosition = $currentOffsetPercent;
 		const targetPosition = activeSlide * (100 / numSlides);
-		
+
 		if (Math.abs(currentPosition - targetPosition) > 0.5) {
 			if (isAnimating) {
 				isAnimating = false;
 			}
-			
+
 			setTimeout(() => {
 				animateToSlide(activeSlide);
 			}, 10);
@@ -214,26 +215,20 @@
 
 	$: wrapperStyle = `transform: translateX(-${$currentOffsetPercent}%); width: ${numSlides * 100}%;`;
 	$: wrapperClass = `slide-wrapper ${$$props.class || ''}`;
-
 </script>
 
 <div
-    id="bbPSCont"
+	id="bbPSCont"
 	class="slide-container"
 	class:swiping={isSwiping}
 	data-slides={numSlides}
-	data-active-slide={activeSlide+1}
+	data-active-slide={activeSlide + 1}
 	on:touchstart={handleTouchStart}
 	on:touchmove={handleTouchMove}
 	on:touchend={handleTouchEnd}
 	on:touchcancel={handleTouchCancel}
-
 >
-	<div 
-		bind:this={wrapperEl}
-		class={wrapperClass}
-		style="{wrapperStyle}"
-	>
+	<div bind:this={wrapperEl} class={wrapperClass} style={wrapperStyle}>
 		<slot {activeSlide}></slot>
 	</div>
 </div>
@@ -243,7 +238,7 @@
 		overflow: hidden;
 		width: 100%;
 		height: 100%;
-        position: relative;
+		position: relative;
 	}
 
 	.slide-wrapper {
