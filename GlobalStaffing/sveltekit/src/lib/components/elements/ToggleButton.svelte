@@ -11,6 +11,7 @@
 	import { fly } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import clone from 'just-clone';
+	import { number } from '$services/utilities/format';
 
 	export let forceInitialRun = false,
 		forceInitialRunIfDisabled = false,
@@ -762,8 +763,6 @@
 		console.log(active);
 		return active;
 	};
-	let clientWidth = 0;
-	let clientHeight = 0;
 </script>
 
 {#if items.length > 0}
@@ -778,19 +777,15 @@
 		aria-valuetext={String(selectedValue)}
 		class:disabled
 		aria-disabled={disabled || undefined}
-		style="min-height: {clientHeight}px;"
-		bind:clientWidth
 	>
 		{#if label}
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w position-absolute scrollbar-thin overflow-y-v overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w100' : ''} {nav ? 'br-100' : ''} {ticket
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w100' : ''} {nav ? 'br-100' : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
 			{...$$restProps}
-			bind:clientHeight
-			style="min-width: 0; max-width: {clientWidth}px; top:0;"
 		>
 			{#each items.filter((i) => i) as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}

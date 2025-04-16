@@ -8,8 +8,8 @@
 
 	type T = $$Generic;
 	interface $$Slots {
-		'ddItem': { item?: T | null, i?: number },
-		'dropdownItem': { item?: T | null, i?: number }
+		ddItem: { item?: T | null; i?: number };
+		dropdownItem: { item?: T | null; i?: number };
 	}
 
 	export let items: Array<T>,
@@ -168,27 +168,27 @@
 				role="button"
 				tabindex="0"
 			>
-				<div class="d-flex jc-s gap-1 w100 overflow-hidden">
-					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100 flex-1 flex-grow-1 text-truncate w100">
+				<div class="d-flex jc-s gap-1 w100">
+					<div class="d-flex flex-{addonFlexDirection} jc-s ai-c gap-1 w100 flex-1 flex-grow-1 text-truncate w100">
 						{#if slots?.dropdownItem}
-							<slot name="dropdownItem" item={item} {i} />
+							<slot name="dropdownItem" {item} {i} />
 						{:else}
 							<!-- <div class="d-flex flex-row gap-1 ai-c"> -->
-								{#if flags}
-									<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
-								{/if}
-								{#if coins}
-									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-								{/if}
-								{#if itemSvgIconKey}
-									<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={item[itemSvgIconKey]} /></span>
-								{/if}
-								{#if itemSvgCoinCodeKey}
-									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemSvgCoinCodeKey]} /></span>
-								{/if}
-								{#if icon && item[itemIconKey]}
-									<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
-								{/if}
+							{#if flags}
+								<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+							{/if}
+							{#if coins}
+								<span class="wfc nowrap d-flex ai-c me-1"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+							{/if}
+							{#if itemSvgIconKey}
+								<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={item[itemSvgIconKey]} /></span>
+							{/if}
+							{#if itemSvgCoinCodeKey}
+								<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemSvgCoinCodeKey]} /></span>
+							{/if}
+							{#if icon && item[itemIconKey]}
+								<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
+							{/if}
 							<!-- </div> -->
 							<!-- GENERAL ITEM DISPLAY -->
 							<span class="wfc text-break" class:nowrap={$device.desktop}>
@@ -223,22 +223,32 @@
 					</div>
 
 					{#if (itemFunction1Icon || itemFunction2Icon) && $device.desktop}
-						<div class="d-flex ms-auto BBdd_itemF_wrap gap-1 flex-grow-0 flex-shrink-0 " style="min-width: 0;">
+						<div class="d-flex ms-auto BBdd_itemF_wrap gap-1 flex-grow-0 flex-shrink-0" style="min-width: 0;">
 							{#if itemFunction1Icon}
-								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)} on:keyup={(e) => {
-									if (e.key === 'Enter' || e.key === ' ') {
-										handleACOption(e, item, 1);
-									}
-								}} role="button" tabindex="0">
+								<span
+									on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)}
+									on:keyup={(e) => {
+										if (e.key === 'Enter' || e.key === ' ') {
+											handleACOption(e, item, 1);
+										}
+									}}
+									role="button"
+									tabindex="0"
+								>
 									<SvgIcon icon={itemFunction1Icon} size={itemFunction1IconSize} className={itemFunction1ClassName} />
 								</span>
 							{/if}
 							{#if itemFunction2Icon}
-								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 2)} on:keyup={(e) => {
-									if (e.key === 'Enter' || e.key === ' ') {
-										handleACOption(e, item, 2);
-									}
-								}} role="button" tabindex="0">
+								<span
+									on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 2)}
+									on:keyup={(e) => {
+										if (e.key === 'Enter' || e.key === ' ') {
+											handleACOption(e, item, 2);
+										}
+									}}
+									role="button"
+									tabindex="0"
+								>
 									<SvgIcon icon={itemFunction2Icon} size={itemFunction2IconSize} className={itemFunction2ClassName} />
 								</span>
 							{/if}
@@ -254,7 +264,7 @@
 	/* bordered style // accounts example */
 
 	:global(.gs_cmw_i .scroll-content) {
-		width:100%;
+		width: 100%;
 		min-width: 100%;
 	}
 	:global(.bbDropDown.bordered .gs_cmw) {

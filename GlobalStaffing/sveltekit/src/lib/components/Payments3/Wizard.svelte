@@ -114,7 +114,7 @@
 
 {#if isMounted}
 	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s'}">
-		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100">
+		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100" style="max-width:100%">
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-4 w100 ai-s">

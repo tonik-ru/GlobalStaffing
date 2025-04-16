@@ -645,7 +645,9 @@ export class Payments {
 		if (response.ok) {
 			res = await response.json();
 			state.estimate = res;
-			state.estimate._loading = false;
+			if (state.estimate._loading) {
+				state.estimate._loading = false;
+			}
 
 			state.ui.settings.allowCreateTransaction = true;
 			state.transaction.largeAmountDirective = eLargeAmountDirective.None;
@@ -674,7 +676,7 @@ export class Payments {
 			// }
 		} else {
 			state.ui.settings.allowCreateTransaction = false;
-			if (response.status !== 499) {
+			if (response.status !== 499 && state.estimate._loading) {
 				state.estimate._loading = false;
 			}
 			if (!config.state) {
@@ -1203,8 +1205,8 @@ export class Payments {
 	};
 	recipientDestinationsValidate = async (config: { profile: NewProfileMethod; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
-		// const $payments = get(PaymentsInterface);
-		if (profile.type === eDestinationTypes.Wallet) {
+		if (profile.type === eDestinationTypes.Wallet || profile.type === eDestinationTypes.Withdraw) {
+			// not really withdrawal but CLASSIFICATION of withdrawal
 			if (profile._dynamicWallet) {
 				if (profile.toAddress === '' && profile.toCoinCode && profile.preferredNetwork && profile.name) {
 					return true;

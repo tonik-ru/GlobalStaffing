@@ -66,15 +66,15 @@
 </script>
 
 {#if isMounted}
-	<ToggleButton
+	<Dropdown
 		label="Coin *"
 		coins
 		disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 		required
+		search
 		preselectItem={false}
 		items={$publicTokensConsolidated}
-		forceInitialRun
-		forceInitialRunIfDisabled
+		allowInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={$NewProfile.toCoinCode}
 		on:select={() => {
@@ -93,7 +93,7 @@
 				disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				label="Preferred Network *"
 				items={$PaymentsInterface.uiData.availableNetworks}
-				itemsConstructor="text:title,value:network,sub:network"
+				itemsConstructor="text:title,value:network"
 				preselectItem
 				maxShowItems={1}
 				itemSelectedKey="isDefault"
