@@ -2268,7 +2268,7 @@ Public Class EthBase
         End Try
     End Function
 
-    Friend Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+    Friend Overridable Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
         Dim b As BlockWithTransactionHashes
         If Not String.IsNullOrEmpty(blockHash) Then
             b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
@@ -2286,7 +2286,7 @@ Public Class EthBase
     End Function
 
     'without indexer
-    Public Async Function GetBlockTransactionsFromNodeAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+    Public Overridable Async Function GetBlockTransactionsFromNodeAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If startBlock <> endBlock Then Throw New ArgumentException($"StartBlock != EndBlock")
 
         Dim res = New List(Of TransferEvent)()
