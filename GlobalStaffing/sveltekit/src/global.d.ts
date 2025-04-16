@@ -108,7 +108,7 @@ declare global {
 				amountFiat: string;
 				type: string;
 				detail: string;
-				action:eApprovalType;
+				action: eApprovalType;
 			}[];
 			notifications: {
 				id: string;
@@ -140,7 +140,7 @@ declare global {
 			loginStatus: eLoginStatus;
 			captchaNeeded: boolean;
 			advancedSettings: boolean;
-			testingLevel: eTestingLevel
+			testingLevel: eTestingLevel;
 		}
 		interface getSessionSettingsPayload {
 			approvals: boolean;
@@ -266,7 +266,7 @@ declare global {
 		}
 
 		interface mpcRecoveryInfo {
-			available:boolean;
+			available: boolean;
 			admin1ID: number;
 			admin1Name: string;
 			admin2ID: number;
@@ -428,7 +428,7 @@ declare global {
 			feeStatus: eTransactionStatus;
 			gasStatus: eTransactionStatus;
 
-			Account: iAccountView1 & { coldStorageID?: string, _coldKeyAvailable?: boolean };
+			Account: iAccountView1 & { coldStorageID?: string; _coldKeyAvailable?: boolean };
 			approvals: iDataItem[];
 
 			processState: number;
@@ -569,12 +569,10 @@ declare global {
 	}
 
 	namespace Settings {
-
 		interface getSettingsDataResult {
 			customer: iCustomerView3;
 			user: iUserView1;
 		}
-
 
 		namespace User {
 			interface userLookup {
@@ -586,11 +584,10 @@ declare global {
 		}
 
 		namespace Security {
-
 			interface getApprovalRulesResult {
-				accounts:iAccountView1[],
-				profiles:iProfileView1[],
-				rules:Settings.Security.approvalRule[],
+				accounts: iAccountView1[];
+				profiles: iProfileView1[];
+				rules: Settings.Security.approvalRule[];
 				users: Settings.User.userLookup[];
 			}
 			interface approvalRule {
@@ -645,9 +642,7 @@ declare global {
 				status: eStatus;
 				RuleType: eApprovalRuleType;
 			}
-			
 		}
-
 	}
 
 	namespace Backoffice {}
@@ -759,12 +754,10 @@ declare global {
 		interface Notifications {
 			kycNeeded: boolean;
 			kycRejectReasons: string;
-			showNotifications: boolean
+			showNotifications: boolean;
 			approvals: any[];
 			mpcSignatures: any[];
-		
 		}
-	
 	}
 
 	namespace Helpdesk {}
@@ -832,8 +825,6 @@ declare global {
 			modalComponent?: any;
 			modalVersion?: string;
 		}
-
-		
 	}
 
 	namespace Fetch {
@@ -861,26 +852,25 @@ declare global {
 
 	namespace ServerAPI {
 		namespace MPC {
-
 			interface CreateWalletResponseDto {
-				SessionUuid:string;
+				SessionUuid: string;
 				ShareCount: number;
 				Threshold: number;
 			}
 
 			interface MsgToSignDto {
-				Uuid:string;
-				Message:string;
+				Uuid: string;
+				Message: string;
 			}
 
 			interface TransactionSigningDetailsResponseDto {
-				SessionUuid:string;
-				SessionUuid:string;
-				IsTxDetailsReady:boolean;
-				MessageToSign:string | null;
+				SessionUuid: string;
+				SessionUuid: string;
+				IsTxDetailsReady: boolean;
+				MessageToSign: string | null;
 				MessagesToSign: MsgToSignDto[] | null;
-				TxDetails:string;
-				TransactionId:number;
+				TxDetails: string;
+				TransactionId: number;
 			}
 
 			interface mpcRecoveryDetails {
@@ -900,9 +890,6 @@ declare global {
 			interface KeyValidationGetMessageRequestDto {
 				Address: string;
 			}
-
-		
-			
 		}
 
 		namespace Transactions {
@@ -910,7 +897,7 @@ declare global {
 				action: eApprovalType;
 				amountFiat: number;
 				amountCoin: number;
-				coinCode:string;
+				coinCode: string;
 				confirmDate: string;
 				createDate: string;
 				customer: string;
@@ -944,7 +931,7 @@ declare global {
 	namespace Storage {
 		interface LocalStorage {
 			key: string;
-			value: any
+			value: any;
 		}
 	}
 
@@ -1472,8 +1459,8 @@ declare global {
 		isDepositAllowed: boolean;
 		isCreditAccount: boolean;
 		isBB: boolean;
-		coldStorageID:string;
-		recoveryAvailable:boolean;
+		coldStorageID: string;
+		recoveryAvailable: boolean;
 		status: eStatus;
 
 		coldStorageApproveBy: number; // passes uid
@@ -2043,6 +2030,7 @@ declare global {
 	}
 
 	interface iDashboardTransactions {
+		transactions: Transactions.TransactionViewDash[];
 		recent: Transactions.TransactionViewDash[];
 		pending: Transactions.TransactionViewDash[];
 		firstItem: Transactions.TransactionViewDash;
@@ -2173,7 +2161,7 @@ declare global {
 			coinCode: string;
 			network: string;
 		};
-		estimateID:string;
+		estimateID: string;
 		direction: number;
 		gurantee: boolean;
 		fromAmount: number | undefined | null;
@@ -2325,13 +2313,13 @@ declare global {
 		component?: string | SvelteComponent;
 		visible?: boolean;
 		pin?: boolean;
-		width?: number|string;
-		minWidth?: number|string;
-		maxWidth?: number|string;
+		width?: number | string;
+		minWidth?: number | string;
+		maxWidth?: number | string;
 		_autoWidth?: number;
 		_sort?: number;
 		_format?: string;
-		dataType?: "datetime" | "date" | "currency" | "boolean" | "icon" | "text";
+		dataType?: 'datetime' | 'date' | 'currency' | 'boolean' | 'icon' | 'text';
 	}
 
 	interface iInvoiceItem {

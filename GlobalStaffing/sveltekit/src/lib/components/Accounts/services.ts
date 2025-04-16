@@ -6,7 +6,7 @@ import clone from 'just-clone';
 import { permissions } from '$lib/services/utilities/permissions';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript, sleep } from '$lib/services/utilities/general';
-import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
+import { getAccounts, ForwardToGroupName, AccountsInterface as AccountsInterfaceDashboard } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -18,6 +18,7 @@ import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { headerInterface, headerInterfaceWizardClose } from '$lib/components/Header/services';
 import { ApprovalRequestNote } from '$lib/components/Settings/Security/services';
+import { TransactionDetailsInterface } from '../Transactions/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -54,7 +55,7 @@ export function paddedBigintToHex(value: bigint): string {
 	return hex.padStart(64, '0');
 }
 
-export const MPCTransactionSign = async (TransactionId: number, keyID: string, recoveryKey?: string, keyPair?: { name: string, key: string }) => {
+export const MPCTransactionSign = async (TransactionId: number, keyID: string, recoveryKey?: string, keyPair?: { name: string; key: string }) => {
 	try {
 		const _MPCSystemInterface = get(MPCSystemInterface);
 		_MPCSystemInterface.signature.signingInProgress = true;
@@ -67,7 +68,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 		_MPCOperationalStepsInterface.prepareStepsActive = 1;
 		_MPCOperationalStepsInterface.prepareStepsTotal = 2;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Preparing Transaction';
 		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -83,7 +84,10 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 			const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
 			console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
 			if (res.IsTxDetailsReady) {
-				const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid: res.SessionUuid });
+				const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', {
+					TransactionId: TransactionId,
+					SessionUuid: res.SessionUuid
+				});
 				if (startTransactionSigning.ok) {
 					const module = await import('$lib/services/mpcWallet/services');
 					const mpcWallet = new module.MpcWallet();
@@ -91,7 +95,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 						shareCount: 3,
 						threshold: 1,
 						uuid: res.SessionUuid
-					}
+					};
 
 					const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
 					_MPCSystemInterface.signature.signingInProgress = false;
@@ -99,7 +103,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 
 					let r = false;
 					if (Array.isArray(mpc) && mpc.length && !(mpc[0] instanceof Response)) {
-						let extSignatures:string[] = [];
+						let extSignatures: string[] = [];
 						for (let i = 0; i < mpc.length; i++) {
 							const sig = mpc[i] ?? undefined;
 							if (sig) {
@@ -108,7 +112,11 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 							}
 						}
 						if (extSignatures.length) {
-							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', { TransactionId: TransactionId, SessionUuid: res.SessionUuid, ExtSignatures: extSignatures });
+							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {
+								TransactionId: TransactionId,
+								SessionUuid: res.SessionUuid,
+								ExtSignatures: extSignatures
+							});
 							if (finish.ok) {
 								r = true;
 								_MPCSystemInterface.signature.signingSuccess = true;
@@ -124,6 +132,25 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				}
 			} else {
 				await sleep(2000);
+				// check if transaction is still OK, no severe errors
+				const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
+				let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
+				let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === TransactionId);
+
+				if (tx1) {
+					txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+				} else {
+					const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+					let tx2 = _TransactionDetailsInterface.transaction.id === TransactionId ? _TransactionDetailsInterface.transaction : undefined;
+					if (tx2) {
+						txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+					}
+				}
+				if (txDetails?.id === TransactionId) {
+					if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
+						throw new Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
+					}
+				}
 				return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
 			}
 		} else {
@@ -131,17 +158,16 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 			throw new Error('Failed fetching transaction details');
-
 		}
 	} catch (error) {
 		throw error;
 	}
-}
+};
 
 class AccountsMethods {
 	permissions = get(permissions);
 	ui = {
-		createType:  this.permissions?.settingsData?.customer?.allowHotWallet ? eWalletType.DEFAULT_WALLET : eWalletType.COLD_WALLET, // used on UI to determine what account type is being created
+		createType: this.permissions?.settingsData?.customer?.allowHotWallet ? eWalletType.DEFAULT_WALLET : eWalletType.COLD_WALLET, // used on UI to determine what account type is being created
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
@@ -177,7 +203,7 @@ class AccountsMethods {
 		clearGas: 2, // 2 is NO
 		forwardToGroupID: 0,
 		forceOriginalBlockchain: false,
-		coldStorageID: "",
+		coldStorageID: '',
 		mpcRecovery: {} as AddressBook.mpcRecoveryInfo
 	} as AddressBook.AccountMethods_CreateAccount;
 
@@ -316,7 +342,7 @@ class createAccountParams {
 	mpc = {
 		term_skip_recovery_feature: false,
 		mpc_signed: false
-	}
+	};
 }
 export class Accounts {
 	init = async () => {
@@ -397,14 +423,15 @@ export class Accounts {
 		}
 
 		// COLD WALLET
-		let generateColdWallet: {
-			r: ServerAPI.MPC.CreateWalletResponseDto | undefined;
-			mpc: Storage.LocalStorage[];
-		} | undefined | Response = undefined;
+		let generateColdWallet:
+			| {
+					r: ServerAPI.MPC.CreateWalletResponseDto | undefined;
+					mpc: Storage.LocalStorage[];
+			  }
+			| undefined
+			| Response = undefined;
 		if (_AccountsInterface.ui.createType === eWalletType.COLD_WALLET) {
 			try {
-
-
 				if (!params.mpc.term_skip_recovery_feature) {
 					const _AccountInterfaceMPCRecoveryWarning = get(AccountInterfaceMPCRecoveryWarning);
 					if (!_AccountsInterface.account.mpcRecovery.available) {
@@ -414,7 +441,7 @@ export class Accounts {
 					}
 				}
 
-				generateColdWallet = await this.createColdWallet("ETH", passObj);
+				generateColdWallet = await this.createColdWallet('ETH', passObj);
 				if (generateColdWallet instanceof Response) {
 					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
 					await this.resetWizard();
@@ -424,7 +451,7 @@ export class Accounts {
 					return generateColdWallet;
 				}
 				if (generateColdWallet !== undefined) {
-					const sess = generateColdWallet.r
+					const sess = generateColdWallet.r;
 					if (generateColdWallet && sess) {
 						passObj.coldStorageID = sess.SessionUuid;
 						// passObj.mpcSessionID = generateColdWallet.SessionUuid;
@@ -434,12 +461,10 @@ export class Accounts {
 
 				const _MPCWalletCreateInterface = new MPCGenerate();
 				await storeUpdate(MPCWalletCreateInterface, _MPCWalletCreateInterface);
-
 			} catch (error) {
 				await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
 				throw new Error('Error generating cold wallet');
 			}
-
 		}
 
 		await bbaLoaderComponent({ open: true, identifier: 'createAccount' });
@@ -448,7 +473,6 @@ export class Accounts {
 			const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
 			if (response.ok) {
 				const appResponse: iSaveAppResult = await response.json();
-
 
 				// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
 				if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
@@ -497,7 +521,6 @@ export class Accounts {
 							// _AccountsInterface.objects.modal.open = true;
 							// _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 						}
-
 					}
 				} else {
 					// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
@@ -510,18 +533,16 @@ export class Accounts {
 				if (_AccountsInterface.ui.createType !== eWalletType.COLD_WALLET) {
 					await recurringModals.hellobar_success({ open: true, type: 'success', title: `Wallet "${_AccountsInterface.ui.wizardTitle}" Created Successfully` });
 				} else {
-
 				}
 
 				updateStore.store = AccountsInterface;
 				updateStore.value = _AccountsInterface;
 				await updateStore.update();
 
-				if (appResponse.app?.approveID && String(appResponse.app.approveDate ?? "").startsWith('000')) {
+				if (appResponse.app?.approveID && String(appResponse.app.approveDate ?? '').startsWith('000')) {
 					const _ApprovalRequestNote = new ApprovalRequestNote();
 					await _ApprovalRequestNote.initRequest(appResponse.app.approveID);
 				}
-
 
 				if (advancedMode) {
 					await this.initManagePage(true);
@@ -536,7 +557,6 @@ export class Accounts {
 
 				await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
 			}
-
 		} catch (error) {
 			await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
 			throw new Error(`Error creating account: ${error}`);
@@ -649,14 +669,14 @@ export class Accounts {
 		return _AccountsMethods;
 	};
 
-	createColdWallet = async (network: "ETH", account: AddressBook.AccountMethods_CreateAccount) => {
+	createColdWallet = async (network: 'ETH', account: AddressBook.AccountMethods_CreateAccount) => {
 		const _accountInformation = get(accountInformation);
 		const recoverable = account.mpcRecovery.available ? true : false;
-		debugger
+		debugger;
 		const mpcStartWalletCreation = await fetch.POSTJSON('mpcStartWalletCreation', { Network: network, EnableRecovery: recoverable });
 		await storeUpdate(MPCWalletCreateInterface, { generating: true });
 		let r: ServerAPI.MPC.CreateWalletResponseDto | undefined;
-		let mpc: Storage.LocalStorage[] | Response = []
+		let mpc: Storage.LocalStorage[] | Response = [];
 		if (mpcStartWalletCreation.ok) {
 			const res: ServerAPI.MPC.CreateWalletResponseDto = await mpcStartWalletCreation.json();
 			r = res;
@@ -681,16 +701,16 @@ export class Accounts {
 		}
 		let pass: MPCGenerate = {
 			generating: false,
-			SessionUuid: r?.SessionUuid ?? ""
+			SessionUuid: r?.SessionUuid ?? ''
 		};
 		await storeUpdate(MPCWalletCreateInterface, pass);
 		return { r, mpc: mpc as Storage.LocalStorage[] };
-	}
+	};
 
 	downloadMPCKey = async (keyName: string, keyString: string) => {
 		const _accountInformation = get(accountInformation);
 		const file = generateAndDownloadTXT(`${keyName}`, keyString, true);
-	}
+	};
 
 	handleAPIInput = async () => {
 		if (handleAPIInput_tmr) clearTimeout(handleAPIInput_tmr);
@@ -908,18 +928,22 @@ export class Accounts {
 		let cards: (AddressBook.account & { _type: string })[] = [];
 		let banks: (AddressBook.app & { _type: string })[] = [];
 
-		wallets = accounts?.filter((e: iAccountView3) => {
-			return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
-		}).map(item => ({ ...item, _type: 'wallet' })) ?? [{app:[] as AddressBook.app[], _type: 'wallet'}];
+		wallets = accounts
+			?.filter((e: iAccountView3) => {
+				return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
+			})
+			.map((item) => ({ ...item, _type: 'wallet' })) ?? [{ app: [] as AddressBook.app[], _type: 'wallet' }];
 		for (let index = 0; index < wallets.length; index++) {
 			wallets[index].showSubAccounts = true;
 		}
 
-		let responseApps: (AddressBook.app & { _type: string })[] = await getApps(forcePull) as (AddressBook.app & { _type: string })[];
+		let responseApps: (AddressBook.app & { _type: string })[] = (await getApps(forcePull)) as (AddressBook.app & { _type: string })[];
 		if (responseApps.length) {
-			apps = accounts.filter((e: iAccountView3) => {
-				return e.type === eAccountType.Exchange;
-			}).map(item => ({ ...item, _type: 'exchange' }));
+			apps = accounts
+				.filter((e: iAccountView3) => {
+					return e.type === eAccountType.Exchange;
+				})
+				.map((item) => ({ ...item, _type: 'exchange' }));
 			for (let index = 0; index < apps.length; index++) {
 				apps[index].app = responseApps.filter((e) => {
 					return e.id == apps[index].appID;
@@ -927,9 +951,11 @@ export class Accounts {
 			}
 
 			// Filtering Cards
-			cards = accounts.filter((e: iAccountView3) => {
-				return e.type === eAccountType.DebitCard;
-			}).map(item => ({ ...item, _type: 'card' }));
+			cards = accounts
+				.filter((e: iAccountView3) => {
+					return e.type === eAccountType.DebitCard;
+				})
+				.map((item) => ({ ...item, _type: 'card' }));
 
 			for (let index = 0; index < cards.length; index++) {
 				cards[index].app = responseApps.filter((e: AddressBook.app) => {
@@ -941,17 +967,17 @@ export class Accounts {
 			banks = responseApps.filter((i) => i.withdrawAvailable);
 		}
 
-		wallets.forEach(i => i._type = "wallet");
-		apps.forEach(i => i._type = "app");
-		cards.forEach(i => i._type = "card");
-		banks.forEach(i => i._type = "bank");
+		wallets.forEach((i) => (i._type = 'wallet'));
+		apps.forEach((i) => (i._type = 'app'));
+		cards.forEach((i) => (i._type = 'card'));
+		banks.forEach((i) => (i._type = 'bank'));
 
 		const accs = [...wallets, ...apps, ...cards, ...banks];
 
 		multiUpdateStore.store = AccountsManagePageInterface;
 		multiUpdateStore.set = [
 			{ object: 'accounts', value: accs },
-			{ object: 'states', key: 'isLoad', value: true },
+			{ object: 'states', key: 'isLoad', value: true }
 		];
 		await multiUpdateStore.update();
 	};
@@ -1199,9 +1225,9 @@ export const saveApp = async (e: AddressBook.app) => {
 };
 export const updateAppFromAccount = async (account: iAccountView3, update: Partial<AddressBook.app>) => {
 	const appID = account.appID;
-	const app = await getApp(appID) ?? undefined;
+	const app = (await getApp(appID)) ?? undefined;
 	if (app) {
-		const response = await fetch.POSTJSON('SaveApp', { data: {...app, ...update, status: eStatus.Updated} });
+		const response = await fetch.POSTJSON('SaveApp', { data: { ...app, ...update, status: eStatus.Updated } });
 		let res: AddressBook.app | undefined = undefined;
 		if (response.ok) {
 			res = (await response.json()) as AddressBook.app;

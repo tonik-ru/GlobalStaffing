@@ -33,21 +33,20 @@
 	>
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		<!-- {#key $helloBar.config.timeout}{/key} -->
-		{#key $helloBar.config.title}
-			<div class="d-flex w100 ai-c jc-c p-2 mfs85 fs100 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
-				{#if $helloBar.config.title}
-					<span class="bb_hb_title t-6 nowrap lh-sm">{$helloBar.config.title}</span>
-				{/if}
-				{#if $helloBar.config.message}
-					<span class="bb_hb_message t-4 lh-sm word-break text-start">
-						{#if $helloBar.config.title && $device.desktop}
-							–
-						{/if}
-						{$helloBar.config.message}
-					</span>
-				{/if}
-			</div>
-		{/key}
+
+		<div id="bbHBContent" class="d-flex w100 ai-c jc-c p-2 mfs85 fs100 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
+			{#if $helloBar.config.title}
+				<span class="bb_hb_title t-6 nowrap lh-sm">{$helloBar.config.title}</span>
+			{/if}
+			{#if $helloBar.config.message}
+				<span class="bb_hb_message t-4 lh-sm word-break text-start">
+					{#if $helloBar.config.title && $device.desktop}
+						–
+					{/if}
+					{$helloBar.config.message}
+				</span>
+			{/if}
+		</div>
 
 		<span class="p-a p-3 l-r c-p" on:click={() => keepOpen(false)}>
 			<SvgIcon icon="close" className="bg-success-text" size={18} />

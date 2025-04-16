@@ -28,7 +28,8 @@ export class HelloBar {
 	open = async (config: tHBConfig) => {
 		config.open = true;
 		if (!config.timeout) config.timeout = 6000;
-		storeUpdate(helloBar, { config });
+		await storeUpdate(helloBar, new HelloBar(), { replace: true }); // resets before new open
+		await storeUpdate(helloBar, { config }, { replace: true });
 		if (!this.preventResetRequested) {
 			await this.reset(config.timeout);
 		}
@@ -43,7 +44,7 @@ export class HelloBar {
 		clearTimeout(hbTimer);
 		hbTimer = setTimeout(async () => {
 			console.log(timeout);
-			storeUpdate(helloBar, new HelloBar());
+			await storeUpdate(helloBar, new HelloBar(), { replace: true });
 			this.preventResetRequested = false;
 		}, timeout);
 	};

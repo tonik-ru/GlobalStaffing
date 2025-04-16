@@ -21,7 +21,6 @@ const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
 const _HelloBar = new HelloBar();
 
-
 class Announcements {
 	key: Date = new Date();
 	pullTimer: NodeJS.Timeout | undefined = undefined;
@@ -108,7 +107,6 @@ export class Notifications {
 }
 
 export class Approvals {
-
 	PendingApprovals = new PendingApprovals();
 
 	getApprovals = async (purgeCache = false, type?: eApprovalType) => {
@@ -160,11 +158,11 @@ export class Approvals {
 					}
 
 					const _page = get(page);
-					if (_page.route?.id?.startsWith("/(dashboard)/approvals")) {
+					if (_page.route?.id?.startsWith('/(dashboard)/approvals')) {
 						await this.PendingApprovals.appendFreshApprovals(a);
 					}
 				}
-			} catch (error) { }
+			} catch (error) {}
 		}
 
 		return res;
@@ -238,6 +236,7 @@ export class Approvals {
 						await MPCSystemInterfaceReset();
 						await cancelMPCSignature(item.transactionID, false);
 						await this.getApprovals(true);
+						await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error' });
 						throw error;
 					}
 				} else if (!e && action === eApprovalType.MPCSign) {
@@ -262,7 +261,7 @@ export class Approvals {
 				}
 				if (action === eApprovalType.Wallet) {
 					title = 'New Wallet';
-					await getAccounts({ cache:true, forceNewCache:true});
+					await getAccounts({ cache: true, forceNewCache: true });
 				}
 
 				await _HelloBar.open({ open: true, title: `${title} ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
@@ -318,7 +317,14 @@ export class Navigation {
 			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield' },
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
-			{ title: 'Fees Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station', visibility: this.permissions.accounts && (this.permissions?.settingsData?.customer?.allowGasReplenish ?? false) },
+			{
+				title: 'Fees Account',
+				name: 'Gas',
+				route: '/settings/gas',
+				routeName: 'gas',
+				icon: 'outline/gas-station',
+				visibility: this.permissions.accounts && (this.permissions?.settingsData?.customer?.allowGasReplenish ?? false)
+			},
 			{
 				title: 'Billing Information',
 				route: '/settings/billing',

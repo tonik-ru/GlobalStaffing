@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
-	import { PaymentsInterface} from './services';
+	import { PaymentsInterface, initWizardType } from './services';
 
 	let isMounted = false;
 
@@ -15,6 +15,7 @@
 		// 	startingDestinationID = 0;
 		// }
 		// dispatch('load');
+		// initWizardType({ fresh: true });
 		isMounted = true;
 	});
 </script>

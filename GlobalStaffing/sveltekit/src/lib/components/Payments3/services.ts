@@ -1445,12 +1445,13 @@ export const SourceDestinationProcess = async (config: { state?: Payments } = {}
 	return state;
 };
 
-export const initWizardType = async () => {
+export const initWizardType = async (config: { fresh?: boolean } = {}) => {
+	let { fresh = true } = config;
 	console.log('init wizard type');
 	const payments = new Payments();
 	await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsInterface);
-	const freshPayments = new Payments();
+	const freshPayments = fresh ? new Payments() : $payments;
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
 	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;

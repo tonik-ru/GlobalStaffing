@@ -545,7 +545,7 @@
 				checked = true;
 				navBGSet(selectedValue);
 				if (forceInitialRun) {
-					dispatchSelect();
+					dispatchSelect('mount');
 				}
 				return;
 			}
@@ -625,7 +625,7 @@
 	// $: console.log(selectedValue);
 
 	// let lastSelectDispactValue: string | number | boolean | undefined = undefined;
-	const dispatchSelect = () => {
+	const dispatchSelect = (type: string = 'click') => {
 		// console.log(selectedValue,  lastSelectDispactValue);
 		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled)) return;
 		let sendSelect = true;
@@ -633,7 +633,7 @@
 			sendSelect = false;
 		}
 		if (sendSelect && !disabled) {
-			dispatch('select', selectedValue);
+			dispatch('select', { value: selectedValue, type });
 			ready = true;
 		}
 

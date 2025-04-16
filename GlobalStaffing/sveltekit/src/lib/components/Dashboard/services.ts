@@ -39,26 +39,25 @@ export class DashboardFilters {
 		isActive: false,
 		filterMod: '>',
 		filterAmount: undefined as number | undefined
-	};	
+	};
 	walletTypesFilter = {
 		security: {
 			items: [
-				{text: 'Cold & Hot Wallets', value: -1},
-					{text: 'Cold Wallets', value: 0},
-					{text: 'Hot Wallets', value: 1},
-				],
-				selectedValue: -1
-			},
-			type: {
-				items: [
-					{text: 'Active & View Only', value: -1},
-					{text: 'Active', value: 0},
-					{text: 'View Only', value: 1},
-				],
+				{ text: 'Cold & Hot Wallets', value: -1 },
+				{ text: 'Cold Wallets', value: 0 },
+				{ text: 'Hot Wallets', value: 1 }
+			],
+			selectedValue: -1
+		},
+		type: {
+			items: [
+				{ text: 'Active & View Only', value: -1 },
+				{ text: 'Active', value: 0 },
+				{ text: 'View Only', value: 1 }
+			],
 			selectedValue: -1
 		}
 	};
-	
 }
 
 export class AccountsMethods {
@@ -68,7 +67,7 @@ export class AccountsMethods {
 		searchString: '',
 		receiptChoiceModal: false,
 		filters: new DashboardFilters(),
-		sortBy : eAccountsSortBy.UserSort as eAccountsSortBy,
+		sortBy: eAccountsSortBy.UserSort as eAccountsSortBy,
 		sortByDirection: 'desc' as 'asc' | 'desc'
 	};
 
@@ -83,6 +82,7 @@ export class AccountsMethods {
 		detailsData: {} as iAccountView3,
 		transactions: {
 			processed: false,
+			transactions: [] as Transactions.TransactionViewDash[],
 			recent: [] as Transactions.TransactionViewDash[],
 			pending: [] as Transactions.TransactionViewDash[],
 			firstItem: {} as Transactions.TransactionViewDash,
@@ -210,7 +210,7 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		await updateStore.update();
 
 		if (!_permissions.settingsData.customer.allowGasReplenish) {
-		const _accountsGasMatrix = new AccountsGasMatrix();
+			const _accountsGasMatrix = new AccountsGasMatrix();
 			if (options.forceNewCache) {
 				_accountsGasMatrix.gasBalancesRequest(as);
 			}
@@ -219,7 +219,6 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 	} else {
 		return [];
 	}
-	
 };
 
 export const processAccounts = async (accounts: iAccountView3[]) => {
@@ -268,10 +267,10 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				}
 			}
 
-			a._coins = []
+			a._coins = [];
 			if (a.multiCoin || a.nftStore) {
 				let sumMultiCoins = 0;
-				let coinsWithDates:Array<{coinCode:string, lastTransactionDate:Date }> = [];
+				let coinsWithDates: Array<{ coinCode: string; lastTransactionDate: Date }> = [];
 				for (const sub of a.subAccounts) {
 					if (a.multiCoin && sub.coins[0].balanceFiat) {
 						sumMultiCoins += sub.coins[0].balanceFiat;
@@ -281,13 +280,12 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 						coinCode: sub.coins[0].coinCode,
 						lastTransactionDate: new Date(sub.lastTransactionDate)
 					});
-					
 				}
 				if (a.multiCoin) {
 					a.balanceFiat = sumMultiCoins;
 				}
 				coinsWithDates.sort((a, b) => b.lastTransactionDate.getTime() - a.lastTransactionDate.getTime());
-				a._coins = coinsWithDates.map(item => item.coinCode);
+				a._coins = coinsWithDates.map((item) => item.coinCode);
 			}
 
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
@@ -297,7 +295,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 						coinsArray.push(c['coinCode']);
 					}
 					if (!a.multiCoin && !a.nftStore) {
-						a._coins.push(c['coinCode'])
+						a._coins.push(c['coinCode']);
 					}
 				}
 			}
@@ -338,41 +336,47 @@ export class AccountsGasMatrix {
 			return res;
 		}
 		return { balances: [] };
-	}
+	};
 
 	gasBalancesRequest = async (accounts: iAccountView3[]) => {
-		const appIDs = accounts.filter(a => a.gasReplenishPossible).map(a => a.appID);
+		const appIDs = accounts.filter((a) => a.gasReplenishPossible).map((a) => a.appID);
 		let balancesMap: Record<number, iGasBalance> = {};
-		balancesMap = appIDs.reduce((acc, curr) => {
-			acc[curr] = {appID:curr, network: '', coinCode: '', coinBalance: 0, fiatBalance: 0, status: 'pending', success: false} as iGasBalance;
-			return acc;
-		}, {} as Record<number, iGasBalance>);
-		await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
+		balancesMap = appIDs.reduce(
+			(acc, curr) => {
+				acc[curr] = { appID: curr, network: '', coinCode: '', coinBalance: 0, fiatBalance: 0, status: 'pending', success: false } as iGasBalance;
+				return acc;
+			},
+			{} as Record<number, iGasBalance>
+		);
+		await storeUpdate(GasBalancesInterface, balancesMap, { replace: true });
 
 		let response;
 		if (appIDs.length <= 20) {
 			response = await this.getGasBalances(appIDs);
 			if (response && Array.isArray(response.balances)) {
-				balancesMap = response.balances.reduce((acc, curr) => {
-					acc[curr.appID] = curr;
-					return acc;
-				}, {} as Record<number, iGasBalance>);
+				balancesMap = response.balances.reduce(
+					(acc, curr) => {
+						acc[curr.appID] = curr;
+						return acc;
+					},
+					{} as Record<number, iGasBalance>
+				);
 			}
-			await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
+			await storeUpdate(GasBalancesInterface, balancesMap, { replace: true });
 		} else {
 			const runs = Math.ceil(appIDs.length / 20);
 			for (let i = 0; i < runs; i++) {
 				const runAppIDs = appIDs.slice(i * 20, (i + 1) * 20);
 				const runResponse = await this.getGasBalances(runAppIDs);
 				if (runResponse && Array.isArray(runResponse.balances)) {
-					runResponse.balances.forEach(balance => {
+					runResponse.balances.forEach((balance) => {
 						balancesMap[balance.appID] = balance;
 					});
 				}
-				await storeUpdate(GasBalancesInterface, balancesMap, {replace: true});
+				await storeUpdate(GasBalancesInterface, balancesMap, { replace: true });
 			}
 		}
-	}
+	};
 }
 export const GasBalancesInterface: Writable<Record<number, iGasBalance>> = writable({});
 
@@ -404,7 +408,7 @@ export class Accounts {
 			updateStore.value = _accounts;
 			await updateStore.update();
 
-			await getAccounts({cache:true, forceRerender: true, loader: true, forceNewCache: true});
+			await getAccounts({ cache: true, forceRerender: true, loader: true, forceNewCache: true });
 		} else {
 			if (!account.id) return;
 			const _accounts: iAccountView3[] = get(accounts);
@@ -420,7 +424,7 @@ export class Accounts {
 			updateStore.value = currentObject;
 			await updateStore.update();
 
-			await getAccounts({cache:true, forceRerender: true, loader: true, forceNewCache: true});
+			await getAccounts({ cache: true, forceRerender: true, loader: true, forceNewCache: true });
 		}
 	};
 
@@ -504,7 +508,7 @@ export class Accounts {
 
 	showAccount = (a: iAccountView3, AccountsInterface: AccountsMethods, index: number) => {
 		if (!a || !AccountsInterface) return false;
-		
+
 		let visible = true;
 
 		const balanceFilter = AccountsInterface.ui.filters.balanceFilter.isActive,
@@ -512,7 +516,7 @@ export class Accounts {
 			balanceFilterAmount = AccountsInterface.ui.filters.balanceFilter.filterAmount;
 		const walletTypeFilter = AccountsInterface.ui.filters.walletTypesFilter.type.selectedValue;
 		const securityFilter = AccountsInterface.ui.filters.walletTypesFilter.security.selectedValue;
-			
+
 		if (
 			(a.favorite || AccountsInterface.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(AccountsInterface.ui.dashSettings ||
@@ -523,7 +527,9 @@ export class Accounts {
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
 					// a.balanceFiat != 0 &&
 					(!AccountsInterface.ui.filters.filteringAssets ||
-						(a.coins && a.coins.length == 1 ? AccountsInterface.ui.filters.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => AccountsInterface.ui.filters.filterredAssets.includes(ac.coinCode))))))
+						(a.coins && a.coins.length == 1
+							? AccountsInterface.ui.filters.filterredAssets.includes(a.coins[0].coinCode)
+							: a.coins.some((ac: iAccountCoinView) => AccountsInterface.ui.filters.filterredAssets.includes(ac.coinCode))))))
 		) {
 			a._ui_hidden = false;
 			visible = true;
@@ -552,10 +558,10 @@ export class Accounts {
 
 		if (visible) {
 			// remove from hidden list	and make sure not to repeat index in the list
-			DashboardWalletsHiddenByIndex.update(prev => prev.filter(i => i !== index));
+			DashboardWalletsHiddenByIndex.update((prev) => prev.filter((i) => i !== index));
 		} else {
 			// add to hidden list and make sure not to repeat index in the list
-			DashboardWalletsHiddenByIndex.update(prev => prev.includes(index) ? prev : [...prev, index]);
+			DashboardWalletsHiddenByIndex.update((prev) => (prev.includes(index) ? prev : [...prev, index]));
 		}
 
 		return visible;
@@ -582,7 +588,6 @@ export class Accounts {
 			if (!account.multiCoin) {
 				const delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
 				if (delRes.ok) {
-
 					let coldWalletID = account.coldStorageID;
 					if (coldWalletID) {
 						await MPCKeysDelete(coldWalletID);
@@ -661,7 +666,7 @@ export class Accounts {
 		storage.remove('dashFilters');
 		await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
 		await storeUpdate(DashboardWalletsHiddenByIndex, []);
-	}
+	};
 
 	getStoredFilters = async () => {
 		const filters = storage.get('dashFilters') as String;
@@ -697,11 +702,15 @@ export class Accounts {
 		sort = _AccountsInterface.ui.sortBy;
 		const direction = _AccountsInterface.ui.sortByDirection;
 		if (sort == eAccountsSortBy.Balance) {
-			_DashboardWallets.sort((a, b) => direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat);
+			_DashboardWallets.sort((a, b) => (direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat));
 		} else if (sort == eAccountsSortBy.CreateDate) {
-			_DashboardWallets.sort((a, b) => direction === 'desc' ? b.id - a.id : a.id - b.id);
+			_DashboardWallets.sort((a, b) => (direction === 'desc' ? b.id - a.id : a.id - b.id));
 		} else if (sort == eAccountsSortBy.FrequentlyUsed) {
-			_DashboardWallets.sort((a, b) => direction === 'desc' ? new Date(b.lastTransactionDate).getTime() - new Date(a.lastTransactionDate).getTime() : new Date(a.lastTransactionDate).getTime() - new Date(b.lastTransactionDate).getTime());
+			_DashboardWallets.sort((a, b) =>
+				direction === 'desc'
+					? new Date(b.lastTransactionDate).getTime() - new Date(a.lastTransactionDate).getTime()
+					: new Date(a.lastTransactionDate).getTime() - new Date(b.lastTransactionDate).getTime()
+			);
 		} else {
 			const _accounts = get(accounts);
 			_DashboardWallets = structuredClone(_accounts);
@@ -711,7 +720,6 @@ export class Accounts {
 			await this.storeFilters();
 		}
 		await storeUpdate(DashboardWallets, _DashboardWallets, { replace: true });
-
 	};
 
 	removeFilters = () => {
@@ -945,29 +953,34 @@ export class Accounts {
 		const a = account;
 
 		let fundCard = a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null;
-		let walletActivity = (a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
+		let walletActivity =
+			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
 				? { text: 'Wallet Activity', value: '0', onClick: () => accountActivity(a) }
 				: null;
 		let payBills = a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null;
 		let transferFunds = a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null;
 		let depositFunds = a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null;
 
-		let internalBlockchain = a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
+		let internalBlockchain =
+			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
 				? { text: 'Internal Blockchain', value: '5', onClick: () => window.open(a.blockchainInternalURL, '_blank') }
 				: null;
-				let externalBlockchain = a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
+		let externalBlockchain =
+			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? { text: a.isBB ? 'External Blockchain' : 'View Blockchain', value: '6', onClick: () => window.open(a.blockchainExternalURL, '_blank') }
 				: null;
-		
-		let pinToDashboard = !a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+
+		let pinToDashboard =
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null;
 		let unpinFromDashboard = a.favorite ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
 		let editWallet = !a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null;
-		let setAutoTransfer =  (a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
-			? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
-			: null;
-		let recoverWallet = a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null;
+		let setAutoTransfer =
+			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
+				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
+				: null;
+		let recoverWallet = a.coldStorageID && a.recoveryAvailable ? { text: 'Recover Wallet', value: a.id, onClick: () => MPCWalletRecoverInit(a) } : null;
 		let deleteWallet = a.isRemoveAllowed ? { text: 'Delete Wallet', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
 
 		let SEPARATOR: {} | undefined = {};
@@ -1112,11 +1125,11 @@ export class GasReplenishWalletModify {
 		this.open = true;
 		this.wallet = wallet;
 		this.gasReplenishAppID = wallet.gasReplenishAppID;
-		const availableAccounts = get(accounts).filter(i=>i.coins?.length && i.coins[0].network == 'ETH' && i.id !== wallet.id);
+		const availableAccounts = get(accounts).filter((i) => i.coins?.length && i.coins[0].network == 'ETH' && i.id !== wallet.id);
 		this.availableWallets = availableAccounts;
 		console.log(this.availableWallets);
 		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
-	}
+	};
 
 	clear = async () => {
 		this.open = false;
@@ -1125,16 +1138,16 @@ export class GasReplenishWalletModify {
 		this.gasReplenishAppGroupID = 0;
 		this.availableWallets = [];
 		await storeUpdate(GasReplenishWalletModifyInterface, this, { replace: true });
-	}
+	};
 
 	saveAccount = async (account: iAccountView3) => {
 		const _GasReplenishWalletModifyInterface = get(GasReplenishWalletModifyInterface);
 		const accountSettings = new AccountSettings();
-		await updateAppFromAccount(account, {gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID, gasReplenishAppGroupID: _GasReplenishWalletModifyInterface.gasReplenishAppGroupID});
+		await updateAppFromAccount(account, { gasReplenishAppID: _GasReplenishWalletModifyInterface.gasReplenishAppID, gasReplenishAppGroupID: _GasReplenishWalletModifyInterface.gasReplenishAppGroupID });
 		await getAccounts();
 		await this.clear();
-		await recurringModals.hellobar_success({open:true, type:'success', title:'Gas Replenish Wallet Updated'});
-	}
+		await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Gas Replenish Wallet Updated' });
+	};
 }
 export const GasReplenishWalletModifyInterface = writable(new GasReplenishWalletModify());
 
@@ -1159,6 +1172,7 @@ export class Transactions {
 		const tObject: iDashboardTransactions = {
 			recent: [],
 			pending: [],
+			transactions: [],
 			firstItem: {} as Transactions.TransactionViewDash,
 			transactionsExist: false,
 			processed: false,
@@ -1192,7 +1206,7 @@ export class Transactions {
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.firstItem = transactions.transactions[0];
-
+			tObject.transactions = transactions.transactions;
 			tObject.transactionsExist = false;
 			tObject.nextUpdate = transactions.nextUpdate;
 			tObject.lastOutgoingDate = transactions.lastOutgoingDate;
@@ -1209,8 +1223,6 @@ export class Transactions {
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;
 			tObject.processed = true;
 
-			// await storeUpdate(FetchInterval, transactions.nextUpdate, { replace: true });
-
 			return tObject;
 		} else {
 			return undefined;
@@ -1219,13 +1231,13 @@ export class Transactions {
 
 	dashboardRecentTransactions = async (config?: tTransactionsPayload) => {
 		if (this.permissions.activity || this.permissions.payment) {
-		const transactions = await this.getTransactions(config);
-		// updateAccounts.objects('transactions', transactions);
+			const transactions = await this.getTransactions(config);
+			// updateAccounts.objects('transactions', transactions);
 
-		if (transactions) {
-			await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
-		}
-		return transactions;
+			if (transactions) {
+				await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
+			}
+			return transactions;
 		} else {
 			return undefined;
 		}
@@ -1449,8 +1461,6 @@ export class Transactions {
 		modal.modalOpen = true;
 		modal.create();
 	};
-
-	
 }
 
 const gasObject: iGasObject = {
@@ -1550,8 +1560,7 @@ export class BalanceView {
 	};
 }
 
-
-export const getNFTPerformance = async (coinCode: string, selectedDateRange:string) => {
+export const getNFTPerformance = async (coinCode: string, selectedDateRange: string) => {
 	let range = 90;
 	if (selectedDateRange === '1M') {
 		range = 30;
@@ -1563,8 +1572,8 @@ export const getNFTPerformance = async (coinCode: string, selectedDateRange:stri
 	fromDate.setDate(now.getDate() - range);
 	let toDate = new Date();
 
-	await storeUpdate(NFTPerformance, {generating:true}, { replace: false });
-	const response = await fetch.POSTJSONSILENT('GetNFTPerfornace', { coinCode:coinCode, fromDate:fromDate, toDate:toDate }, { cache: true, cacheMaxAgeSeconds: 10000 });
+	await storeUpdate(NFTPerformance, { generating: true }, { replace: false });
+	const response = await fetch.POSTJSONSILENT('GetNFTPerfornace', { coinCode: coinCode, fromDate: fromDate, toDate: toDate }, { cache: true, cacheMaxAgeSeconds: 10000 });
 	if (response.ok) {
 		try {
 			const data = await response.json();
@@ -1576,4 +1585,4 @@ export const getNFTPerformance = async (coinCode: string, selectedDateRange:stri
 			throw new Error('GetNFTPerfornace api response bad');
 		}
 	}
-}
+};

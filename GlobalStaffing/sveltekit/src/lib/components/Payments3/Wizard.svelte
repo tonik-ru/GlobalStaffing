@@ -11,7 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { route } from '$services/utilities/stores';
-	
+
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
@@ -38,15 +38,23 @@
 	let isMounted = false;
 	let startingSourceID: number = 0;
 	let startingDestinationID: number = 0;
-	
+
 	let summaryWrapHeight = 0;
 	let wrapEl;
 	let destroyStore = true;
 
 	let mobileStep = 0; // Use 0-based index for slides
 	$: mainActionDisabled = ($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0) || !$device.desktop ? false : true;
-	$: mainActionText = $device.desktop ? ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay') : (mobileStep === 0 ? 'Continue' : ($PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'));
-	
+	$: mainActionText = $device.desktop
+		? $PaymentsInterface.ui.wizardType === eWizardType.Transfer
+			? 'Transfer'
+			: 'Pay'
+		: mobileStep === 0
+			? 'Continue'
+			: $PaymentsInterface.ui.wizardType === eWizardType.Transfer
+				? 'Transfer'
+				: 'Pay';
+
 	$: if (mobileStep === 1) {
 		$route.data.title = 'Transaction Estimate';
 		$route.data.mobileUI.headerBackButton = () => {
@@ -58,7 +66,7 @@
 	}
 
 	onMount(async () => {
-		await initWizardType();
+		await initWizardType({ fresh: true });
 		isMounted = true;
 		setTimeout(() => {
 			if (wrapEl && $device.desktop) {
@@ -83,7 +91,7 @@
 			}
 			goto('/payments/status');
 		}
-	}
+	};
 
 	$: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined && $device.desktop) {
 		setTimeout(() => {
@@ -94,27 +102,21 @@
 	}
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
-	
+
 	const handleSubmit = () => {
 		if (!$device.desktop && mobileStep <= 0) {
 			mobileStep = 1;
 		} else {
 			$PaymentsInterface.createTransaction(false);
 		}
-	}
-
+	};
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? "h-100" : "d-flex flex-column flex-md-row gap-4 ai-s"}" >
-		<div 
-            id="payWrapContainer" 
-            bind:this={wrapEl} 
-            class="d-flex flex-column {_UIMobile ? "p-0 full-content-height" : "p-4 bg-frame-alt"} b-r ss w100"
-        >
-			
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s'}">
+		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100">
 			{#if $device.desktop}
-                <!-- ====== DESKTOP VIEW ====== -->
+				<!-- ====== DESKTOP VIEW ====== -->
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-4 w100 ai-s">
 					<div class=" mw100 w100 mb-2">
 						<ToggleButton
@@ -122,16 +124,16 @@
 							className="w100"
 							iconPosition="left"
 							iconSize={$device.desktop ? 14 : 18}
-							forceInitialRun
+							forceInitialRun={false}
 							spread
 							equalButtonSize
 							size="lg"
 							items={$PaymentsInterface.ui.wizardStepsBar.initial}
 							bind:selectedValue={$PaymentsInterface.ui.wizardType}
-							on:select={initWizardType}
+							on:select={() => initWizardType({ fresh: true })}
 						/>
 					</div>
-					
+
 					<div class="d-flex flex-column gap-4 mb-3 w100">
 						{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
 							<Transfer />
@@ -139,11 +141,11 @@
 							<Pay />
 						{/if}
 					</div>
-					
+
 					<Amount />
 				</div>
 			{:else}
-                <!-- ====== MOBILE VIEW (SLIDER) ====== -->
+				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
 				<SlideWrapper bind:activeSlide={mobileStep} numSlides={2}>
 					<Slide slideWidthPercent={50} index={0}>
 						<div class="d-flex flex-column gap-4 ai-s p-3">
@@ -153,16 +155,16 @@
 									className="w100"
 									iconPosition="left"
 									iconSize={18}
-									forceInitialRun
+									forceInitialRun={false}
 									spread
 									equalButtonSize
 									size="lg"
 									items={$PaymentsInterface.ui.wizardStepsBar.initial}
 									bind:selectedValue={$PaymentsInterface.ui.wizardType}
-									on:select={initWizardType}
+									on:select={() => initWizardType({ fresh: true })}
 								/>
 							</div>
-							
+
 							<div class="d-flex flex-column gap-4 mb-3 w100">
 								{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
 									<Transfer />
@@ -170,104 +172,60 @@
 									<Pay />
 								{/if}
 							</div>
-						
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-							<br />
-
 						</div>
 					</Slide>
 
 					<Slide slideWidthPercent={50} index={1}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
-							<!-- <div class="d-flex flex-column ai-c jc-c p-r mb-3 w100">
-								<span class="p-a l-l px-2 py-3 cursor-pointer" on:click={handleBackClick}>
-									<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
-								</span>
-								<span class="m-0 p-0 fs110 t-6">Transaction Estimate</span>
-							</div> -->
 							<Amount />
 							<Summary device="mobile" />
 						</div>
 					</Slide>
 				</SlideWrapper>
 			{/if}
-
 		</div>
 
 		{#if $device.desktop}
-            <!-- ====== DESKTOP SUMMARY & ACTION ====== -->
-			<div 
-				id="summaryWrap" 
-				class="d-flex flex-column gap-4 ai-s mW100" 
-				style="{_UIMobile ? "width:100%;" : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}"
-			>
+			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
+			<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s mW100" style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}>
 				<Summary device="desktop" />
 				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto">
-						<Button 
-                            disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true} 
-                            text="{$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}" 
-                            validate="payWrapSlot" 
-                            kind="primary round" 
-                            size="xl" 
-                            className="w100" 
-                            icon="arrow-right" 
-                            iconAlign="right" 
-                            iconSize={6} 
-                            iconClass="ms-4" 
-                            on:submit={handleSubmit} 
-                        />
+					<Button
+						disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true}
+						text={$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}
+						validate="payWrapSlot"
+						kind="primary round"
+						size="xl"
+						className="w100"
+						icon="arrow-right"
+						iconAlign="right"
+						iconSize={6}
+						iconClass="ms-4"
+						on:submit={handleSubmit}
+					/>
 				</div>
 			</div>
 		{:else}
-            <!-- ====== MOBILE ACTION BUTTON ====== -->
+			<!-- ====== MOBILE ACTION BUTTON ====== -->
 			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
 					<span class="dot" class:active={mobileStep === 0}></span>
 					<span class="dot" class:active={mobileStep === 1}></span>
 				</div>
-				<Button 
-                    disabled={mainActionDisabled} 
-                    text={mainActionText} 
-                    validate="payWrapContainer" 
-                    kind="primary round" 
-                    size="xl" 
-                    className="w100 opacity-1" 
-                    icon={mobileStep === 0 ? "arrow-right" : undefined} 
-                    iconAlign="right" 
-                    iconSize={6} 
-                    iconClass="ms-4" 
-                    on:submit={handleSubmit} 
-                />
+				<Button
+					disabled={mainActionDisabled}
+					text={mainActionText}
+					validate="payWrapContainer"
+					kind="primary round"
+					size="xl"
+					className="w100 opacity-1"
+					icon={mobileStep === 0 ? 'arrow-right' : undefined}
+					iconAlign="right"
+					iconSize={6}
+					iconClass="ms-4"
+					on:submit={handleSubmit}
+				/>
 			</div>
 		{/if}
 	</div>
@@ -324,19 +282,28 @@
 		bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen}
 		title="Recipient Information"
 		footerClass="gap-2 "
-		actionButtonClass="{!$PaymentsInterface.ui.settings.recipient.editMode ? 'btn-primary wire' : ''}"
+		actionButtonClass={!$PaymentsInterface.ui.settings.recipient.editMode ? 'btn-primary wire' : ''}
 		actionSecondary={!$PaymentsInterface.ui.settings.recipient.editMode}
 		actionSecondaryText="Save & Continue"
 		actionSecondaryKind="primary"
 		on:submit={() => payments.recipientSave()}
-		on:submitSecondary={() => payments.recipientSave({newDestination: true})}
-		>
+		on:submitSecondary={() => payments.recipientSave({ newDestination: true })}
+	>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			{#if $PaymentsInterface.ui.settings.recipient.editMode}
-				<Button kind="default" icon="outline/wallet" iconAlign="right" iconSize={12} text="Destinations" size="sm" className="fs80 t-6" onClick={() => {
-					$PaymentsInterface.ui.settings.recipient.modalOpen = false;
-					payments.recipientDestinationsView($PaymentsInterface.recipient.id);
-				}} />
+				<Button
+					kind="default"
+					icon="outline/wallet"
+					iconAlign="right"
+					iconSize={12}
+					text="Destinations"
+					size="sm"
+					className="fs80 t-6"
+					onClick={() => {
+						$PaymentsInterface.ui.settings.recipient.modalOpen = false;
+						payments.recipientDestinationsView($PaymentsInterface.recipient.id);
+					}}
+				/>
 			{/if}
 		</div>
 		<RecipientInformation />
@@ -351,21 +318,48 @@
 		footerClass="gap-2"
 		keepOpen
 		on:submit={() => payments.recipientDestinationsSave()}
-		>
-			<div slot="titleAdditional" class="d-flex ms-auto me-2">
-				<Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
+	>
+		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+			<Button
+				kind="default"
+				icon="addressbook"
+				iconAlign="right"
+				iconSize={12}
+				text="Recipient Info"
+				size="sm"
+				className="fs80 t-6"
+				onClick={() => {
 					$PaymentsInterface.ui.settings.destinations.modalOpen = false;
 					payments.recipientEdit($PaymentsInterface.recipient.id);
-				}} />
-			</div>
-			<RecipientDestinations />
-			<div slot="actionButton">
-				{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
-					<Button kind="default" icon="arrow-left" iconAlign="left" iconSize={12} text="Back" size="lg" className="" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
-				{:else if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
-					<Button kind="default" icon="arrow-left" iconAlign="left" iconSize={12} text="Back" size="lg" className="" onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)} />
-				{/if}
-			</div>
+				}}
+			/>
+		</div>
+		<RecipientDestinations />
+		<div slot="actionButton">
+			{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+				<Button
+					kind="default"
+					icon="arrow-left"
+					iconAlign="left"
+					iconSize={12}
+					text="Back"
+					size="lg"
+					className=""
+					onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)}
+				/>
+			{:else if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
+				<Button
+					kind="default"
+					icon="arrow-left"
+					iconAlign="left"
+					iconSize={12}
+					text="Back"
+					size="lg"
+					className=""
+					onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)}
+				/>
+			{/if}
+		</div>
 	</SideModal>
 {/if}
 
@@ -394,7 +388,7 @@
 {/if}
 
 {#if $PaymentsInterface.ui.authOpen}
-    <AuthCheck bind:open={$PaymentsInterface.ui.authOpen} bind:data={$PaymentsInterface.transaction.authentication} on:submit={handleAuthSubmit} />
+	<AuthCheck bind:open={$PaymentsInterface.ui.authOpen} bind:data={$PaymentsInterface.transaction.authentication} on:submit={handleAuthSubmit} />
 {/if}
 
 <style>
@@ -407,23 +401,23 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 991px) {
-        #payWrapContainer {
-            flex-grow: 1; /* Let this container grow to fill available space */
-            position: relative;
-            display: flex;
-            flex-direction: column;
+		#payWrapContainer {
+			flex-grow: 1; /* Let this container grow to fill available space */
+			position: relative;
+			display: flex;
+			flex-direction: column;
 			/* Removed fixed height calculation */
 			min-height: 0; /* Necessary for flex-grow in some contexts */
-        }
+		}
 
 		/* Sticky footer for action button - Reverted */
-		#summaryWrap { 
-            flex-shrink: 0;
-            position: sticky; 
-            bottom: 0; 
-            z-index: 3;
-            width: 100%;
-        } 
+		#summaryWrap {
+			flex-shrink: 0;
+			position: sticky;
+			bottom: 0;
+			z-index: 3;
+			width: 100%;
+		}
 
 		/* Dots Indicator Styles */
 		.dots-indicator {
@@ -448,7 +442,7 @@
 			background: var(--bba-primary);
 			border-color: var(--bba-primary);
 		}
-		
+
 		/* Keep helper class */
 		.full-content-height {
 			height: 100%;
