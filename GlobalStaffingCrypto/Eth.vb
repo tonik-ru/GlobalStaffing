@@ -2291,6 +2291,7 @@ Public Class EthBase
 
         Dim res = New List(Of TransferEvent)()
         Dim r1 = Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber.SendRequestAsync(New BlockParameter(startBlock)).ConfigureAwait(False)
+        If r1 Is Nothing Then Throw New NodeNotReadyException()
 
         Dim nativeCoin = coins.FirstOrDefault(Function(x) x.IsNative)
 
