@@ -29,6 +29,9 @@ export const getTransactionDetails = async (id: number, config: Fetch.Cache): Pr
 		const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id, qboSyncStatus: -1 } as Transactions.GetTransactionsInput, _config);
 		if (request?.ok) {
 			r = await request.json();
+			if (Array.isArray(r.transactions) && r.transactions.length) {
+				await storeUpdate(TransactionDetailsInterface, { transaction: r.transactions[0] }, { replace: false });
+			}
 		}
 	}
 	return r;
@@ -264,7 +267,7 @@ export class Transactions {
 			} else if (_TransactionsInterface.ui.accountID === 'all') {
 				sendObj['walletAddress'] = 'all';
 				source = 'all';
-			}  else {
+			} else {
 				sendObj['accountID'] = _TransactionsInterface.ui.accountID;
 				source = _TransactionsInterface.ui.accountID;
 			}
@@ -501,7 +504,7 @@ export class Transactions {
 		if (addresses && addresses.length === 1) {
 			param = addresses[0];
 		} else {
-			param = "";
+			param = '';
 		}
 		_TransactionsInterface.ui.id = param;
 		updateStore.store = TransactionsInterface;
@@ -592,7 +595,7 @@ export class Transactions {
 		await updateStore.update();
 	};
 
-	cancelTransaction = async (id: number, search=true) => {
+	cancelTransaction = async (id: number, search = true) => {
 		// fullPageLoader();
 		await bbaLoaderComponent({ open: true, identifier: 'cancelTransaction' });
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
@@ -689,20 +692,19 @@ export class Transactions {
 			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Slippage Changed' });
 		}
 	};
-
 }
 
-export const cancelTransaction = async (id:number, search:boolean=false) => {
+export const cancelTransaction = async (id: number, search: boolean = false) => {
 	const _Transactions = new Transactions();
 	await _Transactions.cancelTransaction(id, search);
 	const dashboardTransactions = new DashboardTransactions();
 	await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 	const approvals = new Approvals();
 	await approvals.getApprovals(true);
-	return true
+	return true;
 };
 
-export const cancelMPCSignature = async (transactionID: number,reload:boolean=true) => {
+export const cancelMPCSignature = async (transactionID: number, reload: boolean = true) => {
 	const approvals = new Approvals();
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	const postData = { transactionID: transactionID, approved: false };
@@ -710,7 +712,7 @@ export const cancelMPCSignature = async (transactionID: number,reload:boolean=tr
 	if (reload) {
 		window.location.reload();
 	}
-}
+};
 class TransactionDetails {
 	open: boolean = false;
 	loading: boolean = true;
@@ -726,17 +728,17 @@ class TransactionDetails {
 }
 export const transactionDetailsInit = async (id: number) => {
 	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id } });
-	
+
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	const account = transaction.Account;
 	if (account?.id) {
 		const _accounts = get(accountsIncludingSub);
-		const detailedAccount = _accounts.find(i=>i.id === account.id);
+		const detailedAccount = _accounts.find((i) => i.id === account.id);
 		if (detailedAccount?.coldStorageID) {
 			transaction.Account.coldStorageID = detailedAccount.coldStorageID;
 			const _MPCSystemInterface = get(MPCSystemInterface);
-			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
+			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map((i) => i.split(/partyKeys-\d+-/)[1]);
 			transaction.Account._coldKeyAvailable = mpcAvailableKeys.includes(detailedAccount.coldStorageID) ?? false;
 		}
 	}
@@ -745,5 +747,3 @@ export const transactionDetailsInit = async (id: number) => {
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
 export const TransactionDetailsInterfaceUpdater = writable(0);
-
-

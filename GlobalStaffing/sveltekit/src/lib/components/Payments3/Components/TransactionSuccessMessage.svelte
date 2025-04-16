@@ -36,29 +36,20 @@
 	let txDetails = undefined as Transactions.iTransactionView1 | undefined;
 
 	const transactionDetails = async () => {
-		// Prevent concurrent polling
 		if (isPolling) return;
-
 		try {
 			isPolling = true;
-
 			if (!$PaymentsInterface.transactionResults?.transactionID && storage.get('$PaymentsInterface')) {
 				$PaymentsInterface = JSON.parse(storage.get('$PaymentsInterface') ?? '{}');
 			}
-
 			if ($PaymentsInterface.transactionResults?.transactionID) {
-				const _txDetails = await getTransactionDetails($PaymentsInterface.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 10 });
+				const _txDetails = await getTransactionDetails($PaymentsInterface.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails.transactions?.[0] ?? undefined;
 				console.log(txDetails);
-
-				// Schedule next poll only if transaction is not complete or cancelled
 				if (txDetails?.confirmStatus !== eTransactionStatus.Complete && txDetails?.confirmStatus !== eTransactionStatus.Cancelled) {
-					// Clear any existing timeout to prevent duplicate polling
 					if (pollingTimeout) {
 						clearTimeout(pollingTimeout);
 					}
-
-					// Schedule next poll
 					pollingTimeout = setTimeout(() => {
 						isPolling = false;
 						transactionDetails();
@@ -72,8 +63,6 @@
 		} catch (error) {
 			console.error('Error polling transaction details:', error);
 			isPolling = false;
-
-			// Retry on error after delay
 			if (pollingTimeout) {
 				clearTimeout(pollingTimeout);
 			}

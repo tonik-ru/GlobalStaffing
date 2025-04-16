@@ -77,7 +77,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
 		await sleep(2000);
-
+		//mpcTestGetTransactionSigningDetails
 		const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 		if (mpcStartSign.ok) {
@@ -136,7 +136,6 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
 				let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
 				let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === TransactionId);
-
 				if (tx1) {
 					txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
 				} else {
