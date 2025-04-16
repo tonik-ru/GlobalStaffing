@@ -1552,7 +1552,7 @@ Public Class PendingTransactionHandler
                                     End If
                                     If Customer.allowGasReplenish AndAlso fromCoin.IsNative = False Then
                                         st = ExecutionTimeLogger.Start()
-                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True, Apps).ConfigureAwait(False)
+                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True, Apps).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.GasReplenishment2({T.id})", st).ConfigureAwait(False)
                                     End If
                                     st = ExecutionTimeLogger.Start()
