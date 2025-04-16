@@ -27,9 +27,9 @@
 		clearTimeout(estimateTmr);
 		estimateTmr = setTimeout(async () => {
 			if (!$PaymentsInterface.transaction.fromAmount) return;
-			await $PaymentsInterface.estimateAmount({initial:true, allowEmpty:false});
+			await $PaymentsInterface.estimateAmount({ initial: true, allowEmpty: false });
 		}, timeout);
-	}
+	};
 </script>
 
 <!-- <div class="d-flex flex-column gap-2 w100">
@@ -44,14 +44,12 @@
     />
 </div> -->
 
-
 <div class="d-flex flex-column w100" class:disabled={!$PaymentsInterface.ui.settings.allowEstimate}>
 	{#if $PaymentsInterface.ui.settings.isInvoice}
 		<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
 	{/if}
 
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
-
 		<div class="d-flex flex-column gap-0 text-muted">
 			<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
 			<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
@@ -59,13 +57,13 @@
 
 		<div class="ms-auto">
 			<ToggleSwitch
-				size="sm"	
+				size="sm"
 				disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
 				label="Receive Exact Amount"
 				className="fs110 t-5"
-				on:check={() => $PaymentsInterface.transaction.direction = 2}
-				on:uncheck={() => $PaymentsInterface.transaction.direction = 1}
-				on:change={() => $PaymentsInterface.changeDirection({clearAmount:true})}
+				on:check={() => ($PaymentsInterface.transaction.direction = 2)}
+				on:uncheck={() => ($PaymentsInterface.transaction.direction = 1)}
+				on:change={() => $PaymentsInterface.changeDirection({ clearAmount: true })}
 			/>
 			<!-- <HoverMenu
 				click={true}
@@ -84,8 +82,6 @@
 		</div>
 	</div>
 
-
-
 	<div class="d-flex flex-row gap-0">
 		<Input
 			id="wiz_amount"
@@ -98,42 +94,50 @@
 			nativeAutocomplete={false}
 			componentClass="t-6 fs120 btr0 bbr0"
 			bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
-			on:enterKey={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput(0)}}
+			on:enterKey={() => {
+				$PaymentsInterface.clearPrefill();
+				estimateHandleInput(0);
+			}}
 			format={$PaymentsInterface.ui.settings.amountFormat}
-			onInput={() => {$PaymentsInterface.clearPrefill(); estimateHandleInput()}}
-		/>
-
-	{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
-		<Dropdown
-			coins
-			minimal={$device.mobile}
-			disabled={$PaymentsInterface.ui.settings.isInvoice}
-			className="w30 wiz_cc_dd"
-			elementClass="btl0 bbl0 bl-0"
-			dropdownMinWidth={50}
-			size="xl"
-			items={$PaymentsInterface.ui.settings.availableAssets}
-			bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
-			bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
-			on:select={() => {
-				$PaymentsInterface.changeCoinCurrency({clearAmount:true});
-				document.getElementById('wiz_amount')?.focus();
+			onInput={() => {
+				$PaymentsInterface.clearPrefill();
+				estimateHandleInput();
 			}}
 		/>
-	{/if}
+
+		{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
+			<Dropdown
+				coins
+				minimal={$device.mobile}
+				disabled={$PaymentsInterface.ui.settings.isInvoice}
+				className="w30 wiz_cc_dd"
+				elementClass="btl0 bbl0 bl-0"
+				dropdownMinWidth={50}
+				size="xl"
+				items={$PaymentsInterface.ui.settings.availableAssets}
+				bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
+				bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
+				on:select={() => {
+					$PaymentsInterface.changeCoinCurrency({ clearAmount: true });
+					document.getElementById('wiz_amount')?.focus();
+				}}
+			/>
+		{/if}
 	</div>
 	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c p-r">
 		{#if $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}
 			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
 				<span class="fs80 text-muted">Available (converted from {$PaymentsInterface.transaction.fromCoin.coinCode} to {$PaymentsInterface.transaction.toCoin.coinCode})</span>
-				<span class="t-6 lh-sm" style="user-select:all;">{$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}</span></span>
+				<span class="t-6 lh-sm" style="user-select:all;">{$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}</span></span
+			>
 		{/if}
-		<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto">
-			<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
-			<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
-			<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
-			<Toggle text="100%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 100% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
-		</div>
+		{#if $PaymentsInterface.transaction.direction === 1}
+			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto">
+				<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
+				<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
+				<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
+				<Toggle text="100%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 100% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
+			</div>
+		{/if}
 	</div>
 </div>
-
