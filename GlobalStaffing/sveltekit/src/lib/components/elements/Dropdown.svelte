@@ -548,12 +548,15 @@
 		// 		sharedItemsObj[selectedValue] = selectedValue;
 		// 	}
 		// }
-
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 		if (!dispatchSelect && selectedValue !== undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
 
 		if (selectedValue !== undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
+
+		if (!mountRun && selectedValue !== undefined && selectedValue === previousDispatchedSelectedValue) {
+			dispatchSelect = false;
+		}
 
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
 		// console.log('dd', selectedValue, prevSelectedValue, dispatchSelect);
@@ -565,7 +568,8 @@
 			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
 				// console.log('dd_select');
 				// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
-				sendDispatchSelect();
+				mountRun = false;
+				await sendDispatchSelect();
 			}
 
 			// reinit google places logic
@@ -621,6 +625,7 @@
 		/* Save previous items to compare if different to reset selected value */
 		prevItems = items;
 		interacted = false;
+		previousDispatchedSelectedValue = selectedValue;
 	};
 
 	$: if (selectedValue !== undefined && selectedValue !== prevSelectedValue) {
@@ -702,11 +707,12 @@
 	}
 
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
-	const sendDispatchSelect = () => {
-		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
-			// console.log('dd-select');
+	const sendDispatchSelect = async () => {
+		if (selectedValue !== undefined && (selectedValue !== previousDispatchedSelectedValue || (mountRun && allowInitialRun))) {
 			previousDispatchedSelectedValue = selectedValue;
-			dispatch('select');
+			setTimeout(() => {
+				dispatch('select');
+			}, 0);
 		}
 	};
 

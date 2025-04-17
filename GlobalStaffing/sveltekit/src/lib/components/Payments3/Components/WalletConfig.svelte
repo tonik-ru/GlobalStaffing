@@ -41,6 +41,8 @@
 	onMount(async () => {
 		// await payments.getDestinationWalletOrigins();
 		isMounted = true;
+		getNetworksPattern();
+		getAvailableExchangeProviders();
 	});
 
 	let hwaTMR: NodeJS.Timeout | undefined = undefined;
@@ -58,10 +60,12 @@
 		// }
 	};
 	const clearWalletInfo = () => {
-		$NewProfile.toAddress = '';
-		$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile = undefined;
-		$PaymentsInterface.transaction.fromAmount = null;
-		payments.payInit();
+		if ($PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit) {
+			$NewProfile.toAddress = '';
+			$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile = undefined;
+			$PaymentsInterface.transaction.fromAmount = null;
+			payments.payInit();
+		}
 	};
 </script>
 
@@ -72,7 +76,7 @@
 		disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 		required
 		search
-		preselectItem={false}
+		preselectItem={0}
 		items={$publicTokensConsolidated}
 		allowInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"

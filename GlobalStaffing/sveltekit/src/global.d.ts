@@ -1515,6 +1515,16 @@ declare global {
 		kycUrl: string;
 	};
 
+	type SpritzInput = {
+		institutionId: string;
+		accountNumber: string;
+
+		holder: string;
+		subType: number;
+		routingNumber: string;
+		ownedByUser: boolean;
+	};
+
 	interface iPlaidAccountView1 {
 		id: number;
 		name: string;

@@ -580,7 +580,6 @@ export class Payments {
 			state.transaction.fromAmount = null;
 		}
 		state.ui.settings.amountFormat = `currency-${state.transaction.coinCurrency.coinCode}`;
-
 		if (!state.transaction.coinCurrency.coinCode) return state;
 
 		if (!state.transaction.coinCurrency.coinCode.startsWith('USD')) {
@@ -1127,7 +1126,7 @@ export class Payments {
 			state.ui.settings.destinations.type === eDestinationTypes.SpritzBill
 		) {
 			state.spritz.ui.step = eSpritzUI.SelectApp;
-			const apps = await getSpritzApps(undefined, true);
+			const apps = await getSpritzApps({ apps: undefined, forcePull: true });
 			state.spritz.spritzApps = apps;
 		} else if (state.ui.settings.destinations.type === eDestinationTypes.Wallet) {
 			state = await this.availableExchangeProviders({ state: state, forceNewCache: true });
@@ -1149,9 +1148,12 @@ export class Payments {
 			await this.recipientDestinationEditInit(profile[0]);
 			$payments.transaction.toProfileID = profile[0].id;
 			$payments.transaction._profile = profile[0];
+			$NewProfile = { ...$NewProfile, ...profile[0] };
 			$payments.ui.settings.destinations.modalOpen = true;
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
 			$payments.ui.settings.destinations.type = profile[0].type;
+			await storeUpdate(NewProfile, $NewProfile, { replace: true });
+			debugger;
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
 			res = profile[0];
 		}
@@ -1205,7 +1207,9 @@ export class Payments {
 	};
 	recipientDestinationsValidate = async (config: { profile: NewProfileMethod; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
-		if (profile.type === eDestinationTypes.Wallet || profile.type === eDestinationTypes.Withdraw) {
+		const $payments = get(PaymentsInterface);
+		debugger;
+		if ($payments.ui.settings.destinations.type === eDestinationTypes.Wallet || $payments.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
 			// not really withdrawal but CLASSIFICATION of withdrawal
 			if (profile._dynamicWallet) {
 				if (profile.toAddress === '' && profile.toCoinCode && profile.preferredNetwork && profile.name) {
@@ -1215,6 +1219,10 @@ export class Payments {
 				if (profile.toAddress && profile.toCoinCode && profile.preferredNetwork && profile.name) {
 					return true;
 				}
+			}
+		} else if ($payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal) {
+			if ($payments.spritz.id && $payments.spritz.spritzConstructor.billTypeID && $payments.spritz.spritzConstructor.institutiontID && $payments.spritz.spritzConstructor.toAddress) {
+				return true;
 			}
 		}
 		return false;

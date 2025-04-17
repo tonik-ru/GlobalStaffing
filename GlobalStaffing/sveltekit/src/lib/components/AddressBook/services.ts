@@ -3,18 +3,14 @@ import fetch from '$lib/services/utilities/fetch';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
-import { NewRecipient } from '$lib/components/Payments/services';
+import { NewRecipient, PaymentsInterface } from '$lib/components/Payments3/services';
 import { eStatus } from '$lib/services/misc/types';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 
-export const profilesGet = async (config: { cache?: boolean, cacheMaxAgeSeconds?: number, forceNewCache?: boolean } = {}) => {
-	let {
-		cache = true,
-		cacheMaxAgeSeconds = 60 * 3,
-		forceNewCache = false
-	} = config;
+export const profilesGet = async (config: { cache?: boolean; cacheMaxAgeSeconds?: number; forceNewCache?: boolean } = {}) => {
+	let { cache = true, cacheMaxAgeSeconds = 60 * 3, forceNewCache = false } = config;
 	let profile = [] as Array<iProfileViewFull>;
 	const response: Response = await fetch.POSTJSONSILENT('getProfiles', {}, { cache, cacheMaxAgeSeconds, forceNewCache });
 	if (response.ok) {
@@ -44,7 +40,7 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 };
 
 export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as Fetch.FetchOptions) => {
-	const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true}, configCache);
+	const response = await fetch.POSTJSONSILENT('recipientsGet', { details: true }, configCache);
 	let r;
 	if (response.ok) {
 		const res = await response.json();
@@ -53,12 +49,8 @@ export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeco
 	return r as iGetRecipientsResult;
 };
 
-export const recipientGet = async (id: string | number, config: { cache?: boolean, cacheMaxAgeSeconds?: number, forceNewCache?: boolean } = {}) => {
-	let {
-		cache = true,
-		cacheMaxAgeSeconds = 60 * 3,
-		forceNewCache = false
-	} = config;
+export const recipientGet = async (id: string | number, config: { cache?: boolean; cacheMaxAgeSeconds?: number; forceNewCache?: boolean } = {}) => {
+	let { cache = true, cacheMaxAgeSeconds = 60 * 3, forceNewCache = false } = config;
 	const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache, cacheMaxAgeSeconds, forceNewCache });
 	let r: iGetRecipientsResult = {} as iGetRecipientsResult;
 	if (response.ok) {
@@ -162,7 +154,7 @@ export class Customers {
 	};
 
 	loadRecipients = async () => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0,details:true });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0, details: true });
 		if (response.ok) {
 			const fullRecipient: iGetRecipientsResult = await response.json();
 			await storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
@@ -294,15 +286,10 @@ class Profile {
 }
 export const ProfileInterface = writable(new Profile());
 
-export const profileGet = async (id: number | string = -1, configCache = { } as Fetch.FetchOptions) => {
-	let {
-		cache = true,
-		cacheMaxAgeSeconds = 60,
-		forceNewCache = false,
-		purgeEndpointCache = false
-	} = configCache;
+export const profileGet = async (id: number | string = -1, configCache = {} as Fetch.FetchOptions) => {
+	let { cache = true, cacheMaxAgeSeconds = 60, forceNewCache = false, purgeEndpointCache = false } = configCache;
 	let profile = [] as Array<iProfileViewFull>;
-	const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id }, {singleInstance: true, cache, cacheMaxAgeSeconds, forceNewCache, purgeEndpointCache});
+	const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id }, { singleInstance: true, cache, cacheMaxAgeSeconds, forceNewCache, purgeEndpointCache });
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
@@ -346,10 +333,11 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		config.recipient = {} as tPaymentMethodsRecipient;
 	}
 	const _NewProfile = config.profile;
-	let save:boolean = true;
+	let spritz: undefined | SpritzInput = undefined;
+	let save: boolean = true;
 	let wireApps: any[] = [];
 	_NewProfile.active = true;
-	debugger
+	debugger;
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
@@ -385,8 +373,21 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		// FAILSAFE if segmant is 0 don't save!
 		save = false;
 	}
+
+	if (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill) {
+		const $payments = get(PaymentsInterface);
+		debugger;
+		spritz = {
+			institutionId: $payments.spritz.spritzConstructor.institutiontID,
+			accountNumber: $payments.spritz.spritzConstructor.toAddress,
+			holder: _NewProfile.holder,
+			subType: _NewProfile.subType,
+			routingNumber: _NewProfile.routingNumber,
+			ownedByUser: _NewProfile.ownedByUser
+		};
+	}
 	if (save && !existingAccount) {
-		const storeType = _NewProfile.type;		
+		const storeType = _NewProfile.type;
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
 			res = await response.json();
@@ -458,7 +459,7 @@ export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 		save = false;
 	}
 	if (save) {
-		const storeType = _NewProfile.type;		
+		const storeType = _NewProfile.type;
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
 			res = await response.json();
@@ -474,7 +475,7 @@ export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 export class AddressBook {
 	loadRecipients = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0, details:true });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0, details: true });
 
 		if (response.ok) {
 			const recipients: iGetRecipientsResult = await response.json();
