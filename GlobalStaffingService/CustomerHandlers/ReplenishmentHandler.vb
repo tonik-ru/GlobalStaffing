@@ -388,10 +388,13 @@ Public Class ReplenishmentHandler
             T.errorDelaySeconds = 0
             Dim result As TransferEvent = Nothing
             Using Await sendLock.UseWaitAsync().ConfigureAwait(False)
+                Logger.Info("ReplenishmentHandler.ReplenishGasIfNeeded.TrySend", $"replCoin={replCoin}, lowLimit={lowLimit}, amountFiat={amountFiat}, fiatBalance={fiatBalance}, amount={amount}, replBalance={replBalance}, from={replenishment.FromAddress}, to={toAddress}", True)
                 result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyId, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
                 If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
+                    Logger.Info("ReplenishmentHandler.ReplenishGasIfNeeded.SendFailed", $"replCoin={replCoin}, lowLimit={lowLimit}, amountFiat={amountFiat}, fiatBalance={fiatBalance}, amount={amount}, replBalance={replBalance}, from={replenishment.FromAddress}, to={toAddress}, reason={result?.LastError.ToString()}", True)
                     Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
                 End If
+                Logger.Info("ReplenishmentHandler.ReplenishGasIfNeeded.Sent", $"replCoin={replCoin}, lowLimit={lowLimit}, amountFiat={amountFiat}, fiatBalance={fiatBalance}, amount={amount}, replBalance={replBalance}, from={replenishment.FromAddress}, to={toAddress}", True)
             End Using
             If sourceLowBalance Then
                 Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
