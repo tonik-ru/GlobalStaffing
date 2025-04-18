@@ -23,6 +23,10 @@ Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
 Imports Newtonsoft.Json.Linq
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Etherscan.DTO
+Imports GlobalStaffingCrypto.Core.Cache
+Imports Nethereum.RPC.Eth.Blocks
+Imports GlobalStaffingCrypto.Services
+Imports Nett
 
 Public Class EthBase
 
@@ -34,6 +38,10 @@ Public Class EthBase
         End Get
     End Property
     'Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False, .ContractAddress = ""}
+
+    Protected _cache As ICache
+    Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(1)
+    Protected ReadOnly _batchSize As Integer = 100
 
     Protected _nativeCoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
     Protected _supportsEIP1559 As Boolean = True
@@ -117,6 +125,7 @@ Public Class EthBase
         _hc = New HttpClient()
         _hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
         _etherscanBaseUrl = "https://api.etherscan.io/v2"
+        _cache = ServiceFactory.GetMemoryCache()
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -2268,16 +2277,140 @@ Public Class EthBase
         End Try
     End Function
 
-    Friend Overridable Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
-        Dim b As BlockWithTransactionHashes
+    Protected Async Function GetTokenTransferLogsBatchAsync(blockNumbers As List(Of BigInteger)) As Task(Of IDictionary(Of BigInteger, FilterLog()))
+        Dim startBlock = blockNumbers.Min()
+        Dim endBlock = blockNumbers.Max()
+        Dim logs = Await web3.Eth.Filters.GetLogs.SendRequestAsync(New NewFilterInput With {
+                                                                     .FromBlock = New BlockParameter(startBlock.ToHexBigInteger()),
+                                                                     .ToBlock = New BlockParameter(endBlock.ToHexBigInteger()),
+                                                                     .Topics = New String() {"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"}}).ConfigureAwait(False)
+
+        Dim grouperdLogs = logs.GroupBy(Function(x) x.BlockNumber.Value).ToDictionary(Function(x) x.Key, Function(x) x.ToArray())
+        Dim result As New Dictionary(Of BigInteger, FilterLog())
+        For Each blockNum In blockNumbers
+            If grouperdLogs.ContainsKey(blockNum) Then
+                result.Add(blockNum, grouperdLogs(blockNum))
+            Else
+                result.Add(blockNum, New FilterLog() {})
+            End If
+        Next
+        Return result
+    End Function
+
+
+    Protected Async Function GetBlocksWithTransactionsBatchAsync(blockNumbers As List(Of BigInteger)) As Task(Of IDictionary(Of BigInteger, BlockWithTransactions))
+        Dim client = web3.Client
+
+        Dim batch = New RpcRequestResponseBatch()
+
+        For i As Integer = 0 To blockNumbers.Count - 1
+            Dim blockParam = New BlockParameter(blockNumbers(i).ToHexBigInteger())
+
+            Dim rpcRequest = web3.Eth.Blocks.GetBlockWithTransactionsByNumber.BuildRequest(blockParam, blockNumbers(i))
+            Dim batchItem As New RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)(TryCast(web3.Eth.Blocks.GetBlockWithTransactionsByNumber, EthGetBlockWithTransactionsByNumber), rpcRequest)
+            batch.BatchItems.Add(batchItem)
+        Next
+
+        Await client.SendBatchRequestAsync(batch).ConfigureAwait(False)
+
+        Return batch.BatchItems.ToDictionary(Function(x) CType(x.RpcRequestMessage.Id, BigInteger), Function(x) TryCast(x, RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)).Response)
+    End Function
+
+    Private Function GenerateBlockNumberRange(blockNum As BigInteger) As List(Of BigInteger)
+        Dim blockNumbers As New List(Of BigInteger)
+        For i As BigInteger = blockNum To CULng(blockNum + _batchSize - 1)
+            blockNumbers.Add(i)
+        Next
+
+        Return blockNumbers
+    End Function
+
+    Private Function GenerateCacheKey(blockNum As BigInteger, prefix As String) As String
+        Return $"{prefix}-{blockNum}"
+    End Function
+
+    Private ReadOnly _coinProcessingLock As New SemaphoreSlim(1, 1)
+    Private ReadOnly _transferProcessingLock As New SemaphoreSlim(1, 1)
+    Protected Async Function GetOrFetchCachedBlockDataAsync(Of T)(blockNum As BigInteger, fetchFunc As Func(Of List(Of BigInteger), Task(Of IDictionary(Of BigInteger, T))), processingLock As SemaphoreSlim, cacheKeyPrefix As String) As Task(Of T)
+        Dim res As T = Nothing
+        Dim blockKey = GenerateCacheKey(blockNum, cacheKeyPrefix)
+        Dim cachedValue As Object = Nothing
+        If _cache.TryGetValue(blockKey, cachedValue) Then
+            Dim blockTask = TryCast(cachedValue, Task(Of T))
+            res = Await blockTask.ConfigureAwait(False)
+            If res IsNot Nothing Then
+                Return res
+            Else
+                _cache.Remove(blockKey)
+            End If
+        End If
+
+        Dim resultTask As Task(Of T) = Nothing
+        Dim blocksRange = GenerateBlockNumberRange(blockNum)
+        Using Await processingLock.UseWaitAsync().ConfigureAwait(False)
+            For i As Integer = blocksRange.Count - 1 To 0 Step -1
+                If _cache.TryGetValue(GenerateCacheKey(blocksRange(i), cacheKeyPrefix), cachedValue) Then
+                    If (blocksRange(i) = blockNum) Then
+                        resultTask = TryCast(cachedValue, Task(Of T))
+                        Exit For
+                    End If
+                    blocksRange.RemoveAt(i)
+                End If
+            Next
+
+            If resultTask Is Nothing Then
+                Dim batchTask = fetchFunc(blocksRange)
+
+                For Each block In blocksRange
+                    Dim task = _cache.GetOrCreate(GenerateCacheKey(block, cacheKeyPrefix),
+                        Function()
+                            Return batchTask.ContinueWith(
+                            Function(tsk)
+                                If tsk.IsFaulted Then
+                                    If block = blockNum Then
+                                        Dim exDispatchInfo = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(tsk.Exception.GetBaseException())
+                                        exDispatchInfo.Throw()
+                                    Else
+                                        Return Nothing
+                                    End If
+                                End If
+                                If Not tsk.Result.ContainsKey(block) Then
+                                    Return Nothing
+                                End If
+                                Return tsk.Result(block)
+                            End Function,
+                                                    TaskContinuationOptions.ExecuteSynchronously)
+                        End Function,
+                        _blockCachePeriod)
+                    If block = blockNum Then resultTask = task
+                Next
+            End If
+        End Using
+
+        res = Await resultTask.ConfigureAwait(False)
+        If res Is Nothing Then
+            _cache.Remove(blockKey)
+        End If
+        Return res
+    End Function
+    Private Function GetBlockWithTransactions(blockNum As BigInteger) As Task(Of BlockWithTransactions)
+        Return GetOrFetchCachedBlockDataAsync(blockNum, Function(x) GetBlocksWithTransactionsBatchAsync(x), _coinProcessingLock, $"{Me.GetType().Name}CoinBlock")
+    End Function
+
+    Private Function GetBlockWithLogs(blockNum As BigInteger) As Task(Of FilterLog())
+        Return GetOrFetchCachedBlockDataAsync(blockNum, Function(x) GetTokenTransferLogsBatchAsync(x), _transferProcessingLock, $"{Me.GetType().Name}TransferBlock")
+    End Function
+
+    Friend Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+        Dim b As BlockWithTransactions
         If Not String.IsNullOrEmpty(blockHash) Then
-            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
         Else
-            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New BlockParameter(blockNum.ToHexBigInteger())).ConfigureAwait(False)
+            b = Await GetBlockWithTransactions(blockNum).ConfigureAwait(False)
         End If
         If b Is Nothing Then Return Nothing
         Dim ret = New BlockInfo With {
-                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(b.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(CDbl(b.Timestamp.Value)), TimeZoneInfo.Utc, TimeZoneInfo.Local),
                 .BlockHash = b.BlockHash,
                 .ParentBlockHashes = {b.ParentHash}.ToList,
                 .BlockNum = b.Number.Value
@@ -2285,12 +2418,11 @@ Public Class EthBase
         Return ret
     End Function
 
-    'without indexer
-    Public Overridable Async Function GetBlockTransactionsFromNodeAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+    Public Async Function GetBlockTransactionsFromNodeAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If startBlock <> endBlock Then Throw New ArgumentException($"StartBlock != EndBlock")
 
         Dim res = New List(Of TransferEvent)()
-        Dim r1 = Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber.SendRequestAsync(New BlockParameter(startBlock)).ConfigureAwait(False)
+        Dim r1 = Await GetBlockWithTransactions(startBlock).ConfigureAwait(False)
         If r1 Is Nothing Then Throw New NodeNotReadyException()
 
         Dim nativeCoin = coins.FirstOrDefault(Function(x) x.IsNative)
@@ -2324,10 +2456,7 @@ Public Class EthBase
             Next
         End If
 
-        Dim logs = Await web3.Eth.Filters.GetLogs.SendRequestAsync(New NewFilterInput With {
-                                                                     .FromBlock = New BlockParameter(startBlock),
-                                                                     .ToBlock = New BlockParameter(startBlock),
-                                                                     .Topics = New String() {"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"}}).ConfigureAwait(False)
+        Dim logs = Await GetBlockWithLogs(startBlock).ConfigureAwait(False)
         For Each L In logs
             Dim coin = coins.FirstOrDefault(Function(x) String.Compare(x.ContractAddress, L.Address, True) = 0)
             If coin Is Nothing Then Continue For
