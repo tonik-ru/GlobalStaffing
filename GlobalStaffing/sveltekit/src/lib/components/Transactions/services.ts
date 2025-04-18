@@ -22,8 +22,8 @@ const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
 
-export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult> => {
-	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config };
+export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult | undefined> => {
+	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config, errorHandler: { customErrorHandler: true } };
 	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
 	if (id) {
 		const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id, qboSyncStatus: -1 } as Transactions.GetTransactionsInput, _config);
@@ -32,6 +32,19 @@ export const getTransactionDetails = async (id: number, config: Fetch.Cache): Pr
 			if (Array.isArray(r.transactions) && r.transactions.length) {
 				await storeUpdate(TransactionDetailsInterface, { transaction: r.transactions[0] }, { replace: false });
 			}
+		} else {
+			try {
+				r = await request.json();
+				let errorMessage = 'There was an error loading the transaction details. Please try again later.';
+				if (Array.isArray(r) && r.length) {
+					errorMessage = r[0].Value;
+				}
+				await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Transaction Details Error', message: errorMessage });
+				return undefined;
+			} catch (error) {
+				await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Transaction Details Error', message: JSON.stringify(error) });
+				return undefined;
+			}
 		}
 	}
 	return r;
@@ -39,8 +52,11 @@ export const getTransactionDetails = async (id: number, config: Fetch.Cache): Pr
 
 export const activityDetailsRefresh = async (id: number) => {
 	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+	if (!transactions) {
+		return;
+	}
 	const r = transactions?.transactions?.[0] ?? ({} as Transactions.iTransactionView1);
-	if (transactions.transactions[0]) {
+	if (transactions?.transactions[0]) {
 		await storeUpdate(TransactionDetailsInterface, { transaction: r } as TransactionDetails);
 		await storeUpdate(TransactionDetailsInterfaceUpdater, new Date());
 	}
@@ -730,7 +746,11 @@ export const transactionDetailsInit = async (id: number) => {
 	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id } });
 
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
-	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
+	if (!getTransaction) {
+		await storeUpdate(TransactionDetailsInterface, new TransactionDetails(), { replace: true });
+		return;
+	}
+	const transaction = getTransaction?.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	const account = transaction.Account;
 	if (account?.id) {
 		const _accounts = get(accountsIncludingSub);
