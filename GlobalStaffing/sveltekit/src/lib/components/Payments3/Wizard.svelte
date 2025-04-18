@@ -30,6 +30,7 @@
 	import RecipientDestinations from './RecipientDestinations.svelte';
 	import SlideWrapper from '$elements/MobileSlidePages/SlideWrapper.svelte';
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
+	import Invoices from '$lib/components/Payments3/Invoices.svelte';
 
 	const payments = new Payments(),
 		transactions = new Transactions();
@@ -139,6 +140,8 @@
 							<Transfer />
 						{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
 							<Pay />
+						{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+							<Invoices />
 						{/if}
 					</div>
 
@@ -170,6 +173,8 @@
 									<Transfer />
 								{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
 									<Pay />
+								{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+									<Invoices />
 								{/if}
 							</div>
 						</div>

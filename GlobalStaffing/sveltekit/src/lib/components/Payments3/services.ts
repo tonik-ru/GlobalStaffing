@@ -25,11 +25,12 @@ import { SpritzApp } from '$components/Payments/services';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
+const invoicesClass = new Invoices();
 
 export enum eWizardType {
 	Transfer = 0,
 	Pay = 1,
-	Withdraw = 2
+	Invoices = 2
 }
 export enum eDestinationsWizard {
 	None = 0,
@@ -88,7 +89,7 @@ export class UI {
 		initial: [
 			{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
 			{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
-			{ text: 'Invoices', value: eWizardType.Withdraw, icon: 'bank', title: 'Invoices', visibility: true }
+			{ text: 'Invoices', value: eWizardType.Invoices, icon: 'bank', title: 'Invoices' }
 		],
 		transfer: [
 			{ text: 'Sending Amount', value: 1 },
@@ -192,6 +193,21 @@ class Modals extends UI_Data {
 		modalData: {} as { newFromAmountCoin: number; newFromAmountFiat: number }
 	} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>;
 }
+class InvoicesClass {
+	invoices: iGetInvoicesResult | undefined = undefined;
+	incomingInvoices: iInvoiceV2[] = [] as iInvoiceV2[];
+
+	loadInvoices = async () => {
+		const state = get(PaymentsInterface);
+		const invoices = await invoicesClass.loadInvoices({ cache: true, cacheMaxAgeSeconds: 60 });
+		if (invoices) {
+			state.invoices.invoices = invoices;
+			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner) ?? [];
+		}
+		await storeUpdate(PaymentsInterface, state, { replace: true });
+		return state;
+	};
+}
 
 class Transaction implements iCreateTransactionPayload {
 	allowedSlippage = 0.1;
@@ -260,6 +276,7 @@ export class Payments {
 	recipients: iAddress[] = [] as iAddress[];
 	recipient: iAddress = {} as iAddress;
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
+	invoices = new InvoicesClass();
 
 	accountsInit = async (source?: number) => {
 		let state = get(PaymentsInterface);
@@ -1467,7 +1484,6 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
 	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
 	await payments.accountsInit();
-	// await SourceDestinationProcess();
 };
 
 export const PaymentsIntefraceClear = async () => {
