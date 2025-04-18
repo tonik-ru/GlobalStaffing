@@ -2458,7 +2458,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                     ElseIf iaDT Is Nothing OrElse iaDT.Rows.Count = 0 OrElse iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
-#Region "Insert fees for invest transactions"
+#Region "Insert fees for transactions"
                         Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(details, TE.Coin, FiatCode).ConfigureAwait(False)
 
                         feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount

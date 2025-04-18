@@ -7,7 +7,7 @@ Public Class FeeHelper
     Public Shared Function GetGasAmount(details As BlockchainDetail, coin As CryptoCoin) As Decimal
         Dim gasUsed As Decimal
 
-        If coin.isEthBlockchain() Then
+        If coin.isEthBlockchain() OrElse coin.isArbitrumBlockchain() Then
             gasUsed = details.gasUsedEth
         Else
             gasUsed = CDec(details.gasUsed) / CDec(Math.Pow(10, coin.Decimals))
