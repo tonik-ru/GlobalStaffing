@@ -1638,7 +1638,7 @@ Public Class PendingTransactionHandler
 #Region "Send with exchange using 'free' reserves"
                                 st = ExecutionTimeLogger.Start()
                                 Try
-                                    Dim bp As New BBTransactionProcessor(customer, T, reserveID, T.toAddress, FiatCode)
+                                    Dim bp As New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode)
                                     Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.BBProcess({T.id})", st).ConfigureAwait(False)
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
@@ -4162,11 +4162,11 @@ Public Class PendingTransactionHandler
                                                 pList.Add(New SqlParameter("@fromAmount", am))
                                                 pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, am).ConfigureAwait(False), 2)))
                                             Else
-                                                If originalFromAmount = -100 Then
-                                                    pList.RemoveAll(Function(x) {"@fromAmount", "@fromAmountFiat"}.Contains(x.ParameterName))
-                                                    pList.Add(New SqlParameter("@fromAmount", fromAmount))
-                                                    pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
-                                                End If
+                                                'If originalFromAmount = -100 Then
+                                                pList.RemoveAll(Function(x) {"@fromAmount", "@fromAmountFiat"}.Contains(x.ParameterName))
+                                                pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                                pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
+                                                'End If
                                             End If
                                         End If
                                     End If
