@@ -198,13 +198,14 @@ export class Invoices {
 					coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
 					network: _InvoicesInterface.objects.paymentMethod.network,
 					walletAddress: _InvoicesInterface.objects.depositInfo && _InvoicesInterface.objects.depositInfo.depositAddress
-			  };
+				};
 		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', _passObj);
 	};
 
-	loadInvoices = async () => {
+	loadInvoices = async (config: { cache?: boolean; cacheMaxAgeSeconds?: number; forceNewCache?: boolean } = {}) => {
+		const _config = { cache: false, cacheMaxAgeSeconds: 60 * 3, forceNewCache: false, ...config };
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: 0 }, _config);
 		if (response.ok) {
 			const invoicesListData: iGetInvoicesResult = await response.json();
 			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
@@ -232,8 +233,10 @@ export class Invoices {
 
 			updateStore.store = InvoicesInterface;
 			updateStore.value = _InvoicesInterface;
-			updateStore.update();
+			await updateStore.update();
+			return invoicesListData;
 		}
+		return undefined;
 	};
 
 	loadInvoice = async (invoice?: any, confirmed = false) => {

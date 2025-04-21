@@ -12,7 +12,7 @@
 	export let core: any;
 	export let passGenerateData: passBuild | undefined = undefined;
 	export let parent: any = undefined;
-	
+
 	let vlBind: any = [];
 	let recurringModals = new RecurringModals();
 
@@ -57,8 +57,8 @@
 
 		// Add header row
 		const headerRow = document.createElement('tr');
-		const headers = $ReportsInterface.generatedReports.columns || [];
-		headers.forEach(header => {
+		const headers = $ReportsInterface.generatedReports.Columns || $ReportsInterface.generatedReports.columns || [];
+		headers.forEach((header) => {
 			const th = document.createElement('th');
 			th.textContent = header.Name || '';
 			headerRow.appendChild(th);
@@ -69,13 +69,13 @@
 		if ($ReportsInterface.reports.buildType === 1) {
 			// PNL Report - combine income, expenses, and net rows
 			const addRowsToTable = (rows) => {
-				rows.forEach(row => {
+				rows.forEach((row) => {
 					// Add main row
 					if (row.Values && row.Values.length) {
 						if (mode === 'excltotals' && row.Type === 2) return;
 						if (mode === 'onlytotals' && row.Type !== 2) return;
 						const tr = document.createElement('tr');
-						row.Values.forEach(cell => {
+						row.Values.forEach((cell) => {
 							const td = document.createElement('td');
 							if (cell.DataType === 'System.Decimal' && cell.Value) {
 								// Only include non-zero values when the original UI does
@@ -103,12 +103,12 @@
 
 					// Add sub-rows if they exist
 					if (row.Rows && row.Rows.length) {
-						row.Rows.forEach(subRow => {
+						row.Rows.forEach((subRow) => {
 							if (subRow.Values && subRow.Values.length) {
 								if (mode === 'excltotals' && subRow.Type === 2) return;
 								if (mode === 'onlytotals' && subRow.Type !== 2) return;
 								const tr = document.createElement('tr');
-								subRow.Values.forEach(cell => {
+								subRow.Values.forEach((cell) => {
 									const td = document.createElement('td');
 									if (cell.DataType === 'System.Decimal' && cell.Value) {
 										// Only include non-zero values when the original UI does
@@ -146,10 +146,10 @@
 			addRowsToTable(reportPNL_net);
 		} else if ($ReportsInterface.generatedReports.Items) {
 			// Standard report with Items array
-			$ReportsInterface.generatedReports.Items.forEach(item => {
+			$ReportsInterface.generatedReports.Items.forEach((item) => {
 				if (item && item.Values) {
 					const tr = document.createElement('tr');
-					item.Values.forEach(column => {
+					item.Values.forEach((column) => {
 						const td = document.createElement('td');
 						if (column.DataType === 'System.DateTime' && column.Value) {
 							td.textContent = FormatString.Date(column.Value) || '';
@@ -175,10 +175,10 @@
 		range.selectNode(table);
 		window.getSelection()?.removeAllRanges();
 		window.getSelection()?.addRange(range);
-		
+
 		try {
 			document.execCommand('copy');
-			 recurringModals.hellobar_success({open: true, type: 'success', message: 'Table copied to clipboard'});
+			recurringModals.hellobar_success({ open: true, type: 'success', message: 'Table copied to clipboard' });
 		} catch (err) {
 			console.error('Unable to copy to clipboard', err);
 		}
@@ -200,8 +200,8 @@
 
 			<div class="d-flex ai-e gap-1 ms-auto">
 				<!-- <Button text="Copy to Clipboard" size="xs" iconSize={10} kind="default" icon="clipboard" className="me-2" onClick={() => copyGridAsTable()} /> -->
-				
-					<Dropdown
+
+				<Dropdown
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
 					size="xs"
@@ -213,18 +213,17 @@
 					]}
 				/>
 				<Button text="Download" size="xs" kind="default" validate="bbReport" on:submit={() => core.download()} />
-				
+
 				<Context
 					size="xs"
 					round={false}
 					kind="default wire"
 					items={[
-						{ text: 'Copy to Clipboard', value: 'copy', onClick: () => copyGridAsTable("all") },
-						$ReportsInterface?.reports?.buildType === 1 ?{ text: 'Copy to Clipboard (Excl. Totals)', value: 'copy-no-totals', onClick: () => copyGridAsTable("excltotals") } : null,
-						$ReportsInterface?.reports?.buildType === 1 ?{text: 'Copy to Clipboard (Only Totals)', value: 'copy-only-totals', onClick: () => copyGridAsTable("onlytotals") } : null
+						{ text: 'Copy to Clipboard', value: 'copy', onClick: () => copyGridAsTable('all') },
+						$ReportsInterface?.reports?.buildType === 1 ? { text: 'Copy to Clipboard (Excl. Totals)', value: 'copy-no-totals', onClick: () => copyGridAsTable('excltotals') } : null,
+						$ReportsInterface?.reports?.buildType === 1 ? { text: 'Copy to Clipboard (Only Totals)', value: 'copy-only-totals', onClick: () => copyGridAsTable('onlytotals') } : null
 					]}
 				/>
-
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}
