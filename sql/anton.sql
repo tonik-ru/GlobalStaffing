@@ -51,10 +51,10 @@ BEGIN
           AND nid.transactionId IS NULL;
 
 
-    IF @customerID IS NOT NULL AND @destinationProfileID IS NOT NULL
+    IF @customerID IS NOT NULL
     BEGIN
         BEGIN TRAN;
-		IF @isDirectDeposit=0
+		IF @isDirectDeposit=0 AND @destinationProfileID IS NOT NULL
 		BEGIN
 			EXEC dbo.spSaveTransaction @id = 0
 			   ,@customerID = @customerID
