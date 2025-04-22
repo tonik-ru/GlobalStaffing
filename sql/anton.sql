@@ -16,7 +16,9 @@ BEGIN
        ,@confirmStatus INT
        ,@notes NVARCHAR(MAX)
        ,@fromWalletBB NVARCHAR(100)
-       ,@toWalletBB NVARCHAR(100);
+       ,@toWalletBB NVARCHAR(100)
+	   ,@isDirectDeposit INT
+	   ,@incomeTransactionId INT;
 
     SET NOCOUNT ON;
 
@@ -36,6 +38,8 @@ BEGIN
        ,@notes = CONCAT('NFT income distribution. Id: ', nid.id, ' Package: ', n.name)
        ,@fromWalletBB = appFrom.bbWallet
        ,@toWalletBB = ISNULL(appTo.bbWallet, nid.address)
+	   ,@incomeTransactionId = ni.transactionId
+	   ,@isDirectDeposit = CASE WHEN appFrom.bbWallet IS NULL THEN 1 ELSE 0 END
     FROM dbo.nftIncome ni
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
@@ -50,34 +54,37 @@ BEGIN
     IF @customerID IS NOT NULL
     BEGIN
         BEGIN TRAN;
-        EXEC dbo.spSaveTransaction @id = 0
-           ,@customerID = @customerID
-           ,@type = @type
-           ,@destinationProfileID = @destinationProfileID
-           ,@fromWallet = @fromWallet
-           ,@toWallet = @toWallet
-           ,@fromCoinCode = @fromCoinCode
-           ,@toCoinCode = @toCoinCode
-           ,@network = @network
-		   ,@fromNetwork = @fromNetwork
-           ,@transactionSpeeed = @transactionSpeeed
-           ,@fromAmount = @fromAmount
-           ,@fromAmountFixed = @fromAmountFixed
-           ,@confirmStatus = @confirmStatus
-           ,@notes = @notes
-           ,@fromWalletBB = @fromWalletBB
-           ,@toWalletBB = @toWalletBB
-		   ,@createBy = null
-           ,@nftIncomeDistributionId = @nftIncomeDistributionId;
-
-
+		IF @isDirectDeposit=0
+		BEGIN
+			EXEC dbo.spSaveTransaction @id = 0
+			   ,@customerID = @customerID
+			   ,@type = @type
+			   ,@destinationProfileID = @destinationProfileID
+			   ,@fromWallet = @fromWallet
+			   ,@toWallet = @toWallet
+			   ,@fromCoinCode = @fromCoinCode
+			   ,@toCoinCode = @toCoinCode
+			   ,@network = @network
+			   ,@fromNetwork = @fromNetwork
+			   ,@transactionSpeeed = @transactionSpeeed
+			   ,@fromAmount = @fromAmount
+			   ,@fromAmountFixed = @fromAmountFixed
+			   ,@confirmStatus = @confirmStatus
+			   ,@notes = @notes
+			   ,@fromWalletBB = @fromWalletBB
+			   ,@toWalletBB = @toWalletBB
+			   ,@createBy = null
+			   ,@nftIncomeDistributionId = @nftIncomeDistributionId;
+		END
 
         UPDATE dbo.nftIncomeDistribution
         SET status = 20,
-		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END
+		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END,
+		transactionId = CASE WHEN @isDirectDeposit = 1 THEN @incomeTransactionId ELSE transactionId END
 		WHERE id = @nftIncomeDistributionId;
 
         COMMIT;
     END;
 
 END;
+GO
