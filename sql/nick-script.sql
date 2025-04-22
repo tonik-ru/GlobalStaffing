@@ -5318,7 +5318,9 @@ BEGIN
        ,@confirmStatus INT
        ,@notes NVARCHAR(MAX)
        ,@fromWalletBB NVARCHAR(100)
-       ,@toWalletBB NVARCHAR(100);
+       ,@toWalletBB NVARCHAR(100)
+	   ,@isDirectDeposit INT
+	   ,@incomeTransactionId INT;
 
     SET NOCOUNT ON;
 
@@ -5338,10 +5340,12 @@ BEGIN
        ,@notes = CONCAT('NFT income distribution. Id: ', nid.id, ' Package: ', n.name)
        ,@fromWalletBB = appFrom.bbWallet
        ,@toWalletBB = ISNULL(appTo.bbWallet, nid.address)
+	   ,@incomeTransactionId = ni.transactionId
+	   ,@isDirectDeposit = CASE WHEN appFrom.bbWallet IS NULL THEN 1 ELSE 0 END
     FROM dbo.nftIncome ni
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
-		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = isnull(n.distributionCustomerID, ni.serviceCustomerId)
+		left join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
         INNER JOIN vCustomerApp appFrom ON appFrom.id = ni.appId
 		LEFT JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
         INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId
@@ -5352,31 +5356,33 @@ BEGIN
     IF @customerID IS NOT NULL
     BEGIN
         BEGIN TRAN;
-        EXEC dbo.spSaveTransaction @id = 0
-           ,@customerID = @customerID
-           ,@type = @type
-           ,@destinationProfileID = @destinationProfileID
-           ,@fromWallet = @fromWallet
-           ,@toWallet = @toWallet
-           ,@fromCoinCode = @fromCoinCode
-           ,@toCoinCode = @toCoinCode
-           ,@network = @network
-		   ,@fromNetwork = @fromNetwork
-           ,@transactionSpeeed = @transactionSpeeed
-           ,@fromAmount = @fromAmount
-           ,@fromAmountFixed = @fromAmountFixed
-           ,@confirmStatus = @confirmStatus
-           ,@notes = @notes
-           ,@fromWalletBB = @fromWalletBB
-           ,@toWalletBB = @toWalletBB
-		   ,@createBy = null
-           ,@nftIncomeDistributionId = @nftIncomeDistributionId;
-
-
+		IF @isDirectDeposit=0 AND @destinationProfileID IS NOT NULL
+		BEGIN
+			EXEC dbo.spSaveTransaction @id = 0
+			   ,@customerID = @customerID
+			   ,@type = @type
+			   ,@destinationProfileID = @destinationProfileID
+			   ,@fromWallet = @fromWallet
+			   ,@toWallet = @toWallet
+			   ,@fromCoinCode = @fromCoinCode
+			   ,@toCoinCode = @toCoinCode
+			   ,@network = @network
+			   ,@fromNetwork = @fromNetwork
+			   ,@transactionSpeeed = @transactionSpeeed
+			   ,@fromAmount = @fromAmount
+			   ,@fromAmountFixed = @fromAmountFixed
+			   ,@confirmStatus = @confirmStatus
+			   ,@notes = @notes
+			   ,@fromWalletBB = @fromWalletBB
+			   ,@toWalletBB = @toWalletBB
+			   ,@createBy = null
+			   ,@nftIncomeDistributionId = @nftIncomeDistributionId;
+		END
 
         UPDATE dbo.nftIncomeDistribution
         SET status = 20,
-		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END
+		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END,
+		transactionId = CASE WHEN @isDirectDeposit = 1 THEN @incomeTransactionId ELSE transactionId END
 		WHERE id = @nftIncomeDistributionId;
 
         COMMIT;
@@ -11197,13 +11203,20 @@ begin
 		'fromCoinAmount' = t.fromAmount,
 		'toCoin' = t.toCoinCode, 
 		'toCoinAmount' = t.toAmount,
-		'txID' = case when t.txID != t.txIDBB then t.txID end,
+		'txID' = case 
+					when tInc.id is not null then tInc.txID 
+					when isnull(t.txID,'') != isnull(t.txIDBB,'') then t.txID 
+				end,
 		'txIDbb' = t.txIDBB,
 		'reserveWallet' = reserveDetail.fromWallet,
 		'reserveTx' = reserveDetail.txID 
 	from @output out 
 		inner join transactions t on out.id = t.id
 		left join reserveTransactions reserveDetail on reserveDetail.parentTransactionID = t.id and reserveDetail.coinCode = t.fromCoinCode and reserveDetail.confirmStatus = 2
+		left join transactions tDist with (nolock) on tDist.txIDBB = t.txIDBB and tDist.type in (5,6)
+		left join nftIncomeDistribution d with (nolock) on d.transactionId = tDist.id
+		left join nftIncome a with (nolock) on a.id = d.nftIncomeId 
+		left join transactions tInc with (nolock) on tInc.id = a.transactionId 
 end
 GO
 
@@ -15463,7 +15476,7 @@ as
 
 if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10 and isGas=0)
+	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10 and isGas=0 and status<>1)
 		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
 
 	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1

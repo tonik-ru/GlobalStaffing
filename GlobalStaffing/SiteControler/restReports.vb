@@ -337,6 +337,39 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser Then
+            Dim R = New Report With {.id = 19, .name = "Rent & Hosting"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-7), .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today, .required = True})
+
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
+            Dim creteria = R.creterias.Last
+            For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
+                If A.subAccounts.Count > 0 Then
+                    creteria.dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).ID, .Value = A.DisplayName})
+                    'R.creterias(0).dataValues.AddRange(A.subAccounts.Select(Function(x) New LookupItem() With {.ID = x.ID, .Value = x.DisplayName}))
+                Else
+                    creteria.dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                End If
+                If A.Type = eAccountType.IncomeWallet Then
+                    creteria.value = A.ID
+                End If
+            Next
+
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Exclude Profile", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "None"})
+            For Each row As DataRow In SessionBasket.Profiles.Rows
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
+            Next
+
+            R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Offset Ratio", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = 1, .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Sliding Expense", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1, .required = True})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -741,6 +774,42 @@ Public Class restReports
                 params.Add(New SqlParameter("@toDt", toDt))
 
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetMissingWorkers", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 19 'Rent & Hosting
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                If wallet <> "" Then
+                    Dim temp As New List(Of Account)
+                    Dim list = Split(wallet, ",").Select(Function(x) CInt(x)).ToList
+                    For Each id In list
+                        Dim a = ActiveCustomer.Accounts.FindAccount(id)
+
+                        If a Is Nothing Then
+                            Continue For
+                        End If
+                        If a.subAccount = False Then
+                            temp.Add(a)
+                        Else
+                            temp.AddRange(ActiveCustomer.Accounts.FindParentAccount(a.ID).subAccounts)
+                        End If
+                    Next
+
+                    wallet = Join(temp.Select(Function(x) x.Address).ToArray, ",")
+                End If
+                Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 4)?.value
+                Dim Offset = req.Report.creterias.FirstOrDefault(Function(x) x.id = 5)?.value
+                Dim SlidingExpense = req.Report.creterias.FirstOrDefault(Function(x) x.id = 6)?.value
+
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@fromDt", fromDt))
+                params.Add(New SqlParameter("@toDt", toDt))
+                params.Add(New SqlParameter("@walletAddress", wallet))
+                If profile <> "" Then params.Add(New SqlParameter("@excludeProfiles", profile))
+                params.Add(New SqlParameter("@SlidingExpense", SlidingExpense))
+                params.Add(New SqlParameter("@decreseRatio", Offset))
+
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportRentHosting", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 
