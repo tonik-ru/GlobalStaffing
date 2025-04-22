@@ -592,7 +592,7 @@ Public Class IncomingTransactionHandler
             End If
             Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
 
-            Await ProcessIncomingTxForNftWithoutBb(T, newID, CoinAmount, fromAmountFiat).ConfigureAwait(False)
+            Await ProcessIncomingTxForNftWithoutBb(T, newID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
 
             If toWallet Is Nothing Then Continue For
 
@@ -989,8 +989,11 @@ Public Class IncomingTransactionHandler
         Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
     End Function
 
-    Friend Async Function ProcessIncomingTxForNftWithoutBb(t As TransferEvent, transactionId As Integer, amountCoin As Decimal, amountFiat As Decimal) As Task
+    Friend Async Function ProcessIncomingTxForNftWithoutBb(t As TransferEvent, transactionId As Integer, toWallet As CustomerAccount, amountCoin As Decimal, amountFiat As Decimal) As Task
         If t.Coin.isbbEthBlockchain() Then Return
+        If toWallet Is Nothing Then Return
+        If Not String.IsNullOrEmpty(toWallet.bbCoinCode) Then Return
+
         Dim nft = SessionBasket.NFTMapping(t.To, Nothing, 0).FirstOrDefault()
         If nft Is Nothing OrElse nft.deposits Is Nothing Then Return
 
