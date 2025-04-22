@@ -2303,16 +2303,19 @@ Public Class EthBase
 
         Dim batch = New RpcRequestResponseBatch()
 
-        For i As Integer = 0 To blockNumbers.Count - 1
-            Dim blockParam = New BlockParameter(blockNumbers(i).ToHexBigInteger())
+        Try
+            For i As Integer = 0 To blockNumbers.Count - 1
+                Dim blockParam = New BlockParameter(blockNumbers(i).ToHexBigInteger())
 
-            Dim rpcRequest = web3.Eth.Blocks.GetBlockWithTransactionsByNumber.BuildRequest(blockParam, blockNumbers(i))
-            Dim batchItem As New RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)(TryCast(web3.Eth.Blocks.GetBlockWithTransactionsByNumber, EthGetBlockWithTransactionsByNumber), rpcRequest)
-            batch.BatchItems.Add(batchItem)
-        Next
+                Dim rpcRequest = web3.Eth.Blocks.GetBlockWithTransactionsByNumber.BuildRequest(blockParam, blockNumbers(i))
+                Dim batchItem As New RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)(TryCast(web3.Eth.Blocks.GetBlockWithTransactionsByNumber, EthGetBlockWithTransactionsByNumber), rpcRequest)
+                batch.BatchItems.Add(batchItem)
+            Next
 
-        Await client.SendBatchRequestAsync(batch).ConfigureAwait(False)
-
+            Await client.SendBatchRequestAsync(batch).ConfigureAwait(False)
+        Catch ex As Nethereum.JsonRpc.Client.RpcResponseBatchException
+            Throw New Exception($"{ex.Message} Messages:{String.Join("; ", ex.RpcErrors.Select(Function(x) x.Message))}", ex)
+        End Try
         Return batch.BatchItems.ToDictionary(Function(x) CType(x.RpcRequestMessage.Id, BigInteger), Function(x) TryCast(x, RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)).Response)
     End Function
 
