@@ -592,6 +592,8 @@ Public Class IncomingTransactionHandler
             End If
             Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
 
+            Await ProcessIncomingTxForNftWithoutBb(T, newID, CoinAmount, fromAmountFiat).ConfigureAwait(False)
+
             If toWallet Is Nothing Then Continue For
 
             Await Accounting(newID, fromAmountFiat, T.Coin.CoinCode, bbCoinCode, CoinAmount, toWallet, bbRow).ConfigureAwait(False)
@@ -986,6 +988,45 @@ Public Class IncomingTransactionHandler
         Dim id = Await GlobalStaffing.DB.ExecuteScalarAsync(Of Integer)(CN, "spSaveNftIncome", pl.ToArray()).ConfigureAwait(False)
         Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
     End Function
+
+    Friend Async Function ProcessIncomingTxForNftWithoutBb(t As TransferEvent, transactionId As Integer, amountCoin As Decimal, amountFiat As Decimal) As Task
+        If t.Coin.isbbEthBlockchain() Then Return
+        Dim nft = SessionBasket.NFTMapping(t.To, Nothing, 0).FirstOrDefault()
+        If nft Is Nothing OrElse nft.deposits Is Nothing Then Return
+
+        Dim nftDeposit = nft.deposits.FirstOrDefault(Function(x) String.Compare(x.depositAddress, t.To, True) = 0)
+        If nftDeposit Is Nothing Then
+            Logger.Log("ProcessIncomingTxForNft", $"DepositAddress not found: {t.To}")
+            Throw New TaskNotReadyException With {.TxId = t.TxID}
+        End If
+
+        Dim nftService = ServiceFactory.GetNftTokenService()
+        Dim existingNftIncome = Await nftService.FindNftIncome(Nothing, transactionId, Nothing)
+
+        If existingNftIncome.Count > 0 Then Return
+
+        Dim ets = ServiceFactory.GetEtherTokenService()
+        Dim etherToken = Await ets.ResolveEtherTokenAsync(t.Coin.CoinCode, t.Coin.Network)
+
+        Dim pl = ParametersList.Create("id", 0) _
+            .Add("transactionId", transactionId) _
+            .Add("tokenId", nft.nftID) _
+            .Add("nftContractTokenId", nft.contractTokenId) _
+            .Add("amountFiat", amountFiat) _
+            .Add("amountCoin", amountCoin) _
+            .Add("serviceFeePercent", nft.serviceFee) _
+            .Add("serviceAddress", nft.serviceAddress) _
+            .Add("serviceCustomerId", nft.serviceCustomerID) _
+            .Add("appId", nftDeposit.depositAppID) _
+            .Add("status", GlobalStaffing.Nft.eNftIncomeStatus.Pending) _
+            .Add("etherTokenId", etherToken.Id)
+
+        Dim id = Await GlobalStaffing.DB.ExecuteScalarAsync(Of Integer)(CN, "spSaveNftIncome", pl.ToArray()).ConfigureAwait(False)
+        Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
+    End Function
+
+
+
 
     Friend Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)
         If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = t.From.ToLower Then Return False

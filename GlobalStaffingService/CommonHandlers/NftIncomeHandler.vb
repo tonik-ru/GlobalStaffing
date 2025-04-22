@@ -48,6 +48,7 @@ Public Class NftIncomeHandler
         Dim ts = ServiceFactory.GetEtherTokenService()
 
         'EtherTokenId already contains id of BB coin.
+        'upd 2025-04-20: for direct deposits here will be non-bb
         Dim etherToken = Await ts.GetById(t.EtherTokenId)
 
         Dim nft = Await nftService.GetNftTokenById(t.TokenId).ConfigureAwait(False)
@@ -66,7 +67,15 @@ Public Class NftIncomeHandler
         Dim m1 = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
         Dim ownerAmountCoin = 0D
         Dim ownerAmountFiat = 0D
-        If m1.grossFee > 0 Then
+
+        Dim grossFee = m1.grossFee
+        'for direct deposits we can't take fee
+        'this is just a safety check
+        If etherToken.Network <> "BB" Then
+            grossFee = 0
+        End If
+
+        If grossFee > 0 Then
 
             ownerAmountCoin = NormalizeAmount(t.AmountCoin * CDec(m1.grossFee) / 100D, etherToken.Decimals)
             ownerAmountFiat = NormalizeAmount(t.AmountFiat * CDec(m1.grossFee) / 100D, etherToken.Decimals)
