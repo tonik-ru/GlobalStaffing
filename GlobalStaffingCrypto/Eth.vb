@@ -2396,7 +2396,7 @@ Public Class EthBase
         End If
         Return res
     End Function
-    Private Function GetBlockWithTransactions(blockNum As BigInteger) As Task(Of BlockWithTransactions)
+    Protected Function GetBlockWithTransactions(blockNum As BigInteger) As Task(Of BlockWithTransactions)
         Return GetOrFetchCachedBlockDataAsync(blockNum, Function(x) GetBlocksWithTransactionsBatchAsync(x), _coinProcessingLock, $"{Me.GetType().Name}CoinBlock")
     End Function
 
@@ -2404,16 +2404,16 @@ Public Class EthBase
         Return GetOrFetchCachedBlockDataAsync(blockNum, Function(x) GetTokenTransferLogsBatchAsync(x), _transferProcessingLock, $"{Me.GetType().Name}TransferBlock")
     End Function
 
-    Friend Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
-        Dim b As BlockWithTransactions
+    Friend Overridable Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+        Dim b As BlockWithTransactionHashes
         If Not String.IsNullOrEmpty(blockHash) Then
-            b = Await web3.Eth.Blocks.GetBlockWithTransactionsByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
         Else
-            b = Await GetBlockWithTransactions(blockNum).ConfigureAwait(False)
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New BlockParameter(blockNum.ToHexBigInteger())).ConfigureAwait(False)
         End If
         If b Is Nothing Then Return Nothing
         Dim ret = New BlockInfo With {
-                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(CDbl(b.Timestamp.Value)), TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(b.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local),
                 .BlockHash = b.BlockHash,
                 .ParentBlockHashes = {b.ParentHash}.ToList,
                 .BlockNum = b.Number.Value

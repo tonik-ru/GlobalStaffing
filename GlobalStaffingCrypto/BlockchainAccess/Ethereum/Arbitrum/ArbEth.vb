@@ -78,4 +78,21 @@ Public Class ArbEth
 
         Return ret
     End Function
+
+    Friend Overrides Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
+        Dim b As BlockWithTransactions
+        If Not String.IsNullOrEmpty(blockHash) Then
+            b = Await web3.Eth.Blocks.GetBlockWithTransactionsByHash.SendRequestAsync(blockHash).ConfigureAwait(False)
+        Else
+            b = Await GetBlockWithTransactions(blockNum).ConfigureAwait(False)
+        End If
+        If b Is Nothing Then Return Nothing
+        Dim ret = New BlockInfo With {
+                .BlockDate = TimeZoneInfo.ConvertTime(#1/1/1970#.AddSeconds(CDbl(b.Timestamp.Value)), TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                .BlockHash = b.BlockHash,
+                .ParentBlockHashes = {b.ParentHash}.ToList,
+                .BlockNum = b.Number.Value
+                }
+        Return ret
+    End Function
 End Class
