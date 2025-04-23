@@ -41,7 +41,7 @@ Public Class EthBase
 
     Protected _cache As ICache
     Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(1)
-    Protected ReadOnly _batchSize As Integer = 100
+    Protected ReadOnly _batchSize As Integer = 1
 
     Protected _nativeCoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
     Protected _supportsEIP1559 As Boolean = True
