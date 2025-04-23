@@ -69,11 +69,6 @@ Public Class NftIncomeHandler
         Dim ownerAmountFiat = 0D
 
         Dim grossFee = m1.grossFee
-        'for direct deposits we can't take fee
-        'this is just a safety check
-        If etherToken.Network <> "BB" Then
-            grossFee = 0
-        End If
 
         If grossFee > 0 Then
 
