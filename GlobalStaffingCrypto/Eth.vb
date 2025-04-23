@@ -41,7 +41,6 @@ Public Class EthBase
 
     Protected _cache As ICache
     Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(1)
-    Protected ReadOnly _batchSize As Integer = 1
 
     Protected _nativeCoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
     Protected _supportsEIP1559 As Boolean = True
@@ -2297,7 +2296,6 @@ Public Class EthBase
         Return result
     End Function
 
-
     Protected Async Function GetBlocksWithTransactionsBatchAsync(blockNumbers As List(Of BigInteger)) As Task(Of IDictionary(Of BigInteger, BlockWithTransactions))
         Dim client = web3.Client
 
@@ -2314,14 +2312,50 @@ Public Class EthBase
 
             Await client.SendBatchRequestAsync(batch).ConfigureAwait(False)
         Catch ex As Nethereum.JsonRpc.Client.RpcResponseBatchException
-            Throw New Exception($"{ex.Message} Messages:{String.Join("; ", ex.RpcErrors.Select(Function(x) x.Message))}", ex)
+            Dim messages = ex.RpcErrors.Where(Function(x) Not x.Message.Contains("response too large")).Select(Function(x) x.Message).ToList()
+            If messages.Count = 0 Then ' that means that all failed requests are too large
+                DecreaseBatchSize(ex.RpcErrors.Length)
+            Else
+                Throw New Exception($"{ex.Message} Messages:{String.Join("; ", messages)}", ex)
+            End If
         End Try
         Return batch.BatchItems.ToDictionary(Function(x) CType(x.RpcRequestMessage.Id, BigInteger), Function(x) TryCast(x, RpcRequestResponseBatchItem(Of EthGetBlockWithTransactionsByNumber, BlockWithTransactions)).Response)
     End Function
 
+    Protected _batchSize As Integer = 100
+    Protected ReadOnly _minBatchSize As Integer = 1
+    Protected ReadOnly _maxBatchSize As Integer = 100
+    Protected _lastDecreaseTime As Date = Date.MinValue
+    Protected _lastIncreaseTime As Date = Date.MinValue
+    Protected _batchSizeSemaphore As New SemaphoreSlim(1, 1)
+    Public ReadOnly Property BatchSize As String
+        Get
+            Using _batchSizeSemaphore.UseWait()
+                If _batchSize < _maxBatchSize AndAlso _lastIncreaseTime.AddMinutes(10) < Date.Now AndAlso _lastDecreaseTime.AddMinutes(10) < Date.Now Then
+                    _batchSize += 1
+                    _lastIncreaseTime = Date.Now
+                End If
+                Return _batchSize
+            End Using
+        End Get
+    End Property
+
+    Protected Sub DecreaseBatchSize(decreaseValue As Integer)
+        If _batchSize > _minBatchSize AndAlso _batchSizeSemaphore.Wait(1) Then
+            Try
+                If _batchSize > _minBatchSize AndAlso _lastDecreaseTime.AddSeconds(5) < Date.Now Then
+                    _batchSize = Math.Max(_minBatchSize, _batchSize - decreaseValue)
+                    _lastDecreaseTime = Date.Now
+                End If
+            Finally
+                _batchSizeSemaphore.Release()
+            End Try
+        End If
+    End Sub
+
     Private Function GenerateBlockNumberRange(blockNum As BigInteger) As List(Of BigInteger)
         Dim blockNumbers As New List(Of BigInteger)
-        For i As BigInteger = blockNum To CULng(blockNum + _batchSize - 1)
+        For i As BigInteger = blockNum To CULng(blockNum + BatchSize - 1)
             blockNumbers.Add(i)
         Next
 
@@ -2353,11 +2387,14 @@ Public Class EthBase
         Using Await processingLock.UseWaitAsync().ConfigureAwait(False)
             For i As Integer = blocksRange.Count - 1 To 0 Step -1
                 If _cache.TryGetValue(GenerateCacheKey(blocksRange(i), cacheKeyPrefix), cachedValue) Then
+                    Dim cachedTask = TryCast(cachedValue, Task(Of T))
                     If (blocksRange(i) = blockNum) Then
-                        resultTask = TryCast(cachedValue, Task(Of T))
+                        resultTask = cachedTask
                         Exit For
                     End If
-                    blocksRange.RemoveAt(i)
+                    If Not cachedTask.IsCompleted OrElse cachedTask.Result IsNot Nothing Then
+                        blocksRange.RemoveAt(i)
+                    End If
                 End If
             Next
 
@@ -2384,7 +2421,7 @@ Public Class EthBase
                             End Function,
                                                     TaskContinuationOptions.ExecuteSynchronously)
                         End Function,
-                        _blockCachePeriod)
+                        _blockCachePeriod, True)
                     If block = blockNum Then resultTask = task
                 Next
             End If
