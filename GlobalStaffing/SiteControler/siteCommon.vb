@@ -29,47 +29,6 @@ Public Class siteCommon
         End If
     End Function
 
-    <Obsolete>
-    Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim output As New Dictionary(Of String, Object)
-
-        Dim available As Decimal = SessionBasket.AvailableFunds
-
-        Dim outputBalance As String
-        outputBalance = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
-
-        output.Add("availableBalanceHTML", outputBalance)
-
-        Dim gasPrices As Boolean = Web.HttpContext.Current.Request.UrlReferrer.ToString.ToLower.EndsWith("/wallets")
-
-        If gasPrices OrElse ReqParams("escrow") = "1" Then
-            Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            Dim balance As Decimal = bal.Value
-            Dim formattedBalance As String
-            If balance >= 0 Then
-                formattedBalance = FormatCurrency(balance)
-            Else
-                formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
-            End If
-            output.Add("escrowBalanceHTML", formattedBalance)
-        End If
-        'If gasPrices OrElse ReqParams("gas") = "1" Then
-        '    output.Add("gasPriceERC20usdc", FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)))
-        '    output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei")
-        '    output.Add("gasPriceBTCusdc", FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)))
-        '    output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
-        'End If
-
-        'output.Add("transactionApprovals", siteUsers.GetTransactionApprovals)
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
-        Return res
-
-    End Function
-
     Public Shared Function GasHeatmap(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -103,41 +62,41 @@ Public Class siteCommon
         Return res
     End Function
 
-    Public Shared Function QRImg(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim wallet As String
-        If Web.HttpContext.Current.Request.Params("wallet") <> "" Then
-            wallet = Web.HttpContext.Current.Request.Params("wallet")
-        ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-            wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
-        Else
-            wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-        End If
+    'Public Shared Function QRImg(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim wallet As String
+    '    If Web.HttpContext.Current.Request.Params("wallet") <> "" Then
+    '        wallet = Web.HttpContext.Current.Request.Params("wallet")
+    '    ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+    '        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+    '    Else
+    '        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+    '    End If
 
-        Dim OutputStream As New IO.MemoryStream
-        If String.IsNullOrEmpty(wallet) Then
-            Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
-            Dim g As Graphics = Graphics.FromImage(Img)
-            Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
-            g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
-            Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
+    '    Dim OutputStream As New IO.MemoryStream
+    '    If String.IsNullOrEmpty(wallet) Then
+    '        Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
+    '        Dim g As Graphics = Graphics.FromImage(Img)
+    '        Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
+    '        g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
+    '        Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
 
-            Img.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-            Img.Dispose()
+    '        Img.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+    '        Img.Dispose()
 
-        Else
+    '    Else
 
-            Dim qrGenerator As New QRCoder.QRCodeGenerator()
-            Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
-            Dim QRCode As New QRCode(qrCodeData)
-            Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
-            qr.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-        End If
+    '        Dim qrGenerator As New QRCoder.QRCodeGenerator()
+    '        Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
+    '        Dim QRCode As New QRCode(qrCodeData)
+    '        Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+    '        qr.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+    '    End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New ByteArrayContent(OutputStream.ToArray())
-        res.Content.Headers.ContentType = New MediaTypeHeaderValue("image/png")
-        Return res
-    End Function
+    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '    res.Content = New ByteArrayContent(OutputStream.ToArray())
+    '    res.Content.Headers.ContentType = New MediaTypeHeaderValue("image/png")
+    '    Return res
+    'End Function
 
     Public Shared Function CheckProxy(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params

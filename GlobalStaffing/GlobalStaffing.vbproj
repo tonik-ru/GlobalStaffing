@@ -365,7 +365,6 @@
     <Content Include="Scripts\lightgallery\fonts\lg.ttf" />
     <Content Include="Scripts\lightgallery\fonts\lg.woff" />
     <Content Include="Controls\SettingsSideMenu.ascx" />
-    <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
     <Content Include="dict\en-error.txt" />
     <Content Include="dict\en-label.txt" />
@@ -1015,20 +1014,11 @@
     <Compile Include="SiteControler\restTickets.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\restUsers.vb" />
-    <Compile Include="SiteControler\siteAccounts.vb" />
     <Compile Include="SiteControler\siteBilling.vb" />
-    <Compile Include="SiteControler\siteCashflow.vb" />
     <Compile Include="SiteControler\siteCommon.vb" />
     <Compile Include="SiteControler\SiteController.vb" />
     <Compile Include="Controller\Objects\UserPermission.vb" />
     <Compile Include="Controller\Objects\Account.vb" />
-    <Compile Include="Deposits.aspx.designer.vb">
-      <DependentUpon>Deposits.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Deposits.aspx.vb">
-      <DependentUpon>Deposits.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
-    </Compile>
     <Compile Include="DepositSchedule.aspx.designer.vb">
       <DependentUpon>DepositSchedule.aspx</DependentUpon>
     </Compile>
@@ -1099,8 +1089,6 @@
       <DependentUpon>Settings.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="SiteControler\siteDeposits.vb" />
-    <Compile Include="SiteControler\siteDepositSchedule.vb" />
     <Compile Include="SiteControler\siteGiftCards.vb" />
     <Compile Include="SiteControler\siteKyc.vb" />
     <Compile Include="SiteControler\siteProfiles.vb" />
@@ -1109,9 +1097,7 @@
     <Compile Include="SiteControler\siteReserves.vb" />
     <Compile Include="SiteControler\siteSchedule.vb" />
     <Compile Include="SiteControler\siteTransactions.vb" />
-    <Compile Include="SiteControler\siteTransfer.vb" />
     <Compile Include="SiteControler\siteUsers.vb" />
-    <Compile Include="SiteControler\siteWallets.vb" />
     <Compile Include="Terms.aspx.designer.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
     </Compile>

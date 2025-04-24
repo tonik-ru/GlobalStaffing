@@ -338,55 +338,55 @@ Public Class restSettings
 
         Dim customer = req.customer
 
-        Dim keyID As String = ""
-        Dim tempKeyID As String = ""
-        Dim refundKeyID As String = ""
+        'Dim keyID As String = ""
+        'Dim tempKeyID As String = ""
+        'Dim refundKeyID As String = ""
 
         If superUser Then
-            If customer.entryWalletPrivateKey <> "" Then
-                Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If customer.entryWalletPrivateKey <> "" Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
 
-                If String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
-                    vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
-                End If
+            '    If C.allowReserve AndAlso String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
+            '        vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
+            '    End If
 
-                Dim temp As IStorageKey = vault.AddString(customer.entryWalletPrivateKey)
-                keyID = temp.EncodedKey
-            End If
+            '    Dim temp As IStorageKey = vault.AddString(customer.entryWalletPrivateKey)
+            '    keyID = temp.EncodedKey
+            'End If
 
-            If customer.tempWalletPrivateKey <> "" Then
-                Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-                If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
-                    vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
-                End If
-
-                Dim temp As IStorageKey = vault.AddString(customer.tempWalletPrivateKey)
-                tempKeyID = temp.EncodedKey
-            End If
-
-            If customer.refundWalletPrivateKey <> "" Then
-                Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If customer.tempWalletPrivateKey <> "" Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
 
-                If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
-                    vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
-                End If
+            '    If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
+            '        vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
+            '    End If
 
-                Dim temp As IStorageKey = vault.AddString(customer.refundWalletPrivateKey)
-                refundKeyID = temp.EncodedKey
-            End If
+            '    Dim temp As IStorageKey = vault.AddString(customer.tempWalletPrivateKey)
+            '    tempKeyID = temp.EncodedKey
+            'End If
+
+            'If customer.refundWalletPrivateKey <> "" Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            '    If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
+            '        vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
+            '    End If
+
+            '    Dim temp As IStorageKey = vault.AddString(customer.refundWalletPrivateKey)
+            '    refundKeyID = temp.EncodedKey
+            'End If
 
         End If
 
@@ -400,21 +400,21 @@ Public Class restSettings
             params.Add(New SqlParameter("@tag", customer.tag))
             If customer.tierID > 0 Then params.Add(New SqlParameter("@tierID", customer.tierID))
             params.Add(New SqlParameter("@maxEthGasPrice", customer.maxEthGasPrice))
-            params.Add(New SqlParameter("@entryWallet", customer.entryWallet.Trim))  'TODO: validate wallet type
+            'params.Add(New SqlParameter("@entryWallet", customer.entryWallet.Trim))  'TODO: validate wallet type
             params.Add(New SqlParameter("@tempWallet", customer.tempWallet.Trim))  'TODO: validate wallet type
             params.Add(New SqlParameter("@refundWallet", customer.refundWallet.Trim))  'TODO: validate wallet type
-            If keyID <> "" Then
-                params.Add(New SqlParameter("@privateKeyID", keyID))
-                C.EntryWallet.PrivateKeyID = keyID
-            End If
-            If tempKeyID <> "" Then
-                params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
-                C.TempWalletPrivateKeyID = tempKeyID
-            End If
-            If refundKeyID <> "" Then
-                params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
-                C.RefundWalletPrivateKeyID = refundKeyID
-            End If
+            'If keyID <> "" Then
+            '    params.Add(New SqlParameter("@privateKeyID", keyID))
+            '    C.EntryWallet.PrivateKeyID = keyID
+            'End If
+            'If tempKeyID <> "" Then
+            '    params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
+            '    C.TempWalletPrivateKeyID = tempKeyID
+            'End If
+            'If refundKeyID <> "" Then
+            '    params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
+            '    C.RefundWalletPrivateKeyID = refundKeyID
+            'End If
             params.Add(New SqlParameter("@tempWalletAgreementHook", customer.tempWalletAgreementHook.Trim))
             params.Add(New SqlParameter("@tempWalletRightSignatureAPI", customer.tempWalletRightSignatureAPI.Trim))
             params.Add(New SqlParameter("@serviceWallet", customer.serviceWallet.Trim))  'TODO: validate wallet type
@@ -484,7 +484,7 @@ Public Class restSettings
         C.Tag = customer.tag
         C.MaxEthGasPrice = customer.maxEthGasPrice
         If customer.tierID > 0 Then C.TierID = customer.tierID
-        C.EntryWallet.Address = customer.entryWallet
+        'C.EntryWallet.Address = customer.entryWallet
         C.TempWallet = customer.tempWallet
         C.TempWalletAgreementHook = customer.tempWalletAgreementHook
         C.TempWalletRightSignatureAPI = customer.tempWalletRightSignatureAPI

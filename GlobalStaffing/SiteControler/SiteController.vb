@@ -78,11 +78,11 @@ Public Class SiteController
 
 #Region "Common"
 
-    <HttpPost> <ActionName("availbalance")>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function AvailableBalance() As HttpResponseMessage
-        Return siteCommon.AvailableBalance(Request)
-    End Function
+    '<HttpPost> <ActionName("availbalance")>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function AvailableBalance() As HttpResponseMessage
+    '    Return siteCommon.AvailableBalance(Request)
+    'End Function
 
     <HttpPost> <ActionName("gasHeatmap")>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
@@ -90,11 +90,11 @@ Public Class SiteController
         Return siteCommon.GasHeatmap(Request)
     End Function
 
-    <HttpGet> <ActionName("qrimg")>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function QRImg() As HttpResponseMessage
-        Return siteCommon.QRImg(Request)
-    End Function
+    '<HttpGet> <ActionName("qrimg")>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function QRImg() As HttpResponseMessage
+    '    Return siteCommon.QRImg(Request)
+    'End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
@@ -227,11 +227,11 @@ Public Class SiteController
         Return siteBilling.EditFeeReplenish(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function billingSaveFeeReplenish() As HttpResponseMessage
-        Return siteBilling.SaveFeeReplenish(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function billingSaveFeeReplenish() As HttpResponseMessage
+    '    Return siteBilling.SaveFeeReplenish(Request)
+    'End Function
 
     <HttpPost> <ActionName("billingSaveFeeReplenishAmount")>
     Public Function billingSaveFeeReplenishAmount() As HttpResponseMessage
@@ -247,116 +247,116 @@ Public Class SiteController
 
 #Region "Wallets"
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletSort() As HttpResponseMessage
-        Return siteWallets.walletSort(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletSort() As HttpResponseMessage
+    '    Return siteWallets.walletSort(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletForceBalanceRefresh() As HttpResponseMessage
-        Return siteWallets.ForceBalanceRefresh(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletForceBalanceRefresh() As HttpResponseMessage
+    '    Return siteWallets.ForceBalanceRefresh(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletPrepareFundCard() As HttpResponseMessage
-        Return siteWallets.PrepareFundCard(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletPrepareFundCard() As HttpResponseMessage
+    '    Return siteWallets.PrepareFundCard(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletInitiateFundCard() As HttpResponseMessage
-        Return siteWallets.InitiateFundCard(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletInitiateFundCard() As HttpResponseMessage
+    '    Return siteWallets.InitiateFundCard(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletCalcTransferAmount() As HttpResponseMessage
-        Return siteWallets.CalcTransferAmount(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletCalcTransferAmount() As HttpResponseMessage
+    '    Return siteWallets.CalcTransferAmount(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletPrepareTransfer() As HttpResponseMessage
-        Return siteWallets.PrepareTransfer(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletPrepareTransfer() As HttpResponseMessage
+    '    Return siteWallets.PrepareTransfer(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletStartTransferValidate() As HttpResponseMessage
-        Return siteWallets.StartTransferValidate(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletStartTransferValidate() As HttpResponseMessage
+    '    Return siteWallets.StartTransferValidate(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletStartTransfer() As HttpResponseMessage
-        Return siteWallets.StartTransfer(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletStartTransfer() As HttpResponseMessage
+    '    Return siteWallets.StartTransfer(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function walletGetRecent() As HttpResponseMessage
-        Return siteWallets.GetRecent(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function walletGetRecent() As HttpResponseMessage
+    '    Return siteWallets.GetRecent(Request)
+    'End Function
 #End Region
 
 #Region "Accounts"
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsSearch() As HttpResponseMessage
-        Return siteAccounts.Search(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsSearch() As HttpResponseMessage
+    '    Return siteAccounts.Search(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsEdit() As HttpResponseMessage
-        Return siteAccounts.Edit(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsEdit() As HttpResponseMessage
+    '    Return siteAccounts.Edit(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsSave() As HttpResponseMessage
-        Return siteAccounts.Save(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsSave() As HttpResponseMessage
+    '    Return siteAccounts.Save(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsRemove() As HttpResponseMessage
-        Return siteAccounts.Remove(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsRemove() As HttpResponseMessage
+    '    Return siteAccounts.Remove(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsBankAccount() As HttpResponseMessage
-        Return siteAccounts.BankAccount(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsBankAccount() As HttpResponseMessage
+    '    Return siteAccounts.BankAccount(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsWyreBank() As HttpResponseMessage
-        Return siteAccounts.WyreBank(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsWyreBank() As HttpResponseMessage
+    '    Return siteAccounts.WyreBank(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsExport() As HttpResponseMessage
-        Return siteAccounts.Export(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsExport() As HttpResponseMessage
+    '    Return siteAccounts.Export(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsGetBitPayCode() As HttpResponseMessage
-        Return siteAccounts.GetBitPayCode(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsGetBitPayCode() As HttpResponseMessage
+    '    Return siteAccounts.GetBitPayCode(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function accountsGetArchiveWallets() As HttpResponseMessage
-        Return siteAccounts.GetArchiveWallets(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function accountsGetArchiveWallets() As HttpResponseMessage
+    '    Return siteAccounts.GetArchiveWallets(Request)
+    'End Function
 
 
 
@@ -501,73 +501,73 @@ Public Class SiteController
     End Function
 
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositWyreDepositList() As HttpResponseMessage
-        Return siteDeposits.WyreDepositList(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositWyreDepositList() As HttpResponseMessage
+    '    Return siteDeposits.WyreDepositList(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function deposiBuildWyreDepositBox() As HttpResponseMessage
-        Return siteDeposits.BuildWyreDepositBox(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function deposiBuildWyreDepositBox() As HttpResponseMessage
+    '    Return siteDeposits.BuildWyreDepositBox(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositSaveWyreDeposit() As HttpResponseMessage
-        Return siteDeposits.SaveWyreDeposit(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositSaveWyreDeposit() As HttpResponseMessage
+    '    Return siteDeposits.SaveWyreDeposit(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositsSearch() As HttpResponseMessage
-        Return siteDeposits.Search(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositsSearch() As HttpResponseMessage
+    '    Return siteDeposits.Search(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositsRenderhtml() As HttpResponseMessage
-        Return siteDeposits.Renderhtml(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositsRenderhtml() As HttpResponseMessage
+    '    Return siteDeposits.Renderhtml(Request)
+    'End Function
 #End Region
 
 #Region "DepositSchedule"
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleSearch() As HttpResponseMessage
-        Return siteDepositSchedule.Search(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleSearch() As HttpResponseMessage
+    '    Return siteDepositSchedule.Search(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleEdit() As HttpResponseMessage
-        Return siteDepositSchedule.Edit(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleEdit() As HttpResponseMessage
+    '    Return siteDepositSchedule.Edit(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleSave() As HttpResponseMessage
-        Return siteDepositSchedule.Save(Request, False)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleSave() As HttpResponseMessage
+    '    Return siteDepositSchedule.Save(Request, False)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleRemove() As HttpResponseMessage
-        Return siteDepositSchedule.Save(Request, True)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleRemove() As HttpResponseMessage
+    '    Return siteDepositSchedule.Save(Request, True)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleActiveFlag() As HttpResponseMessage
-        Return siteDepositSchedule.ActiveFlag(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleActiveFlag() As HttpResponseMessage
+    '    Return siteDepositSchedule.ActiveFlag(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function depositScheduleSingleTransfer() As HttpResponseMessage
-        Return siteDepositSchedule.ScheduleSingleTransfer(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function depositScheduleSingleTransfer() As HttpResponseMessage
+    '    Return siteDepositSchedule.ScheduleSingleTransfer(Request)
+    'End Function
 
 
 #End Region
@@ -998,53 +998,53 @@ Public Class SiteController
 #End Region
 
 #Region "Transfer"
-    <HttpGet>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferRenderInvoice() As HttpResponseMessage
-        Return siteTransfer.RenderInvoice(Request)
-    End Function
+    '<HttpGet>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferRenderInvoice() As HttpResponseMessage
+    '    Return siteTransfer.RenderInvoice(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferRenderLastInvoice() As HttpResponseMessage
-        Return siteTransfer.RenderLastInvoice(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferRenderLastInvoice() As HttpResponseMessage
+    '    Return siteTransfer.RenderLastInvoice(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferSave() As HttpResponseMessage
-        Return siteTransfer.Save(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferSave() As HttpResponseMessage
+    '    Return siteTransfer.Save(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferInitiate() As HttpResponseMessage
-        Return siteTransfer.Initiate(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferInitiate() As HttpResponseMessage
+    '    Return siteTransfer.Initiate(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferInitiateQuickPay() As HttpResponseMessage
-        Return siteTransfer.InitiateQuickPay(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferInitiateQuickPay() As HttpResponseMessage
+    '    Return siteTransfer.InitiateQuickPay(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferTransferETA() As HttpResponseMessage
-        Return siteTransfer.TransferETA(Request, True)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferTransferETA() As HttpResponseMessage
+    '    Return siteTransfer.TransferETA(Request, True)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferEstimateTotal() As HttpResponseMessage
-        Return siteTransfer.TransferETA(Request, False)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferEstimateTotal() As HttpResponseMessage
+    '    Return siteTransfer.TransferETA(Request, False)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function transferPrepareQuickpay() As HttpResponseMessage
-        Return siteTransfer.PrepareQuickpay(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function transferPrepareQuickpay() As HttpResponseMessage
+    '    Return siteTransfer.PrepareQuickpay(Request)
+    'End Function
 
 #End Region
 
@@ -2008,17 +2008,17 @@ Public Class SiteController
 
 
 #Region "Cashflow"
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function cashflowSearch() As HttpResponseMessage
-        Return siteCashflow.Search(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function cashflowSearch() As HttpResponseMessage
+    '    Return siteCashflow.Search(Request)
+    'End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function cashflowSearchSuggest() As HttpResponseMessage
-        Return siteCashflow.SearchSuggest(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function cashflowSearchSuggest() As HttpResponseMessage
+    '    Return siteCashflow.SearchSuggest(Request)
+    'End Function
 #End Region
 
 

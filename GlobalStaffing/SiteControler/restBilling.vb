@@ -129,19 +129,26 @@ Public Class restBilling
 
     Public Shared Function ReplenishFeeAccount(Request As HttpRequestMessage, req As ReplenishFeeAccountInput) As HttpResponseMessage
         Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim Account As Account
-        If req.fromAccountID > 0 Then
-            Account = Customer.Accounts.FindAccount(req.fromAccountID)
-        Else
-            Account = Customer.EntryWallet
-        End If
+        Dim Account As Account = Nothing
 
         Dim errors As New List(Of DataItem)
 
-        If req.replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-        If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0, True) < 0 Then
-            errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
+        If req.fromAccountID > 0 Then
+            Account = Customer.Accounts.FindAccount(req.fromAccountID)
+        ElseIf Customer.allowReserve Then
+            Account = Customer.EntryWallet
+        Else
+            errors.Add(New DataItem With {.ID = "chkFund", .Value = "Source Account is required"})
         End If
+
+
+        If errors.Count = 0 Then
+            If req.replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+            If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0, True) < 0 Then
+                errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
+            End If
+        End If
+
 
         If errors.Count = 0 Then
             Try

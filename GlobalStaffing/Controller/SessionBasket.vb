@@ -1529,10 +1529,10 @@ Public Class SessionBasket
 
         ResetAvailableFunds(CustomerID, WalletAddress, CoinCode)
     End Sub
-    Public Shared Function AvailableFunds() As Decimal
-        Dim wallet As Account = CurrentVisitor()?.ActiveCustomer?.EntryWallet
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, wallet.Address, wallet.CoinCode).availableFiat
-    End Function
+    'Public Shared Function AvailableFunds() As Decimal
+    '    Dim wallet As Account = CurrentVisitor()?.ActiveCustomer?.EntryWallet
+    '    Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, wallet.Address, wallet.CoinCode).availableFiat
+    'End Function
     Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
         Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode).availableFiat
     End Function
@@ -3704,7 +3704,8 @@ Public Class SessionBasket
     Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer, ToAccountID As Integer) As Dictionary(Of String, String)
         Dim availableForFee As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value) - CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value2)
         Dim output As New Dictionary(Of String, String)
-        Dim entryWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
+
+        Dim entryWallet As Account = Customer.EntryWallet 'Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = EstimateFees 'Math.Floor(EstimateFees * 1.15 * 100) / 100
 
         If FromAccountID <> entryWallet.ID Then

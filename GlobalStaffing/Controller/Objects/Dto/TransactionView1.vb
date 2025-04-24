@@ -144,13 +144,9 @@ Public Class TransactionView1
         gasStatus = Common.ConvertInteger(R("gasStatus"))
 
         Dim W As Account
-        If R("type") = 8 Then 'refund
-            W = ActiveCustomer.EntryWallet
-        Else
-            W = ActiveCustomer.Accounts.FindAccount(fromAddress, fromCoinCode)
-            If W Is Nothing Then
-                W = ActiveCustomer.Accounts.FindAccount(toAddress, toCoinCode)
-            End If
+        W = ActiveCustomer.Accounts.FindAccount(fromAddress, fromCoinCode)
+        If W Is Nothing Then
+            W = ActiveCustomer.Accounts.FindAccount(toAddress, toCoinCode)
         End If
         If W IsNot Nothing Then
             Account = New Account.AccountView1(W)

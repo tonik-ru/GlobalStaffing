@@ -299,6 +299,8 @@ Public Class Customer
 
                     If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
                         Continue For
+                    ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowReserve = False Then 'hide primary bbWallet if reserve not allowed
+                        Continue For
                     End If
 
                     Dim address As String
@@ -443,7 +445,11 @@ Public Class Customer
 
     Public ReadOnly Property EntryWallet As Account
         Get
-            Return Accounts.FirstOrDefault(Function(x) x.Type = 1)
+            If Me.allowReserve = False Then 'entry bbWallet not allowed 
+                Return New Account
+            Else
+                Return Accounts.FirstOrDefault(Function(x) x.Type = 1)
+            End If
         End Get
     End Property
 
@@ -719,8 +725,8 @@ Public Class Customer
         Public Property name As String
         Public Property tag As String
         Public Property activeStatus As eActiveStatus
-        Public Property entryWallet As String
-        Public Property entryWalletPrivateKeyExists As Boolean
+        'Public Property entryWallet As String
+        'Public Property entryWalletPrivateKeyExists As Boolean
         Public Property serviceWallet As String
         Public Property serviceFee As Decimal
         Public Property taxFee As Decimal
@@ -794,9 +800,9 @@ Public Class Customer
         Public Property allowReserve As Boolean
         Public Property notificationChatID As String
 
-        Public Property tempWalletPrivateKey As String 'writeonly
-        Public Property refundWalletPrivateKey As String 'writeonly
-        Public Property entryWalletPrivateKey As String 'writeonly
+        'Public Property tempWalletPrivateKey As String 'writeonly
+        'Public Property refundWalletPrivateKey As String 'writeonly
+        'Public Property entryWalletPrivateKey As String 'writeonly
 
         Public Sub New()
         End Sub
@@ -805,8 +811,8 @@ Public Class Customer
             Me.name = C.Name
             Me.tag = C.Tag
             Me.activeStatus = C.ActiveStatus
-            Me.entryWallet = C.EntryWallet.Address
-            Me.entryWalletPrivateKeyExists = (C.EntryWallet.PrivateKeyID <> "")
+            'Me.entryWallet = C.EntryWallet.Address
+            'Me.entryWalletPrivateKeyExists = (C.EntryWallet.PrivateKeyID <> "")
             Me.serviceWallet = C.ServiceWallet
             Me.serviceFee = C.ServiceFee
             Me.taxFee = C.TaxFee

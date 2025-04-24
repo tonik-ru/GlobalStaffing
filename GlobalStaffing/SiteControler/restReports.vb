@@ -473,16 +473,16 @@ Public Class restReports
                     breakdownList.Add(DS.Tables(0).Select())
                 End If
             Case 222 'Profit and Loss Finacials  OLD HTML
-                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
-                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
-                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
-                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
-                If wallet <> "0" Then
-                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
-                End If
-                output = PandLcontent(fromDt, toDt, wallet, breakdown)
-                mediaType = "application/json" '"text/HTML"
-                req.responseType = RunReportInput.eResponseType.None
+                'Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                'Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                'Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                'Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                'If wallet <> "0" Then
+                '    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                'End If
+                'output = PandLcontent(fromDt, toDt, wallet, breakdown)
+                'mediaType = "application/json" '"text/HTML"
+                'req.responseType = RunReportInput.eResponseType.None
             Case 3 'wallet activity
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1)?.value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2)?.value

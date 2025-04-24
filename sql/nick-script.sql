@@ -5345,7 +5345,7 @@ BEGIN
     FROM dbo.nftIncome ni
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
-		left join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
+		left join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = isnull(n.distributionCustomerID, ni.serviceCustomerId)
         INNER JOIN vCustomerApp appFrom ON appFrom.id = ni.appId
 		LEFT JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
         INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId

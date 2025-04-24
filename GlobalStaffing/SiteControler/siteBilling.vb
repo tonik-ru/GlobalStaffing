@@ -22,67 +22,67 @@ Public Class siteBilling
         Return res
     End Function
 
-    Public Shared Function SaveFeeReplenish(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+    'Public Shared Function SaveFeeReplenish(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+    '    Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim errors As New List(Of DataItem)
-        If Val(ReqParams("chkFund")) <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) < 0 Then
-            errors.Add(New DataItem With {.ID = "chkFund", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-        End If
+    '    Dim errors As New List(Of DataItem)
+    '    If Val(ReqParams("chkFund")) <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+    '    If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) < 0 Then
+    '        errors.Add(New DataItem With {.ID = "chkFund", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
+    '    End If
 
-        If errors.Count = 0 Then
-            Try
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    '    If errors.Count = 0 Then
+    '        Try
+    '            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-                Dim params As List(Of SqlParameter)
-                params = New List(Of SqlParameter)
+    '            Dim params As List(Of SqlParameter)
+    '            params = New List(Of SqlParameter)
 
-                params.Add(New SqlParameter("@id", -1))
-                params.Add(New SqlParameter("@customerID", Customer.ID))
-                params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
-                params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
-                params.Add(New SqlParameter("@fromCoinCode", Customer.coinCode))
-                params.Add(New SqlParameter("@toCoinCode", "USDC"))
-                params.Add(New SqlParameter("@fromAmount", Val(ReqParams("chkFund"))))
-                params.Add(New SqlParameter("@fromAmountFiat", Val(ReqParams("chkFund"))))
-                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
-                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                params.Add(New SqlParameter("@confirmDate", Now))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-                params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
-                params.Add(New SqlParameter("@network", "ETH"))
-                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
-                If Customer.EntryWallet.IsBB Then
-                    params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
-                End If
-                Dim bbW = SessionBasket.AppBB(Customer.FeeServiceWallet, "USDC")
-                If bbW IsNot Nothing Then
-                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
-                End If
-                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+    '            params.Add(New SqlParameter("@id", -1))
+    '            params.Add(New SqlParameter("@customerID", Customer.ID))
+    '            params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+    '            params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
+    '            params.Add(New SqlParameter("@fromCoinCode", Customer.coinCode))
+    '            params.Add(New SqlParameter("@toCoinCode", "USDC"))
+    '            params.Add(New SqlParameter("@fromAmount", Val(ReqParams("chkFund"))))
+    '            params.Add(New SqlParameter("@fromAmountFiat", Val(ReqParams("chkFund"))))
+    '            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
+    '            params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+    '            params.Add(New SqlParameter("@confirmDate", Now))
+    '            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+    '            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+    '            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+    '            params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
+    '            params.Add(New SqlParameter("@network", "ETH"))
+    '            params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+    '            If Customer.EntryWallet.IsBB Then
+    '                params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+    '            End If
+    '            Dim bbW = SessionBasket.AppBB(Customer.FeeServiceWallet, "USDC")
+    '            If bbW IsNot Nothing Then
+    '                params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+    '            End If
+    '            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
-                Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-                Return res
-            Catch ex As Exception
-                Dim js As New JavaScriptSerializer()
-                js.RecursionLimit = 500
-                Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                res.Content = New StringContent(js.Serialize(ex.ToString), Encoding.UTF8, "application/json")
-                Return res
-            End Try
-        Else
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
+    '            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '            Return res
+    '        Catch ex As Exception
+    '            Dim js As New JavaScriptSerializer()
+    '            js.RecursionLimit = 500
+    '            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+    '            res.Content = New StringContent(js.Serialize(ex.ToString), Encoding.UTF8, "application/json")
+    '            Return res
+    '        End Try
+    '    Else
+    '        Dim js As New Script.Serialization.JavaScriptSerializer()
+    '        js.RecursionLimit = 500
 
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return res
-        End If
-    End Function
+    '        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+    '        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+    '        Return res
+    '    End If
+    'End Function
 
     Public Shared Function SaveFeeReplenishAmount(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params

@@ -27,7 +27,7 @@ Public Class DangerScoreMgr
         End If
     End Function
 
-    Public Function DangerScore(Optional Refresh As Boolean = False, Optional TransferAmount As Decimal = 0, Optional EventName As String = "") As Integer
+    Public Function DangerScore(Optional Refresh As Boolean = False, Optional FromAccountID As Integer = 0, Optional TransferAmount As Decimal = 0, Optional EventName As String = "") As Integer
         If V.User Is Nothing Then
             Return 0
         ElseIf _dangerScore = 0 OrElse Refresh Then
@@ -138,13 +138,15 @@ Public Class DangerScoreMgr
             End If
 
             If TransferAmount >= 1000 Then
-                Dim avail As Decimal = SessionBasket.AvailableFunds
-                If TransferAmount >= avail * 0.9 Then
-                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer90))
-                ElseIf TransferAmount >= avail * 0.5 Then
-                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer50))
-                ElseIf TransferAmount >= avail * 0.3 Then
-                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer30))
+                If V.ActiveCustomer IsNot Nothing AndAlso V.ActiveCustomer.allowReserve Then
+                    Dim avail As Decimal = SessionBasket.AvailableFunds(V.ActiveCustomer.EntryWallet.Address, V.ActiveCustomer.EntryWallet.CoinCode)
+                    If TransferAmount >= avail * 0.9 Then
+                        output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer90))
+                    ElseIf TransferAmount >= avail * 0.5 Then
+                        output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer50))
+                    ElseIf TransferAmount >= avail * 0.3 Then
+                        output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer30))
+                    End If
                 End If
             End If
 

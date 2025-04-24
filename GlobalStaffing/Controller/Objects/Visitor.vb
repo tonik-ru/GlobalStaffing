@@ -219,9 +219,9 @@ Public Class Visitor
                                                             Throw New Exception("Invalid Customer record detected")
                                                         ElseIf x.Accounts Is Nothing Then
                                                             Throw New Exception("Accounts missing. Customer:" & x.Name)
-                                                        ElseIf x.EntryWallet Is Nothing Then
+                                                        ElseIf x.allowReserve AndAlso x.EntryWallet Is Nothing Then
                                                             Throw New Exception("Entry Wallet missing. Customer:" & x.Name)
-                                                        ElseIf String.IsNullOrEmpty(x.EntryWallet.CoinCode) Then
+                                                        ElseIf x.allowReserve AndAlso String.IsNullOrEmpty(x.EntryWallet.CoinCode) Then
                                                             Throw New Exception("Entry Wallet Coin missing. Customer:" & x.Name & " / Wallet: " & x.EntryWallet.ID)
                                                         End If
                                                         Return x.Accounts.Exists(Function(z) SessionBasket.AvailableFunds(x.ID, z.Address, z.CoinCode).availableFiat >= 20)

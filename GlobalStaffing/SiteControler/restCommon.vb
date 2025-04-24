@@ -126,9 +126,9 @@ Public Class restCommon
             End If
             output.reserveID = ActiveCustomer.ReserveID
             output.customerState = ActiveCustomer.ActiveStatus
-            If req.availableFunds Then
-                output.availableFunds = SessionBasket.AvailableFunds
-            End If
+            'If req.availableFunds Then
+            '    output.availableFunds = SessionBasket.AvailableFunds
+            'End If
             If req.escrow Then
                 Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
                 output.escrow = bal.Value
@@ -152,9 +152,9 @@ Public Class restCommon
             If req.customers Then
                 output.customerList = CustomerList(SessionBasket.CurrentVisitor.Customers)
             End If
-            If req.menu Then
-                output.headerMenu = HeaderMenus()
-            End If
+            'If req.menu Then
+            '    output.headerMenu = HeaderMenus()
+            'End If
             If req.pendingInvoices Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim params As New List(Of SqlParameter)
@@ -456,45 +456,45 @@ Public Class restCommon
 
         Return output
     End Function
-    Private Shared Function HeaderMenus() As Dictionary(Of String, String)
-        Dim output As New Dictionary(Of String, String)
-        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim UP As UserPermission = ActiveCustomer.Permission
-        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser OrElse ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
+    'Private Shared Function HeaderMenus() As Dictionary(Of String, String)
+    '    Dim output As New Dictionary(Of String, String)
+    '    Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+    '    Dim UP As UserPermission = ActiveCustomer.Permission
+    '    Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser OrElse ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
 
 
-        output.Add("Dashboard", "/Wallets")
-        output.Add("Transaction", "/Transactions")
-        output.Add("Wallets", If(superUser OrElse UP.AllowAccounts, "/accounts", ""))
-        output.Add("TransferRules", If(superUser OrElse UP.AllowTransferRules, "/transerRules", ""))
-        output.Add("Pay Bills", If(superUser OrElse UP.AllowTransfer, "/Pay/Bill", ""))
-        output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
-        output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
-        output.Add("Send Wire Transfer", If(superUser OrElse UP.AllowTransfer, "/Pay/Wire", ""))
-        output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/request", ""))
-        output.Add("Onetime Deposit", If(superUser OrElse UP.AllowTransfer, "/Deposits", ""))
-        output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
-        output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
-        output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
-        output.Add("Gift Cards", If(superUser OrElse (UP.AllowTransfer AndAlso UP.AllowProfiles), "/GiftCards", ""))
-        output.Add("Users", If(superUser OrElse UP.AllowUsers, "/Users", ""))
-        output.Add("Reports", If(superUser OrElse UP.AllowReports, "/Reports", ""))
+    '    output.Add("Dashboard", "/Wallets")
+    '    output.Add("Transaction", "/Transactions")
+    '    output.Add("Wallets", If(superUser OrElse UP.AllowAccounts, "/accounts", ""))
+    '    output.Add("TransferRules", If(superUser OrElse UP.AllowTransferRules, "/transerRules", ""))
+    '    output.Add("Pay Bills", If(superUser OrElse UP.AllowTransfer, "/Pay/Bill", ""))
+    '    output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
+    '    output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
+    '    output.Add("Send Wire Transfer", If(superUser OrElse UP.AllowTransfer, "/Pay/Wire", ""))
+    '    output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/request", ""))
+    '    output.Add("Onetime Deposit", If(superUser OrElse UP.AllowTransfer, "/Deposits", ""))
+    '    output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
+    '    output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
+    '    output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
+    '    output.Add("Gift Cards", If(superUser OrElse (UP.AllowTransfer AndAlso UP.AllowProfiles), "/GiftCards", ""))
+    '    output.Add("Users", If(superUser OrElse UP.AllowUsers, "/Users", ""))
+    '    output.Add("Reports", If(superUser OrElse UP.AllowReports, "/Reports", ""))
 
-        output.Add("NFT Assets", If(superUser OrElse UP.AllowNftAssets, "/miners", ""))
-        output.Add("NFT Assets Edit", If(superUser OrElse UP.AllowNftAssetsEdit, "/miners", ""))
-        output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
-        output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterKYC), "/KYC", ""))
-        output.Add("Clients", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterUsers), "/KYC", ""))
-        output.Add("Transactions", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterTransactions), "/KYC", ""))
-        output.Add("Reserves", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Reserves", ""))
-        output.Add("Exchanges", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Exchanges", ""))
-        output.Add("Proxies", If(ActiveCustomer.IsMasterCustomer, "/Proxies", ""))
-        output.Add("Blocked IPs", If(ActiveCustomer.IsMasterCustomer, "/blockedips", ""))
-        output.Add("Adhoc Reports", If(ActiveCustomer.IsMasterCustomer, "/ReportAdhoc", ""))
-        output.Add("Cashflow", If(ActiveCustomer.IsMasterCustomer, "/Cashflow", ""))
+    '    output.Add("NFT Assets", If(superUser OrElse UP.AllowNftAssets, "/miners", ""))
+    '    output.Add("NFT Assets Edit", If(superUser OrElse UP.AllowNftAssetsEdit, "/miners", ""))
+    '    output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
+    '    output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterKYC), "/KYC", ""))
+    '    output.Add("Clients", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterUsers), "/KYC", ""))
+    '    output.Add("Transactions", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowMasterTransactions), "/KYC", ""))
+    '    output.Add("Reserves", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Reserves", ""))
+    '    output.Add("Exchanges", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Exchanges", ""))
+    '    output.Add("Proxies", If(ActiveCustomer.IsMasterCustomer, "/Proxies", ""))
+    '    output.Add("Blocked IPs", If(ActiveCustomer.IsMasterCustomer, "/blockedips", ""))
+    '    output.Add("Adhoc Reports", If(ActiveCustomer.IsMasterCustomer, "/ReportAdhoc", ""))
+    '    output.Add("Cashflow", If(ActiveCustomer.IsMasterCustomer, "/Cashflow", ""))
 
-        Return output
-    End Function
+    '    Return output
+    'End Function
 
     Public Shared Function GetPhoneNumberDetails(CountryCode As String, MobileNumber As String, ThemeUrl As String) As PhoneDetail
         Try

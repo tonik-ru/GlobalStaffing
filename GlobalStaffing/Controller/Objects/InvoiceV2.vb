@@ -48,7 +48,7 @@ Public Class InvoiceV2
             Me.expirationDate = Now.AddDays(7)
 
             toCustomerID = ActiveCustomer.ID
-            toAccountID = ActiveCustomer.EntryWallet.ID
+            'toAccountID = ActiveCustomer.EntryWallet.ID
 
             Dim key As Byte()
             ReDim key(25)

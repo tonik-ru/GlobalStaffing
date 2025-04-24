@@ -798,7 +798,7 @@ Public Class restTransactions
 
         If req.fromAccountID > 0 Then
             WalletFrom = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
-        Else
+        ElseIf ActiveCustomer.allowReserve Then
             WalletFrom = ActiveCustomer.EntryWallet
         End If
         appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
@@ -1026,7 +1026,9 @@ Public Class restTransactions
                         If WalletFrom.CoinCode.ToLower <> "btc" Then
                             Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
                             If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
-                                avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
+                                If ActiveCustomer.allowReserve Then
+                                    avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
+                                End If
                                 If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
                                     output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
                                 End If
@@ -1653,7 +1655,7 @@ Public Class restTransactions
                     allReceivingFee = True
                 End If
             End If
-        Else
+        ElseIf ActiveCustomer.allowReserve Then
             WalletFrom = ActiveCustomer.EntryWallet
         End If
 
