@@ -13,7 +13,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick, type ComponentType } from 'svelte';
 	import { Regex } from '$lib/services/utilities/regex';
-	import Format, { FormatString, shorten } from '$lib/services/utilities/format';
+	import Format, { FormatString, number, shorten } from '$lib/services/utilities/format';
 	import { Label, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { fade } from 'svelte/transition';
 	import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
@@ -281,6 +281,7 @@
 			hadErrorState = errorHandler();
 		}
 		checkFormatDate(false);
+		handleMax();
 	});
 
 	/* SET TYPE */
@@ -507,6 +508,14 @@
 		dispatch('rejectPattern');
 	};
 
+	const handleMax = () => {
+		if (typeof max === 'number' && valueUnmasked && number(valueUnmasked) > max) {
+			error = true;
+			errorMessage = 'Value cannot exceed ' + max;
+			return error;
+		}
+	};
+
 	const errorHandler = () => {
 		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern') {
 			error = true;
@@ -642,6 +651,8 @@
 				error = false;
 			}
 		}
+
+		handleMax();
 
 		return error;
 	};

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import Data from '$lib/services/utilities/data';
-	import { FormatString } from '$lib/services/utilities/format';
+	import { FormatString, number } from '$lib/services/utilities/format';
 	import { isSafe, device } from '$lib/services/utilities/general';
 	import { PaymentsInterface } from './services';
 	import { eDestinationTypes } from '$lib/services/misc/types';
@@ -30,6 +30,10 @@
 			await $PaymentsInterface.estimateAmount({ initial: true, allowEmpty: false });
 		}, timeout);
 	};
+
+	$: maxSource = $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin
+		? number($PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin)
+		: ($PaymentsInterface.transaction._fromAccount?.balanceFiat ?? undefined);
 </script>
 
 <!-- <div class="d-flex flex-column gap-2 w100">
@@ -87,6 +91,7 @@
 			id="wiz_amount"
 			type="text"
 			inputmode="decimal"
+			max={maxSource}
 			required="silent"
 			size="xl"
 			disabled={!$PaymentsInterface.ui.settings.allowEstimate}
