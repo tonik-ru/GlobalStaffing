@@ -5,8 +5,6 @@ import { storeUpdate } from './stores';
 import fetch from './fetch';
 import { Settings } from '$lib/components/Settings/services';
 
-const coreSettings = new Settings();
-
 export class GetPermissions {
 	settingsData = {} as Settings.getSettingsDataResult;
 
@@ -59,9 +57,9 @@ export class GetPermissions {
 	constructor(sessionsettings?: Session.sessionSettingsResult, settingsData?: Settings.getSettingsDataResult) {
 		const _ai: Partial<Session.sessionSettingsResult> = sessionsettings ? sessionsettings : {};
 		// const _m: UI.menus = sessionsettings && sessionsettings.headerMenu ? sessionsettings.headerMenu : {};
-		const _permissions = sessionsettings && sessionsettings.permissions ? sessionsettings.permissions : {} as Session.Permissions;
+		const _permissions = sessionsettings && sessionsettings.permissions ? sessionsettings.permissions : ({} as Session.Permissions);
 
-		this.settingsData = settingsData ? settingsData : {} as Settings.getSettingsDataResult;
+		this.settingsData = settingsData ? settingsData : ({} as Settings.getSettingsDataResult);
 
 		this.isLoggedIn = Boolean(_ai['isLoggedIn']);
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
@@ -71,12 +69,12 @@ export class GetPermissions {
 
 		this.dashboard = true;
 		this.activity = _permissions.activity;
-		this.payment = _permissions.payment
+		this.payment = _permissions.payment;
 		this.accounts = _permissions.wallets;
 		this.recipients = _permissions.recipient;
 		this.giftCards = true;
 		this.deposit = true;
-		this.recurringDeposits =true;
+		this.recurringDeposits = true;
 		this.reports = _permissions.reports;
 		this.users = _permissions.users;
 		this.wallets = _permissions.wallets;
@@ -84,33 +82,34 @@ export class GetPermissions {
 
 		//BACKOFFICE ITEMS
 		// this.backoffice_accounting = Boolean(_m['Reports']);
-		this.backoffice_compliance = _permissions.globalKYC ||  _permissions.globalTransactions || _permissions.globalUsers ? true : false;
+		this.backoffice_compliance = _permissions.globalKYC || _permissions.globalTransactions || _permissions.globalUsers ? true : false;
 		this.backoffice_mining = _permissions.nftAssets || _permissions.nftAssetsEdit ? true : false;
 
 		// SUPERUSER
 		this.clients = _permissions.globalUsers;
 		this.compliance = _permissions.globalKYC;
 		this.adhoc = this.isMasterUser ? true : false; //Boolean(_m['Adhoc Reports']);
-		this.blockedIPs = this.isMasterUser ? true : false;  //Boolean(_m['Blocked IPs']);
-		this.cashflow = this.isMasterUser ? true : false;  //Boolean(_m['Cashflow']);
-		this.exchanges = this.isMasterUser && this.isSuperUser ? true : false;  //Boolean(_m['Exchanges']);
-		this.newCustomer = this.isMasterUser && (this.isSuperUser || this.users) ? true : false;  //Boolean(_m['New Customer']);
-		this.proxies = this.isMasterUser ? true : false;  //Boolean(_m['Proxies']);
-		this.reserves = this.isMasterUser && this.isSuperUser ? true : false;  //Boolean(_m['Reserves']);
+		this.blockedIPs = this.isMasterUser ? true : false; //Boolean(_m['Blocked IPs']);
+		this.cashflow = this.isMasterUser ? true : false; //Boolean(_m['Cashflow']);
+		this.exchanges = this.isMasterUser && this.isSuperUser ? true : false; //Boolean(_m['Exchanges']);
+		this.newCustomer = this.isMasterUser && (this.isSuperUser || this.users) ? true : false; //Boolean(_m['New Customer']);
+		this.proxies = this.isMasterUser ? true : false; //Boolean(_m['Proxies']);
+		this.reserves = this.isMasterUser && this.isSuperUser ? true : false; //Boolean(_m['Reserves']);
 		this.backoffice_superuser = this.clients || this.compliance || this.adhoc || this.blockedIPs || this.cashflow || this.exchanges || this.newCustomer || this.proxies || this.reserves ? true : false;
 
 		// NFTS ADMIN / MINING
-		this.NFTView = _permissions.nftAssets//Boolean(_m['NFT Assets']);
-		this.NFTEdit = _permissions.nftAssetsEdit//Boolean(_m['NFT Assets Edit']);
+		this.NFTView = _permissions.nftAssets; //Boolean(_m['NFT Assets']);
+		this.NFTEdit = _permissions.nftAssetsEdit; //Boolean(_m['NFT Assets Edit']);
 
 		// BACKOFFICE
-		this.backoffice = (this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester) ? true : false;
+		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester ? true : false;
 	}
 }
 
 export const permissions = writable<GetPermissions>(new GetPermissions());
 
 export const updatePermissions = async (sessionSettings?: Session.sessionSettingsResult) => {
+	const coreSettings = new Settings();
 	let ss = sessionSettings;
 	let cid = sessionSettings?.cid ?? -1;
 	if (!ss) {
@@ -120,9 +119,9 @@ export const updatePermissions = async (sessionSettings?: Session.sessionSetting
 			cid = ss.cid;
 		}
 	}
-	const settingsData = ss?.isLoggedIn && ss.cid > 0 ? await coreSettings.getSettingsData() : {} as Settings.getSettingsDataResult;
+	const settingsData = ss?.isLoggedIn && ss.cid > 0 ? await coreSettings.getSettingsData() : ({} as Settings.getSettingsDataResult);
 	await storeUpdate(permissions, new GetPermissions(ss, settingsData));
-	return cid
+	return cid;
 	// permissions.update((value) => (value = new GetPermissions(ss)));
 };
 

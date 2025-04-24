@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { Tabs, ModalHandler } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import CustomerSettings from './CustomerInfo/CustomerSettings.svelte';
@@ -43,4 +43,4 @@
 			<ModalHandler title="Success" type="success" bind:open={$SettingsInterface.states.saveSuccess} />
 		{/if}
 	{/if}
-</div>
+</div> -->

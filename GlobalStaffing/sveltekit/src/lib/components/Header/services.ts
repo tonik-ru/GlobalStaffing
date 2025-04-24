@@ -323,7 +323,7 @@ export class Navigation {
 				route: '/settings/gas',
 				routeName: 'gas',
 				icon: 'outline/gas-station',
-				visibility: this.permissions.accounts && (this.permissions?.settingsData?.customer?.allowGasReplenish ?? false)
+				visibility: this.permissions.accounts
 			},
 			{
 				title: 'Billing Information',

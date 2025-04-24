@@ -27,10 +27,15 @@
 	export let value: any = '';
 	export let required = false;
 	export let disabled = false;
+	export let disabledUnselect = false;
 	export let size: '' | 'sm' | 'lg' = '';
 	export let allowTextSelection = false;
 
 	const dispatch = createEventDispatcher();
+
+	$: if (disabledUnselect && disabled) {
+		selected = false;
+	}
 
 	let ref: any;
 

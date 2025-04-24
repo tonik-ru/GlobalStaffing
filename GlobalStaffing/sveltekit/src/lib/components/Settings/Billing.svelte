@@ -3,17 +3,18 @@
 	import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button, SvgIcon } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
-	import { FormatString } from '$lib/services/utilities/format';
+	import { FormatString, number } from '$lib/services/utilities/format';
 	import { escrow, accounts } from '$lib/services/utilities/stores';
 	import { reportsGasExternalDownload } from '$lib/components/Reports/services';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { Accounts } from '../Dashboard/services';
 	import { Payments, PaymentsInterface } from '../Payments/services';
-
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { device } from '$lib/services/utilities/general';
 	const coreSettings = new Billing();
 	const payments = new Payments();
 
-	export let permissions: any = undefined;
+	// export let permissions: any = undefined;
 	export let activeComponent: any = 'History';
 
 	let tabs = ['History', 'Details'],
@@ -25,6 +26,7 @@
 		de: any;
 
 	$: !$SettingsInterface.modal.open ? ((amount = 0), (fromAccountID = 0)) : '';
+	$: customAmount = null;
 
 	let primaryAccount: any;
 
@@ -58,8 +60,15 @@
 		return value < 0 ? '(' + FormatString.Currency(Math.abs(value)) + ')' : FormatString.Currency(Math.abs(value));
 	};
 
-	const selectAmount = (_amount: number) => {
-		amount = _amount;
+	let cTmr: NodeJS.Timeout;
+	const selectAmount = (_amount: number | null) => {
+		amount = _amount ?? 0;
+		clearTimeout(cTmr);
+		cTmr = setTimeout(() => {
+			if (customAmount) {
+				amount = customAmount;
+			}
+		}, 500);
 	};
 
 	const handleFundPrimaryAccount = (id: string) => {
@@ -73,41 +82,43 @@
 </script>
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
-	<div class="AlignCenter w100" style="max-width: 400px;">
-		<div class="billing_acc_info my-4">
-			<div class="w100" style="z-index: 2;">
-				<span class="h2 t-6 db mb-0 text-center">
-					<span>{FormatString.Currency($escrow)}</span>
-				</span>
-				<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
-			</div>
-
-			{#if !permissions || (permissions && permissions['Transfer Funds'])}
-				<div class="mt-0 b-r shadow-normal p-4 mb-4 bg-lightgrey w100">
-					<div class="form-row ai-c jc-c">
-						<div class="col-auto">
-							<Label text="Auto Replenish" />
-						</div>
-						<div class="col-auto">
-							{#if $SettingsInterface.data.customer}
-								<Dropdown
-									items={[
-										{ text: 'Off', value: 0 },
-										{ text: '$20.00', value: 20 },
-										{ text: '$30.00', value: 30 },
-										{ text: '$40.00', value: 40 },
-										{ text: '$50.00', value: 50 },
-										{ text: '$100.00', value: 100 }
-									]}
-									on:select={() => coreSettings.saveReplenishAmount()}
-									bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount}
-								/>
-							{/if}
-						</div>
-					</div>
+	{#if $permissions.payment}
+		<div class="AlignCenter w100 mb-3" style="max-width: 400px;">
+			<div class="billing_acc_info my-4">
+				<div class="w100" style="z-index: 2;">
+					<span class="h2 t-6 db mb-0 text-center">
+						<span>{FormatString.Currency($escrow)}</span>
+					</span>
+					<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
 				</div>
 
-				<div class="w100 dt AlignCenter text-center" style="max-width:340px;">
+				{#if $permissions.settingsData.customer.allowGasReplenish}
+					<div class="mt-0 b-r shadow-normal p-4 mb-4 bg-lightgrey w100">
+						<div class="form-row ai-c jc-c">
+							<div class="col-auto">
+								<Label text="Auto Replenish" />
+							</div>
+							<div class="col-auto">
+								{#if $SettingsInterface.data.customer}
+									<Dropdown
+										items={[
+											{ text: 'Off', value: 0 },
+											{ text: '$20.00', value: 20 },
+											{ text: '$30.00', value: 30 },
+											{ text: '$40.00', value: 40 },
+											{ text: '$50.00', value: 50 },
+											{ text: '$100.00', value: 100 }
+										]}
+										on:select={() => coreSettings.saveReplenishAmount()}
+										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount}
+									/>
+								{/if}
+							</div>
+						</div>
+					</div>
+				{/if}
+
+				<div class="w100 dt AlignCenter text-center mt-3" style="max-width:340px;">
 					{#if primaryAccount && $SettingsInterface.data.customer.feeReplenishAmount && primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount}
 						<span class="d-flex flex-column ai-c lh-sm t-6 mb-4">
 							<SvgIcon icon="warning-black" size={26} className="text-warning mb-2" />
@@ -116,17 +127,18 @@
 						</span>
 					{/if}
 					<p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.</p>
-					<Button text="Fund Manually" className="round btn-w1" size="md" onClick={() => coreSettings.openModal('fundManual')} />
+					<Button text="Fund Manually" icon="outline/wallet" className="round btn-w2" size="md" onClick={() => coreSettings.openModal('fundManual')} />
 				</div>
-			{/if}
+			</div>
 		</div>
-	</div>
+	{/if}
+
 	<div class=" pb-3">
 		<div class="float-end">
 			<button
 				type="button"
 				value="Download"
-				class="btn btn-default btn-xxs round mt-2 mmt-0"
+				class="btn btn-default btn-xxs round"
 				on:click={() => {
 					coreSettings.openModal('download');
 				}}
@@ -214,12 +226,16 @@
 		keepOpen
 		on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID, fromAccountBalanceFiat)}
 		bind:open={$SettingsInterface.modal.open}
+		on:close={() => {
+			customAmount = null;
+			amount = 0;
+		}}
 		actionText="Replenish"
 	>
 		<div class="col-12" id="replenishModal">
-			<span class="db mb-2 t-6">From Account:</span>
+			<span class="db mb-2 t-6">Source Wallet:</span>
 			<Dropdown
-				size="md"
+				size="lg"
 				search
 				required
 				className="mb-3"
@@ -232,16 +248,68 @@
 
 			<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
-			<div class="d-flex jc-c gap-2">
-				<Ticket title="$25" className="mb-3" value="25" selectable group="a1" on:select={() => selectAmount(25)} on:unselect={() => (amount = 0)} />
-				<Ticket title="$50" className="mb-3" value="50" selectable group="a1" on:select={() => selectAmount(50)} on:unselect={() => (amount = 0)} />
-				<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = 0)} />
-				<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = 0)}>
+			<div class="d-flex jc-c gap-2 mb-3 flex-column flex-md-row">
+				<Ticket
+					disabled={customAmount ? true : false}
+					disabledUnselect
+					title="$25"
+					className="flex-1 text-center"
+					value="25"
+					selectable
+					group="a1"
+					on:select={() => selectAmount(25)}
+					on:unselect={() => (amount = 0)}
+				/>
+				<Ticket
+					disabled={customAmount ? true : false}
+					disabledUnselect
+					title="$50"
+					className="flex-1 text-center"
+					value="50"
+					selectable
+					group="a1"
+					on:select={() => selectAmount(50)}
+					on:unselect={() => (amount = 0)}
+				/>
+				<Ticket
+					disabled={customAmount ? true : false}
+					disabledUnselect
+					title="$100"
+					className="flex-1 text-center"
+					value="100"
+					selectable
+					group="a1"
+					on:select={() => selectAmount(100)}
+					on:unselect={() => (amount = 0)}
+				/>
+				<Ticket
+					disabled={customAmount ? true : false}
+					disabledUnselect
+					title="$500"
+					className="flex-1 text-center"
+					value="500"
+					selectable
+					group="a1"
+					on:select={() => selectAmount(500)}
+					on:unselect={() => (amount = 0)}
+				>
 					<!-- <span>+$10 free</span> -->
 				</Ticket>
-				<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = 0)}>
-					<!-- <span>+$30 free</span> -->
-				</Ticket>
+				<Input
+					size="xl"
+					format="currency"
+					className="flex-1"
+					style="min-width: 140px;"
+					elementClass="h-100"
+					selectAll
+					componentClass="{$device.desktop ? 'h-100' : ''} t-6"
+					inputmode="decimal"
+					placeholder="Custom"
+					bind:valueUnmasked={customAmount}
+					onInput={() => selectAmount(null)}
+				/>
+				<!-- <Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = 0)}>
+				</Ticket> -->
 			</div>
 			<p>Above amount will be deducted from your account right away. It will appear in your Fees Account within few min</p>
 			<p>Fees Account is used to pay for future transactions and doesn't expire</p>
@@ -251,7 +319,7 @@
 						Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span>
 					</p>
 					<p>
-						After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span>
+						After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + number(amount))}</span>
 					</p>
 				</span>
 			{/if}

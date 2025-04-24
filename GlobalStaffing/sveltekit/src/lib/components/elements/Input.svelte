@@ -33,6 +33,7 @@
 		tip = '',
 		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'lg', //lg // xl // xxl will change the style to big borderless number input style
 		className: string = '',
+		elementClass: string = '',
 		componentClass: string = '',
 		placeholder: string = '',
 		format: '' | String | 'currency' | '%' | 'int%' = '', // supported: "currency", "%"
@@ -1061,7 +1062,7 @@
 		<Label text={label} {tip} />
 	{/if}
 
-	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 p-r" class:isACMobile={acMobileModalComponent}>
+	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 p-r {elementClass}" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
 			<div class="bbInput_icon d-flex p-a {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
