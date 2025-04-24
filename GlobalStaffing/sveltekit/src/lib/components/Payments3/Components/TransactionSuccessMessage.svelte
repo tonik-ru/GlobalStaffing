@@ -44,7 +44,7 @@
 			}
 			if ($PaymentsInterface.transactionResults?.transactionID) {
 				const _txDetails = await getTransactionDetails($PaymentsInterface.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
-				txDetails = _txDetails.transactions?.[0] ?? undefined;
+				txDetails = _txDetails?.transactions?.[0] ?? undefined;
 				console.log(txDetails);
 				if (txDetails?.confirmStatus !== eTransactionStatus.Complete && txDetails?.confirmStatus !== eTransactionStatus.Cancelled) {
 					if (pollingTimeout) {
@@ -142,13 +142,25 @@
 							<span class="fs70 t-4 db w100 text-start">{$PaymentsInterface.transaction?._profile?.description}</span>
 						{:else if $PaymentsInterface.transactionResults?.toAddress}
 							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsInterface.transactionResults?.toAddress}</span>
+						{:else if $PaymentsInterface.transactionResults?.profile?.toAddress}
+							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsInterface.transactionResults.profile.toAddress}</span>
 						{/if}
 					</div>
 					{#if $PaymentsInterface.estimate}
 						<div class="d-flex flex-column jc-s ai-e">
-							<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode })}</span>
-							<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
-							<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							{#if $PaymentsInterface.transactionResults?.profile}
+								<span class="fs110 t-6 lh-sm"
+									>{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.profile.toCoinCode })}</span
+								>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							{:else}
+								<span class="fs110 t-6 lh-sm"
+									>{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode })}</span
+								>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							{/if}
 						</div>
 					{/if}
 				{/if}

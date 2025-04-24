@@ -256,7 +256,7 @@ export class Invoices {
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'states';
 		updateStore.value = _InvoicesInterface.states;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	loadInvoiceByPublicID = async (url: string) => {
@@ -268,14 +268,14 @@ export class Invoices {
 				{ object: 'objects', key: 'loadedInvoice', value: invoice },
 				{ object: 'objects', key: 'loadedInvoiceTimeStamp', value: new Date().valueOf() }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 			return invoice;
 		}
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'objects';
 		updateStore.key = 'loadedInvoice';
 		updateStore.value = undefined;
-		updateStore.update();
+		await updateStore.update();
 		return undefined;
 	};
 

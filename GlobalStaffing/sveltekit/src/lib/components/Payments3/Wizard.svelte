@@ -31,6 +31,7 @@
 	import SlideWrapper from '$elements/MobileSlidePages/SlideWrapper.svelte';
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Invoices from '$lib/components/Payments3/Invoices.svelte';
+	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 
 	const payments = new Payments(),
 		transactions = new Transactions();
@@ -135,17 +136,28 @@
 						/>
 					</div>
 
-					<div class="d-flex flex-column gap-4 mb-3 w100">
-						{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
-							<Transfer />
-						{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
-							<Pay />
-						{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
-							<Invoices />
-						{/if}
-					</div>
+					{#if $PaymentsInterface.ui.wizardTypeLoading}
+						<div class="d-flex flex-column gap-2 w100">
+							<ContentLoader height="20" />
+							<ContentLoader height="50" width="100%" />
+							<ContentLoader height="20" className="mt-2" />
+							<ContentLoader height="50" width="100%" />
+						</div>
+					{:else}
+						<div class="d-flex flex-column gap-4 mb-3 w100">
+							{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+								<Transfer />
+							{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+								<Pay />
+							{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+								<Invoices />
+							{/if}
+						</div>
 
-					<Amount />
+						{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices}
+							<Amount />
+						{/if}
+					{/if}
 				</div>
 			{:else}
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
@@ -168,22 +180,40 @@
 								/>
 							</div>
 
-							<div class="d-flex flex-column gap-4 mb-3 w100">
-								{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
-									<Transfer />
-								{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
-									<Pay />
-								{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
-									<Invoices />
-								{/if}
-							</div>
+							{#if $PaymentsInterface.ui.wizardTypeLoading}
+								<div class="d-flex flex-column gap-2 w100">
+									<ContentLoader height="20" />
+									<ContentLoader height="50" width="100%" />
+									<ContentLoader height="20" className="mt-2" />
+									<ContentLoader height="50" width="100%" />
+								</div>
+							{:else}
+								<div class="d-flex flex-column gap-4 mb-3 w100">
+									{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+										<Transfer />
+									{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+										<Pay />
+									{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+										<Invoices />
+									{/if}
+								</div>
+							{/if}
 						</div>
 					</Slide>
 
 					<Slide slideWidthPercent={50} index={1}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
-							<Amount />
-							<Summary device="mobile" />
+							{#if $PaymentsInterface.ui.wizardTypeLoading}
+								<div class="d-flex flex-column gap-2 w100">
+									<ContentLoader height="20" />
+									<ContentLoader height="50" width="100%" />
+									<ContentLoader height="20" className="mt-2" />
+									<ContentLoader height="50" width="100%" />
+								</div>
+							{:else}
+								<Amount />
+								<Summary device="mobile" />
+							{/if}
 						</div>
 					</Slide>
 				</SlideWrapper>

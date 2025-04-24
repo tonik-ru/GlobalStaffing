@@ -2436,7 +2436,7 @@ declare global {
 		totalValue: number;
 		totalPaid: number;
 		totalSent: number;
-		recipient: iAddress;
+		recipient: any;
 		toCustomer: iAddress;
 		toCustonmerCoinCode: string;
 		toCustomerFiatCode: string;

@@ -45,9 +45,9 @@
 </div> -->
 
 <div class="d-flex flex-column w100" class:disabled={!$PaymentsInterface.ui.settings.allowEstimate}>
-	{#if $PaymentsInterface.ui.settings.isInvoice}
+	<!-- {#if $PaymentsInterface.ui.settings.isInvoice}
 		<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
-	{/if}
+	{/if} -->
 
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
 		<div class="d-flex flex-column gap-0 text-muted">
@@ -89,7 +89,7 @@
 			inputmode="decimal"
 			required="silent"
 			size="xl"
-			disabled={$PaymentsInterface.ui.settings.isInvoice || !$PaymentsInterface.ui.settings.allowEstimate}
+			disabled={!$PaymentsInterface.ui.settings.allowEstimate}
 			placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
 			componentClass="t-6 fs120 btr0 bbr0"
@@ -109,7 +109,6 @@
 			<Dropdown
 				coins
 				minimal={$device.mobile}
-				disabled={$PaymentsInterface.ui.settings.isInvoice}
 				className="w30 wiz_cc_dd"
 				elementClass="btl0 bbl0 bl-0"
 				dropdownMinWidth={50}

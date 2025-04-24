@@ -84,6 +84,7 @@ class UI_Data {
 
 export class UI {
 	wizardType: eWizardType = eWizardType.Transfer;
+	wizardTypeLoading: boolean = false;
 	// wizardStep: eWizardStep = eWizardStep.Source;
 	wizardStepsBar = {
 		initial: [
@@ -98,7 +99,6 @@ export class UI {
 	};
 
 	settings = {
-		isInvoice: false,
 		isSpritz: false,
 		allowEstimate: false,
 		allowCreateTransaction: false,
@@ -202,9 +202,95 @@ class InvoicesClass {
 		const invoices = await invoicesClass.loadInvoices({ cache: true, cacheMaxAgeSeconds: 60 });
 		if (invoices) {
 			state.invoices.invoices = invoices;
+			// state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 4)) ?? [];
 			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner) ?? [];
 		}
 		await storeUpdate(PaymentsInterface, state, { replace: true });
+		return state;
+	};
+
+	loadInvoice = async () => {
+		let state = get(PaymentsInterface);
+		const _Payments = new Payments();
+		const invoice = state.invoices.incomingInvoices.find((i: any) => i.publicURL === state.transaction.invoicePublicURL);
+		if (invoice) {
+			state = await this.INVOICE_profileHandle({ state: state, invoice: invoice });
+			state = await _Payments.availableExchangeProviders({ state: state });
+			// state.transaction.fromAmount = invoice.totalValue;
+			// state.transaction.direction = 2;
+			// state.transaction.coinCurrency.coinCode = invoice.toCustonmerCoinCode;
+			// state.transaction.coinCurrency.network = invoice.toNetwork;
+			// state.transaction._invoice = invoice;
+			// state.transaction.toAddress = invoice.toWalletAddress;
+		}
+		const r = await _Payments.estimateAmount({ state: state });
+		state = r.state;
+		await storeUpdate(PaymentsInterface, state, { replace: true });
+		return state;
+	};
+
+	INVOICE_profileHandle = async (config: { state?: Payments; invoice?: iInvoiceV2 }) => {
+		let { state = get(PaymentsInterface), invoice = undefined } = config;
+		const _Payments = new Payments();
+		const recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true });
+		state.recipients = recipients.recipients;
+		let findRecipient = recipients.recipients.find((i) => i.company === invoice?.toCustomer.company && i.profilesFull?.length) ?? undefined;
+		let matchedProfile: iProfileViewFull | undefined = undefined;
+		if (!findRecipient) {
+			// const r = await _Payments.recipientSave({ state: state });
+			// state = r.state;
+			// findRecipient = state.recipients.find((i) => i.name === state.transaction._invoice?.toCustomer.company) ?? undefined;
+		}
+		if (!findRecipient || !invoice) {
+			return state;
+		}
+		state.recipient = findRecipient;
+		matchedProfile = findRecipient.profilesFull.find((i) => i.toAddress === invoice?.toWalletAddress) ?? undefined;
+		// INVOICE MODE - FIND PROFILE WITH MATCHING WALLET ADDRESS OR MAKE A NEW ONE
+		// const matchedProfile = recipients.recipients.length
+		// 	? recipients.recipients[0].profilesFull.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
+		// 	: undefined;
+		if (matchedProfile) {
+			state.transaction.toProfileID = matchedProfile.id;
+			state.transaction._profile = matchedProfile;
+		} else {
+			const _NewProfile = get(NewProfile);
+			_NewProfile.toAddress = invoice.toWalletAddress;
+			_NewProfile.name = invoice.toCustomer.company ? invoice?.toCustomer.company : invoice?.toCustomer.name;
+			_NewProfile.type = eDestinationTypes.Wallet;
+			_NewProfile.toCoinCode = invoice?.toCoinCode;
+			_NewProfile.preferredNetwork = invoice?.toNetwork;
+			_NewProfile.addressID = findRecipient.id;
+			_NewProfile.status = eStatus.NewAdded;
+			console.log(_NewProfile);
+
+			await this.profileSave({
+				recipient: _PaymentsInterface.recipient,
+				profile: _NewProfile,
+				editProfile: _PaymentsInterface.ui.editProfile,
+				withdrawAppID: _PaymentsInterface.objects.withdrawAppID
+			});
+		}
+
+		let _Invoices = new Invoices();
+		let loadInvoice = await _Invoices.loadInvoiceByPublicID(state.transaction._invoice?.publicURL ?? '');
+		if (!loadInvoice) return state;
+
+		state.transaction._invoice = invoice;
+		let payInvoicePayment = await _Invoices.payInvoicePayment(loadInvoice, false);
+		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === state.transaction._invoice?.toCoinCode);
+		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
+		if (matchedPaymentMethodCoin) {
+			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === state.transaction._invoice?.toNetwork);
+			if (matchedPaymentMethod) {
+				state.transaction.fromAmount = matchedPaymentMethod.amountFormatted;
+				state.transaction.direction = 2;
+				// _PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
+			}
+		}
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
 		return state;
 	};
 }
@@ -258,6 +344,7 @@ class Transaction implements iCreateTransactionPayload {
 	// _destinationProfile = undefined as iProfileViewFull | undefined;
 	_wireNote = '';
 	_profile = undefined as iProfileViewFull | undefined;
+	_invoice = undefined as iInvoiceV2 | undefined;
 }
 
 export class Payments {
@@ -278,17 +365,16 @@ export class Payments {
 	recipientDetails: iGetRecipientsResult | undefined = undefined;
 	invoices = new InvoicesClass();
 
-	accountsInit = async (source?: number) => {
-		let state = get(PaymentsInterface);
+	accountsInit = async (source?: number, state?: Payments) => {
+		let _state = state ?? get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
-
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
 		}
 		const pAccounts: Array<iAccountView3> = [];
 
-		state.accounts.fromList = [];
-		state.accounts.toList = [];
+		_state.accounts.fromList = [];
+		_state.accounts.toList = [];
 
 		for (const a of _accounts) {
 			let isPush = false;
@@ -302,44 +388,46 @@ export class Payments {
 			if (!isPush) continue;
 			if (a.balanceFiat > 0.01 && a.type !== 6) {
 				// type 6 = debit card for fund card functionality
-				state.accounts.fromList.push(a);
+				_state.accounts.fromList.push(a);
 			}
 
-			if (state.transaction.fromAccountID) {
-				if (a.id !== state.transaction.fromAccountID && a.isTransferToAllowed) {
-					state.accounts.toList.push(a);
+			if (_state.transaction.fromAccountID) {
+				if (a.id !== _state.transaction.fromAccountID && a.isTransferToAllowed) {
+					_state.accounts.toList.push(a);
 				}
 			} else if (a.isTransferToAllowed) {
-				state.accounts.toList.push(a);
+				_state.accounts.toList.push(a);
 			}
 
 			// set coin currency
-			if (state.transaction.fromAccountID == a.id) {
-				state.transaction._fromAccount = a;
+			if (_state.transaction.fromAccountID == a.id) {
+				_state.transaction._fromAccount = a;
 
-				state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
-				state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
-				state.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				state.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
+				_state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+				_state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				_state.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				_state.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 
-			if (source === 2 && state.transaction.toAccountID == a.id) {
-				state.transaction._toAccount = a;
-				state.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
-				state.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
+			if (source === 2 && _state.transaction.toAccountID == a.id) {
+				_state.transaction._toAccount = a;
+				_state.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
+				_state.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 		}
 		// clear to wallet if from is the same
-		if ((state.transaction.fromAccountID || state.transaction.toAccountID) && state.transaction.toAccountID == state.transaction.fromAccountID) {
-			state.transaction._toAccount = {} as iAccountView3;
-			state.transaction.toAccountID = 0;
+		if ((_state.transaction.fromAccountID || _state.transaction.toAccountID) && _state.transaction.toAccountID == _state.transaction.fromAccountID) {
+			_state.transaction._toAccount = {} as iAccountView3;
+			_state.transaction.toAccountID = 0;
 		}
 
-		state.accounts.available = pAccounts;
+		_state.accounts.available = pAccounts;
 
-		state = await SourceDestinationProcess({ state: state });
-		await storeUpdate(PaymentsInterface, state);
-		return state;
+		_state = await SourceDestinationProcess({ state: _state });
+		if (!state) {
+			await storeUpdate(PaymentsInterface, _state);
+		}
+		return _state;
 	};
 
 	payInit = async (config: { state?: Payments } = {}) => {
@@ -593,7 +681,7 @@ export class Payments {
 
 	changeCoinCurrency = async (config: { clearAmount?: boolean; state?: Payments } = {}) => {
 		const { clearAmount = true, state = get(PaymentsInterface) } = config;
-		if (clearAmount) {
+		if (clearAmount && state.ui.wizardType !== eWizardType.Invoices) {
 			state.transaction.fromAmount = null;
 		}
 		state.ui.settings.amountFormat = `currency-${state.transaction.coinCurrency.coinCode}`;
@@ -738,9 +826,9 @@ export class Payments {
 			$payments.transaction.toAddress = $NewProfile.toAddress;
 		}
 
-		if ($payments.ui.settings.isInvoice) {
-			$payments.transaction.receipt = this.invoiceObject.items;
-			$payments.transaction.invoicePublicURL = this.invoiceObject.publicURL;
+		if ($payments.ui.wizardType === eWizardType.Invoices) {
+			$payments.transaction.receipt = $payments.transaction._invoice?.items ?? [];
+			$payments.transaction.invoicePublicURL = $payments.transaction._invoice?.publicURL ?? '';
 		}
 
 		if ($payments.transaction.direction === 2 && $payments.transaction.prefill) {
@@ -1478,12 +1566,18 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 	const payments = new Payments();
 	await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsInterface);
-	const freshPayments = fresh ? new Payments() : $payments;
+	let freshPayments = fresh ? new Payments() : $payments;
+
+	freshPayments.ui.wizardTypeLoading = true;
+	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
+
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
 	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
+	freshPayments = await payments.accountsInit(undefined, freshPayments);
+
+	freshPayments.ui.wizardTypeLoading = false;
 	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
-	await payments.accountsInit();
 };
 
 export const PaymentsIntefraceClear = async () => {

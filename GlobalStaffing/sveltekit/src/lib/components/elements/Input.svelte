@@ -16,7 +16,7 @@
 	import Format, { FormatString, shorten } from '$lib/services/utilities/format';
 	import { Label, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { fade } from 'svelte/transition';
-	import Storage, {getUserStorage, setUserStorage} from '$lib/services/utilities/storage';
+	import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
 
 	const storage = new Storage();
 
@@ -262,14 +262,18 @@
 	});
 
 	afterUpdate(async () => {
-		// console.log('updated input');
+		// console.log('updated input', $$props, value, valueUnmasked);
+		// if ($$props.value === undefined && $$props.valueUnmasked !== undefined) {
+		// 	valueUnmasked = $$props.valueUnmasked;
+		// }
+
 		handleMultiSpace();
 
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
 
 		// Synchronize valueUnmasked with value when no formatting is applied
-		if (isMounted && format === '' && value !== valueUnmasked) {
+		if (isMounted && format === '' && value !== valueUnmasked && $$props.value !== undefined) {
 			valueUnmasked = value;
 		}
 
@@ -481,7 +485,7 @@
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
 	const highlightOnFocus = () => {
-		if (selectAll && ( ( value !== '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0' )) {
+		if (selectAll && (value !== '' || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0')) {
 			ref.select();
 		}
 	};
