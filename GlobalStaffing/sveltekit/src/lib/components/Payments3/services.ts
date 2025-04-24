@@ -237,19 +237,15 @@ class InvoicesClass {
 		let findRecipient = recipients.recipients.find((i) => i.company === invoice?.toCustomer.company && i.profilesFull?.length) ?? undefined;
 		let matchedProfile: iProfileViewFull | undefined = undefined;
 		if (!findRecipient) {
-			// const r = await _Payments.recipientSave({ state: state });
-			// state = r.state;
-			// findRecipient = state.recipients.find((i) => i.name === state.transaction._invoice?.toCustomer.company) ?? undefined;
+			const r = await _Payments.recipientSave({ state: state });
+			state = r.state;
+			findRecipient = state.recipients.find((i) => i.name === state.transaction._invoice?.toCustomer.company) ?? undefined;
 		}
 		if (!findRecipient || !invoice) {
 			return state;
 		}
 		state.recipient = findRecipient;
 		matchedProfile = findRecipient.profilesFull.find((i) => i.toAddress === invoice?.toWalletAddress) ?? undefined;
-		// INVOICE MODE - FIND PROFILE WITH MATCHING WALLET ADDRESS OR MAKE A NEW ONE
-		// const matchedProfile = recipients.recipients.length
-		// 	? recipients.recipients[0].profilesFull.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
-		// 	: undefined;
 		if (matchedProfile) {
 			state.transaction.toProfileID = matchedProfile.id;
 			state.transaction._profile = matchedProfile;
@@ -264,11 +260,17 @@ class InvoicesClass {
 			_NewProfile.status = eStatus.NewAdded;
 			console.log(_NewProfile);
 
-			await this.profileSave({
-				recipient: _PaymentsInterface.recipient,
+			const pmRecipient: tPaymentMethodsRecipient = {
+				id: state.recipient.id,
+				name: state.recipient.name,
+				data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
+			};
+
+			await profileSave({
+				recipient: pmRecipient,
 				profile: _NewProfile,
-				editProfile: _PaymentsInterface.ui.editProfile,
-				withdrawAppID: _PaymentsInterface.objects.withdrawAppID
+				editProfile: state.ui.settings.recipient.editMode
+				// withdrawAppID: state.objects.withdrawAppID
 			});
 		}
 
@@ -278,7 +280,7 @@ class InvoicesClass {
 
 		state.transaction._invoice = invoice;
 		let payInvoicePayment = await _Invoices.payInvoicePayment(loadInvoice, false);
-		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === state.transaction._invoice?.toCoinCode);
+		let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === state.transaction._invoice?.toCoinCode) ?? undefined;
 		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
 		if (matchedPaymentMethodCoin) {
 			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === state.transaction._invoice?.toNetwork);
@@ -903,15 +905,15 @@ export class Payments {
 					// _PaymentsInterface.objects.transactionConfirmationData = { ..._PaymentsInterface.objects.transactionSettings, ...res };
 					// await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 
-					if ($payments.ui.settings.isInvoice) {
+					if ($payments.ui.wizardType === eWizardType.Invoices) {
 						let _Invoices = new Invoices();
 						await _Invoices.sendSelectedPaymentMethod({
-							publicID: this.invoiceObject.publicURL,
+							publicID: $payments.transaction.invoicePublicURL,
 							coinCode: $payments.transaction.coinCurrency.coinCode,
 							network: $payments.transaction.coinCurrency.network,
 							walletAddress: $payments.transaction.toAddress
 						});
-						await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
+						await _Invoices.loadInvoiceByPublicID($payments.transaction.invoicePublicURL);
 					}
 
 					// if ($payments.ui.settings.accountsNeedsReloading) {
