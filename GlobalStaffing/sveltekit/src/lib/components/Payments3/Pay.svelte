@@ -102,22 +102,20 @@
 				</div>
 			{/if}
 
-			{#if !$PaymentsInterface.ui.settings.isInvoice}
-				<ToggleSwitch
-					label="Quick Pay"
-					size="sm"
-					icon="bolt"
-					iconSize={16}
-					data-tip="Skip Recipient"
-					className="t-5 text-neutral mt-1 {$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient ? 'text-primary' : ''}"
-					bind:checked={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-					on:change={() => {
-						$PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
-						$PaymentsInterface.recipient.name = '';
-						initWizardType({ fresh: true });
-					}}
-				/>
-			{/if}
+			<ToggleSwitch
+				label="Quick Pay"
+				size="sm"
+				icon="bolt"
+				iconSize={16}
+				data-tip="Skip Recipient"
+				className="t-5 text-neutral mt-1 {$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient ? 'text-primary' : ''}"
+				bind:checked={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+				on:change={() => {
+					$PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
+					$PaymentsInterface.recipient.name = '';
+					initWizardType({ fresh: true });
+				}}
+			/>
 		</div>
 
 		<!-- {#if showRecentPayees}

@@ -266,12 +266,18 @@ class InvoicesClass {
 				data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
 			};
 
-			await profileSave({
+			const newProfile = await profileSave({
 				recipient: pmRecipient,
 				profile: _NewProfile,
 				editProfile: state.ui.settings.recipient.editMode
 				// withdrawAppID: state.objects.withdrawAppID
 			});
+			if (newProfile?.profile?.id) {
+				state.transaction.toProfileID = newProfile.profile.id;
+				state.transaction._profile = newProfile.profile;
+			} else {
+				return state;
+			}
 		}
 
 		let _Invoices = new Invoices();
