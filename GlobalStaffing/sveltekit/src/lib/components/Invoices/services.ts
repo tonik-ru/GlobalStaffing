@@ -303,7 +303,8 @@ export class Invoices {
 		}
 	};
 
-	payInvoicePayment = async (invoice: iGetInvoicesResult, deleteAll: boolean) => {
+	payInvoicePayment = async (invoice: iGetInvoicesResult | undefined, deleteAll: boolean) => {
+		if (!invoice) return;
 		const response = await fetch.POSTJSON('RequestInvoicePayment', {
 			id: invoice.invoices[0].id,
 			publicID: invoice.invoices[0].publicURL,

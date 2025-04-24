@@ -670,6 +670,16 @@ body .AlignCenter,
 	height: 0;
 }
 
+.justify-self-start {
+	justify-self: flex-start;
+}
+.justify-self-end {
+	justify-self: flex-end;
+}
+.justify-self-center {
+	justify-self: center;
+}
+
 .flex-1-truncate {
 	flex: 1;
 	min-width: 0;

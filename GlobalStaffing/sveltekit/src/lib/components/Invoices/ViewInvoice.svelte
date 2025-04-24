@@ -33,12 +33,17 @@
 		$InvoicePaySupport.isInvoice = true;
 		await gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false });
 	};
+
+	const handleResetInvoice = async () => {
+		await coreInvoices.payInvoicePayment($InvoicesInterface.objects.loadedInvoice, true);
+		window.location.reload();
+	};
 </script>
 
 {#key $InvoicesInterface.objects.loadedInvoiceTimeStamp}
 	{#if $InvoicesInterface.objects.loadedInvoice}
 		<div class="container page_main clearfix mt-4">
-			{#if $InvoicesInterface.objects.loadedInvoice.invoices.length}
+			{#if Array.isArray($InvoicesInterface.objects.loadedInvoice.invoices) && $InvoicesInterface.objects.loadedInvoice.invoices.length}
 				<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
 					<div class="d-flex flex-column">
 						<div class="d-flex gap-2 ai-c jc-c">
@@ -177,13 +182,14 @@
 							{/if}
 						</div>
 						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
-							<div class="d-flex ai-c jc-s gap-1 mt-2">
+							<div class="d-flex ai-c jc-s gap-1 mt-3 b-1 p-3 b-r justify-self-start">
 								<SvgIcon icon="warning-black" className="text-warning" size={18} />
-								<span class="t-6 db lh-1">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
+								<span class="t-6 db lh-1 me-2">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
+								<Button text="Reset Invoice" size="xs" kind="primary wire" className="ms-auto" onClick={handleResetInvoice} />
 							</div>
 						{/if}
 						{#if $permissions.isLoggedIn && !$permissions.payment}
-							<div class="d-flex ai-c jc-s gap-1 mt-2">
+							<div class="d-flex ai-c jc-s gap-1 mt-3 b-1 p-3 b-r justify-self-start">
 								<SvgIcon icon="warning-black" className="text-warning" size={18} />
 								<span class="t-6 db lh-1">External payment is the only option due to missing payment permissions on your account.</span>
 							</div>
