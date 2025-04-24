@@ -188,7 +188,11 @@
 		if (!ref_i) return;
 		ref_i.value = value;
 		const ref_i_event = new Event('input', { bubbles: true, cancelable: true });
-		ref_i.dispatchEvent(ref_i_event);
+		try {
+			ref_i?.dispatchEvent(ref_i_event);
+		} catch (error) {
+			console.log('Error dispatching event', error, ref_i, ref_i_event);
+		}
 	};
 
 	const handleRefiInput = () => {

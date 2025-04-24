@@ -8,12 +8,12 @@
 	import Note from '$lib/components/elements/Note.svelte';
 	import RouteSettings from './Components/RouteSettings.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
-	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import HoverMenu from '$elements/HoverMenu.svelte';
 	import Input from '$elements/Input.svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import Toggle from '$elements/Toggle.svelte';
+	import { PaymentsUIMicro } from './services';
 
 	onMount(async () => {});
 
@@ -34,6 +34,12 @@
 	$: maxSource = $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin
 		? number($PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin)
 		: ($PaymentsInterface.transaction._fromAccount?.balanceFiat ?? undefined);
+
+	$: availableBalance =
+		$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin ||
+		($PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat
+			? `${$PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat} ${$PaymentsInterface.transaction.coinCurrency.coinCode}`
+			: '');
 </script>
 
 <!-- <div class="d-flex flex-column gap-2 w100">
@@ -129,12 +135,17 @@
 		{/if}
 	</div>
 	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c p-r">
-		{#if $PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}
-			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
-				<span class="fs80 text-muted">Available (converted from {$PaymentsInterface.transaction.fromCoin.coinCode} to {$PaymentsInterface.transaction.toCoin.coinCode})</span>
-				<span class="t-6 lh-sm" style="user-select:all;">{$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin}</span></span
-			>
-		{/if}
+		<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
+			{#if availableBalance}
+				<span class="fs80 text-muted">Available {$PaymentsInterface.transaction.coinCurrency.coinCode}</span>
+
+				{#if $PaymentsUIMicro.changeDirectionLoading}
+					<ContentLoader width="80px" height="15px" />
+				{:else}
+					<span class="t-6 lh-sm" style="user-select:all;">{availableBalance}</span>
+				{/if}
+			{/if}
+		</span>
 		<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto" class:disabled={$PaymentsInterface.transaction.direction !== 1}>
 			<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
 			<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />

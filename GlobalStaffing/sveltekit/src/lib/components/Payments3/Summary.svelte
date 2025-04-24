@@ -246,7 +246,15 @@
 						{/if}
 						<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 					</span>
-					<Note kind="info" showBackground={true} iconSize={15} title="Receive Exact Amount Setting" text="Enable Receive Exact Amount to guarantee the exact amount received." className="fs95 mt-3" />
+					<hr class="mb-1 mt-3 p-0 w100" />
+					<Note
+						kind="info"
+						showBackground={false}
+						iconSize={15}
+						title="Receive Exact Amount Setting"
+						text="Enable Receive Exact Amount to guarantee the exact amount received."
+						className="fs95 mt-3"
+					/>
 				</div>
 			{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay || $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
 				<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
@@ -313,7 +321,15 @@
 						{/if}
 						<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 					</span>
-					<Note kind="info" showBackground={true} iconSize={15} title="Receive Exact Amount Setting" text="Enable Receive Exact Amount to guarantee the exact amount received." className="fs95 mt-3" />
+					<hr class="mb-1 mt-3 p-0 w100" />
+					<Note
+						kind="info"
+						showBackground={false}
+						iconSize={15}
+						title="Receive Exact Amount Setting"
+						text="Enable Receive Exact Amount to guarantee the exact amount received."
+						className="fs95 mt-3"
+					/>
 				</div>
 			{/if}
 		</div>

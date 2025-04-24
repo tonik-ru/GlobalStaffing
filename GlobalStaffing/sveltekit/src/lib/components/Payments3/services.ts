@@ -605,6 +605,8 @@ export class Payments {
 	changeDirection = async (config: { clearAmount?: boolean; state?: Payments } = {}) => {
 		let { clearAmount = true, state = get(PaymentsInterface) } = config;
 
+		await storeUpdate(PaymentsUIMicro, { changeDirectionLoading: true }, { replace: false });
+
 		state.transaction.prefill = undefined;
 
 		const direction = state.transaction.direction; // sending 1, receiving 2
@@ -623,6 +625,8 @@ export class Payments {
 		state = await this.clearEstimate({ state: state });
 		state = await this.availableExchangeProviders({ state: state });
 		state = await this.changeCoinCurrency({ state: state, clearAmount: clearAmount });
+
+		await storeUpdate(PaymentsUIMicro, { changeDirectionLoading: false }, { replace: false });
 
 		if (!config.state) {
 			await storeUpdate(PaymentsInterface, state, { replace: true });
@@ -689,6 +693,7 @@ export class Payments {
 
 	changeCoinCurrency = async (config: { clearAmount?: boolean; state?: Payments } = {}) => {
 		const { clearAmount = true, state = get(PaymentsInterface) } = config;
+		await storeUpdate(PaymentsUIMicro, { changeDirectionLoading: true }, { replace: false });
 		if (clearAmount && state.ui.wizardType !== eWizardType.Invoices) {
 			state.transaction.fromAmount = null;
 		}
@@ -714,6 +719,8 @@ export class Payments {
 		if (!config.state) {
 			await storeUpdate(PaymentsInterface, state, { replace: true });
 		}
+
+		await storeUpdate(PaymentsUIMicro, { changeDirectionLoading: false }, { replace: false });
 		return state;
 	};
 
@@ -1591,6 +1598,11 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 export const PaymentsIntefraceClear = async () => {
 	await storeUpdate(PaymentsInterface, new Payments(), { replace: true });
 };
+
+export class PaymentsUIMicroClass {
+	changeDirectionLoading = false;
+}
+export const PaymentsUIMicro = writable(new PaymentsUIMicroClass());
 
 class newRecipientClass implements iAddress {
 	id = -1;

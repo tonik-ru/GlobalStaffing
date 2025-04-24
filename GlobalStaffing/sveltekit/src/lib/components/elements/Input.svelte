@@ -26,6 +26,7 @@
 	export let id = 'bbInput-' + randomN,
 		name = 'bbInput-' + randomN,
 		type: string = 'text',
+		inputmode: 'text' | 'search' | 'none' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | null | undefined = 'text',
 		value: any = null,
 		valueUnmasked: any = null,
 		label = '',
@@ -509,7 +510,7 @@
 	};
 
 	const handleMax = () => {
-		if (typeof max === 'number' && valueUnmasked && number(valueUnmasked) > max) {
+		if ((type === 'number' || inputmode === 'decimal') && typeof max === 'number' && max > 0 && valueUnmasked && number(valueUnmasked) > max) {
 			error = true;
 			errorMessage = 'Value cannot exceed ' + max;
 			return error;
@@ -1089,6 +1090,7 @@
 		<input
 			{id}
 			name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
+			{inputmode}
 			use:setType
 			on:focus={highlightOnFocus || undefined}
 			on:focus={autoComplete.length ? () => handleACStart() : undefined}
