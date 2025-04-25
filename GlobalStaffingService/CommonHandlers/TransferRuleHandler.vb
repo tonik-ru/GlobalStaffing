@@ -36,7 +36,7 @@ Public Class TransferRuleHandler
             Dim rules = DS.Tables("rule").Select().Select(Function(r) New appTransferRule(r)).ToList
 
             For Each rule In rules
-                If rule.isPause Then
+                If rule.isPause OrElse rule.approveDate = DateTime.MinValue Then
                     Continue For
                 End If
                 If rule.isBillPay Then

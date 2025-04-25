@@ -2691,7 +2691,7 @@ Public Class restUsers
         End If
 
         If output.errors.Count = 0 Then
-            Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, fiatAmount, EventName)
+            Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, 0, fiatAmount, EventName)
 
             If Password = eAuthenticateRequest.System Then Password = eAuthenticateRequest.Skip
             If twoFA = eAuthenticateRequest.System Then twoFA = If(ActiveUser.SecurityType = "2fa-pin" OrElse ActiveUser.SecurityType = "2fa", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
