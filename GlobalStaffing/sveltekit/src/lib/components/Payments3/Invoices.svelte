@@ -21,18 +21,6 @@
 </script>
 
 {#if isMounted}
-	<Dropdown
-		allowInitialRun
-		size="xl"
-		search
-		required
-		placeholder={$PaymentsInterface.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
-		accounts={$PaymentsInterface.accounts.fromList}
-		label="Source Wallet"
-		disabled={!$PaymentsInterface.accounts.fromList.length}
-		bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
-		on:select={() => $PaymentsInterface.accountsInit(1)}
-	/>
 	<div class="d-flex flex-column gap-2">
 		<Dropdown
 			label="Invoices Awaiting Payment"
@@ -104,6 +92,19 @@
 			</div>
 		{/if}
 	</div>
+
+	<Dropdown
+		allowInitialRun
+		size="xl"
+		search
+		disabled={!$PaymentsInterface.transaction.invoicePublicURL}
+		required
+		placeholder={$PaymentsInterface.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
+		accounts={$PaymentsInterface.accounts.fromList}
+		label="Source Wallet"
+		bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
+		on:select={() => $PaymentsInterface.accountsInit(1)}
+	/>
 {:else if isLoading}
 	<div class="d-flex flex-column gap-2">
 		<ContentLoader height="20" />

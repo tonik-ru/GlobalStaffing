@@ -215,7 +215,7 @@ class InvoicesClass {
 		const invoice = state.invoices.incomingInvoices.find((i: any) => i.publicURL === state.transaction.invoicePublicURL);
 		if (invoice) {
 			state = await this.INVOICE_profileHandle({ state: state, invoice: invoice });
-			state = await _Payments.availableExchangeProviders({ state: state });
+			// state = await _Payments.availableExchangeProviders({ state: state });
 			// state.transaction.fromAmount = invoice.totalValue;
 			// state.transaction.direction = 2;
 			// state.transaction.coinCurrency.coinCode = invoice.toCustonmerCoinCode;
@@ -286,8 +286,9 @@ class InvoicesClass {
 
 		state.transaction._invoice = invoice;
 		let payInvoicePayment = await _Invoices.payInvoicePayment(loadInvoice, false);
-		let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === state.transaction._invoice?.toCoinCode) ?? undefined;
+		let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === state.transaction.fromCoin.coinCode) ?? undefined;
 		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
+		debugger;
 		if (matchedPaymentMethodCoin) {
 			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === state.transaction._invoice?.toNetwork);
 			if (matchedPaymentMethod) {
@@ -755,6 +756,10 @@ export class Payments {
 			return { state: state, response: undefined };
 		}
 
+		if (state.ui.wizardType === eWizardType.Invoices) {
+			state.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
+		}
+
 		state.estimate = {} as tEstimateTransactionResult;
 		state.estimate._loading = true;
 		await storeUpdate(PaymentsInterface, state, { replace: true });
@@ -775,7 +780,7 @@ export class Payments {
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
 			const fromAccount = _accountsIncludingSub.find((i) => i.id === state.transaction.fromAccountID);
-			if (fromAccount?.autoReplenish && initial) {
+			if (fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices) {
 				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
 				state.transaction.allowedSlippage = 0.5;
 				state.transaction.speed = 10;
@@ -842,6 +847,7 @@ export class Payments {
 		}
 
 		if ($payments.ui.wizardType === eWizardType.Invoices) {
+			$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
 			$payments.transaction.receipt = $payments.transaction._invoice?.items ?? [];
 			$payments.transaction.invoicePublicURL = $payments.transaction._invoice?.publicURL ?? '';
 		}
@@ -1567,6 +1573,11 @@ export const SourceDestinationProcess = async (config: { state?: Payments } = {}
 	} else if (state.ui.wizardType === eWizardType.Pay) {
 		const recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: false });
 		state.recipients = recipients.recipients;
+	} else if (state.ui.wizardType === eWizardType.Invoices) {
+		if (state.recipient.id && state.transaction.toProfileID) {
+			const r = await payments.estimateAmount({ state: state });
+			state = r.state;
+		}
 	}
 
 	if (!config.state) {
@@ -1587,8 +1598,14 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
 
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
-	freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
-	freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
+	if ($payments.ui.wizardType === eWizardType.Invoices) {
+		freshPayments.transaction.fromAccountID = 0;
+		freshPayments.ui.settings.paymentWizard.ignoreRecipient = false;
+	} else {
+		freshPayments.transaction.fromAccountID = $payments.transaction.fromAccountID;
+		freshPayments.ui.settings.paymentWizard.ignoreRecipient = $payments.ui.settings.paymentWizard.ignoreRecipient;
+	}
+
 	freshPayments = await payments.accountsInit(undefined, freshPayments);
 
 	freshPayments.ui.wizardTypeLoading = false;

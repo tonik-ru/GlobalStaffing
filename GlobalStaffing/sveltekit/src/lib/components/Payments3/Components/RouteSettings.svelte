@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { eDestinationTypes, eProfileSegments, eExchangeProviderType } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
+	import { eWizardType } from '../services';
 
 	import DefiTradingWalletInfoModal from '$components/Payments2/Components/DefiTradingWalletInfoModal.svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
@@ -45,7 +46,7 @@
 	$: dexImpact = $PaymentsInterface.estimate ? (($PaymentsInterface.estimate.lossAmountFiat + $PaymentsInterface.estimate.fromFeesFiat) * 100) / $PaymentsInterface.estimate.fromAmountFiatTotal : 0;
 </script>
 
-{#if $PaymentsInterface.estimate}
+{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices && $PaymentsInterface.estimate}
 	{#if $PaymentsInterface.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.estimate.CoinFrom.coinCode === 'XRP'}
 		<div class="wiz_transfer_estimate_ft_nb">
 			<Note
