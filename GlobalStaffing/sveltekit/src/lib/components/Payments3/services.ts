@@ -196,6 +196,8 @@ class Modals extends UI_Data {
 class InvoicesClass {
 	invoices: iGetInvoicesResult | undefined = undefined;
 	incomingInvoices: iInvoiceV2[] = [] as iInvoiceV2[];
+	// payInvoicePaymentMethods: iInvoiceCoin[] = [] as iInvoiceCoin[];
+	// invoiceAcceptableSourceWallets: iAccountView3[] = [] as iAccountView3[];
 
 	loadInvoices = async () => {
 		const state = get(PaymentsInterface);
@@ -229,23 +231,25 @@ class InvoicesClass {
 		return state;
 	};
 
-	INVOICE_profileHandle = async (config: { state?: Payments; invoice?: iInvoiceV2 }) => {
+	INVOICE_profileHandle = async (config: { state?: Payments; invoice: iInvoiceV2 }) => {
 		let { state = get(PaymentsInterface), invoice = undefined } = config;
 		const _Payments = new Payments();
 		const recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true });
 		state.recipients = recipients.recipients;
-		let findRecipient = recipients.recipients.find((i) => i.company === invoice?.toCustomer.company && i.profilesFull?.length) ?? undefined;
+		let findRecipient = recipients.recipients.find((i) => i.company === invoice?.toCustomer.company) ?? undefined;
 		let matchedProfile: iProfileViewFull | undefined = undefined;
+
 		if (!findRecipient) {
-			const r = await _Payments.recipientSave({ state: state });
+			const r = await _Payments.recipientSave({ state: state, invoice: invoice });
 			state = r.state;
-			findRecipient = state.recipients.find((i) => i.name === state.transaction._invoice?.toCustomer.company) ?? undefined;
+			findRecipient = state.recipients.find((i) => i.name === invoice?.toCustomer.company) ?? undefined;
 		}
 		if (!findRecipient || !invoice) {
 			return state;
 		}
 		state.recipient = findRecipient;
-		matchedProfile = findRecipient.profilesFull.find((i) => i.toAddress === invoice?.toWalletAddress) ?? undefined;
+
+		matchedProfile = findRecipient?.profilesFull?.find((i) => i.toAddress === invoice?.toWalletAddress) || undefined;
 		if (matchedProfile) {
 			state.transaction.toProfileID = matchedProfile.id;
 			state.transaction._profile = matchedProfile;
@@ -269,7 +273,7 @@ class InvoicesClass {
 			const newProfile = await profileSave({
 				recipient: pmRecipient,
 				profile: _NewProfile,
-				editProfile: state.ui.settings.recipient.editMode
+				editProfile: false
 				// withdrawAppID: state.objects.withdrawAppID
 			});
 			if (newProfile?.profile?.id) {
@@ -286,15 +290,44 @@ class InvoicesClass {
 
 		state.transaction._invoice = invoice;
 		let payInvoicePayment = await _Invoices.payInvoicePayment(loadInvoice, false);
-		let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === state.transaction.fromCoin.coinCode) ?? undefined;
+
+		// state.invoices.payInvoicePaymentMethods = payInvoicePayment ?? [];
+		// state.invoices.invoiceAcceptableSourceWallets = structuredClone(state.accounts.fromList);
+		// const acceptableCoins: string[] = [];
+		// if (payInvoicePayment) {
+		// 	state.invoices.invoiceAcceptableSourceWallets.reduce((acc, curr) => {
+		// 		if (payInvoicePayment.some((i) => i.coinCode === curr.coins[0]?.coinCode && i.currencies.some((j) => j.network === curr.coins[0]?.network))) {
+		// 			acc.push(curr);
+		// 		}
+		// 		return acc;
+		// 	}, [] as iAccountView3[]);
+		// }
+
+		// let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === state.transaction.fromCoin.coinCode) ?? undefined;
+		// let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
+		// if (matchedPaymentMethodCoin) {
+		// 	matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === state.transaction._invoice?.toNetwork);
+		// 	if (matchedPaymentMethod) {
+		// 		state.transaction.fromAmount = matchedPaymentMethod.amountFormatted;
+		// 		state.transaction.direction = 2;
+		// 		state.transaction.coinCurrency.coinCode = matchedPaymentMethod.coinCode;
+		// 		state.transaction.coinCurrency.network = matchedPaymentMethod.network;
+		// 		// _PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
+		// 	}
+		// }
+
+		let matchedPaymentMethodCoin = payInvoicePayment?.find((i) => i.coinCode === invoice.toCoinCode);
 		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
-		debugger;
 		if (matchedPaymentMethodCoin) {
-			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === state.transaction._invoice?.toNetwork);
+			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === invoice.toNetwork);
 			if (matchedPaymentMethod) {
 				state.transaction.fromAmount = matchedPaymentMethod.amountFormatted;
+				state.transaction.coinCurrency.coinCode = invoice.toCoinCode;
+				state.transaction.coinCurrency.network = invoice.toNetwork;
+				state.transaction.toCoin.coinCode = invoice.toCoinCode;
+				state.transaction.toCoin.network = invoice.toNetwork;
 				state.transaction.direction = 2;
-				// _PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
+				state = await state.accountsInit(1, state);
 			}
 		}
 		if (!config.state) {
@@ -302,6 +335,26 @@ class InvoicesClass {
 		}
 		return state;
 	};
+
+	// invoiceSelectSourceWallet = async () => {
+	// 	let state = get(PaymentsInterface);
+	// 	const sourceWallet = state.accounts.fromList.find((i) => i.id === state.transaction.fromAccountID) ?? undefined;
+	// 	if (!sourceWallet) return;
+	// 	const matchedPaymentMethod = state.invoices.payInvoicePaymentMethods.find(
+	// 		(i) => i.coinCode === sourceWallet.coins[0]?.coinCode && i.currencies.some((j) => j.network === sourceWallet.coins[0]?.network)
+	// 	);
+	// 	if (!matchedPaymentMethod) return;
+	// 	state.transaction.fromAmount = matchedPaymentMethod.currencies[0].amountFormatted;
+	// 	state.transaction.direction = 2;
+	// 	// state.transaction.coinCurrency.coinCode = matchedPaymentMethod.coinCode;
+	// 	// state.transaction.coinCurrency.network = matchedPaymentMethod.currencies[0].network;
+	// 	// state.transaction.direction = 2;
+	// 	state = await state.accountsInit(1, state);
+	// 	// const r = await state.estimateAmount({ state: state });
+	// 	// state = r.state;
+	// 	await storeUpdate(PaymentsInterface, state, { replace: true });
+	// 	return state;
+	// };
 }
 
 class Transaction implements iCreateTransactionPayload {
@@ -412,8 +465,10 @@ export class Payments {
 			if (_state.transaction.fromAccountID == a.id) {
 				_state.transaction._fromAccount = a;
 
-				_state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
-				_state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				if (_state.ui.wizardType !== eWizardType.Invoices) {
+					_state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+					_state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+				}
 				_state.transaction.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
 				_state.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
@@ -1160,10 +1215,23 @@ export class Payments {
 		}
 	};
 
-	recipientSave = async (config: { state?: Payments; generic?: boolean; newDestination?: boolean } = {}) => {
-		let { state = get(PaymentsInterface), generic = false, newDestination = false } = config;
+	recipientSave = async (config: { state?: Payments; generic?: boolean; newDestination?: boolean; invoice?: iInvoiceV2 } = {}) => {
+		let { state = get(PaymentsInterface), generic = false, newDestination = false, invoice = undefined } = config;
 
 		const newRecipient = get(NewRecipient);
+
+		if (invoice) {
+			newRecipient.name = invoice.toCustomer.company;
+			newRecipient.company = invoice.toCustomer.company;
+			newRecipient.emailAddress = invoice.toCustomer.email;
+			newRecipient.address1 = invoice.toCustomer.address1;
+			newRecipient.address2 = invoice.toCustomer.address2;
+			newRecipient.city = invoice.toCustomer.city;
+			newRecipient.state = invoice.toCustomer.state;
+			newRecipient.zip = invoice.toCustomer.zip;
+			newRecipient.country = invoice.toCustomer.country;
+			newRecipient.phone = invoice.toCustomer.phone;
+		}
 
 		if (state.ui.settings.recipient.editMode) {
 			newRecipient.status = eStatus.Updated;

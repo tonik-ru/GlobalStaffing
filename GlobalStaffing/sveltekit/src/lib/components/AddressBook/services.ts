@@ -337,7 +337,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	let save: boolean = true;
 	let wireApps: any[] = [];
 	_NewProfile.active = true;
-	debugger;
+
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {

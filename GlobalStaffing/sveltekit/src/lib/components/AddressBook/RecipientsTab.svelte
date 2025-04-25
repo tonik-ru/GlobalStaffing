@@ -211,15 +211,15 @@
 
 {#if modalDialogOpen}
 	<ModalHandler
-		type="empty"
+		kind="crystal"
 		singleAction={false}
 		bind:open={modalDialogOpen}
-		title={'Are you sure you want to remove account?'}
+		title={'Are you sure you want to remove this recipient?'}
 		actionText={'Remove'}
 		actionKind="danger"
-		contentClass="text-center pb0"
+		contentClass="text-center pb-2"
 		titleClass="jc-c"
-		text={typeof passData != 'number' ? passData.name : ''}
+		text={typeof passData != 'number' ? 'Recipient: ' + passData.name : ''}
 		on:submit={async () => {
 			if (typeof passData != 'number') await addressBook.removeRecipient(passData.id);
 		}}

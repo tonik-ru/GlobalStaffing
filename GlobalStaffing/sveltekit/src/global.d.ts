@@ -1629,6 +1629,21 @@ declare global {
 		addressID: number;
 	}
 
+	interface toCustomer {
+		address1: string;
+		address2: string;
+		city: string;
+		company: string;
+		country: string;
+		email: string;
+		id: number;
+		linkedCustomerID: number;
+		name: string;
+		phone: string;
+		state: string;
+		zip: string;
+	}
+
 	interface iEventLog {
 		score: number;
 		reasons: string;
@@ -2437,7 +2452,7 @@ declare global {
 		totalPaid: number;
 		totalSent: number;
 		recipient: any;
-		toCustomer: iAddress;
+		toCustomer: toCustomer;
 		toCustonmerCoinCode: string;
 		toCustomerFiatCode: string;
 		taskCreateDate: string;
