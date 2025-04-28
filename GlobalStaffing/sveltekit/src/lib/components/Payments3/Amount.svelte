@@ -27,6 +27,7 @@
 		clearTimeout(estimateTmr);
 		estimateTmr = setTimeout(async () => {
 			if (!$PaymentsInterface.transaction.fromAmount) return;
+			if (maxSource && $PaymentsInterface.transaction.fromAmount > maxSource) return;
 			await $PaymentsInterface.estimateAmount({ initial: true, allowEmpty: false });
 		}, timeout);
 	};

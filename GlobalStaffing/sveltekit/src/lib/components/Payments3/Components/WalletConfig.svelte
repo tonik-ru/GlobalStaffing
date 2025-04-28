@@ -145,9 +145,12 @@
 			<div class="flex-1 w100 bg-success-light p-3 b-r d-flex flex-row gap-2 jc-between ai-c">
 				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s break-all">
 					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-c"><SvgIcon icon="outline/users" size={14} /> Destination with this address found. Would you like to use this instead?</span>
-					<span class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c"
-						>{$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.name} {$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.toAddress}</span
-					>
+					<span class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c">
+						{$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.name}
+						{#if $PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.name !== $PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.toAddress}
+							{$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.toAddress}
+						{/if}
+					</span>
 					{#if !$PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.lastTransaction?.startsWith('000')}
 						<span class="fs80 t-4 d-flex flex-row gap-1 jc-c ai-c">Last Used: {Dates.TimeAgo($PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile.lastTransaction)}</span>
 					{/if}

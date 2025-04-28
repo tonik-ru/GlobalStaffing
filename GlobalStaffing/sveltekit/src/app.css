@@ -1,17 +1,18 @@
 :root {
-    --app-height: 100vh;
-    --app-content-height: 100vh;
+	--app-height: 100vh;
+	--app-content-height: 100vh;
+	--app-header-height: 0px;
 }
 
 /* Use this class for full-height containers */
 .full-height {
-    height: 100vh; /* fallback */
-    height: 100dvh; /* modern browsers */
-    height: calc(var(--app-height) * 100); /* js fallback */
-} 
+	height: 100vh; /* fallback */
+	height: 100dvh; /* modern browsers */
+	height: calc(var(--app-height) * 100); /* js fallback */
+}
 
-.full-content-height { 
-    height: 100vh; /* fallback */
-    height: 100dvh; /* modern browsers */
-    height: calc(var(--app-content-height) * 100); /* js fallback */
+.full-content-height {
+	height: 100vh; /* fallback */
+	height: 100dvh; /* modern browsers */
+	height: calc(var(--app-content-height) * 100); /* js fallback */
 }

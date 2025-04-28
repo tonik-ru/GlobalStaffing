@@ -42,11 +42,17 @@
 	let startingDestinationID: number = 0;
 
 	let summaryWrapHeight = 0;
+	let summaryInnerHeight = 0;
 	let wrapEl;
 	let destroyStore = true;
 
-	let mobileStep = 0; // Use 0-based index for slides
-	$: mainActionDisabled = ($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0) || !$device.desktop ? false : true;
+	let mobileStep = 0;
+	$: mainActionDisabled = true;
+	$: if (($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 && $PaymentsInterface.ui.settings.allowCreateTransaction === true) || !$device.desktop) {
+		mainActionDisabled = false;
+	} else {
+		mainActionDisabled = true;
+	}
 	$: mainActionText = $device.desktop
 		? $PaymentsInterface.ui.wizardType === eWizardType.Transfer
 			? 'Transfer'
@@ -66,6 +72,8 @@
 		$route.data.title = undefined;
 		$route.data.mobileUI.headerBackButton = undefined;
 	}
+
+	$: stickActionButton = true;
 
 	onMount(async () => {
 		await initWizardType({ fresh: true });
@@ -223,12 +231,13 @@
 
 		{#if $device.desktop}
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
-			<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s mW100" style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}>
-				<Summary device="desktop" />
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto">
+			<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s mW100 p-r" style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}>
+				<Summary device="desktop" bind:height={summaryInnerHeight} />
+				{summaryInnerHeight}
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg" class:position-sticky={stickActionButton}>
 					<Button
-						disabled={$PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 ? false : true}
-						text={$PaymentsInterface.ui.wizardType === eWizardType.Transfer ? 'Transfer' : 'Pay'}
+						disabled={mainActionDisabled}
+						text={mainActionText}
 						validate="payWrapSlot"
 						kind="primary round"
 						size="xl"

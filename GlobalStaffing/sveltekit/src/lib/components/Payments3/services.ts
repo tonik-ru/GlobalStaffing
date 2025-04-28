@@ -528,7 +528,6 @@ export class Payments {
 					}
 					let requiresProfileSave = true;
 					let overrideProfile = false;
-					debugger;
 					if (genericProfile) {
 						if (genericProfile.toAddress === $NewProfile.toAddress) {
 							requiresProfileSave = false;
@@ -841,13 +840,18 @@ export class Payments {
 			}
 
 			state.ui.settings.allowCreateTransaction = true;
+			debugger;
+			if (state.estimate?.fromAmount && state.transaction._fromAccount?.coins?.[0] && number(state.estimate.fromAmount) > state.transaction._fromAccount.coins[0].balanceCoin) {
+				state.ui.settings.allowCreateTransaction = false;
+			}
+
 			state.transaction.largeAmountDirective = eLargeAmountDirective.None;
 			state.transaction.estimateID = res.estimateID;
 			state.estimate._key = new Date();
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
 			const fromAccount = _accountsIncludingSub.find((i) => i.id === state.transaction.fromAccountID);
-			if (fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices) {
+			if (fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices && state.transaction.exchangeProviderType === eExchangeProviderType.Defi) {
 				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
 				state.transaction.allowedSlippage = 0.5;
 				state.transaction.speed = 10;
@@ -893,7 +897,7 @@ export class Payments {
 		const $payments = get(PaymentsInterface);
 		const $NewProfile = get(NewProfile);
 		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
-			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
+			recurringModals.error({ title: 'Transaction Not Allowed', text: 'Please verify that sending and receiving amounts and exchange routes are correct.' });
 			return;
 		}
 
@@ -1496,7 +1500,7 @@ export class Payments {
 		const $NewProfile = get(NewProfile);
 		if ($NewProfile.toAddress && $NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
 			const getProfiles = await profilesGet();
-			const profile = getProfiles.find((i: any) => i.toAddress === $NewProfile.toAddress && i.addressID !== genericRecipientID);
+			const profile = getProfiles.find((i: any) => i.toAddress === $NewProfile.toAddress && i.addressID !== genericRecipientID && i.name?.toLowerCase() !== 'generic');
 			if (profile) {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {

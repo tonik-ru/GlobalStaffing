@@ -26,7 +26,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 			await userLogoff({ auto: false, refresh: true, force: true });
 			return undefined;
 		}
-		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: false });
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 3 });
 		if (request.ok) {
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
@@ -199,18 +199,17 @@ export const handleInit = async () => {
 	return settings;
 };
 
-
 export const allowSessionless = () => {
 	const _page = get(page);
 	let allow = false;
-	if (_page?.route?.id?.includes("/(login)")) {
+	if (_page?.route?.id?.includes('/(login)')) {
 		allow = true;
 	}
-	if (_page?.route?.id?.includes("/(register)")) {
+	if (_page?.route?.id?.includes('/(register)')) {
 		allow = true;
 	}
-	if (_page?.route?.id?.includes("/(public)")) {
+	if (_page?.route?.id?.includes('/(public)')) {
 		allow = true;
 	}
 	return allow;
-}
+};

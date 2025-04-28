@@ -6,28 +6,29 @@ import { writable } from 'svelte/store';
 const viewportHeight = writable('100vh');
 
 export const initViewportHeight = () => {
-    if (browser) {
-        const updateHeight = () => {
-            let headerHeight = 0;
-            let header:HTMLDivElement | null = document.querySelector('#bbHeader');
-            if (header) {
-                headerHeight = header.offsetHeight;
-            }
-            const vh =window.innerHeight * 0.01;
-            const vhcotent = (window.innerHeight - headerHeight) * 0.01;
-            document.documentElement.style.setProperty('--app-height', `${vh}px`);
-            document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
-        };
+	if (browser) {
+		const updateHeight = () => {
+			let headerHeight = 0;
+			let header: HTMLDivElement | null = document.querySelector('#bbHeader');
+			if (header) {
+				headerHeight = header.offsetHeight;
+			}
+			const vh = window.innerHeight * 0.01;
+			const vhcotent = (window.innerHeight - headerHeight) * 0.01;
+			document.documentElement.style.setProperty('--app-height', `${vh}px`);
+			document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
+			document.documentElement.style.setProperty('--app-header-height', `${headerHeight}px`);
+		};
 
-        // Initial update
-        updateHeight();
-        setTimeout(() => {
-            updateHeight();
-        }, 300);
+		// Initial update
+		updateHeight();
+		setTimeout(() => {
+			updateHeight();
+		}, 300);
 
-        // Update on resize and orientation change
-        window.addEventListener('resize', updateHeight);
-        window.addEventListener('orientationchange', () => setTimeout(updateHeight, 100));
-    }
-}
-export { viewportHeight }; 
+		// Update on resize and orientation change
+		window.addEventListener('resize', updateHeight);
+		window.addEventListener('orientationchange', () => setTimeout(updateHeight, 100));
+	}
+};
+export { viewportHeight };
