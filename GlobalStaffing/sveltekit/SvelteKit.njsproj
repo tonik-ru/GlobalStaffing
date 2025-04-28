@@ -1599,6 +1599,9 @@
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\Header\Navigation.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
+    <Content Include="src\lib\components\loaders\HexagonTransition.svelte" />
+    <Content Include="src\lib\components\loaders\RainbowLoader.svelte" />
+    <Content Include="src\lib\components\loaders\Wires.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />

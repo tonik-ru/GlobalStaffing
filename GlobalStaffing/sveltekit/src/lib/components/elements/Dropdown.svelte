@@ -1154,12 +1154,12 @@
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
 						<span class="text-muted fs90 t-6 lh-1">
-							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+							{accounts[selectedIndex].coins[0].balanceCoin}
+							{accounts[selectedIndex].coins[0].coinCode}
 						</span>
 						<span class="text-muted fs80 lh-1 mt-1">
 							<span>
-								{accounts[selectedIndex].coins[0].balanceCoin}
-								{accounts[selectedIndex].coins[0].coinCode}
+								~{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
 							</span>
 						</span>
 					</div>

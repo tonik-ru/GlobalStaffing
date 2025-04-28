@@ -140,8 +140,19 @@
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
-									<span class="br-100 fs80 text-default t-5 lh-1 p-r" data-tip="Auto Transfer {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'Paused' : ''}">
-										<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'}" size={12} />
+									<span
+										class="br-100 fs80 text-default t-5 lh-1 p-r"
+										data-tip="Auto Transfer {account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
+											? 'Paused'
+											: ''}"
+									>
+										<SvgIcon
+											icon="forward"
+											className={account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
+												? 'text-muted'
+												: 'text-success'}
+											size={12}
+										/>
 									</span>
 								{/if}
 								{#if account.autoReplenish}
@@ -333,7 +344,15 @@
 			</div>
 		{/if}
 	{:else}
-		<div in:animateWallet data-id={account.id} class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0" on:click={(e) => accountClick(e,account)} on:keypress={(e) => accountClick(e,account)} role="button" tabindex="0">
+		<div
+			in:animateWallet
+			data-id={account.id}
+			class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
+			on:click={(e) => accountClick(e, account)}
+			on:keypress={(e) => accountClick(e, account)}
+			role="button"
+			tabindex="0"
+		>
 			<div class="d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between">
 				<div class="d-flex acc_tl flex-row ai-c gap-2 py-3">
 					<div class="acc_i">
@@ -394,18 +413,22 @@
 					</div>
 				</div>
 				<div class="d-flex ai-c gap-2">
-					<span class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap" data-tip="{walletSigned ? "Admin notified. Once approved, you will be able to use this wallet" : "MPC wallet must be signed by the owner before it can be used" }">
+					<span
+						class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap"
+						data-tip={walletSigned ? 'Admin notified. Once approved, you will be able to use this wallet' : 'MPC wallet must be signed by the owner before it can be used'}
+					>
 						{#if $device.desktop}
-							<SvgIcon icon="{walletSigned ? "outline/user-check" : "outline/key" }" size={14} />
+							<SvgIcon icon={walletSigned ? 'outline/user-check' : 'outline/key'} size={14} />
 						{/if}
 						{#if walletSigned}
 							Pending {$device.desktop ? 'Admin' : ''} Approval
 						{:else}
 							Signature Required
 						{/if}
-					{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
-						<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
-					{/if}
+						{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
+							<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
+						{/if}
+					</span>
 				</div>
 			</div>
 		</div>

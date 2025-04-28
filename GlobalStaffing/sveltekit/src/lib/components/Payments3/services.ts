@@ -804,6 +804,7 @@ export class Payments {
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
 	};
 
+	eaMsgTmr;
 	estimateAmount = async (config: { state?: Payments; initial?: boolean; allowEmpty?: boolean } = {}) => {
 		let { state = get(PaymentsInterface), initial = false, allowEmpty = false } = config;
 		const $NewProfile = get(NewProfile);
@@ -819,8 +820,14 @@ export class Payments {
 		state.estimate._loading = true;
 		await storeUpdate(PaymentsInterface, state, { replace: true });
 
-		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: state.transaction }, { singleInstance: true, silent: true });
 		let res = {} as tEstimateTransactionResult;
+		clearTimeout(this.eaMsgTmr);
+		this.eaMsgTmr = setTimeout(async () => {
+			const _microUI = get(PaymentsUIMicro);
+			_microUI.estimateLongLoadMessageShown = true;
+			await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
+		}, 8000);
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: state.transaction }, { singleInstance: true, silent: true });
 		if (response.ok) {
 			res = await response.json();
 			state.estimate = res;
@@ -862,6 +869,10 @@ export class Payments {
 				await storeUpdate(PaymentsInterface, state, { replace: true });
 			}
 		}
+		clearTimeout(this.eaMsgTmr);
+		const _microUI = get(PaymentsUIMicro);
+		_microUI.estimateLongLoadMessageShown = false;
+		await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
 		return { state: state, response: res };
 	};
 
@@ -1685,6 +1696,7 @@ export const PaymentsIntefraceClear = async () => {
 
 export class PaymentsUIMicroClass {
 	changeDirectionLoading = false;
+	estimateLongLoadMessageShown = false;
 }
 export const PaymentsUIMicro = writable(new PaymentsUIMicroClass());
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eExchangeProviderType, eDestinationTypes, eProfileSegments } from '$services/misc/types';
-	import { PaymentsInterface, eWizardType, NewProfile } from './services';
+	import { PaymentsInterface, eWizardType, NewProfile, PaymentsUIMicro } from './services';
 	import { convertSlippageToAmount } from './Components/RouteSettings.svelte';
 	import { FormatString } from '$services/utilities/format';
 	import Dropdown from '$elements/Dropdown.svelte';
@@ -14,6 +14,7 @@
 	import { scale } from 'svelte/transition';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
+	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 
 	export let device: 'mobile' | 'desktop' = 'desktop';
 
@@ -26,7 +27,7 @@
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
-<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss">
+<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss p-r">
 	{#if hasEstimate}
 		<div class="d-flex flex-column gap-2 p-4 pb-2">
 			<div class="d-flex flex-row gap-2 ai-s">
@@ -203,6 +204,12 @@
 			{/if}
 		</div>
 	{:else if $PaymentsInterface.estimate?._loading}
+		{#if $PaymentsUIMicro.estimateLongLoadMessageShown}
+			<div id="estimlonglmsg" class="d-flex flex-column gap-1 ai-c text-center bg-blur b-1 p-2 b-r t-5 fs85 overflow-hidden">
+				<RainbowLoader className="p-a top-0 z1 opacity-50" height={50} style="top:-10px;" />
+				<span class="fs90 z2">Estimation is taking a bit longer, but everything is on track. Please hold on.</span>
+			</div>
+		{/if}
 		<div id="paymentsSummaryLoading" class="d-flex flex-column gap-1 ai-s w100">
 			<div class="d-flex flex-column gap-2 ai-s p-4">
 				<span class="t-6 lh-sm mb-2 p-0">Sending</span>
@@ -377,6 +384,14 @@
 </div>
 
 <style>
+	#estimlonglmsg {
+		position: absolute;
+		width: 88%;
+		left: 6%;
+		top: 50%;
+		transform: translate(0, -57%);
+		z-index: 3;
+	}
 	@media (min-width: 992px) {
 		#paymentsSummaryLoading {
 			min-height: 271px;
