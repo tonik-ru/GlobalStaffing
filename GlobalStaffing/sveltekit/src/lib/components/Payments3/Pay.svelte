@@ -354,7 +354,13 @@
 										<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
 										<div class="d-flex flex-column gap-1">
 											<span class="lh-1">{item?.name || 'Unknown'}</span>
-											<span class="fs80 text-neutral text-truncate lh-1">{item?.toAddress}</span>
+											<span class="fs80 text-neutral text-truncate lh-1">
+												{#if item?.toAddress}
+													{item.toAddress}
+												{:else}
+													Coin: {item.toCoinCode} - Network: {item.preferredNetwork}
+												{/if}
+											</span>
 										</div>
 									</div>
 

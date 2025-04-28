@@ -130,6 +130,7 @@
 							spread
 							equalButtonSize
 							size="lg"
+							disabled={$PaymentsInterface.estimate?._loading}
 							items={$PaymentsInterface.ui.wizardStepsBar.initial}
 							bind:selectedValue={$PaymentsInterface.ui.wizardType}
 							on:select={() => initWizardType({ fresh: true })}

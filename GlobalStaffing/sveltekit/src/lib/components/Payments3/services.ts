@@ -814,6 +814,11 @@ export class Payments {
 
 		if (state.ui.wizardType === eWizardType.Invoices) {
 			state.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
+		} else if (state.ui.wizardType === eWizardType.Pay) {
+			if (state.recipient?.tag == 'spritz') {
+				state.estimate = {} as tEstimateTransactionResult;
+				return { state: state, response: undefined };
+			}
 		}
 
 		state.estimate = {} as tEstimateTransactionResult;

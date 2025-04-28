@@ -22,7 +22,7 @@
 		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
 
-	$: hasEstimate = $PaymentsInterface.estimate && !$PaymentsInterface.estimate._loading;
+	$: hasEstimate = $PaymentsInterface.estimate && $PaymentsInterface.estimate.estimateID && !$PaymentsInterface.estimate._loading;
 </script>
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
