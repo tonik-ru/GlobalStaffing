@@ -84,6 +84,7 @@ Public Class NftFeeHandler
                     Dim amountCoin As Decimal = rNFT("totalCoin")
                     Dim fiatCode As String = rNFT("fiatCode")
                     Dim customerID As Integer = rNFT("ownerCustomerID")
+                    Dim isBBpowered As Boolean = GlobalStaffing.Common.ConvertBoolean(rNFT("bb"))
 
                     Dim coin = Coins.FindCoin(origCoinCode, origNetwork)
                     Dim serviceTransactionID As Integer
@@ -510,7 +511,7 @@ Public Class NftFeeHandler
                                         Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                                         If avail < fromTotalCoin Then
                                             'not enough funds in the preferred wallet.  take funds from original source if there is at leat $10
-                                            If tranR("forwardBalance") = 0 Then
+                                            If tranR("forwardBalance") = 0 And isBBpowered Then
                                                 Dim sourceCoin = Coins.FindCoin(Coins.FindCoin(tranR("toCoinCode").ToString, tranR("network").ToString).bbCoinCode, "BB")
                                                 Dim sourceAvail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(tranR("toWallet").ToString, sourceCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                                                 Dim sourceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(sourceCoin.CoinCode, fiatCode, sourceAvail).ConfigureAwait(False)

@@ -3540,35 +3540,61 @@ as
 
 	declare @nfts table (nftID int, customerID int, ownerCustomerID int, totalCoin decimal(38, 18), totalFiat money, 
 						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
-						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int, prefFromAccountColdStorage nvarchar(50) )
+						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int, prefFromAccountColdStorage nvarchar(50),bb bit )
 
-	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID)
-	select 'nftID' = i.tokenId, tC.customerID, n.customerID,
+	declare @distributions table (nftID int,  customerID int, ownerCustomerID int, transactionID int, distributionID int, bb bit)
+
+	insert into @distributions 
+	select 
+		i.tokenId,
+		'customerID' = case	
+							when i.transactionId != d.transactionId then tC_bb.customerID
+							else tC_nonbb.customerID
+						end,
+		'ownerCustomerID' = n.customerID,
+		'transactionID' = case	
+							when i.transactionId != d.transactionId then tC_bb.id 
+							else tC_nonbb.id
+						end,
+		d.id,
+		case	
+			when i.transactionId != d.transactionId then 1
+			else 0
+		end
+	from nftIncomeDistribution d 
+			inner join nftIncome i on i.id = d.nftIncomeId 
+			inner join customerNft n on n.id = i.tokenId 
+			inner join transactions tD on d.transactionId = tD.id
+			left join transactions tC_bb on tD.txIDBB = tC_bb.txIDBB and tC_bb.type=1 and tC_bb.confirmStatus != 3
+			left join transactions tC_nonbb on d.transactionId = tC_nonbb.id and tC_nonbb.type=1 and tC_nonbb.confirmStatus != 3
+			inner join (select distinct nftid from customerNftAsset where deleteDate is null) as a on n.id = a.nftID 
+		where feeIssued  is  null
+		and d.status = 100
+		and harvestData is not null
+		and isnull(pauseDate,getdate()) > dateadd(day,-1,getdate())
+
+
+	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID,bb)
+	select 'nftID' = dist.nftID, dist.customerID, dist.ownerCustomerID,
 		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
 		'lastServiceBillDate' = isnull(
-								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=1), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service% ' + cast(i.tokenId as varchar(100)) and customerid = tC.customerID) --old way
+								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = dist.customerID where f.nftID =dist.nftID and f.feeTypeID=1), --new way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service% ' + cast(dist.nftID as varchar(100)) and customerid = dist.customerID) --old way
 								),
 		'lastVendorBillDate' =  isnull(
-								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=2), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and customerid = tC.customerID) --old way
+								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = dist.customerID where f.nftID =dist.nftID and f.feeTypeID=2), --new way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting% ' + cast(dist.nftID as varchar(100)) and customerid = dist.customerID) --old way
 								),
-		'lastDepositID' = max(tc.ID),
-		'extServiceFeeID' = case when max(tc.ID) > max(tService.id) then null else max(tService.id) end,
-		'extHostingFeeID' = case when max(tc.ID) > max(tHosting.id) then null else max(tHosting.id) end
+		'lastDepositID' = max(dist.transactionID),
+		'extServiceFeeID' = case when max(dist.transactionID) > max(tService.id) then null else max(tService.id) end,
+		'extHostingFeeID' = case when max(dist.transactionID) > max(tHosting.id) then null else max(tHosting.id) end,
+		dist.bb 
 	from nftIncomeDistribution d 
-		inner join nftIncome i on i.id = d.nftIncomeId 
-		inner join customerNft n on n.id = i.tokenId 
-		inner join transactions tD on d.transactionId = tD.id
-		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
-		inner join (select nftid from customerNftAsset where deleteDate is null group by nftID) as a on n.id = a.nftID 
-		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
-		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes like 'service% ' + cast(i.tokenId as varchar(100)) and tService.confirmStatus != 3 and tService.id > d.transactionId 
-	where feeIssued is null
-	and d.status = 100
-	and harvestData is not null
-	and isnull(pauseDate,getdate()) > dateadd(day,-1,getdate())
-	group by i.tokenId, tC.customerID, n.customerID 
+		inner join @distributions dist on d.id = dist.distributionID 
+		left join transactions tHosting on tHosting.parentTransactionID = dist.transactionID and tHosting.notes like 'hosting% ' + cast(dist.nftID as varchar(100)) and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
+		left join transactions tService on tService.parentTransactionID = dist.transactionID and tService.notes like 'service% ' + cast(dist.nftID as varchar(100)) and tService.confirmStatus != 3 and tService.id > d.transactionId 
+	group by dist.nftID, dist.customerID, dist.ownerCustomerID, dist.bb	
+		
 
 	update @nfts set
 		prefFromAccounID = isnull(app.preferredFeeAccountID,fwdApp.id),
@@ -3630,7 +3656,8 @@ as
 																					from marketCandle 
 																					where pairID = loc.basePriceMarketPairID 
 																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
-																				),-1) end			
+																				),-1) end,
+			nfts.bb
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
 		inner join customer c on c.id = nfts.customerID 
@@ -15694,6 +15721,7 @@ end
 else if  isnull(@confirmed,0) = 0 and isnull(@transferRuleID,0) > 0
 begin
 	update customerTransferRule set deleteDate = getdate() where id = @transferRuleID 
+	delete from transactionsApproval where transferRuleID = @transferRuleID  
 end
 
 else if isnull(@confirmed,0) = 0 and isnull(@appID,0) > 0
