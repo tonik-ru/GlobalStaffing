@@ -721,6 +721,7 @@ Public Class restAccounts
             If Rule.status = eStatus.NewAdded Then
                 Rule.id = DT.Rows(0).Item("id")
                 Rule.approveID = Common.ConvertInteger(DT.Rows(0).Item("approveID"))
+                SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
             End If
             If Rule.status <> eStatus.Deleted Then
                 Rule.status = eStatus.Existing
