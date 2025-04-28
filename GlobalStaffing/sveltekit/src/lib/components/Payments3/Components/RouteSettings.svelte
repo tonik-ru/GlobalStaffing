@@ -157,20 +157,13 @@
 									~{FormatString.Currency($PaymentsInterface.estimate.lossAmountFiat)}
 								</span>
 
-								<span class="fs85 d-flex ms-auto p-r" style="margin-top:-1px;">
-									<span class="d-flex ai-c jc-e gap-1 text-muted fs90 me-2">Impact</span>
+								<span
+									class="fs90 d-flex ms-auto p-r gap-1 b-r lh-1 t-5"
+									style="margin-top:-1px; padding:3px 4px; border:1px solid {dexImpact > 4 ? '#e01c1ca3' : dexImpact > 1 && dexImpact <= 4 ? '#ff9600b8' : 'transparent'};"
+								>
+									<span class="d-flex ai-c jc-e gap-1 fs90">Impact:</span>
 
-									<span
-										class="br-100 t-5 fs90"
-										style="padding:2px 5px;"
-										class:bg-default={dexImpact <= 1}
-										class:text-default={dexImpact <= 1}
-										class:bg-danger={dexImpact > 4}
-										class:bg-danger-text={dexImpact > 4}
-										class:bg-warning={dexImpact > 1 && dexImpact <= 4}
-										class:bg-warning-text={dexImpact > 1 && dexImpact <= 4}
-										>~{Math.abs(dexImpact).toFixed(2)}%
-									</span>
+									<span>~{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
 							</div>
 						</div>

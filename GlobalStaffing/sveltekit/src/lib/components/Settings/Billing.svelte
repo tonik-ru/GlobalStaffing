@@ -167,7 +167,7 @@
 						<td>{FormatString.Date(item.createDate)}</td>
 						<td id="transactionID">{item.transactionID}</td>
 						<td>{item.type}</td>
-						<td>{@html item.description ? `To <span class="badge bg-default">${item.description}</span>` : item.name}</td>
+						<td>{@html item.description ? `To <span class="bg-default p-1 b-r lh-1 t-5">${item.description}</span>` : item.name}</td>
 						<td>{item.transAmount ? FormatString.Currency(item.transAmount) : ''}</td>
 						<td>{formatFee(item.amount)}</td>
 					</tr>

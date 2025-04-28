@@ -19,12 +19,22 @@
 	import Currency from '$lib/components/elements/Currency.svelte';
 	import Search from '$lib/components/elements/Search.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
-	
+
 	import { device, assets } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { Accounts, Transactions, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts, GasBalancesInterface, GasReplenishWalletModifyInterface, GasReplenishWalletModify } from './services';
+	import {
+		Accounts,
+		Transactions,
+		NFTs,
+		MachinesData,
+		AccountsInterface as DashboardAccountsInterface,
+		NFTContracts,
+		GasBalancesInterface,
+		GasReplenishWalletModifyInterface,
+		GasReplenishWalletModify
+	} from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -235,7 +245,7 @@
 											<td>1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
 										</tr>
 									{/if}
-									
+
 									{#if account.coldStorageID}
 										<tr>
 											<td class="text-uppercase t-6 fs85">MPC Key ID:</td>
@@ -255,8 +265,15 @@
 										<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
 										{#if account.transferRules?.length}
 											<td class="">
-												<span class="t-6 lh-1 bbLink d-flex ai-c jc-c" on:click={() => _TransferRules.viewRules(account)}>
-													<SvgIcon icon="forward" className="{account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? 'text-muted' : 'text-success'} me-1" size={12} />{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''} {account.transferRules.filter((i)=>i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
+												<span class="t-6 lh-1 bbLink d-flex ai-c jc-s" on:click={() => _TransferRules.viewRules(account)}>
+													<SvgIcon
+														icon="forward"
+														className="{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
+															? 'text-muted'
+															: 'text-success'} me-1"
+														size={12}
+													/>{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''}
+													{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
 												>
 											</td>
 										{/if}
@@ -280,15 +297,23 @@
 											<td class="text-uppercase t-6 fs85">Replenish Source:</td>
 											<td>
 												<div class="d-flex gap-2 ai-c">
-													<span class="fs90" >
+													<span class="fs90">
 														{#if account.gasReplenishAppID !== 0}
-															{$accounts.find((i)=>i.appID === account.gasReplenishAppID)?.displayNameShort ?? "Unknown"}
+															{$accounts.find((i) => i.appID === account.gasReplenishAppID)?.displayNameShort ?? 'Unknown'}
 														{:else}
 															None
 														{/if}
-
 													</span>
-													<Button text="Change" size={22} kind="default round" icon="gas" iconSize={10} iconSizeH={10} className="px-2 fs90 t-6" onClick={() => coreGasReplenishWalletModify.openModal(account)} />
+													<Button
+														text="Change"
+														size={22}
+														kind="default round"
+														icon="gas"
+														iconSize={10}
+														iconSizeH={10}
+														className="px-2 fs90 t-6"
+														onClick={() => coreGasReplenishWalletModify.openModal(account)}
+													/>
 												</div>
 											</td>
 										</tr>
@@ -710,9 +735,7 @@
 		on:submit={() => coreGasReplenishWalletModify.saveAccount($GasReplenishWalletModifyInterface.wallet)}
 	>
 		<div class="d-flex flex-column gap-2">
-			<h7 class="fs100">
-				Select the wallet that will be used to replenish the gas for this account.
-			</h7>
+			<h7 class="fs100"> Select the wallet that will be used to replenish the gas for this account. </h7>
 			<Dropdown
 				size="xl"
 				search

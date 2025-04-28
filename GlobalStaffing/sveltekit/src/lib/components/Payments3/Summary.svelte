@@ -54,7 +54,9 @@
 							forceCrypto: true
 						})}
 					</span>
-					<span class="fs90">~{FormatString.Currency($PaymentsInterface.estimate?.fromAmountFiatTotal)}</span>
+					{#if $PaymentsInterface.transaction.direction === 1}
+						<span class="fs90">~{FormatString.Currency($PaymentsInterface.estimate?.fromAmountFiatTotal)}</span>
+					{/if}
 
 					<span class="fs75 lh-md">
 						Fee: ~{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}
@@ -256,7 +258,7 @@
 						className="fs95 mt-3"
 					/>
 				</div>
-			{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay || $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+			{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
 				<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
 					Pay to Recipient
 					<SvgIcon icon="bolt" size={16} />
@@ -283,9 +285,17 @@
 							{#if $PaymentsInterface.transaction.toProfileID}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 							{:else}
-								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination</span>
+						</span>
+						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+							{#if $PaymentsInterface.transaction.fromAmount && $PaymentsInterface.transaction.fromAmount > 0}
+								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+							{:else}
+								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">4</span>
+							{/if}
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 						</span>
 					{:else}
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
@@ -300,7 +310,7 @@
 							{#if $PaymentsInterface.transaction.toProfileID}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 							{:else}
-								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination</span>
 						</span>
@@ -308,19 +318,19 @@
 							{#if $PaymentsInterface.ui.settings.paymentWizard.dynamicAddress && $NewProfile.toAddress}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 							{:else}
-								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">4</span>
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter recipient's wallet details</span>
 						</span>
+						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+							{#if $PaymentsInterface.transaction.fromAmount && $PaymentsInterface.transaction.fromAmount > 0}
+								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+							{:else}
+								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">5</span>
+							{/if}
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
+						</span>
 					{/if}
-					<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-						{#if $PaymentsInterface.transaction.fromAmount && $PaymentsInterface.transaction.fromAmount > 0}
-							<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
-						{:else}
-							<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
-						{/if}
-						<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
-					</span>
 					<hr class="mb-1 mt-3 p-0 w100" />
 					<Note
 						kind="info"
@@ -330,6 +340,32 @@
 						text="Enable Receive Exact Amount to guarantee the exact amount received."
 						className="fs95 mt-3"
 					/>
+				</div>
+			{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+				<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
+					Pay an Invoice
+					<SvgIcon icon="bolt" size={16} />
+				</span>
+				<div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
+					<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+						{#if $PaymentsInterface.transaction.fromAccountID}
+							<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+						{:else}
+							<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">1</span>
+						{/if}
+						<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your source wallet</span>
+					</span>
+
+					<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+						{#if $PaymentsInterface.recipient?.id}
+							<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+						{:else}
+							<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+						{/if}
+						<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select an Invoice</span>
+					</span>
+					<hr class="mb-1 mt-3 p-0 w100" />
+					<Note kind="info" showBackground={false} iconSize={15} title="Invoice Amount" text="Sending amount is adjusted automatically to ensure the invoice is paid in full." className="fs95 mt-3" />
 				</div>
 			{/if}
 		</div>

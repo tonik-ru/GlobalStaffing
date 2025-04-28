@@ -85,8 +85,10 @@
 						on:keyup={() => pendingApprovalDetails(approval)}
 						role="button"
 						tabindex="0"
+						data-tip="Transfer Rule {approval.detail}"
 					>
-						New Auto-Transfer Rule
+						<SvgIcon icon="external-link" size={12} className="me-1" />
+						Transfer Rule {approval.detail}
 					</span>
 					{#if approval.userNote}
 						<span class="text-truncate fs80 t-i">

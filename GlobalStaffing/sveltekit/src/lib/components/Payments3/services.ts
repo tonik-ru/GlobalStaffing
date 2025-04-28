@@ -1143,7 +1143,6 @@ export class Payments {
 
 	recipientSelect = async (config: { state?: Payments; cache?: boolean; cacheMaxAgeSeconds?: number; forceNewCache?: boolean } = {}) => {
 		let { state = get(PaymentsInterface), cache = true, cacheMaxAgeSeconds = 60 * 3, forceNewCache = false } = config;
-		debugger;
 		const $NewProfile = get(NewProfile);
 		const recipient = await recipientGet(state.recipient.id, { cache, cacheMaxAgeSeconds, forceNewCache });
 		if (recipient && recipient?.recipients?.length) {
@@ -1661,7 +1660,7 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 	await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsInterface);
 	let freshPayments = fresh ? new Payments() : $payments;
-
+	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	freshPayments.ui.wizardTypeLoading = true;
 	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
 

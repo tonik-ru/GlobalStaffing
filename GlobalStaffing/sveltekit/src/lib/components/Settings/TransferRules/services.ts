@@ -116,16 +116,19 @@ export class TransferRules {
 		);
 
 		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120, forceNewCache: purgeCache });
-		const _recipientsProfiles = _recipients?.recipients?.flatMap((r) => {
-			return r.profilesFull.filter((i) => i.active).map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
-		}) ?? [];
+		const _recipientsProfiles =
+			_recipients?.recipients?.flatMap((r) => {
+				return r.profilesFull.filter((i) => i.active).map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
+			}) ?? [];
 
-		const profilesDict = _recipientsProfiles.length ? Object.assign(
-			{},
-			..._recipientsProfiles.map((a) => {
-				return { [a.id]: a };
-			})
-		) : {};
+		const profilesDict = _recipientsProfiles.length
+			? Object.assign(
+					{},
+					..._recipientsProfiles.map((a) => {
+						return { [a.id]: a };
+					})
+				)
+			: {};
 		const dictionary = { accountsDict, accountsByGroupIDDict, profilesDict, profiles: _recipientsProfiles };
 		console.log(dictionary);
 		storeUpdate(TransferRulesInterface, { dictionary: dictionary }, { replace: false });
@@ -174,7 +177,7 @@ export class TransferRules {
 		}
 
 		if (_ui.mode === eTransferRulesMode.DistributeByPercentage || _ui.mode === eTransferRulesMode.KeepZeroBalance) {
-			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100, _destinationType:1 }];
+			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100, _destinationType: 1 }];
 			_ui._distributionsCount = 1;
 		}
 
@@ -191,8 +194,13 @@ export class TransferRules {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
 
-		if (_ui.sourceGroupID > 0) { // un/pausing doesn't have a sourceGroupID in UI since UI is not spread
-			if (_ui.sourceGroupID && (_ui.sourceGroupID === _ui.destinationGroupID || (_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions.length && _ui.Distributions.some(d => d.appGroupID === _ui.sourceGroupID)))) {
+		if (_ui.sourceGroupID > 0) {
+			// un/pausing doesn't have a sourceGroupID in UI since UI is not spread
+			if (
+				_ui.sourceGroupID &&
+				(_ui.sourceGroupID === _ui.destinationGroupID ||
+					(_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions.length && _ui.Distributions.some((d) => d.appGroupID === _ui.sourceGroupID)))
+			) {
 				return recurringModals.hellobar_error({ title: 'Source and destination cannot be the same.', open: true, type: 'error', timeout: 2000 });
 			}
 		}
@@ -222,6 +230,8 @@ export class TransferRules {
 			if (edit) {
 				_ui.id = _TransferRulesInterface.viewRule.id;
 				rule.status = eStatus.Updated;
+			} else {
+				rule.status = eStatus.NewAdded;
 			}
 			rule.typeID = _ruleType;
 
@@ -247,10 +257,9 @@ export class TransferRules {
 		if (response.ok) {
 			let res = await response.json();
 			if (res.authentication.success) {
-
 				const approveID = res.rule?.approveID ?? 0;
 				const approveDate = res.rule?.approveDate ?? '';
-				if (approveID === 0 && approveDate.startsWith('000')) {
+				if (approveID && approveDate.startsWith('000')) {
 					//request note
 					await approvalRequestNote.initRequest(approveID);
 				}
@@ -262,7 +271,6 @@ export class TransferRules {
 				recurringModals.hellobar_success({ title: _message, open: true, type: 'success', timeout: 2000 });
 				await this.clearAddRuleScreen(true);
 				await this.getTransferRules(true);
-				
 			} else {
 				_ui.authentication = res.authentication;
 				_ui.openAuth = true;

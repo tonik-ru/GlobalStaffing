@@ -98,7 +98,7 @@
 					search
 					disabled={$TransferRulesInterface.ui.editRule}
 					group="rules"
-					accounts={$accountsIncludingSub}
+					accounts={$accountsIncludingSub.filter((i) => !i.coldStorageID)}
 					placeholder="Select Source Wallet"
 					className="mb-4"
 					label="Source *"
@@ -136,7 +136,7 @@
 										placeholder="Select Destination Wallet"
 										accounts={$accountsIncludingSub}
 										hideArrow={!$device.desktop}
-										className="{$TransferRulesInterface.ui.Distributions.length > 1 ? "w55 minW55 maxW55" : ""}"
+										className={$TransferRulesInterface.ui.Distributions.length > 1 ? 'w55 minW55 maxW55' : ''}
 										itemsConstructor="text:displayNameShort,value:GroupID"
 										bind:selectedValue={distribution.appGroupID}
 									/>
@@ -146,7 +146,7 @@
 										search
 										placeholder="Select Destination Profile"
 										items={$TransferRulesInterface.dictionary.profiles}
-										className="{$TransferRulesInterface.ui.Distributions.length > 1 ? "w55 minW55 maxW55" : ""}"
+										className={$TransferRulesInterface.ui.Distributions.length > 1 ? 'w55 minW55 maxW55' : ''}
 										dropdownMinWidth={600}
 										hideArrow={!$device.desktop}
 										itemsConstructor="text:mergedName,value:id"

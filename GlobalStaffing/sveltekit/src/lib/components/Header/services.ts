@@ -318,7 +318,7 @@ export class Navigation {
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
 			{
-				title: 'Fees Account',
+				title: 'Fees Center',
 				name: 'Gas',
 				route: '/settings/gas',
 				routeName: 'gas',
