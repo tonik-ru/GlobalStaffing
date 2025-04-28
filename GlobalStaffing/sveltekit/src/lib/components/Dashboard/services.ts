@@ -573,7 +573,7 @@ export class Accounts {
 			recurringModals.noPermissions();
 			return;
 		}
-		if (account && account.balanceFiat > 0 && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
+		if (account && account.balanceFiat > 0 && account.type === eAccountType.StorageWallet && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
 			modal.modalKind = 'error';
 			modal.modalOpen = true;
 			modal.modalProps = {
@@ -593,9 +593,8 @@ export class Accounts {
 						await MPCKeysDelete(coldWalletID);
 					}
 
-					if (!settings) {
-						await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-					} else {
+					await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+					if (settings) {
 						const ac = new AccountSettings();
 						await ac.initManagePage();
 					}
