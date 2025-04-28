@@ -11337,7 +11337,7 @@ as
 update config set fiatCheckLastID = @id
 GO
 
-create or alter function ftIsBalanceGood
+create or ALTER function [dbo].[ftIsBalanceGood]
 (
 	@appID int = null,
 	@customerID int = null,
@@ -11369,7 +11369,7 @@ begin
 
 	insert into @balance
 	select a.customerID, t.id,t.appID,t.accountID,t.updateDate,t.blockchainBalance,t.dbBalance,t.dbPending,t.lastTxID,t.lastBlockNumber,t.isGood , a.bankID, a.bbWallet, a.bankname, a.providerId, a.providerData
-	from customerWalletBalanceTracking t
+	from customerWalletBalanceTracking t with (nolock)
 	inner join (select appID, max(id) maxid from customerWalletBalanceTracking group by appID) m on t.id=m.maxid 
 	inner join customerApp a on t.appID = a.id 
 	inner join customer c on a.customerID = c.id
@@ -14463,8 +14463,8 @@ UNION
 select a.id, 'parentID' = r.id, 'object' = 'transferRule', c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
 	,'detail' = 'from ' + app.name + ' (' + app.bankName + ')' 
-	,'createBy' = app.updateBy
-	,'createDate' = isnull(app.updateDate,app.createDate)
+	,'createBy' = r.createBy
+	,'createDate' = isnull(r.updatedate, r.createDate )
 	,a.userNote 
 from transactionsApproval a 
 	inner join customerTransferRule r on r.id = a.transferRuleID  
@@ -14478,7 +14478,6 @@ where (
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
 	)
-
 GO
 
 create or alter proc spGetSystemExchangeID
@@ -15822,7 +15821,7 @@ update @input set
 where doGoognessCheck = 0
 
 
-update customerWalletBalanceTracking
+update t    --  customerWalletBalanceTracking
 set blockchainBalance = isnull(i.blockchainBalance,t.blockchainBalance),
 	dbBalance = i.dbBalance,
 	dbPending = i.dbPending,
