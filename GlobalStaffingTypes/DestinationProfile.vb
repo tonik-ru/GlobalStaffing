@@ -3,6 +3,8 @@ Imports GlobalStaffingCrypto
 Imports VaultClient
 
 Public Class DestinationProfile
+    Public Sub New()
+    End Sub
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         Name = GlobalStaffing.Common.ConvertString(R("name"))
@@ -62,7 +64,7 @@ Public Class DestinationProfile
     Public Property lastTransaction As DateTime
     Public Property lastAmount As Decimal
 
-    Private withdrawSecretKeyID As String
+    Public withdrawSecretKeyID As String
     Private _withdrawSecretKey As String
 
     Public Property exchangeProviderType As eExchangeProviderType

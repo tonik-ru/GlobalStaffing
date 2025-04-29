@@ -1,4 +1,6 @@
-﻿Public Class ProfileViewFull
+﻿Imports System.Web.Services.Configuration
+
+Public Class ProfileViewFull
     Inherits ProfileView1
 
     Public Property publicAddressID As Integer
@@ -73,4 +75,21 @@
         status = eStatus.Existing
     End Sub
 
+    Public Function PopulateProfile() As DestinationProfile
+        Dim out As New DestinationProfile With {
+        .toCoinCode = Me.toCoinCode,
+        .PreferredNetwork = Me.preferredNetwork,
+        .exchangeSplit = Me.exchangeSplit,
+        .Anonymous = Me.Anonymous,
+        .toAddress = Me.toAddress,
+        .Type = Me.type,
+        .withdrawApiKey = Me.withdrawApiKey,
+        .withdrawExchangeID = Me.withdrawExchangeID,
+        .withdrawBankID = Me.withdrawBankID,
+        .withdrawProxy = Me.withdrawProxy,
+        .withdrawSecretKeyID = Me.withdrawSecretKeyID
+        }
+
+        Return out
+    End Function
 End Class

@@ -1659,7 +1659,9 @@ Public Class restTransactions
             WalletFrom = ActiveCustomer.EntryWallet
         End If
 
-        If req.transaction.toAccountID > 0 Then
+        If req.profile IsNot Nothing Then 'used for quickpay to send dummy profile 
+            Profile = req.profile.PopulateProfile
+        ElseIf req.transaction.toAccountID > 0 Then
             WalletTo = ActiveCustomer.Accounts.FindAccount(req.transaction.toAccountID)
             req.includeNetworks = False
 
