@@ -612,55 +612,53 @@ export class Payments {
 		let profile: iProfileViewFull | undefined = undefined;
 		state.ui.settings.paymentWizard.dynamicAddress = true;
 
-		if ($NewProfile.toAddress) {
-			if (state.recipient?.id) {
-				let matchedProfiles = state.recipient.profilesFull.filter(
-					(i: any) =>
-						i.toCoinCode === $NewProfile.toCoinCode &&
-						i.preferredNetwork === $NewProfile.preferredNetwork &&
-						i.toAddress === $NewProfile.toAddress &&
-						i.type === $NewProfile.type &&
-						i.preferredExchangeProviderType === $NewProfile.preferredExchangeProviderType &&
-						i.preferredExchangeProviderAppID === $NewProfile.preferredExchangeProviderAppID
-				);
-				let matchedProfile: iProfileViewFull | undefined = undefined;
-				if (matchedProfiles.length === 1) {
+		if ($NewProfile.toAddress && state.recipient?.id) {
+			let matchedProfiles = state.recipient.profilesFull.filter(
+				(i: any) =>
+					i.toCoinCode === $NewProfile.toCoinCode &&
+					i.preferredNetwork === $NewProfile.preferredNetwork &&
+					i.toAddress === $NewProfile.toAddress &&
+					i.type === $NewProfile.type &&
+					i.preferredExchangeProviderType === $NewProfile.preferredExchangeProviderType &&
+					i.preferredExchangeProviderAppID === $NewProfile.preferredExchangeProviderAppID
+			);
+			let matchedProfile: iProfileViewFull | undefined = undefined;
+			if (matchedProfiles.length === 1) {
+				matchedProfile = matchedProfiles[0];
+			} else if (matchedProfiles.length > 1) {
+				matchedProfile = matchedProfiles.find((i: any) => i.id === state.transaction._profile?.id);
+				if (!matchedProfile) {
 					matchedProfile = matchedProfiles[0];
-				} else if (matchedProfiles.length > 1) {
-					matchedProfile = matchedProfiles.find((i: any) => i.id === state.transaction._profile?.id);
-					if (!matchedProfile) {
-						matchedProfile = matchedProfiles[0];
-					}
 				}
-				let requiresProfileSave = true;
-				let overrideProfile = false;
-				if (matchedProfile) {
-					if (matchedProfile.toAddress === $NewProfile.toAddress) {
-						requiresProfileSave = false;
-						state.transaction.toProfileID = matchedProfile.id;
-						state.transaction._profile = matchedProfile;
-						profile = matchedProfile;
-					} else {
-						requiresProfileSave = true;
-						overrideProfile = true;
-						$NewProfile = { ...matchedProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
-					}
+			}
+			let requiresProfileSave = true;
+			let overrideProfile = false;
+			if (matchedProfile) {
+				if (matchedProfile.toAddress === $NewProfile.toAddress) {
+					requiresProfileSave = false;
+					state.transaction.toProfileID = matchedProfile.id;
+					state.transaction._profile = matchedProfile;
+					profile = matchedProfile;
+				} else {
+					requiresProfileSave = true;
+					overrideProfile = true;
+					$NewProfile = { ...matchedProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
 				}
-				if (requiresProfileSave) {
-					const pmRecipient: tPaymentMethodsRecipient = {
-						id: state.recipient.id,
-						name: state.recipient.name,
-						data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
-					};
-					const p = await profileSave({ recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile });
-					if (p?.profile?.id) {
-						state.transaction.toProfileID = p.profile?.id ?? 0;
-						state.transaction._profile = p.profile ?? undefined;
-						profile = p.profile;
-						state = await this.recipientSelect({ state: state, cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: true });
-					} else {
-						state.ui.settings.allowEstimate = false;
-					}
+			}
+			if (requiresProfileSave) {
+				const pmRecipient: tPaymentMethodsRecipient = {
+					id: state.recipient.id,
+					name: state.recipient.name,
+					data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
+				};
+				const p = await profileSave({ recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile });
+				if (p?.profile?.id) {
+					state.transaction.toProfileID = p.profile?.id ?? 0;
+					state.transaction._profile = p.profile ?? undefined;
+					profile = p.profile;
+					state = await this.recipientSelect({ state: state, cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: true });
+				} else {
+					state.ui.settings.allowEstimate = false;
 				}
 			}
 		}
