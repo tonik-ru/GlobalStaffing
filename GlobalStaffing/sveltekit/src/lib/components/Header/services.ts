@@ -188,7 +188,7 @@ export class Approvals {
 				const response = await fetch.POSTJSON('processTransactionApproval', postData);
 				if (response.ok) {
 					await _HelloBar.open({ open: true, title: `Transaction ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
-					await getSessionSettings({ notifications: true });
+					await getSessionSettings();
 					await tx.dashboardRecentTransactions({ clearCache: true });
 					await this.getApprovals(true);
 				}
@@ -211,13 +211,13 @@ export class Approvals {
 						if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
 							const response = await fetch.POSTJSON('processTransactionSignature', postData);
 							if (response.ok) {
-								await getSessionSettings({ notifications: true });
+								await getSessionSettings();
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								await this.getApprovals(true);
 								const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, '', keyPair);
 								if (sign === true) {
 									await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
-									await getSessionSettings({ notifications: true });
+									await getSessionSettings();
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
 								} else {
@@ -265,7 +265,7 @@ export class Approvals {
 				}
 
 				await _HelloBar.open({ open: true, title: `${title} ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
-				await getSessionSettings({ notifications: true });
+				await getSessionSettings();
 				// await tx.dashboardRecentTransactions({ clearCache: true });
 				await this.getApprovals(true);
 			}

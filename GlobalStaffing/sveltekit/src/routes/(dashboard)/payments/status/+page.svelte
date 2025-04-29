@@ -24,12 +24,10 @@
 			await storeUpdate(PaymentsInterface, JSON.parse(paymentsInterface), { replace: true });
 		}
 		isMounted = true;
-		console.log('$PaymentsInterface', $PaymentsInterface);
 		const approvals = new Approvals();
 		const _Transactions = new Transactions();
-		// await _Transactions.dashboardRecentTransactions({ clearCache: true });
 		const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-		await getSessionSettings({ notifications: true });
+		await getSessionSettings();
 		setTimeout(async () => {
 			await approvals.getApprovals(true);
 		}, 300);

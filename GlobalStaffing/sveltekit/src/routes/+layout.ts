@@ -45,7 +45,8 @@ const redirects = () => {
 
 type mobileView = 'page' | 'modal';
 
-export const load = (async ({url, parent}) => {
+export const load = (async ({ url, parent }) => {
+	console.log('load', url);
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
@@ -56,8 +57,8 @@ export const load = (async ({url, parent}) => {
 	if (isProduction) {
 		redirects();
 	}
-	await handleInit();
-	
+	await handleInit({ url });
+
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {
@@ -79,9 +80,9 @@ export const load = (async ({url, parent}) => {
 		title: '',
 		mobileView: 'page' as mobileView,
 		autoScale: true,
-		allowScroll:true,
-		contentPadding:url.pathname === "/" ? 4 : 4,
-		contentPaddingMobile:url.pathname === "/" ? 0 : 3,
+		allowScroll: true,
+		contentPadding: url.pathname === '/' ? 4 : 4,
+		contentPaddingMobile: url.pathname === '/' ? 0 : 3,
 		slug: '',
 		tabs: [] as UI.tabs[]
 	};

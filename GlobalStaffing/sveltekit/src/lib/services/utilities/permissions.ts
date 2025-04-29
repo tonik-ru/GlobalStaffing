@@ -113,7 +113,7 @@ export const updatePermissions = async (sessionSettings?: Session.sessionSetting
 	let ss = sessionSettings;
 	let cid = sessionSettings?.cid ?? -1;
 	if (!ss) {
-		const res = await getSessionSettings({ menu: true });
+		const res = await getSessionSettings();
 		if (typeof res !== 'boolean' && typeof res !== 'undefined') {
 			ss = res;
 			cid = ss.cid;

@@ -19,14 +19,14 @@ let autoLogoff: boolean | 'expired' = false;
 
 export const getSessionSettings = async (payload?: Partial<Session.getSessionSettingsPayload>): Promise<Session.sessionSettingsResult | undefined> => {
 	try {
-		const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : { notifications: true };
-		if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
-			// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
-			clearInterval(refreshTmr);
-			await userLogoff({ auto: false, refresh: true, force: true });
-			return undefined;
-		}
-		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 3 });
+		const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : {};
+		// if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
+		// 	// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
+		// 	clearInterval(refreshTmr);
+		// 	await userLogoff({ auto: false, refresh: true, force: true });
+		// 	return undefined;
+		// }
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
 		if (request.ok) {
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
@@ -95,13 +95,8 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 };
 
 let refreshTmr: NodeJS.Timeout;
-export const handleInit = async () => {
-	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings({
-		menu: true,
-		notifications: true,
-		announcements: true,
-		pendingInvoices: true
-	});
+export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Session.getSessionSettingsPayload> }) => {
+	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings(config ? config.SSPayload : undefined);
 
 	let accountInformation = await updateAccountInformation();
 	while (accountInformation === undefined) {

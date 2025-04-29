@@ -467,6 +467,10 @@
 		border-color: var(--bg-primary-hover);
 	}
 
+	.btn-primary.light:hover {
+		background-color: var(--bg-primary-hover);
+	}
+
 	/* .btn-primary:hover {
 		color: #fff;
 		background-color: #0b5ed7;

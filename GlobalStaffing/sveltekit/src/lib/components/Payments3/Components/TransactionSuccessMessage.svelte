@@ -87,13 +87,13 @@
 
 {#if isMounted}
 	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
-		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3">
+		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
 			<SvgIcon icon="/nopack/animated-success" size={55} className="" />
 			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
 				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
-					<span class="m-0 p-0 fs150 t-6 lh-1">Transfer Successful</span>
+					<span class="m-0 p-0 fs140 t-6 lh-1">Transfer Successful</span>
 					{#if txDetails?.id}
-						<span class="fs90 lh-1 t-6">Transaction ID {txDetails.id}</span>
+						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
 					{/if}
 				</div>
 				{#if txDetails?.confirmStatus}

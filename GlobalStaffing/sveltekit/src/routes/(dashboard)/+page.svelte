@@ -12,7 +12,7 @@
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
 	import { generateAndDownloadTXT } from '$lib/services/utilities/general';
-
+	import { getSessionSettings } from '$lib/main-shared';
 	if (!$permissions.isLoggedIn) {
 		goto('/login');
 	}
@@ -48,7 +48,6 @@
 {#if !$TransferRulesInterface.ui.viewRules}
 	<AddTransferRule />
 {/if}
-
 
 <style>
 	:global(.dash_activity) {

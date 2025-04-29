@@ -20,6 +20,7 @@
 	import { Approvals, AnnouncementsInterface } from '../Header/services';
 	import money from '$lib/money.mp3';
 	import StatsForNerds from './components/StatsForNerds.svelte';
+	import { handleInit } from '$lib/main-shared';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -33,6 +34,9 @@
 	let tempFindMiningWallet: iAccountView3 = {} as iAccountView3;
 
 	onMount(async () => {
+		if ($permissions.payment) {
+			await handleInit({ SSPayload: { pendingInvoices: true } });
+		}
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
 		}

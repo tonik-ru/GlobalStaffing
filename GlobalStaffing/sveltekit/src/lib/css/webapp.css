@@ -3031,7 +3031,6 @@ html.no-touch .btn.white.wire:hover {
 	border: 1px solid var(--primary-light-border);
 	color: var(--link-color);
 }
-.btn-primary.light:hover,
 .btn-primary.light.active {
 	background: var(--primary-light-hover);
 }

@@ -52,12 +52,12 @@
 				const sign = await MPCTransactionSign(process.transactionID, '', process.key);
 				if (sign === true) {
 					await recurringModals.hellobar_success({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
-					await getSessionSettings({ notifications: true });
+					await getSessionSettings();
 					await tx.dashboardRecentTransactions({ clearCache: true });
 					await approvals.getApprovals(true);
 				}
 			} else {
-				await getSessionSettings({ notifications: true });
+				await getSessionSettings();
 				await tx.dashboardRecentTransactions({ clearCache: true });
 				await approvals.getApprovals(true);
 			}
