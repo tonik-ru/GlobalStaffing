@@ -1953,7 +1953,7 @@ Public Class restTransactions
             Else
                 If fees.OutputAmount > 0 Then
                     'with exchange
-                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fees.InputAmount).GetAwaiter.GetResult())
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fees.InputAmount).GetAwaiter.GetResult())
                     output.fromAmountFiat = fiatAmount
                     output.fromAmount = fees.InputAmount
                     output.fromAmountFiatTotal = fiatAmount
