@@ -452,7 +452,7 @@ Public Class BalanceTrackingHandler
                                         Customer,
                                         walletFrom,
                                         walletTo,
-                                        Profile.ID,
+                                        Profile,
                                         "",
                                         CoinFrom,
                                         Amount,

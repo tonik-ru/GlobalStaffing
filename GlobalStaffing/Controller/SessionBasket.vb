@@ -2972,7 +2972,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, ToWalletAddress As String, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean, exchangeProviderType As eExchangeProviderType, exchangeProviderAppID As Integer, allowedRetries As Integer, allowedSlippage As Decimal) As List(Of FeeInfo)
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, Profile As DestinationProfile, ToWalletAddress As String, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean, exchangeProviderType As eExchangeProviderType, exchangeProviderAppID As Integer, allowedRetries As Integer, allowedSlippage As Decimal) As List(Of FeeInfo)
         Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
@@ -2993,7 +2993,6 @@ Public Class SessionBasket
         Dim transfers As Integer = 1
         Dim fromApp As DataRow = Nothing
         Dim Spritz1000 As Boolean
-        Dim Profile As DestinationProfile
 
         If InputCoin.isbbEthBlockchain Then
             'TODO Nick - refactor code to search coins by network
@@ -3041,17 +3040,19 @@ Public Class SessionBasket
 
 
         If ToAccount IsNot Nothing Then
-            If HttpContext.Current IsNot Nothing Then
-                Profile = SessionBasket.Profiles.Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
-            Else
-                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+            If Profile Is Nothing Then
+                If HttpContext.Current IsNot Nothing Then
+                    Profile = SessionBasket.Profiles.Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+                Else
+                    Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+                End If
             End If
         Else
-            If HttpContext.Current IsNot Nothing Then
-                Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
-            Else
-                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
-            End If
+            'If HttpContext.Current IsNot Nothing Then
+            '    Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
+            'Else
+            '    Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
+            'End If
 
             splits = Profile.exchangeSplit
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0

@@ -16317,8 +16317,7 @@ from
 	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 		inner join customer c on c.id = t.customerid
-		inner join userCustomer uc on c.id = uc.customerID
-	where uc.userID = @userID and t.stamp > cast(dateadd(hour,-26,getdate()) as date) 
+	where c.id = @customerID and t.stamp > cast(dateadd(hour,-26,getdate()) as date) 
 	group by t.customerID,t.accID
 ) as grouped
 	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
@@ -16331,8 +16330,7 @@ from
 	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 		inner join customer c on c.id = t.customerid
-		inner join userCustomer uc on c.id = uc.customerID
-	where uc.userID = @userID and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
+	where c.id = @customerID and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
 	group by t.customerID,t.accID
 ) as grouped
 	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
@@ -16361,16 +16359,16 @@ from @accountIDs ids
 		group by id.accID 
 	) as dd on ids.accID = dd.accID 
 
-update @accountIDs set 
-	lastTransDt = case when lastTransDt < dd.dt then dd.dt else lastTransDt end 
-from @accountIDs ids 
-	inner join 
-	(
-		select id.accID, max(confirmDate) dt
-		from @accountIDs id inner join transactions t on toGroupID = id.groupID
-		where id.typeID in (1,2) and t.type in (1,9)
-		group by id.accID 
-	) as dd on ids.accID = dd.accID 
+--update @accountIDs set 
+--	lastTransDt = case when lastTransDt < dd.dt then dd.dt else lastTransDt end 
+--from @accountIDs ids 
+--	inner join 
+--	(
+--		select id.accID, max(confirmDate) dt
+--		from @accountIDs id inner join transactions t on toGroupID = id.groupID
+--		where id.typeID in (1,2) and t.type in (1,9)
+--		group by id.accID 
+--	) as dd on ids.accID = dd.accID 
 
 
 
@@ -16385,19 +16383,22 @@ from customer c
 	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
 	left join (select customerID, avg(fromAmountFiat) 'amount'
 					from transactions 
-					where createBy = @userID
+					where customerID = @customerID 
 					and createDate > dateadd(month,-1,getdate())
 					and type in (5,6)
+					and createBy = @userID
 					group by customerID) as avgPayment on c.id = avgPayment.customerID 
 	left join (select t.customerID, count(*) 'ct'
 					from destinationProfile p inner join transactions t on p.id = t.destinationProfileID 
-					where t.createBy = @userID
+					where p.customerID = @customerID 
+					and t.createBy = @userID
 					and t.createDate > dateadd(day,-1,getdate())
 					and p.name like 'Gift Card %'
 					group by t.customerID) as giftCards on c.id = giftCards.customerID  
 	left join (select customerID, count(*) 'ct'
 					from destinationProfile 
-					where createBy = @userID 
+					where customerID = @customerID 
+					and createBy = @userID 
 					and createDate > dateadd(day,-1,getdate())
 					group by customerID) as profiles on c.id = profiles.customerID 
 where c.id = @customerID 

@@ -449,7 +449,7 @@ Public Class siteGiftCards
                                         ActiveCustomer,
                                         WalletFrom,
                                         Nothing,
-                                        GetProfile.ID,
+                                        GetProfile,
                                         "",
                                         CoinFrom,
                                         amount,
