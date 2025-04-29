@@ -112,7 +112,9 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 			const a = settings.announcements;
 			storage.set('announcements', JSON.stringify(a));
 		}
-		pendingInvoices.set(settings.pendingInvoices);
+		if (settings.pendingInvoices) {
+			pendingInvoices.set(settings.pendingInvoices);
+		}
 	}
 
 	// HANDLE LANGUAGES

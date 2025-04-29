@@ -39,14 +39,11 @@ const storage = new Storage();
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
 let _permissions = get(permissions);
 
-const redirects = () => {
-	const locationHost = location.host;
-};
-
 type mobileView = 'page' | 'modal';
 
+let prevUrl: URL;
+
 export const load = (async ({ url, parent }) => {
-	console.log('load', url);
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
@@ -54,10 +51,10 @@ export const load = (async ({ url, parent }) => {
 	_route.isPublic = false;
 	route.set(_route);
 
-	if (isProduction) {
-		redirects();
+	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
+		console.log('load', url);
+		await handleInit({ url });
 	}
-	await handleInit({ url });
 
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
@@ -74,6 +71,8 @@ export const load = (async ({ url, parent }) => {
 	await updateRouteParams(location.search);
 
 	_permissions = get(permissions);
+
+	prevUrl = url;
 	return {
 		wide: false,
 		permissions: _permissions,
