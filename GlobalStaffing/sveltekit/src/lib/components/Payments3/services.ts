@@ -610,70 +610,65 @@ export class Payments {
 		let $NewProfile = get(NewProfile);
 		let { state = get(PaymentsInterface) } = config;
 		let profile: iProfileViewFull | undefined = undefined;
-		if (state.ui.settings.paymentWizard.ignoreRecipient) {
-			state.ui.settings.paymentWizard.dynamicAddress = true;
-			debugger;
-			if ($NewProfile.toAddress) {
-				state.ui.settings.allowEstimate = true;
-				if (state.ui.settings.paymentWizard.ignoreRecipient && state.recipient?.id) {
-					let matchedProfiles = state.recipient.profilesFull.filter(
-						(i: any) =>
-							i.toCoinCode === $NewProfile.toCoinCode &&
-							i.preferredNetwork === $NewProfile.preferredNetwork &&
-							i.toAddress === $NewProfile.toAddress &&
-							i.type === $NewProfile.type &&
-							i.preferredExchangeProviderType === $NewProfile.preferredExchangeProviderType &&
-							i.preferredExchangeProviderAppID === $NewProfile.preferredExchangeProviderAppID
-					);
-					let matchedProfile: iProfileViewFull | undefined = undefined;
-					if (matchedProfiles.length === 1) {
+		state.ui.settings.paymentWizard.dynamicAddress = true;
+
+		if ($NewProfile.toAddress) {
+			if (state.recipient?.id) {
+				let matchedProfiles = state.recipient.profilesFull.filter(
+					(i: any) =>
+						i.toCoinCode === $NewProfile.toCoinCode &&
+						i.preferredNetwork === $NewProfile.preferredNetwork &&
+						i.toAddress === $NewProfile.toAddress &&
+						i.type === $NewProfile.type &&
+						i.preferredExchangeProviderType === $NewProfile.preferredExchangeProviderType &&
+						i.preferredExchangeProviderAppID === $NewProfile.preferredExchangeProviderAppID
+				);
+				let matchedProfile: iProfileViewFull | undefined = undefined;
+				if (matchedProfiles.length === 1) {
+					matchedProfile = matchedProfiles[0];
+				} else if (matchedProfiles.length > 1) {
+					matchedProfile = matchedProfiles.find((i: any) => i.id === state.transaction._profile?.id);
+					if (!matchedProfile) {
 						matchedProfile = matchedProfiles[0];
-					} else if (matchedProfiles.length > 1) {
-						matchedProfile = matchedProfiles.find((i: any) => i.id === state.transaction._profile?.id);
-						if (!matchedProfile) {
-							matchedProfile = matchedProfiles[0];
-						}
-					}
-					let requiresProfileSave = true;
-					let overrideProfile = false;
-					if (matchedProfile) {
-						if (matchedProfile.toAddress === $NewProfile.toAddress) {
-							requiresProfileSave = false;
-							state.transaction.toProfileID = matchedProfile.id;
-							state.transaction._profile = matchedProfile;
-							profile = matchedProfile;
-						} else {
-							requiresProfileSave = true;
-							overrideProfile = true;
-							$NewProfile = { ...matchedProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
-						}
-					}
-					if (requiresProfileSave) {
-						const pmRecipient: tPaymentMethodsRecipient = {
-							id: state.recipient.id,
-							name: state.recipient.name,
-							data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
-						};
-						const p = await profileSave({ recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile });
-						if (p?.profile?.id) {
-							state.transaction.toProfileID = p.profile?.id ?? 0;
-							state.transaction._profile = p.profile ?? undefined;
-							profile = p.profile;
-							state = await this.recipientSelect({ state: state, cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: true });
-						} else {
-							state.ui.settings.allowEstimate = false;
-						}
 					}
 				}
-			} else {
-				state.ui.settings.allowEstimate = false;
+				let requiresProfileSave = true;
+				let overrideProfile = false;
+				if (matchedProfile) {
+					if (matchedProfile.toAddress === $NewProfile.toAddress) {
+						requiresProfileSave = false;
+						state.transaction.toProfileID = matchedProfile.id;
+						state.transaction._profile = matchedProfile;
+						profile = matchedProfile;
+					} else {
+						requiresProfileSave = true;
+						overrideProfile = true;
+						$NewProfile = { ...matchedProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
+					}
+				}
+				if (requiresProfileSave) {
+					const pmRecipient: tPaymentMethodsRecipient = {
+						id: state.recipient.id,
+						name: state.recipient.name,
+						data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
+					};
+					const p = await profileSave({ recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile });
+					if (p?.profile?.id) {
+						state.transaction.toProfileID = p.profile?.id ?? 0;
+						state.transaction._profile = p.profile ?? undefined;
+						profile = p.profile;
+						state = await this.recipientSelect({ state: state, cache: true, cacheMaxAgeSeconds: 60 * 3, forceNewCache: true });
+					} else {
+						state.ui.settings.allowEstimate = false;
+					}
+				}
 			}
-
-			if (!config.state) {
-				await storeUpdate(PaymentsInterface, state, { replace: true });
-			}
-			return { state: state, profile: profile };
 		}
+
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
+		return { state: state, profile: profile };
 	};
 
 	payPrepareTransaction = async (config: { state?: Payments; profileID?: number; newProfile?: iProfileViewFull } = {}) => {
@@ -902,10 +897,6 @@ export class Payments {
 				state.transaction.toProfileID = -1;
 				const _NewProfile = get(NewProfile);
 				passProfile = _NewProfile;
-				// const r = await this.payInitQuickPay({ state: state });
-				// if (r?.state) {
-				// 	state = r.state;
-				// }
 			}
 		}
 
@@ -982,7 +973,7 @@ export class Payments {
 
 	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
 		config = { ...new CreateTransactionConfig(), ...config };
-		const $payments = get(PaymentsInterface);
+		let $payments = get(PaymentsInterface);
 		const $NewProfile = get(NewProfile);
 		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'Please verify that sending and receiving amounts and exchange routes are correct.' });
@@ -1003,7 +994,13 @@ export class Payments {
 			$payments.transaction.authentication = {};
 		}
 
-		if (!$payments.transaction.toAddress && $payments.ui.settings.paymentWizard.dynamicAddress) {
+		debugger;
+		if ($payments.ui.settings.paymentWizard.ignoreRecipient) {
+			const r = await this.payInitQuickPay({ state: $payments });
+			if (r?.state) {
+				$payments = r.state;
+			}
+		} else if (!$payments.transaction.toAddress && $payments.ui.settings.paymentWizard.dynamicAddress) {
 			// UPDATE: dynamic just populates toAddress now....
 			// INSERT DYNAMIC WALLET ADDRESS CASE
 			$payments.transaction.toAddress = $NewProfile.toAddress;
