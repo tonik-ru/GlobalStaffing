@@ -123,10 +123,6 @@
 		max-height: calc(var(--app-height) * 100);
 	}
 
-
-
-
-
 	body.altStyle footer {
 		color: white;
 		font-weight: 600;

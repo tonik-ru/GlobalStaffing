@@ -147,11 +147,15 @@
 				{/if}
 			{/if}
 		</span>
-		<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto" class:disabled={$PaymentsInterface.transaction.direction !== 1}>
-			<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
-			<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
-			<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
-			<Toggle text="100%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 100% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
-		</div>
+		{#if $PaymentsInterface.transaction.direction === 1 && $PaymentsInterface.transaction.coinCurrency.coinCode === $PaymentsInterface.transaction.fromCoin.coinCode}
+			<div class="d-flex flex-row gap-1 ai-c jc-c {$device.desktop ? 'mx-auto' : 'ms-auto'}">
+				<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
+				<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
+				<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
+				<Toggle text="100%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 100% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
+			</div>
+		{:else}
+			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto" style:height="30px"></div>
+		{/if}
 	</div>
 </div>

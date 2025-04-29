@@ -98,7 +98,7 @@
 				</div>
 				{#if txDetails?.confirmStatus}
 					<span class="fs80 t-6 mt-3 mt-md-0">
-						<span class="fs85 t-4 lh-md mb-1 db">Transaction Status</span>
+						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-start">Transaction Status</span>
 						<TransactionStatus transaction={txDetails} iconSize={14} />
 					</span>
 				{/if}

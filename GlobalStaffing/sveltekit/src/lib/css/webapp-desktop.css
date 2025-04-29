@@ -38,7 +38,6 @@
 	#bba {
 		width: 100%;
 		min-height: calc(var(--app-content-height) * 100);
-		
 	}
 	#bbAppShellMain:not(.allowScroll) #bba {
 		height: calc(var(--app-content-height) * 100);
@@ -445,7 +444,6 @@
 		color: var(--text-color) !important;
 	}
 
-
 	.bba-h-primary:hover,
 	.bba-h-primary.active {
 		background: var(--bba-primary) !important;
@@ -461,6 +459,23 @@
 	.bba-h-primary:hover svg {
 		fill: var(--bba-primary-text) !important;
 	}
+
+	.btn-primary:hover,
+	.btn-primary.active {
+		color: var(--bg-primary-hover-text);
+		background-color: var(--bg-primary-hover);
+		border-color: var(--bg-primary-hover);
+	}
+
+	/* .btn-primary:hover {
+		color: #fff;
+		background-color: #0b5ed7;
+		border-color: #0a58ca;
+	} */
+
+	/* .btn:hover {
+		color: #212529;
+	} */
 
 	/* borders */
 	.dborderRadius,

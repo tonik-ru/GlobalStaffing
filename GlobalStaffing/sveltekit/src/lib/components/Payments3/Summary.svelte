@@ -18,8 +18,6 @@
 
 	export let device: 'mobile' | 'desktop' = 'desktop';
 
-	export let height: number = 0;
-
 	$: isBankWithdraw =
 		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
@@ -29,7 +27,7 @@
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
-<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100" bind:clientHeight={height}>
+<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100">
 	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss p-r">
 		{#if hasEstimate}
 			<div class="d-flex flex-column gap-2 p-4 pb-2">
@@ -208,12 +206,12 @@
 			</div>
 		{:else if $PaymentsInterface.estimate?._loading}
 			{#if $PaymentsUIMicro.estimateLongLoadMessageShown}
-				<div id="estimlonglmsg" class="d-flex flex-column gap-1 ai-c text-center bg-blur b-1 p-2 b-r t-5 fs85 overflow-hidden">
+				<div id="estimlonglmsg" class="d-flex flex-column gap-1 ai-c text-center bg-blur b-1 p-2 b-r t-5 fs85 overflow-hidden ns">
 					<RainbowLoader className="p-a top-0 z1 opacity-50" height={50} style="top:-10px;" />
 					<span class="fs90 z2">Estimation is taking a bit longer, but everything is on track. Please hold on.</span>
 				</div>
 			{/if}
-			<div id="paymentsSummaryLoading" class="d-flex flex-column gap-1 ai-s w100">
+			<div id="paymentsSummaryLoading" class="d-flex flex-column gap-1 ai-s w100 ns">
 				<div class="d-flex flex-column gap-2 ai-s p-4">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					<ContentLoader height="15" width="150" />
@@ -227,7 +225,7 @@
 				</div>
 			</div>
 		{:else if device === 'desktop'}
-			<div in:scale={{ start: 0.99 }} class="d-flex flex-column gap-1 ai-s w100">
+			<div in:scale={{ start: 0.99 }} class="d-flex flex-column gap-1 ai-s w100 ns">
 				{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
 					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
 						Transfer from Wallet to Wallet

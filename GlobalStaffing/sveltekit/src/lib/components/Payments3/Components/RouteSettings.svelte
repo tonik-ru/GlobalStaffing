@@ -305,6 +305,11 @@
 
 		.routeSettingItemLabel {
 			width: 100%;
+			max-width: 50%;
+		}
+
+		.routeSettingItem > span + span {
+			width: 100%;
 		}
 	}
 	/* @media (min-width: 992px) {

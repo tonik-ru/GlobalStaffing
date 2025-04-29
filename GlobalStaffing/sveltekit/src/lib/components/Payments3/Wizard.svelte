@@ -42,7 +42,6 @@
 	let startingDestinationID: number = 0;
 
 	let summaryWrapHeight = 0;
-	let summaryInnerHeight = 0;
 	let wrapEl;
 	let destroyStore = true;
 
@@ -73,8 +72,6 @@
 		$route.data.mobileUI.headerBackButton = undefined;
 	}
 
-	$: stickActionButton = true;
-
 	onMount(async () => {
 		await initWizardType({ fresh: true });
 		isMounted = true;
@@ -99,6 +96,7 @@
 			if (!isProduction) {
 				storage.set('$PaymentsInterface', JSON.stringify($PaymentsInterface));
 			}
+			mobileStep = 0;
 			goto('/payments/status');
 		}
 	};
@@ -211,7 +209,7 @@
 					</Slide>
 
 					<Slide slideWidthPercent={50} index={1}>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3" style="margin-bottom:200px;">
 							{#if $PaymentsInterface.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
@@ -232,9 +230,8 @@
 		{#if $device.desktop}
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
 			<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s mW100 p-r" style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}>
-				<Summary device="desktop" bind:height={summaryInnerHeight} />
-				{summaryInnerHeight}
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg" class:position-sticky={stickActionButton}>
+				<Summary device="desktop" />
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:position-sticky={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text={mainActionText}

@@ -347,21 +347,24 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 					i.toAddress === _NewProfile.toAddress &&
 					i.toCoinCode === _NewProfile.toCoinCode &&
 					i.preferredNetwork === _NewProfile.preferredNetwork &&
+					i.type === _NewProfile.type &&
 					i.preferredExchangeProviderType === _NewProfile.preferredExchangeProviderType &&
 					i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
 			);
 			if (matchExistingProfile.length && !existingAccount) {
+				const nameUpdate = matchExistingProfile[0].name !== _NewProfile.name ? true : false;
 				existingAccount = true;
-				save = false;
+				save = nameUpdate;
+				config.editProfile = nameUpdate;
 			}
 		}
 	}
-	if (config.recipient && config.recipient.name === 'Generic') {
+	if (config.recipient && config.recipient.name === 'Generic' && !existingAccount) {
 		_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 		_NewProfile.active = false;
 		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 	} else {
-		if (_NewProfile.name == '') {
+		if (_NewProfile.name == '' && !existingAccount) {
 			_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 		}
 		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
@@ -386,7 +389,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 			ownedByUser: _NewProfile.ownedByUser
 		};
 	}
-	if (save && !existingAccount) {
+	if (save) {
 		const storeType = _NewProfile.type;
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {

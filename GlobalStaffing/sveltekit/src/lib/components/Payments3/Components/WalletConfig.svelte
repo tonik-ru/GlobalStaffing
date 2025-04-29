@@ -4,7 +4,7 @@
 	import { Dates } from '$services/utilities/dates';
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note, SectionReveal } from '$lib/services/elements';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
-	import { PaymentsInterface, NewProfile, Payments, eDestinationsWizard } from '../services';
+	import { PaymentsInterface, NewProfile, Payments, eDestinationsWizard, PaymentsUIMicro } from '../services';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import Toggle from '$components/elements/Toggle.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
@@ -55,9 +55,9 @@
 		}, 300);
 	};
 	const handleWalletNameInput = () => {
-		// if ($PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient) {
-		// 	payments.payInit();
-		// }
+		if ($PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient) {
+			payments.payInit();
+		}
 	};
 	const clearWalletInfo = () => {
 		if ($PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit) {
@@ -179,7 +179,18 @@
 		</div>
 	{/if}
 
-	<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} onInput={handleWalletNameInput} />
+	{#if $PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+		<Input
+			label="Destination Name *"
+			disabled={!$PaymentsUIMicro.quickPay.allowEnterDestinationName || !$NewProfile.toAddress}
+			required
+			bind:value={$NewProfile.name}
+			onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null}
+			onInput={handleWalletNameInput}
+		/>
+	{:else}
+		<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} onInput={handleWalletNameInput} />
+	{/if}
 
 	{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 		<Dropdown
@@ -210,7 +221,7 @@
 	{/if}
 	<Dropdown
 		label="Classification"
-		tip="Withdrawal: Movement of funds, not recorded in P&L. Expense: Recorded in P&L as a cost."
+		tip="Withdrawal: Movement of funds, not recorded in P&L.\nExpense: Recorded in P&L as a cost."
 		items={[
 			{ text: 'Expense', value: 1 },
 			{ text: 'Withdrawal', value: 5 }

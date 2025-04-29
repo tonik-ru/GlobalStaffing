@@ -124,6 +124,14 @@
 	let isDragging = false;
 	let initialTouchDirection: 'horizontal' | 'vertical' | null = null;
 
+	// Function to process text and handle both real newlines and \n character sequences
+	function processTextNewlines(inputText: string): string[] {
+		// First replace any literal \n sequences with actual newlines
+		const processedText = inputText.replace(/\\n/g, '\n');
+		// Then split by actual newlines
+		return processedText.split('\n');
+	}
+
 	const handleTouchStart = (e: TouchEvent) => {
 		touchStartX = e.touches[0].clientX;
 		touchStartY = e.touches[0].clientY;
@@ -779,7 +787,11 @@
 								<div class="w100" class:d-flex={!$device.desktop} class:flex-column={!$device.desktop}>
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
-											{text}
+											{#if text}
+												{#each processTextNewlines(text) as line, i}
+													{#if i > 0}<br />{/if}{line}
+												{/each}
+											{/if}
 											{#if html}
 												{@html html}
 											{/if}

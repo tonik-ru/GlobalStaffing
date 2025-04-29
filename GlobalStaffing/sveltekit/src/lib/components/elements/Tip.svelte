@@ -36,6 +36,14 @@
 	class="bbTip d-inline-flex c-p {className}"
 	data-tip={$device.desktop && tooltip ? tooltip : undefined}
 	on:click|preventDefault|stopPropagation={hasSlots || text || !$device.desktop ? handleClick : undefined}
+	role="button"
+	tabindex="0"
+	on:keyup={(e) => {
+		if (e.key === 'Enter' || e.key === ' ') {
+			handleClick();
+		}
+	}}
+	style="cursor: help;"
 >
 	<SvgIcon icon="help-circled" className="tipsvg text-muted-light" {size} />
 </div>

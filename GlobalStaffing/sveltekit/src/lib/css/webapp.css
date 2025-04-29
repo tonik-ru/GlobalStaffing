@@ -2958,8 +2958,7 @@ html.no-touch .btn.white.wire:hover {
 	border-color: var(--bg-primary);
 }
 /* .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); } */
-.btn-primary:hover,
-.btn-primary.active,
+
 .btn-primary.selected {
 	color: var(--bg-primary-hover-text);
 	background-color: var(--bg-primary-hover);
