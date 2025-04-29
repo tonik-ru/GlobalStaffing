@@ -17,6 +17,7 @@
 	import { Label, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { fade } from 'svelte/transition';
 	import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
+	import SpinLoader from '$components/loaders/SpinLoader.svelte';
 
 	const storage = new Storage();
 
@@ -66,7 +67,8 @@
 		actionIcon: any = '',
 		actionIconClass = '',
 		actionIconTip = '',
-		actionIconFunction: any = undefined;
+		actionIconFunction: any = undefined,
+		loading = false;
 
 	export let autoComplete: any = [], // array to search for auto complete
 		nativeAutocomplete = true,
@@ -1088,6 +1090,11 @@
 				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={14} />
 			</span>
 		{/if}
+
+		{#if loading}
+			<SpinLoader className="position-absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: 10px;" />
+		{/if}
+
 		<input
 			{id}
 			name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
@@ -1131,6 +1138,7 @@
 			{...$$restProps}
 			minlength={minLength}
 			maxlength={maxLength}
+			class:loading
 		/>
 	</div>
 
@@ -1348,6 +1356,14 @@
 		-webkit-user-select: none !important;
 		-moz-user-select: none !important;
 		-ms-user-select: none !important;
+	}
+
+	input.loading {
+		opacity: 0.9;
+		cursor: not-allowed;
+		pointer-events: none;
+		filter: grayscale(1);
+		position: relative;
 	}
 
 	/* ==========================================================================

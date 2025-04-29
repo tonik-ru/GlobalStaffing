@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { fly } from 'svelte/transition';
 	import { navigationInterface, Navigation } from '$lib/components/Header/services';
@@ -22,6 +22,15 @@
 	let navigationInner: HTMLDivElement;
 	let scrollBar;
 	let manuallyToggledGroups = new Set<string>();
+	let documentListener: ((e: MouseEvent) => void) | null = null;
+
+	// Clean up function for document listener
+	function cleanupDocumentListener() {
+		if (documentListener) {
+			document.removeEventListener('mousemove', documentListener);
+			documentListener = null;
+		}
+	}
 
 	onMount(() => {
 		navigationInterface.set(new Navigation());
@@ -31,7 +40,28 @@
 
 		isMounted = true;
 		checkGroups();
+
+		return () => {
+			cleanupDocumentListener();
+		};
 	});
+
+	// Watch for changes in hoverNav, and add/remove document listener
+	$: if (hoverNav) {
+		if (!documentListener && navigation) {
+			documentListener = (e: MouseEvent) => {
+				const rect = navigation.getBoundingClientRect();
+				const buffer = 20; // larger buffer for detection
+				if (e.clientX < rect.left - buffer || e.clientX > rect.right + buffer || e.clientY < rect.top - buffer || e.clientY > rect.bottom + buffer) {
+					hoverNav = false;
+					cleanupDocumentListener();
+				}
+			};
+			document.addEventListener('mousemove', documentListener);
+		}
+	} else {
+		cleanupDocumentListener();
+	}
 
 	$: isActive = (path: string) => {
 		let active = false;
@@ -44,7 +74,7 @@
 				.split('/')
 				.slice(0, $page.url.pathname.split('/').length - 1)
 				.join('/');
-				console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
+			console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
 			if (pagePathCutByOne === path) {
 				active = true;
 			} else if (
@@ -152,10 +182,6 @@
 	};
 
 	$: if (navigation) {
-		navigation.addEventListener('mouseleave', () => {
-			hoverNav = false;
-		});
-
 		if (floatingMode) {
 			createScrollBar(navigation);
 		}
@@ -163,7 +189,16 @@
 </script>
 
 {#if isMounted}
-	<div id="navigation" bind:this={navigation} class="d-flex flex-column flex-1 {className}" class:navFull={navigationFull} class:ai-c={!navigationFull} class:floatingMode class:hoverNav>
+	<div
+		id="navigation"
+		bind:this={navigation}
+		class="d-flex flex-column flex-1 {className}"
+		class:navFull={navigationFull}
+		class:ai-c={!navigationFull}
+		class:floatingMode
+		class:hoverNav
+		on:mouseleave={() => (hoverNav = false)}
+	>
 		<div bind:this={navigationInner} class="navInner w100 d-flex flex-column gap-1">
 			<div class="menuGroup d-flex flex-column mb-2">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
@@ -365,7 +400,7 @@
 			display: flex;
 			flex-direction: column;
 			gap: 5px;
-			width:100%;
+			width: 100%;
 		}
 		.menuGroup {
 			gap: 2px;

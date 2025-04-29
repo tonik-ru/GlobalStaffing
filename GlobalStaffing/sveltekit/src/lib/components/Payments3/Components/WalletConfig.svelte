@@ -46,12 +46,20 @@
 	});
 
 	let hwaTMR: NodeJS.Timeout | undefined = undefined;
-	const handleWalletAddressInput = () => {
+	let lastPassedValue: string | undefined = undefined;
+	let handleWalletAddressInputLoading = false;
+	$: if ($NewProfile.toAddress === '') {
+		lastPassedValue = undefined;
+	}
+	const handleWalletAddressInput = async () => {
 		clearTimeout(hwaTMR);
-		hwaTMR = setTimeout(() => {
-			if ($PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient) {
-				payments.recipientDestinationGenericInit();
+		hwaTMR = setTimeout(async () => {
+			handleWalletAddressInputLoading = true;
+			if ($PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient && lastPassedValue !== $NewProfile.toAddress) {
+				await payments.recipientDestinationGenericInit();
+				lastPassedValue = structuredClone($NewProfile.toAddress);
 			}
+			handleWalletAddressInputLoading = false;
 		}, 300);
 	};
 	const handleWalletNameInput = () => {
@@ -138,11 +146,12 @@
 				bind:value={$NewProfile.toAddress}
 				on:enterKey={handleWalletAddressInput}
 				onBlur={handleWalletAddressInput}
+				loading={handleWalletAddressInputLoading}
 			/>
 		</div>
 
 		{#if $PaymentsInterface.ui.settings.paymentWizard.offerExistingProfile}
-			<div class="flex-1 w100 bg-success-light p-3 b-r d-flex flex-row gap-2 jc-between ai-c">
+			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c">
 				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s break-all">
 					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-c"><SvgIcon icon="outline/users" size={14} /> Destination with this address found. Would you like to use this instead?</span>
 					<span class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c">
@@ -251,3 +260,10 @@
 		</SectionReveal>
 	{/if}
 {/if}
+
+<style>
+	.uedesbg {
+		background: linear-gradient(173deg, var(--bg-primary) -150%, var(--bg-frame) 90%);
+		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
+	}
+</style>

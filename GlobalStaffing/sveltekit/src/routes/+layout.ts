@@ -52,7 +52,6 @@ export const load = (async ({ url, parent }) => {
 	route.set(_route);
 
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
-		console.log('load', url);
 		await handleInit({ url });
 	}
 

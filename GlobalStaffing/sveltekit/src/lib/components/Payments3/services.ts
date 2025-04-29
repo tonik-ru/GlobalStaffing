@@ -890,6 +890,7 @@ export class Payments {
 		if (!state.transaction.fromAmount && !allowEmpty) {
 			return { state: state, response: undefined };
 		}
+		let passProfile: iProfileViewFull | undefined = undefined;
 
 		if (state.ui.wizardType === eWizardType.Invoices) {
 			state.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
@@ -899,6 +900,8 @@ export class Payments {
 				return { state: state, response: undefined };
 			} else if (state.ui.settings.paymentWizard.ignoreRecipient) {
 				state.transaction.toProfileID = -1;
+				const _NewProfile = get(NewProfile);
+				passProfile = _NewProfile;
 				// const r = await this.payInitQuickPay({ state: state });
 				// if (r?.state) {
 				// 	state = r.state;
@@ -917,7 +920,7 @@ export class Payments {
 			_microUI.estimateLongLoadMessageShown = true;
 			await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
 		}, 8000);
-		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: state.transaction }, { singleInstance: true, silent: true });
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: state.transaction, profile: passProfile }, { singleInstance: true, silent: true });
 		if (response.ok) {
 			res = await response.json();
 			state.estimate = res;

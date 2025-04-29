@@ -7,7 +7,7 @@
 	import { goto } from '$app/navigation';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
-	
+
 	import Header from '$lib/components/Header/Header.svelte';
 	import Navigation from '$lib/components/Header/Navigation.svelte';
 	import Hamburger from '$lib/components/Header/Hamburger.svelte';
@@ -15,7 +15,7 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { page } from '$app/stores';
-	import PullToRefresh, {pullManage} from '$lib/components/elements/PullToRefresh.svelte';
+	import PullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -31,13 +31,13 @@
 	let scrollBar: any;
 	let appShellMain: HTMLDivElement;
 
-	let lastPullMode = null as null|"shell";
+	let lastPullMode = null as null | 'shell';
 	$: if (!$device.desktop && $page.data.customPull === true && lastPullMode !== null) {
 		pullManage(null, null);
 		lastPullMode = null;
-	} else if (!$device.desktop && appShellMain && lastPullMode !== "shell") {
-		pullManage("#bbAppShell", "#bbAppShellMain");
-		lastPullMode = "shell";
+	} else if (!$device.desktop && appShellMain && lastPullMode !== 'shell') {
+		pullManage('#bbAppShell', '#bbAppShellMain');
+		lastPullMode = 'shell';
 	}
 
 	$: if ($navigationInterface.navigationFull) {
@@ -87,7 +87,7 @@
 		}
 	};
 
-	let hoverTmr: NodeJS.Timeout;
+	// let hoverTmr: NodeJS.Timeout;
 	$: if (navWrap) {
 		createScrollBar(navWrap);
 		navWrap.addEventListener('mouseenter', () => {
@@ -111,7 +111,12 @@
 
 	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
-			<div id="bbAppShellNav" class="d-flex flex-column hviewport overflow-visible position-relative" class:navFull={$navigationInterface.navigationFull} style="width: {sideWidth}px; min-width: {sideWidth}px;">
+			<div
+				id="bbAppShellNav"
+				class="d-flex flex-column hviewport overflow-visible position-relative"
+				class:navFull={$navigationInterface.navigationFull}
+				style="width: {sideWidth}px; min-width: {sideWidth}px;"
+			>
 				<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={() => goto('/')}>
 					<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 				</div>
@@ -133,13 +138,13 @@
 				</div>
 				{#if $device.desktop}
 					<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
-						<Navigation bind:navigation={navigation} bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
+						<Navigation bind:navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
 					</div>
 				{/if}
 			</div>
 			{#if $device.desktop && hoverNav}
 				<div class="d-flex navWrapFloat bg-blur b-r flex-1 position-fixed ss">
-					<Navigation bind:navigation={navigation} bind:hoverNav floatingMode className="fs95" />
+					<Navigation bind:navigation bind:hoverNav floatingMode className="fs95" />
 				</div>
 			{/if}
 		{/if}
@@ -292,10 +297,10 @@
 	/* MOBILE ONLY */
 	@media (max-width: 991px) {
 		#bbHeaderShell {
-			top:0;
-			left:0;
-			right:0;
-			z-index:3;
+			top: 0;
+			left: 0;
+			right: 0;
+			z-index: 3;
 		}
 	}
 </style>
