@@ -34,9 +34,9 @@ Public Class RightSignatureController
                     Dim retD = client.GetDocument(docID).GetAwaiter.GetResult
 
                     Dim customerID As Integer = SessionBasket.AgreementSigned("signed", docID, retD.Document.SignedPdfUrl)
-                    If customerID > 0 Then
-                        SessionBasket.ResetExchangeBalances(customerID)
-                    End If
+                    'If customerID > 0 Then
+                    '    SessionBasket.ResetExchangeBalances(customerID)
+                    'End If
             End Select
 
             '        Debug.Print($"Received Document Id: {data.Id}, Status: {data.Status}, State: {data.DocumentState}")

@@ -15,14 +15,14 @@ Public Class rightSignature
                 Dim guid = Request.QueryString("guid")
                 Dim filename = Request.QueryString("signedpdf")
                 If Not String.IsNullOrEmpty(status) AndAlso status.ToLower = "signed" AndAlso Not String.IsNullOrEmpty(guid) AndAlso Not String.IsNullOrEmpty(filename) Then
-                    Dim customerID As Integer = SessionBasket.AgreementSigned(status, guid, filename)
-                    If customerID > 0 Then
-                        SessionBasket.ResetExchangeBalances(customerID)
-                        '*** entry wallet not avaialble
-                        'Dim C As Customer = SessionBasket.CurrentVisitor?.ActiveCustomer
-                        'SessionBasket.ResetAvailableFunds(C?.ID, C?.EntryWallet.Address, C?.EntryWallet.CoinCode)
-                    End If
-                ElseIf String.IsNullOrEmpty(sendLog) = False Then
+                'Dim customerID As Integer = SessionBasket.AgreementSigned(status, guid, filename)
+                'If customerID > 0 Then
+                'SessionBasket.ResetExchangeBalances(customerID)
+                '*** entry wallet not avaialble
+                'Dim C As Customer = SessionBasket.CurrentVisitor?.ActiveCustomer
+                'SessionBasket.ResetAvailableFunds(C?.ID, C?.EntryWallet.Address, C?.EntryWallet.CoinCode)
+                'End If
+            ElseIf String.IsNullOrEmpty(sendLog) = False Then
                     Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
                     Dim o As Object = ser.DeserializeObject(sendLog)
                     If TypeOf o Is Generic.Dictionary(Of String, Object) Then

@@ -182,7 +182,7 @@ Public Class SessionBasket
             Dim V As Visitor = CType(cache("vistor" & sessionID), Visitor)
 
             'make sure correct reference is used
-            If V IsNot Nothing AndAlso V.ActiveCustomer IsNot Nothing Then
+            If V IsNot Nothing AndAlso V.isActiveCustomerReady Then
                 If V.Customers Is Nothing Then
                     V.ActiveCustomer = Nothing
                 Else
@@ -1543,7 +1543,7 @@ Public Class SessionBasket
 
         Dim W As Account = Nothing
         Dim Customer As Customer = Nothing
-        If Web.HttpContext.Current IsNot Nothing AndAlso CurrentVisitor() IsNot Nothing AndAlso CurrentVisitor.ActiveCustomer IsNot Nothing Then 'website
+        If Web.HttpContext.Current IsNot Nothing AndAlso CurrentVisitor() IsNot Nothing AndAlso CurrentVisitor.isActiveCustomerReady Then 'website
             Customer = CurrentVisitor.ActiveCustomer
             W = Customer.Accounts.FindAccount(WalletAddress, CoinCode)
             If CoinCode = "" Then
@@ -1826,114 +1826,114 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Sub ResetExchangeBalances()
-        ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.ID)
-    End Sub
-    Public Shared Sub ResetExchangeBalances(CustomerID As String)
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cache.Remove("ExchangeBalances" & CustomerID)
-    End Sub
+    'Public Shared Sub ResetExchangeBalances()
+    '    ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.ID)
+    'End Sub
+    'Public Shared Sub ResetExchangeBalances(CustomerID As String)
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '    cache.Remove("ExchangeBalances" & CustomerID)
+    'End Sub
 
-    Public Shared Function ExchangeBalances() As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
-        Dim APIKey As String = CurrentVisitor()?.ActiveCustomer?.APIKey
-        Dim SecretID As String = CurrentVisitor()?.ActiveCustomer?.SecretKeyID
-        Dim Proxy As String = CurrentVisitor()?.ActiveCustomer?.Proxy
+    'Public Shared Function ExchangeBalances() As List(Of DataItem)
+    '    Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+    '    Dim APIKey As String = CurrentVisitor()?.ActiveCustomer?.APIKey
+    '    Dim SecretID As String = CurrentVisitor()?.ActiveCustomer?.SecretKeyID
+    '    Dim Proxy As String = CurrentVisitor()?.ActiveCustomer?.Proxy
 
-        If id <= 0 Then
-            Return Nothing
-        End If
+    '    If id <= 0 Then
+    '        Return Nothing
+    '    End If
 
-        Dim balance As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBalances"), List(Of DataItem))
+    '    Dim balance As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBalances"), List(Of DataItem))
 
-        If balance IsNot Nothing Then
-            Return balance
-        End If
+    '    If balance IsNot Nothing Then
+    '        Return balance
+    '    End If
 
-        Dim key As String = "ExchangeBalances" & id
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        balance = CType(cache.Retrieve(key, False), List(Of DataItem))
+    '    Dim key As String = "ExchangeBalances" & id
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '    balance = CType(cache.Retrieve(key, False), List(Of DataItem))
 
-        If balance Is Nothing Then
+    '    If balance Is Nothing Then
 
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+    '        Try
+    '            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-                Try
-                    balance = New List(Of DataItem)
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Dim DT As DataTable
-                    Using CN
-                        DT = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
-                    End Using
-
-
-                    Dim pending As Decimal = 0
-                    Dim rows As DataRow() = DT.Select("source=3")
-                    If rows.Count > 0 Then pending = rows(0)("amount")
-                    balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
+    '            Try
+    '                balance = New List(Of DataItem)
+    '                Dim CN As SqlConnection = SessionBasket.CN
+    '                Dim DT As DataTable
+    '                Using CN
+    '                    DT = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
+    '                End Using
 
 
-                    Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
-                    If W IsNot Nothing Then
-                        'TODO Nick - refactor code to search coins by network
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC-BB", x.Key = "USDC-ETH")).Value
-                        Dim address = If(W.IsBB, W.bbWallet, W.Address)
-                        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, C)).GetAwaiter.GetResult())
-                        Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                        balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
-                    End If
+    '                Dim pending As Decimal = 0
+    '                Dim rows As DataRow() = DT.Select("source=3")
+    '                If rows.Count > 0 Then pending = rows(0)("amount")
+    '                balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
 
 
-                    If APIKey <> "" Then
-
-                        Dim vault As New VaultClient.DataManager(Nothing) With {
-                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                        Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
-                        Dim res As ExchangeService.GetBalancesResult
-                        Try
-                            res = ec.GetBalances(New ExchangeService.GetBalancesRequest _
-                                    With {.Exchange = ExchangeService.Exchange.Coinbase,
-                                            .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
-                                            .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
-                                    })
-                        Catch ex As Exception
-                            res = Nothing
-                        End Try
-
-                        If res IsNot Nothing Then
-                            For Each a As ExchangeService.BalanceInfo In res.Balances
-                                rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
-                                pending = 0
-                                If rows.Count > 0 Then pending = rows(0)("amount")
-
-                                balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
-                            Next
-                        End If
-
-                    End If
-                    cache.Insert(key, balance, New CreatePolicy(5, True), True, False)
-
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                balance = CType(PollForCachedObj(key), List(Of DataItem))
-            Catch ex As Exception
-                Throw New Exception("Error getting ExchangeBalances", ex)
-            End Try
-        End If
+    '                Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
+    '                If W IsNot Nothing Then
+    '                    'TODO Nick - refactor code to search coins by network
+    '                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC-BB", x.Key = "USDC-ETH")).Value
+    '                    Dim address = If(W.IsBB, W.bbWallet, W.Address)
+    '                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, C)).GetAwaiter.GetResult())
+    '                    Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+    '                    balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
+    '                End If
 
 
-        Web.HttpContext.Current.Items("ExchangeBalances") = balance
-        Return balance
-    End Function
+    '                If APIKey <> "" Then
+
+    '                    Dim vault As New VaultClient.DataManager(Nothing) With {
+    '                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+    '                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+    '                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+    '                    Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+    '                    Dim ec As New ExchangeService.TokensExchangeServiceClient()
+    '                    Dim res As ExchangeService.GetBalancesResult
+    '                    Try
+    '                        res = ec.GetBalances(New ExchangeService.GetBalancesRequest _
+    '                                With {.Exchange = ExchangeService.Exchange.Coinbase,
+    '                                        .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+    '                                        .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
+    '                                })
+    '                    Catch ex As Exception
+    '                        res = Nothing
+    '                    End Try
+
+    '                    If res IsNot Nothing Then
+    '                        For Each a As ExchangeService.BalanceInfo In res.Balances
+    '                            rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
+    '                            pending = 0
+    '                            If rows.Count > 0 Then pending = rows(0)("amount")
+
+    '                            balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
+    '                        Next
+    '                    End If
+
+    '                End If
+    '                cache.Insert(key, balance, New CreatePolicy(5, True), True, False)
+
+    '            Catch ex As Exception
+    '                Throw New Exception("Populate Cache Error", ex)
+    '            Finally
+    '                cache.Remove("lock-" & key)
+    '            End Try
+    '        Catch ex As Soss.Client.ObjectExistsException
+    '            balance = CType(PollForCachedObj(key), List(Of DataItem))
+    '        Catch ex As Exception
+    '            Throw New Exception("Error getting ExchangeBalances", ex)
+    '        End Try
+    '    End If
+
+
+    '    Web.HttpContext.Current.Items("ExchangeBalances") = balance
+    '    Return balance
+    'End Function
 
     Public Shared Sub ResetQbCache()
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -5143,7 +5143,7 @@ Public Class SessionBasket
         End If
 
         If V.LoginAttempts > 1 Then
-            If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            If CurrentVisitor.isActiveCustomerReady Then
                 CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
                 CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  If this was not you, you must change your password immediately or contact us for further assistance", "")
             End If
@@ -5160,7 +5160,7 @@ Public Class SessionBasket
 
             V.BlockLevel = 2
 
-            If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            If CurrentVisitor.isActiveCustomerReady Then
                 CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your access was frozen.  Contact us for further assistance")
                 CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  Your access was frozen.  Contact us for further assistance", "")
             End If

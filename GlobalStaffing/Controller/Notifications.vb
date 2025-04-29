@@ -366,7 +366,7 @@ Public Class Notifications
         Dim U = SessionBasket.CurrentVisitor.User
 
         Dim accountName As String
-        If SessionBasket.CurrentVisitor.Customers IsNot Nothing AndAlso SessionBasket.CurrentVisitor.Customers.Count > 1 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+        If SessionBasket.CurrentVisitor.isActiveCustomerReady AndAlso SessionBasket.CurrentVisitor.Customers IsNot Nothing AndAlso SessionBasket.CurrentVisitor.Customers.Count > 1 Then
             accountName = SessionBasket.CurrentVisitor.ActiveCustomer.Name
         Else
             accountName = Theme.Name

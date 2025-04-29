@@ -33,7 +33,7 @@ Public Class AuthAttributeBase
                 ret = False
             Else
                 If SessionBasket.CurrentVisitor IsNot Nothing Then
-                    If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                    If SessionBasket.CurrentVisitor.isActiveCustomerReady Then
                         customer = SessionBasket.CurrentVisitor.ActiveCustomer.Name
                     End If
                     If SessionBasket.CurrentVisitor.User IsNot Nothing Then

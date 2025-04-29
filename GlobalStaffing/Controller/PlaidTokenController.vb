@@ -134,7 +134,7 @@ Public Class PlaidTokenController
     Public Function CreateLinkToken() As CreateLinkTokenResult
         Dim customerID As String
         Dim customerName As String
-        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+        If SessionBasket.CurrentVisitor.isActiveCustomerReady Then
             customerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
             customerName = SessionBasket.CurrentVisitor.ActiveCustomer.Name
         Else

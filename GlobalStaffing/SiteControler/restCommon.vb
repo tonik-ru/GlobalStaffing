@@ -112,7 +112,7 @@ Public Class restCommon
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim U = SessionBasket.CurrentVisitor.User
 
-        If ActiveCustomer IsNot Nothing Then
+        If SessionBasket.CurrentVisitor.isActiveCustomerReady Then
             output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
             output.currency = ActiveCustomer.fiatCode & "-"
             output.isLoggedIn = True

@@ -6,7 +6,7 @@ Public Class Customer
     Public Property Name As String
     Public Property Tag As String
     Public Property ActiveStatus As eActiveStatus
-    Public Property ServiceWallet As String
+    'Public Property ServiceWallet As String
     Public Property ServiceFee As Decimal
     Public Property TaxFee As Decimal
     Public Property ExchangeFee As Decimal
@@ -20,9 +20,9 @@ Public Class Customer
     Public Property AccountingProxyPublicID As Integer
     Public Property AccountingProxyPrivateID As Integer
     Public Property AccountingInvoiceToAccountID As Integer
-    Public Property APIKey As String
-    Public Property SecretKeyID As String
-    Public Property Proxy As String
+    'Public Property APIKey As String
+    'Public Property SecretKeyID As String
+    'Public Property Proxy As String
     Public Property SignerName As String
     Public Property SignerEmail As String
     Public Property company As String
@@ -39,12 +39,12 @@ Public Class Customer
     Public Property TempWalletRightSignatureAPI As String
     Public Property RefundWallet As String
     Public Property RefundWalletPrivateKeyID As String
-    Public Property ExchangeApiKey As String
-    Public Property ExchangeSecretKeyID As String
-    Public Property ExchangeProxy As String
-    Public Property ExchangeApiKeyA As String
-    Public Property ExchangeSecretKeyIDA As String
-    Public Property ExchangeProxyA As String
+    'Public Property ExchangeApiKey As String
+    'Public Property ExchangeSecretKeyID As String
+    'Public Property ExchangeProxy As String
+    'Public Property ExchangeApiKeyA As String
+    'Public Property ExchangeSecretKeyIDA As String
+    'Public Property ExchangeProxyA As String
     Public Property OutgoingAgreements As Boolean
     Public Property MasterUserID As Integer
     Public Property MasterUserBlock As Integer
@@ -159,8 +159,8 @@ Public Class Customer
             .TempWalletRightSignatureAPI = R.Item("tempWalletRightSignatureAPI").ToString
             .RefundWallet = R.Item("refundWallet").ToString
             .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
-            .ServiceWallet = R.Item("serviceWallet").ToString
-            .FeeServiceWallet = R.Item("feeServiceWallet").ToString
+            '.ServiceWallet = R.Item("serviceWallet").ToString
+
             .ServiceFee = Val(R.Item("serviceFee").ToString)
             .TaxFee = Val(R.Item("taxFee").ToString)
             .ExchangeFee = Val(R.Item("exchangeFee").ToString)
@@ -203,9 +203,9 @@ Public Class Customer
             .AccountingProxyPublicID = Val(R.Item("accountingProxyPublicID").ToString)
             .AccountingProxyPrivateID = Val(R.Item("accountingProxyPrivateID").ToString)
             .AccountingInvoiceToAccountID = Val(R.Item("accountingInvoiceToAccountID").ToString)
-            .APIKey = R.Item("apiKey").ToString
-            .SecretKeyID = R.Item("secretKeyID").ToString
-            .Proxy = R.Item("proxy").ToString
+            '.APIKey = R.Item("apiKey").ToString
+            '.SecretKeyID = R.Item("secretKeyID").ToString
+            '.Proxy = R.Item("proxy").ToString
             .SignerEmail = R.Item("SignerEmail").ToString
             .SignerName = R.Item("SignerName").ToString
             .company = R("Company").ToString
@@ -216,12 +216,12 @@ Public Class Customer
             .zip = R("Zip").ToString
             .country = R("Country").ToString
             .phone = R("Phone").ToString
-            .ExchangeApiKey = R.Item("exchangeApiKey").ToString
-            .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
-            .ExchangeProxy = R.Item("exchangeProxy").ToString
-            .ExchangeApiKeyA = R.Item("exchangeApiKeyA").ToString
-            .ExchangeSecretKeyIDA = R.Item("exchangeSecretKeyIDA").ToString
-            .ExchangeProxyA = R.Item("exchangeProxyA").ToString
+            '.ExchangeApiKey = R.Item("exchangeApiKey").ToString
+            '.ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
+            '.ExchangeProxy = R.Item("exchangeProxy").ToString
+            '.ExchangeApiKeyA = R.Item("exchangeApiKeyA").ToString
+            '.ExchangeSecretKeyIDA = R.Item("exchangeSecretKeyIDA").ToString
+            '.ExchangeProxyA = R.Item("exchangeProxyA").ToString
             .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
             .AllCoins = New List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
@@ -275,106 +275,11 @@ Public Class Customer
             End If
 
             If coinsRows IsNot Nothing Then
-                Dim allowBB As Boolean = coinsRows.FirstOrDefault(Function(x) x("bbCoinCode").ToString <> "") IsNot Nothing
-
-                For Each rr As DataRow In coinsRows
-                    Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
-                    New GlobalStaffingCrypto.CryptoCoin With {
-                                .CoinCode = rr("coinCode").ToString.ToUpper,
-                                .Decimals = Val(rr("decimals").ToString),
-                                .ContractAddress = rr("contractAddress").ToString,
-                                .bbCoinCode = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbCoinCode")), ""),
-                                .bbContractAddress = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), ""),
-                                .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
-                                .Network = rr("network").ToString,
-                                .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit")),
-                                .walletSupport = rr("bbContractAddress").ToString <> "",
-                                .isColdStorage = GlobalStaffing.Common.ConvertBoolean(rr("coldStorage"))}))
-                Next
+                PopulateCoins(coinsRows)
             End If
 
             If accountRows IsNot Nothing Then
-                Me.Accounts = New List(Of Account)
-                For Each rr As DataRow In accountRows
-
-                    If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
-                        Continue For
-                    ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowReserve = False Then 'hide primary bbWallet if reserve not allowed
-                        Continue For
-                    End If
-
-                    Dim address As String
-                    If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
-                        address = "plaid" & Val(rr("plaidID").ToString)
-                    ElseIf Val(rr("exchangeID").ToString) > 0 Then 'andalso rr("Address").ToString = ""
-                        address = "exchange" & Val(rr("appID").ToString)
-                    Else
-                        address = rr("Address").ToString
-                    End If
-                    Dim a = New Account With {
-                        .Type = rr("Typeid"),
-                        .ID = rr("id"),
-                        .Address = address,
-                        .PrivateKeyID = rr("privateKeyID").ToString,
-                        .BBSecretKeyID = rr("bbSecretKeyID").ToString,
-                        .InvestAPR = Val(rr("investAPR").ToString),
-                        .InvestType = Val(rr("InvestTypeID").ToString),
-                        .Name = rr("name").ToString,
-                        .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
-                        .AppID = Val(rr("appID").ToString),
-                        .GroupID = Val(rr("appGroupID").ToString),
-                        .PlaidID = Val(rr("plaidID").ToString),
-                        .Favorite = Common.ConvertBoolean(rr("favorite")),
-                        .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
-                        .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
-                        .BalanceLastError = rr("balanceLastError").ToString,
-                        .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
-                        .bbWallet = rr("bbWallet").ToString,
-                        .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
-                        .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
-                        .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp),
-                        .isCreditAccount = Common.ConvertBoolean(rr("isCredit")),
-                        .Provider = Common.ConvertInteger(rr("providerId")),
-                        .coinAmount1day = Common.ConvertDecimal(rr("coinAmount1day")),
-                        .fiatAmount1day = Common.ConvertDecimal(rr("fiatAmount1day")),
-                        .startAmountFiat1day = Common.ConvertDecimal(rr("startAmountFiat1day")),
-                        .startAmountCoin1day = Common.ConvertDecimal(rr("startAmountCoin1day")),
-                        .endAmountFiat1day = Common.ConvertDecimal(rr("endAmountFiat1day")),
-                        .endAmountCoin1day = Common.ConvertDecimal(rr("endAmountCoin1day")),
-                        .coinAmount1month = Common.ConvertDecimal(rr("coinAmount1month")),
-                        .fiatAmount1month = Common.ConvertDecimal(rr("fiatAmount1month")),
-                        .startAmountFiat1month = Common.ConvertDecimal(rr("startAmountFiat1month")),
-                        .startAmountCoin1month = Common.ConvertDecimal(rr("startAmountCoin1month")),
-                        .endAmountFiat1month = Common.ConvertDecimal(rr("endAmountFiat1month")),
-                        .endAmountCoin1month = Common.ConvertDecimal(rr("endAmountCoin1month")),
-                        .lastTransactionDate = Common.ConvertDate(rr("lastTransDt")),
-                        .partOfTotal = Common.ConvertBoolean(rr("partOfTotal"))
-                     }
-                    If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
-                        a.BalanceLastError = ""
-                    End If
-                    If rr("coinCode").ToString <> "" Then
-                        Dim code As String
-                        If rr("coinCode").ToString.ToUpper = "USD" Then
-                            code = "USDC" & "-" & rr("network").ToString.ToUpper
-                        ElseIf Common.ConvertInteger(rr("exchangeID")) = ExchangeService.Exchange.SendWyre AndAlso rr("coinCode").ToString.Length > 6 Then 'wyre mapped to specific bank
-                            code = "USDC" & "-" & rr("network").ToString.ToUpper
-                        Else
-                            code = rr("coinCode").ToString.ToUpper & "-" & rr("network").ToString.ToUpper
-                        End If
-
-                        a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin(x.Value)).ToList
-                    Else
-                        a.Coins = New List(Of AccountCoin)
-                    End If
-
-                    Me.Accounts.Add(a)
-                Next
-                Me.Accounts.Sort()
-
-                For Each A In Accounts.Where(Function(x) x.subAccount)
-                    A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID AndAlso x.CoinCode = "")?.ID)
-                Next
+                PopulateAccounts(accountRows)
             End If
 
             'If invoiceWalletRows IsNot Nothing Then
@@ -395,14 +300,116 @@ Public Class Customer
             'End If
 
             .IsMasterCustomer = (Val(R("masterCustomerID").ToString) = .ID)
-            .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
-            .AvgPayment = Common.ConvertDecimal(R("avgPayment"))
-            .GiftCardCount = Common.ConvertInteger(R("giftCards"))
+            '.NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
             .TimeStamp = R.Item("timeStamp").ToString
 
         End With
     End Sub
 
+    Public Function PopulateCoins(coinsRows As DataRow())
+        Dim allowBB As Boolean = coinsRows.FirstOrDefault(Function(x) x("bbCoinCode").ToString <> "") IsNot Nothing
+
+        For Each rr As DataRow In coinsRows
+            Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
+            New GlobalStaffingCrypto.CryptoCoin With {
+                        .CoinCode = rr("coinCode").ToString.ToUpper,
+                        .Decimals = Val(rr("decimals").ToString),
+                        .ContractAddress = rr("contractAddress").ToString,
+                        .bbCoinCode = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbCoinCode")), ""),
+                        .bbContractAddress = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), ""),
+                        .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
+                        .Network = rr("network").ToString,
+                        .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit")),
+                        .walletSupport = rr("bbContractAddress").ToString <> "",
+                        .isColdStorage = GlobalStaffing.Common.ConvertBoolean(rr("coldStorage"))}))
+        Next
+        Return True
+    End Function
+    Public Function PopulateAccounts(accountRows As DataRow())
+        Me.Accounts = New List(Of Account)
+        For Each rr As DataRow In accountRows
+
+            If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
+                Continue For
+            ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowReserve = False Then 'hide primary bbWallet if reserve not allowed
+                Continue For
+            End If
+
+            Dim address As String
+            If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
+                address = "plaid" & Val(rr("plaidID").ToString)
+            ElseIf Val(rr("exchangeID").ToString) > 0 Then 'andalso rr("Address").ToString = ""
+                address = "exchange" & Val(rr("appID").ToString)
+            Else
+                address = rr("Address").ToString
+            End If
+            Dim a = New Account With {
+                .Type = rr("Typeid"),
+                .ID = rr("id"),
+                .Address = address,
+                .PrivateKeyID = rr("privateKeyID").ToString,
+                .BBSecretKeyID = rr("bbSecretKeyID").ToString,
+                .InvestAPR = Val(rr("investAPR").ToString),
+                .InvestType = Val(rr("InvestTypeID").ToString),
+                .Name = rr("name").ToString,
+                .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
+                .AppID = Val(rr("appID").ToString),
+                .GroupID = Val(rr("appGroupID").ToString),
+                .PlaidID = Val(rr("plaidID").ToString),
+                .Favorite = Common.ConvertBoolean(rr("favorite")),
+                .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
+                .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
+                .BalanceLastError = rr("balanceLastError").ToString,
+                .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
+                .bbWallet = rr("bbWallet").ToString,
+                .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
+                .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
+                .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp),
+                .isCreditAccount = Common.ConvertBoolean(rr("isCredit")),
+                .Provider = Common.ConvertInteger(rr("providerId")),
+                .coinAmount1day = Common.ConvertDecimal(rr("coinAmount1day")),
+                .fiatAmount1day = Common.ConvertDecimal(rr("fiatAmount1day")),
+                .startAmountFiat1day = Common.ConvertDecimal(rr("startAmountFiat1day")),
+                .startAmountCoin1day = Common.ConvertDecimal(rr("startAmountCoin1day")),
+                .endAmountFiat1day = Common.ConvertDecimal(rr("endAmountFiat1day")),
+                .endAmountCoin1day = Common.ConvertDecimal(rr("endAmountCoin1day")),
+                .coinAmount1month = Common.ConvertDecimal(rr("coinAmount1month")),
+                .fiatAmount1month = Common.ConvertDecimal(rr("fiatAmount1month")),
+                .startAmountFiat1month = Common.ConvertDecimal(rr("startAmountFiat1month")),
+                .startAmountCoin1month = Common.ConvertDecimal(rr("startAmountCoin1month")),
+                .endAmountFiat1month = Common.ConvertDecimal(rr("endAmountFiat1month")),
+                .endAmountCoin1month = Common.ConvertDecimal(rr("endAmountCoin1month")),
+                .lastTransactionDate = Common.ConvertDate(rr("lastTransDt")),
+                .partOfTotal = Common.ConvertBoolean(rr("partOfTotal"))
+             }
+            If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
+                a.BalanceLastError = ""
+            End If
+            If rr("coinCode").ToString <> "" Then
+                Dim code As String
+                If rr("coinCode").ToString.ToUpper = "USD" Then
+                    code = "USDC" & "-" & rr("network").ToString.ToUpper
+                ElseIf Common.ConvertInteger(rr("exchangeID")) = ExchangeService.Exchange.SendWyre AndAlso rr("coinCode").ToString.Length > 6 Then 'wyre mapped to specific bank
+                    code = "USDC" & "-" & rr("network").ToString.ToUpper
+                Else
+                    code = rr("coinCode").ToString.ToUpper & "-" & rr("network").ToString.ToUpper
+                End If
+
+                a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin(x.Value)).ToList
+            Else
+                a.Coins = New List(Of AccountCoin)
+            End If
+
+            Me.Accounts.Add(a)
+        Next
+        Me.Accounts.Sort()
+
+        For Each A In Accounts.Where(Function(x) x.subAccount)
+            A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID AndAlso x.CoinCode = "")?.ID)
+        Next
+
+        Return True
+    End Function
     Public Sub GroupAccounts()
         Dim nft = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.nftStorage AndAlso (x.subAccounts Is Nothing OrElse x.subAccounts.Count = 0))
 
@@ -813,7 +820,7 @@ Public Class Customer
             Me.activeStatus = C.ActiveStatus
             'Me.entryWallet = C.EntryWallet.Address
             'Me.entryWalletPrivateKeyExists = (C.EntryWallet.PrivateKeyID <> "")
-            Me.serviceWallet = C.ServiceWallet
+            'Me.serviceWallet = C.ServiceWallet
             Me.serviceFee = C.ServiceFee
             Me.taxFee = C.TaxFee
             Me.exchangeFee = C.ExchangeFee
@@ -851,7 +858,7 @@ Public Class Customer
 
             Me.historyDays = C.HistoryDays
 
-            Me.feeServiceWallet = C.FeeServiceWallet
+            'Me.feeServiceWallet = C.FeeServiceWallet
             Me.feeWallet = C.feeWallet
             Me.feeWalletType = C.feeWalletType
             Me.feeWalletMin = C.feeWalletMin

@@ -128,7 +128,7 @@ Public Class DangerScoreMgr
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.notificationsChanges))
         End If
 
-        If V.ActiveCustomer IsNot Nothing AndAlso V.ActiveCustomer.NewProfilesCount > 1 Then
+        If V.isActiveCustomerReady AndAlso V.ActiveCustomer.NewProfilesCount > 1 Then
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newProfile))
         End If
 
@@ -138,7 +138,7 @@ Public Class DangerScoreMgr
             End If
 
             If TransferAmount >= 1000 Then
-                If V.ActiveCustomer IsNot Nothing AndAlso V.ActiveCustomer.allowReserve Then
+                If V.isActiveCustomerReady AndAlso V.ActiveCustomer.allowReserve Then
                     Dim avail As Decimal = SessionBasket.AvailableFunds(V.ActiveCustomer.EntryWallet.Address, V.ActiveCustomer.EntryWallet.CoinCode)
                     If TransferAmount >= avail * 0.9 Then
                         output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer90))

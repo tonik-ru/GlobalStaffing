@@ -74,7 +74,7 @@ Public Class SiteMaster
 
             If Request.Cookies("language") IsNot Nothing AndAlso Request.Cookies("language").Value <> "" Then
                 Web.HttpContext.Current.Items("dictlanguage") = Request.Cookies("language").Value.ToString.ToLower
-            ElseIf U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            ElseIf U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.isActiveCustomerReady Then
                 Web.HttpContext.Current.Items("dictlanguage") = SessionBasket.CurrentVisitor.ActiveCustomer.DefaultLanguage
             Else
                 Web.HttpContext.Current.Items("dictlanguage") = "en"
@@ -109,7 +109,7 @@ Public Class SiteMaster
                 version = ticks
             End If
 
-            If SessionBasket.CurrentVisitor?.User?.Fname <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
+            If SessionBasket.CurrentVisitor?.User?.Fname <> "" AndAlso SessionBasket.CurrentVisitor?.isActiveCustomerReady Then
                 'available = SessionBasket.AvailableFunds
                 Dim customersCount = SessionBasket.CurrentVisitor?.Customers.Count
 

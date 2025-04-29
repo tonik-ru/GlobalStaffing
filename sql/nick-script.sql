@@ -3117,78 +3117,9 @@ begin
 end
 -- fraud score end
 
---running account balances
-declare @balances table (customerID int, accountID int, balanceType tinyint, 
-						amountFiat money, amountCoin decimal(38, 18), 
-						startAmountFiat money, startAmountCoin decimal(38, 18), 
-						endAmountFiat money, endAmountCoin decimal(38, 18) 
-						primary key (customerID, accountID, balanceType))
-if @status = 0
-begin
-	insert into @balances 
-	select grouped.customerID,grouped.accID,1,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
-	from
-	(
-		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
-			inner join customer c on c.id = t.customerid
-			inner join userCustomer uc on c.id = uc.customerID
-		where uc.userID = @id and t.stamp > cast(dateadd(hour,-26,getdate()) as date) 
-		group by t.customerID,t.accID
-	) as grouped
-		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
-		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
 
-	insert into @balances 
-	select grouped.customerID,grouped.accID,2,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
-	from
-	(
-		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
-			inner join customer c on c.id = t.customerid
-			inner join userCustomer uc on c.id = uc.customerID
-		where uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
-		group by t.customerID,t.accID
-	) as grouped
-		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
-		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
-end
--- end running account balances
 
-declare @accountIDs table (accID int primary key, customerID int, groupID int, typeID int, lastBlock bigint, lastTransDt datetime)
-if @status = 0
-begin
-	insert into @accountIDs
-	select id,w.customerid,appGroupID,typeid,b.storageLastBlock,null 
-	from customerAccount w 
-		inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
-		inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @id
-	where userID = @id
-	and w.deletedate is null
-	and typeID != 7 --internal use
 
-	update @accountIDs set 
-		lastTransDt = dd.dt 
-	from @accountIDs ids 
-		inner join 
-		(
-			select id.accID, max(confirmDate) dt
-			from @accountIDs id inner join transactions t on fromGroupID = id.groupID
-			where id.typeID in (1,2) and t.type not in (1)
-			group by id.accID 
-		) as dd on ids.accID = dd.accID 
-
-	update @accountIDs set 
-		lastTransDt = case when lastTransDt < dd.dt then dd.dt else lastTransDt end 
-	from @accountIDs ids 
-		inner join 
-		(
-			select id.accID, max(confirmDate) dt
-			from @accountIDs id inner join transactions t on toGroupID = id.groupID
-			where id.typeID in (1,2) and t.type in (1,9)
-			group by id.accID 
-		) as dd on ids.accID = dd.accID 
-end
 
 select @status 'status', @blockLevel 'blockLevel', @newBlockLevel 'newBlockLevel', @attempts 'attempts', @recentAttempts 'recentAttempts', 
 		@deviceStatus 'deviceStatus', @deviceInvalidateDate 'invalidateDate',
@@ -3198,8 +3129,8 @@ select @status 'status', @blockLevel 'blockLevel', @newBlockLevel 'newBlockLevel
 
 select c.*,
 	th.url 'themeURL',
-	'serviceWallet' = appService.bankID,
-	'feeServiceWallet' = appFee.bankID, 
+	--'serviceWallet' = appService.bankID,
+	--'feeServiceWallet' = appFee.bankID, 
 	--b.tempWalletLastBlock,
 	--b.refundWalletLastBlock,
 	preferedCustomer,
@@ -3220,129 +3151,46 @@ select c.*,
 	allowAccounts,
 	allowTransferRules,
 	'timeStamp' = isnull(convert(bigInt,c.versionStamp),-1),
-	'exchangeApiKey' = binanceApps.apiKey,
-	'exchangeSecretKeyID' = binanceApps.secretKeyID,
-	'exchangeProxy' = binanceApps.proxy,
-	'exchangeApiKeyA' = binanceAppsA.apiKey,
-	'exchangeSecretKeyIDA' = binanceAppsA.secretKeyID,
-	'exchangeProxyA' = binanceAppsA.proxy,
-	'secretKeyID' = coinbaseApps.secretKeyID,
-	'apiKey' = coinbaseApps.apiKey,
-	'proxy' = coinbaseApps.proxy,
+	--'exchangeApiKey' = binanceApps.apiKey,
+	--'exchangeSecretKeyID' = binanceApps.secretKeyID,
+	--'exchangeProxy' = binanceApps.proxy,
+	--'exchangeApiKeyA' = binanceAppsA.apiKey,
+	--'exchangeSecretKeyIDA' = binanceAppsA.secretKeyID,
+	--'exchangeProxyA' = binanceAppsA.proxy,
+	--'secretKeyID' = coinbaseApps.secretKeyID,
+	--'apiKey' = coinbaseApps.apiKey,
+	--'proxy' = coinbaseApps.proxy,
 	'kycApprove' = kyc.approveDate,
 	'kycID' = kyc.id,
 	'kycMasterUserBlock' = masterU.kycBlockLevel,
 	'masterUserBlock' = masterU.blockLevel,
-	'masterCustomerID' = th.masterCustomerID,
-	'newProfiles' = profiles.ct,
-	'avgPayment' = avgPayment.amount,
-	'giftCards' = giftCards.ct 
+	'masterCustomerID' = th.masterCustomerID
 from customer c 
 	inner join theme th on th.id = c.themeID 
-	inner join vCustomerApp appService on appService.groupID = th.serviceAppGroupID 
-	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
+	--inner join vCustomerApp appService on appService.groupID = th.serviceAppGroupID 
+	--inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
 	inner join userCustomer uc on c.id = uc.customerID 
 	--inner join walletBlocks b on c.id = b.customerID and blockchain ='ETH'
 	inner join users masterU on masterU.id =  c.masterUserID 
-	left join (select customerID,apiKey,secretKeyID,zi.proxy 
-					from customerApp 
-						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
-					where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 1 and deleteDate is null group by customerID)) as binanceApps on c.id = binanceApps.customerID 
-	left join (select customerID,apiKey,secretKeyID,zi.proxy 
-					from customerApp 
-						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
-					where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 2 and deleteDate is null group by customerID)) as binanceAppsA on c.id = binanceAppsA.customerID 
-	left join (select customerID,apiKey,secretKeyID,zi.proxy 
-					from customerApp 
-						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
-					where customerApp.id in (select min(id) id from customerApp where exchangeID = 2 and deleteDate is null group by customerID)) as coinbaseApps on c.id = coinbaseApps.customerID 
-	left join (select customerID, count(*) 'ct'
-					from destinationProfile 
-					where createBy = @id 
-					and createDate > dateadd(day,-1,getdate())
-					group by customerID) as profiles on c.id = profiles.customerID 
-	left join (select customerID, avg(fromAmountFiat) 'amount'
-					from transactions 
-					where createBy = @id
-					and createDate > dateadd(month,-1,getdate())
-					and type in (5,6)
-					group by customerID) as avgPayment on c.id = avgPayment.customerID 
-	left join (select t.customerID, count(*) 'ct'
-					from destinationProfile p inner join transactions t on p.id = t.destinationProfileID 
-					where t.createBy = @id
-					and t.createDate > dateadd(day,-1,getdate())
-					and p.name like 'Gift Card %'
-					group by t.customerID) as giftCards on c.id = giftCards.customerID  
+	--left join (select customerID,apiKey,secretKeyID,zi.proxy 
+	--				from customerApp 
+	--					left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+	--				where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 1 and deleteDate is null group by customerID)) as binanceApps on c.id = binanceApps.customerID 
+	--left join (select customerID,apiKey,secretKeyID,zi.proxy 
+	--				from customerApp 
+	--					left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+	--				where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 2 and deleteDate is null group by customerID)) as binanceAppsA on c.id = binanceAppsA.customerID 
+	--left join (select customerID,apiKey,secretKeyID,zi.proxy 
+	--				from customerApp 
+	--					left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+	--				where customerApp.id in (select min(id) id from customerApp where exchangeID = 2 and deleteDate is null group by customerID)) as coinbaseApps on c.id = coinbaseApps.customerID 
+
+
 	left join kycField kyc on c.id = kyc.customerID
 where @status=0 and uc.userID = @id
 order by c.name 
 
-select distinct cc.*, et.decimals ,et.contractAddress,  uc.customerID, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage 
-from customerCoinCode cc 
-	inner join userCustomer uc on cc.customerID = uc.customerID and uc.userID = @id
-	left outer join etherToken et on cc.coinCode = et.coinCode and et.network = cc.network 
-where @status=0 and userID = @id
 
-
-select 
-	w.[id]
-	,w.[customerID]
-	,w.[typeID]
-	,w.[name]
-	,w.[investAPR]
-	,w.[autoInvest]
-	,w.[autoInvestStartDate]
-	,ids.lastBlock 
-	,w.[deleteDate]
-	,w.[updateBy]
-	,w.[updateDate]
-	,w.[favorite]
-	,w.partOfTotal
-	,w.appGroupID
-	,'appID' = app.id
-	,'plaidID' = app.[plaidID]
-	,app.exchangeID 
-	,w.[checkBalance]
-	,w.[balanceLastCheckDt]
-	,'balanceLastError' = case when w.[balanceLastError] is not null and zi.status = 3 then 'Invalid Proxy' else w.[balanceLastError] end
-	,'address' = app.bankID
-	,'privateKeyID' = app.secretKeyID
-	,'signerKeyID' = app.signerKeyID 
-	,'coinCode' = isnull(app.bankName,'USDC')
-	,'network' = isnull(app.network,'ETH')
-	,app.apiKey 
-	,w.displayOrder
-	,app.bbWallet
-	,app.bbSecretKeyID
-	,app.bbCoinCode
-	,app.secretKeyExposedDate
-	,app.investTypeID  
-	,app.lockedType
-	,app.isCredit
-	,app.providerId
-	,app.coldStorageApproveBy
-	,app.gasReplenishAppGroupID
-	,'gasReplenishAppID' = gas.id 
-	,'coinAmount1day' = b1.amountCoin 
-	,'fiatAmount1day' = b1.amountFiat 
-	,'startAmountFiat1day' = b1.startAmountFiat 
-	,'startAmountCoin1day' = b1.startAmountCoin
-	,'endAmountFiat1day' = b1.endAmountFiat
-	,'endAmountCoin1day' = b1.endAmountCoin
-	,'coinAmount1month' = b30.amountCoin 
-	,'fiatAmount1month' = b30.amountFiat 
-	,'startAmountFiat1month' = b30.startAmountFiat 
-	,'startAmountCoin1month' = b30.startAmountCoin
-	,'endAmountFiat1month' = b30.endAmountFiat
-	,'endAmountCoin1month' = b30.endAmountCoin
-	,'lastTransDt' = ids.lastTransDt
-from customerAccount w 
-	inner join @accountIDs ids on w.id = ids.accID 
-	inner join vCustomerApp app on app.groupID = w.appGroupID 
-	left join vCustomerApp gas on app.gasReplenishAppGroupID = gas.groupID  
-	left join @balances as b1 on b1.accountID = w.id and b1.balanceType = 1
-	left join @balances as b30 on b30.accountID = w.id and b30.balanceType = 2
-	left join proxyZoneitem zi on app.proxyID = zi.id 
 
 select u.* 
 	,'kycApprove' = kyc.approveDate 
@@ -3357,9 +3205,9 @@ from users u left join kycField kyc on u.id = kyc.userID and kyc.customerID is n
 left join (select userID, count(*) 'ct' from userCredential group by userID) as biometric on u.id = biometric.userId 
 where @status=0 and u.id = @id
 
-select n.*
-from userCustomerNotification n 
-where @status=0 and userid = @id
+--select n.*
+--from userCustomerNotification n 
+--where @status=0 and userid = @id
 
 select * 
 from userDestinationProfile 
@@ -16449,4 +16297,175 @@ from customerNftAssetMissing m
 	inner join string_split(@nftIds,',') ids on m.nftID = cast(ids.value as int)
 where deleteDate is null and createDate > = @fromDt and createDate < dateadd(day,1,@toDt )
 order by nftID, createDate desc
+GO
+
+create or alter proc spGetActiveCustomer
+@customerID int,
+@userID int
+as
+
+--running account balances
+declare @balances table (customerID int, accountID int, balanceType tinyint, 
+						amountFiat money, amountCoin decimal(38, 18), 
+						startAmountFiat money, startAmountCoin decimal(38, 18), 
+						endAmountFiat money, endAmountCoin decimal(38, 18) 
+						primary key (customerID, accountID, balanceType))
+insert into @balances 
+select grouped.customerID,grouped.accID,1,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+from
+(
+	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
+		inner join customer c on c.id = t.customerid
+		inner join userCustomer uc on c.id = uc.customerID
+	where uc.userID = @userID and t.stamp > cast(dateadd(hour,-26,getdate()) as date) 
+	group by t.customerID,t.accID
+) as grouped
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
+
+insert into @balances 
+select grouped.customerID,grouped.accID,2,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+from
+(
+	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
+		inner join customer c on c.id = t.customerid
+		inner join userCustomer uc on c.id = uc.customerID
+	where uc.userID = @userID and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
+	group by t.customerID,t.accID
+) as grouped
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
+
+
+
+declare @accountIDs table (accID int primary key, customerID int, groupID int, typeID int, lastBlock bigint, lastTransDt datetime)
+insert into @accountIDs
+select id,w.customerid,appGroupID,typeid,b.storageLastBlock,null 
+from customerAccount w 
+	inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
+	--inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @userID 
+where w.customerID = @customerID 
+and w.deletedate is null
+and typeID != 7 --internal use
+
+update @accountIDs set 
+	lastTransDt = dd.dt 
+from @accountIDs ids 
+	inner join 
+	(
+		select id.accID, max(confirmDate) dt
+		from @accountIDs id inner join transactions t on fromGroupID = id.groupID
+		where id.typeID in (1,2) and t.type not in (1)
+		group by id.accID 
+	) as dd on ids.accID = dd.accID 
+
+update @accountIDs set 
+	lastTransDt = case when lastTransDt < dd.dt then dd.dt else lastTransDt end 
+from @accountIDs ids 
+	inner join 
+	(
+		select id.accID, max(confirmDate) dt
+		from @accountIDs id inner join transactions t on toGroupID = id.groupID
+		where id.typeID in (1,2) and t.type in (1,9)
+		group by id.accID 
+	) as dd on ids.accID = dd.accID 
+
+
+
+select
+	c.id,
+	'feeServiceWallet' = appFee.bankID,
+	'avgPayment' = avgPayment.amount,
+	'giftCards' = giftCards.ct,
+	'newProfiles' = profiles.ct
+from customer c 
+	inner join theme th on th.id = c.themeID 
+	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
+	left join (select customerID, avg(fromAmountFiat) 'amount'
+					from transactions 
+					where createBy = @userID
+					and createDate > dateadd(month,-1,getdate())
+					and type in (5,6)
+					group by customerID) as avgPayment on c.id = avgPayment.customerID 
+	left join (select t.customerID, count(*) 'ct'
+					from destinationProfile p inner join transactions t on p.id = t.destinationProfileID 
+					where t.createBy = @userID
+					and t.createDate > dateadd(day,-1,getdate())
+					and p.name like 'Gift Card %'
+					group by t.customerID) as giftCards on c.id = giftCards.customerID  
+	left join (select customerID, count(*) 'ct'
+					from destinationProfile 
+					where createBy = @userID 
+					and createDate > dateadd(day,-1,getdate())
+					group by customerID) as profiles on c.id = profiles.customerID 
+where c.id = @customerID 
+
+
+select distinct cc.*, et.decimals ,et.contractAddress,  cc.customerID, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage 
+from customerCoinCode cc 
+	--inner join userCustomer uc on cc.customerID = uc.customerID and uc.userID = @userID 
+	left outer join etherToken et on cc.coinCode = et.coinCode and et.network = cc.network 
+where cc.customerID = @customerID 
+
+select 
+	w.[id]
+	,w.[customerID]
+	,w.[typeID]
+	,w.[name]
+	,w.[investAPR]
+	,w.[autoInvest]
+	,w.[autoInvestStartDate]
+	,ids.lastBlock 
+	,w.[deleteDate]
+	,w.[updateBy]
+	,w.[updateDate]
+	,w.[favorite]
+	,w.partOfTotal
+	,w.appGroupID
+	,'appID' = app.id
+	,'plaidID' = app.[plaidID]
+	,app.exchangeID 
+	,w.[checkBalance]
+	,w.[balanceLastCheckDt]
+	,'balanceLastError' = case when w.[balanceLastError] is not null and zi.status = 3 then 'Invalid Proxy' else w.[balanceLastError] end
+	,'address' = app.bankID
+	,'privateKeyID' = app.secretKeyID
+	,'signerKeyID' = app.signerKeyID 
+	,'coinCode' = isnull(app.bankName,'USDC')
+	,'network' = isnull(app.network,'ETH')
+	,app.apiKey 
+	,w.displayOrder
+	,app.bbWallet
+	,app.bbSecretKeyID
+	,app.bbCoinCode
+	,app.secretKeyExposedDate
+	,app.investTypeID  
+	,app.lockedType
+	,app.isCredit
+	,app.providerId
+	,app.coldStorageApproveBy
+	,app.gasReplenishAppGroupID
+	,'gasReplenishAppID' = gas.id 
+	,'coinAmount1day' = b1.amountCoin 
+	,'fiatAmount1day' = b1.amountFiat 
+	,'startAmountFiat1day' = b1.startAmountFiat 
+	,'startAmountCoin1day' = b1.startAmountCoin
+	,'endAmountFiat1day' = b1.endAmountFiat
+	,'endAmountCoin1day' = b1.endAmountCoin
+	,'coinAmount1month' = b30.amountCoin 
+	,'fiatAmount1month' = b30.amountFiat 
+	,'startAmountFiat1month' = b30.startAmountFiat 
+	,'startAmountCoin1month' = b30.startAmountCoin
+	,'endAmountFiat1month' = b30.endAmountFiat
+	,'endAmountCoin1month' = b30.endAmountCoin
+	,'lastTransDt' = ids.lastTransDt
+from customerAccount w 
+	inner join @accountIDs ids on w.id = ids.accID 
+	inner join vCustomerApp app on app.groupID = w.appGroupID 
+	left join vCustomerApp gas on app.gasReplenishAppGroupID = gas.groupID  
+	left join @balances as b1 on b1.accountID = w.id and b1.balanceType = 1
+	left join @balances as b30 on b30.accountID = w.id and b30.balanceType = 2
+	left join proxyZoneitem zi on app.proxyID = zi.id 
 GO

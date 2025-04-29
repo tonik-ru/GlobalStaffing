@@ -114,6 +114,13 @@ Public Class Visitor
 
         End Set
     End Property
+
+    Public ReadOnly Property isActiveCustomerReady As Boolean
+        Get
+            Return (_ActiveCustomer IsNot Nothing AndAlso _ActiveCustomer.FeeServiceWallet <> "")
+        End Get
+    End Property
+
     Public Property ActiveCustomer As Customer
         Get
             Return _ActiveCustomer
@@ -164,6 +171,10 @@ Public Class Visitor
             End If
 
             _ActiveCustomer = value
+
+            If _ActiveCustomer IsNot Nothing Then
+                FillActiveCustomer()
+            End If
         End Set
     End Property
 
@@ -426,11 +437,11 @@ Public Class Visitor
 
                 DS.Tables(0).TableName = "Status"
                 DS.Tables(1).TableName = "Customer"
-                DS.Tables(2).TableName = "Coin"
-                DS.Tables(3).TableName = "Wallet"
-                DS.Tables(4).TableName = "User"
-                DS.Tables(5).TableName = "Notification"
-                DS.Tables(6).TableName = "Profiles"
+                'DS.Tables(2).TableName = "Coin"
+                'DS.Tables(3).TableName = "Wallet"
+                DS.Tables(2).TableName = "User"
+                'DS.Tables(3).TableName = "Notification"
+                DS.Tables(3).TableName = "Profiles"
 
                 errors = PopulateUser(DS, data)
             End If
@@ -540,8 +551,7 @@ Public Class Visitor
 
                 Customers = New List(Of Customer)
                 For Each Row As DataRow In DS.Tables("Customer").Select("deleteDate is null")
-                    Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"))
-                    C.GroupAccounts()
+                    Dim C = New Customer(Row, Nothing, Nothing)
                     Customers.Add(C)
                 Next
 
@@ -557,6 +567,40 @@ Public Class Visitor
         End Select
 
         Return errorOut
+    End Function
+
+    Private Function FillActiveCustomer() As Boolean
+        Dim activeCustomer = _ActiveCustomer
+
+        If ActiveCustomer.FeeServiceWallet <> "" Then
+            Return True
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DS = DB.ExecuteDS(CN, "spGetActiveCustomer", New SqlParameter() {New SqlParameter("@customerID", ActiveCustomer.ID), New SqlParameter("userid", User.ID)})
+        DS.Tables(0).TableName = "User"
+        DS.Tables(1).TableName = "Coin"
+        DS.Tables(2).TableName = "Wallet"
+
+        Dim R As DataRow = DS.Tables("User").Rows(0)
+        With ActiveCustomer
+            .FeeServiceWallet = R.Item("feeServiceWallet").ToString
+            .AvgPayment = Common.ConvertDecimal(R("avgPayment"))
+            .GiftCardCount = Common.ConvertInteger(R("giftCards"))
+            .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
+        End With
+
+        Dim coinsRows = DS.Tables("Coin").Select.ToArray
+        'Dim allowBB As Boolean = coinsRows.FirstOrDefault(Function(x) x("bbCoinCode").ToString <> "") IsNot Nothing
+
+        activeCustomer.PopulateCoins(coinsRows)
+
+        Dim accountRows = DS.Tables("Wallet").Select.ToArray
+        activeCustomer.PopulateAccounts(accountRows)
+        activeCustomer.GroupAccounts()
+
+        Return True
     End Function
 
     Public Function SendSignInNotification(Customer As Customer, AlertType As eNotificationType) As Boolean

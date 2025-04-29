@@ -489,7 +489,7 @@ Public Class restSettings
         C.TempWalletAgreementHook = customer.tempWalletAgreementHook
         C.TempWalletRightSignatureAPI = customer.tempWalletRightSignatureAPI
         C.RefundWallet = customer.refundWallet
-        C.ServiceWallet = customer.serviceWallet
+        'C.ServiceWallet = customer.serviceWallet
         C.ServiceFee = customer.serviceFee
         C.TaxFee = customer.taxFee
         C.ExchangeFee = customer.exchangeFee
@@ -512,7 +512,7 @@ Public Class restSettings
         C.AccountingProxyPublicID = customer.accountingProxyPublicID
         C.AccountingInvoiceToAccountID = customer.accountingInvoiceToAccountID
 
-        C.FeeServiceWallet = Customer.FeeServiceWallet
+        'C.FeeServiceWallet = Customer.FeeServiceWallet
         C.feeReplenishMin = Customer.feeReplenishMin
         C.feeExchange = Customer.feeExchange
         C.feeExchangeMin = Customer.feeExchangeMin
