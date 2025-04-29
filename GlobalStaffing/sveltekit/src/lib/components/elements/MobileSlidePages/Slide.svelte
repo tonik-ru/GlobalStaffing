@@ -4,7 +4,7 @@
 	import pullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
 	import type { Writable } from 'svelte/store';
 
-	export let slideWidthPercent: number = 100;
+	export let slideWidthPercent: number;
 	export let active: boolean = false;
 	export let index: number = -1; // Index of this slide
 

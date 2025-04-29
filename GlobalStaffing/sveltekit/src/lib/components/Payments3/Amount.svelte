@@ -61,10 +61,12 @@
 	{/if} -->
 
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
-		<div class="d-flex flex-column gap-0 text-muted">
-			<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
-			<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
-		</div>
+		{#if $device.desktop}
+			<div class="d-flex flex-column gap-0 text-muted">
+				<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
+				<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
+			</div>
+		{/if}
 
 		<div class="ms-auto">
 			<ToggleSwitch

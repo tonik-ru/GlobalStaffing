@@ -56,16 +56,21 @@
 		? $PaymentsInterface.ui.wizardType === eWizardType.Transfer
 			? 'Transfer'
 			: 'Pay'
-		: mobileStep === 0
+		: mobileStep === 0 || mobileStep === 1
 			? 'Continue'
 			: $PaymentsInterface.ui.wizardType === eWizardType.Transfer
 				? 'Transfer'
 				: 'Pay';
 
 	$: if (mobileStep === 1) {
-		$route.data.title = 'Transaction Estimate';
+		$route.data.title = 'Amount';
 		$route.data.mobileUI.headerBackButton = () => {
 			mobileStep = 0;
+		};
+	} else if (mobileStep === 2) {
+		$route.data.title = 'Summary';
+		$route.data.mobileUI.headerBackButton = () => {
+			mobileStep = 1;
 		};
 	} else {
 		$route.data.title = undefined;
@@ -114,6 +119,8 @@
 	const handleSubmit = () => {
 		if (!$device.desktop && mobileStep <= 0) {
 			mobileStep = 1;
+		} else if (!$device.desktop && mobileStep === 1) {
+			mobileStep = 2;
 		} else {
 			$PaymentsInterface.createTransaction(false);
 		}
@@ -168,8 +175,8 @@
 				</div>
 			{:else}
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
-				<SlideWrapper bind:activeSlide={mobileStep} numSlides={2}>
-					<Slide slideWidthPercent={50} index={0}>
+				<SlideWrapper bind:activeSlide={mobileStep} numSlides={3}>
+					<Slide index={0} slideWidthPercent={33.3333}>
 						<div class="d-flex flex-column gap-4 ai-s p-3">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
@@ -208,8 +215,8 @@
 						</div>
 					</Slide>
 
-					<Slide slideWidthPercent={50} index={1}>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3" style="margin-bottom:200px;">
+					<Slide index={1} slideWidthPercent={33.3333}>
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
 							{#if $PaymentsInterface.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
@@ -219,6 +226,20 @@
 								</div>
 							{:else}
 								<Amount />
+							{/if}
+						</div>
+					</Slide>
+
+					<Slide index={2} slideWidthPercent={33.3333}>
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+							{#if $PaymentsInterface.ui.wizardTypeLoading}
+								<div class="d-flex flex-column gap-2 w100">
+									<ContentLoader height="20" />
+									<ContentLoader height="50" width="100%" />
+									<ContentLoader height="20" className="mt-2" />
+									<ContentLoader height="50" width="100%" />
+								</div>
+							{:else}
 								<Summary device="mobile" />
 							{/if}
 						</div>
@@ -254,6 +275,7 @@
 				<div class="dots-indicator AlignCenter">
 					<span class="dot" class:active={mobileStep === 0}></span>
 					<span class="dot" class:active={mobileStep === 1}></span>
+					<span class="dot" class:active={mobileStep === 2}></span>
 				</div>
 				<Button
 					disabled={mainActionDisabled}
@@ -261,8 +283,8 @@
 					validate="payWrapContainer"
 					kind="primary round"
 					size="xl"
-					className="w100 opacity-1"
-					icon={mobileStep === 0 ? 'arrow-right' : undefined}
+					className="w100 opacity-1 mb-2"
+					icon={mobileStep === 0 || mobileStep === 1 ? 'arrow-right' : undefined}
 					iconAlign="right"
 					iconSize={6}
 					iconClass="ms-4"
