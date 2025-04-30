@@ -634,7 +634,7 @@ export class Payments {
 			let requiresProfileSave = true;
 			let overrideProfile = false;
 			if (matchedProfile) {
-				if (matchedProfile.toAddress === $NewProfile.toAddress) {
+				if (String(matchedProfile.name).toLowerCase() === String($NewProfile.name).toLowerCase()) {
 					requiresProfileSave = false;
 					state.transaction.toProfileID = matchedProfile.id;
 					state.transaction._profile = matchedProfile;
@@ -642,7 +642,7 @@ export class Payments {
 				} else {
 					requiresProfileSave = true;
 					overrideProfile = true;
-					$NewProfile = { ...matchedProfile, toAddress: $NewProfile.toAddress, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
+					$NewProfile = { ...matchedProfile, ...$NewProfile, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
 				}
 			}
 			if (requiresProfileSave) {

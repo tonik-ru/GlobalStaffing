@@ -116,7 +116,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		:global(.tn_msg) {
 			margin-top: 15px;
 		}

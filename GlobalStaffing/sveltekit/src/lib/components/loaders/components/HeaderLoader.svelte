@@ -33,13 +33,13 @@
 	/* ==========================================================================
 	MOBILE ONLY
 	========================================================================== */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 	}
 
 	/* ==========================================================================
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 		#bbHeader {
 			min-height: 4rem;
 		}

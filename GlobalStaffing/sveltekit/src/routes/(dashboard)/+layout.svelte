@@ -31,7 +31,7 @@
 				const mpc = new MPCInterface();
 				await mpc.precofig(true);
 			}
-			await transactions.dashboardRecentTransactions({ clearCache: true });
+			// await transactions.dashboardRecentTransactions({ clearCache: true });
 		}
 		isMounted = true;
 	});
@@ -63,5 +63,17 @@
 		<DashboardLoader />
 	</BackofficeContentShell>
 {:else}
-	<ActivityLoader />
+	<BackofficeContentShell
+		title={$page.data.title || ''}
+		background={$page.data.background ?? true}
+		contentPadding={$page.data.contentPadding ?? 4}
+		contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
+		fullWidth={$page.data.wide ?? false}
+		action={$page.data.action ?? []}
+		tabs={$page.data.tabs ?? []}
+		autoScale={$page.data.autoScale ?? true}
+		allowScroll={$page.data.allowScroll ?? true}
+	>
+		<ActivityLoader />
+	</BackofficeContentShell>
 {/if}

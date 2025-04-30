@@ -581,7 +581,7 @@
 	/* ==========================================================================
    MOBILE AND TABLET
    ========================================================================== */
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		:global(.bbTabs:not(.pages) .bbTab) {
 			flex: 1;
 			text-align: center;

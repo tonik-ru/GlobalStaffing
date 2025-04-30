@@ -30,7 +30,7 @@
 	$: allKeysProvided = false;
 	$: {
 		if ($MPCBulkInterface.signature.requiresDifferentMPCKeys) {
-			allKeysProvided = Object.values($MPCBulkInterface.signature.requestsByWalletID).every(item => item.length > 0 && item[0]._coldKeyAvailable);
+			allKeysProvided = Object.values($MPCBulkInterface.signature.requestsByWalletID).every((item) => item.length > 0 && item[0]._coldKeyAvailable);
 		} else {
 			if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
 				allowProceed = true;
@@ -49,7 +49,7 @@
 	});
 
 	const dropped = (e?) => {
-		const keys = e ? e?.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+		const keys = e ? (e?.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (e) {
 			$MPCKeysImportMethodInterface.droppedFileEvent = e;
 		} else {
@@ -68,13 +68,13 @@
 		allowProceed = false;
 		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
-	const handleImport = async (approveRun=true) => {
-		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? $MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+	const handleImport = async (approveRun = true) => {
+		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? ($MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		const imported = await _MPCKeysImport.importKeys(
 			keys,
 			false,
-			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?._coldStorage ?? "",
+			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?._coldStorage ?? '',
 			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
 			$MPCKeysImportMethodInterface.trustDevice
 		);
@@ -84,23 +84,23 @@
 			await _PendingApprovals.approveBulk(true, imported);
 		}
 		// if (imported?.imported) {
-			// if ($MPCBulkInterface.signature.signingRequestedByUser) {
-			// 	const _Approvals = new Approvals();
-			// 	open = false;
-			// 	$MPCBulkInterface.signature.importKeyNeeded = open;
-			// 	await _Approvals.approve(
-			// 		true,
-			// 		$MPCBulkInterface.signature.signingItem.transactionID,
-			// 		$MPCBulkInterface.signature.signingItem.id,
-			// 		eApprovalType.MPCSign,
-			// 		$MPCKeysImportMethodInterface.trustDevice,
-			// 		imported.keyPair
-			// 	);
-			// } else {
-			// 	open = false;
-			// 	handleCancel();
-			// 	await $helloBar.open({ title: 'Key imported', type: 'success', open: true });
-			// }
+		// if ($MPCBulkInterface.signature.signingRequestedByUser) {
+		// 	const _Approvals = new Approvals();
+		// 	open = false;
+		// 	$MPCBulkInterface.signature.importKeyNeeded = open;
+		// 	await _Approvals.approve(
+		// 		true,
+		// 		$MPCBulkInterface.signature.signingItem.transactionID,
+		// 		$MPCBulkInterface.signature.signingItem.id,
+		// 		eApprovalType.MPCSign,
+		// 		$MPCKeysImportMethodInterface.trustDevice,
+		// 		imported.keyPair
+		// 	);
+		// } else {
+		// 	open = false;
+		// 	handleCancel();
+		// 	await $helloBar.open({ title: 'Key imported', type: 'success', open: true });
+		// }
 		// }
 		return imported;
 	};
@@ -124,7 +124,7 @@
 		clearKeyDrop();
 		provideKeyItem = item;
 		provideKeyModal = true;
-	}
+	};
 	const handleProvideKey = async () => {
 		let imported = await handleImport(false);
 		if (imported?.imported && provideKeyItem) {
@@ -132,7 +132,7 @@
 			provideKeyItem = undefined;
 			provideKeyModal = false;
 		}
-	}
+	};
 
 	const action = async () => {
 		if (!$MPCBulkInterface.signature.requiresDifferentMPCKeys) {
@@ -142,18 +142,15 @@
 			const _PendingApprovals = new PendingApprovals();
 			await _PendingApprovals.approveBulk(true);
 		}
-	}
+	};
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class='mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r  bg-blur floating' class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}>
-		<div
-			transition:fly={{ y: 100, duration: 500 }}
-			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket"
-		>
+	<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r bg-blur floating" class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}>
+		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket">
 			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 bg-blur overflow-hidden position-relative p-4 w100">
-				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys?"s":""}</h6>
-				
+				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>
+
 				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
 					<div class="d-flex flex-column gap-1 w100">
 						{#if $MPCBulkInterface.signature.requestsByWalletID}
@@ -161,7 +158,7 @@
 								{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
 									<div class="d-flex bg-blur w100 p-2 b-r fs90 ai-c jc-between gap-2">
 										<div class="d-flex ai-c jc-c gap-1">
-											<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? "success" : "danger"}" size={12} />
+											<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? 'success' : 'danger'}" size={12} />
 											<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountName}</span>
 										</div>
 										<div class="d-flex ai-c jc-c gap-1">
@@ -171,7 +168,15 @@
 													Key Provided
 												</span>
 											{:else}
-												<Button text="Provide Key" icon="outline/key" iconSize={10} kind="default" size="xs" className="align-self-center" onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])} />
+												<Button
+													text="Provide Key"
+													icon="outline/key"
+													iconSize={10}
+													kind="default"
+													size="xs"
+													className="align-self-center"
+													onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])}
+												/>
 											{/if}
 										</div>
 									</div>
@@ -179,7 +184,6 @@
 							{/each}
 						{/if}
 					</div>
-
 				{:else}
 					{#if $MPCBulkInterface.signature.signingItem && $MPCBulkInterface.signature.signingItem._accountID > 0}
 						<span class="t-4 fs80">Required Key Identifier</span>
@@ -228,25 +232,15 @@
 				{/if}
 				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
 					{#if $MPCBulkInterface.signature.signingItems.length > 0}
-						<span class="fs90 lh-sm text-ceenter mb-2 db" style="max-width:250px;">You will bulk sign <span class="t-6">{ $MPCBulkInterface.signature.signingItems.length } transactions.</span></span>
+						<span class="fs90 lh-sm text-ceenter mb-2 db" style="max-width:250px;">You will bulk sign <span class="t-6">{$MPCBulkInterface.signature.signingItems.length} transactions.</span></span>
 					{/if}
-					
-						
-					<Button
-						kind="primary"
-						disabled={!allowProceed && !allKeysProvided}
-						text='Bulk Sign'
-						size="lg"
-						className="w100"
-						onClick={() => action()}
-					/>
+
+					<Button kind="primary" disabled={!allowProceed && !allKeysProvided} text="Bulk Sign" size="lg" className="w100" onClick={() => action()} />
 					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 				</div>
-				
 			</div>
 			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
 		</div>
-		
 	</div>
 {/if}
 
@@ -255,9 +249,7 @@
 		<div class="d-flex flex-column gap-2 text-center ai-c">
 			{#if provideKeyItem._accountID > 0}
 				<span class="t-4 fs80">Required Key Identifier</span>
-				<span class="t-6 fs90 db mb-2" style="max-width:250px; break-word:break-all;"
-					>{provideKeyItem._accountID}-{provideKeyItem._accountName}</span
-				>
+				<span class="t-6 fs90 db mb-2" style="max-width:250px; break-word:break-all;">{provideKeyItem._accountID}-{provideKeyItem._accountName}</span>
 			{/if}
 			<ToggleButton
 				className="w100"
@@ -302,13 +294,11 @@
 				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
 				<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store this key on this device for faster future access.</span>
 			</div>
-		
 		</div>
 	{/if}
 </Modal>
 
 <style>
-
 	.multipleSign .keyimported {
 		width: 100%;
 		max-width: 440px;
@@ -352,7 +342,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.dropfilebox,
 		.mpcbyclip,
 		textarea {

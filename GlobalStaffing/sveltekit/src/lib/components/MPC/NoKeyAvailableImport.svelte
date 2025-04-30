@@ -4,7 +4,7 @@
 	export const importKey = async () => {
 		const _MPCKeysImportMethodInterface = get(mpcinterface);
 		const _MPCKeysImport = new MPCKeysImport();
-		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? _MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? (_MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		const imported = await _MPCKeysImport.importKeys(keys, false, '', _MPCKeysImportMethodInterface.droppedFileEvent ? true : false, _MPCKeysImportMethodInterface.trustDevice);
 		return imported;
@@ -47,7 +47,7 @@
 	});
 
 	const dropped = (e?) => {
-		const keys = e ? e?.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+		const keys = e ? (e?.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (e) {
 			$MPCKeysImportMethodInterface.droppedFileEvent = e;
 		} else {
@@ -65,7 +65,7 @@
 		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
 	const handleImport = async () => {
-		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? $MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? ($MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		debugger;
 		const imported = await _MPCKeysImport.importKeys(
@@ -246,7 +246,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.dropfilebox,
 		.mpcbyclip,
 		textarea {

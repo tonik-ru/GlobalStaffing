@@ -16,7 +16,10 @@
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
 	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 
+	export let className: string = '';
 	export let device: 'mobile' | 'desktop' = 'desktop';
+	export let height: number = 100;
+	export let reference: HTMLElement | null = null;
 
 	$: isBankWithdraw =
 		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
@@ -27,7 +30,7 @@
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
-<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100">
+<div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 {className}" bind:clientHeight={height} {...$$restProps}>
 	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss p-r">
 		{#if hasEstimate}
 			<div class="d-flex flex-column gap-2 p-4 pb-2">

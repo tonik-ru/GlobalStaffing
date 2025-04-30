@@ -1,3 +1,9 @@
+<script lang="ts" context="module">
+	import type { Writable } from 'svelte/store';
+	import { writable } from 'svelte/store';
+	export let scrollY: Writable<number> = writable(0);
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { device, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
@@ -24,7 +30,7 @@
 	let deviceName = 'd';
 	// let pull: any = undefined;
 	$: sideWidth = 250;
-	$navigationInterface.navigationFull = storage.getCookie('navexp') ? true : false;
+	$navigationInterface.navigationFull = $device.widthDebounced >= 1200 && storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
 	let navWrap: HTMLDivElement;
 	let navigation: HTMLDivElement;
@@ -53,6 +59,10 @@
 		} else {
 			deviceName = 't';
 		}
+
+		if ($device.widthDebounced < 1200) {
+			$navigationInterface.navigationFull = false;
+		}
 	});
 
 	// onBSClose(() => {
@@ -65,8 +75,12 @@
 	// });
 
 	const navToggle = () => {
-		$navigationInterface.navigationFull = !$navigationInterface.navigationFull;
-		storage.setCookie('navexp', `${$navigationInterface.navigationFull ? '1' : ''}`, 60 * 60 * 24 * 30);
+		if ($device.widthDebounced >= 1200) {
+			$navigationInterface.navigationFull = !$navigationInterface.navigationFull;
+			storage.setCookie('navexp', `${$navigationInterface.navigationFull ? '1' : ''}`, 60 * 60 * 24 * 30);
+		} else {
+			hoverNav = !hoverNav;
+		}
 	};
 
 	const createScrollBar = (node: any) => {
@@ -97,7 +111,7 @@
 	$: if ($navigationInterface.navigationFull) {
 		hoverNav = false;
 	}
-	$: if ($device.width < 1100) {
+	$: if ($device.widthDebounced < 1200) {
 		$navigationInterface.navigationFull = false;
 	} else {
 		if (storage.getCookie('navexp') == true) {
@@ -108,7 +122,6 @@
 
 <div id="bbAppShell" class="bbAppShell d-flex flex-column">
 	<PullToRefresh />
-
 	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
 			<div
@@ -149,7 +162,14 @@
 			{/if}
 		{/if}
 
-		<app-shell-main bind:this={appShellMain} id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll scroll-y>
+		<app-shell-main
+			bind:this={appShellMain}
+			id="bbAppShellMain"
+			on:scroll={(e) => (allowScroll ? ($scrollY = e.target.scrollTop) : null)}
+			class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content"
+			class:allowScroll
+			scroll-y
+		>
 			{#if $permissions.isLoggedIn && allowHeader}
 				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'position-relative'} d-flex flex-row">
 					<Header />
@@ -295,7 +315,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		#bbHeaderShell {
 			top: 0;
 			left: 0;

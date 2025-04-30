@@ -11,6 +11,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { route } from '$services/utilities/stores';
+	// import { viewportSize, scrollY } from '$services/misc/window-stores/viewport';
+	import { scrollY } from '$lib/layouts/AppShell.svelte';
 
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
@@ -77,6 +79,15 @@
 		$route.data.mobileUI.headerBackButton = undefined;
 	}
 
+	$: summaryContentHeight = 0;
+	$: summaryContentFloatClass = '';
+	let summaryContentReference: HTMLElement | null = null;
+	$: if (!_UIMobile && $scrollY > 50) {
+		summaryContentFloatClass = 'sticky-container';
+	} else {
+		summaryContentFloatClass = '';
+	}
+
 	onMount(async () => {
 		await initWizardType({ fresh: true });
 		isMounted = true;
@@ -114,7 +125,7 @@
 		}, 100);
 	}
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
-	$: _UIMobile = ($device.width < 1350 && $navigationInterface.navigationFull) || ($device.width < 1180 && !$navigationInterface.navigationFull) ? true : false;
+	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
 	const handleSubmit = () => {
 		if (!$device.desktop && mobileStep <= 0) {
@@ -128,7 +139,7 @@
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s'}">
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}">
 		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100" style="max-width:100%">
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
@@ -250,9 +261,19 @@
 
 		{#if $device.desktop}
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
-			<div id="summaryWrap" class="d-flex flex-column gap-4 ai-s mW100 p-r" style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}>
-				<Summary device="desktop" />
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:position-sticky={!mainActionDisabled}>
+			<div
+				id="summaryWrap"
+				class="d-flex flex-column gap-4 ai-s mW100 p-r align-self-stretch"
+				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
+			>
+				<Summary
+					device="desktop"
+					bind:reference={summaryContentReference}
+					className="summaryContent {summaryContentFloatClass}"
+					style="top:var(--app-header-height)"
+					bind:height={summaryContentHeight}
+				/>
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 sticky-container bg-blur-nobg br-100 mt-3" class:position-sticky={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text={mainActionText}
@@ -464,7 +485,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		#payWrapContainer {
 			flex-grow: 1; /* Let this container grow to fill available space */
 			position: relative;

@@ -372,7 +372,7 @@
 	/* ==========================================================================
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 		.dash_hdr_w {
 			min-height: 130px;
 			background: var(--bg-panels);

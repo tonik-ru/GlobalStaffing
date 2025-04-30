@@ -862,7 +862,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.m_balanceError > div {
 			max-height: 160px;
 		}

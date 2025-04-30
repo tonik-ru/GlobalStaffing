@@ -236,9 +236,23 @@
 							<div class="mt-3 d-flex ai-c jc-c flex-column gap-2">
 								{#if $DownloadMPCKeyInterface.account?.account?.id}
 									{#if activeStep === 1}
-										<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={()=>handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)} disabled={!doneAccepted} />
+										<Button
+											text="Verify Signature"
+											className="btn-w1 {$device.desktop ? 'w60' : 'w100'}"
+											kind="primary"
+											size="xl"
+											onClick={() => handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)}
+											disabled={!doneAccepted}
+										/>
 									{:else}
-										<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={()=>handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)} disabled={!verifyEnabled} />
+										<Button
+											text="Verify Signature"
+											className="btn-w1 {$device.desktop ? 'w60' : 'w100'}"
+											kind="primary"
+											size="xl"
+											onClick={() => handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)}
+											disabled={!verifyEnabled}
+										/>
 									{/if}
 								{/if}
 							</div>
@@ -273,7 +287,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		/* .acceptNextWrapMobile {
 			position: fixed;
 			bottom: 0;

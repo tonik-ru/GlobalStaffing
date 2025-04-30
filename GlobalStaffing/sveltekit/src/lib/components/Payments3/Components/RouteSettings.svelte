@@ -298,7 +298,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.routeSettingItem {
 			width: 100%;
 		}
@@ -323,7 +323,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.wiz_t_estimate_tbl_wrp {
 			width: 100%;
 			max-width: 95%;

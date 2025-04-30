@@ -1048,7 +1048,7 @@
 	/* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.bbTB_b {
 			height: var(--control-size-lg);
 			padding: 12px 15px;

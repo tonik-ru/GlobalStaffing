@@ -1079,7 +1079,7 @@
 	}
 
 	/* NOT DESKTOP */
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.mobileNavBar {
 			height: 4rem;
 			min-height: 4rem;
@@ -1129,7 +1129,7 @@
 	}
 
 	/* MOBILE */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.OBoxWrapper.full {
 			background: var(--bg-frame);
 		}

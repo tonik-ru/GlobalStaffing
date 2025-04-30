@@ -543,7 +543,7 @@
 	/* ==========================================================================
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 		.account_wrp {
 			z-index: 1;
 		}

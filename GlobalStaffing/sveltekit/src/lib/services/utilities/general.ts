@@ -53,12 +53,13 @@ class DeviceMethods {
 	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 	deviceSizeID = 0 as 0 | 1 | 2 | 3 | 4 | 5;
 	width = 0;
+	widthDebounced = 0;
 	height = 0;
 	pwa_standalone = false;
 	UAParse = {} as IResult;
 	browserSupport = {
 		biometrics: false,
-		touch:false,
+		touch: false
 	};
 }
 
@@ -72,11 +73,13 @@ export const debounce = (func: any, time = 100) => {
 	};
 };
 
+let widthDebouncedTMR: NodeJS.Timeout;
 const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
 		_DeviceMethods.width = WINDOW.innerWidth;
 		_DeviceMethods.height = WINDOW.innerHeight;
+
 		if (WINDOW.innerWidth < 576) {
 			_DeviceMethods.deviceSize = 'xs';
 			_DeviceMethods.deviceSizeID = 0;
@@ -97,7 +100,6 @@ const checkDevice = (resize = false) => {
 			_DeviceMethods.deviceSizeID = 5;
 		}
 
-
 		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches || _DeviceMethods?.UAParse?.device?.type?.toLowerCase() === 'mobile') {
 			if (!_DeviceMethods.mobile) {
 				_DeviceMethods.change = true;
@@ -105,7 +107,7 @@ const checkDevice = (resize = false) => {
 				_DeviceMethods.change = false;
 			}
 			_DeviceMethods.mobile = true;
-			_DeviceMethods.tablet = false;
+			_DeviceMethods.tablet = true;
 			_DeviceMethods.desktop = false;
 		} else if (WINDOW.matchMedia('only screen and (min-width: 768px) and (max-width: 992px)').matches) {
 			if (!_DeviceMethods.tablet) {
@@ -114,7 +116,7 @@ const checkDevice = (resize = false) => {
 				_DeviceMethods.change = false;
 			}
 			_DeviceMethods.tablet = true;
-			_DeviceMethods.mobile = false;
+			_DeviceMethods.mobile = true;
 			_DeviceMethods.desktop = false;
 		} else if (WINDOW.matchMedia('(min-width: 992px)').matches) {
 			if (!_DeviceMethods.desktop) {
@@ -137,6 +139,13 @@ const checkDevice = (resize = false) => {
 			_DeviceMethods.browserSupport.biometrics = typeof window !== 'undefined' && window.PublicKeyCredential ? true : false;
 			_DeviceMethods.browserSupport.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 		}
+
+		if (widthDebouncedTMR) clearTimeout(widthDebouncedTMR);
+		widthDebouncedTMR = setTimeout(() => {
+			const _DeviceMethods = get(device);
+			_DeviceMethods.widthDebounced = WINDOW.innerWidth;
+			device.update((value) => (value = _DeviceMethods));
+		}, 100);
 
 		device.update((value) => (value = _DeviceMethods));
 	}
@@ -259,68 +268,68 @@ interface HoverElementOptions {
 	setMaxWidth?: boolean;
 	delay?: number;
 	enabled?: boolean;
-  }
-  
-  export const hoverElement = (node: any, options: HoverElementOptions = { disabled: false, setMaxWidth: false, delay: 0, enabled: true }) => {
+}
+
+export const hoverElement = (node: any, options: HoverElementOptions = { disabled: false, setMaxWidth: false, delay: 0, enabled: true }) => {
 	if (!options.enabled) return;
 	const _DeviceMethods = get(device);
-	
+
 	if (_DeviceMethods.desktop) {
-	  let tmr: NodeJS.Timeout | undefined;
-	  
-	  const nodeMouseOver = (event: any) => {
-		if (options.disabled) return;
-		if (event?.target?.classList.contains('hc_ignore') || event?.target?.closest('.hc_ignore')) {
-		  return;
-		}
-  
-		if (options.setMaxWidth) {
-			node.style.maxWidth = node.clientWidth + 'px';
-			for (let i = 0; i < node.children.length; i++) {
-			  const el: any = node.children[i];
-			  el.style.maxWidth = el.clientWidth + 'px';
+		let tmr: NodeJS.Timeout | undefined;
+
+		const nodeMouseOver = (event: any) => {
+			if (options.disabled) return;
+			if (event?.target?.classList.contains('hc_ignore') || event?.target?.closest('.hc_ignore')) {
+				return;
 			}
-		  }
-		  node.dispatchEvent(new CustomEvent('in'));
-		  node.classList.add('active', 'hover');
-	  };
-  
-	  const nodeMouseLeave = () => {
-		if (options.disabled) return;
-		if (options.setMaxWidth) {
-			node.style.maxWidth = '';
-			for (let i = 0; i < node.children.length; i++) {
-			  const el: any = node.children[i];
-			  el.style.maxWidth = '';
+
+			if (options.setMaxWidth) {
+				node.style.maxWidth = node.clientWidth + 'px';
+				for (let i = 0; i < node.children.length; i++) {
+					const el: any = node.children[i];
+					el.style.maxWidth = el.clientWidth + 'px';
+				}
 			}
-		  }
-		  node.dispatchEvent(new CustomEvent('out'));
-		  node.classList.remove('active', 'hover');
-	  };
-  
-	  node.addEventListener('mouseover', nodeMouseOver);
-	  node.addEventListener('mouseleave', nodeMouseLeave);
-  
-	  return {
-		destroy() {
-		  node.removeEventListener('mouseover', nodeMouseOver);
-		  node.removeEventListener('mouseleave', nodeMouseLeave);
-		}
-	  };
+			node.dispatchEvent(new CustomEvent('in'));
+			node.classList.add('active', 'hover');
+		};
+
+		const nodeMouseLeave = () => {
+			if (options.disabled) return;
+			if (options.setMaxWidth) {
+				node.style.maxWidth = '';
+				for (let i = 0; i < node.children.length; i++) {
+					const el: any = node.children[i];
+					el.style.maxWidth = '';
+				}
+			}
+			node.dispatchEvent(new CustomEvent('out'));
+			node.classList.remove('active', 'hover');
+		};
+
+		node.addEventListener('mouseover', nodeMouseOver);
+		node.addEventListener('mouseleave', nodeMouseLeave);
+
+		return {
+			destroy() {
+				node.removeEventListener('mouseover', nodeMouseOver);
+				node.removeEventListener('mouseleave', nodeMouseLeave);
+			}
+		};
 	} else {
-	  // Mobile/tablet behavior
-	  const nodeClick = (event: any) => {
-		node.dispatchEvent(new CustomEvent('in'));
-	  };
-	  node.addEventListener('click', nodeClick);
-  
-	  return {
-		destroy() {
-		  node.removeEventListener('click', nodeClick);
-		}
-	  };
+		// Mobile/tablet behavior
+		const nodeClick = (event: any) => {
+			node.dispatchEvent(new CustomEvent('in'));
+		};
+		node.addEventListener('click', nodeClick);
+
+		return {
+			destroy() {
+				node.removeEventListener('click', nodeClick);
+			}
+		};
 	}
-  };
+};
 
 interface hcOptions {
 	disabled?: boolean;
@@ -358,7 +367,7 @@ export const hover = (node: any, config: hoverOptions = { enabled: true, ignoreE
 					}
 					for (let i = 0; i < config.ignoreElements.length; i++) {
 						const el = config.ignoreElements[i];
-						if (t.closest("." + el) || t.classList.contains(el) || t.closest("#" + el)) {
+						if (t.closest('.' + el) || t.classList.contains(el) || t.closest('#' + el)) {
 							return;
 						}
 					}
@@ -525,7 +534,7 @@ export const generatePDFfromBlob = (blob: string, name?: string) => {
 	return fileURL;
 };
 
-export const generateCSVFile = (csvString: string, filename: string = "export") => {
+export const generateCSVFile = (csvString: string, filename: string = 'export') => {
 	// Create a blob from the CSV string
 	const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
 	// Generate a URL for the blob
@@ -560,18 +569,18 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 	}
 };
 
-export function generateAndDownloadTXT(filename:string, text:string, bbk?) {
+export function generateAndDownloadTXT(filename: string, text: string, bbk?) {
 	const blob = new Blob([text], { type: 'text/plain' });
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement('a');
 	a.style.display = 'none';
 	a.href = url;
-	a.download = `${filename}${bbk?'.bbk':'.txt'}`;
+	a.download = `${filename}${bbk ? '.bbk' : '.txt'}`;
 	document.body.appendChild(a);
 	a.click();
 	document.body.removeChild(a);
 	URL.revokeObjectURL(url);
-  }
+}
 
 function base64toBlob(base64Data: string, contentType: string) {
 	contentType = contentType || '';
@@ -598,10 +607,6 @@ function base64toBlob(base64Data: string, contentType: string) {
 	}
 	return blobi;
 }
-
-
-
-
 
 // $$ method checks if syntax is safe (not undefined and undefined of xx)
 // with this you can skip optional parameters checks in if statements, example:

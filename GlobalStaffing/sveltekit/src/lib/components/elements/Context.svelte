@@ -273,7 +273,7 @@
 		on:click|self|stopPropagation|preventDefault={handleClick}
 		role="button"
 		tabindex="0"
-		style="{sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''}"
+		style={sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''}
 		{...$$restProps}
 	>
 		{#if $$slots.customButton}
@@ -537,7 +537,7 @@
 	}
 
 	/* desktop only */
-	@media only screen and (min-width: 991px) {
+	@media only screen and (min-width: 992px) {
 		:global(.bbContext.btn-primary:hover) {
 			background: var(--bg-primary-hover) !important;
 			color: var(--bg-primary-hover-text) !important;
@@ -566,6 +566,6 @@
 	}
 
 	/* mobile only */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 	}
 </style>

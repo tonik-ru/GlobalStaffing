@@ -435,7 +435,7 @@
 			items = items.sort((a, b) => {
 				const aVal = a[sortingID as keyof typeof a];
 				const bVal = b[sortingID as keyof typeof b];
-				return sortDecending ? (aVal < bVal ? 1 : -1) : (aVal > bVal ? 1 : -1);
+				return sortDecending ? (aVal < bVal ? 1 : -1) : aVal > bVal ? 1 : -1;
 			});
 		}
 		dispatch('sorted');
@@ -1159,7 +1159,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		:global(.isTable .g-h .g-c:first-child) {
 			padding-left: 10px;
 		}

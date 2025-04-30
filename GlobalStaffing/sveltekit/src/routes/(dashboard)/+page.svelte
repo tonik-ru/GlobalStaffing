@@ -55,7 +55,7 @@
 		max-width: 400px;
 		min-width: 450px;
 	}
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		:global(.dash_activity) {
 			width: 100%;
 			max-width: 100%;
@@ -63,7 +63,7 @@
 		}
 	}
 	/* MOBILE ONLY */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		:global(.dash_accounts) {
 			background: var(--bg-body);
 		}

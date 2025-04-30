@@ -23,6 +23,7 @@
 	let scrollBar;
 	let manuallyToggledGroups = new Set<string>();
 	let documentListener: ((e: MouseEvent) => void) | null = null;
+	let hoverTimeout: NodeJS.Timeout | null = null;
 
 	// Clean up function for document listener
 	function cleanupDocumentListener() {
@@ -30,6 +31,35 @@
 			document.removeEventListener('mousemove', documentListener);
 			documentListener = null;
 		}
+		if (hoverTimeout) {
+			clearTimeout(hoverTimeout);
+			hoverTimeout = null;
+		}
+	}
+
+	$: if (hoverNav) {
+		if (!documentListener && navigation) {
+			documentListener = (e: MouseEvent) => {
+				const rect = navigation.getBoundingClientRect();
+				const buffer = 20;
+				if (e.clientX < rect.left - buffer || e.clientX > rect.right + buffer || e.clientY < rect.top - buffer || e.clientY > rect.bottom + buffer) {
+					if (!hoverTimeout) {
+						hoverTimeout = setTimeout(() => {
+							hoverNav = false;
+							cleanupDocumentListener();
+						}, 100);
+					}
+				} else {
+					if (hoverTimeout) {
+						clearTimeout(hoverTimeout);
+						hoverTimeout = null;
+					}
+				}
+			};
+			document.addEventListener('mousemove', documentListener);
+		}
+	} else {
+		cleanupDocumentListener();
 	}
 
 	onMount(() => {
@@ -45,23 +75,6 @@
 			cleanupDocumentListener();
 		};
 	});
-
-	// Watch for changes in hoverNav, and add/remove document listener
-	$: if (hoverNav) {
-		if (!documentListener && navigation) {
-			documentListener = (e: MouseEvent) => {
-				const rect = navigation.getBoundingClientRect();
-				const buffer = 20; // larger buffer for detection
-				if (e.clientX < rect.left - buffer || e.clientX > rect.right + buffer || e.clientY < rect.top - buffer || e.clientY > rect.bottom + buffer) {
-					hoverNav = false;
-					cleanupDocumentListener();
-				}
-			};
-			document.addEventListener('mousemove', documentListener);
-		}
-	} else {
-		cleanupDocumentListener();
-	}
 
 	$: isActive = (path: string) => {
 		let active = false;
@@ -174,13 +187,6 @@
 		};
 	};
 
-	const resetScrollBar = () => {
-		if (scrollBar) {
-			scrollBar.scrollTop = 0;
-			scrollBar.update();
-		}
-	};
-
 	$: if (navigation) {
 		if (floatingMode) {
 			createScrollBar(navigation);
@@ -197,7 +203,12 @@
 		class:ai-c={!navigationFull}
 		class:floatingMode
 		class:hoverNav
-		on:mouseleave={() => (hoverNav = false)}
+		on:mouseenter={() => {
+			if (hoverTimeout) {
+				clearTimeout(hoverTimeout);
+				hoverTimeout = null;
+			}
+		}}
 	>
 		<div bind:this={navigationInner} class="navInner w100 d-flex flex-column gap-1">
 			<div class="menuGroup d-flex flex-column mb-2">
@@ -207,7 +218,7 @@
 							<span on:click={() => handleWizardOpen(1)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 								<SvgIcon icon={menu.icon} size={16} />
 								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
 										{menu.title}
 									</span>
 								{/if}
@@ -216,7 +227,7 @@
 							<span on:click={() => handleWizardOpen(0)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 								<SvgIcon icon={menu.icon} size={16} />
 								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
 										{menu.title}
 									</span>
 								{/if}
@@ -225,7 +236,7 @@
 							<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 								<SvgIcon icon={menu.icon} size={16} />
 								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 5 + index * 15 }} class="lh-1">
+									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
 										{menu.title}
 									</span>
 								{/if}
@@ -258,7 +269,7 @@
 							{#each $navigationInterface.generalMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
-										in:fly|global={{ y: 10, delay: 5 + index * 15 }}
+										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
 										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
 										class:active={isActive(menu.route ?? '')}
@@ -298,7 +309,7 @@
 							{#each $navigationInterface.backofficeMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
-										in:fly|global={{ y: 10, delay: 5 + index * 15 }}
+										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
 										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
 										class:active={isActive(menu.route ?? '')}
@@ -340,7 +351,7 @@
 							{#each $navigationInterface.settingsMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
-										in:fly|global={{ y: 10, delay: 5 + index * 15 }}
+										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
 										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
 										class:active={isActive(menu.route ?? '')}

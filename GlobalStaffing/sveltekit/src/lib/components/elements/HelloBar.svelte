@@ -79,7 +79,7 @@
 		text-align: left;
 	} */
 
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.bb_hb {
 			height: 70px;
 		}

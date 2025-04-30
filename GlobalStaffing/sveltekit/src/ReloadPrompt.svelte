@@ -245,7 +245,7 @@
 		background-color: #404040;
 	}
 
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.pwa-toast {
 			width: 92%;
 			left: 4%;

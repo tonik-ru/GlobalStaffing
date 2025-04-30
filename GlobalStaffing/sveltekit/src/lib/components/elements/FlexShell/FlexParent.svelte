@@ -79,7 +79,7 @@
 		height: 100%;
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		:global(.bbFlexShell.mode-app, .bbFlexShell.mode-app-page) {
 			overflow: hidden;
 			width: 100%;

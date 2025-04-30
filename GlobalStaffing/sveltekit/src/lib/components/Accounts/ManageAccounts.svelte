@@ -76,7 +76,6 @@
 		bank: 'Bank Connectors',
 		card: 'Debit Cards'
 	};
-
 </script>
 
 {#if $AccountsDashboard.objects.details}
@@ -117,20 +116,23 @@
 				{/if}
 				<div class="account_wrp col-12 col-md-12 col-xxl-12">
 					<div class="db w100 ss p-0 bg-white b-r b-1">
-						<div class="d-flex ai-c jc-c gap-2 py-2 px-3" on:click={(e) => {
-							if (protectGenericClickableElements(e)) {
-								handleClick(e, wallet);
-								!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
-							}
-						}}
-						on:keypress={(e) => {
-							if (protectGenericClickableElements(e)) {
-								handleClick(e, wallet);
-								!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
-							}
-						}}
-						role="button"
-						tabindex="0">
+						<div
+							class="d-flex ai-c jc-c gap-2 py-2 px-3"
+							on:click={(e) => {
+								if (protectGenericClickableElements(e)) {
+									handleClick(e, wallet);
+									!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
+								}
+							}}
+							on:keypress={(e) => {
+								if (protectGenericClickableElements(e)) {
+									handleClick(e, wallet);
+									!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
+								}
+							}}
+							role="button"
+							tabindex="0"
+						>
 							<div
 								class="align-self-center justify-self-center"
 								data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
@@ -198,7 +200,7 @@
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, sub)} role="button" tabindex="0">
 													<div class="d-flex jc-start ai-c gap-3">
-														<div class="d-flex flex-row ai-c gap-2 ">
+														<div class="d-flex flex-row ai-c gap-2">
 															<span>
 																<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 															</span>
@@ -328,7 +330,7 @@
 		}
 	}
 
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		.mw_wrp {
 			width: 100%;
 		}

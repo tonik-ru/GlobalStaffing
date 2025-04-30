@@ -45,8 +45,6 @@
 		$navigationInterface.settingsMenus.active = storage.getCookie('settingsMenus') === 'true';
 
 		setTimeout(async () => {
-			
-
 			if (!$route.params[reservedURLParameters.payment_wizard_key]) {
 				$tempStore.openWizard = false;
 			} else if (
@@ -140,13 +138,9 @@
 			await headerInit();
 		}
 		isMounted = true;
-
-		
 	});
 
-
 	onDestroy(() => {});
-
 </script>
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
@@ -225,13 +219,13 @@
 	/* ==========================================================================
 	MOBILE ONLY
 	========================================================================== */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 	}
 
 	/* ==========================================================================
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 		/* #bbHeader.dashboard {
 			background: var(--bg-panels);
 		} */

@@ -127,7 +127,7 @@
 	/* ==========================================================================
    MOBILE TABLET
    ========================================================================== */
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.bbBW {
 			scroll-snap-type: mandatory;
 			/* scroll-snap-points-y: repeat(50px); */

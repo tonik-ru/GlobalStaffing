@@ -5,7 +5,7 @@
 	import { FormatString, number } from '$lib/services/utilities/format';
 	import { eWizardType, PaymentsInterface, type Payments } from './services';
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
-	
+
 	import { convertSlippageToAmount } from './Components/RouteSettings.svelte';
 	import RouteSettings from './Components/RouteSettings.svelte';
 
@@ -13,51 +13,45 @@
 		($PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._destinationProfile?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._destinationProfile?.type == eDestinationTypes.SpritzBank);
 
-
-	
-	$: dexImpact =
-		$PaymentsInterface.estimate ? (($PaymentsInterface.estimate.lossAmountFiat + $PaymentsInterface.estimate.fromFeesFiat) * 100) /
-			$PaymentsInterface.estimate.fromAmountFiatTotal : 0;
+	$: dexImpact = $PaymentsInterface.estimate ? (($PaymentsInterface.estimate.lossAmountFiat + $PaymentsInterface.estimate.fromFeesFiat) * 100) / $PaymentsInterface.estimate.fromAmountFiatTotal : 0;
 
 	onMount(async () => {
 		convertSlippageToAmount($PaymentsInterface.transaction.allowedSlippage, $PaymentsInterface.estimate?.toAmountFiat);
 	});
 
 	onDestroy(async () => {});
-
 </script>
 
 {#if $PaymentsInterface.estimate}
-	<div class="wiz_transfer_estimate_ft  p0 ">
+	<div class="wiz_transfer_estimate_ft p0">
 		<div class="d-flex flex-column gap-2 p-4 mfs90">
 			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
-				<div class="d-flex flex-row gap-2 ai-c">
-					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.estimate.CoinFrom?.coinCode} />
-					<span class="d-flex flex-column lh-1">
-						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.transaction._fromAccount?.displayName}</span>
-						<span class="fs80">Network: {$PaymentsInterface.estimate.CoinFrom?.network}</span>
-						{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}
-							<DeFiBadge style="align-self:start" className="mt-1" />
-						{/if}
-					</span>
+			<div class="d-flex flex-row gap-2 ai-c">
+				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.estimate.CoinFrom?.coinCode} />
+				<span class="d-flex flex-column lh-1">
+					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.transaction._fromAccount?.displayName}</span>
+					<span class="fs80">Network: {$PaymentsInterface.estimate.CoinFrom?.network}</span>
+					{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}
+						<DeFiBadge style="align-self:start" className="mt-1" />
+					{/if}
+				</span>
 
-					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
-						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.estimate.fromAmountFiatTotal)}</h6>
-						<span class="fs100 t-6 lh-1">
-							{FormatString.Currency($PaymentsInterface.estimate.fromAmount, {
-								currency: $PaymentsInterface.estimate.CoinFrom?.coinCode,
-								forceCrypto: true
-							})}
-						</span>
-						<span class="fs85 t-i lh-1 mt-1">
-							Fee: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}
-						</span>
-					</div>
+				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
+					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.estimate.fromAmountFiatTotal)}</h6>
+					<span class="fs100 t-6 lh-1">
+						{FormatString.Currency($PaymentsInterface.estimate.fromAmount, {
+							currency: $PaymentsInterface.estimate.CoinFrom?.coinCode,
+							forceCrypto: true
+						})}
+					</span>
+					<span class="fs85 t-i lh-1 mt-1">
+						Fee: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}
+					</span>
 				</div>
 			</div>
-		
-			
+		</div>
+
 		<div class="p-r">
 			<hr class="p0 m0" />
 		</div>
@@ -190,18 +184,16 @@
 			</div>
 		</div>
 	</div>
-	
-	<div class="d-flex flex-column gap-2 ">
+
+	<div class="d-flex flex-column gap-2">
 		{#if $PaymentsInterface.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.estimate.CoinFrom?.coinCode === 'XRP'}
-			<div class="wiz_transfer_estimate_ft_nb ">
+			<div class="wiz_transfer_estimate_ft_nb">
 				<Note title="Incompatible Route" text="Currently, we don't support transfers between XRP wallets. Please choose a different coin for the source of your transfer." kind="danger" />
 			</div>
 		{/if}
-	
+
 		<RouteSettings fullMode />
 	</div>
-
-
 {/if}
 
 {#if $PaymentsInterface.modals.transactionDirectiveConfirmation?.modalOpen}
@@ -270,7 +262,6 @@
 	</Modal>
 {/if}
 
-
 <style>
 	.acc_i_c {
 		background-color: #0d64d6;
@@ -309,7 +300,7 @@
 		}
 	}
 
-	@media (max-width: 991px) {
+	@media (max-width: 992px) {
 		.wiz_t_estimate_tbl_wrp {
 			width: 100%;
 			max-width: 95%;

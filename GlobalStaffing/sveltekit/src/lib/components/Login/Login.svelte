@@ -380,7 +380,7 @@
 	}
 
 	/* mobile only and tablet */
-	@media only screen and (max-width: 991px) {
+	@media only screen and (max-width: 992px) {
 		.altBg_w {
 			z-index: -1 !important;
 		}

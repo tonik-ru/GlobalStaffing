@@ -1396,7 +1396,7 @@
 	/* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+	@media (max-width: 992px) {
 		:global(input.form-control.xxl) {
 			font-size: 25px;
 		}
