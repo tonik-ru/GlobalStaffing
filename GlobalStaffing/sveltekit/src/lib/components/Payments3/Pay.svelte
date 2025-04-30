@@ -36,8 +36,6 @@
 			.sort((a, b) => (recipientsSortType == 1 ? (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1) : a.name < b.name ? -1 : 1)) ?? [];
 
 	onMount(async () => {
-		// handleSourceAccounts();
-		// initWizardType({ fresh: true });
 		isMounted = true;
 	});
 

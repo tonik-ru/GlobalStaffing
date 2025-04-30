@@ -1,21 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
-	import { PaymentsInterface, initWizardType } from './services';
+	import { PaymentsInterface } from './services';
 
 	let isMounted = false;
 
 	onMount(() => {
-		// if (startingSourceID && $PaymentsInterface.transactionInput.fromAccountID <= 0) {
-		// 	$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
-		// 	startingSourceID = 0;
-		// }
-		// if (startingDestinationID && $PaymentsInterface.transactionInput.toAccountID <= 0) {
-		// 	$PaymentsInterface.transactionInput.toAccountID = startingDestinationID;
-		// 	startingDestinationID = 0;
-		// }
-		// dispatch('load');
-		// initWizardType({ fresh: true });
 		isMounted = true;
 	});
 </script>

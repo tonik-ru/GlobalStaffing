@@ -16,21 +16,27 @@
 	let isLoading = false;
 	onMount(async () => {
 		isLoading = true;
-		await $PaymentsInterface.invoices.loadInvoices({ purgeCache: true });
+		const urlInvoicePass = String($PaymentsInterface.transaction.invoicePublicURL);
+		$PaymentsInterface = await $PaymentsInterface.invoices.loadInvoices({ state: $PaymentsInterface, purgeCache: true });
+
+		if (urlInvoicePass) {
+			const invoice = $PaymentsInterface.invoices.incomingInvoices.find((i) => decodeURIComponent(i.publicURL) === decodeURIComponent(urlInvoicePass));
+			console.log(
+				invoice,
+				'invoice',
+				urlInvoicePass,
+				$PaymentsInterface.invoices.incomingInvoices.map((i) => i.publicURL)
+			);
+			if (invoice) {
+				await handleSelectInvoice(invoice);
+			}
+		}
 		isLoading = false;
 		isMounted = true;
 	});
 
-	// $: selectedInvoice = $PaymentsInterface.invoices?.incomingInvoices?.find((invoice) => invoice.publicURL === $PaymentsInterface.transaction.invoicePublicURL) ?? undefined;
-
-	// const handleCancelInvoice = async (item: iInvoiceV2) => {
-	// 	if (selectedInvoice && selectedInvoice.publicURL !== item.publicURL) {
-	// 		await $PaymentsInterface.invoices.invoiceReset(selectedInvoice, true);
-	// 	}
-	// };
-
 	const handleSelectInvoice = async (item: iInvoiceV2) => {
-		await $PaymentsInterface.clearEstimate();
+		await $PaymentsInterface?.clearEstimate();
 		$PaymentsInterface.transaction.invoicePublicURL = item.publicURL;
 		$PaymentsInterface.invoices.selectedInvoice = item;
 	};
@@ -47,7 +53,7 @@
 		accounts={$PaymentsInterface.accounts.fromList}
 		label="Source Wallet"
 		bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
-		on:select={() => $PaymentsInterface.accountsInit(1)}
+		on:select={() => $PaymentsInterface?.accountsInit(1)}
 	/>
 
 	<div class="d-flex flex-column gap-2">
@@ -55,7 +61,6 @@
 			<Label text="Invoices Awaiting Payment" />
 			<Button text="Manage Invoices" kind="default wire" size="xs" icon="external-link" iconSize={12} iconClass="me-1" onClick={() => goto('invoices')} />
 		</div>
-
 		<div class="d-flex flex-column gap-1">
 			{#each $PaymentsInterface.invoices.incomingInvoices as item}
 				{#if item}

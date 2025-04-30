@@ -101,10 +101,9 @@
 									<div class="d-flex gap-1 jc-e">
 										<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} ai-c">
 											<Button
-												size="sm"
-												text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Pay' : 'View'}
+												size="xs"
+												text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Open Invoice' : 'Open Invoice'}
 												kind="primary"
-												data-tip="Pay Invoice"
 												onClick={() => viewInvoice(invoice['publicURL'])}
 											/>
 											<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />

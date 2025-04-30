@@ -3547,6 +3547,12 @@ table.pr0 th:last-of-type {
 	color: #214ee2 !important;
 }
 
+.h-primary-light.active {
+	background: var(--primary-light-hover);
+	border: 1px solid var(--primary-light-border);
+	color: var(--link-color);
+}
+
 svg.text-danger {
 	fill: var(--color-danger) !important;
 }

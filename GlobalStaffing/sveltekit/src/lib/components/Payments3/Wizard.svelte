@@ -11,6 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { route } from '$services/utilities/stores';
+	import { getParam } from '$lib/services/utilities/urls';
 	// import { viewportSize, scrollY } from '$services/misc/window-stores/viewport';
 	import { scrollY } from '$lib/layouts/AppShell.svelte';
 
@@ -48,8 +49,12 @@
 	let destroyStore = true;
 
 	let mobileStep = 0;
+	$: numSlides = $PaymentsInterface.ui.wizardType === eWizardType.Invoices ? 1 : 3;
 	$: mainActionDisabled = true; // true
-	$: if (($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 && $PaymentsInterface.ui.settings.allowCreateTransaction === true) || !$device.desktop) {
+	$: if (
+		($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 && $PaymentsInterface.ui.settings.allowCreateTransaction === true) ||
+		(!$device.desktop && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices)
+	) {
 		mainActionDisabled = false;
 	} else if ($PaymentsInterface.ui.wizardType === eWizardType.Invoices && $PaymentsInterface.transaction.invoicePublicURL && $PaymentsInterface.transaction.fromAccountID) {
 		mainActionDisabled = false;
@@ -68,6 +73,10 @@
 			: $PaymentsInterface.ui.wizardType === eWizardType.Transfer
 				? 'Transfer'
 				: 'Pay';
+
+	$: if ($PaymentsInterface.ui.wizardType === eWizardType.Invoices) {
+		mainActionText = 'Pay';
+	}
 
 	$: if (mobileStep === 1) {
 		$route.data.title = 'Amount';
@@ -90,6 +99,13 @@
 
 	onMount(async () => {
 		await initWizardType({ fresh: true });
+
+		const invoiceID = getParam('invoice');
+		if (invoiceID) {
+			$PaymentsInterface.transaction.invoicePublicURL = invoiceID;
+			$PaymentsInterface.ui.wizardType = eWizardType.Invoices;
+		}
+
 		isMounted = true;
 		setTimeout(() => {
 			if (wrapEl && $device.desktop) {
@@ -128,9 +144,9 @@
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
 	const handleSubmit = () => {
-		if (!$device.desktop && mobileStep <= 0) {
+		if (!$device.desktop && mobileStep <= 0 && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices) {
 			mobileStep = 1;
-		} else if (!$device.desktop && mobileStep === 1) {
+		} else if (!$device.desktop && mobileStep === 1 && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices) {
 			mobileStep = 2;
 		} else {
 			$PaymentsInterface.createTransaction(false);
@@ -192,8 +208,8 @@
 				</div>
 			{:else}
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
-				<SlideWrapper bind:activeSlide={mobileStep} numSlides={3}>
-					<Slide index={0} slideWidthPercent={33.3333}>
+				<SlideWrapper bind:activeSlide={mobileStep} {numSlides}>
+					<Slide index={0} slideWidthPercent={100 / numSlides}>
 						<div class="d-flex flex-column gap-4 ai-s p-3">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
@@ -232,7 +248,7 @@
 						</div>
 					</Slide>
 
-					<Slide index={1} slideWidthPercent={33.3333}>
+					<Slide index={1} slideWidthPercent={100 / numSlides}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
 							{#if $PaymentsInterface.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
@@ -247,7 +263,7 @@
 						</div>
 					</Slide>
 
-					<Slide index={2} slideWidthPercent={33.3333}>
+					<Slide index={2} slideWidthPercent={100 / numSlides}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
 							{#if $PaymentsInterface.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
@@ -295,8 +311,10 @@
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
 					<span class="dot" class:active={mobileStep === 0}></span>
-					<span class="dot" class:active={mobileStep === 1}></span>
-					<span class="dot" class:active={mobileStep === 2}></span>
+					{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices}
+						<span class="dot" class:active={mobileStep === 1}></span>
+						<span class="dot" class:active={mobileStep === 2}></span>
+					{/if}
 				</div>
 				<Button
 					disabled={mainActionDisabled}

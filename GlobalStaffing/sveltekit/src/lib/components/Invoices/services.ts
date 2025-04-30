@@ -241,7 +241,6 @@ export class Invoices {
 
 	loadInvoice = async (invoice?: any, confirmed = false) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		debugger;
 		if (invoice) {
 			_InvoicesInterface.states.invoiceID = invoice.id;
 			if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {

@@ -206,7 +206,7 @@ class InvoicesClass {
 		if (invoices) {
 			state.invoices.invoices = invoices;
 			// state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 4)) ?? [];
-			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 6)).sort((a, b) => b.id - a.id) ?? [];
+			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && i.invoiceStatus === 2).sort((a, b) => b.id - a.id) ?? [];
 		}
 		if (!config.state) {
 			await storeUpdate(PaymentsInterface, state, { replace: true });
@@ -228,6 +228,7 @@ class InvoicesClass {
 		}
 		const r = await _Payments.estimateAmount({ state: state });
 		state = r.state;
+		const estimate = state.estimate;
 		if (!config.state) {
 			await storeUpdate(PaymentsInterface, state, { replace: true });
 		}
@@ -235,7 +236,7 @@ class InvoicesClass {
 		_microUI.invoicePreparingLoading = false;
 		await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
 
-		return state;
+		return { state, estimate };
 	};
 
 	INVOICE_profileHandle = async (config: { state?: Payments; invoice: iInvoiceV2 }) => {
@@ -342,9 +343,9 @@ class InvoicesClass {
 		return state;
 	};
 
-	invoiceReset = async (invoice: iInvoiceV2, deleteAll: boolean) => {
+	invoiceReset = async (invoice: iInvoiceV2) => {
 		const _Invoices = new Invoices();
-		const r = await _Invoices.payInvoicePaymentByInvoice(invoice, deleteAll);
+		const r = await _Invoices.payInvoicePaymentByInvoice(invoice, true);
 		return r;
 	};
 
@@ -987,9 +988,15 @@ export class Payments {
 		const $NewProfile = get(NewProfile);
 		debugger;
 		if (!authed && $payments.ui.wizardType === eWizardType.Invoices && $payments.transaction.invoicePublicURL && $payments.invoices.selectedInvoice) {
-			$payments = await $payments.invoices.loadInvoice({ state: $payments });
-			$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
-			$payments.transaction.receipt = $payments.invoices.selectedInvoice?.items ?? [];
+			const r = await $payments.invoices.loadInvoice({ state: $payments });
+			if (r?.estimate && r.estimate.estimateID) {
+				$payments = r.state;
+				$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
+				$payments.transaction.receipt = $payments.invoices.selectedInvoice?.items ?? [];
+			} else {
+				await $payments.invoices.invoiceReset($payments.invoices.selectedInvoice);
+				return recurringModals.error({ title: 'Invoice Payment Failed', text: 'Please verify that the invoice is still valid and the source wallet has enough funds.' });
+			}
 		}
 
 		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
@@ -1170,27 +1177,17 @@ export class Payments {
 				} else {
 					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}
-				// if (Array.isArray(res) && res.length) {
-				// 	// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
-				// 	// multiUpdateStore.store = PaymentsInterface;
-				// 	// multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
-				// 	// await multiUpdateStore.update();
-				// 	await storeUpdate(PaymentsInterface, $payments, {replace:true});
-				// }
 			}
 		} catch (error) {
+			if ($payments.ui.wizardType === eWizardType.Invoices && $payments.invoices.selectedInvoice) {
+				await $payments.invoices.invoiceReset($payments.invoices.selectedInvoice);
+			}
 			await storeUpdate(PaymentsInterface, $payments, { replace: true });
 			await bbaLoaderComponent({ open: false, identifier: 'createTransaction' });
 			throw new Error(`Error creating transaction: ${error}`);
 		}
 
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
-
-		// const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
-		// // await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
-		// // await this.wizardLoading(false);
-
-		// await storeUpdate(PaymentsInterface, _PaymentsInterface_afterUpdate, { replace: true });
 
 		return success;
 	};
@@ -1787,8 +1784,8 @@ export const initWizardType = async (config: { fresh?: boolean } = {}) => {
 	let freshPayments = fresh ? new Payments() : $payments;
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	freshPayments.ui.wizardTypeLoading = true;
-	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
 
+	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
 	freshPayments.ui.wizardType = $payments.ui.wizardType;
 	if ($payments.ui.wizardType === eWizardType.Invoices) {
 		freshPayments.transaction.fromAccountID = 0;
