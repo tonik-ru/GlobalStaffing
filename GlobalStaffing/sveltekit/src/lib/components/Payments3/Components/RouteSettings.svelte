@@ -207,8 +207,7 @@
 									convertSlippageToAmount;
 								}}
 							/>
-						{/if}
-						{#if $PaymentsInterface.uiData.exchange.directRoute}
+						{:else if $PaymentsInterface.uiData.exchange.directRoute}
 							<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90"><SvgIcon icon="check-circle-green" size={14} /> Instant Transfer</span>
 						{/if}
 					</div>

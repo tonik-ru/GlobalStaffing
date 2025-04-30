@@ -7,17 +7,33 @@
 	import Format, { FormatString } from '$services/utilities/format';
 	import { Dates } from '$services/utilities/dates';
 	import Link from '$components/elements/Link.svelte';
+	import InvoiceStatus from '$components/Invoices/InvoiceStatus.svelte';
+	import Label from '$elements/Label.svelte';
+	import Button from '$elements/Button.svelte';
+	import { goto } from '$app/navigation';
 
 	let isMounted = false;
 	let isLoading = false;
 	onMount(async () => {
 		isLoading = true;
-		await $PaymentsInterface.invoices.loadInvoices();
+		await $PaymentsInterface.invoices.loadInvoices({ purgeCache: true });
 		isLoading = false;
 		isMounted = true;
 	});
 
-	$: selectedInvoice = $PaymentsInterface.invoices?.incomingInvoices?.find((invoice) => invoice.publicURL === $PaymentsInterface.transaction.invoicePublicURL) ?? undefined;
+	// $: selectedInvoice = $PaymentsInterface.invoices?.incomingInvoices?.find((invoice) => invoice.publicURL === $PaymentsInterface.transaction.invoicePublicURL) ?? undefined;
+
+	// const handleCancelInvoice = async (item: iInvoiceV2) => {
+	// 	if (selectedInvoice && selectedInvoice.publicURL !== item.publicURL) {
+	// 		await $PaymentsInterface.invoices.invoiceReset(selectedInvoice, true);
+	// 	}
+	// };
+
+	const handleSelectInvoice = async (item: iInvoiceV2) => {
+		await $PaymentsInterface.clearEstimate();
+		$PaymentsInterface.transaction.invoicePublicURL = item.publicURL;
+		$PaymentsInterface.invoices.selectedInvoice = item;
+	};
 </script>
 
 {#if isMounted}
@@ -35,7 +51,60 @@
 	/>
 
 	<div class="d-flex flex-column gap-2">
-		<Dropdown
+		<div class="d-flex flex-row gap-2 ai-c jc-between">
+			<Label text="Invoices Awaiting Payment" />
+			<Button text="Manage Invoices" kind="default wire" size="xs" icon="external-link" iconSize={12} iconClass="me-1" onClick={() => goto('invoices')} />
+		</div>
+
+		<div class="d-flex flex-column gap-1">
+			{#each $PaymentsInterface.invoices.incomingInvoices as item}
+				{#if item}
+					<div
+						class="d-flex flex-row gap-2 ai-c jc-between w100 overflow-hidden b-1 px-3 py-2 b-r h-primary-light c-p"
+						class:active={$PaymentsInterface.transaction.invoicePublicURL === item.publicURL}
+						on:click={() => handleSelectInvoice(item)}
+						on:keydown={(e) => {
+							if (e.key === 'Enter') {
+								handleSelectInvoice(item);
+							}
+						}}
+						role="button"
+						tabindex="0"
+					>
+						<div class="d-flex flex-row gap-2 ai-c jc-s overflow-hidden text-truncate w100">
+							<div class="d-flex flex-column fs90" style="width: 80px;">
+								<span class="fs85">
+									{FormatString.Date(item.invoiceDate)}
+								</span>
+								<span class="fs80 text-neutral">
+									{Dates.DueDays(item.invoiceDate, item.dueDate)}
+								</span>
+							</div>
+							<div class="d-flex flex-column fs95 lh-sm">
+								<span class="t-5">
+									{item.toCustomer.company}
+								</span>
+								<span class="fs80 text-neutral t-4">
+									ID: {item.id}
+									{#if item.memo}
+										| Note: {item.memo}
+									{/if}
+								</span>
+							</div>
+
+							<div class="d-flex flex-column ms-auto jc-c ai-e text-default">
+								<span class="fs90 t-6">
+									{FormatString.Currency(item.totalValue, { forceCrypto: true, currency: item.toCustonmerCoinCode })}
+								</span>
+								<InvoiceStatus className="fs90 db" status={item.invoiceStatus} size={12} />
+							</div>
+						</div>
+					</div>
+				{/if}
+			{/each}
+		</div>
+
+		<!-- <Dropdown
 			label="Invoices Awaiting Payment"
 			size="xl"
 			search
@@ -58,6 +127,7 @@
 								<span class="fs80 text-neutral">
 									{Dates.DueDays(item.invoiceDate, item.dueDate)}
 								</span>
+								<InvoiceStatus className="fs90 db" status={item.invoiceStatus} />
 							</div>
 							<div class="d-flex flex-column fs90">
 								<span>
@@ -77,8 +147,8 @@
 					</div>
 				{/if}
 			</svelte:fragment>
-		</Dropdown>
-		{#if selectedInvoice}
+		</Dropdown> -->
+		<!-- {#if selectedInvoice}
 			<div class="d-flex flex-row gap-1 b-r bg-lightgrey p-3">
 				<div class="d-flex flex-column gap-1 ai-s jc-s w100 overflow-hidden">
 					<span class="fs80 text-neutral">Invoice ID: {selectedInvoice.id}</span>
@@ -103,7 +173,7 @@
 					</span>
 				</div>
 			</div>
-		{/if}
+		{/if} -->
 	</div>
 {:else if isLoading}
 	<div class="d-flex flex-column gap-2">

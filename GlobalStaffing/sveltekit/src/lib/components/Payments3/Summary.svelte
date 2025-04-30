@@ -30,7 +30,7 @@
 
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
-<div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 {className}" bind:clientHeight={height} {...$$restProps}>
+<div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
 	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss p-r">
 		{#if hasEstimate}
 			<div class="d-flex flex-column gap-2 p-4 pb-2">
@@ -368,7 +368,7 @@
 						</span>
 
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-							{#if $PaymentsInterface.recipient?.id}
+							{#if $PaymentsInterface.transaction.invoicePublicURL}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 							{:else}
 								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
@@ -394,9 +394,9 @@
 		<RouteSettings />
 	</div>
 
-	<div id="paymentsSummaryError" class="d-flex flex-column gap-1 w100 p-0">
+	<div id="paymentsSummaryError" class="d-flex flex-column gap-1 w100 p-0 mt-auto">
 		<div class="d-flex flex-column gap-2 w100 p-0">
-			{#if $PaymentsInterface.estimate?.fromAmount && $PaymentsInterface.transaction._fromAccount?.coins?.[0] && $PaymentsInterface.estimate.fromAmount > $PaymentsInterface.transaction._fromAccount.coins[0].balanceCoin}
+			{#if ($PaymentsInterface.estimate?.fromAmount && $PaymentsInterface.transaction._fromAccount?.coins?.[0] && $PaymentsInterface.estimate.fromAmount > $PaymentsInterface.transaction._fromAccount.coins[0].balanceCoin) || ($PaymentsInterface.ui.wizardType === eWizardType.Invoices && $PaymentsInterface.invoices.selectedInvoice && $PaymentsInterface.invoices.selectedInvoice.totalValue > $PaymentsInterface.transaction._fromAccount?.balanceFiat)}
 				<span class="fs90 lh-sm wb-all">Insufficient Funds</span>
 				<span class="fs70 lh-md">The selected source wallet does not have enough funds to complete the transaction.</span>
 			{/if}

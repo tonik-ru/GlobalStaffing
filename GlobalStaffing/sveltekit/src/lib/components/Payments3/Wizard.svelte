@@ -6,7 +6,7 @@
 	import { Transactions } from '../Dashboard/services';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { navigationInterface } from '$components/Header/services';
-	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType, eDestinationsWizard } from './services';
+	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType, eDestinationsWizard, PaymentsUIMicro } from './services';
 	import Storage from '$services/utilities/storage';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -48,11 +48,16 @@
 	let destroyStore = true;
 
 	let mobileStep = 0;
-	$: mainActionDisabled = true;
+	$: mainActionDisabled = true; // true
 	$: if (($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 && $PaymentsInterface.ui.settings.allowCreateTransaction === true) || !$device.desktop) {
 		mainActionDisabled = false;
+	} else if ($PaymentsInterface.ui.wizardType === eWizardType.Invoices && $PaymentsInterface.transaction.invoicePublicURL && $PaymentsInterface.transaction.fromAccountID) {
+		mainActionDisabled = false;
+		if ($PaymentsInterface.invoices.selectedInvoice && $PaymentsInterface.invoices.selectedInvoice.totalValue > $PaymentsInterface.transaction._fromAccount?.balanceFiat) {
+			mainActionDisabled = true;
+		}
 	} else {
-		mainActionDisabled = true;
+		mainActionDisabled = true; // true
 	}
 	$: mainActionText = $device.desktop
 		? $PaymentsInterface.ui.wizardType === eWizardType.Transfer
@@ -79,14 +84,9 @@
 		$route.data.mobileUI.headerBackButton = undefined;
 	}
 
-	$: summaryContentHeight = 0;
-	$: summaryContentFloatClass = '';
-	let summaryContentReference: HTMLElement | null = null;
-	$: if (!_UIMobile && $scrollY > 50) {
-		summaryContentFloatClass = 'sticky-container';
-	} else {
-		summaryContentFloatClass = '';
-	}
+	// else if ($scrollY && transactionMainAction && summaryContentReference && transactionMainAction.offsetTop > summaryContentReference.offsetTop + summaryContentReference.offsetHeight) {
+	// 	console.log('transactionMainAction.offsetTop', 'transactionMainAction.offsetTop', transactionMainAction?.offsetTop, summaryContentReference?.offsetTop + summaryContentReference?.offsetHeight);
+	// }
 
 	onMount(async () => {
 		await initWizardType({ fresh: true });
@@ -117,13 +117,13 @@
 		}
 	};
 
-	$: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined && $device.desktop) {
-		setTimeout(() => {
-			if (wrapEl) {
-				summaryWrapHeight = wrapEl.offsetHeight;
-			}
-		}, 100);
-	}
+	// $: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined && $device.desktop) {
+	// 	setTimeout(() => {
+	// 		if (wrapEl) {
+	// 			summaryWrapHeight = wrapEl.offsetHeight;
+	// 		}
+	// 	}, 100);
+	// }
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
@@ -139,8 +139,14 @@
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}">
-		<div id="payWrapContainer" bind:this={wrapEl} class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100" style="max-width:100%">
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}" class:disabled={$PaymentsUIMicro.invoicePreparingLoading}>
+		<div
+			id="payWrapContainer"
+			bind:this={wrapEl}
+			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100"
+			style="max-width:100%"
+			bind:clientHeight={summaryWrapHeight}
+		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-4 w100 ai-s">
@@ -266,14 +272,8 @@
 				class="d-flex flex-column gap-4 ai-s mW100 p-r align-self-stretch"
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
 			>
-				<Summary
-					device="desktop"
-					bind:reference={summaryContentReference}
-					className="summaryContent {summaryContentFloatClass}"
-					style="top:var(--app-header-height)"
-					bind:height={summaryContentHeight}
-				/>
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 sticky-container bg-blur-nobg br-100 mt-3" class:position-sticky={!mainActionDisabled}>
+				<Summary device="desktop" className="summaryContent p-r " />
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text={mainActionText}

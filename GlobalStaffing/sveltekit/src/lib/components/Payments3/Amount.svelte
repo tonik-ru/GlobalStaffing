@@ -38,9 +38,7 @@
 
 	$: availableBalance =
 		$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin ||
-		($PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat
-			? `${$PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat} ${$PaymentsInterface.transaction.coinCurrency.coinCode}`
-			: '');
+		($PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat ? `${$PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat}` : '');
 </script>
 
 <!-- <div class="d-flex flex-column gap-2 w100">
@@ -145,7 +143,7 @@
 				{#if $PaymentsUIMicro.changeDirectionLoading}
 					<ContentLoader width="80px" height="15px" />
 				{:else}
-					<span class="t-6 lh-sm" style="user-select:all;">{availableBalance}</span>
+					<span class="t-6 lh-sm" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsInterface.transaction.coinCurrency.coinCode })}</span>
 				{/if}
 			{/if}
 		</span>

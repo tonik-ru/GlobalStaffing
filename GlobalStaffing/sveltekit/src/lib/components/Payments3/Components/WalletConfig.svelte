@@ -100,19 +100,15 @@
 			<ContentLoader width="40%" height="14" />
 			<ContentLoader width="100%" height="40" />
 		{:else if $PaymentsInterface.uiData.availableNetworks.length}
-			<ToggleButton
+			<Dropdown
 				required
 				disabled={$PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				label="Preferred Network *"
 				items={$PaymentsInterface.uiData.availableNetworks}
 				itemsConstructor="text:title,value:network"
 				preselectItem
-				maxShowItems={1}
+				allowInitialRun
 				itemSelectedKey="isDefault"
-				moreItemsText="Show more networks"
-				lessItemsText="Show less networks"
-				moreItemsTop
-				ticket
 				on:select={() => {
 					clearWalletInfo();
 					getNetworksPattern(false);

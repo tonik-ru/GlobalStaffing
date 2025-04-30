@@ -432,6 +432,16 @@
 		color: var(--text-color) !important;
 	}
 
+	.h-primary-light:hover,
+	.h-primary-light.active {
+		background: var(--primary-light);
+		border: 1px solid var(--primary-light-border);
+		color: var(--link-color);
+	}
+	.h-primary-light.active {
+		background: var(--primary-light-hover);
+	}
+
 	.h-white:hover,
 	.h-white.active {
 		background: var(--bg-white) !important;

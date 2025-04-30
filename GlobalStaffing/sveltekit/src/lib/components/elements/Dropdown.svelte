@@ -1201,7 +1201,13 @@
 			</span>
 		{/if}
 		{#if open && $device.desktop}
-			<div bind:this={dropdown} class="gs_cmw d-flex flex-column" class:search={search && items?.length > 10} in:ddAnimate style={dropdownMinWidth ? `min-width: ${dropdownMinWidth}px;` : undefined}>
+			<div
+				bind:this={dropdown}
+				class="gs_cmw d-flex flex-column"
+				class:search={search && items?.length > 10}
+				in:ddAnimate
+				style={`top: calc(100% + 2px); ${dropdownMinWidth ? `min-width: ${dropdownMinWidth}px;` : undefined}`}
+			>
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
@@ -1383,7 +1389,6 @@
 		/* min-width: 100% !important; */
 		right: 0;
 		left: 0;
-		top: calc(100% + 2px);
 		position: absolute !important;
 		width: 100%;
 		max-height: 300px;

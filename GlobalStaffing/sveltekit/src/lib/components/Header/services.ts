@@ -287,9 +287,9 @@ export class Navigation {
 		visibility: true,
 		menus: [
 			{ title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true },
-			{ title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
-			{ title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
-			{ title: 'Payments BETA', route: '/payments', icon: 'bolt', visibility: this.permissions.testingLevel === eTestingLevel.Alpha }
+			// { title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
+			// { title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
+			{ title: 'Payments', route: '/payments', icon: 'bolt', visibility: true } // this.permissions.testingLevel === eTestingLevel.Alpha
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},

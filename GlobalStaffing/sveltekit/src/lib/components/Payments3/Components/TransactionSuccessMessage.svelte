@@ -46,6 +46,10 @@
 				const _txDetails = await getTransactionDetails($PaymentsInterface.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails?.transactions?.[0] ?? undefined;
 				console.log(txDetails);
+				if (!txDetails) {
+					gotoAdvanced('/payments');
+					return;
+				}
 				if (txDetails?.confirmStatus !== eTransactionStatus.Complete && txDetails?.confirmStatus !== eTransactionStatus.Cancelled) {
 					if (pollingTimeout) {
 						clearTimeout(pollingTimeout);
@@ -88,18 +92,18 @@
 {#if isMounted}
 	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
 		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
-			<SvgIcon icon="/nopack/animated-success" size={55} className="" />
+			<SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" />
 			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
 				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
-					<span class="m-0 p-0 fs140 t-6 lh-1">Transfer Successful</span>
+					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
 					{#if txDetails?.id}
 						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
 					{/if}
 				</div>
 				{#if txDetails?.confirmStatus}
 					<span class="fs80 t-6 mt-3 mt-md-0">
-						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-start">Transaction Status</span>
-						<TransactionStatus transaction={txDetails} iconSize={14} />
+						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
 					</span>
 				{/if}
 			</div>

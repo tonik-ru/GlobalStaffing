@@ -318,6 +318,21 @@ export class Invoices {
 		return payObject;
 	};
 
+	payInvoicePaymentByInvoice = async (invoice: iInvoiceV2 | undefined, deleteAll: boolean) => {
+		if (!invoice) return;
+		const response = await fetch.POSTJSON('RequestInvoicePayment', {
+			id: invoice.id,
+			publicID: invoice.publicURL,
+			amountFiat: invoice.totalValue,
+			deleteAll: deleteAll
+		});
+		let payObject: iInvoiceCoin[] = [];
+		if (response.ok) {
+			payObject = await response.json();
+		}
+		return payObject;
+	};
+
 	loadNewInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: _InvoicesInterface.states.invoiceID, details: 1 });

@@ -196,38 +196,45 @@ class Modals extends UI_Data {
 class InvoicesClass {
 	invoices: iGetInvoicesResult | undefined = undefined;
 	incomingInvoices: iInvoiceV2[] = [] as iInvoiceV2[];
+	selectedInvoice: iInvoiceV2 | undefined = undefined;
 	// payInvoicePaymentMethods: iInvoiceCoin[] = [] as iInvoiceCoin[];
 	// invoiceAcceptableSourceWallets: iAccountView3[] = [] as iAccountView3[];
 
-	loadInvoices = async () => {
-		const state = get(PaymentsInterface);
-		const invoices = await invoicesClass.loadInvoices({ cache: true, cacheMaxAgeSeconds: 60 });
+	loadInvoices = async (config: { state?: Payments; purgeCache?: boolean } = {}) => {
+		let { state = get(PaymentsInterface), purgeCache = false } = config;
+		const invoices = await invoicesClass.loadInvoices({ cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
 		if (invoices) {
 			state.invoices.invoices = invoices;
 			// state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 4)) ?? [];
-			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner) ?? [];
+			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 6)).sort((a, b) => b.id - a.id) ?? [];
 		}
-		await storeUpdate(PaymentsInterface, state, { replace: true });
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
 		return state;
 	};
 
-	loadInvoice = async () => {
-		let state = get(PaymentsInterface);
+	loadInvoice = async (config: { state?: Payments } = {}) => {
+		let { state = get(PaymentsInterface) } = config;
+
+		const _microUI = get(PaymentsUIMicro);
+		_microUI.invoicePreparingLoading = true;
+		await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
+
 		const _Payments = new Payments();
 		const invoice = state.invoices.incomingInvoices.find((i: any) => i.publicURL === state.transaction.invoicePublicURL);
 		if (invoice) {
 			state = await this.INVOICE_profileHandle({ state: state, invoice: invoice });
-			// state = await _Payments.availableExchangeProviders({ state: state });
-			// state.transaction.fromAmount = invoice.totalValue;
-			// state.transaction.direction = 2;
-			// state.transaction.coinCurrency.coinCode = invoice.toCustonmerCoinCode;
-			// state.transaction.coinCurrency.network = invoice.toNetwork;
-			// state.transaction._invoice = invoice;
-			// state.transaction.toAddress = invoice.toWalletAddress;
 		}
 		const r = await _Payments.estimateAmount({ state: state });
 		state = r.state;
-		await storeUpdate(PaymentsInterface, state, { replace: true });
+		if (!config.state) {
+			await storeUpdate(PaymentsInterface, state, { replace: true });
+		}
+
+		_microUI.invoicePreparingLoading = false;
+		await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
+
 		return state;
 	};
 
@@ -285,11 +292,10 @@ class InvoicesClass {
 		}
 
 		let _Invoices = new Invoices();
-		let loadInvoice = await _Invoices.loadInvoiceByPublicID(state.transaction._invoice?.publicURL ?? '');
-		if (!loadInvoice) return state;
+		// let loadInvoice = await _Invoices.loadInvoiceByPublicID(state.transaction.invoicePublicURL ?? '');
+		// if (!loadInvoice) return state;
 
-		state.transaction._invoice = invoice;
-		let payInvoicePayment = await _Invoices.payInvoicePayment(loadInvoice, false);
+		let payInvoicePayment = await _Invoices.payInvoicePaymentByInvoice(state.invoices.selectedInvoice, false);
 
 		// state.invoices.payInvoicePaymentMethods = payInvoicePayment ?? [];
 		// state.invoices.invoiceAcceptableSourceWallets = structuredClone(state.accounts.fromList);
@@ -334,6 +340,12 @@ class InvoicesClass {
 			await storeUpdate(PaymentsInterface, state, { replace: true });
 		}
 		return state;
+	};
+
+	invoiceReset = async (invoice: iInvoiceV2, deleteAll: boolean) => {
+		const _Invoices = new Invoices();
+		const r = await _Invoices.payInvoicePaymentByInvoice(invoice, deleteAll);
+		return r;
 	};
 
 	// invoiceSelectSourceWallet = async () => {
@@ -839,7 +851,7 @@ export class Payments {
 				state.transaction.coinCurrency.network
 			);
 			if (convAmount && convAmount.amountCoin) {
-				state.ui.settings.balanceConvertedToWorkingCoin = convAmount.amountCoin + ' ' + state.transaction.coinCurrency.coinCode;
+				state.ui.settings.balanceConvertedToWorkingCoin = convAmount.amountCoin;
 			}
 		} else {
 			state.ui.settings.balanceConvertedToWorkingCoin = '';
@@ -973,6 +985,13 @@ export class Payments {
 		config = { ...new CreateTransactionConfig(), ...config };
 		let $payments = get(PaymentsInterface);
 		const $NewProfile = get(NewProfile);
+		debugger;
+		if (!authed && $payments.ui.wizardType === eWizardType.Invoices && $payments.transaction.invoicePublicURL && $payments.invoices.selectedInvoice) {
+			$payments = await $payments.invoices.loadInvoice({ state: $payments });
+			$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
+			$payments.transaction.receipt = $payments.invoices.selectedInvoice?.items ?? [];
+		}
+
 		if (!$payments.ui.settings.allowCreateTransaction || !$payments.estimate) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'Please verify that sending and receiving amounts and exchange routes are correct.' });
 			return;
@@ -992,7 +1011,6 @@ export class Payments {
 			$payments.transaction.authentication = {};
 		}
 
-		debugger;
 		if ($payments.ui.settings.paymentWizard.ignoreRecipient) {
 			const r = await this.payInitQuickPay({ state: $payments });
 			if (r?.state) {
@@ -1004,18 +1022,12 @@ export class Payments {
 			$payments.transaction.toAddress = $NewProfile.toAddress;
 		}
 
-		if ($payments.ui.wizardType === eWizardType.Invoices) {
-			$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
-			$payments.transaction.receipt = $payments.transaction._invoice?.items ?? [];
-			$payments.transaction.invoicePublicURL = $payments.transaction._invoice?.publicURL ?? '';
-		}
-
 		if ($payments.transaction.direction === 2 && $payments.transaction.prefill) {
 			// PREFILL CAN'T EXIST ON RECEIVING AMOUNT DIRECTION
 			$payments.transaction.prefill = undefined;
 		}
 
-		if ($payments.transaction.exchangeProviderType === eExchangeProviderType.Defi) {
+		if ($payments.transaction.exchangeProviderType === eExchangeProviderType.Defi && $payments.estimate) {
 			// given loss from server + slippage $ amount
 			let lossAmountServer = $payments.estimate.lossAmountFiat;
 			if (lossAmountServer > 0) lossAmountServer = 0; // only care about negative numbers, positive means gain on cex/dex
@@ -1090,7 +1102,8 @@ export class Payments {
 							network: $payments.transaction.coinCurrency.network,
 							walletAddress: $payments.transaction.toAddress
 						});
-						await _Invoices.loadInvoiceByPublicID($payments.transaction.invoicePublicURL);
+						$payments = await $payments.invoices.loadInvoices({ state: $payments, purgeCache: true });
+						// await _Invoices.loadInvoiceByPublicID($payments.transaction.invoicePublicURL);
 					}
 
 					// if ($payments.ui.settings.accountsNeedsReloading) {
@@ -1798,6 +1811,7 @@ export const PaymentsIntefraceClear = async () => {
 export class PaymentsUIMicroClass {
 	changeDirectionLoading = false;
 	estimateLongLoadMessageShown = false;
+	invoicePreparingLoading = false;
 
 	quickPay = {
 		allowEnterDestinationName: false
