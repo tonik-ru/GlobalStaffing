@@ -79,18 +79,47 @@
 		{/if}
 	</div>
 
-	<div class="d-flex flex-row gap-0">
+	{#if !$device.desktop}
+		{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
+			<Dropdown
+				coins
+				className="mx-auto wa b-0  ai-c jc-c"
+				elementClass="b-0 mob_wiz_cc_dd"
+				size="xs"
+				items={$PaymentsInterface.ui.settings.availableAssets}
+				bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
+				bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
+				on:select={() => {
+					$PaymentsInterface.changeCoinCurrency({ clearAmount: true });
+					document.getElementById('wiz_amount')?.focus();
+				}}
+			/>
+		{/if}
+
+		<span class="fs90 t-4 d-flex flex-row ai-c jc-c mt-2 gap-1 mb-1">
+			{#if availableBalance}
+				{#if $PaymentsUIMicro.changeDirectionLoading}
+					<ContentLoader width="80px" height="15px" />
+				{:else}
+					<span class="t-6 lh-1" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsInterface.transaction.coinCurrency.coinCode })}</span>
+					<span class=" lh-1 t-5">Available</span>
+				{/if}
+			{/if}
+		</span>
+	{/if}
+
+	<div class="d-flex flex-row gap-0 mb-3 mb-md-0">
 		<Input
 			id="wiz_amount"
 			type="text"
 			inputmode="decimal"
 			max={maxSource}
 			required="silent"
-			size={$device.desktop ? 'xl' : 'xxl'}
+			size="xl"
 			disabled={!$PaymentsInterface.ui.settings.allowEstimate}
 			placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
-			componentClass="t-6 fs120 btr0 bbr0"
+			componentClass="t-6 fs120 btr0 bbr0 mob_wiz_amount"
 			bind:valueUnmasked={$PaymentsInterface.transaction.fromAmount}
 			on:enterKey={() => {
 				$PaymentsInterface.clearPrefill();
@@ -103,45 +132,91 @@
 			}}
 		/>
 
-		{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
-			<Dropdown
-				coins
-				minimal={$device.mobile}
-				className="w30 wiz_cc_dd"
-				elementClass="btl0 bbl0 bl-0"
-				dropdownMinWidth={50}
-				size="xl"
-				items={$PaymentsInterface.ui.settings.availableAssets}
-				bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
-				bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
-				on:select={() => {
-					$PaymentsInterface.changeCoinCurrency({ clearAmount: true });
-					document.getElementById('wiz_amount')?.focus();
-				}}
-			/>
+		{#if $device.desktop}
+			{#if $PaymentsInterface.ui.settings.availableAssets.length > 1}
+				<Dropdown
+					coins
+					className="w30 wiz_cc_dd"
+					elementClass="btl0 bbl0 bl-0"
+					dropdownMinWidth={50}
+					size="xl"
+					items={$PaymentsInterface.ui.settings.availableAssets}
+					bind:selectedValue={$PaymentsInterface.transaction.coinCurrency.coinCode}
+					bind:selectedValue2={$PaymentsInterface.transaction.coinCurrency.network}
+					on:select={() => {
+						$PaymentsInterface.changeCoinCurrency({ clearAmount: true });
+						document.getElementById('wiz_amount')?.focus();
+					}}
+				/>
+			{/if}
 		{/if}
 	</div>
 	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c p-r">
-		<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
-			{#if availableBalance}
-				<span class="fs80 text-muted">Available {$PaymentsInterface.transaction.coinCurrency.coinCode}</span>
+		{#if $device.desktop}
+			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
+				{#if availableBalance}
+					<span class="fs80 text-muted">Available {$PaymentsInterface.transaction.coinCurrency.coinCode}</span>
 
-				{#if $PaymentsUIMicro.changeDirectionLoading}
-					<ContentLoader width="80px" height="15px" />
-				{:else}
-					<span class="t-6 lh-sm" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsInterface.transaction.coinCurrency.coinCode })}</span>
+					{#if $PaymentsUIMicro.changeDirectionLoading}
+						<ContentLoader width="80px" height="15px" />
+					{:else}
+						<span class="t-6 lh-sm" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsInterface.transaction.coinCurrency.coinCode })}</span>
+					{/if}
 				{/if}
-			{/if}
-		</span>
+			</span>
+		{/if}
 		{#if $PaymentsInterface.transaction.direction === 1 && $PaymentsInterface.transaction.coinCurrency.coinCode === $PaymentsInterface.transaction.fromCoin.coinCode}
-			<div class="d-flex flex-row gap-1 ai-c jc-c {$device.desktop ? 'mx-auto' : 'ms-auto'}">
-				<Toggle text="25%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 25% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(25)} />
-				<Toggle text="50%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 50% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(50)} />
-				<Toggle text="75%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 75% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(75)} />
-				<Toggle text="100%" size="xs" kind="pill" className="btn-default wire" data-tip="Prefill 100% of source wallet balance" onClick={async () => $PaymentsInterface.prefillAmount(100)} />
+			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto">
+				<Toggle
+					text="25%"
+					size={$device.desktop ? 'xs' : 'sm'}
+					kind="pill"
+					className="btn-default wire"
+					data-tip="Prefill 25% of source wallet balance"
+					onClick={async () => $PaymentsInterface.prefillAmount(25)}
+				/>
+				<Toggle
+					text="50%"
+					size={$device.desktop ? 'xs' : 'sm'}
+					kind="pill"
+					className="btn-default wire"
+					data-tip="Prefill 50% of source wallet balance"
+					onClick={async () => $PaymentsInterface.prefillAmount(50)}
+				/>
+				<Toggle
+					text="75%"
+					size={$device.desktop ? 'xs' : 'sm'}
+					kind="pill"
+					className="btn-default wire"
+					data-tip="Prefill 75% of source wallet balance"
+					onClick={async () => $PaymentsInterface.prefillAmount(75)}
+				/>
+				<Toggle
+					text="100%"
+					size={$device.desktop ? 'xs' : 'sm'}
+					kind="pill"
+					className="btn-default wire"
+					data-tip="Prefill 100% of source wallet balance"
+					onClick={async () => $PaymentsInterface.prefillAmount(100)}
+				/>
 			</div>
 		{:else}
 			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto" style:height="30px"></div>
 		{/if}
 	</div>
 </div>
+
+<style>
+	@media (max-width: 992px) {
+		:global(.mob_wiz_cc_dd) {
+			background: var(--bg-default) !important;
+			border-radius: 50px !important;
+		}
+		:global(body .mob_wiz_amount) {
+			height: 80px !important;
+			text-align: center !important;
+			margin-top: 20px !important;
+			font-size: 33px !important;
+		}
+	}
+</style>

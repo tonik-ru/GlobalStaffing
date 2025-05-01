@@ -7,6 +7,7 @@
 	export let slideWidthPercent: number;
 	export let active: boolean = false;
 	export let index: number = -1; // Index of this slide
+	export let className: string = '';
 
 	const activeSlideStore = getContext<Writable<number>>('activeSlideIndex');
 	let randomID = Math.random().toString(36).substring(2, 15);
@@ -29,7 +30,7 @@
 	});
 </script>
 
-<div id={slideId} data-slide={index + 1} class="bbPSSlide" style="width: {slideWidthPercent}%; flex-shrink: 0;">
+<div id={slideId} data-slide={index + 1} class="bbPSSlide {className}" style="width: {slideWidthPercent}%; flex-shrink: 0;">
 	<slot></slot>
 </div>
 

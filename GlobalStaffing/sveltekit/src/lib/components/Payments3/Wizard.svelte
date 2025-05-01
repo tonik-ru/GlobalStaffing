@@ -35,6 +35,7 @@
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Invoices from '$lib/components/Payments3/Invoices.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
+	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 
 	const payments = new Payments(),
 		transactions = new Transactions();
@@ -257,8 +258,8 @@
 						</div>
 					</Slide>
 
-					<Slide index={2} slideWidthPercent={100 / numSlides}>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+					<Slide index={2} slideWidthPercent={100 / numSlides} className="">
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3 p-r z3">
 							{#if $PaymentsInterface.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
@@ -270,6 +271,7 @@
 								<Summary device="mobile" />
 							{/if}
 						</div>
+						<RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.5;" height={700} width={2000} />
 					</Slide>
 				</SlideWrapper>
 			{/if}

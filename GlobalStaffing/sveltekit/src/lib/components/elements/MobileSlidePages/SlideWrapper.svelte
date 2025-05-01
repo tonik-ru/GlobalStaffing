@@ -145,9 +145,10 @@
 			targetPercent = maxOffsetPercent + Math.pow(overflow, 0.7);
 		}
 
-		if (isSwiping && gestureDirection === 'horizontal' && deltaX < 0 && activeSlide > 0) {
+		if (isSwiping && gestureDirection === 'horizontal') {
 			let valid = true;
-			if (validate && targetPercent > 10) {
+			// Only validate when swiping to next slide (negative deltaX)
+			if (validate && targetPercent > 10 && deltaX < 0) {
 				valid = Validate(id);
 				if (!valid) {
 					// cancel swipe

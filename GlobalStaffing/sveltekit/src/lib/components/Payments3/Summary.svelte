@@ -31,9 +31,9 @@
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
-	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r ss p-r" class:bg-frame-alt={device == 'desktop'}>
+	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r p-r {device == 'desktop' ? 'ss bg-frame-alt' : 'shadow-ticket bg-blur'}">
 		{#if hasEstimate}
-			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-4' : 'p-2'}">
+			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-4' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}
@@ -72,7 +72,7 @@
 
 			<hr class="mb-2 mt-2 p-0" />
 
-			<div class="d-flex flex-column gap-2 pt-2 {device == 'desktop' ? 'p-4' : 'p-2'}">
+			<div class="d-flex flex-column gap-2 pt-2 {device == 'desktop' ? 'p-4' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}

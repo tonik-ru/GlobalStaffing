@@ -1,6 +1,7 @@
 <script context="module">
 	import { PaymentsInterface } from '../services';
 	import { get } from 'svelte/store';
+	import { device } from '$lib/services/utilities/general';
 	export const convertSlippageToAmount = (slippage, amount) => {
 		const $Payments = get(PaymentsInterface);
 		return ($Payments.transaction._convertedSlippageToAmount = amount * (slippage / 100));
@@ -59,12 +60,12 @@
 		</div>
 	{:else}
 		<div class="d-flex flex-column gap-2 w100">
-			<div class="d-flex flex-column gap-1 w100">
+			<div class="d-flex flex-column gap-2 gap-md-1 w100">
 				{#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
 					<div class="d-flex flex-row routeSettingItem">
-						<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Swapping Route</span>
+						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Swapping Route</span>
 						<Dropdown
-							size="sm"
+							size={$device.desktop ? 'sm' : 'md'}
 							items={$PaymentsInterface.uiData.exchange.exchangeTypes}
 							itemsConstructor="text:Value,value:ID"
 							itemSelectedKey="Selected"
@@ -79,7 +80,7 @@
 					</div>
 					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Slippage Tolerance</span>
+							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Slippage Tolerance</span>
 							<Slider
 								bind:minValue={$PaymentsInterface.transaction.allowedSlippage}
 								min={0}
@@ -91,16 +92,16 @@
 								showInput
 								shortCuts={[0.1, 0.5, 1, 3, 5]}
 								className="w100"
-								inputSize="sm"
+								inputSize={$device.desktop ? 'sm' : 'md'}
 								inputSuffixSymbol="%"
 								on:set={() => handleSlippageChange(true)}
 							/>
 						</div>
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Allowed Retries</span>
+							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Allowed Retries</span>
 							<div class="d-flex flex-column gap-0 w100">
 								<Dropdown
-									size="sm"
+									size={$device.desktop ? 'sm' : 'md'}
 									items={$PaymentsInterface.uiData.allowedRetries}
 									required
 									elementClass="fs90"
@@ -114,11 +115,11 @@
 
 								{#if $PaymentsInterface.transaction.allowedRetries > 1}
 									<div class="d-flex flex-column ai-s mt-1">
-										<span class="fs70 text-muted db text-center lh-md nowrap"
+										<span class="fs70 text-default db text-center lh-md nowrap"
 											>* Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}</span> fee</span
 										>
 										{#if $PaymentsInterface.transaction.allowedRetries === 600}
-											<span class="fs70 text-muted db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
+											<span class="fs70 text-default db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
 										{/if}
 									</div>
 								{/if}
@@ -127,9 +128,9 @@
 					{/if}
 					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.uiData.exchange.exchangeProviders.length}
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Exchange App</span>
+							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Exchange App</span>
 							<Dropdown
-								size="sm"
+								size={$device.desktop ? 'sm' : 'md'}
 								items={$PaymentsInterface.uiData.exchange.exchangeProviders}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
@@ -143,7 +144,7 @@
 
 					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.estimate.lossAmountFiat}
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1t-6 text-muted routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
+							<span class="fs75 lh-1t-6 text-default routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
 								<span class="t-6"> DEX Loss </span>
 								<Tip
 									size={12}
@@ -171,12 +172,12 @@
 
 					{#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Transfer Speed</span>
+							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Transfer Speed</span>
 							{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
 								<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 bba-primary"><SvgIcon icon="bolt" size={14} /> Instant</span>
 							{:else}
 								<Dropdown
-									size="sm"
+									size={$device.desktop ? 'sm' : 'md'}
 									elementClass="fs90"
 									items={[
 										{ text: 'Fast', value: 3 },
@@ -190,12 +191,12 @@
 					{/if}
 				{:else if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
 					<div class="d-flex flex-row routeSettingItem">
-						<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel"
+						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel"
 							>{$PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode ? 'Route' : 'Swapping Route'}</span
 						>
 						{#if $PaymentsInterface.uiData?.exchange?.exchangeTypes?.length}
 							<Dropdown
-								size="sm"
+								size={$device.desktop ? 'sm' : 'md'}
 								items={$PaymentsInterface.uiData.exchange.exchangeTypes}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
@@ -214,20 +215,20 @@
 				{/if}
 				{#if isBankWithdraw}
 					<div class="routeSettingItem d-flex flex-row">
-						<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Wire Note</span>
-						<Input placeholder="Add note..." size="sm" bind:value={$PaymentsInterface.transaction._wireNote} />
+						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Wire Note</span>
+						<Input placeholder="Add note..." size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsInterface.transaction._wireNote} />
 					</div>
 				{/if}
 
 				{#if $PaymentsInterface.transaction.gurantee}
 					<div class="routeSettingItem d-flex flex-row">
-						<span class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel">Guarantee Rate</span>
+						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Guarantee Rate</span>
 						<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90"><SvgIcon icon="check-circle-green" size={14} /> Guaranteed</span>
 					</div>
 				{/if}
 				<!-- {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
                     <div class="routeSettingItem d-flex flex-row ">
-                        <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-muted routeSettingItemLabel">
+                        <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-default routeSettingItemLabel">
                             BB Transfer <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." size={11} />
                         </span>
                         <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
@@ -236,10 +237,10 @@
 				{#if $PaymentsInterface.transaction._profile && $PaymentsInterface.transaction._profile.toCoinCode === 'XRP'}
 					<div class="routeSettingItem d-flex flex-row">
 						<span
-							class="fs75 lh-1 db mb-2 t-6 text-muted routeSettingItemLabel"
+							class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel"
 							data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span
 						>
-						<Input placeholder="" size="sm" bind:value={$PaymentsInterface.transaction._profile.destinationTransactionNote} />
+						<Input placeholder="" size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsInterface.transaction._profile.destinationTransactionNote} />
 					</div>
 				{/if}
 			</div>
@@ -300,11 +301,14 @@
 	@media (max-width: 992px) {
 		.routeSettingItem {
 			width: 100%;
+			align-items: center;
 		}
 
 		.routeSettingItemLabel {
 			width: 100%;
-			max-width: 50%;
+			max-width: 40%;
+			margin-bottom: 0 !important;
+			margin-top: 0 !important;
 		}
 
 		.routeSettingItem > span + span {
