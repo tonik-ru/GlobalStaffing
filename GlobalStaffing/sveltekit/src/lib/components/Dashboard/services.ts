@@ -939,13 +939,16 @@ export class Accounts {
 	};
 
 	transferFromAccount = (id: string | number) => {
-		gotoAdvanced('', { w: 'transfer', s: id });
+		// gotoAdvanced('', { w: 'transfer', s: id });
+		gotoAdvanced('/payments', { type: 'transfer', source: id });
 	};
 	transferToAccount = (id: string | number) => {
-		gotoAdvanced('', { w: 'transfer', d: id });
+		// gotoAdvanced('', { w: 'transfer', d: id });
+		gotoAdvanced('/payments', { type: 'transfer', destination: id });
 	};
 	payFromAccount = (id: string | number) => {
-		gotoAdvanced('', { w: 'pay', s: id });
+		// gotoAdvanced('', { w: 'pay', s: id });
+		gotoAdvanced('/payments', { type: 'pay', source: id });
 	};
 
 	generateAccountContextItems = (account: iAccountView3, advancedMode = false) => {

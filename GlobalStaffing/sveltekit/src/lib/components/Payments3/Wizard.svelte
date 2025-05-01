@@ -93,18 +93,19 @@
 		$route.data.mobileUI.headerBackButton = undefined;
 	}
 
-	// else if ($scrollY && transactionMainAction && summaryContentReference && transactionMainAction.offsetTop > summaryContentReference.offsetTop + summaryContentReference.offsetHeight) {
-	// 	console.log('transactionMainAction.offsetTop', 'transactionMainAction.offsetTop', transactionMainAction?.offsetTop, summaryContentReference?.offsetTop + summaryContentReference?.offsetHeight);
-	// }
-
 	onMount(async () => {
-		await initWizardType({ fresh: true });
-
-		const invoiceID = getParam('invoice');
-		if (invoiceID) {
-			$PaymentsInterface.transaction.invoicePublicURL = invoiceID;
-			$PaymentsInterface.ui.wizardType = eWizardType.Invoices;
+		let type: eWizardType | undefined = undefined;
+		const typeParam = getParam('type');
+		if (typeParam) {
+			if (typeParam === 'invoice') {
+				type = eWizardType.Invoices;
+			} else if (typeParam === 'transfer') {
+				type = eWizardType.Transfer;
+			} else if (typeParam === 'pay') {
+				type = eWizardType.Pay;
+			}
 		}
+		await initWizardType({ fresh: true, type: type });
 
 		isMounted = true;
 		setTimeout(() => {
@@ -332,6 +333,13 @@
 			</div>
 		{/if}
 	</div>
+	{#if $device.desktop}
+		<span
+			data-tip="Use legacy payment mode in case of issues with the new payment system. Legacy mode will be available until 2025-06-01"
+			class="fs75 lh-sm text-muted mt-2 c-p bbLink d-inline-block wfc"
+			on:click={() => goto('/transfer')}>Legacy Payment Mode</span
+		>
+	{/if}
 {/if}
 
 {#if $AppSettingsInterface.ui.open}

@@ -79,12 +79,11 @@
 		{#if $PaymentsInterface.recipient && Array.isArray($PaymentsInterface.recipient.profilesFull)}
 			<div class="d-flex flex-column gap-2">
 				{#if $PaymentsInterface.recipient.profilesFull.length > 0}
-					{#each $PaymentsInterface.recipient.profilesFull as profile}
+					{#each $PaymentsInterface.recipient.profilesFull.sort((a, b) => (b.active ? 1 : 0 - (a.active ? 1 : 0))) as profile}
 						<Destination
 							selectable={false}
 							bind:recipient={$PaymentsInterface.recipient}
 							bind:profile
-							disabled={profile.active ? false : true}
 							editProfileFunction={() => payments.recipientDestinationsEdit(profile.id)}
 							removeProfileFunction={() => payments.recipientDestinationsRemove(profile)}
 							archiveProfileFunction={() => payments.recipientDestinationsArchive(profile)}

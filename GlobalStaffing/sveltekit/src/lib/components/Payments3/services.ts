@@ -15,7 +15,7 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
 import { deleteApp } from '$lib/components/Accounts/services';
 import { Approvals } from '$lib/components/Header/services';
-import { getAllParams } from '$lib/services/utilities/urls';
+import { getAllParams, getParam } from '$lib/services/utilities/urls';
 import { goto } from '$app/navigation';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import { redirect } from '@sveltejs/kit';
@@ -450,6 +450,11 @@ export class Payments {
 
 		_state.accounts.fromList = [];
 		_state.accounts.toList = [];
+
+		const sourceIDURL = getParam('source');
+		if (sourceIDURL) {
+			_state.transaction.fromAccountID = parseInt(sourceIDURL);
+		}
 
 		for (const a of _accounts) {
 			let isPush = false;
@@ -1286,6 +1291,7 @@ export class Payments {
 		const settingsRecipientNew = new Payments().ui.settings.recipient;
 		$payments.ui.settings.recipient = settingsRecipientNew;
 		$payments.ui.settings.recipient.modalOpen = true;
+		$payments.recipientDetails = newRecipient;
 		await storeUpdate(NewRecipient, new newRecipientClass(), { replace: true });
 		await storeUpdate(PaymentsInterface, $payments, { replace: true });
 	};
@@ -1567,7 +1573,15 @@ export class Payments {
 			modal.create();
 		}
 	};
-	recipientDestinationsArchive = async (profile: iProfileViewFull) => {};
+	recipientDestinationsArchive = async (profile: iProfileViewFull) => {
+		const r = await profileArchive(profile);
+		let $payments = get(PaymentsInterface);
+		if (r) {
+			const recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true, purgeEndpointCache: true });
+			$payments.recipients = recipients.recipients;
+			await storeUpdate(PaymentsInterface, $payments, { replace: true });
+		}
+	};
 	recipientDestinationEditInit = async (profile: iProfileViewFull) => {
 		await storeUpdate(NewProfile, profile, { replace: true });
 	};
@@ -1576,7 +1590,6 @@ export class Payments {
 	};
 	recipientDestinationGenericInit = async (config: { state?: Payments } = {}) => {
 		let { state = get(PaymentsInterface) } = config;
-		debugger;
 		const _microUI = get(PaymentsUIMicro);
 		_microUI.quickPay.allowEnterDestinationName = false;
 		await storeUpdate(PaymentsUIMicro, _microUI, { replace: true });
@@ -1775,19 +1788,23 @@ export const SourceDestinationProcess = async (config: { state?: Payments } = {}
 	return state;
 };
 
-export const initWizardType = async (config: { fresh?: boolean } = {}) => {
+export const initWizardType = async (config: { fresh?: boolean; type?: eWizardType } = {}) => {
 	let { fresh = true } = config;
 	console.log('init wizard type');
 	const payments = new Payments();
 	await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsInterface);
 	let freshPayments = fresh ? new Payments() : $payments;
-	freshPayments.ui.wizardType = $payments.ui.wizardType;
+	freshPayments.ui.wizardType = config.type ?? $payments.ui.wizardType;
 	freshPayments.ui.wizardTypeLoading = true;
-
 	await storeUpdate(PaymentsInterface, freshPayments, { replace: true });
-	freshPayments.ui.wizardType = $payments.ui.wizardType;
-	if ($payments.ui.wizardType === eWizardType.Invoices) {
+
+	if (freshPayments.ui.wizardType === eWizardType.Invoices) {
+		const invoiceID = getParam('id');
+		if (invoiceID) {
+			freshPayments.transaction.invoicePublicURL = invoiceID;
+		}
+		freshPayments = await $payments.invoices.loadInvoices({ state: freshPayments, purgeCache: true });
 		freshPayments.transaction.fromAccountID = 0;
 		freshPayments.ui.settings.paymentWizard.ignoreRecipient = false;
 	} else {

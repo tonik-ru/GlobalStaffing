@@ -11,24 +11,21 @@
 	import Label from '$elements/Label.svelte';
 	import Button from '$elements/Button.svelte';
 	import { goto } from '$app/navigation';
-
+	import { removeURLQuery } from '$lib/services/utilities/urls';
 	let isMounted = false;
 	let isLoading = false;
 	onMount(async () => {
 		isLoading = true;
 		const urlInvoicePass = String($PaymentsInterface.transaction.invoicePublicURL);
-		$PaymentsInterface = await $PaymentsInterface.invoices.loadInvoices({ state: $PaymentsInterface, purgeCache: true });
+		// $PaymentsInterface = await $PaymentsInterface.invoices.loadInvoices({ state: $PaymentsInterface, purgeCache: true });
 
 		if (urlInvoicePass) {
 			const invoice = $PaymentsInterface.invoices.incomingInvoices.find((i) => decodeURIComponent(i.publicURL) === decodeURIComponent(urlInvoicePass));
-			console.log(
-				invoice,
-				'invoice',
-				urlInvoicePass,
-				$PaymentsInterface.invoices.incomingInvoices.map((i) => i.publicURL)
-			);
 			if (invoice) {
 				await handleSelectInvoice(invoice);
+			} else {
+				$PaymentsInterface.transaction.invoicePublicURL = '';
+				removeURLQuery('id');
 			}
 		}
 		isLoading = false;

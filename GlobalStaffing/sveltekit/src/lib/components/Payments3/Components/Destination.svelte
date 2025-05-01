@@ -16,10 +16,16 @@
 
 	$: recipientData = recipient;
 	$: profileData = profile;
-	$: isSpritzDestination = profileData.type === eDestinationTypes.SpritzBank || profileData.type === eDestinationTypes._SpritzUniversal || profileData.type === eDestinationTypes.SpritzCard || profileData.type === eDestinationTypes.SpritzBill ? true : false;
+	$: isSpritzDestination =
+		profileData.type === eDestinationTypes.SpritzBank ||
+		profileData.type === eDestinationTypes._SpritzUniversal ||
+		profileData.type === eDestinationTypes.SpritzCard ||
+		profileData.type === eDestinationTypes.SpritzBill
+			? true
+			: false;
 </script>
 
-<Ticket value={profileData.id} {selectable} disabled={disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
+<Ticket value={profileData.id} {selectable} {disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
 	{#if !profileData.active}
 		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
 	{/if}
@@ -50,13 +56,13 @@
 		{:else if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw} -->
 		{#if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw}
 			<!-- CRYPTO WALLET-->
-			<SvgIcon coinCode={profileData.toCoinCode} showCoinCode={false} size={30} />
+			<SvgIcon coinCode={profileData.toCoinCode} showCoinCode={false} size={31} />
 			<div class="overflow-h">
-				<span class="db fs70 lh-1 text-muted">
+				<span class="db fs70 lh-sm text-muted">
 					{profileData.toCoinCode} Wallet
 					{#if profileData.preferredNetwork}({profileData.preferredNetwork} network){/if}
 				</span>
-				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
+				<span class="db fs110 lh-sm text-break">{profileData.name}</span>
 				<span class="db fs85 mfs75 lh-1 wrap">
 					{#if profileData.toAddress}
 						{profileData.toAddress}
@@ -78,11 +84,13 @@
 				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
 				<span class="db fs85 mfs75 lh-1 wrap">
 					{#if profileData.toAddress}
-						{profileData.withdrawBankName} <span class="fs90 text-neutral">({truncate(profileData.withdrawBankID, 12)}) <Button icon="clipboard" size={12} clipboard={profileData.withdrawBankID} iconSize={8} className="p-0 minW0" kind="white" /></span>
+						{profileData.withdrawBankName}
+						<span class="fs90 text-neutral"
+							>({truncate(profileData.withdrawBankID, 12)}) <Button icon="clipboard" size={12} clipboard={profileData.withdrawBankID} iconSize={8} className="p-0 minW0" kind="white" /></span
+						>
 					{/if}
 				</span>
 			</div>
-		
 		{:else if profileData.type == eDestinationTypes.Exchange}
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="plug" size={16} />

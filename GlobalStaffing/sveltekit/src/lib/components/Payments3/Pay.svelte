@@ -116,40 +116,6 @@
 			/>
 		</div>
 
-		<!-- {#if showRecentPayees}
-                <div class="d-flex flex-column b-1 p-2 b-r mt-1 mb-3">
-                    <Label text="Recent Paid Addresses" className="px-2 pt-1" />
-                    <div class="d-flex flex-column gap-2 gap-lg-1">
-                        {#each recentPayees as recipient}
-                            <div
-                                class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee m-b-1"
-                                on:click={() => handleRecentPayeeSelect(recipient)}
-                                on:keypress={() => handleRecentPayeeSelect(recipient)}
-                                role="button"
-                                tabindex="0"
-                            >
-                                <div class="d-flex flex-column gap-1 fs90">
-                                    <span class="t-6 lh-sm d-flex gap-1 ai-c jc-s">
-                                        {recipient.name}
-                                        {#if recipient.tag}
-                                            <span class="bg-default br-100 fs80 lh-1 p-1 tt-c">{recipient.tag}</span>
-                                        {/if}
-                                    </span>
-                                    <div class="d-flex gap-1 fs90 lh-1">
-                                        <span class="">Last paid {Dates.TimeAgo(recipient.lastTransactionDt)}</span>
-                                        <span class="text-muted-light">|</span>
-                                        <span class="">{FormatString.Currency(recipient.profilesFull[0].lastAmount)}</span>
-                                    </div>
-                                </div>
-                                <div class="d-flex opacity-0">
-                                    <Button kind="white" text="Pay Again" size="xs" />
-                                </div>
-                            </div>
-                        {/each}
-                    </div>
-                </div>
-            {/if} -->
-
 		{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
 			<div class="d-flex flex-row gap-0">
@@ -244,62 +210,7 @@
 						</div>
 					</svelte:fragment>
 				</Dropdown>
-				<!-- <Input
-                            id="wizardRecipient"
-                            className="flex-1"
-                            componentClass="fs100 t-5 {$PaymentsInterface.recipient?.name && $PaymentsInterface.recipient?.id ? "btr0 bbr0" : ""}"
-                            size="xl"
-                            required="silent"
-                            max="1"
-                            placeholder="Existing or new recipient's name..."
-                            disabled={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
-                            bind:value={$PaymentsInterface.recipient.name}
-                            bind:acItemNoMatch={$PaymentsInterface.ui.settings.paymentWizard.newRecipient}
-                            bind:acSelect={$PaymentsInterface.recipient.id}
-                            bind:acMobileModalOpen
-                            on:select={() => {
-                                payments.recipientSelect();
-                            }}
-                            autoComplete={$PaymentsInterface?.recipients?.filter((i) => !i._hidden) ?? []}
-                            acItem2OptionIcon="trash-o"
-                            acItem2OptionText="Remove"
-                            on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
-                            acItem1OptionIcon="pencil-square-o"
-                            acItem1OptionText="Edit"
-                            on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
-                            acConstructor="text:name,value:id,value2:_addresses,tag:tag"
-                            acItemsLabel="Recipients in your address book"
-                            acItemDetailsShow="toggle"
-                            acItemDetailsArrayKey="profilesFull"
-                            acItemDetailsKey="toAddress"
-                            acItemDetailsFilter={[{ active: true }]}
-                            acItemDetailsMaxLength={4}
-                            acItemDetailsMaxLengthReverse
-                            acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
-                            acItemDetailsCoinCodeKey="toCoinCode"
-                            actItemDetailsArrayMaxLength={7}
-                        > 
-                            <svelte:fragment slot="acTop">
-                                {#if $PaymentsInterface.recipient.name}
-                                    <RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-                                        <div
-                                            class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
-                                            role="button"
-                                            tabindex="0"
-                                            on:click={() => {
-                                                payments.paySomeoneNew();
-                                                acMobileModalOpen = false;
-                                            }}
-                                        >
-                                            <SvgIcon icon="user-add" size={20} />
-                                            <span class="fs110">
-                                                Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
-                                            </span>
-                                        </div>
-                                    </RegexMatch>
-                                {/if}
-                            </svelte:fragment>
-                        </Input> -->
+
 				{#if $permissions.recipients}
 					{#if $PaymentsInterface.recipient.id}
 						<Button

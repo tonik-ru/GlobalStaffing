@@ -99,7 +99,7 @@
 					]}
 				/>
 				<div class="d-flex flex-column gap-2 bg-lightgrey p-3 b-r">
-					{#if $NewRecipient.tag !== 'spritz' && $PaymentsInterface.recipientDetails && detailsView === 'details'}
+					{#if $PaymentsInterface.recipientDetails && detailsView === 'details'}
 						<div class="col-12">
 							<Input label="Company" bind:value={$NewRecipient.company} />
 						</div>

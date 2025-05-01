@@ -28,6 +28,7 @@
 	export let actionSecondaryButtonClass = '';
 	export let actionSecondaryKind = 'default';
 	export let actionSecondaryValidate = true;
+	export let closeClickOutside = false;
 
 	export let validateElement = 'self';
 	export let footerClass = '';
@@ -90,7 +91,7 @@
 	}
 
 	function handleBackdropMouseUp(event: MouseEvent) {
-		if (event.target === event.currentTarget && backdropMouseDown) {
+		if (event.target === event.currentTarget && backdropMouseDown && closeClickOutside) {
 			open = false;
 		}
 		backdropMouseDown = false;
@@ -143,7 +144,7 @@
 								<slot name="titleAdditional" />
 							</div>
 							<div class="sideModalClose">
-								<Button kind="transparent" icon="close" size="sm" iconOnly iconSize={14} onClick={() => (open = false)} />
+								<Button kind="default wire" icon="close" size="sm" iconOnly iconSize={14} onClick={() => (open = false)} />
 							</div>
 						</div>
 						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">

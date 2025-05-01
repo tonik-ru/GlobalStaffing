@@ -36,7 +36,7 @@
 	const handleInitPayInvoice = async () => {
 		$InvoicePaySupport.isInvoice = true;
 		// await gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false });
-		await gotoAdvanced('/payments', { invoice: `${$InvoicesInterface.objects.loadedInvoice?.invoices?.[0]?.publicURL}` }, { replaceParams: true, replaceState: false });
+		await gotoAdvanced('/payments', { type: 'invoice', id: `${$InvoicesInterface.objects.loadedInvoice?.invoices?.[0]?.publicURL}` }, { replaceParams: true, replaceState: false });
 	};
 
 	const handleResetInvoice = async () => {
