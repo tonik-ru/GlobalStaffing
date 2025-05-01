@@ -31,9 +31,9 @@
 <!-- <h6 class="fs110 m-0 p-0">Transfer Estimates</h6> -->
 
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
-	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 bg-frame-alt b-r ss p-r">
+	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r ss p-r" class:bg-frame-alt={device == 'desktop'}>
 		{#if hasEstimate}
-			<div class="d-flex flex-column gap-2 p-4 pb-2">
+			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-4' : 'p-2'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}
@@ -72,7 +72,7 @@
 
 			<hr class="mb-2 mt-2 p-0" />
 
-			<div class="d-flex flex-column gap-2 p-4 pt-2">
+			<div class="d-flex flex-column gap-2 pt-2 {device == 'desktop' ? 'p-4' : 'p-2'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					{#if $PaymentsInterface.transaction._fromAccount?.autoReplenish}
@@ -355,7 +355,7 @@
 				{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
 					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
 						Pay an Invoice
-						<SvgIcon icon="bolt" size={16} />
+						<SvgIcon icon="outline/invoice" size={16} />
 					</span>
 					<div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">

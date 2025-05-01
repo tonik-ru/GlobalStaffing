@@ -140,7 +140,6 @@
 						<div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
 							<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
 								{title}
-								{JSON.stringify($openNumber)}
 								<slot name="titleAdditional" />
 							</div>
 							<div class="sideModalClose">

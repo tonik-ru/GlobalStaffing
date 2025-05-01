@@ -90,7 +90,7 @@ export class UI {
 		initial: [
 			{ text: 'Transfer', value: eWizardType.Transfer, icon: 'exchange', title: 'Transfer' },
 			{ text: 'Pay', value: eWizardType.Pay, icon: 'bolt', title: 'Pay Someone' },
-			{ text: 'Invoices', value: eWizardType.Invoices, icon: 'bank', title: 'Invoices' }
+			{ text: 'Invoices', value: eWizardType.Invoices, icon: 'outline/invoice', title: 'Invoices' }
 		],
 		transfer: [
 			{ text: 'Sending Amount', value: 1 },

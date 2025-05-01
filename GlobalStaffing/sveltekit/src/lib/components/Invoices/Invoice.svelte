@@ -140,7 +140,7 @@
 				{/each}
 			</div>
 		</div>
-		<div class="bg-frame p-3 ss">
+		<div class="bg-frame p-3 b-1 b-r">
 			<div class="row mb-4">
 				<div class="col-12">
 					{#each $InvoicesInterface.data?.workingData?.invoices as invoice}
@@ -269,7 +269,7 @@
 				postURL={'transactionsSaveInvoiceV2'}
 				postJSON={[$InvoicesInterface.data.workingData['invoices'][0], $InvoicesInterface.data.initialData['invoices'][0]]}
 				on:submit={invoiceSaved} /> -->
-			<Button size="lg" text="Save Request" validate="invoice" on:submit={() => coreInvoices.saveInvoice()} />
+			<Button size="lg" text="Send Invoice" validate="invoice" on:submit={() => coreInvoices.saveInvoice()} />
 			<Button size="lg" kind="default" text={_.GetLabel('cancel')} onClick={() => coreInvoices.closeInvoice()} />
 		</div>
 

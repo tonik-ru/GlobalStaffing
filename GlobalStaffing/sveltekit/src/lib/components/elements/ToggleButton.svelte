@@ -785,6 +785,7 @@
 			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w100' : ''} {nav ? 'br-100' : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
+			class:b-1={$device.darkMode && nav}
 			{...$$restProps}
 		>
 			{#each items.filter((i) => i) as item, i}

@@ -44,6 +44,7 @@ export const protectGenericClickableElements = (node: Event) => {
 
 const WINDOW: Window = globalThis.window;
 const DOCUMENT: Document = globalThis.document;
+const HTMLTAG: HTMLElement = DOCUMENT?.documentElement;
 
 class DeviceMethods {
 	mobile = false;
@@ -57,6 +58,7 @@ class DeviceMethods {
 	height = 0;
 	pwa_standalone = false;
 	UAParse = {} as IResult;
+	darkMode = false;
 	browserSupport = {
 		biometrics: false,
 		touch: false
@@ -79,6 +81,12 @@ const checkDevice = (resize = false) => {
 		const _DeviceMethods = get(device);
 		_DeviceMethods.width = WINDOW.innerWidth;
 		_DeviceMethods.height = WINDOW.innerHeight;
+
+		if (HTMLTAG.getAttribute('data-theme') === 'dark') {
+			_DeviceMethods.darkMode = true;
+		} else {
+			_DeviceMethods.darkMode = false;
+		}
 
 		if (WINDOW.innerWidth < 576) {
 			_DeviceMethods.deviceSize = 'xs';

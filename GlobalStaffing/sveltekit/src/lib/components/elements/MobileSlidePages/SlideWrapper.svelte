@@ -4,6 +4,7 @@
 	import { tweened } from 'svelte/motion';
 	import { setContext } from 'svelte';
 	import { writable } from 'svelte/store';
+	import { Validate } from '$services/utilities/validate';
 
 	export let activeSlide: number = 0;
 	export let numSlides: number = 1;
@@ -11,6 +12,9 @@
 	export let directionLockThreshold: number = 20;
 	export let transitionDuration: number = 300;
 	export let slideWidthPercent: number = 100;
+	export let validate: boolean = false;
+	export let id: string = `bbPSCont-${Math.random().toString(36).substring(2, 15)}`;
+	export let className: string = '';
 
 	const dispatch = createEventDispatcher();
 
@@ -141,6 +145,17 @@
 			targetPercent = maxOffsetPercent + Math.pow(overflow, 0.7);
 		}
 
+		if (isSwiping && gestureDirection === 'horizontal' && deltaX < 0 && activeSlide > 0) {
+			let valid = true;
+			if (validate && targetPercent > 10) {
+				valid = Validate(id);
+				if (!valid) {
+					// cancel swipe
+					resetSwipeState();
+				}
+			}
+		}
+
 		currentOffsetPercent.set(targetPercent, { duration: 0 });
 	}
 
@@ -218,8 +233,8 @@
 </script>
 
 <div
-	id="bbPSCont"
-	class="slide-container"
+	{id}
+	class="bbPSCont slide-container {className}"
 	class:swiping={isSwiping}
 	data-slides={numSlides}
 	data-active-slide={activeSlide + 1}

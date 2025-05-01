@@ -3,6 +3,7 @@ import Storage from '$lib/services/utilities/storage';
 import { ColorScheme, prefersColorScheme } from '$lib/services/misc/window-stores/appearance';
 import { themeData, storeUpdate } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+import { device } from '$lib/services/utilities/general';
 
 const _Storage = new Storage();
 const html = typeof document !== 'undefined' ? document.getElementsByTagName('html')[0] : undefined;
@@ -16,6 +17,7 @@ export const readColorScheme = async () => {
 		html.setAttribute('data-theme', mode);
 	}
 	await storeUpdate(themeData, [{ darkMode: mode === 'dark' ? true : false }]);
+	await storeUpdate(device, [{ darkMode: mode === 'dark' ? true : false }], { replace: false });
 	updateStatusBarColor();
 	return mode;
 };

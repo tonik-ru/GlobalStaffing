@@ -134,13 +134,6 @@
 		}
 	};
 
-	// $: if (isMounted && $PaymentsInterface.ui.wizardType !== undefined && $device.desktop) {
-	// 	setTimeout(() => {
-	// 		if (wrapEl) {
-	// 			summaryWrapHeight = wrapEl.offsetHeight;
-	// 		}
-	// 	}, 100);
-	// }
 	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
@@ -209,9 +202,9 @@
 				</div>
 			{:else}
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
-				<SlideWrapper bind:activeSlide={mobileStep} {numSlides}>
+				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper">
 					<Slide index={0} slideWidthPercent={100 / numSlides}>
-						<div class="d-flex flex-column gap-4 ai-s p-3">
+						<div class="d-flex flex-column gap-4 ai-s p-3 mt-3 mb-4">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
 									nav
@@ -311,8 +304,8 @@
 			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
-					<span class="dot" class:active={mobileStep === 0}></span>
 					{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices}
+						<span class="dot" class:active={mobileStep === 0}></span>
 						<span class="dot" class:active={mobileStep === 1}></span>
 						<span class="dot" class:active={mobileStep === 2}></span>
 					{/if}
@@ -557,6 +550,11 @@
 		/* Keep helper class */
 		.full-content-height {
 			height: 100%;
+		}
+
+		:global(.payUISlideWrapper) {
+			background: #1c95ff;
+			background: linear-gradient(320deg, rgba(9, 137, 249, 0.15) -100%, rgba(255, 255, 255, 0) 60%, var(--bg-frame) 100%);
 		}
 	}
 </style>

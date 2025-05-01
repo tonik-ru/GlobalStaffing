@@ -17,7 +17,7 @@
 		tooltip: string = '';
 
 	if ($$props.size === undefined) {
-		size = !$device.desktop ? 20 : 16;
+		size = !$device.desktop ? 16 : 16;
 	}
 
 	if (tooltip && !text) {

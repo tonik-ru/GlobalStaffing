@@ -14,6 +14,7 @@
 	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import Toggle from '$elements/Toggle.svelte';
 	import { PaymentsUIMicro } from './services';
+	import ToggleButton from '$components/elements/ToggleButton.svelte';
 
 	onMount(async () => {});
 
@@ -39,58 +40,43 @@
 	$: availableBalance =
 		$PaymentsInterface.ui.settings.balanceConvertedToWorkingCoin ||
 		($PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat ? `${$PaymentsInterface.transaction._fromAccount.coins?.[0]?.balanceFiat}` : '');
+
+	$: feeDeductionModeText = $PaymentsInterface.ui.wizardStepsBar.transfer[$PaymentsInterface.transaction.direction - 1]?.text || '';
 </script>
 
-<!-- <div class="d-flex flex-column gap-2 w100">
-    <Label text="Fee Deduction Mode" className="fs90 t-6 lh-sm m-0 p-0"  />
-    
-    <ToggleButton
-        disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
-        items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-		size="sm"
-        bind:selectedValue={$PaymentsInterface.transaction.direction}
-        on:select={() => $PaymentsInterface.changeDirection(true)}
-    />
-</div> -->
-
 <div class="d-flex flex-column w100" class:disabled={!$PaymentsInterface.ui.settings.allowEstimate}>
-	<!-- {#if $PaymentsInterface.ui.settings.isInvoice}
-		<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
-	{/if} -->
-
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
 		{#if $device.desktop}
 			<div class="d-flex flex-column gap-0 text-muted">
 				<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
-				<!-- <span class="fs85 text-muted t-5 lh-sm mb-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Received = Amount Entered - Fee' : 'Amount Received = Amount Entered'}</span> -->
+			</div>
+			<div class="ms-auto mb-1">
+				<ToggleSwitch
+					size="sm"
+					disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
+					label="Receive Exact Amount"
+					className="fs110 t-5"
+					on:check={() => ($PaymentsInterface.transaction.direction = 2)}
+					on:uncheck={() => ($PaymentsInterface.transaction.direction = 1)}
+					on:change={() => $PaymentsInterface.changeDirection({ clearAmount: true })}
+				/>
+			</div>
+		{:else}
+			<div class="d-flex flex-column gap-1 ai-c jc-c mw100 mt-3 mb-4">
+				<ToggleButton
+					nav
+					className="AlignCenter"
+					iconPosition="left"
+					iconSize={18}
+					disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
+					items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+					bind:selectedValue={$PaymentsInterface.transaction.direction}
+					on:select={() => $PaymentsInterface.changeDirection({ clearAmount: true })}
+				/>
+				<span class="fs90 t-6 lh-sm mt-3">Fee Deduction Mode: {feeDeductionModeText}</span>
+				<span class="fs80 t-4 lh-1">{$PaymentsInterface.transaction.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
 			</div>
 		{/if}
-
-		<div class="ms-auto">
-			<ToggleSwitch
-				size="sm"
-				disabled={!$PaymentsInterface.ui.settings.enableModifyDirection}
-				label="Receive Exact Amount"
-				className="fs110 t-5"
-				on:check={() => ($PaymentsInterface.transaction.direction = 2)}
-				on:uncheck={() => ($PaymentsInterface.transaction.direction = 1)}
-				on:change={() => $PaymentsInterface.changeDirection({ clearAmount: true })}
-			/>
-			<!-- <HoverMenu
-				click={true}
-
-				triggerClass=" ms-auto"
-				items={[
-					{text: 'Deduct Fee from sending amount', value: 1},
-					{text: 'Received amount will equal your entered amount', value: 2}
-				]}
-				bind:selectedValue={$PaymentsInterface.transaction.direction}
-			>
-				<svelte:fragment slot="trigger">
-					<Button icon="pencil-square-o" iconSize={10}  size={30} kind="default" className="round nft_c_btn fs95 lh-1" text="Fee Deduction Mode" />
-				</svelte:fragment>
-			</HoverMenu> -->
-		</div>
 	</div>
 
 	<div class="d-flex flex-row gap-0">
@@ -100,7 +86,7 @@
 			inputmode="decimal"
 			max={maxSource}
 			required="silent"
-			size="xl"
+			size={$device.desktop ? 'xl' : 'xxl'}
 			disabled={!$PaymentsInterface.ui.settings.allowEstimate}
 			placeholder="Amount {$PaymentsInterface.transaction.coinCurrency.coinCode}"
 			nativeAutocomplete={false}

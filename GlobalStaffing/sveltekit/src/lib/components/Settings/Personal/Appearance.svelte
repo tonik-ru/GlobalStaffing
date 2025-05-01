@@ -19,6 +19,7 @@
 		let html = document.getElementsByTagName('html')[0];
 		let mode = _Storage.setCookie('dark', schemeMode, 60 * 60 * 24 * 365);
 		readColorScheme();
+
 		// if (schemeMode === "system") {
 
 		// }

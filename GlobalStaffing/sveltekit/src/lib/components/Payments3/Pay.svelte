@@ -77,7 +77,6 @@
 						<Label text="Who are you paying? *" className="m0 p0" />
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
-					<span class="db fs80 text-muted lh-sm">Type a new recipient's name or select existing from the list</span>
 				</div>
 				<!-- {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
                         <div>
@@ -96,7 +95,7 @@
 					<span class="d-flex flex-row gap-2 ai-c">
 						<Label text="Recipient destination address" className="m0 p0" />
 					</span>
-					<span class="db fs80 text-muted lh-sm">Enter recipient's wallet address, receiving coin and network</span>
+					<!-- <span class="db fs80 text-muted lh-sm">Enter recipient's wallet address, receiving coin and network</span> -->
 				</div>
 			{/if}
 

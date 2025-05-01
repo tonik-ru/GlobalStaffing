@@ -175,27 +175,30 @@ export const handleInvite = async (type: string) => {
 };
 
 export const runCaptcha = async () => {
-	let _captchaKey = get(captchaKey);
-	if (!_captchaKey) {
-		const response = await fetch.POSTJSON('getCaptchaKey', {});
-		if (response.ok) {
-			let res = await response.text();
-			_captchaKey = res;
-			captchaKey.set(_captchaKey);
-		}
-	}
-	await bbaLoaderComponent({ open: true, identifier: 'runCaptcha' });
-	const recaptcha = await load(_captchaKey);
-	let token = '';
 	try {
+		let _captchaKey = get(captchaKey);
+		if (!_captchaKey) {
+			const response = await fetch.POSTJSON('getCaptchaKey', {});
+			if (response.ok) {
+				let res = await response.text();
+				_captchaKey = res;
+				captchaKey.set(_captchaKey);
+			}
+		}
+		await bbaLoaderComponent({ open: true, identifier: 'runCaptcha' });
+		const recaptcha = await load(_captchaKey);
+		let token = '';
+
 		token = await recaptcha.execute('login');
+
+		await bbaLoaderComponent({ open: false, identifier: 'runCaptcha' });
+		if (!token) {
+			_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
+		}
+		return token;
 	} catch (error) {
-		// if (!token) {
-		// 	_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
-		// }
+		_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
 	}
-	await bbaLoaderComponent({ open: false, identifier: 'runCaptcha' });
-	return token;
 };
 
 type StateParams = {
@@ -621,7 +624,7 @@ export class Login {
 
 	device = get(device);
 
-	autoLoginRetry=0;
+	autoLoginRetry = 0;
 	userLogin = async (object?: any) => {
 		// await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -850,7 +853,6 @@ export class Login {
 
 					/* try recover previous session location or requested path location */
 					if (gotoDashboard) {
-
 						console.log('%csrclibcomponentsLoginservices.ts:857 "gotodash"', 'color: #007acc;', 'gotodash');
 						return this.gotoDashboard(_account.cid);
 					}
@@ -877,7 +879,7 @@ export class Login {
 					modal.create();
 				}
 			}
-			debugger
+			debugger;
 			// BAD CAPTCHA ERROR HANDLER
 			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();

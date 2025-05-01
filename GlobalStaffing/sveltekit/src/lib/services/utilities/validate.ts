@@ -27,7 +27,7 @@ export function Validate(parent: any) {
 					const isSlide = el.closest('.bbPSSlide');
 					if (isSlide) {
 						const slideIndex = isSlide.getAttribute('data-slide');
-						const activeSlide = isSlide.closest('#bbPSCont').getAttribute('data-active-slide');
+						const activeSlide = isSlide.closest('.bbPSCont').getAttribute('data-active-slide');
 						if (slideIndex != activeSlide) {
 							continue;
 						}
@@ -227,7 +227,7 @@ export function Validate(parent: any) {
 			const firstElement: any = parentWrap.querySelectorAll('.error');
 			const bodyHideScroll = document.body.classList.contains('noScroll') ? true : false;
 			const modalScrolling = document.querySelector('.OBoxWrapper.scrolling');
-			if (bodyHideScroll && !modalScrolling) return;
+			if (bodyHideScroll && !modalScrolling) return false;
 
 			if (firstElement[0]) {
 				const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
