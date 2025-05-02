@@ -255,12 +255,19 @@
 		width: 100%;
 		height: 100%;
 		position: relative;
+		contain: layout paint;
 	}
 
 	.slide-wrapper {
 		display: flex;
 		height: 100%;
 		/* No transition needed here, tweened store handles it */
+		position: relative;
+	}
+
+	:global(.slide-container .bbPSSlide) {
+		overflow: hidden;
+		position: relative;
 	}
 
 	:global(.slide-container.swiping .bbPSSlide) {

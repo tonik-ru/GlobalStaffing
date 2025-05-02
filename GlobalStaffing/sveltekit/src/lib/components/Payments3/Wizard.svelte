@@ -271,7 +271,7 @@
 								<Summary device="mobile" />
 							{/if}
 						</div>
-						<RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.5;" height={700} width={2000} />
+						<!-- <RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.2;" height={400} width={'100%'} /> -->
 					</Slide>
 				</SlideWrapper>
 			{/if}

@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.9.1032",
+	"version": "5.9.1035",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -94,7 +94,8 @@
 		"tiny-date-picker": "3.2.8",
 		"tippy.js": "6.3.7",
 		"ua-parser-js": "1.0.37",
-		"vanilla-js-wheel-zoom": "9.0.2"
+		"vanilla-js-wheel-zoom": "9.0.2",
+		"vaul-svelte": "^0.3.2"
 	},
 	"type": "module"
 }

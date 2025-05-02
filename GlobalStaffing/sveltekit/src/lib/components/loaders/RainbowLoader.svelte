@@ -1,338 +1,290 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	export let width: number = 500;
-	export let height: number = 100;
+	import { onMount, onDestroy } from 'svelte';
+	export let width: number | string = 500;
+	export let height: number | string = 100;
 	export let className: string = '';
 
+	let container: HTMLDivElement;
+	let mounted = false;
+
+	function updateSize() {
+		if (!container || !mounted) return;
+		const w = typeof width === 'number' ? `${width}px` : width;
+		const h = typeof height === 'number' ? `${height}px` : height;
+		container.style.width = w;
+		container.style.height = h;
+	}
+
 	onMount(() => {
-		document.documentElement.style.setProperty('--rainbow-width', `${width}px`);
-		document.documentElement.style.setProperty('--rainbow-height', `${height}px`);
+		mounted = true;
+		updateSize();
 	});
+
+	$: if (mounted) {
+		width, height;
+		updateSize();
+	}
 </script>
 
-<div class="rainbowLoader {className}" {...$$restProps}>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="rainbow"></div>
-	<div class="h"></div>
-	<div class="v"></div>
+<div bind:this={container} class="rainbowLoader {className}" {...$$restProps}>
+	<div class="rainbowLoader-mask">
+		<div class="gradient-bg"></div>
+		<div class="magenta-blob"></div>
+		<div class="blue-blob"></div>
+		<div class="purple-blob"></div>
+		<div class="orange-blob"></div>
+		<div class="light-blob"></div>
+		<div class="deep-blue-blob"></div>
+	</div>
 </div>
 
 <style>
 	.rainbowLoader {
-		width: var(--rainbow-width);
-		height: var(--rainbow-height);
+		position: relative;
 		overflow: hidden;
-		mask: linear-gradient(to bottom, black 60%, transparent 100%);
-		-webkit-mask: linear-gradient(to bottom, black 60%, transparent 100%);
-	}
-	.rainbow {
-		zoom: 0.5;
-		height: 95%;
-		top: 0;
-		position: absolute;
-		transform: rotate(10deg);
-		transform-origin: top right;
-	}
-	.rainbow:nth-child(1) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #cc83fd,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 110.25s linear infinite slide;
-		animation-delay: -1.8s;
-	}
-	.rainbow:nth-child(2) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8b6eff,
-			130px 0 80px 40px white;
-		animation: 108s linear infinite slide;
-		animation-delay: -3.6s;
-	}
-	.rainbow:nth-child(3) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #4f9fee,
-			50px 0 50px 25px #a17bff,
-			130px 0 80px 40px white;
-		animation: 105.75s linear infinite slide;
-		animation-delay: -5.4s;
-	}
-	.rainbow:nth-child(4) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1575ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #a274ff,
-			130px 0 80px 40px white;
-		animation: 103.5s linear infinite slide;
-		animation-delay: -7.2s;
-	}
-	.rainbow:nth-child(5) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #96cafe,
-			50px 0 50px 25px #d283ff,
-			130px 0 80px 40px white;
-		animation: 101.25s linear infinite slide;
-		animation-delay: -9s;
-	}
-	.rainbow:nth-child(6) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8d70ff,
-			130px 0 80px 40px white;
-		animation: 99s linear infinite slide;
-		animation-delay: -10.8s;
-	}
-	.rainbow:nth-child(7) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #55a3f0,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 96.75s linear infinite slide;
-		animation-delay: -12.6s;
-	}
-	.rainbow:nth-child(8) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1575ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #9c73ff,
-			130px 0 80px 40px white;
-		animation: 94.5s linear infinite slide;
-		animation-delay: -14.4s;
-	}
-	.rainbow:nth-child(9) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #63abf2,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 92.25s linear infinite slide;
-		animation-delay: -16.2s;
-	}
-	.rainbow:nth-child(10) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8f72ff,
-			130px 0 80px 40px white;
-		animation: 90s linear infinite slide;
-		animation-delay: -18s;
-	}
-	.rainbow:nth-child(11) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 87.75s linear infinite slide;
-		animation-delay: -19.8s;
-	}
-	.rainbow:nth-child(12) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8b6eff,
-			130px 0 80px 40px white;
-		animation: 85.5s linear infinite slide;
-		animation-delay: -21.6s;
-	}
-	.rainbow:nth-child(13) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #4f9fee,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 83.25s linear infinite slide;
-		animation-delay: -23.4s;
-	}
-	.rainbow:nth-child(14) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1575ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #a274ff,
-			130px 0 80px 40px white;
-		animation: 81s linear infinite slide;
-		animation-delay: -25.2s;
-	}
-	.rainbow:nth-child(15) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #69aff3,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 78.75s linear infinite slide;
-		animation-delay: -27s;
-	}
-	.rainbow:nth-child(16) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8d70ff,
-			130px 0 80px 40px white;
-		animation: 76.5s linear infinite slide;
-		animation-delay: -28.8s;
-	}
-	.rainbow:nth-child(17) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #55a3f0,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 74.25s linear infinite slide;
-		animation-delay: -30.6s;
-	}
-	.rainbow:nth-child(18) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1575ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #9c73ff,
-			130px 0 80px 40px white;
-		animation: 72s linear infinite slide;
-		animation-delay: -32.4s;
-	}
-	.rainbow:nth-child(19) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #63abf2,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 69.75s linear infinite slide;
-		animation-delay: -34.2s;
-	}
-	.rainbow:nth-child(20) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8f72ff,
-			130px 0 80px 40px white;
-		animation: 67.5s linear infinite slide;
-		animation-delay: -36s;
-	}
-	.rainbow:nth-child(21) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #4f9fee,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 65.25s linear infinite slide;
-		animation-delay: -37.8s;
-	}
-	.rainbow:nth-child(22) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1575ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #a274ff,
-			130px 0 80px 40px white;
-		animation: 63s linear infinite slide;
-		animation-delay: -39.6s;
-	}
-	.rainbow:nth-child(23) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #69aff3,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 60.75s linear infinite slide;
-		animation-delay: -41.4s;
-	}
-	.rainbow:nth-child(24) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #1a85ff,
-			0 0 50px 25px #5da7f1,
-			50px 0 50px 25px #8f72ff,
-			130px 0 80px 40px white;
-		animation: 58.5s linear infinite slide;
-		animation-delay: -43.2s;
-	}
-	.rainbow:nth-child(25) {
-		box-shadow:
-			-130px 0 80px 40px white,
-			-50px 0 50px 25px #177fff,
-			0 0 50px 25px #4f9fee,
-			50px 0 50px 25px #976eff,
-			130px 0 80px 40px white;
-		animation: 56.25s linear infinite slide;
-		animation-delay: -45s;
+		background: transparent;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0.7;
+		mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 50%, transparent 100%);
+		-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 50%, transparent 100%);
 	}
 
-	@keyframes slide {
-		from {
-			right: -25vw;
-			opacity: 1;
-		}
-		to {
-			right: 150vw;
-			opacity: 0;
-		}
-	}
-	.h {
-		box-shadow: 0 0 calc(var(--rainbow-height) * 0.7) calc(var(--rainbow-height) * 0.7) white;
+	.rainbowLoader-mask {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 100%;
-		height: 0;
-		bottom: 0;
-		left: 0;
-		position: absolute;
+		height: 100%;
+		mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 50%, transparent 100%);
+		-webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 50%, transparent 100%);
 	}
 
-	.v {
-		box-shadow: 0 0 calc(var(--rainbow-height) * 0.7) calc(var(--rainbow-height) * 0.7) white;
-		width: 0;
-		height: 100%;
-		bottom: 0;
-		left: 0;
+	.gradient-bg {
 		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: radial-gradient(ellipse at center, rgba(40, 0, 80, 0.4) 0%, rgba(20, 0, 40, 0.2) 70%, transparent 100%);
+		filter: blur(10px);
+	}
+
+	.magenta-blob {
+		position: absolute;
+		top: -20%;
+		left: -30%;
+		width: 100%;
+		height: 140%;
+		background: radial-gradient(circle at center, rgba(255, 50, 220, 0.9) 0%, rgba(170, 10, 200, 0.6) 40%, transparent 70%);
+		mix-blend-mode: screen;
+		filter: blur(30px);
+		animation: morph1 20s infinite ease-in-out alternate;
+	}
+
+	.blue-blob {
+		position: absolute;
+		top: -20%;
+		right: -30%;
+		width: 100%;
+		height: 140%;
+		background: radial-gradient(circle at center, rgba(90, 120, 255, 0.9) 0%, rgba(60, 80, 220, 0.6) 40%, transparent 70%);
+		mix-blend-mode: screen;
+		filter: blur(30px);
+		animation: morph2 22s infinite ease-in-out alternate;
+	}
+
+	.purple-blob {
+		position: absolute;
+		bottom: -30%;
+		left: 10%;
+		width: 80%;
+		height: 120%;
+		background: radial-gradient(circle at center, rgba(140, 30, 240, 0.8) 0%, rgba(110, 20, 180, 0.5) 40%, transparent 70%);
+		mix-blend-mode: screen;
+		filter: blur(35px);
+		animation: morph3 24s infinite ease-in-out alternate;
+	}
+
+	.orange-blob {
+		position: absolute;
+		top: 40%;
+		left: 40%;
+		width: 50%;
+		height: 50%;
+		background: radial-gradient(circle at center, rgba(255, 100, 100, 0.8) 0%, rgba(255, 70, 30, 0.3) 50%, transparent 80%);
+		mix-blend-mode: screen;
+		filter: blur(25px);
+		animation: morph4 18s infinite ease-in-out alternate;
+		opacity: 0.6;
+	}
+
+	.light-blob {
+		position: absolute;
+		top: 30%;
+		left: 20%;
+		width: 60%;
+		height: 40%;
+		background: radial-gradient(circle at center, rgba(255, 255, 255, 0.8) 0%, rgba(200, 180, 255, 0.2) 40%, transparent 70%);
+		mix-blend-mode: screen;
+		filter: blur(20px);
+		animation: morph5 19s infinite ease-in-out alternate;
+		opacity: 0.4;
+	}
+
+	.deep-blue-blob {
+		position: absolute;
+		bottom: 0%;
+		right: 10%;
+		width: 70%;
+		height: 80%;
+		background: radial-gradient(circle at center, rgba(0, 50, 180, 0.7) 0%, rgba(20, 0, 100, 0.4) 50%, transparent 80%);
+		mix-blend-mode: screen;
+		filter: blur(40px);
+		animation: morph6 26s infinite ease-in-out alternate;
+	}
+
+	@keyframes morph1 {
+		0% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 60% 40% 70% 30% / 60% 30% 70% 40%;
+		}
+		33% {
+			transform: scale(1.3) translate(20%, 15%) rotate(12deg);
+			border-radius: 70% 30% 50% 50% / 30% 70% 40% 60%;
+		}
+		66% {
+			transform: scale(0.85) translate(-25%, 20%) rotate(-15deg);
+			border-radius: 40% 60% 30% 70% / 50% 40% 70% 30%;
+		}
+		100% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 60% 40% 40% 60% / 50% 30% 70% 50%;
+		}
+	}
+
+	@keyframes morph2 {
+		0% {
+			transform: scale(0.9) translate(0, 0) rotate(0deg);
+			border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+		}
+		33% {
+			transform: scale(1.35) translate(-30%, 10%) rotate(-18deg);
+			border-radius: 70% 30% 60% 40% / 30% 70% 60% 40%;
+		}
+		66% {
+			transform: scale(0.8) translate(25%, -20%) rotate(15deg);
+			border-radius: 30% 70% 40% 60% / 60% 30% 70% 40%;
+		}
+		100% {
+			transform: scale(0.9) translate(0, 0) rotate(0deg);
+			border-radius: 70% 30% 60% 40% / 50% 40% 60% 50%;
+		}
+	}
+
+	@keyframes morph3 {
+		0% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%;
+		}
+		33% {
+			transform: scale(1.4) translate(-25%, -20%) rotate(15deg);
+			border-radius: 30% 70% 70% 30% / 60% 40% 30% 70%;
+		}
+		66% {
+			transform: scale(0.75) translate(30%, 25%) rotate(-20deg);
+			border-radius: 70% 30% 40% 60% / 40% 60% 70% 30%;
+		}
+		100% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 30% 70% 50% 50% / 60% 40% 30% 70%;
+		}
+	}
+
+	@keyframes morph4 {
+		0% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 60% 40% 30% 70% / 60% 40% 70% 30%;
+		}
+		50% {
+			transform: scale(1.5) translate(-30%, 25%) rotate(-25deg);
+			border-radius: 40% 60% 70% 30% / 30% 70% 40% 60%;
+		}
+		100% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 70% 30% 40% 60% / 50% 50% 60% 40%;
+		}
+	}
+
+	@keyframes morph5 {
+		0% {
+			transform: scale(0.9) translate(0, 0) rotate(0deg);
+			border-radius: 30% 70% 50% 50% / 50% 50% 60% 40%;
+		}
+		50% {
+			transform: scale(1.45) translate(35%, -30%) rotate(20deg);
+			border-radius: 60% 40% 30% 70% / 40% 60% 70% 30%;
+		}
+		100% {
+			transform: scale(0.9) translate(0, 0) rotate(0deg);
+			border-radius: 60% 40% 40% 60% / 70% 30% 50% 50%;
+		}
+	}
+
+	@keyframes morph6 {
+		0% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 50% 50% 60% 40% / 30% 70% 50% 50%;
+		}
+		33% {
+			transform: scale(1.25) translate(-20%, 25%) rotate(-15deg);
+			border-radius: 60% 40% 40% 60% / 50% 50% 40% 60%;
+		}
+		66% {
+			transform: scale(0.8) translate(30%, -15%) rotate(22deg);
+			border-radius: 40% 60% 70% 30% / 60% 40% 30% 70%;
+		}
+		100% {
+			transform: scale(1) translate(0, 0) rotate(0deg);
+			border-radius: 70% 30% 40% 60% / 30% 70% 60% 40%;
+		}
+	}
+
+	/* Responsive sizing for dots based on container */
+	.dot {
+		width: min(15%, 60px);
+		height: min(15%, 60px);
+	}
+
+	@media (max-width: 200px) {
+		.dot {
+			width: 30px;
+			height: 30px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.magenta-blob,
+		.blue-blob,
+		.purple-blob,
+		.orange-blob,
+		.light-blob,
+		.deep-blue-blob {
+			display: none;
+		}
+		.magenta-blob {
+			display: block;
+			filter: blur(12px);
+			mix-blend-mode: normal;
+			width: 80%;
+			height: 80%;
+			left: 10%;
+			top: 10%;
+		}
+		.gradient-bg {
+			filter: blur(6px);
+		}
 	}
 </style>
