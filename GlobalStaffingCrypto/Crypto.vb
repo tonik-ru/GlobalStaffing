@@ -1131,11 +1131,10 @@ Public Class Crypto
         Dim ica = TryCast(accessor, IGetBlockInfo)
         If ica Is Nothing Then Throw New Exception($"GetBlockInfo method is not implemented for {network} blockchain")
         Dim ret = Await ica.GetBlockInfo(blockNum, blockHash).ConfigureAwait(False)
-        'If String.IsNullOrEmpty(ret.Network) Then
-        ret.Network = network
-        ret.Chain = If(extData?.VariantId, 0)
-
-        'End If
+        If ret IsNot Nothing Then
+            ret.Network = network
+            ret.Chain = If(extData?.VariantId, 0)
+        End If
         Return ret
     End Function
 

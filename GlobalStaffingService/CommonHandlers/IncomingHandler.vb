@@ -222,7 +222,7 @@ Public Class IncomingHandler
             Finally
                 blocksSync.Release()
             End Try
-            While prevBI IsNot Nothing AndAlso bi.ParentBlockHashes.Contains(prevBI.BlockHash) = False
+            While prevBI IsNot Nothing AndAlso (bi Is Nothing OrElse bi.ParentBlockHashes.Contains(prevBI.BlockHash) = False)
                 startBlock = startBlock - 1
                 bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, startBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
                 Await blocksSync.WaitAsync().ConfigureAwait(False)
@@ -365,40 +365,34 @@ Public Class IncomingHandler
         Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Try
             Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            'Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlockInfo", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-            Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
-            Dim B As BlockInfo
-            Await blocksSync.WaitAsync().ConfigureAwait(False)
-            Try
-                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1a", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-                B = Nothing
-                _Blocks.TryGetValue(nBlock, B)
-                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1b", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-            Finally
-                blocksSync.Release()
-            End Try
-            'Logger.Info($"IncomingHandler.LookupNewTransactions.CP1", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-            If B IsNot Nothing Then
-                If B.BlockHash <> info.BlockHash Then
-                    'Logger.Info($"IncomingHandler.LookupNewTransactions.CP4", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-                    Await ProcessRolledBack(B).ConfigureAwait(False)
-                    'Logger.Info($"IncomingHandler.LookupNewTransactions.CP5", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-                    B.BlockHash = info.BlockHash
-                    B.BlockDate = info.BlockDate
-                    B.UpdateAction = eBlockInfoUpdate.Update
-                Else
-                    B.UpdateAction = eBlockInfoUpdate.Ignore
-                End If
-            Else
-                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP2", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
-                info.UpdateAction = eBlockInfoUpdate.Update
+            If info IsNot Nothing Then
+                Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
+                Dim B As BlockInfo
                 Await blocksSync.WaitAsync().ConfigureAwait(False)
                 Try
-                    _Blocks.Add(nBlock, info)
+                    B = Nothing
+                    _Blocks.TryGetValue(nBlock, B)
                 Finally
                     blocksSync.Release()
                 End Try
-                'Logger.Info($"IncomingHandler.LookupNewTransactions.CP3", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
+                If B IsNot Nothing Then
+                    If B.BlockHash <> info.BlockHash Then
+                        Await ProcessRolledBack(B).ConfigureAwait(False)
+                        B.BlockHash = info.BlockHash
+                        B.BlockDate = info.BlockDate
+                        B.UpdateAction = eBlockInfoUpdate.Update
+                    Else
+                        B.UpdateAction = eBlockInfoUpdate.Ignore
+                    End If
+                Else
+                    info.UpdateAction = eBlockInfoUpdate.Update
+                    Await blocksSync.WaitAsync().ConfigureAwait(False)
+                    Try
+                        _Blocks.Add(nBlock, info)
+                    Finally
+                        blocksSync.Release()
+                    End Try
+                End If
             End If
         Catch ex As ArgumentException
             If ex.ParamName <> "blockNum" Then Throw
