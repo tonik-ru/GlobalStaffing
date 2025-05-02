@@ -5,7 +5,7 @@
 		<!-- <link rel="icon" href="%sveltekit.assets%/favicon.png" /> -->
 		<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,viewport-fit=cover" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-    	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<script>
 			function getCookie(name) {
 				const value = '; ' + document.cookie;
@@ -57,16 +57,18 @@
 			--loaderSpinnerC1: #fff;
 			--loaderSpinnerC2: rgb(138, 138, 138);
 			--loader-primary: #22222798;
-			--loader-secondary:rgba(40, 40, 45, 0.559);
+			--loader-secondary: rgba(40, 40, 45, 0.559);
 		}
 
 		html[data-theme='dark'],
-		[data-theme='dark'] body {
+		[data-theme='dark'] body,
+		[data-theme='light'] #bbAppShell {
 			background: #1b1b1e;
 			color: #dfe1e3d8;
 		}
 		html[data-theme='light'],
-		[data-theme='light'] body {
+		[data-theme='light'] body,
+		[data-theme='light'] #bbAppShell {
 			background: #fbfbfb;
 			color: #1e1f21;
 		}

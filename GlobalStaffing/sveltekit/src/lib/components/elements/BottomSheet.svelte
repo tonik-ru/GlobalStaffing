@@ -17,7 +17,7 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
-	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
+	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
 
@@ -45,67 +45,172 @@
 	let destroyed = false;
 	let requestVersion = 1;
 
+	let originalBodyBackground: string = '';
+
 	const dispatch = createEventDispatcher();
 
-	onMount(async () => {});
+	onMount(() => {
+		// Reset any leftover transforms from previous instances
+		resetAppShellTransform();
+	});
 
 	onDestroy(async () => {
+		// Make sure to reset transforms on destroy
+		resetAppShellTransform();
+		// Restore original body background
+		restoreBodyBackground();
+		destroyPane(true);
 		dispatch('close');
 	});
 
 	export let fullHeight: boolean = false;
+
+	// Function to reset transforms on the app shell
+	const resetAppShellTransform = () => {
+		try {
+			const appShell = document.getElementById('bbAppShell');
+			if (appShell) {
+				appShell.style.transform = '';
+				appShell.style.borderRadius = '';
+				appShell.style.filter = '';
+			}
+		} catch (err) {
+			console.error('Error resetting app shell transform:', err);
+		}
+	};
+
+	// Function to set body background to black
+	const setBodyBackgroundBlack = () => {
+		try {
+			// Store original background if not already stored
+			if (!originalBodyBackground) {
+				originalBodyBackground = document.body.style.background || '';
+			}
+			// Set background to black
+			document.body.style.background = 'black';
+		} catch (err) {
+			console.error('Error setting body background:', err);
+		}
+	};
+
+	// Function to restore original body background
+	const restoreBodyBackground = () => {
+		try {
+			document.body.style.background = originalBodyBackground;
+		} catch (err) {
+			console.error('Error restoring body background:', err);
+		}
+	};
+
+	// Speed up the animation for backdrop taps (faster closing)
+	let backdropTapTriggered = false;
+	const FAST_ANIMATION_DURATION = 150;
 
 	const showPane = async () => {
 		requestVersion += 1;
 		presentedPaneID = `#${idBS}`;
 		destroyed = false;
 		isInitializing = true;
+
+		// Check if bbAppShell exists before creating pane
+		const appShellExists = !!document.getElementById('bbAppShell');
+
+		// Calculate max height as 96vh
+		const maxPaneHeight = Math.min(window.innerHeight * 0.96, window.innerHeight - 20);
+
 		if (!isHandler) {
 			await tick();
 		}
+
 		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
 
+		// Set body background to black immediately
+		setBodyBackgroundBlack();
+
+		// Create pane with optimized settings
 		pane = new CupertinoPane(presentedPaneID, {
 			parentElement: !isHandler ? parentElement : undefined,
 			backdrop: true,
 			cssClass: `${id}`,
-			ionContentScroll: true,
 			buttonDestroy: true,
 			bottomClose: true,
-			modules: [BackdropModule, FitHeightModule],
+			modules: [BackdropModule, FitHeightModule, ...(appShellExists ? [ZStackModule] : [])],
 			fitHeight: !fullHeight,
+			ionContentScroll: true,
 			initialBreak: fullHeight ? 'top' : undefined,
 			breaks: fullHeight
 				? {
-						top: { enabled: true, height: window.innerHeight - 50 },
-						middle: { enabled: false, height: 400 },
+						top: { enabled: true, height: maxPaneHeight },
+						middle: { enabled: false, height: Math.min(400, maxPaneHeight * 0.8) },
 						bottom: { enabled: false, height: 100 }
 					}
 				: {},
-			zStack: {
-				pushElements: ['#bba'],
-				cardYOffset: 0,
-				cardZScale: 0.985,
-				minPushHeight: 500,
-				cardBorderRadius: 0
-			}
+			maxFitHeight: maxPaneHeight, // Limit auto-calculated height
+			fastSwipeClose: true,
+			touchAngle: 45,
+			animationType: 'ease',
+			animationDuration: 250,
+			upperThanTop: false, // Prevent pane from going beyond top safe area
+			// 3D Push effect - push back bbAppShell element
+			...(appShellExists
+				? {
+						zStack: {
+							pushElements: ['#bbAppShell'],
+							cardYOffset: 0,
+							cardZScale: 0.97, // Scale factor for pushed element
+							minPushHeight: 100, // Start pushing effect after pane is 100px high
+							cardBorderRadius: 15, // Apply border radius to pushed elements
+							cardContrast: 0.9, // Adjust contrast of pushed elements
+							stackZAngle: 165 // Adjust angle of the push effect
+						}
+					}
+				: {})
 		});
+
+		backdropTapTriggered = false;
+
 		pane.on('onBackdropTap', () => {
-			destroyPane();
+			console.log('Backdrop tapped, closing pane');
+			backdropTapTriggered = true;
+			resetAppShellTransform();
+			restoreBodyBackground();
+
+			// Use the regular destroyPane but with faster animation
+			destroyPane(false, true);
+
 			dispatch('close');
 		});
+
 		pane.on('onDidDismiss', () => {
+			resetAppShellTransform();
+			restoreBodyBackground();
 			destroyPane();
 			dispatch('close');
 		});
-		pane.getPaneHeight();
-		pane.updateScreenHeights();
-		await pane.calcFitHeight(true);
-		await pane.present({ animate: true });
-		isInitializing = false;
-		presentedArray.push(presentedPaneID);
-		dispatch('open');
+
+		pane.on('onWillDismiss', () => {
+			// Start reset early for smoother transition
+			resetAppShellTransform();
+		});
+
+		try {
+			// Perform key calculations as in original code
+			pane.getPaneHeight();
+			pane.updateScreenHeights();
+
+			if (!fullHeight) {
+				await pane.calcFitHeight(true);
+			}
+
+			await pane.present({ animate: true });
+			isInitializing = false;
+			presentedArray.push(presentedPaneID);
+			dispatch('open');
+		} catch (err) {
+			console.error('Error presenting pane:', err);
+			isInitializing = false;
+		}
 	};
 
 	$: if (open && !presentedArray.includes(presentedPaneID)) {
@@ -117,30 +222,66 @@
 		}
 	}
 
-	let tmr: any;
-	const destroyPane = async () => {
-		clearTimeout(tmr);
-		tmr = setTimeout(async () => {
+	let destroyTimeout: any;
+	const destroyPane = async (immediate = false, fastAnimation = false) => {
+		clearTimeout(destroyTimeout);
+
+		const destroyAction = async () => {
 			if (destroyed) return;
 			destroyed = true;
-			// await tick();
-			// alert(1);
+
+			// Reset transforms first
+			resetAppShellTransform();
+
+			// Restore body background
+			restoreBodyBackground();
+
 			if (pane) {
-				await pane.destroy({ animate: true, destroyButton: true, transition: { duration: 100 } });
+				try {
+					// Use fast animation for backdrop taps, no animation for immediate
+					const animationDuration = immediate ? 0 : fastAnimation ? FAST_ANIMATION_DURATION : 300;
+					console.log(`Destroying pane with animation duration: ${animationDuration}ms`);
+
+					await pane.destroy({
+						animate: !immediate,
+						destroyButton: true,
+						transition: { duration: animationDuration }
+					});
+				} catch (err) {
+					console.error('Error destroying pane:', err);
+				}
 
 				if (!isHandler) {
-					setTimeout(() => {
-						let paneEl = document.querySelector(presentedPaneID);
-						if (paneEl) paneEl.remove();
-					}, 50);
-					pane = undefined;
+					setTimeout(
+						() => {
+							let paneEl = document.querySelector(presentedPaneID);
+							if (paneEl) {
+								const parentEl = paneEl.closest('.bbBottomSheet');
+								if (parentEl) parentEl.remove();
+								else paneEl.remove();
+							}
+
+							const backdropEl = document.querySelector('.backdrop');
+							if (backdropEl) backdropEl.remove();
+
+							pane = undefined;
+						},
+						immediate ? 0 : fastAnimation ? FAST_ANIMATION_DURATION + 50 : 150
+					);
 				}
 			}
+
 			open = false;
 			presentedArray = presentedArray.filter(function (item) {
 				return item !== presentedPaneID;
 			});
-		}, 50);
+		};
+
+		if (immediate) {
+			await destroyAction();
+		} else {
+			destroyTimeout = setTimeout(destroyAction, backdropTapTriggered ? 0 : 50);
+		}
 	};
 
 	const handleItemSelect = (item: any) => {
@@ -176,19 +317,13 @@
 			}
 		}
 	};
-
-	// const preventScrolling = (event: any) => {
-	// 	console.log('ps');
-	// 	event.preventDefault();
-	// };
 </script>
 
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
 		{#key requestVersion}
-			<!-- {#if isHandler || (!isHandler && open)} -->
-			<!--isHandler && pane-->
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
+				<div class="ios-safe-area"></div>
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">
 						{#if title}
@@ -196,7 +331,6 @@
 						{/if}
 						<div class="content" hide-on-bottom>
 							<slot />
-							<!-- {JSON.stringify(items)} -->
 							{#if items.length}
 								<div class="bbHM_items d-flex flex-column">
 									{#each items as item}
@@ -212,7 +346,6 @@
 					</ion-drawer>
 				</ion-content>
 			</div>
-			<!-- {/if} -->
 		{/key}
 	</div>
 </Portal>
@@ -220,24 +353,75 @@
 <style>
 	.bbBottomSheet {
 		z-index: 10;
+		width: 100%;
+		max-width: 100%;
+		z-index: 11;
 	}
 	.cupertino-pane {
 		margin: 5px;
 		padding: 10px;
 		border-radius: 15px;
-		/* height: 100%;  */
+		will-change: transform;
+		transform: translateZ(0);
+		-webkit-transform: translateZ(0);
+		width: calc(100% - 10px);
+		max-width: 600px;
+		margin-left: auto;
+		margin-right: auto;
+		max-height: 96vh; /* Limit maximum height in CSS as well */
+	}
+	.ios-safe-area {
+		height: env(safe-area-inset-top, 0px);
+		height: constant(safe-area-inset-top, 0px);
+		min-height: 0px;
+		width: 100%;
+		display: block;
+	}
+	:global(.cupertino-pane-wrapper) {
+		will-change: transform;
+		transform: translateZ(0);
+		width: 100% !important;
+		max-width: 100% !important;
+		left: 0 !important;
+		z-index: 11;
 	}
 	:global(.cupertino-pane-wrapper .pane) {
 		background: var(--bg-white);
 		color: var(--text-default);
+		will-change: transform;
+		transform: translateZ(0);
+		-webkit-transform: translateZ(0);
+		width: 100% !important;
+		max-width: 100% !important;
 	}
 	:global(.cupertino-pane-wrapper .destroy-button) {
 		top: 20px !important;
 		right: 5px !important;
 		background: var(--bg-default);
 	}
-
 	.bbHM_item {
 		height: 3rem;
+	}
+
+	/* Ensure proper 3D transform handling for push elements */
+	:global(#bbAppShell) {
+		transition:
+			transform 0.3s ease,
+			border-radius 0.3s ease,
+			filter 0.3s ease;
+		transform-origin: center bottom;
+		will-change: transform, border-radius, filter;
+		backface-visibility: hidden;
+	}
+
+	:global(.cupertino-pane-wrapper .backdrop) {
+		width: 100vw;
+		height: 100vh;
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 10;
 	}
 </style>
