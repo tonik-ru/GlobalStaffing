@@ -432,7 +432,7 @@ export class Accounts {
 		const _accounts: iAccountView3[] = get(accounts);
 		const accountsStore: iAccountView3[] = clone(_accounts);
 		const ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
-		await fetch.POSTJSON('saveAccountSortOrder', { IDs: ids });
+		await fetch.POSTJSONSILENT('saveAccountSortOrder', { IDs: ids }, { singleInstance: true });
 
 		const result: (number | iAccountView3)[] = accountsStore
 			.map(function (item: iAccountView3) {

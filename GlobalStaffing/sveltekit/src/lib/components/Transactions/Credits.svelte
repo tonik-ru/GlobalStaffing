@@ -139,7 +139,14 @@
 </div>
 
 <div>
-	<Button text="Show Activity" validate="bbContentPanel" kind="primary" size="{$device.desktop ? "md" : "lg"}" className="btn-w2  {$device.desktop ? "mt-2" : "mt-3 w100"}" onClick={() => core.search(2)} />
+	<Button
+		text="Show Activity"
+		validate="bbContentPanel"
+		kind="primary"
+		size={$device.desktop ? 'md' : 'lg'}
+		className="btn-w2  {$device.desktop ? 'mt-2' : 'mt-3 w100'}"
+		onClick={() => core.search(2)}
+	/>
 </div>
 
 <div class="mt-5 mb-3">
@@ -152,7 +159,8 @@
 	{:else}
 		<div class="d-flex ai-c gap-4 mb-2">
 			<div class="d-flex flex-column gap-1 ai-c">
-				<span class="t-6 fs110">Transactions found: {$TransactionsInterface.debit.totalTransactions}</span>
+				<Label text="Transactions" className="mb-0" />
+				<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
 			</div>
 			{#if $TransactionsInterface.debit.searchSource != 'all'}
 				<div class="d-flex flex-column gap-1 ai-c">
@@ -338,5 +346,3 @@
 		</Grid>
 	{/if}
 </div>
-
-

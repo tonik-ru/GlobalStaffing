@@ -74,6 +74,8 @@
 				appShell.style.borderRadius = '';
 				appShell.style.filter = '';
 			}
+			// Remove active class from body
+			document.body.classList.remove('bbBottomSheet-active');
 		} catch (err) {
 			console.error('Error resetting app shell transform:', err);
 		}
@@ -127,6 +129,9 @@
 
 		// Set body background to black immediately
 		setBodyBackgroundBlack();
+
+		// Mark document for active bottom sheet to control CSS targeting
+		document.body.classList.add('bbBottomSheet-active');
 
 		// Create pane with optimized settings
 		pane = new CupertinoPane(presentedPaneID, {
@@ -403,15 +408,13 @@
 		height: 3rem;
 	}
 
-	/* Ensure proper 3D transform handling for push elements */
-	:global(#bbAppShell) {
+	/* Replace the problematic global selector with one that only applies when bottom sheet is open */
+	:global(.bbBottomSheet-active #bbAppShell) {
 		transition:
 			transform 0.3s ease,
-			border-radius 0.3s ease,
-			filter 0.3s ease;
+			border-radius 0.3s ease;
 		transform-origin: center bottom;
-		will-change: transform, border-radius, filter;
-		backface-visibility: hidden;
+		will-change: transform, border-radius;
 	}
 
 	:global(.cupertino-pane-wrapper .backdrop) {

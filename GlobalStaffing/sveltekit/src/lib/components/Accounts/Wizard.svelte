@@ -2,7 +2,7 @@
 	import MPCGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
-	
+
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
@@ -213,7 +213,9 @@
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens?.filter((i) => ($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) || ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage))}
+							items={$publicTokens?.filter(
+								(i) => ($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) || ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage)
+							)}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {
@@ -248,105 +250,105 @@
 				{/if} -->
 
 				<!-- {#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET} -->
-					<!-- <SectionReveal bind:reveal={revealAdvanced}> -->
-					<div class="row g-3">
-						{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
-							<div class="col-12">
-								<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
-							</div>
-							<!-- <div class="col-12">
+				<!-- <SectionReveal bind:reveal={revealAdvanced}> -->
+				<div class="row g-3">
+					{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
+						<div class="col-12">
+							<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
+						</div>
+						<!-- <div class="col-12">
 									<ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
 								</div> -->
-							<div class="col-12">
-								<Dropdown
-									label="Floating Wallet"
-									items={[
-										{ text: 'Off', value: '0' },
-										{ text: 'Everyday', value: '1' },
-										{ text: 'Every 3 days', value: '3' },
-										{ text: 'Every 7 days', value: '7' },
-										{ text: 'Every 30 days', value: '30' },
-										{ text: 'Every 60 days', value: '60' },
-										{ text: 'Every 90 days', value: '90' }
-									]}
-									bind:selectedValue={$AccountsInterface.account.recreateInterval}
-								/>
-							</div>
-						{/if}
-
-						{#if $AccountsInterface.ui.createType == eWalletType.COLD_WALLET}
-							<div class="col-12">
-								<span class="fs90 t-6 text-muted db mb-3">Additional Features</span>
-								<ToggleSwitch
-									label="Recoverable Funds"
-									subText="Optional"
-									tip="A Recoverable MPC Wallet is a feature that ensures you never lose access to your funds, even if you misplace your wallet keys. By choosing this option, you'll have the added security of knowing that if you ever lose your keys, two administrators can help you recover your wallet and access your funds. This means you don’t have to worry about permanently losing your money due to lost keys. Opting for a Recoverable MPC Wallet provides peace of mind and an extra layer of security for your digital assets."
-									bind:checked={$AccountsInterface.account.mpcRecovery.available}
-									on:check={() => {}}
-								/>
-							</div>
-						{/if}
-
-						{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
-							<div class="col-12 mt-3">
-								<ToggleSwitch
-									label="Enable BB Wallet"
-									data-tip={$AccountsInterface.account.autoReplenish ? 'BB Wallet cannot use DeFi feature' : ''}
-									bind:checked={isBBWallet}
-									on:check={() => {
-										checkBBWalletAllowed();
-										$AccountsInterface.account.autoReplenish = false;
-									}}
-									disabled={$AccountsInterface.account.coins.length > 1 || $AccountsInterface.account.autoReplenish}
-								/>
-								{#if $AccountsInterface.account.coins.length > 1}
-									<span class="t-6"
-										>Multi-coins wallet requires a BB Wallet.
-										<span class="bbLink" on:click={disableBBWalletAndDeselectCoins}>Disable</span>
-									</span>
-								{/if}
-								<span class="fs70 text-muted db mt-1">
-									BB Wallet is faster and has lower transaction fees.
-									<br />
-									Disabling will create a non-BB wallet on coin's original network.
-								</span>
-							</div>
-						{/if}
-
-						{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
-							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
-							<div class="col-12 mt-3 d-flex flex-column gap-1">
-								{#if $permissions.settingsData.customer.allowReserve}
-									<ToggleSwitch
-										disabled={isBBWallet}
-										data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
-										label="DeFi Optimize"
-										bind:checked={$AccountsInterface.account.autoReplenish}
-										on:check={() => {
-											isBBWallet = false;
-										}}
-										onDestroySetCheckedTo={false}
-										/>
-								{/if}
-								{#if $AccountsInterface.account.autoReplenish}
-									<Note
-										kind="info"
-										title="DeFi Wallet Requires a Small Fee"
-										text="A small amount of ≤$1.00 will be deduced from your fees account, in order to activate your DeFi wallet and approve smart contract interactions."
-									/>
-								{/if}
-							</div>
-						{/if}
-					</div>
-
-					{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
-						<!-- <div class="col-12">
-							<ToggleSwitch label="Monitor Wallet" bind:checked={$AccountsInterface.account.monitorWallet} />
-						</div> -->
+						<div class="col-12">
+							<Dropdown
+								label="Floating Wallet"
+								items={[
+									{ text: 'Off', value: '0' },
+									{ text: 'Everyday', value: '1' },
+									{ text: 'Every 3 days', value: '3' },
+									{ text: 'Every 7 days', value: '7' },
+									{ text: 'Every 30 days', value: '30' },
+									{ text: 'Every 60 days', value: '60' },
+									{ text: 'Every 90 days', value: '90' }
+								]}
+								bind:selectedValue={$AccountsInterface.account.recreateInterval}
+							/>
+						</div>
 					{/if}
 
-					<!-- </SectionReveal> -->
+					{#if $AccountsInterface.ui.createType == eWalletType.COLD_WALLET}
+						<div class="col-12">
+							<span class="fs90 t-6 text-muted db mb-3">Additional Features</span>
+							<ToggleSwitch
+								label="Recoverable Funds"
+								subText="Optional"
+								tip="A Recoverable MPC Wallet is a feature that ensures you never lose access to your funds, even if you misplace your wallet keys.\n\nBy choosing this option, you'll have the added security of knowing that if you ever lose your keys, two administrators can help you recover your wallet and access your funds. This means you don’t have to worry about permanently losing your money due to lost keys.\n\nOpting for a Recoverable MPC Wallet provides peace of mind and an extra layer of security for your digital assets."
+								bind:checked={$AccountsInterface.account.mpcRecovery.available}
+								on:check={() => {}}
+							/>
+						</div>
+					{/if}
+
+					{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
+						<div class="col-12 mt-3">
+							<ToggleSwitch
+								label="Enable BB Wallet"
+								data-tip={$AccountsInterface.account.autoReplenish ? 'BB Wallet cannot use DeFi feature' : ''}
+								bind:checked={isBBWallet}
+								on:check={() => {
+									checkBBWalletAllowed();
+									$AccountsInterface.account.autoReplenish = false;
+								}}
+								disabled={$AccountsInterface.account.coins.length > 1 || $AccountsInterface.account.autoReplenish}
+							/>
+							{#if $AccountsInterface.account.coins.length > 1}
+								<span class="t-6"
+									>Multi-coins wallet requires a BB Wallet.
+									<span class="bbLink" on:click={disableBBWalletAndDeselectCoins}>Disable</span>
+								</span>
+							{/if}
+							<span class="fs70 text-muted db mt-1">
+								BB Wallet is faster and has lower transaction fees.
+								<br />
+								Disabling will create a non-BB wallet on coin's original network.
+							</span>
+						</div>
+					{/if}
+
+					{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
+						<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
+						<div class="col-12 mt-3 d-flex flex-column gap-1">
+							{#if $permissions.settingsData.customer.allowReserve}
+								<ToggleSwitch
+									disabled={isBBWallet}
+									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
+									label="DeFi Optimize"
+									bind:checked={$AccountsInterface.account.autoReplenish}
+									on:check={() => {
+										isBBWallet = false;
+									}}
+									onDestroySetCheckedTo={false}
+								/>
+							{/if}
+							{#if $AccountsInterface.account.autoReplenish}
+								<Note
+									kind="info"
+									title="DeFi Wallet Requires a Small Fee"
+									text="A small amount of ≤$1.00 will be deduced from your fees account, in order to activate your DeFi wallet and approve smart contract interactions."
+								/>
+							{/if}
+						</div>
+					{/if}
+				</div>
+
+				{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
+					<!-- <div class="col-12">
+							<ToggleSwitch label="Monitor Wallet" bind:checked={$AccountsInterface.account.monitorWallet} />
+						</div> -->
 				{/if}
+
+				<!-- </SectionReveal> -->
+			{/if}
 			<!-- {/if} -->
 
 			<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->

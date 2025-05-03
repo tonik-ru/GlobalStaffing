@@ -557,11 +557,12 @@
 		}
 		.gs_cm_item:hover,
 		.gs_cm_item.hover {
-			font-weight: 600;
+			/* font-weight: 600; */
+			background-color: var(--bg-default);
 			/* letter-spacing: -0.2px; */
 		}
-		.gs_cm_item.active:hover {
-			/* letter-spacing: 0px; */
+		.gs_cm_item:active {
+			background-color: var(--bg-default-hover);
 		}
 	}
 
