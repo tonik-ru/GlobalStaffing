@@ -26,8 +26,6 @@
 		// data: any = {},
 		reinitAccountsOnDestroy = true,
 		startingType = 1,
-		onMountURLParameter: tObject2 = { w: 'wallet' },
-		onDestroyURLParameter: tObject2 = { w: null },
 		advancedMode = false;
 
 	const dispatch = createEventDispatcher(),
@@ -88,8 +86,6 @@
 </script>
 
 {#if isMounted}
-	<!-- {onMountURLParameter}
-		{onDestroyURLParameter} -->
 	<svelte:component
 		this={Modal}
 		bind:open
