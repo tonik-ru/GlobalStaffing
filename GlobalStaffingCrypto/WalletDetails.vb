@@ -62,6 +62,7 @@ Public Class WalletDetails
             Coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance, .Coin = coin, .LastTransactionInfo = lstti})
         Next
         If firstDate < Date.MaxValue Then FirstTxDate = firstDate
+        IsSuccess = True
     End Sub
 End Class
 
