@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Threading.Tasks
 Imports GlobalStaffing.DbAccess
 Imports Microsoft.Ajax.Utilities
 Imports VaultClient
@@ -394,17 +395,18 @@ Public Class restProfiles
 
     Public Shared Function GetWalletDetails(request As HttpRequestMessage, req As GetWalletDetailsInput) As HttpResponseMessage
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin(req.coinCode, req.network)
-        Dim detail = Biz.Services.ServiceFactory.GetWalletDetailsService.GetWalletDetails(req.address, coin, AddressOf FindCustomerName).GetAwaiter.GetResult()
+        Dim userID As Integer = SessionBasket.CurrentVisitor.User.ID
+        Dim detail = Task.Run(Async Function() Await Biz.Services.ServiceFactory.GetWalletDetailsService.GetWalletDetails(req.address, coin, userID, AddressOf FindCustomerName)).GetAwaiter.GetResult
 
         Return OK(request, detail)
     End Function
 
     '----------------------------
-    Friend Shared Function FindCustomerName(walletAddress As String, coinCode As String) As String
+    Friend Shared Function FindCustomerName(walletAddress As String, coinCode As String, userID As Integer) As String
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As List(Of SqlParameter)
         params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@userID", userID))
         params.Add(New SqlParameter("@bankId", walletAddress))
         params.Add(New SqlParameter("@bankName", coinCode))
         Dim DT = DB.ExecuteDT(CN, "spFindCustomerByApp", params.ToArray)
