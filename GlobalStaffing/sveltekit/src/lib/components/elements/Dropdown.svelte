@@ -1120,8 +1120,8 @@
 				role="button"
 				tabindex="0"
 			>
-				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
-					<SvgIcon coinCode={accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
+				{#if accounts.length > 0 && selectedItem && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
+					<SvgIcon coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
 				{/if}
 
 				{#if coins}
@@ -1154,8 +1154,9 @@
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
 						<span class="text-muted fs90 t-6 lh-1">
-							{accounts[selectedIndex].coins[0].balanceCoin}
-							{accounts[selectedIndex].coins[0].coinCode}
+							<!-- {accounts[selectedIndex].coins[0].balanceCoin}
+							{accounts[selectedIndex].coins[0].coinCode} -->
+							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceCoin, { forceCrypto: true, currency: accounts[selectedIndex].coins[0].coinCode })}
 						</span>
 						<span class="text-muted fs80 lh-1 mt-1">
 							<span>

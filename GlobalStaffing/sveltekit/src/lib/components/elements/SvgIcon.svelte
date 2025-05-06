@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { isProduction, src, assets } from '$lib/services/utilities/general';
+	import { FormatString, number } from '$services/utilities/format';
 	export let icon: string = '', // icon name from icons folder only.
 		size: string | number = 'xs',
 		sizeH: any = undefined,
@@ -65,10 +66,8 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-				<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} 
-				fill="inherit"
-				stroke="inherit" />
-			</svg>
+					<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} fill="inherit" stroke="inherit" />
+				</svg>
 			{:else}
 				<svg
 					data-cache={'3600'}
@@ -82,7 +81,11 @@
 				/>
 			{/if}
 			<!-- {/key} -->
-			<span class="ms-1 nowrap lh-normal fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode?.toUpperCase() ?? '' : ''}{text}</span>
+			<span class="ms-1 nowrap lh-normal fs90 mfs80"
+				>{coinAmount != undefined ? FormatString.Currency(number(coinAmount), { forceCrypto: true, currency: coinCode?.toUpperCase() ?? '' }) + ' ' : ''}{showCoinCode && !coinAmount
+					? (coinCode?.toUpperCase() ?? '')
+					: ''}{text}</span
+			>
 		</span>
 	{:else}
 		<!-- {#key icon} -->
@@ -96,10 +99,8 @@
 				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps}
 			>
-			<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} 
-			fill="inherit"
-			stroke="inherit" />	
-		</svg>
+				<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} fill="inherit" stroke="inherit" />
+			</svg>
 		{:else}
 			<svg
 				data-cache={'3600'}

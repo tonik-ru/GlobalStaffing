@@ -33,9 +33,11 @@
 		? number($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin)
 		: ($PaymentsStore.transaction._fromAccount?.balanceFiat ?? undefined);
 
-	$: availableBalance =
-		$PaymentsStore.ui.settings.balanceConvertedToWorkingCoin ||
-		($PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat ? `${$PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat}` : '');
+	$: availableBalance = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
+		? FormatString.Currency($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })
+		: $PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat
+			? `${FormatString.Currency($PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })}`
+			: '';
 
 	$: feeDeductionModeText = $PaymentsStore.ui.wizardStepsBar.transfer[$PaymentsStore.transaction.direction - 1]?.text || '';
 </script>
@@ -43,7 +45,7 @@
 <div class="d-flex flex-column w100" class:disabled={!$PaymentsStore.ui.settings.allowEstimate}>
 	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
 		{#if $device.desktop}
-			<div class="d-flex flex-column gap-0 text-muted">
+			<div class="d-flex flex-column gap-0 text-muted ns">
 				<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
 			</div>
 			<div class="ms-auto mb-1">
@@ -97,7 +99,7 @@
 				{#if $PaymentsUIMicroStore.changeDirectionLoading}
 					<ContentLoader width="80px" height="15px" />
 				{:else}
-					<span class="t-6 lh-1" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })}</span>
+					<span class="t-6 lh-1" style="user-select:all;">{availableBalance}</span>
 					<span class=" lh-1 t-5">Available</span>
 				{/if}
 			{/if}
@@ -156,7 +158,7 @@
 					{#if $PaymentsUIMicroStore.changeDirectionLoading}
 						<ContentLoader width="80px" height="15px" />
 					{:else}
-						<span class="t-6 lh-sm" style="user-select:all;">{FormatString.Currency(availableBalance, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })}</span>
+						<span class="t-6 lh-sm" style="user-select:all;">{availableBalance}</span>
 					{/if}
 				{/if}
 			</span>

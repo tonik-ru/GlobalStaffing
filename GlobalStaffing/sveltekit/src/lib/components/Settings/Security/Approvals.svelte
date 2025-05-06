@@ -17,22 +17,9 @@
 		coreSettings = new Settings(),
 		ID = -1,
 		itemConst = 'text:name,value:id',
-		// toAccountsList = [{ name: 'Any', id: '0', selected: true }],
 		/* Remove App */
 		AskRemoveRule = false,
 		isMounted = false;
-
-	// const selectAccount = () => {
-	// 	if ($SettingsInterface.objects.approval.ToType == 2) {
-	// 		// type accounts
-	// 		$SettingsInterface.data.approvalRules.accounts;
-	// 	} else if ($SettingsInterface.objects.approval.ToType == 3) {
-	// 		// type profiles
-	// 		toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules['profiles'] : null;
-	// 	} else {
-	// 		toAccountsList = [{ name: 'Any', id: '0', selected: true }];
-	// 	}
-	// };
 
 	let rules: any[] = [];
 	onMount(async () => {
@@ -41,12 +28,6 @@
 		// refreshRules();
 		isMounted = true;
 	});
-
-	// const refreshRules = () => {
-	// 	if ($SettingsInterface.data.approvalRules) {
-	// 		rules = Object.values($SettingsInterface.data.approvalRules['rules']);
-	// 	}
-	// };
 
 	$: optionalApprovalUsers = {
 		1: {

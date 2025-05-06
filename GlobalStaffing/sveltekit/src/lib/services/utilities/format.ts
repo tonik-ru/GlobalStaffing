@@ -27,14 +27,14 @@ export const truncate = (fullStr: string, strLen = 15, separator = '...') => {
 	return fullStr.substr(0, frontChars) + separator + fullStr.substr(fullStr.length - backChars);
 };
 
-export const shorten = (fullStr: string, strLen = 15, reverse=false) => {
+export const shorten = (fullStr: string, strLen = 15, reverse = false) => {
 	if (!fullStr || fullStr.length <= strLen) return fullStr;
 	if (reverse) {
-		return fullStr.substr(fullStr.length - strLen)
+		return fullStr.substr(fullStr.length - strLen);
 	} else {
 		return fullStr.substr(0, strLen);
 	}
-}
+};
 
 export const capitalize = (word) => {
 	return word.charAt(0).toUpperCase() + word.slice(1);
@@ -355,7 +355,7 @@ export const round = (number: number, decimal: number) => {
 	return Number(fixRounding(number, decimal));
 };
 
-export const number = (value: string | number):number => {
+export const number = (value: string | number): number => {
 	const accLocale = get(accountLocale);
 	if (!accLocale) return Number(value);
 
@@ -394,7 +394,7 @@ export const number = (value: string | number):number => {
 	return isNaN(num) ? 0 : num;
 };
 
-export const numberPrepForUI = (value: number):string => {
+export const numberPrepForUI = (value: number): string => {
 	const accLocale = get(accountLocale);
 	let valString = String(value);
 	if (!accLocale) return valString;
@@ -402,7 +402,7 @@ export const numberPrepForUI = (value: number):string => {
 		valString = valString.replace('.', accLocale.decimals);
 	}
 	return valString;
-}
+};
 
 export const msToTime = (ms) => {
 	ms = Math.abs(ms);

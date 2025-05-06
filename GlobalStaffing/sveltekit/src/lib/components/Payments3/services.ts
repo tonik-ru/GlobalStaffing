@@ -370,7 +370,7 @@ class PaymentsBase {
 			if (_state.transaction.fromAccountID == a.id) {
 				_state.transaction._fromAccount = a;
 
-				if (_state.ui.wizardType !== eWizardType.Invoices) {
+				if (_state.ui.wizardType !== eWizardType.Invoices && _state.transaction.direction === 1) {
 					_state.transaction.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
 					_state.transaction.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
 				}
@@ -378,7 +378,7 @@ class PaymentsBase {
 				_state.transaction.fromCoin.network = a.coins[0] ? a.coins[0].network : '';
 			}
 
-			if (source === 2 && _state.transaction.toAccountID == a.id) {
+			if ((source === 2 || _state.transaction.direction === 2) && _state.transaction.toAccountID == a.id) {
 				_state.transaction._toAccount = a;
 				_state.transaction.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : '';
 				_state.transaction.toCoin.network = a.coins[0] ? a.coins[0].network : '';
@@ -1464,11 +1464,11 @@ export class Payments extends PaymentsBase {
 			if (profile) {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
-				// const walletDetails = await this.getWalletDetails({
-				// 	address: $NewProfile.toAddress,
-				// 	network: $NewProfile.preferredNetwork,
-				// 	coinCode: $NewProfile.toCoinCode
-				// });
+				const walletDetails = await this.getWalletDetails({
+					address: $NewProfile.toAddress,
+					network: $NewProfile.preferredNetwork,
+					coinCode: $NewProfile.toCoinCode
+				});
 				state.ui.settings.paymentWizard.offerExistingProfile = undefined;
 			}
 		} else {
