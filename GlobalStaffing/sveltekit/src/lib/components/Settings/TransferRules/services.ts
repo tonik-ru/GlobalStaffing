@@ -276,6 +276,10 @@ export class TransferRules {
 				_ui.openAuth = true;
 				await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
 			}
+		} else {
+			_ui.authentication = {} as iUserAuthenticationResult;
+			_ui.openAuth = false;
+			await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
 		}
 	};
 
@@ -455,7 +459,7 @@ export class TransferRules {
 		return totalPercentage;
 	};
 
-	viewRule = async (id, pullRules = false) => {
+	viewRule = async (id, pullRules = false, modal = true) => {
 		if (pullRules) {
 			await this.getTransferRules(true);
 		}
@@ -463,7 +467,9 @@ export class TransferRules {
 		const rule = _rules.find((r) => r.id === id);
 		if (rule) {
 			const _TransferRulesInterface = get(TransferRulesInterface);
-			_TransferRulesInterface.ui.viewRule = true;
+			if (modal) {
+				_TransferRulesInterface.ui.viewRule = true;
+			}
 			_TransferRulesInterface.viewRule = rule;
 			await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
 		}

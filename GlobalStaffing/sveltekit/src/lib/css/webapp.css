@@ -270,6 +270,10 @@ span.bbLink:hover {
 	text-decoration: underline;
 }
 
+.text-underline {
+	text-decoration: underline !important;
+}
+
 span[role='button']:focus-visible,
 svg:focus-visible,
 button:focus-visible,

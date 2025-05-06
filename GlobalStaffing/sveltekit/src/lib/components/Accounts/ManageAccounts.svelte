@@ -78,9 +78,9 @@
 	};
 </script>
 
-{#if $AccountsDashboard.objects.details}
+<!-- {#if $AccountsDashboard.objects.details}
 	<AccountDetails open={$AccountsDashboard.objects.details} data={$AccountsDashboard.objects.detailsData} on:close={coreDashboard.detailsClose} />
-{/if}
+{/if} -->
 
 {#if isMounted}
 	<div class="d-flex flex-column gap-1">

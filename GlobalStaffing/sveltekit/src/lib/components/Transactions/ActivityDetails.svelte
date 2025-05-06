@@ -4,7 +4,7 @@
 	import { SvgIcon, Button, Context, Table, Note, Input, Link, Label, Progress, Modal, WalletAddress, Slider } from '$lib/services/elements';
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater, cancelMPCSignature } from '$lib/components/Transactions//services';
-	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
+	import { Transactions as DashboardTransactions, Accounts, AccountsInterface } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced, URLParams } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
@@ -105,6 +105,8 @@
 			detailedAccount = $accountsIncludingSub.find((i) => i.id === id) as iAccountView3;
 		}
 		showAccountDetails = true;
+		$AccountsInterface.objects.details = showAccountDetails;
+		$AccountsInterface.objects.detailsData = detailedAccount;
 	};
 
 	let dashboardTransactions: DashboardTransactions;
@@ -132,13 +134,12 @@
 
 	type TransactionProgressKeys = keyof typeof transaction_progress;
 
-	// const cancelTransaction = async () => {
-	// 	await _Transactions.cancelTransaction($TransactionDetailsInterface.transaction.id);
-	// 	dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
-	// 	await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
-	// 	const approvals = new Approvals();
-	// 	await approvals.getApprovals(true);
-	// };
+	const handleAddressBook = () => {
+		$TransactionDetailsInterface.open = false;
+		setTimeout(() => {
+			gotoAdvanced('/addressbook');
+		}, 150);
+	};
 
 	const handleApproval = async (transaction: Transactions.iTransactionView1) => {
 		const approvals = new Approvals();
@@ -262,7 +263,7 @@
 										)}
 								/>
 							{:else if $TransactionDetailsInterface.transaction.name}
-								<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/addressbook')} />
+								<Link text={$TransactionDetailsInterface.transaction.name} onClick={handleAddressBook} />
 							{:else if $TransactionDetailsInterface.transaction.outgoing}
 								<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
 							{:else}
@@ -563,9 +564,9 @@
 	</Modal>
 {/if}
 
-{#if detailedAccount}
+<!-- {#if detailedAccount}
 	<AccountDetails bind:open={showAccountDetails} data={detailedAccount} />
-{/if}
+{/if} -->
 
 {#if $TransactionDetailsInterface.changeSlippage.open}
 	<Modal

@@ -65,12 +65,13 @@
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
 						on:click={() => pendingApprovalDetails(approval)}
 						on:keyup={() => pendingApprovalDetails(approval)}
 						role="button"
 						tabindex="0"
 					>
+						<SvgIcon icon="external-link" size={12} />
 						{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
 					</span>
 					{#if approval.userNote}
@@ -80,14 +81,14 @@
 					{/if}
 				{:else if approval.action === eApprovalType.TransferRule}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
 						on:click={() => pendingApprovalDetails(approval)}
 						on:keyup={() => pendingApprovalDetails(approval)}
 						role="button"
 						tabindex="0"
 						data-tip="Transfer Rule {approval.detail}"
 					>
-						<SvgIcon icon="external-link" size={12} className="me-1" />
+						<SvgIcon icon="external-link" size={12} />
 						Transfer Rule {approval.detail}
 					</span>
 					{#if approval.userNote}

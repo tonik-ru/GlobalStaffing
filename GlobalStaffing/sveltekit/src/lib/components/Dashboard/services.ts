@@ -490,10 +490,6 @@ export class Accounts {
 		_AccountsInterface.objects.details = false;
 		await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 
-		// Create abortFetch instance to abort any pending requests
-		// const abortFetchInstance = new abortFetch();
-		// abortFetchInstance.abortFetchCall();
-
 		if (_NFTs.length > 0) {
 			updateStore.store = NFTs;
 			updateStore.value = [];
@@ -939,16 +935,22 @@ export class Accounts {
 	};
 
 	transferFromAccount = (id: string | number) => {
-		// gotoAdvanced('', { w: 'transfer', s: id });
-		gotoAdvanced('/payments', { type: 'transfer', source: id });
+		// important timeout for other potential reoutes to resolve
+		setTimeout(() => {
+			gotoAdvanced('/payments', { type: 'transfer', source: id });
+		}, 150);
 	};
 	transferToAccount = (id: string | number) => {
-		// gotoAdvanced('', { w: 'transfer', d: id });
-		gotoAdvanced('/payments', { type: 'transfer', destination: id });
+		// important timeout for other potential reoutes to resolve
+		setTimeout(() => {
+			gotoAdvanced('/payments', { type: 'transfer', destination: id });
+		}, 150);
 	};
 	payFromAccount = (id: string | number) => {
-		// gotoAdvanced('', { w: 'pay', s: id });
-		gotoAdvanced('/payments', { type: 'pay', source: id });
+		// important timeout for other potential reoutes to resolve
+		setTimeout(() => {
+			gotoAdvanced('/payments', { type: 'pay', source: id });
+		}, 150);
 	};
 
 	generateAccountContextItems = (account: iAccountView3, advancedMode = false) => {

@@ -313,9 +313,9 @@
 	<WalletGroupLoader />
 {/if}
 
-{#if $AccountsInterface.objects.details}
+<!-- {#if $AccountsInterface.objects.details}
 	<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
-{/if}
+{/if} -->
 
 {#if $AccountsManagePageInterface.accountEditInterface.open}
 	<EditAccount bind:open={$AccountsManagePageInterface.accountEditInterface.open} dashboard />

@@ -1,8 +1,32 @@
 <script lang="ts">
 	import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
+	import { fly } from 'svelte/transition';
+	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
+	import { device, assets } from '$lib/services/utilities/general';
+	import { FormatString, round } from '$lib/services/utilities/format';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import {
+		Accounts,
+		Transactions,
+		NFTs,
+		MachinesData,
+		AccountsInterface as DashboardAccountsInterface,
+		NFTContracts,
+		GasBalancesInterface,
+		GasReplenishWalletModifyInterface,
+		GasReplenishWalletModify
+	} from './services';
+	import { TransactionDetailsInterface } from '$lib/components/Transactions/services';
+	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
+	import { cryptoAddressValidator } from '$lib/services/utilities/format';
+	import { accountsIncludingSub, accounts, accountsTokens } from '$lib/services/utilities/stores';
+	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { accountEdit } from '$lib/components/Accounts/services';
+
+	import NFTType from './NFTType.svelte';
 	import PageEmpty from '../modals/PageEmpty.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
-
 	import Button from '$lib/components/elements/Button.svelte';
 	import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
 	import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
@@ -19,39 +43,14 @@
 	import Currency from '$lib/components/elements/Currency.svelte';
 	import Search from '$lib/components/elements/Search.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
-
-	import { device, assets } from '$lib/services/utilities/general';
-	import { FormatString, round } from '$lib/services/utilities/format';
-	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import { permissions } from '$lib/services/utilities/permissions';
-	import {
-		Accounts,
-		Transactions,
-		NFTs,
-		MachinesData,
-		AccountsInterface as DashboardAccountsInterface,
-		NFTContracts,
-		GasBalancesInterface,
-		GasReplenishWalletModifyInterface,
-		GasReplenishWalletModify
-	} from './services';
-	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
-	import { accountsIncludingSub, accounts, accountsTokens } from '$lib/services/utilities/stores';
-	import { fly } from 'svelte/transition';
-	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
-	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { accountEdit } from '$lib/components/Accounts/services';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
 	import AppBalance from './AppBalance.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import GasBadge from './components/GasBadge.svelte';
-
-	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
-	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -339,10 +338,31 @@
 
 										<div class="d-flex gap-2">
 											{#if account.isTransferAllowed}
-												<Button text="Transfer" className="btn-w1" size="sm" kind="default" onClick={() => coreAccounts.transferFromAccount(account.id)} />
+												<Button
+													text="Transfer"
+													className="btn-w1"
+													size="sm"
+													kind="default"
+													onClick={async () => {
+														await coreAccounts.detailsClose();
+														$TransactionDetailsInterface.open = false;
+														await coreAccounts.transferFromAccount(account.id);
+													}}
+												/>
 											{/if}
 											{#if account.isTransferAllowed}
-												<Button text="Pay" style="min-width:80px" size="sm" className="btn-w1" kind="default" onClick={() => coreAccounts.payFromAccount(account.id)} />
+												<Button
+													text="Pay"
+													style="min-width:80px"
+													size="sm"
+													className="btn-w1"
+													kind="default"
+													onClick={async () => {
+														await coreAccounts.detailsClose();
+														$TransactionDetailsInterface.open = false;
+														await coreAccounts.payFromAccount(account.id);
+													}}
+												/>
 											{/if}
 											{#if account.typeAccount == 'debitcard'}
 												<Button text="Fund" size="sm" onClick={() => gotoAdvanced('/transfer')} />

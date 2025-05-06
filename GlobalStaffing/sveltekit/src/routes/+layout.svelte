@@ -20,7 +20,8 @@
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 	import { pendingApprovalsInterface, pendingApprovalDetailsInterface } from '$lib/components/Approvals/services';
-
+	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
+	import { AccountsInterface, Accounts as DashboardAccounts } from '$lib/components/Dashboard/services';
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
@@ -49,6 +50,8 @@
 	import type { LayoutData } from './$types';
 	export let data: LayoutData;
 	const storage = new Storage();
+	const DashboardAccountsService = new DashboardAccounts();
+
 	let modalOpen = false,
 		appStarted = false,
 		hostname = window.location.hostname,
@@ -236,6 +239,10 @@
 	<ViewTransferRules />
 
 	<ActivityDetails />
+
+	{#if $AccountsInterface.objects.details}
+		<AccountDetails bind:open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={() => DashboardAccountsService.detailsClose()} />
+	{/if}
 {:else}
 	<LoginLoader />
 {/if}
