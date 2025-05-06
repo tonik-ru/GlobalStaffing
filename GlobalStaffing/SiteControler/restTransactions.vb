@@ -1604,7 +1604,8 @@ Public Class restTransactions
                     OrElse fromNetwork.ToUpper = "BEL" OrElse toNetwork.ToUpper = "BEL" _
                     OrElse fromNetwork.ToUpper = "LKY" OrElse toNetwork.ToUpper = "LKY" _
                     OrElse fromNetwork.ToUpper = "JKC" OrElse toNetwork.ToUpper = "JKC" _
-                    OrElse fromNetwork.ToUpper = "ZIL" OrElse toNetwork.ToUpper = "ZIL" Then
+                    OrElse fromNetwork.ToUpper = "ZIL" OrElse toNetwork.ToUpper = "ZIL" _
+                    OrElse fromNetwork.ToUpper = "ARBEVM" OrElse toNetwork.ToUpper = "ARBEVM" Then
                 defiAvailable = False
             End If
 

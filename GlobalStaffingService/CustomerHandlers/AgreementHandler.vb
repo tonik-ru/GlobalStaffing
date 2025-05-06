@@ -38,7 +38,7 @@ Public Class AgreementHandler
                                 pList.Add(New SqlParameter("@status", 4))
                                 Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
                                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
-                                GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
+                                'GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
                             ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                                 Dim lastError As String = "Transasation cancelled, will try again "
                                 pList.Clear()
@@ -56,7 +56,7 @@ Public Class AgreementHandler
                                 pList.Add(New SqlParameter("@id", R("id")))
                                 pList.Add(New SqlParameter("@status", 4))
                                 Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
-                                GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
+                                'GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
                                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
                             End If
                         End If
