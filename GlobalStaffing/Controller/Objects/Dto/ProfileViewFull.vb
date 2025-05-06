@@ -29,6 +29,7 @@ Public Class ProfileViewFull
     Public Property status As eStatus
 
     Private withdrawSecretKeyID As String
+    Public Property blockchainURL As String
 
     Public Sub New()
     End Sub
@@ -72,6 +73,9 @@ Public Class ProfileViewFull
         '    bankSettings = New BankSettings(rows(0))
         'End If
 
+        If segment = eSegment.Vendor Then
+            blockchainURL = restCommon.BlockchainURL(Account.eBlockChain.External, 0, preferredNetwork, toCoinCode, "", toAddress, "")
+        End If
         status = eStatus.Existing
     End Sub
 

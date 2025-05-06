@@ -17,7 +17,6 @@
     Public Property preferredExchangeProviderType As eExchangeProviderType
     Public Property preferredExchangeProviderAppID As Integer
     Public Property availableExchangeProviderType As List(Of LookupItem2)
-    Public Property blockchainURL As String
 
     Public Sub New()
     End Sub
@@ -54,7 +53,6 @@
                 segment = eSegment.Wire 'default to wire if app is missing
             Else
                 segment = eSegment.Vendor
-                blockchainURL = restCommon.BlockchainURL(Account.eBlockChain.External, 0, preferredNetwork, toCoinCode, "", toAddress, "")
             End If
         ElseIf (Common.ConvertInteger(R("incomingTransfer")) <> 0 OrElse incomingWallet <> "") AndAlso withdrawExchangeID = 0 Then
             segment = eSegment.Income
