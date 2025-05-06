@@ -33,8 +33,8 @@ Public Class CommonConsistencyChekingHandler
             CommonHandlerBase.CachedCustomers = Await Biz.Services.ServiceFactory.GetCustomerService().GetAllAsync().ConfigureAwait(False)
             Dim trList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
             For Each T In trList
-                Dim appList = SessionBasket.Apps(T.CustomerID).Select().Select(Function(x) New CustomerApp(x, "")).Where(Function(y) String.IsNullOrEmpty(y.bankID) = False AndAlso y.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.None AndAlso y.plaidID = 0 AndAlso String.IsNullOrEmpty(y.apiKey)).ToList()
-                Await CheckTransaction(T, trList, appList, DS).ConfigureAwait(False)
+                Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                Await CheckTransaction(T, trList, C.Apps, DS).ConfigureAwait(False)
             Next
         Catch ex As Exception
             Logger.Log("CommonConsistencyChekingHandler.RunAsync", ex)
@@ -57,7 +57,7 @@ Public Class CommonConsistencyChekingHandler
                 Return
             End If
             If T.confirmStatus = eTransactionStatus.Complete AndAlso T.fromAmount = 0 AndAlso T.toAmount = 0 Then Return
-            If ds.Tables("inter").Rows.Count > 1 Then Info(T, $"Transaction consists of several intermediate transactions")
+            If ds.Tables("inter").Select($"parentTransactionID={T.id}").Count > 1 Then Info(T, $"Transaction consists of several intermediate transactions")
             Dim path = Await HandlerBase.GetTransactionPath(T).ConfigureAwait(False)
             Select Case path.Path
                 Case eTransactionPath.BBSameBaseCoin
@@ -190,8 +190,8 @@ Public Class CommonConsistencyChekingHandler
             Dim burnTaskID = 0
             If String.IsNullOrEmpty(T.toWalletBB) OrElse Not path.isSameReservePool Then
                 ' reserve transaction
-                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
-                Dim rt = DS.Tables("reserve").Rows(0)
+                If DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count.ToString)
+                Dim rt = DS.Tables("reserve").Select($"parentTransactionID={T.id}").FirstOrDefault
                 Dim rcoin = path.toCoin
                 If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
                     rcoin = rcoin.Clone
@@ -221,7 +221,7 @@ Public Class CommonConsistencyChekingHandler
                 burnTaskID = CInt(rt("burnTaskID"))
             Else
                 ' BB coin mint
-                Dim rows = DS.Tables("book").Select("opCode=1")
+                Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=1")
                 If rows.Length <> 1 Then Throw New Exception("Wrong mint task count: " & rows.Length.ToString)
                 Dim m = rows(0)
                 If m("coinCode").ToString.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in mint coin task: " & m("coinCode").ToString)
@@ -239,7 +239,7 @@ Public Class CommonConsistencyChekingHandler
                 If mint.To.EnsureHexPrefix.ToLower <> T.toWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong minting address: " & mint.To)
             End If
             ' BB coin burn
-            Dim burnRows = DS.Tables("book").Select("opCode=2")
+            Dim burnRows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2")
             If burnRows.Length < 1 Then Throw New Exception("Wrong burn task count: " & burnRows.Length.ToString)
             ' added for case like in transaction 87857. Incorrect amount was burned in original burn task and need to burn additional amount to make balance
             If burnRows.Length > 1 Then Info(T, "Burn task count more than 1. Possible corrections")
@@ -309,8 +309,8 @@ Public Class CommonConsistencyChekingHandler
                     End If
                 End If
                 'reserve transaction
-                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
-                Dim rt = DS.Tables("reserve").Rows(0)
+                If DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count.ToString)
+                Dim rt = DS.Tables("reserve").Select($"parentTransactionID={T.id}").FirstOrDefault()
                 Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
                 If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
                     rcoin = rcoin.Clone()
@@ -324,7 +324,7 @@ Public Class CommonConsistencyChekingHandler
                         If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
                     End If
                     If T.exchangeProviderType = eExchangeProviderType.Defi Then
-                        Dim interT = DS.Tables("inter").Select("", "id desc").Select(Function(x) New IntermediateTransaction(x)).First
+                        Dim interT = DS.Tables("inter").Select($"parentTransactionID={T.id}", "id desc").Take(1).Select(Function(x) New IntermediateTransaction(x)).First
                         If interT IsNot Nothing Then
                             Dim resT = New ReserveTransaction(rt)
                             If interT.intermediateWallet.EnsureHexPrefix.ToLower <> resT.toWallet.EnsureHexPrefix.ToLower AndAlso Not resT.toWallet.StartsWith("DebitCard:") Then Info(T, "Wrong intermediateWallet in intermediate transaction: " & interT.intermediateWallet)
@@ -360,7 +360,7 @@ Public Class CommonConsistencyChekingHandler
                     End If
                 End If
                 ' BB coin book
-                Dim burnRows = DS.Tables("book").Select("opCode=2")
+                Dim burnRows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2")
                 If burnRows.Length <> 1 Then
                     Info(T, "Wrong burn task count: " & burnRows.Length.ToString)
                 Else
@@ -394,7 +394,7 @@ Public Class CommonConsistencyChekingHandler
             Else
                 If T.fromAddress.StartsWith("accID:") Then
                     If Not String.IsNullOrEmpty(T.toWalletBB) Then
-                        Dim rows = DS.Tables("book").Select("opCode=1")
+                        Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=1")
                         If rows.Length <> 1 Then
                             Info(T, "Wrong mint task count: " & rows.Length.ToString)
                         Else
@@ -481,18 +481,18 @@ Public Class CommonConsistencyChekingHandler
             Dim ip As DataRow = Nothing
             Dim iAddress As String
 
-            If DS.Tables("inter").Rows.Count <> 1 Then
-                Info(T, "Wrong intermediate transaction count: " & DS.Tables("book").Rows.Count.ToString)
+            If DS.Tables("inter").Select($"parentTransactionID={T.id}").Count <> 1 Then
+                Info(T, "Wrong intermediate transaction count: " & DS.Tables("book").Select($"parentTransactionID={T.id}").Count.ToString)
             Else
-                it = DS.Tables("inter").Rows(0)
+                it = DS.Tables("inter").Select($"parentTransactionID={T.id}").FirstOrDefault
             End If
             'intermediate address
-            Dim interT = DS.Tables("inter").Select("", "id desc").Select(Function(x) New IntermediateTransaction(x)).FirstOrDefault
+            Dim interT = DS.Tables("inter").Select($"parentTransactionID={T.id}", "id desc").Take(1).Select(Function(x) New IntermediateTransaction(x)).FirstOrDefault
             If interT IsNot Nothing AndAlso interT.TransactionType = IntermediateTransaction.eIntermediateTransactionType.DeFi Then
                 iAddress = interT.intermediateWallet
-            Else
-                If DS.Tables("interProfile").Rows.Count <> 1 Then Throw New Exception("Wrong intermediate profile count: " & DS.Tables("interProfile").Rows.Count.ToString)
-                ip = DS.Tables("interProfile").Rows(0)
+            ElseIf interT IsNot Nothing Then
+                If DS.Tables("interProfile").Select($"intermediateProfileID={interT.intermediateProfileID}").Count <> 1 Then Throw New Exception("Wrong intermediate profile count: " & DS.Tables("interProfile").Select($"intermediateProfileID={interT.intermediateProfileID}").Count.ToString)
+                ip = DS.Tables("interProfile").Select($"intermediateProfileID={interT.intermediateProfileID}").FirstOrDefault
                 iAddress = If(path.Wfrom.network.ToLower = "btc", ip("entryWalletBTC"), ip("entryWallet")).ToString
             End If
             If Not String.IsNullOrEmpty(path.Wfrom.bbAddress) AndAlso (Not String.IsNullOrEmpty(T.fromWalletBB) OrElse Not String.IsNullOrEmpty(T.toWalletBB)) Then
@@ -522,8 +522,8 @@ Public Class CommonConsistencyChekingHandler
                 End If
                 'reserve transaction
 
-                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
-                Dim rt = DS.Tables("reserve").Rows(0)
+                If DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count.ToString)
+                Dim rt = DS.Tables("reserve").Select($"parentTransactionID={T.id}").FirstOrDefault
                 d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
                 If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> iAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
@@ -540,13 +540,13 @@ Public Class CommonConsistencyChekingHandler
                     If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
                 End If
                 ' BB coin book
-                If DS.Tables("book").Rows.Count < 1 Then
-                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                If DS.Tables("book").Select($"parentTransactionID={T.id}").Count < 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Select($"parentTransactionID={T.id}").Count.ToString)
                 Else
                     If Convert.IsDBNull(rt("burnTaskID")) Then
                         Info(T, "Burn task ID is empty in reserve transaction")
                     Else
-                        Dim rows = DS.Tables("book").Select("opCode=2 and taskID=" & rt("burnTaskID").ToString)
+                        Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2 and taskID={rt("burnTaskID")}")
                         If rows.Count <> 1 Then
                             Info(T, "Burn task not found in the book: " & rt("burnTaskID").ToString)
                         Else
@@ -576,10 +576,10 @@ Public Class CommonConsistencyChekingHandler
                 End If
             End If
             'intermediate transaction
-            If DS.Tables("inter").Rows.Count <> 1 Then
-                Info(T, "Wrong intermediate transaction count: " & DS.Tables("inter").Rows.Count.ToString)
+            If DS.Tables("inter").Select($"parentTransactionID={T.id}").Count <> 1 Then
+                Info(T, "Wrong intermediate transaction count: " & DS.Tables("inter").Select($"parentTransactionID={T.id}").Count.ToString)
             Else
-                it = DS.Tables("inter").Rows(0)
+                it = DS.Tables("inter").Select($"parentTransactionID={T.id}").FirstOrDefault
                 If it("confirmStatus").ToString <> "2" Then Info(T, "Wrong status of intermediate transaction: " & it("confirmStatus").ToString)
                 Dim det = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = it("txID").ToString.EnsureHexPrefix.ToLower)
                 If det Is Nothing Then
@@ -636,8 +636,8 @@ Public Class CommonConsistencyChekingHandler
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             'invest transaction
-            If DS.Tables("invest").Rows.Count <> 1 Then Throw New Exception("Wrong invest transaction count: " & DS.Tables("invest").Rows.Count.ToString)
-            Dim it = New InvestTransaction(DS.Tables("invest").Rows(0))
+            If DS.Tables("invest").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong invest transaction count: " & DS.Tables("invest").Select($"parentTransactionID={T.id}").Count.ToString)
+            Dim it = New InvestTransaction(DS.Tables("invest").Select($"parentTransactionID={T.id}").FirstOrDefault)
             If it.fromWallet.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in invest transaction: " & it.fromWallet)
             If it.toWallet.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in invest transaction: " & it.toWallet)
             If it.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in invest transaction: " & it.coinCode)
@@ -682,8 +682,8 @@ Public Class CommonConsistencyChekingHandler
                 End If
                 'reserve transaction
 
-                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
-                Dim rt = DS.Tables("reserve").Rows(0)
+                If DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Select($"parentTransactionID={T.id}").Count.ToString)
+                Dim rt = DS.Tables("reserve").Select($"parentTransactionID={T.id}").FirstOrDefault
                 d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
                 'If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
@@ -700,13 +700,13 @@ Public Class CommonConsistencyChekingHandler
                     If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
                 End If
                 ' BB coin book
-                If DS.Tables("book").Rows.Count < 1 Then
-                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                If DS.Tables("book").Select($"parentTransactionID={T.id}").Count < 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Select($"parentTransactionID={T.id}").Count.ToString)
                 Else
                     If Convert.IsDBNull(rt("burnTaskID")) Then
                         Info(T, "Burn task ID is empty in reserve transaction")
                     Else
-                        Dim rows = DS.Tables("book").Select("opCode=2 and taskID=" & rt("burnTaskID").ToString)
+                        Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2 and taskID={rt("burnTaskID")}")
                         If rows.Count <> 1 Then
                             Info(T, "Burn task not found in the book: " & rt("burnTaskID").ToString)
                         Else
@@ -746,8 +746,8 @@ Public Class CommonConsistencyChekingHandler
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             'invest transaction
-            If DS.Tables("invest").Rows.Count <> 1 Then Throw New Exception("Wrong invest transaction count: " & DS.Tables("invest").Rows.Count.ToString)
-            Dim it = New InvestTransaction(DS.Tables("invest").Rows(0))
+            If DS.Tables("invest").Select($"parentTransactionID={T.id}").Count <> 1 Then Throw New Exception("Wrong invest transaction count: " & DS.Tables("invest").Select($"parentTransactionID={T.id}").Count.ToString)
+            Dim it = New InvestTransaction(DS.Tables("invest").Select($"parentTransactionID={T.id}").FirstOrDefault)
             If it.fromWallet.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in invest transaction: " & it.fromWallet)
             If it.toWallet.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in invest transaction: " & it.toWallet)
             If it.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in invest transaction: " & it.coinCode)
@@ -768,10 +768,10 @@ Public Class CommonConsistencyChekingHandler
                 If path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount in transaction: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             End If
             If Not String.IsNullOrEmpty(T.toWalletBB) Then
-                If DS.Tables("book").Rows.Count <> 1 Then
-                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                If DS.Tables("book").Select($"parentTransactionID={T.id}").Count <> 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Select($"parentTransactionID={T.id}").Count.ToString)
                 Else
-                    Dim rows = DS.Tables("book").Select("opCode=1")
+                    Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=1")
                     If rows.Count <> 1 Then
                         Info(T, "Wrong mint task count in the book: " & rows.Count.ToString)
                     Else
@@ -790,7 +790,7 @@ Public Class CommonConsistencyChekingHandler
 
     Private Async Function CheckBBBurn(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
         Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
-        Dim rows = DS.Tables("book").Select("opCode=2")
+        Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2")
         If rows.Length <> 1 Then Throw New Exception("Wrong burn task count: " & rows.Length.ToString)
         Dim b = rows(0)
         If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
