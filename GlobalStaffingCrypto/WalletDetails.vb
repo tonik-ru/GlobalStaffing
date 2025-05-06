@@ -3,15 +3,15 @@ Imports System.Numerics
 Imports System.Text.Json.Serialization
 <Serializable>
 Public Class WalletDetails
-    Property IsContract As Boolean
-    Property FirstTxDate As Date
-    Property Coins As List(Of WalletCoinDetails)
-    Property IncomingTransactionCount As Integer
-    Property OutcomingTransactionCount As Integer
-    Public Property ErrorMessage As String
-    Public Property IsSuccess As Boolean
-    Public Property ExplorerURL As String
-    Public Property KnownAccountName As String
+    Public Property isContract As Boolean
+    Public Property firstTxDate As Date
+    Public Property coins As List(Of WalletCoinDetails)
+    Public Property incomingTransactionCount As Integer
+    Public Property outcomingTransactionCount As Integer
+    Public Property errorMessage As String
+    Public Property isSuccess As Boolean
+    Public Property explorerURL As String
+    Public Property knownAccountName As String
 
     Sub New(errorMsg As String)
         ErrorMessage = errorMsg
