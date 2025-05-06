@@ -13,6 +13,7 @@
 	const PaymentsService = new Payments();
 	let walletAddrPattern: any;
 	let nameInputUserTyped = false;
+	let patternMatches = false;
 
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
@@ -136,6 +137,7 @@
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				bind:value={$NewProfile.toAddress}
+				bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
 				on:enterKey={handleWalletAddressInput}
 				onBlur={handleWalletAddressInput}
 				loading={handleWalletAddressInputLoading}

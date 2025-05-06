@@ -48,6 +48,7 @@
 		pattern: any = undefined,
 		rejectPattern: any = undefined,
 		preventPattern: any = undefined,
+		valueRegexMatch: boolean = false,
 		hideErrorMessage: any = undefined,
 		min: number | string | Date = 0, // will be used for min number, min date (for expiration date fields)
 		max: number | string | Date = 0, // will be used for max number, max date (for expiration date fields)
@@ -449,6 +450,19 @@
 		uiTmr = setTimeout(() => {
 			userInputInteraction = false;
 		}, 100);
+
+		// Update valueRegexMatch when user is typing
+		if (pattern && value) {
+			valueRegexMatch = !!value.match(pattern);
+			// Clear error state when pattern matches during typing
+			if (valueRegexMatch && error) {
+				error = false;
+				badFormat = false;
+				errorMessage = '';
+			}
+		} else {
+			valueRegexMatch = false;
+		}
 	};
 
 	const programUpdate = () => {
@@ -530,6 +544,15 @@
 		} else if (pattern && value && !value.match(pattern) && required !== 'ignorePattern') {
 			error = true;
 			badFormat = true; // setting format error if pattern is not match even its not required field
+			valueRegexMatch = false;
+		} else if (pattern && value) {
+			valueRegexMatch = !!value.match(pattern);
+			// Clear error state when pattern matches
+			if (valueRegexMatch) {
+				error = false;
+				badFormat = false;
+				errorMessage = '';
+			}
 		} else if (type == 'email') {
 			const email = Regex.Email();
 			if (email && typeof email !== 'string') {

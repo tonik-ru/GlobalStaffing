@@ -6,7 +6,7 @@
 	export let returnStatusType: Transactions.returnStatusType = 'pending';
 	export let className = '';
 	export let iconSize = 20;
-	export let textClass ="";
+	export let textClass = '';
 
 	$: if (transaction) {
 		if (!transaction.lastError) {
@@ -25,7 +25,6 @@
 			}
 		}
 	}
-
 </script>
 
 <div class="d-flex flex-row gap-2 lh-1 ai-c ns {className}">
@@ -40,9 +39,9 @@
 	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}
 		<SvgIcon icon="warning-red" size={iconSize} />
 	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
-		<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} 	/>
+		<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 	{/if}
 	<span class="lh-1 {textClass}">
-		{transaction.processStateText}
+		{transaction.processStateText ?? 'Preparing Transaction'}
 	</span>
 </div>

@@ -1464,12 +1464,14 @@ export class Payments extends PaymentsBase {
 			if (profile) {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
-				const walletDetails = await this.getWalletDetails({
-					address: $NewProfile.toAddress,
-					network: $NewProfile.preferredNetwork,
-					coinCode: $NewProfile.toCoinCode
-				});
-				state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+				if ($NewProfile._toAddressRegexMatch) {
+					const walletDetails = await this.getWalletDetails({
+						address: $NewProfile.toAddress,
+						network: $NewProfile.preferredNetwork,
+						coinCode: $NewProfile.toCoinCode
+					});
+					state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+				}
 			}
 		} else {
 			state.ui.settings.paymentWizard.offerExistingProfile = undefined;
@@ -1782,6 +1784,7 @@ class NewProfileMethod implements iProfileViewFull {
 	status = eStatus.NewAdded;
 	active = true; // will make profile active // 0 is deactivated
 	_dynamicWallet = false;
+	_toAddressRegexMatch = false;
 }
 
 export const NewProfile = writable(new NewProfileMethod());

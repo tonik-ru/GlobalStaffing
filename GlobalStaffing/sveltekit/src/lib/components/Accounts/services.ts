@@ -846,7 +846,8 @@ export class Accounts {
 
 	availableNetworks = async (coinCode: string, defaultOnly = true) => {
 		if (!coinCode) return;
-		const response = await fetch.POSTJSONSILENT('availableNetworks', { coinCode }, { cache: true, forceNewCache: false, cacheMaxAgeSeconds: 120 });
+
+		const response = await fetch.POSTJSONSILENT('availableNetworks', { coinCode }, { cache: true, forceNewCache: false, cacheMaxAgeSeconds: 60 * 10 });
 		if (response.ok) {
 			const res: tNetworks = await response.json(),
 				defaultNet = res.filter((i) => i.isDefault);

@@ -98,14 +98,19 @@
 					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
 					{#if txDetails?.id}
 						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
+					{:else}
+						<span class="fs85 lh-1 t-5">Preparing Transaction</span>
 					{/if}
 				</div>
-				{#if txDetails?.confirmStatus}
-					<span class="fs80 t-6 mt-3 mt-md-0">
-						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+
+				<span class="fs80 t-6 mt-3 mt-md-0">
+					<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+					{#if txDetails?.id}
 						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
-					</span>
-				{/if}
+					{:else}
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+					{/if}
+				</span>
 			</div>
 		</div>
 
@@ -179,7 +184,7 @@
 		{/key}
 
 		{#if txDetails?.id}
-			<div class="d-flex flex-row gap-2 wfc AlignCenter mt-auto mt-md-3">
+			<div in:fly={{ y: -20 }} class="d-flex flex-row gap-2 wfc AlignCenter mt-auto mt-md-3">
 				{#if $PaymentsStore.transactionResults?.sourcewallet}
 					<Button
 						text="Account Activity"
@@ -201,6 +206,8 @@
 					/>
 				{/if}
 			</div>
+		{:else if $device.desktop}
+			<div class="d-flex w100" style="height: 46px;"></div>
 		{/if}
 	</div>
 {/if}
