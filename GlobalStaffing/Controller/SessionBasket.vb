@@ -597,7 +597,7 @@ Public Class SessionBasket
     Public Shared Property TransferRules(CustomerID As Integer) As List(Of appTransferRule)
         Get
             Dim key = $"TransferRules{CustomerID}"
-            Dim output = _cache.GetOrAddUsingDS(Of appTransferRule)(key, Function() GetTransferRulesDSImp(customerId), 5, True)
+            Dim output = _cache.GetOrAddUsingDS(Of appTransferRule)(key, Function() GetTransferRulesDSImp(CustomerID), 5, True)
             Return output
         End Get
         Set(value As List(Of appTransferRule))
@@ -607,7 +607,7 @@ Public Class SessionBasket
                 cache.Remove(key)
 
                 If Web.HttpContext.Current IsNot Nothing Then
-                    Web.HttpContext.Current.Items($"TransferRules{customerId}") = Nothing
+                    Web.HttpContext.Current.Items($"TransferRules{CustomerID}") = Nothing
                 End If
             End If
         End Set
@@ -3339,6 +3339,7 @@ Public Class SessionBasket
             '        End If
             'End Select
 
+            'we may use InputNetwork instead of InputBlockchain
             Dim InputBlockchain As ExchangeService.Blockchain = ExchangeService.Blockchain.None
             If InputCoin.isEthBlockchain Then
                 InputBlockchain = ExchangeService.Blockchain.EthereumMainnet
@@ -3373,6 +3374,7 @@ Public Class SessionBasket
                     .CardProvider = cardProvider,
                     .SystemCommissionPercent = feeExchangeSpread,
                     .InputBlockchain = InputBlockchain,
+                    .InputNetwork = InputCoin.Network,
                     .MaxSlippagePercent = allowedSlippage,
                     .MaxTransferAttempts = allowedRetries,
                     .NeedAllowance = False' Not fromAppO.autoReplinish
