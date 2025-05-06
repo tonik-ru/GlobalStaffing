@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { eDestinationTypes } from '$services/misc/types';
-	import { PaymentsInterface, Payments, eDestinationsWizard } from './services';
+	import { PaymentsStore, Payments, eDestinationsWizard } from './services';
 
 	import Label from '$elements/Label.svelte';
 	import TicketsGroup from '$elements/TicketsGroup.svelte';
@@ -14,7 +14,6 @@
 
 	const payments = new Payments();
 	let isMounted = false;
-	let mode = 1;
 
 	onMount(() => {
 		isMounted = true;
@@ -23,22 +22,20 @@
 
 {#if isMounted}
 	<h6 class="d-flex flex-row gap-2 ai-s mb-4 mt-1">
-		<SvgIcon icon="outline/users" size={18} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">{$PaymentsInterface.recipient.name}</span>
+		<SvgIcon icon="outline/users" size={18} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">{$PaymentsStore.recipient.name}</span>
 	</h6>
 
-	{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New || $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
+	{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New || $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit}
 		<div class="d-flex flex-row gap-2 ai-c mb-3 mt-2 jc-between">
-			{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+			{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New}
 				<h7 class="fs90 lh-sm">New Destination Information</h7>
 			{:else}
 				<h7 class="fs90 lh-sm">Edit Destination Information</h7>
 			{/if}
-			<!-- <Button kind="primary" icon="add-plus" iconAlign="right" size="sm" iconSize={12} text="Add Destination" className="fs80 t-6" /> -->
 		</div>
 		<div class="d-flex flex-column gap-3">
-			{#if $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.New}
+			{#if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.New}
 				<div class="d-flex flex-column gap-2 jc-s ai-s">
-					<!-- <Label text="Destination Type" /> -->
 					<ToggleButton
 						equalButtonSize
 						className="w100"
@@ -49,16 +46,16 @@
 							{ text: 'Wallet', value: eDestinationTypes.Wallet, icon: 'outline/wallet' },
 							{ text: 'Spritz', value: eDestinationTypes._SpritzUniversal, icon: 'outline/plug' }
 						]}
-						bind:selectedValue={$PaymentsInterface.ui.settings.destinations.type}
+						bind:selectedValue={$PaymentsStore.ui.settings.destinations.type}
 						forceInitialRun
 						on:select={() => payments.recipientDestinationsNewTypeInit()}
 					/>
 				</div>
 			{/if}
 
-			{#if $PaymentsInterface.ui.settings.destinations.type === eDestinationTypes.Wallet || $PaymentsInterface.ui.settings.destinations.type === eDestinationTypes.Withdraw}
+			{#if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Wallet || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Withdraw}
 				<WalletConfig />
-			{:else if $PaymentsInterface.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal}
+			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal}
 				<SpritzConfig />
 			{/if}
 		</div>
@@ -73,16 +70,16 @@
 				iconSize={12}
 				text="Add Destination"
 				className="fs80 t-6"
-				onClick={() => payments.recipientDestinationsNew($PaymentsInterface.recipient.id)}
+				onClick={() => payments.recipientDestinationsNew($PaymentsStore.recipient.id)}
 			/>
 		</div>
-		{#if $PaymentsInterface.recipient && Array.isArray($PaymentsInterface.recipient.profilesFull)}
+		{#if $PaymentsStore.recipient && Array.isArray($PaymentsStore.recipient.profilesFull)}
 			<div class="d-flex flex-column gap-2">
-				{#if $PaymentsInterface.recipient.profilesFull.length > 0}
-					{#each $PaymentsInterface.recipient.profilesFull.sort((a, b) => (b.active ? 1 : 0 - (a.active ? 1 : 0))) as profile}
+				{#if $PaymentsStore.recipient.profilesFull.length > 0}
+					{#each $PaymentsStore.recipient.profilesFull.sort((a, b) => (b.active ? 1 : 0 - (a.active ? 1 : 0))) as profile}
 						<Destination
 							selectable={false}
-							bind:recipient={$PaymentsInterface.recipient}
+							bind:recipient={$PaymentsStore.recipient}
 							bind:profile
 							editProfileFunction={() => payments.recipientDestinationsEdit(profile.id)}
 							removeProfileFunction={() => payments.recipientDestinationsRemove(profile)}

@@ -1,9 +1,10 @@
 <script context="module">
-	import { PaymentsInterface } from '../services';
+	import { PaymentsStore, Payments } from '../services';
 	import { get } from 'svelte/store';
 	import { device } from '$lib/services/utilities/general';
+
 	export const convertSlippageToAmount = (slippage, amount) => {
-		const $Payments = get(PaymentsInterface);
+		const $Payments = get(PaymentsStore);
 		return ($Payments.transaction._convertedSlippageToAmount = amount * (slippage / 100));
 	};
 </script>
@@ -24,31 +25,33 @@
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import Note from '$elements/Note.svelte';
 
+	const PaymentsService = new Payments();
+
 	let defiTradingWalletInfoModal = false;
 	let hscTmr;
 	let hscValue;
 	const handleSlippageChange = async (instant = false) => {
-		if ($PaymentsInterface.transaction.allowedSlippage === hscValue) return;
+		if ($PaymentsStore.transaction.allowedSlippage === hscValue) return;
 		clearTimeout(hscTmr);
 		hscTmr = setTimeout(
 			async () => {
-				await $PaymentsInterface.estimateAmountWithLoader(true);
-				convertSlippageToAmount($PaymentsInterface.transaction.allowedSlippage, $PaymentsInterface.estimate?.fromAmountFiat);
-				hscValue = $PaymentsInterface.transaction.allowedSlippage;
+				await PaymentsService.estimateAmountWithLoader(true);
+				convertSlippageToAmount($PaymentsStore.transaction.allowedSlippage, $PaymentsStore.estimate?.fromAmountFiat);
+				hscValue = $PaymentsStore.transaction.allowedSlippage;
 			},
 			instant ? 1 : 800
 		);
 	};
 
 	$: isBankWithdraw =
-		($PaymentsInterface.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsInterface.transaction._profile?.segment == eProfileSegments.Bank) ||
-		($PaymentsInterface.ui.settings.isSpritz && $PaymentsInterface.transaction._profile?.type == eDestinationTypes.SpritzBank);
+		($PaymentsStore.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsStore.transaction._profile?.segment == eProfileSegments.Bank) ||
+		($PaymentsStore.ui.settings.isSpritz && $PaymentsStore.transaction._profile?.type == eDestinationTypes.SpritzBank);
 
-	$: dexImpact = $PaymentsInterface.estimate ? (($PaymentsInterface.estimate.lossAmountFiat + $PaymentsInterface.estimate.fromFeesFiat) * 100) / $PaymentsInterface.estimate.fromAmountFiatTotal : 0;
+	$: dexImpact = $PaymentsStore.estimate ? (($PaymentsStore.estimate.lossAmountFiat + $PaymentsStore.estimate.fromFeesFiat) * 100) / $PaymentsStore.estimate.fromAmountFiatTotal : 0;
 </script>
 
-{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices && $PaymentsInterface.estimate && $PaymentsInterface.estimate.estimateID}
-	{#if $PaymentsInterface.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.estimate.CoinFrom.coinCode === 'XRP'}
+{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices && $PaymentsStore.estimate && $PaymentsStore.estimate.estimateID}
+	{#if $PaymentsStore.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsStore.estimate.CoinFrom.coinCode === 'XRP'}
 		<div class="wiz_transfer_estimate_ft_nb">
 			<Note
 				title="Incompatible Route"
@@ -61,28 +64,28 @@
 	{:else}
 		<div class="d-flex flex-column gap-2 w100">
 			<div class="d-flex flex-column gap-2 gap-md-1 w100">
-				{#if !$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length}
+				{#if !$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length}
 					<div class="d-flex flex-row routeSettingItem">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Swapping Route</span>
 						<Dropdown
 							size={$device.desktop ? 'sm' : 'md'}
-							items={$PaymentsInterface.uiData.exchange.exchangeTypes}
+							items={$PaymentsStore.uiData.exchange.exchangeTypes}
 							itemsConstructor="text:Value,value:ID"
 							itemSelectedKey="Selected"
 							elementClass="fs90"
 							required
-							bind:selectedValue={$PaymentsInterface.transaction.exchangeProviderType}
+							bind:selectedValue={$PaymentsStore.transaction.exchangeProviderType}
 							on:select={async () => {
-								await $PaymentsInterface.estimateAmountWithLoader(true, false);
+								await PaymentsService.estimateAmountWithLoader(true, false);
 								convertSlippageToAmount;
 							}}
 						/>
 					</div>
-					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}
+					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Slippage Tolerance</span>
 							<Slider
-								bind:minValue={$PaymentsInterface.transaction.allowedSlippage}
+								bind:minValue={$PaymentsStore.transaction.allowedSlippage}
 								min={0}
 								max={10}
 								inputMax={100}
@@ -102,23 +105,23 @@
 							<div class="d-flex flex-column gap-0 w100">
 								<Dropdown
 									size={$device.desktop ? 'sm' : 'md'}
-									items={$PaymentsInterface.uiData.allowedRetries}
+									items={$PaymentsStore.uiData.allowedRetries}
 									required
 									elementClass="fs90"
 									className=""
-									bind:selectedValue={$PaymentsInterface.transaction.allowedRetries}
+									bind:selectedValue={$PaymentsStore.transaction.allowedRetries}
 									on:select={async () => {
-										await $PaymentsInterface.estimateAmountWithLoader(true);
+										await PaymentsService.estimateAmountWithLoader(true);
 										convertSlippageToAmount;
 									}}
 								/>
 
-								{#if $PaymentsInterface.transaction.allowedRetries > 1}
+								{#if $PaymentsStore.transaction.allowedRetries > 1}
 									<div class="d-flex flex-column ai-s mt-1">
 										<span class="fs70 text-default db text-center lh-md nowrap"
-											>* Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsInterface.estimate?.fromFeesFiat)}</span> fee</span
+											>* Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}</span> fee</span
 										>
-										{#if $PaymentsInterface.transaction.allowedRetries === 600}
+										{#if $PaymentsStore.transaction.allowedRetries === 600}
 											<span class="fs70 text-default db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
 										{/if}
 									</div>
@@ -126,23 +129,23 @@
 							</div>
 						</div>
 					{/if}
-					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.uiData.exchange.exchangeProviders.length}
+					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsStore.uiData.exchange.exchangeProviders.length}
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Exchange App</span>
 							<Dropdown
 								size={$device.desktop ? 'sm' : 'md'}
-								items={$PaymentsInterface.uiData.exchange.exchangeProviders}
+								items={$PaymentsStore.uiData.exchange.exchangeProviders}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
 								elementClass="fs90"
 								required
-								bind:selectedValue={$PaymentsInterface.transaction.exchangeProviderAppID}
-								on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
+								bind:selectedValue={$PaymentsStore.transaction.exchangeProviderAppID}
+								on:select={() => PaymentsService.estimateAmountWithLoader(true)}
 							/>
 						</div>
 					{/if}
 
-					{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.estimate.lossAmountFiat}
+					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsStore.estimate.lossAmountFiat}
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1t-6 text-default routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
 								<span class="t-6"> DEX Loss </span>
@@ -155,7 +158,7 @@
 
 							<div class="d-flex flex-row gap-3 pt-1 w100 ai-c jc-s">
 								<span class="fs90 t-6">
-									~{FormatString.Currency($PaymentsInterface.estimate.lossAmountFiat)}
+									~{FormatString.Currency($PaymentsStore.estimate.lossAmountFiat)}
 								</span>
 
 								<span
@@ -170,10 +173,10 @@
 						</div>
 					{/if}
 
-					{#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && (!$PaymentsInterface.transaction._fromAccount?.isBB || ($PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB))}
+					{#if !$PaymentsStore.transaction._fromAccount?.autoReplenish && (!$PaymentsStore.transaction._fromAccount?.isBB || ($PaymentsStore.transaction._fromAccount?.isBB && $PaymentsStore.transaction._toAccount?.isBB))}
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Transfer Speed</span>
-							{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
+							{#if $PaymentsStore.ui.wizardType == 0 && $PaymentsStore.transaction._fromAccount?.isBB && $PaymentsStore.transaction._toAccount?.isBB}
 								<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 bba-primary"><SvgIcon icon="bolt" size={14} /> Instant</span>
 							{:else}
 								<Dropdown
@@ -183,32 +186,32 @@
 										{ text: 'Fast', value: 3 },
 										{ text: 'Immediate', value: 10 }
 									]}
-									bind:selectedValue={$PaymentsInterface.transaction.speed}
-									on:select={() => $PaymentsInterface.estimateAmountWithLoader(true)}
+									bind:selectedValue={$PaymentsStore.transaction.speed}
+									on:select={() => PaymentsService.estimateAmountWithLoader(true)}
 								/>
 							{/if}
 						</div>
 					{/if}
-				{:else if $PaymentsInterface.uiData.exchange.directRoute || (!$PaymentsInterface.uiData.exchange.directRoute && $PaymentsInterface.uiData.exchange.exchangeTypes.length)}
+				{:else if $PaymentsStore.uiData.exchange.directRoute || (!$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length)}
 					<div class="d-flex flex-row routeSettingItem">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel"
-							>{$PaymentsInterface.transaction.fromCoin.coinCode === $PaymentsInterface.transaction.toCoin.coinCode ? 'Route' : 'Swapping Route'}</span
+							>{$PaymentsStore.transaction.fromCoin.coinCode === $PaymentsStore.transaction.toCoin.coinCode ? 'Route' : 'Swapping Route'}</span
 						>
-						{#if $PaymentsInterface.uiData?.exchange?.exchangeTypes?.length}
+						{#if $PaymentsStore.uiData?.exchange?.exchangeTypes?.length}
 							<Dropdown
 								size={$device.desktop ? 'sm' : 'md'}
-								items={$PaymentsInterface.uiData.exchange.exchangeTypes}
+								items={$PaymentsStore.uiData.exchange.exchangeTypes}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
 								elementClass="fs90"
 								required
-								bind:selectedValue={$PaymentsInterface.transaction.exchangeProviderType}
+								bind:selectedValue={$PaymentsStore.transaction.exchangeProviderType}
 								on:select={async () => {
-									await $PaymentsInterface.estimateAmountWithLoader(true, false);
+									await PaymentsService.estimateAmountWithLoader(true, false);
 									convertSlippageToAmount;
 								}}
 							/>
-						{:else if $PaymentsInterface.uiData.exchange.directRoute}
+						{:else if $PaymentsStore.uiData.exchange.directRoute}
 							<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90"><SvgIcon icon="check-circle-green" size={14} /> Instant Transfer</span>
 						{/if}
 					</div>
@@ -216,36 +219,28 @@
 				{#if isBankWithdraw}
 					<div class="routeSettingItem d-flex flex-row">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Wire Note</span>
-						<Input placeholder="Add note..." size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsInterface.transaction._wireNote} />
+						<Input placeholder="Add note..." size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsStore.transaction._wireNote} />
 					</div>
 				{/if}
 
-				{#if $PaymentsInterface.transaction.gurantee}
+				{#if $PaymentsStore.transaction.gurantee}
 					<div class="routeSettingItem d-flex flex-row">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Guarantee Rate</span>
 						<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90"><SvgIcon icon="check-circle-green" size={14} /> Guaranteed</span>
 					</div>
 				{/if}
-				<!-- {#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.transaction._fromAccount?.isBB && $PaymentsInterface.transaction._toAccount?.isBB}
-                    <div class="routeSettingItem d-flex flex-row ">
-                        <span class="fs75 lh-1 d-flex ai-c jc-s gap-1 mb-2 t-6 text-default routeSettingItemLabel">
-                            BB Transfer <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." size={11} />
-                        </span>
-                        <span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 "><SvgIcon icon="check-circle-green" size={14} /> BB Instant Transfer</span>
-                    </div>
-                {/if} -->
-				{#if $PaymentsInterface.transaction._profile && $PaymentsInterface.transaction._profile.toCoinCode === 'XRP'}
+				{#if $PaymentsStore.transaction._profile && $PaymentsStore.transaction._profile.toCoinCode === 'XRP'}
 					<div class="routeSettingItem d-flex flex-row">
 						<span
 							class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel"
 							data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span
 						>
-						<Input placeholder="" size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsInterface.transaction._profile.destinationTransactionNote} />
+						<Input placeholder="" size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsStore.transaction._profile.destinationTransactionNote} />
 					</div>
 				{/if}
 			</div>
 		</div>
-		{#if !$PaymentsInterface.transaction._fromAccount?.autoReplenish && $PaymentsInterface.transaction.speed === 10 && $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.transaction._fromAccount?.isBB}
+		{#if !$PaymentsStore.transaction._fromAccount?.autoReplenish && $PaymentsStore.transaction.speed === 10 && $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsStore.transaction._fromAccount?.isBB}
 			<div class="d-flex flex-column gap-1 fs90 mt-4 bt-1 pt-4">
 				<span class="d-flex ai-s gap-1">
 					<SvgIcon icon="warning-black" className=" text-warning" size={18} />
@@ -269,7 +264,7 @@
 			</div>
 		{/if}
 
-		{#if !$PaymentsInterface.uiData.exchange.directRoute && !$PaymentsInterface.uiData.exchange.exchangeTypes.length}
+		{#if !$PaymentsStore.uiData.exchange.directRoute && !$PaymentsStore.uiData.exchange.exchangeTypes.length}
 			<div class="d-flex ai-c jc-c js-c gap-2">
 				<SvgIcon icon="warning-red" />
 				<span class="t-6 fs110">Exchange provider is not available</span>
@@ -315,40 +310,4 @@
 			width: 100%;
 		}
 	}
-	/* @media (min-width: 992px) {
-		.wiz_t_estimate_tbl_wrp {
-			width: 100%;
-			max-width: 450px;
-            min-width: 300px;
-		}
-		.wiz_t_estimate_tbl td + td {
-			max-width: 180px;
-		}
-	}
-
-	@media (max-width: 992px) {
-		.wiz_t_estimate_tbl_wrp {
-			width: 100%;
-			max-width: 95%;
-		}
-		.wiz_t_estimate_tbl {
-			display: flex;
-			flex-direction: column;
-		}
-		.wiz_t_estimate_tbl tr {
-			display: flex;
-			flex-direction: column;
-		}
-		.wiz_t_etbl_lbl {
-			font-size: 11px !important;
-		}
-		.wiz_t_estimate_tbl td {
-			height: auto;
-			min-height: 0;
-			padding: 3px !important;
-		}
-		.wiz_t_estimate_tbl td:not(.wiz_t_etbl_lbl) {
-			padding-bottom: 10px !important;
-		}
-	} */
 </style>

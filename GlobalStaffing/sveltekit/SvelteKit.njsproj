@@ -56,6 +56,7 @@
     <TypeScriptCompile Include="src\lib\components\Payments2\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments3\payments.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments3\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Payments3\spritz.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\payments.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />

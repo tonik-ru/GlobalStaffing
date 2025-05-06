@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { SvgIcon, ToggleButton, Input, Dropdown, SectionReveal, Label, Button, Ticket, TicketsGroup, RegexMatch, Tip, ToggleSwitch } from '$lib/services/elements';
@@ -86,4 +86,4 @@
 		right: 0;
 	}
 
-</style>
+</style> -->

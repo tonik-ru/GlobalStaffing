@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { onMount, onDestroy } from 'svelte';
-	import { PaymentsInterface, Payments, PaymentsIntefraceClear } from '$lib/components/Payments3/services';
+	import { PaymentsStore, Payments, PaymentsIntefraceClear } from '$lib/components/Payments3/services';
 	import TransactionSuccessMessage from '$lib/components/Payments3/Components/TransactionSuccessMessage.svelte';
-	import SvgIcon from '$elements/SvgIcon.svelte';
 	import Button from '$elements/Button.svelte';
 	import { Approvals } from '$components/Header/services';
 	import { Transactions } from '$components/Dashboard/services';
@@ -16,12 +15,11 @@
 	export let data: PageData;
 
 	let isMounted = false;
-	let payments = new Payments();
 	const storage = new Storage();
 	onMount(async () => {
-		const paymentsInterface = storage.get('$PaymentsInterface');
-		if (paymentsInterface) {
-			await storeUpdate(PaymentsInterface, JSON.parse(paymentsInterface), { replace: true });
+		const paymentsStore = storage.get('$PaymentsStore');
+		if (paymentsStore) {
+			await storeUpdate(PaymentsStore, JSON.parse(paymentsStore), { replace: true });
 		}
 		isMounted = true;
 		const approvals = new Approvals();

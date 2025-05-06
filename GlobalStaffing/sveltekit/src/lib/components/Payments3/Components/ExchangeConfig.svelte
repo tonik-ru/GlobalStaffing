@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { Link, Input, Dropdown, Label } from '$lib/services/elements';
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -38,12 +38,4 @@
 	{:else}
 		<RecipientInformation profileEditStep bind:NewRecipient bind:payments />
 	{/if}
-
-	<!-- {#if ($NewProfile.type === eDestinationTypes.Withdraw || $NewProfile.type === eDestinationTypes.Wire) && $PaymentsInterface.objects.wireApps.length > 1}
-		<div class="col-12">
-			<Label text="API Connector *" className="m0" />
-			<span class="db lh-1 fs80 text-muted mb-2">{$NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
-			<Dropdown placeholder="Select App" required items={$PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
-		</div>
-	{/if} -->
-{/if}
+{/if} -->

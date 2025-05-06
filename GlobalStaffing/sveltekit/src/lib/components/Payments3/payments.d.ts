@@ -6,8 +6,6 @@ type tAvailableNetworks = {
 };
 
 declare global {
-
-
 	type tEstimateTransactionResult = {
 		errors: any[];
 		fromFeesFiat: number;
@@ -242,4 +240,10 @@ declare global {
 				toAccountID?: number;
 				direction?: number;
 		  };
+
+	type GetWalletDetailsInput = {
+		address: string;
+		network: string;
+		coinCode: string;
+	};
 }

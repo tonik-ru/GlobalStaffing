@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '$lib/services/elements';
@@ -107,4 +107,4 @@
 			</div>
 		</div>
 	{/if}
-{/if}
+{/if} -->

@@ -3,7 +3,7 @@ import fetch from '$lib/services/utilities/fetch';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
-import { NewRecipient, PaymentsInterface } from '$lib/components/Payments3/services';
+import { NewRecipient, PaymentsStore } from '$lib/components/Payments3/services';
 import { eStatus } from '$lib/services/misc/types';
 
 const updateStore = new UpdateStore();
@@ -340,7 +340,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
-		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
+		if (Array.isArray(recipientData?.profilesFull) && recipientData?.profilesFull?.length) {
 			const matchExistingProfile = recipientData.profiles.filter(
 				(i: any) =>
 					i.toAddress &&
@@ -378,7 +378,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	}
 
 	if (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill) {
-		const $payments = get(PaymentsInterface);
+		const $payments = get(PaymentsStore);
 		debugger;
 		spritz = {
 			institutionId: $payments.spritz.spritzConstructor.institutiontID,

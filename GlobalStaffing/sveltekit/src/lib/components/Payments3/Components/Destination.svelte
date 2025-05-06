@@ -30,30 +30,6 @@
 		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
 	{/if}
 	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive p-r opacity-75' : ''}">
-		<!-- BANK ACCOUNT PROFILE-->
-		<!-- {#if profileData.type == eDestinationTypes.Wire}
-			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-				<SvgIcon icon="bank" size={16} />
-			</div>
-			<div class="overflow-h">
-				<span class="db fs70 lh-1 text-muted">
-					{#if profileData.segment == 3}
-						Bank Withdrawal
-					{:else if profileData.segment == 4}
-						Wire Transfer
-					{/if}
-					{#if recipientData.bankCurrency}({recipientData.bankCurrency}){/if}
-				</span>
-				<span class="db fs110 lh-1 mb-1 text-break">
-					{profileData.name}
-				</span>
-				<span class="db fs85 lh-1 nowrap">
-					{recipientData.bankAccountNum} |
-					{recipientData.bankFirstName}
-					{recipientData.bankLastName}
-				</span>
-			</div>
-		{:else if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw} -->
 		{#if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw}
 			<!-- CRYPTO WALLET-->
 			<SvgIcon coinCode={profileData.toCoinCode} showCoinCode={false} size={31} />
@@ -75,7 +51,6 @@
 				</span>
 			</div>
 		{:else if isSpritzDestination}
-			<!-- {console.log(profileData)} -->
 			<div class="overflow-h">
 				<span class="d-flex ai-c gap-1 fs70 lh-1 text-neutral">
 					<SvgIcon icon="spritz" showCoinCode={false} size={40} sizeH={20} />

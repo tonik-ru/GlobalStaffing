@@ -6,7 +6,7 @@
 	import { getUserStorage, setUserStorage } from '$services/utilities/storage';
 
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { PaymentsInterface, Payments, initWizardType, NewProfile } from './services';
+	import { PaymentsStore, Payments, initWizardType, NewProfile } from './services';
 
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Label from '$elements/Label.svelte';
@@ -18,42 +18,18 @@
 	import WalletConfig from './Components/WalletConfig.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
 
-	// import RecipientInformation from './RecipientInformation.svelte';
-	// import Destination from './Components/Destination.svelte';
-	// import EditDestination from './Components/EditDestination.svelte';
-	// import SpritzConfig from './Components/SpritzConfig.svelte';
-	// import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
-	// import PaymentWizardLoader from '../loaders/components/PaymentWizardLoader.svelte';
-
-	const payments = new Payments();
+	const PaymentsService = new Payments();
 	let isMounted = false;
-	let acMobileModalOpen = false;
 
 	$: recipientsSortType = getUserStorage('recipientsSortType') ?? 0;
 	$: recipientsSorted =
-		$PaymentsInterface?.recipients
+		$PaymentsStore?.recipients
 			?.filter((i) => !i._hidden && i.name !== 'Generic')
 			.sort((a, b) => (recipientsSortType == 1 ? (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1) : a.name < b.name ? -1 : 1)) ?? [];
 
 	onMount(async () => {
 		isMounted = true;
 	});
-
-	// $: handleSourceAccounts = () => {
-	// 	return $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
-	// };
-
-	const handleRecentPayeeSelect = async (recipient) => {
-		// debugger;
-		// $PaymentsInterface.recipient.id = recipient.id;
-		// $PaymentsInterface.recipient.name = recipient.name;
-		// const valid = Validate('wiz_transfer');
-		// if (valid) {
-		// 	await payments.navigate(true);
-		// } else {
-		// 	showRecentPayees = false;
-		// }
-	};
 </script>
 
 {#if isMounted}
@@ -61,41 +37,28 @@
 		size="xl"
 		search
 		required
-		placeholder={$PaymentsInterface.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
-		accounts={$PaymentsInterface.accounts.fromList}
+		placeholder={$PaymentsStore.accounts.fromList.length ? 'Select Source' : 'No Funded Accounts Available'}
+		accounts={$PaymentsStore.accounts.fromList}
 		label="Source of payment *"
-		bind:selectedValue={$PaymentsInterface.transaction.fromAccountID}
-		disabled={!$PaymentsInterface.accounts.fromList.length}
-		on:select={() => $PaymentsInterface.payInit()}
+		bind:selectedValue={$PaymentsStore.transaction.fromAccountID}
+		disabled={!$PaymentsStore.accounts.fromList.length}
+		on:select={() => PaymentsService.payInit()}
 	/>
 
 	<div class="d-flex flex-column gap-2">
 		<div class="d-flex jc-between gap-1">
-			{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+			{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 				<div class="d-flex flex-column">
 					<span class="d-flex flex-row gap-2 ai-c">
 						<Label text="Who are you paying? *" className="m0 p0" />
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
 				</div>
-				<!-- {#if recentPayees.length && !$PaymentsInterface.ui.settings.isInvoice}
-                        <div>
-                            <Button
-                                kind="white"
-                                icon="addressbook"
-                                size={$device.desktop ? 'xs' : 'md'}
-                                className={showRecentPayees ? 'active' : ''}
-                                text="Recent"
-                                onClick={() => (showRecentPayees = !showRecentPayees)}
-                            />
-                        </div>
-                    {/if} -->
 			{:else}
 				<div class="d-flex flex-column">
 					<span class="d-flex flex-row gap-2 ai-c">
 						<Label text="Recipient destination address" className="m0 p0" />
 					</span>
-					<!-- <span class="db fs80 text-muted lh-sm">Enter recipient's wallet address, receiving coin and network</span> -->
 				</div>
 			{/if}
 
@@ -105,31 +68,31 @@
 				icon="bolt"
 				iconSize={16}
 				data-tip="Skip Recipient"
-				className="t-5 text-neutral mt-1 {$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient ? 'text-primary' : ''}"
-				bind:checked={$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+				className="t-5 text-neutral mt-1 {$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient ? 'text-primary' : ''}"
+				bind:checked={$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 				on:change={() => {
-					$PaymentsInterface.ui.settings.paymentWizard.newRecipient = false;
-					$PaymentsInterface.recipient.name = '';
+					$PaymentsStore.ui.settings.paymentWizard.newRecipient = false;
+					$PaymentsStore.recipient.name = '';
 					initWizardType({ fresh: true });
 				}}
 			/>
 		</div>
 
-		{#if !$PaymentsInterface.ui.settings.paymentWizard.ignoreRecipient}
+		{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
 			<div class="d-flex flex-row gap-0">
 				<Dropdown
 					items={recipientsSorted}
 					placeholder="Select recipient"
 					itemsConstructor="text:name,value:id,value2:_addresses,tag:tag"
-					elementClass={$PaymentsInterface?.recipient?.id ? 'btr0 bbr0' : ''}
+					elementClass={$PaymentsStore?.recipient?.id ? 'btr0 bbr0' : ''}
 					size="xl"
 					required
 					search
 					dropdownMinWidth={650}
-					bind:selectedValue={$PaymentsInterface.recipient.id}
+					bind:selectedValue={$PaymentsStore.recipient.id}
 					on:select={() => {
-						payments.recipientSelect();
+						PaymentsService.recipientSelect();
 					}}
 				>
 					<svelte:fragment slot="dropdownItem" let:item>
@@ -163,7 +126,7 @@
 											onClick={(event) => {
 												event?.preventDefault();
 												event?.stopPropagation();
-												payments.recipientEdit(item.id);
+												PaymentsService.recipientEdit(item.id);
 											}}
 										/>
 										<Button
@@ -175,7 +138,7 @@
 											onClick={(event) => {
 												event?.preventDefault();
 												event?.stopPropagation();
-												payments.recipientRemove(item.id);
+												PaymentsService.recipientRemove(item.id);
 											}}
 										/>
 									</div>
@@ -211,7 +174,7 @@
 				</Dropdown>
 
 				{#if $permissions.recipients}
-					{#if $PaymentsInterface.recipient.id}
+					{#if $PaymentsStore.recipient.id}
 						<Button
 							tip="Edit recipient"
 							text=""
@@ -220,19 +183,19 @@
 							style="width:55px; min-width: 55px;"
 							icon="pencil-square-o"
 							size="xl"
-							onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)}
+							onClick={() => PaymentsService.recipientEdit($PaymentsStore.recipient.id)}
 						/>
 					{/if}
 					<Button
 						tip="Add new recipient"
 						text=""
-						kind={$PaymentsInterface.recipients?.length ? 'default' : 'primary light'}
+						kind={$PaymentsStore.recipients?.length ? 'default' : 'primary light'}
 						style="width:55px; min-width: 55px;"
 						className="px-0 ms-2"
 						icon="outline/user-plus"
 						iconSize={14}
 						size="xl"
-						onClick={() => payments.recipientNew()}
+						onClick={() => PaymentsService.recipientNew()}
 					/>
 				{/if}
 			</div>
@@ -243,17 +206,17 @@
 						size="xl"
 						search
 						required
-						elementClass={$PaymentsInterface.transaction.toProfileID ? 'btr0 bbr0' : ''}
+						elementClass={$PaymentsStore.transaction.toProfileID ? 'btr0 bbr0' : ''}
 						placeholder="Select recipient's destination"
 						addonFlexDirection="column"
-						items={$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active) ?? []}
+						items={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active) ?? []}
 						itemAddonSubText="toAddress"
 						itemAddonSubTextClass="text-truncate"
 						itemSvgCoinCodeKey="toCoinCode"
 						itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
 						dropdownMinWidth={650}
-						bind:selectedValue={$PaymentsInterface.transaction.toProfileID}
-						on:select={() => $PaymentsInterface.payInit()}
+						bind:selectedValue={$PaymentsStore.transaction.toProfileID}
+						on:select={() => PaymentsService.payInit()}
 					>
 						<svelte:fragment slot="dropdownItem" let:item>
 							{#if item}
@@ -283,7 +246,7 @@
 												onClick={(event) => {
 													event?.preventDefault();
 													event?.stopPropagation();
-													payments.recipientDestinationsEdit(item.id);
+													PaymentsService.recipientDestinationsEdit(item.id);
 												}}
 											/>
 											<Button
@@ -295,7 +258,7 @@
 												onClick={(event) => {
 													event?.preventDefault();
 													event?.stopPropagation();
-													payments.recipientDestinationsRemove(item);
+													PaymentsService.recipientDestinationsRemove(item);
 												}}
 											/>
 										</div>
@@ -310,8 +273,8 @@
 							{/if}
 						</svelte:fragment>
 					</Dropdown>
-					{#if $permissions.recipients && $PaymentsInterface.recipient?.id}
-						{#if $PaymentsInterface?.transaction?.toProfileID}
+					{#if $permissions.recipients && $PaymentsStore.recipient?.id}
+						{#if $PaymentsStore.transaction?.toProfileID}
 							<Button
 								tip="Edit Destination"
 								text=""
@@ -320,29 +283,26 @@
 								style="width:55px; min-width: 55px;"
 								icon="pencil-square-o"
 								size="xl"
-								onClick={() => payments.recipientDestinationsEdit($PaymentsInterface.transaction.toProfileID)}
+								onClick={() => PaymentsService.recipientDestinationsEdit($PaymentsStore.transaction.toProfileID)}
 							/>
 						{/if}
 						<Button
 							tip="Manage destinations"
 							text=""
-							kind={$PaymentsInterface.recipient?.profilesFull?.filter((i) => i.active).length ? 'default' : 'primary light'}
+							kind={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active).length ? 'default' : 'primary light'}
 							style="width:55px; min-width: 55px;"
 							className="px-0 ms-2"
 							icon="outline/wallet-add"
 							iconSize={14}
 							size="xl"
-							onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)}
+							onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
 						/>
 					{/if}
 				</div>
 			</div>
-			{#if $PaymentsInterface.ui.settings.paymentWizard.dynamicAddress}
+			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
 				<div class="flex-1 w100 mt-3">
-					<!-- pattern={walletAddrPattern} -->
-					<!-- clearValueOnDisable={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-                            disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.settings.destinations.mode === eDestinationsWizard.Edit} -->
-					<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} onInput={() => payments.payInit()} />
+					<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} onInput={() => PaymentsService.payInit()} />
 				</div>
 			{/if}
 		{:else}
@@ -351,74 +311,6 @@
 			</div>
 		{/if}
 	</div>
-	<!-- NEW RECIPIENT -->
-	<!-- {#if $PaymentsInterface.ui.wizardStep == 2}
-            {#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
-                <RecipientInformation bind:NewRecipient={$NewRecipient} bind:payments />
-            {:else if !$PaymentsInterface.ui.wizardSkipSteps.includes(2)}
-                <div class="col-12">
-                    {#if $PaymentsInterface.ui.isSpritz}
-                        {#if $SpritzApp.ui.step === eSpritzUI.SelectApp}
-                            <EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
-                        {:else if $SpritzApp.ui.step === eSpritzUI.SelectProfile}
-                            <SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} type="profile" />
-                        {:else}
-                            <SpritzConfig />
-                        {/if}
-                    {:else}
-                        {#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination} -->
-	<!-- NEW PROFILE AND EDIT PROFILE-->
-	<!-- <div id="profileEdit" class="row g-3">
-                                <EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
-                            </div>
-                        {:else if $PaymentsInterface.ui.selectDestination}
-                            <Label text="Recipient's payment destinations" />
-                            {#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
-                                <TicketsGroup
-                                    required={$PaymentsInterface.recipient.data.recipients[0].profilesFull?.length > 0}
-                                    group={String($PaymentsInterface.recipient.id)}
-                                    bind:value={$PaymentsInterface.profile.id}
-                                    className="d-flex flex-column gap-2 ns"
-                                    on:select={() => payments.navigate(true)}
-                                >
-                                    {#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as profile}
-                                        {#if profile.active}
-                                            <Destination
-                                                selectable
-                                                bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
-                                                bind:profile
-                                                bind:selectedProfileID={$PaymentsInterface.profile.id}
-                                                editProfileFunction={() => payments.wizardEditProfile(profile.id)}
-                                                removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
-                                                archiveProfileFunction={() => payments.wizardArchiveProfile(profile)}
-                                            />
-                                        {/if}
-                                    {/each}
-                                </TicketsGroup>
-                            {/if}
-                        {:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
-                            <Input label="Wallet Address *" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
-                        {:else}
-                            <PaymentWizardLoader />
-                        {/if}
-
-                        {#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
-                            <Button
-                                text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add Another Destination'}
-                                kind="default"
-                                icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
-                                iconSize={20}
-                                className="w100 mt-3"
-                                size="xl"
-                                onClick={() => {
-                                    payments.addAnotherDestination();
-                                }}
-                            />
-                        {/if}
-                    {/if}
-                </div>
-            {/if}
-        {/if} -->
 {/if}
 
 <style>
@@ -437,9 +329,6 @@
     DESKTOP ONLY
     ========================================================================== */
 	@media (min-width: 992px) {
-		.recentPayee:hover > div {
-			opacity: 1 !important;
-		}
 		:global(.ddRecipientsActions) {
 			opacity: 0 !important;
 		}

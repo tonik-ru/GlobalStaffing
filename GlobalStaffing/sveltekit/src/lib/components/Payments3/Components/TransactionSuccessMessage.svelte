@@ -3,7 +3,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import Label from '$elements/Label.svelte';
 	import Button from '$elements/Button.svelte';
-	import { PaymentsInterface } from '../services';
+	import { PaymentsStore } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { getTransactionDetails } from '$components/Transactions/services';
@@ -39,11 +39,11 @@
 		if (isPolling) return;
 		try {
 			isPolling = true;
-			if (!$PaymentsInterface.transactionResults?.transactionID && storage.get('$PaymentsInterface')) {
-				$PaymentsInterface = JSON.parse(storage.get('$PaymentsInterface') ?? '{}');
+			if (!$PaymentsStore.transactionResults?.transactionID && storage.get('$PaymentsStore')) {
+				$PaymentsStore = JSON.parse(storage.get('$PaymentsStore') ?? '{}');
 			}
-			if ($PaymentsInterface.transactionResults?.transactionID) {
-				const _txDetails = await getTransactionDetails($PaymentsInterface.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
+			if ($PaymentsStore.transactionResults?.transactionID) {
+				const _txDetails = await getTransactionDetails($PaymentsStore.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails?.transactions?.[0] ?? undefined;
 				console.log(txDetails);
 				if (!txDetails) {
@@ -80,9 +80,9 @@
 	$: findMatchApproval = () => {
 		let approvalAvailable = false;
 		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
-		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == $PaymentsInterface.transactionResults?.transactionID)) {
+		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == $PaymentsStore.transactionResults?.transactionID)) {
 			approvalAvailable = true;
-			approval = combineApprovals.find((i) => i.transactionID == $PaymentsInterface.transactionResults?.transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+			approval = combineApprovals.find((i) => i.transactionID == $PaymentsStore.transactionResults?.transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 		}
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;
@@ -109,62 +109,56 @@
 			</div>
 		</div>
 
-		{#if $PaymentsInterface.transactionResults}
+		{#if $PaymentsStore.transactionResults}
 			<div id="destinationBox" class="d-flex flex-row b-1 p-3 p-md-4 b-r gap-3 bg-frame ai-s jc-between {$device.desktop ? '' : 'fs85'}">
-				{#if $PaymentsInterface.ui.wizardType === 0}
-					{#if $PaymentsInterface.transactionResults._toAccount}
+				{#if $PaymentsStore.ui.wizardType === 0}
+					{#if $PaymentsStore.transactionResults._toAccount}
 						<div class="d-flex flex-column text-start">
 							<Label text="Destination Wallet" className="p-0 m-0" />
-							<span class="fs100 t-6 db w100 lh-sm">{$PaymentsInterface.transactionResults._toAccount.displayNameDashboard}</span>
-							{#if $PaymentsInterface.transactionResults._toAccount.address}
+							<span class="fs100 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults._toAccount.displayNameDashboard}</span>
+							{#if $PaymentsStore.transactionResults._toAccount.address}
 								<span class="fs85 t-6 db w100 lh-sm"
 									><WalletAddress
 										shorten
-										address={$PaymentsInterface.transactionResults._toAccount.address}
-										coinCode={$PaymentsInterface.transactionResults.toCoin.coinCode}
-										network={$PaymentsInterface.transactionResults.toCoin.network}
+										address={$PaymentsStore.transactionResults._toAccount.address}
+										coinCode={$PaymentsStore.transactionResults.toCoin.coinCode}
+										network={$PaymentsStore.transactionResults.toCoin.network}
 									/></span
 								>
 							{/if}
 						</div>
 
-						{#if $PaymentsInterface.estimate}
+						{#if $PaymentsStore.estimate}
 							<div class="d-flex flex-column jc-s ai-e">
-								<span class="fs110 t-6 lh-sm"
-									>{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode })}</span
-								>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							</div>
 						{/if}
 					{/if}
-				{:else if $PaymentsInterface.transactionResults?.profile}
+				{:else if $PaymentsStore.transactionResults?.profile}
 					<div class="d-flex flex-column text-start">
 						<Label text="Recipient Information" className="p-0 m-0" />
-						<span class="fs100 t-6 db w100 lh-sm">{$PaymentsInterface.recipient?.name}</span>
-						{#if $PaymentsInterface.ui.settings.isSpritz}
-							<span class="fs85 t-6 db w100 text-start">{$PaymentsInterface.transaction?._profile?.name}</span>
-							<span class="fs70 t-4 db w100 text-start">{$PaymentsInterface.transaction?._profile?.description}</span>
-						{:else if $PaymentsInterface.transactionResults?.toAddress}
-							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsInterface.transactionResults?.toAddress}</span>
-						{:else if $PaymentsInterface.transactionResults?.profile?.toAddress}
-							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsInterface.transactionResults.profile.toAddress}</span>
+						<span class="fs100 t-6 db w100 lh-sm">{$PaymentsStore.recipient?.name}</span>
+						{#if $PaymentsStore.ui.settings.isSpritz}
+							<span class="fs85 t-6 db w100 text-start">{$PaymentsStore.transaction?._profile?.name}</span>
+							<span class="fs70 t-4 db w100 text-start">{$PaymentsStore.transaction?._profile?.description}</span>
+						{:else if $PaymentsStore.transactionResults?.toAddress}
+							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults?.toAddress}</span>
+						{:else if $PaymentsStore.transactionResults?.profile?.toAddress}
+							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
 						{/if}
 					</div>
-					{#if $PaymentsInterface.estimate}
+					{#if $PaymentsStore.estimate}
 						<div class="d-flex flex-column jc-s ai-e">
-							{#if $PaymentsInterface.transactionResults?.profile}
-								<span class="fs110 t-6 lh-sm"
-									>{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.profile.toCoinCode })}</span
-								>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+							{#if $PaymentsStore.transactionResults?.profile}
+								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode })}</span>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{:else}
-								<span class="fs110 t-6 lh-sm"
-									>{FormatString.Currency($PaymentsInterface.estimate.toAmount, { forceCrypto: true, currency: $PaymentsInterface.transactionResults.toCoin.coinCode })}</span
-								>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsInterface.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}</span>
+								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span>
+								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{/if}
 						</div>
 					{/if}
@@ -185,60 +179,25 @@
 		{/key}
 
 		{#if txDetails?.id}
-			<!-- <div class="transactionStatusCheck d-flex flex-column mx-auto gap-2 mt-3"> -->
-			<!-- <div class="transactionStatusCheckItem txid d-flex flex-row gap-2 ai-s jc-cs t-5">
-					<SvgIcon icon="check-circle-green" size={14} />
-					<span class="d-flex flex-column lh-sm">
-						Transaction Initiated
-						<span class="fs90 lh-1">ID: {txDetails.id}</span>
-					</span>
-				</div>
-
-				<div class="transactionStatusCheckItem d-flex flex-column ai-s jc-c t-5">
-					<TransactionStatus transaction={txDetails} iconSize={14} /> -->
-
-			<!-- {#key $AnnouncementsInterface.approvals.states.key}
-						{#if findMatchApproval()}
-							<div class="d-flex flex-row gap-2 ai-c jc-c transactionStatusCheckItemSecondary" style="margin-left:25px; margin-top:3px; zoom: 0.92;">
-								<Button
-									text="Approve Transaction"
-									icon="outline/user-check"
-									iconSize={10}
-									iconAlign="left"
-									iconClass=""
-									kind="primary alt round"
-									size="xxs"
-									className="t-6"
-									onClick={() => {
-										$AnnouncementsInterface.approvals.states.transactionID = $PaymentsInterface.transactionResults?.transactionID ?? 0;
-										$AnnouncementsInterface.approvals.states.modalOpen = true;
-									}}
-								/>
-							</div>
-						{/if}
-					{/key} -->
-			<!-- </div>
-			</div> -->
-
 			<div class="d-flex flex-row gap-2 wfc AlignCenter mt-auto mt-md-3">
-				{#if $PaymentsInterface.transactionResults?.sourcewallet}
+				{#if $PaymentsStore.transactionResults?.sourcewallet}
 					<Button
 						text="Account Activity"
 						kind="default wire"
 						icon="outline/activity"
 						className="round btn-w2"
 						size="xs"
-						onClick={() => gotoAdvanced(`/activity`, { id: $PaymentsInterface.transactionResults?.sourcewallet })}
+						onClick={() => gotoAdvanced(`/activity`, { id: $PaymentsStore.transactionResults?.sourcewallet })}
 					/>
 				{/if}
-				{#if $PaymentsInterface.transactionResults?.blockchain}
+				{#if $PaymentsStore.transactionResults?.blockchain}
 					<Button
 						icon="external-link"
 						text="Blockhain Activity"
 						kind="default wire"
 						className="round btn-w2"
 						size="xs"
-						onClick={() => window.open($PaymentsInterface.transactionResults?.blockchain, '_blank')}
+						onClick={() => window.open($PaymentsStore.transactionResults?.blockchain, '_blank')}
 					/>
 				{/if}
 			</div>
@@ -247,56 +206,15 @@
 {/if}
 
 <style>
-	.transactionStatusCheck {
-		min-height: 70px;
-		align-content: center;
-		justify-content: center;
-	}
-	.transactionStatusCheckItem {
-		position: relative;
-		font-size: 11px;
-		line-height: 18px;
-	}
-	:global(.transactionStatusCheckItem > span, .transactionStatusCheckItem > svg) {
+	/* :global(.transactionStatusCheckItem > span, .transactionStatusCheckItem > svg) {
 		z-index: 2;
 		position: relative;
 	}
 	:global(.transactionStatusCheckItem svg) {
 		left: -0.33px;
 		position: relative;
-	}
-	.transactionStatusCheckItem::before {
-		content: '';
-		display: block;
-		position: absolute;
-		top: 14px;
-		left: 6px;
-		width: 1px;
-		height: 11px;
-		background-color: var(--bg-default-hover);
-		z-index: 1;
-	}
+	} */
 
-	.transactionStatusCheckItemSecondary::after {
-		width: 32px;
-		height: 27px;
-		content: '';
-		position: absolute;
-		left: 7px;
-		top: 5px;
-		border-left: 1px solid var(--bg-default-hover);
-		border-bottom: 1px solid var(--bg-default-hover);
-		border-radius: 6px;
-		clip-path: inset(10px 15px 0 0);
-		z-index: 1;
-	}
-
-	.txid::before {
-		height: 18px;
-	}
-	.transactionStatusCheckItem:last-child::before {
-		display: none;
-	}
 	#destinationBox {
 		width: 100%;
 	}

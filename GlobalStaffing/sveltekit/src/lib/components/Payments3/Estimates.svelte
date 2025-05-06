@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { eDestinationTypes, eProfileSegments, eExchangeProviderType, eLargeAmountDirective } from '$lib/services/misc/types';
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, Link, Input, Dropdown, SectionReveal, Steps, Slider, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
@@ -20,12 +20,11 @@
 	});
 
 	onDestroy(async () => {});
-</script>
+</script> -->
 
-{#if $PaymentsInterface.estimate}
+<!-- {#if $PaymentsInterface.estimate}
 	<div class="wiz_transfer_estimate_ft p0">
 		<div class="d-flex flex-column gap-2 p-4 mfs90">
-			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 ai-c">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.estimate.CoinFrom?.coinCode} />
@@ -57,7 +56,6 @@
 		</div>
 
 		<div class="d-flex flex-column gap-2 p-4 mfs90">
-			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
 			<div class="d-flex flex-row gap-2 ai-c">
 				{#if $PaymentsInterface.ui.wizardType == 0}
@@ -132,13 +130,6 @@
 						{:else}
 							<span class="fs110 lh-1 mb-1 wb-all">{$PaymentsInterface.transaction._destinationProfile?.name}</span>
 						{/if}
-						<!-- {#if isBankWithdraw}
-							<span class="db fs85 lh-1 nowrap">
-								{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
-								{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
-								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
-							</span>
-						{:else} -->
 						<span class="fs80 lh-1 wb-all overflow-y-h" style="max-height:24px;">
 							{#if $PaymentsInterface.ui.settings.isSpritz}
 								{$PaymentsInterface.transaction._destinationProfile?.description}
@@ -151,7 +142,6 @@
 						{#if $PaymentsInterface.transaction._destinationProfile?.destinationTransactionNote}
 							<span class="fs80 lh-sm wb-all overflow-y-h" style="max-height:24px;">Destination Tag: {$PaymentsInterface.transaction._destinationProfile?.destinationTransactionNote}</span>
 						{/if}
-						<!-- {/if} -->
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.estimate.toAmountFiatTotal)}</h6>
@@ -259,4 +249,4 @@
 			padding-bottom: 10px !important;
 		}
 	}
-</style>
+</style> -->

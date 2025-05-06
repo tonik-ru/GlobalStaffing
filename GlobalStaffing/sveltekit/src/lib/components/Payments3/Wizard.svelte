@@ -6,14 +6,11 @@
 	import { Transactions } from '../Dashboard/services';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { navigationInterface } from '$components/Header/services';
-	import { Payments, PaymentsInterface, eWizardType, PaymentsIntefraceClear, SourceDestinationProcess, initWizardType, eDestinationsWizard, PaymentsUIMicro } from './services';
+	import { Payments, eWizardType, PaymentsIntefraceClear, initWizardType, eDestinationsWizard, PaymentsUIMicroStore, PaymentsStore } from './services';
 	import Storage from '$services/utilities/storage';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
 	import { route } from '$services/utilities/stores';
 	import { getParam } from '$lib/services/utilities/urls';
-	// import { viewportSize, scrollY } from '$services/misc/window-stores/viewport';
-	import { scrollY } from '$lib/layouts/AppShell.svelte';
 
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
@@ -35,11 +32,10 @@
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Invoices from '$lib/components/Payments3/Invoices.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
-	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 
-	const payments = new Payments(),
-		transactions = new Transactions();
-	const storage = new Storage();
+	const PaymentsService = new Payments(),
+		transactions = new Transactions(),
+		storage = new Storage();
 
 	let isMounted = false;
 	let startingSourceID: number = 0;
@@ -50,32 +46,32 @@
 	let destroyStore = true;
 
 	let mobileStep = 0;
-	$: numSlides = $PaymentsInterface.ui.wizardType === eWizardType.Invoices ? 1 : 3;
+	$: numSlides = $PaymentsStore.ui.wizardType === eWizardType.Invoices ? 1 : 3;
 	$: mainActionDisabled = true; // true
 	$: if (
-		($PaymentsInterface.estimate?.estimateID && $PaymentsInterface.estimate.fromAmount > 0 && $PaymentsInterface.ui.settings.allowCreateTransaction === true) ||
-		(!$device.desktop && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices)
+		($PaymentsStore.estimate?.estimateID && $PaymentsStore.estimate.fromAmount > 0 && $PaymentsStore.ui.settings.allowCreateTransaction === true) ||
+		(!$device.desktop && $PaymentsStore.ui.wizardType !== eWizardType.Invoices)
 	) {
 		mainActionDisabled = false;
-	} else if ($PaymentsInterface.ui.wizardType === eWizardType.Invoices && $PaymentsInterface.transaction.invoicePublicURL && $PaymentsInterface.transaction.fromAccountID) {
+	} else if ($PaymentsStore.ui.wizardType === eWizardType.Invoices && $PaymentsStore.transaction.invoicePublicURL && $PaymentsStore.transaction.fromAccountID) {
 		mainActionDisabled = false;
-		if ($PaymentsInterface.invoices.selectedInvoice && $PaymentsInterface.invoices.selectedInvoice.totalValue > $PaymentsInterface.transaction._fromAccount?.balanceFiat) {
+		if ($PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue > $PaymentsStore.transaction._fromAccount?.balanceFiat) {
 			mainActionDisabled = true;
 		}
 	} else {
 		mainActionDisabled = true; // true
 	}
 	$: mainActionText = $device.desktop
-		? $PaymentsInterface.ui.wizardType === eWizardType.Transfer
+		? $PaymentsStore.ui.wizardType === eWizardType.Transfer
 			? 'Transfer'
 			: 'Pay'
 		: mobileStep === 0 || mobileStep === 1
 			? 'Continue'
-			: $PaymentsInterface.ui.wizardType === eWizardType.Transfer
+			: $PaymentsStore.ui.wizardType === eWizardType.Transfer
 				? 'Transfer'
 				: 'Pay';
 
-	$: if ($PaymentsInterface.ui.wizardType === eWizardType.Invoices) {
+	$: if ($PaymentsStore.ui.wizardType === eWizardType.Invoices) {
 		mainActionText = 'Pay';
 	}
 
@@ -123,34 +119,34 @@
 	});
 
 	const handleAuthSubmit = async () => {
-		const success = await payments.createTransaction(true);
-		console.log('$PaymentsInterface before redirect', $PaymentsInterface);
+		const success = await PaymentsService.createTransaction(true);
+		console.log('$PaymentsStore before redirect', $PaymentsStore);
 		if (success) {
 			destroyStore = false;
 			if (!isProduction) {
-				storage.set('$PaymentsInterface', JSON.stringify($PaymentsInterface));
+				storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
 			}
 			mobileStep = 0;
 			goto('/payments/status');
 		}
 	};
 
-	$: destinationInformationTitle = $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
+	$: destinationInformationTitle = $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
 	const handleSubmit = () => {
-		if (!$device.desktop && mobileStep <= 0 && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices) {
+		if (!$device.desktop && mobileStep <= 0 && $PaymentsStore.ui.wizardType !== eWizardType.Invoices) {
 			mobileStep = 1;
-		} else if (!$device.desktop && mobileStep === 1 && $PaymentsInterface.ui.wizardType !== eWizardType.Invoices) {
+		} else if (!$device.desktop && mobileStep === 1 && $PaymentsStore.ui.wizardType !== eWizardType.Invoices) {
 			mobileStep = 2;
 		} else {
-			$PaymentsInterface.createTransaction(false);
+			PaymentsService.createTransaction(false);
 		}
 	};
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}" class:disabled={$PaymentsUIMicro.invoicePreparingLoading}>
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}" class:disabled={$PaymentsUIMicroStore.invoicePreparingLoading}>
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
@@ -171,14 +167,14 @@
 							spread
 							equalButtonSize
 							size="lg"
-							disabled={$PaymentsInterface.estimate?._loading}
-							items={$PaymentsInterface.ui.wizardStepsBar.initial}
-							bind:selectedValue={$PaymentsInterface.ui.wizardType}
+							disabled={$PaymentsStore.estimate?._loading}
+							items={$PaymentsStore.ui.wizardStepsBar.initial}
+							bind:selectedValue={$PaymentsStore.ui.wizardType}
 							on:select={() => initWizardType({ fresh: true })}
 						/>
 					</div>
 
-					{#if $PaymentsInterface.ui.wizardTypeLoading}
+					{#if $PaymentsStore.ui.wizardTypeLoading}
 						<div class="d-flex flex-column gap-2 w100">
 							<ContentLoader height="20" />
 							<ContentLoader height="50" width="100%" />
@@ -187,16 +183,16 @@
 						</div>
 					{:else}
 						<div class="d-flex flex-column gap-4 mb-3 w100">
-							{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+							{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 								<Transfer />
-							{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+							{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
 								<Pay />
-							{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+							{:else if $PaymentsStore.ui.wizardType === eWizardType.Invoices}
 								<Invoices />
 							{/if}
 						</div>
 
-						{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices}
+						{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 							<Amount />
 						{/if}
 					{/if}
@@ -216,13 +212,13 @@
 									spread
 									equalButtonSize
 									size="lg"
-									items={$PaymentsInterface.ui.wizardStepsBar.initial}
-									bind:selectedValue={$PaymentsInterface.ui.wizardType}
+									items={$PaymentsStore.ui.wizardStepsBar.initial}
+									bind:selectedValue={$PaymentsStore.ui.wizardType}
 									on:select={() => initWizardType({ fresh: true })}
 								/>
 							</div>
 
-							{#if $PaymentsInterface.ui.wizardTypeLoading}
+							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
@@ -231,11 +227,11 @@
 								</div>
 							{:else}
 								<div class="d-flex flex-column gap-4 mb-3 w100">
-									{#if $PaymentsInterface.ui.wizardType === eWizardType.Transfer}
+									{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 										<Transfer />
-									{:else if $PaymentsInterface.ui.wizardType === eWizardType.Pay}
+									{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
 										<Pay />
-									{:else if $PaymentsInterface.ui.wizardType === eWizardType.Invoices}
+									{:else if $PaymentsStore.ui.wizardType === eWizardType.Invoices}
 										<Invoices />
 									{/if}
 								</div>
@@ -245,7 +241,7 @@
 
 					<Slide index={1} slideWidthPercent={100 / numSlides}>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
-							{#if $PaymentsInterface.ui.wizardTypeLoading}
+							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
@@ -260,7 +256,7 @@
 
 					<Slide index={2} slideWidthPercent={100 / numSlides} className="">
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3 p-r z3">
-							{#if $PaymentsInterface.ui.wizardTypeLoading}
+							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
@@ -306,7 +302,7 @@
 			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
-					{#if $PaymentsInterface.ui.wizardType !== eWizardType.Invoices}
+					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
 						<span class="dot" class:active={mobileStep === 1}></span>
 						<span class="dot" class:active={mobileStep === 2}></span>
@@ -341,35 +337,35 @@
 	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
-{#if $PaymentsInterface.modals.transactionDirectiveConfirmation?.modalOpen}
+{#if $PaymentsStore.modals.transactionDirectiveConfirmation?.modalOpen}
 	<Modal
-		bind:open={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalOpen}
-		kind={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalKind}
-		title={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalTitle}
-		text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalText}
+		bind:open={$PaymentsStore.modals.transactionDirectiveConfirmation.modalOpen}
+		kind={$PaymentsStore.modals.transactionDirectiveConfirmation.modalKind}
+		title={$PaymentsStore.modals.transactionDirectiveConfirmation.modalTitle}
+		text={$PaymentsStore.modals.transactionDirectiveConfirmation.modalText}
 		validate
 		keepOpen={false}
 		differentiateCloseClick
-		on:clickclose={() => ($PaymentsInterface.transaction.largeAmountDirective = eLargeAmountDirective.None)}
-		on:submit={() => $PaymentsInterface.createTransaction(false)}
+		on:clickclose={() => ($PaymentsStore.transaction.largeAmountDirective = eLargeAmountDirective.None)}
+		on:submit={() => PaymentsService.createTransaction(false)}
 	>
 		<div class="d-flex ai-c flex-column">
-			<Label text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.label} />
-			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsInterface.transaction.largeAmountDirective} className="d-flex flex-column gap-1">
-				{#if $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.choices.length}
-					{#each $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
+			<Label text={$PaymentsStore.modals.transactionDirectiveConfirmation.modalData?.label} />
+			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsStore.transaction.largeAmountDirective} className="d-flex flex-column gap-1">
+				{#if $PaymentsStore.modals.transactionDirectiveConfirmation.modalData?.choices.length}
+					{#each $PaymentsStore.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
 						<Ticket
 							group="warningChoiceTrans"
 							value={choice.value}
 							selectable
 							required
-							bind:groupSelectedValue={$PaymentsInterface.transaction.largeAmountDirective}
+							bind:groupSelectedValue={$PaymentsStore.transaction.largeAmountDirective}
 							on:select={() => console.log('select', i)}
 							on:unselect={() => console.log('unselect', i)}
 							className="d-flex ai-c jc-s gap-2"
 						>
 							<div class="d-flex gap-1 jc-s ai-s">
-								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsInterface.transaction.largeAmountDirective} value={choice.value} class="mt-1" />
+								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsStore.transaction.largeAmountDirective} value={choice.value} class="mt-1" />
 								{choice.text}
 								{#if choice.value === eLargeAmountDirective.Bulk}
 									<SvgIcon icon="warning-black" data-tip="Transaction might not succeed. Proceed with caution and at your own discretion." className="text-warning" size={18} />
@@ -383,20 +379,20 @@
 	</Modal>
 {/if}
 
-{#if $PaymentsInterface.ui.settings.recipient.modalOpen}
+{#if $PaymentsStore.ui.settings.recipient.modalOpen}
 	<SideModal
-		bind:open={$PaymentsInterface.ui.settings.recipient.modalOpen}
+		bind:open={$PaymentsStore.ui.settings.recipient.modalOpen}
 		title="Recipient Information"
 		footerClass="gap-2 "
-		actionButtonClass={!$PaymentsInterface.ui.settings.recipient.editMode ? 'btn-primary wire' : ''}
-		actionSecondary={!$PaymentsInterface.ui.settings.recipient.editMode}
+		actionButtonClass={!$PaymentsStore.ui.settings.recipient.editMode ? 'btn-primary wire' : ''}
+		actionSecondary={!$PaymentsStore.ui.settings.recipient.editMode}
 		actionSecondaryText="Save & Continue"
 		actionSecondaryKind="primary"
-		on:submit={() => payments.recipientSave()}
-		on:submitSecondary={() => payments.recipientSave({ newDestination: true })}
+		on:submit={() => PaymentsService.recipientSave()}
+		on:submitSecondary={() => PaymentsService.recipientSave({ newDestination: true })}
 	>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
-			{#if $PaymentsInterface.ui.settings.recipient.editMode}
+			{#if $PaymentsStore.ui.settings.recipient.editMode}
 				<Button
 					kind="default"
 					icon="outline/wallet"
@@ -406,8 +402,8 @@
 					size="sm"
 					className="fs80 t-6"
 					onClick={() => {
-						$PaymentsInterface.ui.settings.recipient.modalOpen = false;
-						payments.recipientDestinationsView($PaymentsInterface.recipient.id);
+						$PaymentsStore.ui.settings.recipient.modalOpen = false;
+						PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id);
 					}}
 				/>
 			{/if}
@@ -416,14 +412,14 @@
 	</SideModal>
 {/if}
 
-{#if $PaymentsInterface.ui.settings.destinations.modalOpen}
+{#if $PaymentsStore.ui.settings.destinations.modalOpen}
 	<SideModal
-		bind:open={$PaymentsInterface.ui.settings.destinations.modalOpen}
+		bind:open={$PaymentsStore.ui.settings.destinations.modalOpen}
 		title={destinationInformationTitle}
-		action={$PaymentsInterface.ui.settings.destinations.mode !== eDestinationsWizard.View}
+		action={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.View}
 		footerClass="gap-2"
 		keepOpen
-		on:submit={() => payments.recipientDestinationsSave()}
+		on:submit={() => PaymentsService.recipientDestinationsSave()}
 	>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			<Button
@@ -435,14 +431,14 @@
 				size="sm"
 				className="fs80 t-6"
 				onClick={() => {
-					$PaymentsInterface.ui.settings.destinations.modalOpen = false;
-					payments.recipientEdit($PaymentsInterface.recipient.id);
+					$PaymentsStore.ui.settings.destinations.modalOpen = false;
+					PaymentsService.recipientEdit($PaymentsStore.recipient.id);
 				}}
 			/>
 		</div>
 		<RecipientDestinations />
 		<div slot="actionButton">
-			{#if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.New}
+			{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New}
 				<Button
 					kind="default"
 					icon="arrow-left"
@@ -451,9 +447,9 @@
 					text="Back"
 					size="lg"
 					className=""
-					onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)}
+					onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
 				/>
-			{:else if $PaymentsInterface.ui.settings.destinations.mode == eDestinationsWizard.Edit}
+			{:else if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit}
 				<Button
 					kind="default"
 					icon="arrow-left"
@@ -462,39 +458,39 @@
 					text="Back"
 					size="lg"
 					className=""
-					onClick={() => payments.recipientDestinationsView($PaymentsInterface.recipient.id)}
+					onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
 				/>
 			{/if}
 		</div>
 	</SideModal>
 {/if}
 
-{#if $PaymentsInterface.modals.defiDustingDirective.modalOpen}
+{#if $PaymentsStore.modals.defiDustingDirective.modalOpen}
 	<Modal
-		bind:open={$PaymentsInterface.modals.defiDustingDirective.modalOpen}
-		kind={$PaymentsInterface.modals.defiDustingDirective.modalKind}
-		title={$PaymentsInterface.modals.defiDustingDirective.modalTitle}
-		text={$PaymentsInterface.modals.defiDustingDirective.modalText}
+		bind:open={$PaymentsStore.modals.defiDustingDirective.modalOpen}
+		kind={$PaymentsStore.modals.defiDustingDirective.modalKind}
+		title={$PaymentsStore.modals.defiDustingDirective.modalTitle}
+		text={$PaymentsStore.modals.defiDustingDirective.modalText}
 		differentiateCloseClick
 		width={450}
 		keepOpen={false}
-		on:submit={() => $PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
+		on:submit={() => $PaymentsStore.modals.defiDustingDirective.modalOnSubmit}
 	>
 		<div class="d-flex ai-c flex-column">
 			<Label text="Prefilled Amount" />
 			<span class="fs120 t-6"
-				>{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountCoin, {
+				>{FormatString.Currency($PaymentsStore.modals.defiDustingDirective.modalData?.newFromAmountCoin, {
 					forceCrypto: true,
-					currency: $PaymentsInterface.transaction.fromCoin.coinCode
+					currency: $PaymentsStore.transaction.fromCoin.coinCode
 				})}</span
 			>
-			<span>~{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
+			<span>~{FormatString.Currency($PaymentsStore.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
 		</div>
 	</Modal>
 {/if}
 
-{#if $PaymentsInterface.ui.authOpen}
-	<AuthCheck bind:open={$PaymentsInterface.ui.authOpen} bind:data={$PaymentsInterface.transaction.authentication} on:submit={handleAuthSubmit} />
+{#if $PaymentsStore.ui.authOpen}
+	<AuthCheck bind:open={$PaymentsStore.ui.authOpen} bind:data={$PaymentsStore.transaction.authentication} on:submit={handleAuthSubmit} />
 {/if}
 
 <style>

@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import type { Writable } from 'svelte/store';
 	import { Ticket, SvgIcon } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -47,22 +47,13 @@
 	{#if $PaymentsInterface.ui.isSpritz || recipientData.tag === 'spritz' || profileData.type == eDestinationTypes._SpritzUniversal}
 		<SpritzConfig bind:NewRecipient={recipientData} />
 	{:else if profileData.type === eDestinationTypes.Wallet || profileData.type === eDestinationTypes.Withdraw}
-		<!-- CRYPTO WALLET -->
 		<WalletConfig />
 	{:else if profileData.type == eDestinationTypes.Exchange}
-		<!-- EXCHANGE APP -->
 		<ExchangeConfig bind:NewRecipient={recipientData} />
-		<!-- {:else if profileData.type == eDestinationTypes.Wire} -->
-		<!-- WIRE TRANSFER -->
-		<!-- <WireConfig bind:NewRecipient={recipientData} /> -->
-		<!-- {:else if $NewProfile.type == eDestinationTypes.Withdraw} -->
-		<!-- BANK WITHDRAWAL -->
-		<!-- <WithdrawConfig /> -->
 	{:else}
 		<span class="text-center fs110 t-6 db mb-3">Unsupported destination type</span>
 	{/if}
 {:else}
 	<PaymentWizardLoader />
 	<ActivityLoader height="240" />
-	<!-- <WalletLoader /> -->
-{/if}
+{/if} -->
