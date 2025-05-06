@@ -9,7 +9,7 @@ import { isProduction, sleep } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID, fetchPendingEndpoints } from './stores';
 import { gotoAdvanced } from './urls';
-import * as Sentry from "@sentry/svelte";
+import * as Sentry from '@sentry/svelte';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -36,7 +36,7 @@ export async function purgeCacheByEndpoint(actionNames: string | string[]): Prom
 	if (typeof actionNames === 'string') {
 		urlsToPurge = [handleURL(actionNames)];
 	} else {
-		urlsToPurge = actionNames.map(name => handleURL(name));
+		urlsToPurge = actionNames.map((name) => handleURL(name));
 	}
 
 	let _fetchCache = get(fetchCache);
@@ -52,14 +52,13 @@ export const cancelFetch = async (actionName: string) => {
 	const normalizedUrl = handleURL(actionName); // Normalize the name first
 	const controller = activeRequests.get(normalizedUrl);
 	if (controller) {
-        console.log(`Cancelling request for: ${normalizedUrl}`);
+		console.log(`Cancelling request for: ${normalizedUrl}`);
 		controller.abort();
-        activeRequests.delete(normalizedUrl); // Remove on cancel
+		activeRequests.delete(normalizedUrl); // Remove on cancel
 	} else {
-        console.log(`No active request found to cancel for: ${normalizedUrl}`);
-    }
-}
-
+		console.log(`No active request found to cancel for: ${normalizedUrl}`);
+	}
+};
 
 function handleURL(actionName = '') {
 	if (actionName.startsWith('http')) return actionName;
@@ -89,9 +88,7 @@ export const getToken = async () => {
 
 // Type definitions
 
-
 // Track active requests for singleInstance handling
-
 
 declare global {
 	interface Window {
@@ -181,10 +178,15 @@ export class abortFetch extends BaseFetch {
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
 
-		return runFetch(actionName, BaseFetch._config({ 
-			body: data, 
-			signal: options?.signal || this.signal 
-		}), true, options);
+		return runFetch(
+			actionName,
+			BaseFetch._config({
+				body: data,
+				signal: options?.signal || this.signal
+			}),
+			true,
+			options
+		);
 	}
 }
 
@@ -241,10 +243,15 @@ export class Fetch extends BaseFetch {
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
 
-		return runFetch(actionName, BaseFetch._config({ 
-			body: data,
-			signal: options?.signal
-		}), true, options);
+		return runFetch(
+			actionName,
+			BaseFetch._config({
+				body: data,
+				signal: options?.signal
+			}),
+			true,
+			options
+		);
 	}
 	public async POSTJSONIGNORESID(actionName = '', data: any = null) {
 		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
@@ -329,12 +336,13 @@ export const startSessionExpireCountdown = () => {
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
 	let loaderRequested = false;
-    const controller = new AbortController(); // Create controller for this request
+	const controller = new AbortController(); // Create controller for this request
+	debugger;
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
 		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
-		
+
 		// Handle single instance requests
 		// if (options?.singleInstance && !options?.isRetry) {
 		// 	const existingRequest = activeRequests.get(actionName);
@@ -343,11 +351,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// 		existingRequest.controller.abort();
 		// 		activeRequests.delete(actionName);
 		// 	}
-		// 
+		//
 		// 	// Create new controller for this request
 		// 	const controller = new AbortController();
 		// 	config = { ...config, signal: controller.signal };
-		// 
+		//
 		// 	// Create a cleanup function to remove from activeRequests
 		// 	const cleanup = () => {
 		// 		const current = activeRequests.get(actionName);
@@ -355,7 +363,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// 			activeRequests.delete(actionName);
 		// 		}
 		// 	};
-		// 
+		//
 		// 	// Store the new request immediately to prevent race conditions
 		// 	const promise = (async () => {
 		// 		try {
@@ -367,34 +375,34 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// 			throw error;
 		// 		}
 		// 	})();
-		// 
+		//
 		// 	activeRequests.set(actionName, { controller, promise });
 		// 	return promise;
-        // }
+		// }
 
-        // Revised Single Instance Handling
-        if (options?.singleInstance) {
-            const existingController = activeRequests.get(actionName);
-            if (existingController) {
-                console.log(`SingleInstance: Aborting previous request for ${actionName}`);
-                existingController.abort();
-                // activeRequests.delete(actionName); // Remove the old one explicitly
-            }
-        }
+		// Revised Single Instance Handling
+		if (options?.singleInstance) {
+			const existingController = activeRequests.get(actionName);
+			if (existingController) {
+				console.log(`SingleInstance: Aborting previous request for ${actionName}`);
+				existingController.abort();
+				// activeRequests.delete(actionName); // Remove the old one explicitly
+			}
+		}
 
-        // Track *all* requests
-        activeRequests.set(actionName, controller);
-        config = { ...config, signal: controller.signal }; // Ensure signal is in config
-		
+		// Track *all* requests
+		activeRequests.set(actionName, controller);
+		config = { ...config, signal: controller.signal }; // Ensure signal is in config
+
 		if (lastErrorID === actionName) {
 			return {
 				ok: false,
 				error: new APIError('Server Error', 500, actionName)
 			};
-		} 
+		}
 
 		_fetchPendingEndpoints.push(actionName);
-		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints,  {replace: true});
+		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 
 		if (
 			!isProduction ||
@@ -453,7 +461,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		} else {
 			if (options && options.purgeEndpointCache) {
 				_fetchCache = _fetchCache.filter((i) => i.cacheName !== actionName);
-				await storeUpdate(fetchCache, _fetchCache, {replace: true});
+				await storeUpdate(fetchCache, _fetchCache, { replace: true });
 			} else {
 				const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
 				const _fetchCacheFind = _fetchCache[index];
@@ -485,26 +493,26 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				run = await fetch(actionName, {
 					...config,
 					// signal: config.signal // Make sure signal is passed through
-                    signal: controller.signal // Use the created controller's signal
+					signal: controller.signal // Use the created controller's signal
 				});
-				
+
 				// Check if request was aborted before proceeding
 				// if (config.signal?.aborted) {
-                //     return {
-                //         ok: false,
-                //         error: new APIError('Request Aborted', 0, actionName)
-                //     };
-                // }
-                if (controller.signal.aborted) {
-                    // Already aborted, likely by cancelFetch or singleInstance
-                    throw new Error('Fetch Aborted'); // Throw to be caught below
-                }
+				//     return {
+				//         ok: false,
+				//         error: new APIError('Request Aborted', 0, actionName)
+				//     };
+				// }
+				if (controller.signal.aborted) {
+					// Already aborted, likely by cancelFetch or singleInstance
+					throw new Error('Fetch Aborted'); // Throw to be caught below
+				}
 
 				const contentType = run.headers.get('content-type');
 				const contentLength = run.headers?.get('content-length');
 				const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
 				const isEmpty = contentLength === '0' || contentLength === null;
-				
+
 				try {
 					try {
 						runClone = await run.clone().json();
@@ -524,7 +532,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						}
 
 						const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-						
+
 						const error = resIsJSON ? await run.clone().json() : await run.clone().text();
 						console.log('Fetch error', error);
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
@@ -547,7 +555,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
 								await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
 							} else if (lastErrorID === actionName) {
-								await storeUpdate(fetchAPIErrorID, "", { replace: true });
+								await storeUpdate(fetchAPIErrorID, '', { replace: true });
 							}
 							await sessionErrorsHandler(error, options);
 						}
@@ -602,9 +610,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			run.error = new APIError('Server Error', 500, actionName, runClone);
 		}
 		return run;
-
 	} catch (error) {
-        activeRequests.delete(actionName); // Final cleanup for the request
+		activeRequests.delete(actionName); // Final cleanup for the request
 		if (error instanceof Error && error.name === 'AbortError') {
 			console.log('Fetch aborted by signal:', actionName);
 			return {
@@ -616,7 +623,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		console.error('Fetch error:', error);
 		throw error;
 	} finally {
-        activeRequests.delete(actionName); // Final cleanup for the request
+		activeRequests.delete(actionName); // Final cleanup for the request
 		if (loaderRequested) {
 			fetchCount -= 1;
 			if (fetchCount < 0) fetchCount = 0;
@@ -663,7 +670,6 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 			modal.create();
 		}
 	} else {
-
 		let processError = true;
 
 		if (Array.isArray(error) && error[0]?.ID === 'confirmation') {
@@ -673,7 +679,6 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 		}
 
 		if (processError) {
-
 			if (error.errors && error.errors.length > 0) {
 				modal.modalData = error.errors;
 			} else if (!Array.isArray(error) && error.Value) {
@@ -684,7 +689,7 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 				modal.modalTitle = 'Error Occurred';
 				modal.modalText = JSON.stringify(error);
 			}
-	
+
 			modal.modalKind = 'error';
 			modal.modalOpen = true;
 			if (options?.errorHandler?.onErrorClose) {
@@ -704,7 +709,6 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 			} catch (error) {
 				console.error('Sentry error:', error);
 			}
-
 		} else {
 			await storeUpdate(fetchAPIErrorID, '', { replace: true });
 		}
@@ -800,16 +804,15 @@ export default new Fetch();
 
 export class APIError extends Error {
 	constructor(
-	  message: string, 
-	  public readonly statusCode: number,
-	  public readonly endpoint: string,
-	  public readonly responseData?: any
+		message: string,
+		public readonly statusCode: number,
+		public readonly endpoint: string,
+		public readonly responseData?: any
 	) {
-	  super(message);
-	  this.name = 'APIError';
+		super(message);
+		this.name = 'APIError';
 	}
-  }
-  
+}
 
 /*
 Public Enum eStatus

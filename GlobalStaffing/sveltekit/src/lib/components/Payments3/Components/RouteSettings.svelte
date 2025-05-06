@@ -14,7 +14,6 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { eWizardType } from '../services';
 
-	import DefiTradingWalletInfoModal from '$components/Payments2/Components/DefiTradingWalletInfoModal.svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Slider from '$elements/Slider.svelte';
 	import Input from '$elements/Input.svelte';
@@ -23,6 +22,7 @@
 	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import Link from '$elements/Link.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
+	import DefiTradingWalletInfoModal from '$components/Payments3/Components/DefiTradingWalletInfoModal.svelte';
 	import Note from '$elements/Note.svelte';
 
 	const PaymentsService = new Payments();
