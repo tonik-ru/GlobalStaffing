@@ -3378,7 +3378,13 @@ Public Class SessionBasket
                     .NeedAllowance = False' Not fromAppO.autoReplinish
                 }
 
-            Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
+            Dim response As ExchangeService.EstimateTransferResponseV2
+            Try
+                response = client.EstimateTransferV2(req)
+            Catch ex As Exception When ex.ToString.Contains("TES: Validation errors")
+                Throw New gsException(ex.Message.Replace("TES: Validation errors:", "").Replace(vbCrLf & vbTab, vbCrLf))
+            End Try
+
             'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
             If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
