@@ -154,12 +154,6 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\deposit\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\+layout.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\amount\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\confirm\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\destination\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\Payments2\success\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
@@ -359,11 +353,6 @@
     <Folder Include="src\routes\%28dashboard%29\helpdesk\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
-    <Folder Include="src\routes\%28dashboard%29\Payments2\" />
-    <Folder Include="src\routes\%28dashboard%29\Payments2\amount\" />
-    <Folder Include="src\routes\%28dashboard%29\Payments2\confirm\" />
-    <Folder Include="src\routes\%28dashboard%29\Payments2\destination\" />
-    <Folder Include="src\routes\%28dashboard%29\Payments2\success\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
@@ -1958,12 +1947,6 @@
     <Content Include="src\routes\%28dashboard%29\helpdesk\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\+layout.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\amount\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\confirm\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\destination\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\Payments2\success\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
