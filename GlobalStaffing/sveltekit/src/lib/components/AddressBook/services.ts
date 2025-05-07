@@ -418,7 +418,7 @@ export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
-			const matchExistingProfile = recipientData.profiles.filter(
+			const matchExistingProfile = recipientData.profilesFull.filter(
 				(i: any) =>
 					i.toAddress &&
 					i.toAddress === _NewProfile.toAddress &&

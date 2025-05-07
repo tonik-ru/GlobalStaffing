@@ -30,8 +30,6 @@ export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 // const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
 // Modified map to store only controllers, keyed by normalized URL
 const activeRequests = new Map<string, AbortController>();
-// Add a map to track in-flight requests by their endpoint+payload
-const inFlightRequests = new Map<string, Promise<any>>();
 
 export async function purgeCacheByEndpoint(actionNames: string | string[]): Promise<void> {
 	let urlsToPurge: string[];
@@ -339,34 +337,108 @@ let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
 	let loaderRequested = false;
 	const controller = new AbortController(); // Create controller for this request
-
+	debugger;
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
 		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
 
 		// Handle single instance requests
+		// if (options?.singleInstance && !options?.isRetry) {
+		// 	const existingRequest = activeRequests.get(actionName);
+		// 	if (existingRequest) {
+		// 		// Abort the existing request
+		// 		existingRequest.controller.abort();
+		// 		activeRequests.delete(actionName);
+		// 	}
+		//
+		// 	// Create new controller for this request
+		// 	const controller = new AbortController();
+		// 	config = { ...config, signal: controller.signal };
+		//
+		// 	// Create a cleanup function to remove from activeRequests
+		// 	const cleanup = () => {
+		// 		const current = activeRequests.get(actionName);
+		// 		if (current?.controller === controller) {
+		// 			activeRequests.delete(actionName);
+		// 		}
+		// 	};
+		//
+		// 	// Store the new request immediately to prevent race conditions
+		// 	const promise = (async () => {
+		// 		try {
+		// 			const result = await runFetch(actionName, config, silent, { ...options, singleInstance: false, isRetry: true });
+		// 			cleanup();
+		// 			return result;
+		// 		} catch (error) {
+		// 			cleanup();
+		// 			throw error;
+		// 		}
+		// 	})();
+		//
+		// 	activeRequests.set(actionName, { controller, promise });
+		// 	return promise;
+		// }
+
+		// Revised Single Instance Handling
 		if (options?.singleInstance) {
 			const existingController = activeRequests.get(actionName);
 			if (existingController) {
 				console.log(`SingleInstance: Aborting previous request for ${actionName}`);
 				existingController.abort();
+				// activeRequests.delete(actionName); // Remove the old one explicitly
 			}
-			// Always track this new controller
-			activeRequests.set(actionName, controller);
-		} else if (!activeRequests.has(actionName)) {
-			// Only track if not already tracked
-			activeRequests.set(actionName, controller);
 		}
 
-		// Ensure signal is passed to config
-		config = { ...config, signal: controller.signal };
+		// Track *all* requests
+		activeRequests.set(actionName, controller);
+		config = { ...config, signal: controller.signal }; // Ensure signal is in config
 
-		// Check cache before tracking the request or showing loaders
+		if (lastErrorID === actionName) {
+			return {
+				ok: false,
+				error: new APIError('Server Error', 500, actionName)
+			};
+		}
+
+		_fetchPendingEndpoints.push(actionName);
+		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
+
+		if (
+			!isProduction ||
+			(!actionName.toLowerCase().endsWith('sessionsettings') &&
+				!actionName.toLowerCase().endsWith('gettransactions') &&
+				!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
+				!actionName.toLowerCase().endsWith('refreshtoken') &&
+				!actionName.toLowerCase().endsWith('gettoken') &&
+				!location.pathname.toLowerCase().startsWith('/login'))
+		) {
+			startSessionExpireCountdown();
+		}
+
+		const hideAnyLoader =
+			actionName.toLowerCase().endsWith('sessionsettings') ||
+			actionName.toLowerCase().endsWith('gettransactions') ||
+			actionName.toLowerCase().endsWith('gettransactionapprovals') ||
+			actionName.toLowerCase().endsWith('refreshtoken') ||
+			actionName.toLowerCase().endsWith('gettoken')
+				? true
+				: false;
+
+		if (!hideAnyLoader) {
+			if (!silent) {
+				loaderRequested = true;
+				fetchCount += 1;
+				await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
+				await loader(true, actionName);
+			} else {
+				topPageLoader({ open: true });
+			}
+		}
+
 		let serveCache = false;
 		let cachedResponse: any = undefined;
 		let _fetchCache = get(fetchCache);
-
 		if (options && options.cache && !options.forceNewCache && !options.purgeEndpointCache) {
 			let _fetchCacheFind: FetchCacheObject | undefined = undefined;
 			let index = -1;
@@ -378,244 +450,166 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				let timeNow: number | string = new Date().toUTCString();
 				timeNow = new Date(timeNow).getTime();
 				if (timeNow <= _fetchCacheFind.cacheExpireUTC) {
-					// Cache is valid, serve it without proceeding with request setup
-					await storeUpdate(latestFetchStatus, 200, { replace: true });
-					return {
-						ok: true,
-						status: 200,
-						json: async () => JSON.parse(_fetchCacheFind.cacheResponse)
-					} as Response;
+					serveCache = true;
+					cachedResponse = _fetchCacheFind.cacheResponse;
 				} else {
-					// Cache expired, remove it
 					serveCache = false;
 					_fetchCache = _fetchCache.splice(index, 1);
 					await storeUpdate(fetchCache, _fetchCache);
 				}
 			}
-		} else if (options && options.purgeEndpointCache) {
-			_fetchCache = _fetchCache.filter((i) => i.cacheName !== actionName);
-			await storeUpdate(fetchCache, _fetchCache, { replace: true });
 		} else {
-			const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
-			const _fetchCacheFind = _fetchCache[index];
-			if (_fetchCacheFind) {
-				_fetchCache = _fetchCache.splice(index, 1);
-				await storeUpdate(fetchCache, _fetchCache);
+			if (options && options.purgeEndpointCache) {
+				_fetchCache = _fetchCache.filter((i) => i.cacheName !== actionName);
+				await storeUpdate(fetchCache, _fetchCache, { replace: true });
+			} else {
+				const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+				const _fetchCacheFind = _fetchCache[index];
+				if (_fetchCacheFind) {
+					_fetchCache = _fetchCache.splice(index, 1);
+					await storeUpdate(fetchCache, _fetchCache);
+				}
 			}
 		}
 
-		// Check for identical in-flight requests (same endpoint + same payload)
-		const requestKey = `${actionName}:${config.body || ''}`;
-		const pendingRequest = inFlightRequests.get(requestKey);
-		if (pendingRequest && !options?.forceNewCache) {
-			console.log(`Reusing in-flight request for: ${requestKey}`);
-			// Return a promise that resolves to a fresh Response object that can be read independently
-			return pendingRequest.then((response) => {
-				// If it's a standard Response object with a body that can be cloned
-				if (response instanceof Response && response.bodyUsed === false) {
-					return response.clone();
-				}
-				// Otherwise (e.g., it's our custom error response or already consumed), return as is
-				return response;
+		async function promise() {
+			return new Promise(function (resolve) {
+				resolve(JSON.parse(cachedResponse));
 			});
 		}
 
-		// Create a new promise for this request
-		const requestPromise = (async () => {
+		let run: Response;
+		let runClone: any;
+
+		if (!serveCache) {
+			// Slow down fetches in development for a more realistic QA experience
+			if (!isProduction) {
+				const randomSleep = Math.floor(Math.random() * 200) + 300;
+				await sleep(randomSleep);
+			}
+
 			try {
-				// Track *all* requests only if we're not serving from cache
-				// This line was redundant and potentially problematic
-				// activeRequests.set(actionName, controller);
-				// config = { ...config, signal: controller.signal }; // Ensure signal is in config
+				// Ensure we pass the signal through to the actual fetch call
+				run = await fetch(actionName, {
+					...config,
+					// signal: config.signal // Make sure signal is passed through
+					signal: controller.signal // Use the created controller's signal
+				});
 
-				if (lastErrorID === actionName) {
-					return {
-						ok: false,
-						error: new APIError('Server Error', 500, actionName)
-					};
+				// Check if request was aborted before proceeding
+				// if (config.signal?.aborted) {
+				//     return {
+				//         ok: false,
+				//         error: new APIError('Request Aborted', 0, actionName)
+				//     };
+				// }
+				if (controller.signal.aborted) {
+					// Already aborted, likely by cancelFetch or singleInstance
+					throw new Error('Fetch Aborted'); // Throw to be caught below
 				}
 
-				_fetchPendingEndpoints.push(actionName);
-				await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
-
-				if (
-					!isProduction ||
-					(!actionName.toLowerCase().endsWith('sessionsettings') &&
-						!actionName.toLowerCase().endsWith('gettransactions') &&
-						!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
-						!actionName.toLowerCase().endsWith('refreshtoken') &&
-						!actionName.toLowerCase().endsWith('gettoken') &&
-						!location.pathname.toLowerCase().startsWith('/login'))
-				) {
-					startSessionExpireCountdown();
-				}
-
-				const hideAnyLoader =
-					actionName.toLowerCase().endsWith('sessionsettings') ||
-					actionName.toLowerCase().endsWith('gettransactions') ||
-					actionName.toLowerCase().endsWith('gettransactionapprovals') ||
-					actionName.toLowerCase().endsWith('refreshtoken') ||
-					actionName.toLowerCase().endsWith('gettoken')
-						? true
-						: false;
-
-				if (!hideAnyLoader) {
-					if (!silent) {
-						loaderRequested = true;
-						fetchCount += 1;
-						await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
-						await loader(true, actionName);
-					} else {
-						topPageLoader({ open: true });
-					}
-				}
-
-				// From this point on, we're making a network request
-				let run: Response;
-				let runClone: any;
+				const contentType = run.headers.get('content-type');
+				const contentLength = run.headers?.get('content-length');
+				const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
+				const isEmpty = contentLength === '0' || contentLength === null;
 
 				try {
-					// Slow down fetches in development for a more realistic QA experience
-					if (!isProduction) {
-						const randomSleep = Math.floor(Math.random() * 200) + 300;
-						await sleep(randomSleep);
-					}
-
-					// Ensure we pass the signal through to the actual fetch call
-					run = await fetch(actionName, config);
-
-					if (controller.signal.aborted) {
-						// Already aborted, likely by cancelFetch or singleInstance
-						throw new Error('Fetch Aborted'); // Throw to be caught below
-					}
-
-					const contentType = run.headers.get('content-type');
-					const contentLength = run.headers?.get('content-length');
-					const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
-					const isEmpty = contentLength === '0' || contentLength === null;
-
 					try {
-						try {
-							runClone = await run.clone().json();
-						} catch (error) {
-							runClone = await run.clone().text();
-						}
-					} catch (e) {
-						console.error('Failed to parse response:', e);
-						runClone = await run.clone().text(); // fallback to raw text
+						runClone = await run.clone().json();
+					} catch (error) {
+						runClone = await run.clone().text();
 					}
+				} catch (e) {
+					console.error('Failed to parse response:', e);
+					runClone = await run.clone().text(); // fallback to raw text
+				}
 
-					if (contentType && contentType.indexOf('application/json') !== -1) {
-						if (!run.ok) {
-							if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
-								console.log('Server did not return application/json object');
-								return;
+				if (contentType && contentType.indexOf('application/json') !== -1) {
+					if (!run.ok) {
+						if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
+							console.log('Server did not return application/json object');
+							return;
+						}
+
+						const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
+
+						const error = resIsJSON ? await run.clone().json() : await run.clone().text();
+						console.log('Fetch error', error);
+						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+							const rt = await refreshToken();
+							if (rt) {
+								storage.set('sid', rt);
+								storage.setCookie('sid', rt, 60 * 60 * 24);
+								storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString());
+								if (WINDOW) {
+									WINDOW['sid'] = rt;
+								}
+								if (config && config.headers) {
+									config.headers.sid = rt;
+								} else {
+									config = { headers: { sid: rt } };
+								}
+								run = await runFetch(actionName, config, silent);
 							}
-
+						} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
+							if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
+								await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
+							} else if (lastErrorID === actionName) {
+								await storeUpdate(fetchAPIErrorID, '', { replace: true });
+							}
+							await sessionErrorsHandler(error, options);
+						}
+						await storeUpdate(latestFetchStatus, 300, { replace: true });
+					} else {
+						if (options && options.cache) {
 							const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-
-							const error = resIsJSON ? await run.clone().json() : await run.clone().text();
-							console.log('Fetch error', error);
-							if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
-								const rt = await refreshToken();
-								if (rt) {
-									storage.set('sid', rt);
-									storage.setCookie('sid', rt, 60 * 60 * 24);
-									storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString());
-									if (WINDOW) {
-										WINDOW['sid'] = rt;
-									}
-									if (config && config.headers) {
-										config.headers.sid = rt;
-									} else {
-										config = { headers: { sid: rt } };
-									}
-									run = await runFetch(actionName, config, silent);
-								}
-							} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
-								if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
-									await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
-								} else if (lastErrorID === actionName) {
-									await storeUpdate(fetchAPIErrorID, '', { replace: true });
-								}
-								await sessionErrorsHandler(error, options);
-							}
-							await storeUpdate(latestFetchStatus, 300, { replace: true });
-						} else {
-							if (options && options.cache) {
-								const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-								const resIsJSON = contentType.indexOf('application/json') !== -1;
-								const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
-								const _fetchCache = get(fetchCache);
-								let timeNow: string | number = new Date().toUTCString();
-								timeNow = new Date(timeNow).getTime();
-								const newCache: FetchCacheObject = {
-									cacheName: actionName,
-									cachePayload: config.body,
-									cacheResponse: JSON.stringify(resClone),
-									expireSeconds: options.cacheMaxAgeSeconds || 0,
-									cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
-								};
-								_fetchCache.push(newCache);
-								await storeUpdate(fetchCache, _fetchCache);
-							}
-
-							await storeUpdate(latestFetchStatus, 200, { replace: true });
+							const resIsJSON = contentType.indexOf('application/json') !== -1;
+							const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
+							const _fetchCache = get(fetchCache);
+							let timeNow: string | number = new Date().toUTCString();
+							timeNow = new Date(timeNow).getTime();
+							const newCache: FetchCacheObject = {
+								cacheName: actionName,
+								cachePayload: config.body,
+								cacheResponse: JSON.stringify(resClone),
+								expireSeconds: options.cacheMaxAgeSeconds || 0,
+								cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
+							};
+							_fetchCache.push(newCache);
 						}
-					}
-				} catch (error) {
-					if (error instanceof Error && error.name === 'AbortError') {
-						console.log('Fetch aborted by signal:', actionName);
-						return {
-							ok: false,
-							status: 499, // Client Closed Request
-							error: new APIError('Request Aborted', 0, actionName)
-						};
-					}
-					throw error;
-				}
 
-				if (run === undefined) {
-					run = {
+						await storeUpdate(latestFetchStatus, 200, { replace: true });
+					}
+				}
+			} catch (error) {
+				if (error instanceof Error && error.name === 'AbortError') {
+					console.log('Fetch aborted by signal:', actionName);
+					return {
 						ok: false,
-						status: 500,
-						error: new APIError('Server Error', 500, actionName, runClone)
-					} as Response;
-				} else if (run?.ok === false) {
-					run.error = new APIError('Server Error', 500, actionName, runClone);
+						status: 499, // Client Closed Request
+						error: new APIError('Request Aborted', 0, actionName)
+					};
 				}
-				return run;
-			} finally {
-				// Clean up in-flight request when done
-				inFlightRequests.delete(requestKey);
-
-				// Only remove from activeRequests if this controller is still the one registered
-				if (activeRequests.get(actionName) === controller) {
-					activeRequests.delete(actionName);
-				}
-
-				if (loaderRequested) {
-					fetchCount -= 1;
-					if (fetchCount < 0) fetchCount = 0;
-					await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
-					await loader(false);
-				} else if (silent) {
-					topPageLoader({ open: false });
-				}
-
-				const _fetchPendingEndpoints = get(fetchPendingEndpoints);
-				const index = _fetchPendingEndpoints.indexOf(actionName);
-				if (index !== -1) {
-					_fetchPendingEndpoints.splice(index, 1);
-					await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
-				}
+				throw error;
 			}
-		})();
+		} else {
+			run = {
+				ok: true,
+				status: 200,
+				json: async () => await promise()
+			} as Response;
+		}
 
-		// Store the promise for potential reuse
-		inFlightRequests.set(requestKey, requestPromise);
-
-		return requestPromise;
+		if (run === undefined) {
+			run = {
+				ok: false,
+				status: 500,
+				error: new APIError('Server Error', 500, actionName, runClone)
+			} as Response;
+		} else if (run?.ok === false) {
+			run.error = new APIError('Server Error', 500, actionName, runClone);
+		}
+		return run;
 	} catch (error) {
 		activeRequests.delete(actionName); // Final cleanup for the request
 		if (error instanceof Error && error.name === 'AbortError') {
@@ -628,6 +622,20 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		}
 		console.error('Fetch error:', error);
 		throw error;
+	} finally {
+		activeRequests.delete(actionName); // Final cleanup for the request
+		if (loaderRequested) {
+			fetchCount -= 1;
+			if (fetchCount < 0) fetchCount = 0;
+			await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
+			await loader(false);
+		} else if (silent) {
+			topPageLoader({ open: false });
+		}
+
+		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
+		_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
+		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 	}
 };
 
