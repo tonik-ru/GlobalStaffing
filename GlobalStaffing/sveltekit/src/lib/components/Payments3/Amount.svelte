@@ -78,7 +78,7 @@
 	</div>
 
 	{#if !$device.desktop}
-		{#if $PaymentsStore.ui.settings.availableAssets.length > 1}
+		{#if $PaymentsStore.ui.settings.availableAssets.length > 1 && $PaymentsStore.transaction.direction === 1}
 			<Dropdown
 				coins
 				className="mx-auto wa b-0  ai-c jc-c"
@@ -131,7 +131,7 @@
 		/>
 
 		{#if $device.desktop}
-			{#if $PaymentsStore.ui.settings.availableAssets.length > 1}
+			{#if $PaymentsStore.ui.settings.availableAssets.length > 1 && $PaymentsStore.transaction.direction === 1}
 				<Dropdown
 					coins
 					className="w30 wiz_cc_dd"

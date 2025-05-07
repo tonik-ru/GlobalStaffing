@@ -11,14 +11,17 @@
 	import ViewTransferRule from '$components/Settings/TransferRules/ViewTransferRule.svelte';
 	import { TransferRules, TransferRulesInterface } from '$components/Settings/TransferRules/services';
 	import TransferRuleVisualizer from '$components/Settings/TransferRules/TransferRuleVisualizer.svelte';
+	import { accountInformation } from '$services/utilities/stores';
+	import { userLogoff, switchUser } from '../Login/services';
 
 	const dispatch = createEventDispatcher();
+	let isOwnerCustomer = $pendingApprovalDetailsInterface.item?.customer === $accountInformation.customerName;
 
 	$: typeName = 'Wallet Creation Request';
 	$: if ($pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule) {
 		typeName = 'New Auto-Transfer Creation Request';
 	}
-	$: modalWidth = $pendingApprovalDetailsInterface?.item?.action === eApprovalType.TransferRule ? 950 : 500;
+	$: modalWidth = $pendingApprovalDetailsInterface?.item?.action === eApprovalType.TransferRule && isOwnerCustomer ? 950 : 500;
 
 	const handleAction = async (e: boolean) => {
 		if (!$pendingApprovalDetailsInterface.item) return;
@@ -60,7 +63,7 @@
 			<div class="d-flex flex-row gap-4 w100">
 				<div class="d-flex flex-column w100">
 					<h6 class="mb-3 db w100 break-word">{typeName}</h6>
-					<table id="ruleTable" class="fs90 grid w100 my-0 my-md-2">
+					<table id="ruleTable" class="fs90 w100 my-0 my-md-2">
 						<tr>
 							<td class="text-muted pe-3 nowrap t-5"> Request Date </td>
 							<td>
@@ -101,7 +104,14 @@
 							<tr>
 								<td class="text-muted pe-3 nowrap t-5" style="vertical-align: middle;"> Transfer Rule </td>
 								<td class="">
-									<Button icon="eye" iconSize={11} text="{$device.desktop ? 'Edit' : 'View'} Transfer Rule" kind="default" size="xxs" className="" onClick={() => handleViewTransferRule()} />
+									{#if isOwnerCustomer}
+										<Button icon="eye" iconSize={11} text="{$device.desktop ? 'Edit' : 'View'} Transfer Rule" kind="default" size="xxs" className="" onClick={() => handleViewTransferRule()} />
+									{:else}
+										<span class="text-muted fs95 t-5">
+											Transfer Rule details only available in <span class="t-6">{$pendingApprovalDetailsInterface.item?.customer ?? 'owner'}</span> customer account.
+											<span class="bbLink text-underline" style="cursor: pointer;" on:click={() => switchUser()}>Switch accounts.</span>
+										</span>
+									{/if}
 								</td>
 							</tr>
 						{/if}
@@ -111,7 +121,7 @@
 						<Button icon="close" iconSize={10} text="Reject Request" kind="default" size="xs" className=" btn-w1 w50" onClick={() => handleAction(false)} />
 					</div>
 				</div>
-				{#if $device.desktop && $pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule}
+				{#if $device.desktop && $pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule && isOwnerCustomer}
 					<div class="d-flex flex-column w100" style="align-items: stretch;">
 						<TransferRuleVisualizer id={$pendingApprovalDetailsInterface.item?.parentID} />
 					</div>
