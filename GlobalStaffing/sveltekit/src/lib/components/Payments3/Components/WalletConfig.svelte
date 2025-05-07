@@ -75,7 +75,7 @@
 
 	const handleSelectCoin = async (loadNetworks = true) => {
 		await clearWalletInfo();
-		if (loadNetworks) await getNetworksPattern();
+		await getNetworksPattern(loadNetworks);
 		await getAvailableExchangeProviders();
 	};
 </script>
