@@ -63,7 +63,7 @@ export const recipientGet = async (id: string | number, config: { cache?: boolea
 
 		if (Array.isArray(res.recipients) && res.recipients.length) {
 			for (const recipient of res.recipients) {
-				if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+				if (recipient.profilesFull && Array.isArray(recipient.profilesFull)) {
 					recipient['_addresses'] = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
 				}
 			}
@@ -341,7 +341,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData?.profilesFull) && recipientData?.profilesFull?.length) {
-			const matchExistingProfile = recipientData.profiles.filter(
+			const matchExistingProfile = recipientData.profilesFull.filter(
 				(i: any) =>
 					i.toAddress &&
 					i.toAddress === _NewProfile.toAddress &&

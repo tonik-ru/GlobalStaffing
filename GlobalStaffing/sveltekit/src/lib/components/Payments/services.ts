@@ -2214,7 +2214,7 @@ export class Payments {
 			if (res && Array.isArray(res.recipients)) {
 				for (const recipient of res.recipients) {
 					if (!recipient) continue;
-					if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+					if (recipient.profilesFull && Array.isArray(recipient.profilesFull)) {
 						recipient._addresses = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
 					}
 					if (recipient.name === 'Generic') {
@@ -2255,7 +2255,7 @@ export class Payments {
 
 			if (Array.isArray(res.recipients) && res.recipients.length) {
 				for (const recipient of res.recipients) {
-					if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+					if (recipient.profilesFull && Array.isArray(recipient.profilesFull)) {
 						recipient['_addresses'] = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
 					}
 				}

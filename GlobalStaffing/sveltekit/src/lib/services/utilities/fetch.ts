@@ -352,7 +352,15 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				console.log(`SingleInstance: Aborting previous request for ${actionName}`);
 				existingController.abort();
 			}
+			// Always track this new controller
+			activeRequests.set(actionName, controller);
+		} else if (!activeRequests.has(actionName)) {
+			// Only track if not already tracked
+			activeRequests.set(actionName, controller);
 		}
+
+		// Ensure signal is passed to config
+		config = { ...config, signal: controller.signal };
 
 		// Check cache before tracking the request or showing loaders
 		let serveCache = false;
@@ -416,8 +424,9 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		const requestPromise = (async () => {
 			try {
 				// Track *all* requests only if we're not serving from cache
-				activeRequests.set(actionName, controller);
-				config = { ...config, signal: controller.signal }; // Ensure signal is in config
+				// This line was redundant and potentially problematic
+				// activeRequests.set(actionName, controller);
+				// config = { ...config, signal: controller.signal }; // Ensure signal is in config
 
 				if (lastErrorID === actionName) {
 					return {
@@ -473,10 +482,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					}
 
 					// Ensure we pass the signal through to the actual fetch call
-					run = await fetch(actionName, {
-						...config,
-						signal: controller.signal // Use the created controller's signal
-					});
+					run = await fetch(actionName, config);
 
 					if (controller.signal.aborted) {
 						// Already aborted, likely by cancelFetch or singleInstance
@@ -582,7 +588,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			} finally {
 				// Clean up in-flight request when done
 				inFlightRequests.delete(requestKey);
-				activeRequests.delete(actionName); // Final cleanup for the request
+
+				// Only remove from activeRequests if this controller is still the one registered
+				if (activeRequests.get(actionName) === controller) {
+					activeRequests.delete(actionName);
+				}
+
 				if (loaderRequested) {
 					fetchCount -= 1;
 					if (fetchCount < 0) fetchCount = 0;
