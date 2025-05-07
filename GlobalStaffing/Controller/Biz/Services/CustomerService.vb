@@ -65,6 +65,7 @@ Namespace Biz.Services
 
         Private Function CreateCustomer(r As DataRow) As Customer
             Dim C = New Customer(r, r.GetChildRows("CustomerCoins"), r.GetChildRows("CustomerAccounts"))
+            C.FeeServiceWallet = Common.ConvertString(r("feeServiceWallet"))
             Dim ds = GlobalStaffing.SessionBasket.Plaids(C.ID)
             C.Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
             C.PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, C.Plaids)).ToList()
