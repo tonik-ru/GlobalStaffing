@@ -337,7 +337,7 @@ let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
 	let loaderRequested = false;
 	const controller = new AbortController(); // Create controller for this request
-	debugger;
+
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
@@ -576,6 +576,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 								cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
 							};
 							_fetchCache.push(newCache);
+							await storeUpdate(fetchCache, _fetchCache);
 						}
 
 						await storeUpdate(latestFetchStatus, 200, { replace: true });

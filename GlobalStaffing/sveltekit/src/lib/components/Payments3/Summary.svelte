@@ -281,7 +281,7 @@
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select your source wallet</span>
 						</span>
-						{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient && !$PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
+						{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 								{#if $PaymentsStore.recipient?.id}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
@@ -298,15 +298,27 @@
 								{/if}
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination</span>
 							</span>
+							{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
+								<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+									{#if $NewProfile.toAddress}
+										<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+									{:else}
+										<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">4</span>
+									{/if}
+									<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Wallet Address</span>
+								</span>
+							{/if}
 							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 								{#if $PaymentsStore.transaction.fromAmount && $PaymentsStore.transaction.fromAmount > 0}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
-									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">4</span>
+									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">
+										{$PaymentsStore.ui.settings.paymentWizard.dynamicAddress ? 5 : 4}
+									</span>
 								{/if}
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 							</span>
-						{:else}
+						{:else if !$PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
 							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 								{#if $NewProfile.toCoinCode}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />

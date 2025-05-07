@@ -64,13 +64,19 @@
 			PaymentsService.payInit();
 		}
 	};
-	const clearWalletInfo = () => {
+	const clearWalletInfo = async () => {
 		if ($PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit) {
 			$NewProfile.toAddress = '';
 			$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile = undefined;
 			$PaymentsStore.transaction.fromAmount = null;
-			PaymentsService.payInit();
+			await PaymentsService.payInit();
 		}
+	};
+
+	const handleSelectCoin = async (loadNetworks = true) => {
+		await clearWalletInfo();
+		if (loadNetworks) await getNetworksPattern();
+		await getAvailableExchangeProviders();
 	};
 </script>
 
@@ -83,14 +89,10 @@
 		search
 		preselectItem={0}
 		items={$publicTokensConsolidated}
-		allowInitialRun
+		placeholder="Select Coin"
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={$NewProfile.toCoinCode}
-		on:select={() => {
-			clearWalletInfo();
-			getNetworksPattern();
-			getAvailableExchangeProviders();
-		}}
+		on:select={() => handleSelectCoin(true)}
 	/>
 	{#if $NewProfile.toCoinCode}
 		{#if $PaymentsStore.uiData._availableNetworksLoading}
@@ -102,15 +104,10 @@
 				disabled={$PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				label="Preferred Network *"
 				items={$PaymentsStore.uiData.availableNetworks}
+				placeholder="Select Network"
 				itemsConstructor="text:title,value:network"
-				preselectItem
-				allowInitialRun
 				itemSelectedKey="isDefault"
-				on:select={() => {
-					clearWalletInfo();
-					getNetworksPattern(false);
-					getAvailableExchangeProviders();
-				}}
+				on:select={() => handleSelectCoin(false)}
 				bind:selectedValue={$NewProfile.preferredNetwork}
 			/>
 		{/if}

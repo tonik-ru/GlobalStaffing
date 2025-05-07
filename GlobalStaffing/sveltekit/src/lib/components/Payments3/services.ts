@@ -1465,11 +1465,11 @@ export class Payments extends PaymentsBase {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
 				if ($NewProfile._toAddressRegexMatch) {
-					const walletDetails = await this.getWalletDetails({
-						address: $NewProfile.toAddress,
-						network: $NewProfile.preferredNetwork,
-						coinCode: $NewProfile.toCoinCode
-					});
+					// const walletDetails = await this.getWalletDetails({
+					// 	address: $NewProfile.toAddress,
+					// 	network: $NewProfile.preferredNetwork,
+					// 	coinCode: $NewProfile.toCoinCode
+					// });
 					state.ui.settings.paymentWizard.offerExistingProfile = undefined;
 				}
 			}
@@ -1606,6 +1606,7 @@ export class Payments extends PaymentsBase {
 		$payments.uiData._availableNetworksLoading = true;
 		await this.updateState($payments);
 		const response = await _Accounts.availableNetworks(coinCode, false);
+		console.log('response', response, coinCode);
 		if (response) {
 			response.sort((a, b) => {
 				const aIsDefault = a.isDefault ?? false;
