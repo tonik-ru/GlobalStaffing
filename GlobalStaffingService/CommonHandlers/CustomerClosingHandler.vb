@@ -86,9 +86,10 @@ Public Class CustomerClosingHandler
         For Each R In dt.Select()
             Dim customerID = GlobalStaffing.Common.ConvertInteger(R("id"))
             If tasks.Exists(Function(x) x.CustomerId = customerID) Then Continue For
-
-            If GlobalStaffing.Common.ConvertDate(R("inactiveDate")).AddYears(1) < Now Then ' 6 months to  inactive + 12 months to dormant
-                If GlobalStaffing.Common.ConvertDate(R("inactiveDate")).AddMonths(30) < Now Then ' 18 months to dormant + 18 months to removal
+            Dim altInactiveDate As Date = GlobalStaffing.Common.ConvertDate(R("lastVisit")).AddMonths(6)
+            Dim inactiveDate As Date = GlobalStaffing.Common.ConvertDate(R("inactiveDate"))
+            If altInactiveDate.AddYears(1) < Now Then ' 6 months to  inactive + 12 months to dormant
+                If altInactiveDate.AddMonths(30) < Now Then ' 18 months to dormant + 18 months to removal
                     Await AssignCustomerClosing(customerID).ConfigureAwait(False)
                 Else
                     Await DustAccounts(customerID).ConfigureAwait(False)
