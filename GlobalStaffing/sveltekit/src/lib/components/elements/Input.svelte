@@ -154,6 +154,7 @@
 	// Clear if value unmasked set to none
 	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
 		programUpdate();
+
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && (valueUnmasked === '' || valueUnmasked === null)) {
 			handleFormat(true);
 		}
@@ -267,10 +268,13 @@
 	});
 
 	afterUpdate(async () => {
-		// console.log('updated input', $$props, value, valueUnmasked);
+		console.log('updated input', $$props, value, valueUnmasked);
 		// if ($$props.value === undefined && $$props.valueUnmasked !== undefined) {
 		// 	valueUnmasked = $$props.valueUnmasked;
 		// }
+		if ($$props.value === undefined && $$props.valueUnmasked !== undefined && format === '') {
+			valueUnmasked = value;
+		}
 
 		handleMultiSpace();
 
@@ -707,6 +711,7 @@
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
 			if (!ref) return;
+			console.log('bindUnmasked valueUnmasked', valueUnmasked);
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};

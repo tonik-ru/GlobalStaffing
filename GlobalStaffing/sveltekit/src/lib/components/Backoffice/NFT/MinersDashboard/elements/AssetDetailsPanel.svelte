@@ -122,7 +122,7 @@
 </script>
 
 {#if $AssetDetailInterface.open}
-	<div class="assetDetailsPanel d-flex flex-column gap-0 jc-s"  bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
+	<div class="assetDetailsPanel d-flex flex-column gap-0 jc-s" bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
 		<div class="resize-handle"></div>
 		{#if $AssetDetailInterface.asset}
 			<!-- {$AssetDetailInterface.asset?.lock?.VersionStamp}
@@ -315,7 +315,6 @@
 						<div class="row g-2 flex-1" style="padding-bottom:30px">
 							{#each read_AssetsManagementInterface.headerAllItems.sort((a, b) => (a.allowEdit ? -1 : 1)).sort((a, b) => (a.allowEdit ? -1 : 1)) as item}
 								<div class="" class:col-6={widerPane} class:col-12={!widerPane}>
-									<!-- <span class="fs80 t-6 text-muted">{item.displayName}</span> -->
 									<Input
 										label={item.displayName}
 										disabled={!item.allowEdit}
@@ -326,6 +325,7 @@
 								</div>
 							{/each}
 						</div>
+
 						<div class="d-flex jc-c ai-c position-sticky bottom-0">
 							<Button text="Save" kind="primary w100" size="xl" onClick={() => core.saveAsset(editedAsset)} />
 						</div>

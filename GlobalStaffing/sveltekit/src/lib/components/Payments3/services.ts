@@ -1465,11 +1465,11 @@ export class Payments extends PaymentsBase {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
 				if ($NewProfile._toAddressRegexMatch) {
-					// const walletDetails = await this.getWalletDetails({
-					// 	address: $NewProfile.toAddress,
-					// 	network: $NewProfile.preferredNetwork,
-					// 	coinCode: $NewProfile.toCoinCode
-					// });
+					const walletDetails = await this.getWalletDetails({
+						address: $NewProfile.toAddress,
+						network: $NewProfile.preferredNetwork,
+						coinCode: $NewProfile.toCoinCode
+					});
 					state.ui.settings.paymentWizard.offerExistingProfile = undefined;
 				}
 			}
