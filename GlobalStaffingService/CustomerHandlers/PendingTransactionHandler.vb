@@ -3565,7 +3565,8 @@ Public Class PendingTransactionHandler
                     End If
 
                     st = ExecutionTimeLogger.Start()
-                    Dim exchangeID = Await GetSystemExchangeID().ConfigureAwait(False)
+                    Dim systemExchangeID = Await GetSystemExchangeID().ConfigureAwait(False)
+                    Dim exchangeID = systemExchangeID
                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.GetSystemExchangeID({T.id})", st).ConfigureAwait(False)
                     Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
 
@@ -3599,7 +3600,8 @@ Public Class PendingTransactionHandler
                         skipInterWallets = pool.Wallets.Any(Function(x) x.address.ToLower = toAddress.ToLower AndAlso x.Preferred)
                     End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
-                    If exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then
+                    If systemExchangeID = ExchangeService.Exchange.OKX OrElse systemExchangeID = ExchangeService.Exchange.GateIo OrElse
+                        exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then
                         If interWallets Is Nothing AndAlso Not skipInterWallets Then
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                             st = ExecutionTimeLogger.Start()
