@@ -1085,7 +1085,7 @@ Namespace BlockchainAccess.Bitcoin
         Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
             Dim coin = coins.FirstOrDefault(Function(x) IsValidCoin(x))
             If coin Is Nothing Then Return New WalletDetails("No valid coin")
-            Dim trxData = Await LoadWalletTxs(walletAddress)
+            Dim trxData = Await LoadWalletTxs(walletAddress).ConfigureAwait(False)
             trxData.coin = coin
             Return New WalletDetails({trxData}, GetExplorerURL(walletAddress))
         End Function

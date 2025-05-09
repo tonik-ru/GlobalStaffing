@@ -447,7 +447,7 @@ Namespace BlockchainAccess
                     End If
                 Next
                 trsDatas.Add(New AddressInfoDto() With {
-                        .balance = New Balance With {.balance = Await GetBalanceAsync(walletAddress, coin)},
+                        .balance = New Balance With {.balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)},
                         .firstTxIn = firstIn,
                         .firstTxOut = firstOut,
                         .lastTxIn = lastIn,

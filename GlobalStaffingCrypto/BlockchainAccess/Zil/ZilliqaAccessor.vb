@@ -484,16 +484,16 @@ Namespace BlockchainAccess.Zil
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),
                 GetExplorerUrl(address)
             ) With {
-                .FirstTxDate = firstDate,
-                .IncomingTransactionCount = inCount,
-                .OutcomingTransactionCount = outCount
+                .firstTxDate = firstDate,
+                .incomingTransactionCount = inCount,
+                .outcomingTransactionCount = outCount
             }
         End Function
 

@@ -543,16 +543,16 @@ Namespace BlockchainAccess.Kadena
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),
                 GetExplorerUrl(ac.Address)
             ) With {
-                .FirstTxDate = firstTxDate,
-                .IncomingTransactionCount = inCount,
-                .OutcomingTransactionCount = outCount
+                .firstTxDate = firstTxDate,
+                .incomingTransactionCount = inCount,
+                .outcomingTransactionCount = outCount
             }
         End Function
 

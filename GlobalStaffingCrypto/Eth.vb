@@ -2267,7 +2267,7 @@ Public Class EthBase
 
     Public Async Function IsContractAddressAsync(address As String) As Task(Of Boolean)
         Try
-            Dim code As String = Await web3.Eth.GetCode.SendRequestAsync(address)
+            Dim code As String = Await web3.Eth.GetCode.SendRequestAsync(address).ConfigureAwait(False)
 
             Return Not String.IsNullOrEmpty(code) AndAlso code <> "0x"
         Catch ex As Exception

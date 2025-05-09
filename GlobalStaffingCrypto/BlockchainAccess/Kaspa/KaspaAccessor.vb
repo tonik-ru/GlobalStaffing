@@ -238,7 +238,7 @@ Namespace BlockchainAccess.Kaspa
             End If
             Await ExecuteWithRetry(Async Function()
                                        Dim rc = GetRestClient()
-                                       Dim resp = Await rc.GetBalanceAsync(incomingAddress)
+                                       Dim resp = Await rc.GetBalanceAsync(incomingAddress).ConfigureAwait(False)
                                        bal = resp.Balance
                                    End Function, 3).ConfigureAwait(False)
             Return bal
@@ -506,16 +506,16 @@ Namespace BlockchainAccess.Kaspa
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),
                 GetExplorerUrl(walletAddress)
             ) With {
-                .FirstTxDate = #1/1/1970#.AddMilliseconds(firstTx.Block_time).ToLocalTime(),
-                .IncomingTransactionCount = inCount,
-                .OutcomingTransactionCount = outCount
+                .firstTxDate = #1/1/1970#.AddMilliseconds(firstTx.Block_time).ToLocalTime(),
+                .incomingTransactionCount = inCount,
+                .outcomingTransactionCount = outCount
             }
 
         End Function
