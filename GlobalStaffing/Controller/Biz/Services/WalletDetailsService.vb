@@ -15,6 +15,12 @@ Public Class WalletDetailsService
     Private ReadOnly locksDic As New ConcurrentDictionary(Of String, SemaphoreSlim)()
 
     Public Async Function GetWalletDetails(walletAddress As String, coin As CryptoCoin, userId As Integer) As Task(Of WalletDetails)
+        If walletAddress.Contains("/"c) OrElse walletAddress.Contains("\"c) Then
+            Return New WalletDetails("Wrong address")
+        End If
+        If coin Is Nothing Then
+            Return New WalletDetails("Coin not provided")
+        End If
         Dim wKey = GetWalletKey(walletAddress, coin.Network)
         Dim wd = DirectCast(cache.Retrieve(wKey, False), WalletDetails)
         If wd IsNot Nothing AndAlso wd.isSuccess Then
