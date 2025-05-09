@@ -388,6 +388,7 @@
 			padding-top: 15px;
 			padding-left: 9px;
 			padding-right: 9px;
+			padding-bottom: 80px;
 			height: 100%;
 		}
 

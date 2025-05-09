@@ -299,9 +299,7 @@
 		.hamWrap {
 			border-radius: var(--border-radius);
 			transition: background-color 0.2s ease-in-out;
-		}
-		.hamWrap:hover {
-			background-color: var(--bg-default);
+			max-height: calc(100% - 30px);
 		}
 
 		.bbLogoCont {

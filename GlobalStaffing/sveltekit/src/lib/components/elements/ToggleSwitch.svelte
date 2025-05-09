@@ -78,7 +78,7 @@
 				<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
 					<span class="d-flex flex-row gap-1 ai-c">
 						{#if icon}
-							<SvgIcon icon={icon} size={iconSize} className={iconClassName} />
+							<SvgIcon {icon} size={iconSize} className={iconClassName} />
 						{/if}
 						{label}
 						{#if tip}
@@ -118,6 +118,12 @@
 		border-radius: 50px;
 		transition: all 0.18s ease-in-out;
 	}
+
+	html[data-theme='dark'] div.checkbox.switcher label input + span,
+	html[data-theme='dark'] div.radio.switcher label input + span {
+		background: none;
+	}
+
 	div.checkbox.switcher label input + span small,
 	div.radio.switcher label input + span small {
 		position: absolute;
@@ -132,7 +138,7 @@
 	}
 	div.checkbox.switcher label input:checked + span,
 	div.radio.switcher label input:checked + span {
-		background: #71c462;
+		background: #71c462 !important;
 		border-color: #71c462;
 	}
 	div.checkbox.switcher label input:checked + span small,

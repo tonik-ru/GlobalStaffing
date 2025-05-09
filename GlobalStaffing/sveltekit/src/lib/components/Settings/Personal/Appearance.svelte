@@ -1,8 +1,19 @@
+<script context="module" lang="ts">
+	import Storage from '$lib/services/utilities/storage';
+	const _Storage = new Storage();
+
+	export const changeColorMode = (mode: 'system' | 'light' | 'dark') => {
+		let html = document.getElementsByTagName('html')[0];
+		let m = _Storage.setCookie('dark', mode, 60 * 60 * 24 * 365);
+		readColorScheme();
+	};
+</script>
+
 <script lang="ts">
 	import { ToggleButton, ToggleSwitch } from '$lib/services/elements';
-	import Storage from '$lib/services/utilities/storage';
+
 	import { readColorScheme } from './readColorScheme';
-	const _Storage = new Storage();
+
 	import { onMount } from 'svelte';
 
 	let isMounted = false;
@@ -19,20 +30,6 @@
 		let html = document.getElementsByTagName('html')[0];
 		let mode = _Storage.setCookie('dark', schemeMode, 60 * 60 * 24 * 365);
 		readColorScheme();
-
-		// if (schemeMode === "system") {
-
-		// }
-		// let dark = storage.getCookie('dark');
-		// darkActive = dark === 'true' ? true : false;
-		// if (!darkActive && dark !== 'true' && dark !== 'false') {
-		// 	darkActive = $prefersColorScheme === ColorScheme.Dark;
-		// }
-		// darkActive = !darkActive;
-		// storage.setCookie('dark', darkActive ? 'true' : 'false, 60 * 60 * 24);
-		// if (html) {
-		// 	html.setAttribute('data-theme', darkActive ? 'dark' : 'light');
-		// }
 	};
 
 	const handleDisplayBalances = () => {

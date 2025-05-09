@@ -115,10 +115,10 @@
 		</div>
 
 		{#if $PaymentsStore.transactionResults}
-			<div id="destinationBox" class="d-flex flex-row b-1 p-3 p-md-4 b-r gap-3 bg-frame ai-s jc-between {$device.desktop ? '' : 'fs85'}">
+			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 				{#if $PaymentsStore.ui.wizardType === 0}
 					{#if $PaymentsStore.transactionResults._toAccount}
-						<div class="d-flex flex-column text-start">
+						<!-- <div class="d-flex flex-column text-start">
 							<Label text="Destination Wallet" className="p-0 m-0" />
 							<span class="fs100 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults._toAccount.displayNameDashboard}</span>
 							{#if $PaymentsStore.transactionResults._toAccount.address}
@@ -135,38 +135,188 @@
 
 						{#if $PaymentsStore.estimate}
 							<div class="d-flex flex-column jc-s ai-e">
-								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs110 t-6 lh-sm nowrap">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span
+								>
+								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							</div>
-						{/if}
+						{/if} -->
+
+						<table class="w100 confirmTable fs90">
+							<tr>
+								<td class="text-neutral">Destination Name</td>
+								<td class="t-6">{$PaymentsStore.transactionResults._toAccount.displayNameDashboard}</td>
+							</tr>
+							<tr>
+								<td class="text-neutral"> Destination Wallet </td>
+								<td class="t-6">
+									<WalletAddress
+										shorten
+										address={$PaymentsStore.transactionResults._toAccount.address}
+										coinCode={$PaymentsStore.transactionResults.toCoin.coinCode}
+										network={$PaymentsStore.transactionResults.toCoin.network}
+									/>
+								</td>
+							</tr>
+							{#if $PaymentsStore.estimate}
+								<tr>
+									<td class="text-neutral"> Amount</td>
+									<td class="t-6">
+										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
+											{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode, showCurrency: false })}
+											<SvgIcon coinCode={$PaymentsStore.transactionResults.toCoin.coinCode} size={16} />
+										</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Network</td>
+									<td class="t-6">
+										<span class=" t-6">{$PaymentsStore.transactionResults.toCoin.network}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fiat Value</td>
+									<td>
+										<span class="">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fees</td>
+									<td>
+										<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+									</td>
+								</tr>
+							{/if}
+						</table>
 					{/if}
 				{:else if $PaymentsStore.transactionResults?.profile}
-					<div class="d-flex flex-column text-start">
+					<table class="w100 confirmTable fs90">
+						<tr>
+							<td class="text-neutral">Recipient</td>
+							<td class="t-6">{$PaymentsStore.recipient?.name}</td>
+						</tr>
+						{#if $PaymentsStore.ui.settings.isSpritz}
+							<tr>
+								<td class="text-neutral">Destination</td>
+								<td>
+									<span class="fs85 lh-1 mt-1">{$PaymentsStore.transaction?._profile?.name}</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Description</td>
+								<td>
+									<span class="fs70 t-4 db w100 text-start">{$PaymentsStore.transaction?._profile?.description}</span>
+								</td>
+							</tr>
+						{:else if $PaymentsStore.transactionResults?.toAddress}
+							<tr>
+								<td class="text-neutral"> Destination Wallet </td>
+								<td class="t-6">
+									<WalletAddress
+										shorten
+										address={$PaymentsStore.transactionResults?.toAddress}
+										coinCode={$PaymentsStore.transactionResults.toCoin.coinCode}
+										network={$PaymentsStore.transactionResults.toCoin.network}
+									/>
+								</td>
+							</tr>
+						{:else if $PaymentsStore.transactionResults?.profile?.toAddress}
+							<tr>
+								<td class="text-neutral"> Destination Wallet </td>
+								<td class="t-6">
+									<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
+								</td>
+							</tr>
+						{/if}
+
+						{#if $PaymentsStore.estimate}
+							{#if $PaymentsStore.transactionResults?.profile}
+								<tr>
+									<td class="text-neutral">Amount</td>
+									<td class="t-6">
+										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
+											{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode, showCurrency: false })}
+											<SvgIcon coinCode={$PaymentsStore.transactionResults.profile.toCoinCode} size={16} />
+										</span>
+									</td>
+								</tr>
+
+								<tr>
+									<td class="text-neutral">Network</td>
+									<td class="t-6">
+										<span class=" t-6">{$PaymentsStore.transactionResults.toCoin.network}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fiat Value</td>
+									<td class="t-6">
+										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fees</td>
+									<td class="t-6">
+										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+									</td>
+								</tr>
+							{:else}
+								<tr>
+									<td class="text-neutral">Transaction Amount</td>
+									<td class="t-6">
+										<span class=" t-6">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fiat Value</td>
+									<td class="t-6">
+										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="text-neutral">Fees</td>
+									<td class="t-6">
+										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+									</td>
+								</tr>
+							{/if}
+						{/if}
+					</table>
+
+					<!-- <div class="d-flex flex-column text-start">
 						<Label text="Recipient Information" className="p-0 m-0" />
 						<span class="fs100 t-6 db w100 lh-sm">{$PaymentsStore.recipient?.name}</span>
 						{#if $PaymentsStore.ui.settings.isSpritz}
 							<span class="fs85 t-6 db w100 text-start">{$PaymentsStore.transaction?._profile?.name}</span>
 							<span class="fs70 t-4 db w100 text-start">{$PaymentsStore.transaction?._profile?.description}</span>
 						{:else if $PaymentsStore.transactionResults?.toAddress}
-							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults?.toAddress}</span>
+							<span class="fs85 t-6 db w100 lh-sm">
+								<WalletAddress
+									shorten
+									address={$PaymentsStore.transactionResults?.toAddress}
+									coinCode={$PaymentsStore.transactionResults.toCoin.coinCode}
+									network={$PaymentsStore.transactionResults.toCoin.network}
+								/>
+							</span>
 						{:else if $PaymentsStore.transactionResults?.profile?.toAddress}
 							<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
 						{/if}
-					</div>
-					{#if $PaymentsStore.estimate}
+					</div> -->
+					<!-- {#if $PaymentsStore.estimate}
 						<div class="d-flex flex-column jc-s ai-e">
 							{#if $PaymentsStore.transactionResults?.profile}
-								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode })}</span>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs110 t-6 lh-sm nowrap"
+									>{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode })}</span
+								>
+								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{:else}
-								<span class="fs110 t-6 lh-sm">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span>
-								<span class="fs90 t-6 lh-sm">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs110 t-6 lh-sm nowrap">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span
+								>
+								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{/if}
 						</div>
-					{/if}
+					{/if} -->
 				{/if}
 			</div>
 		{/if}
@@ -221,6 +371,19 @@
 		left: -0.33px;
 		position: relative;
 	} */
+
+	.confirmTable tr td {
+		padding: 10px 10px;
+	}
+	.confirmTable tr:not(:last-child) td {
+		border-bottom: 1px solid var(--border-color);
+	}
+	.confirmTable tr td:first-child {
+		max-width: 150px;
+		width: 150px;
+		font-weight: 500;
+		font-size: 0.7rem;
+	}
 
 	#destinationBox {
 		width: 100%;

@@ -110,7 +110,7 @@
 {#if walletAddress}
 	<div
 		bind:this={ref}
-		class="bbWA c-p {className} ns wfc"
+		class="bbWA c-p {className} ns wfc nowrap"
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
 		on:keyup|preventDefault|stopPropagation={handleCopy}
@@ -119,7 +119,7 @@
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
 		data-tip={shorten && $device.desktop ? address : undefined}
 	>
-		<div class="d-flex flex-row jc-c ai-c {componentClass}" >
+		<div class="d-flex flex-row jc-c ai-c {componentClass}">
 			<div class="fs90 d-flex flex-row ai-c gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
