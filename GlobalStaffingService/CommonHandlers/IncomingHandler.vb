@@ -98,25 +98,27 @@ Public Class IncomingHandler
             If _currentAddressList.Count = 0 Then Return
 
 
-            Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
-            Dim dt = cache.GetOrAddWithPolling("BlockInfo", Function()
-                                                                Return GlobalStaffing.DB.ExecuteDTV2(CN, "spGetBlockInfo")
-                                                            End Function, 60)
-            Await blocksSync.WaitAsync().ConfigureAwait(False)
-            Try
-                Dim grp = dt.Select().Select(Function(x)
-                                                 Return New BlockInfo With {
-                                                    .BlockDate = x("blockDate"),
-                                                    .BlockHash = x("blockHash"),
-                                                    .BlockNum = New BigInteger(Convert.ToUInt64(x("blockNum"))),
-                                                    .Chain = x("chain"),
-                                                    .Network = x("network")}
-                                             End Function).GroupBy(Of String)(Function(x) $"{x.Network.ToLower()}_{x.Chain}")
-                Blocks = grp.Select(Function(x) New KeyValuePair(Of String, Dictionary(Of ULong, BlockInfo))(x.Key, x.ToDictionary(Function(y) CULng(y.BlockNum)))).ToDictionary(Function(z) z.Key, Function(a) a.Value)
-            Finally
-                blocksSync.Release()
-            End Try
-
+            'Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
+            'Dim dt = cache.GetOrAddWithPolling("BlockInfo", Function()
+            '                                                    Return GlobalStaffing.DB.ExecuteDTV2(CN, "spGetBlockInfo")
+            '                                                End Function, 60)
+            If Blocks Is Nothing Then
+                Dim dt = GlobalStaffing.DB.ExecuteDTV2(CN, "spGetBlockInfo")
+                Await blocksSync.WaitAsync().ConfigureAwait(False)
+                Try
+                    Dim grp = dt.Select().Select(Function(x)
+                                                     Return New BlockInfo With {
+                                                        .BlockDate = x("blockDate"),
+                                                        .BlockHash = x("blockHash"),
+                                                        .BlockNum = New BigInteger(Convert.ToUInt64(x("blockNum"))),
+                                                        .Chain = x("chain"),
+                                                        .Network = x("network")}
+                                                 End Function).GroupBy(Of String)(Function(x) $"{x.Network.ToLower()}_{x.Chain}")
+                    Blocks = grp.Select(Function(x) New KeyValuePair(Of String, Dictionary(Of ULong, BlockInfo))(x.Key, x.ToDictionary(Function(y) CULng(y.BlockNum)))).ToDictionary(Function(z) z.Key, Function(a) a.Value)
+                Finally
+                    blocksSync.Release()
+                End Try
+            End If
             Blockchains.ForEach(Sub(x)
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
                                         Logger.Info($"IncomingHandler.RunAsync", $"Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
@@ -595,17 +597,34 @@ Public Class IncomingHandler
     Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
         Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}").Values.Where(Function(x) x.UpdateAction <> eBlockInfoUpdate.Ignore).ToList
         Await blocksSync.WaitAsync().ConfigureAwait(False)
+        Dim dt As DataTable = Nothing
         Try
             Dim iFrom As Integer = 0, iTo As Integer = _Blocks.Count - 1
             While iFrom <= iTo
                 Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
                 iFrom += data.Count
                 Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
-                Dim newDT = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
-                Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
-                cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
+                dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
+                'Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
+                'cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
             End While
         Finally
+            Try
+                If dt IsNot Nothing Then
+                    Dim bi = dt.Select().Select(Function(x)
+                                                    Return New BlockInfo With {
+                                                    .BlockDate = x("blockDate"),
+                                                    .BlockHash = x("blockHash"),
+                                                    .BlockNum = New BigInteger(Convert.ToUInt64(x("blockNum"))),
+                                                    .Chain = x("chain"),
+                                                    .Network = x("network")}
+                                                End Function).ToList
+                    Dim key = $"{blockchain.Network.ToLower()}_{blockchain.VariantID}"
+                    Blocks(key) = bi.ToDictionary(Of ULong, BlockInfo)(Function(y) CULng(y.BlockNum), Function(z) z)
+                End If
+            Catch ex As Exception
+                Logger.Log("IncomingHandler.SaveBlockInfo.Finally", ex)
+            End Try
             blocksSync.Release()
         End Try
     End Function
