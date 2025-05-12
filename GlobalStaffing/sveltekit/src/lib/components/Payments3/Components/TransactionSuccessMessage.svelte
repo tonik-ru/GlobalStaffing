@@ -15,6 +15,8 @@
 	import { device } from '$lib/services/utilities/general';
 	import { fly } from 'svelte/transition';
 	import ApprovalTicket from '$components/Header/elements/ApprovalTicket.svelte';
+	import { goto } from '$app/navigation';
+	import Link from '$components/elements/Link.svelte';
 
 	let isMounted = false;
 	const storage = new Storage();
@@ -279,6 +281,17 @@
 									</td>
 								</tr>
 							{/if}
+
+							<tr>
+								<td class="text-neutral">Account Activity</td>
+								<td class="t-6"><Link text="View Activity" href={`/activity?id=${$PaymentsStore.transactionResults?.sourcewallet}`} /></td>
+							</tr>
+							{#if $PaymentsStore.transactionResults?.blockchain}
+								<tr>
+									<td class="text-neutral">Blockhain Explorer</td>
+									<td class="t-6"><Link icon="external-link" iconAlign="right" iconSize={12} target="_blank" text="Go to Explorer" href={$PaymentsStore.transactionResults?.blockchain} /></td>
+								</tr>
+							{/if}
 						{/if}
 					</table>
 
@@ -323,9 +336,12 @@
 
 		{#key $AnnouncementsInterface.approvals.states.key}
 			{#if findMatchApproval()}
-				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'}">
-					<span class="fs90 t-6 lh-md bg-primary-alt px-2 py-1 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2" style="max-width:97%;">
-						<SvgIcon icon="outline/user-check" size={14} className="p-r" />
+				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3">
+					<span
+						class="fs85 t-6 lh-md bg-primary-alt px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2"
+						style="position: relative; margin-bottom:-4px; padding-top:3px; padding-bottom:5px;"
+					>
+						<SvgIcon icon="outline/user-check" size={12} className="p-r" />
 						New Pending Approval
 					</span>
 					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-primary-alt" approveButtonType="primary alt" />
@@ -333,45 +349,23 @@
 			{/if}
 		{/key}
 
-		{#if txDetails?.id}
-			<div in:fly={{ y: -20 }} class="d-flex flex-row gap-2 wfc AlignCenter mt-auto mt-md-3">
-				{#if $PaymentsStore.transactionResults?.sourcewallet}
-					<Button
-						text="Account Activity"
-						kind="default wire"
-						icon="outline/activity"
-						className="round btn-w2"
-						size="xs"
-						onClick={() => gotoAdvanced(`/activity`, { id: $PaymentsStore.transactionResults?.sourcewallet })}
-					/>
-				{/if}
-				{#if $PaymentsStore.transactionResults?.blockchain}
-					<Button
-						icon="external-link"
-						text="Blockhain Activity"
-						kind="default wire"
-						className="round btn-w2"
-						size="xs"
-						onClick={() => window.open($PaymentsStore.transactionResults?.blockchain, '_blank')}
-					/>
-				{/if}
-			</div>
-		{:else if $device.desktop}
-			<div class="d-flex w100" style="height: 46px;"></div>
-		{/if}
+		<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">
+			<Button
+				text="Make Another Transaction"
+				iconSize={12}
+				iconAlign="left"
+				iconClass="me-4"
+				kind="primary light round"
+				size="md"
+				className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
+				onClick={() => goto('/payments')}
+			/>
+			<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
+		</div>
 	</div>
 {/if}
 
 <style>
-	/* :global(.transactionStatusCheckItem > span, .transactionStatusCheckItem > svg) {
-		z-index: 2;
-		position: relative;
-	}
-	:global(.transactionStatusCheckItem svg) {
-		left: -0.33px;
-		position: relative;
-	} */
-
 	.confirmTable tr td {
 		padding: 10px 10px;
 	}
@@ -385,9 +379,6 @@
 		font-size: 0.7rem;
 	}
 
-	#destinationBox {
-		width: 100%;
-	}
 	#successMessage {
 		max-width: 550px;
 		width: 100%;

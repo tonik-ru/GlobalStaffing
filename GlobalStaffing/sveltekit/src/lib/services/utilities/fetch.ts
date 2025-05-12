@@ -27,8 +27,6 @@ interface FetchCacheObject {
 	forceNewCache?: boolean;
 }
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
-// const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
-// Modified map to store only controllers, keyed by normalized URL
 const activeRequests = new Map<string, AbortController>();
 
 export async function purgeCacheByEndpoint(actionNames: string | string[]): Promise<void> {
@@ -86,10 +84,6 @@ export const getToken = async () => {
 	return sid;
 };
 
-// Type definitions
-
-// Track active requests for singleInstance handling
-
 declare global {
 	interface Window {
 		sid: string | null;
@@ -99,7 +93,6 @@ declare global {
 	}
 }
 
-// Base class for fetch functionality
 export class BaseFetch {
 	protected static _config(config: RequestInit = {}) {
 		let sid = '';
@@ -190,7 +183,6 @@ export class abortFetch extends BaseFetch {
 	}
 }
 
-// Main Fetch class
 export class Fetch extends BaseFetch {
 	public signal?: AbortSignal;
 
@@ -343,43 +335,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		const lastErrorID = get(fetchAPIErrorID);
 		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
 
-		// Handle single instance requests
-		// if (options?.singleInstance && !options?.isRetry) {
-		// 	const existingRequest = activeRequests.get(actionName);
-		// 	if (existingRequest) {
-		// 		// Abort the existing request
-		// 		existingRequest.controller.abort();
-		// 		activeRequests.delete(actionName);
-		// 	}
-		//
-		// 	// Create new controller for this request
-		// 	const controller = new AbortController();
-		// 	config = { ...config, signal: controller.signal };
-		//
-		// 	// Create a cleanup function to remove from activeRequests
-		// 	const cleanup = () => {
-		// 		const current = activeRequests.get(actionName);
-		// 		if (current?.controller === controller) {
-		// 			activeRequests.delete(actionName);
-		// 		}
-		// 	};
-		//
-		// 	// Store the new request immediately to prevent race conditions
-		// 	const promise = (async () => {
-		// 		try {
-		// 			const result = await runFetch(actionName, config, silent, { ...options, singleInstance: false, isRetry: true });
-		// 			cleanup();
-		// 			return result;
-		// 		} catch (error) {
-		// 			cleanup();
-		// 			throw error;
-		// 		}
-		// 	})();
-		//
-		// 	activeRequests.set(actionName, { controller, promise });
-		// 	return promise;
-		// }
-
 		// Revised Single Instance Handling
 		if (options?.singleInstance) {
 			const existingController = activeRequests.get(actionName);
@@ -457,6 +412,24 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					_fetchCache = _fetchCache.splice(index, 1);
 					await storeUpdate(fetchCache, _fetchCache);
 				}
+			} else if (options && options.deepCacheMinutes) {
+				const currentDeepCacheObject = storage.get('deepCache') || '{}';
+				const cacheKey = encodeURIComponent(actionName + '~~!!body!!~~' + config.body)
+					.trim()
+					.toLowerCase();
+				const currentDeepCacheObjectJSON = JSON.parse(currentDeepCacheObject);
+				const deepCacheObject = currentDeepCacheObjectJSON[cacheKey];
+				if (deepCacheObject) {
+					const timeNow = new Date().getTime();
+					if (timeNow <= deepCacheObject.cacheExpireUTC) {
+						serveCache = true;
+						cachedResponse = deepCacheObject.cacheResponse;
+					} else {
+						serveCache = false;
+						delete currentDeepCacheObject[cacheKey];
+						storage.set('deepCache', JSON.stringify(currentDeepCacheObject));
+					}
+				}
 			}
 		} else {
 			if (options && options.purgeEndpointCache) {
@@ -489,23 +462,13 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			}
 
 			try {
-				// Ensure we pass the signal through to the actual fetch call
 				run = await fetch(actionName, {
 					...config,
-					// signal: config.signal // Make sure signal is passed through
-					signal: controller.signal // Use the created controller's signal
+					signal: controller.signal
 				});
 
-				// Check if request was aborted before proceeding
-				// if (config.signal?.aborted) {
-				//     return {
-				//         ok: false,
-				//         error: new APIError('Request Aborted', 0, actionName)
-				//     };
-				// }
 				if (controller.signal.aborted) {
-					// Already aborted, likely by cancelFetch or singleInstance
-					throw new Error('Fetch Aborted'); // Throw to be caught below
+					throw new Error('Fetch Aborted');
 				}
 
 				const contentType = run.headers.get('content-type');
@@ -577,6 +540,19 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							};
 							_fetchCache.push(newCache);
 							await storeUpdate(fetchCache, _fetchCache);
+
+							if (options.deepCacheMinutes) {
+								const currentDeepCacheObject = storage.get('deepCache') || {};
+								const cacheKey = encodeURIComponent(actionName + '~~!!body!!~~' + config.body)
+									.trim()
+									.toLowerCase();
+								currentDeepCacheObject[cacheKey] = {
+									cachePayload: config.body,
+									cacheResponse: JSON.stringify(resClone),
+									cacheExpireUTC: timeNow + (options.deepCacheMinutes || 0) * 60 * 1000
+								};
+								storage.set('deepCache', JSON.stringify(currentDeepCacheObject));
+							}
 						}
 
 						await storeUpdate(latestFetchStatus, 200, { replace: true });

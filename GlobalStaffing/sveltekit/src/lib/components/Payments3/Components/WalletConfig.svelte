@@ -4,11 +4,13 @@
 	import { Dates } from '$services/utilities/dates';
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note, SectionReveal } from '$lib/services/elements';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
-	import { PaymentsStore, NewProfile, Payments, eDestinationsWizard, PaymentsUIMicroStore } from '../services';
+	import { PaymentsStore, NewProfile, Payments, eDestinationsWizard, PaymentsUIMicroStore, walletDetailsListStore, walletDetailsListOpen, walletDetailsListClose } from '../services';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import Toggle from '$components/elements/Toggle.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import Button from '$components/elements/Button.svelte';
+	import SideModal from '$components/elements/SideModal.svelte';
+	import { FormatString } from '$services/utilities/format';
 
 	const PaymentsService = new Payments();
 	let walletAddrPattern: any;
@@ -127,7 +129,7 @@
 			{/if}
 		</div>
 
-		<div class="flex-1 w100">
+		<div class="flex-1 w100 p-r">
 			<Input
 				pattern={walletAddrPattern}
 				required={!$NewProfile._dynamicWallet}
@@ -137,8 +139,25 @@
 				bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
 				on:enterKey={handleWalletAddressInput}
 				onBlur={handleWalletAddressInput}
-				loading={handleWalletAddressInputLoading}
+				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
+			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
+				<span
+					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2"
+					data-tip="See Wallet Address Details"
+					style="position: absolute; right: 3px; top: 0; bottom: 0;"
+					on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
+					on:keydown={(e) => {
+						if (e.key === 'Enter') {
+							walletDetailsListOpen($NewProfile.toAddress);
+						}
+					}}
+					role="button"
+					tabindex="0"
+				>
+					<SvgIcon icon="outline/shield-checkered" size={14} className="text-success" />
+				</span>
+			{/if}
 		</div>
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile}
@@ -180,14 +199,7 @@
 	{/if}
 
 	{#if $PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
-		<Input
-			label="Destination Name *"
-			disabled={!$PaymentsUIMicroStore.quickPay.allowEnterDestinationName || !$NewProfile.toAddress}
-			required
-			bind:value={$NewProfile.name}
-			onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null}
-			onInput={handleWalletNameInput}
-		/>
+		<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} onInput={handleWalletNameInput} />
 	{:else}
 		<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} onInput={handleWalletNameInput} />
 	{/if}
@@ -251,7 +263,94 @@
 	{/if}
 {/if}
 
+{#if $walletDetailsListStore?.open}
+	<SideModal bind:open={$walletDetailsListStore.open} title="Wallet Details" on:close={walletDetailsListClose} action={false}>
+		<div class="d-flex flex-column gap-2 jc-s ai-s">
+			<div class="d-flex flex-column gap-1 jc-s ai-s w100">
+				{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]}
+					<span class="fs110 t-6 mb-3">{$NewProfile.toAddress}</span>
+
+					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+						<table class="w100 confirmTable fs90">
+							{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.knownAccountName}
+								<tr>
+									<td class="text-neutral">Associated Account Name</td>
+									<td class="t-6">{$walletDetailsListStore.list[$NewProfile.toAddress].knownAccountName}</td>
+								</tr>
+							{/if}
+							<tr>
+								<td class="text-neutral">First Transaction Date</td>
+								<td class="t-6"
+									>{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.firstTxDate?.startsWith('000')
+										? 'N/A'
+										: FormatString.Date($walletDetailsListStore?.list?.[$NewProfile.toAddress]?.firstTxDate)}</td
+								>
+							</tr>
+							<tr>
+								<td class="text-neutral">Incoming Transactions</td>
+								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.incomingTransactionCount}</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Outgoing Transactions</td>
+								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.outcomingTransactionCount}</td>
+							</tr>
+
+							<tr>
+								<td class="text-neutral">Is Contract</td>
+								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract ? 'Yes' : 'No'}</td>
+							</tr>
+
+							<tr>
+								<td class="text-neutral">Explorer Link</td>
+								<td class="t-6">
+									<a href={$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.explorerURL} target="_blank">Explorer Link</a>
+								</td>
+							</tr>
+						</table>
+					</div>
+
+					<span class="fs90 t-6 text-neutral mt-3">List of detected coins</span>
+
+					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+						<table class="w100 confirmTable fs90 tlf">
+							<tr>
+								<th>Ticker</th>
+								<th>Network</th>
+								<th>Balance</th>
+							</tr>
+							{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.sort((a, b) => b.Balance - a.Balance) as coin}
+								<tr>
+									<td class="">{coin.Coin.CoinCode}</td>
+									<td class="">{coin.Coin.Network}</td>
+									<td class="">{coin.Balance}</td>
+								</tr>
+							{/each}
+						</table>
+					</div>
+					{console.log($walletDetailsListStore?.list?.[$NewProfile.toAddress])}
+				{:else}
+					<span>Failed to load wallet details</span>
+				{/if}
+			</div>
+		</div>
+	</SideModal>
+{/if}
+
 <style>
+	.confirmTable tr td,
+	.confirmTable tr th {
+		padding: 10px 10px;
+	}
+	.confirmTable tr:not(:last-child) td,
+	.confirmTable tr th {
+		border-bottom: 1px solid var(--border-color);
+	}
+	.confirmTable tr td:first-child {
+		max-width: 150px;
+		width: 150px;
+		font-weight: 500;
+		font-size: 0.7rem;
+	}
 	.uedesbg {
 		background: linear-gradient(173deg, var(--bg-primary) -150%, var(--bg-frame) 90%);
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);

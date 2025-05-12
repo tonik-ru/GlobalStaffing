@@ -1465,7 +1465,7 @@ export class Payments extends PaymentsBase {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
 				if ($NewProfile._toAddressRegexMatch) {
-					const walletDetails = await this.getWalletDetails({
+					const walletDetails = this.getWalletDetails({
 						address: $NewProfile.toAddress,
 						network: $NewProfile.preferredNetwork,
 						coinCode: $NewProfile.toCoinCode
@@ -1532,11 +1532,17 @@ export class Payments extends PaymentsBase {
 
 	getWalletDetails = async (payload: GetWalletDetailsInput) => {
 		if (!payload) return;
-		const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 10 });
+		const $walletDetailsList = get(walletDetailsListStore);
+		const cached = $walletDetailsList.list[payload.address];
+		if (cached) return cached;
+		walletDetailsListStore.update((prev) => ({ ...prev, loading: true }));
+		const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 100000, deepCacheMinutes: 60 });
 		if (response.ok) {
 			const res = await response.json();
+			walletDetailsListAdd(payload.address, res);
 			return res;
 		}
+		walletDetailsListStore.update((prev) => ({ ...prev, loading: false }));
 		return undefined;
 	};
 
@@ -1805,4 +1811,66 @@ export const getWizardApps = async (forcePull = false) => {
 	$payments.ui.settings.apps = apps;
 	await storeUpdate(PaymentsStore, $payments, { replace: true });
 	return { apps, bankWithdrawalApps, wireApps };
+};
+
+type getWalletDetailsResultCoin = {
+	Balance: number;
+	Coin: {
+		CoinCode: string;
+		ContractAddress: string;
+		Decimals: number;
+		IsNative: boolean;
+		NativeCoinCode: string;
+		Network: string;
+		bbCoinCode: string;
+		bbContractAddress: string;
+		coinCodeDisplayName: string;
+		creditCustomerID: number;
+		displayName: string;
+		isBBNetwork: boolean;
+		isColdStorage: boolean;
+		isCredit: boolean;
+		preserveWallet: string;
+		walletSupport: boolean;
+	};
+	LastTransactionInfo: {
+		Amount: number;
+		Date: string;
+		IsIncoming: boolean;
+	};
+};
+type getWalletDetailsResult = {
+	coins: getWalletDetailsResultCoin[];
+	errorMessage: string | null;
+	explorerURL: string;
+	firstTxDate: string;
+	incomingTransactionCount: number;
+	isContract: boolean;
+	isSuccess: boolean;
+	knownAccountName: string;
+	outcomingTransactionCount: number;
+};
+type walletDetailsListState = {
+	list: Record<string, getWalletDetailsResult>;
+	loading: boolean;
+	open: boolean;
+	details: getWalletDetailsResult;
+};
+export const walletDetailsListStore = writable({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult } as walletDetailsListState);
+const walletDetailsListClear = () => {
+	walletDetailsListStore.set({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult });
+};
+const walletDetailsListAdd = (walletAddress: string, walletDetails: getWalletDetailsResult) => {
+	walletDetailsListStore.update((prev) => ({ ...prev, loading: false, list: { ...prev.list, [walletAddress]: walletDetails } }));
+};
+const walletDetailsListRemove = (walletAddress: string) => {
+	const list = get(walletDetailsListStore).list;
+	delete list[walletAddress];
+	walletDetailsListStore.update((prev) => ({ ...prev, list }));
+};
+export const walletDetailsListOpen = (walletAddress: string) => {
+	walletDetailsListStore.update((prev) => ({ ...prev, open: true, details: prev.list[walletAddress] }));
+};
+export const walletDetailsListClose = () => {
+	walletDetailsListStore.update((prev) => ({ ...prev, open: false }));
 };

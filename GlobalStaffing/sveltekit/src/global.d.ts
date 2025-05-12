@@ -841,6 +841,7 @@ declare global {
 				onErrorClose?: () => void | Promise<void>;
 			};
 			isRetry?: boolean;
+			deepCacheMinutes?: number;
 		}
 
 		interface Cache {

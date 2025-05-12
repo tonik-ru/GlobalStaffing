@@ -39,18 +39,6 @@
 <div class="d-flex flex-column flex-md-row gap-3 w100 h-100">
 	<div id="payWrapSlot" class="d-flex flex-column gap-3 bg-frame ss p-3 pt-0 p-md-5 w100 b-r mx-auto h-100">
 		<TransactionSuccessMessage />
-		<div class="d-flex flex-row gap-2 ai-c jc-c w100">
-			<Button
-				text="New Payment"
-				iconSize={12}
-				iconAlign="left"
-				iconClass="me-4"
-				kind="primary light round"
-				size="md"
-				className="btn-w4 {!$device.desktop ? 'w100' : 'w-auto'}"
-				onClick={() => goto('/payments')}
-			/>
-		</div>
 	</div>
 </div>
 

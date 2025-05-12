@@ -68,7 +68,7 @@
 		setTimeout(() => {
 			openNumber.update((n) => n - 1);
 		}, 200);
-
+		dispatch('close');
 		document.removeEventListener('keydown', handleEscapeKey);
 	});
 	$: if (open && contentElement && !scrollbar) {
