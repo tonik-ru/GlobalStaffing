@@ -349,14 +349,14 @@
 			{/if}
 		{/key}
 
-		<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">
+		<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
 			<Button
 				text="Make Another Transaction"
 				iconSize={12}
 				iconAlign="left"
 				iconClass="me-4"
 				kind="primary light round"
-				size="md"
+				size={$device.desktop ? 'md' : 'xl'}
 				className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
 				onClick={() => goto('/payments')}
 			/>
