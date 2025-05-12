@@ -593,13 +593,18 @@ Public Class IncomingHandler
     End Function
 
     Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
-        Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
+        Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}").Values.Where(Function(x) x.UpdateAction <> eBlockInfoUpdate.Ignore).ToList
         Await blocksSync.WaitAsync().ConfigureAwait(False)
         Try
-            Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(_Blocks.Values.Where(Function(x) x.UpdateAction <> eBlockInfoUpdate.Ignore))
-            Dim newDT = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
-            Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
-            cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
+            Dim iFrom As Integer = 0, iTo As Integer = _Blocks.Count - 1
+            While iFrom <= iTo
+                Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
+                iFrom += data.Count
+                Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
+                Dim newDT = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
+                Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
+                cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
+            End While
         Finally
             blocksSync.Release()
         End Try
