@@ -55,6 +55,7 @@ export const clearSession = async (auto: boolean | string = false) => {
 	storage.remove('announcements');
 	storage.remove('bbHdr'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
 	storage.remove('logout'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
+	storage.remove('deepCache');
 
 	storage.remove('switchCRecent');
 	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
