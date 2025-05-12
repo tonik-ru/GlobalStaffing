@@ -344,6 +344,20 @@
 								</td>
 							</tr>
 							<tr>
+								<td class="text-muted">Txid</td>
+								<td class="wb-all">
+									{#if $TransactionDetailsInterface.transaction?.txID}
+										{#if !$TransactionDetailsInterface.transaction?.txIDLink}
+											<a href={$TransactionDetailsInterface.transaction?.txIDLink} target="_blank">{$TransactionDetailsInterface.transaction?.txID}</a>
+										{:else}
+											{$TransactionDetailsInterface.transaction?.txID}
+										{/if}
+									{:else}
+										N/A
+									{/if}
+								</td>
+							</tr>
+							<tr>
 								<td class="text-muted">Create Date:</td>
 								<td>
 									{FormatString.DateWithTime($TransactionDetailsInterface.transaction.createDate)}

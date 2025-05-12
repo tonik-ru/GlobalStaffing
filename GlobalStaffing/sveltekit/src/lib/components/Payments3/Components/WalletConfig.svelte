@@ -17,6 +17,7 @@
 	let walletAddrPattern: any;
 	let nameInputUserTyped = false;
 	let patternMatches = false;
+	$: walletShieldSafe = false;
 
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
@@ -142,11 +143,12 @@
 				onBlur={handleWalletAddressInput}
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
-			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
+			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
 				<span
-					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2"
+					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2 walletShield b-r"
 					data-tip="See Wallet Address Details"
-					style="position: absolute; right: 3px; top: 0; bottom: 0;"
+					class:walletShieldSafe
+					style="position: absolute; right: 0; top: 0; bottom: 0;"
 					on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
 					on:keydown={(e) => {
 						if (e.key === 'Enter') {
@@ -156,7 +158,7 @@
 					role="button"
 					tabindex="0"
 				>
-					<SvgIcon icon="outline/shield-checkered" size={14} className="text-success" />
+					<SvgIcon icon={walletShieldSafe ? 'outline/shield-checkered' : 'warning-black'} size={16} className="{walletShieldSafe ? 'text-success' : 'text-warning'} me-1" />
 				</span>
 			{/if}
 		</div>
@@ -357,5 +359,13 @@
 	.uedesbg {
 		background: linear-gradient(173deg, var(--bg-primary) -150%, var(--bg-frame) 90%);
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
+	}
+
+	.walletShield {
+		cursor: pointer;
+		background: linear-gradient(-90deg, rgba(224, 185, 8, 0.178) 0%, rgba(255, 255, 255, 0) 100%) 100%;
+	}
+	.walletShield.walletShieldSafe {
+		background: linear-gradient(-90deg, rgba(11, 179, 5, 0.178) 0%, rgba(255, 255, 255, 0) 100%) 100%;
 	}
 </style>

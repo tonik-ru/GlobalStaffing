@@ -283,6 +283,21 @@
 							{/if}
 
 							<tr>
+								<td class="text-neutral">Txid</td>
+								<td class="t-6 wb-all">
+									{#if txDetails?.txID}
+										{#if !txDetails?.txIDLink}
+											<a href={txDetails?.txIDLink} target="_blank">{txDetails?.txID}</a>
+										{:else}
+											{txDetails?.txID}
+										{/if}
+									{:else}
+										N/A
+									{/if}
+								</td>
+							</tr>
+							<!-- {/if} -->
+							<tr>
 								<td class="text-neutral">Account Activity</td>
 								<td class="t-6"><Link text="View Activity" href={`/activity?id=${$PaymentsStore.transactionResults?.sourcewallet}`} /></td>
 							</tr>

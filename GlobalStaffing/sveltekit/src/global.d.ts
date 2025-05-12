@@ -384,6 +384,7 @@ declare global {
 			toAmount: number;
 			toAmountFiat: number;
 			txID: string;
+			txIDLink: string;
 			confirmStatus: eTransactionStatus;
 			confirmDate: string;
 			type: eTransactionType;

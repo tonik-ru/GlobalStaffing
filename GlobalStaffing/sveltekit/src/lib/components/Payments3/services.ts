@@ -1536,7 +1536,7 @@ export class Payments extends PaymentsBase {
 		const cached = $walletDetailsList.list[payload.address];
 		if (cached) return cached;
 		walletDetailsListStore.update((prev) => ({ ...prev, loading: true }));
-		const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 100000, deepCacheMinutes: 60 });
+		const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 100000, deepCacheMinutes: 60, errorHandler: { customErrorHandler: true } });
 		if (response.ok) {
 			const res = await response.json();
 			walletDetailsListAdd(payload.address, res);
