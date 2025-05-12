@@ -542,16 +542,33 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							await storeUpdate(fetchCache, _fetchCache);
 
 							if (options.deepCacheMinutes) {
-								const currentDeepCacheObject = storage.get('deepCache') || {};
+								let currentDeepCacheObject = storage.get('deepCache') || '{}';
+								let currentDeepCacheObjectJSON;
+
+								try {
+									currentDeepCacheObjectJSON = JSON.parse(currentDeepCacheObject);
+								} catch (e) {
+									currentDeepCacheObjectJSON = {};
+								}
+
+								if (typeof currentDeepCacheObjectJSON !== 'object' || currentDeepCacheObjectJSON === null) {
+									currentDeepCacheObjectJSON = {};
+								}
+
 								const cacheKey = encodeURIComponent(actionName + '~~!!body!!~~' + config.body)
 									.trim()
 									.toLowerCase();
-								currentDeepCacheObject[cacheKey] = {
-									cachePayload: config.body,
-									cacheResponse: JSON.stringify(resClone),
-									cacheExpireUTC: timeNow + (options.deepCacheMinutes || 0) * 60 * 1000
+
+								currentDeepCacheObjectJSON = {
+									...currentDeepCacheObjectJSON,
+									[cacheKey]: {
+										cachePayload: config.body,
+										cacheResponse: JSON.stringify(resClone),
+										cacheExpireUTC: timeNow + (options.deepCacheMinutes || 0) * 60 * 1000
+									}
 								};
-								storage.set('deepCache', JSON.stringify(currentDeepCacheObject));
+
+								storage.set('deepCache', JSON.stringify(currentDeepCacheObjectJSON));
 							}
 						}
 

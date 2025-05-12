@@ -268,7 +268,6 @@
 	});
 
 	afterUpdate(async () => {
-		console.log('updated input', $$props, value, valueUnmasked);
 		// if ($$props.value === undefined && $$props.valueUnmasked !== undefined) {
 		// 	valueUnmasked = $$props.valueUnmasked;
 		// }
