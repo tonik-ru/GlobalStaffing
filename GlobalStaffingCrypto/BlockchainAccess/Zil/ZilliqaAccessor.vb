@@ -476,7 +476,7 @@ Namespace BlockchainAccess.Zil
             Dim lastAmount As BigInteger = 0
             BigInteger.TryParse(lastTx?.amount, lastAmount)
             Dim lastTi As New TransactionInfo() With {
-                    .Amount = lastAmount,
+                    .Amount = lastAmount.ToDecimalWithPrecision(coin.Decimals),
                     .[Date] = If(lastTx?.timestamp.ToLocalTime, Date.MinValue),
                     .IsIncoming = firstIsIncome
                 }
@@ -484,7 +484,7 @@ Namespace BlockchainAccess.Zil
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
+                        .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
@@ -521,7 +521,7 @@ Namespace BlockchainAccess.Zil
             End If
 
             Dim lastTi As New TransactionInfo() With {
-                    .Amount = New BigInteger(Decimal.Parse(If(lastTx.amount, "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture) * CDec(Math.Pow(10, _nativeCoin.Decimals))),
+                    .Amount = Decimal.Parse(If(lastTx.amount, "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
                     .[Date] = If(lastTx?.timestamp.ToLocalTime, Date.MinValue),
                     .IsIncoming = firstIsIncome
                 }
@@ -529,16 +529,16 @@ Namespace BlockchainAccess.Zil
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
                 }.ToList(),
                 GetExplorerUrl(walletAddress)
             ) With {
-                .FirstTxDate = firstDate,
-                .IncomingTransactionCount = If(inTransactions.data?.getTransactionDetails.list.Count, 0),
-                .OutcomingTransactionCount = If(outTransactions.data?.getTransactionDetails.list.Count, 0)
+                .firstTxDate = firstDate,
+                .incomingTransactionCount = If(inTransactions.data?.getTransactionDetails.list.Count, 0),
+                .outcomingTransactionCount = If(outTransactions.data?.getTransactionDetails.list.Count, 0)
             }
         End Function
 

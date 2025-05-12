@@ -54,12 +54,12 @@ Public Class WalletDetails
             End If
             If lasttxDto IsNot Nothing Then
                 lstti.Date = lasttxDto.date
-                lstti.Amount = lasttxDto.amount
+                lstti.Amount = lasttxDto.amount.ToDecimalWithPrecision(coin.Decimals)
             End If
 
             IncomingTransactionCount += trsData.txsInCount
             OutcomingTransactionCount += trsData.txsOutCount
-            Coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance, .Coin = coin, .LastTransactionInfo = lstti})
+            coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance.ToDecimalWithPrecision(coin.Decimals), .Coin = coin, .LastTransactionInfo = lstti})
         Next
         If firstDate < Date.MaxValue Then FirstTxDate = firstDate
         IsSuccess = True
@@ -69,13 +69,13 @@ End Class
 <Serializable>
 Public Class WalletCoinDetails
     Property Coin As CryptoCoin
-    Property Balance As BigInteger
+    Property Balance As Decimal
     Property LastTransactionInfo As TransactionInfo
 End Class
 
 <Serializable>
 Public Class TransactionInfo
-    Property Amount As BigInteger
+    Property Amount As Decimal
     Property [Date] As Date
     Property IsIncoming As Boolean
 End Class

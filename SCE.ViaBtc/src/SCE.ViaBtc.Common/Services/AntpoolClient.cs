@@ -278,6 +278,7 @@ namespace SCE.ViaBtc.Common.Services
 
             using (var client = new HttpClient(handler))
             {
+                client.DefaultRequestHeaders.Add("lang", "en");
                 requestBody.RequestUri = new Uri(BaseUrl + url);
                 var response = await client.SendAsync(requestBody).ConfigureAwait(false);
                 return response;

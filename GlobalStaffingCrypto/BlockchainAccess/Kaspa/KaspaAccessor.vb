@@ -453,7 +453,7 @@ Namespace BlockchainAccess.Kaspa
             Return New TransactionInfo With {
                 .Date = #1/1/1970#.AddMilliseconds(tx.Block_time).ToLocalTime(),
                 .IsIncoming = isIncome,
-                .Amount = amount
+                .Amount = amount.ToDecimalWithPrecision(_nativeCoin.Decimals)
             }
         End Function
 
@@ -506,7 +506,7 @@ Namespace BlockchainAccess.Kaspa
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
+                        .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }

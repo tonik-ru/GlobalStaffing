@@ -535,7 +535,7 @@ Namespace BlockchainAccess.Kadena
             Next
 
             Dim lastTi As New TransactionInfo() With {
-                    .Amount = New BigInteger(Decimal.Parse(lastTx.amount, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture) * CDec(Math.Pow(10, _nativeCoin.Decimals))),
+                    .Amount = Decimal.Parse(lastTx.amount, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
                     .[Date] = lastTx.blockTime.ToLocalTime,
                     .IsIncoming = String.Equals(lastTx.toAccount, ac.Address, StringComparison.OrdinalIgnoreCase)
                 }
@@ -543,7 +543,7 @@ Namespace BlockchainAccess.Kadena
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
-                        .Balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False),
+                        .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
                         .LastTransactionInfo = lastTi
                     }
