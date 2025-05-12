@@ -451,6 +451,10 @@ Public Class Visitor
                                                             .Value4 = ""}
 
             LoginAttempts = 5  'force trigger ip block
+        Catch ex As Exception When ex.ToString.Contains("Execution Timeout Expired")
+            errors = New DataItem() With {.ID = 10, .Value = "Server is busy.  Please try again in a minute", .Value2 = "",
+                                                            .Value3 = "",
+                                                            .Value4 = ""}
         End Try
 
         If errors.ID = "" Then

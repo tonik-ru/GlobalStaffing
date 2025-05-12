@@ -878,6 +878,10 @@ Public Class restAccounts
             app.id = DT.Rows(0).Item("id") 'refresh if new record
             app.groupID = DT.Rows(0).Item("groupID")
             app.approveID = Common.ConvertInteger(DT.Rows(0).Item("approveID"))
+
+            If app.approveID > 0 Then
+                SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
+            End If
         End If
 
         If createAccountType <> eAccountType.None Then

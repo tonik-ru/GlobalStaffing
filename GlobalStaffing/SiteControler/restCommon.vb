@@ -292,6 +292,9 @@ Public Class restCommon
         End If
     End Function
     Friend Shared Function BlockchainURL(Type As Account.eBlockChain, Balance As Decimal, Network As String, CoinCode As String, bbCoinCode As String, address As String, bbAddress As String) As String
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            Return ""
+        End If
 
         If CoinCode.StartsWith("BB") Then
             If Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then

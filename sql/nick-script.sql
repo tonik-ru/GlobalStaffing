@@ -3188,6 +3188,7 @@ from customer c
 
 	left join kycField kyc on c.id = kyc.customerID
 where @status=0 and uc.userID = @id
+and c.deleteDate is null and c.inactiveDate is null
 order by c.name 
 
 
@@ -11655,7 +11656,7 @@ begin
 
 	if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
 		set @typeID = 4 --maintain balance
-	else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0 or @frequencyID > 0
+	else if @transferAmountFiat = 0 and ( (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0 or @frequencyID > 0)
 		set @typeID = 3 --autoForward split
 	else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 		set @typeID = 2 --autoForward partial
@@ -16170,19 +16171,34 @@ create or alter proc spGetBlockInfo
 AS
 	select * from blockInfo
 GO
-create or alter proc spSaveBlockInfos
+create or ALTER proc [dbo].[spSaveBlockInfos]
 	@json AS NVARCHAR(MAX)
 as
+
+SET NOCOUNT ON
+
+DROP TABLE IF EXISTS #JSON
+
+select network, chain, blockNum, blockHash, blockDate, UpdateAction
+INTO #JSON
+from OPENJSON(@json)
+with (Network nvarchar(20),
+	Chain int,
+	BlockNum bigint,
+	BlockHash nvarchar(128),
+	BlockDate datetime2,
+	UpdateAction tinyint) j
+
+
+	DELETE bi
+	FROM  blockInfo bi WITH (NOLOCK) join #JSON b
+		ON bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum
+	WHERE b.UpdateAction=2
+
+
 	merge blockInfo bi
 	using (select network, chain, blockNum, blockHash, blockDate
-		from OPENJSON(@json)
-		with (Network nvarchar(20),
-			Chain int,
-			BlockNum bigint,
-			BlockHash nvarchar(128),
-			BlockDate datetime2,
-			UpdateAction tinyint) j
-		where UpdateAction=1) b
+		from #JSON 	where UpdateAction=1) b
 	on (bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum)
 	when MATCHED and bi.blockHash <> b.blockHash then
 		update set blockHash = b.blockHash, blockDate = b.blockDate
@@ -16190,20 +16206,10 @@ as
 		insert (network, chain, blockNum, blockHash, blockDate)
 		values (b.network, b.chain, b.blockNum, b.blockHash, b.blockDate) ;
 
-	merge blockInfo bi
-	using (select network, chain, blockNum
-		from OPENJSON(@json)
-		with (Network nvarchar(20),
-			Chain int,
-			BlockNum bigint,
-			BlockHash nvarchar(128),
-			BblockDate datetime2,
-			UpdateAction tinyint) j
-		where UpdateAction=2) b
-	on (bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum)
-	when MATCHED then delete ;
+SET NOCOUNT OFF
 
-	select * from blockInfo;
+	SELECT [network], [chain], [blockNum], [blockHash], [blockDate]
+	FROM blockInfo WITH (NOLOCK);
 GO
 create or alter proc spSaveBlockInfo
 	@network nvarchar(20),

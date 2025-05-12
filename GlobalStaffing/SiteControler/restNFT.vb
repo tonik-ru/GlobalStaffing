@@ -1997,7 +1997,7 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Power", .group = "Unit", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Serial", .group = "Unit", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "IP", .group = "Location", .bindName = "ipAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Mac", .group = "Unit", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Mac Address", .group = "Unit", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = False})
         output.Add(New TableColumn With {.displayName = "Added", .group = "Unit", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Location", .group = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Client", .group = "Organization", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
