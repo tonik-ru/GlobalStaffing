@@ -375,6 +375,30 @@ Public Class restCommon
 
         Return ""
     End Function
+    Friend Shared Function TxBlockChainURL(Network As String, txID As String) As String
+        If txID = "" Then
+            Return ""
+        End If
+
+        If Network = "BTC" Then
+            Return $"https://www.blockchain.com/explorer/transactions/btc/{txID}"
+        ElseIf Network = "DOGE" Then
+            Return $"https://dogechain.info/tx/{txID}"
+        ElseIf Network = "LTC" Then
+            Return $"https://blockexplorer.one/litecoin/mainnet/tx/{txID}"
+        ElseIf Network = "KAS" Then
+            Return $"https://explorer.kaspa.org/txs/{txID}"
+        ElseIf Network = "TRX" Then
+            Return $"https://tronscan.org/#/transaction/{txID}"
+        ElseIf Network = "KDA" Then
+            Return $"https://explorer.chainweb.com/mainnet/txdetail/{txID}"
+        Else
+            Return $"https://etherscan.io/tx/{txID}"
+        End If
+
+        Return ""
+    End Function
+
     Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)
         Dim output As New List(Of LookupItem)
         Dim secretKey As String = ""

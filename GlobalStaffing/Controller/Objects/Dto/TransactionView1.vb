@@ -64,6 +64,7 @@ Public Class TransactionView1
     Public Property blockchainURL As String
     Public Property sourceBlockchainURL As String
     Public Property destinationBlockchainURL As String
+    Public Property txBlockchainURL As String
     Public Property approvals As List(Of DataItem)
 
     Public Sub New()
@@ -234,6 +235,11 @@ Public Class TransactionView1
                 blockchainURL = $"https://dash.sendwyre.com/track/{txID}"
             End If
         End If
+
+        If toCoinCode.ToUpper.StartsWith("BB") = False AndAlso toWalletBB = "" Then
+            txBlockchainURL = restCommon.TxBlockChainURL(network, txID)
+        End If
+
 
         Select Case type
             Case eTransactionType.Incoming
