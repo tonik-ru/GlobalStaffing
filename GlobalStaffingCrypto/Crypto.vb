@@ -919,7 +919,13 @@ Public Class Crypto
                 Return New WalletDetails("GetWalletTransactions Not implemented for this network")
             End If
         Catch ex As Exception
-            Return New WalletDetails(ex.Message)
+            Dim msg As String = ""
+            Dim e As Exception = ex
+            Do While e IsNot Nothing
+                msg &= e.Message & Environment.NewLine
+                e = e.InnerException
+            Loop
+            Return New WalletDetails(msg)
         End Try
     End Function
 
