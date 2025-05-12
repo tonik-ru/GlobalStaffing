@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { Dates } from '$services/utilities/dates';
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note, SectionReveal } from '$lib/services/elements';
+	import { FormatString } from '$services/utilities/format';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
 	import { PaymentsStore, NewProfile, Payments, eDestinationsWizard, PaymentsUIMicroStore, walletDetailsListStore, walletDetailsListOpen, walletDetailsListClose } from '../services';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
@@ -10,7 +11,7 @@
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import Button from '$components/elements/Button.svelte';
 	import SideModal from '$components/elements/SideModal.svelte';
-	import { FormatString } from '$services/utilities/format';
+	import WalletAddress from '$components/elements/WalletAddress.svelte';
 
 	const PaymentsService = new Payments();
 	let walletAddrPattern: any;
@@ -268,7 +269,9 @@
 		<div class="d-flex flex-column gap-2 jc-s ai-s">
 			<div class="d-flex flex-column gap-1 jc-s ai-s w100">
 				{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]}
-					<span class="fs110 t-6 mb-3">{$NewProfile.toAddress}</span>
+					<span class="fs110 t-6 mb-3">
+						<WalletAddress shortenMobile address={$NewProfile.toAddress} coinCode={$NewProfile.toCoinCode} network={$NewProfile.preferredNetwork} />
+					</span>
 
 					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 						<table class="w100 confirmTable fs90">
@@ -318,7 +321,7 @@
 								<th>Network</th>
 								<th>Balance</th>
 							</tr>
-							{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.sort((a, b) => b.Balance - a.Balance) as coin}
+							{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0).sort((a, b) => b.Balance - a.Balance) as coin}
 								<tr>
 									<td class="">{coin.Coin.CoinCode}</td>
 									<td class="">{coin.Coin.Network}</td>

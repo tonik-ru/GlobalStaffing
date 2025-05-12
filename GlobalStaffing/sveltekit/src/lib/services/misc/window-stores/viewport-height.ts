@@ -18,6 +18,14 @@ export const initViewportHeight = () => {
 			document.documentElement.style.setProperty('--app-height', `${vh}px`);
 			document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
 			document.documentElement.style.setProperty('--app-header-height', `${headerHeight}px`);
+
+			// Get safe area insets
+			const safeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0');
+			const envSafeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)') || '0');
+
+			// Use the larger value between calculated safe area and env safe area
+			const finalSafeArea = Math.max(safeAreaTop, envSafeAreaTop);
+			document.documentElement.style.setProperty('--sat', `${finalSafeArea}px`);
 		};
 
 		// Initial update

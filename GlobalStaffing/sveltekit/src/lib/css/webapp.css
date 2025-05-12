@@ -121,6 +121,8 @@ body > form {
 	--status-error: rgba(231, 0, 0, 0.194);
 	--status-error-border: rgba(255, 0, 0, 0.578);
 	--status-error-text: rgba(192, 2, 2, 0.87);
+
+	--sat: env(safe-area-inset-top);
 }
 
 [data-theme='dark'] {

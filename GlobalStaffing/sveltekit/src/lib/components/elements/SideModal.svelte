@@ -12,6 +12,7 @@
 	import { quartInOut } from 'svelte/easing';
 	import Scrollbar from 'smooth-scrollbar';
 	import { createEventDispatcher } from 'svelte';
+	import BottomSheet from './BottomSheet.svelte';
 
 	let randomID = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 
@@ -131,9 +132,6 @@
 					in:fly|global={{ duration: $openNumber > 1 ? 0 : 200, x: 100, easing: quartInOut }}
 					class="sideModalInner d-flex flex-column ai-s full-height p-3"
 					on:click={stopPropagation}
-					on:keydown
-					role="button"
-					tabindex="0"
 					style="width: {$device.desktop ? width + 'px' : '100%'}"
 				>
 					<div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
@@ -200,5 +198,14 @@
 	}
 	:global(.sideModalForm .scroll-content) {
 		height: 100%;
+	}
+
+	@media (max-width: 992px) {
+		.sideModalInner {
+			padding-top: max(15px, var(--sat)) !important;
+		}
+		.sideModalForm {
+			overflow-x: hidden;
+		}
 	}
 </style>
