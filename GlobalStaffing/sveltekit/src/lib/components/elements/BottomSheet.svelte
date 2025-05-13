@@ -118,7 +118,7 @@
 		const appShellExists = !!document.getElementById('bbAppShell');
 
 		// Calculate max height as 96vh
-		const maxPaneHeight = Math.min(window.innerHeight * 0.96, window.innerHeight - 20);
+		const maxPaneHeight = Math.min(window.innerHeight * 0.93, window.innerHeight - 35);
 
 		if (!isHandler) {
 			await tick();
@@ -163,11 +163,11 @@
 						zStack: {
 							pushElements: ['#bbAppShell'],
 							cardYOffset: 0,
-							cardZScale: 0.97, // Scale factor for pushed element
+							cardZScale: 0.93, // Scale factor for pushed element
 							minPushHeight: 100, // Start pushing effect after pane is 100px high
 							cardBorderRadius: 15, // Apply border radius to pushed elements
 							cardContrast: 0.9, // Adjust contrast of pushed elements
-							stackZAngle: 165 // Adjust angle of the push effect
+							stackZAngle: 160 // Adjust angle of the push effect
 						}
 					}
 				: {})
@@ -328,7 +328,7 @@
 	<div {id} class="bbBottomSheet {className ? className : ''}">
 		{#key requestVersion}
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
-				<div class="ios-safe-area"></div>
+				<!-- <div class="ios-safe-area"></div> -->
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">
 						{#if title}

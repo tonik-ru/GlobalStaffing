@@ -17,7 +17,6 @@
 	let walletAddrPattern: any;
 	let nameInputUserTyped = false;
 	let patternMatches = false;
-	$: walletShieldSafe = false;
 
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
@@ -147,7 +146,7 @@
 				<span
 					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2 walletShield b-r"
 					data-tip="See Wallet Address Details"
-					class:walletShieldSafe
+					class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
 					style="position: absolute; right: 0; top: 0; bottom: 0;"
 					on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
 					on:keydown={(e) => {
@@ -158,7 +157,11 @@
 					role="button"
 					tabindex="0"
 				>
-					<SvgIcon icon={walletShieldSafe ? 'outline/shield-checkered' : 'warning-black'} size={16} className="{walletShieldSafe ? 'text-success' : 'text-warning'} me-1" />
+					<SvgIcon
+						icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
+						size={16}
+						className="{$walletDetailsListStore?.shieldSafe ? 'text-success' : 'text-warning'} me-1"
+					/>
 				</span>
 			{/if}
 		</div>

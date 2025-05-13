@@ -697,7 +697,7 @@
 					>
 						<!-- OB TITLE AND ICON -->
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar device-top-padding bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
+							<div class="mobileNavBar safe-area-top bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
 								{#if mobileBarClose || mobileBarBack}
 									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose} role="button" tabindex="0">
 										{#if mobileBarBack}
@@ -1081,9 +1081,9 @@
 	/* NOT DESKTOP */
 	@media (max-width: 992px) {
 		.mobileNavBar {
-			height: 4rem;
-			min-height: 4rem;
-			max-height: 4rem;
+			height: calc(4rem + var(--sat));
+			min-height: calc(4rem + var(--sat));
+			max-height: calc(4rem + var(--sat));
 		}
 		.m_n_b_bb {
 			width: 4rem;

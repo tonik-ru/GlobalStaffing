@@ -1533,17 +1533,28 @@ export class Payments extends PaymentsBase {
 	getWalletDetails = async (payload: GetWalletDetailsInput) => {
 		if (!payload) return;
 		const $walletDetailsList = get(walletDetailsListStore);
-		const cached = $walletDetailsList.list[payload.address];
-		if (cached) return cached;
-		walletDetailsListStore.update((prev) => ({ ...prev, loading: true }));
-		const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 100000, deepCacheMinutes: 60, errorHandler: { customErrorHandler: true } });
-		if (response.ok) {
-			const res = await response.json();
-			walletDetailsListAdd(payload.address, res);
-			return res;
+		const cached = $walletDetailsList.list[payload.address] ?? undefined;
+		let shieldSafe = false;
+		walletDetailsListStore.update((prev) => ({ ...prev, loading: true, shieldSafe: shieldSafe }));
+		let res = cached;
+		if (!cached) {
+			const response = await fetch.POSTJSONSILENT('getWalletDetails', payload, { cache: true, cacheMaxAgeSeconds: 100000, deepCacheMinutes: 60, errorHandler: { customErrorHandler: true } });
+			if (response.ok) {
+				res = await response.json();
+				walletDetailsListAdd(payload.address, res);
+			}
 		}
-		walletDetailsListStore.update((prev) => ({ ...prev, loading: false }));
-		return undefined;
+
+		if (res) {
+			if (res.isContract) {
+				shieldSafe = false;
+			} else {
+				shieldSafe = true;
+			}
+		}
+
+		walletDetailsListStore.update((prev) => ({ ...prev, loading: false, shieldSafe: shieldSafe }));
+		return res;
 	};
 
 	// SPRITZ
@@ -1855,10 +1866,11 @@ type walletDetailsListState = {
 	loading: boolean;
 	open: boolean;
 	details: getWalletDetailsResult;
+	shieldSafe: boolean;
 };
-export const walletDetailsListStore = writable({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult } as walletDetailsListState);
+export const walletDetailsListStore = writable({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult, shieldSafe: false } as walletDetailsListState);
 const walletDetailsListClear = () => {
-	walletDetailsListStore.set({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult });
+	walletDetailsListStore.set({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult, shieldSafe: false });
 };
 const walletDetailsListAdd = (walletAddress: string, walletDetails: getWalletDetailsResult) => {
 	walletDetailsListStore.update((prev) => ({ ...prev, loading: false, list: { ...prev.list, [walletAddress]: walletDetails } }));

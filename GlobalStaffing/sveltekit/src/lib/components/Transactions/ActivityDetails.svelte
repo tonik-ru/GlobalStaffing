@@ -347,8 +347,8 @@
 								<td class="text-muted">Txid</td>
 								<td class="wb-all">
 									{#if $TransactionDetailsInterface.transaction?.txID}
-										{#if !$TransactionDetailsInterface.transaction?.txIDLink}
-											<a href={$TransactionDetailsInterface.transaction?.txIDLink} target="_blank">{$TransactionDetailsInterface.transaction?.txID}</a>
+										{#if !$TransactionDetailsInterface.transaction?.txBlockchainURL}
+											<a href={$TransactionDetailsInterface.transaction?.txBlockchainURL} target="_blank">{$TransactionDetailsInterface.transaction?.txID}</a>
 										{:else}
 											{$TransactionDetailsInterface.transaction?.txID}
 										{/if}

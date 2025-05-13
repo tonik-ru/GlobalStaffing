@@ -145,7 +145,7 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="d-flex wide w100 device-top-padding {$device.desktop ? 'bg-blur-gray' : 'bg-blur'}" class:dashboard={$route.isDashboard} bind:this={ref}>
+<div id="bbHeader" class="d-flex wide w100 safe-area-top {$device.desktop ? 'bg-blur-gray' : 'bg-blur'}" class:dashboard={$route.isDashboard} bind:this={ref}>
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1"></div>

@@ -286,8 +286,8 @@
 								<td class="text-neutral">Txid</td>
 								<td class="t-6 wb-all">
 									{#if txDetails?.txID}
-										{#if !txDetails?.txIDLink}
-											<a href={txDetails?.txIDLink} target="_blank">{txDetails?.txID}</a>
+										{#if !txDetails?.txBlockchainURL}
+											<a href={txDetails?.txBlockchainURL} target="_blank">{txDetails?.txID}</a>
 										{:else}
 											{txDetails?.txID}
 										{/if}
