@@ -17,15 +17,24 @@
 	onDestroy(async () => {});
 
 	let estimateTmr: NodeJS.Timeout;
+	let prevAmount: number | null = null;
 	const estimateHandleInput = async (timeout = 700) => {
-		if ($PaymentsStore.estimate) {
-			$PaymentsStore.ui.settings.allowCreateTransaction = false;
-		}
 		clearTimeout(estimateTmr);
+		if ($PaymentsStore.estimate) {
+			if (prevAmount && $PaymentsStore.transaction.fromAmount !== prevAmount) {
+				$PaymentsStore.estimate.estimateID = '';
+				$PaymentsStore.ui.settings.allowCreateTransaction = false;
+			}
+		}
 		estimateTmr = setTimeout(async () => {
-			if (!$PaymentsStore.transaction.fromAmount) return;
+			if (!$PaymentsStore.transaction.fromAmount || $PaymentsStore.transaction.fromAmount <= 0) return;
 			if (maxSource && $PaymentsStore.transaction.fromAmount > maxSource) return;
+			if (prevAmount && $PaymentsStore.transaction.fromAmount === prevAmount) return;
 			await PaymentsService.estimateAmount({ initial: true, allowEmpty: false });
+			prevAmount = structuredClone($PaymentsStore.transaction.fromAmount);
+			setTimeout(async () => {
+				prevAmount = null;
+			}, 2000);
 		}, timeout);
 	};
 

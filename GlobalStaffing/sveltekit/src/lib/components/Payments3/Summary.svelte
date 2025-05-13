@@ -25,7 +25,13 @@
 		($PaymentsStore.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsStore.transaction._profile?.segment == eProfileSegments.Bank) ||
 		($PaymentsStore.ui.settings.isSpritz && $PaymentsStore.transaction._profile?.type == eDestinationTypes.SpritzBank);
 
-	$: hasEstimate = $PaymentsStore.estimate && $PaymentsStore.estimate.estimateID && !$PaymentsStore.estimate._loading && $PaymentsStore.ui.wizardType !== eWizardType.Invoices; // invoices don't show estimate
+	$: hasEstimate =
+		$PaymentsStore.estimate &&
+		$PaymentsStore.transaction.fromAmount !== null &&
+		$PaymentsStore.transaction.fromAmount > 0 &&
+		$PaymentsStore.estimate.estimateID &&
+		!$PaymentsStore.estimate._loading &&
+		$PaymentsStore.ui.wizardType !== eWizardType.Invoices; // invoices don't show estimate
 </script>
 
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>

@@ -2,6 +2,7 @@
 	import { eDestinationTypes } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { Dates } from '$services/utilities/dates';
+	import { device } from '$services/utilities/general';
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note, SectionReveal } from '$lib/services/elements';
 	import { FormatString } from '$services/utilities/format';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
@@ -55,9 +56,11 @@
 		clearTimeout(hwaTMR);
 		hwaTMR = setTimeout(async () => {
 			handleWalletAddressInputLoading = true;
-			if ($PaymentsStore.ui.settings.paymentWizard.ignoreRecipient && lastPassedValue !== $NewProfile.toAddress) {
+			if ($PaymentsStore.ui.settings.paymentWizard.ignoreRecipient && lastPassedValue !== $NewProfile.toAddress && $NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
 				await PaymentsService.recipientDestinationGenericInit();
 				lastPassedValue = structuredClone($NewProfile.toAddress);
+			} else if (!$NewProfile.toAddress) {
+				await clearWalletInfo(false);
 			}
 			handleWalletAddressInputLoading = false;
 		}, 300);
@@ -67,12 +70,22 @@
 			PaymentsService.payInit();
 		}
 	};
-	const clearWalletInfo = async () => {
+	const clearWalletInfo = async (clearAddress = true) => {
 		if ($PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit) {
-			$NewProfile.toAddress = '';
+			if (clearAddress) {
+				$NewProfile.toAddress = '';
+			}
 			$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile = undefined;
 			$PaymentsStore.transaction.fromAmount = null;
 			await PaymentsService.payInit();
+		}
+	};
+
+	const checkWalletAddressRegexMatch = () => {
+		if ($NewProfile.toAddress && walletAddrPattern) {
+			const regex = new RegExp(walletAddrPattern);
+			const test = regex.test($NewProfile.toAddress);
+			$NewProfile._toAddressRegexMatch = test;
 		}
 	};
 
@@ -80,6 +93,14 @@
 		await clearWalletInfo();
 		await getNetworksPattern(loadNetworks);
 		await getAvailableExchangeProviders();
+
+		setTimeout(async () => {
+			checkWalletAddressRegexMatch();
+			console.log($NewProfile.toAddress, $NewProfile._toAddressRegexMatch);
+			if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
+				await handleWalletAddressInput();
+			}
+		}, 300);
 	};
 </script>
 
@@ -145,7 +166,7 @@
 			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
 				<span
 					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2 walletShield b-r"
-					data-tip="See Wallet Address Details"
+					data-tippy="See Wallet Address Details"
 					class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
 					style="position: absolute; right: 0; top: 0; bottom: 0;"
 					on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
@@ -157,6 +178,17 @@
 					role="button"
 					tabindex="0"
 				>
+					{#if $device.desktop}
+						<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs fs85 p-a p-1 lh-1" style="right:35px">
+							{#if $walletDetailsListStore?.shieldSafe}
+								Safe
+							{:else if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract}
+								Contract
+							{:else}
+								Unknown
+							{/if}
+						</div>
+					{/if}
 					<SvgIcon
 						icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
 						size={16}
@@ -305,7 +337,9 @@
 
 							<tr>
 								<td class="text-neutral">Is Contract</td>
-								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract ? 'Yes' : 'No'}</td>
+								<td class="t-6" class:text-danger={$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract}
+									>{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract ? 'Yes' : 'No'}</td
+								>
 							</tr>
 
 							<tr>

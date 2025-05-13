@@ -257,7 +257,11 @@ class PaymentsBase {
 			} else if (state.ui.settings.paymentWizard.ignoreRecipient) {
 				state.transaction.toProfileID = -1;
 				const _NewProfile = get(NewProfile);
-				passProfile = _NewProfile;
+				if (_NewProfile.toAddress && _NewProfile._toAddressRegexMatch) {
+					passProfile = _NewProfile;
+				} else {
+					return { state: state, response: undefined };
+				}
 			}
 		}
 
