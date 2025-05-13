@@ -9,13 +9,16 @@ Public Class EtherscanClient
     Private ReadOnly _apiKey As String
     Private ReadOnly _baseUrl As String
     Private ReadOnly _httpClient As HttpClient
-    Protected ReadOnly _timeConstraint As RateLimiter.TimeLimiter
+    Protected Shared ReadOnly _timeConstraint As RateLimiter.TimeLimiter
+
+    Shared Sub New()
+        _timeConstraint = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(5, TimeSpan.FromSeconds(1))
+    End Sub
 
     Sub New(baseUrl As String, apiKey As String, Optional webclient As HttpClient = Nothing)
         Me._apiKey = apiKey
         Me._httpClient = If(webclient, New HttpClient())
         Me._baseUrl = baseUrl
-        Me._timeConstraint = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(5, TimeSpan.FromSeconds(1))
     End Sub
 
     Public Async Function GetNormalTransactions(walletAddress As String, Optional page As Integer = 1, Optional offset As Integer = 100, Optional sortAsc As Boolean = False) As Task(Of EtherscanTransactionDto)
