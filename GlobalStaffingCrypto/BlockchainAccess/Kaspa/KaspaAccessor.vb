@@ -544,7 +544,7 @@ Namespace BlockchainAccess.Kaspa
                 .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
                 .BlockHash = B.VerboseData.Hash,
                 .BlockNum = B.VerboseData.BlueScore,
-                .ParentBlockHashes = B.Header.Parents.SelectMany(Function(x) x.ParentHashes).ToList
+                .ParentBlockHashes = B.Header.Parents.SelectMany(Function(x) x.ParentHashes).Distinct.ToList
             }
             Return ret
         End Function
