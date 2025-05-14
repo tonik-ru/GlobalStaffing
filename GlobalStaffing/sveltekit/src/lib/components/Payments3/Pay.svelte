@@ -307,7 +307,7 @@
 			{/if}
 		{:else}
 			<div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
-				<WalletConfig />
+				<WalletConfig mode="quickpay" />
 			</div>
 		{/if}
 	</div>

@@ -14,6 +14,8 @@
 	import SideModal from '$components/elements/SideModal.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
 
+	export let mode: 'addressbook' | 'quickpay' = 'addressbook';
+
 	const PaymentsService = new Payments();
 	let walletAddrPattern: any;
 	let nameInputUserTyped = false;
@@ -56,8 +58,12 @@
 		clearTimeout(hwaTMR);
 		hwaTMR = setTimeout(async () => {
 			handleWalletAddressInputLoading = true;
+			debugger;
 			if ($PaymentsStore.ui.settings.paymentWizard.ignoreRecipient && lastPassedValue !== $NewProfile.toAddress && $NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
 				await PaymentsService.recipientDestinationGenericInit();
+				lastPassedValue = structuredClone($NewProfile.toAddress);
+			} else if (mode === 'addressbook' && lastPassedValue !== $NewProfile.toAddress && $NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
+				PaymentsService.recipientDestinationSafeCheck();
 				lastPassedValue = structuredClone($NewProfile.toAddress);
 			} else if (!$NewProfile.toAddress) {
 				await clearWalletInfo(false);
@@ -351,25 +357,28 @@
 						</table>
 					</div>
 
-					<span class="fs90 t-6 text-neutral mt-3">List of detected coins</span>
+					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0)?.length}
+						<span class="fs90 t-6 text-neutral mt-3">List of detected coins</span>
 
-					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-						<table class="w100 confirmTable fs90 tlf">
-							<tr>
-								<th>Ticker</th>
-								<th>Network</th>
-								<th>Balance</th>
-							</tr>
-							{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0).sort((a, b) => b.Balance - a.Balance) as coin}
+						<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+							<table class="w100 confirmTable fs90 tlf">
 								<tr>
-									<td class="">{coin.Coin.CoinCode}</td>
-									<td class="">{coin.Coin.Network}</td>
-									<td class="">{coin.Balance}</td>
+									<th>Ticker</th>
+									<th>Network</th>
+									<th>Balance</th>
 								</tr>
-							{/each}
-						</table>
-					</div>
-					{console.log($walletDetailsListStore?.list?.[$NewProfile.toAddress])}
+								{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0).sort((a, b) => b.Balance - a.Balance) as coin}
+									<tr>
+										<td class="">{coin.Coin.CoinCode}</td>
+										<td class="">{coin.Coin.Network}</td>
+										<td class="">{coin.Balance}</td>
+									</tr>
+								{/each}
+							</table>
+						</div>
+					{:else}
+						<span class="fs90 t-6 text-neutral mt-3">No coins found in this wallet</span>
+					{/if}
 				{:else}
 					<span>Failed to load wallet details</span>
 				{/if}

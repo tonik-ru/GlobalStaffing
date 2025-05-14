@@ -1441,6 +1441,16 @@ export class Payments extends PaymentsBase {
 	recipientDestinationFormClear = async () => {
 		await storeUpdate(NewProfile, new NewProfileMethod(), { replace: true });
 	};
+	recipientDestinationSafeCheck = async () => {
+		const $NewProfile = get(NewProfile);
+		if ($NewProfile._toAddressRegexMatch) {
+			const walletDetails = this.getWalletDetails({
+				address: $NewProfile.toAddress,
+				network: $NewProfile.preferredNetwork,
+				coinCode: $NewProfile.toCoinCode
+			});
+		}
+	};
 	recipientDestinationGenericInit = async (config: { state?: PaymentsState } = {}) => {
 		let { state = this.getState() } = config;
 		const _microUI = this.getUIMicroState();
@@ -1469,11 +1479,7 @@ export class Payments extends PaymentsBase {
 				state.ui.settings.paymentWizard.offerExistingProfile = profile;
 			} else {
 				if ($NewProfile._toAddressRegexMatch) {
-					const walletDetails = this.getWalletDetails({
-						address: $NewProfile.toAddress,
-						network: $NewProfile.preferredNetwork,
-						coinCode: $NewProfile.toCoinCode
-					});
+					this.recipientDestinationSafeCheck();
 					state.ui.settings.paymentWizard.offerExistingProfile = undefined;
 				}
 			}

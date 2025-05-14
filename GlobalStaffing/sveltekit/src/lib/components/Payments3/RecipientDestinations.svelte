@@ -54,7 +54,7 @@
 			{/if}
 
 			{#if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Wallet || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Withdraw}
-				<WalletConfig />
+				<WalletConfig mode="addressbook" />
 			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal}
 				<SpritzConfig />
 			{/if}
