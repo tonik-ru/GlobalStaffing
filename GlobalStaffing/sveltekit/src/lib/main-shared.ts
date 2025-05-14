@@ -26,7 +26,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 		// 	await userLogoff({ auto: false, refresh: true, force: true });
 		// 	return undefined;
 		// }
-		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 1 });
 		if (request.ok) {
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
@@ -152,6 +152,8 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 		if (settings?.isLoggedIn) {
 			isInit = true;
 		}
+	} else {
+		const session = await Promise.all([getSessionSettings()]);
 	}
 
 	return settings;
