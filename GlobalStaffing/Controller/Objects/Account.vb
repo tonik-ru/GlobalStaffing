@@ -419,6 +419,9 @@ Public Class Account
                     End If
 
                     Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
+                    If walletBalance Is Nothing Then
+                        Throw New Exception($"Error getting balance for {Me.address} [{coin.CoinCode}]")
+                    End If
                     C.balanceFiat = walletBalance.availableFiat
                     C.balanceCoin = Math.Round(CDec(walletBalance.availableCoin), coin.RoundingDigits)
 

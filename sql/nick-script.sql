@@ -14162,6 +14162,9 @@ ALTER proc [dbo].[spSaveAuditSQL]
 @placeTag nvarchar(max)=null,
 @dur int=null
 as
+	if LEN(@params) > 50000
+		select @params = left(@params,50000)
+		
 	insert into globalStaffingAudit.dbo.AuditSQL(sql, params, dt, placeTag, dur) select @sql, @params, getdate(), @placeTag, @dur;
 GO
 
@@ -16189,6 +16192,10 @@ with (Network nvarchar(20),
 	BlockDate datetime2,
 	UpdateAction tinyint) j
 
+declare @Network nvarchar(20)
+declare @chain int
+
+	select top 1 @Network = Network, @Chain = Chain from #JSON
 
 	DELETE bi
 	FROM  blockInfo bi WITH (NOLOCK) join #JSON b
@@ -16209,7 +16216,7 @@ with (Network nvarchar(20),
 SET NOCOUNT OFF
 
 	SELECT [network], [chain], [blockNum], [blockHash], [blockDate]
-	FROM blockInfo WITH (NOLOCK);
+	FROM blockInfo WITH (NOLOCK) where network=@Network and chain=@Chain;
 GO
 create or alter proc spSaveBlockInfo
 	@network nvarchar(20),
