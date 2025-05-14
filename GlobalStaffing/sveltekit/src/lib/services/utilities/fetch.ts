@@ -360,13 +360,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 
 		if (
-			!isProduction ||
-			(!actionName.toLowerCase().endsWith('sessionsettings') &&
-				!actionName.toLowerCase().endsWith('gettransactions') &&
-				!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
-				!actionName.toLowerCase().endsWith('refreshtoken') &&
-				!actionName.toLowerCase().endsWith('gettoken') &&
-				!location.pathname.toLowerCase().startsWith('/login'))
+			!actionName.toLowerCase().endsWith('sessionsettings') &&
+			!actionName.toLowerCase().endsWith('gettransactions') &&
+			!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
+			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('gettoken') &&
+			!location.pathname.toLowerCase().startsWith('/login')
 		) {
 			startSessionExpireCountdown();
 		}

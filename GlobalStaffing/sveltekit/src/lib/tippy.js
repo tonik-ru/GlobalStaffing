@@ -5,19 +5,20 @@ import 'tippy.js/dist/tippy.css';
 const referencesSet = new Set();
 const hidratePoppers = () => {
 	setTimeout(() => {
-	const references = Array.from(referencesSet);
-	references.forEach((reference) => {
-		const [referenceClass, popperID] = reference.split('!!!');
-		const referenceElement = document.querySelector(`.${referenceClass}`);
-		if (!referenceElement) {
-			const popper = document.querySelector(`#${popperID}`);
-			if (popper) {
-				popper.remove();
+		const references = Array.from(referencesSet);
+		references.forEach((reference) => {
+			const [referenceClass, popperID] = reference.split('!!!');
+			console.log(referenceClass, popperID);
+			const referenceElement = referenceClass ? document?.querySelector(`.${referenceClass}`) : null;
+			if (!referenceElement) {
+				const popper = document.querySelector(`#${popperID}`);
+				if (popper) {
+					popper.remove();
+				}
 			}
-		}
 		});
 	}, 50);
-}
+};
 
 delegate('body', {
 	target: '[data-tip]',
@@ -30,16 +31,16 @@ delegate('body', {
 	allowHTML: false,
 	appendTo: document.body,
 	onCreate(instance) {
-		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? "";
-		const popperID = instance?.popper?.id ?? "";
+		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
+		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
 			referencesSet.add(`${referenceClass}!!!${popperID}`);
 		}
 		hidratePoppers();
 	},
 	onAfterUpdate(instance) {
-		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? "";
-		const popperID = instance?.popper?.id ?? "";
+		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
+		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
 			referencesSet.add(`${referenceClass}!!!${popperID}`);
 		}
@@ -87,19 +88,22 @@ delegate('body', {
 	followCursor: 'horizontal',
 	plugins: [followCursor],
 	popperOptions: {
-		modifiers: [{
-			name: 'arrow',
-			options: {
-				element: '.tippy-arrow',
-				padding: 5
+		modifiers: [
+			{
+				name: 'arrow',
+				options: {
+					element: '.tippy-arrow',
+					padding: 5
+				}
+			},
+			{
+				name: 'computeStyles',
+				options: {
+					adaptive: false,
+					gpuAcceleration: false
+				}
 			}
-		}, {
-			name: 'computeStyles',
-			options: {
-				adaptive: false,
-				gpuAcceleration: false
-			}
-		}]
+		]
 	},
 	onCreate(instance) {
 		// instance.reference.addEventListener('mousemove', (e) => {
@@ -108,23 +112,23 @@ delegate('body', {
 		// 		const rect = instance.reference.getBoundingClientRect();
 		// 		const elementCenterX = rect.left + (rect.width / 2);
 		// 		const horizontalOffset = e.clientX - elementCenterX;
-				
+
 		// 		instance.setProps({
 		// 			offset: [horizontalOffset, 8],
 		// 		});
 		// 	}
 		// });
-		
-		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? "";
-		const popperID = instance?.popper?.id ?? "";
+
+		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
+		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
 			referencesSet.add(`${referenceClass}!!!${popperID}`);
 		}
 		hidratePoppers();
 	},
 	onAfterUpdate(instance) {
-		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? "";
-		const popperID = instance?.popper?.id ?? "";
+		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
+		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
 			referencesSet.add(`${referenceClass}!!!${popperID}`);
 		}
@@ -158,8 +162,8 @@ delegate('body', {
 	target: '[data-tip-interact]',
 	theme: 'dark',
 	interactive: true,
-	delay: [0, 300], // Optional: delay hiding to allow mouse movement
-	hideOnClick: false, // Optional: prevent 
+	delay: [0, 200], // Optional: delay hiding to allow mouse movement
+	hideOnClick: false, // Optional: prevent
 	content: (reference) => {
 		return reference.getAttribute('data-tip-interact') || '';
 	},

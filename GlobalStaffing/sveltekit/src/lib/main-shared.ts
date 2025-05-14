@@ -95,9 +95,9 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 };
 
 let refreshTmr: NodeJS.Timeout;
+let isInit = false;
 export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Session.getSessionSettingsPayload> }) => {
 	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings(config ? config.SSPayload : undefined);
-
 	let accountInformation = await updateAccountInformation();
 	while (accountInformation === undefined) {
 		await new Promise((resolve) => setTimeout(resolve, 100));
@@ -130,34 +130,54 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 		await _.LoadLanguage(true);
 	}
 
-	if (settings && settings.tokenDt && !settings.tokenDt.startsWith('000') && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
+	if (!isInit) {
+		if (
+			settings &&
+			settings.tokenDt &&
+			settings?.isLoggedIn &&
+			!settings.tokenDt.startsWith('000') &&
+			!location.pathname.toLowerCase().startsWith('/login') &&
+			!location.pathname.toLowerCase().startsWith('/register')
+		) {
+			startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
+		}
+		// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
+
+		startSessionUpdate(settings?.isLoggedIn ? true : false);
+		console.log('main-');
+		if (document.visibilityState && settings?.isLoggedIn) {
+			document.addEventListener('visibilitychange', handleVisibilityChange, false);
+		}
+
+		if (settings?.isLoggedIn) {
+			isInit = true;
+		}
 	}
-	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 
-	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-	const repeat = (ms: number, func: VoidFunction) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
+	return settings;
+};
 
-	const startSessionUpdate = () => {
-		repeat(30 * 1000, async () => {
-			autoLogoff = 'expired';
-			if (settings && !settings.isLoggedIn) {
-				clearInterval(refreshTmr);
-				return false;
-			}
-			const session = await Promise.all([getSessionSettings()]);
-			if (session === undefined) {
-				clearInterval(refreshTmr);
-			}
-		});
-	};
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const repeat = (ms: number, func: VoidFunction) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
+const startSessionUpdate = (isLoggedIn: boolean) => {
+	repeat(30 * 1000, async () => {
+		autoLogoff = 'expired';
+		if (!isLoggedIn) {
+			clearInterval(refreshTmr);
+			return false;
+		}
+		const session = await Promise.all([getSessionSettings()]);
+		if (session === undefined) {
+			clearInterval(refreshTmr);
+		}
+	});
+};
 
-	startSessionUpdate();
-
-	if (document.visibilityState) {
-		document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	}
-	async function handleVisibilityChange() {
+let hvcTmr: NodeJS.Timeout;
+async function handleVisibilityChange(e: Event) {
+	clearTimeout(hvcTmr);
+	hvcTmr = setTimeout(async () => {
+		console.log('handleVisibilityChange', e, document.visibilityState);
 		const _latestLoginStatus = get(latestLoginStatus);
 		allowSessionless();
 		if (_latestLoginStatus === 200) {
@@ -166,7 +186,7 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 				if (ss && ss?.isLoggedIn === false && !allowSessionless()) {
 					await userLogoff({ auto: 'expired', refresh: true, force: true });
 				}
-				startSessionUpdate();
+				startSessionUpdate(ss?.isLoggedIn ? true : false);
 				clearTimeout(tabTmr);
 			} else {
 				clearInterval(refreshTmr);
@@ -180,20 +200,18 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 			}
 			clearInterval(refreshTmr);
 		}
-	}
+	}, 1000);
+}
 
-	let tabTmr: NodeJS.Timeout;
-	const tabBlurStartTimerToLogoff = () => {
-		if (!isProduction) return;
-		tabTmr = setTimeout(
-			() => {
-				userLogoff({ auto: 'expired', refresh: true, force: true });
-			},
-			15 * 60 * 1000
-		);
-	};
-
-	return settings;
+let tabTmr: NodeJS.Timeout;
+const tabBlurStartTimerToLogoff = () => {
+	if (!isProduction) return;
+	tabTmr = setTimeout(
+		() => {
+			userLogoff({ auto: 'expired', refresh: true, force: true });
+		},
+		15 * 60 * 1000
+	);
 };
 
 export const allowSessionless = () => {

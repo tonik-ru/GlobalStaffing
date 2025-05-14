@@ -5,6 +5,7 @@
 	export let size: 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | number = 18;
 	export let iconSize: number = 10;
 	export let className: string = '';
+	export let tooltip: boolean = true;
 	let icon = 'clipboard';
 	let hcTmr: NodeJS.Timeout;
 	let hcTmr2: NodeJS.Timeout;
@@ -25,4 +26,4 @@
 	};
 </script>
 
-<Button id="bbClip" data-tip="Copy to clipboard" {size} {kind} className="bbClip p-1 {className}" onClick={handleClipboard} {icon} {iconSize} {...$$restProps} />
+<Button id="bbClip" data-tip={tooltip ? 'Copy to clipboard' : undefined} {size} {kind} className="bbClip p-1 {className}" onClick={handleClipboard} {icon} {iconSize} {...$$restProps} />

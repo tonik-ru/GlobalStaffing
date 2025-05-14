@@ -14,6 +14,7 @@
 	import { cancelTransaction } from '$lib/components/Transactions/services';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import LineLoader from '$lib/components/loaders/LineLoader.svelte';
+	import Text from '$components/elements/Text.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -348,9 +349,11 @@
 								<td class="wb-all">
 									{#if $TransactionDetailsInterface.transaction?.txID}
 										{#if !$TransactionDetailsInterface.transaction?.txBlockchainURL}
-											<a href={$TransactionDetailsInterface.transaction?.txBlockchainURL} target="_blank">{$TransactionDetailsInterface.transaction?.txID}</a>
+											<a href={$TransactionDetailsInterface.transaction?.txBlockchainURL} target="_blank">
+												<Text truncate cutAt={30} clipboard={false} text={$TransactionDetailsInterface.transaction?.txID} />
+											</a>
 										{:else}
-											{$TransactionDetailsInterface.transaction?.txID}
+											<Text truncate cutAt={30} clipboard text={$TransactionDetailsInterface.transaction?.txID} />
 										{/if}
 									{:else}
 										N/A
