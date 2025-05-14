@@ -47,20 +47,7 @@
 </script>
 
 <div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r {className}">
-	{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
-		<span
-			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
-			on:click={() => transactionDetailsInit(Number(approval.transactionID))}
-			on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
-			role="button"
-			tabindex="0"
-		>
-			{#if approval.action === eApprovalType.Recovery}
-				<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
-			{/if}
-			{approval.detail}
-		</span>
-	{:else if approval.action === eApprovalType.Wallet}
+	{#if approval.action === eApprovalType.Wallet}
 		<span
 			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
 			on:click={() => pendingApprovalDetails(approval)}
@@ -97,6 +84,20 @@
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column jc-c minW0">
 			<div class="d-flex minW0 flex-column jc-c {size === 'lg' ? '' : ''}">
+				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
+					<span
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						on:click={() => transactionDetailsInit(Number(approval.transactionID))}
+						on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
+						role="button"
+						tabindex="0"
+					>
+						{#if approval.action === eApprovalType.Recovery}
+							<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
+						{/if}
+						{approval.detail}
+					</span>
+				{/if}
 				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>
 				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">
 					{#if approval.triggerBy}

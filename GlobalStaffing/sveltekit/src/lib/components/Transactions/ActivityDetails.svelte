@@ -348,7 +348,7 @@
 								<td class="text-muted">Txid</td>
 								<td class="wb-all">
 									{#if $TransactionDetailsInterface.transaction?.txID}
-										{#if !$TransactionDetailsInterface.transaction?.txBlockchainURL}
+										{#if $TransactionDetailsInterface.transaction?.txBlockchainURL}
 											<a href={$TransactionDetailsInterface.transaction?.txBlockchainURL} target="_blank">
 												<Text truncate cutAt={30} clipboard={false} text={$TransactionDetailsInterface.transaction?.txID} />
 											</a>

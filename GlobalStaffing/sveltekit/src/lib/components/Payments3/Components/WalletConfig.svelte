@@ -58,7 +58,6 @@
 		clearTimeout(hwaTMR);
 		hwaTMR = setTimeout(async () => {
 			handleWalletAddressInputLoading = true;
-			debugger;
 			if ($PaymentsStore.ui.settings.paymentWizard.ignoreRecipient && lastPassedValue !== $NewProfile.toAddress && $NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
 				await PaymentsService.recipientDestinationGenericInit();
 				lastPassedValue = structuredClone($NewProfile.toAddress);
@@ -71,6 +70,13 @@
 			handleWalletAddressInputLoading = false;
 		}, 300);
 	};
+
+	const handleWalletAddressInputSafeCheckFast = async () => {
+		if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
+			PaymentsService.recipientDestinationSafeCheck();
+		}
+	};
+
 	const handleWalletNameInput = () => {
 		if ($PaymentsStore.ui.settings.paymentWizard.ignoreRecipient) {
 			PaymentsService.payInit();
@@ -166,6 +172,7 @@
 				bind:value={$NewProfile.toAddress}
 				bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
 				on:enterKey={handleWalletAddressInput}
+				onInput={handleWalletAddressInputSafeCheckFast}
 				onBlur={handleWalletAddressInput}
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
@@ -318,12 +325,16 @@
 
 					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 						<table class="w100 confirmTable fs90">
-							{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.knownAccountName}
-								<tr>
-									<td class="text-neutral">Associated Account Name</td>
-									<td class="t-6">{$walletDetailsListStore.list[$NewProfile.toAddress].knownAccountName}</td>
-								</tr>
-							{/if}
+							<tr>
+								<td class="text-neutral">Associated Account</td>
+								<td class="t-6">
+									{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.knownAccountName}
+										{$walletDetailsListStore.list[$NewProfile.toAddress].knownAccountName}
+									{:else}
+										N/A
+									{/if}
+								</td>
+							</tr>
 							<tr>
 								<td class="text-neutral">First Transaction Date</td>
 								<td class="t-6"
@@ -349,7 +360,7 @@
 							</tr>
 
 							<tr>
-								<td class="text-neutral">Explorer Link</td>
+								<td class="text-neutral">Blockchain</td>
 								<td class="t-6">
 									<a href={$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.explorerURL} target="_blank">Explorer Link</a>
 								</td>
@@ -358,19 +369,19 @@
 					</div>
 
 					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0)?.length}
-						<span class="fs90 t-6 text-neutral mt-3">List of detected coins</span>
+						<span class="fs90 t-6 text-neutral mt-3">Balances</span>
 
 						<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 							<table class="w100 confirmTable fs90 tlf">
 								<tr>
-									<th>Ticker</th>
-									<th>Network</th>
+									<th class="w30">Coin</th>
+									<!-- <th>Network</th> -->
 									<th>Balance</th>
 								</tr>
 								{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0).sort((a, b) => b.Balance - a.Balance) as coin}
 									<tr>
 										<td class="">{coin.Coin.CoinCode}</td>
-										<td class="">{coin.Coin.Network}</td>
+										<!-- <td class="">{coin.Coin.Network}</td> -->
 										<td class="">{coin.Balance}</td>
 									</tr>
 								{/each}
