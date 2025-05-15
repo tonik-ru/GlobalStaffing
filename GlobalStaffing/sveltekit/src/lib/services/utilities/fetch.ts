@@ -66,6 +66,7 @@ function handleURL(actionName = '') {
 }
 
 export const getToken = async () => {
+	console.log('getToken');
 	await loader(true);
 	const coreFetch = new Fetch();
 	let sid = '';
@@ -313,32 +314,26 @@ export const refreshToken = async () => {
 	}
 };
 
-// let expireTmr: NodeJS.Timeout;
-// let promiseExpireTmr: NodeJS.Timeout;
-// export const startSessionExpireCountdown = () => {
-// 	clearTimeout(expireTmr);
-// 	clearTimeout(promiseExpireTmr);
-// 	console.log('reset session expire countdown');
-// 	expireTmr = setTimeout(
-// 		() => {
-// 			userLogoff({ auto: true });
-// 		},
-// 		60 * 1000 * 19
-// 	);
-// 	//19 minutes // 1140000
-
-// 	promiseExpireTmr = setTimeout(
-// 		() => {
-// 			promptUserOfInactivity(true);
-// 		},
-// 		60 * 1000 * 15
-// 	);
-// };
-
-let lastActivityTimestamp = Date.now();
+let expireTmr: NodeJS.Timeout;
+let promiseExpireTmr: NodeJS.Timeout;
 export const startSessionExpireCountdown = () => {
+	clearTimeout(expireTmr);
+	clearTimeout(promiseExpireTmr);
 	console.log('reset session expire countdown');
-	lastActivityTimestamp = Date.now();
+	expireTmr = setTimeout(
+		() => {
+			userLogoff({ auto: true });
+		},
+		60 * 1000 * 19
+	);
+	//19 minutes // 1140000
+
+	promiseExpireTmr = setTimeout(
+		() => {
+			promptUserOfInactivity(true);
+		},
+		60 * 1000 * 15 //60 * 1000 * 15
+	);
 };
 
 let fetchCount = 0;
@@ -374,45 +369,18 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		_fetchPendingEndpoints.push(actionName);
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
-
-		// if (
-		// 	!actionName.toLowerCase().endsWith('sessionsettings') &&
-		// 	!actionName.toLowerCase().endsWith('gettransactions') &&
-		// 	!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
-		// 	!actionName.toLowerCase().endsWith('refreshtoken') &&
-		// 	!actionName.toLowerCase().endsWith('getsettingsdata') &&
-		// 	!actionName.toLowerCase().endsWith('gettoken') &&
-		// 	!location.pathname.toLowerCase().startsWith('/login')
-		// ) {
-		// 	console.log(actionName, actionName.toLowerCase());
-		// 	startSessionExpireCountdown();
-		// }
-		console.log('actionName', actionName);
-		const isSpecialEndpoint =
-			actionName.toLowerCase().endsWith('sessionsettings') ||
-			actionName.toLowerCase().endsWith('gettransactions') ||
-			actionName.toLowerCase().endsWith('gettransactionapprovals') ||
-			actionName.toLowerCase().endsWith('refreshtoken') ||
-			actionName.toLowerCase().endsWith('getsettingsdata') ||
-			actionName.toLowerCase().endsWith('gettoken') ||
-			location.pathname.toLowerCase().startsWith('/login');
-
-		if (!isSpecialEndpoint) {
+		console.log(actionName, actionName.toLowerCase());
+		if (
+			!actionName.toLowerCase().endsWith('sessionsettings') &&
+			!actionName.toLowerCase().endsWith('gettransactions') &&
+			!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
+			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('getsettingsdata') &&
+			!actionName.toLowerCase().endsWith('gettoken') &&
+			!location.pathname.toLowerCase().startsWith('/login')
+		) {
+			console.log(actionName, actionName.toLowerCase());
 			startSessionExpireCountdown();
-		}
-
-		// Check session expiration on each fetch
-		const now = Date.now();
-		const timeSinceLastActivity = now - lastActivityTimestamp;
-
-		if (timeSinceLastActivity >= 60 * 1000 * 19) {
-			// 19 minutes
-			userLogoff({ auto: true });
-			console.log('User logged off due to inactivity');
-		} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
-			// 15 minutes
-			promptUserOfInactivity(true);
-			console.log('User prompted for inactivity');
 		}
 
 		const hideAnyLoader =
