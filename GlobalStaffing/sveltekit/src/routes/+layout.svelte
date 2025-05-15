@@ -8,6 +8,7 @@
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
+	import { userInactivePromptStore } from '$lib/services/utilities/fetch';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
 	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
@@ -42,6 +43,7 @@
 	import PendingApprovalDetails from '$lib/components/Approvals/OtherApprovalDetails.svelte';
 	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
+	import UserInactivePrompt from '$lib/components/UserInactivePrompt.svelte';
 
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
@@ -242,6 +244,10 @@
 
 	{#if $AccountsInterface.objects.details}
 		<AccountDetails bind:open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={() => DashboardAccountsService.detailsClose()} />
+	{/if}
+
+	{#if $userInactivePromptStore}
+		<UserInactivePrompt bind:open={$userInactivePromptStore} />
 	{/if}
 {:else}
 	<LoginLoader />

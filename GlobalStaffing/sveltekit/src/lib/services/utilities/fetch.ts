@@ -314,8 +314,11 @@ export const refreshToken = async () => {
 };
 
 let expireTmr: NodeJS.Timeout;
+let promiseExpireTmr: NodeJS.Timeout;
 export const startSessionExpireCountdown = () => {
 	clearTimeout(expireTmr);
+	clearTimeout(promiseExpireTmr);
+	console.log('reset session expire countdown');
 	expireTmr = setTimeout(
 		() => {
 			userLogoff({ auto: true });
@@ -323,6 +326,13 @@ export const startSessionExpireCountdown = () => {
 		60 * 1000 * 19
 	);
 	//19 minutes // 1140000
+
+	promiseExpireTmr = setTimeout(
+		() => {
+			promptUserOfInactivity(true);
+		},
+		2 * 1000 //60 * 1000 * 15
+	);
 };
 
 let fetchCount = 0;
@@ -364,9 +374,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			!actionName.toLowerCase().endsWith('gettransactions') &&
 			!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
 			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('getsettingsdata') &&
 			!actionName.toLowerCase().endsWith('gettoken') &&
 			!location.pathname.toLowerCase().startsWith('/login')
 		) {
+			console.log(actionName, actionName.toLowerCase());
 			startSessionExpireCountdown();
 		}
 
@@ -375,6 +387,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			actionName.toLowerCase().endsWith('gettransactions') ||
 			actionName.toLowerCase().endsWith('gettransactionapprovals') ||
 			actionName.toLowerCase().endsWith('refreshtoken') ||
+			actionName.toLowerCase().endsWith('getsettingsdata') ||
 			actionName.toLowerCase().endsWith('gettoken')
 				? true
 				: false;
@@ -806,6 +819,11 @@ export class APIError extends Error {
 		this.name = 'APIError';
 	}
 }
+
+const promptUserOfInactivity = (show: boolean) => {
+	userInactivePromptStore.set(show);
+};
+export const userInactivePromptStore = writable(false);
 
 /*
 Public Enum eStatus

@@ -10,6 +10,7 @@
 	export let devideFactor = 1;
 	export let className = '';
 	export let componentClass = '';
+	export let timerClass = '';
 	export let circle = true;
 	export let tiny = false;
 	export let restartOnReachEnd = false;
@@ -132,7 +133,8 @@
 			width={circle ? (tiny ? 1 : 250) : 300}
 			height={circle ? (tiny ? 1 : 250) : 80}
 			class={componentClass}
-			{...$$restProps}>
+			{...$$restProps}
+		>
 			<title>Remaining: {count}</title>
 			{#if circle}
 				<g fill="none" stroke="currentColor" stroke-width={tiny ? 1.2 : 2}>
@@ -143,7 +145,8 @@
 						d={tiny ? 'M 0 -3 a 3 3 0 0 0 0 6 3 3 0 0 0 0 -6' : 'M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92'}
 						pathLength="1"
 						stroke-dasharray="1"
-						stroke-dashoffset={$offset} />
+						stroke-dashoffset={$offset}
+					/>
 				</g>
 				{#if !tiny}
 					<g fill="hsl(208, 100%, 50%)" stroke="none">
@@ -171,7 +174,7 @@
 	{/if}
 
 	{#if !circle}
-		<div class="countDownTimer d-flex gap-0 ai-e h4">
+		<div class="countDownTimer d-flex gap-0 ai-e h4 {timerClass}">
 			{#if count > 0}
 				{#each Object.entries({ h, m, s }) as [key, value], i}
 					{#if countdown > 60 ** (2 - i)}

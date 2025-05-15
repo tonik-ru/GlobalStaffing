@@ -515,7 +515,7 @@
 	}
 
 	if (message) {
-		closeButtonText = 'Close';
+		closeButtonText = $$props.closeButtonText || 'Close';
 		if (actionText == 'Save') {
 			actionText = 'Close';
 		}

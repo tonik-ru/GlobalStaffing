@@ -8,7 +8,6 @@ const hidratePoppers = () => {
 		const references = Array.from(referencesSet);
 		references.forEach((reference) => {
 			const [referenceClass, popperID] = reference.split('!!!');
-			console.log(referenceClass, popperID);
 			const referenceElement = referenceClass ? document?.querySelector(`.${referenceClass}`) : null;
 			if (!referenceElement) {
 				const popper = document.querySelector(`#${popperID}`);

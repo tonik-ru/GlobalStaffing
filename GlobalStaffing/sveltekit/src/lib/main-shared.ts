@@ -130,21 +130,22 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 		await _.LoadLanguage(true);
 	}
 
-	if (!isInit) {
-		if (
-			settings &&
-			settings.tokenDt &&
-			settings?.isLoggedIn &&
-			!settings.tokenDt.startsWith('000') &&
-			!location.pathname.toLowerCase().startsWith('/login') &&
-			!location.pathname.toLowerCase().startsWith('/register')
-		) {
-			startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
-		}
-		// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
+	if (
+		settings &&
+		settings.tokenDt &&
+		settings?.isLoggedIn &&
+		!settings.tokenDt.startsWith('000') &&
+		!location.pathname.toLowerCase().startsWith('/login') &&
+		!location.pathname.toLowerCase().startsWith('/register')
+	) {
+		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
+	}
+	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 
-		startSessionUpdate(settings?.isLoggedIn ? true : false);
-		console.log('main-');
+	startSessionUpdate(settings?.isLoggedIn ? true : false);
+	console.log('main-');
+
+	if (!isInit) {
 		if (document.visibilityState && settings?.isLoggedIn) {
 			document.addEventListener('visibilitychange', handleVisibilityChange, false);
 		}
