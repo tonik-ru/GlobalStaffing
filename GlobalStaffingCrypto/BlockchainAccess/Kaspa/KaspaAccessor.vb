@@ -379,30 +379,36 @@ Namespace BlockchainAccess.Kaspa
             Dim ret = New List(Of TransferEvent)
             Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlocksAsync(startBlock, False), 3).ConfigureAwait(False)
             If Not blkList.Any Then Return ret
+            Dim txIds As New HashSet(Of String)
+            Dim Blocks As New List(Of BlockModel)
             For Each Hash In blkList.Select(Function(x) x.VerboseData.Hash)
                 Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash, False), 3)
+                Blocks.Add(B)
                 'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
-                    Dim ids = B.VerboseData.TransactionIds.ToList
-                    Dim txList As New List(Of TxModel)
-                    While ids.Any
-                        Dim idsToRemove = ids.Take(40).ToList()
-                        txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
+                    txIds.UnionWith(B.VerboseData.TransactionIds)
+                End If
+            Next
+            Dim txList As New List(Of TxModel)
+            While txIds.Any
+                Dim idsToRemove = txIds.Take(40).ToList()
+                txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
                                                                    Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
                                                                    New TxSearch() With {.TransactionIds = idsToRemove}), 3).ConfigureAwait(False))
-                        idsToRemove.ForEach(Sub(x) ids.Remove(x))
-                    End While
-                    For Each T In txList
-                        Try
-                            If T.Is_accepted = False Then Continue For
-                            Dim from = New List(Of String)
-                            If T.Inputs IsNot Nothing Then
-                                from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
-                            End If
-                            Dim fromAddress = String.Join(",", from)
-                            If T.Outputs?.Any Then
-                                ret.AddRange(T.Outputs.Where(Function(x) x.Script_public_key_address Is Nothing OrElse Not from.Contains(x.Script_public_key_address.ToLower)).
+                idsToRemove.ForEach(Sub(x) txIds.Remove(x))
+            End While
+            For Each T In txList
+                Try
+                    If T.Is_accepted = False Then Continue For
+                    Dim from = New List(Of String)
+                    If T.Inputs IsNot Nothing Then
+                        from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                    End If
+                    Dim fromAddress = String.Join(",", from)
+                    If T.Outputs?.Any Then
+                        ret.AddRange(T.Outputs.Where(Function(x) x.Script_public_key_address Is Nothing OrElse Not from.Contains(x.Script_public_key_address.ToLower)).
                                              Select(Function(x)
+                                                        Dim B = Blocks.FirstOrDefault(Function(y) T.Block_hash.Contains(y.VerboseData.Hash))
                                                         Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
                                                             .Amount = CDec(x.Amount),
                                                             .BlockDate = New DateTime(#1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)).Ticks, DateTimeKind.Utc).ToLocalTime,
@@ -413,13 +419,12 @@ Namespace BlockchainAccess.Kaspa
                                                             .LogIndex = x.Index
                                                         }
                                                     End Function))
-                            End If
-                        Catch ex As Exception
-                            Throw New KaspaException(Hash, T, ex)
-                        End Try
-                    Next
-                End If
+                    End If
+                Catch ex As Exception
+                    Throw New KaspaException(T.Block_hash.First, T, ex)
+                End Try
             Next
+
             Return ret
         End Function
 
@@ -533,10 +538,10 @@ Namespace BlockchainAccess.Kaspa
             If String.IsNullOrEmpty(blockHash) Then
                 Dim bc = Await _rc.GetBlocksAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
                 B = bc.FirstOrDefault()
-                If B Is Nothing Then
-                    Throw New ArgumentException($"The block {blockNum} is not found", "blockNum")
-                End If
-                B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
+                'If B Is Nothing Then
+                '    Throw New ArgumentException($"The block {blockNum} is not found", "blockNum")
+                'End If
+                'B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
             Else
                 B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(blockHash, False), 3).ConfigureAwait(False)
             End If
