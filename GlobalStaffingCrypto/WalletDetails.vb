@@ -62,7 +62,7 @@ Public Class WalletDetails
             outcomingTransactionCount += trsData.txsOutCount
             Dim lastTrxs = trsData.LastTransactions?.Select(Function(x) New TransactionInfo(x, coin.Decimals))
             If lastTrxs Is Nothing Then
-                If lstti Is Nothing Then
+                If lasttxDto Is Nothing Then
                     lastTrxs = New List(Of TransactionInfo)
                 Else
                     lastTrxs = {lstti}

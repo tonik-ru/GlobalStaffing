@@ -514,7 +514,7 @@ Namespace BlockchainAccess.Kaspa
                     New WalletCoinDetails() With {
                         .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
-                        .LastTransactions = lastTis.Take(10)
+                        .LastTransactions = lastTis.Take(10).ToList()
                     }
                 }.ToList(),
                 GetExplorerUrl(walletAddress)

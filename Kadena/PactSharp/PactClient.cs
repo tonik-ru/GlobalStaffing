@@ -187,7 +187,7 @@ namespace PactSharp
                 var parsedResponse = JsonDocument.Parse(respString);
                 return parsedResponse.RootElement.GetProperty("requestKeys")[0].GetString();
             }
-            catch(JsonException)
+            catch (JsonException)
             {
                 throw new ApplicationException(respString);
             }
@@ -221,7 +221,7 @@ namespace PactSharp
                 parsedResponse.SourceCommand = command;
                 return parsedResponse;
             }
-            catch(ApplicationException ex)
+            catch (ApplicationException ex)
             {
                 throw;
             }
@@ -289,15 +289,20 @@ namespace PactSharp
                 {
                     var rawCommand = txRes.GetProperty("contents").GetString() ?? throw new Exception("Unexpected non-string in contents field");
                     var command = JsonSerializer.Deserialize<PactCommand>(rawCommand, PactJsonOptions);
-                    if (command != null && command.CommandEncoded != null && command.Hash != null) {
+                    if (command != null && command.CommandEncoded != null && command.Hash != null)
+                    {
                         command.SetCommand(command.CommandEncoded);
                         ret[key] = command;
-                    } else {
+                    }
+                    else
+                    {
                         throw new Exception("Could not deserialize inner PactCmd");
                     }
 
                     Debug.Assert(command?.Hash == key, "request key hash did not match expected value");
-                } else {
+                }
+                else
+                {
                     ret[key] = null;
                 }
             }
@@ -380,9 +385,12 @@ namespace PactSharp
             }
         }
 
-        public async Task<IEnumerable<EstatsChainwebTransaction>> GetWalletTransactionsAsync(string walletAddress, int limit = 100, int offset = 0)
+        public async Task<IEnumerable<EstatsChainwebTransaction>> GetWalletTransactionsAsync(string walletAddress, string chainId = null, int limit = 100, int offset = 0)
         {
-            var req = new HttpRequestMessage(HttpMethod.Get, $"{EstatsHost}/txs/account/{walletAddress}?limit={limit}&token=coin&offset={offset}");
+            var url = $"{EstatsHost}/txs/account/{walletAddress}?limit={limit}&token=coin&offset={offset}";
+            if (!string.IsNullOrWhiteSpace(chainId))
+                url += $"&chain={chainId}";
+            var req = new HttpRequestMessage(HttpMethod.Get, url);
             req.Headers.Remove("Accept");
             var resp = await _http.SendAsync(req);
             await EnsureSuccessStatusCode(resp);
@@ -486,12 +494,12 @@ namespace PactSharp
             string respString = null;
             try
             {
-                if(!resp.IsSuccessStatusCode)
+                if (!resp.IsSuccessStatusCode)
                     respString = await resp.Content.ReadAsStringAsync();
                 resp.EnsureSuccessStatusCode();
                 return;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 throw new ApplicationException(respString, ex);
             }

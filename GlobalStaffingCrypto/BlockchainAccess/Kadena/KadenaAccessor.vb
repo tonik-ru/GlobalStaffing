@@ -516,7 +516,7 @@ Namespace BlockchainAccess.Kadena
 
         Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
             Dim ac = ParseAddressChain(walletAddress)
-            Dim trxs = Await Executor.ExecuteWithRetryAsync(Function() _client.GetWalletTransactionsAsync(ac.Address), 3).ConfigureAwait(False)
+            Dim trxs = Await Executor.ExecuteWithRetryAsync(Function() _client.GetWalletTransactionsAsync(ac.Address, _chain), 3).ConfigureAwait(False)
             Dim coin = coins.First()
 
             If Not trxs?.Any() Then
