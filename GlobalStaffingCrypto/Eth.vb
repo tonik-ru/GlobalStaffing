@@ -595,26 +595,35 @@ Public Class EthBase
         Dim lastIn As TxDataDto = Nothing
         Dim lastOut As TxDataDto = Nothing
 
+        Dim lastTsx As New List(Of TxDataDto)
+
         For i As Integer = 0 To data.result.Count - 1
             Dim txData = data.result(i)
+            Dim curTx = TxResDtoToTxDataDto(txData)
             If IsIncome(address, txData.to) OrElse String.IsNullOrWhiteSpace(txData.to) Then ' first contract transaction has empty to address
                 trxCountIn += 1
                 If If(firstIn?.date, Date.MaxValue) > txData.timeStamp Then
-                    firstIn = TxResDtoToTxDataDto(txData)
+                    firstIn = curTx
                 End If
                 If If(lastIn?.date, Date.MinValue) < txData.timeStamp Then
-                    lastIn = TxResDtoToTxDataDto(txData)
+                    lastIn = curTx
                 End If
+                curTx.isIncoming = True
+                lastTsx.Add(curTx)
             Else
                 trxCountOut += 1
                 If If(firstOut?.date, Date.MaxValue) > txData.timeStamp Then
-                    firstOut = TxResDtoToTxDataDto(txData)
+                    firstOut = curTx
                 End If
                 If If(lastOut?.date, Date.MinValue) < txData.timeStamp Then
-                    lastOut = TxResDtoToTxDataDto(txData)
+                    lastOut = curTx
                 End If
+                curTx.isIncoming = False
+                lastTsx.Add(curTx)
             End If
         Next
+
+        lastTsx = lastTsx.OrderByDescending(Function(x) x.date).Take(10).ToList()
 
         Return New AddressInfoDto() With {
                 .balance = New Balance With {.balance = Await GetBalanceAsync(address, coin)},
@@ -624,7 +633,8 @@ Public Class EthBase
                 .lastTxOut = lastOut,
                 .transactionsCount = data.result.Count,
                 .txsInCount = trxCountIn,
-                .txsOutCount = trxCountOut
+                .txsOutCount = trxCountOut,
+                .LastTransactions = lastTsx
             }
     End Function
 

@@ -14,25 +14,26 @@ Public Class WalletDetails
     Public Property knownAccountName As String
 
     Sub New(errorMsg As String)
-        ErrorMessage = errorMsg
+        errorMessage = errorMsg
     End Sub
 
     Sub New(coins As IEnumerable(Of CryptoCoin), explorerUrl As String)
-        Me.Coins = coins?.Select(Function(x) New WalletCoinDetails() With {.Coin = x}).ToList()
-        Me.ExplorerURL = explorerUrl
-        IsSuccess = True
+        Me.coins = coins?.Select(Function(x) New WalletCoinDetails() With {.Coin = x}).ToList()
+        Me.explorerURL = explorerUrl
+        isSuccess = True
     End Sub
 
     Sub New(coins As List(Of WalletCoinDetails), explorerUrl As String)
-        Me.Coins = coins
-        Me.ExplorerURL = explorerUrl
-        IsSuccess = True
+        Me.coins = coins
+        Me.explorerURL = explorerUrl
+        isSuccess = True
     End Sub
 
     Sub New(addressInfosDto As IEnumerable(Of AddressInfoDto), publicExplorerUrs As String)
-        Coins = New List(Of WalletCoinDetails)
-        ExplorerURL = publicExplorerUrs
+        coins = New List(Of WalletCoinDetails)
+        explorerURL = publicExplorerUrs
         Dim firstDate = Date.MaxValue
+        Dim errMsg As String = Nothing
 
         For Each trsData In addressInfosDto
             Dim coin = trsData.coin
@@ -57,12 +58,22 @@ Public Class WalletDetails
                 lstti.Amount = lasttxDto.amount.ToDecimalWithPrecision(coin.Decimals)
             End If
 
-            IncomingTransactionCount += trsData.txsInCount
-            OutcomingTransactionCount += trsData.txsOutCount
-            coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance.ToDecimalWithPrecision(coin.Decimals), .Coin = coin, .LastTransactionInfo = lstti})
+            incomingTransactionCount += trsData.txsInCount
+            outcomingTransactionCount += trsData.txsOutCount
+            Dim lastTrxs = trsData.LastTransactions?.Select(Function(x) New TransactionInfo(x, coin.Decimals))
+            If lastTrxs Is Nothing Then
+                If lstti Is Nothing Then
+                    lastTrxs = New List(Of TransactionInfo)
+                Else
+                    lastTrxs = {lstti}
+                End If
+                errMsg &= $"{coin}: Unable to retrieve the last 10 transactions;"
+            End If
+            coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance.ToDecimalWithPrecision(coin.Decimals), .Coin = coin, .LastTransactions = lastTrxs.ToList()})
         Next
-        If firstDate < Date.MaxValue Then FirstTxDate = firstDate
-        IsSuccess = True
+        errorMessage = errMsg
+        If firstDate < Date.MaxValue Then firstTxDate = firstDate
+        isSuccess = True
     End Sub
 End Class
 
@@ -70,11 +81,20 @@ End Class
 Public Class WalletCoinDetails
     Property Coin As CryptoCoin
     Property Balance As Decimal
-    Property LastTransactionInfo As TransactionInfo
+    Property LastTransactions As List(Of TransactionInfo)
 End Class
 
 <Serializable>
 Public Class TransactionInfo
+    Sub New()
+    End Sub
+
+    Sub New(txDataDto As TxDataDto, decimals As Integer)
+        Me.Amount = txDataDto.amount.ToDecimalWithPrecision(decimals)
+        Me.IsIncoming = txDataDto.isIncoming
+        Me.Date = txDataDto.date
+    End Sub
+
     Property Amount As Decimal
     Property [Date] As Date
     Property IsIncoming As Boolean
@@ -91,6 +111,7 @@ Public Class AddressInfoDto
     Public Property txsInCount As Integer
     Public Property txsOutCount As Integer
     Public Property balance As Balance
+    Public Property LastTransactions As IEnumerable(Of TxDataDto)
 End Class
 
 Public Class TxDataDto
@@ -98,6 +119,7 @@ Public Class TxDataDto
     Public Property txid As String
     Public Property blockHeight As ULong
     Public Property amount As BigInteger
+    Public Property isIncoming As Boolean
 End Class
 
 Public Class Balance

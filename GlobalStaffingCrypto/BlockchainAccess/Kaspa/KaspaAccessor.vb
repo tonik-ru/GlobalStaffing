@@ -467,7 +467,7 @@ Namespace BlockchainAccess.Kaspa
             Dim acceptedTrxs As New Dictionary(Of String, TxModel)
             Dim firstTx As TxModel = Nothing
             Dim inCount = 0, outCount = 0, offset = 0, bucketSize = 50
-            Dim lastTi As TransactionInfo = Nothing
+            Dim lastTis As New List(Of TransactionInfo)
             While acceptedTrxs.Count < 100
                 Dim lastTxs = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetFullTransactionsForAddressAsync(walletAddress, bucketSize, offset, "", Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light), 3).ConfigureAwait(False)
                 For Each tx As TxModel In lastTxs
@@ -479,8 +479,9 @@ Namespace BlockchainAccess.Kaspa
                     Else
                         outCount += 1
                     End If
-                    If lastTi Is Nothing Then
-                        lastTi = ParseTxModelToTransactionInfo(isIncome, tx, walletAddress)
+                    Dim lastTi = ParseTxModelToTransactionInfo(isIncome, tx, walletAddress)
+                    If lastTi IsNot Nothing Then
+                        lastTis.Add(lastTi)
                     End If
                     firstTx = tx
                 Next
@@ -513,7 +514,7 @@ Namespace BlockchainAccess.Kaspa
                     New WalletCoinDetails() With {
                         .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
-                        .LastTransactionInfo = lastTi
+                        .LastTransactions = lastTis.Take(10)
                     }
                 }.ToList(),
                 GetExplorerUrl(walletAddress)

@@ -523,7 +523,6 @@ Namespace BlockchainAccess.Kadena
                 Return New WalletDetails({coin}, GetExplorerUrl(ac.Address))
             End If
 
-            Dim lastTx = trxs.First()
             Dim firstTxDate As Date = trxs.Last().blockTime
             Dim inCount = 0, outCount = 0
             For Each tx In trxs
@@ -534,18 +533,18 @@ Namespace BlockchainAccess.Kadena
                 End If
             Next
 
-            Dim lastTi As New TransactionInfo() With {
+            Dim lastTis = trxs.Take(10).Select(Function(lastTx) New TransactionInfo() With {
                     .Amount = Decimal.Parse(lastTx.amount, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
                     .[Date] = lastTx.blockTime.ToLocalTime,
                     .IsIncoming = String.Equals(lastTx.toAccount, ac.Address, StringComparison.OrdinalIgnoreCase)
-                }
+                })
 
             Return New WalletDetails(
                 {
                     New WalletCoinDetails() With {
                         .Balance = (Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)).ToDecimalWithPrecision(coin.Decimals),
                         .Coin = coin,
-                        .LastTransactionInfo = lastTi
+                        .LastTransactions = lastTis.ToList()
                     }
                 }.ToList(),
                 GetExplorerUrl(ac.Address)
