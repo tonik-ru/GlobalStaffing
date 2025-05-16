@@ -10,6 +10,7 @@ import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID, fetchPendingEndpoints } from './stores';
 import { gotoAdvanced } from './urls';
 import * as Sentry from '@sentry/svelte';
+import { accountInformation } from './stores';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -72,37 +73,42 @@ export const getToken = async () => {
 	}
 
 	console.log('getToken');
-	await loader(true);
-	const coreFetch = new Fetch();
-	let sid = '';
+	// Create and assign the promise
+	tokenPromise = (async () => {
+		try {
+			await loader(true);
+			const coreFetch = new Fetch();
+			let sid = '';
 
-	try {
-		const res = await coreFetch.GETTOKEN('getToken');
-		if (!res.ok) {
-			throw new Error('Failed to get token');
-		}
+			const res = await coreFetch.GETTOKEN('getToken');
+			if (!res.ok) {
+				throw new Error('Failed to get token');
+			}
 
-		if (!WINDOW) return '';
+			if (!WINDOW) return '';
 
-		const token = await res.text();
-		await loader(false);
-		sid = token;
-		storage.set('sid', sid);
-		storage.setCookie('sid', sid, 60 * 60 * 24);
-		storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-		WINDOW['sid'] = sid;
+			const token = await res.text();
+			await loader(false);
+			sid = token;
+			storage.set('sid', sid);
+			storage.setCookie('sid', sid, 60 * 60 * 24);
+			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+			WINDOW['sid'] = sid;
 
-		// Reset tokenPromise after 1 minute
-		setTimeout(() => {
+			// Reset tokenPromise after 1 minute
+			setTimeout(() => {
+				tokenPromise = null;
+			}, 60 * 1000);
+
+			return sid;
+		} catch (error) {
+			console.error('Error getting token:', error);
 			tokenPromise = null;
-		}, 60 * 1000);
+			throw error;
+		}
+	})();
 
-		return sid;
-	} catch (error) {
-		console.error('Error getting token:', error);
-		tokenPromise = null;
-		throw error;
-	}
+	return tokenPromise;
 };
 
 declare global {
@@ -366,6 +372,7 @@ export const startSessionExpireCountdown = () => {
 
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: Fetch.FetchOptions): Promise<any> => {
+	const _accountInformation = get(accountInformation);
 	let loaderRequested = false;
 	const controller = new AbortController(); // Create controller for this request
 
@@ -428,7 +435,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		const now = Date.now();
 		const timeSinceLastActivity = now - lastActivityTimestamp;
 
-		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
+		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register') && _accountInformation?.isLoggedIn) {
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
 				userLogoff({ auto: true });
