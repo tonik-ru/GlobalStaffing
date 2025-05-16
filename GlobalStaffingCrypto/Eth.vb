@@ -634,7 +634,8 @@ Public Class EthBase
                 .transactionsCount = data.result.Count,
                 .txsInCount = trxCountIn,
                 .txsOutCount = trxCountOut,
-                .LastTransactions = lastTsx
+                .LastTransactions = lastTsx,
+                .coin = coin
             }
     End Function
 

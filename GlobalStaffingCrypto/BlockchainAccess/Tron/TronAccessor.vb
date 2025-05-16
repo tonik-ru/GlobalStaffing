@@ -426,26 +426,36 @@ Namespace BlockchainAccess
                 Dim lastIn As TxDataDto = Nothing
                 Dim lastOut As TxDataDto = Nothing
 
+                Dim lastTsx As New List(Of TxDataDto)
+
                 For i As Integer = 0 To addrTrxs.Count - 1
                     Dim txData = addrTrxs(i)
+                    Dim curTx = TxResDtoToTxDataDto(txData)
                     If String.Equals(walletAddress, txData.ToAddress, StringComparison.OrdinalIgnoreCase) Then ' is income
                         trxCountIn += 1
                         If If(firstIn?.date, Date.MaxValue) > txData.Timestamp Then
-                            firstIn = TxResDtoToTxDataDto(txData)
+                            firstIn = curTx
                         End If
                         If If(lastIn?.date, Date.MinValue) < txData.Timestamp Then
-                            lastIn = TxResDtoToTxDataDto(txData)
+                            lastIn = curTx
                         End If
+                        curTx.isIncoming = True
+                        lastTsx.Add(curTx)
                     Else
                         trxCountOut += 1
                         If If(firstOut?.date, Date.MaxValue) > txData.Timestamp Then
-                            firstOut = TxResDtoToTxDataDto(txData)
+                            firstOut = curTx
                         End If
                         If If(lastOut?.date, Date.MinValue) < txData.Timestamp Then
-                            lastOut = TxResDtoToTxDataDto(txData)
+                            lastOut = curTx
                         End If
+                        curTx.isIncoming = False
+                        lastTsx.Add(curTx)
                     End If
                 Next
+
+                lastTsx = lastTsx.OrderByDescending(Function(x) x.date).Take(10).ToList()
+
                 trsDatas.Add(New AddressInfoDto() With {
                         .balance = New Balance With {.balance = Await GetBalanceAsync(walletAddress, coin).ConfigureAwait(False)},
                         .firstTxIn = firstIn,
@@ -455,7 +465,8 @@ Namespace BlockchainAccess
                         .transactionsCount = addrTrxs.Count,
                         .txsInCount = trxCountIn,
                         .txsOutCount = trxCountOut,
-                        .coin = coin
+                        .coin = coin,
+                        .LastTransactions = lastTsx
                     })
             Next
 
