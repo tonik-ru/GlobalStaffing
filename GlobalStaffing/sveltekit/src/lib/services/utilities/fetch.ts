@@ -427,7 +427,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// Check session expiration on each fetch
 		const now = Date.now();
 		const timeSinceLastActivity = now - lastActivityTimestamp;
-		// promptUserOfInactivity(true);
+
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes

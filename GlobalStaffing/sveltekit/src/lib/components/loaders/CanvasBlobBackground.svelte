@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import InView from '$components/elements/InView.svelte';
 
 	export let width: number | string = 100;
 	export let height: number | string = 100;
 	export let speed: number = 1;
 	export let className = '';
+	export let opacity: number = 1;
+	export let blur: number = 7;
 
 	let canvas: HTMLCanvasElement;
 	let ctx: CanvasRenderingContext2D;
@@ -136,7 +139,7 @@
 		if (!canvas || !containerDiv) return null;
 
 		// Update container style to match width and height props
-		containerStyle = `width: ${formatSize(width)}; height: ${formatSize(height)};`;
+		containerStyle = `width: ${formatSize(width)}; height: ${formatSize(height)}; opacity: ${opacity};`;
 
 		// For canvas, we need to get the actual pixel dimensions
 		const containerRect = containerDiv.getBoundingClientRect();
@@ -266,39 +269,15 @@
 		startAnimation();
 	}
 
-	function handleResize() {
-		clearTimeout(resizeTimeout);
-		resizeTimeout = setTimeout(() => {
-			if (!canvas || !ctx) return;
+	// function handleResize() {
+	// 	clearTimeout(resizeTimeout);
+	// 	resizeTimeout = setTimeout(() => {
+	// 		if (!canvas || !ctx) return;
 
-			const dimensions = updateCanvasSize();
-			if (!dimensions) return;
-
-			const canvasWidth = dimensions.width;
-			const canvasHeight = dimensions.height;
-
-			if (canvasWidth === 0 || canvasHeight === 0) {
-				return;
-			}
-
-			blobArray.forEach((blob) => {
-				blob.x = getRandomInt(0, canvasWidth);
-				blob.y = getRandomInt(0, canvasHeight);
-				blob.rotation = Math.PI * getRandomInt(0, 20) * 0.1;
-
-				if (blob.color === '#ffa0fd') {
-					blob.radiusX = getRandomInt(Math.max(10, canvasWidth / 7), Math.max(20, canvasWidth / 3));
-					blob.radiusY = getRandomInt(Math.max(10, canvasHeight / 7), Math.max(20, canvasHeight / 3));
-				} else if (blob.color === '#87d3ff') {
-					blob.radiusX = getRandomInt(Math.max(5, canvasWidth / 8), Math.max(15, canvasWidth / 4));
-					blob.radiusY = getRandomInt(Math.max(5, canvasHeight / 8), Math.max(15, canvasHeight / 4));
-				} else {
-					blob.radiusX = getRandomInt(Math.max(3, canvasWidth / 12), Math.max(10, canvasWidth / 8));
-					blob.radiusY = getRandomInt(Math.max(3, canvasHeight / 12), Math.max(10, canvasHeight / 8));
-				}
-			});
-		}, 10);
-	}
+	// 		// Only update the canvas size without recalculating blobs
+	// 		updateCanvasSize();
+	// 	}, 10);
+	// }
 
 	function backgroundMove(coordinates: { x: number; y: number }) {
 		if (!canvas) return;
@@ -329,7 +308,7 @@
 				initCanvas();
 			}
 
-			window.addEventListener('resize', handleResize);
+			// window.addEventListener('resize', handleResize);
 
 			// Check if device supports orientation events and is a touch device
 			if (window.DeviceOrientationEvent && 'ontouchstart' in window) {
@@ -344,10 +323,10 @@
 		if (animationId) {
 			window.cancelAnimationFrame(animationId);
 		}
-		if (resizeTimeout) {
-			clearTimeout(resizeTimeout);
-		}
-		window.removeEventListener('resize', handleResize);
+		// if (resizeTimeout) {
+		// 	clearTimeout(resizeTimeout);
+		// }
+		// window.removeEventListener('resize', handleResize);
 		window.removeEventListener('deviceorientation', handleDeviceOrientation);
 	});
 
@@ -358,10 +337,28 @@
 	$: if (mounted && canvas && ctx && speed !== currentSpeed) {
 		updateBlobSpeed(speed);
 	}
+
+	const handleInView = () => {
+		startAnimation();
+		updateBlobSpeed(speed);
+	};
+
+	const handleOutView = () => {
+		stopAnimation();
+	};
+
+	function stopAnimation() {
+		isAnimating = false;
+		if (animationId) {
+			window.cancelAnimationFrame(animationId);
+		}
+	}
 </script>
 
-<div id="backgroundContainer" bind:this={containerDiv} class={className} style={containerStyle} {...$$restProps}>
-	<canvas bind:this={canvas} id="background"></canvas>
+<div id="backgroundContainer" bind:this={containerDiv} class="{className} ni" style={containerStyle} {...$$restProps}>
+	<InView on:inView={handleInView} on:outView={handleOutView}>
+		<canvas bind:this={canvas} id="background" style="filter: blur(min({blur}vw, {blur}vh));"></canvas>
+	</InView>
 </div>
 
 <style>
@@ -374,7 +371,7 @@
 		position: absolute;
 		top: 50%;
 		left: 50%;
-		filter: blur(min(10vw, 10vh));
+		/* filter: blur(min(7vw, 7vh)); */
 		transform: scale(1.3) translate(-50%, -50%);
 		transform-origin: top left;
 		width: 100%;

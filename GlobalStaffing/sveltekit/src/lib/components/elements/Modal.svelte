@@ -836,6 +836,9 @@
 								{/if}
 							</div>
 						{/if}
+						{#if $$slots.background}
+							<slot name="background" />
+						{/if}
 					</div>
 				</div>
 			</div>
@@ -960,6 +963,13 @@
 	}
 	:global(.widget .OBFoot button:last-child) {
 		margin-bottom: 0;
+	}
+
+	:global(.OBox > div) {
+		z-index: 1;
+	}
+	:global(.OBox > div[slot='background']) {
+		z-index: 0;
 	}
 
 	/* full page modal version */
