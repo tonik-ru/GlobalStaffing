@@ -65,24 +65,44 @@ function handleURL(actionName = '') {
 	return actionName;
 }
 
+let tokenPromise: Promise<string> | null = null;
 export const getToken = async () => {
+	if (tokenPromise) {
+		return tokenPromise;
+	}
+
 	console.log('getToken');
 	await loader(true);
 	const coreFetch = new Fetch();
 	let sid = '';
-	const res = await coreFetch.GETTOKEN('getToken');
-	let token;
-	if (res.ok) {
-		if (!WINDOW) return;
-		token = await res.text();
+
+	try {
+		const res = await coreFetch.GETTOKEN('getToken');
+		if (!res.ok) {
+			throw new Error('Failed to get token');
+		}
+
+		if (!WINDOW) return '';
+
+		const token = await res.text();
 		await loader(false);
 		sid = token;
 		storage.set('sid', sid);
 		storage.setCookie('sid', sid, 60 * 60 * 24);
 		storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
 		WINDOW['sid'] = sid;
+
+		// Reset tokenPromise after 1 minute
+		setTimeout(() => {
+			tokenPromise = null;
+		}, 60 * 1000);
+
+		return sid;
+	} catch (error) {
+		console.error('Error getting token:', error);
+		tokenPromise = null;
+		throw error;
 	}
-	return sid;
 };
 
 declare global {
@@ -125,9 +145,9 @@ export class BaseFetch {
 	}
 
 	protected async handleSessionID() {
+		console.log('handleSessionID');
 		let sid;
 		let forceGetSid = false;
-		console.log('handleSessionID');
 		const sidDt = storage.get('sidDt');
 		const dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
 		const dateNow = new Date().getTime();
@@ -285,8 +305,8 @@ export class Fetch extends BaseFetch {
 }
 
 export const refreshToken = async () => {
-	console.log('refreshToken');
 	try {
+		console.log('refreshToken');
 		const url = handleURL('refreshToken');
 		let currentSid;
 		if (WINDOW && WINDOW['sid']) {
@@ -316,26 +336,32 @@ export const refreshToken = async () => {
 	}
 };
 
-let expireTmr: NodeJS.Timeout;
-let promiseExpireTmr: NodeJS.Timeout;
-export const startSessionExpireCountdown = () => {
-	clearTimeout(expireTmr);
-	clearTimeout(promiseExpireTmr);
-	console.log('reset session expire countdown');
-	expireTmr = setTimeout(
-		() => {
-			userLogoff({ auto: true });
-		},
-		60 * 1000 * 19
-	);
-	//19 minutes // 1140000
+// let expireTmr: NodeJS.Timeout;
+// let promiseExpireTmr: NodeJS.Timeout;
+// export const startSessionExpireCountdown = () => {
+// 	clearTimeout(expireTmr);
+// 	clearTimeout(promiseExpireTmr);
+// 	console.log('reset session expire countdown');
+// 	expireTmr = setTimeout(
+// 		() => {
+// 			userLogoff({ auto: true });
+// 		},
+// 		60 * 1000 * 19
+// 	);
+// 	//19 minutes // 1140000
 
-	promiseExpireTmr = setTimeout(
-		() => {
-			promptUserOfInactivity(true);
-		},
-		60 * 1000 * 15 //60 * 1000 * 15
-	);
+// 	promiseExpireTmr = setTimeout(
+// 		() => {
+// 			promptUserOfInactivity(true);
+// 		},
+// 		60 * 1000 * 15
+// 	);
+// };
+
+let lastActivityTimestamp = Date.now();
+export const startSessionExpireCountdown = () => {
+	console.log('reset session expire countdown');
+	lastActivityTimestamp = Date.now();
 };
 
 let fetchCount = 0;
@@ -371,18 +397,47 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		_fetchPendingEndpoints.push(actionName);
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
-		console.log(actionName, actionName.toLowerCase());
-		if (
-			!actionName.toLowerCase().endsWith('sessionsettings') &&
-			!actionName.toLowerCase().endsWith('gettransactions') &&
-			!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
-			!actionName.toLowerCase().endsWith('refreshtoken') &&
-			!actionName.toLowerCase().endsWith('getsettingsdata') &&
-			!actionName.toLowerCase().endsWith('gettoken') &&
-			!location.pathname.toLowerCase().startsWith('/login')
-		) {
-			console.log(actionName, actionName.toLowerCase());
+
+		// if (
+		// 	!actionName.toLowerCase().endsWith('sessionsettings') &&
+		// 	!actionName.toLowerCase().endsWith('gettransactions') &&
+		// 	!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
+		// 	!actionName.toLowerCase().endsWith('refreshtoken') &&
+		// 	!actionName.toLowerCase().endsWith('getsettingsdata') &&
+		// 	!actionName.toLowerCase().endsWith('gettoken') &&
+		// 	!location.pathname.toLowerCase().startsWith('/login')
+		// ) {
+		// 	console.log(actionName, actionName.toLowerCase());
+		// 	startSessionExpireCountdown();
+		// }
+		console.log('actionName', actionName);
+		const isSpecialEndpoint =
+			actionName.toLowerCase().endsWith('sessionsettings') ||
+			actionName.toLowerCase().endsWith('gettransactions') ||
+			actionName.toLowerCase().endsWith('gettransactionapprovals') ||
+			actionName.toLowerCase().endsWith('refreshtoken') ||
+			actionName.toLowerCase().endsWith('getsettingsdata') ||
+			actionName.toLowerCase().endsWith('gettoken') ||
+			location.pathname.toLowerCase().startsWith('/login');
+
+		if (!isSpecialEndpoint) {
 			startSessionExpireCountdown();
+		}
+
+		// Check session expiration on each fetch
+		const now = Date.now();
+		const timeSinceLastActivity = now - lastActivityTimestamp;
+		// promptUserOfInactivity(true);
+		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
+			if (timeSinceLastActivity >= 60 * 1000 * 19) {
+				// 19 minutes
+				userLogoff({ auto: true });
+				console.log('User logged off due to inactivity');
+			} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
+				// 15 minutes
+				promptUserOfInactivity(true);
+				console.log('User prompted for inactivity');
+			}
 		}
 
 		const hideAnyLoader =
@@ -515,7 +570,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						console.log('Fetch error', error);
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 							const rt = await refreshToken();
-
 							if (rt) {
 								storage.set('sid', rt);
 								storage.setCookie('sid', rt, 60 * 60 * 24);

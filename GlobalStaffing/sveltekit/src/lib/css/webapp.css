@@ -535,6 +535,20 @@ body .AlignCenter,
 	transform: translate(0, -50%);
 	-webkit-transform: translate(0, -50%);
 }
+
+.left-0 {
+	left: 0;
+}
+.right-0 {
+	right: 0;
+}
+.top-0 {
+	top: 0;
+}
+.bottom-0 {
+	bottom: 0;
+}
+
 .transform-x-50 {
 	transform: translate(50%);
 }

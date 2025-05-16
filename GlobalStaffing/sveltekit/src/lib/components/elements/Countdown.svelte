@@ -121,7 +121,17 @@
 
 	onDestroy(() => {
 		clearInterval(interval);
+		window.removeEventListener('blur', handleBlur);
 	});
+
+	//if window/tab blur and timer is out, the run done event
+	const handleBlur = () => {
+		console.log('blur', count);
+		if (count === 0) {
+			dispatch('done');
+		}
+	};
+	window.addEventListener('blur', handleBlur);
 </script>
 
 <main class="{className} {timeBasedClassExtract} {tiny ? 'tiny' : ''} {reverse ? 'reverse' : ''} {pulseClass} {circle ? 'circle' : ''}">
