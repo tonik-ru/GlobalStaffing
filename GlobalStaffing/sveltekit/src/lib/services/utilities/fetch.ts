@@ -127,6 +127,7 @@ export class BaseFetch {
 	protected async handleSessionID() {
 		let sid;
 		let forceGetSid = false;
+		console.log('handleSessionID');
 		const sidDt = storage.get('sidDt');
 		const dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
 		const dateNow = new Date().getTime();
@@ -284,6 +285,7 @@ export class Fetch extends BaseFetch {
 }
 
 export const refreshToken = async () => {
+	console.log('refreshToken');
 	try {
 		const url = handleURL('refreshToken');
 		let currentSid;
@@ -513,6 +515,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						console.log('Fetch error', error);
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 							const rt = await refreshToken();
+
 							if (rt) {
 								storage.set('sid', rt);
 								storage.setCookie('sid', rt, 60 * 60 * 24);
