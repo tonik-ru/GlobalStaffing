@@ -71,6 +71,7 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkJkc, Function() BlockchainAccessorFactory.GetJkcAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkPep, Function() BlockchainAccessorFactory.GetPepAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkArbitrum, Function() BlockchainAccessorFactory.GetArbAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkShiba, Function() BlockchainAccessorFactory.GetShicAccessor())
         RegisterKadenaAccessors()
 
         'wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()

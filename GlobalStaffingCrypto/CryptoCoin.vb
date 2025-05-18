@@ -24,6 +24,7 @@ Public Class CryptoCoin
     Public Const NetworkJkc As String = "JKC"
     Public Const NetworkPep As String = "PEP"
     Public Const NetworkArbitrum As String = "ARBEVM"
+    Public Const NetworkShiba As String = "SHIC"
 
     Private _CoinCode As String
     Public Property ContractAddress As String

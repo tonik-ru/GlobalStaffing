@@ -181,5 +181,19 @@ Namespace BlockchainAccess
         Public Shared Function GetEthAccessor() As EthAccessor
             Return New EthAccessor()
         End Function
+
+        Public Shared Function GetShicAccessor() As Shibacoin.ShibacoinAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("ShicUrl", "")
+            Dim rpcUrl = reader.GetValue("ShicRpcUrl", "http://66.216.18.211:19630/")
+            Dim rpcUsername = reader.GetValue("ShicRpcUsername", "bitcorenodetest")
+            Dim rpcPassword = reader.GetValue("ShicRpcPassword", "local321")
+            Dim insightUrl = reader.GetValue("InsightShicUrl", "http://66.216.18.211:3015/api/SHIC/mainnet/")
+            Dim defaultFeeRate = reader.GetValue("ShicSelectFeeRate", "fast")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Dim signerClient = ApiClientFactory.GetSignerApiClient()
+            Return New Shibacoin.ShibacoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate, signerClient)
+        End Function
     End Class
 End Namespace
