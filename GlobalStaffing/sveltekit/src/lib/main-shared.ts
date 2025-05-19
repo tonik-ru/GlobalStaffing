@@ -161,8 +161,9 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const repeat = (ms: number, func: VoidFunction) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
+const repeat = (ms: number, func: VoidFunction) => new Promise((r) => (clearInterval(refreshTmr), (refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 const startSessionUpdate = (isLoggedIn: boolean) => {
+	console.log('startSessionUpdate', isLoggedIn);
 	repeat(30 * 1000, async () => {
 		autoLogoff = 'expired';
 		if (!isLoggedIn) {

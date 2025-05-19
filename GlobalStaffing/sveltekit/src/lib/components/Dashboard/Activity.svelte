@@ -48,7 +48,7 @@
 
 		tempFindMiningWallet = $accounts.find((i: iAccountView3) => i.nftStore) || ({} as iAccountView3);
 
-		const t = await core.dashboardRecentTransactions();
+		const t = await core.dashboardRecentTransactions({ clearCache: false });
 
 		if (t) {
 			startTransactionsTimer(t.nextUpdate);
