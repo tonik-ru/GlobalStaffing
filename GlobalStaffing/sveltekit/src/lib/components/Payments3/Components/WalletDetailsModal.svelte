@@ -91,14 +91,16 @@
 								</tr>
 								{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins?.length}
 									{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins as coin}
-										{#each coin.LastTransactions as transaction}
-											<tr>
-												<td class="nowrap">{FormatString.Date(transaction.Date)}</td>
-												<td class=""><SvgIcon coinCode={coin.Coin.CoinCode} size={16} /></td>
-												<td class="fs95">{transaction.Amount}</td>
-												<td class="fs90">{transaction.IsIncoming ? 'Incoming' : 'Outgoing'}</td>
-											</tr>
-										{/each}
+										{#if coin.LastTransactions?.length}
+											{#each coin.LastTransactions as transaction}
+												<tr>
+													<td class="nowrap">{FormatString.Date(transaction.Date)}</td>
+													<td class=""><SvgIcon coinCode={coin.Coin.CoinCode} size={16} /></td>
+													<td class="fs95">{transaction.Amount}</td>
+													<td class="fs90">{transaction.IsIncoming ? 'Incoming' : 'Outgoing'}</td>
+												</tr>
+											{/each}
+										{/if}
 									{/each}
 								{/if}
 							</table>
