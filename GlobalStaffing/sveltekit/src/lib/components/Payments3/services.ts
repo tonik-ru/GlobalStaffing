@@ -1854,11 +1854,11 @@ type getWalletDetailsResultCoin = {
 		preserveWallet: string;
 		walletSupport: boolean;
 	};
-	LastTransactionInfo: {
+	LastTransactions: {
 		Amount: number;
 		Date: string;
 		IsIncoming: boolean;
-	};
+	}[];
 };
 type getWalletDetailsResult = {
 	coins: getWalletDetailsResultCoin[];

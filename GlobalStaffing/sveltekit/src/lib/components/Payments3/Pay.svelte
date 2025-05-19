@@ -6,7 +6,7 @@
 	import { getUserStorage, setUserStorage } from '$services/utilities/storage';
 
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { PaymentsStore, Payments, initWizardType, NewProfile } from './services';
+	import { PaymentsStore, Payments, initWizardType, NewProfile, walletDetailsListStore } from './services';
 
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Label from '$elements/Label.svelte';
@@ -16,8 +16,9 @@
 	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import WalletConfig from './Components/WalletConfig.svelte';
+	import WalletSafeCheck from './Components/WalletSafeCheck.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
-
+	import WalletDetailsModal from './Components/WalletDetailsModal.svelte';
 	const PaymentsService = new Payments();
 	let isMounted = false;
 
@@ -30,6 +31,40 @@
 	onMount(async () => {
 		isMounted = true;
 	});
+
+	let walletAddrPattern: any;
+	let handleWalletAddressInputLoading = false;
+	const getNetworksPattern = async (getNetworks = true) => {
+		walletAddrPattern = null;
+		if ($PaymentsStore.transaction._profile && $PaymentsStore.transaction._profile.toCoinCode && getNetworks) {
+			await PaymentsService.availableNetworks($PaymentsStore.transaction._profile.toCoinCode);
+		}
+		if ($PaymentsStore.uiData.availableNetworks?.length && $PaymentsStore.transaction._profile?.preferredNetwork) {
+			$PaymentsStore.uiData.availableNetworks.forEach((element: any) => {
+				if (element.network === $PaymentsStore.transaction._profile?.preferredNetwork) walletAddrPattern = element.regex;
+			});
+		}
+	};
+	const handleWalletAddressInputSafeCheckFast = async () => {
+		if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $PaymentsStore.transaction?._profile) {
+			$NewProfile.toCoinCode = $PaymentsStore.transaction._profile.toCoinCode;
+			$NewProfile.preferredNetwork = $PaymentsStore.transaction._profile.preferredNetwork;
+			PaymentsService.recipientDestinationSafeCheck();
+		}
+	};
+
+	let walletInputTimeout: NodeJS.Timeout | null = null;
+	const handleWalletInput = () => {
+		if (walletInputTimeout) {
+			clearTimeout(walletInputTimeout);
+		}
+		walletInputTimeout = setTimeout(() => {
+			if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
+				handleWalletAddressInputSafeCheckFast();
+				PaymentsService.payInit();
+			}
+		}, 100);
+	};
 </script>
 
 {#if isMounted}
@@ -216,7 +251,12 @@
 						itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
 						dropdownMinWidth={650}
 						bind:selectedValue={$PaymentsStore.transaction.toProfileID}
-						on:select={() => PaymentsService.payInit()}
+						on:select={async () => {
+							await PaymentsService.payInit();
+							if ($PaymentsStore.ui.settings.paymentWizard.dynamicAddress) {
+								await getNetworksPattern(true);
+							}
+						}}
 					>
 						<svelte:fragment slot="dropdownItem" let:item>
 							{#if item}
@@ -302,7 +342,20 @@
 			</div>
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
 				<div class="flex-1 w100 mt-3">
-					<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} onInput={() => PaymentsService.payInit()} />
+					<Label text="Wallet Address *" />
+					<div class="d-flex flex-row p-r">
+						<Input
+							pattern={walletAddrPattern}
+							bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
+							loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
+							required
+							bind:value={$NewProfile.toAddress}
+							onInput={handleWalletInput}
+						/>
+						{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
+							<WalletSafeCheck />
+						{/if}
+					</div>
 				</div>
 			{/if}
 		{:else}
@@ -311,6 +364,7 @@
 			</div>
 		{/if}
 	</div>
+	<WalletDetailsModal />
 {/if}
 
 <style>

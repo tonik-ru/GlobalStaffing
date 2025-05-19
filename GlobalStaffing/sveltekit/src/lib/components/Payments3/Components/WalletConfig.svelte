@@ -13,6 +13,7 @@
 	import Button from '$components/elements/Button.svelte';
 	import SideModal from '$components/elements/SideModal.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
+	import WalletSafeCheck from './WalletSafeCheck.svelte';
 
 	export let mode: 'addressbook' | 'quickpay' = 'addressbook';
 
@@ -168,7 +169,7 @@
 				pattern={walletAddrPattern}
 				required={!$NewProfile._dynamicWallet}
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit || !$NewProfile.toCoinCode || !$NewProfile.preferredNetwork}
 				bind:value={$NewProfile.toAddress}
 				bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
 				on:enterKey={handleWalletAddressInput}
@@ -177,37 +178,7 @@
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
 			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
-				<span
-					class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2 walletShield b-r"
-					data-tippy="See Wallet Address Details"
-					class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
-					style="position: absolute; right: 0; top: 0; bottom: 0;"
-					on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
-					on:keydown={(e) => {
-						if (e.key === 'Enter') {
-							walletDetailsListOpen($NewProfile.toAddress);
-						}
-					}}
-					role="button"
-					tabindex="0"
-				>
-					{#if $device.desktop}
-						<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs fs85 p-a p-1 lh-1" style="right:35px">
-							{#if $walletDetailsListStore?.shieldSafe}
-								Safe
-							{:else if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract}
-								Contract
-							{:else}
-								Unknown
-							{/if}
-						</div>
-					{/if}
-					<SvgIcon
-						icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
-						size={16}
-						className="{$walletDetailsListStore?.shieldSafe ? 'text-success' : 'text-warning'} me-1"
-					/>
-				</span>
+				<WalletSafeCheck />
 			{/if}
 		</div>
 
@@ -314,115 +285,9 @@
 	{/if}
 {/if}
 
-{#if $walletDetailsListStore?.open}
-	<SideModal bind:open={$walletDetailsListStore.open} title="Wallet Details" on:close={walletDetailsListClose} action={false}>
-		<div class="d-flex flex-column gap-2 jc-s ai-s">
-			<div class="d-flex flex-column gap-1 jc-s ai-s w100">
-				{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]}
-					<span class="fs110 t-6 mb-3">
-						<WalletAddress shortenMobile address={$NewProfile.toAddress} coinCode={$NewProfile.toCoinCode} network={$NewProfile.preferredNetwork} />
-					</span>
-
-					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-						<table class="w100 confirmTable fs90">
-							<tr>
-								<td class="text-neutral">Associated Account</td>
-								<td class="t-6">
-									{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.knownAccountName}
-										{$walletDetailsListStore.list[$NewProfile.toAddress].knownAccountName}
-									{:else}
-										N/A
-									{/if}
-								</td>
-							</tr>
-							<tr>
-								<td class="text-neutral">First Transaction Date</td>
-								<td class="t-6"
-									>{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.firstTxDate?.startsWith('000')
-										? 'N/A'
-										: FormatString.Date($walletDetailsListStore?.list?.[$NewProfile.toAddress]?.firstTxDate)}</td
-								>
-							</tr>
-							<tr>
-								<td class="text-neutral">Incoming Transactions</td>
-								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.incomingTransactionCount}</td>
-							</tr>
-							<tr>
-								<td class="text-neutral">Outgoing Transactions</td>
-								<td class="t-6">{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.outcomingTransactionCount}</td>
-							</tr>
-
-							<tr>
-								<td class="text-neutral">Is Contract</td>
-								<td class="t-6" class:text-danger={$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract}
-									>{$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract ? 'Yes' : 'No'}</td
-								>
-							</tr>
-
-							<tr>
-								<td class="text-neutral">Blockchain</td>
-								<td class="t-6">
-									<a href={$walletDetailsListStore?.list?.[$NewProfile.toAddress]?.explorerURL} target="_blank">Explorer Link</a>
-								</td>
-							</tr>
-						</table>
-					</div>
-
-					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0)?.length}
-						<span class="fs90 t-6 text-neutral mt-3">Balances</span>
-
-						<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-							<table class="w100 confirmTable fs90 tlf">
-								<tr>
-									<th class="w30">Coin</th>
-									<!-- <th>Network</th> -->
-									<th>Balance</th>
-								</tr>
-								{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0).sort((a, b) => b.Balance - a.Balance) as coin}
-									<tr>
-										<td class="">{coin.Coin.CoinCode}</td>
-										<!-- <td class="">{coin.Coin.Network}</td> -->
-										<td class="">{coin.Balance}</td>
-									</tr>
-								{/each}
-							</table>
-						</div>
-					{:else}
-						<span class="fs90 t-6 text-neutral mt-3">No coins found in this wallet</span>
-					{/if}
-				{:else}
-					<span>Failed to load wallet details</span>
-				{/if}
-			</div>
-		</div>
-	</SideModal>
-{/if}
-
 <style>
-	.confirmTable tr td,
-	.confirmTable tr th {
-		padding: 10px 10px;
-	}
-	.confirmTable tr:not(:last-child) td,
-	.confirmTable tr th {
-		border-bottom: 1px solid var(--border-color);
-	}
-	.confirmTable tr td:first-child {
-		max-width: 150px;
-		width: 150px;
-		font-weight: 500;
-		font-size: 0.7rem;
-	}
 	.uedesbg {
 		background: linear-gradient(173deg, var(--bg-primary) -150%, var(--bg-frame) 90%);
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
-	}
-
-	.walletShield {
-		cursor: pointer;
-		background: linear-gradient(-90deg, rgba(224, 185, 8, 0.178) 0%, rgba(255, 255, 255, 0) 100%) 100%;
-	}
-	.walletShield.walletShieldSafe {
-		background: linear-gradient(-90deg, rgba(11, 179, 5, 0.178) 0%, rgba(255, 255, 255, 0) 100%) 100%;
 	}
 </style>

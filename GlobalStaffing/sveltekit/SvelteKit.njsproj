@@ -1624,6 +1624,8 @@
     <Content Include="src\lib\components\Payments3\Components\SpritzConfig.svelte" />
     <Content Include="src\lib\components\Payments3\Components\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\Payments3\Components\WalletConfig.svelte" />
+    <Content Include="src\lib\components\Payments3\Components\WalletDetailsModal.svelte" />
+    <Content Include="src\lib\components\Payments3\Components\WalletSafeCheck.svelte" />
     <Content Include="src\lib\components\Payments3\Components\WireConfig.svelte" />
     <Content Include="src\lib\components\Payments3\Components\WithdrawConfig.svelte" />
     <Content Include="src\lib\components\Payments3\Estimates.svelte" />

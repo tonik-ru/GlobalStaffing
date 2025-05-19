@@ -122,6 +122,8 @@
 	});
 
 	afterNavigate(async ({ to, type }) => {
+		bodyTag.setAttribute('data-page', to?.url?.pathname ?? '');
+
 		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });
 		BODY?.scrollTo({ left: 0, top: 0 });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);

@@ -7,7 +7,7 @@
 	import MutliSelect from '$lib/components/elements/MultiSelect.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
-	
+
 	import { FormatString } from '$lib/services/utilities/format';
 	import { fly } from 'svelte/transition';
 
@@ -40,7 +40,7 @@
 	const recalc = () => {
 		filtersBtn = document.getElementById('filtersBtn');
 		let calculatedLeft = (filtersBtn?.offsetLeft ?? 0) - filtersWidth + (filtersBtn?.offsetWidth ?? 0);
-		
+
 		// Ensure the container doesn't go beyond the left edge
 		position.left = Math.max(0, calculatedLeft);
 		position.top = (filtersBtn?.offsetTop ?? 0) + (filtersBtn?.offsetHeight ?? 0);
@@ -121,6 +121,7 @@
 						elementClass="fs90"
 						size="sm"
 						items={[
+							{ text: 'Not Available', value: 0 },
 							{ text: 'Running', value: 1 },
 							{ text: 'Partially Running', value: 2 },
 							{ text: 'Running with Interruptions', value: 3 },

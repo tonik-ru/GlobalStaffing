@@ -275,6 +275,8 @@
 		z-index: 1;
 		position: fixed;
 		overflow: hidden !important;
+		user-select: none;
+		pointer-events: none;
 	}
 	:global(.altBg_w:before) {
 		content: '';
@@ -382,6 +384,8 @@
 	/* mobile only and tablet */
 	@media only screen and (max-width: 992px) {
 		.altBg_w {
+			user-select: none;
+			pointer-events: none;
 			z-index: -1 !important;
 		}
 		:global(.altBg_w:before) {

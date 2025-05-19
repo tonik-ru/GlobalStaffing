@@ -72,7 +72,7 @@ export const getToken = async () => {
 		return tokenPromise;
 	}
 
-	console.log('getToken');
+	// console.log('getToken');
 	// Create and assign the promise
 	tokenPromise = (async () => {
 		try {
@@ -151,7 +151,7 @@ export class BaseFetch {
 	}
 
 	protected async handleSessionID() {
-		console.log('handleSessionID');
+		// console.log('handleSessionID');
 		let sid;
 		let forceGetSid = false;
 		const sidDt = storage.get('sidDt');
@@ -312,7 +312,7 @@ export class Fetch extends BaseFetch {
 
 export const refreshToken = async () => {
 	try {
-		console.log('refreshToken');
+		// console.log('refreshToken');
 		const url = handleURL('refreshToken');
 		let currentSid;
 		if (WINDOW && WINDOW['sid']) {
@@ -366,7 +366,7 @@ export const refreshToken = async () => {
 
 let lastActivityTimestamp = Date.now();
 export const startSessionExpireCountdown = () => {
-	console.log('reset session expire countdown');
+	// console.log('reset session expire countdown');
 	lastActivityTimestamp = Date.now();
 };
 
@@ -417,7 +417,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// 	console.log(actionName, actionName.toLowerCase());
 		// 	startSessionExpireCountdown();
 		// }
-		console.log('actionName', actionName);
+		// console.log('actionName', actionName);
 		const isSpecialEndpoint =
 			actionName.toLowerCase().endsWith('sessionsettings') ||
 			actionName.toLowerCase().endsWith('gettransactions') ||
@@ -439,11 +439,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
 				userLogoff({ auto: true });
-				console.log('User logged off due to inactivity');
+				// console.log('User logged off due to inactivity');
 			} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
 				// 15 minutes
 				promptUserOfInactivity(true);
-				console.log('User prompted for inactivity');
+				// console.log('User prompted for inactivity');
 			}
 		}
 

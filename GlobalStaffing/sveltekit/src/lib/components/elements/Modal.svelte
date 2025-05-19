@@ -707,17 +707,17 @@
 										{/if}
 									</div>
 								{/if}
-								<div class="m_n_b_title t-6 fs110">
+								<div class="m_n_b_title t-6 fs110 w100 d-flex ai-c jc-c">
 									{#if mobileBarTitle}
-										<span class="lh-1 d-flex flex-column jc-c text-center d-flex flex-row gap-1">
+										<span class="lh-1 d-flex flex-column ai-c jc-c text-center d-flex flex-row gap-1 maxW70">
 											{#if !mobileNavBarTitleSwap}
 												{mobileBarTitle}
 												{#if mobileSubBarTitle}
-													<span class="fs75 text-muted lh-1 text-truncate">{mobileSubBarTitle}</span>
+													<span class="fs75 text-muted lh-1 truncate">{mobileSubBarTitle}</span>
 												{/if}
 											{:else if mobileSubBarTitle}
-												<span class="fs75 text-muted">{mobileBarTitle}</span>
-												<span class="fs90 text-truncate lh-1">
+												<span class="fs75 text-muted truncate">{mobileBarTitle}</span>
+												<span class="fs90 truncate lh-1">
 													{mobileSubBarTitle}
 												</span>
 											{/if}
@@ -1094,6 +1094,7 @@
 			height: calc(4rem + var(--sat));
 			min-height: calc(4rem + var(--sat));
 			max-height: calc(4rem + var(--sat));
+			z-index: 3;
 		}
 		.m_n_b_bb {
 			width: 4rem;

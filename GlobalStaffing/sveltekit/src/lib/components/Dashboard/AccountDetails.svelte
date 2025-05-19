@@ -174,26 +174,21 @@
 		contentClass="m0 shadow_n p-0 p-lg-3"
 		allowFootSlot={true}
 		{...$$restProps}
-		mobileBarTitle={account.nftStore ? account.displayName : undefined}
+		mobileBarTitle={account.nftStore ? account.displayName : account.displayName}
 		on:close={() => {
 			dispatch('close');
 			open = false;
 		}}
 	>
 		<div slot="subtitle">
-			{#if singleAssetWallet && !$device.desktop}
-				<div class="p-f bg-primary b-r btl0 bbl0 d-flex ai-c jc-c" style="left:-1px; top:23%; z-index:11; height:53px">
-					<Button icon="edit-full" kind="transparent" size="md" iconSize={20} className="bg-primary-text" onClick={() => accountEdit(account)} />
-				</div>
-			{/if}
-			<div class="p-r z2 bg-blur p-3 p-md-0">
+			<div class="p-r z2 p-3 p-md-0 {$device.desktop ? 'bg-blur' : ''}">
 				<div class="d-flex flex-column">
 					{#if $device.desktop || singleAssetWallet}
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
 							{#if singleAssetWallet && account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 								<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={$device.desktop ? 32 : 42} />
 							{/if}
-							<div class="d-flex flex-column align-items-center align-items-lg-start gap-2 gap-lg-0">
+							<div class="d-flex flex-column align-items-center align-items-lg-start gap-1 gap-lg-0">
 								{#if !account.nftStore || $device.desktop}
 									<h5 class="m0 p0 mfs110">{account.displayName}</h5>
 								{/if}
@@ -228,6 +223,12 @@
 									</span>
 								{/if}
 							</div>
+
+							{#if singleAssetWallet && !$device.desktop}
+								<div class="d-flex ai-c jc-c mt-2">
+									<Button kind="primary round" size="xs" text="Edit Wallet" className="" onClick={() => accountEdit(account)} />
+								</div>
+							{/if}
 						</div>
 					{/if}
 					{#if singleAssetWallet && account?.coins[0]}
@@ -375,6 +376,46 @@
 					{/if}
 				</div>
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0"></div>
+
+				{#if singleAssetWallet && !$device.desktop}
+					<!-- <div class="p-f bg-primary b-r btl0 bbl0 d-flex ai-c jc-c">
+						<Button icon="edit-full" kind="transparent" size="md" iconSize={20} className="bg-primary-text" onClick={() => accountEdit(account)} />
+					</div> -->
+
+					<div class="d-flex gap-2 ai-c jc-c w100">
+						{#if account.isTransferAllowed}
+							<Button
+								text="Transfer"
+								className="btn-w1"
+								size="lg"
+								style="min-width:120px"
+								kind="default"
+								icon="exchange"
+								onClick={async () => {
+									await coreAccounts.detailsClose();
+									$TransactionDetailsInterface.open = false;
+									await coreAccounts.transferFromAccount(account.id);
+								}}
+							/>
+						{/if}
+						{#if account.isTransferAllowed}
+							<Button
+								text="Pay"
+								style="min-width:120px"
+								size="lg"
+								className="btn-w1"
+								kind="default"
+								icon="bolt"
+								onClick={async () => {
+									await coreAccounts.detailsClose();
+									$TransactionDetailsInterface.open = false;
+									await coreAccounts.payFromAccount(account.id);
+								}}
+							/>
+						{/if}
+					</div>
+					<div class=" w100 pt-3 d-block"><hr /></div>
+				{/if}
 
 				{#if account.balanceLastError}
 					<div class="m_balanceError p-4 bt-1 bb-1">
@@ -640,7 +681,7 @@
 				{/if}
 			</div>
 			{#if !$device.desktop}
-				<div class="p-f mobileCoinBG" style="filter: blur(30px);-webkit-filter: blur(30px);">
+				<div class="p-f mobileCoinBG ni ns" style="filter: blur(30px);-webkit-filter: blur(30px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
 			{/if}
@@ -892,7 +933,7 @@
 			z-index: 1;
 			top: -40%;
 			right: -70px;
-			opacity: 0.4;
+			opacity: 0.25;
 		}
 		:global(.mobileCoinBG svg) {
 			height: 600px !important;

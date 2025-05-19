@@ -255,7 +255,8 @@ a,
 /* basic elements */
 a,
 span.link,
-span.bbLink {
+span.bbLink,
+td.bbLink {
 	text-decoration: none;
 	color: var(--link-color);
 	cursor: pointer;
@@ -1904,6 +1905,13 @@ h7,
 }
 .text-muted-dark {
 	color: var(--text-muted-dark);
+}
+
+.truncate {
+	white-space: nowrap !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+	display: block !important;
 }
 
 .form-label {
