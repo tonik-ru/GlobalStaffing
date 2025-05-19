@@ -60,7 +60,7 @@
 						</table>
 					</div>
 
-					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins.filter((coin) => coin.Balance > 0)?.length}
+					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins?.filter((coin) => coin.Balance > 0)?.length}
 						<span class="fs90 t-6 text-neutral mt-3">Balances</span>
 
 						<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
@@ -89,16 +89,18 @@
 									<th class="">Amount</th>
 									<th class="w20 mw25">Type</th>
 								</tr>
-								{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins as coin}
-									{#each coin.LastTransactions as transaction}
-										<tr>
-											<td class="nowrap">{FormatString.Date(transaction.Date)}</td>
-											<td class=""><SvgIcon coinCode={coin.Coin.CoinCode} size={16} /></td>
-											<td class="fs95">{transaction.Amount}</td>
-											<td class="fs90">{transaction.IsIncoming ? 'Incoming' : 'Outgoing'}</td>
-										</tr>
+								{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins?.length}
+									{#each $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins as coin}
+										{#each coin.LastTransactions as transaction}
+											<tr>
+												<td class="nowrap">{FormatString.Date(transaction.Date)}</td>
+												<td class=""><SvgIcon coinCode={coin.Coin.CoinCode} size={16} /></td>
+												<td class="fs95">{transaction.Amount}</td>
+												<td class="fs90">{transaction.IsIncoming ? 'Incoming' : 'Outgoing'}</td>
+											</tr>
+										{/each}
 									{/each}
-								{/each}
+								{/if}
 							</table>
 						</div>
 					{:else}
