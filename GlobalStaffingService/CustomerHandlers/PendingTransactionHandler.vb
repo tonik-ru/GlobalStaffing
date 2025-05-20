@@ -2395,7 +2395,7 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
-                Dim confNeeded = If(T.type = eTransactionType.Consolidation, 1, -1)
+                Dim confNeeded = If(T.type = eTransactionType.Consolidation OrElse TE.Coin.isDogeBlockchain, 1, -1)
                 transactionStatusResult = Await GetTransactionStatusAsync(T, TE.TxID, pk, TE.Coin, confNeeded, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 newConfirmStatus = transactionStatusResult.Status
                 If T.type = eTransactionType.VendorAutoPay AndAlso newConfirmStatus = eTransactionStatus.Cancelled Then

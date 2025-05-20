@@ -23,7 +23,7 @@ Public Class IncomingHandler
     Protected Shared Shadows Logger As New Logger With {.Prefix = "Incoming"}
     Friend Shared Blockchains As New List(Of BlockchainInfo)
     'Protected Blocks As List(Of BlockInfo)
-    Protected Blocks As Dictionary(Of String, Dictionary(Of ULong, BlockInfo))
+    Protected Shared Blocks As Dictionary(Of String, Dictionary(Of ULong, BlockInfo))
     Private blocksSync As New SemaphoreSlim(1, 1)
 
     Protected Shared AllAddresses As Dictionary(Of String, Integer)
@@ -595,29 +595,37 @@ Public Class IncomingHandler
     End Function
 
     Private Async Function SaveBlockInfo(blockchain As BlockchainInfo) As Task
-        Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}").Values.Where(Function(x) x.UpdateAction <> eBlockInfoUpdate.Ignore).ToList
+        Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}").Values _
+            .Where(Function(x) x.UpdateAction = eBlockInfoUpdate.Update) _
+            .Select(Function(v) New With {.n = v.BlockNum, .h = v.BlockHash, .d = v.BlockDate, .a = v.UpdateAction}) _
+            .ToList
         Await blocksSync.WaitAsync().ConfigureAwait(False)
         Dim dt As DataTable = Nothing
         Try
             Dim iFrom As Integer = 0, iTo As Integer = _Blocks.Count - 1
-            While iFrom <= iTo
-                Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
-                iFrom += data.Count
-                Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
-                dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
-                'Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
-                'cache.Insert("BlockInfo", newDT, New CreatePolicy(60), True, False)
-            End While
-        Finally
+            Dim rm As BigInteger = 0
             Try
+                rm = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}").Values _
+                .Where(Function(x) x.UpdateAction = eBlockInfoUpdate.Remove).Max(Function(x) x.BlockNum)
+            Catch
+            End Try
+
+            While iFrom <= iTo
+                    Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
+                    iFrom += data.Count
+                    Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
+                dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@network", blockchain.Network), New SqlParameter("@chain", blockchain.VariantID), New SqlParameter("@removeOlder", rm), New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
+            End While
+            Finally
+                Try
                 If dt IsNot Nothing Then
                     Dim bi = dt.Select().Select(Function(x)
                                                     Return New BlockInfo With {
                                                     .BlockDate = x("blockDate"),
                                                     .BlockHash = x("blockHash"),
                                                     .BlockNum = New BigInteger(Convert.ToUInt64(x("blockNum"))),
-                                                    .Chain = x("chain"),
-                                                    .Network = x("network")}
+                                                    .Chain = blockchain.VariantID,
+                                                    .Network = blockchain.Network}
                                                 End Function).ToList
                     Dim key = $"{blockchain.Network.ToLower()}_{blockchain.VariantID}"
                     Blocks(key) = bi.ToDictionary(Of ULong, BlockInfo)(Function(y) CULng(y.BlockNum), Function(z) z)
