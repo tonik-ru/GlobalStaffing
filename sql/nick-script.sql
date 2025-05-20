@@ -16175,6 +16175,9 @@ AS
 	select * from blockInfo
 GO
 create or ALTER proc [dbo].[spSaveBlockInfos]
+	@network as nvarchar(20),
+	@chain as int,
+	@removeOlder as bigint,
 	@json AS NVARCHAR(MAX)
 as
 
@@ -16182,40 +16185,40 @@ SET NOCOUNT ON
 
 DROP TABLE IF EXISTS #JSON
 
-select network, chain, blockNum, blockHash, blockDate, UpdateAction
+select n blockNum, h blockHash, d blockDate, a UpdateAction
 INTO #JSON
 from OPENJSON(@json)
-with (Network nvarchar(20),
-	Chain int,
-	BlockNum bigint,
-	BlockHash nvarchar(128),
-	BlockDate datetime2,
-	UpdateAction tinyint) j
+with (n bigint,
+	h nvarchar(128),
+	d datetime2,
+	a tinyint) j
 
-declare @Network nvarchar(20)
-declare @chain int
+--declare @Network nvarchar(20)
+--declare @chain int
 
-	select top 1 @Network = Network, @Chain = Chain from #JSON
+	--select top 1 @Network = Network, @Chain = Chain from #JSON
 
-	DELETE bi
-	FROM  blockInfo bi WITH (NOLOCK) join #JSON b
-		ON bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum
-	WHERE b.UpdateAction=2
+	--DELETE bi
+	--FROM  blockInfo bi WITH (NOLOCK) join #JSON b
+	--	ON bi.network = @network and bi.chain = @chain and bi.blockNum = b.n
+	--WHERE b.a=2
 
+	delete from blockInfo
+	where network=@network and chain=@chain and blockNum<=@removeOlder
 
 	merge blockInfo bi
-	using (select network, chain, blockNum, blockHash, blockDate
+	using (select blockNum, blockHash, blockDate
 		from #JSON 	where UpdateAction=1) b
-	on (bi.network = b.network and bi.chain = b.chain and bi.blockNum = b.blockNum)
+	on (bi.network = @network and bi.chain = @chain and bi.blockNum = b.blockNum)
 	when MATCHED and bi.blockHash <> b.blockHash then
 		update set blockHash = b.blockHash, blockDate = b.blockDate
 	when NOT MATCHED THEN
 		insert (network, chain, blockNum, blockHash, blockDate)
-		values (b.network, b.chain, b.blockNum, b.blockHash, b.blockDate) ;
+		values (@network, @chain, b.blockNum, b.blockHash, b.blockDate) ;
 
 SET NOCOUNT OFF
 
-	SELECT [network], [chain], [blockNum], [blockHash], [blockDate]
+	SELECT [blockNum], [blockHash], [blockDate]
 	FROM blockInfo WITH (NOLOCK) where network=@Network and chain=@Chain;
 GO
 create or alter proc spSaveBlockInfo

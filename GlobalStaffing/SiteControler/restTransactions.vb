@@ -597,6 +597,10 @@ Public Class restTransactions
             ActiveCustomer = New Customer(req.customerID)
         Else
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+            If ActiveCustomer Is Nothing Then
+                Throw New gsException("Not allowed")
+            End If
         End If
 
         If req.walletAddresses IsNot Nothing AndAlso req.walletAddresses.Count > 0 Then
