@@ -59,6 +59,7 @@
 							</tr>
 						</table>
 					</div>
+					<span class="fs85 t-4 text-neutral t-i">*Blockchain data is refreshed every 15 minutes</span>
 
 					{#if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.coins?.filter((coin) => coin.Balance > 0)?.length}
 						<span class="fs90 t-6 text-neutral mt-3">Balances</span>

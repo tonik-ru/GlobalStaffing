@@ -54,11 +54,14 @@
 	};
 
 	let walletInputTimeout: NodeJS.Timeout | null = null;
-	const handleWalletInput = () => {
+	const handleWalletInput = async () => {
 		if (walletInputTimeout) {
 			clearTimeout(walletInputTimeout);
 		}
-		walletInputTimeout = setTimeout(() => {
+		walletInputTimeout = setTimeout(async () => {
+			if (!walletAddrPattern) {
+				await getNetworksPattern(true);
+			}
 			if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
 				handleWalletAddressInputSafeCheckFast();
 				PaymentsService.payInit();
@@ -250,6 +253,7 @@
 						itemSvgCoinCodeKey="toCoinCode"
 						itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
 						dropdownMinWidth={650}
+						allowInitialRun
 						bind:selectedValue={$PaymentsStore.transaction.toProfileID}
 						on:select={async () => {
 							await PaymentsService.payInit();

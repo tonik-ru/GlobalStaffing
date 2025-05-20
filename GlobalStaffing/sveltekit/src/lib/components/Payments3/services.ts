@@ -1319,7 +1319,7 @@ export class Payments extends PaymentsBase {
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
 			$payments.ui.settings.destinations.type = profile[0].type;
 			await storeUpdate(NewProfile, $NewProfile, { replace: true });
-			debugger;
+
 			await this.updateState($payments);
 			res = profile[0];
 		}
