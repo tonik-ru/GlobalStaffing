@@ -614,7 +614,7 @@ Public Class IncomingHandler
                 Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
                 iFrom += data.Count
                 Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
-                dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@network", blockchain.Network), New SqlParameter("@chain", blockchain.VariantID), New SqlParameter("@removeOlder", rm), New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
+                dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@network", blockchain.Network), New SqlParameter("@chain", blockchain.VariantID), New SqlParameter("@removeOlder", CLng(rm)), New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
             End While
         Finally
             Try
