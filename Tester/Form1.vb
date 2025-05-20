@@ -81,9 +81,11 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
+        Dim kdaCoin = New CryptoCoin With {.CoinCode = "KDA", .ContractAddress = "", .Decimals = 12, .isBBNetwork = False, .Network = "KDA"}
         Dim ltcCoin = New CryptoCoin With {.CoinCode = "LTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "LTC"}
         Dim belCoin = New CryptoCoin With {.CoinCode = "BEL", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BEL"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
 
         'Dim te = New TransferEvent() With {.TxID = "5fbfc09d0570ce2d1571dd73b20646ac90ddf9cbc560fea029694c468ee9f56b", .RawTx = "010000000243a02c70c993e28ec6df8aab74f0a1b36e97e2b6712567b14c436f9624df2d2e010000006a47304402204858b5937214cfaf4dcff09bb10ba0df550498c15c00ef1b390cd22bff2607c8022071c3641b0e4777ffc1550c77e7e0ae5bceecb1f30e92d1e736ddf03d98216109012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff585fad1daf5a70d544964001d7b4869145d687000b7d6782f3ffa4b19227fef5000000006a473044022027923b19cc6a8b3f82106141e12d940ed1ed5b184887d84f7438a28416befd830220452e71177fc2366ef30c4ae3c1ec61aaea46d5101ae08f4e1569aca66cb78472012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff0230f79600000000001976a91443cc2003352ae09bdbfa0ca1f59a4d4a21209ee088ace48a3000000000001976a9146937bf4cbbc600f8e210d226cd116a5e7651b1c388ac00000000"}
         'Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync("/pWW2Swvsn83+TY7VjJF/gNd8TU+ZZuSgI8K5LyZ0dbM6HleqAofPt5QKVSucXB66po2RLUWcl4bypIcJjeDibMDlHCfmXsKLo/wkc+L84pivrk0TL0kEJj4r0WG0G1UWs9QXxH2+ao9kCDOp3gaK0MVga5or9ab7flnVoyA3bA=").ConfigureAwait(False)
@@ -99,9 +101,9 @@ Public Class Form1
         'hi.ReadyToRun = Function(x) HandlerBase.ReadyToRun(x)
         'Await Task.Run(Function() hi.InstanceStarter(hi)).ConfigureAwait(False)
         'Dim h = New IncomingHandler()
-        'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "ETH", .VariantID = 0}
-        'Dim coins = {usdtCoin}.ToList
-        'Dim nBlock = 19790473
+        'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "KDA", .VariantID = 0}
+        'Dim coins = {kdaCoin}.ToList
+        'Dim nBlock = 4836838
         'Await h.GetAddressList().ConfigureAwait(False)
         'Await h.LookupNewTransactions(binfo, coins, nBlock).ConfigureAwait(False)
         'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
@@ -272,9 +274,15 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         'TransactionProcessor.ExitRequested = True
 
+<<<<<<< .mine
+        Await ExecuteSteps(206457).ConfigureAwait(False)
+||||||| .r9105
+        'Await ExecuteSteps(168169).ConfigureAwait(False)
+=======
         Await ReplenishmentTest().ConfigureAwait(False)
 
         'Await ExecuteSteps(247096).ConfigureAwait(False)
+>>>>>>> .r9469
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -299,12 +307,14 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonIncomingTransactionHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftIncomeHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBalanceTrackingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.AdjustTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
@@ -1372,9 +1382,16 @@ Public Class Form1
             Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(HandlerBase.bbWalletAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
             If bal >= frm.Amount Then
                 Dim TE = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(HandlerBase.bbWalletAddress, HandlerBase.bbWalletPrivateKey, Nothing, address, coin, amount * CDec(Math.Pow(10, coin.Decimals)), "fast", Nothing).ConfigureAwait(False)
+<<<<<<< .mine
+                While TE?.SignStatus <> eSignTransactionStatus.FullSigned
+                    TE = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
+                End While
+||||||| .r9105
+=======
                 If TE.SignStatus <> eSignTransactionStatus.FullSigned Then
                     TE = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
                 End If
+>>>>>>> .r9469
                 If Not String.IsNullOrEmpty(TE?.TxID) Then
                     TE = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
                     Dim status = (Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)).Status

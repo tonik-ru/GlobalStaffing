@@ -611,13 +611,13 @@ Public Class IncomingHandler
             End Try
 
             While iFrom <= iTo
-                    Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
-                    iFrom += data.Count
-                    Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
+                Dim data = _Blocks.Skip(iFrom).Take(500).ToList()
+                iFrom += data.Count
+                Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(data)
                 dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveBlockInfos", {New SqlParameter("@network", blockchain.Network), New SqlParameter("@chain", blockchain.VariantID), New SqlParameter("@removeOlder", rm), New SqlParameter("@json", dataStr)}).ConfigureAwait(False)
             End While
-            Finally
-                Try
+        Finally
+            Try
                 If dt IsNot Nothing Then
                     Dim bi = dt.Select().Select(Function(x)
                                                     Return New BlockInfo With {

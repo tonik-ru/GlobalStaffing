@@ -235,7 +235,7 @@ Public Class Form1
     Private Async Function AdjustLedger() As Task
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ds As DataSet
-        Dim CustomerID As Integer = 0
+        Dim CustomerID As Integer = 33
 
         If CustomerID > 0 Then
             ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
@@ -258,7 +258,7 @@ Public Class Form1
             Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
             Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString, .isCredit = Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
             Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
-            Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse (x.typeID = eAccountType.StorageWallet AndAlso x.PrivateKeyID <> "")).ToList
+            Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse (x.typeID = eAccountType.InternalUse AndAlso x.PrivateKeyID <> "")).ToList
             Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
             Dim profileID As Integer = 0
             For Each W In wList
@@ -315,7 +315,7 @@ Public Class Form1
                             End If
                         End If
                         Dim amount As Decimal = bcAmount - (dbAmount + dbToPending + dbPending)
-                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
+                        Dim amountFiat As Decimal = 0 'Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
                         Report("   " & W.address & " " & W.CoinCode & "(" & W.network & ") DB: " & (dbAmount + dbToPending + dbPending) & " BC: " & bcAmount & " Diff: " & (dbAmount + dbToPending + dbPending) - bcAmount)
 
                         If Not checkOnly Then
