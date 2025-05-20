@@ -195,7 +195,7 @@
 					<table class="w100 confirmTable fs90">
 						<tr>
 							<td class="text-neutral">Recipient</td>
-							<td class="t-6">{$PaymentsStore.recipient?.name}</td>
+							<td class="t-6">{$PaymentsStore.recipient?.name === 'Generic' ? `Quick Pay - ${$PaymentsStore.transactionResults._profile?.name}` : $PaymentsStore.recipient?.name}</td>
 						</tr>
 						{#if $PaymentsStore.ui.settings.isSpritz}
 							<tr>

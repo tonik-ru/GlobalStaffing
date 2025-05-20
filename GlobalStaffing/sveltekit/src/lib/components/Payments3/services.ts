@@ -605,6 +605,7 @@ export class Payments extends PaymentsBase {
 		let profile: iProfileViewFull | undefined = undefined;
 		state.ui.settings.paymentWizard.dynamicAddress = true;
 
+		debugger;
 		if ($NewProfile.toAddress && state.recipient?.id) {
 			let matchedProfiles = state.recipient.profilesFull.filter(
 				(i: any) =>
@@ -635,7 +636,7 @@ export class Payments extends PaymentsBase {
 				} else {
 					requiresProfileSave = true;
 					overrideProfile = true;
-					$NewProfile = { ...matchedProfile, ...$NewProfile, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
+					$NewProfile = { ...matchedProfile, ...$NewProfile, id: matchedProfile.id, _dynamicWallet: $NewProfile._dynamicWallet, status: eStatus.Updated };
 				}
 			}
 			if (requiresProfileSave) {

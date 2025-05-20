@@ -126,7 +126,13 @@
 						{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay || $PaymentsStore.ui.wizardType == eWizardType.Invoices}
 							<div class="d-flex flex-column gap-2 ai-s flex-1">
 								<span class="fs90 lh-md t-5 d-flex flex-row gap-2 ai-s"
-									><SvgIcon icon="outline/users" size={14} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">{$PaymentsStore.recipient.name}</span></span
+									><SvgIcon icon="outline/users" size={14} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">
+										{#if $PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
+											{$PaymentsStore.transaction._profile?.name ?? 'Quick Pay'}
+										{:else}
+											{$PaymentsStore.recipient.name}
+										{/if}
+									</span></span
 								>
 								<div class="d-flex flex-row gap-2 ai-s">
 									{#if isBankWithdraw}

@@ -337,7 +337,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	let save: boolean = true;
 	let wireApps: any[] = [];
 	_NewProfile.active = true;
-
+	debugger;
 	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 		const recipientData = config.recipient.data.recipients[0];
 		if (Array.isArray(recipientData?.profilesFull) && recipientData?.profilesFull?.length) {
@@ -360,7 +360,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		}
 	}
 	if (config.recipient && config.recipient.name === 'Generic' && !existingAccount) {
-		_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+		_NewProfile.name = _NewProfile.name ?? `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 		_NewProfile.active = false;
 		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 	} else {
