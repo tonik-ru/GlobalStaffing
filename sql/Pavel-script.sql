@@ -31,8 +31,8 @@ with (n bigint,
 	where network=@network and chain=@chain and blockNum<=@removeOlder
 
 	merge blockInfo bi
-	using (select n blockNum, h blockHash, d blockDate
-		from #JSON 	where a=1) b
+	using (select blockNum, blockHash, blockDate
+		from #JSON 	where UpdateAction=1) b
 	on (bi.network = @network and bi.chain = @chain and bi.blockNum = b.blockNum)
 	when MATCHED and bi.blockHash <> b.blockHash then
 		update set blockHash = b.blockHash, blockDate = b.blockDate
