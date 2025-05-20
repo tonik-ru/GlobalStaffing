@@ -9,7 +9,7 @@ SET NOCOUNT ON
 
 DROP TABLE IF EXISTS #JSON
 
-select blockNum, blockHash, blockDate, UpdateAction
+select n blockNum, h blockHash, d blockDate, a UpdateAction
 INTO #JSON
 from OPENJSON(@json)
 with (n bigint,
@@ -27,7 +27,7 @@ with (n bigint,
 	--	ON bi.network = @network and bi.chain = @chain and bi.blockNum = b.n
 	--WHERE b.a=2
 
-	delete from blockInfo WITH (NOLOCK)
+	delete from blockInfo
 	where network=@network and chain=@chain and blockNum<=@removeOlder
 
 	merge blockInfo bi
