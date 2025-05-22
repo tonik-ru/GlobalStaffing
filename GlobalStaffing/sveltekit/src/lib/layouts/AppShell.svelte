@@ -22,6 +22,7 @@
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { page } from '$app/stores';
 	import PullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
+	import { userLogoff } from '$components/Login/services';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -181,6 +182,7 @@
 				class:z2={$route.modalComponent.fullscreenModals === 0}
 				class:pwa_sa={$device.pwa_standalone}
 			>
+				<!-- <span on:click={() => userLogoff({ auto: 'expired' })}>Logout</span> -->
 				<slot data-sveltekit-noscroll />
 			</div>
 		</app-shell-main>

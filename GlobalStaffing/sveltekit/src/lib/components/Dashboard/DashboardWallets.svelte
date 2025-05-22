@@ -219,7 +219,7 @@
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 
-					<Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" />
+					<!-- <Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" /> -->
 				</div>
 			</div>
 		{/if}
@@ -270,7 +270,7 @@
 		{/if}
 		<div
 			id="accountsList"
-			class="d-flex {!$device.desktop ? 'gap-2 ' : $AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {!$device.desktop ? 'gap-2 ' : $AccountsInterface.ui.dashSettings ? 'gap-1' : 'gap-2'} flex-column accounts_w mb-4"
 			class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}

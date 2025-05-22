@@ -795,9 +795,9 @@ export class Login {
 					storage.set('lun', this.user);
 				}
 
-				if (window.location.pathname.toLowerCase().startsWith('/login')) {
-					await handleInit(); // runs get sessionsettings
-				}
+				// if (window.location.pathname.toLowerCase().startsWith('/login')) {
+				// 	await handleInit(); // runs get sessionsettings
+				// }
 				console.log('%csrclibcomponentsLoginservices.ts:799 "after handleInit after login success"', 'color: #007acc;', 'after handleInit after login success');
 				_account = get(accountInformation);
 

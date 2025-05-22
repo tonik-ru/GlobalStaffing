@@ -16,25 +16,11 @@ export class Dates {
 
 	static TimeAgo(pastDate: string | number | Date) {
 		const now = new Date();
-		const nowUTC = Date.UTC(
-			now.getUTCFullYear(),
-			now.getUTCMonth(),
-			now.getUTCDate(),
-			now.getUTCHours(),
-			now.getUTCMinutes(),
-			now.getUTCSeconds()
-		);
-		
+		const nowUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds());
+
 		const past = new Date(pastDate);
-		const pastUTC = Date.UTC(
-			past.getUTCFullYear(),
-			past.getUTCMonth(), 
-			past.getUTCDate(),
-			past.getUTCHours(),
-			past.getUTCMinutes(),
-			past.getUTCSeconds()
-		);
-		
+		const pastUTC = Date.UTC(past.getUTCFullYear(), past.getUTCMonth(), past.getUTCDate(), past.getUTCHours(), past.getUTCMinutes(), past.getUTCSeconds());
+
 		const differenceInSeconds = Math.floor((nowUTC - pastUTC) / 1000);
 
 		const f = (property: number, end: string) => {

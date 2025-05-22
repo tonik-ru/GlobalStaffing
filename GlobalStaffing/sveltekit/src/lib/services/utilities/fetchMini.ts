@@ -1,5 +1,4 @@
 class FetchMini {
-
 	async handleSessionID() {
 		let sid;
 		let forceGetSid = false;
@@ -23,7 +22,7 @@ class FetchMini {
 		let sid = localStorage.get('sid');
 		let lin = '0'; // user logged in
 
-		lin = localStorage.get('lin') //INDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
+		lin = localStorage.get('lin'); //INDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
 		const headers: HeadersInit = {
 			'Content-Type': 'application/json'
 		};
@@ -45,5 +44,4 @@ class FetchMini {
 		const final = { ..._config, ...config };
 		return final;
 	}
-
 }

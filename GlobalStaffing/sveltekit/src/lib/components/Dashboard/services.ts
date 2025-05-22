@@ -51,9 +51,9 @@ export class DashboardFilters {
 		},
 		type: {
 			items: [
-				{ text: 'Active & View Only', value: -1 },
+				{ text: 'Active & Monitored', value: -1 },
 				{ text: 'Active', value: 0 },
-				{ text: 'View Only', value: 1 }
+				{ text: 'Monitored', value: 1 }
 			],
 			selectedValue: -1
 		}
@@ -312,6 +312,14 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 			_AccountsInterface.ui.largeList = false;
 		}
 	}
+
+	_AccountsInterface.objects.accounts.sort((a, b) => {
+		//push all accounts that approveDate startsWith 000 to the end of the array
+		if (a.approveDate && a.approveDate.toString().startsWith('000')) return 1;
+		if (b.approveDate && b.approveDate.toString().startsWith('000')) return -1;
+		return 0;
+	});
+
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;
 	await updateStore.update();

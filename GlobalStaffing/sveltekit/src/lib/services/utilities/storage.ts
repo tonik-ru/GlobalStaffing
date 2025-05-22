@@ -1,5 +1,5 @@
 // import { Dexie, type EntityTable } from 'dexie';
-import localForage from "localforage";
+import localForage from 'localforage';
 
 const WINDOW: Window = globalThis.window;
 const DOCUMENT: Document = globalThis.document;
@@ -101,20 +101,23 @@ export default class Storage {
 	}
 
 	setLocalForage = async (key: string, value: any): Promise<any> => {
-		await localForage.setItem(key, value).then(function () {
-			return localForage.getItem('key');
-		  }).then(function (value) {
-		  }).catch(function (err) {
-			throw new Error(err);
-		  });
-	}
+		await localForage
+			.setItem(key, value)
+			.then(function () {
+				return localForage.getItem('key');
+			})
+			.then(function (value) {})
+			.catch(function (err) {
+				throw new Error(err);
+			});
+	};
 
 	getLocalForage = async (key: string): Promise<any> => {
 		await localForage.getItem(key, function (err, value) {
 			console.log('VALUE', value);
 			return value;
 		});
-	}
+	};
 
 	removeLocalForage = async (key: string) => {
 		await localForage.removeItem(key, function (err) {
@@ -123,7 +126,7 @@ export default class Storage {
 			}
 			return key;
 		});
-	}
+	};
 
 	getLocalForageItemsByKeyPrefix = async (prefexKey: string): Promise<Storage.LocalStorage[]> => {
 		const items: Storage.LocalStorage[] = [];
@@ -133,8 +136,7 @@ export default class Storage {
 			}
 		});
 		return items;
-	}
-
+	};
 
 	// setIndexedDB = async (dbName: string, store:{key:string, value:string}) => {
 	// 	// const db = new Dexie(dbName);
@@ -146,16 +148,16 @@ export default class Storage {
 
 export const setUserStorage = (key: string, value: any) => {
 	try {
-		const userStorage = localStorage.getItem("userStorage") ?? "{}";
+		const userStorage = localStorage.getItem('userStorage') ?? '{}';
 		const userStorageObj = JSON.parse(userStorage);
 		userStorageObj[key] = value;
-		localStorage.setItem("userStorage", JSON.stringify(userStorageObj));
+		localStorage.setItem('userStorage', JSON.stringify(userStorageObj));
 	} catch (error) {
 		throw new Error(error as string);
 	}
-}
+};
 
 export const getUserStorage = (key: string) => {
-	const userStorage = localStorage.getItem("userStorage");
+	const userStorage = localStorage.getItem('userStorage');
 	return userStorage ? JSON.parse(userStorage)[key] : null;
-}
+};

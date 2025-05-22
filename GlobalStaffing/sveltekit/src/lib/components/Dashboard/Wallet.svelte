@@ -102,7 +102,7 @@
 				<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 				<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 					<div class="acc_i">
-						<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
+						<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:30px; height:30px;' : 'width:26px; height:26px;'}>
 							{#if account.nftStore || account.typeAccount == 'apiconnector' || account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.isCreditAccount}
 								<div class="d-flex ai-c jc-c">
 									<SvgIcon
@@ -116,11 +116,11 @@
 														? 'credit'
 														: 'nftstore'}
 										fill="white"
-										size={$device.desktop ? (account.typeAccount == 'debitcard' ? 20 : 22) : account.typeAccount == 'debitcard' ? 16 : 18}
+										size={$device.desktop ? (account.typeAccount == 'debitcard' ? 16 : 18) : account.typeAccount == 'debitcard' ? 16 : 18}
 									/>
 								</div>
 							{:else if account.coins && account.coins.length > 0}
-								<SvgIcon icon={`/crypto/${account.coins[0].coinCode.toLowerCase()}`} fill="white" size={$device.desktop ? 35 : 30} />
+								<SvgIcon icon={`/crypto/${account.coins[0].coinCode.toLowerCase()}`} fill="white" size={$device.desktop ? 30 : 30} />
 							{/if}
 						</div>
 					</div>
@@ -131,7 +131,7 @@
 									{account.coins[0].coinCodeDisplay}
 								{/if}
 								{account.typeName}
-								{!account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? ' | View Only' : ''}
+								{!account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? ' | Monitored Wallet' : ''}
 								{#if account.isBB}
 									<BBBadge />
 								{/if}
@@ -356,7 +356,7 @@
 			<div class="d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between">
 				<div class="d-flex acc_tl flex-row ai-c gap-2 py-3">
 					<div class="acc_i">
-						<div class="acc_i_c disabled br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
+						<div class="acc_i_c disabled br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:30px; height:30px;' : 'width:30px; height:30px;'}>
 							{#if account.nftStore || account.typeAccount == 'apiconnector' || account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.isCreditAccount}
 								<div class="d-flex ai-c jc-c">
 									<SvgIcon
@@ -370,11 +370,11 @@
 														? 'credit'
 														: 'nftstore'}
 										fill="white"
-										size={$device.desktop ? (account.typeAccount == 'debitcard' ? 20 : 22) : account.typeAccount == 'debitcard' ? 16 : 18}
+										size={$device.desktop ? (account.typeAccount == 'debitcard' ? 16 : 18) : account.typeAccount == 'debitcard' ? 16 : 18}
 									/>
 								</div>
 							{:else if account.coins && account.coins.length > 0}
-								<SvgIcon icon={`/crypto/${account.coins[0].coinCode.toLowerCase()}`} fill="white" size={$device.desktop ? 35 : 30} />
+								<SvgIcon icon={`/crypto/${account.coins[0].coinCode.toLowerCase()}`} fill="white" size={$device.desktop ? 30 : 30} />
 							{/if}
 						</div>
 					</div>
@@ -385,7 +385,7 @@
 									{account.coins[0].coinCodeDisplay}
 								{/if}
 								{account.typeName}
-								{!account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? ' | View Only' : ''}
+								{!account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? ' | Monitored Wallet' : ''}
 								{#if account.isBB}
 									<BBBadge style="top-1px" />
 								{/if}

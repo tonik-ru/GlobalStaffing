@@ -20,13 +20,7 @@ let autoLogoff: boolean | 'expired' = false;
 export const getSessionSettings = async (payload?: Partial<Session.getSessionSettingsPayload>): Promise<Session.sessionSettingsResult | undefined> => {
 	try {
 		const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : {};
-		// if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
-		// 	// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
-		// 	clearInterval(refreshTmr);
-		// 	await userLogoff({ auto: false, refresh: true, force: true });
-		// 	return undefined;
-		// }
-		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 1 });
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, { cache: false });
 		if (request.ok) {
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
@@ -54,6 +48,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 						resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 						if (resultInMinutes < 0) {
 							clearInterval(refreshTmr);
+							startSessionUpdateStarted = false;
 							userLogoff({ auto: autoLogoff });
 						} else {
 							await refreshToken();
@@ -61,6 +56,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					}
 				} else {
 					clearInterval(refreshTmr);
+					startSessionUpdateStarted = false;
 					if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 						userLogoff({ auto: autoLogoff });
 					}
@@ -72,6 +68,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					storage.remove('sid');
 					storage.deleteCookie('sid');
 					clearInterval(refreshTmr);
+					startSessionUpdateStarted = false;
 					userLogoff({ auto: autoLogoff, allowPublic: true });
 				} else {
 					await getToken();
@@ -160,21 +157,27 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 	return settings;
 };
 
+let startSessionUpdateStarted = false;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const repeat = (ms: number, func: VoidFunction) => new Promise((r) => (clearInterval(refreshTmr), (refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 const startSessionUpdate = (isLoggedIn: boolean) => {
+	if (startSessionUpdateStarted) return;
+	if ((location.pathname.toLowerCase().startsWith('/login') || location.pathname.toLowerCase().startsWith('/register')) && !isLoggedIn) return;
 	console.log('startSessionUpdate', isLoggedIn);
-	repeat(30 * 1000, async () => {
+	repeat(50 * 1000, async () => {
 		autoLogoff = 'expired';
 		if (!isLoggedIn) {
 			clearInterval(refreshTmr);
+			startSessionUpdateStarted = false;
 			return false;
 		}
 		const session = await Promise.all([getSessionSettings()]);
 		if (session === undefined) {
 			clearInterval(refreshTmr);
+			startSessionUpdateStarted = false;
 		}
 	});
+	startSessionUpdateStarted = true;
 };
 
 let hvcTmr: NodeJS.Timeout;
@@ -194,6 +197,7 @@ async function handleVisibilityChange(e: Event) {
 				clearTimeout(tabTmr);
 			} else {
 				clearInterval(refreshTmr);
+				startSessionUpdateStarted = false;
 				if (isProduction) {
 					tabBlurStartTimerToLogoff();
 				}
@@ -203,6 +207,7 @@ async function handleVisibilityChange(e: Event) {
 				await userLogoff({ auto: 'expired', refresh: true, force: true });
 			}
 			clearInterval(refreshTmr);
+			startSessionUpdateStarted = false;
 		}
 	}, 1000);
 }
