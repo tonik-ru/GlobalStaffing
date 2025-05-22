@@ -22,6 +22,7 @@ import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams } from '$lib/services/utilities/urls';
+import { goto } from '$app/navigation';
 
 export const ssr = false;
 export const prerender = false;
@@ -67,6 +68,10 @@ export const load = (async ({ url, parent }) => {
 			await getAccounts({ cache: true, forceNewCache: true, returnIncludingSubAccounts: true });
 		}
 		_accountsIncludingSub = get(accountsIncludingSub);
+	} else {
+		if (!url.pathname.toLowerCase().startsWith('/login') && !url.pathname.toLowerCase().startsWith('/register')) {
+			return goto('/login');
+		}
 	}
 
 	if (htmlTag) {

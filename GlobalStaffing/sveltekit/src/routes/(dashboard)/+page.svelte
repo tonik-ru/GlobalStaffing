@@ -11,9 +11,9 @@
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
 
-	if (!$permissions.isLoggedIn) {
-		goto('/login');
-	}
+	// if (!$permissions.isLoggedIn) {
+	// 	goto('/login');
+	// }
 
 	let isMounted = false;
 	onMount(async () => {
