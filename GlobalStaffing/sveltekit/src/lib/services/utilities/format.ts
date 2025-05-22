@@ -6,6 +6,7 @@ import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
 import type { InputMask } from 'imask/esm/index';
 import Storage from './storage';
+import { dateConvertToUTC } from './dates';
 
 const storage = new Storage();
 const displayBalances = storage.getCookie('displayBalances') === '0' ? false : true;
@@ -340,7 +341,7 @@ export class Unformat {
 		return string;
 	}
 	static Date(string: string | number | Date) {
-		const ticks = Number(new Date(string).getTime());
+		const ticks = Number(dateConvertToUTC(string));
 		if (ticks) string = ticks;
 		return string;
 	}

@@ -58,6 +58,10 @@
 	});
 
 	const updateDashboardTransactions = async () => {
+		if (!$permissions.isLoggedIn) {
+			clearTimeout(refreshTimer);
+			return;
+		}
 		let transactions = await core.dashboardRecentTransactions({ clearCache: true, onErrorClose: () => startTransactionsTimer() });
 
 		if (transactions) {

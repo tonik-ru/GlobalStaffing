@@ -88,6 +88,9 @@ type userLogoffConfig = {
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
 	const _accountInformation = get(accountInformation);
+	if (!_accountInformation.isLoggedIn) {
+		return;
+	}
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);
@@ -789,6 +792,7 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
+				await handleInit(); // runs get sessionsettings
 				console.log('%csrclibcomponentsLoginservices.ts:790 "login success"', 'color: #007acc;', 'login success');
 				if (this.user) {
 					storage.setCookie('lun', this.user, 60 * 60 * 24 * 365);

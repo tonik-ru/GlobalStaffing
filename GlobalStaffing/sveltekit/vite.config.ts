@@ -17,272 +17,270 @@ import crypto from 'crypto';
 dns.setDefaultResultOrder('verbatim');
 
 async function calculateIconsHash(): Promise<string> {
-  const iconsDir = path.join(process.cwd(), 'src', 'assets', 'content', 'icons', 'icons');
-  const hash = crypto.createHash('md5');
-  
-  async function processDirectory(dir: string) {
-    const entries = await fs.promises.readdir(dir, { withFileTypes: true });
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) { // Sort for consistency
-      const fullPath = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        await processDirectory(fullPath);
-      } else if (entry.isFile() && entry.name.endsWith('.svg')) {
-        // Add the relative path to the hash
-        const relativePath = path.relative(iconsDir, fullPath);
-        hash.update(relativePath); // Include the file path in hash
-        const content = await fs.promises.readFile(fullPath);
-        hash.update(content);
-      }
-    }
-  }
-  
-  await processDirectory(iconsDir);
-  return hash.digest('hex').substring(0, 8); // Use first 8 characters of hash
+	const iconsDir = path.join(process.cwd(), 'src', 'assets', 'content', 'icons', 'icons');
+	const hash = crypto.createHash('md5');
+
+	async function processDirectory(dir: string) {
+		const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+		for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+			// Sort for consistency
+			const fullPath = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				await processDirectory(fullPath);
+			} else if (entry.isFile() && entry.name.endsWith('.svg')) {
+				// Add the relative path to the hash
+				const relativePath = path.relative(iconsDir, fullPath);
+				hash.update(relativePath); // Include the file path in hash
+				const content = await fs.promises.readFile(fullPath);
+				hash.update(content);
+			}
+		}
+	}
+
+	await processDirectory(iconsDir);
+	return hash.digest('hex').substring(0, 8); // Use first 8 characters of hash
 }
 
 const ICONSSPRITESVERSION = await calculateIconsHash();
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion !== undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
-const cloudflareMode =
-  typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined';
+const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined';
 let serverMode = false;
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare/assets' : './build/assets';
 const assets = cloudflareMode ? '/assets' : '/assets';
 
 function deleteViteConfigBackups(): Plugin | undefined {
-  if (!production) return;
-  fs.readdir(__dirname, (err, files) => {
-    if (err) return;
-    files = files.filter((file) => file.startsWith('vite.config.js.timestamp-'));
-    if (files.length < 2) return;
-    files.slice(0, -1).forEach((file) => {
-      fs.unlinkSync(file);
-    });
-  });
-  return;
+	if (!production) return;
+	fs.readdir(__dirname, (err, files) => {
+		if (err) return;
+		files = files.filter((file) => file.startsWith('vite.config.js.timestamp-'));
+		if (files.length < 2) return;
+		files.slice(0, -1).forEach((file) => {
+			fs.unlinkSync(file);
+		});
+	});
+	return;
 }
 
 process.argv.forEach((val) => {
-  if (val === 'server') {
-    serverMode = true;
-    production = true;
-  }
+	if (val === 'server') {
+		serverMode = true;
+		production = true;
+	}
 });
 
 const viteStaticCopyTargets: any[] = [
-  { preserveTimestamps: true, src: './src/web.config', dest: './' },
-  { preserveTimestamps: true, src: 'src/assets/content/flags', dest: './assets/content/' },
-  { preserveTimestamps: true, src: 'src/assets/content/images', dest: './assets/content/' },
-  { preserveTimestamps: true, src: 'src/assets/content/icons/icons', dest: './assets/content/icons/' },
-  { preserveTimestamps: true, src: 'src/assets/content/icons/nopack', dest: './assets/content/icons/' },
-  { preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' }
+	{ preserveTimestamps: true, src: './src/web.config', dest: './' },
+	{ preserveTimestamps: true, src: 'src/assets/content/flags', dest: './assets/content/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/images', dest: './assets/content/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/icons/icons', dest: './assets/content/icons/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/icons/nopack', dest: './assets/content/icons/' },
+	{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' }
 ];
 viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 
 if (!production) {
-  const iconSpritePlugin = await IconSpritePlugin();
-  if (iconSpritePlugin) {
-    await iconSpritePlugin.closeBundle();
-  }
+	const iconSpritePlugin = await IconSpritePlugin();
+	if (iconSpritePlugin) {
+		await iconSpritePlugin.closeBundle();
+	}
 }
 
 async function IconSpritePlugin() {
-  try {
-    async function getAllSvgFiles(dir: string): Promise<string[]> {
-      try {
-        const entries = await fs.promises.readdir(dir, { withFileTypes: true });
-        const files = await Promise.all(
-          entries.map(async (entry) => {
-            const fullPath = path.resolve(dir, entry.name);
-            if (entry.isDirectory()) {
-              // Recursively scan subdirectories
-              return getAllSvgFiles(fullPath);
-            } else if (entry.isFile() && entry.name.endsWith('.svg')) {
-              return [fullPath];
-            }
-            return [];
-          })
-        );
-        // Flatten the array of arrays into a single array of file paths
-        return files.flat();
-      } catch (error) {
-        console.error(`Error scanning directory ${dir}:`, error);
-        return [];
-      }
-    }
-  
-    async function generateIconSprite() {
-      const iconsDir = path.join(process.cwd(), 'src', 'assets', 'content', 'icons', 'icons');
-      const files = await getAllSvgFiles(iconsDir);
-      
-      if (files.length === 0) {
-        console.warn('No SVG files found in', iconsDir, 'or its subdirectories');
-      }
-  
-      let symbols = '';
-  
-      // Build up the SVG sprite from the SVG files
-      for (const filePath of files) {
-        const svgContent = await fs.promises.readFile(filePath, 'utf8');
-        
-        // Generate ID that preserves folder structure
-        const relativePath = path.relative(iconsDir, filePath);
-        const id = relativePath
-          .replace(/\.svg$/, '') // Remove .svg extension
-          .replace(/\\/g, '/') // Convert Windows backslashes to forward slashes
-          .toLowerCase(); // Lowercase for consistency
-  
-        // Create a prefix-safe ID by replacing slashes with underscores
-        const prefixSafeId = id.replace(/\//g, '__');
-  
-        // Optimize SVG and make IDs/classes unique using the icon ID as prefix
-        const optimizedSvg = optimize(svgContent, {
-          plugins: [
-            {
-              name: 'preset-default',
-              params: {
-                overrides: {
-                  removeViewBox: false,
-                  cleanupIds: false,
-                  mergePaths: false,
-                  inlineStyles: {
-                    onlyMatchedOnce: false
-                  }
-                },
-              },
-            },
-            {
-              name: 'prefixIds',
-              params: {
-                prefix: `${prefixSafeId}-`,
-                delim: '_',
-                prefixClassNames: true,
-                prefixIds: true
-              },
-            }
-          ],
-          multipass: true
-        });
-  
-        if (!optimizedSvg.data) continue;
-  
-        // Extract the content between <svg> tags
-        const contentMatch = optimizedSvg.data.match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
-        if (!contentMatch) continue;
-        
-        const viewBoxMatch = optimizedSvg.data.match(/viewBox=["']([^"']+)["']/);
-        const viewBox = viewBoxMatch ? viewBoxMatch[1] : '0 0 24 24';
-  
-        // Keep the content exactly as is, just wrapped in a symbol tag with all necessary namespaces
-        symbols += `<symbol xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${viewBox}" id="${id}">${contentMatch[1]}</symbol>`;
-      }
-  
-      // Create the sprite with all necessary namespaces
-      const sprite = `<?xml version="1.0" encoding="UTF-8"?>
+	try {
+		async function getAllSvgFiles(dir: string): Promise<string[]> {
+			try {
+				const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+				const files = await Promise.all(
+					entries.map(async (entry) => {
+						const fullPath = path.resolve(dir, entry.name);
+						if (entry.isDirectory()) {
+							// Recursively scan subdirectories
+							return getAllSvgFiles(fullPath);
+						} else if (entry.isFile() && entry.name.endsWith('.svg')) {
+							return [fullPath];
+						}
+						return [];
+					})
+				);
+				// Flatten the array of arrays into a single array of file paths
+				return files.flat();
+			} catch (error) {
+				console.error(`Error scanning directory ${dir}:`, error);
+				return [];
+			}
+		}
+
+		async function generateIconSprite() {
+			const iconsDir = path.join(process.cwd(), 'src', 'assets', 'content', 'icons', 'icons');
+			const files = await getAllSvgFiles(iconsDir);
+
+			if (files.length === 0) {
+				console.warn('No SVG files found in', iconsDir, 'or its subdirectories');
+			}
+
+			let symbols = '';
+
+			// Build up the SVG sprite from the SVG files
+			for (const filePath of files) {
+				const svgContent = await fs.promises.readFile(filePath, 'utf8');
+
+				// Generate ID that preserves folder structure
+				const relativePath = path.relative(iconsDir, filePath);
+				const id = relativePath
+					.replace(/\.svg$/, '') // Remove .svg extension
+					.replace(/\\/g, '/') // Convert Windows backslashes to forward slashes
+					.toLowerCase(); // Lowercase for consistency
+
+				// Create a prefix-safe ID by replacing slashes with underscores
+				const prefixSafeId = id.replace(/\//g, '__');
+
+				// Optimize SVG and make IDs/classes unique using the icon ID as prefix
+				const optimizedSvg = optimize(svgContent, {
+					plugins: [
+						{
+							name: 'preset-default',
+							params: {
+								overrides: {
+									removeViewBox: false,
+									cleanupIds: false,
+									mergePaths: false,
+									inlineStyles: {
+										onlyMatchedOnce: false
+									}
+								}
+							}
+						},
+						{
+							name: 'prefixIds',
+							params: {
+								prefix: `${prefixSafeId}-`,
+								delim: '_',
+								prefixClassNames: true,
+								prefixIds: true
+							}
+						}
+					],
+					multipass: true
+				});
+
+				if (!optimizedSvg.data) continue;
+
+				// Extract the content between <svg> tags
+				const contentMatch = optimizedSvg.data.match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
+				if (!contentMatch) continue;
+
+				const viewBoxMatch = optimizedSvg.data.match(/viewBox=["']([^"']+)["']/);
+				const viewBox = viewBoxMatch ? viewBoxMatch[1] : '0 0 24 24';
+
+				// Keep the content exactly as is, just wrapped in a symbol tag with all necessary namespaces
+				symbols += `<symbol xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${viewBox}" id="${id}">${contentMatch[1]}</symbol>`;
+			}
+
+			// Create the sprite with all necessary namespaces
+			const sprite = `<?xml version="1.0" encoding="UTF-8"?>
       <svg style="display: block;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
         ${symbols}
       </svg>`;
-      
-      // Determine the output path based on environment
-      let outputPath;
-      if (!production) {
-        outputPath = path.join(process.cwd(), 'src', 'assets', `sprites-${ICONSSPRITESVERSION}.svg`);
-      } else if (cloudflareMode) {
-        outputPath = path.join(process.cwd(), buildPath, `sprites-${ICONSSPRITESVERSION}.svg`);
-      } else {
-        outputPath = path.join(process.cwd(), 'build', 'assets', `sprites-${ICONSSPRITESVERSION}.svg`);
-      }
-  
-      // Ensure the output directory exists first
-      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
 
-      // Clean up old sprite files
-      try {
-        const outputDir = path.dirname(outputPath);
-        const existingFiles = await fs.promises.readdir(outputDir);
-        for (const file of existingFiles) {
-          if (file.startsWith('sprites-') && file.endsWith('.svg')) {
-            await fs.promises.unlink(path.join(outputDir, file));
-          }
-        }
-      } catch (error) {
-        // Directory might not exist yet, which is fine
-        console.log('No previous sprite files to clean up');
-      }
+			// Determine the output path based on environment
+			let outputPath;
+			if (!production) {
+				outputPath = path.join(process.cwd(), 'src', 'assets', `sprites-${ICONSSPRITESVERSION}.svg`);
+			} else if (cloudflareMode) {
+				outputPath = path.join(process.cwd(), buildPath, `sprites-${ICONSSPRITESVERSION}.svg`);
+			} else {
+				outputPath = path.join(process.cwd(), 'build', 'assets', `sprites-${ICONSSPRITESVERSION}.svg`);
+			}
 
-      await fs.promises.writeFile(outputPath, sprite, 'utf8');
-    }
-  
-    return {
-      name: 'icon-sprite-plugin',
-      closeBundle() {
-        return generateIconSprite();
-      }
-    };  
-  } catch (error) {
-    console.error('Error generating icon sprite:', error);
-  }
+			// Ensure the output directory exists first
+			await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
+
+			// Clean up old sprite files
+			try {
+				const outputDir = path.dirname(outputPath);
+				const existingFiles = await fs.promises.readdir(outputDir);
+				for (const file of existingFiles) {
+					if (file.startsWith('sprites-') && file.endsWith('.svg')) {
+						await fs.promises.unlink(path.join(outputDir, file));
+					}
+				}
+			} catch (error) {
+				// Directory might not exist yet, which is fine
+				console.log('No previous sprite files to clean up');
+			}
+
+			await fs.promises.writeFile(outputPath, sprite, 'utf8');
+		}
+
+		return {
+			name: 'icon-sprite-plugin',
+			closeBundle() {
+				return generateIconSprite();
+			}
+		};
+	} catch (error) {
+		console.error('Error generating icon sprite:', error);
+	}
 }
 
 export default defineConfig({
-  clearScreen: false,
-  server: {
-    hmr: true,
-    port: 5555,
-    fs: { strict: true },
-    watch: {
-      ignored: ['**/static/**']
-    }
-  },
-  optimizeDeps: {
-    include: ['nouislider/dist/nouislider.min.mjs']
-  },
-  esbuild: {
-    drop: production ? ['debugger', 'console'] : []
-  },
-  build: {
-    emptyOutDir: true,
-    chunkSizeWarningLimit: 1000,
-    sourcemap: true
-  },
-  plugins: [
-    deleteViteConfigBackups(),
-    sveltekit(),
-    ViteWebfontDownload(
-      ['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap'],
-      { injectAsStyleTag: true, async: true }
-    ),
-    viteCommonjs(),
-    viteStaticCopy({ targets: viteStaticCopyTargets }),
-    {
-      name: 'postbuild-commands',
-      closeBundle: async () => {
-        // Generate icon sprites after everything else is done
-        const iconSpritePlugin = await IconSpritePlugin();
-        if (iconSpritePlugin) {
-          await iconSpritePlugin.closeBundle();
-        }
-      }
-    },
-    production && cloudflareMode
-      ? sentryVitePlugin({
-          org: 'minting-dome',
-          project: 'javascript-svelte'
-        })
-      : null
-  ],
-  ssr: {
-    noExternal: ['imask', 'svelte-qrcode']
-  },
-  define: {
-    'process.env.NODE_ENV': JSON.stringify('development'),
-    'process.env.DEVICE': JSON.stringify('desktop'),
-    'process.env.PRODUCTION': production,
-    'process.env.SERVERMODE': serverMode,
-    'process.env.__AppVersion__': JSON.stringify(appVersionND),
-    'process.env.__AppVersionView__': JSON.stringify(appVersion),
-    'process.env.__ICONSVERSION__': JSON.stringify(ICONSSPRITESVERSION),
-    'process.env.DOMAINS': JSON.stringify(domains)
-  }
+	clearScreen: false,
+	server: {
+		hmr: true,
+		port: 5555,
+		fs: { strict: true },
+		watch: {
+			ignored: ['**/static/**']
+		}
+	},
+	optimizeDeps: {
+		include: ['nouislider/dist/nouislider.min.mjs']
+	},
+	esbuild: {
+		// drop: production ? ['debugger', 'console'] : []
+		drop: production ? ['debugger'] : []
+	},
+	build: {
+		emptyOutDir: true,
+		chunkSizeWarningLimit: 1000,
+		sourcemap: true
+	},
+	plugins: [
+		deleteViteConfigBackups(),
+		sveltekit(),
+		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap'], { injectAsStyleTag: true, async: true }),
+		viteCommonjs(),
+		viteStaticCopy({ targets: viteStaticCopyTargets }),
+		{
+			name: 'postbuild-commands',
+			closeBundle: async () => {
+				// Generate icon sprites after everything else is done
+				const iconSpritePlugin = await IconSpritePlugin();
+				if (iconSpritePlugin) {
+					await iconSpritePlugin.closeBundle();
+				}
+			}
+		},
+		production && cloudflareMode
+			? sentryVitePlugin({
+					org: 'minting-dome',
+					project: 'javascript-svelte'
+				})
+			: null
+	],
+	ssr: {
+		noExternal: ['imask', 'svelte-qrcode']
+	},
+	define: {
+		'process.env.NODE_ENV': JSON.stringify('development'),
+		'process.env.DEVICE': JSON.stringify('desktop'),
+		'process.env.PRODUCTION': production,
+		'process.env.SERVERMODE': serverMode,
+		'process.env.__AppVersion__': JSON.stringify(appVersionND),
+		'process.env.__AppVersionView__': JSON.stringify(appVersion),
+		'process.env.__ICONSVERSION__': JSON.stringify(ICONSSPRITESVERSION),
+		'process.env.DOMAINS': JSON.stringify(domains)
+	}
 });

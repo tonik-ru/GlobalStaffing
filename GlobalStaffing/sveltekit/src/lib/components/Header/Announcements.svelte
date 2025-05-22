@@ -41,6 +41,10 @@
 	let approvalsInterval;
 	const startGetApprovalsInterval = async () => {
 		approvalsInterval = setInterval(async () => {
+			if (!$permissions.isLoggedIn) {
+				clearInterval(approvalsInterval);
+				return;
+			}
 			await core.getApprovals(true);
 		}, 1000 * 60);
 	};
@@ -77,16 +81,6 @@
 		if (response.ok) {
 			list = list.filter((i: any) => i.id != id && i.lastViewed.startsWith('000'));
 		}
-	};
-
-	const handleApprovals = (details) => {
-		// inDuration = 0;
-		// inFly = 0;
-		// showMenu = true;
-		// setTimeout(() => {
-		// 	inDuration = 200;
-		// 	inFly = 25;
-		// }, 1000);
 	};
 
 	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length;
@@ -148,18 +142,18 @@
 					{/if}
 					{#if $AnnouncementsInterface.mpcSignatures.data.length}
 						{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
-							<ApprovalTicket approval={signature} {core} size="sm" on:approve={handleApprovals} />
+							<ApprovalTicket approval={signature} {core} size="sm" />
 						{/each}
 					{/if}
 					{#if $AnnouncementsInterface.approvals.data.length}
 						{#each $AnnouncementsInterface.approvals.data as approval, index}
-							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+							<ApprovalTicket {approval} {core} size="sm" />
 						{/each}
 					{/if}
 					{#if $AnnouncementsInterface.otherApprovals.data.length}
 						<span class="t-6 fs85">Other Approvals</span>
 						{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
-							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+							<ApprovalTicket {approval} {core} size="sm" />
 						{/each}
 					{/if}
 				</div>
@@ -187,25 +181,25 @@
 	{:else if !$device.desktop}
 		<BottomSheet bind:open={showMenu} fullHeight>
 			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-				<span class="t-6 fs85 py-1 ">Transactions Approval</span>
+				<span class="t-6 fs85 py-1">Transactions Approval</span>
 			{/if}
 			<div class="d-flex flex-column gap-2">
 				{#if $AnnouncementsInterface.mpcSignatures.data.length}
 					{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
-						<ApprovalTicket approval={signature} {core} size="sm" on:approve={handleApprovals} />
+						<ApprovalTicket approval={signature} {core} size="sm" />
 					{/each}
 				{/if}
 				{#if $AnnouncementsInterface.approvals.data.length}
 					{#each $AnnouncementsInterface.approvals.data as approval, index}
-						<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+						<ApprovalTicket {approval} {core} size="sm" />
 					{/each}
 				{/if}
 				{#if $AnnouncementsInterface.otherApprovals.data.length}
-						<span class="t-6 fs85 ">Other Approvals</span>
-						{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
-							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
-						{/each}
-					{/if}
+					<span class="t-6 fs85">Other Approvals</span>
+					{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
+						<ApprovalTicket {approval} {core} size="sm" />
+					{/each}
+				{/if}
 			</div>
 		</BottomSheet>
 	{/if}

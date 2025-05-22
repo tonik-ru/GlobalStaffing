@@ -1,5 +1,5 @@
 import type { LayoutLoad } from './$types';
-import { handleInit } from '$lib/main-shared';
+import { getSessionSettings, handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
 import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains, updateAccountInformation } from '$lib/services/utilities/stores';
@@ -42,7 +42,7 @@ let _permissions = get(permissions);
 type mobileView = 'page' | 'modal';
 
 let prevUrl: URL;
-
+let initialized = false;
 export const load = (async ({ url, parent }) => {
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
@@ -52,8 +52,14 @@ export const load = (async ({ url, parent }) => {
 	route.set(_route);
 
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
-		await handleInit({ url });
+		if (!initialized) {
+			await handleInit({ url });
+			initialized = true;
+		} else {
+			await getSessionSettings();
+		}
 	}
+	prevUrl = url;
 
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
@@ -71,7 +77,6 @@ export const load = (async ({ url, parent }) => {
 
 	_permissions = get(permissions);
 
-	prevUrl = url;
 	return {
 		wide: false,
 		permissions: _permissions,

@@ -1,3 +1,18 @@
+export const dateNowUTC = () => {
+	return Date.now();
+};
+export const dateNowUTCToString = () => {
+	return new Date(Date.now()).toUTCString();
+};
+
+export const dateConvertToUTC = (date: string | number | Date) => {
+	return new Date(date).getTime();
+};
+
+export const dateConvertToUTCString = (date: string | number | Date) => {
+	return new Date(date).toUTCString();
+};
+
 export class Dates {
 	static DueDays(initDate: string | number | Date, dueDate: string | number | Date) {
 		const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds

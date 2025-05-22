@@ -11,6 +11,7 @@ import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIError
 import { gotoAdvanced } from './urls';
 import * as Sentry from '@sentry/svelte';
 import { accountInformation } from './stores';
+import { dateConvertToUTC, dateConvertToUTCString, dateNowUTC, dateNowUTCToString } from './dates';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -92,7 +93,7 @@ export const getToken = async () => {
 			sid = token;
 			storage.set('sid', sid);
 			storage.setCookie('sid', sid, 60 * 60 * 24);
-			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+			storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15)); // time + 15 minutes
 			WINDOW['sid'] = sid;
 
 			// Reset tokenPromise after 1 minute
@@ -155,8 +156,8 @@ export class BaseFetch {
 		let sid;
 		let forceGetSid = false;
 		const sidDt = storage.get('sidDt');
-		const dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
-		const dateNow = new Date().getTime();
+		const dateSid = sidDt && sidDt != 'undefined' ? dateConvertToUTC(sidDt) : dateConvertToUTC(new Date(Date.UTC(0, 0, 0, 0, 0, 0)));
+		const dateNow = dateNowUTC();
 		const resultInMinutes = Math.round((dateSid - dateNow) / 60000);
 		if (resultInMinutes < 0) forceGetSid = true;
 
@@ -329,7 +330,7 @@ export const refreshToken = async () => {
 			sid = token;
 			storage.set('sid', sid);
 			storage.setCookie('sid', sid, 60 * 60 * 24);
-			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+			storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15)); // time + 15 minutes
 			if (WINDOW) {
 				window['sid'] = sid;
 			}
@@ -364,10 +365,10 @@ export const refreshToken = async () => {
 // 	);
 // };
 
-let lastActivityTimestamp = Date.now();
+let lastActivityTimestamp = dateNowUTC();
 export const startSessionExpireCountdown = () => {
 	// console.log('reset session expire countdown');
-	lastActivityTimestamp = Date.now();
+	lastActivityTimestamp = dateNowUTC();
 };
 
 let fetchCount = 0;
@@ -432,7 +433,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		}
 
 		// Check session expiration on each fetch
-		const now = Date.now();
+		const now = dateNowUTC();
 		const timeSinceLastActivity = now - lastActivityTimestamp;
 
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register') && _accountInformation?.isLoggedIn) {
@@ -479,8 +480,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				_fetchCacheFind = _fetchCache[index];
 			}
 			if (_fetchCacheFind) {
-				let timeNow: number | string = new Date().toUTCString();
-				timeNow = new Date(timeNow).getTime();
+				let timeNow: number | string = dateNowUTC();
 				if (timeNow <= _fetchCacheFind.cacheExpireUTC) {
 					serveCache = true;
 					cachedResponse = _fetchCacheFind.cacheResponse;
@@ -497,7 +497,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				const currentDeepCacheObjectJSON = JSON.parse(currentDeepCacheObject);
 				const deepCacheObject = currentDeepCacheObjectJSON[cacheKey];
 				if (deepCacheObject) {
-					const timeNow = new Date().getTime();
+					const timeNow = dateNowUTC();
 					if (timeNow <= deepCacheObject.cacheExpireUTC) {
 						serveCache = true;
 						cachedResponse = deepCacheObject.cacheResponse;
@@ -580,7 +580,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							if (rt) {
 								storage.set('sid', rt);
 								storage.setCookie('sid', rt, 60 * 60 * 24);
-								storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString());
+								storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15));
 								if (WINDOW) {
 									WINDOW['sid'] = rt;
 								}
@@ -606,8 +606,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							const resIsJSON = contentType.indexOf('application/json') !== -1;
 							const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
 							const _fetchCache = get(fetchCache);
-							let timeNow: string | number = new Date().toUTCString();
-							timeNow = new Date(timeNow).getTime();
+							let timeNow: string | number = dateNowUTC();
 							const newCache: FetchCacheObject = {
 								cacheName: actionName,
 								cachePayload: config.body,
