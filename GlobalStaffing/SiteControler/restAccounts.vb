@@ -75,13 +75,23 @@ Public Class restAccounts
             End If
         End If
 
-        output.balanceFiat = output.accounts.Sum(Function(x) x.balanceFiat)
+        output.ownBalanceFiat = output.accounts.Where(Function(x) x.isPrivateKeyExists).Sum(Function(x) x.balanceFiat)
+        output.monitorBalanceFiat = output.accounts.Where(Function(x) Not x.isPrivateKeyExists).Sum(Function(x) x.balanceFiat)
+
         For Each A In output.accounts
             For Each C In A.coins
-                If output.balanceCoin.ContainsKey(C.coinCode) Then
-                    output.balanceCoin(C.coinCode) += C.balanceCoin
+                If A.isPrivateKeyExists Then
+                    If output.ownBalanceCoin.ContainsKey(C.coinCode) Then
+                        output.ownBalanceCoin(C.coinCode) += C.balanceCoin
+                    Else
+                        output.ownBalanceCoin.Add(C.coinCode, C.balanceCoin)
+                    End If
                 Else
-                    output.balanceCoin.Add(C.coinCode, C.balanceCoin)
+                    If output.monitorBalanceCoin.ContainsKey(C.coinCode) Then
+                        output.monitorBalanceCoin(C.coinCode) += C.balanceCoin
+                    Else
+                        output.monitorBalanceCoin.Add(C.coinCode, C.balanceCoin)
+                    End If
                 End If
             Next
         Next
