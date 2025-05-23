@@ -1945,7 +1945,7 @@ Public Class restNFT
         Dim DT = SessionBasket.CustomViews
 
         Dim output As New GetCustomViewsResult
-        output.views = DT.Select.Select(Function(x) New CustomView(x)).ToList
+        output.views = DT.Select($"viewType={req.type}").Select(Function(x) New CustomView(x)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
