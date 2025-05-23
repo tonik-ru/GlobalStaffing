@@ -11,6 +11,7 @@ Public Class CustomView
     Public Enum eViewType
         None = 0
         MiningWorkers = 1
+        DashboardAccounts = 2
     End Enum
 
     Public Sub New()

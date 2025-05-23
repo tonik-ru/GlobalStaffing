@@ -583,6 +583,8 @@
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\CustomerBalance.vb" />
     <Compile Include="Controller\Objects\CustomView.vb" />
+    <Compile Include="Controller\Objects\Dto\AccountsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\AccountViewsResult.vb" />
     <Compile Include="Controller\Objects\Dto\AddNFTCoinsInput.vb" />
     <Compile Include="Controller\Objects\Dto\AddNFTCoinsResult.vb" />
     <Compile Include="Controller\Objects\Dto\Announcement.vb" />

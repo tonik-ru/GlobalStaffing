@@ -7,9 +7,11 @@ Imports System.Web.Mvc
 Imports GlobalStaffing.Core
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
+Imports Newtonsoft.Json
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
+Imports SignerApi
 Imports Soss.Client
 Imports VaultClient
 
@@ -19,12 +21,12 @@ Public Class restAccounts
     Public Shared Function getAccounts(Request As HttpRequestMessage, req As AccountsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim output As List(Of Account.AccountView3) = Nothing
+        Dim output As New AccountsResult
 
         If req.all Then
-            output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, Nothing)).ToList
+            output.accounts = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, Nothing)).ToList
         ElseIf req.dashboard Then
-            output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).Where(Function(x) x.status <> eStatus.Deleted).ToList
+            output.accounts = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).Where(Function(x) x.status <> eStatus.Deleted).ToList
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -452,7 +454,7 @@ Public Class restAccounts
 
                         If bbwallet = False AndAlso createWallet = True Then
                             If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id & " and bankName = '" & app.bankName & "'").Count > 0 Then
-                                output.errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+            output.errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                             End If
                         ElseIf bbwallet AndAlso createWallet Then
                             If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id).Count > 0 Then

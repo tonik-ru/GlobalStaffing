@@ -77,7 +77,7 @@ Public Class AuthAttributeBase
         End If
 
         If level = eLevel.Bad OrElse level = eLevel.Rogue Then
-            SessionBasket.SetIPBlock(ipAddress, 1000, $"access level {level},{Now}")
+            SessionBasket.SetIPBlock(ipAddress, 1000, $"access level {level},{Now} [{methodName}]")
         End If
 
         If ret OrElse level > eLevel.Good Then
