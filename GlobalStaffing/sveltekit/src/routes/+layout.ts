@@ -70,6 +70,7 @@ export const load = (async ({ url, parent }) => {
 		_accountsIncludingSub = get(accountsIncludingSub);
 	} else {
 		if (!url.pathname.toLowerCase().startsWith('/login') && !url.pathname.toLowerCase().startsWith('/register')) {
+			console.log('gotoLogin layout.ts 73');
 			return goto('/login');
 		}
 	}

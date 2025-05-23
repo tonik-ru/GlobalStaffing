@@ -170,8 +170,8 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 	const combinedOptions = { ...defaultOptions, ...options };
 	const request = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { ...combinedOptions });
 	if (request.ok) {
-		const res: iAccountView3[] = await request.json();
-		const d = await processAccounts(res);
+		const res: { accounts: iAccountView3[] } = await request.json();
+		const d = await processAccounts(res.accounts);
 		if (!d) return [];
 		accountsLength = d.length;
 		const as: iAccountView3[] = [];

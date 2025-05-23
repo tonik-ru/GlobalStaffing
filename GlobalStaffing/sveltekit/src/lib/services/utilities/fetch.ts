@@ -418,7 +418,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// 	console.log(actionName, actionName.toLowerCase());
 		// 	startSessionExpireCountdown();
 		// }
-		// console.log('actionName', actionName);
+		console.log('actionName', actionName);
 		const isSpecialEndpoint =
 			actionName.toLowerCase().endsWith('sessionsettings') ||
 			actionName.toLowerCase().endsWith('gettransactions') ||
@@ -574,7 +574,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
 
 						const error = resIsJSON ? await run.clone().json() : await run.clone().text();
-						console.log('Fetch error', error);
+						console.log('Fetch error 577', JSON.stringify(error));
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 							const rt = await refreshToken();
 							if (rt) {
@@ -690,7 +690,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				error: new APIError('Request Aborted', 0, actionName)
 			};
 		}
-		console.error('Fetch error:', error);
+		console.error('Fetch error 693:', JSON.stringify(error));
 		throw error;
 	} finally {
 		activeRequests.delete(actionName); // Final cleanup for the request

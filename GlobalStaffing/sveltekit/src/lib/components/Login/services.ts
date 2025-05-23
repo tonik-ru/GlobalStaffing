@@ -91,7 +91,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (!_accountInformation.isLoggedIn) {
 		return;
 	}
-
+	console.log('userLogoff 94', JSON.stringify(_accountInformation));
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);

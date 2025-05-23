@@ -919,7 +919,6 @@ export class Accounts {
 
 	initManagePage = async (forcePull = false) => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
-		// const response = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 		const accounts = await getAccounts({ cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let wallets: (AddressBook.account & { _type: string })[] = [];
