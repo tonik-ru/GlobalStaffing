@@ -26,8 +26,65 @@ Public Class restAccounts
         If req.all Then
             output.accounts = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, Nothing)).ToList
         ElseIf req.dashboard Then
-            output.accounts = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).Where(Function(x) x.status <> eStatus.Deleted).ToList
+            Dim list = ActiveCustomer.Accounts.Where(Function(x)
+                                                         Dim good As Boolean = True
+                                                         If req.pinned = eChoice.Yes AndAlso Not x.Favorite Then
+                                                             good = False
+                                                         ElseIf req.pinned = eChoice.No AndAlso x.Favorite Then
+                                                             good = False
+                                                         ElseIf req.exposure = eChoice.Yes AndAlso x.isColdStorage Then
+                                                             good = False
+                                                         ElseIf req.exposure = eChoice.No AndAlso Not x.isColdStorage Then
+                                                             good = False
+                                                         ElseIf req.ownership = eChoice.Yes AndAlso x.PrivateKeyID = "" AndAlso x.BBSecretKeyID = "" Then
+                                                             good = False
+                                                         ElseIf req.ownership = eChoice.No AndAlso (x.PrivateKeyID <> "" OrElse x.BBSecretKeyID <> "") Then
+                                                             good = False
+                                                         End If
+
+                                                         If good AndAlso req.coins IsNot Nothing AndAlso req.coins.Count > 0 Then
+                                                             Dim found As Boolean = False
+                                                             For Each c In x.Coins
+                                                                 If req.coins.Exists(Function(z) z.ToUpper = c.coinCode.ToUpper) Then
+                                                                     found = True
+                                                                     Exit For
+                                                                 End If
+                                                             Next
+                                                             good = found
+                                                         End If
+
+                                                         Return good
+                                                     End Function).ToList
+
+            Dim converted = list.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).Where(Function(x) x.status <> eStatus.Deleted).ToList
+
+            If req.balanceOperator <> 0 Then
+                output.accounts = converted.Where(Function(x)
+                                                      If req.balanceOperator = 1 AndAlso x.balanceFiat < req.balanceAmount Then
+                                                          Return True
+                                                      ElseIf req.balanceOperator = 2 AndAlso x.balanceFiat > req.balanceAmount Then
+                                                          Return True
+                                                      ElseIf req.balanceOperator = 3 AndAlso x.balanceFiat = req.balanceAmount Then
+                                                          Return True
+                                                      Else
+                                                          Return False
+                                                      End If
+                                                  End Function).ToList
+            Else
+                output.accounts = converted
+            End If
         End If
+
+        output.balanceFiat = output.accounts.Sum(Function(x) x.balanceFiat)
+        For Each A In output.accounts
+            For Each C In A.coins
+                If output.balanceCoin.ContainsKey(C.coinCode) Then
+                    output.balanceCoin(C.coinCode) += C.balanceCoin
+                Else
+                    output.balanceCoin.Add(C.coinCode, C.balanceCoin)
+                End If
+            Next
+        Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -169,7 +226,6 @@ Public Class restAccounts
             If req.data.plaidID > 0 Then params.Add(New SqlParameter("@plaidID", req.data.plaidID))
             params.Add(New SqlParameter("@autoInvest", If(req.data.autoInvest, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", If(req.data.favorite, 1, 0)))
-            If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@partOfTotal", If(req.data.partOfTotal, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@checkBalance", If(req.data.checkBalance, 1, 0)))
 
             DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)

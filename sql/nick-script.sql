@@ -75,9 +75,6 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionsApproval') and name='appID')
 	alter table transactionsApproval add appID int null, transferRuleID int null, userNote nvarchar(200) null
 GO
-if not exists(select top 1 1 from sys.columns where object_id=object_id('customeraccount') and name='partOfTotal')
-	ALTER TABLE customeraccount ADD partOfTotal bit NULL
-GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name='pauseDate')
 	alter table customerNft add pauseDate datetime null
 GO
@@ -3820,7 +3817,6 @@ SET NOCOUNT ON;
 		,w.[updateBy]
 		,w.[updateDate]
 		,w.[favorite]
-		,w.partOfTotal 
 		,w.appGroupID
 		,'appID' = app.id
 		,'plaidID' = app.[plaidID]
@@ -7796,7 +7792,6 @@ ALTER proc [dbo].[spSaveCustomerAccount]
 @investAPR decimal(12,4) = null,
 @autoInvest bit = null,
 @favorite bit = null,
-@partOfTotal bit = null,
 @checkBalance bit = null,
 @displayOrder int = null,
 @updateBy int = null
@@ -7847,7 +7842,6 @@ begin
 		autoInvest,
 		autoInvestStartDate,
 		favorite,
-		partOfTotal,
 		checkBalance, 
 		displayOrder,  
 		updateBy,
@@ -7861,7 +7855,6 @@ begin
 		@autoInvest,
 		case when @autoInvest = 1 then getdate() else null end,
 		@favorite,
-		@partOfTotal,
 		@checkBalance,
 		@displayOrder,   
 		@updateBy,
@@ -7878,7 +7871,6 @@ begin
 		autoInvest = isnull(@autoInvest,autoInvest),
 		autoInvestStartDate = case when autoInvestStartDate is null and @autoInvest = 1 then getdate() else autoInvestStartDate end,
 		favorite = isnull(@favorite,favorite),
-		partOfTotal = isnull(@partOfTotal,partOfTotal),
 		checkBalance = isnull(@checkBalance,checkBalance),
 		displayOrder = isnull(@displayOrder,displayOrder),
 		updateBy = @updateBy,
@@ -7893,7 +7885,6 @@ begin
 		update customerAccount set
 			--name = isnull(@name,name),
 			favorite = isnull(@favorite,favorite),
-			partOfTotal = isnull(@partOfTotal,partOfTotal),
 			checkBalance = isnull(@checkBalance,checkBalance),
 			displayOrder = isnull(@displayOrder,displayOrder),
 			updateBy = @updateBy,
@@ -9220,8 +9211,8 @@ begin
 
 		select @appID = SCOPE_IDENTITY()
 
-		insert into customerAccount (customerID, typeid, appGroupID, name, updateBy, updateDate,favorite,checkBalance,partOfTotal )
-		select @id,2, @groupID, 'Gross Services', @updateBy, getdate(),1,1,1  
+		insert into customerAccount (customerID, typeid, appGroupID, name, updateBy, updateDate,favorite,checkBalance )
+		select @id,2, @groupID, 'Gross Services', @updateBy, getdate(),1,1
 
 		insert into customerNftLocation (customerID,name,hostingSpaces,state,country,powerTypeID)
 		select @id,@name,100,@state,@country,1
@@ -16315,7 +16306,7 @@ where deleteDate is null and createDate > = @fromDt and createDate < dateadd(day
 order by nftID, createDate desc
 GO
 
-create or alter proc spGetActiveCustomer
+create or ALTER   proc [dbo].[spGetActiveCustomer]
 @customerID int,
 @userID int
 as
@@ -16439,7 +16430,6 @@ select
 	,w.[updateBy]
 	,w.[updateDate]
 	,w.[favorite]
-	,w.partOfTotal
 	,w.appGroupID
 	,'appID' = app.id
 	,'plaidID' = app.[plaidID]
@@ -16462,6 +16452,7 @@ select
 	,app.lockedType
 	,app.isCredit
 	,app.providerId
+	,app.coldStorageID 
 	,app.coldStorageApproveBy
 	,app.gasReplenishAppGroupID
 	,'gasReplenishAppID' = gas.id 

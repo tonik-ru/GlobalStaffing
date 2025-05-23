@@ -723,7 +723,6 @@ Public Class restNFT
                     params.Add(New SqlParameter("@name", "Mining Assets"))
                     params.Add(New SqlParameter("@appID", appID))
                     params.Add(New SqlParameter("@favorite ", 1))
-                    params.Add(New SqlParameter("@partOfTotal ", 1))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
                     SessionBasket.Apps(R("CustomerID")) = Nothing
