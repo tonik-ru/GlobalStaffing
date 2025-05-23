@@ -51,7 +51,6 @@ export const load = (async ({ url, parent }) => {
 	_route.params = await updateRouteParams(location.search, false);
 	_route.isPublic = false;
 	route.set(_route);
-
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
 		if (!initialized) {
 			await handleInit({ url });
@@ -60,8 +59,9 @@ export const load = (async ({ url, parent }) => {
 			await getSessionSettings();
 		}
 	}
+	_permissions = get(permissions);
 	prevUrl = url;
-
+	console.log('layouts.ts 64', url, JSON.stringify(_permissions));
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {
@@ -73,15 +73,10 @@ export const load = (async ({ url, parent }) => {
 			return goto('/login');
 		}
 	}
-
 	if (htmlTag) {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
-
 	await updateRouteParams(location.search);
-
-	_permissions = get(permissions);
-
 	return {
 		wide: false,
 		permissions: _permissions,

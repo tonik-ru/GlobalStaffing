@@ -40,7 +40,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 				autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
 
 				// SESSION EXPIRATION TIMER IF LOGGED IN
-				console.log('set', set);
+				console.log('set', JSON.stringify(set));
 				if (set.loginStatus === eLoginStatus.Success) {
 					let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 					console.log('resultInMinutes', resultInMinutes);
@@ -102,12 +102,13 @@ let initialized = false;
 export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Session.getSessionSettingsPayload> }) => {
 	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings(config ? config.SSPayload : undefined);
 	let accountInformation = await updateAccountInformation();
+
 	while (accountInformation === undefined) {
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		accountInformation = await updateAccountInformation();
-		console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
+		console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', JSON.stringify(accountInformation));
 	}
-	console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
+	console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', JSON.stringify(accountInformation));
 
 	// HANDLE ANNOUNCEMENTS
 	if (settings) {

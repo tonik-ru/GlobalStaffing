@@ -87,10 +87,11 @@ type userLogoffConfig = {
 };
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
-	const _accountInformation = get(accountInformation);
+	let _accountInformation = get(accountInformation);
 	if (!_accountInformation.isLoggedIn) {
 		return;
 	}
+
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);
@@ -100,6 +101,9 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (config.refresh === undefined) config.refresh = true;
 	if (config.force === undefined) config.force = false;
 	if (config.allowPublic === undefined) config.allowPublic = true;
+
+	await clearSession(config.auto);
+	_accountInformation = get(accountInformation);
 
 	const passObj: PassObj = {};
 	if (!config.auto) {
@@ -119,7 +123,6 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	}
 
 	await fetch.POSTJSON('usersLogoff', passObj);
-	await clearSession(config.auto);
 
 	if (config.allowPublic) {
 		// fullPageLoader(false);
@@ -127,8 +130,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 		if (_route.isPublic) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 	}
 
-	const account: any = get(accountInformation);
-	if (account && account.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
+	if (_accountInformation && _accountInformation.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
 	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
 
 	if (config.refresh) {

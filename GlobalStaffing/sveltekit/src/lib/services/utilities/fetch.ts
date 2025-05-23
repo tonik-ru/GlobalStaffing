@@ -718,10 +718,8 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 	if (error.Message) {
 		if (error.Message.toLowerCase() === 'session expired') {
 			await userLogoff({ auto: true });
-			// redirectToLogin(true);
 		} else if (error.Message.toLowerCase() === 'account kyc block') {
 			await userLogoff({ auto: true });
-			// redirectToLogin(true);
 		} else if (error.Message.toLowerCase() === 'not allowed') {
 			modal.modalKind = '';
 			modal.modalOpen = true;
@@ -781,17 +779,6 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 			}
 		} else {
 			await storeUpdate(fetchAPIErrorID, '', { replace: true });
-		}
-	}
-};
-
-const redirectToLogin = (hard = false) => {
-	if (!location.pathname.toLowerCase().startsWith('/login')) {
-		// location.replace('/login');
-		if (hard) {
-			location.replace('/login');
-		} else {
-			gotoAdvanced('/login');
 		}
 	}
 };
