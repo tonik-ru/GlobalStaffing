@@ -6,9 +6,10 @@ begin
 		CREATE TABLE investments(
 			[id] [int] IDENTITY(1,1) NOT NULL,
 			[customerID] [int] NOT NULL,
-			[accountID] [int] NOT NULL,
+			[appGroupID] [int] NOT NULL,
 			[providerID] [int] NOT NULL,
-			[poolID] [nvarchar](100) NULL,
+			[poolID] int NULL,
+			[providerAccountID] nvarchar(100) null,
 			[createDate] [datetime] NULL,
 			[createBy] [int] NULL,
 			[status] [int] NOT NULL
@@ -24,29 +25,37 @@ begin
 		CREATE TABLE investBalances(
 			[id] [int] IDENTITY(1,1) NOT NULL,
 			[investID] [int] NOT NULL,
+			[principalBalance] [decimal](38, 18) NULL,
+			[principalRunningBalance] [decimal](38, 18) NULL,
+			[earnBalance] [decimal](38, 18) NULL,
+			[updateDate] [datetime] NULL
+		) ON [PRIMARY];
+
+	if not exists (select * from sys.tables where name='investBalances')
+		CREATE TABLE investBalances(
+			[id] [int] IDENTITY(1,1) NOT NULL,
+			[investID] [int] NOT NULL,
 			[coinCode] [nvarchar](20) NOT NULL,
 			[network] [nvarchar](10) NOT NULL,
-			[invested] [decimal](38, 18) NULL,
-			[investedFiat] [money] NULL,
 			[balance] [decimal](38, 18) NULL,
-			[balanceFiat] [money] NULL,
 			[earned] [decimal](38, 18) NULL,
-			[earnedFiat] [money] NULL,
-			[updated] [datetime] NULL
+			[updateDate] [datetime] NULL
 		) ON [PRIMARY];
 
 	if not exists (select * from sys.tables where name='investPools')
 		CREATE TABLE investPools(
 			[id] [int] IDENTITY(1,1) NOT NULL,
 			[providerID] [int] NOT NULL,
-			[poolID] [nvarchar](100) NOT NULL,
+			[poolKey] [nvarchar](100) NOT NULL,
 			[name] [nvarchar](20) NULL,
 			[protocol] [nvarchar](20) NULL,
 			[feeLevel] [decimal](8, 3) NULL,
 			[tvl] [decimal] NULL,
-			[apr] [decimal](8, 3) NULL,
-			[extraAPR] [decimal](8, 3) NULL,
+			[apy] [decimal](8, 3) NULL,
+			[rewardAPY] [decimal](8, 3) NULL,
 			[vol1] [decimal] NULL,
-			[vol30] [decimal] NULL
+			[vol30] [decimal] NULL,
+			[createDate] [datetime] NULL,
+			[deleteDate] [datetime] NULL
 		) ON [PRIMARY]
 end
