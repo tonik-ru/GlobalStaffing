@@ -7258,7 +7258,7 @@ ALTER proc [dbo].[spSaveNFTMiningStat]
 	@stats nvarchar(max) = null,
 	@inactiveWorkers nvarchar(max) = null,
 	@workers nvarchar(max) = null
-as
+AS
 
 declare @nftIDPrm int
 
@@ -7347,21 +7347,168 @@ SET @nftIDPrm = @nftID
 		print @msg
 		set @timeStamp=getdate()
 
+DROP TABLE IF EXISTS #ShortHr
+DROP TABLE IF EXISTS #MedMaxMin
+DROP TABLE IF EXISTS #LongAvgHr
+DROP TABLE IF EXISTS #VeryLongAvgHr
+DROP TABLE IF EXISTS #HistMaxHr
+DROP TABLE IF EXISTS #Res	
+
+select assetID, wShortMaxHr = max(isnull(hourHashrate,0)), wShortMinHr = min(isnull(hourHashrate,0)), wShortMaxMin = max(isnull(minHashrate,0))
+into #ShortHr
+from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
+where createDate =  @dt --and assetID = 6659
+group by assetID
+
+
+select wMedMaxMin = max(isnull(minHashrate,0)), nft.assetID
+into #MedMaxMin
+from nftMining.dbo.nftMininStatsWorkers   nft  with (forceseek)
+join
+(SELECT id, createDate, assetID from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+where nftID = @nftIDPrm and createDate = @dt) src on nft.id = src.id
+where nft.createDate > dateadd(hour,-2,@dt)  
+group by nft.assetID
+order by nft.assetID
+
+select wLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000, nft.assetID
+into #LongAvgHr
+from nftMining.dbo.nftMininStatsWorkers  nft  with (forceseek)
+join
+(SELECT id, createDate, assetID from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+where nftID = @nftIDPrm and createDate = @dt) src on nft.id = src.id
+where  nft.createDate > dateadd(hour,-3,@dt) 
+group by nft.assetID
+order by nft.assetID
+
+select wVeryLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000, nft.assetID
+into #VeryLongAvgHr
+from nftMining.dbo.nftMininStatsWorkers  nft  with (forceseek)
+join
+(SELECT id, createDate, assetID from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+where nftID = @nftIDPrm and createDate = @dt) src on nft.id = src.id
+where  nft.createDate > dateadd(day,-3,@dt)
+group by nft.assetID
+order by nft.assetID
+
+select wHistMaxHr = max(isnull(hourHashrate,0)), nft.assetID
+into #HistMaxHr
+from nftMining.dbo.nftMininStatsWorkers   nft  with (forceseek)
+join
+(SELECT id, createDate, assetID from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+where nftID = @nftIDPrm and createDate = @dt) src on nft.id = src.id
+group by hourHashrate,nft.assetID
+order by nft.assetID
+
+
+SELECT nft.Id, SH.assetID,
+	wShortMaxHr,
+	wShortMinHr,
+	wShortMaxMin,
+	wMedMaxMin,
+	wLongAvgHr,
+	wVeryLongAvgHr,
+	wHistMaxHr,
+[status] = case 
+		when wHistMaxHr = 4 then 0 --unknown
+		when wShortMaxHr > 0 and wShortMaxHr < wVeryLongAvgHr * .8 then 2 --partial 
+		when wShortMaxMin = 0 and wMedMaxMin > 0 then 3 --interruption
+		when wShortMaxMin = 0 then 4 --inactive
+		else 1 --active
+		end
+into #Res
+FROM #ShortHr SH
+JOIN #MedMaxMin	MM	ON SH.assetID = MM.assetID
+JOIN #LongAvgHr	LH	ON SH.assetID = LH.assetID
+JOIN #VeryLongAvgHr	VLH ON SH.assetID = VLH.assetID
+JOIN #HistMaxHr	HMH	ON SH.assetID = HMH.assetID
+JOIN nftMining.dbo.nftMininStatsWorkers nft ON nft.assetID  = SH.assetID and nft.createDate = @dt;
+
+WITH CTE AS
+(
+	SELECT *
+	, upTime = CASE WHEN [status] = 1 THEN
+			(select ISNULL((select top 1 upTime = DATEDIFF(MINUTE,createDate,getdate()) 
+					from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) 
+					where assetID = #Res.assetID and activeStatus in (2,3,4) order by createDate desc),
+					(select  DATEDIFF(minute,createDate,getdate()) from customerNftAsset where id = #Res.assetID )))
+				WHEN [status] IN (3,4) THEN 
+			(select ISNULL((select top 1  DATEDIFF(MINUTE,createDate,getdate()) * -1 
+					from nftMining.dbo.nftMininStatsWorkers WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) 
+					where assetID = #Res.assetID and activeStatus in (1,2) order by createDate desc),
+					(select DATEDIFF(minute,createDate,getdate()) * -1 from customerNftAsset where id = #Res.assetID )))
+				ELSE 0 END
+	FROM #Res
+)
+
+	update w set
+		activeStatus = r.[status],
+		hour3Hashrate = r.wLongAvgHr,
+		upTimeMinutes = r.upTime 
+	from nftMining.dbo.nftMininStatsWorkers w  join CTE r ON  w.id = r.id
+
+/****************************************************TO TEST
+	SELECT *
+	, upTime = CASE WHEN [status] = 1 THEN
+			(select ISNULL((select top 1 upTime = DATEDIFF(MINUTE,createDate,getdate()) 
+					from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) 
+					where assetID = #Res.assetID and activeStatus in (2,3,4) order by createDate desc),
+					(select  DATEDIFF(minute,createDate,getdate()) from customerNftAsset where id = #Res.assetID )))
+				WHEN [status] IN (3,4) THEN 
+			(select ISNULL((select top 1  DATEDIFF(MINUTE,createDate,getdate()) * -1 
+					from nftMining.dbo.nftMininStatsWorkers WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) 
+					where assetID = #Res.assetID and activeStatus in (1,2) order by createDate desc),
+					(select DATEDIFF(minute,createDate,getdate()) * -1 from customerNftAsset where id = #Res.assetID )))
+				ELSE 0 END
+	FROM #Res
+	order by id
+*****************************************************************************/
+if exists (SELECT 1 FROM #Res where [status] in (2,3,4))
+begin
+	declare @lastOnlineDt datetime 
+
+	select top 1 @lastOnlineDt = createDate from nftMining.dbo.nftMininStatsWorkers nft join #Res ON nft.assetID = #res.assetID 
+	where  activeStatus = 1 order by createDate desc
+
+	delete r from customerNftAssetAlert caa join #Res r on caa.assetID = r.assetID
+	where caa.createDate > isnull(@lastOnlineDt,'1/1/2000') and caa.[status]  in (2,3,4) and r.[status] in (2,3,4)
+
+	delete r from @alertWorkers aw join #Res r on aw.assetID = r.assetID
+	where  r.[status] in (2,3,4)
+
+		insert into @alertWorkers
+		select assetID, [status] from #Res where [status] in (2,3,4)
+end
+
+DROP TABLE IF EXISTS #ShortHr
+DROP TABLE IF EXISTS #MedMaxMin
+DROP TABLE IF EXISTS #LongAvgHr
+DROP TABLE IF EXISTS #VeryLongAvgHr
+DROP TABLE IF EXISTS #HistMaxHr
+DROP TABLE IF EXISTS #Res
+
+/*			--select nftIDPrm = @nftIDPrm , createDate = @dt
+			--SELECT id, assetID  from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+			--where nftID = @nftIDPrm and createDate = @dt 
+
 		--update status and current hashrate
 		declare @wID int, @aID int, @status int
-		declare cur CURSOR FORWARD_ONLY FOR 
-			SELECT id, assetID  from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
-			where nftID = @nftIDPrm and createDate = @dt  OPTION (RECOMPILE)
-		open cur
-		FETCH NEXT FROM cur into @wID,@aID
-		WHILE @@FETCH_STATUS = 0
-		BEGIN
-			declare @wShortMaxHr bigint = 0, @wShortMinHr bigint = 0, @wShortMaxMin bigint = 0,
+
+		declare @wShortMaxHr bigint = 0, @wShortMinHr bigint = 0, @wShortMaxMin bigint = 0,
 				@wMedMaxMin bigint = 0,
 				@wLongAvgHr bigint = 0,
 				@wVeryLongAvgHr bigint = 0,
 				@wHistMaxHr bigint = 0, 
 				@upTime int = null
+
+		declare cur CURSOR FORWARD_ONLY FOR 
+			SELECT id, assetID  from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+			where nftID = @nftIDPrm and createDate = @dt  --OPTION (RECOMPILE)
+		open cur
+		FETCH NEXT FROM cur into @wID,@aID
+		WHILE @@FETCH_STATUS = 0
+		BEGIN
+
 
 			select @wShortMaxHr = max(isnull(hourHashrate,0)), @wShortMinHr = min(isnull(hourHashrate,0)), @wShortMaxMin = max(isnull(minHashrate,0))
 			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
@@ -7427,10 +7574,18 @@ SET @nftIDPrm = @nftID
 					select @aID, @status 
 			end
 
+			select @wShortMaxHr  = 0, @wShortMinHr  = 0, @wShortMaxMin  = 0,
+				@wMedMaxMin  = 0,
+				@wLongAvgHr  = 0,
+				@wVeryLongAvgHr  = 0,
+				@wHistMaxHr  = 0, 
+				@upTime  = null
+
 			FETCH NEXT FROM cur into @wID, @aID
 		end
 		close cur
 		deallocate cur
+*/
 	end
 
 	set @msg = 'd - ' + convert(varchar(20),getdate() - @timeStamp,114)
