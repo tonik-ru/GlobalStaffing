@@ -425,7 +425,7 @@ Public Class Customer
         Dim groups = Accounts.Where(Function(x) x.bbWallet <> "").GroupBy(Function(k) New With {Key .bankID = k.bbWallet})
         Dim id As Integer = 0
         For Each g In groups.Where(Function(x) x.Count > 1)
-            id = -1
+            id -= 1
 
             Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList
             Dim source = subjects.First
