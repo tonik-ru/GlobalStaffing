@@ -423,14 +423,11 @@ Public Class Customer
         Dim removeSubjects As New List(Of Account)
         'Dim groups = Accounts.Where(Function(x) If(x.IsBB, x.bbWallet, x.Address) <> "").GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
         Dim groups = Accounts.Where(Function(x) x.bbWallet <> "").GroupBy(Function(k) New With {Key .bankID = k.bbWallet})
-        Dim id As Integer = 0
         For Each g In groups.Where(Function(x) x.Count > 1)
-            id -= 1
 
             Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList
             Dim source = subjects.First
             Dim newGroupAccount = source.Clone(True)
-            newGroupAccount.ID = id
             newGroupAccount.Coins.Clear()
             newGroupAccount.subAccounts = New List(Of Account)
             newGroupAccount.multiCoin = True
