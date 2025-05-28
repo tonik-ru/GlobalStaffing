@@ -25,7 +25,9 @@ Public Class restAccounts
 
         Dim list = ActiveCustomer.Accounts.Where(Function(x)
                                                      Dim good As Boolean = True
-                                                     If req.pinned = eChoice.Yes AndAlso Not x.Favorite Then
+                                                     If req.accountIDs IsNot Nothing AndAlso req.accountIDs.Count > 0 AndAlso req.accountIDs.Contains(x.ID) = False Then
+                                                         good = False
+                                                     ElseIf req.pinned = eChoice.Yes AndAlso Not x.Favorite Then
                                                          good = False
                                                      ElseIf req.pinned = eChoice.No AndAlso x.Favorite Then
                                                          good = False
@@ -36,8 +38,6 @@ Public Class restAccounts
                                                      ElseIf req.ownership = eChoice.Yes AndAlso x.PrivateKeyID = "" AndAlso x.BBSecretKeyID = "" Then
                                                          good = False
                                                      ElseIf req.ownership = eChoice.No AndAlso (x.PrivateKeyID <> "" OrElse x.BBSecretKeyID <> "") Then
-                                                         good = False
-                                                     ElseIf req.accountIDs IsNot Nothing AndAlso req.accountIDs.Count > 0 AndAlso req.accountIDs.Contains(x.id) = False Then
                                                          good = False
                                                      End If
 

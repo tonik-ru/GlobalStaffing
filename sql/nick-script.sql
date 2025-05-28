@@ -7410,7 +7410,7 @@ SELECT nft.Id, SH.assetID,
 	wVeryLongAvgHr,
 	wHistMaxHr,
 [status] = case 
-		when wHistMaxHr = 4 then 0 --unknown
+		when wHistMaxHr = 0 then 4 --unknown
 		when wShortMaxHr > 0 and wShortMaxHr < wVeryLongAvgHr * .8 then 2 --partial 
 		when wShortMaxMin = 0 and wMedMaxMin > 0 then 3 --interruption
 		when wShortMaxMin = 0 then 4 --inactive
