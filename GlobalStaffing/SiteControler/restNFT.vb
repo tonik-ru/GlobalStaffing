@@ -1973,11 +1973,16 @@ Public Class restNFT
         params.Add(New SqlParameter("@viewType", req.viewType))
         params.Add(New SqlParameter("@viewData", xmlData))
 
-        DB.ExecuteDT(CN, "spSaveCustomView", params.ToArray, True)
+        Dim DT = DB.ExecuteDT(CN, "spSaveCustomView", params.ToArray, True)
 
         SessionBasket.CustomViews = Nothing
 
+        Dim output As New SaveCustomViewResult
+        output.id = DT.Rows(0)("id")
+
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
