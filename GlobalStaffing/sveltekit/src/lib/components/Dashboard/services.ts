@@ -74,7 +74,7 @@ export class DashboardFilters {
 				{ text: 'Pinned', value: 1 },
 				{ text: 'Unpinned', value: 2 }
 			],
-			selectedValue: 1
+			selectedValue: 0
 		}
 	};
 }
@@ -290,9 +290,26 @@ export class DashboardGroups {
 		customView.data = newCustomViewData;
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
+			let res = await response.json();
 			await recurringModals.hellobar_success({ open: true, type: 'success', message: 'Custom group saved successfully' });
-			await storeUpdate(DashboardGroupNewStore, new DashboardGroupState(), { replace: true });
 			await this.initGroups();
+			await storeUpdate(DashboardGroupNewStore, new DashboardGroupState(), { replace: true });
+			if (res.id) {
+				await dashboardGroupSelect(res.id);
+			}
+		}
+	};
+
+	deleteCustomView = async (id: number) => {
+		const _DashboardGroupsStore = get(DashboardGroupsStore);
+		const customView = { id: id, name: _DashboardGroupsStore.selectedGroupName, viewType: eViewType.None };
+		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
+		if (response.ok) {
+			await this.initGroups();
+			await storeUpdate(DashboardGroupNewStore, new DashboardGroupState(), { replace: true });
+			await dashboardGroupSelect(1);
+		} else {
+			return false;
 		}
 	};
 
@@ -446,7 +463,7 @@ enum tDashboardGroupFiltersKeys {
 export class DashboardGroupState {
 	open: boolean = false;
 	groupName: string = '';
-	id: number | undefined = -1;
+	id: number = -1;
 	filters: tDashboardGroupFilters = {
 		[tDashboardGroupFiltersKeys.dynamicGrouping]: true,
 		[tDashboardGroupFiltersKeys.exposure]: 0,

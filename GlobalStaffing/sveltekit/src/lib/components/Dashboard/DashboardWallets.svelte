@@ -403,6 +403,18 @@
 			<Input bind:value={$DashboardGroupNewStore.groupName} label="Group Name" required maxLength={25} />
 			<Filters />
 		</div>
+		{#if $DashboardGroupNewStore.id !== -1 && $DashboardGroupNewStore.id !== 0 && $DashboardGroupNewStore.id !== 1 && $DashboardGroupNewStore.id !== 2}
+			<div class="d-flex flex-row gap-2">
+				<Button
+					text="Remove Group"
+					size="xs"
+					kind="white"
+					icon="trash-o"
+					className="btn-w1 text-danger align-self-center AlignCenter mt-3"
+					onClick={() => dashboardGroups.deleteCustomView($DashboardGroupNewStore.id)}
+				/>
+			</div>
+		{/if}
 	</Modal>
 {/if}
 
