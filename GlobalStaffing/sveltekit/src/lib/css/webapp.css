@@ -62,6 +62,7 @@ body > form {
 	--bg-frame-alt: #fff;
 	--bg-white: #fff;
 	--bg-whitesmoke: #f8f9fb;
+	--bg-darksmoke: #e5e8ef;
 	--bg-primary: #214ee2;
 	--bg-primary-alt: #5117d6;
 	--bg-primary-rgb: 28, 96, 214;
@@ -138,6 +139,7 @@ body > form {
 	--bg-frame-alt: #0f0f10;
 	--bg-white: #2a2a2e;
 	--bg-whitesmoke: #1d1d20;
+	--bg-darksmoke: #25262a;
 	--border-color: #37373d;
 	--border-color-light: #26262e;
 	--border-color-active: #a9adb2;
@@ -2737,6 +2739,9 @@ select[readonly] {
 }
 .btn-default:hover {
 	color: var(--text-color);
+}
+.btn-default.hover {
+	background: var(--bg-default-hover);
 }
 .btn.iconOnly,
 .btn-circle {

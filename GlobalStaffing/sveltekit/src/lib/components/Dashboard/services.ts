@@ -23,7 +23,7 @@ import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
-import { FormatString, round } from '$lib/services/utilities/format';
+import { FormatString, number, round } from '$lib/services/utilities/format';
 import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
@@ -62,11 +62,19 @@ export class DashboardFilters {
 		},
 		type: {
 			items: [
-				{ text: 'Active & Monitored', value: 0 },
-				{ text: 'Active', value: 1 },
+				{ text: 'Owned & Monitored', value: 0 },
+				{ text: 'Owned', value: 1 },
 				{ text: 'Monitored', value: 2 }
 			],
 			selectedValue: -1
+		},
+		pinned: {
+			items: [
+				{ text: 'Pinned & Unpinned', value: 0 },
+				{ text: 'Pinned', value: 1 },
+				{ text: 'Unpinned', value: 2 }
+			],
+			selectedValue: 1
 		}
 	};
 }
@@ -190,32 +198,39 @@ export class DashboardGroups {
 		return groups;
 	};
 
-	handleGroupSelect = async (group?: number | string, updateStore?: boolean) => {
+	handleGroupSelect = async (group?: number, updateStore?: boolean) => {
 		let groupedAccounts: iAccountView3[] = [];
 		const _accounts = get(accounts);
 		const _DashboardGroupsStore = get(DashboardGroupsStore);
 		const customViews = _DashboardGroupsStore.customViews;
 
+		let _customView: CustomView | undefined;
 		if (group === undefined) {
 			group = _DashboardGroupsStore.selectedGroup;
 		}
 
-		if (group === 0) {
-			groupedAccounts = _accounts;
-			_DashboardGroupsStore.selectedGroupName = 'All';
-		} else if (group === 1) {
-			// const _acc = await getAccounts({ pinned: 1, includeBalance: true, cache: true });
-			groupedAccounts = _accounts.filter((a) => a.favorite);
-			_DashboardGroupsStore.selectedGroupName = 'Pinned';
-		} else if (group === 2) {
-			// const _acc = await getAccounts({ pinned: 2, includeBalance: true, cache: true });
-			groupedAccounts = _accounts.filter((a) => !a.favorite);
-			_DashboardGroupsStore.selectedGroupName = 'Unpinned';
+		if (group !== 0 && group !== 1 && group !== 2) {
+			_customView = customViews.find((v) => v.id === group);
+			if (!_customView) {
+				group = 1;
+			}
+		}
+
+		if (_customView) {
+			groupedAccounts = this.filterAccounts({ customView: _customView, accounts: _accounts });
+			_DashboardGroupsStore.selectedGroupName = _customView.name;
 		} else {
-			const _customView = customViews.find((v) => v.id === group);
-			if (_customView) {
-				groupedAccounts = this.filterAccounts({ customView: _customView, accounts: _accounts });
-				_DashboardGroupsStore.selectedGroupName = _customView.name;
+			if (group === 0) {
+				groupedAccounts = _accounts;
+				_DashboardGroupsStore.selectedGroupName = 'All';
+			} else if (group === 1) {
+				// const _acc = await getAccounts({ pinned: 1, includeBalance: true, cache: true });
+				groupedAccounts = _accounts.filter((a) => a.favorite);
+				_DashboardGroupsStore.selectedGroupName = 'Pinned';
+			} else if (group === 2) {
+				// const _acc = await getAccounts({ pinned: 2, includeBalance: true, cache: true });
+				groupedAccounts = _accounts.filter((a) => !a.favorite);
+				_DashboardGroupsStore.selectedGroupName = 'Unpinned';
 			}
 		}
 
@@ -250,13 +265,22 @@ export class DashboardGroups {
 			createDate: new Date().toISOString()
 		};
 
+		const newCustomViewData: CustomViewDetail[] = [];
+		const filter_dynamicGrouping = _DashboardGroupNewStore.filters.dynamicGrouping ? eDetailType.Filter : undefined;
 		for (const filterKey of Object.keys(_DashboardGroupNewStore.filters)) {
-			customView.data.push({
+			if (!filter_dynamicGrouping && filterKey !== tDashboardGroupFiltersKeys.dynamicGrouping && filterKey !== tDashboardGroupFiltersKeys.accountIDs) {
+				continue;
+			}
+			if (filter_dynamicGrouping && filterKey === tDashboardGroupFiltersKeys.accountIDs) {
+				_DashboardGroupNewStore.filters[filterKey] = [];
+			}
+			newCustomViewData.push({
 				type: eDetailType.Filter,
 				target: filterKey,
 				value1: JSON.stringify(_DashboardGroupNewStore.filters[filterKey])
 			});
 		}
+		customView.data = newCustomViewData;
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
 			await recurringModals.hellobar_success({ open: true, type: 'success', message: 'Custom group saved successfully' });
@@ -284,8 +308,11 @@ export class DashboardGroups {
 		const { customView, accounts } = config;
 		const filteredAccounts: iAccountView3[] = [];
 
+		const filter_dynamicGrouping = customView.data.find((f) => f.target === tDashboardGroupFiltersKeys.dynamicGrouping) ?? undefined;
 		const filter_accountIDs = customView.data.find((f) => f.target === tDashboardGroupFiltersKeys.accountIDs) ?? undefined;
+		const filter_balanceAmount = customView.data.find((f) => f.target === tDashboardGroupFiltersKeys.balanceAmount) ?? undefined;
 		const filter_accountIDs_value = JSON.parse(filter_accountIDs?.value1 ?? '[]');
+
 		for (const account of accounts) {
 			if (filter_accountIDs_value.length) {
 				if (filter_accountIDs_value.includes(account.id)) {
@@ -293,67 +320,79 @@ export class DashboardGroups {
 					continue;
 				}
 			}
-			const accountMatches = customView.data.every((filter) => {
-				const filterValue = JSON.parse(filter.value1);
-				console.log(filter, filterValue);
-				if (filter.target === tDashboardGroupFiltersKeys.coins) {
-					return filterValue.includes(account.coins[0]?.coinCode);
-				}
-
-				if (filter.target === tDashboardGroupFiltersKeys.exposure) {
-					switch (filterValue) {
-						case 0:
-							return true;
-						case 1:
-							return account.coldStorageID ? true : false;
-						case 2:
-							return !account.coldStorageID ? true : false;
-						default:
-							return true;
+			if (filter_dynamicGrouping && filter_dynamicGrouping?.value1 === 'true') {
+				const accountMatches = customView.data.every((filter) => {
+					const filterValue = JSON.parse(filter.value1);
+					console.log(filter, filterValue);
+					if (filter.target === tDashboardGroupFiltersKeys.coins) {
+						return filterValue.includes(account.coins[0]?.coinCode);
 					}
-				}
 
-				if (filter.target === tDashboardGroupFiltersKeys.ownership) {
-					switch (filterValue) {
-						case 0:
-							return true;
-						case 1:
-							return !account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? false : true;
-						default:
-							return true;
+					if (filter.target === tDashboardGroupFiltersKeys.exposure) {
+						switch (filterValue) {
+							case 0:
+								return true;
+							case 1:
+								return account.coldStorageID ? true : false;
+							case 2:
+								return !account.coldStorageID ? true : false;
+							default:
+								return true;
+						}
 					}
+
+					if (filter.target === tDashboardGroupFiltersKeys.ownership) {
+						switch (filterValue) {
+							case 0:
+								return true;
+							case 1:
+								return !account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? false : true;
+							default:
+								return true;
+						}
+					}
+
+					if (filter.target === tDashboardGroupFiltersKeys.pinned) {
+						switch (filterValue) {
+							case 1:
+								return account.favorite;
+							case 2:
+								return !account.favorite;
+							default:
+								return true;
+						}
+					}
+
+					if (filter_balanceAmount && filter.target === tDashboardGroupFiltersKeys.balanceOperator) {
+						const operator = filterValue;
+						const amount = number(JSON.parse(filter_balanceAmount.value1));
+						if (isNaN(amount)) {
+							return true;
+						}
+						const accountBalance = account.balanceFiat || 0;
+
+						switch (operator) {
+							case eBalanceOperator['>']:
+								return accountBalance > amount;
+							case eBalanceOperator['<']:
+								return accountBalance < amount;
+							case eBalanceOperator['=']:
+								return accountBalance === amount;
+							case eBalanceOperator['>=']:
+								return accountBalance >= amount;
+							case eBalanceOperator['<=']:
+								return accountBalance <= amount;
+							default:
+								return false;
+						}
+					}
+
+					return true;
+				});
+
+				if (accountMatches) {
+					filteredAccounts.push(account);
 				}
-
-				// if (filter.target === tDashboardGroupFiltersKeys.balanceOperator) {
-				// 	const operator = filterValue;
-				// 	const amount = filterValue;
-				// 	const accountBalance = account.balanceFiat || 0;
-
-				// 	switch (operator) {
-				// 		case eBalanceOperator['>']:
-				// 			return accountBalance > amount;
-				// 		case eBalanceOperator['<']:
-				// 			return accountBalance < amount;
-				// 		case eBalanceOperator['=']:
-				// 			return accountBalance === amount;
-				// 		case eBalanceOperator['>=']:
-				// 			return accountBalance >= amount;
-				// 		case eBalanceOperator['<=']:
-				// 			return accountBalance <= amount;
-				// 		default:
-				// 			return false;
-				// 	}
-				// }
-
-				// if (filter.target === tDashboardGroupFiltersKeys.accountIDs) {
-				// 	return filterValue.includes(account.id);
-				// }
-
-				return true;
-			});
-
-			if (accountMatches) {
-				filteredAccounts.push(account);
 			}
 		}
 
@@ -374,21 +413,25 @@ class DashboardGroupsState {
 }
 
 type tDashboardGroupFilters = {
+	dynamicGrouping?: boolean;
 	exposure?: number;
 	ownership?: number;
 	coins?: string[];
 	balanceOperator?: eBalanceOperator;
 	balanceAmount?: number;
 	accountIDs?: number[];
+	pinned?: number;
 };
 
 enum tDashboardGroupFiltersKeys {
+	dynamicGrouping = 'dynamicGrouping',
 	exposure = 'exposure',
 	ownership = 'ownership',
 	coins = 'coins',
 	balanceOperator = 'balanceOperator',
 	balanceAmount = 'balanceAmount',
-	accountIDs = 'accountIDs'
+	accountIDs = 'accountIDs',
+	pinned = 'pinned'
 }
 
 export class DashboardGroupState {
@@ -396,12 +439,14 @@ export class DashboardGroupState {
 	groupName: string = '';
 	id: number | undefined = -1;
 	filters: tDashboardGroupFilters = {
+		[tDashboardGroupFiltersKeys.dynamicGrouping]: true,
 		[tDashboardGroupFiltersKeys.exposure]: 0,
 		[tDashboardGroupFiltersKeys.ownership]: 0,
 		[tDashboardGroupFiltersKeys.coins]: [],
 		[tDashboardGroupFiltersKeys.balanceOperator]: eBalanceOperator['>'],
 		[tDashboardGroupFiltersKeys.balanceAmount]: 0,
-		[tDashboardGroupFiltersKeys.accountIDs]: []
+		[tDashboardGroupFiltersKeys.accountIDs]: [],
+		[tDashboardGroupFiltersKeys.pinned]: 1
 	};
 }
 

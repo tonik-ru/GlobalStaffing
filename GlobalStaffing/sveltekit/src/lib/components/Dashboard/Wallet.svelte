@@ -99,9 +99,6 @@
 				role="button"
 				tabindex="0"
 			>
-				<span class="p-a top-0">
-					{account._ui_index}
-				</span>
 				<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 				<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : 'py-4'}">
 					<div class="acc_i">

@@ -34,6 +34,7 @@
 		itemsConstructor = '',
 		pill: boolean | undefined = undefined,
 		nav: boolean | undefined = undefined,
+		light: boolean | undefined = undefined,
 		ticket: boolean | undefined = undefined,
 		preselectItem: boolean | number = nav ? true : false,
 		preserveSelectedValue = false,
@@ -770,6 +771,7 @@
 		bind:this={ref}
 		class="bbToggleButton position-relative scrollbar-thin {!$device.desktop && nav ? 'w100' : ''} {className}"
 		class:nav
+		class:light
 		class:moreItemsTop
 		class:mount={!isMounted}
 		data-required={required || undefined}
@@ -986,6 +988,13 @@
 		background: var(--bg-default);
 		padding: 4px;
 		overflow: hidden;
+	}
+	.bbToggleButton.nav.light .bbTB_w {
+		background: var(--bg-frame);
+		border: 1px solid var(--border-color);
+	}
+	.bbToggleButton.nav.light .nav_active_bg {
+		background: var(--bg-darksmoke);
 	}
 
 	.bbToggleButton.nav .bbTB_w.xs {

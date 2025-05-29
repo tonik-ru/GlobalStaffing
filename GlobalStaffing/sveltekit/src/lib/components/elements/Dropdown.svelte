@@ -66,6 +66,7 @@
 		height: number | undefined = undefined,
 		componentClass: string = '',
 		elementClass: string = '',
+		elementStyle: string = '',
 		disabled: boolean | undefined = undefined,
 		hideSelectedFromList = false,
 		hideArrow = false,
@@ -1113,7 +1114,7 @@
 		{#if selectedItem}
 			<span
 				class="d-flex word-break gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-2 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
-				style={height ? 'height:' + height + 'px' : undefined}
+				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup
 				on:mousedown={handleMouseDown}

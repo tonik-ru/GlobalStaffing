@@ -235,51 +235,48 @@
 		{/if} -->
 
 		{#if $device.desktop}
-			<div class="d-flex flex-row gap-1 ai-c jc-between pt-3 px-3 pb-3 bb-1 b-r ss w100 bg-frame b-1 b-light">
-				<div class="d-flex flex-column ai-s nowrap">
-					<span class="text-default fs120 w100 lh-sm nowrap mt-1 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
-					<span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span>
+			<div class="d-flex flex-row gap-1 ai-c jc-between pb-2 w100">
+				<div class="d-flex flex-column ai-s nowrap w100">
+					<span class="text-default fs140 w100 lh-sm nowrap mt-1 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
+					<div class="d-flex flex-row ai-c jc-s wfc">
+						{#if $DashboardGroupsStore?.groups?.length}
+							<Dropdown
+								items={$DashboardGroupsStore.groups}
+								size="xs"
+								search
+								className="wfc p0 me-1 "
+								elementClass="bg-transparent b-0 t-6 py-0  text-neutral h-default p-r fs90"
+								elementStyle=" padding-right: 30px !important; height:22px !important; left:-7px !important; min-width: 110px !important;"
+								dropdownMinWidth={280}
+								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
+								on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
+							/>
+						{/if}
+						{#if $DashboardGroupsStore.selectedGroup && $DashboardGroupsStore.selectedGroup !== 0 && $DashboardGroupsStore.selectedGroup !== 1 && $DashboardGroupsStore.selectedGroup !== 2}
+							<Button
+								icon="pencil-square-o"
+								size={22}
+								kind="default hover"
+								className="p5 me-1  "
+								iconSize={14}
+								data-tip="Edit Custom Group"
+								onClick={() => dashboardGroupEdit($DashboardGroupsStore.selectedGroup)}
+							/>
+						{/if}
+						<Button icon="add-plus" kind="default hover" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => ($DashboardGroupNewStore.open = true)} />
+					</div>
+
+					<!-- <span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->
 				</div>
 				<div class="d-flex flex-row ai-c w100 justify-content-end">
-					{#if $DashboardGroupsStore?.groups?.length}
-						<Dropdown
-							items={$DashboardGroupsStore.groups}
-							size="sm"
-							className="w40"
-							elementClass="btr0 bbr0"
-							dropdownMinWidth={280}
-							bind:selectedValue={$DashboardGroupsStore.selectedGroup}
-							on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
-						/>
-					{/if}
-					{#if $DashboardGroupsStore.selectedGroup && $DashboardGroupsStore.selectedGroup !== 0 && $DashboardGroupsStore.selectedGroup !== 1 && $DashboardGroupsStore.selectedGroup !== 2}
-						<Button
-							icon="pencil-square-o"
-							size="sm"
-							kind="default wire btl0 bbl0 bl-0 btr0 bbr0"
-							iconSize={14}
-							data-tip="Edit Custom Group"
-							onClick={() => dashboardGroupEdit($DashboardGroupsStore.selectedGroup)}
-						/>
-					{/if}
-					<Button icon="add-plus" size="sm" kind="default wire btl0 bbl0 bl-0" iconSize={11} data-tip="Add Custom Group" onClick={() => ($DashboardGroupNewStore.open = true)} />
-					<!-- <Button
-						data-tip="Dashboard Options"
-						kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
-						className="hasTitle"
-						icon="settings"
-						size="sm"
-						iconSize={16}
-						onClick={enableSortable}
-					/> -->
 					<span class="d-flex flex-row gap-2 ai-c ms-2" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
 						<!-- <Button kind="primary" className="p0 br-100 dash_setBtn cnw_btn ss msn" icon="add-plus" size="md" iconSize={14} data-tip="New Wallet/Connector" /> -->
-						<Button kind="primary" text="New Wallet" size="xs" />
+						<Button kind="primary" text="New Wallet" size="sm" className="px-2" />
 					</span>
 				</div>
 			</div>
 		{:else}
-			<div class="d-flex flex-row gap-1 jc-between ai-c mt-2">
+			<div class="d-flex flex-row gap-1 jc-between ai-c">
 				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
 				<DashboardToolBar bind:core bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 			</div>
@@ -360,6 +357,11 @@
 		{/key}
 	{:else if !isMounted}
 		<WalletGroupLoader />
+	{:else}
+		<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3 bg-frame b-1 b-light">
+			<span class="fs100 lh-1 t-6">No wallets in this group</span>
+			<Button text="Show All Wallets" size="xs" kind="default" className="btn-w1" onClick={() => dashboardGroupSelect(0)} />
+		</div>
 	{/if}
 {:else}
 	<WalletGroupLoader />
