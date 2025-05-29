@@ -20,7 +20,8 @@
 		DashboardGroupsStore,
 		dashboardGroupSelect,
 		DashboardGroupNewStore,
-		dashboardGroupEdit
+		dashboardGroupEdit,
+		dashboardGroupNew
 	} from './services';
 	import { headerInterface } from '$lib/components/Header/services';
 	import { onMount } from 'svelte';
@@ -266,7 +267,7 @@
 								onClick={() => dashboardGroupEdit($DashboardGroupsStore.selectedGroup)}
 							/>
 						{/if}
-						<Button icon="add-plus" kind="default hover" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => ($DashboardGroupNewStore.open = true)} />
+						<Button icon="add-plus" kind="default hover" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => dashboardGroupNew()} />
 					</div>
 
 					<!-- <span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->

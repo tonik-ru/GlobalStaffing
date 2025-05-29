@@ -58,7 +58,7 @@ export class DashboardFilters {
 				{ text: 'Cold Wallets (MPC)', value: 1 },
 				{ text: 'Hot Wallets', value: 2 }
 			],
-			selectedValue: -1
+			selectedValue: 0
 		},
 		type: {
 			items: [
@@ -66,7 +66,7 @@ export class DashboardFilters {
 				{ text: 'Owned', value: 1 },
 				{ text: 'Monitored', value: 2 }
 			],
-			selectedValue: -1
+			selectedValue: 0
 		},
 		pinned: {
 			items: [
@@ -472,7 +472,7 @@ export class DashboardGroupState {
 		[tDashboardGroupFiltersKeys.balanceOperator]: eBalanceOperator['>'],
 		[tDashboardGroupFiltersKeys.balanceAmount]: 0,
 		[tDashboardGroupFiltersKeys.accountIDs]: [],
-		[tDashboardGroupFiltersKeys.pinned]: 1
+		[tDashboardGroupFiltersKeys.pinned]: 0
 	};
 }
 
@@ -481,6 +481,12 @@ export const dashboardGroupSelect = async (group: number) => {
 	const DashboardGroupsClass = new DashboardGroups();
 	const groupedAccounts = await DashboardGroupsClass.handleGroupSelect(group);
 	DashboardGroupsStore.update((state) => ({ ...state, groupedAccounts }));
+};
+export const dashboardGroupNew = async () => {
+	const _DashboardGroupsStore = get(DashboardGroupsStore);
+	const _DashboardGroupNewState = new DashboardGroupState();
+	_DashboardGroupNewState.open = true;
+	await storeUpdate(DashboardGroupNewStore, _DashboardGroupNewState, { replace: true });
 };
 export const dashboardGroupEdit = async (group: number) => {
 	const _DashboardGroupsStore = get(DashboardGroupsStore);
