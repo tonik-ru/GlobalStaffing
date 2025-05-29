@@ -203,7 +203,7 @@ export class DashboardGroups {
 		const _accounts = get(accounts);
 		const _DashboardGroupsStore = get(DashboardGroupsStore);
 		const customViews = _DashboardGroupsStore.customViews;
-
+		const coinsArray: string[] = [];
 		let _customView: CustomView | undefined;
 		if (group === undefined) {
 			group = _DashboardGroupsStore.selectedGroup;
@@ -235,8 +235,15 @@ export class DashboardGroups {
 		}
 
 		let groupTotalFiat = 0;
+		_DashboardGroupsStore.availableAssets = [];
 		for (const account of groupedAccounts) {
 			groupTotalFiat += account.balanceFiat;
+			account.coins.forEach((coin) => {
+				if (!coinsArray.includes(coin.coinCode)) {
+					_DashboardGroupsStore.availableAssets.push(coin);
+					coinsArray.push(coin.coinCode);
+				}
+			});
 		}
 		_DashboardGroupsStore.selectedGroup = group;
 		_DashboardGroupsStore.groupTotalFiat = groupTotalFiat;
@@ -365,8 +372,9 @@ export class DashboardGroups {
 
 					if (filter_balanceAmount && filter.target === tDashboardGroupFiltersKeys.balanceOperator) {
 						const operator = filterValue;
-						const amount = number(JSON.parse(filter_balanceAmount.value1));
-						if (isNaN(amount)) {
+						const amountJSON = JSON.parse(filter_balanceAmount.value1);
+						const amount = number(amountJSON);
+						if (isNaN(amount) || amountJSON === '') {
 							return true;
 						}
 						const accountBalance = account.balanceFiat || 0;
@@ -405,6 +413,7 @@ class DashboardGroupsState {
 	selectedGroup: number = 1;
 	selectedGroupName: string = '';
 	groupedAccounts: iAccountView3[] = [];
+	availableAssets: iAccountCoinView[] = [];
 	groupedAccountsKey: number = 0;
 	groupTotalFiat: number = 0;
 	groupedAccountsSearchFiltered: iAccountView3[] = [];
@@ -451,7 +460,7 @@ export class DashboardGroupState {
 }
 
 export const DashboardGroupsStore: Writable<DashboardGroupsState> = writable(new DashboardGroupsState());
-export const dashboardGroupSelect = async (group: number | string) => {
+export const dashboardGroupSelect = async (group: number) => {
 	const DashboardGroupsClass = new DashboardGroups();
 	const groupedAccounts = await DashboardGroupsClass.handleGroupSelect(group);
 	DashboardGroupsStore.update((state) => ({ ...state, groupedAccounts }));
@@ -1407,10 +1416,8 @@ export class Accounts {
 				: null;
 
 		let pinToDashboard =
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
-				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
-				: null;
-		let unpinFromDashboard = a.favorite ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Pin Wallet', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
+		let unpinFromDashboard = a.favorite ? { text: 'Unpin Wallet', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
 		let editWallet = !a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null;
 		let setAutoTransfer =
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length

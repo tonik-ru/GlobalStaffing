@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eAccountsSortBy } from '$lib/services/misc/types';
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
 	import Button from '$lib/components/elements/Button.svelte';
 	import Input from '$lib/components/elements/Input.svelte';
@@ -119,6 +120,8 @@
 
 	const enableSortable = async () => {
 		$AccountsInterface.ui.dashSettings = !$AccountsInterface.ui.dashSettings;
+		$AccountsInterface.ui.sortBy = eAccountsSortBy.UserSort;
+		await core.sortBy();
 
 		if ($AccountsInterface.ui.dashSettings) {
 			import('sortablejs').then((module) => {

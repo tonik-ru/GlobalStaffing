@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eBalanceOperator } from '$lib/services/misc/types';
-	import { DashboardGroupNewStore, AccountsInterface, DashboardGroups } from '../services';
+	import { DashboardGroupNewStore, AccountsInterface, DashboardGroups, DashboardGroupsStore } from '../services';
 	import { accounts } from '$lib/services/utilities/stores';
 	import Label from '$elements/Label.svelte';
 	import Dropdown from '$elements/Dropdown.svelte';
@@ -48,7 +48,7 @@
 					nav
 					light
 					size="sm"
-					className="w100"
+					className="w100 mb-1"
 					items={$AccountsInterface.ui.filters.walletTypesFilter.security.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.exposure}
 				/>
@@ -57,7 +57,7 @@
 					nav
 					light
 					size="sm"
-					className="w100"
+					className="w100 mb-1"
 					items={$AccountsInterface.ui.filters.walletTypesFilter.type.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.ownership}
 				/>
@@ -66,57 +66,104 @@
 					nav
 					light
 					size="sm"
-					className="w100"
+					className="w100 mb-1"
 					items={$AccountsInterface.ui.filters.walletTypesFilter.pinned.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.pinned}
 				/>
 			</div>
-		{/if}
-		<Label text="Coins" subText={type === 'full' ? 'If left unselected, all coins will be included' : ''} className=" p0 mt-2 mb-0" />
-		<div class="dashScope d-grid w100" style="grid-template-columns: {type === 'full' ? '2fr 2fr 2fr' : '2fr 2fr'}; gap: 0;">
-			{#each $AccountsInterface.objects.availableAssets as asset}
-				<span
-					class="gs_cm_item px-2 py-1 lh-md d-flex w100 fs85 t-5"
-					style="min-width: 100%; max-width: 100%; word-break: break-word;"
-					class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
-					on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
-					on:keyup
-					role="button"
-					tabindex="0"
-				>
-					<span class="d-flex flex-row gap-1 ai-c text-truncate">
-						<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={20} />
-						<span class="text-truncate">{asset.displayName}</span>
+			<Label text="Coins" subText="If left unselected, all coins will be included" className=" p0 mt-2 mb-0" />
+			<div class="dashScope d-grid w100" style="grid-template-columns: 2fr 2fr 2fr; gap: 0;">
+				{#each $AccountsInterface.objects.availableAssets as asset}
+					<span
+						class="gs_cm_item px-2 py-1 lh-md d-flex w100 fs85 t-5"
+						style="min-width: 100%; max-width: 100%; word-break: break-word;"
+						class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
+						on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
+						on:keyup
+						role="button"
+						tabindex="0"
+					>
+						<span class="d-flex flex-row gap-1 ai-c text-truncate">
+							<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={20} />
+							<span class="text-truncate">{asset.displayName}</span>
+						</span>
 					</span>
-				</span>
-			{/each}
-		</div>
+				{/each}
+			</div>
 
-		<Label text="Balance" className="p0 mt-2 mb-0" />
+			<Label text="Balance" className="p0 mt-2 mb-0" />
 
-		<div class="d-flex flex-row w100">
-			<Dropdown
-				className="w30"
-				elementClass="fs90 btr0 bbr0 br-0"
-				items={[
-					{ text: 'Greater Than', value: eBalanceOperator['>'] },
-					{ text: 'Less Than', value: eBalanceOperator['<'] },
-					{ text: 'Equal To', value: eBalanceOperator['='] }
-				]}
-				size="md"
-				bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
-			/>
+			<div class="d-flex flex-row w100">
+				<Dropdown
+					className="w30"
+					elementClass="fs90 btr0 bbr0 br-0"
+					items={[
+						{ text: 'Greater Than', value: eBalanceOperator['>'] },
+						{ text: 'Less Than', value: eBalanceOperator['<'] },
+						{ text: 'Equal To', value: eBalanceOperator['='] }
+					]}
+					size="md"
+					bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
+				/>
 
-			<Input
-				size="md"
-				autoFocus={$device.desktop}
-				className="w100 btl0 bbl0"
-				componentClass="btl0 bbl0"
-				format="currency"
-				placeholder="Amount..."
-				bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount}
-			/>
-		</div>
+				<Input
+					size="md"
+					autoFocus={$device.desktop}
+					className="w100 btl0 bbl0"
+					componentClass="btl0 bbl0"
+					format="currency"
+					placeholder="Amount..."
+					bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount}
+				/>
+			</div>
+		{:else}
+			<div class="px-3 pb-3">
+				<div class="dashScope d-grid w100" style="grid-template-columns: 2fr 2fr; gap: 0;">
+					{#each $DashboardGroupsStore.availableAssets as asset}
+						<span
+							class="gs_cm_item px-2 py-1 lh-md d-flex w100 fs85 t-5"
+							style="min-width: 100%; max-width: 100%; word-break: break-word;"
+							class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
+							on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
+							on:keyup
+							role="button"
+							tabindex="0"
+						>
+							<span class="d-flex flex-row gap-1 ai-c text-truncate">
+								<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={20} />
+								<span class="text-truncate">{asset.displayName}</span>
+							</span>
+						</span>
+					{/each}
+				</div>
+
+				<Label text="Balance" className="p0 mt-2 mb-0" />
+
+				<div class="d-flex flex-row w100">
+					<Dropdown
+						className="w30"
+						elementClass="fs90 btr0 bbr0 br-0"
+						items={[
+							{ text: '>', value: eBalanceOperator['>'] },
+							{ text: '<', value: eBalanceOperator['<'] },
+							{ text: '=', value: eBalanceOperator['='] }
+						]}
+						size="md"
+						bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
+					/>
+
+					<Input
+						size="md"
+						autoFocus={$device.desktop}
+						className="w100 btl0 bbl0"
+						componentClass="btl0 bbl0"
+						format="currency"
+						placeholder="Amount..."
+						bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount}
+					/>
+				</div>
+			</div>
+		{/if}
 	</div>
 {/if}
 

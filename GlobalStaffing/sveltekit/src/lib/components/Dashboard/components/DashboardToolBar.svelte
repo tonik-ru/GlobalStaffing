@@ -113,17 +113,15 @@
 				</div>
 			</Context>
 
-			{#if $AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort}
-				<Button
-					data-tip="Toggle User Sorting"
-					kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
-					className="hasTitle bl-1 bbl0 btl0 bbr0"
-					icon="outline/user-sort"
-					size="sm"
-					iconSize={16}
-					onClick={enableSortable}
-				/>
-			{/if}
+			<Button
+				data-tip="Toggle User Sorting"
+				kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
+				className="hasTitle bl-1 bbl0 btl0 bbr0"
+				icon="outline/user-sort"
+				size="sm"
+				iconSize={16}
+				onClick={enableSortable}
+			/>
 		</div>
 	</div>
 </div>
