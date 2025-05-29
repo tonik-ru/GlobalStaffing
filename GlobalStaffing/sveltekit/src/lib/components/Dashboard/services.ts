@@ -403,10 +403,6 @@ export class DashboardGroups {
 								return accountBalance < amount;
 							case eBalanceOperator['=']:
 								return accountBalance === amount;
-							case eBalanceOperator['>=']:
-								return accountBalance >= amount;
-							case eBalanceOperator['<=']:
-								return accountBalance <= amount;
 							default:
 								return false;
 						}
@@ -422,6 +418,35 @@ export class DashboardGroups {
 		}
 
 		return filteredAccounts;
+	};
+
+	quickFilter = (account: iAccountView3, quickFilters: Partial<tDashboardGroupFilters>) => {
+		let matches = true;
+		if (quickFilters.coins?.length) {
+			matches = quickFilters.coins.includes(account.coins[0]?.coinCode);
+		}
+		if (matches && quickFilters.balanceAmount !== null && quickFilters.balanceAmount !== undefined) {
+			const operator = quickFilters.balanceOperator;
+			const amount: any = quickFilters.balanceAmount;
+			if (amount === '' || isNaN(Number(amount))) {
+				return (matches = matches);
+			}
+			const accountBalance = account.balanceFiat || 0;
+			switch (operator) {
+				case eBalanceOperator['>']:
+					matches = accountBalance > Number(amount);
+					return matches;
+				case eBalanceOperator['<']:
+					matches = accountBalance < Number(amount);
+					return matches;
+				case eBalanceOperator['=']:
+					matches = accountBalance === Number(amount);
+					return matches;
+				default:
+					matches = matches;
+			}
+		}
+		return matches;
 	};
 }
 
@@ -444,7 +469,7 @@ type tDashboardGroupFilters = {
 	ownership?: number;
 	coins?: string[];
 	balanceOperator?: eBalanceOperator;
-	balanceAmount?: number;
+	balanceAmount?: number | null;
 	accountIDs?: number[];
 	pinned?: number;
 };
@@ -473,6 +498,11 @@ export class DashboardGroupState {
 		[tDashboardGroupFiltersKeys.balanceAmount]: 0,
 		[tDashboardGroupFiltersKeys.accountIDs]: [],
 		[tDashboardGroupFiltersKeys.pinned]: 0
+	};
+	quickFilters: Partial<tDashboardGroupFilters> = {
+		[tDashboardGroupFiltersKeys.coins]: [],
+		[tDashboardGroupFiltersKeys.balanceOperator]: eBalanceOperator['>'],
+		[tDashboardGroupFiltersKeys.balanceAmount]: null
 	};
 }
 

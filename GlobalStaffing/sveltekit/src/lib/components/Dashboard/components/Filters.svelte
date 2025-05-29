@@ -14,6 +14,18 @@
 
 	export let type: 'quick' | 'full' = 'full';
 	const dashboardGroups = new DashboardGroups();
+
+	const handleQuickFilterCoin = (coinCode: string) => {
+		if ($DashboardGroupNewStore?.quickFilters?.coins?.includes(coinCode)) {
+			$DashboardGroupNewStore.quickFilters.coins = $DashboardGroupNewStore.quickFilters.coins.filter((c) => c !== coinCode);
+		} else {
+			if (!$DashboardGroupNewStore.quickFilters.coins) {
+				$DashboardGroupNewStore.quickFilters.coins = [];
+			}
+			$DashboardGroupNewStore.quickFilters.coins.push(coinCode);
+		}
+		$DashboardGroupNewStore.quickFilters.coins = $DashboardGroupNewStore.quickFilters.coins;
+	};
 </script>
 
 {#if type === 'full'}
@@ -123,8 +135,10 @@
 						<span
 							class="gs_cm_item px-2 py-1 lh-md d-flex w100 fs85 t-5"
 							style="min-width: 100%; max-width: 100%; word-break: break-word;"
-							class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
-							on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
+							class:active={$DashboardGroupNewStore?.quickFilters?.coins &&
+								$DashboardGroupNewStore?.quickFilters?.coins?.length > 0 &&
+								$DashboardGroupNewStore.quickFilters.coins?.includes(asset.coinCode)}
+							on:click={() => handleQuickFilterCoin(asset.coinCode)}
 							on:keyup
 							role="button"
 							tabindex="0"
@@ -149,7 +163,7 @@
 							{ text: '=', value: eBalanceOperator['='] }
 						]}
 						size="md"
-						bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
+						bind:selectedValue={$DashboardGroupNewStore.quickFilters.balanceOperator}
 					/>
 
 					<Input
@@ -159,7 +173,7 @@
 						componentClass="btl0 bbl0"
 						format="currency"
 						placeholder="Amount..."
-						bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount}
+						bind:valueUnmasked={$DashboardGroupNewStore.quickFilters.balanceAmount}
 					/>
 				</div>
 			</div>

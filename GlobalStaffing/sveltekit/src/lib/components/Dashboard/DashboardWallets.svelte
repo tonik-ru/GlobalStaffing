@@ -329,7 +329,9 @@
 					{#if ($AccountsInterface.ui.searchString || isSearching) && hasInitialResults}
 						{#if Array.isArray($DashboardGroupsStore.groupedAccountsSearchFiltered) && $DashboardGroupsStore.groupedAccountsSearchFiltered.length}
 							{#each $DashboardGroupsStore.groupedAccountsSearchFiltered as a, i}
-								<Wallet bind:account={a} />
+								{#if dashboardGroups.quickFilter(a, $DashboardGroupNewStore.quickFilters)}
+									<Wallet bind:account={a} />
+								{/if}
 							{/each}
 						{:else}
 							<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3">
@@ -346,8 +348,9 @@
 						{:else}
 							{#each $DashboardGroupsStore.groupedAccounts as a, i}
 								<!-- {#if core.showAccount(a, $AccountsInterface, i)} -->
-								<Wallet bind:account={a} />
-								<!-- {/if} -->
+								{#if dashboardGroups.quickFilter(a, $DashboardGroupNewStore.quickFilters)}
+									<Wallet bind:account={a} />
+								{/if}
 							{/each}
 						{/if}
 					{:else}
