@@ -20,7 +20,7 @@
 	import { TransactionDetailsInterface } from '$lib/components/Transactions/services';
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
-	import { accountsIncludingSub, accounts, accountsTokens } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accounts, accountsTokens, accountsWithBalance, subAccountsWithBalance } from '$lib/services/utilities/stores';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountEdit } from '$lib/components/Accounts/services';
 
@@ -51,6 +51,7 @@
 	import AppBalance from './AppBalance.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import GasBadge from './components/GasBadge.svelte';
+	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -217,8 +218,25 @@
 							<div class="d-flex gap-2 {$device.desktop ? 'ms-auto' : 'mt-3'}">
 								{#if account.coins.length}
 									<span class="d-flex gap-1 flex-column align-items-center align-items-lg-end">
-										<Currency className="fs130 t-6 lh-1" amount={account.coins[0].balanceCoin} coinCode={account.coins[0].coinCodeDisplay} forceCoinCode />
-										<Currency approximateAmont className="fs100 t-4 lh-1" amount={account.balanceFiat} />
+										{#if !account.subAccount}
+											<Currency
+												className="fs130 t-6 lh-1"
+												amount={$accountsWithBalance[account.id].coins[0].balanceCoin}
+												coinCode={$accountsWithBalance[account.id].coins[0].coinCodeDisplay}
+												forceCoinCode
+											/>
+											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$accountsWithBalance[account.id].balanceFiat} />
+										{:else if account.subAccount}
+											<Currency
+												className="fs130 t-6 lh-1"
+												amount={$subAccountsWithBalance[account.id].coins[0].balanceCoin}
+												coinCode={$subAccountsWithBalance[account.id].coins[0].coinCodeDisplay}
+												forceCoinCode
+											/>
+											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$subAccountsWithBalance[account.id].balanceFiat} />
+										{:else}
+											<ContentLoader width={90} height={20} />
+										{/if}
 										<!-- <span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span> -->
 									</span>
 								{/if}

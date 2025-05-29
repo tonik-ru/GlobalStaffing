@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch, { fetchCache } from '$lib/services/utilities/fetch';
+import fetch, { fetchCache, lastActivityTimestamp } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation } from '$lib/services/utilities/stores';
 import { device, isProduction } from '$lib/services/utilities/general';
@@ -21,6 +21,7 @@ import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { sentrySetTag } from '$lib/services/sentry';
+import { dateNowUTC } from '$services/utilities/dates';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -71,7 +72,7 @@ const clearStores = async () => {
 };
 
 export const forceuserLogoff = async () => {
-	userLogoff({ auto: false, refresh: true, force: true });
+	userLogoff({ auto: false, refresh: true, force: true }, 'forceuserLogoff');
 };
 
 export type LoginURLObject = {
@@ -86,12 +87,12 @@ type userLogoffConfig = {
 	allowPublic?: boolean;
 };
 
-export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
+export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }, cause?: string) => {
 	let _accountInformation = get(accountInformation);
 	if (!_accountInformation.isLoggedIn) {
 		return;
 	}
-	console.log('userLogoff 94', JSON.stringify(_accountInformation));
+	console.log('userLogoff 94', JSON.stringify(_accountInformation), JSON.stringify(config), cause);
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);
@@ -219,11 +220,11 @@ export const loadState = async (state: StateParams | eLoginStates) => {
 	if ((state as StateParams).params !== undefined) {
 		let _state = state as StateParams;
 		if (_state.params.invite && _state.url.indexOf('register') <= -1) {
-			await userLogoff({ auto: false, refresh: false, force: true });
+			await userLogoff({ auto: false, refresh: false, force: true }, 'loadState 222');
 			await loginScreen('invite');
 		} else if (_state.url && _state.url.indexOf('register') > -1) {
 			// REGISTER
-			await userLogoff({ auto: false, refresh: false });
+			await userLogoff({ auto: false, refresh: false }, 'loadState 226');
 			await loginScreen('register');
 		} else if (_state.params.reset) {
 			// PASSWORD RESET
@@ -794,6 +795,8 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
+				lastActivityTimestamp.set(dateNowUTC());
+				console.log('%csrclibcomponentsLoginservices.ts:790 "lastActivityTimestamp"', 'color: #007acc;', get(lastActivityTimestamp));
 				await handleInit(); // runs get sessionsettings
 				console.log('%csrclibcomponentsLoginservices.ts:790 "login success"', 'color: #007acc;', 'login success');
 				if (this.user) {
@@ -909,12 +912,12 @@ export class Login {
 			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
 				// ABORT LOGIN PROCESS, BACK TO LOGIN SCREEN
 				await this.resetLoginScreen();
-				await userLogoff({ auto: false, refresh: false, force: false });
+				await userLogoff({ auto: false, refresh: false, force: false }, 'loginMethods.ts 1039');
 				await loginScreen('login');
 				await loginStateSwitch(eLoginStates.Login);
 			} else if (Array.isArray(err) && err[0]?.ID == 'critical') {
 				await this.resetLoginScreen();
-				await userLogoff({ auto: false, refresh: false, force: false });
+				await userLogoff({ auto: false, refresh: false, force: false }, 'loginMethods.ts 1041');
 				await loginScreen('login');
 				await loginStateSwitch(eLoginStates.Login);
 				this.passObj = {};
@@ -1036,7 +1039,7 @@ export class Login {
 			return;
 		}
 
-		await userLogoff({ auto: false });
+		await userLogoff({ auto: false }, 'cancelLogin');
 
 		const _LoginInterface = get(LoginInterface);
 		_LoginInterface.objects.loginObj = {} as iUsersLoginResult;

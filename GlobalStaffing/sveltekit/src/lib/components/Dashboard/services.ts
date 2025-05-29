@@ -1,11 +1,22 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy, eStatus } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy, eStatus, eViewType, eBalanceOperator, eDetailType } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch, { abortFetch } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
-import Storage from '$lib/services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
+import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
+import {
+	accountInformation,
+	accounts,
+	accountsIncludingSub,
+	UpdateStore,
+	MultiUpdateStore,
+	availableAssets,
+	storeUpdate,
+	accountsTokens,
+	accountsWithBalance,
+	subAccountsWithBalance
+} from '$lib/services/utilities/stores';
 import { generatePDFfromBlob, isProduction, jumpTo, sleep } from '$lib/services/utilities/general';
 import { calculatePercentage } from '$lib/services/utilities/math';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -43,17 +54,17 @@ export class DashboardFilters {
 	walletTypesFilter = {
 		security: {
 			items: [
-				{ text: 'Cold & Hot Wallets', value: -1 },
-				{ text: 'Cold Wallets', value: 0 },
-				{ text: 'Hot Wallets', value: 1 }
+				{ text: 'Cold & Hot Wallets', value: 0 },
+				{ text: 'Cold Wallets (MPC)', value: 1 },
+				{ text: 'Hot Wallets', value: 2 }
 			],
 			selectedValue: -1
 		},
 		type: {
 			items: [
-				{ text: 'Active & Monitored', value: -1 },
-				{ text: 'Active', value: 0 },
-				{ text: 'Monitored', value: 1 }
+				{ text: 'Active & Monitored', value: 0 },
+				{ text: 'Active', value: 1 },
+				{ text: 'Monitored', value: 2 }
 			],
 			selectedValue: -1
 		}
@@ -63,7 +74,6 @@ export class DashboardFilters {
 export class AccountsMethods {
 	ui = {
 		dashSettings: false,
-		largeList: false,
 		searchString: '',
 		receiptChoiceModal: false,
 		filters: new DashboardFilters(),
@@ -131,12 +141,299 @@ export class AccountsMethods {
 	};
 }
 
+export class DashboardGroups {
+	accountInformation = get(accountInformation);
+	initGroups = async () => {
+		const customViews = await this.getCustomViews();
+		const groups = this.makeDefaultGroups();
+		const _DashboardGroupsStore = get(DashboardGroupsStore);
+		const storedUserSelectedGroup = getUserStorage(`dashboardGroup-${this.accountInformation.cid}`) ?? 1;
+
+		_DashboardGroupsStore.groups = groups;
+		if (Array.isArray(customViews?.views)) {
+			_DashboardGroupsStore.customViews = customViews?.views;
+			customViews?.views.forEach((view) => {
+				_DashboardGroupsStore.groups.push({
+					text: view.name,
+					value: view.id
+				});
+			});
+		}
+
+		_DashboardGroupsStore.groupedAccounts = await this.handleGroupSelect(storedUserSelectedGroup);
+		_DashboardGroupsStore.groupedAccountsKey = new Date().getTime();
+		console.log(_DashboardGroupsStore.groupedAccountsKey);
+
+		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+	};
+
+	getCustomViews = async () => {
+		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.DashboardAccounts } as GetCustomViewsInput);
+		if (response.ok) {
+			const res: GetCustomViewsResult = await response.json();
+			return res;
+		}
+		return undefined;
+	};
+
+	makeDefaultGroups = () => {
+		const groups = [
+			{ text: 'All Wallets', value: 0 },
+			{ text: 'Pinned Wallets', value: 1 },
+			{ text: 'Unpinned Wallets', value: 2 }
+		];
+
+		// for (const account of accounts) {
+		// 	groups.push({text: account.name, value: account.id});
+		// }
+
+		return groups;
+	};
+
+	handleGroupSelect = async (group?: number | string, updateStore?: boolean) => {
+		let groupedAccounts: iAccountView3[] = [];
+		const _accounts = get(accounts);
+		const _DashboardGroupsStore = get(DashboardGroupsStore);
+		const customViews = _DashboardGroupsStore.customViews;
+
+		if (group === undefined) {
+			group = _DashboardGroupsStore.selectedGroup;
+		}
+
+		if (group === 0) {
+			groupedAccounts = _accounts;
+			_DashboardGroupsStore.selectedGroupName = 'All';
+		} else if (group === 1) {
+			// const _acc = await getAccounts({ pinned: 1, includeBalance: true, cache: true });
+			groupedAccounts = _accounts.filter((a) => a.favorite);
+			_DashboardGroupsStore.selectedGroupName = 'Pinned';
+		} else if (group === 2) {
+			// const _acc = await getAccounts({ pinned: 2, includeBalance: true, cache: true });
+			groupedAccounts = _accounts.filter((a) => !a.favorite);
+			_DashboardGroupsStore.selectedGroupName = 'Unpinned';
+		} else {
+			const _customView = customViews.find((v) => v.id === group);
+			if (_customView) {
+				groupedAccounts = this.filterAccounts({ customView: _customView, accounts: _accounts });
+				_DashboardGroupsStore.selectedGroupName = _customView.name;
+			}
+		}
+
+		let groupTotalFiat = 0;
+		for (const account of groupedAccounts) {
+			groupTotalFiat += account.balanceFiat;
+		}
+		_DashboardGroupsStore.selectedGroup = group;
+		_DashboardGroupsStore.groupTotalFiat = groupTotalFiat;
+		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+		setUserStorage(`dashboardGroup-${this.accountInformation.cid}`, group);
+
+		const _accountsBalances = getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true });
+
+		if (updateStore) {
+			const _DashboardGroupsStore = get(DashboardGroupsStore);
+			_DashboardGroupsStore.groupedAccounts = groupedAccounts;
+			await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+		}
+
+		return groupedAccounts;
+	};
+
+	saveCustomGroup = async (id?: number) => {
+		const _DashboardGroupNewStore = get(DashboardGroupNewStore);
+
+		const customView: CustomView = {
+			id: id ?? -1,
+			name: _DashboardGroupNewStore.groupName,
+			viewType: eViewType.DashboardAccounts,
+			data: [] as CustomViewDetail[],
+			createDate: new Date().toISOString()
+		};
+
+		for (const filterKey of Object.keys(_DashboardGroupNewStore.filters)) {
+			customView.data.push({
+				type: eDetailType.Filter,
+				target: filterKey,
+				value1: JSON.stringify(_DashboardGroupNewStore.filters[filterKey])
+			});
+		}
+		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
+		if (response.ok) {
+			await recurringModals.hellobar_success({ open: true, type: 'success', message: 'Custom group saved successfully' });
+			await storeUpdate(DashboardGroupNewStore, new DashboardGroupState(), { replace: true });
+			await this.initGroups();
+		}
+	};
+
+	handleCoinsFilter = async (coinCode: string) => {
+		const _DashboardGroupNewStore = get(DashboardGroupNewStore);
+		if (!_DashboardGroupNewStore.filters.coins) {
+			_DashboardGroupNewStore.filters.coins = [];
+		}
+		if (_DashboardGroupNewStore.filters.coins.includes(coinCode)) {
+			_DashboardGroupNewStore.filters.coins.splice(_DashboardGroupNewStore.filters.coins.indexOf(coinCode), 1);
+		} else {
+			_DashboardGroupNewStore.filters.coins.push(coinCode);
+		}
+
+		await storeUpdate(DashboardGroupNewStore, _DashboardGroupNewStore, { replace: true });
+		return _DashboardGroupNewStore.filters.coins;
+	};
+
+	filterAccounts = (config: { customView: CustomView; accounts: iAccountView3[] }) => {
+		const { customView, accounts } = config;
+		const filteredAccounts: iAccountView3[] = [];
+
+		const filter_accountIDs = customView.data.find((f) => f.target === tDashboardGroupFiltersKeys.accountIDs) ?? undefined;
+		const filter_accountIDs_value = JSON.parse(filter_accountIDs?.value1 ?? '[]');
+		for (const account of accounts) {
+			if (filter_accountIDs_value.length) {
+				if (filter_accountIDs_value.includes(account.id)) {
+					filteredAccounts.push(account);
+					continue;
+				}
+			}
+			const accountMatches = customView.data.every((filter) => {
+				const filterValue = JSON.parse(filter.value1);
+				console.log(filter, filterValue);
+				if (filter.target === tDashboardGroupFiltersKeys.coins) {
+					return filterValue.includes(account.coins[0]?.coinCode);
+				}
+
+				if (filter.target === tDashboardGroupFiltersKeys.exposure) {
+					switch (filterValue) {
+						case 0:
+							return true;
+						case 1:
+							return account.coldStorageID ? true : false;
+						case 2:
+							return !account.coldStorageID ? true : false;
+						default:
+							return true;
+					}
+				}
+
+				if (filter.target === tDashboardGroupFiltersKeys.ownership) {
+					switch (filterValue) {
+						case 0:
+							return true;
+						case 1:
+							return !account.isTransferAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && !account.multiCoin && !account.nftStore ? false : true;
+						default:
+							return true;
+					}
+				}
+
+				// if (filter.target === tDashboardGroupFiltersKeys.balanceOperator) {
+				// 	const operator = filterValue;
+				// 	const amount = filterValue;
+				// 	const accountBalance = account.balanceFiat || 0;
+
+				// 	switch (operator) {
+				// 		case eBalanceOperator['>']:
+				// 			return accountBalance > amount;
+				// 		case eBalanceOperator['<']:
+				// 			return accountBalance < amount;
+				// 		case eBalanceOperator['=']:
+				// 			return accountBalance === amount;
+				// 		case eBalanceOperator['>=']:
+				// 			return accountBalance >= amount;
+				// 		case eBalanceOperator['<=']:
+				// 			return accountBalance <= amount;
+				// 		default:
+				// 			return false;
+				// 	}
+				// }
+
+				// if (filter.target === tDashboardGroupFiltersKeys.accountIDs) {
+				// 	return filterValue.includes(account.id);
+				// }
+
+				return true;
+			});
+
+			if (accountMatches) {
+				filteredAccounts.push(account);
+			}
+		}
+
+		return filteredAccounts;
+	};
+}
+
+class DashboardGroupsState {
+	groups: any[] = [];
+	selectedGroup: number = 1;
+	selectedGroupName: string = '';
+	groupedAccounts: iAccountView3[] = [];
+	groupedAccountsKey: number = 0;
+	groupTotalFiat: number = 0;
+	groupedAccountsSearchFiltered: iAccountView3[] = [];
+	groupedAccountsHiddenByIndex: number[] = [];
+	customViews: CustomView[] = [];
+}
+
+type tDashboardGroupFilters = {
+	exposure?: number;
+	ownership?: number;
+	coins?: string[];
+	balanceOperator?: eBalanceOperator;
+	balanceAmount?: number;
+	accountIDs?: number[];
+};
+
+enum tDashboardGroupFiltersKeys {
+	exposure = 'exposure',
+	ownership = 'ownership',
+	coins = 'coins',
+	balanceOperator = 'balanceOperator',
+	balanceAmount = 'balanceAmount',
+	accountIDs = 'accountIDs'
+}
+
+export class DashboardGroupState {
+	open: boolean = false;
+	groupName: string = '';
+	id: number | undefined = -1;
+	filters: tDashboardGroupFilters = {
+		[tDashboardGroupFiltersKeys.exposure]: 0,
+		[tDashboardGroupFiltersKeys.ownership]: 0,
+		[tDashboardGroupFiltersKeys.coins]: [],
+		[tDashboardGroupFiltersKeys.balanceOperator]: eBalanceOperator['>'],
+		[tDashboardGroupFiltersKeys.balanceAmount]: 0,
+		[tDashboardGroupFiltersKeys.accountIDs]: []
+	};
+}
+
+export const DashboardGroupsStore: Writable<DashboardGroupsState> = writable(new DashboardGroupsState());
+export const dashboardGroupSelect = async (group: number | string) => {
+	const DashboardGroupsClass = new DashboardGroups();
+	const groupedAccounts = await DashboardGroupsClass.handleGroupSelect(group);
+	DashboardGroupsStore.update((state) => ({ ...state, groupedAccounts }));
+};
+export const dashboardGroupEdit = async (group: number) => {
+	const _DashboardGroupsStore = get(DashboardGroupsStore);
+	const _DashboardGroupNewState = new DashboardGroupState();
+	const _customView = _DashboardGroupsStore.customViews.find((v) => v.id === group);
+	if (_customView) {
+		_DashboardGroupNewState.open = true;
+		_DashboardGroupNewState.id = group;
+		_DashboardGroupNewState.groupName = _customView.name;
+		_DashboardGroupNewState.filters = new DashboardGroupState().filters;
+		_customView.data.forEach((filter) => {
+			_DashboardGroupNewState.filters[filter.target as tDashboardGroupFiltersKeys] = JSON.parse(filter.value1);
+		});
+		await storeUpdate(DashboardGroupNewStore, _DashboardGroupNewState, { replace: true });
+	}
+};
+export const DashboardGroupNewStore: Writable<DashboardGroupState> = writable(new DashboardGroupState());
+
 export const AccountsInterface: Writable<AccountsMethods> = writable(new AccountsMethods());
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
-export const DashboardWallets: Writable<iAccountView3[]> = writable([]);
-export const DashboardWalletsSearchFiltered: Writable<iAccountView3[]> = writable([]);
-export const DashboardWalletsHiddenByIndex: Writable<number[]> = writable([]);
+// export const DashboardWallets: Writable<iAccountView3[]> = writable([]);
+// export const DashboardWalletsSearchFiltered: Writable<iAccountView3[]> = writable([]);
+// export const DashboardWalletsHiddenByIndex: Writable<number[]> = writable([]);
 
 export const MachinesData: Writable<iMachineData> = writable({} as iMachineData);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
@@ -150,6 +447,10 @@ export const NFTPerformance = writable({} as any);
 // export const FetchInterval = writable(30);
 
 interface getAccountsOptions {
+	pinned?: number;
+	filters: tDashboardGroupFilters;
+	includeBalance: boolean;
+	accountIDs: number[];
 	forceRerender: boolean;
 	loader: boolean;
 	returnIncludingSubAccounts: boolean;
@@ -165,10 +466,17 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		returnIncludingSubAccounts: false,
 		cache: false,
 		forceNewCache: false,
-		cacheMaxAgeSeconds: 3600
+		cacheMaxAgeSeconds: 60 * 60
 	};
 	const combinedOptions = { ...defaultOptions, ...options };
-	const request = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { ...combinedOptions });
+
+	const payload = {
+		includeBalance: options.includeBalance ?? false,
+		accountIDs: options.accountIDs ?? undefined,
+		...options.filters,
+		pinned: options.pinned !== undefined ? options.pinned : undefined
+	};
+	const request = await fetch.POSTJSONSILENT('getAccounts', { includeBalance: false }, { ...combinedOptions });
 	if (request.ok) {
 		const res: { accounts: iAccountView3[] } = await request.json();
 		const d = await processAccounts(res.accounts);
@@ -197,6 +505,7 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 			}
 		}
 		await storeUpdate(accountsTokens, accountsTokensList.sort());
+
 		if (options.forceRerender) {
 			updateStore.store = accounts;
 			updateStore.value = [];
@@ -216,14 +525,81 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 			}
 		}
 		return options.returnIncludingSubAccounts ? as : d;
+
+		// if (!payload.includeBalance && !payload.accountIDs) {
+		// 	if (options.forceRerender) {
+		// 		updateStore.store = accounts;
+		// 		updateStore.value = [];
+		// 		await updateStore.update();
+		// 	}
+		// 	updateStore.store = accounts;
+		// 	updateStore.value = d;
+		// 	await updateStore.update();
+		// 	updateStore.store = accountsIncludingSub;
+		// 	updateStore.value = as;
+		// 	await updateStore.update();
+
+		// 	if (!_permissions.settingsData.customer.allowGasReplenish) {
+		// 		const _accountsGasMatrix = new AccountsGasMatrix();
+		// 		if (options.forceNewCache) {
+		// 			_accountsGasMatrix.gasBalancesRequest(as);
+		// 		}
+		// 	}
+		// 	return options.returnIncludingSubAccounts ? as : d;
+		// } else {
+		// 	updateStore.store = accountsWithBalance;
+		// 	updateStore.value = d;
+		// 	await updateStore.update();
+		// 	updateStore.store = accountsWithBalanceIncludingSub;
+		// 	updateStore.value = as;
+		// 	await updateStore.update();
+		// 	return options.returnIncludingSubAccounts ? as : d;
+		// }
 	} else {
 		return [];
 	}
 };
 
+export const getAccountsBalances = async (config: { accountIDs: number[]; cache?: boolean; cacheMaxAgeSeconds?: number; purgeCache?: boolean }) => {
+	let { accountIDs, cache = true, cacheMaxAgeSeconds = 60, purgeCache = false } = config;
+	// const _accounts = get(accountsIncludingSub);
+	const _accountsWithBalances: Record<number, iAccountView3> = get(accountsWithBalance);
+	const nowDatePlusCacheMaxAgeSeconds = new Date().getTime() + cacheMaxAgeSeconds * 1000;
+	for (const id of accountIDs) {
+		const account = _accountsWithBalances[id];
+		// if the account has balance younger than 25 seconds, remove it from the accountIDs array
+		if (!purgeCache && account && account._lastPullBalance && account._lastPullBalance > nowDatePlusCacheMaxAgeSeconds) {
+			accountIDs.splice(accountIDs.indexOf(id), 1);
+		}
+	}
+	if (!accountIDs.length) {
+		return _accountsWithBalances;
+	}
+	const request = await fetch.POSTJSONSILENT('getAccounts', { includeBalance: true, accountIDs: accountIDs }, { cache: cache, cacheMaxAgeSeconds: cacheMaxAgeSeconds });
+	if (request.ok) {
+		const res = await request.json();
+		console.log(res);
+		const subAccountsSpread: Record<number, iAccountView3> = {};
+		if (res && Array.isArray(res.accounts)) {
+			for (const account of res.accounts) {
+				_accountsWithBalances[account.id] = account;
+				_accountsWithBalances[account.id]._lastPullBalance = new Date().getTime();
+				if (account.subAccounts && account.subAccounts.length) {
+					for (const sub of account.subAccounts) {
+						subAccountsSpread[sub.id] = sub;
+					}
+				}
+			}
+
+			await storeUpdate(accountsWithBalance, _accountsWithBalances, { replace: true });
+			await storeUpdate(subAccountsWithBalance, subAccountsSpread, { replace: true });
+		}
+		return _accountsWithBalances;
+	}
+};
+
 export const processAccounts = async (accounts: iAccountView3[]) => {
 	const _AccountsInterface = get(AccountsInterface);
-	let countDashboardList = 0;
 	_AccountsInterface.objects.availableAssets = [];
 	const coinsArray: string[] = [];
 
@@ -233,9 +609,17 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
+	_AccountsInterface.objects.accounts.sort((a, b) => {
+		//push all accounts that approveDate startsWith 000 to the end of the array
+		if (a.approveDate && a.approveDate.toString().startsWith('000')) return 1;
+		if (b.approveDate && b.approveDate.toString().startsWith('000')) return -1;
+		return 0;
+	});
+
+	let index = 0;
 	for (const a of _AccountsInterface.objects.accounts) {
 		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
-		if (a.favorite) countDashboardList += 1;
+		a._ui_index = index;
 
 		if (a.typeName) {
 			a['typeAccount'] = a.typeName.toLowerCase().replace(Regex.Space(), '').trim();
@@ -306,19 +690,9 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				_AccountsInterface.objects.accountsTotal += a.balanceFiat;
 			}
 		}
-		if (countDashboardList > 10) {
-			_AccountsInterface.ui.largeList = true;
-		} else {
-			_AccountsInterface.ui.largeList = false;
-		}
-	}
 
-	_AccountsInterface.objects.accounts.sort((a, b) => {
-		//push all accounts that approveDate startsWith 000 to the end of the array
-		if (a.approveDate && a.approveDate.toString().startsWith('000')) return 1;
-		if (b.approveDate && b.approveDate.toString().startsWith('000')) return -1;
-		return 0;
-	});
+		index++;
+	}
 
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;
@@ -392,6 +766,7 @@ export class Accounts {
 	TransferRules = new TransferRules();
 	accInfo = get(accountInformation);
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
+	dashboardGroups = new DashboardGroups();
 
 	favoriteAccount = async (account: iAccountView3) => {
 		if (account.subAccounts?.length) {
@@ -434,6 +809,8 @@ export class Accounts {
 
 			await getAccounts({ cache: true, forceRerender: true, loader: true, forceNewCache: true });
 		}
+
+		await this.dashboardGroups.handleGroupSelect(undefined, true);
 	};
 
 	sortAccounts = async (AccountsInterfaceAccounts: string[]) => {
@@ -522,7 +899,7 @@ export class Accounts {
 		const securityFilter = AccountsInterface.ui.filters.walletTypesFilter.security.selectedValue;
 
 		if (
-			(a.favorite || AccountsInterface.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+			(a.favorite || !a.favorite || AccountsInterface.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(AccountsInterface.ui.dashSettings ||
 				((!balanceFilter ||
 					!balanceFilterAmount ||
@@ -560,13 +937,13 @@ export class Accounts {
 			visible = false;
 		}
 
-		if (visible) {
-			// remove from hidden list	and make sure not to repeat index in the list
-			DashboardWalletsHiddenByIndex.update((prev) => prev.filter((i) => i !== index));
-		} else {
-			// add to hidden list and make sure not to repeat index in the list
-			DashboardWalletsHiddenByIndex.update((prev) => (prev.includes(index) ? prev : [...prev, index]));
-		}
+		// if (visible) {
+		// 	// remove from hidden list	and make sure not to repeat index in the list
+		// 	DashboardWalletsHiddenByIndex.update((prev) => prev.filter((i) => i !== index));
+		// } else {
+		// 	// add to hidden list and make sure not to repeat index in the list
+		// 	DashboardWalletsHiddenByIndex.update((prev) => (prev.includes(index) ? prev : [...prev, index]));
+		// }
 
 		return visible;
 	};
@@ -668,7 +1045,9 @@ export class Accounts {
 		_AccountsInterface.ui.filters = new DashboardFilters();
 		storage.remove('dashFilters');
 		await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
-		await storeUpdate(DashboardWalletsHiddenByIndex, []);
+		const _DashboardGroupsStore: DashboardGroupsState = get(DashboardGroupsStore);
+		_DashboardGroupsStore.groupedAccountsHiddenByIndex = [];
+		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 	};
 
 	getStoredFilters = async () => {
@@ -691,7 +1070,8 @@ export class Accounts {
 
 	sortBy = async (sort?: eAccountsSortBy) => {
 		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
-		let _DashboardWallets: iAccountView3[] = get(DashboardWallets);
+		const _DashboardGroupsStore: DashboardGroupsState = get(DashboardGroupsStore);
+		// let _DashboardWallets: iAccountView3[] = get(DashboardWallets);
 		if (sort !== undefined) {
 			const direction = _AccountsInterface.ui.sortByDirection;
 			const currentSort = _AccountsInterface.ui.sortBy;
@@ -705,24 +1085,23 @@ export class Accounts {
 		sort = _AccountsInterface.ui.sortBy;
 		const direction = _AccountsInterface.ui.sortByDirection;
 		if (sort == eAccountsSortBy.Balance) {
-			_DashboardWallets.sort((a, b) => (direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat));
+			_DashboardGroupsStore.groupedAccounts.sort((a, b) => (direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat));
 		} else if (sort == eAccountsSortBy.CreateDate) {
-			_DashboardWallets.sort((a, b) => (direction === 'desc' ? b.id - a.id : a.id - b.id));
+			_DashboardGroupsStore.groupedAccounts.sort((a, b) => (direction === 'desc' ? b.id - a.id : a.id - b.id));
 		} else if (sort == eAccountsSortBy.FrequentlyUsed) {
-			_DashboardWallets.sort((a, b) =>
+			_DashboardGroupsStore.groupedAccounts.sort((a, b) =>
 				direction === 'desc'
 					? new Date(b.lastTransactionDate).getTime() - new Date(a.lastTransactionDate).getTime()
 					: new Date(a.lastTransactionDate).getTime() - new Date(b.lastTransactionDate).getTime()
 			);
 		} else {
-			const _accounts = get(accounts);
-			_DashboardWallets = structuredClone(_accounts);
+			_DashboardGroupsStore.groupedAccounts.sort((a, b) => (a?._ui_index ?? 0) - (b?._ui_index ?? 0));
 		}
 
 		if (_AccountsInterface.ui.filters.rememberFilter) {
 			await this.storeFilters();
 		}
-		await storeUpdate(DashboardWallets, _DashboardWallets, { replace: true });
+		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 	};
 
 	removeFilters = () => {

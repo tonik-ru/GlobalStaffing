@@ -1487,12 +1487,13 @@ declare global {
 		isRemoveAllowed: boolean;
 		isPassThrough: boolean;
 		lastTransactionDate: Date;
-		_ui_hidden?: boolean;
-		_coins: string[];
 
 		gasReplenishAppID: number;
 		gasReplenishPossible: boolean;
+		_coins: string[];
 		_gasBalance?: iGetGasBalanceResult;
+		_ui_index?: number;
+		_lastPullBalance?: number; //timestamp
 	}
 
 	interface iGetGasBalanceResult {
@@ -2603,5 +2604,30 @@ declare global {
 		forcePayment: boolean;
 		clientNote: string; // used for forced payment
 		timestamp: number;
+	}
+
+	interface CustomView {
+		id: number;
+		name: string;
+		viewType: eViewType;
+		data: CustomViewDetail[];
+		createDate: string;
+	}
+
+	interface GetCustomViewsInput {
+		type: eViewType;
+	}
+
+	interface CustomViewDetail {
+		type: eDetailType;
+		target: string;
+		value1: string;
+		value2?: string;
+		sort?: number;
+		visible?: boolean;
+	}
+
+	interface GetCustomViewsResult {
+		views: CustomView[];
 	}
 }

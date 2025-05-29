@@ -61,11 +61,10 @@ export const load = (async ({ url, parent }) => {
 	}
 	_permissions = get(permissions);
 	prevUrl = url;
-	console.log('layouts.ts 64', url, JSON.stringify(_permissions));
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {
-			await getAccounts({ cache: true, forceNewCache: true, returnIncludingSubAccounts: true });
+			await getAccounts({ includeBalance: false, cache: true, forceNewCache: true, returnIncludingSubAccounts: true });
 		}
 		_accountsIncludingSub = get(accountsIncludingSub);
 	} else {

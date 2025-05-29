@@ -50,7 +50,7 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	testingLevel = eTestingLevel.None;
 }
 export const sessionSettings = writable<Session.sessionSettingsResult>(new SessionSettingsInitial());
-export const accountInformationObject = (sessionSettings:Session.sessionSettingsResult) => {
+export const accountInformationObject = (sessionSettings: Session.sessionSettingsResult) => {
 	return {
 		uid: sessionSettings.uid,
 		cid: sessionSettings.cid,
@@ -72,19 +72,18 @@ export const accountInformationObject = (sessionSettings:Session.sessionSettings
 		accountingToken: sessionSettings.accountingToken,
 		reserveID: sessionSettings.reserveID,
 		testingLevel: sessionSettings.testingLevel
-	}
-
-}
+	};
+};
 export const accountInformation = writable(accountInformationObject(get(sessionSettings)));
 export const updateAccountInformation = async () => {
 	const _sessionSettings: Session.sessionSettingsResult = get(sessionSettings);
 	const r = accountInformationObject(_sessionSettings);
 	await storeUpdate(accountInformation, r);
 	return r ? r : undefined;
-}
+};
 
 export const clearAccountInformation = async () => {
-    await storeUpdate(sessionSettings, new SessionSettingsInitial());
+	await storeUpdate(sessionSettings, new SessionSettingsInitial());
 };
 
 class SessionStore {
@@ -132,8 +131,10 @@ export const gasInfo = derived(sessionSettings, ($sessionSettings: Session.sessi
 export const balanceChange = writable(false);
 
 export const accounts: Writable<iAccountView3[]> = writable([]);
+export const accountsWithBalance: Writable<Record<number, iAccountView3>> = writable({});
+export const subAccountsWithBalance: Writable<Record<number, iAccountView3>> = writable({});
 export const apps = writable<AddressBook.app[]>([]);
-export const accountsIncludingSub: Writable<iAccountView3[] | []> = writable([]); // TODO: bring real type object
+export const accountsIncludingSub: Writable<iAccountView3[] | []> = writable([]);
 export const availableAssets = writable(undefined);
 
 export const documentTitle = writable(undefined);
@@ -145,22 +146,24 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings: Session.
 	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
 	if (publicTokens) {
 		// sort by network and coinCode but all USDxxx coins sort on top then ETH network coins then the rest
-		publicTokens = publicTokens.filter((item: any) => !item.isCredit).sort((a, b) => {
-			// First prioritize USD tokens
-			if (a.coinCode.startsWith('USD') && !b.coinCode.startsWith('USD')) return -1;
-			if (!a.coinCode.startsWith('USD') && b.coinCode.startsWith('USD')) return 1;
-			
-			// Then prioroitize BTC network tokens
-			if (a.network === 'BTC' && b.network !== 'BTC') return -1;
-			if (a.network !== 'BTC' && b.network === 'BTC') return 1;
+		publicTokens = publicTokens
+			.filter((item: any) => !item.isCredit)
+			.sort((a, b) => {
+				// First prioritize USD tokens
+				if (a.coinCode.startsWith('USD') && !b.coinCode.startsWith('USD')) return -1;
+				if (!a.coinCode.startsWith('USD') && b.coinCode.startsWith('USD')) return 1;
 
-			// Then prioritize ETH network tokens
-			if (a.network === 'ETH' && b.network !== 'ETH') return -1;
-			if (a.network !== 'ETH' && b.network === 'ETH') return 1;
-			
-			// Finally sort by network and then by coinCode
-			return a.network.localeCompare(b.network) || a.coinCode.localeCompare(b.coinCode);
-		});
+				// Then prioroitize BTC network tokens
+				if (a.network === 'BTC' && b.network !== 'BTC') return -1;
+				if (a.network !== 'BTC' && b.network === 'BTC') return 1;
+
+				// Then prioritize ETH network tokens
+				if (a.network === 'ETH' && b.network !== 'ETH') return -1;
+				if (a.network !== 'ETH' && b.network === 'ETH') return 1;
+
+				// Finally sort by network and then by coinCode
+				return a.network.localeCompare(b.network) || a.coinCode.localeCompare(b.coinCode);
+			});
 		return publicTokens;
 	}
 });
@@ -208,7 +211,7 @@ export const authenticate = writable(new authInterface());
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
 export const fetchPendingCount = writable(0);
-export const fetchPendingEndpoints:Writable<string[]> = writable([]);
+export const fetchPendingEndpoints: Writable<string[]> = writable([]);
 export const fetchAPIErrorID = writable('');
 export const latestLoginStatus = writable(0);
 
@@ -238,9 +241,9 @@ class routeObject {
 		title?: string;
 		mobileUI: {
 			headerBackButton?: undefined | (() => void);
-		},
+		};
 		customData?: Record<string, any>;
-	} = {mobileUI: {}};
+	} = { mobileUI: {} };
 }
 export const route: Writable<routeObject> = writable(new routeObject());
 

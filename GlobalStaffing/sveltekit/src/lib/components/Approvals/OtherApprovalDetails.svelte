@@ -12,7 +12,7 @@
 	import { TransferRules, TransferRulesInterface } from '$components/Settings/TransferRules/services';
 	import TransferRuleVisualizer from '$components/Settings/TransferRules/TransferRuleVisualizer.svelte';
 	import { accountInformation } from '$services/utilities/stores';
-	import { userLogoff, switchUser } from '../Login/services';
+	import { switchUser } from '../Login/services';
 
 	const dispatch = createEventDispatcher();
 	let isOwnerCustomer = $pendingApprovalDetailsInterface.item?.customer === $accountInformation.customerName;

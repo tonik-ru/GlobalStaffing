@@ -3,52 +3,65 @@
 	import Button from '$lib/components/elements/Button.svelte';
 	import Input from '$lib/components/elements/Input.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
-	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
+	import { accounts, accountsIncludingSub, route, accountsWithBalance } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
-	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface, AccountsGasMatrix } from './services';
+	import {
+		Accounts,
+		getAccounts,
+		AccountsInterface,
+		TotalBalanceViewInterface,
+		DashboardGroups,
+		DashboardGroupsStore,
+		dashboardGroupSelect,
+		DashboardGroupNewStore,
+		dashboardGroupEdit
+	} from './services';
 	import { headerInterface } from '$lib/components/Header/services';
 	import { onMount } from 'svelte';
-	import AccountDetails from './AccountDetails.svelte';
 	import { AccountsManagePageInterface, AppSettingsInterface } from '../Accounts/services';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
 
+	import Search from '$lib/components/elements/Search.svelte';
 	import EditAccount from '../Accounts/EditAccount.svelte';
 	import EditApp from '../Accounts/EditApp.svelte';
 	import DashboardToolBar from '$lib/components/Dashboard/components/DashboardToolBar.svelte';
 	import BalanceViewer from '$lib/components/Dashboard/components/BalanceViewer.svelte';
 	import TotalBalance from '$lib/components/Dashboard/TotalBalance.svelte';
 	import type Sortable from 'sortablejs';
-	import { DashboardFilters, DashboardWallets, DashboardWalletsSearchFiltered, DashboardWalletsHiddenByIndex } from './services';
+	import { DashboardFilters } from './services';
 	import Storage from '$lib/services/utilities/storage';
 	import Wallet from './Wallet.svelte';
+	import Filters from './components/Filters.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
-		accountsGasMatrix = new AccountsGasMatrix(),
 		isMounted = false;
+
+	const dashboardGroups = new DashboardGroups();
 
 	const storage = new Storage();
 	const recurringModals = new RecurringModals();
 
 	onMount(async () => {
-		if (!$accounts.length) {
-			await getAccounts({ cache: true });
-		}
-		$DashboardWallets = structuredClone($accounts);
-		if (!$accountsIncludingSub.length) {
-			await getAccounts({
-				forceRerender: false,
-				loader: false,
-				returnIncludingSubAccounts: true,
-				cache: true
-			});
-		}
+		await dashboardGroups.initGroups();
+		// if (!$accounts.length) {
+		// 	await getAccounts({ cache: true });
+		// }
+		// if (!$accountsIncludingSub.length) {
+		// 	await getAccounts({
+		// 		forceRerender: false,
+		// 		loader: false,
+		// 		returnIncludingSubAccounts: true,
+		// 		cache: true
+		// 	});
+		// }
 		await core.getStoredFilters();
 		$AccountsInterface.ui.filters = { ...$AccountsInterface.ui.filters, ...((await core.getStoredFilters()) || new DashboardFilters()) };
 		await core.sortBy();
@@ -83,9 +96,6 @@
 
 	$: if ($AccountsInterface.ui.filters && $AccountsInterface.ui.filters.rememberFilter) core.storeFilters();
 	$: anyFilter = $AccountsInterface.ui.filters.filteringAssets || $AccountsInterface.ui.filters.balanceFilter.isActive;
-	$: if ($accounts) {
-		$DashboardWallets = structuredClone($accounts);
-	}
 
 	let searchTriggerTmr: NodeJS.Timeout;
 	let isSearching = false;
@@ -103,7 +113,7 @@
 		hasInitialResults = false;
 	}
 
-	$: if (Array.isArray($DashboardWalletsSearchFiltered) && $DashboardWalletsSearchFiltered.length) {
+	$: if (Array.isArray($DashboardGroupsStore.groupedAccountsSearchFiltered) && $DashboardGroupsStore.groupedAccountsSearchFiltered.length) {
 		hasInitialResults = true;
 	}
 
@@ -155,11 +165,13 @@
 			}
 			if (sortResults) {
 				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+				await dashboardGroups.handleGroupSelect();
 			}
 			sortResults = undefined;
 		}
 
-		await getAccounts({ cache: true, forceNewCache: false });
+		// await getAccounts({ cache: true, forceNewCache: false });
+		// dashboardGroups.initGroups();
 	};
 
 	const handleBalanceFilter = () => {
@@ -201,9 +213,8 @@
 {/if}
 
 {#if isMounted}
-	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
-		{#if $device.desktop}
+	<div class="dash_hdr_w d-flex ai-c w100 mb-3" class:dashSettings={$AccountsInterface.ui.dashSettings}>
+		<!-- {#if $device.desktop}
 			<div class="float-start d-flex me-auto ai-s jc-s">
 				<div
 					class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p"
@@ -213,19 +224,75 @@
 					tabindex="0"
 				>
 					<div class="text-start">
-						<span class="db fs130 t-6 lh-1 mb-1">
+						<span class="db fs110 t-6 lh-1 mb-1">
 							{FormatString.Currency($AccountsInterface.ui.dashSettings ? $AccountsInterface.objects.accountsTotalIncludingHidden : $AccountsInterface.objects.accountsTotal)}
 						</span>
-						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
+						<span class="db text-neutral fs75 w100 lh-1 nowrap mt-1 t-5">Total Balance</span>
 					</div>
 
-					<!-- <Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" /> -->
 				</div>
+			</div>
+		{/if} -->
+
+		{#if $device.desktop}
+			<div class="d-flex flex-row gap-1 ai-c jc-between pt-3 px-3 pb-3 bb-1 b-r ss w100 bg-frame b-1 b-light">
+				<div class="d-flex flex-column ai-s nowrap">
+					<span class="text-default fs120 w100 lh-sm nowrap mt-1 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
+					<span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span>
+				</div>
+				<div class="d-flex flex-row ai-c w100 justify-content-end">
+					{#if $DashboardGroupsStore?.groups?.length}
+						<Dropdown
+							items={$DashboardGroupsStore.groups}
+							size="sm"
+							className="w40"
+							elementClass="btr0 bbr0"
+							dropdownMinWidth={280}
+							bind:selectedValue={$DashboardGroupsStore.selectedGroup}
+							on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
+						/>
+					{/if}
+					{#if $DashboardGroupsStore.selectedGroup && $DashboardGroupsStore.selectedGroup !== 0 && $DashboardGroupsStore.selectedGroup !== 1 && $DashboardGroupsStore.selectedGroup !== 2}
+						<Button
+							icon="pencil-square-o"
+							size="sm"
+							kind="default wire btl0 bbl0 bl-0 btr0 bbr0"
+							iconSize={14}
+							data-tip="Edit Custom Group"
+							onClick={() => dashboardGroupEdit($DashboardGroupsStore.selectedGroup)}
+						/>
+					{/if}
+					<Button icon="add-plus" size="sm" kind="default wire btl0 bbl0 bl-0" iconSize={11} data-tip="Add Custom Group" onClick={() => ($DashboardGroupNewStore.open = true)} />
+					<!-- <Button
+						data-tip="Dashboard Options"
+						kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
+						className="hasTitle"
+						icon="settings"
+						size="sm"
+						iconSize={16}
+						onClick={enableSortable}
+					/> -->
+					<span class="d-flex flex-row gap-2 ai-c ms-2" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
+						<!-- <Button kind="primary" className="p0 br-100 dash_setBtn cnw_btn ss msn" icon="add-plus" size="md" iconSize={14} data-tip="New Wallet/Connector" /> -->
+						<Button kind="primary" text="New Wallet" size="xs" />
+					</span>
+				</div>
+			</div>
+		{:else}
+			<div class="d-flex flex-row gap-1 jc-between ai-c mt-2">
+				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
+				<DashboardToolBar bind:core bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 			</div>
 		{/if}
 
-		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
-			{#if !$device.desktop}
+		{#if $device.desktop}
+			<!-- <div class="w100">
+				<div class="dash_toolbar d-flex flex-row gap-2 jc-between">
+					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
+				</div>
+			</div> -->
+		{:else}
+			<div class="w100 flex-1">
 				<div
 					class="dash_m_balance d-flex flex-column jc-c ai-c py-4"
 					on:click={() => ($TotalBalanceViewInterface.open = true)}
@@ -237,75 +304,60 @@
 					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
 				<BalanceViewer />
-			{/if}
-			<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-lg-end px-3 px-lg-0 pb-3 pb-lg-0">
-				{#if $device.desktop}
-					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-				{/if}
-				<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
-					<Button
-						kind={$device.desktop ? 'primary' : 'none'}
-						className="p0 br-100 dash_setBtn cnw_btn ss msn"
-						icon="add-plus"
-						size="md"
-						iconSize={$device.desktop ? 14 : 14}
-						data-tip="New Wallet/Connector"
-					/>
-					{#if !$device.desktop}
-						<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8">New Wallet</span>
-					{/if}
-				</span>
 			</div>
-		</div>
+		{/if}
 	</div>
 
 	<!-- LIST OF ACCOUNTS-->
-
-	{#if $DashboardWallets.length > 0}
-		{#if !$device.desktop}
-			<div class="d-flex flex-row gap-1 jc-between ai-c mt-2">
-				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
-				<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-			</div>
-		{/if}
-		<div
-			id="accountsList"
-			class="d-flex {!$device.desktop ? 'gap-2 ' : $AccountsInterface.ui.dashSettings ? 'gap-1' : 'gap-2'} flex-column accounts_w mb-4"
-			class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
-			class:dashSettings={$AccountsInterface.ui.dashSettings}
-			class:ns={$AccountsInterface.ui.dashSettings}
-		>
-			{#if ($AccountsInterface.ui.searchString || isSearching) && hasInitialResults}
-				{#if Array.isArray($DashboardWalletsSearchFiltered) && $DashboardWalletsSearchFiltered.length}
-					{#each $DashboardWalletsSearchFiltered as a, i}
-						<Wallet bind:account={a} />
-					{/each}
-				{:else}
-					<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-1 b-r gap-3">
-						<span class="fs100 lh-1 t-6">No Search Results</span>
-						<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
-					</div>
-				{/if}
-			{:else if $DashboardWallets.length}
-				{#if $DashboardWalletsHiddenByIndex.length === $DashboardWallets.length}
-					<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-1 b-r gap-3">
-						<span class="fs100 lh-1 t-6">No Search Results</span>
-						<Button text="Clear Filters" size="xs" kind="default" className="btn-w1" onClick={() => core.clearFilters()} />
-					</div>
-				{:else}
-					{#each $DashboardWallets as a, i}
-						{#if core.showAccount(a, $AccountsInterface, i)}
-							<Wallet bind:account={a} />
-						{/if}
-					{/each}
-				{/if}
-			{:else}
-				<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-1 b-r gap-3">
-					<span class="fs100 lh-1 t-6">No Search Results</span>
-					<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
+	{#if $DashboardGroupsStore.groupedAccounts.length > 0}
+		{#key $DashboardGroupsStore.groupedAccountsKey}
+			<div class="d-flex flex-column bg-frame b-r ss b-1 b-light">
+				<div class="d-flex flex-row ai-c jc-e w00 b-r bb-1 bbl0 bbr0">
+					<Search
+						bind:searchString={$AccountsInterface.ui.searchString}
+						bind:filteredItems={$DashboardGroupsStore.groupedAccountsSearchFiltered}
+						items={$DashboardGroupsStore.groupedAccounts}
+						showSearchIcon={false}
+						size="sm"
+						className="w100 b-r"
+						componentClass="bg-transparent b-0 b-r fs95"
+					/>
+					<DashboardToolBar bind:core bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 				</div>
-			{/if}
-		</div>
+				<div id="accountsList" class="d-flex flex-column accounts_w" class:dashSettings={$AccountsInterface.ui.dashSettings} class:ns={$AccountsInterface.ui.dashSettings}>
+					{#if ($AccountsInterface.ui.searchString || isSearching) && hasInitialResults}
+						{#if Array.isArray($DashboardGroupsStore.groupedAccountsSearchFiltered) && $DashboardGroupsStore.groupedAccountsSearchFiltered.length}
+							{#each $DashboardGroupsStore.groupedAccountsSearchFiltered as a, i}
+								<Wallet bind:account={a} />
+							{/each}
+						{:else}
+							<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3">
+								<span class="fs100 lh-1 t-6">No Search Results</span>
+								<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
+							</div>
+						{/if}
+					{:else if $DashboardGroupsStore.groupedAccounts.length}
+						{#if $DashboardGroupsStore.groupedAccountsHiddenByIndex.length === $DashboardGroupsStore.groupedAccounts.length}
+							<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3">
+								<span class="fs100 lh-1 t-6">No Search Results</span>
+								<Button text="Clear Filters" size="xs" kind="default" className="btn-w1" onClick={() => core.clearFilters()} />
+							</div>
+						{:else}
+							{#each $DashboardGroupsStore.groupedAccounts as a, i}
+								<!-- {#if core.showAccount(a, $AccountsInterface, i)} -->
+								<Wallet bind:account={a} />
+								<!-- {/if} -->
+							{/each}
+						{/if}
+					{:else}
+						<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3">
+							<span class="fs100 lh-1 t-6">No Search Results</span>
+							<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
+						</div>
+					{/if}
+				</div>
+			</div>
+		{/key}
 	{:else if !isMounted}
 		<WalletGroupLoader />
 	{/if}
@@ -331,35 +383,25 @@
 	</Modal>
 {/if}
 
+{#if $DashboardGroupNewStore.open}
+	<Modal
+		bind:open={$DashboardGroupNewStore.open}
+		kind="crystal"
+		width={600}
+		title="Custom Group"
+		centerAlign={false}
+		actionText="Save Group"
+		validate
+		on:submit={() => dashboardGroups.saveCustomGroup($DashboardGroupNewStore.id)}
+	>
+		<div class="d-flex flex-column gap-2">
+			<Input bind:value={$DashboardGroupNewStore.groupName} label="Group Name" required maxLength={25} />
+			<Filters />
+		</div>
+	</Modal>
+{/if}
+
 <style>
-	:global(.dashScope .gs_cm_item) {
-		position: relative;
-		padding-left: 42px !important;
-	}
-	:global(.dashScope .gs_cm_item:before) {
-		content: '';
-		display: block;
-		width: 16px;
-		height: 16px;
-		position: absolute;
-		top: calc(50% - 8px);
-		left: 15px;
-		background: url('/assets/content/icons/icons/checkbox-empty.svg') center center no-repeat;
-		background-size: 16px;
-		opacity: 0.4;
-	}
-	:global(.dashScope .gs_cm_item.active:before) {
-		background: url('/assets/content/icons/icons/checkbox-full.svg') center center no-repeat;
-		opacity: 0.8;
-	}
-
-	:global(html[data-theme='dark'] .dashScope .gs_cm_item:before) {
-		background: url('/assets/content/icons/icons/checkbox-white-empty.svg') center center no-repeat;
-	}
-	:global(html[data-theme='dark'] .dashScope .gs_cm_item.active:before) {
-		background: url('/assets/content/icons/icons/checkbox-white-full.svg') center center no-repeat;
-	}
-
 	:global(.dash_setBtn) {
 		width: var(--control-size-md);
 		min-width: var(--control-size-md) !important;

@@ -943,6 +943,7 @@
 	}
 	.OBContent {
 		padding: 25px;
+		z-index: 2;
 	}
 	.OBoxWrapper:not(.full) .OBFoot {
 		padding: 25px;

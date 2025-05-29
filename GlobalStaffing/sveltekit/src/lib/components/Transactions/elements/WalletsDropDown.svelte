@@ -16,7 +16,7 @@
 		if (!$accountsIncludingSub.length) {
 			await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true });
 		}
-		items = $accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed ) && !a.isCreditAccount && !a.multiCoin) || a.subAccount);
+		items = $accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed) && !a.isCreditAccount && !a.multiCoin) || a.subAccount);
 		isMounted = true;
 	});
 </script>
@@ -25,19 +25,10 @@
 bind:selectedValues={dataStore.ui.walletAddresses} -->
 {#if isMounted}
 	{#if multiSelect}
-		<MultiSelect
-			label={label}
-			className=""
-			search
-			required
-			{size}
-			{items}
-			config={{ itemTextKey: 'displayNameShort', itemValueKey: 'address' }}
-			bind:selectedArray={dataStore.ui.walletAddresses}
-			/>
+		<MultiSelect {label} className="" search required {size} {items} config={{ itemTextKey: 'displayNameShort', itemValueKey: 'address' }} bind:selectedArray={dataStore.ui.walletAddresses} />
 	{:else}
 		<Dropdown
-			label={label}
+			{label}
 			allowInitialRun
 			className=""
 			search

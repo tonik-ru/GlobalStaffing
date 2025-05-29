@@ -225,7 +225,7 @@ const tabBlurStartTimerToLogoff = () => {
 	tabTmr = setTimeout(
 		() => {
 			console.log('userlogoff 226');
-			userLogoff({ auto: 'expired', refresh: true, force: true });
+			userLogoff({ auto: 'expired', refresh: true, force: true }, 'tabBlurStartTimerToLogoff');
 		},
 		15 * 60 * 1000
 	);

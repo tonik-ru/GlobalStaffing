@@ -1,13 +1,13 @@
 import { eDestinationTypes, eStatus, eLargeAmountDirective, eExchangeProviderType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
-import { accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
+import { accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accounts } from '$lib/services/utilities/stores';
 import { windowOpen } from '$services/utilities/general';
 import { round, number } from '$lib/services/utilities/format';
 import { Accounts, getApps } from '$lib/components/Accounts/services';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { getAccounts } from '$lib/components//Dashboard/services';
+import { getAccounts, getAccountsBalances } from '$lib/components//Dashboard/services';
 import { Invoices } from '$lib/components/Invoices/services';
 import { getParam } from '$lib/services/utilities/urls';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
@@ -337,6 +337,41 @@ class PaymentsBase {
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
 		}
+
+		setTimeout(async () => {
+			const newState = this.getState();
+			const _accountsBalances = await getAccountsBalances({ accountIDs: _accounts.map((a) => a.id), cache: true });
+			if (_accountsBalances) {
+				for (const id of Object.keys(_accountsBalances)) {
+					const av = newState.accounts.available.find((a) => a.id === parseInt(id));
+					const fl = newState.accounts.fromList.find((a) => a.id === parseInt(id));
+					const tl = newState.accounts.toList.find((a) => a.id === parseInt(id));
+					if (av) {
+						av.balanceFiat = _accountsBalances[id].balanceFiat;
+						av.balanceLastCheckDt = _accountsBalances[id].balanceLastCheckDt;
+						av.balanceLastError = _accountsBalances[id].balanceLastError;
+						av.coins = _accountsBalances[id].coins;
+					}
+					if (fl) {
+						fl.displayName = _accountsBalances[id].displayName;
+						fl.balanceFiat = _accountsBalances[id].balanceFiat;
+						fl.balanceLastCheckDt = _accountsBalances[id].balanceLastCheckDt;
+						fl.balanceLastError = _accountsBalances[id].balanceLastError;
+						fl.coins = _accountsBalances[id].coins;
+					}
+					if (tl) {
+						tl.displayName = _accountsBalances[id].displayName;
+						tl.balanceFiat = _accountsBalances[id].balanceFiat;
+						tl.balanceLastCheckDt = _accountsBalances[id].balanceLastCheckDt;
+						tl.balanceLastError = _accountsBalances[id].balanceLastError;
+						tl.coins = _accountsBalances[id].coins;
+					}
+				}
+				await this.updateState(newState);
+				_state = newState;
+			}
+		}, 100);
+
 		const pAccounts: Array<iAccountView3> = [];
 
 		_state.accounts.fromList = [];

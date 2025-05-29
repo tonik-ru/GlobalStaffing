@@ -1112,7 +1112,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex word-break gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
+				class="d-flex word-break gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-2 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={handleClick}
 				on:keyup
@@ -1167,7 +1167,7 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="p-a l-r z10 pe-3 text-default ni">
+					<span class="p-a l-r z10 text-default ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 16} />
 					</span>
 				{/if}
@@ -1273,7 +1273,12 @@
 		<input hidden id="{id}_i" bind:value={ref_i_selectedValue} readonly on:input={handleRefiInput} />
 	{/if}
 	{#if !$device.desktop}
-		<BottomSheet bind:open parentElement="body" bind:isInitializing>
+		<BottomSheet {id} bind:open parentElement="body" bind:isInitializing {search}>
+			{#if search && items.length > 5}
+				<div class="d-flex flex-row gap-2 ai-c w100 px-3 mb-3">
+					<Search element={id} size="xl" child="gs_cm_item" className="w100" />
+				</div>
+			{/if}
 			<DropdownContent
 				{items}
 				{id}

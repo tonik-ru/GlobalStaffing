@@ -2245,16 +2245,19 @@ img.img-40 {
 }
 
 .b-light {
-	border-color: #e4e4e4;
+	border-color: #e4e4e4 !important;
+}
+[data-theme='dark'] .b-light {
+	border-color: #313336 !important;
 }
 .b-whitesmoke {
-	border-color: #f2f2f2;
+	border-color: #f2f2f2 !important;
 }
 .b-black {
-	border-color: #000;
+	border-color: #000 !important;
 }
 .b-white {
-	border-color: var(--bg-white);
+	border-color: var(--bg-white) !important;
 }
 .b-primary {
 	border-color: var(--bg-primary) !important;

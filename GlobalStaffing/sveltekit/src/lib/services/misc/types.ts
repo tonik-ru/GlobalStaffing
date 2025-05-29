@@ -98,7 +98,7 @@ export enum eDestinationTypes {
 	SpritzBill = 7,
 	SpritzBank = 8,
 	SpritzCard = 9,
-	_SpritzUniversal = 70,
+	_SpritzUniversal = 70
 }
 
 export enum eProfileSegments {
@@ -287,10 +287,10 @@ export enum eStatus {
 }
 
 enum eRuleType {
-    None = 0,
-    GiftCard = 1,
-    Account = 2,
-    Profile = 3
+	None = 0,
+	GiftCard = 1,
+	Account = 2,
+	Profile = 3
 }
 
 export enum eApprovalRuleType {
@@ -493,7 +493,8 @@ export enum eFrequency {
 
 export enum eViewType {
 	None = 0,
-	MiningWorkers = 1
+	MiningWorkers = 1,
+	DashboardAccounts = 2
 }
 
 export enum eDetailType {
@@ -531,3 +532,8 @@ export enum eSort {
 	Desc = 2
 }
 
+export enum eBalanceOperator {
+	'<' = 1,
+	'>' = 2,
+	'=' = 3
+}

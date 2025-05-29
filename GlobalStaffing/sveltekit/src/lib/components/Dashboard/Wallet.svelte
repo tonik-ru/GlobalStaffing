@@ -4,7 +4,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import Currency from '$lib/components/elements/Currency.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { accounts } from '$lib/services/utilities/stores';
+	import { accounts, accountsWithBalance } from '$lib/services/utilities/stores';
 	import { calculatePercentDifference } from '$lib/services/utilities/math';
 	import type { AccountsMethods } from './services';
 	import { AccountsInterface, Accounts } from './services';
@@ -13,6 +13,7 @@
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
 	import GasBadge from './components/GasBadge.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	export let account: iAccountView3;
 
 	let cAnim = 0;
@@ -76,10 +77,9 @@
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class="account_w ss msn d-flex flex-column bg-white b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
+			class="account_w d-flex bb-1 b-light flex-column bg-frame type-{account.typeAccount} account-item p-r"
 			class:type-nft={account.nftStore}
 			class:type-credit={account.isCreditAccount}
-			class:shadow-fly={account.coins && account.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 			class:z2={account.coins && account.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 			class:isBB={account.isBB}
 			class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
@@ -87,7 +87,7 @@
 			class:c-p={account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 		>
 			<div
-				class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
+				class="account_i d-flex flex-row ai-c w100 gap-2 w100 jc-between {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
 				on:click={(e) => {
 					handleClick(e, account);
 					!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
@@ -99,8 +99,11 @@
 				role="button"
 				tabindex="0"
 			>
+				<span class="p-a top-0">
+					{account._ui_index}
+				</span>
 				<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-				<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
+				<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : 'py-4'}">
 					<div class="acc_i">
 						<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:30px; height:30px;' : 'width:26px; height:26px;'}>
 							{#if account.nftStore || account.typeAccount == 'apiconnector' || account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.isCreditAccount}
@@ -178,21 +181,37 @@
 				<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-2'} align-self-stretch ai-c">
 					<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap ms-auto nowrap text-end p-r">
 						{#if !account.isPassThrough}
-							<span class="d-inline-flex ai-c jc-c p-a lh-1" data-tip="Last 30 days average balance change" style="top:-8px;">
-								<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(account)}%</span>
-								{#if calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) !== 0}
-									<SvgIcon icon="arrow-full-left" size={9} className={calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'} />
-								{/if}
-							</span>
+							{#if $accountsWithBalance[account.id]}
+								<span class="d-inline-flex ai-c jc-c p-a lh-1" data-tip="Last 30 days average balance change" style="top:-8px;">
+									<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(account)}%</span>
+									{#if calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) !== 0}
+										<SvgIcon icon="arrow-full-left" size={9} className={calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'} />
+									{/if}
+								</span>
+							{:else}
+								<ContentLoader width={20} height={12} className="mb-1" />
+							{/if}
 						{/if}
 						<span class="d-flex fs125 mfs90 t-6 p0 m0 lh-sm fs100">
-							{#if account.balanceLastError}
-								<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
+							{#if $accountsWithBalance[account.id]}
+								{#if account.balanceLastError}
+									<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
+								{/if}
+								{FormatString.Currency($accountsWithBalance[account.id].balanceFiat)}
+							{:else}
+								<ContentLoader width={60} height={14} />
+								<!-- {FormatString.Currency(account.balanceFiat)} -->
 							{/if}
-							{FormatString.Currency(account.balanceFiat)}
 						</span>
 						{#if account.coins && account.coins.length > 0 && account.coins[0].coinCode != 'USDC' && account.coins[0].coinCode != 'USDT' && !account.isCreditAccount && !account.multiCoin}
-							<span class="lh-1 fs85 mfs85"><Currency amount={account.coins[0].balanceCoin} coinCode={account.coins[0].coinCodeDisplay} /></span>
+							<span class="lh-1 fs85 mfs85">
+								{#if $accountsWithBalance[account.id]}
+									<Currency amount={$accountsWithBalance[account.id].coins[0].balanceCoin} coinCode={account.coins[0].coinCodeDisplay} />
+								{:else}
+									<ContentLoader width={90} height={10} />
+									<!-- <Currency amount={account.coins[0].balanceCoin} coinCode={account.coins[0].coinCodeDisplay} /> -->
+								{/if}
+							</span>
 						{/if}
 						{#if (account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.typeAccount == 'apiconnector') && account.balanceLastCheckDt && !account.balanceLastCheckDt.startsWith('00')}
 							<span class="lh-1 fs70">Updated on {FormatString.Date(account.balanceLastCheckDt)}</span>
@@ -215,7 +234,7 @@
 						</div>
 
 						{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
-							<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
+							<Context className="ms-auto transparent" size="xs" iconSize={14} items={core.generateAccountContextItems(account)} />
 						{/if}
 						{#if account.nftStore && !$AccountsInterface.ui.dashSettings}
 							<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle" icon="asic" iconSize={22} onClick={() => core.details(account)} />
@@ -224,7 +243,7 @@
 				</div>
 			</div>
 
-			{#if account.typeAccount == 'rewardswallet'}
+			<!-- {#if account.typeAccount == 'rewardswallet'}
 				<Device type="desktop">
 					<hr class="m0 p0" />
 				</Device>
@@ -255,105 +274,105 @@
 						</div>
 					{/if}
 				</div>
-			{/if}
-		</div>
-		<!-- SUB ACCOUNTS MULTI WALLETS -->
-		{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
-			<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r" class:active={account.showSubAccounts}>
-				{#if account.showSubAccounts}
-					<div class="d-flex w100 flex-column gap-1">
-						{#each account.subAccounts as sub, i}
-							{#if sub.coins && sub.coins.length}
-								<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-								<div class="mw_i dt bg-white ss br-100 ps-2 ps-1 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
-									<div class="row ai-c nowrap">
-										<div class="col-5">
-											<div class="d-flex flex-row ai-c gap-2">
-												<span on:click={() => core.details(sub)} on:keypress={() => core.details(sub)} role="button" tabindex="0">
-													<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
-												</span>
-												<div class="d-flex flex-row ai-c gap-1">
-													<span class="fs110 mfs90 lh-1 t-6">
-														{sub.displayNameDashboard}
+			{/if} -->
+			<!-- SUB ACCOUNTS MULTI WALLETS -->
+			{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
+				<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r b-r mb-2 mt--1" class:active={account.showSubAccounts}>
+					{#if account.showSubAccounts}
+						<div class="d-flex w100 flex-column gap-1">
+							{#each account.subAccounts as sub, i}
+								{#if sub.coins && sub.coins.length}
+									<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
+									<div class="mw_i dt bg-white ss b-r ps-2 ps-1 w100 c-p py-1 pe-1" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
+										<div class="row ai-c nowrap">
+											<div class="col-5">
+												<div class="d-flex flex-row ai-c gap-2">
+													<span on:click={() => core.details(sub)} on:keypress={() => core.details(sub)} role="button" tabindex="0">
+														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 													</span>
-													{#if $device.desktop}
-														<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
-													{/if}
+													<div class="d-flex flex-row ai-c gap-1">
+														<span class="fs110 mfs90 lh-1 t-6">
+															{sub.displayNameDashboard}
+														</span>
+														{#if $device.desktop}
+															<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
+														{/if}
+													</div>
 												</div>
 											</div>
-										</div>
 
-										<div class="col-{sub.multiCoin ? 7 : 7} ">
-											<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-lg-2">
-												<div class="d-flex flex-column ai-e jc-c">
-													<span class="fs100 mfs80 t-6 lh-1 d-flex flex-column jc-c ai-e" style="margin-bottom: 2px;">
-														{#if !sub.isPassThrough}
-															<span class="d-inline-flex ai-c jc-c" data-tip="Last 30 days average balance change">
-																<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(sub)}%</span>
-																{#if calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) !== 0}
-																	<SvgIcon
-																		icon="arrow-full-left"
-																		size={9}
-																		className={calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'}
-																	/>
+											<div class="col-{sub.multiCoin ? 7 : 7} ">
+												<div class="d-flex flex-row ai-c jc-e ai-c gap-2 gap-lg-2">
+													<div class="d-flex flex-column ai-e jc-c">
+														<span class="fs100 mfs80 t-6 lh-1 d-flex flex-column jc-c ai-e" style="margin-bottom: 2px;">
+															{#if !sub.isPassThrough}
+																<span class="d-inline-flex ai-c jc-c" data-tip="Last 30 days average balance change">
+																	<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(sub)}%</span>
+																	{#if calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) !== 0}
+																		<SvgIcon
+																			icon="arrow-full-left"
+																			size={9}
+																			className={calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'}
+																		/>
+																	{/if}
+																</span>
+															{/if}
+															<span class="d-flex ai-c gap-1 fs90">
+																{#if sub.balanceLastError}
+																	<SvgIcon icon="warning-black" className="text-warning" size={12} data-tip="Balance Error. Click for more information and help." />
 																{/if}
-															</span>
-														{/if}
-														<span class="d-flex ai-c gap-1">
-															{#if sub.balanceLastError}
-																<SvgIcon icon="warning-black" className="text-warning" size={12} data-tip="Balance Error. Click for more information and help." />
-															{/if}
-															{#if sub.transferRules?.length}
-																<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
-																	<SvgIcon icon="forward" className="text-success" size={13} />
-																</span>
-															{/if}
+																{#if sub.transferRules?.length}
+																	<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
+																		<SvgIcon icon="forward" className="text-success" size={13} />
+																	</span>
+																{/if}
 
-															{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
-																<span
-																	class="bg-default p-1 bg-default-text br-100 lh-1 fs70 px-2"
-																	data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"
-																>
-																	Pending
-																</span>
-															{/if}
-															{FormatString.Currency(sub.coins[0].balanceFiat)}
+																{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
+																	<span
+																		class="bg-default p-1 bg-default-text br-100 lh-1 fs70 px-2"
+																		data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"
+																	>
+																		Pending
+																	</span>
+																{/if}
+																{FormatString.Currency(sub.coins[0].balanceFiat)}
+															</span>
 														</span>
-													</span>
-													<span class="fs75 mfs70 lh-1 mfs80"><Currency amount={sub.coins[0].balanceCoin} coinCode={sub.coins[0].coinCodeDisplay} /></span>
+														<span class="fs75 mfs70 lh-1 mfs80"><Currency amount={sub.coins[0].balanceCoin} coinCode={sub.coins[0].coinCodeDisplay} /></span>
+													</div>
+													<Context className="text-start" size="xs" iconSize={14} kind="white" items={core.generateSubAccountContextItems(sub)} />
 												</div>
-												<Context className="text-start" kind="white" items={core.generateSubAccountContextItems(sub)} />
 											</div>
 										</div>
 									</div>
-								</div>
-							{/if}
-						{/each}
-					</div>
-				{/if}
+								{/if}
+							{/each}
+						</div>
+					{/if}
 
-				<span
-					class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
-					on:click={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
-					on:keypress={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
-					role="button"
-					tabindex="0"
-				>
-					<span>{!account.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
-				</span>
-			</div>
-		{/if}
+					<span
+						class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
+						on:click={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
+						on:keypress={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
+						role="button"
+						tabindex="0"
+					>
+						<span>{!account.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
+					</span>
+				</div>
+			{/if}
+		</div>
 	{:else}
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
+			class=" account_w d-flex flex-column bg-lightgrey bb-1 b-light type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
 			on:click={(e) => accountClick(e, account)}
 			on:keypress={(e) => accountClick(e, account)}
 			role="button"
 			tabindex="0"
 		>
-			<div class="d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between">
+			<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 jc-between">
 				<div class="d-flex acc_tl flex-row ai-c gap-2 py-3">
 					<div class="acc_i">
 						<div class="acc_i_c disabled br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:30px; height:30px;' : 'width:30px; height:30px;'}>
@@ -414,11 +433,11 @@
 				</div>
 				<div class="d-flex ai-c gap-2">
 					<span
-						class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap"
+						class="fs80 mfs80 gap-1 lh-1 t-6 text-muted p-1 px-2 br-100 bg-white ns d-flex ai-c nowrap"
 						data-tip={walletSigned ? 'Admin notified. Once approved, you will be able to use this wallet' : 'MPC wallet must be signed by the owner before it can be used'}
 					>
 						{#if $device.desktop}
-							<SvgIcon icon={walletSigned ? 'outline/user-check' : 'outline/key'} size={14} />
+							<SvgIcon icon={walletSigned ? 'outline/user-check' : 'outline/key'} size={12} />
 						{/if}
 						{#if walletSigned}
 							Pending {$device.desktop ? 'Admin' : ''} Approval
@@ -426,7 +445,7 @@
 							Signature Required
 						{/if}
 						{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
-							<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
+							<Context className="ms-auto transparent" size="xs" iconSize={14} items={core.generateAccountContextItems(account)} />
 						{/if}
 					</span>
 				</div>
@@ -441,6 +460,8 @@
 	}
 
 	.account_i {
+		padding-left: 10px;
+		padding-right: 5px;
 		transition: padding 0.3s ease;
 	}
 	.dashSettings .account_w > hr,
@@ -451,6 +472,10 @@
 		border-bottom: 1px solid var(--border-color);
 		border-bottom-left-radius: 0 !important;
 		border-bottom-right-radius: 0 !important;
+	}
+
+	.account_wrp:last-of-type .account_w {
+		border-bottom: none;
 	}
 
 	.minimal .account_i {
@@ -470,10 +495,9 @@
 
 	/* multi wallets */
 	.mw_wrp {
-		width: 98%;
+		width: 97%;
 		background: var(--bg-default);
-		border-bottom-left-radius: var(--border-radius);
-		border-bottom-right-radius: var(--border-radius);
+
 		padding: 1px 15px 1px;
 		transition: all 0.3s ease;
 	}
@@ -513,9 +537,7 @@
 		.mw_wrp:not(.active) {
 			transition: all 0.2s ease;
 		}
-		.mw_wrp:not(.active):hover {
-			padding-top: 9px;
-		}
+
 		.mw_exp:hover {
 			color: var(--bba-primary);
 		}
@@ -525,8 +547,7 @@
 		.acc_name {
 			margin-top: 2px;
 		}
-		.account_i:hover,
-		.mw_i:hover {
+		.account_i:hover {
 			background: var(--bg-whitesmoke) !important;
 		}
 		:global(.accNameArrow) {

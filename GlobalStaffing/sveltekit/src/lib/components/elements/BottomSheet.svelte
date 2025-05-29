@@ -20,6 +20,7 @@
 	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
+	import Search from '$lib/components/elements/Search.svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -38,6 +39,7 @@
 	export let items: string | any[] = [];
 	export let selectedValue: any = undefined;
 	export let selectedItem = undefined;
+	export let search: boolean = false;
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
@@ -327,8 +329,7 @@
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
 		{#key requestVersion}
-			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
-				<!-- <div class="ios-safe-area"></div> -->
+			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">
 						{#if title}
@@ -337,6 +338,9 @@
 						<div class="content" hide-on-bottom>
 							<slot />
 							{#if items.length}
+								<!-- {#if search && Array.isArray(items)}
+									<Search {items} />
+								{/if} -->
 								<div class="bbHM_items d-flex flex-column">
 									{#each items as item}
 										{#if item && item[itemTextKey]}
@@ -365,6 +369,7 @@
 	.cupertino-pane {
 		margin: 5px;
 		padding: 10px;
+		padding-bottom: 100px;
 		border-radius: 15px;
 		will-change: transform;
 		transform: translateZ(0);
@@ -375,13 +380,10 @@
 		margin-right: auto;
 		max-height: 96vh; /* Limit maximum height in CSS as well */
 	}
-	.ios-safe-area {
-		height: env(safe-area-inset-top, 0px);
-		height: constant(safe-area-inset-top, 0px);
-		min-height: 0px;
-		width: 100%;
-		display: block;
+	.cupertino-pane.search {
+		min-height: 96vh !important;
 	}
+
 	:global(.cupertino-pane-wrapper) {
 		will-change: transform;
 		transform: translateZ(0);

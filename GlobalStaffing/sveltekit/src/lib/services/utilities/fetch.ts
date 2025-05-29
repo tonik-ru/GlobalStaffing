@@ -343,32 +343,10 @@ export const refreshToken = async () => {
 	}
 };
 
-// let expireTmr: NodeJS.Timeout;
-// let promiseExpireTmr: NodeJS.Timeout;
-// export const startSessionExpireCountdown = () => {
-// 	clearTimeout(expireTmr);
-// 	clearTimeout(promiseExpireTmr);
-// 	console.log('reset session expire countdown');
-// 	expireTmr = setTimeout(
-// 		() => {
-// 			userLogoff({ auto: true });
-// 		},
-// 		60 * 1000 * 19
-// 	);
-// 	//19 minutes // 1140000
-
-// 	promiseExpireTmr = setTimeout(
-// 		() => {
-// 			promptUserOfInactivity(true);
-// 		},
-// 		60 * 1000 * 15
-// 	);
-// };
-
-let lastActivityTimestamp = dateNowUTC();
+export let lastActivityTimestamp = writable(dateNowUTC());
 export const startSessionExpireCountdown = () => {
 	// console.log('reset session expire countdown');
-	lastActivityTimestamp = dateNowUTC();
+	lastActivityTimestamp.set(dateNowUTC());
 };
 
 let fetchCount = 0;
@@ -434,12 +412,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		// Check session expiration on each fetch
 		const now = dateNowUTC();
-		const timeSinceLastActivity = now - lastActivityTimestamp;
+		const timeSinceLastActivity = now - get(lastActivityTimestamp);
 
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register') && _accountInformation?.isLoggedIn) {
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
-				userLogoff({ auto: true });
+				userLogoff({ auto: true }, 'fetch.ts 442');
 				// console.log('User logged off due to inactivity');
 			} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
 				// 15 minutes
@@ -717,9 +695,9 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 	if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() === 'session expired') {
-			await userLogoff({ auto: true });
+			await userLogoff({ auto: true }, JSON.stringify(error));
 		} else if (error.Message.toLowerCase() === 'account kyc block') {
-			await userLogoff({ auto: true });
+			await userLogoff({ auto: true }, JSON.stringify(error));
 		} else if (error.Message.toLowerCase() === 'not allowed') {
 			modal.modalKind = '';
 			modal.modalOpen = true;

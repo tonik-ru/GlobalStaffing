@@ -346,7 +346,7 @@ export class AssetsManagementInterfaceMethods {
 		nftID: 0
 	};
 
-	customViews: Workers.CustomView[] = [];
+	customViews: CustomView[] = [];
 	activeCustomView = {
 		id: -1,
 		name: 'Default',
@@ -376,7 +376,7 @@ export class AssetsManagementInterfaceMethods {
 export const AssetsManagementInterface: Writable<AssetsManagementInterfaceMethods> = writable(new AssetsManagementInterfaceMethods());
 export class AssetsManagement {
 	WORKERS_TABLE_COLUMNS: Workers.GetTableColumnsWorkers[] = [];
-	CUSTOMVIEWS: Workers.CustomView[] = [];
+	CUSTOMVIEWS: CustomView[] = [];
 	LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE: string = 'astmng_config';
 
 	accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
@@ -732,7 +732,7 @@ export class AssetsManagement {
 	/////////////// TABLE ///////////////
 
 	getTableColumns = async (): Promise<Workers.GetTableColumnsWorkers[]> => {
-		const response = await fetch.POSTJSONSILENT('getTableColumns', { type: eViewType.MiningWorkers } as Workers.GetCustomViewsInput, { cache: true, cacheMaxAgeSeconds: 5 });
+		const response = await fetch.POSTJSONSILENT('getTableColumns', { type: eViewType.MiningWorkers } as GetCustomViewsInput, { cache: true, cacheMaxAgeSeconds: 5 });
 		if (response.ok) {
 			const res: Workers.GetTableColumnsWorkers[] = (await response.json()) as Workers.GetTableColumnsWorkers[];
 
@@ -749,12 +749,12 @@ export class AssetsManagement {
 	};
 
 	getCustomViews = async (selectID?: number) => {
-		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.MiningWorkers } as Workers.GetCustomViewsInput);
+		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.MiningWorkers } as GetCustomViewsInput);
 		let r;
 		let cvID = -1;
 		let cvName = 'Default';
 		if (response.ok) {
-			const res: { views: Workers.CustomView[] } = await response.json();
+			const res: { views: CustomView[] } = await response.json();
 			const views = res.views ?? [];
 			if (!res.views.length) {
 				views.unshift({
@@ -776,7 +776,7 @@ export class AssetsManagement {
 				cvName = customViews_json?.activeCustomView?.name ?? cvName;
 			} else {
 				cvID = selectID;
-				cvName = views.find((i: Workers.CustomView) => i.id === selectID)?.name ?? cvName;
+				cvName = views.find((i: CustomView) => i.id === selectID)?.name ?? cvName;
 			}
 			await storeUpdate(AssetsManagementInterface, { customViews: views, activeCustomView: { id: cvID, name: cvName } } as AssetsManagementInterfaceMethods, { replace: false });
 			r = views;
@@ -784,8 +784,8 @@ export class AssetsManagement {
 		return r;
 	};
 
-	saveCustomView = async (view?: Workers.CustomView) => {
-		const customView = view ?? ({} as Workers.CustomView);
+	saveCustomView = async (view?: CustomView) => {
+		const customView = view ?? ({} as CustomView);
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		console.log('%csrc\lib\components\Backoffice\NFT\MinersDashboard\services.ts:1761 _AssetsManagementInterface', 'color: #007acc;', _AssetsManagementInterface);
 		const headerItems = _AssetsManagementInterface.headerItems;
@@ -819,7 +819,7 @@ export class AssetsManagement {
 	};
 
 	newCustomView = async () => {
-		let customView = {} as Workers.CustomView;
+		let customView = {} as CustomView;
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const headerItems = _AssetsManagementInterface.headerItems;
 		const headerAllItems = _AssetsManagementInterface.headerAllItems;
@@ -849,10 +849,10 @@ export class AssetsManagement {
 
 	selectedCustomViewName = '';
 	selectedCustomViewID = -1;
-	selectedCustomViewData = [] as Workers.CustomViewDetail[];
+	selectedCustomViewData = [] as CustomViewDetail[];
 	customViewSelect = async (id?: number) => {
 		let nftAssetsResult;
-		const new_selectedCustomViewData: Workers.CustomViewDetail[] = [];
+		const new_selectedCustomViewData: CustomViewDetail[] = [];
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		if (id && id === _AssetsManagementInterface.activeCustomView.id) {
 			_AssetsManagementInterface.activeCustomView.editNameID = id;
@@ -875,7 +875,7 @@ export class AssetsManagement {
 		}
 		let headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
 		const activeCustomView = this.CUSTOMVIEWS.find((i) => i.id === newID) ?? undefined;
-		const activeCustomViewData = activeCustomView?.data ?? ([] as Workers.CustomViewDetail[]);
+		const activeCustomViewData = activeCustomView?.data ?? ([] as CustomViewDetail[]);
 		const activeCustomViewDataColumns = activeCustomView?.data.filter((i) => i.type === eDetailType.Column);
 		const activeCustomViewColumnsValue1 = activeCustomViewDataColumns?.[0]?.value1 ?? '';
 		if (activeCustomViewColumnsValue1) {

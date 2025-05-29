@@ -6,23 +6,18 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { device, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
+	import { device, contentTheme } from '$lib/services/utilities/general';
 	import { themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { Button, Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
-	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
-	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
 
 	import Header from '$lib/components/Header/Header.svelte';
 	import Navigation from '$lib/components/Header/Navigation.svelte';
-	import Hamburger from '$lib/components/Header/Hamburger.svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { page } from '$app/stores';
 	import PullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
-	import { userLogoff } from '$components/Login/services';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -182,7 +177,6 @@
 				class:z2={$route.modalComponent.fullscreenModals === 0}
 				class:pwa_sa={$device.pwa_standalone}
 			>
-				<!-- <span on:click={() => userLogoff({ auto: 'expired' })}>Logout</span> -->
 				<slot data-sveltekit-noscroll />
 			</div>
 		</app-shell-main>

@@ -13,7 +13,7 @@
 	import Note from '$lib/components/elements/Note.svelte';
 	import ColorSelector from '$lib/components/elements/ColorSelector.svelte';
 	import TextArea from '$lib/components/elements/TextArea.svelte';
-	
+
 	import { eBulkModes } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { device, focusOnMount } from '$lib/services/utilities/general';
@@ -131,20 +131,7 @@
 		coreDetails.openDetails(activeRowAssetID);
 	};
 
-	// const handleCustomViewRename = (customView: Workers.CustomView & { _rename: boolean }) => {
-	// 	if (customView.id === $AssetsManagementInterface.activeCustomView.id) {
-	// 		customView._rename = true;
-	// 		setTimeout(() => {
-	// 			const el = document.getElementById(`cvname-${customView.id}`);
-	// 			if (el && el instanceof HTMLInputElement) {
-	// 				el.focus();
-	// 				el.select();
-	// 			}
-	// 		}, 50);
-	// 	}
-	// };
-
-	const handleCustomViewRenameSave = async (customView: Workers.CustomView) => {
+	const handleCustomViewRenameSave = async (customView: CustomView) => {
 		const currentName = core.selectedCustomViewName;
 		if (currentName !== customView.name) {
 			await core.saveCustomView(customView);

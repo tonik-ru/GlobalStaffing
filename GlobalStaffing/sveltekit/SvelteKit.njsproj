@@ -1441,6 +1441,7 @@
     <Content Include="src\assets\content\icons\icons\outline\api.svg" />
     <Content Include="src\assets\content\icons\icons\outline\arrows-split-2.svg" />
     <Content Include="src\assets\content\icons\icons\outline\book-2.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\caret-up-down.svg" />
     <Content Include="src\assets\content\icons\icons\outline\chart-histogram.svg" />
     <Content Include="src\assets\content\icons\icons\outline\click.svg" />
     <Content Include="src\assets\content\icons\icons\outline\cpu.svg" />
@@ -1449,6 +1450,7 @@
     <Content Include="src\assets\content\icons\icons\outline\file-invoice.svg" />
     <Content Include="src\assets\content\icons\icons\outline\file-upload.svg" />
     <Content Include="src\assets\content\icons\icons\outline\filter-plus.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\filter.svg" />
     <Content Include="src\assets\content\icons\icons\outline\gas-station.svg" />
     <Content Include="src\assets\content\icons\icons\outline\info.svg" />
     <Content Include="src\assets\content\icons\icons\outline\invoice.svg" />
@@ -1475,6 +1477,7 @@
     <Content Include="src\assets\content\icons\icons\outline\user-check.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-plus.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-share.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\user-sort.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-square.svg" />
     <Content Include="src\assets\content\icons\icons\outline\users.svg" />
     <Content Include="src\assets\content\icons\icons\outline\viewport-narrow.svg" />
@@ -1578,6 +1581,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGridCellItem.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
+    <Content Include="src\lib\components\Dashboard\components\Filters.svelte" />
     <Content Include="src\lib\components\Dashboard\components\GasBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\StatsForNerds.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallet.svelte" />

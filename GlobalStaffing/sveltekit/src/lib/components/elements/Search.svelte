@@ -30,7 +30,8 @@
 		totalVisible: number | null = null,
 		api = '',
 		apiPayload: any = undefined,
-		apiResponse = undefined;
+		apiResponse = undefined,
+		showSearchIcon = true;
 
 	export let filteredItems: any[] = [];
 	export let isSearching: boolean = false;
@@ -49,8 +50,8 @@
 	};
 
 	const handleSearch = () => {
-		if (searchString.length === 1) {
-			return;
+		if (searchString.length === 0) {
+			dispatch('clear');
 		} else if (searchString === '') {
 			dispatch('clear');
 		}
@@ -65,7 +66,7 @@
 			hasResult = [];
 			// Handle items array search if provided
 			if (items.length > 0) {
-				if (searchString && searchString.length > 1) {
+				if (searchString && searchString.length > 0) {
 					filteredItems = items.filter((item) => deepSearch(item, searchString));
 					hasResult = new Array(filteredItems.length).fill(1);
 					dispatch('filtered', { items: filteredItems });
@@ -170,7 +171,7 @@
 		/>
 	{/if}
 	<div class="p-r d-flex w100">
-		{#if searchCategories.length == 0}
+		{#if searchCategories.length == 0 && showSearchIcon}
 			<div class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
 				{#if isSearching}
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
@@ -181,12 +182,12 @@
 		{/if}
 		<Input
 			type="text"
-			disabled={disabled}
+			{disabled}
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="d-flex w100 flex-column bg-blur"
-			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
+			className="d-flex w100 flex-column bg-blur b-r"
+			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'pl40' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
 			{onFocus}
