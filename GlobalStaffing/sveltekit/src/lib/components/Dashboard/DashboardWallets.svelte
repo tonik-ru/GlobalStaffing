@@ -192,14 +192,28 @@
 							<Dropdown
 								items={$DashboardGroupsStore.groups}
 								size="xs"
-								search
 								className="wfc p0 me-1 "
 								elementClass="bg-transparent  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
 								elementStyle=" padding-right: 30px !important; height:22px !important; left:-7px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
+								itemClass="p0"
 								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
 								on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
-							/>
+							>
+								<svelte:fragment slot="dropdownItem" let:item>
+									{#if item}
+										<div class="d-flex flex-row w100 ai-c jc-between px-2 py-0" style="height: 33px !important;">
+											<span class="fs100 lh-1">{item.text}</span>
+											{#if item.value && item.value > 2}
+												<div class="d-flex flex-row">
+													<Button icon="pencil-square-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroupEdit(item.value)} />
+													<Button icon="trash-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroups.deleteCustomView(item.value)} />
+												</div>
+											{/if}
+										</div>
+									{/if}
+								</svelte:fragment>
+							</Dropdown>
 						{/if}
 						{#if $DashboardGroupsStore.selectedGroup && $DashboardGroupsStore.selectedGroup !== 0 && $DashboardGroupsStore.selectedGroup !== 1 && $DashboardGroupsStore.selectedGroup !== 2}
 							<Button

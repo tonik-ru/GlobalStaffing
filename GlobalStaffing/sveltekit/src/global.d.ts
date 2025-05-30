@@ -2612,10 +2612,12 @@ declare global {
 		viewType: eViewType;
 		data: CustomViewDetail[];
 		createDate: string;
+		customerID: number;
 	}
 
 	interface GetCustomViewsInput {
 		type: eViewType;
+		customerID: number;
 	}
 
 	interface CustomViewDetail {

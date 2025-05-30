@@ -67,6 +67,7 @@
 		componentClass: string = '',
 		elementClass: string = '',
 		elementStyle: string = '',
+		itemClass: string = '',
 		disabled: boolean | undefined = undefined,
 		hideSelectedFromList = false,
 		hideArrow = false,
@@ -1238,6 +1239,7 @@
 							{icon}
 							{accounts}
 							{codes}
+							{itemClass}
 							{addonParentClass}
 							{addonFlexDirection}
 							{itemAddonTextClass}
@@ -1298,6 +1300,7 @@
 				{icon}
 				{accounts}
 				{codes}
+				{itemClass}
 				{addonParentClass}
 				{itemAddonTextClass}
 				{itemAddonSubTextClass}

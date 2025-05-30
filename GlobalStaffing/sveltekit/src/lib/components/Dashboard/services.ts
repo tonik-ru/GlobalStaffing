@@ -178,7 +178,7 @@ export class DashboardGroups {
 	};
 
 	getCustomViews = async () => {
-		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.DashboardAccounts } as GetCustomViewsInput);
+		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.DashboardAccounts, customerID: this.accountInformation.cid } as GetCustomViewsInput);
 		if (response.ok) {
 			const res: GetCustomViewsResult = await response.json();
 			return res;
@@ -269,7 +269,8 @@ export class DashboardGroups {
 			name: _DashboardGroupNewStore.groupName,
 			viewType: eViewType.DashboardAccounts,
 			data: [] as CustomViewDetail[],
-			createDate: new Date().toISOString()
+			createDate: new Date().toISOString(),
+			customerID: this.accountInformation.cid
 		};
 
 		const newCustomViewData: CustomViewDetail[] = [];

@@ -21,6 +21,7 @@
 		itemValueKey: string,
 		itemTextKey: string,
 		itemValue2Key: string,
+		itemClass: string,
 		itemIconKey: string,
 		hideSelectedFromList: boolean,
 		hoverItem: object,
@@ -71,7 +72,9 @@
 	{#each accounts as item, i}
 		{#if !item.hidden && !item._group_hidden}
 			<span
-				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3 b-r-medium'}"
+				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop
+					? 'wfc py-2'
+					: 'py-3 b-r-medium'} {itemClass}"
 				class:active={selectedValue == item[itemValueKey]}
 				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden}
 				class:hover={hoverItem == item}
@@ -157,7 +160,9 @@
 	{#each items as item, i}
 		{#if !item['hidden'] && !item['_group_hidden']}
 			<span
-				class="gs_cm_item minW100 maxW100 w100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3 b-r-medium'}"
+				class="gs_cm_item minW100 maxW100 w100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop
+					? 'wfc py-2'
+					: 'py-3 b-r-medium'} {itemClass}"
 				class:active={selectedValue == item[itemValueKey]}
 				class:dn-i={(hideSelectedFromList && selectedItem == item) || item['hidden'] || item['_group_hidden']}
 				class:hover={hoverItem == item}
