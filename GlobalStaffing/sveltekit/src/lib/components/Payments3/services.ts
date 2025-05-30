@@ -334,9 +334,6 @@ class PaymentsBase {
 	accountsInit = async (source?: number, state?: PaymentsState) => {
 		let _state = state ?? this.getState();
 		let _accounts: any = get(accountsIncludingSub);
-		if (!_accounts || !_accounts.length) {
-			_accounts = await getAccounts({ cache: true });
-		}
 
 		setTimeout(async () => {
 			const newState = this.getState();

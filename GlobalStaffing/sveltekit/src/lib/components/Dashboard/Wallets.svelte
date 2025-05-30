@@ -15,9 +15,6 @@
 	// EXECUTE DYNAMIC IMPORT
 	let isMounted = false;
 	onMount(async () => {
-		if (!$accounts.length) {
-			await getAccounts({ cache: true });
-		}
 		await loadComponent();
 		isMounted = true;
 	});

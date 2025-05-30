@@ -3,12 +3,13 @@
 	import { accounts } from '$lib/services/utilities/stores';
 	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Search } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
-	import type { AccountsMethods } from '../services';
+	import { DashboardGroups } from '../services';
 	import type { Accounts } from '../services';
 	import { AccountsInterface } from '../services';
-	export let core: Accounts, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: any, enableSortable: () => void;
+	export let core: Accounts, enableSortable: () => void;
 	import Filters from './Filters.svelte';
 	let sortContextOpen = false;
+	const dashboardGroups = new DashboardGroups();
 </script>
 
 <!-- <SearchExpand bind:searchString={AccountsInterface.ui.searchString} expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={250} /> -->
@@ -36,7 +37,7 @@
 			>
 				<span class="gs_cm_title d-flex ai-c w100">
 					Filters
-					<Button text="Clear All" size="xxs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
+					<Button text="Clear All" size="xxs" kind="white" className="ms-auto" onClick={() => dashboardGroups.resetQuickFilters()} />
 				</span>
 
 				<Filters type="quick" />

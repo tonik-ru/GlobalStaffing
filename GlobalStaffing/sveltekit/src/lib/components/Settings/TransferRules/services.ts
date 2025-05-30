@@ -5,7 +5,7 @@ import { storeUpdate } from '$lib/services/utilities/stores';
 import { accountsIncludingSub } from '$lib/services/utilities/stores';
 import { recipientsGet } from '$lib/components/AddressBook/services';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { getAccounts } from '$lib/components/Dashboard/services';
+import { DashboardGroups, getAccounts } from '$lib/components/Dashboard/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { ApprovalRequestNote } from '../Security/services';
 
@@ -79,6 +79,8 @@ class TransferRulesMethods {
 export const TransferRulesInterface = writable(new TransferRulesMethods());
 
 export class TransferRules {
+	DashboardGroups = new DashboardGroups();
+
 	newTransferRule = async (account?: iAccountView3) => {
 		const _permissions = get(permissions);
 		if (!_permissions.wallets) {
@@ -503,6 +505,7 @@ export class TransferRules {
 		if (saved) {
 			if (_TransferRulesInterface.ui.shortcutAccount !== undefined) {
 				await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+				await this.DashboardGroups.initGroups();
 			}
 		}
 		let newInterface = { ..._TransferRulesInterface };

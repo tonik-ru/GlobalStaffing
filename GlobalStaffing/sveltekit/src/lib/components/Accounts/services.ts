@@ -6,7 +6,7 @@ import clone from 'just-clone';
 import { permissions } from '$lib/services/utilities/permissions';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript, sleep } from '$lib/services/utilities/general';
-import { getAccounts, ForwardToGroupName, AccountsInterface as AccountsInterfaceDashboard } from '../Dashboard/services';
+import { getAccounts, ForwardToGroupName, AccountsInterface as AccountsInterfaceDashboard, DashboardGroups } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -1005,6 +1005,7 @@ export class Accounts {
 	updateAccount = async (fromDashboard = false) => {
 		let result;
 		let _permissions = get(permissions);
+		const _dashboardGroups = new DashboardGroups();
 
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		const app = _AccountsManagePageInterface.accountEditInterface.app.id
@@ -1051,6 +1052,8 @@ export class Accounts {
 		if (result) {
 			if (fromDashboard) {
 				await getAccounts({ cache: true, forceNewCache: true });
+
+				await _dashboardGroups.initGroups();
 			} else {
 				await this.initManagePage(true);
 			}

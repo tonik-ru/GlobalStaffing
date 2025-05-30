@@ -21,9 +21,6 @@
 	const transactions = new Transactions();
 	onMount(async () => {
 		if ($accountInformation.isLoggedIn) {
-			if (!$accounts.length) {
-				await getAccounts({ cache: true, loader: false });
-			}
 			if (!$accountsIncludingSub.length) {
 				$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
 			}
@@ -31,7 +28,6 @@
 				const mpc = new MPCInterface();
 				await mpc.precofig(true);
 			}
-			// await transactions.dashboardRecentTransactions({ clearCache: true });
 		}
 		isMounted = true;
 	});

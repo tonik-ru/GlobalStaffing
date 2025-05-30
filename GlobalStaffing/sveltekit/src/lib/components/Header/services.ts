@@ -4,7 +4,7 @@ import { UpdateStore, accountInformation, approvals, storeUpdate } from '$lib/se
 import fetch from '$lib/services/utilities/fetch';
 import { ModalCreate } from '../modals/modalHandler';
 import { writable, get } from 'svelte/store';
-import { Transactions, AccountsInterface, getAccounts } from '../Dashboard/services';
+import { Transactions, AccountsInterface, getAccounts, DashboardGroups } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType, eTestingLevel } from '$lib/services/misc/types';
@@ -108,6 +108,7 @@ export class Notifications {
 
 export class Approvals {
 	PendingApprovals = new PendingApprovals();
+	DashboardGroups = new DashboardGroups();
 
 	getApprovals = async (purgeCache = false, type?: eApprovalType) => {
 		let res: ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
@@ -264,6 +265,7 @@ export class Approvals {
 				if (action === eApprovalType.Wallet) {
 					title = 'New Wallet';
 					await getAccounts({ cache: true, forceNewCache: true });
+					await this.DashboardGroups.initGroups();
 				}
 
 				await _HelloBar.open({ open: true, title: `${title} ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });

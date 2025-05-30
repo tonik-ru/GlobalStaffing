@@ -23,8 +23,6 @@
 		}
 		isMounted = true;
 		const approvals = new Approvals();
-		const _Transactions = new Transactions();
-		const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 		await getSessionSettings();
 		setTimeout(async () => {
 			await approvals.getApprovals(true);

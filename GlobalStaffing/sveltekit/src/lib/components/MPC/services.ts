@@ -1,4 +1,3 @@
-
 import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType, eAppLockType } from '$lib/services/misc/types';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { writable, get } from 'svelte/store';
@@ -13,22 +12,23 @@ import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
 import fetch from '$lib/services/utilities/fetch';
 import * as bigintConversion from 'bigint-conversion';
 import { Accounts, getApp, paddedBigintToHex, saveApp } from '../Accounts/services';
-import { getAccounts } from '../Dashboard/services';
+import { DashboardGroups, getAccounts } from '../Dashboard/services';
 import { pendingApprovalsInterface } from '$components/Approvals/services';
 
 const recurringModals = new RecurringModals();
 
-export class MPCGenerateSteps { // used for both generating and signing
-	activeStepText = "";
+export class MPCGenerateSteps {
+	// used for both generating and signing
+	activeStepText = '';
 	prepareStepsTotal = 0;
 	prepareStepsActive = 0;
 	mpcSpecificSteps = 0;
 	mpcSpecificActiveStep = 0;
-	mpcSpecificActiveStepText = "";
+	mpcSpecificActiveStepText = '';
 
 	mpcBulkSigningSteps = 0;
 	mpcBulkSigningActiveStep = 0;
-	mpcBulkSigningActiveStepText = "";
+	mpcBulkSigningActiveStepText = '';
 }
 export class MPCGenerate {
 	generating: boolean = false;
@@ -45,17 +45,15 @@ export class MPCInterface {
 		signingStartedWaitingTransactionDetails: false,
 		importKeyNeeded: false,
 		importSeekKey: '',
-		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
-	}
+		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse
+	};
 
 	precofig = async (sync: boolean = false) => {
 		const keys = await MPCKeysGetAllStored(sync);
 		await storeUpdate(MPCSystemInterface, { 'signature.keysAvailable': keys.map((k) => k.key) }, { replace: false });
-	}
+	};
 
-	requestSignatureDetails = async () => {
-
-	}
+	requestSignatureDetails = async () => {};
 }
 
 export class MPCBulkClass {
@@ -66,22 +64,22 @@ export class MPCBulkClass {
 		signingItem: undefined as ServerAPI.Transactions.processTransactionSignatureResponse | undefined,
 		requiresDifferentMPCKeys: false,
 		requestsByWalletID: {} as Record<string, ServerAPI.Transactions.processTransactionSignatureResponse[]>,
-		bulkKeys: [] as { name: string, key: string, cid?: string }[],
-		importSeekKey: '',
-	}
+		bulkKeys: [] as { name: string; key: string; cid?: string }[],
+		importSeekKey: ''
+	};
 
-	updateAvailableKeys = async (item: ServerAPI.Transactions.processTransactionSignatureResponse, imported: { imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
+	updateAvailableKeys = async (item: ServerAPI.Transactions.processTransactionSignatureResponse, imported: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
 		const _MPCBulkInterface = get(MPCBulkInterface);
 		// item._coldKeyAvailable = imported.imported ? true : false;
 		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id];
-		let newArray:any[] = [];
+		let newArray: any[] = [];
 		for (let i of array) {
-			newArray.push({...i, _coldKeyAvailable: imported.imported ? true : false});
+			newArray.push({ ...i, _coldKeyAvailable: imported.imported ? true : false });
 		}
 		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
 		_MPCBulkInterface.signature.requestsByWalletID[item.id] = newArray;
 		await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
-	}
+	};
 }
 
 export class MPCKeysExport {
@@ -105,7 +103,7 @@ export class MPCKeysExport {
 			// 	await recurringModals.error({title:"Error Exporting Keys", text:"Keys can only be exported by their owner."});
 			// 	return false;
 			// }
-			// const valueDecrypted = await AES.decryptKey(key.value, _accountInformation.cid); 
+			// const valueDecrypted = await AES.decryptKey(key.value, _accountInformation.cid);
 			keyString += `${key.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${key.value}~~????~~`;
 		}
 
@@ -114,21 +112,21 @@ export class MPCKeysExport {
 		// 	throw new Error('Please enter a password to encrypt the keys');
 		// }
 		// const k = arrayBufferToBase64(enryptedKeys);
-		let fileName = `BBKBulk-${new Date().getTime()}`
+		let fileName = `BBKBulk-${new Date().getTime()}`;
 		if (selectedKeys.length === 1) {
 			const accID = _accounts.find((a) => a.coldStorageID === selectedKeys[0].key.split(/partyKeys-\d+-/)[1]);
 			fileName = `${accID?.id}-${accID?.name}`;
 		}
 
 		const file = generateAndDownloadTXT(fileName, keyString, true);
-	}
+	};
 }
 
 export class MPCKeysImport {
 	open: boolean = false;
 	bbkPass: string = '';
 
-	importKeys = async (keys: any[], announceResult = true, seekKey: string = "", importedByFile = true, storeKey = false) => {
+	importKeys = async (keys: any[], announceResult = true, seekKey: string = '', importedByFile = true, storeKey = false) => {
 		const storage = new Storage();
 		const approvals = new Approvals();
 		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
@@ -137,10 +135,10 @@ export class MPCKeysImport {
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
 		let keyPairName = '';
-		let keyPair = [""];
+		let keyPair = [''];
 		let r = false;
 		for (let key of keys) {
-			let k: string = "";
+			let k: string = '';
 			if (importedByFile) {
 				const decoded = decodeURIComponent(key.blob);
 				k = atob(decoded);
@@ -155,7 +153,7 @@ export class MPCKeysImport {
 			let keysAlreadyExist = 0;
 			let givenKeyPairNames: string[] = [];
 			for (let keyParsed of keysArray) {
-				if (keyParsed === "") {
+				if (keyParsed === '') {
 					continue;
 				}
 				if (keyParsed) {
@@ -164,13 +162,13 @@ export class MPCKeysImport {
 				if (!keyPair[0]) {
 					continue;
 				}
-				keyPairName = keyPair[0].split("~~!ii!~~")[0];
-				const keyCMatch = Number(keyPair[0].split("~~!ii!~~")[1]) ?? -1;
+				keyPairName = keyPair[0].split('~~!ii!~~')[0];
+				const keyCMatch = Number(keyPair[0].split('~~!ii!~~')[1]) ?? -1;
 				if (_accountInformation.cid !== keyCMatch) {
 					incorrectCustomer += 1;
 					continue;
 				}
-				givenKeyPairNames.push(keyPairName.replace(/partyKeys-\d+-/, ""));
+				givenKeyPairNames.push(keyPairName.replace(/partyKeys-\d+-/, ''));
 
 				const keyExists = storage.get(keyPairName);
 				if (!keyExists) {
@@ -190,7 +188,12 @@ export class MPCKeysImport {
 				}
 			} else {
 				if (announceResult) {
-					await recurringModals.hellobar_success({ open: true, type: "warning", title: 'No Keys Imported', message: `${keysAlreadyExist ? "Keys already exists in your account." : incorrectCustomer > 0 ? "Imported keys do not match your account." : ""}` });
+					await recurringModals.hellobar_success({
+						open: true,
+						type: 'warning',
+						title: 'No Keys Imported',
+						message: `${keysAlreadyExist ? 'Keys already exists in your account.' : incorrectCustomer > 0 ? 'Imported keys do not match your account.' : ''}`
+					});
 				}
 			}
 			if (seekKey) {
@@ -201,16 +204,14 @@ export class MPCKeysImport {
 					r = false;
 					await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Required key not provided.` });
 				}
-
 			}
-
 		}
 
 		const _MPCInterface = get(MPCSystemInterface);
 		await _MPCInterface.precofig(true);
 		await approvals.getApprovals();
 		return { imported: r, keyPair: { name: keyPairName, key: keyPair[1] } };
-	}
+	};
 }
 export class MPCKeysImportMethod {
 	droppedFileEvent: any = undefined;
@@ -219,11 +220,10 @@ export class MPCKeysImportMethod {
 }
 export const MPCKeysImportMethodInterface = writable(new MPCKeysImportMethod());
 
-
 export const MPCKeysStorageSync = async () => {
 	const storage = new Storage();
-	const localstorage = storage.getLocalStorageItemsByKeyPrefix("partyKeys-");
-	const indexdb = await storage.getLocalForageItemsByKeyPrefix("partyKeys-");
+	const localstorage = storage.getLocalStorageItemsByKeyPrefix('partyKeys-');
+	const indexdb = await storage.getLocalForageItemsByKeyPrefix('partyKeys-');
 	if (localstorage.length === indexdb.length) {
 		return true;
 	}
@@ -245,33 +245,33 @@ export const MPCKeysStorageSync = async () => {
 	}
 
 	return true;
-}
+};
 
 export const MPCKeysGetAllStored = async (sync: boolean = true) => {
 	if (sync) {
 		await MPCKeysStorageSync();
 	}
 	const storage = new Storage();
-	const localstorage = storage.getLocalStorageItemsByKeyPrefix("partyKeys-");
+	const localstorage = storage.getLocalStorageItemsByKeyPrefix('partyKeys-');
 	return localstorage;
-}
+};
 
 export const MPCKeysDelete = async (keyName: string) => {
-	if (!keyName.startsWith("partyKeys-")) {
+	if (!keyName.startsWith('partyKeys-')) {
 		keyName = `partyKeys-3-${keyName}`;
 	}
 	const storage = new Storage();
 	storage.remove(keyName);
 	await storage.removeLocalForage(keyName);
 	await MPCKeysStorageSync();
-}
+};
 
 export const MPCWalletRecoverInit = async (account: iAccountView3) => {
 	const _MPCRecoverInterface = get(MPCRecoverInterface);
 	_MPCRecoverInterface.open = true;
 	_MPCRecoverInterface.account = account;
 	await storeUpdate(MPCRecoverInterface, _MPCRecoverInterface, { replace: true });
-}
+};
 
 export class MPCRecovery {
 	open: boolean = false;
@@ -295,9 +295,7 @@ export class MPCRecovery {
 		// _PaymentsInterface.transactionInput.toCoin.network = this.account.coins[0].network;
 
 		await payments.createTransaction(auth);
-	}
-
-
+	};
 }
 
 export class MPCRecoveryAdmin {
@@ -311,7 +309,7 @@ export class MPCRecoveryAdmin {
 		_MPCRecoverAdminInterface.transactionID = transactionID;
 		_MPCRecoverAdminInterface.recovery = recovery;
 		await storeUpdate(MPCRecoverAdminInterface, _MPCRecoverAdminInterface, { replace: true });
-	}
+	};
 
 	initiateAdminRecoveryProcess = async (key: string) => {
 		try {
@@ -320,10 +318,10 @@ export class MPCRecoveryAdmin {
 			const dataEncryptorService = new module.DataEncryptorService();
 			const _MPCRecoverAdminInterface = get(MPCRecoverAdminInterface);
 
-			if (_MPCRecoverAdminInterface.recovery.admin1CompleteDate?.startsWith("000")) {
+			if (_MPCRecoverAdminInterface.recovery.admin1CompleteDate?.startsWith('000')) {
 				const data = _MPCRecoverAdminInterface.recovery.data;
-				const dataKey = data.split("\r\n")[0];
-				const dataPair = data.split("\r\n")[1];
+				const dataKey = data.split('\r\n')[0];
+				const dataPair = data.split('\r\n')[1];
 				// TODO: remove hardcode
 				_MPCRecoverAdminInterface.recovery.admin1Key = key;
 				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin1Key);
@@ -339,8 +337,8 @@ export class MPCRecoveryAdmin {
 				// TODO: remove hardcode
 				_MPCRecoverAdminInterface.recovery.admin2Key = key;
 				const data = _MPCRecoverAdminInterface.recovery.data;
-				const dataKey = data.split("\r\n")[0];
-				const dataPair = data.split("\r\n")[1];
+				const dataKey = data.split('\r\n')[0];
+				const dataPair = data.split('\r\n')[1];
 				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin2Key);
 				const decrypted = await AES.decrypt(aesKey, new Uint8Array(base64StringToArrayBuffer(dataPair)));
 				const sceletonKeyPair: string = bigintConversion.bufToText(decrypted.plaintext);
@@ -352,9 +350,9 @@ export class MPCRecoveryAdmin {
 				return { key: sceletonKeyPair, transactionID: _MPCRecoverAdminInterface.transactionID };
 			}
 		} catch (error) {
-			return false
+			return false;
 		}
-	}
+	};
 
 	processTransactionRecovery = async (transactionID: number, details: ServerAPI.MPC.mpcRecoveryDetails) => {
 		const request = await fetch.POSTJSON('processTransactionRecovery', { transactionID, details });
@@ -363,18 +361,17 @@ export class MPCRecoveryAdmin {
 			res = true;
 		}
 		return res;
-	}
+	};
 }
 
-export const MPCWalletCreateInterface = writable(new MPCGenerate);
-export const MPCKeysExportInterface = writable(new MPCKeysExport);
-export const MPCKeysImportInterface = writable(new MPCKeysImport);
-export const MPCSystemInterface = writable(new MPCInterface);
-export const MPCBulkInterface = writable(new MPCBulkClass);
-export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps);
-export const MPCRecoverInterface = writable(new MPCRecovery);
-export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin);
-
+export const MPCWalletCreateInterface = writable(new MPCGenerate());
+export const MPCKeysExportInterface = writable(new MPCKeysExport());
+export const MPCKeysImportInterface = writable(new MPCKeysImport());
+export const MPCSystemInterface = writable(new MPCInterface());
+export const MPCBulkInterface = writable(new MPCBulkClass());
+export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps());
+export const MPCRecoverInterface = writable(new MPCRecovery());
+export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin());
 
 export const MPCImportPrivateKeyModal = async (account: iAccountView3) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
@@ -383,26 +380,25 @@ export const MPCImportPrivateKeyModal = async (account: iAccountView3) => {
 	_MPCSystemInterface.signature.signingItem._accountID = account.id;
 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-}
+};
 
 export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), { replace: true });
 	await storeUpdate(MPCBulkInterface, new MPCBulkClass(), { replace: true });
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), { replace: true });
 	await storeUpdate(MPCKeysImportMethodInterface, new MPCKeysImportMethod(), { replace: true });
-	
+
 	const _pendingApprovalsInterface = get(pendingApprovalsInterface);
 	_pendingApprovalsInterface.bulkSigningInProgress = false;
 	await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
-}
+};
 
 export const MPCWalletCreateInterfaceReset = async () => {
 	await storeUpdate(MPCWalletCreateInterface, new MPCGenerate(), { replace: true });
-}
-
+};
 
 export class MPCKeyValidation {
-
+	DashboardGroups = new DashboardGroups();
 	mpcKeyValidationGetMessage = async (address: string) => {
 		const request = await fetch.POSTJSONSILENT('mpcKeyValidationGetMessage', { Address: address } satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
 		let r: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
@@ -410,9 +406,9 @@ export class MPCKeyValidation {
 			r = request.json();
 		}
 		return r;
-	}
+	};
 
-	mpcKeyValidationStartSigning = async (message: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: { imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
+	mpcKeyValidationStartSigning = async (message: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
 		const request = await fetch.POSTJSONSILENT('mpcKeyValidationStartSigning', message);
 
 		const _MPCSystemInterface = get(MPCSystemInterface);
@@ -425,7 +421,7 @@ export class MPCKeyValidation {
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 		_MPCOperationalStepsInterface.prepareStepsActive = 1;
 		_MPCOperationalStepsInterface.prepareStepsTotal = 2;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Preparing Transaction';
 		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
@@ -442,9 +438,9 @@ export class MPCKeyValidation {
 			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 		}
 		return r;
-	}
+	};
 
-	mpcKeyValidationSign = async (message: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: { imported: boolean, keyPair: { name: string, key: string, cid?: string } }) => {
+	mpcKeyValidationSign = async (message: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
 		if (!message) return;
 		const module = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new module.MpcWallet();
@@ -452,16 +448,16 @@ export class MPCKeyValidation {
 			shareCount: 3,
 			threshold: 1,
 			uuid: message.SessionUuid
-		}
+		};
 
 		const keyID = key.keyPair.name;
 		try {
-			const mpc = await mpcWallet.sign(p, message, keyID, "", key.keyPair);
+			const mpc = await mpcWallet.sign(p, message, keyID, '', key.keyPair);
 			return mpc as MpcWallet.Model.SignatureRecid[];
 		} catch (error) {
 			return undefined;
 		}
-	}
+	};
 
 	mpcKeyValidationFinishSigning = async (mpc: MpcWallet.Model.SignatureRecid[], message: ServerAPI.MPC.TransactionSigningDetailsResponseDto, account: iAccountView3 | undefined) => {
 		let r = false;
@@ -486,6 +482,7 @@ export class MPCKeyValidation {
 							if (savedApp) {
 								r = true;
 								await getAccounts({ forceRerender: true });
+								await this.DashboardGroups.initGroups();
 								_MPCSystemInterface.signature.signingInProgress = false;
 								_MPCSystemInterface.signature.signingSuccess = true;
 								await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
@@ -503,7 +500,7 @@ export class MPCKeyValidation {
 			}
 		}
 		return r;
-	}
+	};
 }
 
 export const MPCRUseRequestSignature = async (account: iAccountView3) => {
@@ -513,5 +510,5 @@ export const MPCRUseRequestSignature = async (account: iAccountView3) => {
 	_MPCSystemInterface.signature.signingItem._accountID = account.id;
 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-}
+};
 // export const $MPCSystemInterface?.signature?.importKeyNeeded

@@ -21,9 +21,11 @@
 	import money from '$lib/money.mp3';
 	import StatsForNerds from './components/StatsForNerds.svelte';
 	import { handleInit } from '$lib/main-shared';
+	import { DashboardGroups } from './services';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
+	const dashboardGroups = new DashboardGroups();
 	let data = new Data();
 	let miningComponent: ComponentType;
 	let isMounted = false;
@@ -82,6 +84,7 @@
 					console.log('updateAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 					await approvals.getApprovals(true);
+					await dashboardGroups.initGroups();
 				}
 				if (transactions.lastIncomingDate > previousTransactions.lastIncomingDate) {
 					playNotificationSound();

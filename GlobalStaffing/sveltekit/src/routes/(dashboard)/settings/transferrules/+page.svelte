@@ -3,12 +3,15 @@
 	import TransferRules from '$lib/components/Settings/TransferRules/TransferRules.svelte';
 
 	import { onDestroy } from 'svelte';
-	import { getAccounts } from '$lib/components/Dashboard/services';
+	import { getAccounts, DashboardGroups } from '$lib/components/Dashboard/services';
 
 	export let data: PageData;
 
+	const _DashboardGroups = new DashboardGroups();
+
 	onDestroy(async () => {
-		await getAccounts({ forceNewCache: true, cache: true, cacheMaxAgeSeconds: 60 });
+		await getAccounts({ forceNewCache: true, cache: true });
+		await _DashboardGroups.initGroups();
 	});
 </script>
 

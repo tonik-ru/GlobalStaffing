@@ -17,37 +17,11 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await getAccounts({ cache: true });
 		await core.getProfiles();
 		await core.initData();
 		isMounted = true;
 	});
 </script>
-
-<!-- <PageTitle title={_.GetLabel('Transactions')}>
-	<svelte:fragment slot="afterTitle">
-		<WalletsDropDown bind:dataStore={$TransactionsInterface} />
-	</svelte:fragment>
-	<svelte:fragment slot="tabs">
-		<Tabs
-			full={false}
-			mobileKind="nav"
-			className="mb-3 mb-md-0"
-			tabs={[
-				{ name: 'Debit', route: '/activity', routeName: 'activity', title: _.GetLabel('Credit/Debits') },
-				{ name: 'Schedule', route: '/activity/scheduled', routeName: 'scheduled', title: _.GetLabel('Scheduled') },
-				{ name: 'Quickbooks', route: '/activity/quickbooks', routeName: 'quickbooks', title: _.GetLabel('Quickbooks'), visibility: $accountInformation.accountingToken }
-			]}
-			bind:activePath
-			on:select={handleTabNav}
-		/>
-	</svelte:fragment>
-	<svelte:fragment slot="afterTabs">
-		{#if !$device.desktop}
-			<WalletsDropDown bind:dataStore={$TransactionsInterface} />
-		{/if}
-	</svelte:fragment>
-</PageTitle> -->
 
 <slot />
 

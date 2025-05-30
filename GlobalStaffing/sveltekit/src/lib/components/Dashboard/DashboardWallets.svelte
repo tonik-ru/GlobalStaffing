@@ -53,29 +53,6 @@
 
 	onMount(async () => {
 		await dashboardGroups.initGroups();
-		// if (!$accounts.length) {
-		// 	await getAccounts({ cache: true });
-		// }
-		// if (!$accountsIncludingSub.length) {
-		// 	await getAccounts({
-		// 		forceRerender: false,
-		// 		loader: false,
-		// 		returnIncludingSubAccounts: true,
-		// 		cache: true
-		// 	});
-		// }
-		await core.getStoredFilters();
-		$AccountsInterface.ui.filters = { ...$AccountsInterface.ui.filters, ...((await core.getStoredFilters()) || new DashboardFilters()) };
-		await core.sortBy();
-		let autoHideZeroAccounts = false;
-
-		if ($accounts.length > 30) {
-			autoHideZeroAccounts = true;
-		}
-
-		if (autoHideZeroAccounts) {
-			setAutoHideZeroAccounts();
-		}
 
 		if ($route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
 			$headerInterface.ui.openWizard = true;
@@ -94,11 +71,7 @@
 		isMounted = true;
 	});
 
-	let balanceFilterRef: Input, sortResults: (number | iAccountView3)[] | undefined, unmaskTmr: NodeJS.Timeout;
-
-	$: if ($AccountsInterface.ui.filters && $AccountsInterface.ui.filters.rememberFilter) core.storeFilters();
-	$: anyFilter = $AccountsInterface.ui.filters.filteringAssets || $AccountsInterface.ui.filters.balanceFilter.isActive;
-
+	let sortResults: (number | iAccountView3)[] | undefined;
 	let searchTriggerTmr: NodeJS.Timeout;
 	let isSearching = false;
 	let hasInitialResults = false;
@@ -133,7 +106,7 @@
 						if (typeof _sortable !== 'undefined') {
 							_sortable.destroy();
 						}
-						sortResults = undefined;
+
 						_sortable = Sortable.create(el, {
 							animation: 250,
 							delay: 80,
@@ -172,28 +145,6 @@
 				await dashboardGroups.handleGroupSelect();
 			}
 			sortResults = undefined;
-		}
-
-		// await getAccounts({ cache: true, forceNewCache: false });
-		// dashboardGroups.initGroups();
-	};
-
-	const handleBalanceFilter = () => {
-		clearTimeout(unmaskTmr);
-		unmaskTmr = setTimeout(() => {
-			if ($AccountsInterface.ui.filters.balanceFilter.filterAmount) {
-				$AccountsInterface.ui.filters.balanceFilter.isActive = true;
-			} else {
-				$AccountsInterface.ui.filters.balanceFilter.isActive = false;
-			}
-			core.storeFilters();
-		}, 50);
-	};
-
-	const setAutoHideZeroAccounts = () => {
-		$AccountsInterface.ui.filters.balanceFilter.isActive = true;
-		if (balanceFilterRef) {
-			balanceFilterRef.value = $AccountsInterface.ui.filters.balanceFilter.filterAmount;
 		}
 	};
 
@@ -282,7 +233,7 @@
 		{:else}
 			<div class="d-flex flex-row gap-1 jc-between ai-c">
 				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
-				<DashboardToolBar bind:core bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
+				<DashboardToolBar bind:core {enableSortable} />
 			</div>
 		{/if}
 
@@ -323,7 +274,7 @@
 						className="w100 b-r"
 						componentClass="bg-transparent b-0 b-r fs95"
 					/>
-					<DashboardToolBar bind:core bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
+					<DashboardToolBar bind:core {enableSortable} />
 				</div>
 				<div id="accountsList" class="d-flex flex-column accounts_w" class:dashSettings={$AccountsInterface.ui.dashSettings} class:ns={$AccountsInterface.ui.dashSettings}>
 					{#if ($AccountsInterface.ui.searchString || isSearching) && hasInitialResults}

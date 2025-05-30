@@ -9,12 +9,6 @@
 
 	import QrDeposit from './QRDeposit.svelte';
 
-	onMount(async () => {
-		if (!$accounts.length) {
-			await getAccounts({ cache: true });
-		}
-	});
-
 	let accountId: string,
 		isAgreeOnTerms = false;
 

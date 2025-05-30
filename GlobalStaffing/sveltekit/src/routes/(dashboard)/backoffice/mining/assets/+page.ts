@@ -2,7 +2,7 @@ import type { PageLoad } from './$types';
 import { permissions } from '$lib/services/utilities/permissions';
 import { get } from 'svelte/store';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement  } from '$lib/components/Backoffice/NFT/MinersDashboard/services';
+import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement } from '$lib/components/Backoffice/NFT/MinersDashboard/services';
 import { page } from '$app/stores';
 import { accounts, accountInformation } from '$lib/services/utilities/stores';
 import { getAccounts } from '$lib/components/Dashboard/services';
@@ -26,25 +26,22 @@ const titleComponentCallback = (value: 0 | 1) => {
 	const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 	_AssetsManagementInterface.search.mode = value;
 	AssetsManagementInterface.set(_AssetsManagementInterface);
-	
+
 	assetsManagement.loadAssets();
 };
 
-export const load = (async ({url, parent}) => {
+export const load = (async ({ url, parent }) => {
 	await parent();
-	
+
 	// Double-check accountInformation is available
 	let _accountInfo = get(accountInformation);
 	while (_accountInfo === undefined) {
-		await new Promise(resolve => setTimeout(resolve, 100));
+		await new Promise((resolve) => setTimeout(resolve, 100));
 		_accountInfo = get(accountInformation);
 	}
 
 	const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 	let _accounts = get(accounts);
-	if (!_accounts.length) {
-		_accounts = await getAccounts({ cache: true });
-	}
 	const _nftAccount = _accounts.find((account) => account.nftStore);
 	const urlParameters = url.searchParams;
 	let mode = Number(urlParameters.get('mode')) ?? 0;
@@ -64,16 +61,21 @@ export const load = (async ({url, parent}) => {
 
 	return {
 		title: 'Assets Management',
-		wide:true,
-		allowScroll:false,
-		titleComponent: allowToggle ? {
-			component: 'ToggleButton',
-			values: [{ text: 'Manager', value: 0 }, { text: 'Owner', value: 1 }],
-			selectedValue: _AssetsManagementInterface.search.mode,
-			callback: titleComponentCallback
-		} : undefined,
+		wide: true,
+		allowScroll: false,
+		titleComponent: allowToggle
+			? {
+					component: 'ToggleButton',
+					values: [
+						{ text: 'Manager', value: 0 },
+						{ text: 'Owner', value: 1 }
+					],
+					selectedValue: _AssetsManagementInterface.search.mode,
+					callback: titleComponentCallback
+				}
+			: undefined,
 		action: [
-			{ text: 'Upload CSV', callback: uploadCSVOpen }, 
+			{ text: 'Upload CSV', callback: uploadCSVOpen },
 			{ text: 'Download CSV', callback: () => exportAssetsModal.set(true) }
 		],
 		contentPadding: 0

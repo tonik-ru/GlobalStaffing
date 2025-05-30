@@ -21,6 +21,9 @@
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
 	import { AccountInterfaceMPCRecoveryWarning } from './services';
 	import Note from '../elements/Note.svelte';
+	import { DashboardGroups } from '../Dashboard/services';
+
+	const dashboardGroups = new DashboardGroups();
 
 	export let open = false,
 		// data: any = {},
@@ -53,6 +56,7 @@
 		await accounts.resetWizard();
 		if (reinitAccountsOnDestroy) {
 			await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+			await dashboardGroups.initGroups();
 		}
 	});
 
