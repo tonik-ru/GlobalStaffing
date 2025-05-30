@@ -10,6 +10,9 @@ if not exists(select top 1 1 from sys.tables where name='blockInfo')
 		blockDate datetime NOT NULL
 		)  ON [PRIMARY]
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customView') and name = 'customerID')
+	ALTER TABLE dbo.customView add customerID int null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name = 'blockHash')
 	alter table transferEvents ADD blockHash nvarchar(128) null
 GO
@@ -16221,6 +16224,7 @@ create or ALTER proc [dbo].[spSaveCustomView]
 @id int,
 @name nvarchar(50),
 @userID int,
+@customerID int = null,
 @viewType int,
 @viewData xml
 as
@@ -16229,8 +16233,8 @@ if @viewType = 0
 	update customView set deleteDate = getdate() where id = @id
 else if @id < 0
 begin
-	insert into customView (name,userID,viewType,viewData,createDate)
-	select @name,@userid,@viewType,@viewData,getdate()
+	insert into customView (name,userID,customerID,viewType,viewData,createDate)
+	select @name,@userid,@customerID,@viewType,@viewData,getdate()
 
 	select @id = SCOPE_IDENTITY()
 end

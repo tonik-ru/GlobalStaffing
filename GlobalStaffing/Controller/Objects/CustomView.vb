@@ -7,6 +7,7 @@ Public Class CustomView
     Public Property viewType As eViewType
     Public Property data As List(Of CustomViewDetail)
     Public Property createDate As DateTime
+    Public Property customerID As Integer
 
     Public Enum eViewType
         None = 0
@@ -21,6 +22,7 @@ Public Class CustomView
         Me.name = R("name").ToString
         Me.viewType = R("viewType")
         Me.createDate = R("createDate")
+        Me.customerID = Common.ConvertInteger(R("customerID"))
 
         If R("viewData").ToString <> "" Then
             Dim serializer As New XmlSerializer(GetType(List(Of CustomViewDetail)))

@@ -437,6 +437,9 @@ Public Class restReports
                             Continue For
                         End If
                         If a.subAccount = False Then
+                            If a.Address = "" AndAlso a.subAccounts.Count > 0 Then
+                                a = a.subAccounts.Where(Function(x) x.AppID = a.AppID).FirstOrDefault
+                            End If
                             temp.Add(a)
                         Else
                             temp.AddRange(ActiveCustomer.Accounts.FindParentAccount(a.ID).subAccounts)

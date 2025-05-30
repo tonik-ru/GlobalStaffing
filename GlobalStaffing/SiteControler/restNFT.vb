@@ -1944,7 +1944,7 @@ Public Class restNFT
         Dim DT = SessionBasket.CustomViews
 
         Dim output As New GetCustomViewsResult
-        output.views = DT.Select($"viewType={CInt(req.type)}").Select(Function(x) New CustomView(x)).ToList
+        output.views = DT.Select($"viewType={CInt(req.type)} and (customerID is null or customerID={req.customerID})").Select(Function(x) New CustomView(x)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -1970,6 +1970,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@name", req.name))
         params.Add(New SqlParameter("@userid", SessionBasket.CurrentVisitor.User.ID))
+        If req.customerID > 0 Then params.Add(New SqlParameter("@name", req.customerID))
         params.Add(New SqlParameter("@viewType", req.viewType))
         params.Add(New SqlParameter("@viewData", xmlData))
 
