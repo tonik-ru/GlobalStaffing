@@ -184,7 +184,6 @@
 						</span>
 						<span class="db text-neutral fs75 w100 lh-1 nowrap mt-1 t-5">Total Balance</span>
 					</div>
-
 				</div>
 			</div>
 		{/if} -->
@@ -192,7 +191,12 @@
 		{#if $device.desktop}
 			<div class="d-flex flex-row gap-1 ai-c jc-between pb-2 w100">
 				<div class="d-flex flex-column ai-s nowrap w100">
-					<span class="text-default fs140 w100 lh-sm nowrap mt-1 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
+					<span
+						on:click={() => ($TotalBalanceViewInterface.open = true)}
+						on:keyup={() => ($TotalBalanceViewInterface.open = true)}
+						data-tip="View Total Balance"
+						class="text-default h-primary-text d-inline-block fs130 lh-sm nowrap mt-1 t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
+					>
 					<div class="d-flex flex-row ai-c jc-s wfc">
 						{#if $DashboardGroupsStore?.groups?.length}
 							<Dropdown
@@ -200,7 +204,7 @@
 								size="xs"
 								search
 								className="wfc p0 me-1 "
-								elementClass="bg-transparent b-0 t-6 py-0  text-neutral h-default p-r fs90"
+								elementClass="bg-transparent  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
 								elementStyle=" padding-right: 30px !important; height:22px !important; left:-7px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
@@ -211,14 +215,14 @@
 							<Button
 								icon="pencil-square-o"
 								size={22}
-								kind="default hover"
+								kind="default hover h-primary"
 								className="p5 me-1  "
 								iconSize={14}
 								data-tip="Edit Custom Group"
 								onClick={() => dashboardGroupEdit($DashboardGroupsStore.selectedGroup)}
 							/>
 						{/if}
-						<Button icon="add-plus" kind="default hover" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => dashboardGroupNew()} />
+						<Button icon="add-plus" kind="default hover h-primary" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => dashboardGroupNew()} />
 					</div>
 
 					<!-- <span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->

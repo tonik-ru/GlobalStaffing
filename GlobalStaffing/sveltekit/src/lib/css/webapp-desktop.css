@@ -35,6 +35,19 @@
 		display: contents;
 	}
 
+	a:hover,
+	span.link:hover {
+		color: var(--link-hover-color);
+	}
+	a.bbLink:hover,
+	span.bbLink:hover {
+		text-decoration: underline;
+	}
+
+	.scrollbar-thumb:hover {
+		background: var(--scrollbar-thumb-hover, rgba(0, 0, 0, 0.3)) !important;
+	}
+
 	#bba {
 		width: 100%;
 		min-height: calc(var(--app-content-height) * 100);
@@ -433,9 +446,17 @@
 	}
 
 	.h-primary-light:hover {
-		background: var(--primary-light);
-		border: 1px solid var(--primary-light-border);
-		color: var(--link-color);
+		background: var(--primary-light) !important;
+		border-color: var(--primary-light-border) !important;
+		color: var(--link-color) !important;
+	}
+
+	.h-primary-fill:hover {
+		fill: var(--bba-primary) !important;
+		color: var(--bba-primary) !important;
+	}
+	.h-primary-text:hover {
+		color: var(--bba-primary) !important;
 	}
 
 	.h-white:hover,
@@ -475,6 +496,90 @@
 
 	.btn-primary.light:hover {
 		background-color: var(--bg-primary-hover);
+	}
+
+	.link-primary:hover {
+		color: var(--link-hover-color) !important;
+	}
+
+	.btn:not(.btn-danger, .btn-warning, .btn-primary, .btn-secondary, .btn-success):hover {
+		color: var(--text-color);
+	}
+	.btn-default:hover {
+		color: var(--text-color);
+	}
+
+	html.no-touch .btn.black.wire:hover {
+		background: black;
+		border-color: black;
+		color: white;
+	}
+	html.no-touch .btn-xxs.black.wire:hover,
+	.btn-xxxs.black.wire:hover {
+		border: 1px solid black;
+	}
+	html.no-touch .btn-success.wire:hover {
+		color: white;
+		background: var(--color-success);
+		border: 2px solid var(--color-success);
+	}
+	html.no-touch .btn-danger.wire:hover {
+		color: white;
+		background: var(--color-danger);
+		border: 2px solid var(--color-danger);
+	}
+	html.no-touch .btn-primary.wire:hover {
+		color: white;
+		background: var(--bg-primary-hover);
+		border: 2px solid var(--bg-primary-hover);
+	}
+	html.no-touch .btn.white.wire:hover {
+		background: var(--bg-white);
+		border-color: white;
+		color: black;
+	}
+
+	.btn-white:hover {
+		background: var(--bg-default-hover);
+	}
+
+	.btn-default:hover {
+		background: var(--bg-default-hover);
+	}
+
+	.btn-info:hover {
+		color: var(--bg-primary-text);
+		background-color: var(--bg-primary);
+		border-color: var(--bg-primary);
+	}
+
+	.btn-white-default:hover {
+		background: var(--menu-button-bg-hover) !important;
+		color: var(--text-color) !important;
+	}
+
+	.btn-default.s__3:hover {
+		border-color: transparent;
+		box-shadow: none;
+		background: var(--bg-primary-hover);
+		color: var(--bg-primary-hover-text);
+	}
+
+	html.no-touch .link-icon.animate:hover svg {
+		left: -10px;
+	}
+
+	.grid_regular table th a:hover:after,
+	table.styled th a:hover:after,
+	.grid_regular table th a.active:after {
+		opacity: 1;
+	}
+	.grid_regular table th a.active.desc:after {
+		transform: rotate(180deg);
+	}
+
+	.switch_tabs.mobDDActive .h-primary:hover {
+		background: none !important;
 	}
 
 	/* .btn-primary:hover {
@@ -524,6 +629,19 @@
 	}
 	.dbb-lightgrey {
 		border-bottom: 1px solid #e7e7e7;
+	}
+
+	.h-t-4:hover {
+		font-weight: 400 !important;
+	}
+	.h-t-6:hover {
+		font-weight: 600 !important;
+	}
+	.h-t-7:hover {
+		font-weight: 700 !important;
+	}
+	.h-t-8:hover {
+		font-weight: 800 !important;
 	}
 
 	/* shadows */
@@ -606,6 +724,11 @@
 	}
 	.c_pin:hover {
 		opacity: 1 !important;
+	}
+
+	.loginCompanyList li label:hover,
+	.loginCompanyListPinned li label:hover {
+		border-color: #91b99a;
 	}
 }
 
