@@ -15194,10 +15194,11 @@ from customerNft n
 where a.deleteDate is null
 GO
 
-create or alter proc [dbo].[spGetCustomerBalanceTimeline]
+create or ALTER proc [dbo].[spGetCustomerBalanceTimeline]
 @customerID int,
 @typeID int,
-@coinCodes nvarchar(max) = null
+@coinCodes nvarchar(max) = null,
+@appGroupIDs nvarchar(max) = null
 as
 
 
@@ -15242,7 +15243,8 @@ select id from (
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 	where customerID = ' + convert(varchar(20),@customerID) + '   
 		   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-	  	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	   
+	  	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	
+		  ' + case when @appGroupIDs is null then '' else '	and appGroupID in (' + @appGroupIDs + ')' end + '	
 	group by accid,' + @orderBy + '
 ) as d
 UNION 
@@ -15251,6 +15253,7 @@ select id from (
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 	where customerID = ' + convert(varchar(20),@customerID) + '   
 	  		' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '
+		    ' + case when @appGroupIDs is null then '' else '	and appGroupID in (' + @appGroupIDs + ')' end + '	
 			and stamp > cast(getdate() as date)
 	group by accID 
 ) as dd

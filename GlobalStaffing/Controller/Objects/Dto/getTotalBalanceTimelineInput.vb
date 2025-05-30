@@ -1,6 +1,7 @@
 ﻿Public Class getTotalBalanceTimelineInput
     Public Property type As eType
     Public Property coinCodes As New List(Of String)
+    Public Property appGroupIDs As New List(Of String)
 
     Public Enum eType
         None = 0

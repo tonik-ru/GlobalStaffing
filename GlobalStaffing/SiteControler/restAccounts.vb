@@ -1371,6 +1371,9 @@ Public Class restAccounts
         If req.coinCodes?.Count > 0 Then
             params.Add(New SqlParameter("@coinCodes", Join(req.coinCodes.ToArray, ",")))
         End If
+        If req.appGroupIDs?.Count > 0 Then
+            params.Add(New SqlParameter("@appGroupIDs", Join(req.appGroupIDs.ToArray, ",")))
+        End If
         params.Add(New SqlParameter("@typeID", req.type))
         DT = DB.ExecuteDT(CN, "spGetCustomerBalanceTimeline", params.ToArray)
 
