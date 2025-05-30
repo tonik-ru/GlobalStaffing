@@ -485,6 +485,8 @@ Namespace BlockchainAccess
             Else
                 bi = Await GlobalStaffingCrypto.Core.Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockByNum(CULng(blockNum)), 3).ConfigureAwait(False)
             End If
+            If bi Is Nothing Then Throw New ApplicationException($"Block {If(blockHash, blockNum.ToString())} not found")
+
             Return New BlockInfo With {
                 .BlockDate = bi.block_header.raw_data.timestamp.ToLocalTime(),
                 .BlockHash = bi.blockID,
