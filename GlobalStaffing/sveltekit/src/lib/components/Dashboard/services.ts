@@ -92,8 +92,6 @@ export class AccountsMethods {
 
 	objects = {
 		accounts: [] as iAccountView3[],
-		accountsTotal: 0,
-		accountsTotalIncludingHidden: 0,
 		accountsVersion: 0,
 		availableAccTypes: [] as string[],
 		availableAssets: [] as iAccountCoinView[],
@@ -722,8 +720,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 	const coinsArray: string[] = [];
 
 	_AccountsInterface.objects.accounts = accounts;
-	_AccountsInterface.objects.accountsTotal = 0;
-	_AccountsInterface.objects.accountsTotalIncludingHidden = 0;
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
@@ -802,12 +798,12 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				}
 			}
 		}
-		if (a.balanceFiat) {
-			_AccountsInterface.objects.accountsTotalIncludingHidden += a.balanceFiat;
-			if (a.favorite) {
-				_AccountsInterface.objects.accountsTotal += a.balanceFiat;
-			}
-		}
+		// if (a.balanceFiat) {
+		// 	_AccountsInterface.objects.accountsTotalIncludingHidden += a.balanceFiat;
+		// 	if (a.favorite) {
+		// 		_AccountsInterface.objects.accountsTotal += a.balanceFiat;
+		// 	}
+		// }
 
 		index++;
 	}
@@ -1968,12 +1964,13 @@ export class BalanceView {
 		return r;
 	};
 
-	getTotalBalanceTimeline = async (type: eBalanceViewType, coinCodes?: string[]) => {
+	getTotalBalanceTimeline = async (config: { type: eBalanceViewType; coinCodes?: string[]; appGroupIDs: string[] }) => {
 		const payload: Balance.getTotalBalanceTimelineInput = {
-			coinCodes: coinCodes ?? undefined,
-			type: type
+			coinCodes: config.coinCodes ?? undefined,
+			type: config.type,
+			appGroupIDs: config.appGroupIDs
 		};
-		const response = await fetch.POSTJSON('getTotalBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 30 });
+		const response = await fetch.POSTJSON('getTotalBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 60 });
 		let r: Balance.UITotalBalanceData = {} as Balance.UITotalBalanceData;
 		if (response.ok) {
 			const res: Balance.GetTotalBalanceTimelineResult = await response.json();

@@ -162,6 +162,7 @@ declare global {
 		interface getTotalBalanceTimelineInput {
 			coinCodes?: string[];
 			type: eBalanceViewType;
+			appGroupIDs: string[];
 		}
 
 		interface GetTotalBalanceTimelineResult {

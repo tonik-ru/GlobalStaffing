@@ -252,7 +252,7 @@
 					role="button"
 					tabindex="0"
 				>
-					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
 					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
 				<BalanceViewer />

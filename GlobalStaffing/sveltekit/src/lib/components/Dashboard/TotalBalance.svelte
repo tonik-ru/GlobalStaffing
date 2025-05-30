@@ -8,6 +8,7 @@
 	import { onMount } from 'svelte';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import WalletLoader from '../loaders/components/WalletLoader.svelte';
+	import { DashboardGroupsStore } from './services';
 
 	const balanceView = new BalanceView();
 	let isMounted = false;
@@ -19,18 +20,19 @@
 	let pieSelectedPercentage: number = 0;
 
 	const handleDatasetVisibility = [];
+	$: appGroupIDs = $DashboardGroupsStore.groupedAccounts.map((i) => i.GroupID.toString()) ?? [];
 
 	onMount(async () => {
 		toggleType = eBalanceViewType.Daily;
 		pieSelectedLabel = 'total';
-		await getData(toggleType);
+		await getData(toggleType, appGroupIDs);
 		isMounted = true;
 	});
 
 	let data: Balance.UITotalBalanceData;
 	let pieData: Balance.TimeLinePie[] = [];
-	const getData = async (type: eBalanceViewType) => {
-		data = await balanceView.getTotalBalanceTimeline(type);
+	const getData = async (type: eBalanceViewType, appGroupIDs: string[]) => {
+		data = await balanceView.getTotalBalanceTimeline({ type, appGroupIDs: appGroupIDs });
 		pieData = [];
 		for (let pie of data.pie) {
 			if (pie.label === 'total') continue;
@@ -73,7 +75,6 @@
 	};
 
 	const handlePieceClick = (piece: Balance.TimeLinePie) => {
-		debugger;
 		if (pieSelectedLabel === piece.label) {
 			pieSelectedLabel = 'total';
 			pieSelectedAmount = 0;
@@ -93,8 +94,8 @@
 {#if isMounted}
 	<div class="d-flex ai-c jc-c flex-column">
 		<div class="d-flex flex-column ai-c mb-4">
-			<span class="fs130 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotalIncludingHidden)}</span>
-			<span class="text-muted fs90">Current Total Balance</span>
+			<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
+			<span class="text-muted fs90 text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets Total Balance</span>
 		</div>
 
 		<div class="d-flex align-items-center justify-content-start align-items-lg-center justify-content-lg-center w100 p-r mb-2">
@@ -109,7 +110,7 @@
 				nav
 				className="mwfc twfc"
 				bind:selectedValue={toggleType}
-				on:select={(i) => getData(i.detail)}
+				on:select={(i) => getData(i.detail, appGroupIDs)}
 			/>
 
 			{#key data.key}
@@ -138,7 +139,7 @@
 					{:else}
 						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
 							<span>Total</span>
-							<span class="fs110 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotalIncludingHidden)}</span>
+							<span class="fs110 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
 						</div>
 					{/if}
 				{/if}
