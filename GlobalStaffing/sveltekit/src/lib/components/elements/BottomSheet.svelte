@@ -20,11 +20,10 @@
 	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
-	import Search from '$lib/components/elements/Search.svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
-	export let isHandler = false;
+	export let isHandler = true;
 	export let id = 'bbBS-' + randomN,
 		idBS = 'bbBS-' + randomN + 'i',
 		parentElement = '',
@@ -52,14 +51,11 @@
 	const dispatch = createEventDispatcher();
 
 	onMount(() => {
-		// Reset any leftover transforms from previous instances
 		resetAppShellTransform();
 	});
 
 	onDestroy(async () => {
-		// Make sure to reset transforms on destroy
 		resetAppShellTransform();
-		// Restore original body background
 		restoreBodyBackground();
 		destroyPane(true);
 		dispatch('close');
@@ -76,7 +72,6 @@
 				appShell.style.borderRadius = '';
 				appShell.style.filter = '';
 			}
-			// Remove active class from body
 			document.body.classList.remove('bbBottomSheet-active');
 		} catch (err) {
 			console.error('Error resetting app shell transform:', err);
@@ -165,10 +160,10 @@
 						zStack: {
 							pushElements: ['#bbAppShell'],
 							cardYOffset: 0,
-							cardZScale: 0.93, // Scale factor for pushed element
-							minPushHeight: 100, // Start pushing effect after pane is 100px high
+							cardZScale: 0.935, // Scale factor for pushed element
+							minPushHeight: 700, // Start pushing effect after pane is 100px high
 							cardBorderRadius: 15, // Apply border radius to pushed elements
-							cardContrast: 0.9, // Adjust contrast of pushed elements
+							cardContrast: 0.9, // Adjust contras5 of pushed elements
 							stackZAngle: 160 // Adjust angle of the push effect
 						}
 					}
@@ -197,23 +192,24 @@
 		});
 
 		pane.on('onWillDismiss', () => {
-			// Start reset early for smoother transition
 			resetAppShellTransform();
 		});
 
 		try {
-			// Perform key calculations as in original code
-			pane.getPaneHeight();
-			pane.updateScreenHeights();
+			if (pane) {
+				// Perform key calculations as in original code
+				pane.getPaneHeight();
+				pane.updateScreenHeights();
 
-			if (!fullHeight) {
-				await pane.calcFitHeight(true);
+				if (!fullHeight) {
+					await pane.calcFitHeight(true);
+				}
+
+				await pane.present({ animate: true });
+				isInitializing = false;
+				presentedArray.push(presentedPaneID);
+				dispatch('open');
 			}
-
-			await pane.present({ animate: true });
-			isInitializing = false;
-			presentedArray.push(presentedPaneID);
-			dispatch('open');
 		} catch (err) {
 			console.error('Error presenting pane:', err);
 			isInitializing = false;
@@ -247,7 +243,6 @@
 				try {
 					// Use fast animation for backdrop taps, no animation for immediate
 					const animationDuration = immediate ? 0 : fastAnimation ? FAST_ANIMATION_DURATION : 300;
-					console.log(`Destroying pane with animation duration: ${animationDuration}ms`);
 
 					await pane.destroy({
 						animate: !immediate,
@@ -338,9 +333,6 @@
 						<div class="content" hide-on-bottom>
 							<slot />
 							{#if items.length}
-								<!-- {#if search && Array.isArray(items)}
-									<Search {items} />
-								{/if} -->
 								<div class="bbHM_items d-flex flex-column">
 									{#each items as item}
 										{#if item && item[itemTextKey]}

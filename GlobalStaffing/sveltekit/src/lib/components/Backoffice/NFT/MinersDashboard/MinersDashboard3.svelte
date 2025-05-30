@@ -36,7 +36,6 @@
 	let newTag = '';
 	let newColor = '';
 	let newDate = '';
-	// let tippyIntance: DelegateInstance<Props>[] = [];
 
 	let exportAssetstType = 3;
 
@@ -64,9 +63,6 @@
 
 	onDestroy(() => {
 		$route.allowScroll = true;
-		// if (tippyIntance.length > 0) {
-		// 	tippyIntance[0].destroy();
-		// }
 	});
 
 	let tagUpdateTmr: NodeJS.Timeout;

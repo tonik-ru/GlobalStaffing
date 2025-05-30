@@ -83,6 +83,13 @@
 		-webkit-overflow-scrolling: auto !important;
 	}
 
+	body.modal_fs #bbAppShell,
+	body.sheetOpen #bbAppShell,
+	body.modal_fs #bbBottomSheet #bbAppShell {
+		pointer-events: none;
+		user-select: none;
+	}
+
 	/* FRAMING */
 	/* body bba-content {
 		overflow: hidden;

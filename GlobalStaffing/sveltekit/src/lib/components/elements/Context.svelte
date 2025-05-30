@@ -64,6 +64,9 @@
 	});
 
 	onDestroy(async () => {
+		if (body) {
+			body.classList.remove('sheetOpen');
+		}
 		open = false;
 		if (!$device.desktop) {
 			await handleBSClose();
@@ -169,11 +172,14 @@
 
 	const handleOpen = (target: EventTarget | null) => {
 		open = ref?.contains(target as Node) ? !open : false;
-		if (!open) return;
-		document.addEventListener('click', documentClick, true);
-		if (body) {
-			body.classList.add('sheetOpen');
+		if (!open) {
+			if (body) {
+				body.classList.add('sheetOpen');
+			}
+
+			return;
 		}
+		document.addEventListener('click', documentClick, true);
 
 		if ($device.desktop) {
 			setTimeout(() => {
@@ -316,7 +322,7 @@
 	</div>
 
 	{#if open && !$device.desktop && $$slots.default}
-		<BottomSheet bind:open parentElement="body">
+		<BottomSheet bind:open parentElement="body" on:close={handleClose}>
 			<slot />
 			{#if items.length > 0}
 				{#each items as item}

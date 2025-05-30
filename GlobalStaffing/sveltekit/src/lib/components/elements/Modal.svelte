@@ -979,7 +979,7 @@
 	}
 
 	.OBoxWrapper.full {
-		overflow-y: auto;
+		overflow-y: auto !important;
 		z-index: 2;
 		position: fixed;
 		top: 0;
@@ -1091,6 +1091,16 @@
 
 	/* NOT DESKTOP */
 	@media (max-width: 992px) {
+		.bbModal,
+		.OBox {
+			overflow: hidden !important;
+		}
+		.OBoxWrapper.full {
+			overflow: hidden !important;
+		}
+		.OBoxWrapper.full .OBContent {
+			overflow: scroll !important;
+		}
 		.mobileNavBar {
 			height: calc(4rem + var(--sat));
 			min-height: calc(4rem + var(--sat));

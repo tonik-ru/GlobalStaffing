@@ -178,32 +178,34 @@
 				{/if}
 			</div>
 		</div>
-	{:else if !$device.desktop}
-		<BottomSheet bind:open={showMenu} fullHeight>
-			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-				<span class="t-6 fs85 py-1">Transactions Approval</span>
-			{/if}
-			<div class="d-flex flex-column gap-2">
-				{#if $AnnouncementsInterface.mpcSignatures.data.length}
-					{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
-						<ApprovalTicket approval={signature} {core} size="sm" />
-					{/each}
-				{/if}
-				{#if $AnnouncementsInterface.approvals.data.length}
-					{#each $AnnouncementsInterface.approvals.data as approval, index}
-						<ApprovalTicket {approval} {core} size="sm" />
-					{/each}
-				{/if}
-				{#if $AnnouncementsInterface.otherApprovals.data.length}
-					<span class="t-6 fs85">Other Approvals</span>
-					{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
-						<ApprovalTicket {approval} {core} size="sm" />
-					{/each}
-				{/if}
-			</div>
-		</BottomSheet>
 	{/if}
 </div>
+
+{#if !$device.desktop}
+	<BottomSheet bind:open={showMenu} fullHeight>
+		{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
+			<span class="t-6 fs85 py-1">Transactions Approval</span>
+		{/if}
+		<div class="d-flex flex-column gap-2">
+			{#if $AnnouncementsInterface.mpcSignatures.data.length}
+				{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
+					<ApprovalTicket approval={signature} {core} size="sm" />
+				{/each}
+			{/if}
+			{#if $AnnouncementsInterface.approvals.data.length}
+				{#each $AnnouncementsInterface.approvals.data as approval, index}
+					<ApprovalTicket {approval} {core} size="sm" />
+				{/each}
+			{/if}
+			{#if $AnnouncementsInterface.otherApprovals.data.length}
+				<span class="t-6 fs85">Other Approvals</span>
+				{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
+					<ApprovalTicket {approval} {core} size="sm" />
+				{/each}
+			{/if}
+		</div>
+	</BottomSheet>
+{/if}
 
 <style>
 	.bbAnnouncements {

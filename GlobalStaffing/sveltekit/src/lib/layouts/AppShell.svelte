@@ -288,9 +288,6 @@
 		:global(.navWrap .scroll-content, .navWrapFloat .scroll-content) {
 			width: 100%;
 		}
-		#bbAppShellNav.navFull {
-			/* border-right: 1px solid var(--border-color); */
-		}
 
 		.hamWrap {
 			border-radius: var(--border-radius);
@@ -305,6 +302,8 @@
 			left: 50px;
 			top: 0;
 			height: 45px;
+			outline: none !important;
+			user-select: none !important;
 		}
 	}
 

@@ -19,9 +19,15 @@ const hidratePoppers = () => {
 	}, 50);
 };
 
+// Check if tippy should be disabled
+const shouldDisableTippy = () => {
+	return document.body.classList.contains('preventTippy');
+};
+
 delegate('body', {
 	target: '[data-tip]',
 	content: (reference) => {
+		if (shouldDisableTippy()) return '';
 		return reference.getAttribute('data-tip') || '';
 	},
 	animation: false,
@@ -30,6 +36,10 @@ delegate('body', {
 	allowHTML: false,
 	appendTo: document.body,
 	onCreate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
 		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
@@ -38,6 +48,10 @@ delegate('body', {
 		hidratePoppers();
 	},
 	onAfterUpdate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
 		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
@@ -46,6 +60,10 @@ delegate('body', {
 		hidratePoppers();
 	},
 	onMount(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		if (!instance.reference['dataset'].tip && !instance.reference['dataset'].btip) {
 			instance.destroy();
 			return;
@@ -76,6 +94,7 @@ delegate('body', {
 delegate('body', {
 	target: '[data-tippy]',
 	content: (reference) => {
+		if (shouldDisableTippy()) return '';
 		return reference.getAttribute('data-tippy') || '';
 	},
 	animation: false,
@@ -105,6 +124,10 @@ delegate('body', {
 		]
 	},
 	onCreate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		// instance.reference.addEventListener('mousemove', (e) => {
 		// 	const popper = instance.popper;
 		// 	if (popper) {
@@ -126,6 +149,10 @@ delegate('body', {
 		hidratePoppers();
 	},
 	onAfterUpdate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
 		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
@@ -134,6 +161,10 @@ delegate('body', {
 		hidratePoppers();
 	},
 	onMount(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
 		if (!instance.reference['dataset'].tippy) {
 			instance.destroy();
 			return;
@@ -164,9 +195,28 @@ delegate('body', {
 	delay: [0, 200], // Optional: delay hiding to allow mouse movement
 	hideOnClick: false, // Optional: prevent
 	content: (reference) => {
+		if (shouldDisableTippy()) return '';
 		return reference.getAttribute('data-tip-interact') || '';
 	},
 	animation: 'scale',
+	onCreate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
+	},
+	onAfterUpdate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
+	},
+	onMount(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
+	},
 	onHidden(instance) {
 		// Check if reference element still exists in DOM
 		if (!document.body.contains(instance.reference)) {

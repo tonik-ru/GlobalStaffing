@@ -96,6 +96,7 @@
 		$AccountsInterface.ui.dashSettings = !$AccountsInterface.ui.dashSettings;
 		$AccountsInterface.ui.sortBy = eAccountsSortBy.UserSort;
 		await core.sortBy();
+		const BODY = document?.body ?? undefined;
 
 		if ($AccountsInterface.ui.dashSettings) {
 			import('sortablejs').then((module) => {
@@ -118,7 +119,15 @@
 							fallbackTolerance: $device.desktop ? 30 : 0,
 							scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
 							scrollSpeed: 200, // px
+							onMove: async () => {
+								if (BODY) {
+									BODY.classList.add('preventTippy');
+								}
+							},
 							onEnd: async () => {
+								if (BODY) {
+									BODY.classList.remove('preventTippy');
+								}
 								// let ids = _sortable.toArray() || [];
 								let ids: string[] = [];
 								let children: any = _sortable.el.querySelectorAll('div[data-id]');
@@ -168,26 +177,7 @@
 {/if}
 
 {#if isMounted}
-	<div class="dash_hdr_w d-flex ai-c w100 mb-3" class:dashSettings={$AccountsInterface.ui.dashSettings}>
-		<!-- {#if $device.desktop}
-			<div class="float-start d-flex me-auto ai-s jc-s">
-				<div
-					class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p"
-					on:click={() => ($TotalBalanceViewInterface.open = true)}
-					on:keyup={() => ($TotalBalanceViewInterface.open = true)}
-					role="button"
-					tabindex="0"
-				>
-					<div class="text-start">
-						<span class="db fs110 t-6 lh-1 mb-1">
-							{FormatString.Currency($AccountsInterface.ui.dashSettings ? $AccountsInterface.objects.accountsTotalIncludingHidden : $AccountsInterface.objects.accountsTotal)}
-						</span>
-						<span class="db text-neutral fs75 w100 lh-1 nowrap mt-1 t-5">Total Balance</span>
-					</div>
-				</div>
-			</div>
-		{/if} -->
-
+	<div class="dash_hdr_w d-flex flex-column ai-c w100 mb-3" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		{#if $device.desktop}
 			<div class="d-flex flex-row gap-1 ai-c jc-between pb-2 w100">
 				<div class="d-flex flex-column ai-s nowrap w100">
@@ -236,18 +226,10 @@
 			</div>
 		{:else}
 			<div class="d-flex flex-row gap-1 jc-between ai-c">
-				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
-				<DashboardToolBar bind:core {enableSortable} />
+				<!-- <span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span> -->
+				<!-- <DashboardToolBar bind:core {enableSortable} /> -->
 			</div>
-		{/if}
 
-		{#if $device.desktop}
-			<!-- <div class="w100">
-				<div class="dash_toolbar d-flex flex-row gap-2 jc-between">
-					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-				</div>
-			</div> -->
-		{:else}
 			<div class="w100 flex-1">
 				<div
 					class="dash_m_balance d-flex flex-column jc-c ai-c py-4"
@@ -261,9 +243,15 @@
 				</div>
 				<BalanceViewer />
 			</div>
+			<div class="pb-3 px-3 d-flex flex-row gap-2 ai-s jc-s w100">
+				<span class="d-flex flex-row gap-2 ai-c" role="button" tabindex="0" on:click={handleNewAccount} on:keypress={handleNewAccount}>
+					<Button icon="add-plus" size="md" kind="none round" iconOnly className="p0 br-100 dash_setBtn cnw_btn" onClick={() => ($TotalBalanceViewInterface.open = true)} />
+
+					<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8;">New Wallet</span></span
+				>
+			</div>
 		{/if}
 	</div>
-
 	<!-- LIST OF ACCOUNTS-->
 	{#if $DashboardGroupsStore.groupedAccounts.length > 0}
 		{#key $DashboardGroupsStore.groupedAccountsKey}

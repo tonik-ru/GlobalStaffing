@@ -2,6 +2,7 @@ import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, 
 import { writable, get, type Writable } from 'svelte/store';
 import fetch, { abortFetch } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
+import { device } from '$lib/services/utilities/general';
 import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
 import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
@@ -151,11 +152,12 @@ export class AccountsMethods {
 
 export class DashboardGroups {
 	accountInformation = get(accountInformation);
+	device = get(device);
 	initGroups = async () => {
 		const customViews = await this.getCustomViews();
 		const groups = this.makeDefaultGroups();
 		const _DashboardGroupsStore = get(DashboardGroupsStore);
-		const storedUserSelectedGroup = getUserStorage(`dashboardGroup-${this.accountInformation.cid}`) ?? 1;
+		const storedUserSelectedGroup = this.device.desktop ? (getUserStorage(`dashboardGroup-${this.accountInformation.cid}`) ?? 1) : 0;
 
 		_DashboardGroupsStore.groups = groups;
 		if (Array.isArray(customViews?.views)) {
