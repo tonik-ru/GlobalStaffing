@@ -1970,7 +1970,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@name", req.name))
         params.Add(New SqlParameter("@userid", SessionBasket.CurrentVisitor.User.ID))
-        If req.customerID > 0 Then params.Add(New SqlParameter("@name", req.customerID))
+        If req.customerID > 0 Then params.Add(New SqlParameter("@customerID", req.customerID))
         params.Add(New SqlParameter("@viewType", req.viewType))
         params.Add(New SqlParameter("@viewData", xmlData))
 
