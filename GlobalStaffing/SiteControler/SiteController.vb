@@ -146,6 +146,17 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SetHandshakeValue(<FromBody> req As HandshakeValue) As HttpResponseMessage
+        Return restCommon.SetHandshakeValue(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetHandshakeValue(<FromBody> req As HandshakeValue) As HttpResponseMessage
+        Return restCommon.GetHandshakeValue(Request, req)
+    End Function
+
+    <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function availableNetworks(<FromBody> req As AvailableNetworksInput) As HttpResponseMessage
         Return restCommon.AvailableNetworks(Request, req)

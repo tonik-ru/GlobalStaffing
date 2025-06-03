@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
+Imports Soss.Client
 Imports Twilio
 Imports Twilio.Rest.Api.V2010.Account
 Imports Twilio.Rest.Lookups.V1
@@ -68,6 +69,23 @@ Public Class restCommon
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SetHandshakeValue(Request As HttpRequestMessage, req As HandshakeValue) As HttpResponseMessage
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        cache.Insert("handshake" & req.id, req.value, New CreatePolicy(1, True), True, False)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+    Public Shared Function GetHandshakeValue(Request As HttpRequestMessage, req As HandshakeValue) As HttpResponseMessage
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim output = CType(cache.Retrieve("handshake" & req.id, False), Int16)
+
+        req.value = output
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json")
         Return res
     End Function
 

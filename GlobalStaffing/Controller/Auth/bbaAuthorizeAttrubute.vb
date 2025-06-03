@@ -61,7 +61,7 @@ Namespace Controller.Auth
                     Case "availablebalance", "gasheatmap", "qrimg", "checkproxy", "checkappapi", "getwallet", "availablefees", "availablefee", "getdictionary"
                         'common old - open permissions
                         Return True
-                    Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks", "writelog"
+                    Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks", "writelog", "sethandshakevalue", "gethandshakevalue"
                         'common new - open permissions
                         Return True
                     Case "gettransactionfees", "gettransactionfeedetails", "savereplenishamount", "replenishfeeaccount"
@@ -173,7 +173,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True
                         End If
-                    Case "transactionsgetinvoices", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions"
+                    Case "transactionsgetinvoices", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions", "getcustomviews", "savecustomview"
                         'transactions new - open permissions
                         Return True
                     Case "transactionssaveinvoicev2", "savetransaction", "getreciept", "savereceipt",
@@ -273,7 +273,7 @@ Namespace Controller.Auth
                         Return True
                     Case "savenft", "savenftwithdrawamount", "getnftdocument", "savenftdocument", "getnftstats", "getnfts", "savenftpaymentaccount", "getnftperfornace"
                         Return True
-                    Case "getnftasset", "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask", "getnftstatsbygroup", "getnftlocations", "getnftlocationheatmap", "getcustomviews", "savecustomview"
+                    Case "getnftasset", "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask", "getnftstatsbygroup", "getnftlocations", "getnftlocationheatmap"
                         If p.IsInRole("AllowNftAssets") Then
                             Return True
                         End If
