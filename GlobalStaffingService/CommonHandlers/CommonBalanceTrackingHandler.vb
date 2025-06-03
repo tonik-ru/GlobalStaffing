@@ -1,9 +1,10 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 
-<WorkingPeriod(120)>
+<WorkingPeriod(120, 900)>
 Public Class CommonBalanceTrackingHandler
     Inherits CommonHandlerBase
 
@@ -15,15 +16,23 @@ Public Class CommonBalanceTrackingHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck").ConfigureAwait(False)
-            Dim tasks = DT.Select().Select(Function(x) CheckApp(x)).ToList
-            Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
+            'Dim tasks = DT.Select().AsParallel().Select(Function(x) CheckApp(x))
+            Dim results As New List(Of BalanceTrackingResult)
+            Dim olock = New SemaphoreSlim(1, 1)
+            Dim tasks = DT.Select().Select(Function(x) Task.Run(Async Sub()
+                                                                    Dim res = Await CheckApp(x).ConfigureAwait(False)
+                                                                    Await olock.WaitAsync()
+                                                                    results.Add(res)
+                                                                    olock.Release()
+                                                                End Sub))
+            Await Task.WhenAll(tasks).ConfigureAwait(False)
 
             Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:mm:ss"}
             Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(results.Where(Function(x) x?.Data IsNot Nothing).Select(Function(x) x.Data), formatSettings)
             Dim dtSave = Await DB.ExecuteDTAsyncV2(CN, "spSaveBalanceTrackingV2", {New SqlParameter("@data", json)}).ConfigureAwait(False)
             dtSave.Select().ToList.ForEach(Sub(x)
                                                Dim appID = GlobalStaffing.Common.ConvertInteger(x("appID"))
-                                               Dim R = results.FirstOrDefault(Function(rs) rs.Data?.appID = appID)
+                                               Dim R = results.FirstOrDefault(Function(rs) rs IsNot Nothing AndAlso rs.Data IsNot Nothing AndAlso rs.Data.appID = appID)
                                                If R Is Nothing Then Return
                                                If R.isGood OrElse lostGoodnessCache.ContainsKey(appID) = False OrElse lostGoodnessCache(appID).AddMinutes(8) < Now Then
                                                    If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
