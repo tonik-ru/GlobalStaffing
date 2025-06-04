@@ -630,7 +630,12 @@ Public Module extListOfAccount
     Public Function FindAccount(L As List(Of Account), ID As Integer) As Account
         Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
         If A IsNot Nothing AndAlso A.subAccounts?.Count > 0 Then
-            Return A.subAccounts.FirstOrDefault(Function(x) x.ID = ID)
+            Dim temp = A.subAccounts.FirstOrDefault(Function(x) x.ID = ID)
+            If temp IsNot Nothing Then
+                Return temp 'mining assets shell account
+            Else
+                Return A 'auto created sub account by service when new coin was detected
+            End If
         Else
             Return A
         End If
