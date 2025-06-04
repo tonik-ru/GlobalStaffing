@@ -325,6 +325,28 @@ begin
 	ALTER TABLE dbo.transactions ADD CONSTRAINT FK_transactions_invest FOREIGN KEY (investID) REFERENCES dbo.invest (id)
 end
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('invest') and name = 'offerID')
+begin
+	EXEC sp_rename 'invest.poolID',  'offerID', 'COLUMN'; 
+
+	CREATE TABLE [dbo].[investBook](
+		[id] [int] IDENTITY(1,1) NOT NULL,
+		[dt] [datetime] NULL,
+		[investID] [int] NOT NULL,
+		[transactionID] [int] NOT NULL,
+		[direction] [tinyint] NOT NULL,
+		[coinCode] [nvarchar](20) NOT NULL,
+		[network] [nvarchar](10) NOT NULL,
+		[amount] [decimal](38, 18) NULL,
+		[amountFiat] [money] NULL,
+	 CONSTRAINT [PK_investBook] PRIMARY KEY CLUSTERED 
+	([id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]) ON [PRIMARY]
+
+	ALTER TABLE dbo.invest ADD CONSTRAINT FK_invest_investOffer FOREIGN KEY (offerID) REFERENCES dbo.investOffer (id)
+	ALTER TABLE [dbo].[investBook]  WITH CHECK ADD  CONSTRAINT [FK_investBook_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
+end
+GO
+
 
 if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customView')) 
 begin
@@ -7346,7 +7368,9 @@ SET @nftIDPrm = @nftID
 	declare @msg varchar(100), @timestamp datetime
 
 	declare @newInactiveWorker bit = 0, @id int = null
-	declare @alertWorkers table (assetID int, activeStatus int)
+	--declare @alertWorkers table (assetID int, activeStatus int)
+	DROP TABLE IF EXISTS #alertWorkers
+	CREATE TABLE #alertWorkers (assetID int, activeStatus int)
 
 	set nocount on
 	set @timeStamp=getdate()
@@ -7401,7 +7425,7 @@ SET @nftIDPrm = @nftID
 		where a.nftID = @nftIDPrm and a.deleteDate is null
 */
 
-	drop table if exists #json 
+	DROP TABLE IF EXISTS #json 
 
 		select j.name,
 			j.minHashrate,
@@ -7489,7 +7513,7 @@ SELECT nft.Id, SH.assetID,
 	wVeryLongAvgHr,
 	wHistMaxHr,
 [status] = case 
-		when wHistMaxHr = 0 then 4 --unknown
+		when wHistMaxHr = 0 then 0 --unknown
 		when wShortMaxHr > 0 and wShortMaxHr < wVeryLongAvgHr * .8 then 2 --partial 
 		when wShortMaxMin = 0 and wMedMaxMin > 0 then 3 --interruption
 		when wShortMaxMin = 0 then 4 --inactive
@@ -7552,10 +7576,10 @@ begin
 	delete r from customerNftAssetAlert caa join #Res r on caa.assetID = r.assetID
 	where caa.createDate > isnull(@lastOnlineDt,'1/1/2000') and caa.[status]  in (2,3,4) and r.[status] in (2,3,4)
 
-	delete r from @alertWorkers aw join #Res r on aw.assetID = r.assetID
+	delete r from #alertWorkers aw join #Res r on aw.assetID = r.assetID
 	where  r.[status] in (2,3,4)
 
-		insert into @alertWorkers
+		insert into #alertWorkers
 		select assetID, [status] from #Res where [status] in (2,3,4)
 end
 
@@ -7673,8 +7697,12 @@ DROP TABLE IF EXISTS #Res
 
 	if @stats is not null
 	begin
-		declare @allstats table (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
-		insert into @allstats
+		--declare @allstats table (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
+
+		DROP TABLE IF EXISTS #allstats 
+		CREATE TABLE #allstats (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
+
+		insert into #allstats
 		select *
 		FROM OPENJSON(@stats)
 			WITH
@@ -7686,7 +7714,7 @@ DROP TABLE IF EXISTS #Res
 		update nftMining.dbo.nftMiningStats set 
 			hashrate = case when s.hashrate is null then j.hashrate when isnull(s.hashrate,0) > isnull(j.hashrate,0) then s.hashrate else j.hashrate end ,
 			rejectrate = case when s.rejectrate is null then j.rejectrate when isnull(s.rejectrate,0) > isnull(j.rejectrate,0) then s.rejectrate else j.rejectrate end
-		from nftMining.dbo.nftMiningStats s inner join @allstats as j on s.stamp = j.dt
+		from nftMining.dbo.nftMiningStats s inner join #allstats as j on s.stamp = j.dt
 		where s.nftID = @nftIDPrm
 		and (
 			(s.hashrate is null and s.rejectrate is null)
@@ -7763,7 +7791,7 @@ DROP TABLE IF EXISTS #Res
 					from nftMining.dbo.nftMiningStats where nftid = @nftIDPrm and createDate > dateadd(day,-3,@missingDt) and createDate < dateadd(day,3,@missingDt) and hashrate > 0 and activeMiners > 0
 
 					select @units = (hashrate + rejectrate) / @knownRate
-					from @allstats where dt = @missingDt 
+					from #allstats where dt = @missingDt 
 				
 					if @units > @totalMachines
 						set @units = @totalMachines 
@@ -7796,14 +7824,14 @@ DROP TABLE IF EXISTS #Res
 	set @timeStamp=getdate()
 
 	select w.assetID,w.activeStatus,a.serialNumber,a.address,a.internalName,a.ipAddress, a.nftID, l.name 'location'     
-	from @alertWorkers as w inner join customerNftAsset a on w.assetID = a.id 
+	from #alertWorkers as w inner join customerNftAsset a on w.assetID = a.id 
 		inner join customerNft n on n.id = a.nftID 
 		inner join customerNftLocation l on l.id = n.locationID 
 	order by l.name, a.nftID,w.activeStatus  
 
 	insert into customerNftAssetAlert (assetID,createDate,status)
 	select assetID,getdate(),activeStatus
-	from @alertWorkers 
+	from #alertWorkers 
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[spFindCustomerApp]
