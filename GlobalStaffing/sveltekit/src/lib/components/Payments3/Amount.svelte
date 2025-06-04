@@ -162,12 +162,12 @@
 		{#if $device.desktop}
 			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
 				{#if availableBalance}
-					<span class="fs80 text-muted">Available {$PaymentsStore.transaction.coinCurrency.coinCode}</span>
+					<span class="fs80 text-muted">Maximum Available Amount To Send</span>
 
 					{#if $PaymentsUIMicroStore.changeDirectionLoading}
 						<ContentLoader width="80px" height="15px" />
 					{:else}
-						<span class="t-6 lh-sm" style="user-select:all;">{availableBalance}</span>
+						<span class="t-6 lh-sm" style="user-select:all;">~{availableBalance}</span>
 					{/if}
 				{/if}
 			</span>

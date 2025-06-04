@@ -346,9 +346,13 @@ export class DashboardGroups {
 			if (filter_dynamicGrouping && filter_dynamicGrouping?.value1 === 'true') {
 				const accountMatches = customView.data.every((filter) => {
 					const filterValue = JSON.parse(filter.value1);
-					console.log(filter, filterValue);
-					if (filter.target === tDashboardGroupFiltersKeys.coins) {
+
+					if (Array.isArray(filterValue) && filterValue.length > 0 && filter.target === tDashboardGroupFiltersKeys.coins) {
 						return filterValue.includes(account.coins[0]?.coinCode);
+					}
+
+					if (filter.target === tDashboardGroupFiltersKeys.dynamicGrouping) {
+						return true;
 					}
 
 					if (filter.target === tDashboardGroupFiltersKeys.exposure) {
@@ -503,7 +507,7 @@ export class DashboardGroupState {
 		[tDashboardGroupFiltersKeys.ownership]: 0,
 		[tDashboardGroupFiltersKeys.coins]: [],
 		[tDashboardGroupFiltersKeys.balanceOperator]: eBalanceOperator['>'],
-		[tDashboardGroupFiltersKeys.balanceAmount]: 0,
+		[tDashboardGroupFiltersKeys.balanceAmount]: null,
 		[tDashboardGroupFiltersKeys.accountIDs]: [],
 		[tDashboardGroupFiltersKeys.pinned]: 0
 	};

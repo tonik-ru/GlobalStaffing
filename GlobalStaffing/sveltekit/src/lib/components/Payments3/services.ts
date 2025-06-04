@@ -9,7 +9,7 @@ import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { getAccounts, getAccountsBalances } from '$lib/components//Dashboard/services';
 import { Invoices } from '$lib/components/Invoices/services';
-import { getParam } from '$lib/services/utilities/urls';
+import { deleteParam, deleteParams, getParam } from '$lib/services/utilities/urls';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import { profileSave, profileArchive, profileRemove, profileGet, recipientsGet, recipientGet, recipientRemove, profilesGet } from '$lib/components/AddressBook/services';
 import {
@@ -377,6 +377,8 @@ class PaymentsBase {
 		const sourceIDURL = getParam('source');
 		if (sourceIDURL) {
 			_state.transaction.fromAccountID = parseInt(sourceIDURL);
+			// remove param from url
+			deleteParams({ source: sourceIDURL });
 		}
 
 		for (const a of _accounts) {

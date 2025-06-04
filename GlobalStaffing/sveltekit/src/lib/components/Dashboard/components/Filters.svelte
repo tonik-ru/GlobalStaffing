@@ -118,15 +118,7 @@
 					bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
 				/>
 
-				<Input
-					size="md"
-					autoFocus={$device.desktop}
-					className="w100 btl0 bbl0"
-					componentClass="btl0 bbl0"
-					format="currency"
-					placeholder="Amount..."
-					bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount}
-				/>
+				<Input size="md" className="w100 btl0 bbl0" componentClass="btl0 bbl0" format="currency" placeholder="Amount..." bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount} />
 			</div>
 		{:else}
 			<div class="px-3 pb-3">

@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.9.1096",
+	"version": "5.9.1098",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -81,6 +81,7 @@
 		"nouislider": "15.7.2",
 		"papaparse": "5.4.1",
 		"phone": "3.1.43",
+		"qr-scanner": "^1.4.2",
 		"qrious": "4.0.2",
 		"recaptcha-v3": "1.10.0",
 		"sanitize-html": "2.13.0",
