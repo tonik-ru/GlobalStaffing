@@ -81,7 +81,7 @@ Public Class restCommon
     End Function
     Public Shared Function GetHandshakeValue(Request As HttpRequestMessage, req As HandshakeValue) As HttpResponseMessage
         Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
-        Dim output = CType(cache.Retrieve("handshake" & req.id, False), Int16)
+        Dim output = CType(cache.Retrieve("handshake" & req.id, False), Int64)
 
         req.value = output
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
