@@ -5470,9 +5470,13 @@ Public Class SessionBasket
     Public Shared Async Function HandlerManagement() As Task(Of IReadOnlyDictionary(Of String, Boolean))
         Using Await HMSync.UseWaitAsync().ConfigureAwait(False)
             If HandlerManagementD IsNot Nothing AndAlso HMLastRead.AddMinutes(2) > Now Then Return HandlerManagementD
-            Dim handlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
-            HandlerManagementD = handlerManagementDT.Select().ToDictionary(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
-            HMLastRead = Now
+            Try
+                Dim handlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
+                HandlerManagementD = handlerManagementDT.Select().ToDictionary(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
+                HMLastRead = Now
+            Catch
+                ' in case of error - return previous handler management value
+            End Try
         End Using
         Return HandlerManagementD
     End Function

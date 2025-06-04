@@ -7,7 +7,7 @@ begin
 		[customerID] [int] NOT NULL,
 		[appGroupID] [int] NOT NULL,
 		[providerID] [int] NOT NULL,
-		[poolID] [int] NULL,
+		[offerID] [int] NULL,
 		[providerAccountID] [nvarchar](100) NULL,
 		[createDate] [datetime] NULL,
 		[createBy] [int] NULL,
@@ -25,7 +25,7 @@ begin
 		[earnBalanceCoin] [decimal](38, 18) NULL,
 		[earnBalanceFiat] [money] NULL,
 		[createDate] [datetime] NULL,
-	 CONSTRAINT [PK_investBalance] PRIMARY KEY CLUSTERED 
+	 CONSTRAINT [PK_investBalanceLog] PRIMARY KEY CLUSTERED 
 	([id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY] ) ON [PRIMARY]
 
 	CREATE TABLE [dbo].[investOffer](
@@ -62,14 +62,27 @@ begin
 	 CONSTRAINT [PK_investProvider] PRIMARY KEY CLUSTERED 
 	([id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]) ON [PRIMARY]
 
+	CREATE TABLE [dbo].[investTransferLog](
+		[id] [int] IDENTITY(1,1) NOT NULL,
+		[dt] [datetime] NULL,
+		[investID] [int] NOT NULL,
+		[transactionID] [int] NOT NULL,
+		[direction] [tinyint] NOT NULL,
+		[coinCode] [nvarchar](20) NOT NULL,
+		[network] [nvarchar](10) NOT NULL,
+		[amount] [decimal](38, 18) NULL,
+		[amountFiat] [money] NULL,
+	 CONSTRAINT [PK_investTransferLog] PRIMARY KEY CLUSTERED 
+	([id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]) ON [PRIMARY]
 
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_customer] FOREIGN KEY([customerID]) REFERENCES [dbo].[customer] ([id])
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_customerAppGroup] FOREIGN KEY([appGroupID]) REFERENCES [dbo].[customerAppGroup] ([id])
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_investProvider] FOREIGN KEY([providerID]) REFERENCES [dbo].[investProvider] ([id])
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_users] FOREIGN KEY([createBy]) REFERENCES [dbo].[users] ([id])
-	ALTER TABLE [dbo].[investBalance]  WITH CHECK ADD  CONSTRAINT [FK_investBalance_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
+	ALTER TABLE [dbo].[investBalanceLog]  WITH CHECK ADD  CONSTRAINT [FK_investBalanceLog_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
 	ALTER TABLE [dbo].[investOffer]  WITH CHECK ADD  CONSTRAINT [FK_investOffer_investProvider] FOREIGN KEY([providerID]) REFERENCES [dbo].[investProvider] ([id])
 	ALTER TABLE [dbo].[investPosition]  WITH CHECK ADD  CONSTRAINT [FK_investPosition_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
+	ALTER TABLE [dbo].[investTransferLog]  WITH CHECK ADD  CONSTRAINT [FK_investTransferLog_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
 	ALTER TABLE dbo.transactions ADD CONSTRAINT FK_transactions_invest FOREIGN KEY (investID) REFERENCES dbo.invest (id)
 	
 end

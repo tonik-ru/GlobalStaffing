@@ -184,7 +184,11 @@ Public Class CommonPendingTransactionHandler
 
     Public Shared ReadOnly Property RunningTransactions As List(Of Integer)
         Get
-            Return Transactions.Select(Function(x) x.Key).ToList
+            Dim retVal As List(Of Integer)
+            tLock.ExecuteLocked(Sub()
+                                    retVal = Transactions.Select(Function(x) x.Key).ToList
+                                End Sub)
+            Return retVal
         End Get
     End Property
 

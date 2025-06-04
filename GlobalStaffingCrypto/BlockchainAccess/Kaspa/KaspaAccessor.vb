@@ -178,8 +178,19 @@ Namespace BlockchainAccess.Kaspa
             Await ExecuteWithRetry(Async Function()
                                        Dim rc = GetRestClient()
                                        Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
-                                       Dim b = Await rc.GetBlockAsync(bd.TipHashes.First, False).ConfigureAwait(False)
-                                       BigInteger.TryParse(b.VerboseData.BlueScore, lb)
+                                       Dim tryNext As Boolean = False
+                                       Try
+                                           Dim b = Await rc.GetBlockAsync(bd.TipHashes.First, False).ConfigureAwait(False)
+                                           BigInteger.TryParse(b.VerboseData.BlueScore, lb)
+                                       Catch ex As Exception
+                                           If ex.Message.IndexOf("response was not expected (404)") Then
+                                               tryNext = True
+                                           End If
+                                       End Try
+                                       If tryNext Then
+                                           Dim b = Await rc.GetBlockAsync(bd.TipHashes.Skip(1).First, False).ConfigureAwait(False)
+                                           BigInteger.TryParse(b.VerboseData.BlueScore, lb)
+                                       End If
                                    End Function, 3).ConfigureAwait(False)
             Return lb
         End Function
