@@ -221,19 +221,19 @@
 										{#if !account.subAccount}
 											<Currency
 												className="fs130 t-6 lh-1"
-												amount={$accountsWithBalance[account.id].coins[0].balanceCoin}
-												coinCode={$accountsWithBalance[account.id].coins[0].coinCodeDisplay}
+												amount={$accountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
+												coinCode={$accountsWithBalance?.[account.id]?.coins[0]?.coinCodeDisplay}
 												forceCoinCode
 											/>
-											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$accountsWithBalance[account.id].balanceFiat} />
+											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
 										{:else if account.subAccount}
 											<Currency
 												className="fs130 t-6 lh-1"
-												amount={$subAccountsWithBalance[account.id].coins[0].balanceCoin}
-												coinCode={$subAccountsWithBalance[account.id].coins[0].coinCodeDisplay}
+												amount={$subAccountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
+												coinCode={$subAccountsWithBalance?.[account.id]?.coins[0]?.coinCodeDisplay}
 												forceCoinCode
 											/>
-											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$subAccountsWithBalance[account.id].balanceFiat} />
+											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$subAccountsWithBalance?.[account.id]?.balanceFiat} />
 										{:else}
 											<ContentLoader width={90} height={20} />
 										{/if}
@@ -267,7 +267,11 @@
 									{#if account.coldStorageID}
 										<tr>
 											<td class="text-uppercase t-6 fs85">MPC Key ID:</td>
-											<td><span class="lh-1 fs85 t-6">{account.id}-{account.name}</span></td>
+											<td
+												><span class="lh-md fs85 t-6 bg-default px-2 br-100 b-1 b-light d-inline-flex ai-c jc-c gap-1"
+													><SvgIcon icon="key" size={10} className="text-warning" /> {account.id}-{account.name}</span
+												></td
+											>
 										</tr>
 									{/if}
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
@@ -279,31 +283,33 @@
 											</td>
 										</tr>
 									{/if}
-									<tr>
-										<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
-										{#if account.transferRules?.length}
-											<td class="">
-												<span class="t-6 lh-1 bbLink d-flex ai-c jc-s" on:click={() => _TransferRules.viewRules(account)}>
-													<SvgIcon
-														icon="forward"
-														className="{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
-															? 'text-muted'
-															: 'text-success'} me-1"
-														size={12}
-													/>{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''}
-													{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
-												>
-											</td>
-										{/if}
-										{#if !account.transferRules || !account.transferRules?.length}
-											<td>
-												<span class="d-flex ai-c c-p" on:click={() => _TransferRules.newTransferRule(account)} role="button" tabindex="0" on:keyup={() => _TransferRules.newTransferRule(account)}>
-													<SvgIcon icon="forward" className="text-success me-1" size={14} />
-													Add Auto Transfer Rule
-												</span>
-											</td>
-										{/if}
-									</tr>
+									{#if !account.coldStorageID}
+										<tr>
+											<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
+											{#if account.transferRules?.length}
+												<td class="">
+													<span class="t-6 lh-1 bbLink d-flex ai-c jc-s" on:click={() => _TransferRules.viewRules(account)}>
+														<SvgIcon
+															icon="forward"
+															className="{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
+																? 'text-muted'
+																: 'text-success'} me-1"
+															size={12}
+														/>{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''}
+														{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
+													>
+												</td>
+											{/if}
+											{#if !account.transferRules || !account.transferRules?.length}
+												<td>
+													<span class="d-flex ai-c c-p" on:click={() => _TransferRules.newTransferRule(account)} role="button" tabindex="0" on:keyup={() => _TransferRules.newTransferRule(account)}>
+														<SvgIcon icon="forward" className="text-success me-1" size={14} />
+														Add Auto Transfer Rule
+													</span>
+												</td>
+											{/if}
+										</tr>
+									{/if}
 									{#if account.gasReplenishPossible}
 										<tr>
 											<td class="text-uppercase t-6 fs85 pt-3">Gas Balance:</td>

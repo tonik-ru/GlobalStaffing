@@ -512,3 +512,17 @@ export const MPCRUseRequestSignature = async (account: iAccountView3) => {
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 };
 // export const $MPCSystemInterface?.signature?.importKeyNeeded
+
+export class MPCKeyTransferState {
+	open: boolean = false;
+	account: iAccountView3 = {} as iAccountView3;
+	key: string = '';
+	password: string = '';
+
+	init = async (account: iAccountView3) => {
+		this.open = true;
+		this.account = account;
+		await storeUpdate(MPCKeyTransferStore, this, { replace: true });
+	};
+}
+export const MPCKeyTransferStore = writable(new MPCKeyTransferState());

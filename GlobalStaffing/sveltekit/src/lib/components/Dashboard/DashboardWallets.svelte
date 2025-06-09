@@ -234,7 +234,7 @@
 				<div class="d-flex flex-row ai-c w100 justify-content-end">
 					<span class="d-flex flex-row gap-2 ai-c ms-2" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
 						<!-- <Button kind="primary" className="p0 br-100 dash_setBtn cnw_btn ss msn" icon="add-plus" size="md" iconSize={14} data-tip="New Wallet/Connector" /> -->
-						<Button kind="primary" text="New Wallet" size="sm" className="px-2" />
+						<Button kind="primary" icon="add-plus" iconSize={10} text="New Wallet" size="sm" className="px-3" />
 					</span>
 				</div>
 			</div>
@@ -276,7 +276,7 @@
 						bind:filteredItems={$DashboardGroupsStore.groupedAccountsSearchFiltered}
 						items={$DashboardGroupsStore.groupedAccounts}
 						showSearchIcon={false}
-						size="sm"
+						size="md"
 						className="w100 b-r"
 						componentClass="bg-transparent b-0 b-r fs95"
 					/>

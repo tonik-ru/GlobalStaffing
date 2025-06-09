@@ -44,6 +44,7 @@
 	export let sizeX: number = 0;
 	export let sizeY: number = 0;
 	export let title = '';
+	export let maxPinnedItemsWithLabel = 4;
 	/* End element options */
 
 	export let itemsConstructor = {} as ItemsConstructor;
@@ -58,6 +59,8 @@
 
 	let body = document.body;
 	let isMounted = false;
+
+	$: actualItems = items.filter((i) => i && i !== null && i !== undefined && Object.keys(i).length > 0);
 
 	onMount(async () => {
 		isMounted = true;
@@ -78,7 +81,7 @@
 			selectedValue = item.value;
 			dispatch('select', selectedValue);
 		}
-		if (item.onClick) {
+		if (item?.onClick) {
 			item.onClick();
 		}
 	};
@@ -89,7 +92,7 @@
 		let t = event.target as Element;
 		if (!$device.desktop) {
 			if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) {
-				if (!keepOpen && (t.classList.contains('gs_cm_item') || t.closest('.gs_cm_item') || t.closest('.bbHM_item') || t.classList.contains('bbHM_item'))) {
+				if (!keepOpen && (t.classList.contains('gs_cm_item') || t.closest('.gs_cm_item') || t.closest('.gs_cm_pin') || t.classList.contains('gs_cm_pin') || t.classList.contains('bbHM_item'))) {
 					setTimeout(() => {
 						handleClose();
 					}, 50);
@@ -98,7 +101,11 @@
 				}
 			}
 		} else {
-			if ((t && ref && ref != t && !t.closest('.bbContext') && ref.classList.contains('active')) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen)) {
+			if (
+				(t && ref && ref != t && !t.closest('.bbContext') && ref.classList.contains('active')) ||
+				((t.classList.contains('gs_cm_item') || t.closest('.gs_cm_pin')) && !keepOpen) ||
+				(t.closest('.gs_cm_item') && !keepOpen)
+			) {
 				setTimeout(() => {
 					handleClose();
 				}, 50);
@@ -300,17 +307,37 @@
 					</div>
 				{/if}
 				<slot />
-				{#if items.length > 0}
+				<!-- {JSON.stringify(actualItems)} -->
+				{#if items.length}
+					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
+						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light mb-1">
+							{#each actualItems.filter((i) => i && i.pin) as item}
+								<div
+									class="gs_cm_pin p-2 h-default ai-c jc-c d-flex gap-1 flex-1"
+									data-tip={item?.text}
+									on:click={() => item && select(item)}
+									on:keyup={(e) => e.key === 'Enter' && item && select(item)}
+									role="button"
+									tabindex="0"
+								>
+									<SvgIcon icon={item?.icon ?? 'external-link'} className="text-muted" size={14} />
+									{#if actualItems.filter((i) => i && i.pin).length <= maxPinnedItemsWithLabel}
+										<span class="text-default fs80 t-5 text-truncate">{item?.text}</span>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/if}
+
 					{#each items as item}
-						{#if item}
+						{#if item && (!item.pin || actualItems.length < 6)}
 							{#if Object.keys(item).length == 0}
 								<hr />
 							{:else}
-								<span class="gs_cm_item px-3 py-2 lh-sm {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
-									<!-- yangqs -->
-									{#if item.icon}
-										<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />
-									{/if}
+								<span class="gs_cm_item px-3 py-2 lh-md {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
+									<!-- {#if item.icon}
+										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} />
+									{/if} -->
 									{item.text}
 								</span>
 							{/if}
@@ -388,7 +415,7 @@
 		display: none;
 		position: absolute;
 		z-index: 4;
-		padding: 14px 0;
+		padding: 0;
 		right: 100%;
 		top: 0;
 		width: 300px;
@@ -430,6 +457,13 @@
 		top: -1px;
 	}
 
+	.gs_cm_pin {
+		border-right: 1px solid var(--border-color);
+	}
+	.gs_cm_pin:last-child {
+		border-right: none;
+	}
+
 	.gs_cm_ni {
 		display: block;
 		width: 100%;
@@ -465,6 +499,14 @@
 	}
 	.bbContext .gs_cmw hr {
 		margin: 6px 0;
+		height: 1px;
+		background: var(--border-color);
+		border: none;
+		width: 100%;
+	}
+	.bbContext .gs_cmw hr:first-child,
+	.bbContext .gs_cmw hr:last-child {
+		display: none !important;
 	}
 
 	:global(.gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title) {
@@ -560,6 +602,10 @@
 
 		.bbContext:hover {
 			background-color: var(--menu-button-bg-hover);
+		}
+		.gs_cm_item {
+			font-weight: 500 !important;
+			font-size: 13px !important;
 		}
 		.gs_cm_item:hover,
 		.gs_cm_item.hover {

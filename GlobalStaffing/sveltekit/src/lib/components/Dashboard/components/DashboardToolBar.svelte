@@ -26,10 +26,9 @@
 				data-tip="Filters"
 				kind="transparent"
 				round={false}
-				size="sm"
 				className="hasTitle bl-1 bbl0 bbr0 btl0 btr0"
-				icon="outline/filter"
-				iconSize={14}
+				icon="filter"
+				iconSize={12}
 				keepOpen
 				activate
 				replaceCloseIcon={$device.desktop}
@@ -45,13 +44,12 @@
 			<Context
 				bind:open={sortContextOpen}
 				data-tip="Sorting Mode"
-				icon="outline/caret-up-down"
-				iconSize={14}
+				icon="sort"
+				iconSize={13}
 				kind="transparent"
 				round={false}
-				size="sm"
 				className="hasTitle bl-1 bbl0 btl0 bbr0 {$AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort ? 'btr0' : ''}"
-				contextClass="pt-2"
+				contextClass="py-2"
 				bind:selectedValue={$AccountsInterface.ui.sortBy}
 				on:select={() => core.sortBy()}
 			>
@@ -119,8 +117,8 @@
 				kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
 				className="hasTitle bl-1 bbl0 btl0 bbr0"
 				icon="outline/user-sort"
-				size="sm"
-				iconSize={16}
+				size="md"
+				iconSize={15}
 				onClick={enableSortable}
 			/>
 		</div>

@@ -52,7 +52,6 @@ export const cancelFetch = async (actionName: string) => {
 	const normalizedUrl = handleURL(actionName); // Normalize the name first
 	const controller = activeRequests.get(normalizedUrl);
 	if (controller) {
-		console.log(`Cancelling request for: ${normalizedUrl}`);
 		controller.abort();
 		activeRequests.delete(normalizedUrl); // Remove on cancel
 	} else {
@@ -72,9 +71,6 @@ export const getToken = async () => {
 	if (tokenPromise) {
 		return tokenPromise;
 	}
-
-	// console.log('getToken');
-	// Create and assign the promise
 	tokenPromise = (async () => {
 		try {
 			await loader(true);
@@ -152,7 +148,6 @@ export class BaseFetch {
 	}
 
 	protected async handleSessionID() {
-		// console.log('handleSessionID');
 		let sid;
 		let forceGetSid = false;
 		const sidDt = storage.get('sidDt');
@@ -313,7 +308,6 @@ export class Fetch extends BaseFetch {
 
 export const refreshToken = async () => {
 	try {
-		// console.log('refreshToken');
 		const url = handleURL('refreshToken');
 		let currentSid;
 		if (WINDOW && WINDOW['sid']) {
@@ -345,7 +339,6 @@ export const refreshToken = async () => {
 
 export let lastActivityTimestamp = writable(dateNowUTC());
 export const startSessionExpireCountdown = () => {
-	// console.log('reset session expire countdown');
 	lastActivityTimestamp.set(dateNowUTC());
 };
 
@@ -364,7 +357,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		if (options?.singleInstance) {
 			const existingController = activeRequests.get(actionName);
 			if (existingController) {
-				console.log(`SingleInstance: Aborting previous request for ${actionName}`);
 				existingController.abort();
 				// activeRequests.delete(actionName); // Remove the old one explicitly
 			}
@@ -384,19 +376,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		_fetchPendingEndpoints.push(actionName);
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 
-		// if (
-		// 	!actionName.toLowerCase().endsWith('sessionsettings') &&
-		// 	!actionName.toLowerCase().endsWith('gettransactions') &&
-		// 	!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
-		// 	!actionName.toLowerCase().endsWith('refreshtoken') &&
-		// 	!actionName.toLowerCase().endsWith('getsettingsdata') &&
-		// 	!actionName.toLowerCase().endsWith('gettoken') &&
-		// 	!location.pathname.toLowerCase().startsWith('/login')
-		// ) {
-		// 	console.log(actionName, actionName.toLowerCase());
-		// 	startSessionExpireCountdown();
-		// }
-		console.log('actionName', actionName);
 		const isSpecialEndpoint =
 			actionName.toLowerCase().endsWith('sessionsettings') ||
 			actionName.toLowerCase().endsWith('gettransactions') ||
@@ -418,11 +397,9 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
 				userLogoff({ auto: true }, 'fetch.ts 442');
-				// console.log('User logged off due to inactivity');
 			} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
 				// 15 minutes
 				promptUserOfInactivity(true);
-				// console.log('User prompted for inactivity');
 			}
 		}
 
@@ -552,7 +529,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
 
 						const error = resIsJSON ? await run.clone().json() : await run.clone().text();
-						console.log('Fetch error 577', JSON.stringify(error));
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 							const rt = await refreshToken();
 							if (rt) {
@@ -631,7 +607,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				}
 			} catch (error) {
 				if (error instanceof Error && error.name === 'AbortError') {
-					console.log('Fetch aborted by signal:', actionName);
 					return {
 						ok: false,
 						status: 499, // Client Closed Request
@@ -661,7 +636,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	} catch (error) {
 		activeRequests.delete(actionName); // Final cleanup for the request
 		if (error instanceof Error && error.name === 'AbortError') {
-			console.log('Fetch aborted by signal:', actionName);
 			return {
 				ok: false,
 				status: 499, // Client Closed Request

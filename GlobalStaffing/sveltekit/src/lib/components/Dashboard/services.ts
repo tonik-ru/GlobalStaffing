@@ -1,6 +1,6 @@
 import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy, eStatus, eViewType, eBalanceOperator, eDetailType } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
-import fetch, { abortFetch } from '$lib/services/utilities/fetch';
+import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
 import { device } from '$lib/services/utilities/general';
 import clone from 'just-clone';
@@ -29,7 +29,7 @@ import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInter
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
-import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
+import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCKeyTransferState, MPCKeyTransferStore, MPCWalletRecoverInit } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { updateAppFromAccount } from '../Accounts/services';
@@ -40,6 +40,7 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
+const mpcKeyTransferState = new MPCKeyTransferState();
 
 let accountsLength = 0;
 
@@ -718,6 +719,13 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 	}
 };
 
+export const AccountsBalancesClearCache = async () => {
+	console.log('AccountsBalancesClearCache');
+	await purgeCacheByEndpoint('getAccounts');
+	await storeUpdate(accountsWithBalance, {}, { replace: true });
+	await storeUpdate(subAccountsWithBalance, {}, { replace: true });
+};
+
 export const processAccounts = async (accounts: iAccountView3[]) => {
 	const _AccountsInterface = get(AccountsInterface);
 	_AccountsInterface.objects.availableAssets = [];
@@ -1384,34 +1392,37 @@ export class Accounts {
 	generateAccountContextItems = (account: iAccountView3, advancedMode = false) => {
 		const a = account;
 
-		let fundCard = a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null;
-		let walletActivity =
+		let fundCard: iContextItem = a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null;
+		let walletActivity: iContextItem =
 			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
-				? { text: 'Wallet Activity', value: '0', onClick: () => accountActivity(a) }
+				? { text: 'Activity', pin: true, icon: 'outline/activity', value: '0', onClick: () => accountActivity(a) }
 				: null;
-		let payBills = a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null;
-		let transferFunds = a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null;
-		let depositFunds = a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null;
+		let payBills: iContextItem = a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null;
+		let transferFund: iContextItem = a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null;
+		let depositFunds: iContextItem = a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null;
 
-		let internalBlockchain =
+		let internalBlockchain: iContextItem =
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
 				? { text: 'Internal Blockchain', value: '5', onClick: () => window.open(a.blockchainInternalURL, '_blank') }
 				: null;
-		let externalBlockchain =
+		let externalBlockchain: iContextItem =
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? { text: a.isBB ? 'External Blockchain' : 'View Blockchain', value: '6', onClick: () => window.open(a.blockchainExternalURL, '_blank') }
 				: null;
 
-		let pinToDashboard =
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Pin Wallet', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
-		let unpinFromDashboard = a.favorite ? { text: 'Unpin Wallet', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
-		let editWallet = !a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null;
-		let setAutoTransfer =
-			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
+		let pinToDashboard: iContextItem =
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+				? { pin: true, text: 'Pin', icon: 'pin', value: a.id, onClick: () => this.favoriteAccount(a) }
+				: null;
+		let unpinFromDashboard: iContextItem = a.favorite ? { pin: true, text: 'Unpin', icon: 'pin-unset', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
+		let editWallet: iContextItem = !a.isCreditAccount ? { pin: true, text: 'Edit', icon: 'pencil-square-o', value: a.id, onClick: () => accountEdit(a) } : null;
+		let setAutoTransfer: iContextItem =
+			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length && !a.coldStorageID
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null;
-		let recoverWallet = a.coldStorageID && a.recoveryAvailable ? { text: 'Recover Wallet', value: a.id, onClick: () => MPCWalletRecoverInit(a) } : null;
-		let deleteWallet = a.isRemoveAllowed ? { text: 'Delete Wallet', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
+		let recoverWallet: iContextItem = a.coldStorageID && a.recoveryAvailable ? { text: 'Recover', value: a.id, onClick: () => MPCWalletRecoverInit(a) } : null;
+		let mpcOptions: iContextItem = a.coldStorageID ? { text: 'Transfer MPC Key', value: a.id, onClick: () => mpcKeyTransferState.init(a) } : null;
+		let deleteWallet: iContextItem = a.isRemoveAllowed ? { pin: true, text: 'Delete', icon: 'trash-o', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
 
 		let SEPARATOR: {} | undefined = {};
 
@@ -1420,7 +1431,7 @@ export class Accounts {
 			fundCard = null;
 			walletActivity = null;
 			payBills = null;
-			transferFunds = null;
+			transferFund = null;
 			depositFunds = null;
 			internalBlockchain = null;
 			externalBlockchain = null;
@@ -1431,7 +1442,7 @@ export class Accounts {
 			fundCard,
 			walletActivity,
 			payBills,
-			transferFunds,
+			transferFund,
 			depositFunds,
 			internalBlockchain,
 			externalBlockchain,
@@ -1441,7 +1452,8 @@ export class Accounts {
 			editWallet,
 			setAutoTransfer,
 			recoverWallet,
-			deleteWallet
+			deleteWallet,
+			mpcOptions
 		];
 
 		return items;

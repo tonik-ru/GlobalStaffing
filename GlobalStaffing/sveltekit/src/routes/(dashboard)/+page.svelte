@@ -10,9 +10,11 @@
 	import { goto } from '$app/navigation';
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
+	import { AccountsBalancesClearCache } from '$lib/components/Dashboard/services';
 
 	let isMounted = false;
 	onMount(async () => {
+		await AccountsBalancesClearCache();
 		isMounted = true;
 	});
 </script>

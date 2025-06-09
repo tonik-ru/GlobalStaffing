@@ -2324,15 +2324,17 @@ declare global {
 		};
 	}
 
-	interface iContextItem {
+	type iContextItem = {
 		// empty {} will be replace with HR as a context items separator
 		text?: string;
 		class?: string;
 		value?: string | number;
 		icon?: string;
 		disabled?: boolean;
+		pin?: boolean;
+		items?: iContextItem[];
 		onClick?: (e?) => void;
-	}
+	} | null;
 
 	interface iDataGridDynamicHeader {
 		text?: string;

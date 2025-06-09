@@ -40,10 +40,8 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 				autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
 
 				// SESSION EXPIRATION TIMER IF LOGGED IN
-				console.log('set', JSON.stringify(set));
 				if (set.loginStatus === eLoginStatus.Success) {
 					let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-					console.log('resultInMinutes', resultInMinutes);
 					if (resultInMinutes < 3 && resultInMinutes > 0) {
 						await refreshToken();
 					} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
@@ -52,7 +50,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 						if (resultInMinutes < 0) {
 							clearInterval(refreshTmr);
 							startSessionUpdateStarted = false;
-							console.log('autoLogoff main-shared 54', autoLogoff);
 							userLogoff({ auto: autoLogoff });
 						} else {
 							await refreshToken();
@@ -62,7 +59,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					clearInterval(refreshTmr);
 					startSessionUpdateStarted = false;
 					if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-						console.log('autoLogoff main-shared 64', autoLogoff);
 						userLogoff({ auto: autoLogoff });
 					}
 				}
@@ -74,7 +70,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					storage.deleteCookie('sid');
 					clearInterval(refreshTmr);
 					startSessionUpdateStarted = false;
-					console.log('userlogoff 76');
 					userLogoff({ auto: autoLogoff, allowPublic: true });
 				} else {
 					await getToken();
@@ -106,9 +101,7 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 	while (accountInformation === undefined) {
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		accountInformation = await updateAccountInformation();
-		console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', JSON.stringify(accountInformation));
 	}
-	console.log('%csrc\routes+layout.ts:59 accountInformation', 'color: #007acc;', JSON.stringify(accountInformation));
 
 	// HANDLE ANNOUNCEMENTS
 	if (settings) {
@@ -124,7 +117,6 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 	// HANDLE LANGUAGES
 	const storeddictDt = storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined' ? storage.get('dictDt') : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
-		// console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
 		if (settings && settings.dictDt) {
@@ -145,7 +137,6 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 	}
 
 	startSessionUpdate(settings?.isLoggedIn ? true : false);
-	console.log('main-', settings?.isLoggedIn);
 
 	if (!initialized) {
 		if (document.visibilityState && settings?.isLoggedIn) {
@@ -168,7 +159,6 @@ const repeat = (ms: number, func: VoidFunction) => new Promise((r) => (clearInte
 const startSessionUpdate = (isLoggedIn: boolean) => {
 	if (startSessionUpdateStarted) return;
 	if ((location.pathname.toLowerCase().startsWith('/login') || location.pathname.toLowerCase().startsWith('/register')) && !isLoggedIn) return;
-	console.log('startSessionUpdate', isLoggedIn);
 	repeat(50 * 1000, async () => {
 		autoLogoff = 'expired';
 		if (!isLoggedIn) {
@@ -189,14 +179,12 @@ let hvcTmr: NodeJS.Timeout;
 async function handleVisibilityChange(e: Event) {
 	clearTimeout(hvcTmr);
 	hvcTmr = setTimeout(async () => {
-		console.log('handleVisibilityChange', e, document.visibilityState);
 		const _latestLoginStatus = get(latestLoginStatus);
 		allowSessionless();
 		if (_latestLoginStatus === 200) {
 			if (document.visibilityState == 'visible') {
 				let ss = await getSessionSettings();
 				if (ss && ss?.isLoggedIn === false && !allowSessionless()) {
-					console.log('userlogoff 198');
 					await userLogoff({ auto: 'expired', refresh: true, force: true });
 				}
 				startSessionUpdate(ss?.isLoggedIn ? true : false);
@@ -210,7 +198,6 @@ async function handleVisibilityChange(e: Event) {
 			}
 		} else {
 			if (!allowSessionless()) {
-				console.log('userlogoff 212');
 				await userLogoff({ auto: 'expired', refresh: true, force: true });
 			}
 			clearInterval(refreshTmr);
@@ -224,7 +211,6 @@ const tabBlurStartTimerToLogoff = () => {
 	if (!isProduction) return;
 	tabTmr = setTimeout(
 		() => {
-			console.log('userlogoff 226');
 			userLogoff({ auto: 'expired', refresh: true, force: true }, 'tabBlurStartTimerToLogoff');
 		},
 		15 * 60 * 1000

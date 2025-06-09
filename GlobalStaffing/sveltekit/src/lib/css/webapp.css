@@ -1660,6 +1660,9 @@ body .AlignCenter,
 	border-radius: var(--border-radius);
 	font-size: 0.9rem;
 }
+.form-control::placeholder {
+	user-select: none;
+}
 .form-control.md {
 	height: var(--control-size-md);
 }

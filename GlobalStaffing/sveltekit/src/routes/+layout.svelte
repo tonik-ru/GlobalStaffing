@@ -16,7 +16,7 @@
 	import { LoginLoader } from '$lib/services/loaders';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
-	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface, MPCBulkInterface } from '$lib/components/MPC/services';
+	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface, MPCBulkInterface, MPCKeyTransferStore } from '$lib/components/MPC/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
@@ -44,6 +44,7 @@
 	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
 	import UserInactivePrompt from '$lib/components/UserInactivePrompt.svelte';
+	import MPCKeyTransfer from '$lib/components/MPC/MPCTransferKey.svelte';
 
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
@@ -250,6 +251,10 @@
 
 	{#if $userInactivePromptStore}
 		<UserInactivePrompt bind:open={$userInactivePromptStore} />
+	{/if}
+
+	{#if $MPCKeyTransferStore.open}
+		<MPCKeyTransfer />
 	{/if}
 {:else}
 	<LoginLoader />

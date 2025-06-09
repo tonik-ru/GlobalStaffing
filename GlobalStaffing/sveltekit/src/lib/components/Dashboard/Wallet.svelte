@@ -72,15 +72,14 @@
 	$: walletSigned = !account.coldStorageID || (account.coldStorageID && account.coldStorageApproveBy);
 </script>
 
-<div class="account_wrp">
+<div class="account_wrp p-r overflow-visible">
 	{#if approvalDate && walletSigned}
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class="account_w d-flex bb-1 b-light flex-column bg-frame type-{account.typeAccount} account-item p-r"
+			class="account_w d-flex bb-1 b-light flex-column bg-frame type-{account.typeAccount} account-item p-r overflow-visible"
 			class:type-nft={account.nftStore}
 			class:type-credit={account.isCreditAccount}
-			class:z2={account.coins && account.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 			class:isBB={account.isBB}
 			class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
 			class:c-h={$AccountsInterface.ui.dashSettings}
