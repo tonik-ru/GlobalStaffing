@@ -1065,6 +1065,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\etp.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\eur.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\eurc.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\eurt.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\evx.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\exmo.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\exp.svg" />
