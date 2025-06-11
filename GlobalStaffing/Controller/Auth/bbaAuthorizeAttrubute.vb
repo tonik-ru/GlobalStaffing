@@ -289,6 +289,8 @@ Namespace Controller.Auth
                     Case "getreports", "runreport"
                         'reports new - check inside logic
                         Return True
+                    Case "investlistinvestproviders", "investlistinvestoffers"
+                        Return True
                     Case Else
                         errText = "unexpected route"
                 End Select

@@ -623,6 +623,8 @@
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetWalletDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\HandshakeValue.vb" />
+    <Compile Include="Controller\Objects\Dto\Invest\GetInvestProvidersRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Invest\ListInvestOffers.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
@@ -945,6 +947,7 @@
     <Compile Include="SiteControler\RestBase.vb" />
     <Compile Include="SiteControler\restDeposit.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionsSaveInvoiceV2Input.vb" />
+    <Compile Include="SiteControler\restInvest.vb" />
     <Compile Include="SiteControler\restKYC.vb" />
     <Compile Include="SiteControler\restMPC.vb" />
     <Compile Include="Transactions - Copy.aspx.designer.vb">
