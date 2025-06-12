@@ -27,17 +27,18 @@ Public Class RestInvest
 
         Dim C As ReportCriteria
 
-        C = New ReportCriteria With {.id = 1, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+
+        C = New ReportCriteria With {.id = 1, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
+        output.filters.Add(C)
+
+        C = New ReportCriteria With {.id = 2, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Any"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Stable Only"})
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 2, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 3, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.AddRange(temp2.Select(Function(x) New LookupItem() With {.ID = x, .Value = x}))
-        output.filters.Add(C)
-
-        C = New ReportCriteria With {.id = 3, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
-        C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 4, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
