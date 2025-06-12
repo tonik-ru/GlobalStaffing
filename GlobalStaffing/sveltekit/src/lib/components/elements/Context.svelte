@@ -300,7 +300,7 @@
 		{/if}
 
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column animated animated-fast ai-s {contextClass}">
+			<div class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
 					<div class="gs_cm_title">
 						{title}
@@ -481,7 +481,7 @@
 		line-height: 14px;
 		font-weight: 600;
 		text-decoration: none !important;
-		background: var(--bg-default);
+		background: var(--bg-whitesmoke);
 		border-top-left-radius: 5px;
 		border-top-right-radius: 5px;
 		cursor: text;
