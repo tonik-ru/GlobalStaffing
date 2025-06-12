@@ -3,6 +3,8 @@
 	export let width: number | string = 500;
 	export let height: number | string = 100;
 	export let className: string = '';
+	export let opacity: number | undefined = undefined;
+	export let kind: 'default' | 'blue' | 'purple' = 'default';
 
 	let container: HTMLDivElement;
 	let mounted = false;
@@ -26,7 +28,7 @@
 	}
 </script>
 
-<div bind:this={container} class="rainbowLoader {className}" {...$$restProps}>
+<div bind:this={container} class="rainbowLoader kind-{kind} {className}" {...$$restProps} style:opacity={opacity || undefined}>
 	<div class="rainbowLoader-mask">
 		<div class="gradient-bg"></div>
 		<div class="magenta-blob"></div>
@@ -49,6 +51,8 @@
 		opacity: 0.7;
 		mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 50%, transparent 100%);
 		-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 50%, transparent 100%);
+		pointer-events: none !important;
+		user-select: none !important;
 	}
 
 	.rainbowLoader-mask {
@@ -84,6 +88,10 @@
 		animation: morph1 20s infinite ease-in-out alternate;
 	}
 
+	:global(.kind-blue .magenta-blob) {
+		background: radial-gradient(circle at center, rgba(64, 50, 255, 0.9) 0%, rgba(10, 145, 223, 0.6) 40%, transparent 70%);
+	}
+
 	.blue-blob {
 		position: absolute;
 		top: -20%;
@@ -108,6 +116,10 @@
 		animation: morph3 24s infinite ease-in-out alternate;
 	}
 
+	:global(.kind-blue .purple-blob) {
+		background: radial-gradient(circle at center, rgba(30, 40, 240, 0.8) 0%, rgba(37, 178, 228, 0.5) 40%, transparent 70%);
+	}
+
 	.orange-blob {
 		position: absolute;
 		top: 40%;
@@ -119,6 +131,10 @@
 		filter: blur(25px);
 		animation: morph4 18s infinite ease-in-out alternate;
 		opacity: 0.6;
+	}
+
+	:global(.kind-blue .orange-blob) {
+		background: radial-gradient(circle at center, rgba(6, 64, 255, 0.8) 0%, rgba(30, 199, 255, 0.3) 0%, transparent 80%);
 	}
 
 	.light-blob {

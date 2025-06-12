@@ -29,7 +29,7 @@
 	let hasGasPrices = false;
 
 	onMount(async () => {
-		allowGasUI = $permissions.settingsData.customer.allowGasReplenish;
+		allowGasUI = $permissions?.settingsData?.customer?.allowGasReplenish ?? false;
 		// if (allowGasUI) {
 		await getSessionSettings({ escrow: true, gasPrices: true });
 		isMounted = true;

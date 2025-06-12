@@ -1442,10 +1442,13 @@
     <Content Include="src\assets\content\icons\icons\outline\api-off.svg" />
     <Content Include="src\assets\content\icons\icons\outline\api.svg" />
     <Content Include="src\assets\content\icons\icons\outline\arrows-split-2.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\blocks.svg" />
     <Content Include="src\assets\content\icons\icons\outline\book-2.svg" />
     <Content Include="src\assets\content\icons\icons\outline\caret-up-down.svg" />
     <Content Include="src\assets\content\icons\icons\outline\chart-histogram.svg" />
     <Content Include="src\assets\content\icons\icons\outline\click.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\coin.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\coins.svg" />
     <Content Include="src\assets\content\icons\icons\outline\cpu.svg" />
     <Content Include="src\assets\content\icons\icons\outline\credit-card-pay.svg" />
     <Content Include="src\assets\content\icons\icons\outline\file-download.svg" />
@@ -1457,6 +1460,7 @@
     <Content Include="src\assets\content\icons\icons\outline\info.svg" />
     <Content Include="src\assets\content\icons\icons\outline\invoice.svg" />
     <Content Include="src\assets\content\icons\icons\outline\key.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\layers.svg" />
     <Content Include="src\assets\content\icons\icons\outline\notification-off.svg" />
     <Content Include="src\assets\content\icons\icons\outline\notification.svg" />
     <Content Include="src\assets\content\icons\icons\outline\plug-connected.svg" />

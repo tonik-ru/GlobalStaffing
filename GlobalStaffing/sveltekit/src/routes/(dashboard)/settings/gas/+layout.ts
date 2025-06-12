@@ -5,7 +5,6 @@ import { get } from 'svelte/store';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const $permissions = get(permissions);
-//ermissions?.settingsData?.customer?.allowGasReplenish
 export const load = (async ({ parent }) => {
 	const title = 'Fees Center';
 	const parentData = await parent();

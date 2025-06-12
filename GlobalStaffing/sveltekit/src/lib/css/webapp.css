@@ -285,6 +285,9 @@ div[role='button']:focus-visible {
 .bba-primary {
 	color: var(--bba-primary) !important;
 }
+.bba-primary-alt {
+	color: var(--bg-primary-alt) !important;
+}
 .text-default {
 	color: var(--text-color) !important;
 }
@@ -2904,6 +2907,15 @@ select[readonly] {
 	border-color: var(--bg-primary-hover);
 }
 /* .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); } */
+
+.btn-liquid {
+	color: white;
+
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	background-color: rgba(255, 255, 255, 0.2);
+	backdrop-filter: blur(20px) saturate(120%);
+	box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+}
 
 .muted {
 	color: var(--text-muted);
