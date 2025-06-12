@@ -31,7 +31,7 @@
     Public Property avgHashrate As Decimal
     Public Property upTimeMinutes As Integer
     Public Property upTime As String
-    Public Property history As List(Of AccountNFTAssetHistory) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset
+    Public Property history As List(Of AccountNFTAssetHistory) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset / 7-nftid / 9-serialNumber
     Public Property historyCount As Integer
     Public Property tasks As List(Of AccountNFTAssetTask)
     Public Property tasksCount As Integer

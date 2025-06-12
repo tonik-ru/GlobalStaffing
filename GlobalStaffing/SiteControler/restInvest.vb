@@ -13,34 +13,38 @@ Imports Twilio.Rest.Chat.V2.Service.User
 Public Class RestInvest
     Inherits RestBase
 
-    Public Shared Function ListInvestProviders(request As HttpRequestMessage, req As ListInvestProvidersRequestDto) As HttpResponseMessage
-        Dim res = New ListInvestProvidersResponseDto With {.Providers = New List(Of InvestProviderDto)()}
-        res.Providers.Add(New InvestProviderDto With {.Id = 1, .Title = "Dummy Uniswap"})
-        res.Providers.Add(New InvestProviderDto With {.Id = 2, .Title = "Dummy 2"})
+    Public Shared Function GetSwapLiquiditiyOffers(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetSwapLiquiditiyOffersResult
 
-        Return OK(request, res)
-    End Function
 
-    Public Shared Function ListInvestOffers(request As HttpRequestMessage, req As ListInvestOffersRequestDto) As HttpResponseMessage
-        Dim rnd = New Random()
-        If req Is Nothing OrElse req.ProviderId <= 0 Then
-            Throw New ApplicationException($"Unknown provider id")
-        End If
-        Dim res = New ListInvestOffersResultDto With {.Offers = New List(Of InvestOffer)()}
-        For i = 1 To 10
-            res.Offers.Add(New InvestOffer With {
-                       .ID = (req.ProviderId - 1) * 100 + i,
-                       .Name = $"Offer {req.ProviderId} ({i})",
-                       .FeeLevel = 0.3D,
-                       .PoolKey = $"DUMMY_{req.ProviderId}_{i}",
-                       .Protocol = "V3",
-                       .ProviderID = req.ProviderId,
-                       .TVL = Math.Round(15_000_00 * (i + rnd.NextDouble())),
-                       .Vol1 = Math.Round(750_00 * (i + rnd.NextDouble())),
-                       .Vol30 = Math.Round(12_000_00 * (i + rnd.NextDouble())),
-                       .APY = Math.Round(i + rnd.NextDouble(), 2),
-                       .RewardAPY = 0})
-        Next
-        Return OK(request, res)
+        output.offers.Add(New SwapLiquiditiyOffer With {.id = 1, .providerID = 1, .coin1 = "USDC", .coin2 = "ETH", .protocol = "v2", .feeTier = 0.3D, .network = "Etherium", .apy = 11, .rewardAPY = 0, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
+        output.offers.Add(New SwapLiquiditiyOffer With {.id = 2, .providerID = 1, .coin1 = "USDT", .coin2 = "ETH", .protocol = "v2", .feeTier = 0.1D, .network = "Etherium", .apy = 8, .rewardAPY = 0, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
+        output.offers.Add(New SwapLiquiditiyOffer With {.id = 3, .providerID = 1, .coin1 = "ETH", .coin2 = "PEPE", .protocol = "v2", .feeTier = 0.3D, .network = "Etherium", .apy = 2, .rewardAPY = 10, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
+
+        Dim temp = output.offers.Select(Function(x) x.coin1).ToList
+        Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).ToList).ToList
+        temp2.Sort()
+
+        Dim C As ReportCriteria
+
+        C = New ReportCriteria With {.id = 1, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Any"})
+        C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Stable Only"})
+        output.filters.Add(C)
+
+        C = New ReportCriteria With {.id = 2, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.AddRange(temp2.Select(Function(x) New LookupItem() With {.ID = x, .Value = x}))
+        output.filters.Add(C)
+
+        C = New ReportCriteria With {.id = 3, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
+        output.filters.Add(C)
+
+        C = New ReportCriteria With {.id = 4, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}))
+        output.filters.Add(C)
+
+
+        Return OK(Request, output)
     End Function
 End Class

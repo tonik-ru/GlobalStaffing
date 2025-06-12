@@ -1323,20 +1323,6 @@ Public Class SiteController
 
 #End Region
 
-#Region "Invest"
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function investListInvestProviders(<FromBody> req As ListInvestProvidersRequestDto) As HttpResponseMessage
-        Return RestInvest.ListInvestProviders(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function investListInvestOffers(<FromBody> req As ListInvestOffersRequestDto) As HttpResponseMessage
-        Return RestInvest.ListInvestOffers(Request, req)
-    End Function
-#End Region
-
 #Region "MPCDealerFproxy"
     <HttpPost>
     Public Function mpcSignup(<FromBody> req As PartySignupRequestDto) As HttpResponseMessage
@@ -1378,6 +1364,16 @@ Public Class SiteController
     End Function
 
 #End Region
+
+#Region "Invest"
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSwapLiquiditiyOffers() As HttpResponseMessage
+        Return RestInvest.GetSwapLiquiditiyOffers(Request)
+    End Function
+
+#End Region
+
 
 #Region "Users"
     <HttpPost>

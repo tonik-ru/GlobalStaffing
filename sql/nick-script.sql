@@ -346,7 +346,12 @@ begin
 	ALTER TABLE [dbo].[investBook]  WITH CHECK ADD  CONSTRAINT [FK_investBook_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
 end
 GO
-
+if not exists(select top 1 1 from sys.columns where object_id=object_id('investOffer') and name = 'network')
+begin
+	EXEC sp_rename 'investOffer.feeLevel',  'feeTier', 'COLUMN'; 
+	ALTER TABLE dbo.investOffer ADD network nvarchar(20) NULL
+end
+GO
 
 if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customView')) 
 begin

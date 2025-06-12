@@ -623,8 +623,6 @@
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetWalletDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\HandshakeValue.vb" />
-    <Compile Include="Controller\Objects\Dto\Invest\GetInvestProvidersRequestDto.vb" />
-    <Compile Include="Controller\Objects\Dto\Invest\ListInvestOffers.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
@@ -703,6 +701,7 @@
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
     <Compile Include="Controller\Objects\Dto\WriteLogInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
+    <Compile Include="Controller\Objects\Dto\GetSwapLiquiditiyOffersResult.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
     <Compile Include="Controller\Objects\ObjectMapper.vb" />
     <Compile Include="Controller\Objects\SpritzAccountData.vb" />

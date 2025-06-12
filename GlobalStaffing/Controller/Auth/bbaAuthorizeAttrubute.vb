@@ -269,6 +269,11 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "getswapliquiditiyoffers"
+                        'invest
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
                     Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail", "gettablecolumns", "availablenftview"
                         Return True
                     Case "savenft", "savenftwithdrawamount", "getnftdocument", "savenftdocument", "getnftstats", "getnfts", "savenftpaymentaccount", "getnftperfornace"
@@ -288,8 +293,6 @@ Namespace Controller.Auth
                         End If
                     Case "getreports", "runreport"
                         'reports new - check inside logic
-                        Return True
-                    Case "investlistinvestproviders", "investlistinvestoffers"
                         Return True
                     Case Else
                         errText = "unexpected route"
