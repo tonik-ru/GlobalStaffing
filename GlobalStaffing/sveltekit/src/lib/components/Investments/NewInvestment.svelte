@@ -8,8 +8,10 @@
 	import Grid from '$components/elements/DataGrid/Grid.svelte';
 	import Row from '$components/elements/DataGrid/Row.svelte';
 	import Cell from '$components/elements/DataGrid/Cell.svelte';
+	import SvgIcon from '$components/elements/SvgIcon.svelte';
 	import { getParam } from '$services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
+	import { FormatString } from '$services/utilities/format';
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 	let isMounted = false;
@@ -37,16 +39,32 @@
 			<!-- ====== DESKTOP VIEW ====== -->
 			<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s">
 				{#if isMounted}
-					<Label text="Liquidity Pools" />
-
-					<Grid className="w100 " componentClass="tlf" sortable dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders} allowToggle={false}>
+					<Grid className="w100 mb0" componentClass="tlf" sortable dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders} allowToggle={false} search searchSize="sm">
+						<div slot="toolbar-left">
+							<Label text="Liquidity Pools" className="m0 p0" />
+						</div>
 						{#each $InvestmentsUIStore.liquidityPools.offers as offer}
-							<Row>
-								<Cell>{offer.coin1}</Cell>
-								<Cell>{offer.coin2}</Cell>
-								<Cell>{offer.apy}</Cell>
-								<Cell>{offer.tvl}</Cell>
-								<Cell>{offer.feeTier}</Cell>
+							<Row className="fs90">
+								<Cell className="fs100 t-5">
+									<div class="d-flex ai-c gap-1 ai-c jc-s">
+										<div class="d-flex ai-c">
+											<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px; margin-right:1px;">
+												<SvgIcon coinCode={offer.coin1} showCoinCode={false} size={22} />
+											</div>
+											<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px;">
+												<SvgIcon coinCode={offer.coin2} showCoinCode={false} size={22} style="left:-11px; position: relative;" />
+											</div>
+										</div>
+										<span>
+											{offer.coin1}/{offer.coin2}
+										</span>
+									</div>
+								</Cell>
+								<Cell>{FormatString.Percentage(offer.apy)}</Cell>
+								<Cell>{FormatString.CurrencyShort(offer.tvl)}</Cell>
+								<Cell>{FormatString.Percentage(offer.feeTier)}</Cell>
+								<Cell>{FormatString.CurrencyShort(offer.vol1)}</Cell>
+								<Cell>{FormatString.CurrencyShort(offer.vol30)}</Cell>
 							</Row>
 						{/each}
 					</Grid>

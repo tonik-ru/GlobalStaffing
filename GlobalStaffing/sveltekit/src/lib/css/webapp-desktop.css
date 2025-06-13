@@ -129,6 +129,68 @@
 		table-layout: fixed;
 	}
 
+	.dw5 {
+		width: 5% !important;
+	}
+	.dw10 {
+		width: 10% !important;
+	}
+	.dw15 {
+		width: 15% !important;
+	}
+	.dw20 {
+		width: 20% !important;
+	}
+
+	.dw25 {
+		width: 25% !important;
+	}
+	.dw30 {
+		width: 30% !important;
+	}
+	.dw35 {
+		width: 35% !important;
+	}
+	.dw40 {
+		width: 40% !important;
+	}
+	.dw45 {
+		width: 45% !important;
+	}
+	.dw50 {
+		width: 50% !important;
+	}
+	.dw55 {
+		width: 55% !important;
+	}
+	.dw60 {
+		width: 60% !important;
+	}
+	.dw65 {
+		width: 65% !important;
+	}
+	.dw70 {
+		width: 70% !important;
+	}
+	.dw75 {
+		width: 75% !important;
+	}
+	.dw80 {
+		width: 80% !important;
+	}
+	.dw85 {
+		width: 85% !important;
+	}
+	.dw90 {
+		width: 90% !important;
+	}
+	.dw95 {
+		width: 95% !important;
+	}
+	.dw100 {
+		width: 100% !important;
+	}
+
 	.dmaxW100 {
 		max-width: 100% !important;
 	}

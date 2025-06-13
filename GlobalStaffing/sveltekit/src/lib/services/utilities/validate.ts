@@ -248,11 +248,14 @@ export const validateClickableTargets = (node: Event) => {
 	let target: Element = node.target as Element;
 	let allowClick = true;
 	if (target) {
-		const classesToCheck = ['bbContext', 'btn', 'bbDD', 'bbInput', 'bbToggleSwitch', 'bbClip']; // Add more classes to this array as needed
+		const classesToCheck = ['bbContext', 'btn', 'bbDD', 'bbInput', 'bbToggleSwitch', 'bbClip', 'litepicker']; // Add more classes to this array as needed
 		const isClassPresent = classesToCheck.some((cls) => target && (target.classList.contains(cls) || target.closest(`.${cls}`)));
 		if (isClassPresent) {
 			allowClick = false;
 		}
+	}
+	if (document.getSelection()?.toString() != '') {
+		allowClick = false;
 	}
 	return allowClick;
 };

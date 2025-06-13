@@ -9,6 +9,7 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
+	import { validateClickableTargets } from '$lib/services/utilities/validate';
 	// import ActivityCreditsGrid from '$lib/components/Transactions/elements/ActivityCreditsGrid.svelte';
 	const core = new Transactions();
 
@@ -23,7 +24,8 @@
 
 	const handleActivityDetails = (transaction, node) => {
 		const target = node.target;
-		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn')) return;
+
+		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn') || !validateClickableTargets(target)) return;
 		transactionDetailsInit(transaction.id);
 	};
 
@@ -157,50 +159,10 @@
 			<h6 class="w100 db text-center mt-3 fs110">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
-		<div class="d-flex ai-c gap-4 mb-2">
-			<div class="d-flex flex-column gap-1 ai-c">
-				<Label text="Transactions" className="mb-0" />
-				<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
-			</div>
-			{#if $TransactionsInterface.debit.searchSource != 'all'}
-				<div class="d-flex flex-column gap-1 ai-c">
-					<Label text={_.GetLabel('Credits')} className="mb-0" />
-					<h5>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
-				</div>
-
-				<div class="d-flex flex-column gap-1 ai-c">
-					<Label text={_.GetLabel('Debits')} className="mb-0" />
-					<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
-				</div>
-				{#if $TransactionsInterface.debit.pendingRefund}
-					<div class="d-flex flex-column gap-1 ai-c">
-						<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
-						<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
-					</div>
-				{/if}
-			{/if}
-
-			{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
-				<div class="d-flex ms-auto ai-e gap-1">
-					<!-- <Dropdown
-						className="wfc"
-						bind:selectedValue={$ReportsInterface.reports.downloadType}
-						items={[
-							{ text: 'CSV', value: 3 },
-							{ text: 'PDF', value: 2 },
-							{ text: 'Tab', value: 4 },
-							{ text: 'Excel', value: 5 }
-						]}
-					/>
-					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
-					<Button text="Go to reports" kind="default" size="xs" onClick={() => goto('/backoffice/reports')} />
-				</div>
-			{/if}
-		</div>
-
 		<Grid
 			search
 			searchItems={$TransactionsInterface.debitTransactions}
+			searchSize="sm"
 			bind:searchResultItems={searchFiltered}
 			bind:searchString
 			bind:isSearching
@@ -212,6 +174,49 @@
 			allowToggle={false}
 			highlightSameValueOnHover
 		>
+			<div slot="toolbar-left">
+				<div class="d-flex ai-c gap-4">
+					<div class="d-flex flex-column gap-1 ai-c">
+						<Label text="Transactions" className="mb-0" />
+						<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
+					</div>
+					{#if $TransactionsInterface.debit.searchSource != 'all'}
+						<div class="d-flex flex-column gap-1 ai-c">
+							<Label text={_.GetLabel('Credits')} className="mb-0" />
+							<h5>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
+						</div>
+
+						<div class="d-flex flex-column gap-1 ai-c">
+							<Label text={_.GetLabel('Debits')} className="mb-0" />
+							<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
+						</div>
+						{#if $TransactionsInterface.debit.pendingRefund}
+							<div class="d-flex flex-column gap-1 ai-c">
+								<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
+								<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
+							</div>
+						{/if}
+					{/if}
+				</div>
+			</div>
+			<div slot="toolbar-right">
+				{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
+					<div class="d-flex ms-auto ai-e gap-1">
+						<!-- <Dropdown
+								className="wfc"
+								bind:selectedValue={$ReportsInterface.reports.downloadType}
+								items={[
+									{ text: 'CSV', value: 3 },
+									{ text: 'PDF', value: 2 },
+									{ text: 'Tab', value: 4 },
+									{ text: 'Excel', value: 5 }
+								]}
+							/>
+							<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
+						<Button text="Go to reports" kind="default" size="sm" className="fs80 t-6" onClick={() => goto('/backoffice/reports')} />
+					</div>
+				{/if}
+			</div>
 			<VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
 				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}

@@ -63,8 +63,8 @@
 					data-css-scoping="enabled"
 					fill={fill ? fill : 'currentColor'}
 					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
+					style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
 				>
 					<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} fill="inherit" stroke="inherit" />
 				</svg>
@@ -76,8 +76,8 @@
 					data-css-scoping="enabled"
 					fill={fill ? fill : 'currentColor'}
 					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
+					style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
 				/>
 			{/if}
 			<!-- {/key} -->
@@ -96,8 +96,8 @@
 				data-css-scoping="enabled"
 				fill={fill ? fill : 'currentColor'}
 				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps}
+				style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
 			>
 				<use href={`${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}`} fill="inherit" stroke="inherit" />
 			</svg>
@@ -109,8 +109,8 @@
 				data-css-scoping="enabled"
 				fill={fill ? fill : 'currentColor'}
 				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps}
+				style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
 			/>
 		{/if}
 		<!-- {/key} -->

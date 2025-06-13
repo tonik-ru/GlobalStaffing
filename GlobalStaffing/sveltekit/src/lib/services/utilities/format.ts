@@ -295,6 +295,46 @@ export class FormatString {
 
 		return string;
 	}
+
+	static CurrencyShort(string: any, config: iCurrencyConfig = {}) {
+		// Parse the numeric value first before formatting
+		const numericValue = parseFloat(string) || 0;
+
+		// Apply short formatting based on numeric value
+		let shortValue: string;
+		if (numericValue >= 1000000000000) {
+			shortValue = (numericValue / 1000000000000).toFixed(2);
+			if (shortValue.endsWith('.00')) {
+				shortValue = shortValue.slice(0, -3);
+			}
+			shortValue = shortValue + 'T';
+		} else if (numericValue >= 1000000000) {
+			shortValue = (numericValue / 1000000000).toFixed(2);
+			if (shortValue.endsWith('.00')) {
+				shortValue = shortValue.slice(0, -3);
+			}
+			shortValue = shortValue + 'B';
+		} else if (numericValue >= 1000000) {
+			shortValue = (numericValue / 1000000).toFixed(2);
+			if (shortValue.endsWith('.00')) {
+				shortValue = shortValue.slice(0, -3);
+			}
+			shortValue = shortValue + 'M';
+		} else if (numericValue >= 1000) {
+			shortValue = (numericValue / 1000).toFixed(2);
+			if (shortValue.endsWith('.00')) {
+				shortValue = shortValue.slice(0, -3);
+			}
+			shortValue = shortValue + 'K';
+		} else {
+			// For values less than 1M, use the regular Currency formatting
+			return this.Currency(string, config);
+		}
+
+		// Apply currency formatting to the shortened value
+		return this.Currency(shortValue, { ...config, showCurrency: config.showCurrency });
+	}
+
 	static Date(string: Date | string | undefined, withTime = false) {
 		const accLocale = get(accountLocale);
 		const locale = accLocale?.locale;
@@ -318,6 +358,14 @@ export class FormatString {
 			}
 		}
 		return string;
+	}
+
+	static Percentage(string: number, decimals = 2) {
+		let str = string.toFixed(decimals);
+		if (str.endsWith('.00')) {
+			str = str.slice(0, -3);
+		}
+		return str + '%';
 	}
 }
 

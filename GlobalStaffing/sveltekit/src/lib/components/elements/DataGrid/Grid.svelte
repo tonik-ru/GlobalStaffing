@@ -19,6 +19,7 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
+		searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'md',
 		searchItems: any[] = [],
 		searchResultItems: any[] = [],
 		className: string = '',
@@ -715,27 +716,35 @@
 	tabindex="0"
 	role="button"
 >
-	{#if search && id}
-		<div class="dgSearch d-flex flex-row gap-1 pb-3" bind:this={refSearch}>
-			<div class="flex-1 p-r z2 d-flex">
-				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
-					{#if isSearching}
-						<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
-					{:else}
-						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
-					{/if}
-				</span>
-				<input type="text" id="recSearchA" class="recSearch form-control md pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
+		<div class="d-flex w100 gap-2 ai-c mb-2">
+			<slot name="toolbar-left" />
 
-				{#if searchString != ''}
-					<span class="p-a z3 top-50 translate-middle-y" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
-						<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
-							<SvgIcon icon="close" className="svg-10 p0 m0" />
+			{#if search && id}
+				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto" bind:this={refSearch} style="min-width: 240px;">
+					<div class="flex-1 p-r z2 d-flex">
+						<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:23px">
+							{#if isSearching}
+								<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
+							{:else}
+								<SvgIcon icon="search-find" fill="grey" className="svg-16" />
+							{/if}
 						</span>
-					</span>
-				{/if}
-			</div>
-			<slot name="additionalToolbar" {gridWidth} />
+						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pr30" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+
+						{#if searchString != ''}
+							<span class="p-a z3 top-50 translate-middle-y" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
+								<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+									<SvgIcon icon="close" className="svg-10 p0 m0" />
+								</span>
+							</span>
+						{/if}
+					</div>
+					<slot name="additionalToolbar" {gridWidth} />
+				</div>
+			{/if}
+
+			<slot name="toolbar-right" />
 		</div>
 	{/if}
 	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
