@@ -16,7 +16,7 @@ Public Class RestInvest
     Public Shared Function GetSwapLiquiditiyOffers(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As New GetSwapLiquiditiyOffersResult
 
-
+        output.offers = New List(Of SwapLiquiditiyOffer)()
         output.offers.Add(New SwapLiquiditiyOffer With {.id = 1, .providerID = 1, .coin1 = "USDC", .coin2 = "ETH", .protocol = "v2", .feeTier = 0.3D, .network = "Etherium", .apy = 11, .rewardAPY = 0, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
         output.offers.Add(New SwapLiquiditiyOffer With {.id = 2, .providerID = 1, .coin1 = "USDT", .coin2 = "ETH", .protocol = "v2", .feeTier = 0.1D, .network = "Etherium", .apy = 8, .rewardAPY = 0, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
         output.offers.Add(New SwapLiquiditiyOffer With {.id = 3, .providerID = 1, .coin1 = "ETH", .coin2 = "PEPE", .protocol = "v2", .feeTier = 0.3D, .network = "Etherium", .apy = 2, .rewardAPY = 10, .tvl = 110000000, .vol1 = 30000000, .vol30 = 30000000, .createDate = Today})
@@ -27,6 +27,7 @@ Public Class RestInvest
 
         Dim C As ReportCriteria
 
+        output.filters = New List(Of ReportCriteria)()
 
         C = New ReportCriteria With {.id = 1, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
