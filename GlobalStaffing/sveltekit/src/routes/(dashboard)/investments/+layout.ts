@@ -1,0 +1,33 @@
+import type { LayoutLoad } from './$types';
+import { redirect } from '@sveltejs/kit';
+import { goto } from '$app/navigation';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { device } from '$lib/services/utilities/general';
+import { get } from 'svelte/store';
+import { eInvestmentsType, InvestmentsServices } from '$lib/components/Investments/services';
+import { gotoAdvanced } from '$services/utilities/urls';
+// import { PaymentsInterface } from '$lib/components/Payments3/services';
+
+export const load = (async ({ parent, url }) => {
+	const parentData = await parent();
+	const title = 'investments';
+	const investmentsServices = new InvestmentsServices();
+	if (!parentData.permissions.payment) {
+		const recurringModals = new RecurringModals();
+		recurringModals.hellobar_error({ open: true, type: 'error', message: `You do not have permission to access ${title ?? 'this'}.`, timeout: 2500 });
+		throw redirect(302, '/');
+	}
+	const _device = get(device);
+
+	return {
+		wide: false,
+		title: 'Investments',
+		background: false,
+		action: [
+			{
+				text: 'New Investment',
+				callback: () => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP }) //investmentServices.initNewInvestment(eInvestmentType.LIQUID_STAKING)
+			}
+		]
+	};
+}) satisfies LayoutLoad;

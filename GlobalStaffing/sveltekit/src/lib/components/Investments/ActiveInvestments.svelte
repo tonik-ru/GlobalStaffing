@@ -1,0 +1,177 @@
+<script lang="ts">
+	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData } from './services';
+	import Dropdown from '$elements/Dropdown.svelte';
+	import Charts from '$components/elements/Charts.svelte';
+	import Pie from '$components/elements/Pie.svelte';
+	import Grid from '$components/elements/DataGrid/Grid.svelte';
+	import Row from '$components/elements/DataGrid/Row.svelte';
+	import Cell from '$components/elements/DataGrid/Cell.svelte';
+	import Button from '$components/elements/Button.svelte';
+	import SvgIcon from '$components/elements/SvgIcon.svelte';
+	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
+	import InView from '$components/elements/InView.svelte';
+	import { gotoAdvanced } from '$services/utilities/urls';
+
+	const investmentsServices = new InvestmentsServices();
+	const investmentsUIData = new InvestmentsUIData();
+</script>
+
+<div class="d-flex flex-column w100 gap-3 mb-4">
+	<div class="d-flex flex-row gap-2">
+		<div class="d-flex flex-column gap-1">
+			<span class="t-6 fs140 lh-1">$65,032.87</span>
+			<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
+		</div>
+		<div class="d-flex flex-column gap-1 ms-auto">
+			<Dropdown size="lg" items={investmentsUIData.activeInvestmentsViews} />
+		</div>
+	</div>
+
+	<div class="d-flex flex-row gap-4">
+		<div class="flex-2 w100 bg-frame p-4 b-r ss">
+			<Charts height={120} />
+		</div>
+		<div class="d-flex flex-row gap-1 flex-1 bg-frame p-4 b-r ss">
+			<Pie height={120} />
+		</div>
+	</div>
+</div>
+
+<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
+	<h6>Active Investments</h6>
+	<Grid search className="mb-0">
+		<Row>
+			<Cell>Line 1</Cell>
+		</Row>
+		<Row>
+			<Cell>Line 2</Cell>
+		</Row>
+	</Grid>
+</div>
+
+<div class="d-flex flex-column gap-2 mb-5">
+	<h6>Available Investments</h6>
+	<div class="row g-4">
+		<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+			<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+				<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
+					<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+						<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
+					</div>
+					<div class="d-flex flex-column gap-1">
+						<span class="t-6 fs100">Liquid Staking</span>
+						<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+							<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
+							<span class="fs75 t-5 text-neutral">APY Range</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
+							<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
+							<span class="fs75 t-5 text-neutral">Withdrawal</span>
+						</div>
+					</div>
+				</div>
+				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="View Liquid Staking Pools" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+					<InView let:isInView>
+						{#if isInView}
+							<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
+							<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+						{/if}
+					</InView>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+			<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+				<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
+					<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+						<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
+					</div>
+					<div class="d-flex flex-column gap-1">
+						<span class="t-6 fs100">Staking</span>
+						<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+							<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
+							<span class="fs75 t-5 text-neutral">APY Range</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
+							<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+						</div>
+						<div class="d-flex flex-column lh-sm mb-1">
+							<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
+							<span class="fs75 t-5 text-neutral">Withdrawal</span>
+						</div>
+					</div>
+				</div>
+				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
+				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+					<InView let:isInView>
+						{#if isInView}
+							<RainbowLoader className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+							<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+						{/if}
+					</InView>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.av_inv_hline:before {
+		content: '';
+		display: block;
+		width: 1px;
+		height: calc(100% - 25px - 22px);
+		top: 25px;
+		left: 8px;
+		position: absolute;
+		background-color: var(--bba-primary);
+		opacity: 0.4;
+		z-index: 1;
+	}
+
+	.av_inv_hline.purple:before {
+		background-color: var(--bg-primary-alt) !important;
+	}
+
+	.av_inv_hline_dot:before {
+		content: '';
+		display: block;
+		width: 8px;
+		height: 8px;
+		top: calc(50% - 4px);
+		left: -21.5px;
+		position: absolute;
+		/* background-color: var(--bba-primary); */
+		border-radius: 50%;
+		z-index: 2;
+		backdrop-filter: blur(10px);
+		border: 1px solid var(--bba-primary);
+	}
+
+	.av_inv_hline.purple .av_inv_hline_dot:before {
+		border-color: var(--bg-primary-alt) !important;
+	}
+
+	:global(.av_inv_boxbg svg) {
+		opacity: 0.03;
+		user-select: none;
+		pointer-events: none;
+	}
+</style>

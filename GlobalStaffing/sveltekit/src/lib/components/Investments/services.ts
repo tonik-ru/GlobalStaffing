@@ -1,0 +1,85 @@
+import { get, writable } from 'svelte/store';
+import fetch from '$services/utilities/fetch';
+import { accountInformation, storeUpdate } from '$services/utilities/stores';
+import { permissions } from '$services/utilities/permissions';
+import { goto } from '$app/navigation';
+import { gotoAdvanced } from '$services/utilities/urls';
+
+export enum ActiveInvestmentsView {
+	BY_ASSET = 0,
+	BY_TYPE = 1,
+	BY_BALANCE = 2,
+	BY_PERFORMANCE = 3
+}
+
+export enum eInvestmentsType {
+	'LP' = 'LP',
+	'Stake' = 'Stake'
+}
+
+export class InvestmentsServices {
+	permissions = get(permissions);
+	accountInformation = get(accountInformation);
+
+	async getActiveInvestments() {}
+
+	async initNewInvestment(type: eInvestmentsType) {
+		const state = get(InvestmentsUIStore);
+		state.newInvestment.type = type ?? eInvestmentsType.LP;
+
+		if (state.newInvestment.type === eInvestmentsType.LP) {
+			const LP = await this.getSwapLiquiditiyOffers();
+			state.liquidityPools = LP;
+		}
+
+		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+	}
+
+	async getSwapLiquiditiyOffers() {
+		const response = await fetch.POSTJSONSILENT('getSwapLiquiditiyOffers', {});
+		if (response.ok) {
+			const res = await response.json();
+			return res;
+		}
+		return undefined;
+	}
+}
+
+export class InvestmentState {
+	activeInvestments: any[] = [];
+	activeInvestmentsView = ActiveInvestmentsView.BY_ASSET;
+}
+export const InvestmentsStore = writable<InvestmentState>(new InvestmentState());
+
+export class InvestmentsUIData {
+	investmentTypes = [
+		{ text: 'Liquid Staking', value: eInvestmentsType.LP },
+		{ text: 'Staking', value: eInvestmentsType.Stake }
+	];
+	activeInvestmentsViews = [
+		{ text: 'By Asset', value: ActiveInvestmentsView.BY_ASSET },
+		{ text: 'By Type', value: ActiveInvestmentsView.BY_TYPE },
+		{ text: 'By Balance', value: ActiveInvestmentsView.BY_BALANCE },
+		{ text: 'By Performance', value: ActiveInvestmentsView.BY_PERFORMANCE }
+	];
+
+	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Pool', id: 'pool', width: 180 },
+		{ text: 'APY', id: 'apy' },
+		{ text: 'TVL', id: 'tvl' },
+		{ text: 'Fee Tier', id: 'feeTier' },
+		{ text: '1D Vol', id: 'volume24h' },
+		{ text: '30D Vol', id: 'volume7d' }
+	];
+}
+
+export class InvestmentsUIState {
+	newInvestment = {
+		type: eInvestmentsType.LP,
+		sourceID: 0,
+		amount: null as number | null
+	};
+
+	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
+}
+export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());

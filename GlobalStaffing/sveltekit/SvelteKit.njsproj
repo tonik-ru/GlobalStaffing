@@ -44,6 +44,7 @@
     <TypeScriptCompile Include="src\lib\components\elements\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Header\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Helpdesk\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Investments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Invoices\invoices.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Invoices\services.ts" />
     <TypeScriptCompile Include="src\lib\components\loaders\FullpageLoader.ts" />
@@ -153,6 +154,8 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\announcements\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\deposit\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\investments\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\investments\new\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
@@ -291,6 +294,7 @@
     <Folder Include="src\lib\components\Header\elements\" />
     <Folder Include="src\lib\components\Helpdesk\" />
     <Folder Include="src\lib\components\helpers\" />
+    <Folder Include="src\lib\components\Investments\" />
     <Folder Include="src\lib\components\Invoices\" />
     <Folder Include="src\lib\components\loaders\" />
     <Folder Include="src\lib\components\loaders\components\" />
@@ -351,6 +355,8 @@
     <Folder Include="src\routes\%28dashboard%29\deposit\" />
     <Folder Include="src\routes\%28dashboard%29\deposit\coinbase\" />
     <Folder Include="src\routes\%28dashboard%29\helpdesk\" />
+    <Folder Include="src\routes\%28dashboard%29\investments\" />
+    <Folder Include="src\routes\%28dashboard%29\investments\new\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
@@ -1609,6 +1615,8 @@
     <Content Include="src\lib\components\elements\VirtualList2.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\Header\Navigation.svelte" />
+    <Content Include="src\lib\components\Investments\ActiveInvestments.svelte" />
+    <Content Include="src\lib\components\Investments\NewInvestment.svelte" />
     <Content Include="src\lib\components\loaders\CanvasBlobBackground.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
     <Content Include="src\lib\components\loaders\HexagonTransition.svelte" />
@@ -1959,6 +1967,8 @@
     <Content Include="src\routes\%28dashboard%29\deposit\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\deposit\coinbase\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\helpdesk\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\investments\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\investments\new\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
