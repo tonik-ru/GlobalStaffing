@@ -76,4 +76,49 @@ Public Class RestInvest
 
         Return OK(Request, output)
     End Function
+
+    Public Shared Function GetInvestPositions(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetInvestPositionsResult
+
+        output.positions.Add(New InvestPositionView1 With {.id = 1, .createDate = #2/1/2025#, .name = "ETH/USDC", .startPrincipalFiat = 1000, .yesterdayPrincipalFiat = 1002, .todayPrincipalFiat = 1003, .yesterdayEarnFiat = 1.5D, .todayEarnFiat = 1.55D})
+        output.positions.Add(New InvestPositionView1 With {.id = 2, .createDate = #2/1/2025#, .name = "BTC/USDC", .startPrincipalFiat = 8000, .yesterdayPrincipalFiat = 7800, .todayPrincipalFiat = 8050, .yesterdayEarnFiat = 11.5D, .todayEarnFiat = 14.55D})
+        output.positions.Add(New InvestPositionView1 With {.id = 3, .createDate = #2/1/2025#, .name = "BTC/ETH", .startPrincipalFiat = 3000, .yesterdayPrincipalFiat = 2800, .todayPrincipalFiat = 2750, .yesterdayEarnFiat = 4.5D, .todayEarnFiat = 4.5D})
+
+        Return OK(Request, output)
+    End Function
+
+    Public Shared Function GetInvestTimeline(Request As HttpRequestMessage, req As GetInvestTimelineInput) As HttpResponseMessage
+        Dim output As New GetInvestTimelineResult
+
+        Select Case req.type
+            Case GetInvestTimelineInput.eInvestChartType.Balance
+                Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "Total"}
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 5000, .earnFiat = 5, .totalFiat = 5005})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 5000, .earnFiat = 5.05D, .totalFiat = 5005.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 4900, .earnFiat = 5.05D, .totalFiat = 4905.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 4800, .earnFiat = 5.15D, .totalFiat = 4805.15D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 5200, .earnFiat = 5.15D, .totalFiat = 5205.15D})
+
+                output.positions.Add(p)
+            Case GetInvestTimelineInput.eInvestChartType.Assets
+                Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "ETH/USDC"}
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 5000, .earnFiat = 5, .totalFiat = 5005})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 5000, .earnFiat = 5.05D, .totalFiat = 5005.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 4900, .earnFiat = 5.05D, .totalFiat = 4905.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 4800, .earnFiat = 5.15D, .totalFiat = 4805.15D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 5200, .earnFiat = 5.15D, .totalFiat = 5205.15D})
+                output.positions.Add(p)
+
+                Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "BTC/USDC"}
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 15000, .earnFiat = 5, .totalFiat = 15005})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 15000, .earnFiat = 5.05D, .totalFiat = 15005.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 14900, .earnFiat = 5.05D, .totalFiat = 14905.05D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 14800, .earnFiat = 5.15D, .totalFiat = 14805.15D})
+                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 15200, .earnFiat = 5.15D, .totalFiat = 15205.15D})
+                output.positions.Add(p)
+
+        End Select
+
+        Return OK(Request, output)
+    End Function
 End Class

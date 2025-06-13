@@ -1,6 +1,6 @@
 ﻿Public Class GetSwapLiquiditiyOffersResult
-    Public Property offers As List(Of SwapLiquiditiyOffer)
-    Public Property filters As List(Of ReportCriteria)
+    Public Property offers As New List(Of SwapLiquiditiyOffer)
+    Public Property filters As New List(Of ReportCriteria)
 End Class
 
 Public Class SwapLiquiditiyOffer

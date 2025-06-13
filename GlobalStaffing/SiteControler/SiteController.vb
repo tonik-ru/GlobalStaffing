@@ -1372,6 +1372,17 @@ Public Class SiteController
         Return RestInvest.GetSwapLiquiditiyOffers(Request)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetInvestPositions() As HttpResponseMessage
+        Return RestInvest.GetInvestPositions(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetInvestTimeline(<FromBody> req As GetInvestTimelineInput) As HttpResponseMessage
+        Return RestInvest.GetInvestTimeline(Request, req)
+    End Function
 #End Region
 
 

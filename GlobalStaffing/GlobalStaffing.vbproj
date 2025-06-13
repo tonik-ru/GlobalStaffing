@@ -606,6 +606,9 @@
     <Compile Include="Controller\Objects\Dto\GetCustomViewsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvestTimelineInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvestPositionsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvestTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCRejectReasonsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCsResult.vb" />
