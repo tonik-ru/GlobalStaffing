@@ -135,9 +135,9 @@
 		value = valueUnmasked;
 	}
 
-	$: if (!required && error && !badFormat) {
-		error = false;
-	}
+	// $: if (!required && error && !badFormat) {
+	// 	error = false;
+	// }
 
 	$: if (clearValueOnDisable && disabled && value) {
 		value = '';
@@ -683,7 +683,6 @@
 		}
 
 		handleMax();
-
 		return error;
 	};
 
@@ -710,7 +709,7 @@
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
 			if (!ref) return;
-			console.log('bindUnmasked valueUnmasked', valueUnmasked);
+			// console.log('bindUnmasked valueUnmasked', valueUnmasked);
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};

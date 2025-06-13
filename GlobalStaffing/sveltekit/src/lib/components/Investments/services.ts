@@ -35,6 +35,10 @@ export class InvestmentsServices {
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 
+	async resetNewInvestment() {
+		await storeUpdate(InvestmentsUIStore, new InvestmentsUIState(), { replace: true });
+	}
+
 	async getSwapLiquiditiyOffers() {
 		const response = await fetch.POSTJSONSILENT('getSwapLiquiditiyOffers', {});
 		if (response.ok) {
@@ -42,6 +46,13 @@ export class InvestmentsServices {
 			return res;
 		}
 		return undefined;
+	}
+
+	async selectOffer(offer: Investments.SwapLiquiditiyOffer) {
+		const state = get(InvestmentsUIStore);
+		state.newInvestment.offerID = offer.id;
+		state.newInvestment.offer = offer;
+		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 }
 
@@ -64,8 +75,9 @@ export class InvestmentsUIData {
 	];
 
 	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Pool', id: 'pool', width: 180 },
+		{ text: 'Pool', id: 'pool', width: 200 },
 		{ text: 'APY', id: 'apy' },
+		{ text: 'Reward APY', id: 'rewardAPY' },
 		{ text: 'TVL', id: 'tvl' },
 		{ text: 'Fee Tier', id: 'feeTier' },
 		{ text: '1D Vol', id: 'volume24h' },
@@ -77,6 +89,8 @@ export class InvestmentsUIState {
 	newInvestment = {
 		type: eInvestmentsType.LP,
 		sourceID: 0,
+		offerID: 0,
+		offer: null as Investments.SwapLiquiditiyOffer | null,
 		amount: null as number | null
 	};
 

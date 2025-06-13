@@ -92,6 +92,7 @@ body > form {
 	--table-th-border-color: #dfe2ef;
 	--table-th-text-color: #6a7286;
 	--table-zebra-even: #f7f7fa98;
+	--table-tr-active: #cbe4ffca;
 	--menu-button-bg: #eef1f6;
 	--menu-button-bg-hover: #d3d6e0;
 	--dropdown-option-select-bg: #91b99a;
@@ -148,10 +149,11 @@ body > form {
 	--menu-button-bg: #464954;
 	--menu-button-bg-hover: #030304;
 	--table-th-bg: #1a1a1e;
-	--table-tr-hover: #141920;
+	--table-tr-hover: #19212c;
 	--table-th-border-color: #111112;
 	--table-th-text-color: #757982;
 	--table-zebra-even: #16161a;
+	--table-tr-active: #253c5b93;
 	--icon-fill-primary: #4471dc;
 	--icon-fill-primary-alt: #1a3157;
 	--icon-fill-accent: #f9be18;

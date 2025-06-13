@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType } from './services';
+	import { accounts } from '$services/utilities/stores';
 	import { device } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
 	import Button from '$elements/Button.svelte';
@@ -12,6 +13,9 @@
 	import { getParam } from '$services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$services/utilities/format';
+	import Dropdown from '$components/elements/Dropdown.svelte';
+	import Input from '$components/elements/Input.svelte';
+
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 	let isMounted = false;
@@ -20,10 +24,18 @@
 
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 	$: mainActionDisabled = true;
+	$: if ($InvestmentsUIStore.newInvestment.amount) {
+		mainActionDisabled = false;
+	}
+
 	onMount(async () => {
 		const type = getParam('type') as eInvestmentsType;
 		await investmentsServices.initNewInvestment(type);
 		isMounted = true;
+	});
+
+	onDestroy(async () => {
+		await investmentsServices.resetNewInvestment();
 	});
 </script>
 
@@ -39,13 +51,13 @@
 			<!-- ====== DESKTOP VIEW ====== -->
 			<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s">
 				{#if isMounted}
-					<Grid className="w100 mb0" componentClass="tlf" sortable dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders} allowToggle={false} search searchSize="sm">
+					<Grid className="w100 mb0" height={480} componentClass="tlf" sortable dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders} allowToggle={false} search searchSize="sm">
 						<div slot="toolbar-left">
 							<Label text="Liquidity Pools" className="m0 p0" />
 						</div>
 						{#each $InvestmentsUIStore.liquidityPools.offers as offer}
-							<Row className="fs90">
-								<Cell className="fs100 t-5">
+							<Row className="fs90" active={offer.id === $InvestmentsUIStore.newInvestment.offerID} onClick={() => investmentsServices.selectOffer(offer)}>
+								<Cell className="fs100 t-5 ">
 									<div class="d-flex ai-c gap-1 ai-c jc-s">
 										<div class="d-flex ai-c">
 											<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px; margin-right:1px;">
@@ -55,12 +67,18 @@
 												<SvgIcon coinCode={offer.coin2} showCoinCode={false} size={22} style="left:-11px; position: relative;" />
 											</div>
 										</div>
-										<span>
-											{offer.coin1}/{offer.coin2}
+										<span class="d-flex flex-column ai-s jc-s lh-sm">
+											<span>
+												{offer.coin1}/{offer.coin2}
+											</span>
+											<span class="fs80 text-neutral lh-1">
+												{offer.protocol} - {offer.network}
+											</span>
 										</span>
 									</div>
 								</Cell>
 								<Cell>{FormatString.Percentage(offer.apy)}</Cell>
+								<Cell>{FormatString.Percentage(offer.rewardAPY)}</Cell>
 								<Cell>{FormatString.CurrencyShort(offer.tvl)}</Cell>
 								<Cell>{FormatString.Percentage(offer.feeTier)}</Cell>
 								<Cell>{FormatString.CurrencyShort(offer.vol1)}</Cell>
@@ -154,6 +172,115 @@
 			class="d-flex flex-column gap-4 ai-s mW100 p-r align-self-stretch"
 			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
 		>
+			<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1">
+				<div class="d-flex flex-column bg-frame ss">
+					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
+						Investment Details
+						<SvgIcon icon="outline/blocks" size={16} />
+					</span>
+					<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">
+						{#if !$InvestmentsUIStore.newInvestment.offerID}
+							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+								{#if $InvestmentsUIStore.newInvestment.offerID}
+									<!-- <SvgIcon icon="check-circle-green" size={20} className="svg-success" /> -->
+								{:else}
+									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">1</span>
+									<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select a pool to see details</span>
+								{/if}
+							</span>
+							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+								{#if $InvestmentsUIStore.newInvestment.sourceID}
+									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+								{:else}
+									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+								{/if}
+								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select a funding wallet</span>
+							</span>
+							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+								{#if $InvestmentsUIStore.newInvestment.amount}
+									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+								{:else}
+									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
+								{/if}
+								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter amount to invest</span>
+							</span>
+						{:else}
+							<div class="d-flex ai-c gap-1 ai-c jc-s">
+								<div class="d-flex ai-c">
+									<div class="d-flex ai-s jc-s overflow-hidden" style="width: 15px; height: 30px; margin-right:1px;">
+										<SvgIcon coinCode={$InvestmentsUIStore.newInvestment.offer?.coin1} showCoinCode={false} size={30} />
+									</div>
+									<div class="d-flex ai-s jc-s overflow-hidden" style="width: 15px; height: 30px;">
+										<SvgIcon coinCode={$InvestmentsUIStore.newInvestment.offer?.coin2} showCoinCode={false} size={30} style="left:-15px; position: relative;" />
+									</div>
+								</div>
+								<span class="d-flex flex-column ai-s jc-s lh-sm fs100 t-6">
+									<span>
+										{$InvestmentsUIStore.newInvestment.offer?.coin1}/{$InvestmentsUIStore.newInvestment.offer?.coin2}
+									</span>
+								</span>
+								<span class="fs90 t-5 text-neutral ms-auto d-flex flex-column lh-sm text-end">
+									<span>
+										Network: {$InvestmentsUIStore.newInvestment.offer?.network}
+									</span>
+									<span class="fs90 t-4 text-neutral">
+										Protocol: {$InvestmentsUIStore.newInvestment.offer?.protocol}
+									</span>
+								</span>
+							</div>
+							<div class="d-flex flex-row gap-3 w100 ai-s mt-3">
+								<div class="d-flex flex-column gap-1 lh-1 ai-c flex-1">
+									<span class="fs120 t-6">{FormatString.Percentage($InvestmentsUIStore.newInvestment.offer?.apy ?? 0)}</span>
+									<span class="fs80 t-4 text-neutral">APY</span>
+								</div>
+								<div class="d-flex flex-column gap-1 lh-1 ai-c flex-1">
+									<span class="fs120 t-6">{FormatString.Percentage($InvestmentsUIStore.newInvestment.offer?.rewardAPY ?? 0)}</span>
+									<span class="fs80 t-4 text-neutral">Reward APY</span>
+								</div>
+								<div class="d-flex flex-column gap-1 lh-1 ai-c flex-1">
+									<span class="fs120 t-6">{FormatString.Percentage($InvestmentsUIStore.newInvestment.offer?.feeTier ?? 0)}</span>
+									<span class="fs80 t-4 text-neutral">Fee Tier</span>
+								</div>
+								<div class="d-flex flex-column gap-1 lh-1 ai-c flex-1">
+									<span class="fs120 t-6">{FormatString.CurrencyShort($InvestmentsUIStore.newInvestment.offer?.tvl ?? 0)}</span>
+									<span class="fs80 t-4 text-neutral">TVL</span>
+								</div>
+							</div>
+						{/if}
+					</div>
+				</div>
+				<div class="d-flex flex-column gap-3" class:disabled={!$InvestmentsUIStore.newInvestment.offerID}>
+					<div class="d-flex flex-column gap-2">
+						<Dropdown
+							label="Funding Wallet"
+							placeholder="Select a funding wallet"
+							search
+							accounts={$accounts.filter((account) => account.balanceFiat > 0)}
+							bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}
+							required
+						/>
+						{#if $InvestmentsUIStore.newInvestment.sourceID}
+							<span class="fs80 t-4 text-neutral d-block">
+								You are sending investment funds from <span class="t-6">{$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.displayNameShort}</span>.<br />Rewards
+								will be swapped and automatically returned to the same wallet.
+							</span>
+						{/if}
+					</div>
+
+					<Input
+						disabled={!$InvestmentsUIStore.newInvestment.sourceID}
+						min={0}
+						max={$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.balanceFiat ?? 0}
+						inputmode="decimal"
+						required
+						label="Investment Amount"
+						format="currency"
+						placeholder="Enter the amount you want to invest"
+						bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
+					/>
+				</div>
+			</div>
+
 			<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
 				<Button
 					disabled={mainActionDisabled}

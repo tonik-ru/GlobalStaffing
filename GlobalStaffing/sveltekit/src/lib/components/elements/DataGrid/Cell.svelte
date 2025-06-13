@@ -74,7 +74,7 @@
 		} else if (gridMode === 'flex') {
 			className += '';
 		} else if (gridMode === 'table') {
-			className += '  g-c';
+			className += ' g-c';
 		}
 
 		isMounted = true;
@@ -82,7 +82,7 @@
 </script>
 
 {#if isMounted && visible}
-	<div bind:this={ref} class="{colSpread.join(' ')} {className} ">
+	<div bind:this={ref} class="{colSpread.length ? colSpread.join(' ') : ' '} {className} ">
 		<slot />
 	</div>
 {/if}

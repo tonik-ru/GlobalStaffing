@@ -9,6 +9,7 @@
 	export let borderless: boolean = false;
 	export let singleCell: boolean = false;
 	export let singleCellWidth: number = 0;
+	export let active: boolean = false;
 
 	let gridMode: 'flex' | 'col' | 'table' = 'table';
 
@@ -40,6 +41,7 @@
 	{...$$restProps}
 	class:borderless
 	class:singleCell
+	class:active
 	class:row={gridMode === 'col'}
 	on:click={onClick || undefined}
 	role="cell"
@@ -78,5 +80,9 @@
 	}
 	.g-c_singleCell {
 		border-bottom: 1px solid var(--border-color);
+	}
+
+	.g-r.active {
+		background-color: var(--table-tr-active);
 	}
 </style>

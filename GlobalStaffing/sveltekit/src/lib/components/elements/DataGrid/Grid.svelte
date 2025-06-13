@@ -25,6 +25,7 @@
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
+		height: number | undefined | string = undefined,
 		kind = '', // minimal
 		// flex = false,
 		// mobileFlex = true,
@@ -733,7 +734,7 @@
 						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pr30" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 						{#if searchString != ''}
-							<span class="p-a z3 top-50 translate-middle-y" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
+							<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 								<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 									<SvgIcon icon="close" className="svg-10 p0 m0" />
 								</span>
@@ -747,12 +748,18 @@
 			<slot name="toolbar-right" />
 		</div>
 	{/if}
-	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
+	<div
+		class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''}
+		bind:this={refInner}
+		on:touchmove={handleTouch}
+		class:limitsHeight={height ? true : false}
+		style:height={height ? `${typeof height === 'number' ? height + 'px' : height}` : ''}
+	>
 		<div class="dataGrid {componentClass} mode-{mode}" bind:this={gridRows} class:flex={mode === 'flex'} class:layout_columns={mode === 'col'} style:position="relative">
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h ai-c {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h sticky-container bg-blur dynamic_h ai-c {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
@@ -973,7 +980,7 @@
 		border-top-right-radius: var(--border-radius);
 		border-bottom-right-radius: var(--border-radius);
 	}
-	:global(.isTable .g-r:nth-child(even) .g-c) {
+	:global(.isTable .g-r:not(.active):nth-child(even) .g-c) {
 		background: var(--table-zebra-even);
 	}
 	:global(.isTable .g-h .g-c) {
@@ -1028,12 +1035,12 @@
 		}
 		:global(.isTable .g-c) {
 			display: table-cell;
-			padding: 4px 5px;
+			padding: 6px 5px;
 		}
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;
 		}
-		:global(.dataGrid:not(.flex) .g-r:hover > .g-c) {
+		:global(.dataGrid:not(.flex) .g-r:not(.active):hover > .g-c) {
 			background: var(--table-tr-hover) !important;
 		}
 		/* flex */
@@ -1403,5 +1410,9 @@
 	.grid_regular .g-r-toggled .bbContext,
 	.g-r-toggled td.action .bbContext {
 		background: var(--menu-button-bg);
+	}
+
+	.limitsHeight {
+		overflow-y: auto;
 	}
 </style>

@@ -768,6 +768,7 @@ declare global {
 		namespace Layout {
 			type Action = {
 				text: string;
+				kind?: 'primary' | 'default' | 'default wire' | 'white' | 'primary-light' | 'danger' | 'success' | 'warning' | 'info' | 'link';
 				callback: () => void | Promise<void>;
 			}[];
 			type TitleComponent = {
