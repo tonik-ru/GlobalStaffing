@@ -48,7 +48,6 @@ const HTMLTAG: HTMLElement = DOCUMENT?.documentElement;
 
 class DeviceMethods {
 	mobile = false;
-	tablet = false;
 	desktop = false;
 	change = false;
 	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
@@ -115,15 +114,20 @@ const checkDevice = (resize = false) => {
 				_DeviceMethods.change = false;
 			}
 			_DeviceMethods.mobile = true;
-			_DeviceMethods.tablet = true;
+			// _DeviceMethods.tablet = true;
 			_DeviceMethods.desktop = false;
 		} else if (WINDOW.matchMedia('only screen and (min-width: 768px) and (max-width: 992px)').matches) {
-			if (!_DeviceMethods.tablet) {
+			// if (!_DeviceMethods.tablet) {
+			// 	_DeviceMethods.change = true;
+			// } else {
+			// 	_DeviceMethods.change = false;
+			// }
+			if (!_DeviceMethods.mobile) {
 				_DeviceMethods.change = true;
 			} else {
 				_DeviceMethods.change = false;
 			}
-			_DeviceMethods.tablet = true;
+			// _DeviceMethods.tablet = true;
 			_DeviceMethods.mobile = true;
 			_DeviceMethods.desktop = false;
 		} else if (WINDOW.matchMedia('(min-width: 992px)').matches) {
@@ -134,7 +138,7 @@ const checkDevice = (resize = false) => {
 			}
 			_DeviceMethods.desktop = true;
 			_DeviceMethods.mobile = false;
-			_DeviceMethods.tablet = false;
+			// _DeviceMethods.tablet = false;
 		}
 
 		if (window.matchMedia('(display-mode: standalone)').matches) {

@@ -22,7 +22,7 @@
 	};
 </script>
 
-<PageTitle title={_.GetLabel('Transactions')}>
+<!-- <PageTitle title={_.GetLabel('Transactions')}>
 	<svelte:fragment slot="tabs">
 		<Tabs
 			full={false}
@@ -36,7 +36,7 @@
 			on:select={handleTabNav}
 		/>
 	</svelte:fragment>
-</PageTitle>
+</PageTitle> -->
 
 <div class="container">
 	<slot />

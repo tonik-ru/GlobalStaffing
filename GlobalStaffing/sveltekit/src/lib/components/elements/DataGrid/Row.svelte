@@ -10,9 +10,12 @@
 	export let singleCell: boolean = false;
 	export let singleCellWidth: number = 0;
 
+	let gridMode: 'flex' | 'col' | 'table' = 'table';
+
 	let ref;
 	onMount(async () => {
 		if (ref) {
+			gridMode = ref.closest('.dataGrid')?.classList.contains('mode-flex') ? 'flex' : ref.closest('.dataGrid')?.classList.contains('mode-col') ? 'col' : 'table';
 			pinCellIndexes.forEach((cellIndex) => {
 				const cell = ref.querySelector(`.g-c:nth-child(${cellIndex + 1})`);
 				if (cell) {
@@ -33,10 +36,11 @@
 
 <div
 	bind:this={ref}
-	class="row g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}"
+	class=" g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''} mode-{gridMode}"
 	{...$$restProps}
 	class:borderless
 	class:singleCell
+	class:row={gridMode === 'col'}
 	on:click={onClick || undefined}
 	role="cell"
 	tabindex="0"

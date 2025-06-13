@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import Device from '$lib/components/helpers/Device.svelte';
 	import { device } from '$lib/services/utilities/general';
 	export let title = '';
@@ -39,4 +39,4 @@
 	.pageTitleBar {
 		box-shadow: var(--shadow-menu);
 	}
-</style>
+</style> -->

@@ -2635,4 +2635,62 @@ declare global {
 	interface GetCustomViewsResult {
 		views: CustomView[];
 	}
+
+	namespace Investments {
+		interface GetSwapLiquiditiyOffersResult {
+			offers: SwapLiquiditiyOffer[];
+			filters: Reports.ReportCriteria[];
+		}
+
+		interface SwapLiquiditiyOffer {
+			id: number;
+			providerID: number;
+			coin1: string;
+			coin2: string;
+			protocol: string;
+			feeTier: number;
+			network: string;
+			tvl: number;
+			apy: number;
+			rewardAPY: number;
+			vol1: number;
+			vol30: number;
+			createDate: string;
+		}
+	}
+
+	namespace Reports {
+		interface Report {
+			id: number;
+			name: string;
+			creterias: ReportCriteria[];
+			actions: ReportAction[];
+		}
+
+		interface ReportCriteria {
+			id: number;
+			name: string;
+			value: string;
+			group: string;
+			dataType: eCriteriaDataType;
+			dataValues: iLookupItem[];
+			required: boolean;
+			enum: eCriteriaDataType;
+		}
+
+		enum eCriteriaDataType {
+			None = 0,
+			Text = 1,
+			Number = 2,
+			Date = 3,
+			SingleSelect = 4,
+			MultiSelect = 5,
+			Checkbox = 6
+		}
+
+		interface ReportAction {
+			id: number;
+			name: string;
+		}
+	}
 }

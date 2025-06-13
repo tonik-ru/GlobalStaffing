@@ -25,9 +25,11 @@
 		componentClass: string = '',
 		thClass: string = '',
 		kind = '', // minimal
-		flex = false,
-		mobileFlex = true,
-		col = false,
+		// flex = false,
+		// mobileFlex = true,
+		// col = false,
+		mode: 'flex' | 'col' | 'table' = 'table',
+		modeMobile: 'flex' | 'col' | 'table' = 'flex',
 		compact = false,
 		semiCompact = false,
 		selectable = false,
@@ -52,7 +54,9 @@
 		pinColumnIndex: number[] = [],
 		pinnedLeftValues: number[] = [], // for using value on slotted rows
 		filterColumns: string | string[] | undefined = undefined,
-		pinLast: boolean = false;
+		pinLast: boolean = false,
+		stickyHeader: boolean = false,
+		highlightSameValueOnHover: boolean = false;
 	// pinLastLeft: number | null = null;
 	export let searchString = '',
 		isSearching = false;
@@ -73,7 +77,7 @@
 
 	headerConfiguration = { ...headerConfigurationDefaults, ...headerConfiguration };
 
-	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
+	if (tabletColumnsIndex && ($device.deviceSizeID === 2 || ($device.mobile && (mobileColumnsIndex === undefined || mobileColumnsIndex.length === 0 || mobileColumnsIndex === '')))) {
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
@@ -125,7 +129,8 @@
 	// 	pinColumnIndex = pinColumnIndex.split(',');
 	// }
 
-	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
+	if (mobileColumnsIndex && (($device.deviceSizeID === 2 && tabletColumnsIndex) || $device.mobile)) {
+		console.log('mobileColumnsIndex', mobileColumnsIndex);
 		for (let col of mobileColumnsIndex) {
 			mobileColumnsClass += ' mc-' + col;
 		}
@@ -464,7 +469,7 @@
 				/*
 				 * removing stikcy header on mobile devices when its by resizing the window
 				 */
-				if (event && typeof event !== 'boolean' && event.type == 'resize' && hdrStick && ($device.tablet || $device.mobile)) {
+				if (event && typeof event !== 'boolean' && event.type == 'resize' && hdrStick && $device.mobile) {
 					document.body.removeChild(hdrStick);
 					cloneHdr = null;
 				}
@@ -686,6 +691,11 @@
 			}
 		});
 	};
+
+	const highlightSameValueOnHoverF = (node: HTMLElement) => {
+		if (highlightSameValueOnHover) {
+		}
+	};
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
@@ -693,15 +703,15 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG grid_regular bg-frame b-r {className} {kind ? 'kind-' + kind : ''} {flex ? 'mode_flex' : ''} {mobileFlex ? 'mode_mobileFlex' : ''} {col ? 'mode_col' : ''} {compact
-		? 'compact'
-		: ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
-	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
-	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass && allowToggle}
+	class="bbDG grid_regular bg-frame b-r {className} {kind ? 'kind-' + kind : ''} {mode === 'flex' ? 'mode_flex' : ''} {modeMobile === 'flex' ? 'mode_mobileFlex' : ''} {mode === 'col'
+		? 'mode_col'
+		: ''} {compact ? 'compact' : ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
+	class:isTable={allowHorizontalScroll || (mode !== 'flex' && mode !== 'col' && ($device.desktop || modeMobile !== 'flex'))}
+	class:mTbl_tgl={$device.mobile && modeMobile !== 'flex' && mobileColumnsIndex && mobileColumnsClass && allowToggle}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:semiCompact
-	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
-	on:keyup={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
+	on:click={$device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
+	on:keyup={$device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
 	tabindex="0"
 	role="button"
 >
@@ -728,12 +738,12 @@
 			<slot name="additionalToolbar" {gridWidth} />
 		</div>
 	{/if}
-	<div class={allowHorizontalScroll ? `${$device.tablet || $device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
-		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col} style:position="relative">
+	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
+		<div class="dataGrid {componentClass} mode-{mode}" bind:this={gridRows} class:flex={mode === 'flex'} class:layout_columns={mode === 'col'} style:position="relative">
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h dynamic_h ai-c {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
@@ -742,14 +752,14 @@
 						{#if header && Object.keys(header).length && header.visible !== false}
 							<div
 								use:getHeaderLeft={i}
-								class="g-c nowrap {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast &&
+								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast &&
 								i === Object.keys(dynamicHeaders).length - 1
 									? 'p-s l-r'
 									: ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
-								class:pt5={$device.tablet || $device.mobile}
+								class:pt5={$device.mobile}
 								class:grid_hcell_first={i === 0}
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
@@ -943,8 +953,19 @@
 	} */
 
 	:global(.isTable .g-r .g-c) {
-		border-bottom: 1px solid var(--border-color-light);
+		/* border-bottom: 1px solid var(--border-color-light); */
 		vertical-align: middle;
+	}
+	:global(.isTable .g-r .g-c:first-child) {
+		border-top-left-radius: var(--border-radius);
+		border-bottom-left-radius: var(--border-radius);
+	}
+	:global(.isTable .g-r .g-c:last-child) {
+		border-top-right-radius: var(--border-radius);
+		border-bottom-right-radius: var(--border-radius);
+	}
+	:global(.isTable .g-r:nth-child(even) .g-c) {
+		background: var(--table-zebra-even);
 	}
 	:global(.isTable .g-h .g-c) {
 		padding: 0px 5px;
@@ -1004,7 +1025,7 @@
 			padding-right: 5px;
 		}
 		:global(.dataGrid:not(.flex) .g-r:hover > .g-c) {
-			background: var(--bg-whitesmoke) !important;
+			background: var(--table-tr-hover) !important;
 		}
 		/* flex */
 		:global(.dataGrid.flex) {

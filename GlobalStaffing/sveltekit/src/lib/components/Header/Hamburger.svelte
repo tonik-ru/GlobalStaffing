@@ -94,7 +94,7 @@
 		className={!$device.desktop ? '' : ''}
 	>
 		<div class="ns hamNav">
-			<Device type="mobile,tablet">
+			{#if $device.mobile}
 				<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
 					<div class="d-flex flex-column gap-x-2">
 						<span class="t-6">{$accountInformation?.firstName}</span>
@@ -117,7 +117,7 @@
 					/>
 				</div>
 				<div class="dt w100 my-4" />
-			</Device>
+			{/if}
 
 			<Label text="General" className="w100 mt-4 dti" />
 

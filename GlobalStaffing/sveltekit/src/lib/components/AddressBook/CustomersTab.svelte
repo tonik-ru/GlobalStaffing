@@ -11,6 +11,7 @@
 	import MissingData from '../MissingData.svelte';
 	import { Dates } from '$lib/services/utilities/dates';
 	import EditCustomer from './EditCustomer.svelte';
+	import { device } from '$lib/services/utilities/general';
 
 	const core = new Customers();
 
@@ -90,7 +91,7 @@
 			bind:searchString
 			bind:isSearching
 			sortable
-			mobileFlex={false}
+			modeMobile="table"
 			mobileColumnsIndex="0,6"
 			componentClass="tlf fs90"
 			className="mb-0"
@@ -127,12 +128,12 @@
 					<div class="g-c action">
 						<div class="d-flex gap-1 jc-e">
 							{#if !customer.locked}
-								<Device type="desktop">
+								{#if $device.desktop}
 									<div class="d-flex gap-1 opacity0 ai-c">
 										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => core.newCustomer(customer)} />
 										<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => core.newCustomer(customer, true)} />
 									</div>
-								</Device>
+								{/if}
 								<Context
 									items={[
 										{ text: 'Edit', onClick: () => core.newCustomer(customer) },

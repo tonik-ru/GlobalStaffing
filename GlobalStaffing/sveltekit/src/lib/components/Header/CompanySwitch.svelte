@@ -94,7 +94,7 @@
 	}
 </script>
 
-{#if deviceType.desktop || deviceType.tablet}
+{#if deviceType.desktop || $device.deviceSizeID === 2}
 	<div class="bbCSw d-flex ai-c p-r gap-2" use:subMenu>
 		{#if $accountInformation}
 			<div class="w100 d-flex flex-row ai-c gap-2">

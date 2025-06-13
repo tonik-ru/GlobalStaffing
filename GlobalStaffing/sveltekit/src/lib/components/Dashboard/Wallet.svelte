@@ -239,38 +239,6 @@
 				</div>
 			</div>
 
-			<!-- {#if account.typeAccount == 'rewardswallet'}
-				<Device type="desktop">
-					<hr class="m0 p0" />
-				</Device>
-				<div class="d-flex {$AccountsInterface.ui.largeList ? (!$device.desktop ? 'px-3 pb-3' : 'px20 py-2') : !$device.desktop ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
-					{#if account.typeAccount == 'rewardswallet'}
-						<div class="d-flex flex-{!$device.desktop ? 'column' : 'row'} jc-around w100 ai-s">
-							<div class="d-flex flex-row jc-s {!$device.desktop ? 'w100' : 'flex-2'}">
-								<div class="d-flex flex-row {!$device.desktop ? 'gap-x-1 w100 jc-between mt-2' : 'gap-x-5 jc-s'}">
-									<div class="d-flex flex-column jc-s">
-										<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{account.investAPR}%</span>
-										<span class="text-muted fs70 w100">Reward</span>
-									</div>
-									<div class="d-flex flex-column jc-s">
-										<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(account.coins[0].investedEarnedFiat)}</span>
-										<span class="text-muted fs70 w100">Life-time Earnings</span>
-									</div>
-									<div class="d-flex flex-column jc-s">
-										<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(account.coins[0].investedUnpaidFiat)}</span>
-										<span class="text-muted fs70 w100">
-											Unpaid Earnings
-											{#if account.coins[0].investedUnpaidFiat > 0}
-												<span class="db cb">Next Payout: {FormatString.Date(account.investedPaydate)}</span>
-											{/if}
-										</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					{/if}
-				</div>
-			{/if} -->
 			<!-- SUB ACCOUNTS MULTI WALLETS -->
 			{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 				<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r b-r mb-2 mt--1" class:active={account.showSubAccounts}>

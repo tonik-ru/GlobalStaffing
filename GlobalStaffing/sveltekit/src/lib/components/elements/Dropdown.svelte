@@ -933,7 +933,7 @@
 	const createScrollBar = (node: any) => {
 		setTimeout(() => {
 			if (items.length > 5) {
-				if ($device.desktop || $device.tablet) {
+				if ($device.desktop || $device.deviceSizeID > 1) {
 					import('smooth-scrollbar').then((module) => {
 						module.default.attachStyle();
 						scrollBar = new module.default(node, { alwaysShowTracks: true });

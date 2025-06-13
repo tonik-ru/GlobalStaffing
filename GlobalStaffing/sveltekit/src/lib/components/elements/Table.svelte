@@ -49,7 +49,7 @@
 
 	//mobileColumnsIndex is those column index show on mobile view
 
-	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
+	if (tabletColumnsIndex && ($device.deviceSizeID === 2 || ($device.mobile && !mobileColumnsIndex))) {
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
@@ -70,7 +70,7 @@
 		recSearchTmr: NodeJS.Timeout,
 		searchIsolate: any;
 
-	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
+	if (mobileColumnsIndex && (($device.deviceSizeID === 2 && tabletColumnsIndex) || $device.mobile)) {
 		for (let col of mobileColumnsIndex) {
 			mobileColumnsClass += ' mc-' + col;
 		}
@@ -261,8 +261,8 @@
 	<table
 		{id}
 		bind:this={ref}
-		on:click={($device.tablet || $device.mobile) && mobileColumnsClass ? handleTableClick : handleTableClickWeb}
-		class:mobileTable={($device.tablet || $device.mobile) && mobileColumnsIndex && mobileColumnsClass}
+		on:click={$device.mobile && mobileColumnsClass ? handleTableClick : handleTableClickWeb}
+		class:mobileTable={$device.mobile && mobileColumnsIndex && mobileColumnsClass}
 		class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}"
 	>
 		<slot />

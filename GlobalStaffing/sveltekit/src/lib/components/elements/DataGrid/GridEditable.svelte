@@ -134,7 +134,7 @@
 	};
 	let scrollBar: any;
 	const createScrollBar = (node: HTMLElement) => {
-		if ($device.desktop || $device.tablet) {
+		if ($device.desktop || $device.deviceSizeID === 2) {
 			import('smooth-scrollbar').then((module) => {
 				module.default.attachStyle();
 				scrollBar = new module.default(node, {

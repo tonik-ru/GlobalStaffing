@@ -206,10 +206,11 @@
 			bind:isSearching
 			dynamicHeaders={$TransactionsInterface.debitGridHeaders}
 			componentClass={$device.desktop ? 'tlf' : ''}
-			mobileFlex={false}
+			modeMobile="table"
 			tabletColumnsIndex="0,1,2,3,4,5,11"
 			mobileColumnsIndex="0,1,2,11"
 			allowToggle={false}
+			highlightSameValueOnHover
 		>
 			<VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
 				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
@@ -289,8 +290,8 @@
 								<span class="db fs90">
 									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
 								</span>
-								<span class="db fs80">
-									-{FormatString.Currency(item.fromAmountFiat)}
+								<span class="db fs80 text-neutral">
+									~{FormatString.Currency(item.fromAmountFiat)}
 								</span>
 							{:else}
 								--
@@ -303,8 +304,8 @@
 								<span class="db fs90">
 									<Currency amount={item.toAmount} coinCode={item.toCoinCode} />
 								</span>
-								<span class="db fs80">
-									{FormatString.Currency(item.toAmountFiat)}
+								<span class="db fs80 text-neutral">
+									~{FormatString.Currency(item.toAmountFiat)}
 								</span>
 							{:else}
 								--
@@ -312,7 +313,7 @@
 						</div>
 
 						<!-- Balance column -->
-						<div class="g-c trans_balance">
+						<div class="g-c trans_balance fs90">
 							{FormatString.Currency(item.runningBalance)}
 						</div>
 

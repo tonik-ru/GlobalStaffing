@@ -480,7 +480,7 @@
 							</div>
 						</div>
 
-						<Grid kind="minimal" flex={true} className="mb-0 " componentClass="tlf nftAssetsGrid">
+						<Grid kind="minimal" mode="flex" className="mb-0 " componentClass="tlf nftAssetsGrid">
 							{#each $NFTs as nft, i}
 								<InView promise={async () => coreAccounts.loadMachineStats(nft)} keepAliveOnOutView promiseLoader>
 									<div in:fly={{ y: 50, duration: 200 }} class="g-r d-flex flex-column mmb-3 mb-5">

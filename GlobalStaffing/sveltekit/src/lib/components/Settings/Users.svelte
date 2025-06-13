@@ -167,7 +167,7 @@
 	</h6>
 	<div class="fs90">
 		<Grid
-			mobileFlex={false}
+			modeMobile="table"
 			mobileColumnsIndex="0,1"
 			dynamicHeaders={[{ text: 'First Name', class: 'pl10' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
 		>
