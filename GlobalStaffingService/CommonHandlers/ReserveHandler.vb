@@ -397,7 +397,7 @@ Public Class ReserveHandler
         Dim transferReq = New List(Of WalletTransferRequest)()
 
         'if we have some consolidations with conversion (using Binance) do not consolidate
-        If pendingConsolidations.Any(Function(x) x.ReserveId = p.ID AndAlso x.FromCoinCode <> x.ToCoinCode) Then Return transferReq
+        If pendingConsolidations.Any(Function(x) x.ReserveId = p.ID AndAlso x.FromCoinCode <> x.ToCoinCode AndAlso x.FromCoinCode = r.CoinCode) Then Return transferReq
 
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
         If consolidationWallet Is Nothing Then Return transferReq
