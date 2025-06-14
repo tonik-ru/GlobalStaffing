@@ -538,9 +538,9 @@
 	};
 
 	const errorHandler = () => {
-		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern') {
-			error = true;
-			errorMessage = ''; // just resetting error message
+		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern' && required !== false) {
+			error = false;
+			errorMessage = '';
 		} else if (typeof value === 'string' && value.includes('  ')) {
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';

@@ -212,12 +212,12 @@
 		if (onClick) {
 			const rW = ref?.style.width;
 			if (ref) {
-				ref.style.width = ref.offsetWidth + 'px';
+				ref.style.minWidth = ref.offsetWidth + 'px';
 			}
 			loading = true;
 			Promise.resolve(onClick(event)).then(() => {
 				if (ref && ref.style && rW) {
-					ref.style.width = rW;
+					ref.style.minWidth = rW;
 				}
 				loading = false;
 			});

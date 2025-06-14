@@ -48,11 +48,13 @@
 				{#if action?.length}
 					{#if $device.desktop}
 						<div class="d-flex gap-1">
-							{#each action as action}
-								{#if action}
-									<Button size="xs" kind="{action.kind ? action.kind : 'primary'} " className="" text={action.text} onClick={action.callback} />
-								{/if}
-							{/each}
+							{#key action}
+								{#each action as action}
+									{#if action}
+										<Button size="xs" kind="{action.kind ? action.kind : 'primary'} " className="" text={action.text} onClick={action.callback} />
+									{/if}
+								{/each}
+							{/key}
 						</div>
 					{/if}
 				{/if}
