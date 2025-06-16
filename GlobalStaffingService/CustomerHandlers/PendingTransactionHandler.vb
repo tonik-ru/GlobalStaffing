@@ -2787,6 +2787,10 @@ Public Class PendingTransactionHandler
     Public Async Function Refund(T As Transaction, coin As CryptoCoin, rw As ReserveWallet, Optional refundAmount As Decimal = 0) As Task
         SubTask.Enter("Refund")
         Try
+            Dim tList = Await Biz.Services.ServiceFactory.GetTransactionsService().FindTransactionsByParentId(T.id).ConfigureAwait(False)
+            Dim existingTx = tList.FirstOrDefault(Function(x) x.type = eTransactionType.Refund AndAlso x.ParentTxID = T.id)
+            If existingTx IsNot Nothing Then Return
+
             Dim refundAddress As String
             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
                 Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
@@ -2870,6 +2874,10 @@ Public Class PendingTransactionHandler
     Public Async Function Refund(T As Transaction, coin As CryptoCoin, ip As IntermediateProfile) As Task
         SubTask.Enter("Refund")
         Try
+            Dim tList = Await Biz.Services.ServiceFactory.GetTransactionsService().FindTransactionsByParentId(T.id).ConfigureAwait(False)
+            Dim existingTx = tList.FirstOrDefault(Function(x) x.type = eTransactionType.Refund AndAlso x.ParentTxID = T.id)
+            If existingTx IsNot Nothing Then Return
+
             Dim refundAddress As String = T.fromAddress
             If IncomingAddress.ToLower = refundAddress.ToLower AndAlso (ServiceFee > 0 OrElse TaxFee > 0) Then
                 If coin.isEthBlockchain Then

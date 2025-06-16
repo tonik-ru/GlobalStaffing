@@ -25,7 +25,8 @@ Namespace Biz.Services
         Public Async Function FindTransactionsByParentId(parentId As Integer) As Task(Of List(Of Transaction))
             Dim pl = ParametersList.Create("parentTransactionID", parentId) _
                 .Add("customerID", -1) _
-                .Add("type", -1)
+                .Add("type", -1) _
+                .Add("@includeRefunds", 1)
 
             Dim txs = Await FindTransactionsImp(pl).ConfigureAwait(False)
             Return txs
