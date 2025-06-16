@@ -1,9 +1,11 @@
 ﻿<script lang="ts">
 	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
-	import { SvgIcon, Dropdown, CheckboxBasic } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, CheckboxBasic, Cell } from '$lib/services/elements';
 	import { device, src, assets } from '$lib/services/utilities/general';
 	import { sortTable, filterTable } from '$lib/services/utilities/tablehandler';
 	import { deepSearch } from '$lib/services/utilities/array';
+	import Row from './Row.svelte';
+	import CellContentProcessor from './CellContentProcessor.svelte';
 
 	type cellIndexType = {
 		[key: number]: { searchFiltered; class?: string; width?: number; unit?: 'px' | '%' };
@@ -25,11 +27,10 @@
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
+		rowClass: string = '',
+		cellClass: string = '',
 		height: number | undefined | string = undefined,
 		kind = '', // minimal
-		// flex = false,
-		// mobileFlex = true,
-		// col = false,
 		mode: 'flex' | 'col' | 'table' = 'table',
 		modeMobile: 'flex' | 'col' | 'table' = 'flex',
 		compact = false,
@@ -40,13 +41,14 @@
 		allowToggle = true,
 		sortingID: string | number | undefined = undefined,
 		sortDecending = false,
-		noApiSorting: boolean = false,
+		apiSorting: boolean = false,
 		allowHorizontalScroll = false,
 		fixColWidths = false, // recommended to set to true when using with virtual list
 		headerConfiguration: tHeaderConfiguration = {} as tHeaderConfiguration,
 		headerConstructor = '',
 		items: Array<T> = [],
-		dynamicData: any = [],
+		rowClick: undefined | ((item: T) => void) = undefined,
+		rowSelectable: boolean = false,
 		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
 		minTHWidth: number = 50,
 		headerCheckboxChecked = false,
@@ -68,6 +70,7 @@
 	let headerClassKey = 'class';
 	let columnTextKey = 'text';
 	let columnTypeKey = 'type';
+	let selectedItemID: number | undefined = undefined;
 
 	let gridWidth = 0;
 
@@ -87,11 +90,18 @@
 		mobileColumnsIndex = mobileColumnsIndex.split(',');
 	}
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1 && typeof sortableColumnsIndex === 'string') {
-		// for using this sortable noApiSorting must be set to true
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 	if (filterColumns && filterColumns.indexOf(',') > -1 && typeof filterColumns === 'string') {
 		filterColumns = filterColumns.split(',');
+	}
+
+	$: if (items.length) {
+		items.forEach((item) => {
+			if (typeof item === 'object' && item) {
+				item['_rowID'] = item['_rowID'] ?? Math.floor(Math.random() * 10000);
+			}
+		});
 	}
 
 	// export let dynamicHeaders: Array<header> = [];
@@ -140,7 +150,7 @@
 
 	onMount(async () => {
 		await runConstructors();
-		if (selectable && !dynamicData) {
+		if (selectable && !items.length) {
 			setTimeout(() => {
 				slotSelectable();
 			}, 2000); // temp change to async
@@ -150,7 +160,7 @@
 			runFixColWidths();
 		}
 
-		if (noApiSorting && sortableColumnsIndex && sortableColumnsIndex.length) {
+		if (!apiSorting && sortableColumnsIndex && sortableColumnsIndex.length) {
 			let THs = ref.querySelectorAll('div.g-h > div.g-c');
 
 			document.addEventListener('click', sort);
@@ -181,6 +191,7 @@
 				cloneHdr = null;
 			}
 		}
+		selectedItemID = undefined;
 	});
 
 	const gridWidthGet = () => {
@@ -218,7 +229,7 @@
 			}
 		}
 
-		if (columnConstructor && dynamicData.length) {
+		if (columnConstructor && items.length) {
 			let icArr = columnConstructor.split(',');
 			for (let c of icArr) {
 				let cRepl = c.split(':')[1];
@@ -226,13 +237,13 @@
 				switch (c) {
 					case 'text':
 						columnTextKey = cRepl;
-						if (dynamicData.length > 0 && dynamicData[0][columnTextKey] == undefined && dynamicData[0][0] != undefined && dynamicData[0][0][columnTextKey] == undefined) {
+						if (items.length > 0 && items[0][columnTextKey] == undefined && items[0][0] != undefined && items[0][0][columnTextKey] == undefined) {
 							columnTextKey = 'text';
 						}
 						break;
 					case 'type':
 						columnTypeKey = cRepl;
-						if (dynamicData.length > 0 && dynamicData[0][columnTypeKey] == undefined && dynamicData[0][0] != undefined && dynamicData[0][0][columnTypeKey] == undefined) {
+						if (items.length > 0 && items[0][columnTypeKey] == undefined && items[0][0] != undefined && items[0][0][columnTypeKey] == undefined) {
 							columnTypeKey = 'type';
 						}
 						break;
@@ -698,6 +709,20 @@
 		if (highlightSameValueOnHover) {
 		}
 	};
+
+	const handleRowClick = (item: T) => {
+		if (rowClick) {
+			rowClick(item);
+		}
+		selectedItemID = item['_rowID'] ?? undefined;
+	};
+
+	const handleRowActive = (item: T) => {
+		if (rowSelectable) {
+			return item['_rowID'] === selectedItemID;
+		}
+		return false;
+	};
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
@@ -779,8 +804,8 @@
 								class:grid_hcell_first={i === 0}
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
-								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
-								on:keyup={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
+								on:click={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
+								on:keyup={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 								role="button"
 								tabindex="0"
 								style:width={header.width ? `${typeof header.width === 'number' ? header.width + 'px' : header.width}` : ''}
@@ -803,18 +828,21 @@
 					{/each}
 				</div>
 			{/if}
-			{#if dynamicData && dynamicData.length}
-				<!-- Data processing here -->
-				{#each dynamicData as row}
-					<div class="g-r flex-wrap">
-						{#if Array.isArray(row) && row.length}
-							{#each row as column, i}
-								<div class="g-c">
-									{column[columnTextKey]}
-								</div>
-							{/each}
-						{/if}
-					</div>
+			{#if items && items.length}
+				{#each items as item}
+					<Row className={rowClass} onClick={() => handleRowClick(item)} active={handleRowActive(item)}>
+						{#each dynamicHeaders as header, i}
+							{#if header && header.customCellID}
+								<Cell className={cellClass}>
+									<slot name="customCell" {item} {header} />
+								</Cell>
+							{:else}
+								<Cell className={cellClass}>
+									<CellContentProcessor {header} {item} />
+								</Cell>
+							{/if}
+						{/each}
+					</Row>
 				{/each}
 			{:else}
 				<slot {pinnedLeftValues} {gridWidth} />

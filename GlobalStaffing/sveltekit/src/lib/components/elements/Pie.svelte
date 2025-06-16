@@ -13,9 +13,9 @@
 		options: any = {
 			series: {
 				dataLabels: {
-					visible: false,
-				},
-			},
+					visible: false
+				}
+			}
 		};
 
 	const theme = {
@@ -38,7 +38,7 @@
 
 			const data = {
 				categories: categories,
-				series: series,
+				series: series
 			};
 
 			chart = new PieChart({ el, data, options });

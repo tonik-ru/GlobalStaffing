@@ -51,11 +51,46 @@
 			<!-- ====== DESKTOP VIEW ====== -->
 			<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s">
 				{#if isMounted}
-					<Grid className="w100 mb0" height={480} componentClass="tlf" sortable dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders} allowToggle={false} search searchSize="sm">
+					<Grid
+						className="w100 mb0"
+						height={480}
+						items={$InvestmentsUIStore.liquidityPools.offers}
+						componentClass="tlf"
+						sortable
+						dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders}
+						allowToggle={false}
+						search
+						searchSize="sm"
+						rowSelectable
+						rowClass="fs90"
+						rowClick={(item) => investmentsServices.selectOffer(item)}
+					>
 						<div slot="toolbar-left">
 							<Label text="Liquidity Pools" className="m0 p0" />
 						</div>
-						{#each $InvestmentsUIStore.liquidityPools.offers as offer}
+						<div slot="customCell" let:item let:header>
+							{#if item && header?.customCellID === 'pool'}
+								<div class="d-flex ai-c gap-1 ai-c jc-s t-5">
+									<div class="d-flex ai-c">
+										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px; margin-right:1px;">
+											<SvgIcon coinCode={item.coin1} showCoinCode={false} size={22} />
+										</div>
+										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px;">
+											<SvgIcon coinCode={item.coin2} showCoinCode={false} size={22} style="left:-11px; position: relative;" />
+										</div>
+									</div>
+									<span class="d-flex flex-column ai-s jc-s lh-sm">
+										<span>
+											{item.coin1}/{item.coin2}
+										</span>
+										<span class="fs80 text-neutral lh-1">
+											{item.protocol} - {item.network}
+										</span>
+									</span>
+								</div>
+							{/if}
+						</div>
+						<!-- {#each $InvestmentsUIStore.liquidityPools.offers as offer}
 							<Row className="fs90" active={offer.id === $InvestmentsUIStore.newInvestment.offerID} onClick={() => investmentsServices.selectOffer(offer)}>
 								<Cell className="fs100 t-5 ">
 									<div class="d-flex ai-c gap-1 ai-c jc-s">
@@ -84,7 +119,7 @@
 								<Cell>{FormatString.CurrencyShort(offer.vol1)}</Cell>
 								<Cell>{FormatString.CurrencyShort(offer.vol30)}</Cell>
 							</Row>
-						{/each}
+						{/each} -->
 					</Grid>
 				{:else}
 					<ActivityLoader />

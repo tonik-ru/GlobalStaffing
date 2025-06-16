@@ -17,11 +17,27 @@ export enum eInvestmentsType {
 	'Stake' = 'Stake'
 }
 
+export enum eInvestChartType {
+	None = 0,
+	Balance = 1,
+	Assets = 2
+}
+
 export class InvestmentsServices {
 	permissions = get(permissions);
 	accountInformation = get(accountInformation);
 
-	async getActiveInvestments() {}
+	async getActiveInvestments() {
+		const positions = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+		const timeline = await fetch.POSTJSONSILENT('GetInvestTimeline', { type: eInvestChartType.Balance }, { cache: true, cacheMaxAgeSeconds: 30 });
+
+		const positionsData = await positions.json();
+		const timelineData = await timeline.json();
+
+		console.log('positionsData', positionsData);
+		console.log('timelineData', timelineData);
+		await storeUpdate(ActiveInvestmentsStore, { positions: positionsData, timeline: timelineData }, { replace: true });
+	}
 
 	async initNewInvestment(type: eInvestmentsType) {
 		const state = get(InvestmentsUIStore);
@@ -75,13 +91,13 @@ export class InvestmentsUIData {
 	];
 
 	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Pool', id: 'pool', width: 200 },
-		{ text: 'APY', id: 'apy' },
-		{ text: 'Reward APY', id: 'rewardAPY' },
-		{ text: 'TVL', id: 'tvl' },
-		{ text: 'Fee Tier', id: 'feeTier' },
-		{ text: '1D Vol', id: 'volume24h' },
-		{ text: '30D Vol', id: 'volume7d' }
+		{ text: 'Pool', id: 'pool', width: 200, sortable: false, customCellID: 'pool' },
+		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
+		{ text: 'Reward APY', id: 'rewardAPY', dataType: 'percentage', sortable: true },
+		{ text: 'TVL', id: 'tvl', dataType: 'currencyShort', sortable: true },
+		{ text: 'Fee Tier', id: 'feeTier', dataType: 'percentage', sortable: true },
+		{ text: '1D Vol', id: 'vol1', dataType: 'currencyShort', sortable: true },
+		{ text: '30D Vol', id: 'vol30', dataType: 'currencyShort', sortable: true }
 	];
 }
 
@@ -93,7 +109,12 @@ export class InvestmentsUIState {
 		offer: null as Investments.SwapLiquiditiyOffer | null,
 		amount: null as number | null
 	};
-
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());
+
+export class ActiveInvestmentsState {
+	positions: Investments.GetInvestPositionsResult | undefined = undefined;
+	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
+}
+export const ActiveInvestmentsStore = writable<ActiveInvestmentsState>(new ActiveInvestmentsState());

@@ -109,13 +109,13 @@ Public Class RestInvest
                 p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 5200, .earnFiat = 5.15D, .totalFiat = 5205.15D})
                 output.positions.Add(p)
 
-                Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "BTC/USDC"}
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 15000, .earnFiat = 5, .totalFiat = 15005})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 15000, .earnFiat = 5.05D, .totalFiat = 15005.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 14900, .earnFiat = 5.05D, .totalFiat = 14905.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 14800, .earnFiat = 5.15D, .totalFiat = 14805.15D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 15200, .earnFiat = 5.15D, .totalFiat = 15205.15D})
-                output.positions.Add(p)
+                Dim pos As New GetInvestTimelineResult.position With {.id = 0, .name = "BTC/USDC"}
+                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 15000, .earnFiat = 5, .totalFiat = 15005})
+                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 15000, .earnFiat = 5.05D, .totalFiat = 15005.05D})
+                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 14900, .earnFiat = 5.05D, .totalFiat = 14905.05D})
+                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 14800, .earnFiat = 5.15D, .totalFiat = 14805.15D})
+                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 15200, .earnFiat = 5.15D, .totalFiat = 15205.15D})
+                output.positions.Add(pos)
 
         End Select
 

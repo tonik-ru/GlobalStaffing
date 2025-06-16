@@ -5,7 +5,7 @@
 	import { createEventDispatcher } from 'svelte';
 
 	export let type: 'pie' | 'doughnut' = 'pie';
-	export let data: number[];
+	export let data: number[] | string[];
 	export let dataSuffix: string = '';
 	export let labels: string[] = [];
 	export let className: string = '';
@@ -14,12 +14,44 @@
 	export let selectedLabel: string = '';
 	export let selectedAmount: number = 0;
 	export let cutout: number = 70;
+	export let legend: boolean = false;
+	export let legendPosition: 'top' | 'bottom' | 'left' | 'right' = 'top';
+	export let dataColors: string[] | 'primaryBigMonochromeOther' = [];
+	export let showDataLabels: boolean = false;
 
 	const dispatch = createEventDispatcher();
 	let refCanvas: HTMLCanvasElement;
 
 	let chartJS: Chart<typeof type>;
 	onMount(() => {
+		if (dataColors === 'primaryBigMonochromeOther') {
+			// Find the index of the biggest value
+			const maxValue = Math.max(...data.map((value) => Number(value)));
+			const maxIndex = data.findIndex((value) => Number(value) === maxValue);
+
+			// Create a sorted array of indices by value (descending)
+			const sortedIndices = data
+				.map((value, index) => ({ value: Number(value), index }))
+				.sort((a, b) => b.value - a.value)
+				.map((item) => item.index);
+
+			// Generate colors
+			dataColors = data.map((value, index) => {
+				if (index === maxIndex) {
+					// Biggest slice gets primary blue color
+					return '#2563eb';
+				} else {
+					// Other slices get different shades of grey
+					// Darker grey for larger values, lighter grey for smaller values
+					const sortPosition = sortedIndices.indexOf(index);
+					const greyIntensity = 120 + sortPosition * 20; // Range from 120 to 200+
+					const clampedIntensity = Math.min(200, greyIntensity); // Cap at 200 to not get too light
+					const hex = clampedIntensity.toString(16).padStart(2, '0');
+					return `#${hex}${hex}${hex}`;
+				}
+			});
+		}
+
 		const pieData = {
 			labels: labels,
 			datasets: [
@@ -27,7 +59,7 @@
 					label: '',
 					data: data,
 					dataSuffix: dataSuffix,
-					// backgroundColor: ['rgb(255, 99, 132)', 'rgb(54, 162, 235)', 'rgb(255, 205, 86)'],
+					backgroundColor: dataColors.length > 0 ? dataColors : undefined,
 					hoverOffset: 21
 				}
 			]
@@ -64,9 +96,39 @@
 			}
 		});
 
+		// Custom plugin to draw percentage labels
+		const drawLabelsPlugin = {
+			id: 'drawLabels',
+			afterDatasetsDraw: (chart) => {
+				if (!showDataLabels) return;
+
+				const ctx = chart.ctx;
+				const dataset = chart.data.datasets[0];
+				const total = dataset.data.reduce((acc, val) => acc + Number(val), 0);
+
+				chart.getDatasetMeta(0).data.forEach((segment, index) => {
+					const value = dataset.data[index];
+					const percentage = Math.round((Number(value) / total) * 100);
+
+					// Get segment center position
+					const { x, y } = segment.tooltipPosition();
+
+					// Set text properties
+					ctx.fillStyle = 'white';
+					ctx.font = '500 12px Arial';
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'middle';
+
+					// Draw percentage text
+					ctx.fillText(`${percentage}%`, x, y - 8);
+				});
+			}
+		};
+
 		chartJS = new Chart(refCanvas, {
 			type: type,
 			data: pieData,
+			plugins: [drawLabelsPlugin],
 			options: {
 				borderWidth: 0,
 				circumference: 360,
@@ -80,8 +142,16 @@
 				aspectRatio: 1, // Change the aspect ratio
 				plugins: {
 					legend: {
-						display: false,
-						position: 'top' // Position of the legend
+						display: legend,
+						position: legendPosition, // Position of the legend
+						labels: {
+							pointStyle: 'circle',
+							usePointStyle: true,
+							padding: 10,
+							font: {
+								size: 10
+							}
+						}
 					},
 					title: {
 						display: false, // Display the chart title

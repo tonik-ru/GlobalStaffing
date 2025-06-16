@@ -2342,6 +2342,8 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
+		dataType?: 'datetime' | 'date' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
+		sortable?: boolean;
 		component?: string | SvelteComponent;
 		visible?: boolean;
 		pin?: boolean;
@@ -2351,7 +2353,7 @@ declare global {
 		_autoWidth?: number;
 		_sort?: number;
 		_format?: string;
-		dataType?: 'datetime' | 'date' | 'currency' | 'boolean' | 'icon' | 'text';
+		customCellID?: string;
 	}
 
 	interface iInvoiceItem {
@@ -2657,6 +2659,38 @@ declare global {
 			vol1: number;
 			vol30: number;
 			createDate: string;
+		}
+
+		interface GetInvestPositionsResult {
+			positions: InvestPositionView1[];
+		}
+		interface InvestPositionView1 {
+			id: number;
+			name: string;
+			createDate: string;
+			startPrincipalFiat: number;
+			yesterdayPrincipalFiat: number;
+			todayPrincipalFiat: number;
+			yesterdayEarnFiat: number;
+			todayEarnFiat: number;
+		}
+
+		interface GetInvestTimelineResult {
+			type: eInvestChartType;
+			positions: position[];
+		}
+
+		interface position {
+			id: number;
+			name: string;
+			candles: candle[];
+		}
+
+		interface candle {
+			label: string;
+			principalFiat: number;
+			earnFiat: number;
+			totalFiat: number;
 		}
 	}
 

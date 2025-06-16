@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData } from './services';
+	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore } from './services';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
 	import Pie from '$components/elements/Pie.svelte';
@@ -11,43 +11,63 @@
 	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 	import InView from '$components/elements/InView.svelte';
 	import { gotoAdvanced } from '$services/utilities/urls';
+	import { onMount } from 'svelte';
+	import ChartsPie from '$components/elements/ChartsPie.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
+
+	let isMounted = false;
+	onMount(async () => {
+		await investmentsServices.getActiveInvestments();
+		isMounted = true;
+	});
 </script>
 
-<div class="d-flex flex-column w100 gap-3 mb-4">
-	<div class="d-flex flex-row gap-2">
-		<div class="d-flex flex-column gap-1">
-			<span class="t-6 fs140 lh-1">$65,032.87</span>
-			<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
+{#if isMounted}
+	<div class="d-flex flex-column w100 gap-3 mb-4">
+		<div class="d-flex flex-row gap-2">
+			<div class="d-flex flex-column gap-1">
+				<span class="t-6 fs140 lh-1">$65,032.87</span>
+				<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
+			</div>
+			<div class="d-flex flex-column gap-1 ms-auto">
+				<Dropdown size="lg" items={investmentsUIData.activeInvestmentsViews} />
+			</div>
 		</div>
-		<div class="d-flex flex-column gap-1 ms-auto">
-			<Dropdown size="lg" items={investmentsUIData.activeInvestmentsViews} />
+
+		<div class="d-flex flex-row gap-4">
+			<div class="flex-2 w100 bg-frame p-4 b-r ss">
+				<Charts height={120} />
+			</div>
+			<div class="d-flex flex-row gap-1 flex-1 bg-frame p-4 b-r ss">
+				<ChartsPie
+					legend
+					legendPosition="bottom"
+					height={120}
+					labels={$ActiveInvestmentsStore.positions?.positions.map((position) => position.name) || []}
+					data={$ActiveInvestmentsStore.positions?.positions.map((position) => position.todayPrincipalFiat) || []}
+					dataSuffix=" USD"
+					cutout={0}
+					dataColors="primaryBigMonochromeOther"
+					showDataLabels
+				/>
+			</div>
 		</div>
 	</div>
 
-	<div class="d-flex flex-row gap-4">
-		<div class="flex-2 w100 bg-frame p-4 b-r ss">
-			<Charts height={120} />
-		</div>
-		<div class="d-flex flex-row gap-1 flex-1 bg-frame p-4 b-r ss">
-			<Pie height={120} />
-		</div>
+	<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
+		<h6>Active Investments</h6>
+		<Grid search className="mb-0">
+			<Row>
+				<Cell>Line 1</Cell>
+			</Row>
+			<Row>
+				<Cell>Line 2</Cell>
+			</Row>
+		</Grid>
 	</div>
-</div>
-
-<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
-	<h6>Active Investments</h6>
-	<Grid search className="mb-0">
-		<Row>
-			<Cell>Line 1</Cell>
-		</Row>
-		<Row>
-			<Cell>Line 2</Cell>
-		</Row>
-	</Grid>
-</div>
+{/if}
 
 <div class="d-flex flex-column gap-2 mb-5">
 	<h6>Available Investments</h6>
