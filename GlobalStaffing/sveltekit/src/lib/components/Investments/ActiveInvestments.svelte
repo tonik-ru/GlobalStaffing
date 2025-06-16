@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore } from './services';
+	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType } from './services';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
 	import Pie from '$components/elements/Pie.svelte';
@@ -13,6 +13,8 @@
 	import { gotoAdvanced } from '$services/utilities/urls';
 	import { onMount } from 'svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
+	import ToggleButton from '$components/elements/ToggleButton.svelte';
+	import { derived } from 'svelte/store';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -22,6 +24,22 @@
 		await investmentsServices.getActiveInvestments();
 		isMounted = true;
 	});
+
+	const handleTimelineSeries = () => {
+		if ($ActiveInvestmentsStore.timeline) {
+			if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Balance) {
+				return $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
+			} else if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Assets) {
+				const obj = $ActiveInvestmentsStore.timeline.positions.reduce((acc, position) => {
+					acc[position.name] = position.candles.map((candle) => candle.principalFiat);
+					return acc;
+				}, {});
+
+				return obj;
+			}
+		}
+		return [];
+	};
 </script>
 
 {#if isMounted}
@@ -31,14 +49,39 @@
 				<span class="t-6 fs140 lh-1">$65,032.87</span>
 				<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
 			</div>
-			<div class="d-flex flex-column gap-1 ms-auto">
-				<Dropdown size="lg" items={investmentsUIData.activeInvestmentsViews} />
-			</div>
 		</div>
 
 		<div class="d-flex flex-row gap-4">
 			<div class="flex-2 w100 bg-frame p-4 b-r ss">
-				<Charts height={120} />
+				<div class="d-flex flex-row gap-2 mb-2">
+					<ToggleButton
+						nav
+						size="sm"
+						items={[
+							{ text: '1D', value: '1D' },
+							{ text: '7D', value: '7D' },
+							{ text: '30D', value: '30D' },
+							{ text: '90D', value: '90D' }
+						]}
+						bind:selectedValue={$ActiveInvestmentsStore.timelinePeriod}
+					/>
+					<div class="ms-auto">
+						<Dropdown
+							size="md"
+							items={investmentsUIData.activeInvestmentsViews}
+							bind:selectedValue={$ActiveInvestmentsStore.timelineView}
+							on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
+						/>
+					</div>
+				</div>
+				{#key $ActiveInvestmentsStore._timelineRefreshKey}
+					<Charts
+						height={120}
+						series={handleTimelineSeries()}
+						categories={$ActiveInvestmentsStore.timeline?.positions.flatMap((position) => position.candles.map((candle) => candle.label)) || []}
+						seriesDisplayFormat="currency"
+					/>
+				{/key}
 			</div>
 			<div class="d-flex flex-row gap-1 flex-1 bg-frame p-4 b-r ss">
 				<ChartsPie
@@ -51,6 +94,8 @@
 					cutout={0}
 					dataColors="primaryBigMonochromeOther"
 					showDataLabels
+					seriesDisplayFormat="currency"
+					gradients
 				/>
 			</div>
 		</div>

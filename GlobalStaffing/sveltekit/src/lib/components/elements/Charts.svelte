@@ -16,7 +16,7 @@
 
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
-	export let seriesDisplayFormat: Array<'currency' | 'number'> = [];
+	export let seriesDisplayFormat: Array<'currency' | 'number' | 'percentage'> | 'currency' | 'number' | 'percentage' = [];
 	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
@@ -155,7 +155,7 @@
 						size: 10
 					}
 				},
-				grid: { color: 'rgba(0,0,0,0.05)' }
+				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }
 			}
 		};
 
@@ -166,7 +166,7 @@
 				ticks: {
 					precision: 4,
 					stepSize: 0.001,
-					color: borderColors[0] ?? 'rgba(0,0,0,0.5)',
+					color: (borderColors[0] ?? $device.darkMode) ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 10
 					}
@@ -178,7 +178,7 @@
 							.flat()
 							.filter((n): n is number => typeof n === 'number')
 					) * 1.1,
-				grid: { color: 'rgba(0,0,0,0.05)' }
+				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
 			};
 			if (Object.keys(seriesKeys).length > 1) {
 				setScales.y1 = {
@@ -187,7 +187,7 @@
 					position: 'right',
 					ticks: {
 						precision: 1,
-						color: borderColors[1] ?? 'rgba(0,0,0,0.5)',
+						color: borderColors[1] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
 						font: {
 							size: 10
 						}
@@ -195,7 +195,7 @@
 					min: 0,
 					grid: {
 						drawOnChartArea: false,
-						color: 'rgba(0,0,0,0.05)'
+						color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
 					}
 				};
 			}
@@ -206,7 +206,7 @@
 					position: 'right',
 					ticks: {
 						precision: 1,
-						color: borderColors[2] ?? 'rgba(0,0,0,0.5)',
+						color: borderColors[2] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
 						font: {
 							size: 10
 						}
@@ -215,7 +215,7 @@
 					min: 0,
 					grid: {
 						drawOnChartArea: false,
-						color: 'rgba(0,0,0,0.05)'
+						color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'
 					}
 				};
 			}
@@ -225,13 +225,13 @@
 				display: showYScales,
 				ticks: {
 					precision: 4,
-					color: 'rgba(0,0,0,0.5)',
+					color: $device.darkMode ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 10
 					}
 				},
 				min: 0,
-				grid: { color: 'rgba(0,0,0,0.05)' }
+				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
 			};
 		}
 
@@ -245,7 +245,7 @@
 			borderWidth: 1,
 			ticks: {
 				precision: 0,
-				color: 'rgba(0,0,0,0.5)', // Font color for ticks
+				color: $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)', // Font color for ticks
 				font: {
 					size: 10 // Font size for ticks
 				}
@@ -276,11 +276,17 @@
 					callbacks: {
 						label: function (context: any) {
 							let label = context.dataset.label || '';
-							if (seriesDisplayFormat.length) {
+							if (Array.isArray(seriesDisplayFormat) && seriesDisplayFormat.length) {
 								const dataIndex: any = context.dataset.index;
 								if (seriesDisplayFormat[dataIndex] === 'currency') {
 									return `${label} ${FormatString.Currency(context.parsed.y)}`;
 								}
+							} else if (seriesDisplayFormat === 'currency') {
+								return `${label} ${FormatString.Currency(context.parsed.y)}`;
+							} else if (seriesDisplayFormat === 'number') {
+								return `${label} ${context.parsed.y}`;
+							} else if (seriesDisplayFormat === 'percentage') {
+								return `${label} ${context.parsed.y}%`;
 							}
 						}
 					}

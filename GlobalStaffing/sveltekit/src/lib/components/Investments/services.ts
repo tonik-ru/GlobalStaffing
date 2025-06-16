@@ -6,10 +6,8 @@ import { goto } from '$app/navigation';
 import { gotoAdvanced } from '$services/utilities/urls';
 
 export enum ActiveInvestmentsView {
-	BY_ASSET = 0,
-	BY_TYPE = 1,
-	BY_BALANCE = 2,
-	BY_PERFORMANCE = 3
+	TOTAL_BALANCE = 0,
+	BY_ASSET = 1
 }
 
 export enum eInvestmentsType {
@@ -28,15 +26,34 @@ export class InvestmentsServices {
 	accountInformation = get(accountInformation);
 
 	async getActiveInvestments() {
+		const state = get(ActiveInvestmentsStore);
 		const positions = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
-		const timeline = await fetch.POSTJSONSILENT('GetInvestTimeline', { type: eInvestChartType.Balance }, { cache: true, cacheMaxAgeSeconds: 30 });
+		const timeline = await this.getInvestTimeline({ state: state, type: state.timelineView, period: state.timelinePeriod });
 
 		const positionsData = await positions.json();
-		const timelineData = await timeline.json();
 
 		console.log('positionsData', positionsData);
-		console.log('timelineData', timelineData);
-		await storeUpdate(ActiveInvestmentsStore, { positions: positionsData, timeline: timelineData }, { replace: true });
+		console.log('timelineData', timeline);
+		state.positions = positionsData;
+		state.timeline = timeline;
+		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
+	}
+
+	async getInvestTimeline(config: { type?: eInvestChartType; period?: string; state?: ActiveInvestmentsState }) {
+		let { state = get(ActiveInvestmentsStore), type = eInvestChartType.Balance, period = '1D' } = config;
+		const response = await fetch.POSTJSONSILENT('GetInvestTimeline', { type: config.type }, { cache: true, cacheMaxAgeSeconds: 30 });
+		let res: Investments.GetInvestTimelineResult | undefined = undefined;
+		if (response.ok) {
+			const timelineData = await response.json();
+			res = timelineData;
+			state.timeline = res;
+			state._timelineRefreshKey = new Date().getTime();
+		}
+
+		if (!config.state) {
+			await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
+		}
+		return res;
 	}
 
 	async initNewInvestment(type: eInvestmentsType) {
@@ -84,10 +101,8 @@ export class InvestmentsUIData {
 		{ text: 'Staking', value: eInvestmentsType.Stake }
 	];
 	activeInvestmentsViews = [
-		{ text: 'By Asset', value: ActiveInvestmentsView.BY_ASSET },
-		{ text: 'By Type', value: ActiveInvestmentsView.BY_TYPE },
-		{ text: 'By Balance', value: ActiveInvestmentsView.BY_BALANCE },
-		{ text: 'By Performance', value: ActiveInvestmentsView.BY_PERFORMANCE }
+		{ text: 'Total Balance', value: eInvestChartType.Balance },
+		{ text: 'By Asset', value: eInvestChartType.Assets }
 	];
 
 	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
@@ -115,6 +130,10 @@ export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUI
 
 export class ActiveInvestmentsState {
 	positions: Investments.GetInvestPositionsResult | undefined = undefined;
+
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
+	timelineView: eInvestChartType = eInvestChartType.Balance;
+	timelinePeriod: string = '1D';
+	_timelineRefreshKey: number = 0;
 }
 export const ActiveInvestmentsStore = writable<ActiveInvestmentsState>(new ActiveInvestmentsState());

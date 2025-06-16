@@ -3,6 +3,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import type { ChartConfiguration, ChartType, ChartOptions } from 'chart.js';
 	import { createEventDispatcher } from 'svelte';
+	import { FormatString } from '$services/utilities/format';
 
 	export let type: 'pie' | 'doughnut' = 'pie';
 	export let data: number[] | string[];
@@ -18,6 +19,8 @@
 	export let legendPosition: 'top' | 'bottom' | 'left' | 'right' = 'top';
 	export let dataColors: string[] | 'primaryBigMonochromeOther' = [];
 	export let showDataLabels: boolean = false;
+	export let seriesDisplayFormat: 'currency' | 'number' | 'percentage' | '' = '';
+	export let gradients: boolean = false;
 
 	const dispatch = createEventDispatcher();
 	let refCanvas: HTMLCanvasElement;
@@ -104,11 +107,34 @@
 
 				const ctx = chart.ctx;
 				const dataset = chart.data.datasets[0];
-				const total = dataset.data.reduce((acc, val) => acc + Number(val), 0);
+				const meta = chart.getDatasetMeta(0);
 
-				chart.getDatasetMeta(0).data.forEach((segment, index) => {
+				// Get legend items to check visibility
+				const legendItems = chart.legend.legendItems || [];
+
+				// Calculate total for visible segments only
+				let visibleTotal = 0;
+				meta.data.forEach((segment, index) => {
+					const legendItem = legendItems[index];
+					const isVisible = legendItem ? !legendItem.hidden : true;
+					if (isVisible) {
+						visibleTotal += Number(dataset.data[index]);
+					}
+				});
+
+				// Only draw labels for visible segments
+				meta.data.forEach((segment, index) => {
+					const legendItem = legendItems[index];
+					const isVisible = legendItem ? !legendItem.hidden : true;
+
+					// Skip if segment is hidden via legend
+					if (!isVisible) return;
+
 					const value = dataset.data[index];
-					const percentage = Math.round((Number(value) / total) * 100);
+					const percentage = Math.round((Number(value) / visibleTotal) * 100);
+
+					// Skip if percentage is 0 or NaN
+					if (!percentage || isNaN(percentage)) return;
 
 					// Get segment center position
 					const { x, y } = segment.tooltipPosition();
@@ -125,10 +151,47 @@
 			}
 		};
 
+		// Custom plugin to draw gradient overlay
+		const gradientOverlayPlugin = {
+			id: 'gradientOverlay',
+			afterDatasetsDraw: (chart) => {
+				if (!gradients) return;
+
+				const ctx = chart.ctx;
+				const chartArea = chart.chartArea;
+
+				// Calculate center and radius
+				const centerX = (chartArea.left + chartArea.right) / 2;
+				const centerY = (chartArea.top + chartArea.bottom) / 2;
+				const radius = Math.min((chartArea.right - chartArea.left) / 2, (chartArea.bottom - chartArea.top) / 2);
+
+				// Create radial gradient
+				const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+				gradient.addColorStop(0, 'rgba(255, 255, 255, 0.2)'); // Light white at center
+				gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.05)'); // Fade to lighter
+				gradient.addColorStop(1, 'rgba(255, 255, 255, 0)'); // Transparent at edges
+
+				// Save current state
+				ctx.save();
+
+				// Create circular clipping path to match the pie chart
+				ctx.beginPath();
+				ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+				ctx.clip();
+
+				// Fill with gradient
+				ctx.fillStyle = gradient;
+				ctx.fillRect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+
+				// Restore state
+				ctx.restore();
+			}
+		};
+
 		chartJS = new Chart(refCanvas, {
 			type: type,
 			data: pieData,
-			plugins: [drawLabelsPlugin],
+			plugins: [drawLabelsPlugin, gradientOverlayPlugin],
 			options: {
 				borderWidth: 0,
 				circumference: 360,
@@ -171,7 +234,15 @@
 									label += ': ';
 								}
 								if (context.parsed !== null) {
-									label += context.parsed + dataSuffix;
+									if (seriesDisplayFormat === 'currency') {
+										label += FormatString.Currency(context.parsed);
+									} else if (seriesDisplayFormat === 'number') {
+										label += context.parsed;
+									} else if (seriesDisplayFormat === 'percentage') {
+										label += context.parsed + '%';
+									} else {
+										label += context.parsed + dataSuffix;
+									}
 								}
 								return label;
 							}
