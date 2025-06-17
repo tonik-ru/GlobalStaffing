@@ -537,3 +537,9 @@ export enum eBalanceOperator {
 	'>' = 2,
 	'=' = 3
 }
+
+enum eInvestmentType {
+	None = 0,
+	LP = 1,
+	Stake = 2
+}

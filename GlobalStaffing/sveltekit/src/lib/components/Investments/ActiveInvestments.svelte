@@ -14,7 +14,8 @@
 	import { onMount } from 'svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
-	import { derived } from 'svelte/store';
+	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -40,56 +41,71 @@
 		}
 		return [];
 	};
+
+	const handleTimelineCategories = () => {
+		if ($ActiveInvestmentsStore.timeline) {
+			let map = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.label));
+			let set = new Set(map);
+			return Array.from(set);
+		}
+		return [];
+	};
 </script>
 
-{#if isMounted}
-	<div class="d-flex flex-column w100 gap-3 mb-4">
-		<div class="d-flex flex-row gap-2">
-			<div class="d-flex flex-column gap-1">
-				<span class="t-6 fs140 lh-1">$65,032.87</span>
-				<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
-			</div>
+<div class="d-flex flex-column w100 gap-3 mb-4">
+	<div class="d-flex flex-row gap-2">
+		<div class="d-flex flex-column gap-1">
+			<span class="t-6 fs140 lh-1">
+				{#if isMounted}
+					$65,032.87
+				{:else}
+					<ContentLoader width={120} height={19} />
+				{/if}
+			</span>
+			<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
 		</div>
+	</div>
 
-		<div class="d-flex flex-row gap-4">
-			<div class="flex-2 w100 bg-frame p-4 b-r ss">
-				<div class="d-flex flex-row gap-2 mb-2">
-					<ToggleButton
-						nav
-						size="sm"
-						items={[
-							{ text: '1D', value: '1D' },
-							{ text: '7D', value: '7D' },
-							{ text: '30D', value: '30D' },
-							{ text: '90D', value: '90D' }
-						]}
-						bind:selectedValue={$ActiveInvestmentsStore.timelinePeriod}
+	<div class="d-flex flex-row gap-4">
+		<div class="flex-3 w100 p-4 b-r ss bg-frame">
+			<div class="d-flex flex-row gap-2 mb-2">
+				<ToggleButton
+					nav
+					size="sm"
+					items={[
+						{ text: '1D', value: '1D' },
+						{ text: '7D', value: '7D' },
+						{ text: '30D', value: '30D' },
+						{ text: '90D', value: '90D' }
+					]}
+					bind:selectedValue={$ActiveInvestmentsStore.timelinePeriod}
+				/>
+				<div class="ms-auto">
+					<Dropdown
+						size="md"
+						items={investmentsUIData.activeInvestmentsViews}
+						bind:selectedValue={$ActiveInvestmentsStore.timelineView}
+						on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
 					/>
-					<div class="ms-auto">
-						<Dropdown
-							size="md"
-							items={investmentsUIData.activeInvestmentsViews}
-							bind:selectedValue={$ActiveInvestmentsStore.timelineView}
-							on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
-						/>
-					</div>
 				</div>
-				{#key $ActiveInvestmentsStore._timelineRefreshKey}
-					<Charts
-						height={120}
-						series={handleTimelineSeries()}
-						categories={$ActiveInvestmentsStore.timeline?.positions.flatMap((position) => position.candles.map((candle) => candle.label)) || []}
-						seriesDisplayFormat="currency"
-					/>
-				{/key}
 			</div>
-			<div class="d-flex flex-row gap-1 flex-1 bg-frame p-4 b-r ss">
+			{#if isMounted}
+				{#key $ActiveInvestmentsStore._timelineRefreshKey}
+					<Charts height={120} series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
+				{/key}
+			{:else}
+				<ContentLoader width="100%" height={250} />
+			{/if}
+		</div>
+		<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame">
+			{#if isMounted}
 				<ChartsPie
 					legend
 					legendPosition="bottom"
-					height={120}
-					labels={$ActiveInvestmentsStore.positions?.positions.map((position) => position.name) || []}
-					data={$ActiveInvestmentsStore.positions?.positions.map((position) => position.todayPrincipalFiat) || []}
+					height={200}
+					width={280}
+					labels={$ActiveInvestmentsStore.positions.map((position) => position.name) || []}
+					data={$ActiveInvestmentsStore.positions.map((position) => position.todayPrincipalFiat) || []}
 					dataSuffix=" USD"
 					cutout={0}
 					dataColors="primaryBigMonochromeOther"
@@ -97,22 +113,25 @@
 					seriesDisplayFormat="currency"
 					gradients
 				/>
-			</div>
+			{:else}
+				<ContentLoader width="100%" height={250} className="align-self-center" />
+			{/if}
 		</div>
 	</div>
+</div>
 
-	<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
-		<h6>Active Investments</h6>
-		<Grid search className="mb-0">
-			<Row>
-				<Cell>Line 1</Cell>
-			</Row>
-			<Row>
-				<Cell>Line 2</Cell>
-			</Row>
+<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
+	<h6>Active Investments</h6>
+	{#if isMounted}
+		<Grid search className="mb-0" items={$ActiveInvestmentsStore.activeOffers} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
+			<div slot="toolbar-left">
+				<span class="t-5 fs90">You have {$ActiveInvestmentsStore.activeOffers.length || 0} active investments</span>
+			</div>
 		</Grid>
-	</div>
-{/if}
+	{:else}
+		<ActivityLoader width="100%" height={240} />
+	{/if}
+</div>
 
 <div class="d-flex flex-column gap-2 mb-5">
 	<h6>Available Investments</h6>

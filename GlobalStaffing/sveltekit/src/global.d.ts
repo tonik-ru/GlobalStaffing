@@ -44,7 +44,8 @@ import {
 	eBalanceViewType,
 	eTestingLevel,
 	eApprovalType,
-	eApprovalRuleType
+	eApprovalRuleType,
+	eInvestmentsType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -2342,7 +2343,7 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		dataType?: 'datetime' | 'date' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
+		dataType?: 'datetime' | 'date' | 'timeAgo' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
 		sortable?: boolean;
 		component?: string | SvelteComponent;
 		visible?: boolean;
@@ -2663,16 +2664,35 @@ declare global {
 
 		interface GetInvestPositionsResult {
 			positions: InvestPositionView1[];
+			activeOffers: InvestActiveOffersView[];
 		}
 		interface InvestPositionView1 {
 			id: number;
 			name: string;
 			createDate: string;
+			type: eInvestmentsType;
 			startPrincipalFiat: number;
 			yesterdayPrincipalFiat: number;
 			todayPrincipalFiat: number;
 			yesterdayEarnFiat: number;
 			todayEarnFiat: number;
+		}
+
+		interface InvestActiveOffersView {
+			id: number;
+			name: string;
+			coin1: string;
+			coin2: string;
+			createDate: string;
+			type: eInvestmentsType;
+			apy: number;
+			startPrincipalFiat: number;
+			yesterdayPrincipalFiat: number;
+			todayPrincipalFiat: number;
+			yesterdayEarnFiat: number;
+			todayEarnFiat: number;
+			monthPrincipalFiat: number;
+			monthEarnFiat: number;
 		}
 
 		interface GetInvestTimelineResult {

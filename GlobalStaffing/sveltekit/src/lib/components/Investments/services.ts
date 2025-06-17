@@ -30,11 +30,12 @@ export class InvestmentsServices {
 		const positions = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
 		const timeline = await this.getInvestTimeline({ state: state, type: state.timelineView, period: state.timelinePeriod });
 
-		const positionsData = await positions.json();
+		const positionsData: Investments.GetInvestPositionsResult = await positions.json();
 
 		console.log('positionsData', positionsData);
 		console.log('timelineData', timeline);
-		state.positions = positionsData;
+		state.positions = positionsData.positions;
+		state.activeOffers = positionsData.activeOffers;
 		state.timeline = timeline;
 		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
 	}
@@ -114,6 +115,16 @@ export class InvestmentsUIData {
 		{ text: '1D Vol', id: 'vol1', dataType: 'currencyShort', sortable: true },
 		{ text: '30D Vol', id: 'vol30', dataType: 'currencyShort', sortable: true }
 	];
+
+	activeInvestmentsTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Name', id: 'name', width: 200, sortable: false, customCellID: 'name' },
+		{ text: 'Type', id: 'type', sortable: true },
+		{ text: 'Duration', id: 'createDate', dataType: 'timeAgo', sortable: true },
+		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
+		{ text: '1D', id: '1d', sortable: true },
+		{ text: '30D', id: '30d', sortable: true },
+		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true }
+	];
 }
 
 export class InvestmentsUIState {
@@ -129,7 +140,8 @@ export class InvestmentsUIState {
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());
 
 export class ActiveInvestmentsState {
-	positions: Investments.GetInvestPositionsResult | undefined = undefined;
+	positions: Investments.InvestPositionView1[] = [];
+	activeOffers: Investments.InvestActiveOffersView[] = [];
 
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
 	timelineView: eInvestChartType = eInvestChartType.Balance;
