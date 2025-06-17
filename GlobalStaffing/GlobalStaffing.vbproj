@@ -19,7 +19,7 @@
     <MyType>Custom</MyType>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
-    <IISExpressSSLPort>44347</IISExpressSSLPort>
+    <IISExpressSSLPort>44339</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
     <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
     <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
@@ -549,9 +549,21 @@
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
     <Compile Include="Controller\Biometrics.vb" />
     <Compile Include="Controller\Biz\ApiClientFactory.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestBalance.vb" />
+    <Compile Include="Controller\Biz\Interfaces\Investment.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestOffer.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestPosition.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestProvider.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestProviderList.vb" />
+    <Compile Include="Controller\Biz\Interfaces\InvestTransfer.vb" />
     <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
     <Compile Include="Controller\Biz\Model\GateIoDto.vb" />
+    <Compile Include="Controller\Biz\Model\InvestBalance.vb" />
+    <Compile Include="Controller\Biz\Model\Investment.vb" />
+    <Compile Include="Controller\Biz\Model\InvestOffer.vb" />
+    <Compile Include="Controller\Biz\Model\InvestPosition.vb" />
+    <Compile Include="Controller\Biz\Model\InvestTransfer.vb" />
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\Auth\AuthnService.vb" />
@@ -560,6 +572,7 @@
     <Compile Include="Controller\Biz\Services\CustomerClosingService.vb" />
     <Compile Include="Controller\Biz\Services\FinalizationTransactionService.vb" />
     <Compile Include="Controller\Biz\Services\HashTools.vb" />
+    <Compile Include="Controller\Biz\Services\InvestService.vb" />
     <Compile Include="Controller\Biz\Services\MpcRequestsService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateDataProvider.vb" />
     <Compile Include="Controller\Biz\Services\Rates\GateIoRateDataProvider.vb" />
