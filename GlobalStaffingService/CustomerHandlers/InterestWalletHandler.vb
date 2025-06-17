@@ -73,12 +73,12 @@ Public Class InterestWalletHandler
                 Dim udt As DateTime
                 If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then ' Called once a day at 5am or on restart service
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
-                    Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
+                    Dim Accounts = DT.Select.Select(Function(x) New InvestBalanceOld(x)).ToList
                     For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
                         If (Not String.IsNullOrEmpty(W.App.InvestAccessKey) OrElse Not String.IsNullOrEmpty(W.App.InvestSecretKeyID)) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
                             Dim acc = Accounts.FirstOrDefault(Function(x) x.accountID = W.ID)
                             If acc Is Nothing Then
-                                acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
+                                acc = New InvestBalanceOld() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
                                 Accounts.Add(acc)
                             End If
                             Select Case W.App.InvestTypeID
@@ -487,7 +487,7 @@ Public Class InterestWalletHandler
         End Try
     End Function
 
-    Private Async Function UpdateBalanceCoinLoan(W As CustomerAccount, A As InvestBalance) As Task
+    Private Async Function UpdateBalanceCoinLoan(W As CustomerAccount, A As InvestBalanceOld) As Task
         SubTask.Enter("UpdateBalanceCoinLoan")
         Try
             Dim api = New CoinLoanApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey, W.App.InvestUsername, W.App.InvestPassword)
@@ -601,7 +601,7 @@ Public Class InterestWalletHandler
         'End Try
     End Function
 
-    Private Async Function UpdateBalanceSendWyre(W As CustomerAccount, A As InvestBalance) As Task
+    Private Async Function UpdateBalanceSendWyre(W As CustomerAccount, A As InvestBalanceOld) As Task
         Return
         'SubTask.Enter("UpdateBalanceSendWyre")
         'Try
@@ -893,7 +893,7 @@ Public Class InterestWalletHandler
     End Function
 #End Region
 #Region "CoinChange part"
-    Private Async Function UpdateBalanceCoinChange(W As CustomerAccount, A As InvestBalance) As Task
+    Private Async Function UpdateBalanceCoinChange(W As CustomerAccount, A As InvestBalanceOld) As Task
         SubTask.Enter("UpdateBalanceCoinChange")
         Try
             Dim api = New CoinChangeApi.ApiClient(CoinChangeBaseUrl, W.App.InvestSecretKey)

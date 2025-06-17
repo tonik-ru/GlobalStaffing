@@ -1,4 +1,4 @@
-﻿Public Class InvestBalance
+﻿Public Class InvestBalanceOld
     Public Sub New()
 
     End Sub

@@ -46,7 +46,7 @@ Public Class Form1
         DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
         DS.Relations.Add(New DataRelation("LastBlocks", DS.Tables(0).Columns("id"), DS.Tables(4).Columns("customerID")))
         For Each R As DataRow In DS.Tables(0).Rows
-            Await CheckLedger(New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts")), R).ConfigureAwait(False)
+            Await CheckLedger(New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts")), R).ConfigureAwait(False)
         Next
         Report("Check Ledger ended")
     End Function
@@ -63,7 +63,7 @@ Public Class Form1
                                          }).ToList
     End Function
 
-    Private Async Function CheckLedger(C As GlobalStaffing.Customer, R As DataRow) As Task
+    Private Async Function CheckLedger(C As Customer, R As DataRow) As Task
         Report("Customer " & C.Name & " ID: " & C.ID)
         Dim ds = GlobalStaffing.SessionBasket.Plaids(C.ID)
         Dim Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
