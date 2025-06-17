@@ -1,7 +1,9 @@
 ﻿Imports System.Net
 Imports System.Numerics
+Imports System.Threading
 Imports System.Threading.Tasks
 Imports GlobalStaffing.Core
+Imports GlobalStaffingCrypto.Core
 Imports Soss.Client
 
 Public Class GasInfo
@@ -12,6 +14,7 @@ End Class
 
 Public Class GasMgr
     Friend Shared sharedLock As New Object
+    Private Shared waiter As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
     Private Shared loadedGas As Dictionary(Of String, Boolean) = New Dictionary(Of String, Boolean)()
     Private Shared gasLoadState As Dictionary(Of String, GasInfo) = New Dictionary(Of String, GasInfo)()
@@ -199,7 +202,7 @@ Public Class GasMgr
     End Sub
 
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        loadedGas.Keys.ToList().ForEach(Function(x) loadedGas(x) = False)
+        waiter.ExecuteLocked(Sub() loadedGas.Keys.ToList().ForEach(Function(x) loadedGas(x) = False))
 
         Dim delayMs = 30000
         Dim delay = Task.Delay(delayMs)
@@ -251,7 +254,7 @@ Public Class GasMgr
                 Dim grRes = Await gr.ConfigureAwait(False)
                 If grRes Is Nothing Then Continue For
                 PopulateGasPrices(grRes.Coin, output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
-                loadedGas(grRes.Coin.Network) = True
+                waiter.ExecuteLocked(Sub() loadedGas(grRes.Coin.Network) = True)
             Catch ex As Exception
 
             End Try
@@ -294,33 +297,35 @@ Public Class GasMgr
             Throw New gsException("Error getting RefreshGasPriceAsync")
         End Try
 
-        For Each kvp In loadedGas
-            Dim gi As GasInfo = Nothing
-            If Not gasLoadState.TryGetValue(kvp.Key, gi) Then
-                gi = New GasInfo With {.Network = kvp.Key}
-                gasLoadState(gi.Network) = gi
-            End If
+        Using waiter.UseWait()
+            For Each kvp In loadedGas
+                Dim gi As GasInfo = Nothing
+                If Not gasLoadState.TryGetValue(kvp.Key, gi) Then
+                    gi = New GasInfo With {.Network = kvp.Key}
+                    gasLoadState(gi.Network) = gi
+                End If
 
-            'reset to false only if gas was loaded 5+ minutes ago
-            If kvp.Value = False AndAlso gi.LoadDate.AddMinutes(5) < DateTime.Now Then
-                gi.IsLoaded = False
-            ElseIf kvp.Value = True Then
-                gi.IsLoaded = True
-                gi.LoadDate = DateTime.Now
-            End If
-        Next
+                'reset to false only if gas was loaded 5+ minutes ago
+                If kvp.Value = False AndAlso gi.LoadDate.AddMinutes(5) < DateTime.Now Then
+                    gi.IsLoaded = False
+                ElseIf kvp.Value = True Then
+                    gi.IsLoaded = True
+                    gi.LoadDate = DateTime.Now
+                End If
+            Next
 
-        If loadedGas.Any(Function(x) x.Value = False) Then
-            Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
-            'Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
-        End If
+            If loadedGas.Any(Function(x) x.Value = False) Then
+                Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
+                'Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
+            End If
+        End Using
 
         Return output
     End Function
 
 
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        loadedGas("ETH") = False
+        waiter.ExecuteLocked(Sub() loadedGas("ETH") = False)
         Try
             Dim prices = Await GlobalStaffingCrypto.Crypto.GetGasPrices().ConfigureAwait(False)
 
@@ -347,7 +352,7 @@ Public Class GasMgr
                 End If
             Next
 
-            loadedGas("ETH") = True
+            waiter.ExecuteLocked(Sub() loadedGas("ETH") = True)
 
             Return output
         Catch ex As Exception
@@ -361,7 +366,7 @@ Public Class GasMgr
     End Function
 
     Private Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
-        loadedGas("BTC") = False
+        waiter.ExecuteLocked(Sub() loadedGas("BTC") = False)
         Dim prices = Await Bitcoin.GetFeeRates.ConfigureAwait(False)
         Dim defaultSpeed As String = ""
         Try
@@ -383,7 +388,7 @@ Public Class GasMgr
             End If
         Next
 
-        loadedGas("BTC") = True
+        waiter.ExecuteLocked(Sub() loadedGas("BTC") = True)
 
         Return output
 
@@ -403,7 +408,7 @@ Public Class GasMgr
     End Function
 
     Private Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)
-        loadedGas(coin.Network) = False
+        waiter.ExecuteLocked(Sub() loadedGas(coin.Network) = False)
         'If coin.isBtcBlockchain() Then Await Task.Delay(35000)
 
         Dim prices = Await GlobalStaffingCrypto.Crypto.GetFeeRates(coin).ConfigureAwait(False)
