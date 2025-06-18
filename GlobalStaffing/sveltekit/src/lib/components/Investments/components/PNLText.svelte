@@ -10,9 +10,9 @@
 	$: output = calculatePercentDifference(previousValue, currentValue, decimals);
 </script>
 
-<span class="d-inline-flex ai-c jc-c {className}">
+<span class="d-inline-flex ai-c jc-c gap-1 {className}">
 	{#if showIcon}
-		<SvgIcon icon="arrow-up" className="text-success" />
+		<SvgIcon icon="outline/trending-{output > 0 ? 'up' : 'down'}" className="text-success" size={14} />
 	{/if}
 	<span class:text-success={output > 0} class:text-danger={output < 0}>
 		{output > 0 ? '+' : '-'}{output}{suffix}

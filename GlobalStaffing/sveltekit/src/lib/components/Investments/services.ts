@@ -32,27 +32,34 @@ export class InvestmentsServices {
 
 		console.log('positionsData', positions);
 		console.log('timelineData', timeline);
-		state.positions = positions.positions;
-		state.activeOffers = positions.activeOffers;
-		state.timeline = timeline;
+		if (positions) {
+			state.positions = positions.positions;
+			state.activeOffers = positions.activeOffers;
+		}
+		if (timeline) {
+			state.timeline = timeline;
+		}
 		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
 	}
 
 	async getInvestPositions(config: { state?: ActiveInvestmentsState }) {
 		let { state = get(ActiveInvestmentsStore) } = config;
 		const response = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+		let positionsData: Investments.GetInvestPositionsResult | undefined = undefined;
 		if (response.ok) {
-			const positionsData = await response.json();
-			state.positions = positionsData.positions;
-			state.activeOffers = positionsData.activeOffers;
-			state.todayBalanceFiat = positionsData.todayBalanceFiat;
-			state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
-			state.monthBalanceFiat = positionsData.monthBalanceFiat;
+			positionsData = await response.json();
+			if (positionsData) {
+				state.positions = positionsData.positions;
+				state.activeOffers = positionsData.activeOffers;
+				state.todayBalanceFiat = positionsData.todayBalanceFiat;
+				state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
+				state.monthBalanceFiat = positionsData.monthBalanceFiat;
+			}
 		}
 		if (!config.state) {
 			await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
 		}
-		return response;
+		return positionsData;
 	}
 
 	async getInvestTimeline(config: { type?: eInvestChartType; period?: string; state?: ActiveInvestmentsState }) {
@@ -139,6 +146,13 @@ export class InvestmentsUIData {
 		{ text: '1D', id: '1d', sortable: true, customCellID: '1d' },
 		{ text: '30D', id: '30d', sortable: true, customCellID: '30d' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true }
+	];
+	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Name', id: 'name', width: 150, sortable: false, customCellID: 'name' },
+		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', class: 'text-center' },
+		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, class: 'text-center', customCellID: 'todayPrincipalFiat' },
+		{ text: '1D', id: '1d', sortable: true, customCellID: '1d', class: 'text-center' },
+		{ text: '30D', id: '30d', sortable: true, customCellID: '30d', class: 'text-center' }
 	];
 }
 

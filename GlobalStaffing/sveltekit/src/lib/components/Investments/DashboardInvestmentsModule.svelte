@@ -1,29 +1,32 @@
 <script lang="ts">
-	import { InvestmentsServices, ActiveInvestmentsStore } from './services';
+	import { eInvestmentType } from '$lib/services/misc/types';
+	import { InvestmentsServices, ActiveInvestmentsStore, InvestmentsUIData } from './services';
 	import { onMount } from 'svelte';
 	import Button from '$components/elements/Button.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
-	import { FlexParent } from '$services/elements';
 	import { FormatString } from '$services/utilities/format';
-	import { calculatePercentDifference } from '$services/utilities/math';
 	import PNLText from './components/PNLText.svelte';
+	import Grid from '$components/elements/DataGrid/Grid.svelte';
+	import InvestmentPair from './components/InvestmentPair.svelte';
+	import { goto } from '$app/navigation';
 	let isMounted = false;
 	const investmentsServices = new InvestmentsServices();
+	const investmentsUIData = new InvestmentsUIData();
 
 	onMount(async () => {
-		await investmentsServices.getInvestPositions({});
+		let positions = await investmentsServices.getInvestPositions({});
 		isMounted = true;
 	});
 </script>
 
-<div class="d-flex flex-column gap-2 mb-3 w100">
+<div class="d-flex flex-column gap-2 mb-5 w100">
 	<div class="d-flex flex-row gap-2 jc-between ai-c">
 		<span class="t-6">Investments</span>
-		<Button text="Manage" size="xs" kind="default round" />
+		<Button text="Manage" size="xs" kind="default round" onClick={() => goto('/investments')} />
 	</div>
 	{#if isMounted}
 		<div class="d-flex flex-column bg-frame b-r ss">
-			<div class="d-flex flex-row w100 bb-1 b-light">
+			<div class="d-flex flex-row w100">
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
 					<span class="t-5 text-neutral fs90 lh-1 mb-1">Active</span>
 					<span class="t-6 fs100 lh-1">
@@ -39,10 +42,45 @@
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
 					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 1D</span>
 					<span class="t-6 fs100 lh-1">
-						<PNLText showIcon previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+					</span>
+				</div>
+				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
+					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 30D</span>
+					<span class="t-6 fs100 lh-1">
+						<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					</span>
 				</div>
 			</div>
+
+			<Grid className="mb-0" rowClass="fs90" items={$ActiveInvestmentsStore.activeOffers} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
+				<div slot="customCell" class="text-center" let:header let:item>
+					{#if header?.customCellID === 'name'}
+						<div class="d-flex w100 gap-1 ai-c">
+							{#if item.type === eInvestmentType.LP && item.coin1 && item.coin2}
+								<InvestmentPair coin1={item.coin1} coin2={item.coin2} size={16} />
+								<span class="d-flex flex-column ai-s jc-s lh-sm t-5 fs95">
+									<span>
+										{item.coin1}/{item.coin2}
+									</span>
+								</span>
+							{:else}
+								<span class="t-5 fs90">{item.name}</span>
+							{/if}
+						</div>
+					{:else if header?.customCellID === '1d'}
+						<PNLText className="t-5 fs90" previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+					{:else if header?.customCellID === '30d'}
+						<PNLText className="t-5 fs90" previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+					{:else if header?.customCellID === 'type'}
+						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
+							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
+						>
+					{:else if header?.customCellID === 'todayPrincipalFiat'}
+						<span class="t-6 fs95 text-center">{FormatString.Currency(item.todayPrincipalFiat)}</span>
+					{/if}
+				</div>
+			</Grid>
 		</div>
 	{:else}
 		<ContentLoader height="160" width="100%" />
