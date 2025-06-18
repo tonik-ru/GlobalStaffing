@@ -241,10 +241,10 @@
 					let:item
 					let:index
 				>
-					{#if item && item.Values}
+					{#if item && item['Values']}
 						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')} role="button" tabindex="0">
-							{#each item.Values as column}
-								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+							{#each item['Values'] as column}
+								<div class="g-c {item['Type'] == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}
 										{#if column.Value && column.DataType == 'System.DateTime'}
 											{FormatString.Date(column.Value)}
@@ -674,7 +674,7 @@
 					<div class="col-12 col-md-6">
 						<span class="fs90 t-6 mb-2 db">Income</span>
 						<Charts
-							height={$device.desktop ? 80 : 120}
+							height={$device.desktop ? 250 : 200}
 							series={reportPNL_income_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_income_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
 						/>
@@ -684,7 +684,7 @@
 					<div class="col-12 col-md-6">
 						<span class="fs90 t-6 mb-2 db">Expenses</span>
 						<Charts
-							height={$device.desktop ? 80 : 120}
+							height={$device.desktop ? 250 : 200}
 							series={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
 						/>
@@ -694,7 +694,7 @@
 					<div class="col-12 col-md-6 dmt-4">
 						<span class="fs90 t-6 mb-2 db">Profit</span>
 						<Charts
-							height={$device.desktop ? 80 : 120}
+							height={$device.desktop ? 250 : 200}
 							series={reportPNL_net_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_net_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
 						/>

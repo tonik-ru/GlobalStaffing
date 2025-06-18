@@ -99,7 +99,6 @@
 						<Button icon="transfer" size="xs" kind="white" iconSize={8} tip="Fullscreen" onClick={() => (fullsize = !fullsize)} />
 					</div>
 					<Charts
-						canvas100WidthHeight
 						showLabel={false}
 						borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 						hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
@@ -117,44 +116,9 @@
 						seriesDisplayFormat={['currency', 'currency', 'number']}
 						legendAlign="start"
 						{categories}
-						height={$device.desktop ? 200 : 170}
+						height={$device.desktop ? 220 : 200}
 						onChartClick={() => (fullsize = !fullsize)}
 					/>
-
-					<!-- {#if window?.location.host.startsWith('stage.')}
-						{#key change}
-							Testing User:
-							<Charts
-								canvas100WidthHeight
-								showLabel={false}
-								borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
-								hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
-								borderDash={[
-									[0, 0],
-									[5, 5],
-									[0, 0]
-								]}
-								showLegend
-								showXScale={false}
-								showYScales={false}
-								fillLines={false}
-								{series}
-								seriesDisplayFormat={['currency', 'currency', 'number']}
-								kalmanDataset={[{ R: Number(R), Q: Number(Q), A: Number(A), B: Number(B), C: Number(C) }]}
-								legendAlign="start"
-								{categories}
-								height={$device.desktop ? 200 : 170}
-								onChartClick={() => (fullsize = !fullsize)}
-							/>
-						{/key}
-						<div class="d-flex w100 maxW100">
-							R<input class="flex-1 wa minW5" bind:value={R} on:keyup={() => (change = change += 1)} />
-							Q<input class="flex-1 wa minW5" bind:value={Q} on:keyup={() => (change = change += 1)} />
-							A<input class="flex-1 wa minW5" bind:value={A} on:keyup={() => (change = change += 1)} />
-							B<input class="flex-1 wa minW5" bind:value={B} on:keyup={() => (change = change += 1)} />
-							C<input class="flex-1 wa minW5" bind:value={C} on:keyup={() => (change = change += 1)} />
-						</div>
-					{/if} -->
 				</div>
 			{/key}
 		{:else}
@@ -183,7 +147,6 @@
 					<Button icon="minimize" size="xs" kind="white" iconSize={12} tip="Exit Fullscreen" onClick={() => (fullsize = !fullsize)} />
 				</div>
 				<Charts
-					canvas100WidthHeight
 					showLabel={true}
 					borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 					hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
@@ -200,7 +163,7 @@
 					kalmanDataset={[{ R: Number(R), Q: Number(Q), A: Number(A), B: Number(B), C: Number(C) }]}
 					seriesDisplayFormat={['currency', 'currency', 'number']}
 					{categories}
-					height={600}
+					height={400}
 				/>
 			</div>
 		{/key}

@@ -69,7 +69,7 @@
 	</div>
 
 	<div class="d-flex flex-row gap-4">
-		<div class="flex-3 w100 p-4 b-r ss bg-frame">
+		<div class=" w100 p-4 b-r ss bg-frame" style="flex:2.5;">
 			<div class="d-flex flex-row gap-2 mb-2">
 				<ToggleButton
 					nav
@@ -93,7 +93,7 @@
 			</div>
 			{#if isMounted}
 				{#key $ActiveInvestmentsStore._timelineRefreshKey}
-					<Charts height={120} series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
+					<Charts height={250} width="100%" series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
 				{/key}
 			{:else}
 				<ContentLoader width="100%" height={250} />
@@ -125,9 +125,9 @@
 <div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
 	<h6>Active Investments</h6>
 	{#if isMounted}
-		<Grid search className="mb-0" items={$ActiveInvestmentsStore.activeOffers} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
+		<Grid search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
 			<div slot="toolbar-left">
-				<span class="t-5 fs90">You have {$ActiveInvestmentsStore.activeOffers.length || 0} active investments</span>
+				<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active investments</span>
 			</div>
 			<div slot="customCell" let:item let:header>
 				{#if header?.customCellID === 'type'}

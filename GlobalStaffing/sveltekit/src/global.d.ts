@@ -2664,7 +2664,6 @@ declare global {
 
 		interface GetInvestPositionsResult {
 			positions: InvestPositionView1[];
-			activeOffers: InvestActiveOffersView[];
 			todayBalanceFiat: number;
 			yesterdayBalanceFiat: number;
 			monthBalanceFiat: number;
@@ -2674,28 +2673,15 @@ declare global {
 			name: string;
 			createDate: string;
 			type: eInvestmentsType;
-			startPrincipalFiat: number;
-			yesterdayPrincipalFiat: number;
-			todayPrincipalFiat: number;
-			yesterdayEarnFiat: number;
-			todayEarnFiat: number;
-		}
-
-		interface InvestActiveOffersView {
-			id: number;
-			name: string;
-			coin1: string;
-			coin2: string;
-			createDate: string;
-			type: eInvestmentsType;
 			apy: number;
 			startPrincipalFiat: number;
+			monthPrincipalFiat: number;
 			yesterdayPrincipalFiat: number;
 			todayPrincipalFiat: number;
 			yesterdayEarnFiat: number;
 			todayEarnFiat: number;
-			monthPrincipalFiat: number;
-			monthEarnFiat: number;
+			coin1: string;
+			coin2: string;
 		}
 
 		interface GetInvestTimelineResult {

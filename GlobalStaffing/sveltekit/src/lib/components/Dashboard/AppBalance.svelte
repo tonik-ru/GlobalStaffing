@@ -89,7 +89,7 @@
 				showLegend={false}
 				showXScale={false}
 				showCheckboxes
-				height={$device.desktop ? 60 : 150}
+				height={$device.desktop ? 250 : 200}
 			/>
 		</div>
 	{/key}

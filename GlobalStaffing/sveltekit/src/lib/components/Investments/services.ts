@@ -34,7 +34,6 @@ export class InvestmentsServices {
 		console.log('timelineData', timeline);
 		if (positions) {
 			state.positions = positions.positions;
-			state.activeOffers = positions.activeOffers;
 		}
 		if (timeline) {
 			state.timeline = timeline;
@@ -50,7 +49,6 @@ export class InvestmentsServices {
 			positionsData = await response.json();
 			if (positionsData) {
 				state.positions = positionsData.positions;
-				state.activeOffers = positionsData.activeOffers;
 				state.todayBalanceFiat = positionsData.todayBalanceFiat;
 				state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
 				state.monthBalanceFiat = positionsData.monthBalanceFiat;
@@ -170,7 +168,6 @@ export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUI
 
 export class ActiveInvestmentsState {
 	positions: Investments.InvestPositionView1[] = [];
-	activeOffers: Investments.InvestActiveOffersView[] = [];
 	todayBalanceFiat: number = 0;
 	yesterdayBalanceFiat: number = 0;
 	monthBalanceFiat: number = 0;

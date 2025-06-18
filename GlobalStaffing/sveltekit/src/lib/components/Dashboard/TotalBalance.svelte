@@ -120,7 +120,7 @@
 	</div>
 
 	{#key data.key || pieSelectedLabel}
-		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 100 : 250} className="mb-2" showCheckboxes />
+		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 300 : 300} className="mb-2" showCheckboxes />
 	{/key}
 
 	<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">

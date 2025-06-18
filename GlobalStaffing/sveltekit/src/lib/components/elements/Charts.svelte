@@ -21,12 +21,13 @@
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
 	export let borderDash: Array<number[]> = [[0, 0]];
-
+	export let width: number | string | undefined = '100%';
+	export let height: number | string = 300;
+	export let maintainAspectRatio = false;
+	export let responsive = true;
 	export let showCheckboxes = false;
 	export let title: string | boolean = '';
-	export let size: string = '';
 	export let className: string = '';
-	export let height: number = 300;
 	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
@@ -35,7 +36,7 @@
 	export let showXScale = true;
 	export let showYScales = true;
 	export let fillLines = true;
-	export let canvas100WidthHeight = false;
+	// export let canvas100WidthHeight = false;
 	export let onChartClick: ((evt: any, activeElements: any) => void) | undefined = undefined;
 
 	let refCanvas: HTMLCanvasElement;
@@ -237,7 +238,9 @@
 
 		// console.log(lineOptions);
 		let chartOptions: ChartConfiguration['options'] = {
-			responsive: canvas100WidthHeight ? false : true,
+			// responsive: canvas100WidthHeight ? false : true,
+			responsive: responsive,
+			maintainAspectRatio: maintainAspectRatio,
 			interaction: {
 				mode: 'index',
 				intersect: false
@@ -468,8 +471,9 @@
 	}
 </script>
 
-<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className} {canvas100WidthHeight ? 'canvas100WidthHeight' : ''} {onChartClick ? 'c-p' : ''}" {height} />
-
+<div class="chart-container" style="position: relative !important; height:{typeof height === 'number' ? `${height}px` : height}; width:{typeof width === 'number' ? `${width}px` : width}">
+	<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {className}  {onChartClick ? 'c-p' : ''}" />
+</div>
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">
 		<div class="d-flex gap-2 ns">
@@ -485,8 +489,8 @@
 {/if}
 
 <style>
-	canvas.canvas100WidthHeight {
+	/* canvas.canvas100WidthHeight {
 		height: 100% !important;
 		width: 100% !important;
-	}
+	} */
 </style>

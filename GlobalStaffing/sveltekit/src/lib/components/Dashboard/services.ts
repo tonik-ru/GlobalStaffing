@@ -1414,7 +1414,10 @@ export class Accounts {
 			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
 				? { pin: true, text: 'Pin', icon: 'pin', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null;
-		let unpinFromDashboard: iContextItem = a.favorite ? { pin: true, text: 'Unpin', icon: 'pin-unset', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
+		let unpinFromDashboard: iContextItem =
+			a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+				? { pin: true, text: 'Unpin', icon: 'pin-unset', value: a.id, onClick: () => this.favoriteAccount(a) }
+				: null;
 		let editWallet: iContextItem = !a.isCreditAccount ? { pin: true, text: 'Edit', icon: 'pencil-square-o', value: a.id, onClick: () => accountEdit(a) } : null;
 		let setAutoTransfer: iContextItem =
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length && !a.coldStorageID

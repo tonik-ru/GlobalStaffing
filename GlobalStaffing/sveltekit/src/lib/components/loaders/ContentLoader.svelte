@@ -20,7 +20,7 @@
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();
 </script>
 
-<svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw {className}">
+<svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw {className}" {...$$restProps}>
 	<!-- yangqs -->
 	<!-- ria-labelledby="loading-aria" -->
 	<title id="loading-aria">Loading...</title>

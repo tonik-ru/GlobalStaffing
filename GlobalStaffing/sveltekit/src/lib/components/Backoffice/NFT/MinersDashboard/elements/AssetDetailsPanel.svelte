@@ -292,17 +292,11 @@
 								<div class="d-flex flex-column gap-2 w100 mb-4">
 									<Label text="Active Units" />
 									<div class="flex-1">
-										<Charts
-											categories={$AssetDetailInterface.stats.data?.categories}
-											canvas100WidthHeight
-											series={$AssetDetailInterface.stats.data?.activeMinerData}
-											height={150}
-											title="Active Units"
-										/>
+										<Charts categories={$AssetDetailInterface.stats.data?.categories} series={$AssetDetailInterface.stats.data?.activeMinerData} height={170} title="Active Units" />
 									</div>
 									<Label text="Average Hash Rate" />
 									<div class="flex-1">
-										<Charts categories={$AssetDetailInterface.stats.data?.categories} canvas100WidthHeight series={$AssetDetailInterface.stats.data?.hashrateData} height={150} title="Hash Rate" />
+										<Charts categories={$AssetDetailInterface.stats.data?.categories} series={$AssetDetailInterface.stats.data?.hashrateData} height={170} title="Hash Rate" />
 									</div>
 								</div>
 							{:else}

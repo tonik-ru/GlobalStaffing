@@ -103,16 +103,17 @@
 
 	{#if isMounted && $permissions.payment}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p h-default" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => handleKeyUp(e)}>
+			<div class="col d-flex jc-s ai-c gap-2">
 				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">
-					<SvgIcon icon="gas" size={14} className="bba-primary" />
+					<SvgIcon icon="gas" size={12} className="bba-primary" />
 				</span>
 				<span class="d-flex flex-column">
 					<span class="t-6 fs110 lh-1">{FormatString.Currency($escrow)}</span>
 					<span class="t-4 text-muted-light fs80 lh-sm">Fees Account Balance</span>
 				</span>
-				<span class="d-flex ms-auto">
-					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="sm" className="round " />
+				<span class="d-flex ms-auto gap-1">
+					<Button onClick={() => getGas('ETH')} text="Gas Prices" kind="default" size="xs" className="round " />
+					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="xs" className="round " />
 				</span>
 			</div>
 		</div>
@@ -120,7 +121,7 @@
 		<Lineloader height="50" contentR={25} />
 	{/if}
 
-	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
+	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
 
 	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
@@ -155,7 +156,7 @@
 		</div>
 	{:else}
 		<Lineloader height="100" contentR={5} />
-	{/if}
+	{/if} -->
 </div>
 
 {#if gasData && gasData.activeModal}

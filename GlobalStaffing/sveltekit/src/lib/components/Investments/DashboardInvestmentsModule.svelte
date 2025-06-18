@@ -30,7 +30,7 @@
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
 					<span class="t-5 text-neutral fs90 lh-1 mb-1">Active</span>
 					<span class="t-6 fs100 lh-1">
-						{$ActiveInvestmentsStore.activeOffers.length}
+						{$ActiveInvestmentsStore.positions.length}
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
@@ -53,7 +53,7 @@
 				</div>
 			</div>
 
-			<Grid className="mb-0" rowClass="fs90" items={$ActiveInvestmentsStore.activeOffers} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
+			<Grid className="mb-0" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
 				<div slot="customCell" class="text-center" let:header let:item>
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">

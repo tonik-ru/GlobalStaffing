@@ -720,6 +720,18 @@ body .AlignCenter,
 	flex: 2 !important;
 	-webkit-flex: 2 !important;
 }
+.flex-3 {
+	flex: 3 !important;
+	-webkit-flex: 3 !important;
+}
+.flex-4 {
+	flex: 4 !important;
+	-webkit-flex: 4 !important;
+}
+.flex-5 {
+	flex: 5 !important;
+	-webkit-flex: 5 !important;
+}
 .flex-02 {
 	flex: 0.2 !important;
 	-webkit-flex: 0.2 !important;
