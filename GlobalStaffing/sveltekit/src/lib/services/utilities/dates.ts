@@ -63,6 +63,37 @@ export class Dates {
 		}
 	}
 
+	static TimeSince(startDate: string | number | Date) {
+		const oneSecond = 1000;
+		const oneMinute = 60 * 1000;
+		const oneHour = 60 * 60 * 1000;
+		const oneDay = 24 * 60 * 60 * 1000;
+		const oneMonth = oneDay * 30; // Approximation
+		const oneYear = oneDay * 365; // Approximation
+
+		const now = new Date();
+		const date = new Date(startDate);
+
+		const range = Math.abs(now.getTime() - date.getTime());
+
+		const totalYears = Math.floor(range / oneYear);
+		const totalMonths = Math.floor(range / oneMonth);
+		const totalDays = Math.floor(range / oneDay);
+		const totalHours = Math.floor(range / oneHour);
+		const totalMinutes = Math.floor(range / oneMinute);
+		const totalSeconds = Math.floor(range / oneSecond);
+
+		if (totalDays >= 1) {
+			return `${totalDays} Day${totalDays > 1 ? 's' : ''}`;
+		} else if (totalHours >= 1) {
+			return `${totalHours} Hour${totalHours > 1 ? 's' : ''}`;
+		} else if (totalMinutes >= 1) {
+			return `${totalMinutes} Minute${totalMinutes > 1 ? 's' : ''}`;
+		} else {
+			return `${totalSeconds} Second${totalSeconds > 1 ? 's' : ''}`;
+		}
+	}
+
 	static DateText(dt: string | number | Date, showTime = 0) {
 		const oneDay = 24 * 60 * 60 * 1000;
 		const oneHour = 60 * 60 * 1000;

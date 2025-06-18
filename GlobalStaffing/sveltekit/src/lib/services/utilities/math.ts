@@ -13,10 +13,10 @@ export function calculatePercentage(amount, total, round = 0) {
 
 export function calculatePercentDifference(previousValue, currentValue, round = 0) {
 	if (previousValue === 0) {
-		// throw new Error("Previous value cannot be zero when calculating percent difference.");
-		return 0;
+		return currentValue === 0 ? 0 : currentValue > 0 ? 100 : -100;
 	}
-	return Number(Math.round(((currentValue - previousValue) / previousValue) * 100).toFixed(round));
+	const percentDifference = ((currentValue - previousValue) / previousValue) * 100;
+	return Number(percentDifference.toFixed(round));
 }
 
 export function numberSetDecimals(num, decimals) {

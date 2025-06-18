@@ -1,27 +1,25 @@
 <script lang="ts">
-	import { eTransactionStatus, eTestingLevel } from '$lib/services/misc/types';
-	import Button from '$lib/components/elements/Button.svelte';
-	import { accountsIncludingSub, accountInformation, pendingInvoices, accounts, route, themeID } from '$lib/services/utilities/stores';
-	import { permissions } from '$lib/services/utilities/permissions';
-	import Data from '$lib/services/utilities/data';
-	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { Transactions, AccountsInterface } from './services';
-	import GasStation from './GasStation.svelte';
-	import PendingTransaction from './PendingTransaction.svelte';
-	import RecentTransaction from './RecentTransaction.svelte';
-	import { getAccounts } from '../Dashboard/services';
+	import { eTransactionStatus } from '$lib/services/misc/types';
 	import { onDestroy, onMount, type ComponentType } from 'svelte';
 	import { goto } from '$app/navigation';
-	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
-	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
-	import { isProduction } from '$lib/services/utilities/general';
-	import { version } from '$app/environment';
-	import { assets } from '$lib/services/utilities/general';
-	import { Approvals, AnnouncementsInterface } from '../Header/services';
-	import money from '$lib/money.mp3';
-	import StatsForNerds from './components/StatsForNerds.svelte';
+	import { accountsIncludingSub, pendingInvoices, accounts } from '$lib/services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import Data from '$lib/services/utilities/data';
+	import { Transactions, AccountsInterface } from './services';
+	import { getAccounts } from '../Dashboard/services';
+	import { Approvals } from '../Header/services';
 	import { handleInit } from '$lib/main-shared';
 	import { DashboardGroups } from './services';
+
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import PendingTransaction from './PendingTransaction.svelte';
+	import RecentTransaction from './RecentTransaction.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
+	import GasStation from './GasStation.svelte';
+	import StatsForNerds from './components/StatsForNerds.svelte';
+	import DashboardInvestmentsModule from '$lib/components/Investments/DashboardInvestmentsModule.svelte';
+	import money from '$lib/money.mp3';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -214,6 +212,10 @@
 		{/if}
 	{:else}
 		<ActivityLoader height="160" contentR={25} />
+	{/if}
+
+	{#if $permissions.payment}
+		<DashboardInvestmentsModule />
 	{/if}
 
 	<GasStation />

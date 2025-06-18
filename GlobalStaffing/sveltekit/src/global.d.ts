@@ -2343,7 +2343,7 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		dataType?: 'datetime' | 'date' | 'timeAgo' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
+		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
 		sortable?: boolean;
 		component?: string | SvelteComponent;
 		visible?: boolean;

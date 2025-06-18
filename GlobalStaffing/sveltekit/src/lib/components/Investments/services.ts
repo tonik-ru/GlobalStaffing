@@ -118,11 +118,11 @@ export class InvestmentsUIData {
 
 	activeInvestmentsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 200, sortable: false, customCellID: 'name' },
-		{ text: 'Type', id: 'type', sortable: true },
-		{ text: 'Duration', id: 'createDate', dataType: 'timeAgo', sortable: true },
+		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type' },
+		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true },
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
-		{ text: '1D', id: '1d', sortable: true },
-		{ text: '30D', id: '30d', sortable: true },
+		{ text: '1D', id: '1d', sortable: true, customCellID: '1d' },
+		{ text: '30D', id: '30d', sortable: true, customCellID: '30d' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true }
 	];
 }

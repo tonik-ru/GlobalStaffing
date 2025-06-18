@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { eInvestmentType } from '$services/misc/types';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType } from './services';
+	import { calculatePercentDifference } from '$services/utilities/math';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
 	import Pie from '$components/elements/Pie.svelte';
@@ -126,6 +128,19 @@
 		<Grid search className="mb-0" items={$ActiveInvestmentsStore.activeOffers} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
 			<div slot="toolbar-left">
 				<span class="t-5 fs90">You have {$ActiveInvestmentsStore.activeOffers.length || 0} active investments</span>
+			</div>
+			<div slot="customCell" let:item let:header>
+				{#if header?.customCellID === 'type'}
+					<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:60px"
+						>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
+					>
+				{:else if header?.customCellID === 'name'}
+					<span class="t-5 fs90">{item.name}</span>
+				{:else if header?.customCellID === '1d'}
+					<span class="">{calculatePercentDifference(item.yesterdayPrincipalFiat, item.todayPrincipalFiat, 2)}%</span>
+				{:else if header?.customCellID === '30d'}
+					<span class="">{calculatePercentDifference(item.yesterdayPrincipalFiat, item.todayPrincipalFiat, 2)}%</span>
+				{/if}
 			</div>
 		</Grid>
 	{:else}
