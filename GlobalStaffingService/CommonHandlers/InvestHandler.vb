@@ -5,7 +5,7 @@ Public Class InvestHandler
     Inherits CommonHandlerBase
     Protected runningTask As Task
     Protected lastRun As Long
-    Protected lOffers As New List(Of IInvestOffer)
+    Protected lOffers As New List(Of InvestOffer)
 
     Protected Overrides Async Function RunAsync() As Task
         Dim tm = (Stopwatch.GetTimestamp() - lastRun) / Stopwatch.Frequency
