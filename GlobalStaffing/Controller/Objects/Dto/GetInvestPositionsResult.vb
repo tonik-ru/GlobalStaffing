@@ -1,6 +1,11 @@
 ﻿Public Class GetInvestPositionsResult
     Public Property positions As New List(Of InvestPositionView1)
     Public Property activeOffers As New List(Of InvestActiveOffersView)
+    Public Property todayBalanceFiat As Decimal
+    Public Property yesterdayBalanceFiat As Decimal
+    Public Property monthBalanceFiat As Decimal
+
+
 End Class
 
 Public Class InvestPositionView1

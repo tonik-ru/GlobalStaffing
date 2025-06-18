@@ -27,17 +27,32 @@ export class InvestmentsServices {
 
 	async getActiveInvestments() {
 		const state = get(ActiveInvestmentsStore);
-		const positions = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+		const positions = await this.getInvestPositions({ state: state });
 		const timeline = await this.getInvestTimeline({ state: state, type: state.timelineView, period: state.timelinePeriod });
 
-		const positionsData: Investments.GetInvestPositionsResult = await positions.json();
-
-		console.log('positionsData', positionsData);
+		console.log('positionsData', positions);
 		console.log('timelineData', timeline);
-		state.positions = positionsData.positions;
-		state.activeOffers = positionsData.activeOffers;
+		state.positions = positions.positions;
+		state.activeOffers = positions.activeOffers;
 		state.timeline = timeline;
 		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
+	}
+
+	async getInvestPositions(config: { state?: ActiveInvestmentsState }) {
+		let { state = get(ActiveInvestmentsStore) } = config;
+		const response = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+		if (response.ok) {
+			const positionsData = await response.json();
+			state.positions = positionsData.positions;
+			state.activeOffers = positionsData.activeOffers;
+			state.todayBalanceFiat = positionsData.todayBalanceFiat;
+			state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
+			state.monthBalanceFiat = positionsData.monthBalanceFiat;
+		}
+		if (!config.state) {
+			await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
+		}
+		return response;
 	}
 
 	async getInvestTimeline(config: { type?: eInvestChartType; period?: string; state?: ActiveInvestmentsState }) {
@@ -142,6 +157,9 @@ export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUI
 export class ActiveInvestmentsState {
 	positions: Investments.InvestPositionView1[] = [];
 	activeOffers: Investments.InvestActiveOffersView[] = [];
+	todayBalanceFiat: number = 0;
+	yesterdayBalanceFiat: number = 0;
+	monthBalanceFiat: number = 0;
 
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
 	timelineView: eInvestChartType = eInvestChartType.Balance;

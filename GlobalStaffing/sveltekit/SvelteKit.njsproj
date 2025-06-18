@@ -295,6 +295,7 @@
     <Folder Include="src\lib\components\Helpdesk\" />
     <Folder Include="src\lib\components\helpers\" />
     <Folder Include="src\lib\components\Investments\" />
+    <Folder Include="src\lib\components\Investments\components\" />
     <Folder Include="src\lib\components\Invoices\" />
     <Folder Include="src\lib\components\loaders\" />
     <Folder Include="src\lib\components\loaders\components\" />
@@ -1486,6 +1487,8 @@
     <Content Include="src\assets\content\icons\icons\outline\square-rounded-arrow-right.svg" />
     <Content Include="src\assets\content\icons\icons\outline\square-rounded-arrow-up.svg" />
     <Content Include="src\assets\content\icons\icons\outline\square-rounded-check.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\trending-down.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\trending-up.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-check.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-plus.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-share.svg" />
@@ -1616,6 +1619,8 @@
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\Header\Navigation.svelte" />
     <Content Include="src\lib\components\Investments\ActiveInvestments.svelte" />
+    <Content Include="src\lib\components\Investments\components\InvestmentPair.svelte" />
+    <Content Include="src\lib\components\Investments\components\PNLText.svelte" />
     <Content Include="src\lib\components\Investments\DashboardInvestmentsModule.svelte" />
     <Content Include="src\lib\components\Investments\NewInvestment.svelte" />
     <Content Include="src\lib\components\loaders\CanvasBlobBackground.svelte" />

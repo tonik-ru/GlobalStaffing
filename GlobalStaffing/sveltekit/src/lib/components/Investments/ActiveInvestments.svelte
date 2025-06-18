@@ -131,7 +131,7 @@
 			</div>
 			<div slot="customCell" let:item let:header>
 				{#if header?.customCellID === 'type'}
-					<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:60px"
+					<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
 						>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
 					>
 				{:else if header?.customCellID === 'name'}

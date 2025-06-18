@@ -15,6 +15,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import Dropdown from '$components/elements/Dropdown.svelte';
 	import Input from '$components/elements/Input.svelte';
+	import InvestmentPair from './components/InvestmentPair.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -71,14 +72,7 @@
 						<div slot="customCell" let:item let:header>
 							{#if item && header?.customCellID === 'pool'}
 								<div class="d-flex ai-c gap-1 ai-c jc-s t-5">
-									<div class="d-flex ai-c">
-										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px; margin-right:1px;">
-											<SvgIcon coinCode={item.coin1} showCoinCode={false} size={22} />
-										</div>
-										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 11px; height: 22px;">
-											<SvgIcon coinCode={item.coin2} showCoinCode={false} size={22} style="left:-11px; position: relative;" />
-										</div>
-									</div>
+									<InvestmentPair coin1={item.coin1} coin2={item.coin2} />
 									<span class="d-flex flex-column ai-s jc-s lh-sm">
 										<span>
 											{item.coin1}/{item.coin2}

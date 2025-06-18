@@ -2665,6 +2665,9 @@ declare global {
 		interface GetInvestPositionsResult {
 			positions: InvestPositionView1[];
 			activeOffers: InvestActiveOffersView[];
+			todayBalanceFiat: number;
+			yesterdayBalanceFiat: number;
+			monthBalanceFiat: number;
 		}
 		interface InvestPositionView1 {
 			id: number;

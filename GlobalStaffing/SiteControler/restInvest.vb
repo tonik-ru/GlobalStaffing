@@ -88,6 +88,10 @@ Public Class RestInvest
         output.activeOffers.Add(New InvestActiveOffersView With {.id = 2, .createDate = #6/17/2025#, .name = "BTC/USDC", .startPrincipalFiat = 8000, .yesterdayPrincipalFiat = 7800, .todayPrincipalFiat = 8050, .yesterdayEarnFiat = 11.5D, .todayEarnFiat = 14.55D, .apy = 8, .monthEarnFiat = 3.55D, .monthPrincipalFiat = 3002, .type = eInvestType.LP})
         output.activeOffers.Add(New InvestActiveOffersView With {.id = 3, .createDate = #2/1/2025#, .name = "BTC/ETH", .startPrincipalFiat = 3000, .yesterdayPrincipalFiat = 2800, .todayPrincipalFiat = 2750, .yesterdayEarnFiat = 4.5D, .todayEarnFiat = 4.5D, .apy = 5, .monthEarnFiat = 2.55D, .monthPrincipalFiat = 1002, .type = eInvestType.LP})
 
+        output.todayBalanceFiat = 10005
+        output.yesterdayBalanceFiat = 9800
+        output.monthBalanceFiat = 5000
+
         Return OK(Request, output)
     End Function
 
