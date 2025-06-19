@@ -41,19 +41,19 @@
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
 					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 1D</span>
-					<span class="t-6 fs100 lh-1">
+					<span class="t-6 fs90 lh-1">
 						<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
 					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 30D</span>
-					<span class="t-6 fs100 lh-1">
+					<span class="t-6 fs90 lh-1">
 						<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					</span>
 				</div>
 			</div>
 
-			<Grid className="mb-0" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
+			<Grid className="mb-0" thClass="fs90" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
 				<div slot="customCell" class="text-center" let:header let:item>
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">
@@ -69,9 +69,9 @@
 							{/if}
 						</div>
 					{:else if header?.customCellID === '1d'}
-						<PNLText className="t-5 fs90" previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					{:else if header?.customCellID === '30d'}
-						<PNLText className="t-5 fs90" previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					{:else if header?.customCellID === 'type'}
 						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
 							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span

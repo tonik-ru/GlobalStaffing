@@ -18,6 +18,7 @@
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import PNLText from './components/PNLText.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -137,9 +138,9 @@
 				{:else if header?.customCellID === 'name'}
 					<span class="t-5 fs90">{item.name}</span>
 				{:else if header?.customCellID === '1d'}
-					<span class="">{calculatePercentDifference(item.yesterdayPrincipalFiat, item.todayPrincipalFiat, 2)}%</span>
+					<PNLText className="t-5" showIcon previousValue={item.yesterdayPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 				{:else if header?.customCellID === '30d'}
-					<span class="">{calculatePercentDifference(item.yesterdayPrincipalFiat, item.todayPrincipalFiat, 2)}%</span>
+					<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 				{/if}
 			</div>
 		</Grid>
