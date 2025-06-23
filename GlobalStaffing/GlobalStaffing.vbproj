@@ -561,6 +561,7 @@
     <Compile Include="Controller\Biz\Services\FinalizationTransactionService.vb" />
     <Compile Include="Controller\Biz\Services\HashTools.vb" />
     <Compile Include="Controller\Biz\Services\InvestService.vb" />
+    <Compile Include="Controller\Biz\Services\Invest\TesInvestAccessor.vb" />
     <Compile Include="Controller\Biz\Services\MpcRequestsService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateDataProvider.vb" />
     <Compile Include="Controller\Biz\Services\Rates\GateIoRateDataProvider.vb" />

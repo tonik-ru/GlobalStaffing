@@ -334,6 +334,18 @@
   <wsdl:message name="ITokensExchangeService_GetMaximumExchangeAmount_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetMaximumExchangeAmountResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetInvestOffers_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetInvestOffers" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetInvestOffers_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetInvestOffersResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateInvestment_InputMessage">
+    <wsdl:part name="parameters" element="tns:CreateInvestment" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateInvestment_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CreateInvestmentResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -534,6 +546,14 @@
     <wsdl:operation name="GetMaximumExchangeAmount">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmount" message="tns:ITokensExchangeService_GetMaximumExchangeAmount_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmountResponse" message="tns:ITokensExchangeService_GetMaximumExchangeAmount_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetInvestOffers">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetInvestOffers" message="tns:ITokensExchangeService_GetInvestOffers_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetInvestOffersResponse" message="tns:ITokensExchangeService_GetInvestOffers_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateInvestment">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateInvestment" message="tns:ITokensExchangeService_CreateInvestment_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateInvestmentResponse" message="tns:ITokensExchangeService_CreateInvestment_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -982,6 +1002,24 @@
     </wsdl:operation>
     <wsdl:operation name="GetMaximumExchangeAmount">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmount" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetInvestOffers">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetInvestOffers" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateInvestment">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateInvestment" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

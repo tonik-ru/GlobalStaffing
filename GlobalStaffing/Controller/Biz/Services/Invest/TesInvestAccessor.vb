@@ -1,0 +1,53 @@
+﻿Option Strict On
+Imports System.Threading.Tasks
+Imports GlobalStaffing.InvestAccess
+
+Namespace Biz.Services.Invest
+    Public Class TesInvestAccessor
+        Implements IInvestAccessor
+        Public Sub New()
+        End Sub
+
+        Public Async Function GetOffers() As Task(Of IList(Of InvestOffer)) Implements IInvestAccessor.GetOffers
+            Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
+            Dim r1 = Await client.GetInvestOffersAsync().ConfigureAwait(False)
+
+            Dim res = New List(Of InvestOffer)()
+            For Each o In r1.Offers
+                Dim io = New InvestOffer With {
+                    .Name = o.Name,
+                    .Network = o.Network,
+                    .PoolKey = o.PoolKey,
+                    .CreateDate = DateTime.Now,
+                    .Protocol = o.Protocol,
+                    .FeeTier = CDec(o.FeeLevel),
+                    .ProviderID = 1,
+                    .RewardAPY = CDec(o.RewardAPY),
+                    .APY = CDec(o.APY),
+                    .TVL = CDec(o.TVL),
+                    .Vol1 = CDec(o.Vol1),
+                    .Vol30 = CDec(o.Vol30)
+                    }
+                res.Add(io)
+            Next
+
+            Return res
+        End Function
+
+        Public Function GetPosition(providerAccountID As String) As Task(Of InvestPosition) Implements IInvestAccessor.GetPosition
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetBalance(providerAccountID As String) As Task(Of InvestBalance) Implements IInvestAccessor.GetBalance
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function PrepareInvestment(rec As InvestPrepare) As Task(Of IList(Of InvestDetail)) Implements IInvestAccessor.PrepareInvestment
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function CloseInvestment(providerAccountID As String) As Task(Of Boolean) Implements IInvestAccessor.CloseInvestment
+            Throw New NotImplementedException()
+        End Function
+    End Class
+End Namespace

@@ -1,15 +1,14 @@
 ﻿Imports System.Runtime.Serialization
 Imports System.Threading.Tasks
+Imports GlobalStaffing.Biz.Services.Invest
 Imports GlobalStaffing.InvestAccess
-Imports GlobalStaffingCrypto.BlockchainAccess
-Imports Twilio.Rest.Trunking.V1
+
 
 Public Class Invest
-    Protected Shared InvestAccessors As Dictionary(Of Integer, IInvestAccessor)
+    Protected Shared InvestAccessors As Dictionary(Of Integer, IInvestAccessor) = New Dictionary(Of Integer, IInvestAccessor)
     Shared Sub New()
         RegisterAccessor(1, Function()
-                                'Return New UniswapInvest()
-                                Return Nothing
+                                Return New TesInvestAccessor()
                             End Function)
     End Sub
 

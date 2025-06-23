@@ -13,5 +13,9 @@ Namespace Biz
 
             Return New SpritzApiClient.ApiClient(endpointUrl, integrationKey, apiKey)
         End Function
+
+        Public Shared Function CreateTokensExchangeServiceClient() As ExchangeService.TokensExchangeServiceClient
+            Return New ExchangeService.TokensExchangeServiceClient()
+        End Function
     End Class
 End Namespace

@@ -409,6 +409,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateInvestmentResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateMintTokensTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -446,6 +449,9 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.GetTransactionHistoryResponse3.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.InvestOffersResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.LinkBitPayCardResponse3.datasource">
@@ -517,8 +523,24 @@
     <None Include="Connected Services\ExchangeService\item54.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\ExchangeService\item55.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item56.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item57.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item58.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item59.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\ExchangeService\TokensExchangeService.wsdl" />
     <None Include="Connected Services\ExchangeService\TokensExchangeService11.wsdl" />
+    <None Include="Connected Services\ExchangeService\TokensExchangeService12.wsdl" />
     <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.MintTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -622,6 +644,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item11.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\ExchangeService\item12.disco" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item.disco" />
