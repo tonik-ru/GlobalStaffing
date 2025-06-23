@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Runtime.CompilerServices
 Imports System.Threading.Tasks
+Imports OfficeOpenXml.LoadFunctions
 
 Namespace Biz.Services
     Public Class InvestService
@@ -58,6 +59,21 @@ Namespace Biz.Services
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestBalance", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
 
+        Public Async Function GetInvestmentAsync(customerID As Integer, Optional investID As Integer = 0, Optional includeCompleted As Boolean = False, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@customerID", customerID),
+                New SqlParameter("@investID", investID),
+                New SqlParameter("@includeCompleted", If(includeCompleted, 1, 0))
+                }
+            Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetInvestment", params.ToArray(), placeTag).ConfigureAwait(False)
+        End Function
+
+        Public Async Function GetCurrentInvestmentsAsync(<CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataSet)
+            Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            Return Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetInvestment", {}, placeTag).ConfigureAwait(False)
+        End Function
+
         Public Async Function SaveInvestmentAsync(R As Investment, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
@@ -77,7 +93,10 @@ Namespace Biz.Services
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
                 New SqlParameter("@providerID", R.ProviderID),
-                New SqlParameter("@poolKey", R.PoolKey),
+                New SqlParameter("@poolKey", R.PoolKey)
+            }
+            If String.IsNullOrEmpty(R.PoolKey) = False Then
+                params.AddRange({
                 New SqlParameter("@name", R.Name),
                 New SqlParameter("@network", R.Network),
                 New SqlParameter("@protocol", R.Protocol),
@@ -87,7 +106,8 @@ Namespace Biz.Services
                 New SqlParameter("@rewardAPY", R.RewardAPY),
                 New SqlParameter("@vol1", R.Vol1),
                 New SqlParameter("@vol30", R.Vol30)
-            }
+            })
+            End If
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestOffer", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function

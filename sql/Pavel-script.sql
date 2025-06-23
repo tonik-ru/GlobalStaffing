@@ -314,13 +314,61 @@ begin
 end
 go
 create or alter proc spGetInvestment
-	@customerID int = null,
-	@investID int = null,
+	@customerID int = 0,
+	@investID int = 0,
 	@includeCompleted bit = 0
 as
-	select *
-	from invest
-	where (@customerID is null or customerID=@customerID) and
-		(@investID is null or investID=@investID) and
-		(@includeCompleted=1 or status not in(2,3))
+begin
+	declare @ids as table(id int)
+
+	insert @ids(id) select id from invest
+	where (@customerID = 0 or customerID=@customerID) and
+		(@investID = 0 or investID=@investID) and
+		(@includeCompleted = 1 or status not in(2,3));
+
+	select i.*
+	from invest i
+	inner join @ids on i.id = @ids.id;
+
+	if @customerID is null and @investID is null and @includeCompleted=0
+	begin
+		select p.*
+		from investPosition p
+		inner join @ids on p.investID = @ids.id;
+
+		select b.*
+		from investBalance b
+		inner join (
+			select investID, max(createDate) dt
+			from investBalance b1
+			inner join @ids on b1.investID = @ids.id
+			group by investID) a on b.investID = a.investID and b.createDate=a.dt;
+	end
+end
 go
+create or ALTER proc [dbo].[spSaveMpcSignTransactionStatus]
+@transationID int,
+@status int  -- 0:cancel /  1:approve
+as
+if exists(select 1 from transactions where id=@transactionID and confirmStatus in(2,3))
+	THROW 50000,'UVE:Cannot change the status. Transaction already finished',1
+if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
+begin
+	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10 and isGas=0 and status<>1)
+		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
+
+	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
+	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transationID 
+
+	if @status = 1
+		THROW 50000,'UVE:Signature process expired.  Need to restart',1
+end
+else
+begin
+	if exists(select 1 from transactions where id = @transationID and confirmStatus > 1)
+		THROW 50000,'UVE:Cannot change the status. Transaction in progress',1
+
+	update transactions set confirmStatus = 1, exchangeState = 202 where id = @transationID 
+end
+go
+

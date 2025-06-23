@@ -582,6 +582,7 @@
     <Compile Include="Controller\Biz\Services\WalletDetailsService.vb" />
     <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
+    <Compile Include="Controller\Invest.vb" />
     <Compile Include="Controller\Objects\CustomerBalance.vb" />
     <Compile Include="Controller\Objects\CustomView.vb" />
     <Compile Include="Controller\Objects\Dto\AccountsResult.vb" />

@@ -209,28 +209,12 @@ Public Class PendingTransactionHandler
                         Try
                             Dim result As Boolean = True
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.ChecksBeforeStep({T.id})", StepSt).ConfigureAwait(False)
-                            Dim st = ExecutionTimeLogger.Start()
                             Dim stp = T.confirmStatus
-                            Select Case stp
-                                Case 9
-                                    Await ProcessStep9(T).ConfigureAwait(False)
-                                Case 8
-                                    Await ProcessStep8(T).ConfigureAwait(False)
-                                Case 7
-                                    Await ProcessStep7(T).ConfigureAwait(False)
-                                Case 6
-                                    result = Await ProcessStep6(T).ConfigureAwait(False)
-                                Case 5
-                                    result = Await ProcessStep5(T).ConfigureAwait(False)
-                                Case 4
-                                    result = Await ProcessStep4(T).ConfigureAwait(False)
-                                Case 1
-                                    Await ProcessStep1(T).ConfigureAwait(False)
-                                    If T.confirmStatus = eTransactionStatus.Pending Then
-                                        result = False
-                                    End If
-                            End Select
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step{CInt(stp)}({T.id})", st)
+                            If isInvestTransaction(T) Then
+                                result = Await DispatchInvestTransaction(T, stp).ConfigureAwait(False)
+                            Else
+                                result = Await DispatchNormalTransaction(T, stp).ConfigureAwait(False)
+                            End If
                             If result = False Then
                                 MarkTransactionForQueue(T)
                             End If
@@ -299,6 +283,46 @@ Public Class PendingTransactionHandler
             End Try
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Function isInvestTransaction(T As Transaction) As Boolean
+        Return T.fromAddress.StartsWith("InvestID:") OrElse T.toAddress.StartsWith("InvestKey:")
+    End Function
+
+    Private Async Function DispatchInvestTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
+        Dim result As Boolean = True
+        Dim st = ExecutionTimeLogger.Start()
+        Select Case stp
+            Case Else
+                result = False
+        End Select
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep{CInt(stp)}({T.id}){If(T.confirmStatus <> stp, " next step:" & T.confirmStatus, "")}", st)
+        Return result
+    End Function
+    Private Async Function DispatchNormalTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
+        Dim result As Boolean = True
+        Dim st = ExecutionTimeLogger.Start()
+        Select Case stp
+            Case 9
+                Await ProcessStep9(T).ConfigureAwait(False)
+            Case 8
+                Await ProcessStep8(T).ConfigureAwait(False)
+            Case 7
+                Await ProcessStep7(T).ConfigureAwait(False)
+            Case 6
+                Result = Await ProcessStep6(T).ConfigureAwait(False)
+            Case 5
+                Result = Await ProcessStep5(T).ConfigureAwait(False)
+            Case 4
+                Result = Await ProcessStep4(T).ConfigureAwait(False)
+            Case 1
+                Await ProcessStep1(T).ConfigureAwait(False)
+                If T.confirmStatus = eTransactionStatus.Pending Then
+                    Result = False
+                End If
+        End Select
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step{CInt(stp)}({T.id}){If(T.confirmStatus <> stp, " next step:" & T.confirmStatus, "")}", st)
+        Return result
     End Function
 
     Private Async Function GetSystemFee(T As Transaction) As Task(Of Decimal)

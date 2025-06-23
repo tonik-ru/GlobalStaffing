@@ -171,7 +171,6 @@
     <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />
-    <Compile Include="Invest.vb" />
     <Compile Include="InvestAccess\IInvestAccessor.vb" />
     <Compile Include="InvestBalance.vb" />
     <Compile Include="InvestBalanceOld.vb" />
