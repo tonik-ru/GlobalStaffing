@@ -30,7 +30,7 @@ Namespace Biz.Services
             Return Await GlobalStaffing.DB.ExecuteListAsync(Of InvestPosition)(CN, "spGetInvestPosition", params.ToArray, placeTag).ConfigureAwait(False)
         End Function
 
-        Public Async Function GetTransferLogAsync(customerID As Integer, Optional investID As Integer = 0, Optional fromDate As Date = #1/1/0001 12:00:00 AM#, Optional toDate As Date = #1/1/0001 12:00:00 AM#, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of IList(Of InvestTransfer))
+        Public Async Function GetInvestBookAsync(customerID As Integer, Optional investID As Integer = 0, Optional fromDate As Date = #1/1/0001 12:00:00 AM#, Optional toDate As Date = #1/1/0001 12:00:00 AM#, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of IList(Of InvestTransfer))
             Dim params As New List(Of SqlParameter)
             If fromDate > #1/1/2000# Then
                 params.Add(New SqlParameter("@fromDt", fromDate))
@@ -112,6 +112,15 @@ Namespace Biz.Services
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestOffer", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
 
+        Public Async Function GetInvestOfferAsync(Optional providerID As Integer = 0, Optional poolKey As String = "", Optional includeDeleted As Boolean = False, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@includeDeleted", If(includeDeleted, 1, 0))
+                }
+            If providerID > 0 Then params.Add(New SqlParameter("@providerID", providerID))
+            If String.IsNullOrEmpty(poolKey) = False Then params.Add(New SqlParameter("@poolKey", poolKey))
+            Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetInvestOffer", {}, placeTag).ConfigureAwait(False)
+        End Function
         Public Async Function SaveInvestPositionAsync(R As InvestPosition, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
@@ -125,7 +134,7 @@ Namespace Biz.Services
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestPosition", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
 
-        Public Async Function SaveInvestTransferLogAsync(R As InvestTransfer, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
+        Public Async Function SaveInvestBookAsync(R As InvestTransfer, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
                 New SqlParameter("@dt", R.Dt),

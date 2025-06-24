@@ -38,6 +38,10 @@ Public Class InvestHandler
 
     Private Async Function UpdateOffers() As Task
         Dim tasks As New List(Of Task(Of IList(Of InvestOffer)))
+        If lOffers.Count = 0 Then
+            Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
+            lOffers.AddRange(DT.Select().Select(Function(x) New InvestOffer(x)))
+        End If
         For Each P In lProviders
             tasks.Add(Task.Run(Async Function() Await Svc.GetOffersAsync(P).ConfigureAwait(False)))
         Next
