@@ -1,6 +1,6 @@
 <script lang="ts">
 	import fetch from '$lib/services/utilities/fetch';
-	import { SvgIcon } from '$lib/services/elements';
+	import SvgIcon from '$elements/SvgIcon.svelte';
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let text: string = '',

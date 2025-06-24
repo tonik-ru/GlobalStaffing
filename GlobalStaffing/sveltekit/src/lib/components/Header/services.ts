@@ -16,6 +16,7 @@ import { permissions, GetPermissions } from '$lib/services/utilities/permissions
 import { isProduction } from '$lib/services/utilities/general';
 import { page } from '$app/stores';
 import { PendingApprovals } from '$lib/components/Approvals/services';
+import { ErrorModalAdd } from '$lib/components/elements/services';
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -239,7 +240,8 @@ export class Approvals {
 						await MPCSystemInterfaceReset();
 						await cancelMPCSignature(item.transactionID, false);
 						await this.getApprovals(true);
-						await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error' });
+						await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
+
 						throw error;
 					}
 				} else if (!e && action === eApprovalType.MPCSign) {

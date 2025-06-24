@@ -19,6 +19,7 @@ import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { headerInterface, headerInterfaceWizardClose } from '$lib/components/Header/services';
 import { ApprovalRequestNote } from '$lib/components/Settings/Security/services';
 import { TransactionDetailsInterface } from '../Transactions/services';
+import { ErrorModalAdd } from '$lib/components/elements/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -442,7 +443,12 @@ export class Accounts {
 
 				generateColdWallet = await this.createColdWallet('ETH', passObj);
 				if (generateColdWallet instanceof Response) {
-					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+					// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+					ErrorModalAdd({
+						id: 'mpc-wallet-creation-error',
+						title: 'Problem generating MPC wallet. Please try again or contact support.',
+						message: 'Service accounts - L450'
+					});
 					await this.resetWizard();
 					await headerInterfaceWizardClose();
 					await MPCSystemInterfaceReset();
@@ -461,7 +467,13 @@ export class Accounts {
 				const _MPCWalletCreateInterface = new MPCGenerate();
 				await storeUpdate(MPCWalletCreateInterface, _MPCWalletCreateInterface);
 			} catch (error) {
-				await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+				// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+				ErrorModalAdd({
+					id: 'mpc-wallet-creation-error',
+					title: 'Problem generating MPC wallet. Please try again or contact support.',
+					message: 'Service accounts - L474',
+					details: JSON.stringify(error)
+				});
 				throw new Error('Error generating cold wallet');
 			}
 		}
@@ -694,7 +706,13 @@ export class Accounts {
 					}
 					console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
 				} catch (error) {
-					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+					// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+					ErrorModalAdd({
+						id: 'mpc-wallet-creation-error',
+						title: 'Problem generating MPC wallet. Please try again or contact support.',
+						message: 'Service accounts - L713',
+						details: JSON.stringify(error)
+					});
 				}
 			}
 		}

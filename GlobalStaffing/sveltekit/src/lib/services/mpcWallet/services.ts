@@ -9,6 +9,7 @@ import { arrayBufferToBase64, base64ToUint8Array, hexStringToArrayBuffer } from 
 import { AesEncryptor } from './services/aesEncryptor';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { cancelMPCSignature } from '$lib/components/Transactions/services';
+import { ErrorModalAdd } from '$lib/components/elements/services';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -42,21 +43,26 @@ export class MpcWallet {
 			if (partyKey instanceof Response) {
 				return partyKey;
 			}
-			let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+			let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
 			while (k.length < 1) {
 				await sleep(1000);
 				k = get(keysList);
 			}
 			const keys = await this.storeKeys(k, p, true, true, false);
-			await storeUpdate(keysList, [])
+			await storeUpdate(keysList, []);
 			return keys;
 		} catch (error) {
 			throw error;
 		}
-	}
+	};
 
-	
-	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
+	sign = async (
+		p: MpcWallet.Model.GenerateKeyParams,
+		r: ServerAPI.MPC.TransactionSigningDetailsResponseDto,
+		keyID: string,
+		recoveryKey?: string,
+		keyPair?: { name: string; key: string; cid?: string }
+	) => {
 		this.resetLists();
 		const partyNums = [3];
 
@@ -64,22 +70,22 @@ export class MpcWallet {
 
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
-			let messageBytes: Uint8Array | Uint8Array[] = []; 
+			let messageBytes: Uint8Array | Uint8Array[] = [];
 			if (Array.isArray(r.MessagesToSign) && r.MessagesToSign.length) {
-				messageBytes = r.MessagesToSign.map(m => hexStringToArrayBuffer(m.Message));
-				uuids = r.MessagesToSign.map(m => m.Uuid);
+				messageBytes = r.MessagesToSign.map((m) => hexStringToArrayBuffer(m.Message));
+				uuids = r.MessagesToSign.map((m) => m.Uuid);
 			} else {
 				messageBytes = hexStringToArrayBuffer(r.MessageToSign);
 			}
 			try {
-				await this.signMessageWorker(uuids, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
+				await this.signMessageWorker(uuids, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair);
 			} catch (error) {
 				await cancelMPCSignature(r.TransactionId, false);
 				throw error;
 			}
 		}
 
-		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+		let ls: MpcWallet.Model.SignatureRecid[] = get(localSigs);
 		while (ls.length < 0) {
 			await sleep(1000);
 			ls = get(localSigs);
@@ -90,7 +96,7 @@ export class MpcWallet {
 		console.log(`🗝️ Signed`, _ls);
 
 		return _ls;
-	}
+	};
 
 	test3_GenKeys = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
@@ -103,12 +109,15 @@ export class MpcWallet {
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
-			setTimeout(() => {
-				this.createKeyGenClientWorker(p, i)
-			}, 1 + i * 1000);
+			setTimeout(
+				() => {
+					this.createKeyGenClientWorker(p, i);
+				},
+				1 + i * 1000
+			);
 		}
 
-		let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+		let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
 		while (k.length < 3) {
 			await sleep(1000);
 			k = get(keysList);
@@ -117,7 +126,6 @@ export class MpcWallet {
 		await this.storeKeys(k, p, true, true, false);
 
 		return k;
-
 	};
 
 	test4_Sign = async () => {
@@ -132,13 +140,16 @@ export class MpcWallet {
 
 		for (let i = 0; i <= p.threshold; i++) {
 			const k = partyNums[i];
-			setTimeout(() => {
-				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker([p.uuid], k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message), 1234 );
-			}, 1 + i * 1000);
+			setTimeout(
+				() => {
+					const message = bigintConversion.textToBuf('12345678901234567890123456789012');
+					this.signMessageWorker([p.uuid], k, 'e85eb127-a32f-43d6-b697-1f2878d008ba', new Uint8Array(message), 1234);
+				},
+				1 + i * 1000
+			);
 		}
 
-		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+		let ls: MpcWallet.Model.SignatureRecid[] = get(localSigs);
 		while (ls.length < 2) {
 			await sleep(1000);
 			ls = get(localSigs);
@@ -147,8 +158,7 @@ export class MpcWallet {
 		console.log(`🗝️ Signed`, ls);
 
 		return ls;
-
-	}
+	};
 
 	createKeyTry = 0;
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i?) => {
@@ -156,17 +166,17 @@ export class MpcWallet {
 			this.createKeyTry += 1;
 			const kgs = new KeygenClient();
 			const partyKeys = await kgs.generateKeypairs(p);
-	
+
 			if (partyKeys instanceof Response) {
 				this.createKeyTry = 99;
 				return partyKeys;
 			}
 
 			if (i !== undefined) {
-				console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
+				console.log(`🗝️ Party Key ${i + 1}`, partyKeys, p.uuid);
 			}
-	
-			const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+
+			const k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
 			k.push(partyKeys);
 			if (k.length) {
 				this.createKeyTry = 0;
@@ -177,25 +187,33 @@ export class MpcWallet {
 			if (this.createKeyTry < 3) {
 				await this.createKeyGenClientWorker(p, i);
 			} else {
-				recurringModals.error({title: "Problem Creating Your Wallet", text: "There was a problem creating your wallet. Please try again.", onCloseRun: () => window.location.reload()});
+				recurringModals.error({ title: 'Problem Creating Your Wallet', text: 'There was a problem creating your wallet. Please try again.', onCloseRun: () => window.location.reload() });
 				throw error;
 			}
 		}
 	};
 
-	signMessageWorker = async (uuid:string[], partyNum:number, keyID: string, message:Uint8Array | Uint8Array[], transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
+	signMessageWorker = async (
+		uuid: string[],
+		partyNum: number,
+		keyID: string,
+		message: Uint8Array | Uint8Array[],
+		transactionID: number,
+		recoveryKey?: string,
+		keyPair?: { name: string; key: string; cid?: string }
+	) => {
 		let storedKey;
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
 		} else {
 			const key = `partyKeys-${partyNum}-${keyID}`;
-			try {	
+			try {
 				storedKey = await this.grabKeys(partyNum, keyID, true, keyPair);
 			} catch (error) {
-				await recurringModals.hellobar_error({open:true,type:"error", title:"Private key not found. Please try again using the correct key."});
+				await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Private key not found. Please try again using the correct key.' });
 				throw error;
 			}
-			if (typeof storedKey === "string") {
+			if (typeof storedKey === 'string') {
 				var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
 				const isBase64 = base64regex.test(storedKey);
 				if (isBase64) {
@@ -213,23 +231,23 @@ export class MpcWallet {
 		}
 		if (!validKey) {
 			signingAttempt = 99;
-			return "Invalid Key";
+			return 'Invalid Key';
 		}
 
 		const messageBytes = Array.isArray(message) ? message : [message];
 
-		if (storedKey && typeof storedKey !== "string") {
-			let signed : MpcWallet.Model.SignatureRecid[] = [];
+		if (storedKey && typeof storedKey !== 'string') {
+			let signed: MpcWallet.Model.SignatureRecid[] = [];
 			for (let i = 0; i < messageBytes.length; i++) {
-				const smInput:MpcWallet.Model.SignMessageInput = {
+				const smInput: MpcWallet.Model.SignMessageInput = {
 					uuid: uuid[i],
 					message: messageBytes[i],
 					partyKeyPair: storedKey,
 					_messages: messageBytes,
 					_messageIndex: i
-				}
+				};
 				const sign = new SigningClient();
-				let _signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
+				let _signed: MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
 				while (signingAttempt < 1) {
 					try {
 						if (signingAttempt > 0) {
@@ -244,14 +262,20 @@ export class MpcWallet {
 					} catch (error) {
 						signingAttempt += 1;
 						console.log('%csrc\lib\services\mpcWallet\services.ts:203 signingAttempt', 'color: #007acc;', signingAttempt);
-						if (error === "Server Error") {
+						if (error === 'Server Error') {
 							signingAttempt = 99;
 							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
-							return "Server Error";
+							return 'Server Error';
 						}
 						if (signingAttempt >= 4) {
 							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
-							await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
+							// await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
+							ErrorModalAdd({
+								id: 'mpc-wallet-signing-error',
+								title: 'There was a problem signing your transaction. Please try again or contact support.',
+								message: 'Service mpcWallet - L259',
+								details: JSON.stringify(error)
+							});
 							throw error;
 						}
 					}
@@ -259,18 +283,18 @@ export class MpcWallet {
 				sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
 				signed.push(_signed as MpcWallet.Model.SignatureRecid);
 			}
-			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+			const ls: MpcWallet.Model.SignatureRecid[] = get(localSigs);
 			ls.push(...signed);
 			this.resetLists();
 			return signed;
 		} else {
-			await recurringModals.hellobar_error({open:true,type:"error", title:"Key not found", message: `${keyID ?? recoveryKey}`});
+			await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Key not found', message: `${keyID ?? recoveryKey}` });
 			throw new Error(`Key not found ${keyID ?? recoveryKey}`);
 		}
-	}
+	};
 
-	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean, storeLocal:boolean) => {
-		const r:{key:string,value:string}[] = [];
+	storeKeys = async (keys: MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress: boolean, encode: boolean, storeLocal: boolean) => {
+		const r: { key: string; value: string }[] = [];
 		for (let key of keys) {
 			const name = `partyKeys-3-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
@@ -286,68 +310,68 @@ export class MpcWallet {
 				storage.set(name, value);
 				storage.setLocalForage(name, value);
 			}
-			r.push({key: name, value: value});
+			r.push({ key: name, value: value });
 		}
 		return r;
-	}
+	};
 
-	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string, cid?:string}) => {
+	grabKeys = async (partyNum: number, keyID: string, parse = true, keyPair?: { name: string; key: string; cid?: string }) => {
 		const key = `partyKeys-3-${keyID}`;
-		let storedKey:string|null = keyPair?.key ? keyPair.key : storage.get(key);
+		let storedKey: string | null = keyPair?.key ? keyPair.key : storage.get(key);
 		if (!storedKey) {
 			storedKey = await storage.getLocalForage(key);
 			if (storedKey) {
 				storage.set(key, storedKey);
 			}
 		}
-		let partyKey:MpcWallet.Model.PartyKeyPair | string = "";
+		let partyKey: MpcWallet.Model.PartyKeyPair | string = '';
 		if (storedKey) {
 			storedKey = await this.decryptKeyLocal(storedKey, keyPair?.cid);
 			storedKey = await this.decompressKey_LZMA(storedKey);
-			partyKey = parse ? JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair : storedKey as string;
+			partyKey = parse ? (JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair) : (storedKey as string);
 			return partyKey;
 		} else {
 			throw new Error(`Key not found: ${key}`);
 		}
-	}
+	};
 
-	compressKey_LZMA = async (key:string): Promise<string> => {
+	compressKey_LZMA = async (key: string): Promise<string> => {
 		try {
-			const lzma_module:any = (await import('lzma-web/dist/lzma_worker'));
+			const lzma_module: any = await import('lzma-web/dist/lzma_worker');
 			const LZMA = typeof Worker ? lzma_module.LZMA_WORKER : lzma_module.LZMA;
 			const compressed = await lzma_module.compress(key, 9);
 			const compressedString = bigintConversion.bigintToBase64(bigintConversion.bufToBigint(new Uint8Array(compressed)));
 			return compressedString;
 		} catch (error) {
-			return key
+			return key;
 		}
-	}
+	};
 
-	decompressKey_LZMA = async (key:Uint8Array|string): Promise<string> => {
-		if (typeof key === "string") {
-			key = base64ToUint8Array(key)
+	decompressKey_LZMA = async (key: Uint8Array | string): Promise<string> => {
+		if (typeof key === 'string') {
+			key = base64ToUint8Array(key);
 		}
-		const lzma_module = (await import('lzma-web/dist/lzma_worker'));
-		const LZMA = typeof Worker ? lzma_module.LZMA_WORKER : lzma_module.LZMA ;
-		const decompressed = await LZMA.decompress(key) as string;
-		return decompressed
-	}
+		const lzma_module = await import('lzma-web/dist/lzma_worker');
+		const LZMA = typeof Worker ? lzma_module.LZMA_WORKER : lzma_module.LZMA;
+		const decompressed = (await LZMA.decompress(key)) as string;
+		return decompressed;
+	};
 
-	encryptKeyLocal = async (message:string) => {
+	encryptKeyLocal = async (message: string) => {
 		if (!message) {
-			throw new Error("Key is required");
+			throw new Error('Key is required');
 		}
 		const _accountInformation = get(accountInformation);
-		const encoded = await AES.encryptKey(message, String(_accountInformation.cid))
+		const encoded = await AES.encryptKey(message, String(_accountInformation.cid));
 		const encodedString = arrayBufferToBase64(encoded);
 		return encodedString;
-	}
+	};
 
-	decryptKeyLocal = async (message:string, cid?:string) => {
+	decryptKeyLocal = async (message: string, cid?: string) => {
 		if (!message) {
-			throw new Error("Key is required");
+			throw new Error('Key is required');
 		}
-		let c = "";
+		let c = '';
 		if (!cid) {
 			const _accountInformation = get(accountInformation);
 			c = String(_accountInformation.cid);
@@ -357,7 +381,7 @@ export class MpcWallet {
 		const decoded = await AES.decryptKey(message, String(c));
 		// const fixedKey = message.replace(keyPart, decoded);
 		return decoded;
-	}
+	};
 
 	resetLists = () => {
 		sharesList.set([]);
@@ -367,10 +391,10 @@ export class MpcWallet {
 		signVerify2List.set([]);
 		keygenDict1.set({});
 		keygenDict2.set({});
-	}
+	};
 
 	grabKeyTest = async () => {
-		const key = await this.grabKeys(3, "8b3670ad-6926-41ef-8fd8-f3dfe07fb155", false) as string;
+		const key = (await this.grabKeys(3, '8b3670ad-6926-41ef-8fd8-f3dfe07fb155', false)) as string;
 		let reconstructed = await this.decryptKeyLocal(key);
 		reconstructed = await this.decompressKey_LZMA(reconstructed);
 		console.log('%csrc\lib\services\mpcWallet\services.ts:293 reconstructed', 'color: #007acc;', reconstructed);
@@ -384,7 +408,7 @@ export class MpcWallet {
 		// let repackTest = await this.encryptKeyLocal(decoded);
 		// repackTest= await this.compressKey_LZMA(repackTest);
 		// console.log('%csrc\lib\services\mpcWallet\services.ts:279 repackTest', 'color: #007acc;', repackTest);
-	}
+	};
 }
 
 function replacer(key, value) {

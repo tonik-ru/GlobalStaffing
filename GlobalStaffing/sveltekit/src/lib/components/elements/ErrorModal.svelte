@@ -1,35 +1,10 @@
-<script lang="ts" context="module">
-	import { writable } from 'svelte/store';
-
-	interface ErrorModal {
-		id: string | number;
-		title: string;
-		message: string;
-		details: string;
-	}
-
-	export const ErrorModal = writable<ErrorModal[]>([]);
-	export const ErrorModalRemove = (id: string | number) => {
-		ErrorModal.update((modals) => modals.filter((modal) => modal.id !== id));
-	};
-	export const ErrorModalAdd = (modal: ErrorModal) => {
-		ErrorModal.update((modals) => {
-			// prevent the same id from being added twice
-			if (modals.some((m) => m.id === modal.id)) {
-				return modals;
-			}
-			return [...modals, modal];
-		});
-	};
-</script>
-
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { fly } from 'svelte/transition';
+	import { ErrorModal, ErrorModalAdd, ErrorModalRemove } from './services';
 	import { device } from '$lib/services/utilities/general';
-	import Button from '$lib/components/elements/Button.svelte';
-	import { SvgIcon } from '$lib/services/elements';
+	import Button from '$elements/Button.svelte';
+	import SvgIcon from '$elements/SvgIcon.svelte';
 
 	const handleErrorDismiss = () => {
 		// remove first item from array
@@ -74,7 +49,7 @@
 				<!-- <span>{modal.details}</span> -->
 			</div>
 			<div class="bbEM_footer flex-column flex-md-row d-flex ai-c jc-s w100 p-3 mt-auto {$device.desktop ? ' bt-1 b-light' : ''}">
-				<Button text="Error Details" kind="default wire" icon="clipboard" className="fs90 {$device.desktop ? '' : 'mb-3'} t-6" size={$device.desktop ? 'md' : 'sm'} />
+				<Button text="Error Details" clipboard={JSON.stringify(modal)} kind="default wire" icon="clipboard" className="fs90 {$device.desktop ? '' : 'mb-3'} t-6" size={$device.desktop ? 'md' : 'sm'} />
 				<div class="d-flex ai-c gap-2 {$device.desktop ? 'ms-auto' : ''}">
 					<Button text="Dismiss" kind="danger wire" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'lg'} onClick={() => handleErrorDismiss()} />
 				</div>
@@ -86,25 +61,6 @@
 {#if $ErrorModal.length > 0}
 	<div class="bbEM_backdrop p-f" on:click={handleErrorDismiss}></div>
 {/if}
-
-<span
-	on:click={() => {
-		ErrorModalAdd({
-			id: 'MPC Signature Error',
-			title: 'Failed preparing transaction - Reserves not allowed',
-			message:
-				'This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test errorThis is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test errorThis is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error',
-			details: 'This is a test error details'
-		});
-		ErrorModalAdd({
-			id: 'MPC Signature Error',
-			title: 'Failed preparing transaction 12312 - Reserves not allowed',
-			message:
-				'This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error This is a test error',
-			details: 'This is a test error details'
-		});
-	}}>error</span
->
 
 <style>
 	.bbEM {

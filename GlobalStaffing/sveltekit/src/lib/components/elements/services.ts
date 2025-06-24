@@ -50,3 +50,24 @@ export class HelloBar {
 	};
 }
 export const helloBar = writable(new HelloBar());
+
+export interface ErrorModal {
+	id: string | number;
+	title: string;
+	message: string;
+	details?: string;
+}
+
+export const ErrorModal = writable<ErrorModal[]>([]);
+export const ErrorModalRemove = (id: string | number) => {
+	ErrorModal.update((modals) => modals.filter((modal) => modal.id !== id));
+};
+export const ErrorModalAdd = (modal: ErrorModal) => {
+	ErrorModal.update((modals) => {
+		// prevent the same id from being added twice
+		if (modals.some((m) => m.id === modal.id)) {
+			return modals;
+		}
+		return [...modals, modal];
+	});
+};

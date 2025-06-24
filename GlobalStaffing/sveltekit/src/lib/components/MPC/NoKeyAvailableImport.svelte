@@ -16,7 +16,11 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import AnimatedDots from '$lib/components/elements/AnimatedDots.svelte';
 	import { device } from '$lib/services/utilities/general';
-	import { Button, Dropzone, SvgIcon, Checkbox, ToggleButton } from '$lib/services/elements';
+	import Button from '$elements/Button.svelte';
+	import Dropzone from '$elements/Dropzone.svelte';
+	import SvgIcon from '$elements/SvgIcon.svelte';
+	import Checkbox from '$elements/Checkbox.svelte';
+	import ToggleButton from '$elements/ToggleButton.svelte';
 	import { MPCSystemInterface, MPCKeysImport, MPCInterface, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
 	import { fly, fade } from 'svelte/transition';
 	import { Approvals } from '$lib/components/Header/services';

@@ -1,6 +1,6 @@
 import { ModalCreate } from './modalHandler';
 import type { Writable } from 'svelte/store';
-import { HelloBar, type tHBConfig } from '../elements/services';
+import { ErrorModal, ErrorModalAdd, HelloBar, type tHBConfig } from '../elements/services';
 
 const modal = new ModalCreate();
 const _HelloBar = new HelloBar();
@@ -104,5 +104,9 @@ export class RecurringModals {
 
 	hellobar_error = async (config: tHBConfig = { open: true, type: 'error', title: 'Error', message: '', timeout: 6000 }) => {
 		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type, timeout: config.timeout });
+	};
+
+	hellobar_error_modal = async (modal: ErrorModal) => {
+		ErrorModalAdd(modal);
 	};
 }
