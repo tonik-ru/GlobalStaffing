@@ -28,6 +28,8 @@ Public Class InvestOffer
     Public Property Vol30 As Decimal
 
     Public Property CreateDate As Date
+    Public Property CoinCode1 As String
+    Public Property CoinCode2 As String
 
     Public Sub New()
 
@@ -51,6 +53,8 @@ Public Class InvestOffer
         Vol1 = GlobalStaffing.Common.ConvertDecimal(R("vol1"))
         Vol30 = GlobalStaffing.Common.ConvertDecimal(R("vol30"))
         CreateDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        CoinCode1 = GlobalStaffing.Common.ConvertString(R("coinCode1"))
+        CoinCode1 = GlobalStaffing.Common.ConvertString(R("coinCode2"))
     End Sub
 
 End Class

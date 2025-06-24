@@ -1,3 +1,6 @@
+if not exists(select top 1 1 from sys.columns where object_id=object_id('investOffer') and name = 'coinCode1')
+	ALTER TABLE investOffer ADD coinCode1 nvarchar(10) null, coinCode2 nvarchar(10) null
+go
 create or alter proc spSaveInvestOffer
 	@id int,
 	@providerID int, -- set this to 0 to mark deleted
@@ -10,15 +13,17 @@ create or alter proc spSaveInvestOffer
 	@apy decimal(8, 3) = NULL,
 	@rewardAPY decimal(8, 3) = NULL,
 	@vol1 decimal(18, 0) = NULL,
-	@vol30 decimal(18, 0) = NULL
+	@vol30 decimal(18, 0) = NULL,
+	@coinCode1 nvarchar(10) = NULL,
+	@coinCode2 nvarchar(10) = NULL
 as
 begin
 	if @id<=0 and exists(select * from investOffer where poolKey=@poolKey)
 		select @id = id from investOffer where poolKey=@poolKey
 	if @id<=0
 	begin
-		insert investOffer(providerID,poolKey,name,network,protocol,feeTier,tvl,apy,rewardAPY,vol1,vol30,createDate)
-		select @providerID,@poolKey,@name,@network,@protocol,@feeTier,@tvl,@apy,@rewardAPY,@vol1,@vol30,getdate()
+		insert investOffer(providerID,poolKey,name,network,protocol,feeTier,tvl,apy,rewardAPY,vol1,vol30,createDate,coinCode1,coinCode2)
+		select @providerID,@poolKey,@name,@network,@protocol,@feeTier,@tvl,@apy,@rewardAPY,@vol1,@vol30,getdate(),@coinCode1,@coinCode2
 		select SCOPE_IDENTITY() id
 	end
 	else
@@ -43,7 +48,9 @@ begin
 				vol1=isnull(@vol1,vol1),
 				vol30=isnull(@vol30,vol30),
 				deleteDate = null,
-				createDate=getdate()
+				createDate=getdate(),
+				coinCode1=isnull(@coinCode1,coinCode1),
+				coinCode2=isnull(@coinCode2,coinCode2)
 			where id=@id
 			select * from investOffer where id=@id
 		end

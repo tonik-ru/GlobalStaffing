@@ -74,6 +74,8 @@ Public Class InvestHandler
                 Offer.RewardAPY = O.RewardAPY
                 Offer.Vol1 = O.Vol1
                 Offer.Vol30 = O.Vol30
+                Offer.CoinCode1 = O.CoinCode1
+                Offer.CoinCode2 = O.CoinCode2
             Else
                 'Offer not found - mark deleted
                 OffersToRemove.Add(Offer.ID)
