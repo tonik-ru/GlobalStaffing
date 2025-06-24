@@ -53,7 +53,7 @@
 				</div>
 			</div>
 
-			<Grid className="mb-0" thClass="fs90" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
+			<Grid className="mb-0" sortable thClass="fs90" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
 				<div slot="customCell" class="text-center" let:header let:item>
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">
@@ -68,9 +68,9 @@
 								<span class="t-5 fs90">{item.name}</span>
 							{/if}
 						</div>
-					{:else if header?.customCellID === '1d'}
+					{:else if header?.customCellID === '_1d'}
 						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
-					{:else if header?.customCellID === '30d'}
+					{:else if header?.customCellID === '_30d'}
 						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					{:else if header?.customCellID === 'type'}
 						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"

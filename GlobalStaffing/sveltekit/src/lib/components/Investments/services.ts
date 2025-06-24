@@ -4,6 +4,7 @@ import { accountInformation, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { gotoAdvanced } from '$services/utilities/urls';
+import { calculatePercentDifference } from '$services/utilities/math';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -52,6 +53,11 @@ export class InvestmentsServices {
 				state.todayBalanceFiat = positionsData.todayBalanceFiat;
 				state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
 				state.monthBalanceFiat = positionsData.monthBalanceFiat;
+
+				for (const position of state.positions) {
+					position._1d = calculatePercentDifference(position.yesterdayPrincipalFiat, position.todayPrincipalFiat, 2);
+					position._30d = calculatePercentDifference(position.monthPrincipalFiat, position.todayPrincipalFiat, 2);
+				}
 			}
 		}
 		if (!config.state) {
@@ -123,7 +129,7 @@ export class InvestmentsUIData {
 	];
 	activeInvestmentsViews = [
 		{ text: 'Total Balance', value: eInvestChartType.Balance },
-		{ text: 'By Asset', value: eInvestChartType.Assets }
+		{ text: 'By Position', value: eInvestChartType.Assets }
 	];
 
 	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
@@ -141,16 +147,16 @@ export class InvestmentsUIData {
 		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type' },
 		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true },
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
-		{ text: '1D', id: '1d', sortable: true, customCellID: '1d' },
-		{ text: '30D', id: '30d', sortable: true, customCellID: '30d' },
+		{ text: '1D', id: '_1d', sortable: true, customCellID: '_1d' },
+		{ text: '30D', id: '_30d', sortable: true, customCellID: '_30d' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true }
 	];
 	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 150, sortable: false, customCellID: 'name' },
 		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', class: 'text-center' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, class: 'text-center', customCellID: 'todayPrincipalFiat' },
-		{ text: '1D', id: '1d', sortable: true, customCellID: '1d', class: 'text-center' },
-		{ text: '30D', id: '30d', sortable: true, customCellID: '30d', class: 'text-center' }
+		{ text: '1D', id: '_1d', sortable: true, customCellID: '_1d', class: 'text-center' },
+		{ text: '30D', id: '_30d', sortable: true, customCellID: '_30d', class: 'text-center' }
 	];
 }
 

@@ -571,6 +571,11 @@
 		color: var(--text-color);
 	}
 
+	.btn-danger:hover {
+		background-color: var(--color-danger);
+		color: white;
+	}
+
 	html.no-touch .btn.black.wire:hover {
 		background: black;
 		border-color: black;

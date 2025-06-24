@@ -126,7 +126,7 @@
 <div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
 	<h6>Active Investments</h6>
 	{#if isMounted}
-		<Grid search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
+		<Grid sortable search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
 			<div slot="toolbar-left">
 				<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active investments</span>
 			</div>
@@ -137,9 +137,10 @@
 					>
 				{:else if header?.customCellID === 'name'}
 					<span class="t-5 fs90">{item.name}</span>
-				{:else if header?.customCellID === '1d'}
+				{:else if header?.customCellID === '_1d'}
+					{item._1d}
 					<PNLText className="t-5" showIcon previousValue={item.yesterdayPrincipalFiat} currentValue={item.todayPrincipalFiat} />
-				{:else if header?.customCellID === '30d'}
+				{:else if header?.customCellID === '_30d'}
 					<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 				{/if}
 			</div>

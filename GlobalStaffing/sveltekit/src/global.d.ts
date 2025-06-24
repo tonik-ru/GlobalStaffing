@@ -2682,6 +2682,9 @@ declare global {
 			todayEarnFiat: number;
 			coin1: string;
 			coin2: string;
+
+			_1d: number;
+			_30d: number;
 		}
 
 		interface GetInvestTimelineResult {

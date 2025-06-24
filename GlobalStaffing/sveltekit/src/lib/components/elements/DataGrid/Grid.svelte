@@ -443,18 +443,35 @@
 
 	const handleSorting = (id: string | number | undefined) => {
 		sortingID = id;
+
 		if (prevSortingID != sortingID) {
 			sortDecending = false;
 		} else {
 			sortDecending = !sortDecending;
 		}
 		prevSortingID = sortingID;
+
 		if (items.length && sortingID !== undefined) {
-			items = items.sort((a, b) => {
+			const sortedItems = [...items].sort((a, b) => {
 				const aVal = a[sortingID as keyof typeof a];
 				const bVal = b[sortingID as keyof typeof b];
-				return sortDecending ? (aVal < bVal ? 1 : -1) : aVal > bVal ? 1 : -1;
+				if (aVal == null && bVal == null) return 0;
+				if (aVal == null) return sortDecending ? 1 : -1;
+				if (bVal == null) return sortDecending ? -1 : 1;
+				const aNum = parseFloat(String(aVal));
+				const bNum = parseFloat(String(bVal));
+				if (!isNaN(aNum) && !isNaN(bNum)) {
+					return sortDecending ? bNum - aNum : aNum - bNum;
+				}
+
+				const aStr = String(aVal).toLowerCase();
+				const bStr = String(bVal).toLowerCase();
+				if (aStr < bStr) return sortDecending ? 1 : -1;
+				if (aStr > bStr) return sortDecending ? -1 : 1;
+				return 0;
 			});
+
+			items = sortedItems;
 		}
 		dispatch('sorted');
 	};

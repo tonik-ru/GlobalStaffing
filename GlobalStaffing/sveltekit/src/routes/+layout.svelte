@@ -45,6 +45,7 @@
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
 	import UserInactivePrompt from '$lib/components/UserInactivePrompt.svelte';
 	import MPCKeyTransfer from '$lib/components/MPC/MPCTransferKey.svelte';
+	import ErrorModal from '$lib/components/elements/ErrorModal.svelte';
 
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
@@ -191,6 +192,7 @@
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />
+	<ErrorModal />
 
 	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
 		<slot data-sveltekit-noscroll />

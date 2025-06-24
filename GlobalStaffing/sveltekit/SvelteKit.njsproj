@@ -1607,6 +1607,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGrid.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridVirtual.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridVirtualCell.svelte" />
+    <Content Include="src\lib\components\elements\ErrorModal.svelte" />
     <Content Include="src\lib\components\elements\FlexShell\FlexChild.svelte" />
     <Content Include="src\lib\components\elements\FlexShell\FlexParent.svelte" />
     <Content Include="src\lib\components\elements\MobileSlidePages\Slide.svelte" />
