@@ -176,7 +176,6 @@ export class Approvals {
 	approve = async (e: boolean, transactionID: number, approveID: number, action: eApprovalType, trustDevice: boolean = false, keyPair?: { name: string; key: string }) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
-
 		if (action === eApprovalType.Admin || action === eApprovalType.MPCSign || action === eApprovalType.Recovery) {
 			let item: ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(
 				(i) => i.transactionID === transactionID
@@ -240,7 +239,12 @@ export class Approvals {
 						await MPCSystemInterfaceReset();
 						await cancelMPCSignature(item.transactionID, false);
 						await this.getApprovals(true);
-						await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
+						// await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
+						ErrorModalAdd({
+							id: 'mpc-approval-error',
+							title: 'Approval Failed',
+							message: `${JSON.stringify(error)}. HDR service - L246`
+						});
 
 						throw error;
 					}

@@ -94,7 +94,7 @@
 		max-height: 300px;
 	}
 	.bbEM_backdrop {
-		background-color: #18181db7;
+		background-color: #14141b80;
 		z-index: 11;
 		top: 0;
 		left: 0;
@@ -102,6 +102,7 @@
 		bottom: 0;
 		width: 100%;
 		height: 100%;
+		backdrop-filter: blur(10px);
 	}
 
 	/* mobile only */
