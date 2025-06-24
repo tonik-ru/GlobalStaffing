@@ -19,7 +19,7 @@
     <MyType>Custom</MyType>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
-    <IISExpressSSLPort>44339</IISExpressSSLPort>
+    <IISExpressSSLPort>44347</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
     <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
     <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
@@ -707,7 +707,7 @@
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
     <Compile Include="Controller\Objects\Dto\WriteLogInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
-    <Compile Include="Controller\Objects\Dto\GetSwapLiquiditiyOffersResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvestOffersResult.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
     <Compile Include="Controller\Objects\ObjectMapper.vb" />
     <Compile Include="Controller\Objects\SpritzAccountData.vb" />

@@ -5540,4 +5540,33 @@ Public Class SessionBasket
                                                               End Using
                                                           End Function, 1)
     End Function
+
+    Public Shared Function GetInvestOffers() As List(Of InvestOfferView)
+        Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
+                                                                Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                    Dim dt2 = DB.ExecuteDT(cn2, "spGetInvestOffer", Nothing)
+                                                                    dt2.RemotingFormat = SerializationFormat.Binary
+
+                                                                    Return dt2
+                                                                End Using
+                                                            End Function, 10)
+
+
+        Dim output = dt.Select.Select(Function(x) New InvestOfferView(x)).ToList
+
+        Dim coins = AllCoins.GetAwaiter.GetResult
+
+        output.ForEach(Sub(x)
+                           Dim c1 = coins.FindCoin(x.coin1.ToUpper)
+                           Dim c2 = coins.FindCoin(x.coin2.ToUpper)
+
+                           If c1.isStableCoin AndAlso c2.isStableCoin Then
+                               x.risk = eOfferRisk.Stable
+                           Else
+                               x.risk = eOfferRisk.Any
+                           End If
+                       End Sub)
+
+        Return output
+    End Function
 End Class

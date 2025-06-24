@@ -1368,8 +1368,8 @@ Public Class SiteController
 #Region "Invest"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getSwapLiquiditiyOffers() As HttpResponseMessage
-        Return RestInvest.GetSwapLiquiditiyOffers(Request)
+    Public Function getInvestOffers() As HttpResponseMessage
+        Return RestInvest.GetInvestOffers(Request)
     End Function
 
     <HttpPost>
