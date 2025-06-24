@@ -274,7 +274,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "getinvestoffers", "getinvesttimeline"
+                    Case "getinvestoffers", "getinvesttimeline", "getinvestpositions"
                         'invest
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True
