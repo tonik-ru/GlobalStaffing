@@ -100,7 +100,7 @@ export class InvestmentsServices {
 	}
 
 	async getSwapLiquiditiyOffers() {
-		const response = await fetch.POSTJSONSILENT('getSwapLiquiditiyOffers', {});
+		const response = await fetch.POSTJSONSILENT('getInvestOffers', {});
 		if (response.ok) {
 			const res = await response.json();
 			return res;

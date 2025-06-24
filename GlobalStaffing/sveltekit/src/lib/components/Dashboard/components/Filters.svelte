@@ -34,8 +34,9 @@
 		<MultiSelect
 			label="Include Wallets"
 			className="mt-2"
-			placeholder="All"
+			placeholder="Select Wallets"
 			search
+			required
 			items={$accounts}
 			config={{ itemTextKey: 'displayNameShort', itemValueKey: 'id' }}
 			bind:selectedArray={$DashboardGroupNewStore.filters.accountIDs}
