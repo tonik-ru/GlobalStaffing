@@ -11,6 +11,7 @@ Public Class InvestHandler
     Protected Svc As Invest
     Protected DB As InvestService
     Protected lProviders As List(Of Integer)
+    Private Shared lastException As Exception
 
 
     Protected Overrides Async Function RunAsync() As Task
@@ -24,9 +25,16 @@ Public Class InvestHandler
     End Function
 
     Private Async Function ProcessTasks() As Task
-        Init()
-        Await UpdateOffers().ConfigureAwait(False)
-        Await UpdateRunningInvestments().ConfigureAwait(False)
+        Try
+            Init()
+            Await UpdateOffers().ConfigureAwait(False)
+            Await UpdateRunningInvestments().ConfigureAwait(False)
+        Catch ex As Exception
+            If lastException Is Nothing OrElse lastException.Message <> ex.Message Then
+                lastException = ex
+                Logger.Log("InvestHandler.ProcessTasks", ex)
+            End If
+        End Try
     End Function
 
     Private Sub Init()
