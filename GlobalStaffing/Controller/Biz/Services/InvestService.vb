@@ -105,7 +105,9 @@ Namespace Biz.Services
                 New SqlParameter("@apy", R.APY),
                 New SqlParameter("@rewardAPY", R.RewardAPY),
                 New SqlParameter("@vol1", R.Vol1),
-                New SqlParameter("@vol30", R.Vol30)
+                New SqlParameter("@vol30", R.Vol30),
+                New SqlParameter("@coinCode1", R.CoinCode1),
+                New SqlParameter("@coinCode2", R.CoinCode2)
             })
             End If
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
