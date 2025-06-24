@@ -2413,7 +2413,7 @@ Public Class restTransactions
 
     Public Shared Function ProcessTransactionSignature(Request As HttpRequestMessage, req As ProcessTransactionSignatureInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transationID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
+        Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transactionID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
         SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing

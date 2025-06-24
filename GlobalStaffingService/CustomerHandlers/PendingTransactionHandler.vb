@@ -6333,7 +6333,7 @@ Public Class PendingTransactionHandler
     Public Async Function AbortSigningTransaction(transactionID As Integer) As Task
         ' процедура spSaveMpcSignTransactionStatus сбросит confirmStatus до -2 и exchangeState установит в 201 (ждем перезапуска транзакции через UI)
         Dim dt = Await DB.ExecuteDSAsyncV2(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {
-                                     New SqlParameter("@transationID", transactionID),
+                                     New SqlParameter("@transactionID", transactionID),
                                      New SqlParameter("@status", 0)}, "PendingTransactionHandler.AbortSigningTransaction").ConfigureAwait(False)
         CommonPendingTransactionHandler.NeedRefresh(transactionID) = True
     End Function

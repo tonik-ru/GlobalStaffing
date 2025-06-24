@@ -41,7 +41,7 @@ Namespace Biz.Services
             params.Add(New SqlParameter("@customerID", customerID))
             If investID > 0 Then params.Add(New SqlParameter("@investID", investID))
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
-            Return Await GlobalStaffing.DB.ExecuteListAsync(Of InvestTransfer)(CN, "spGetInvestTransferLog", params.ToArray, placeTag).ConfigureAwait(False)
+            Return Await GlobalStaffing.DB.ExecuteListAsync(Of InvestTransfer)(CN, "spGetInvestBook", params.ToArray, placeTag).ConfigureAwait(False)
         End Function
 
         Public Async Function SaveInvestBalanceAsync(R As InvestBalance, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
@@ -138,7 +138,7 @@ Namespace Biz.Services
                 New SqlParameter("@amountFiat", R.AmountFiat)
                 }
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
-            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestTransferLog", params.ToArray(), placeTag).ConfigureAwait(False)
+            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestBook", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
 
     End Class
