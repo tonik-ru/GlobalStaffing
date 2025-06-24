@@ -121,7 +121,7 @@ Namespace Biz.Services
             If providerID > 0 Then params.Add(New SqlParameter("@providerID", providerID))
             If String.IsNullOrEmpty(poolKey) = False Then params.Add(New SqlParameter("@poolKey", poolKey))
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
-            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetInvestOffer", {}, placeTag).ConfigureAwait(False)
+            Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetInvestOffer", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
         Public Async Function SaveInvestPositionAsync(R As InvestPosition, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             Dim params As New List(Of SqlParameter) From {
