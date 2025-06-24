@@ -43,7 +43,11 @@ Public Class Invest
 
     Public Async Function GetOffersAsync(providerID As Integer) As Task(Of IList(Of InvestOffer))
         Dim acc = ResolveAccessor(providerID)
-        Return Await acc.GetOffers().ConfigureAwait(False)
+        Dim ret = Await acc.GetOffers().ConfigureAwait(False)
+        For Each R In ret
+            R.ProviderID = providerID
+        Next
+        Return ret
     End Function
 
     Public Async Function GetPositionAsync(providerID As Integer, accID As String) As Task(Of IList(Of InvestPosition))

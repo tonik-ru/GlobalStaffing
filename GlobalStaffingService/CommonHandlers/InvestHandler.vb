@@ -53,26 +53,24 @@ Public Class InvestHandler
                                                                        End If
                                                                        Return False
                                                                    End Function) IsNot Nothing) IsNot Nothing Then
-                If O Is Nothing Then
-                    'Offer not found - mark deleted
-                    OffersToRemove.Add(Offer.ID)
-                    Offer.ProviderID = 0
-                    Offer.PoolKey = ""
-                Else
-                    Offer.Name = O.Name
-                    Offer.Network = O.Network
-                    Offer.Protocol = O.Protocol
-                    Offer.FeeTier = O.FeeTier
-                    Offer.TVL = O.TVL
-                    Offer.APY = O.APY
-                    Offer.RewardAPY = O.RewardAPY
-                    Offer.Vol1 = O.Vol1
-                    Offer.Vol30 = O.Vol30
-                End If
-                Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
-                If DT.Rows.Count > 0 Then
-                    Offer.Init(DT.Rows(0))
-                End If
+                Offer.Name = O.Name
+                Offer.Network = O.Network
+                Offer.Protocol = O.Protocol
+                Offer.FeeTier = O.FeeTier
+                Offer.TVL = O.TVL
+                Offer.APY = O.APY
+                Offer.RewardAPY = O.RewardAPY
+                Offer.Vol1 = O.Vol1
+                Offer.Vol30 = O.Vol30
+            Else
+                'Offer not found - mark deleted
+                OffersToRemove.Add(Offer.ID)
+                Offer.ProviderID = 0
+                Offer.PoolKey = ""
+            End If
+            Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
+            If DT.Rows.Count > 0 Then
+                Offer.Init(DT.Rows(0))
             End If
         Next
         lOffers.RemoveAll(Function(x) OffersToRemove.Contains(x.ID))
