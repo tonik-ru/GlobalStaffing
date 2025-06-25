@@ -19,7 +19,7 @@ Public Class InvestOfferView
     Public Property vol30 As Decimal
     Public Property createDate As Date
     Public Property risk As eOfferRisk
-
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property PoolKey As Integer
 
 
     Public Sub New(R As DataRow)
@@ -37,6 +37,7 @@ Public Class InvestOfferView
         vol1 = GlobalStaffing.Common.ConvertDecimal(R("vol1"))
         vol30 = GlobalStaffing.Common.ConvertDecimal(R("vol30"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        PoolKey = GlobalStaffing.Common.ConvertString(R("poolKey"))
     End Sub
 
 End Class

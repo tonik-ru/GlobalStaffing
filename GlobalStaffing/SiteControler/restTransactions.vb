@@ -841,7 +841,11 @@ Public Class restTransactions
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.toProfileID)(0))
             output.profile = Profile
 
-            type = eTransactionType.Vendor
+            If req.toInvestOffer IsNot Nothing AndAlso req.toInvestOffer.id > 0 Then
+                type = eTransactionType.Transfer
+            Else
+                type = eTransactionType.Vendor
+            End If
         Else
             Throw New gsException("Destination not defined")
         End If
@@ -883,6 +887,10 @@ Public Class restTransactions
                 If WalletTo.Address <> "" Then req.toAddress = WalletTo.Address
                 If WalletTo.Network <> "" Then req.toNetwork = WalletTo.Network
             End If
+        ElseIf req.toInvestOffer IsNot Nothing Then
+            Dim offer = SessionBasket.GetInvestOffers.FirstOrDefault(Function(x) x.id = req.toInvestOffer.id)
+            CoinTo = ActiveCustomer.Coin(WalletFrom.Coins(0).coinCode, WalletFrom.Coins(0).network)
+            req.toAddress = "invest:" & offer.PoolKey
         Else
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}
