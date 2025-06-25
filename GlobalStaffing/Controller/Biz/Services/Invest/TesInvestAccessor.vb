@@ -26,8 +26,8 @@ Namespace Biz.Services.Invest
                     .TVL = CDec(o.TVL),
                     .Vol1 = CDec(o.Vol1),
                     .Vol30 = CDec(o.Vol30),
-                    .CoinCode1 = "",
-                    .CoinCode2 = ""
+                    .CoinCode1 = o.Coin1,
+                    .CoinCode2 = o.Coin2
                     }
                 res.Add(io)
             Next
