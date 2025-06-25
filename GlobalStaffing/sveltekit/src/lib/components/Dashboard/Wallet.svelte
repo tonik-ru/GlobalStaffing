@@ -247,7 +247,7 @@
 							{#each account.subAccounts as sub, i}
 								{#if sub.coins && sub.coins.length}
 									<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-									<div class="mw_i dt bg-white ss b-r ps-2 ps-1 w100 c-p py-1 pe-1" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
+									<div class="mw_i dt bg-frame ss b-r ps-2 ps-1 w100 c-p py-1 pe-1" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
 										<div class="row ai-c nowrap">
 											<div class="col-5">
 												<div class="d-flex flex-row ai-c gap-2">
@@ -466,7 +466,7 @@
 		transition: all 0.3s ease;
 	}
 	:global(html[data-theme='dark']) .mw_wrp {
-		background: var(--bg-default-hover);
+		background: #161617c5;
 	}
 	.mw_wrp.active {
 		padding: 10px 10px 5px;
@@ -522,6 +522,10 @@
 		:global(.account_i:hover .accNameArrow, .mw_i:hover .accNameArrow) {
 			opacity: 1 !important;
 			transform: translateX(0px);
+		}
+
+		.mw_i:hover {
+			background: var(--bg-whitesmoke) !important;
 		}
 	}
 

@@ -280,13 +280,9 @@
 
 <style>
 	/* multi wallets */
+
 	.mw_wrp {
 		margin-top: 0px;
-	}
-	.w98 {
-		width: 98%;
-	}
-	.mw_wrp {
 		/* width: 100%; */
 		background: var(--bg-default);
 		border-bottom-left-radius: var(--border-radius);

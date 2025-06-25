@@ -35,7 +35,7 @@
 </script>
 
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
-	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r p-r {device == 'desktop' ? 'ss bg-frame-alt' : 'shadow-ticket bg-blur'}">
+	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r p-r {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
 		{#if hasEstimate}
 			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-4' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">

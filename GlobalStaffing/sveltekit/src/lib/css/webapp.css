@@ -62,7 +62,7 @@ body > form {
 	--bg-frame-alt: #fff;
 	--bg-white: #fff;
 	--bg-whitesmoke: #f8f9fb;
-	--bg-darksmoke: #e5e8ef;
+	--bg-darksmoke: #eef1f6;
 	--bg-primary: #214ee2;
 	--bg-primary-alt: #5117d6;
 	--bg-primary-rgb: 28, 96, 214;
@@ -129,27 +129,28 @@ body > form {
 }
 
 [data-theme='dark'] {
+	--text-muted: #7c8083;
 	--text-muted-dark: #8e949f;
-	--body-bg: #1b1b1e;
+	--body-bg: #111315;
 	--text-color: #dfe1e3d8;
-	--bg-default: #1d1d1f;
-	--bg-default-hover: #141418;
+	--bg-default: #282a2c; /*1a1c1e*/
+	--bg-default-hover: #30343a;
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
 	--bg-navigation-active: #2b2b2f;
-	--bg-frame: #121213;
-	--bg-frame-alt: #0f0f10;
-	--bg-white: #19191b;
-	--bg-whitesmoke: #1d1d20;
-	--bg-darksmoke: #25262a;
-	--border-color: #37373d;
+	--bg-frame: #1a1c1e;
+	--bg-frame-alt: #111315;
+	--bg-white: #272a30;
+	--bg-whitesmoke: #212428;
+	--bg-darksmoke: #151518;
+	--border-color: #2b2c30;
 	--border-color-light: #26262e;
-	--border-color-active: #a9adb2;
+	--border-color-active: #4c4d54;
 	--link-color: #3c7eef;
 	--menu-button-bg: #464954;
-	--menu-button-bg-hover: #030304;
+	--menu-button-bg-hover: #272a30;
 	--table-th-bg: #1a1a1e;
-	--table-tr-hover: #19212c;
+	--table-tr-hover: #1f2328;
 	--table-th-border-color: #111112;
 	--table-th-text-color: #757982;
 	--table-zebra-even: #16161a;
@@ -199,8 +200,6 @@ body.mounted {
 	--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
 
 	--input-bg: #fff;
-	--loader-primary: #e6e7e9;
-	--loader-secondary: #f5f6f7;
 
 	--control-size: 45px;
 	--control-size-xxxs: 22px;
@@ -227,9 +226,7 @@ body.mounted {
 	--loaderSpinnerC1: #fff;
 	--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
 
-	--input-bg: #141417;
-	--loader-primary: #22222798;
-	--loader-secondary: rgba(40, 40, 45, 0.559);
+	--input-bg: #111315;
 }
 
 .scrollbar-track {
@@ -2417,7 +2414,7 @@ html[data-theme='dark'] .bg-frame-alt {
 	background: #f8f9fa;
 }
 [data-theme='dark'] .bg-lightgrey {
-	background: #1e1d20;
+	background: #111212;
 }
 .bg-grey {
 	background: #e5e8ec;

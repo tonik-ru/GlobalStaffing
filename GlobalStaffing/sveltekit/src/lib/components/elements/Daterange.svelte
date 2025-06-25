@@ -205,7 +205,7 @@
 				if (dateTime === startTime || dateTime === endTime) {
 					cell.setAttribute('style', 'background-color: blue !important; color: white !important;');
 				} else if (startTime < dateTime && dateTime < endTime) {
-					cell.setAttribute('style', 'background-color: #bbdefb; border-radius: 0;');
+					cell.setAttribute('style', ' border-radius: 0;');
 				} else {
 					// cell.setAttribute('style', 'background-color: white; color: #333;');
 				}
@@ -487,6 +487,17 @@
 		--litepicker-button-cancel-color: var(--text-color) !important;
 		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
 		--litepicker-is-today-color: var(--litepicker-day-color) !important;
+		--litepicker-container-months-color-bg: var(--bg-whitesmoke) !important;
+		--litepicker-footer-box-shadow-color: #1113151b !important;
+		--litepicker-container-months-box-shadow-color: #11131518 !important;
+		--litepicker-is-in-range-color: #b5d2fca8 !important;
+		--litepicker-day-color: var(--text-color) !important;
+	}
+
+	:global([data-theme='dark']) {
+		--litepicker-is-in-range-color: #2c7bebe0 !important;
+		--litepicker-footer-box-shadow-color: none !important;
+		--litepicker-container-months-box-shadow-color: none !important;
 	}
 
 	.bbDaterange {
@@ -528,7 +539,7 @@
 		width: 140px !important;
 		padding-left: 20px;
 		padding-top: 15px;
-		background-color: #f5f5f5;
+		background-color: var(--bg-default);
 	}
 
 	:global(.litepicker[data-plugins*='ranges'][data-ranges-position='left'] > .container__main > .container__predefined-ranges button) {

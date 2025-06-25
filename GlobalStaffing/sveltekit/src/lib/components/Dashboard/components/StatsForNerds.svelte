@@ -10,14 +10,10 @@
 </script>
 
 {#if !isProduction || window?.location.host.startsWith('stage.') || window?.location.host.indexOf('globaltest') > -1 || $accountInformation.testingLevel === eTestingLevel.Alpha}
-	<div
-		id="neeerds"
-		class="bg-white p-3 ss b-r statsfornerds"
-		style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;"
-	>
+	<div id="neeerds" class="bg-frame p-3 ss b-r">
 		<span class="t-6 fs100 db lh-sm ns">Stats For Nerds</span>
-		<span class="t-6 fs80 db lh-1 mb-2 ns">Not visible to others</span>
-		<div class="d-flex flex-column fs80">
+		<span class="t-5 fs75 db lh-sm mb-2 ns">Visible only for testers</span>
+		<div class="d-flex flex-column fs75 lh-lg">
 			<span>Version: {process.env.__AppVersionView__ ?? process.env.__AppVersion__} | {version}</span>
 			<span>{$accountInformation.customerName} ({$accountInformation.cid})</span>
 			<span>{$accountInformation.firstName} ({$accountInformation.uid})</span>
@@ -28,17 +24,7 @@
 {/if}
 
 <style>
-	:global(html[data-theme='dark'] .statsfornerds) {
-		filter: invert(0.95);
-		box-shadow: none !important;
-	}
-	:global(html[data-theme='dark'] .statsfornerds > *) {
-		filter: invert(1);
-		color: white !important;
-		opacity: 1;
-	}
-
 	:global(#neeerds) {
 		position: relative;
 	}
-</style> 
+</style>

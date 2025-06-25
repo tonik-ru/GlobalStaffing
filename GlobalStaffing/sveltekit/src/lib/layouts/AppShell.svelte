@@ -199,7 +199,7 @@
 	}
 
 	:global(html[data-theme='dark']) #bbAppShellNav {
-		background: var(--bg-frame);
+		background: var(--bg-frame-alt);
 	}
 
 	#bbAppShellMain {
@@ -219,7 +219,7 @@
 	}
 
 	:global(html[data-theme='dark']) #bbAppShellMain {
-		background-color: var(--bg-frame);
+		background-color: var(--bg-frame-alt);
 	}
 
 	:global(.sticky-container) {

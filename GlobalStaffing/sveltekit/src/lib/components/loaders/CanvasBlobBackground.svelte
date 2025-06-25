@@ -227,7 +227,7 @@
 					radiusX: getRandomInt(Math.max(10, canvasWidth / 7), Math.max(20, canvasWidth / 3)),
 					radiusY: getRandomInt(Math.max(10, canvasHeight / 7), Math.max(20, canvasHeight / 3)),
 					rotation: Math.PI * getRandomInt(0, 20) * 0.1,
-					color: '#ffa0fd',
+					color: '#6047f8',
 					speed: currentSpeed
 				})
 			);
@@ -243,7 +243,7 @@
 					radiusX: getRandomInt(Math.max(5, canvasWidth / 8), Math.max(15, canvasWidth / 4)),
 					radiusY: getRandomInt(Math.max(5, canvasHeight / 8), Math.max(15, canvasHeight / 4)),
 					rotation: Math.PI * getRandomInt(0, 20) * 0.1,
-					color: '#87d3ff',
+					color: '#1658ff',
 					speed: currentSpeed
 				})
 			);

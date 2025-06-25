@@ -52,7 +52,7 @@
 			</div>
 		</div>
 		<div slot="background">
-			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.3} />
+			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.2} />
 		</div>
 	</Modal>
 {/if}

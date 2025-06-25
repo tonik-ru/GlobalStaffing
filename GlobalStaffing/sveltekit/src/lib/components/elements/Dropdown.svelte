@@ -1367,10 +1367,6 @@
 		border-color: var(--border-color-active);
 	}
 
-	:global(.gs_cm_item.active) {
-		background-color: var(--bg-whitesmoke) !important;
-	}
-
 	:global(.bbDropDown.xl > span) {
 		height: var(--control-size-xl) !important;
 	}
@@ -1416,8 +1412,12 @@
 		padding-top: 0px;
 	}
 	:global(.gs_cm_item.active) {
+		background-color: var(--bg-whitesmoke) !important;
 		color: var(--bba-primary) !important;
 		font-weight: 600 !important;
+	}
+	:global(html[data-theme='dark'] .gs_cm_item.active) {
+		color: var(--link-color) !important;
 	}
 	.gs_cm_item.disabled {
 		opacity: 0.3;

@@ -30,7 +30,7 @@
 
 <div
 	bind:this={ref}
-	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
+	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
@@ -102,6 +102,11 @@
 		border: none !important;
 		font-weight: 600 !important;
 	}
+
+	/* .bb_rowGroup_pre:not(.bbgp_indnt) {
+		outline: 2px solid var(--border-color) !important;
+		outline-offset: -2px;
+	} */
 
 	.bbgp_indnt_1 .bb_rowGroup_preinner {
 		padding-left: 15px;

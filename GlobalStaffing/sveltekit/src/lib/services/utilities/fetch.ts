@@ -228,7 +228,7 @@ export class Fetch extends BaseFetch {
 			'Content-Type': 'application/x-www-form-urlencoded'
 		};
 		config.body = mapData(data);
-
+		options = { ...options, silent: true };
 		return runFetch(actionName, config, false, options);
 	}
 
@@ -347,7 +347,9 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	const _accountInformation = get(accountInformation);
 	let loaderRequested = false;
 	const controller = new AbortController(); // Create controller for this request
-
+	if (options?.silent === true) {
+		silent = true;
+	}
 	try {
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
@@ -392,7 +394,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// Check session expiration on each fetch
 		const now = dateNowUTC();
 		const timeSinceLastActivity = now - get(lastActivityTimestamp);
-
+		// promptUserOfInactivity(true);
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register') && _accountInformation?.isLoggedIn) {
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes

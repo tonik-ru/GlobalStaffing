@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { scrollX, scrollY } from './../lib/services/misc/window-stores/viewport/_scroll.js';
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar, SvgIcon } from '$lib/services/elements';
@@ -23,6 +23,8 @@
 	import { pendingApprovalsInterface, pendingApprovalDetailsInterface } from '$lib/components/Approvals/services';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 	import { AccountsInterface, Accounts as DashboardAccounts } from '$lib/components/Dashboard/services';
+	import { lastActivityTimestamp } from '$lib/services/utilities/fetch';
+	import { dateNowUTC } from '$lib/services/utilities/dates';
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
@@ -109,6 +111,12 @@
 			sentrySetTag('username', `${$accountInformation.uid} - ${$accountInformation.firstName}`);
 			/* End Sentry Log */
 		}
+
+		document.addEventListener('click', handleActivityExtendByUserClicks);
+	});
+
+	onDestroy(() => {
+		document.removeEventListener('click', handleActivityExtendByUserClicks);
 	});
 
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
@@ -146,8 +154,9 @@
 		return p;
 	};
 
-	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
-	// $DownloadMPCKeyInterface.open = true;
+	const handleActivityExtendByUserClicks = () => {
+		lastActivityTimestamp.set(dateNowUTC());
+	};
 </script>
 
 <svelte:head>

@@ -150,7 +150,7 @@
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
-			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100"
+			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame'} b-r ss w100"
 			style="max-width:100%"
 			bind:clientHeight={summaryWrapHeight}
 		>

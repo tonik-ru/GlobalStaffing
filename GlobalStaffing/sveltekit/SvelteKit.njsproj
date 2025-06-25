@@ -1530,6 +1530,7 @@
     <Content Include="src\assets\content\icons\icons\support.svg" />
     <Content Include="src\assets\content\icons\icons\table.svg" />
     <Content Include="src\assets\content\icons\icons\tag.svg" />
+    <Content Include="src\assets\content\icons\icons\thin-plus.svg" />
     <Content Include="src\assets\content\icons\icons\thumbs-o-up.svg" />
     <Content Include="src\assets\content\icons\icons\time-left.svg" />
     <Content Include="src\assets\content\icons\icons\time.svg" />

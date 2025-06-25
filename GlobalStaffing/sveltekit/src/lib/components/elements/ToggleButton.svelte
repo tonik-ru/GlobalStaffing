@@ -985,7 +985,7 @@
 		position: relative;
 	}
 	.bbToggleButton.nav .bbTB_w {
-		background: var(--bg-default);
+		background: var(--bg-darksmoke);
 		padding: 4px;
 		overflow: hidden;
 	}

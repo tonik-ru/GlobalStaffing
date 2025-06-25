@@ -128,6 +128,14 @@
 	.companyList ul li > div:hover {
 		background: var(--bg-white);
 	}
+
+	:global(html[data-theme='dark'] .companyList ul li > div) {
+		background: var(--bg-default) !important;
+	}
+	:global(html[data-theme='dark'] .companyList ul li > div:hover) {
+		background: var(--bg-default-hover) !important;
+	}
+
 	.company_btn_i {
 		height: 34px;
 	}
