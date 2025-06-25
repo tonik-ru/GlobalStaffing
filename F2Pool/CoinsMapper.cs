@@ -27,7 +27,7 @@ namespace F2Pool
                 { "DOGE", new CoinData { Name = "dogecoin" } },
                 { "ELC", new CoinData { Name = "elacoin" } },
                 { "ETH", new CoinData { Name = "ethereum", MinPayments = new List<decimal>{ 0.2m, 0.5m, 1, 5, 10 } } },
-                //{ "ETC", new CoinData { Name = "ethereum-classic", MinPayments = new List<decimal>{ 0.1m, 1, 5, 20, 50 } } }, // we don't use etc as itself, only with zil
+                { "ETC-ONLY", new CoinData { Name = "ethereum-classic", MinPayments = new List<decimal>{ 0.1m, 1, 5, 20, 50 } } }, // we don't use etc as itself, only with zil
                 { "HNS", new CoinData { Name = "handshake" } },
                 { "HTR", new CoinData { Name = "hathor" } },
                 { "KDA", new CoinData { Name = "kadena" } },

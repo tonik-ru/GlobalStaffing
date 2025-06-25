@@ -29,6 +29,9 @@
             Case "LTC"
                 hashrateDividePower = 9
                 hashratePresentation = "G"
+            Case "ETC"
+                hashrateDividePower = 9
+                hashratePresentation = "G"
             Case "ZIL"
                 hashrateDividePower = 9
                 hashratePresentation = "G"

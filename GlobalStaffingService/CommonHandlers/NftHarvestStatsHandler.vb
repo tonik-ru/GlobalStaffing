@@ -649,7 +649,13 @@ Public Class NftHarvestStatsHandler
 
         Try
             For Each coin In coins
-                If coin.ToUpper() = "ZIL" Then coin = "ETC"
+                If coin.ToUpper() = "ZIL" Then
+                    If h.coinCode = "ETC" Then
+                        coin = "ETC-ONLY"
+                    Else
+                        coin = "ETC"
+                    End If
+                End If
                 Dim currency As String = Nothing
                 If Not TryGetF2PoolCurrecy(coin, currency) Then
                     If Not TryGetF2PoolCurrecyV1(coin, currency) Then
