@@ -43,11 +43,20 @@ Namespace Biz.Services.Invest
             Throw New NotImplementedException()
         End Function
 
-        Public Function PrepareInvestment(rec As InvestPrepare) As Task(Of IList(Of InvestDetail)) Implements IInvestAccessor.PrepareInvestment
-            Throw New NotImplementedException()
+        Public Async Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
+            Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
+            Dim r1 = Await client.CreateInvestmentAsync(New ExchangeService.CreateInvestmentRequest With {.ExternalTaskId = rec.TaskId,
+                                                        .PoolKey = rec.PoolKey,
+                                                        .InputCoin = rec.Coin.CoinCode,
+                                                        .InputAmount = rec.Amount,
+                                                        .Wallet = New ExchangeService.WalletAccount With {
+                                                            .Network = rec.Coin.Network,
+                                                            .Address = rec.FromAddress}}).ConfigureAwait(False)
+
+            Return New InvestDetail With {.ExchangeTaskId = r1.ExchangeTaskId}
         End Function
 
-        Public Function CloseInvestment(providerAccountID As String) As Task(Of Boolean) Implements IInvestAccessor.CloseInvestment
+        Public Async Function CloseInvestment(providerAccountID As String) As Task(Of Boolean) Implements IInvestAccessor.CloseInvestment
             Throw New NotImplementedException()
         End Function
     End Class

@@ -483,6 +483,13 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="InvestNew">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">32</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="ExchangeDone">
         <xs:annotation>
           <xs:appinfo>
@@ -747,6 +754,7 @@
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
       <xs:element minOccurs="0" name="Fees" nillable="true" type="tns:ArrayOfFee" />
+      <xs:element minOccurs="0" name="InvestmentResult" nillable="true" type="tns:InvestmentResult" />
       <xs:element minOccurs="0" name="LastError" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
@@ -835,6 +843,12 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="FeeType" nillable="true" type="tns:FeeType" />
+  <xs:complexType name="InvestmentResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="InvestId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="InvestmentResult" nillable="true" type="tns:InvestmentResult" />
   <xs:simpleType name="ResumeWaitFor">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -851,10 +865,14 @@
   <xs:complexType name="TransactionInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AwaitingSignature" type="xs:boolean" />
       <xs:element minOccurs="0" name="BlockNumber" type="xs:int" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FromAddressTag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RawTx" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tag" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ToAddressTag" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
@@ -1679,6 +1697,8 @@
   <xs:complexType name="InvestOffer">
     <xs:sequence>
       <xs:element minOccurs="0" name="APY" type="xs:double" />
+      <xs:element minOccurs="0" name="Coin1" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Coin2" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FeeLevel" type="xs:double" />
       <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
@@ -1694,49 +1714,37 @@
   <xs:element name="InvestOffer" nillable="true" type="tns:InvestOffer" />
   <xs:complexType name="CreateInvestmentRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Input" nillable="true" type="tns:CoinAmount" />
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
+      <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="InputAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="InputCoin" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="PoolKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Wallet" nillable="true" type="tns:WalletAccount" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateInvestmentRequest" nillable="true" type="tns:CreateInvestmentRequest" />
-  <xs:complexType name="CoinAmount">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
-      <xs:element minOccurs="0" name="Coin" nillable="true" type="tns:CoinNetwork" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="CoinAmount" nillable="true" type="tns:CoinAmount" />
-  <xs:complexType name="CoinNetwork">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="CoinNetwork" nillable="true" type="tns:CoinNetwork" />
   <xs:complexType name="CreateInvestmentResult">
     <xs:sequence>
-      <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfRawTransaction" />
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateInvestmentResult" nillable="true" type="tns:CreateInvestmentResult" />
-  <xs:complexType name="ArrayOfRawTransaction">
+  <xs:complexType name="SetInvestDetailsRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="RawTransaction" nillable="true" type="tns:RawTransaction" />
+      <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfWalletTxInfo" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="ArrayOfRawTransaction" nillable="true" type="tns:ArrayOfRawTransaction" />
-  <xs:complexType name="RawTransaction">
+  <xs:element name="SetInvestDetailsRequest" nillable="true" type="tns:SetInvestDetailsRequest" />
+  <xs:complexType name="ArrayOfWalletTxInfo">
     <xs:sequence>
-      <xs:element minOccurs="0" name="Coin" nillable="true" type="tns:CoinNetwork" />
-      <xs:element minOccurs="0" name="ExecutionOrder" type="xs:int" />
-      <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="IsSigned" type="xs:boolean" />
-      <xs:element minOccurs="0" name="RawTx" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Tag" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Txid" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WalletTxInfo" nillable="true" type="tns:WalletTxInfo" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="RawTransaction" nillable="true" type="tns:RawTransaction" />
+  <xs:element name="ArrayOfWalletTxInfo" nillable="true" type="tns:ArrayOfWalletTxInfo" />
+  <xs:complexType name="WalletTxInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WalletTxInfo" nillable="true" type="tns:WalletTxInfo" />
 </xs:schema>
