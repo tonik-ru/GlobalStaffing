@@ -996,6 +996,9 @@
 	.bbToggleButton.nav.light .nav_active_bg {
 		background: var(--bg-darksmoke);
 	}
+	:global(html[data-theme='dark'] .bbToggleButton.nav.light .nav_active_bg) {
+		background: var(--bg-white) !important;
+	}
 
 	.bbToggleButton.nav .bbTB_w.xs {
 		padding: 2px;

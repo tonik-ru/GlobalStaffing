@@ -103,18 +103,25 @@
 		font-weight: 600 !important;
 	}
 
-	/* .bb_rowGroup_pre:not(.bbgp_indnt) {
-		outline: 2px solid var(--border-color) !important;
-		outline-offset: -2px;
+	/* @media (min-width: 992px) {
+		:global(.bb_rowGroup_pre > .g-c) {
+			border-top: 2px solid var(--border-color) !important;
+		}
+		:global(.bb_rowGroup_pre > .g-c:first-child) {
+			border-left: 2px solid var(--border-color) !important;
+		}
+		:global(.bb_rowGroup_pre > .g-c:last-child) {
+			border-right: 2px solid var(--border-color) !important;
+		}
 	} */
 
-	.bbgp_indnt_1 .bb_rowGroup_preinner {
-		padding-left: 15px;
+	:global(.bbgp_indnt_1 .bb_rowGroup_preinner) {
+		padding-left: 15px !important;
 	}
-	.bbgp_indnt_2 .bb_rowGroup_preinner {
-		padding-left: 30px;
+	:global(.bbgp_indnt_2 > .g-c.l-l) {
+		padding-left: 30px !important;
 	}
-	:global(.g-r.active .g-c) {
+	:global(.g-r.active .g-c.l-l) {
 		border-bottom: none !important;
 	}
 	:global(.hideCellsOnToggle.active .g-c:not(:first-child)) {

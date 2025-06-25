@@ -37,7 +37,7 @@
 
 <div
 	bind:this={ref}
-	class=" g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''} mode-{gridMode}"
+	class=" g-r {className} {indentLevel ? `pog bbgp_indnt_${indentLevel}` : ''} mode-{gridMode}"
 	{...$$restProps}
 	class:borderless
 	class:singleCell

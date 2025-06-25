@@ -20,6 +20,7 @@
 	import StatsForNerds from './components/StatsForNerds.svelte';
 	import DashboardInvestmentsModule from '$lib/components/Investments/DashboardInvestmentsModule.svelte';
 	import money from '$lib/money.mp3';
+	import { isProduction } from '$services/utilities/general';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -214,7 +215,7 @@
 		<ActivityLoader height="160" contentR={25} />
 	{/if}
 
-	{#if $permissions.payment}
+	{#if $permissions.payment && $permissions.tester && !isProduction}
 		<DashboardInvestmentsModule />
 	{/if}
 
