@@ -3600,7 +3600,13 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExpectedTransactionsCountField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InvestIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TransactionsField() As ExchangeService.TransactionInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -3613,6 +3619,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExpectedTransactionsCount() As Integer
+            Get
+                Return Me.ExpectedTransactionsCountField
+            End Get
+            Set
+                If (Me.ExpectedTransactionsCountField.Equals(value) <> true) Then
+                    Me.ExpectedTransactionsCountField = value
+                    Me.RaisePropertyChanged("ExpectedTransactionsCount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property InvestId() As String
             Get
                 Return Me.InvestIdField
@@ -3621,6 +3640,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InvestIdField, value) <> true) Then
                     Me.InvestIdField = value
                     Me.RaisePropertyChanged("InvestId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Transactions() As ExchangeService.TransactionInfo()
+            Get
+                Return Me.TransactionsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TransactionsField, value) <> true) Then
+                    Me.TransactionsField = value
+                    Me.RaisePropertyChanged("Transactions")
                 End If
             End Set
         End Property
@@ -3988,10 +4020,19 @@ Namespace ExchangeService
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExecutionOrderField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FromAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FromAddressTagField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InfoDataField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NetworkField As String
@@ -4074,6 +4115,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExecutionOrder() As Integer
+            Get
+                Return Me.ExecutionOrderField
+            End Get
+            Set
+                If (Me.ExecutionOrderField.Equals(value) <> true) Then
+                    Me.ExecutionOrderField = value
+                    Me.RaisePropertyChanged("ExecutionOrder")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property FromAddress() As String
             Get
                 Return Me.FromAddressField
@@ -4095,6 +4149,32 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.FromAddressTagField, value) <> true) Then
                     Me.FromAddressTagField = value
                     Me.RaisePropertyChanged("FromAddressTag")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Id() As Integer
+            Get
+                Return Me.IdField
+            End Get
+            Set
+                If (Me.IdField.Equals(value) <> true) Then
+                    Me.IdField = value
+                    Me.RaisePropertyChanged("Id")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InfoData() As String
+            Get
+                Return Me.InfoDataField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InfoDataField, value) <> true) Then
+                    Me.InfoDataField = value
+                    Me.RaisePropertyChanged("InfoData")
                 End If
             End Set
         End Property
@@ -11675,6 +11755,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TransactionsField() As ExchangeService.WalletTxInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -11684,6 +11767,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
             End Set
         End Property
         
@@ -11722,6 +11818,12 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RawTxField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -11731,6 +11833,32 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Id() As Integer
+            Get
+                Return Me.IdField
+            End Get
+            Set
+                If (Me.IdField.Equals(value) <> true) Then
+                    Me.IdField = value
+                    Me.RaisePropertyChanged("Id")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property RawTx() As String
+            Get
+                Return Me.RawTxField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.RawTxField, value) <> true) Then
+                    Me.RawTxField = value
+                    Me.RaisePropertyChanged("RawTx")
+                End If
             End Set
         End Property
         
