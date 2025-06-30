@@ -543,3 +543,14 @@ export enum eInvestmentType {
 	LP = 1,
 	Stake = 2
 }
+
+export enum eOfferRisk {
+	None = 0,
+	Any = 1,
+	Stable = 2
+}
+
+export enum eOfferProviderType {
+	None = 0,
+	Uniswap = 1
+}

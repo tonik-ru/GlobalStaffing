@@ -239,7 +239,7 @@
 				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
 					<InView let:isInView>
 						{#if isInView}
-							<RainbowLoader className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+							<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
 							<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
 						{/if}
 					</InView>

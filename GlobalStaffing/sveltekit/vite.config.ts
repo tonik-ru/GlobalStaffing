@@ -239,8 +239,8 @@ export default defineConfig({
 		include: ['nouislider/dist/nouislider.min.mjs']
 	},
 	esbuild: {
-		// drop: production ? ['debugger', 'console'] : []
-		drop: production ? ['debugger'] : []
+		drop: production ? ['debugger', 'console'] : []
+		// drop: production ? ['debugger'] : []
 	},
 	build: {
 		emptyOutDir: true,

@@ -149,13 +149,14 @@ class Modals extends UI_Data {
 	} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>;
 }
 
-class Transaction implements iCreateTransactionPayload {
+export class Transaction implements iCreateTransactionPayload {
 	allowedSlippage = 0.1;
 	authentication_atempt = 0;
 	authentication = {};
 	fromAccountID = 0;
 	toAccountID = 0;
 	toProfileID = 0;
+	toInvestOffer = undefined as Investments.InvestOfferView | undefined;
 	toAddress = '';
 	toNetwork = ''; // alternative networks (override in case of destination wallets)
 	coinCurrency = {
@@ -521,7 +522,7 @@ class InvoicePayments extends PaymentsBase {
 			};
 
 			const newProfile = await profileSave({
-				recipient: pmRecipient,
+				recipient: pmRecipient.data.recipients[0] ?? ({} as iAddress),
 				profile: _NewProfile,
 				editProfile: false
 				// withdrawAppID: state.objects.withdrawAppID
@@ -679,7 +680,7 @@ export class Payments extends PaymentsBase {
 					name: state.recipient.name,
 					data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
 				};
-				const p = await profileSave({ recipient: pmRecipient, profile: $NewProfile, editProfile: overrideProfile });
+				const p = await profileSave({ recipient: pmRecipient.data.recipients[0] ?? ({} as iAddress), profile: $NewProfile, editProfile: overrideProfile });
 				if (p?.profile?.id) {
 					state.transaction.toProfileID = p.profile?.id ?? 0;
 					state.transaction._profile = p.profile ?? undefined;
@@ -1375,7 +1376,11 @@ export class Payments extends PaymentsBase {
 			return await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Invalid Destination', message: 'Please fill out all required fields.' });
 		}
 
-		const save = await profileSave({ recipient: recipientObject, profile: profile, editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false });
+		const save = await profileSave({
+			recipient: recipientObject.data.recipients[0] ?? ({} as iAddress),
+			profile: profile,
+			editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false
+		});
 		if (save) {
 			if (save.existingAccount) {
 				await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Destination Already Exists', message: 'Destination with matching wallet address, coin and network already exists.' });

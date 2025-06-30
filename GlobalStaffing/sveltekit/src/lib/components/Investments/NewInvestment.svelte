@@ -55,7 +55,7 @@
 					<Grid
 						className="w100 mb0"
 						height={480}
-						items={$InvestmentsUIStore.liquidityPools.offers}
+						items={$InvestmentsUIStore.liquidityPools?.offers ?? []}
 						componentClass="tlf"
 						sortable
 						dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders}

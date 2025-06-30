@@ -147,6 +147,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		fromAccountID: 0,
 		toAccountID: 0,
 		toProfileID: 0,
+		toInvestOffer: undefined,
 		toAddress: '',
 		toNetwork: '', // alternative networks (override in case of destination wallets)
 		coinCurrency: {
@@ -1153,7 +1154,7 @@ export class Payments {
 			console.log(_NewProfile);
 
 			await this.profileSave({
-				recipient: _PaymentsInterface.recipient,
+				recipient: _PaymentsInterface.recipient.data?.recipients[0] ?? ({} as iAddress),
 				profile: _NewProfile,
 				editProfile: _PaymentsInterface.ui.editProfile,
 				withdrawAppID: _PaymentsInterface.objects.withdrawAppID
@@ -1275,7 +1276,7 @@ export class Payments {
 
 				if (allowSaveProfile) {
 					const saveProfile: SaveProfileResult | undefined = await this.profileSave({
-						recipient: _PaymentsInterface.recipient,
+						recipient: _PaymentsInterface.recipient.data?.recipients[0] ?? ({} as iAddress),
 						editProfile: _PaymentsInterface.ui.editProfile,
 						withdrawAppID: _PaymentsInterface.objects.withdrawAppID
 					});
@@ -2511,7 +2512,7 @@ export class Payments {
 	};
 
 	useExistingAccount = false;
-	profileSave = async (config: { recipient: tPaymentMethodsRecipient; profile?: iProfileViewFull & { _dynamicWallet: boolean }; editProfile: boolean; withdrawAppID?: number }) => {
+	profileSave = async (config: { recipient: iAddress; profile?: iProfileViewFull & { _dynamicWallet: boolean }; editProfile: boolean; withdrawAppID?: number }) => {
 		let res: SaveProfileResult | undefined = undefined;
 		if (Validate('wiz_transfer')) {
 			await this.wizardLoading();
@@ -2595,7 +2596,7 @@ export class Payments {
 			if (!rec) allowSaveProfile = false;
 		}
 		if (allowSaveProfile) {
-			const ps = await this.profileSave({ recipient: recipient, editProfile: true, withdrawAppID: _PaymentsInterface.objects.withdrawAppID });
+			const ps = await this.profileSave({ recipient: recipient.data?.recipients[0] ?? ({} as iAddress), editProfile: true, withdrawAppID: _PaymentsInterface.objects.withdrawAppID });
 			if (ps) {
 				await this.navigate(false);
 			}
@@ -2932,7 +2933,7 @@ export class Payments {
 					_NewProfile.toAddress = ''; // SAVE WITHOUT ADDRESS BECASUE GENERIC AND DYNAMIC PROFILES SHOULD NOT SAVE ADDRESSES! // PASS ADDRESS TO API TRASANCTION API !!!
 				}
 				const saveProfile = await this.profileSave({
-					recipient: _PaymentsInterface.recipient,
+					recipient: _PaymentsInterface.recipient.data?.recipients[0] ?? ({} as iAddress),
 					profile: _NewProfile,
 					editProfile: _PaymentsInterface.ui.editProfile,
 					withdrawAppID: _PaymentsInterface.objects.withdrawAppID
@@ -2968,7 +2969,7 @@ export class Payments {
 					_NewProfile.toAddress = ''; // SAVE WITHOUT ADDRESS BECASUE GENERIC AND DYNAMIC PROFILES SHOULD NOT SAVE ADDRESSES! // PASS ADDRESS TO API TRASANCTION API !!!
 				}
 				const saveProfile = await this.profileSave({
-					recipient: _PaymentsInterfaceRecipientObject,
+					recipient: _PaymentsInterfaceRecipientObject.data?.recipients[0] ?? ({} as iAddress),
 					profile: _NewProfile,
 					editProfile: _PaymentsInterface.ui.editProfile,
 					withdrawAppID: _PaymentsInterface.objects.withdrawAppID

@@ -82,6 +82,21 @@ export const recipientRemove = async (id: number) => {
 	return res;
 };
 
+export const recipientSave = async (recipient: iAddress) => {
+	const newRecipient = recipient;
+	if (newRecipient.id > 0) {
+		newRecipient.status = eStatus.Updated;
+	} else {
+		newRecipient.status = eStatus.NewAdded;
+	}
+	const response = await fetch.POSTJSON('recipientSave', newRecipient);
+	let res: AddressBook.SaveRecipientResult | undefined = undefined;
+	if (response.ok) {
+		res = await response.json();
+	}
+	return res;
+};
+
 class AddressBookMethods {
 	states = {
 		editRecipeint: false,
@@ -314,13 +329,15 @@ export const createWyreUser = async () => {
 
 type tProfileSaveConfig =
 	| {
-			recipient: tPaymentMethodsRecipient;
+			// recipient: tPaymentMethodsRecipient;
+			recipient: iAddress;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile?: boolean;
 			withdrawAppID?: number;
 	  }
 	| {
-			recipient?: tPaymentMethodsRecipient;
+			// recipient?: tPaymentMethodsRecipient;
+			recipient: iAddress;
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile: boolean;
 			withdrawAppID?: number;
@@ -330,7 +347,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	let res: (SaveProfileResult & { existingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let existingAccount = false;
 	if (!config.recipient) {
-		config.recipient = {} as tPaymentMethodsRecipient;
+		config.recipient = {} as iAddress;
 	}
 	const _NewProfile = config.profile;
 	let spritz: undefined | SpritzInput = undefined;
@@ -338,8 +355,8 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	let wireApps: any[] = [];
 	_NewProfile.active = true;
 	debugger;
-	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
-		const recipientData = config.recipient.data.recipients[0];
+	if (!config.editProfile && config.recipient && config.recipient?.id) {
+		const recipientData = config.recipient;
 		if (Array.isArray(recipientData?.profilesFull) && recipientData?.profilesFull?.length) {
 			const matchExistingProfile = recipientData.profilesFull.filter(
 				(i: any) =>
@@ -380,14 +397,14 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	if (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill) {
 		const $payments = get(PaymentsStore);
 		debugger;
-		spritz = {
-			institutionId: $payments.spritz.spritzConstructor.institutiontID,
-			accountNumber: $payments.spritz.spritzConstructor.toAddress,
-			holder: _NewProfile.holder,
-			subType: _NewProfile.subType,
-			routingNumber: _NewProfile.routingNumber,
-			ownedByUser: _NewProfile.ownedByUser
-		};
+		// spritz = {
+		// 	institutionId: $payments.spritz.spritzConstructor.institutiontID,
+		// 	accountNumber: $payments.spritz.spritzConstructor.toAddress,
+		// 	holder: _NewProfile.holder,
+		// 	subType: _NewProfile.subType,
+		// 	routingNumber: _NewProfile.routingNumber,
+		// 	ownedByUser: _NewProfile.ownedByUser
+		// };
 	}
 	if (save) {
 		const storeType = _NewProfile.type;
@@ -409,14 +426,14 @@ export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 	let res: (SaveProfileResult & { useExistingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let useExistingAccount = false;
 	if (!config.recipient) {
-		config.recipient = {} as tPaymentMethodsRecipient;
+		config.recipient = {} as iAddress;
 	}
 	const _NewProfile = config.profile;
 	let save = true;
 	let wireApps: any[] = [];
 	_NewProfile.active = true;
-	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
-		const recipientData = config.recipient.data.recipients[0];
+	if (!config.editProfile && config.recipient && config.recipient?.id) {
+		const recipientData = config.recipient;
 		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
 			const matchExistingProfile = recipientData.profilesFull.filter(
 				(i: any) =>
@@ -542,7 +559,7 @@ export class AddressBook {
 	};
 
 	saveProfile = async (profile: iProfileViewFull) => {
-		await profileSave({ profile: profile, editProfile: true });
+		await profileSave({ profile: profile, editProfile: true, recipient: {} as iAddress });
 	};
 
 	newRecipient = async (id?, clone?) => {

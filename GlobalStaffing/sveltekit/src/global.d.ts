@@ -45,7 +45,9 @@ import {
 	eTestingLevel,
 	eApprovalType,
 	eApprovalRuleType,
-	eInvestmentsType
+	eInvestmentsType,
+	eOfferRisk,
+	eOfferProviderType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -2178,6 +2180,7 @@ declare global {
 		fromAccountID: number;
 		toAccountID: number;
 		toProfileID: number;
+		toInvestOffer: Investments.InvestOfferView | undefined;
 		toAddress: string;
 		toNetwork: string; // alternative networks (override in case of destination wallets)
 		coinCurrency: {
@@ -2646,21 +2649,21 @@ declare global {
 			filters: Reports.ReportCriteria[];
 		}
 
-		interface SwapLiquiditiyOffer {
-			id: number;
-			providerID: number;
-			coin1: string;
-			coin2: string;
-			protocol: string;
-			feeTier: number;
-			network: string;
-			tvl: number;
-			apy: number;
-			rewardAPY: number;
-			vol1: number;
-			vol30: number;
-			createDate: string;
-		}
+		// interface SwapLiquiditiyOffer {
+		// 	id: number;
+		// 	providerID: number;
+		// 	coin1: string;
+		// 	coin2: string;
+		// 	protocol: string;
+		// 	feeTier: number;
+		// 	network: string;
+		// 	tvl: number;
+		// 	apy: number;
+		// 	rewardAPY: number;
+		// 	vol1: number;
+		// 	vol30: number;
+		// 	createDate: string;
+		// }
 
 		interface GetInvestPositionsResult {
 			positions: InvestPositionView1[];
@@ -2703,6 +2706,24 @@ declare global {
 			principalFiat: number;
 			earnFiat: number;
 			totalFiat: number;
+		}
+
+		interface InvestOfferView {
+			id: number;
+			provider: eOfferProviderType;
+			name: string;
+			coin1: string;
+			coin2: string;
+			protocol: string;
+			feeTier: number;
+			network: string;
+			tvl: number;
+			apy: number;
+			rewardAPY: number;
+			vol1: number;
+			vol30: number;
+			createDate: string;
+			risk: eOfferRisk;
 		}
 	}
 

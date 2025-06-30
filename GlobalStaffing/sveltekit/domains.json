@@ -121,9 +121,9 @@
 	},
 	{
 		"id": 7,
-		"domain": "https://www.adblockchainaccount.com",
+		"domain": "https://www.adbanking.net",
 		"name": "ADBlockchain Bank",
-		"api": "https://api.adblockchainaccount.com",
+		"api": "https://api.adbanking.net",
 		"cf": "adbanking",
 		"meta_content": "Streamline marketing decisions with metrics tools: Harness critical insights, follow real-time trends, and make data-led choices. Suited for result-oriented companies."
 	},

@@ -5,6 +5,8 @@ import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { gotoAdvanced } from '$services/utilities/urls';
 import { calculatePercentDifference } from '$services/utilities/math';
+import { Transaction } from '$lib/components/Payments3/services';
+import { profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -108,11 +110,57 @@ export class InvestmentsServices {
 		return undefined;
 	}
 
-	async selectOffer(offer: Investments.SwapLiquiditiyOffer) {
+	async selectOffer(offer: Investments.InvestOfferView) {
 		const state = get(InvestmentsUIStore);
 		state.newInvestment.offerID = offer.id;
 		state.newInvestment.offer = offer;
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+	}
+
+	async estimateTransaction() {
+		const state = get(InvestmentsUIStore);
+		//$InvestmentsUIStore.newInvestment.sourceID
+		//$InvestmentsUIStore.newInvestment.amount
+		//state.newInvestment.offerID = offer.id;
+		//state.newInvestment.offer = offer;
+
+		const transaction = new Transaction();
+		transaction.fromAccountID = state.newInvestment.sourceID;
+		transaction.fromAmount = state.newInvestment.amount;
+		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		debugger;
+		const profile = {} as iProfileViewFull;
+		const recipients = await recipientsGet();
+		let genericRecipient = recipients?.recipients?.find((r) => r.name === 'Generic') ?? undefined;
+		if (!genericRecipient) {
+			const newRecipient = {
+				name: 'Generic',
+				company: 'Generic'
+			} as iAddress;
+			const rec = await recipientSave(newRecipient);
+			genericRecipient = rec?.recipient;
+		}
+		let genericInvestmetnsProfile = {} as iProfileViewFull;
+		if (genericRecipient) {
+			let investmentsProfile = genericRecipient.profilesFull.find((i) => i.name.toLowerCase() === 'investments');
+			if (investmentsProfile) {
+				genericInvestmetnsProfile = investmentsProfile;
+			} else {
+				profile.name = 'Investments';
+				const save = await profileSave({
+					recipient: genericRecipient,
+					profile: profile,
+					editProfile: false
+				});
+			}
+		}
+
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: transaction, profile: profile }, { singleInstance: true, silent: true });
+		if (response.ok) {
+			const res = await response.json();
+			return res;
+		}
+		return undefined;
 	}
 }
 
@@ -165,7 +213,7 @@ export class InvestmentsUIState {
 		type: eInvestmentsType.LP,
 		sourceID: 0,
 		offerID: 0,
-		offer: null as Investments.SwapLiquiditiyOffer | null,
+		offer: null as Investments.InvestOfferView | null,
 		amount: null as number | null
 	};
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;

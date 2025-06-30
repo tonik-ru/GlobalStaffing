@@ -129,7 +129,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 					_MPCSystemInterface.signature.signingInProgress = false;
 					_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-					throw new Error('Failed to start transaction signing');
+					throw Error('Failed to start transaction signing');
 				}
 			} else {
 				await sleep(2000);
@@ -148,7 +148,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				}
 				if (txDetails?.id === TransactionId) {
 					if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
-						throw new Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
+						throw Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
 					}
 				}
 				return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
@@ -157,7 +157,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 			_MPCSystemInterface.signature.signingInProgress = false;
 			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-			throw new Error('Failed fetching transaction details');
+			throw Error('Failed fetching transaction details');
 		}
 	} catch (error) {
 		throw error;
@@ -474,7 +474,7 @@ export class Accounts {
 					message: 'Service accounts - L474',
 					details: JSON.stringify(error)
 				});
-				throw new Error('Error generating cold wallet');
+				throw Error('Error generating cold wallet');
 			}
 		}
 
@@ -570,7 +570,7 @@ export class Accounts {
 			}
 		} catch (error) {
 			await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
-			throw new Error(`Error creating account: ${error}`);
+			throw Error(`Error creating account: ${error}`);
 		}
 	};
 
