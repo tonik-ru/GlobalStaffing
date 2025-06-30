@@ -106,7 +106,7 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
   deploy-4:
-    name: Deploy AD
+    name: Deploy ALPHABCS
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -125,8 +125,8 @@ jobs:
       - name: Publish AD
         uses: cloudflare/pages-action@main
         with:
-          apiToken: ${{ secrets.AD_CF_API }}
-          accountId: ${{ secrets.AD_CF_ID }}
+          apiToken: ${{ secrets.ALPHABCS_CF_API }}
+          accountId: ${{ secrets.ALPHABCS_CF_ID }}
           projectName: dashboard
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
