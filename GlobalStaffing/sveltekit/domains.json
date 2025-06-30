@@ -121,10 +121,10 @@
 	},
 	{
 		"id": 7,
-		"domain": "https://www.adbanking.net",
-		"name": "ADBlockchain Bank",
-		"api": "https://api.adbanking.net",
-		"cf": "adbanking",
+		"domain": "https://www.alphablockchainsystem.com",
+		"name": "Alpha Blockchain System",
+		"api": "https://api.alphablockchainsystem.com",
+		"cf": "alphabcs",
 		"meta_content": "Streamline marketing decisions with metrics tools: Harness critical insights, follow real-time trends, and make data-led choices. Suited for result-oriented companies."
 	},
 	{
