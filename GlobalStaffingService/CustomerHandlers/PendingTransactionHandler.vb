@@ -310,15 +310,15 @@ Public Class PendingTransactionHandler
             Case 7
                 Await ProcessStep7(T).ConfigureAwait(False)
             Case 6
-                Result = Await ProcessStep6(T).ConfigureAwait(False)
+                result = Await ProcessStep6(T).ConfigureAwait(False)
             Case 5
-                Result = Await ProcessStep5(T).ConfigureAwait(False)
+                result = Await ProcessStep5(T).ConfigureAwait(False)
             Case 4
-                Result = Await ProcessStep4(T).ConfigureAwait(False)
+                result = Await ProcessStep4(T).ConfigureAwait(False)
             Case 1
                 Await ProcessStep1(T).ConfigureAwait(False)
                 If T.confirmStatus = eTransactionStatus.Pending Then
-                    Result = False
+                    result = False
                 End If
         End Select
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step{CInt(stp)}({T.id}){If(T.confirmStatus <> stp, " next step:" & T.confirmStatus, "")}", st)
@@ -2059,7 +2059,7 @@ Public Class PendingTransactionHandler
                     New SqlParameter("defi", 1)
                     })
                 Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
-                pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
                 w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi > 0)
                 If w Is Nothing Then Throw New Exception("Reserve wallet not found")
             End If
