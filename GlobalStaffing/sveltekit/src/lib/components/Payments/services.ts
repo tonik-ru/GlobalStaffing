@@ -192,6 +192,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 	recipient = {
 		name: '',
 		id: -1,
+		recipient: {} as iAddress,
 		data: {} as iGetRecipientsResult & { receipt?: any[] }
 	} satisfies tPaymentMethodsRecipient;
 

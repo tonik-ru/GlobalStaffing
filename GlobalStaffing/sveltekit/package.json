@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.9.1108",
+	"version": "5.9.1111",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",

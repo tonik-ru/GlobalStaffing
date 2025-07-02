@@ -207,10 +207,10 @@ declare global {
 		directRoute: boolean;
 	};
 
-
 	type tPaymentMethodsRecipient = {
 		name: string;
 		id: number;
+		recipient: iAddress;
 		data: iGetRecipientsResult & { receipt?: any[] };
 	};
 

@@ -518,11 +518,12 @@ class InvoicePayments extends PaymentsBase {
 			const pmRecipient: tPaymentMethodsRecipient = {
 				id: state.recipient.id,
 				name: state.recipient.name,
+				recipient: state.recipient,
 				data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
 			};
 
 			const newProfile = await profileSave({
-				recipient: pmRecipient.data.recipients[0] ?? ({} as iAddress),
+				recipient: pmRecipient.recipient,
 				profile: _NewProfile,
 				editProfile: false
 				// withdrawAppID: state.objects.withdrawAppID
@@ -678,9 +679,10 @@ export class Payments extends PaymentsBase {
 				const pmRecipient: tPaymentMethodsRecipient = {
 					id: state.recipient.id,
 					name: state.recipient.name,
+					recipient: state.recipient,
 					data: state.recipientDetails ?? ({} as iGetRecipientsResult & { receipt?: any[] })
 				};
-				const p = await profileSave({ recipient: pmRecipient.data.recipients[0] ?? ({} as iAddress), profile: $NewProfile, editProfile: overrideProfile });
+				const p = await profileSave({ recipient: pmRecipient.recipient, profile: $NewProfile, editProfile: overrideProfile });
 				if (p?.profile?.id) {
 					state.transaction.toProfileID = p.profile?.id ?? 0;
 					state.transaction._profile = p.profile ?? undefined;
@@ -1367,6 +1369,7 @@ export class Payments extends PaymentsBase {
 		const recipientObject: tPaymentMethodsRecipient = {
 			name: $payments.recipient.name,
 			id: $payments.recipient.id,
+			recipient: $payments.recipient,
 			data: $payments.recipientDetails as iGetRecipientsResult & { receipt?: any[] }
 		};
 
@@ -1377,7 +1380,7 @@ export class Payments extends PaymentsBase {
 		}
 
 		const save = await profileSave({
-			recipient: recipientObject.data.recipients[0] ?? ({} as iAddress),
+			recipient: recipientObject.recipient,
 			profile: profile,
 			editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false
 		});

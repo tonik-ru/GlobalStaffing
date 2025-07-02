@@ -46,7 +46,7 @@ export const isStableCoin = (currency: string) => {
 	if (currency.indexOf('-') > -1) {
 		currency = currency.split('-')[1];
 	}
-	if (currency.toLowerCase().startsWith('usd') || currency.toLowerCase().startsWith('eur')) {
+	if (currency.toLowerCase().startsWith('usd')) {
 		isStableCoin = true;
 	}
 	return isStableCoin;
@@ -263,6 +263,11 @@ export class FormatString {
 		const accLocale = get(accountLocale);
 		let forcedCurrency = '';
 		let isStable = true;
+		let isUSDStable = config.currency.toLowerCase().startsWith('usd') || config.currency.toLowerCase().endsWith('usd');
+		let isEURStable = config.currency.toLowerCase().startsWith('eur') || config.currency.toLowerCase().endsWith('eur');
+		if (isEURStable) {
+			config.forceCrypto = true;
+		}
 		if (config.currency) {
 			forcedCurrency = handleForceCurrency(config.currency, config.forceCrypto) || '';
 			isStable = config.forceCrypto ? false : isStableCoin(config.currency);

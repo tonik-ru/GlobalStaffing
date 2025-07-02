@@ -357,6 +357,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	debugger;
 	if (!config.editProfile && config.recipient && config.recipient?.id) {
 		const recipientData = config.recipient;
+		_NewProfile.recipient = recipientData;
 		if (Array.isArray(recipientData?.profilesFull) && recipientData?.profilesFull?.length) {
 			const matchExistingProfile = recipientData.profilesFull.filter(
 				(i: any) =>
