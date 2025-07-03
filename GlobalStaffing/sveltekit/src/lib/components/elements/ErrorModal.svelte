@@ -8,7 +8,11 @@
 
 	const handleErrorDismiss = () => {
 		// remove first item from array
+		const modals = $ErrorModal;
 		ErrorModal.update((modals) => modals.slice(1));
+		if (modals[0]?.onClose) {
+			modals[0].onClose();
+		}
 	};
 
 	onMount(() => {
@@ -45,11 +49,23 @@
 					<SvgIcon icon="warning-red" size={20} />
 					{modal.title}
 				</span>
-				<span class="bbEM_message break-all w100 h-100 overflow-y-a">{modal.message}</span>
+
+				{#if Array.isArray(modal.errorData) && modal.errorData.length && modal.errorData[0].Value}
+					<span class="bbEM_message break-all w100 h-100 overflow-y-a">{modal.errorData[0].Value}</span>
+				{:else}
+					<span class="bbEM_message break-all w100 h-100 overflow-y-a">{modal.message}</span>
+				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
 			<div class="bbEM_footer flex-column flex-md-row d-flex ai-c jc-s w100 p-3 mt-auto {$device.desktop ? ' bt-1 b-light' : ''}">
-				<Button text="Error Details" clipboard={JSON.stringify(modal)} kind="default wire" icon="clipboard" className="fs90 {$device.desktop ? '' : 'mb-3'} t-6" size={$device.desktop ? 'md' : 'sm'} />
+				<Button
+					text="Copy Error Details"
+					clipboard={JSON.stringify(modal)}
+					kind="default wire"
+					icon="clipboard"
+					className="fs90 {$device.desktop ? '' : 'mb-3'} t-6"
+					size={$device.desktop ? 'md' : 'sm'}
+				/>
 				<div class="d-flex ai-c gap-2 {$device.desktop ? 'ms-auto' : ''}">
 					<Button text="Dismiss" kind="danger wire" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'lg'} onClick={() => handleErrorDismiss()} />
 				</div>
@@ -61,6 +77,17 @@
 {#if $ErrorModal.length > 0}
 	<div class="bbEM_backdrop p-f" on:click={handleErrorDismiss}></div>
 {/if}
+
+<!-- test open error modal -->
+<!-- <div class="p-3">
+	<Button
+		text="Test"
+		kind="danger wire"
+		className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6"
+		size={$device.desktop ? 'md' : 'lg'}
+		onClick={() => ErrorModalAdd({ id: 'test', title: 'Test', message: 'Test', onClose: () => alert('onClose') })}
+	/>
+</div> -->
 
 <style>
 	.bbEM {

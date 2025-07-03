@@ -56,6 +56,8 @@ export interface ErrorModal {
 	title: string;
 	message: string;
 	details?: string;
+	errorData?: Array<iDataItem>;
+	onClose?: () => void;
 }
 
 export const ErrorModal = writable<ErrorModal[]>([]);

@@ -12,6 +12,7 @@ import { gotoAdvanced } from './urls';
 import * as Sentry from '@sentry/svelte';
 import { accountInformation } from './stores';
 import { dateConvertToUTC, dateConvertToUTCString, dateNowUTC, dateNowUTCToString } from './dates';
+import { ErrorModalAdd } from '$components/elements/services';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -553,7 +554,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							} else if (lastErrorID === actionName) {
 								await storeUpdate(fetchAPIErrorID, '', { replace: true });
 							}
-							await sessionErrorsHandler(error, options);
+							await sessionErrorsHandler(error, actionName, options);
 						}
 						await storeUpdate(latestFetchStatus, 300, { replace: true });
 					} else {
@@ -663,7 +664,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	}
 };
 
-const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) => {
+const sessionErrorsHandler = async (error: any, actionName: string, options?: Fetch.FetchOptions) => {
 	const _route = get(route);
 
 	if (_route?.params?.ignoreErrors !== undefined) return;
@@ -700,28 +701,60 @@ const sessionErrorsHandler = async (error: any, options?: Fetch.FetchOptions) =>
 			processError = false;
 		}
 
+		let errorTitle = '';
+		let errorMessage = '';
+		let errorDetails = '';
+		let errorData: Array<iDataItem> | undefined = undefined;
+		let errorOnClose: (() => void | Promise<void>) | undefined = undefined;
+
 		if (processError) {
 			if (error.errors && error.errors.length > 0) {
-				modal.modalData = error.errors;
+				// modal.modalData = error.errors;
+				errorDetails = JSON.stringify(error.errors);
+				errorData = error.errors;
+				errorTitle = 'Error Occurred';
 			} else if (!Array.isArray(error) && error.Value) {
-				modal.modalText = error.Value;
+				// modal.modalText = error.Value;
+				errorMessage = error.Value;
 			} else if (Array.isArray(error)) {
-				modal.modalData = error;
+				// modal.modalData = error;
+				errorDetails = JSON.stringify(error);
+				errorData = error;
+				errorTitle = 'Error Occurred';
 			} else {
-				modal.modalTitle = 'Error Occurred';
-				modal.modalText = JSON.stringify(error);
+				// modal.modalTitle = 'Error Occurred';
+				// modal.modalText = JSON.stringify(error);
+				errorDetails = JSON.stringify(error);
+				errorTitle = 'Error Occurred';
+				errorData = error;
 			}
 
-			modal.modalKind = 'error';
-			modal.modalOpen = true;
+			// modal.modalKind = 'error';
+			// modal.modalOpen = true;
 			if (options?.errorHandler?.onErrorClose) {
-				modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => ''));
+				// modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => ''));
+				errorOnClose = () => {
+					options?.errorHandler?.onErrorClose?.();
+					fetchAPIErrorID.update((n) => '');
+				};
 			} else {
-				modal.modalOnClose = () => {
+				// modal.modalOnClose = () => {
+				// 	fetchAPIErrorID.update((n) => '');
+				// };
+				errorOnClose = () => {
 					fetchAPIErrorID.update((n) => '');
 				};
 			}
-			await modal.create();
+			// await modal.create();
+
+			ErrorModalAdd({
+				id: 'error-' + actionName,
+				title: errorTitle,
+				message: errorMessage,
+				errorData: errorData,
+				details: errorDetails,
+				onClose: errorOnClose
+			});
 
 			// sentry report error
 			try {

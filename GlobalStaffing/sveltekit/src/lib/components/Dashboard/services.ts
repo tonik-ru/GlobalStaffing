@@ -639,7 +639,7 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		updateStore.value = as;
 		await updateStore.update();
 
-		if (!_permissions.settingsData.customer.allowGasReplenish) {
+		if (_permissions?.settingsData?.customer && _permissions.settingsData.customer.allowGasReplenish === false) {
 			const _accountsGasMatrix = new AccountsGasMatrix();
 			if (options.forceNewCache) {
 				_accountsGasMatrix.gasBalancesRequest(as);
