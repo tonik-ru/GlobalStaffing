@@ -179,6 +179,7 @@
     <Compile Include="InvestOffer.vb" />
     <Compile Include="InvestPosition.vb" />
     <Compile Include="InvestPrepare.vb" />
+    <Compile Include="InvestRawTransactions.vb" />
     <Compile Include="InvestTransaction.vb" />
     <Compile Include="InvestTransfer.vb" />
     <Compile Include="InvoiceBase.vb" />

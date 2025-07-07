@@ -1,6 +1,9 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('invest') and name='transactionID')
 	ALTER TABLE invest ADD transactionID int null
 go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('invest') and name='expectedTx')
+	ALTER TABLE invest ADD expectedTx int null
+go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('investBalance') and name='deposits')
 	ALTER TABLE investBalance ADD deposits decimal null, withdrawals decimal null
 go
@@ -13,21 +16,23 @@ create or alter proc spSaveInvestment
 	@providerID int = NULL,
 	@offerID int = NULL,
 	@providerAccountID nvarchar(100) = NULL,
-	@createBy int = NULL
+	@createBy int = NULL,
+	@expectedTx int = NULL
 as
 begin
 	if @id<=0 and exists(select top 1 1 from invest where transactionID=@transactionID)
 		select @id= id from invest where transactionID=@transactionID
 	if @id<=0
 	begin
-		insert invest(customerID,transactionID,appGroupID,providerID,offerID,providerAccountID,createBy,createDate,status)
-		select @customerID,@transactionID,@appGroupID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status
+		insert invest(customerID,transactionID,appGroupID,providerID,offerID,providerAccountID,createBy,createDate,status,expectedTx)
+		select @customerID,@transactionID,@appGroupID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status,@expectedTx
 		select @id = SCOPE_IDENTITY()
 	end
 	else
 	begin
 		update invest
-		set status = @status
+		set status = @status,
+			expectedTx = isnull(@expectedTx,expectedTx)
 		where id=@id	
 	end
 	select * from invest where id=@id

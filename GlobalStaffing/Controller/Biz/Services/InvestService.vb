@@ -63,7 +63,7 @@ Namespace Biz.Services
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@customerID", customerID),
                 New SqlParameter("@investID", investID),
-                New SqlParameter("@includeCompleted", If(includeCompleted, 1, 0))
+                New SqlParameter("@includeCompleted", If(investID > 0 OrElse includeCompleted, 1, 0))
                 }
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetInvestment", params.ToArray(), placeTag).ConfigureAwait(False)
@@ -84,7 +84,8 @@ Namespace Biz.Services
                 New SqlParameter("@offerID", R.OfferID),
                 New SqlParameter("@providerAccountID", R.ProviderAccountID),
                 New SqlParameter("@createBy", R.CreateBy),
-                New SqlParameter("@status", R.Status)
+                New SqlParameter("@status", R.Status),
+                New SqlParameter("@expectedTx", R.ExpectedTransactionsCount)
                 }
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestment", params.ToArray(), placeTag).ConfigureAwait(False)

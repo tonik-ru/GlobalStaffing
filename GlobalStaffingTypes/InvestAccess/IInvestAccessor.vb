@@ -2,9 +2,10 @@
     Public Interface IInvestAccessor
         Function GetOffers() As Task(Of IList(Of InvestOffer))
         Function GetPosition(providerAccountID As String) As Task(Of InvestPosition)
-        Function GetBalance(providerAccountID As String) As Task(Of InvestBalance)
+        'Function GetBalance(providerAccountID As String) As Task(Of InvestBalance)
         Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail)
         Function CloseInvestment(providerAccountID As String) As Task(Of Boolean)
-
+        Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions)
+        Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, lastError As String) As Task
     End Interface
 End Namespace

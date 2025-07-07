@@ -55,11 +55,6 @@ Public Class Invest
         Return Await acc.GetPosition(accID).ConfigureAwait(False)
     End Function
 
-    Public Async Function GetBalanceAsync(providerID As Integer, accID As String) As Task(Of InvestBalance)
-        Dim acc = ResolveAccessor(providerID)
-        Return Await acc.GetBalance(accID).ConfigureAwait(False)
-    End Function
-
     Public Async Function PrepareInvestAsync(providerID As Integer, rec As InvestPrepare) As Task(Of InvestDetail)
         Dim acc = ResolveAccessor(providerID)
         Return Await acc.PrepareInvestment(rec).ConfigureAwait(False)
@@ -68,6 +63,16 @@ Public Class Invest
     Public Async Function CloseInvestAsync(providerID As Integer, accID As String) As Task(Of Boolean)
         Dim acc = ResolveAccessor(providerID)
         Return Await acc.CloseInvestment(accID).ConfigureAwait(False)
+    End Function
+
+    Public Async Function GetRawTransactions(providerID As Integer, ticketID As Integer) As Task(Of InvestRawTransactions)
+        Dim acc = ResolveAccessor(providerID)
+        Return Await acc.GetRawTransactions(ticketID).ConfigureAwait(False)
+    End Function
+
+    Public Async Function NotifyTransaction(providerID As Integer, ticketID As Integer, groupID As String, txID As String, lastError As String) As Task
+        Dim acc = ResolveAccessor(providerID)
+        Await acc.NotifyTransaction(ticketID, groupID, txID, lastError).ConfigureAwait(False)
     End Function
 
 End Class

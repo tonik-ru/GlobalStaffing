@@ -1162,15 +1162,6 @@ Public Class Crypto
         Return accessor.GetReliableConfirmationCount()
     End Function
 
-    Public Shared Async Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, lastError As String) As Task
-        Dim client As New ExchangeService.TokensExchangeServiceClient()
-        'Dim req As New ExchangeService.NotifyTransaction()
-        'req.ticketID = ticketID
-        'req.groupID = groupID
-        'req.txID = txID
-        'req.lastError = lastError
-        'Await client.NotifyTransactionAsync(req).ConfigureAwait(False)
-    End Function
 End Class
 
 <Serializable>

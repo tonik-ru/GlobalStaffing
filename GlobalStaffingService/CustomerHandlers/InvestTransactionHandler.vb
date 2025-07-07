@@ -131,7 +131,16 @@ Partial Class PendingTransactionHandler
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
         ' check status and get list of details
-        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, wFrom), 10).ConfigureAwait(False)
+        Dim DB = Biz.Services.ServiceFactory.GetInvestService()
+        Dim dtInvest = Await DB.GetInvestmentAsync(T.CustomerID, T.investID).ConfigureAwait(False)
+        If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
+        Dim inv = New Investment(dtInvest.Rows(0))
+        Dim Svc = New Invest()
+        Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
+        If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then
+            inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
+            Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
+        End If
         For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions.Where(Function(x) x.Status <> eTransactionStatus.Complete AndAlso x.Status <> eTransactionStatus.Cancelled).ToList()
             Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.groupID)
             If D Is Nothing OrElse tx.rawTx <> D.rawTx Then
@@ -149,7 +158,7 @@ Partial Class PendingTransactionHandler
                     .groupID = tx.groupID,
                     .privateKeyID = wFrom.PrivateKeyID,
                     .signerKeyID = wFrom.SignerKeyID,
-                    .lastError = tx.lastError,
+                    .lastError = tx.Description,
                     .Network = tx.Network,
                     .SignStatus = eSignTransactionStatus.NotSigned
                     }
@@ -163,7 +172,11 @@ Partial Class PendingTransactionHandler
                     .TxID = D.txID
                     }
                 Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, coin, 1).ConfigureAwait(False)
-                'TODO продолжить здесь
+                If status.Status = eTransactionStatus.Complete Then
+                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, Nothing).ConfigureAwait(False)
+                ElseIf status.Status = eTransactionStatus.Cancelled Then
+                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, "Transaction Failed").ConfigureAwait(False)
+                End If
             Else
                 Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                 Dim SK = Nothing
@@ -171,7 +184,7 @@ Partial Class PendingTransactionHandler
                     SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                 End If
                 Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False).ConfigureAwait(False)
-                Await GlobalStaffingCrypto.Crypto.NotifyTransaction(T.exchangeTicketID, D.groupID, te.TxID, te.LastError.Message).ConfigureAwait(False)
+                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te.TxID, te.LastError.Message).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
                     If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then

@@ -5,6 +5,7 @@ Imports GlobalStaffing.InvestAccess
 Namespace Biz.Services.Invest
     Public Class TesInvestAccessor
         Implements IInvestAccessor
+
         Public Sub New()
         End Sub
 
@@ -39,10 +40,6 @@ Namespace Biz.Services.Invest
             Throw New NotImplementedException()
         End Function
 
-        Public Function GetBalance(providerAccountID As String) As Task(Of InvestBalance) Implements IInvestAccessor.GetBalance
-            Throw New NotImplementedException()
-        End Function
-
         Public Async Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
             Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
             Dim r1 = Await client.CreateInvestmentAsync(New ExchangeService.CreateInvestmentRequest With {.ExternalTaskId = rec.TaskId,
@@ -57,6 +54,14 @@ Namespace Biz.Services.Invest
         End Function
 
         Public Async Function CloseInvestment(providerAccountID As String) As Task(Of Boolean) Implements IInvestAccessor.CloseInvestment
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, lastError As String) As Task Implements IInvestAccessor.NotifyTransaction
             Throw New NotImplementedException()
         End Function
     End Class

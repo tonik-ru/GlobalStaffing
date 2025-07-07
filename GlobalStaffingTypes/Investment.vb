@@ -24,6 +24,8 @@ Public Class Investment
 
     Public Property Status As Integer
 
+    Public Property ExpectedTransactionsCount As Integer
+
     Public Sub New()
 
     End Sub
@@ -43,6 +45,7 @@ Public Class Investment
         CreateDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         CreateBy = GlobalStaffing.Common.ConvertInteger(R("createBy"))
         Status = GlobalStaffing.Common.ConvertInteger(R("status"))
+        ExpectedTransactionsCount = GlobalStaffing.Common.ConvertInteger(R("expectedTx"))
     End Sub
 
 End Class
