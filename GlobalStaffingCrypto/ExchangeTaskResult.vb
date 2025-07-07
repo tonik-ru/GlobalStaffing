@@ -1,4 +1,6 @@
-﻿Public Class ExchangeTaskResult
+﻿Imports System.Numerics
+
+Public Class ExchangeTaskResult
     Public Property ExecutionTime As TimeSpan
     Public Property TaskID As Integer
     Public Property EstimatedFinishDate As Date
@@ -56,6 +58,7 @@
     Public Property OutputAmountUSDC As Decimal
     Public Property OutputAmount As Decimal
     Public Property OutputCoin As String
+    Public Property InvestTaskResult As InvestTaskInfo
 
     Public Class WithdrawalInfo
         Public Property AddressTag As String
@@ -86,5 +89,19 @@
         Public Property ToAddress As String
         Public Property ToAddressTag As String
         Public Property TxId As String
+        Public Property RawTx As String
+        Public Property GroupID As String
+        Public Property FromCoinCode As String
+        Public Property Network As String
+        Public Property GasPrice As BigInteger
+        Public Property GasLimit As BigInteger
+        Public Property LastError As String
+        Public Property Description As String
+        Public Property Nonce As Integer
+    End Class
+
+    Public Class InvestTaskInfo
+        Public Property ExpectedTransactionsCount As Integer
+
     End Class
 End Class

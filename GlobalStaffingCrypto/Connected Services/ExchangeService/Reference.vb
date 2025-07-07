@@ -1826,6 +1826,9 @@ Namespace ExchangeService
         InvestNew = 32
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingSignatures = 33
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ExchangeDone = 40
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
@@ -3605,9 +3608,6 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InvestIdField As String
         
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private TransactionsField() As ExchangeService.TransactionInfo
-        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -3640,19 +3640,6 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InvestIdField, value) <> true) Then
                     Me.InvestIdField = value
                     Me.RaisePropertyChanged("InvestId")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Transactions() As ExchangeService.TransactionInfo()
-            Get
-                Return Me.TransactionsField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.TransactionsField, value) <> true) Then
-                    Me.TransactionsField = value
-                    Me.RaisePropertyChanged("Transactions")
                 End If
             End Set
         End Property
@@ -4029,6 +4016,12 @@ Namespace ExchangeService
         Private FromAddressTagField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FromCoinCodeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private GasPriceField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -4036,6 +4029,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NonceField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private RawTxField As String
@@ -4154,6 +4150,32 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FromCoinCode() As String
+            Get
+                Return Me.FromCoinCodeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.FromCoinCodeField, value) <> true) Then
+                    Me.FromCoinCodeField = value
+                    Me.RaisePropertyChanged("FromCoinCode")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property GasPrice() As Decimal
+            Get
+                Return Me.GasPriceField
+            End Get
+            Set
+                If (Me.GasPriceField.Equals(value) <> true) Then
+                    Me.GasPriceField = value
+                    Me.RaisePropertyChanged("GasPrice")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property Id() As Integer
             Get
                 Return Me.IdField
@@ -4188,6 +4210,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
                     Me.NetworkField = value
                     Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Nonce() As Integer
+            Get
+                Return Me.NonceField
+            End Get
+            Set
+                If (Me.NonceField.Equals(value) <> true) Then
+                    Me.NonceField = value
+                    Me.RaisePropertyChanged("Nonce")
                 End If
             End Set
         End Property
@@ -11821,6 +11856,9 @@ Namespace ExchangeService
         Private IdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LastErrorField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private RawTxField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -11850,6 +11888,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LastError() As String
+            Get
+                Return Me.LastErrorField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.LastErrorField, value) <> true) Then
+                    Me.LastErrorField = value
+                    Me.RaisePropertyChanged("LastError")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property RawTx() As String
             Get
                 Return Me.RawTxField
@@ -11871,6 +11922,179 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
                     Me.TxIdField = value
                     Me.RaisePropertyChanged("TxId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetInvestmentHoldingsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetInvestmentHoldingsRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InvestIdField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InvestId() As String
+            Get
+                Return Me.InvestIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InvestIdField, value) <> true) Then
+                    Me.InvestIdField = value
+                    Me.RaisePropertyChanged("InvestId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetInvestmentHoldingsResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetInvestmentHoldingsResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountsField() As ExchangeService.InvestAmountDto
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amounts() As ExchangeService.InvestAmountDto()
+            Get
+                Return Me.AmountsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AmountsField, value) <> true) Then
+                    Me.AmountsField = value
+                    Me.RaisePropertyChanged("Amounts")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="InvestAmountDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class InvestAmountDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinCodeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EarnedFeesField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private HoldingAmountField As Decimal
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CoinCode() As String
+            Get
+                Return Me.CoinCodeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CoinCodeField, value) <> true) Then
+                    Me.CoinCodeField = value
+                    Me.RaisePropertyChanged("CoinCode")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property EarnedFees() As Decimal
+            Get
+                Return Me.EarnedFeesField
+            End Get
+            Set
+                If (Me.EarnedFeesField.Equals(value) <> true) Then
+                    Me.EarnedFeesField = value
+                    Me.RaisePropertyChanged("EarnedFees")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property HoldingAmount() As Decimal
+            Get
+                Return Me.HoldingAmountField
+            End Get
+            Set
+                If (Me.HoldingAmountField.Equals(value) <> true) Then
+                    Me.HoldingAmountField = value
+                    Me.RaisePropertyChanged("HoldingAmount")
                 End If
             End Set
         End Property
@@ -12208,6 +12432,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetInvestDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetInvestDetailsResponse")>  _
         Function SetInvestDetailsAsync(ByVal req As ExchangeService.SetInvestDetailsRequest) As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldings", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldingsResponse")>  _
+        Function GetInvestmentHoldings(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As ExchangeService.GetInvestmentHoldingsResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldings", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldingsResponse")>  _
+        Function GetInvestmentHoldingsAsync(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetInvestmentHoldingsResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -12663,6 +12893,14 @@ Namespace ExchangeService
         
         Public Function SetInvestDetailsAsync(ByVal req As ExchangeService.SetInvestDetailsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetInvestDetailsAsync
             Return MyBase.Channel.SetInvestDetailsAsync(req)
+        End Function
+        
+        Public Function GetInvestmentHoldings(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As ExchangeService.GetInvestmentHoldingsResult Implements ExchangeService.ITokensExchangeService.GetInvestmentHoldings
+            Return MyBase.Channel.GetInvestmentHoldings(req)
+        End Function
+        
+        Public Function GetInvestmentHoldingsAsync(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetInvestmentHoldingsResult) Implements ExchangeService.ITokensExchangeService.GetInvestmentHoldingsAsync
+            Return MyBase.Channel.GetInvestmentHoldingsAsync(req)
         End Function
     End Class
 End Namespace

@@ -141,21 +141,21 @@ Partial Class PendingTransactionHandler
             inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
             Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
         End If
-        For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions.Where(Function(x) x.Status <> eTransactionStatus.Complete AndAlso x.Status <> eTransactionStatus.Cancelled).ToList()
-            Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.groupID)
-            If D Is Nothing OrElse tx.rawTx <> D.rawTx Then
+        For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
+            Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
+            If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
                 D = New TransactionDetail With {
-                    .id = If(tx.rawTx <> D.rawTx, D.id, 0),
-                    .rawTx = tx.rawTx,
+                    .id = If(tx.RawTx <> D.rawTx, D.id, 0),
+                    .rawTx = tx.RawTx,
                     .fromWallet = tx.FromAddress,
                     .toWallet = tx.ToAddress,
-                    .fromCoinCode = tx.fromCoinCode,
+                    .fromCoinCode = tx.FromCoinCode,
                     .fromAmount = tx.Amount,
-                    .gasLimit = tx.gasLimit,
-                    .gasPrice = tx.gasPrice,
-                    .nonce = 0, ' ? уточнить у Антона может ли он давать nonce
+                    .gasLimit = tx.GasLimit,
+                    .gasPrice = tx.GasPrice,
+                    .nonce = tx.Nonce, ' ? уточнить у Антона может ли он давать nonce
                     .isGas = 0,
-                    .groupID = tx.groupID,
+                    .groupID = tx.GroupID,
                     .privateKeyID = wFrom.PrivateKeyID,
                     .signerKeyID = wFrom.SignerKeyID,
                     .lastError = tx.Description,
@@ -173,9 +173,9 @@ Partial Class PendingTransactionHandler
                     }
                 Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, coin, 1).ConfigureAwait(False)
                 If status.Status = eTransactionStatus.Complete Then
-                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, Nothing).ConfigureAwait(False)
+                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, TE.RawTx, Nothing).ConfigureAwait(False)
                 ElseIf status.Status = eTransactionStatus.Cancelled Then
-                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, "Transaction Failed").ConfigureAwait(False)
+                    Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, TE.RawTx, "Transaction Failed").ConfigureAwait(False)
                 End If
             Else
                 Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
@@ -184,7 +184,7 @@ Partial Class PendingTransactionHandler
                     SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                 End If
                 Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False).ConfigureAwait(False)
-                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te.TxID, te.LastError.Message).ConfigureAwait(False)
+                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te.TxID, te.RawTx, te.LastError.Message).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
                     If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then

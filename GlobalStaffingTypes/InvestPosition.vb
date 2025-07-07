@@ -16,6 +16,10 @@ Public Class InvestPosition
 
     Public Property UpdateDate As Date
 
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow)
         Init(R)
     End Sub

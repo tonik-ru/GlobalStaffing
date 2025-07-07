@@ -487,7 +487,9 @@ Public Class Crypto
         ret.Fees = New List(Of Fee)(status.Fees)
         ret.PurchasedGiftCard = status.PurchasedGiftCard
         ret.SentToDestination = status.CoinsSentToDestination
-
+        If status.InvestmentResult IsNot Nothing Then
+            ret.InvestTaskResult = New ExchangeTaskResult.InvestTaskInfo With {.ExpectedTransactionsCount = status.InvestmentResult.ExpectedTransactionsCount}
+        End If
         If Not chargeNetworkFee Then
             Dim amountUSD = ret.Fees.Where(Function(x) x.FeeType = FeeType.Network).Sum(Function(x) x.AmountUSD)
             ret.Fees.Add(New Fee() With {.FeeType = FeeType.Network, .AmountUSD = -amountUSD})
@@ -531,7 +533,13 @@ Public Class Crypto
                     .FromAddressTag = T.FromAddressTag,
                     .ToAddress = T.ToAddress,
                     .ToAddressTag = T.ToAddressTag,
-                    .TxId = T.TxId 'TODO add extra fields
+                    .TxId = T.TxId, 'TODO add extra fields
+                    .RawTx = T.RawTx,
+                    .FromCoinCode = T.FromCoinCode,
+                    .GroupID = T.Id.ToString(),
+                    .Network = T.Network,
+                    .Description = T.InfoData,
+                    .Nonce = T.Nonce
                     }
                 ret.Transactions.Add(tt)
             Next

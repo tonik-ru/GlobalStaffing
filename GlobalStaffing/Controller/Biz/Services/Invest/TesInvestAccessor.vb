@@ -36,8 +36,10 @@ Namespace Biz.Services.Invest
             Return res
         End Function
 
-        Public Function GetPosition(providerAccountID As String) As Task(Of InvestPosition) Implements IInvestAccessor.GetPosition
-            Throw New NotImplementedException()
+        Public Async Function GetPosition(providerAccountID As String) As Task(Of List(Of InvestPosition)) Implements IInvestAccessor.GetPosition
+            Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
+            Dim r1 = Await client.GetInvestmentHoldingsAsync(New ExchangeService.GetInvestmentHoldingsRequest With {.InvestId = providerAccountID}).ConfigureAwait(False)
+            Return r1.Amounts.Select(Function(x) New InvestPosition With {.CoinCode = x.CoinCode, .Balance = x.HoldingAmount, .Earned = x.EarnedFees}).ToList()
         End Function
 
         Public Async Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
@@ -57,12 +59,23 @@ Namespace Biz.Services.Invest
             Throw New NotImplementedException()
         End Function
 
-        Public Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
-            Throw New NotImplementedException()
+        Public Async Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
+            Dim ets = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(ticketID, False, 20).ConfigureAwait(False)
+            Dim res = New InvestRawTransactions With {.Transactions = New List(Of ExchangeTaskResult.TransactionInfo)}
+            res.Transactions = ets.Transactions
+            res.lastError = ets.LastError
+            res.Status = CType(ets.State, ExchangeService.ExchangeTaskState)
+
+            If ets.InvestTaskResult IsNot Nothing Then
+                res.ExpectedTransactionsCount = ets.InvestTaskResult.ExpectedTransactionsCount
+            End If
+            Return res
         End Function
 
-        Public Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, lastError As String) As Task Implements IInvestAccessor.NotifyTransaction
-            Throw New NotImplementedException()
+        Public Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, rawTx As String, lastError As String) As Task Implements IInvestAccessor.NotifyTransaction
+            Dim req = New ExchangeService.SetInvestDetailsRequest With {.ExchangeTaskId = ticketID, .Transactions = {New ExchangeService.WalletTxInfo With {.Id = Integer.Parse(groupID), .TxId = txID, .RawTx = rawTx, .LastError = lastError}}}
+            Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
+            Return client.SetInvestDetailsAsync(req)
         End Function
     End Class
 End Namespace
