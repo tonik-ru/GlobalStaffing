@@ -110,6 +110,9 @@
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
         estimateCoinAmount = Common.ConvertDecimal(R("estimateCoinAmount"))
+        If R.Table.Columns.Contains("investID") Then
+            investID = Common.ConvertInteger(R("investID"))
+        End If
     End Sub
 
     Public RestartMpcThroughIntermediate As Boolean
@@ -212,6 +215,8 @@
             Return exchangeProviderType = eExchangeProviderType.Defi
         End Get
     End Property
+
+    Public Property investID As Integer
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

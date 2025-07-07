@@ -78,6 +78,7 @@ Namespace Biz.Services
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
                 New SqlParameter("@customerID", R.CustomerID),
+                New SqlParameter("@transactionID", R.TransactionID),
                 New SqlParameter("@appGroupID", R.AppGroupID),
                 New SqlParameter("@providerID", R.ProviderID),
                 New SqlParameter("@offerID", R.OfferID),

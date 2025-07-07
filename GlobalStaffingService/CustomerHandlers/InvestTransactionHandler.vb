@@ -1,0 +1,244 @@
+﻿Imports System.Data.SqlClient
+Imports GlobalStaffing
+Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.EthDTO
+Imports Org.BouncyCastle.Asn1
+
+Partial Class PendingTransactionHandler
+    Private Function isInvestTransaction(T As Transaction) As Boolean
+        Return T.fromAddress.StartsWith("investID:") OrElse T.toAddress.StartsWith("invest:") OrElse T.investID > 0
+    End Function
+
+    Private Async Function DispatchInvestTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
+        Dim result As Boolean = True
+        Dim st = ExecutionTimeLogger.Start()
+        Select Case stp
+            Case 4
+                Await InvestStep4(T).ConfigureAwait(False)
+            Case 1
+                result = Await InvestStep1(T).ConfigureAwait(False)
+            Case Else
+                result = False
+        End Select
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep{CInt(stp)}({T.id}){If(T.confirmStatus <> stp, " next step:" & T.confirmStatus, "")}", st)
+        Return result
+    End Function
+
+    Private Async Function InvestStep1(T As Transaction) As Task(Of Boolean)
+        Dim stStep1 = ExecutionTimeLogger.Start()
+        Dim pList As New List(Of SqlParameter)
+        Dim st As Long
+        If T.fromAddress.StartsWith("investID:") Then
+            Return Await CloseInvestStep1(T).ConfigureAwait(False)
+        End If
+        ' check if investID already assigned and move to next step(4) if so
+        If T.investID > 0 Then
+            ' move to step(4) after signing next transaction detail
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            st = ExecutionTimeLogger.Start()
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.spSaveTransaction1({T.id})", st).ConfigureAwait(False)
+            Return True
+        End If
+        ' prepare/find wallets, coins, amounts
+        Dim tPath = Await GetTransactionPath(T).ConfigureAwait(False)
+        Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+        Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+        Dim fromCoin = Await GetFromCoin(wFrom).ConfigureAwait(False)
+        Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+        Dim toCoin = GetToCoin(T, wal)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SearchWallets({T.id})", stStep1).ConfigureAwait(False)
+        If wFrom Is Nothing Then
+            Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
+        End If
+        ' perform checks if amount is available, wallets and reserves are enabled, etc
+        If Await CheckAllowances(T, tPath, wFrom, Nothing, P).ConfigureAwait(False) = False Then Return False
+        If wFrom.appID > 0 AndAlso Not String.IsNullOrEmpty(wFrom.bbAddress) AndAlso Await CheckBalanceIssues(wFrom).ConfigureAwait(False) Then
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Balance error").ConfigureAwait(False)
+            Return False
+        End If
+        Dim amount As Decimal = Await CalcAmount(T, fromCoin, toCoin).ConfigureAwait(False)
+
+        If amount < -100 OrElse amount = 0 Then
+            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Zero amount transactions cannot be processed").ConfigureAwait(False)
+            Return True
+        End If
+        If T.ScheduleID > 0 Then
+            Dim availableBalance As Decimal
+            availableBalance = CDec(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+            If amount > availableBalance Then
+                Await CancelPendingTransaction(T, P, wFrom, Nothing, "Not enough balance to complete the transaction").ConfigureAwait(False)
+                Return False
+            End If
+        End If
+
+        ' call PrepareInvest
+        Dim req As New InvestPrepare
+        Dim Svc As New Invest
+        req.PoolKey = T.toAddress.Trim.Substring(7) ' "invest:<poolKey>"
+        Dim offer = Await InvestHandler.FindOffer(req.PoolKey).ConfigureAwait(False)
+        If offer Is Nothing Then
+            Throw New Exception("Invest offer not found")
+        End If
+        req.Coin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
+        If req.Coin Is Nothing Then
+            Throw New Exception("Invest coin not found")
+        End If
+        req.Amount = T.fromAmount
+        req.FromAddress = T.fromAddress
+        Dim detail = Await Svc.PrepareInvestAsync(offer.ProviderID, req).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.PrepareInvestAsync({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
+        If detail.ExchangeTaskId = 0 Then
+            T.LastError = detail.lastError
+            If String.IsNullOrEmpty(T.LastError) Then
+                T.LastError = "Got unknown error while preparing investment"
+            End If
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
+            Throw New Exception(T.LastError)
+        End If
+        ' save investTaskID into DB
+        T.exchangeTicketID = detail.ExchangeTaskId
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, T.exchangeTicketID).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.TaskSaved({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
+        ' create invest record
+        Dim inv As New Investment
+        inv.ProviderID = offer.ProviderID
+        inv.AppGroupID = wFrom.appGroupID
+        inv.ID = 0
+        inv.CustomerID = T.CustomerID
+        inv.OfferID = offer.ID
+        inv.Status = 1
+        inv.TransactionID = T.id
+        Dim DT = Await Biz.Services.ServiceFactory.GetInvestService().SaveInvestmentAsync(inv).ConfigureAwait(False)
+        inv = New Investment(DT.Select()(0))
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SaveInvestment({T.id})(ID:{inv.ID})", stStep1).ConfigureAwait(False)
+        ' save investID into DB and move to next step (4)
+        T.investID = inv.ID
+        T.confirmStatus = eTransactionStatus.Processing
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionInvestIDAsync(T).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.EndSuccess({T.id})", stStep1).ConfigureAwait(False)
+        Return True
+    End Function
+
+    Private Async Function CloseInvestStep1(T As Transaction) As Task(Of Boolean)
+        Throw New NotImplementedException()
+    End Function
+
+    Private Async Function InvestStep4(T As Transaction) As Task
+        Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+        ' check status and get list of details
+        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, wFrom), 10).ConfigureAwait(False)
+        For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions.Where(Function(x) x.Status <> eTransactionStatus.Complete AndAlso x.Status <> eTransactionStatus.Cancelled).ToList()
+            Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.groupID)
+            If D Is Nothing OrElse tx.rawTx <> D.rawTx Then
+                D = New TransactionDetail With {
+                    .id = If(tx.rawTx <> D.rawTx, D.id, 0),
+                    .rawTx = tx.rawTx,
+                    .fromWallet = tx.FromAddress,
+                    .toWallet = tx.ToAddress,
+                    .fromCoinCode = tx.fromCoinCode,
+                    .fromAmount = tx.Amount,
+                    .gasLimit = tx.gasLimit,
+                    .gasPrice = tx.gasPrice,
+                    .nonce = 0, ' ? уточнить у Антона может ли он давать nonce
+                    .isGas = 0,
+                    .groupID = tx.groupID,
+                    .privateKeyID = wFrom.PrivateKeyID,
+                    .signerKeyID = wFrom.SignerKeyID,
+                    .lastError = tx.lastError,
+                    .Network = tx.Network,
+                    .SignStatus = eSignTransactionStatus.NotSigned
+                    }
+                Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
+                D.id = CInt(DT.Rows(0)("id"))
+                T.Details.Add(D)
+            End If
+            Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
+            If Not String.IsNullOrEmpty(D.txID) Then
+                Dim TE As New TransferEvent With {
+                    .TxID = D.txID
+                    }
+                Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, coin, 1).ConfigureAwait(False)
+                'TODO продолжить здесь
+            Else
+                Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
+                Dim SK = Nothing
+                If Not String.IsNullOrEmpty(D.signerKeyID) Then
+                    SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                End If
+                Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False).ConfigureAwait(False)
+                Await GlobalStaffingCrypto.Crypto.NotifyTransaction(T.exchangeTicketID, D.groupID, te.TxID, te.LastError.Message).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
+                    If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
+                        T.LastError = $"Not enough balance to complete transaction. Required: {D.fromAmount / CDec(Math.Pow(10, coin.Decimals))}, Awailable: {CDec(bal) / CDec(Math.Pow(10, coin.Decimals))}"
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
+                        Return
+                    End If
+                    If te?.LastError IsNot Nothing AndAlso te.LastError.Message.IndexOf("toAddress") >= 0 Then
+                        T.LastError = te.LastError.Message
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
+                        Return
+                    End If
+                    Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                End If
+            End If
+        Next
+        ' check which details were done and start next transaction
+        ' check if transaction finished on blockchain and create investBook record
+        ' finish transaction if all details done 
+    End Function
+
+    Private Async Function SaveTransactionDetail(D As TransactionDetail) As Task(Of DataTable)
+        Dim pDetail As New List(Of SqlParameter)
+        If D.id > 0 Then
+            pDetail.Add(New SqlParameter("@id", D.id))
+        End If
+        pDetail.Add(New SqlParameter("@transactionID", D.transactionID))
+        If D.intermediateID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", D.intermediateID))
+        If D.reserveID > 0 Then pDetail.Add(New SqlParameter("@reserveID", D.reserveID))
+        If D.investID > 0 Then pDetail.Add(New SqlParameter("@investID", D.investID))
+        If Not String.IsNullOrEmpty(D.txID) Then
+            pDetail.Add(New SqlParameter("@txID", D.txID))
+        End If
+        If String.IsNullOrEmpty(D.rawTx) = False Then
+            pDetail.Add(New SqlParameter("@rawTx", D.rawTx))
+        End If
+        pDetail.Add(New SqlParameter("@fromWallet", D.fromWallet))
+        pDetail.Add(New SqlParameter("@toWallet", D.toWallet))
+        pDetail.Add(New SqlParameter("@fromCoinCode", D.fromCoinCode))
+        pDetail.Add(New SqlParameter("@fromAmount", D.fromAmount))
+        pDetail.Add(New SqlParameter("@gasLimit", D.gasLimit))
+        pDetail.Add(New SqlParameter("@gasPrice", D.gasPrice))
+        pDetail.Add(New SqlParameter("@nonce", D.nonce))
+        pDetail.Add(New SqlParameter("@isGas", D.isGas))
+        If D.Status.HasValue Then
+            pDetail.Add(New SqlParameter("@status", D.Status))
+        End If
+        If String.IsNullOrEmpty(D.groupID) = False Then
+            pDetail.Add(New SqlParameter("@groupID", D.groupID))
+        End If
+        pDetail.Add(New SqlParameter("@pkID", D.privateKeyID))
+        pDetail.Add(New SqlParameter("@skID", D.signerKeyID))
+        If Not String.IsNullOrEmpty(D.lastError) Then
+            pDetail.Add(New SqlParameter("@lastError", D.lastError))
+        End If
+        pDetail.Add(New SqlParameter("@network", D.Network))
+        If D.BlockNumber <> 0 Then
+            pDetail.Add(New SqlParameter("@blockNumber", D.BlockNumber))
+        End If
+        If D.id > 0 Then
+            pDetail.Add(New SqlParameter("@updateOnly", 1))
+        End If
+        pDetail.Add(New SqlParameter("@allowDecrease", D.AllowDecrease))
+        pDetail.Add(New SqlParameter("@signStatus", D.SignStatus))
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+        Return DT
+    End Function
+
+
+End Class

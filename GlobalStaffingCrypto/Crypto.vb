@@ -531,7 +531,7 @@ Public Class Crypto
                     .FromAddressTag = T.FromAddressTag,
                     .ToAddress = T.ToAddress,
                     .ToAddressTag = T.ToAddressTag,
-                    .TxId = T.TxId
+                    .TxId = T.TxId 'TODO add extra fields
                     }
                 ret.Transactions.Add(tt)
             Next
@@ -1160,6 +1160,16 @@ Public Class Crypto
     Public Shared Function GetReliablleConfirmationCount(coin As CryptoCoin) As Integer
         Dim accessor = ResolveChainAccessor(coin, Nothing)
         Return accessor.GetReliableConfirmationCount()
+    End Function
+
+    Public Shared Async Function NotifyTransaction(ticketID As Integer, groupID As String, txID As String, lastError As String) As Task
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        'Dim req As New ExchangeService.NotifyTransaction()
+        'req.ticketID = ticketID
+        'req.groupID = groupID
+        'req.txID = txID
+        'req.lastError = lastError
+        'Await client.NotifyTransactionAsync(req).ConfigureAwait(False)
     End Function
 End Class
 

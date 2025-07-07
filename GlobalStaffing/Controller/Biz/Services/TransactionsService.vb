@@ -191,6 +191,23 @@ Namespace Biz.Services
             Return True
         End Function
 
+        Public Async Function SaveTransactionInvestIDAsync(T As Transaction, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task
+            If T.investID = 0 Then Return
+            Dim pList As New List(Of SqlParameter) From {
+                New SqlParameter("@id", T.id),
+                New SqlParameter("@customerID", T.CustomerID),
+                New SqlParameter("@createBy", DBNull.Value),
+                New SqlParameter("@confirmStatus", T.confirmStatus),
+                New SqlParameter("@confirmDate", Now),
+                New SqlParameter("@investID", T.investID)
+                }
+            Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Await SaveTransactionAsync(T, pList, True, placeTag).ConfigureAwait(False)
+
+        End Function
+
+
         Public Function errorDelay(errText As String) As Integer
             If errText.Contains("above allowed threshold") Then
                 Return 30

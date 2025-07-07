@@ -10,6 +10,10 @@ Public Class InvestBalance
 
     Public Property PrincipalBalanceFiat As Decimal
 
+    Public Property TotalDeposits As Decimal
+
+    Public Property TotalWithdrawals As Decimal
+
     Public Property PrincipalRunningBalanceCoin As Decimal
 
     Public Property PrincipalRunningBalanceFiat As Decimal
@@ -28,6 +32,8 @@ Public Class InvestBalance
         InvestID = GlobalStaffing.Common.ConvertInteger(R("investID"))
         PrincipalBalanceCoin = GlobalStaffing.Common.ConvertDecimal(R("principalBalanceCoin"))
         PrincipalBalanceFiat = GlobalStaffing.Common.ConvertDecimal(R("principalBalanceFiat"))
+        TotalDeposits = GlobalStaffing.Common.ConvertDecimal(R("deposits"))
+        TotalWithdrawals = GlobalStaffing.Common.ConvertDecimal(R("withdrawals"))
         PrincipalRunningBalanceCoin = GlobalStaffing.Common.ConvertDecimal(R("principalRunningBalanceCoin"))
         PrincipalRunningBalanceFiat = GlobalStaffing.Common.ConvertDecimal(R("principalRunningBalanceFiat"))
         EarnBalanceCoin = GlobalStaffing.Common.ConvertDecimal(R("earnBalanceCoin"))

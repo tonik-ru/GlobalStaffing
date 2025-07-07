@@ -25,6 +25,7 @@ Public Class TransactionDetail
     Public Property transactionSpeed As Integer
     Public Property privateKeyID As String
     Public Property signerKeyID As String
+    Public Property lastError As String
     Public Property Status As Boolean?
     Public Property FiatCode As String
     Public Property GasUsed As Decimal
@@ -67,6 +68,7 @@ Public Class TransactionDetail
         End If
         privateKeyID = Common.ConvertString(R("pkID"))
         signerKeyID = Common.ConvertString(R("skID"))
+        lastError = Common.ConvertString(R("lastError"))
         If Not R.IsNull("status") Then
             Status = (Common.ConvertInteger(R("status")) = 2)
         End If

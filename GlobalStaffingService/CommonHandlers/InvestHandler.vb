@@ -1,30 +1,34 @@
-﻿Imports CoinChangeApi.Model
+﻿Imports System.Threading
+Imports CoinChangeApi.Model
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffingCrypto.ExchangeService
 
-<WorkingPeriod(30, 600)>
+<WorkingPeriod(10, 600)>
 Public Class InvestHandler
     Inherits CommonHandlerBase
     Protected runningTask As Task
-    Protected Shadows lastRun As Long
-    Protected lOffers As New List(Of InvestOffer)
-    Protected Svc As Invest
-    Protected DB As InvestService
-    Protected lProviders As List(Of Integer)
+    Protected Shared lastTime As Long
+    Protected Shared lOffers As New List(Of GlobalStaffing.InvestOffer)
+    Protected Shared Svc As Invest
+    Protected Shared DB As InvestService
+    Protected Shared lProviders As List(Of Integer)
     Private Shared lastException As Exception
+    Private Shared syncObject As New SemaphoreSlim(1, 1)
 
 
     Protected Overrides Async Function RunAsync() As Task
-        Dim tm = (Stopwatch.GetTimestamp() - lastRun) / Stopwatch.Frequency
+        Dim tm = (Stopwatch.GetTimestamp() - lastTime) / Stopwatch.Frequency
         If tm >= 300 Then ' start task every 5 minutes if previous task was finished
             If runningTask Is Nothing OrElse runningTask.IsCanceled OrElse runningTask.IsCompleted OrElse runningTask.IsFaulted Then
-                lastRun = Stopwatch.GetTimestamp()
+                lastTime = Stopwatch.GetTimestamp()
                 runningTask = Task.Run(Async Sub() Await ProcessTasks().ConfigureAwait(False))
             End If
         End If
     End Function
 
     Private Async Function ProcessTasks() As Task
+        If Not Await syncObject.WaitAsync(100).ConfigureAwait(False) Then Return
         Try
             Init()
             Await UpdateOffers().ConfigureAwait(False)
@@ -34,6 +38,8 @@ Public Class InvestHandler
                 lastException = ex
                 Logger.Log("InvestHandler.ProcessTasks", ex)
             End If
+        Finally
+            syncObject.Release()
         End Try
     End Function
 
@@ -44,19 +50,22 @@ Public Class InvestHandler
         DB = Biz.Services.ServiceFactory.GetInvestService()
     End Sub
 
-    Private Async Function UpdateOffers() As Task
-        Dim tasks As New List(Of Task(Of IList(Of InvestOffer)))
+    Private Shared Async Function UpdateOffers() As Task
+        Dim tasks As New List(Of Task(Of IList(Of GlobalStaffing.InvestOffer)))
+        Dim newOffers = New List(Of GlobalStaffing.InvestOffer)
         If lOffers.Count = 0 Then
             Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
-            lOffers.AddRange(DT.Select().Select(Function(x) New InvestOffer(x)))
+            newOffers.AddRange(DT.Select().Select(Function(x) New GlobalStaffing.InvestOffer(x)))
+        Else
+            newOffers.AddRange(lOffers)
         End If
         For Each P In lProviders
             tasks.Add(Task.Run(Async Function() Await Svc.GetOffersAsync(P).ConfigureAwait(False)))
         Next
         Dim results = (Await Task.WhenAll(tasks).ConfigureAwait(False)).ToList()
         Dim OffersToRemove As New List(Of Integer)
-        For Each Offer In lOffers
-            Dim O As InvestOffer = Nothing
+        For Each Offer In newOffers
+            Dim O As GlobalStaffing.InvestOffer = Nothing
             If results.FirstOrDefault(Function(x) x.FirstOrDefault(Function(y)
                                                                        If y.ProviderID = Offer.ProviderID AndAlso
                                                                         y.PoolKey = Offer.PoolKey Then
@@ -87,19 +96,20 @@ Public Class InvestHandler
                 Offer.Init(DT.Rows(0))
             End If
         Next
-        lOffers.RemoveAll(Function(x) OffersToRemove.Contains(x.ID))
+        newOffers.RemoveAll(Function(x) OffersToRemove.Contains(x.ID))
         For Each lst In results
             For Each Offer In lst
-                If lOffers.FirstOrDefault(Function(x) x.ProviderID = Offer.ProviderID AndAlso x.PoolKey = Offer.PoolKey) Is Nothing Then
+                If newOffers.FirstOrDefault(Function(x) x.ProviderID = Offer.ProviderID AndAlso x.PoolKey = Offer.PoolKey) Is Nothing Then
                     Offer.ID = 0
                     Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
                     If DT.Rows.Count > 0 Then
                         Offer.ID = CInt(DT.Rows(0)("id"))
-                        lOffers.Add(Offer)
+                        newOffers.Add(Offer)
                     End If
                 End If
             Next Offer
         Next lst
+        lOffers = newOffers
     End Function
 
     Private Async Function UpdateRunningInvestments() As Task
@@ -116,14 +126,14 @@ Public Class InvestHandler
     End Function
 
     Private Async Function UpdateInvestment(inv As Investment, pos As IEnumerable(Of InvestPosition), bal As InvestBalance) As Task
-        If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
-            Dim newBal = Await Svc.GetBalanceAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
-            newBal.ID = 0
-            Dim DT = Await DB.SaveInvestBalanceAsync(newBal).ConfigureAwait(False)
-            'If DT.Rows.Count > 0 Then
-            '    newBal.ID = CInt(DT.Rows(0)("id"))
-            'End If
-        End If
+        'If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
+        '    Dim newBal = Await Svc.GetBalanceAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
+        '    newBal.ID = 0
+        '    Dim DT = Await DB.SaveInvestBalanceAsync(newBal).ConfigureAwait(False)
+        '    'If DT.Rows.Count > 0 Then
+        '    '    newBal.ID = CInt(DT.Rows(0)("id"))
+        '    'End If
+        'End If
 
         Dim newPos = Await Svc.GetPositionAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
         For Each P In newPos
@@ -136,5 +146,12 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
+    End Function
+
+    Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
+        If lOffers.Count = 0 Then
+            Await UpdateOffers().ConfigureAwait(False)
+        End If
+        Return lOffers.FirstOrDefault(Function(x) x.PoolKey = poolKey)
     End Function
 End Class

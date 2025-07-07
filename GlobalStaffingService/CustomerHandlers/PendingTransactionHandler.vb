@@ -285,20 +285,6 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Function isInvestTransaction(T As Transaction) As Boolean
-        Return T.fromAddress.StartsWith("InvestID:") OrElse T.toAddress.StartsWith("InvestKey:")
-    End Function
-
-    Private Async Function DispatchInvestTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
-        Dim result As Boolean = True
-        Dim st = ExecutionTimeLogger.Start()
-        Select Case stp
-            Case Else
-                result = False
-        End Select
-        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep{CInt(stp)}({T.id}){If(T.confirmStatus <> stp, " next step:" & T.confirmStatus, "")}", st)
-        Return result
-    End Function
     Private Async Function DispatchNormalTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
         Dim result As Boolean = True
         Dim st = ExecutionTimeLogger.Start()
@@ -656,7 +642,7 @@ Public Class PendingTransactionHandler
 
                     Dim dtDetails As DataTable = Nothing
 
-                    If te.SignStatus = eSignTransactionStatus.FullSigned AndAlso ((coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse (te.IsColdStorage = False AndAlso te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)))) Then
+                    If T.investID = 0 AndAlso te.SignStatus = eSignTransactionStatus.FullSigned AndAlso ((coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse (te.IsColdStorage = False AndAlso te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)))) Then
                         Await ExecutionTimeLogger.Stop($"SendAsync.CP1.PrepareSendAsync({T.id})", st).ConfigureAwait(False)
                         te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                         If te.LastError IsNot Nothing Then
@@ -768,7 +754,11 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
-            If detail Is Nothing OrElse nonceToLow Then
+            If T.investID > 0 AndAlso nonceToLow Then
+                'TODO something
+            End If
+
+            If T.investID = 0 AndAlso (detail Is Nothing OrElse nonceToLow) Then
                 Await ExecutionTimeLogger.Stop($"SendAsync.CP2({T.id})", st).ConfigureAwait(False)
                 If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
                     Throw New Exception("Transaction ID missing")
@@ -1068,20 +1058,7 @@ Public Class PendingTransactionHandler
             End If
 #End Region
 #Region "Check allowances"
-            If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) Then
-                Await CancelPendingTransaction(T, P, Wfrom, Wto, "Hot wallets not allowed", True).ConfigureAwait(False)
-                Return False
-            End If
-            If Customer.allowReserve = False Then
-                If String.IsNullOrEmpty(T.fromWalletBB) = False OrElse
-                        {eTransactionPath.Intermediate,
-                        eTransactionPath.BBBurn,
-                        eTransactionPath.BBExchangedOnReserve,
-                        eTransactionPath.BBSameBaseCoin}.Contains(tPath.Path) Then
-                    Await CancelPendingTransaction(T, P, Wfrom, Wto, "Reserves not allowed", True).ConfigureAwait(False)
-                    Return False
-                End If
-            End If
+            If Await CheckAllowances(T, tPath, Wfrom, Wto, P).ConfigureAwait(False) = False Then Return False
 #End Region
 #Region "Check for balance error"
             st = ExecutionTimeLogger.Start()
@@ -1093,21 +1070,8 @@ Public Class PendingTransactionHandler
 #End Region
 #Region "Search for coins"
             st = ExecutionTimeLogger.Start()
-            If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
-                fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
-                ' let coins to be moved from archive. find coin from full list if customer doesn't have access to the coin now 
-                If fromCoin Is Nothing AndAlso Wfrom.App.archiveDate > #1/1/2000# Then
-                    Dim cl = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-                    fromCoin = cl.FindCoin(Wfrom.bbCoinCode, "BB")
-                End If
-            Else
-                fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-            End If
-            If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
-                fromCoin = Coins.FindCoin("USDC", "ETH")
-            ElseIf fromCoin Is Nothing Then
-                Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
-            End If
+            fromCoin = Await GetFromCoin(Wfrom).ConfigureAwait(False)
+
             If fromCoin.isbbEthBlockchain = False AndAlso GasMgr.IsGasPriceReady(fromCoin.Network) = False Then
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Gas price not ready").ConfigureAwait(False)
                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.GasPriceNotReady({T.id})", st).ConfigureAwait(False)
@@ -1116,26 +1080,12 @@ Public Class PendingTransactionHandler
             Dim isSameReservePool = True
             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.SearchCoins({T.id})", st).ConfigureAwait(False)
             st = ExecutionTimeLogger.Start()
-            Dim wal As BBwallet = Nothing
-            wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+            toCoin = GetToCoin(T, wal)
+
             If wal IsNot Nothing Then
-                toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
-                If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
-                    toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                    If toCoin Is Nothing Then
-                        toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
-                    End If
-                End If
-                If String.IsNullOrEmpty(T.toWalletBB) Then
-                    T.toWalletBB = wal.BBaddress
-                End If
                 Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
                 isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
-            Else
-                toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                If toCoin Is Nothing Then
-                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network, .bbCoinCode = ""}
-                End If
             End If
             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.ifToAddressIsBB({T.id})", st).ConfigureAwait(False)
 #End Region
@@ -1179,43 +1129,20 @@ Public Class PendingTransactionHandler
 #Region "Calculate amount based on execution path"
                 st = ExecutionTimeLogger.Start()
                 'Calculate amount
-                Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
+                Dim amount As Decimal = Await CalcAmount(T, fromCoin, toCoin).ConfigureAwait(False)
 
-                If T.type = eTransactionType.VendorAutoPay AndAlso T.fromAmountFiat > 0 AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.ToLower <> T.Network.ToLower) Then 'recalcuate coin based on fiat invoice
-                    amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
-                    If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
-                    If T.fromAmount <> amount Then
-                        T.fromAmount = amount
-                        pList.Add(New SqlParameter("@fromAmount", amount))
-                    End If
-                ElseIf amount >= 0 OrElse amount < -100 Then
-                    If T.toAmountFixed Then
-                        T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
-                    End If
-                    If T.toAmountFixed AndAlso toCoin.CoinCode.ToLower = fromCoin.CoinCode.ToLower Then
-                        amount = T.toAmount
-                    ElseIf Not T.fromAmountFixed AndAlso T.toAmountFixed AndAlso T.type > eTransactionType.ExchangeFee Then
-                        amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
-                        If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
-                    Else
-                        T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
-                    End If
-
-                    If amount <= 0 Then
-                        cancelingReason = "Zero amount transactions cannot be processed"
+                If amount < -100 OrElse amount = 0 Then
+                    cancelingReason = "Zero amount transactions cannot be processed"
+                    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
+                    Return True
+                End If
+                If T.ScheduleID > 0 Then
+                    Dim availableBalance As Decimal
+                    availableBalance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                    If amount > availableBalance Then
+                        cancelingReason = "Not enough balance to complete the transaction"
                         newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
-                        Return True
-                    End If
-
-                    If T.ScheduleID > 0 Then
-
-                        Dim availableBalance As Decimal
-                        availableBalance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
-                        If amount > availableBalance Then
-                            cancelingReason = "Not enough balance to complete the transaction"
-                            newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
-                            Return False
-                        End If
+                        Return False
                     End If
                 End If
                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CalculateAmounts({T.id})", st).ConfigureAwait(False)
@@ -1236,21 +1163,21 @@ Public Class PendingTransactionHandler
                         Case Else
                             speed = Nothing
                     End Select
-                    st = ExecutionTimeLogger.Start()
-                    Dim networkFee As Decimal
-                    If fromCoin.isBtcBlockchain Then
-                        networkFee = Await Bitcoin.EstimateFeeAsync(Wfrom.PrivateKey, Nothing, amount * CDec(Math.Pow(10, fromCoin.Decimals)), speed).ConfigureAwait(False) 'got random address from explorer just for calculation
-                        networkFee = Await CoinRates.GetAmountFromCoinAsync("btc", FiatCode, networkFee / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
-                    Else
-                        networkFee = GasMgr.NetworkFeeV2(fromCoin, T.transactionSpeed)
-                    End If
-                    Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
-                    'If T.fromAmountFixed = False AndAlso (T.fromAmountFiat + networkFee * 1.5) > awail Then
-                    '    cancelingReason = $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"
-                    '    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
-                    '    Return False
+                    'st = ExecutionTimeLogger.Start()
+                    'Dim networkFee As Decimal
+                    'If fromCoin.isBtcBlockchain Then
+                    '    networkFee = Await Bitcoin.EstimateFeeAsync(Wfrom.PrivateKey, Nothing, amount * CDec(Math.Pow(10, fromCoin.Decimals)), speed).ConfigureAwait(False) 'got random address from explorer just for calculation
+                    '    networkFee = Await CoinRates.GetAmountFromCoinAsync("btc", FiatCode, networkFee / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
+                    'Else
+                    '    networkFee = GasMgr.NetworkFeeV2(fromCoin, T.transactionSpeed)
                     'End If
-                    Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.EstimateFees({T.id})", st).ConfigureAwait(False)
+                    'Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
+                    ''If T.fromAmountFixed = False AndAlso (T.fromAmountFiat + networkFee * 1.5) > awail Then
+                    ''    cancelingReason = $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"
+                    ''    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                    ''    Return False
+                    ''End If
+                    'Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.EstimateFees({T.id})", st).ConfigureAwait(False)
                 End If
 #End Region
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
@@ -1969,6 +1896,94 @@ Public Class PendingTransactionHandler
             End Try
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function CalcAmount(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin) As Task(Of Decimal)
+        Dim amount = T.fromAmount ' especially if fromAmountFixed is true
+
+        If T.type = eTransactionType.VendorAutoPay AndAlso T.fromAmountFiat > 0 AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.ToLower <> T.Network.ToLower) Then 'recalcuate coin based on fiat invoice
+            amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
+            If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+            If T.fromAmount <> amount Then
+                T.fromAmount = amount
+                'pList.Add(New SqlParameter("@fromAmount", amount))
+            End If
+        ElseIf amount >= 0 OrElse amount < -100 Then
+            If T.toAmountFixed Then
+                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
+            End If
+            If T.toAmountFixed AndAlso toCoin.CoinCode.ToLower = fromCoin.CoinCode.ToLower Then
+                amount = T.toAmount
+            ElseIf Not T.fromAmountFixed AndAlso T.toAmountFixed AndAlso T.type > eTransactionType.ExchangeFee Then
+                amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
+                If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+            Else
+                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+            End If
+        End If
+        Return amount
+    End Function
+
+    Private Function GetToCoin(T As Transaction, wal As BBwallet) As CryptoCoin
+        Dim toCoin As CryptoCoin
+        If wal IsNot Nothing Then
+            toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
+            If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
+                toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                If toCoin Is Nothing Then
+                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                End If
+            End If
+            If String.IsNullOrEmpty(T.toWalletBB) Then
+                T.toWalletBB = wal.BBaddress
+            End If
+        Else
+            toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+            If toCoin Is Nothing Then
+                toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network, .bbCoinCode = ""}
+            End If
+        End If
+        Return toCoin
+    End Function
+
+    Private Async Function GetFromCoin(Wfrom As CustomerAccount) As Task(Of CryptoCoin)
+        Dim fromCoin As CryptoCoin
+
+        If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+            fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+            ' let coins to be moved from archive. find coin from full list if customer doesn't have access to the coin now 
+            If fromCoin Is Nothing AndAlso Wfrom.App.archiveDate > #1/1/2000# Then
+                Dim cl = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+                fromCoin = cl.FindCoin(Wfrom.bbCoinCode, "BB")
+            End If
+        Else
+            fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+        End If
+        If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+            fromCoin = Coins.FindCoin("USDC", "ETH")
+        ElseIf fromCoin Is Nothing Then
+            Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
+        End If
+
+        Return fromCoin
+    End Function
+
+    Private Async Function CheckAllowances(T As Transaction, tPath As TransactionPath, Wfrom As CustomerAccount, Wto As CustomerAccount, P As DestinationProfile) As Task(Of Boolean)
+        If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) Then
+            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Hot wallets not allowed", True).ConfigureAwait(False)
+            Return False
+        End If
+        If Customer.allowReserve = False Then
+            If String.IsNullOrEmpty(T.fromWalletBB) = False OrElse
+                    {eTransactionPath.Intermediate,
+                    eTransactionPath.BBBurn,
+                    eTransactionPath.BBExchangedOnReserve,
+                    eTransactionPath.BBSameBaseCoin}.Contains(tPath.Path) Then
+                Await CancelPendingTransaction(T, P, Wfrom, Wto, "Reserves not allowed", True).ConfigureAwait(False)
+                Return False
+            End If
+        End If
+        Return True
     End Function
 
     Private Async Function isExchangeServiceFree(T As Transaction, ei As ExchangeService.ExchangeAccountAuth) As Task(Of Boolean)

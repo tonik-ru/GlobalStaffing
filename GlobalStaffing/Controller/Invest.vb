@@ -60,7 +60,7 @@ Public Class Invest
         Return Await acc.GetBalance(accID).ConfigureAwait(False)
     End Function
 
-    Public Async Function PrepareInvestAsync(providerID As Integer, rec As InvestPrepare) As Task(Of IList(Of InvestDetail))
+    Public Async Function PrepareInvestAsync(providerID As Integer, rec As InvestPrepare) As Task(Of InvestDetail)
         Dim acc = ResolveAccessor(providerID)
         Return Await acc.PrepareInvestment(rec).ConfigureAwait(False)
     End Function

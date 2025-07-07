@@ -8,6 +8,7 @@ Public Class Investment
     Public Property ID As Integer
 
     Public Property CustomerID As Integer
+    Public Property TransactionID As Integer
 
     Public Property AppGroupID As Integer
 
@@ -23,12 +24,18 @@ Public Class Investment
 
     Public Property Status As Integer
 
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow)
         Init(R)
     End Sub
+
     Public Sub Init(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
+        TransactionID = GlobalStaffing.Common.ConvertInteger(R("transactionID"))
         AppGroupID = GlobalStaffing.Common.ConvertInteger(R("appGroupID"))
         ProviderID = GlobalStaffing.Common.ConvertInteger(R("providerID"))
         OfferID = GlobalStaffing.Common.ConvertInteger(R("offerID"))
