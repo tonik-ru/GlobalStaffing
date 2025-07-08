@@ -6,4 +6,5 @@ Public Class InvestPrepare
     Property Coin As CryptoCoin
     Property Amount As Decimal
     Property FromAddress As String
+    Property MaxSlippagePercent As Double
 End Class

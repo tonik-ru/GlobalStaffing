@@ -48,6 +48,7 @@ Namespace Biz.Services.Invest
                                                         .PoolKey = rec.PoolKey,
                                                         .InputCoin = rec.Coin.CoinCode,
                                                         .InputAmount = rec.Amount,
+                                                        .MaxSlippagePercent = rec.MaxSlippagePercent,
                                                         .Wallet = New ExchangeService.WalletAccount With {
                                                             .Network = rec.Coin.Network,
                                                             .Address = rec.FromAddress}}).ConfigureAwait(False)
