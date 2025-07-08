@@ -103,12 +103,12 @@
 			});
 		}
 
-		if (isProduction && !location.hostname.includes('globaltest')) {
+		if (isProduction && !location.hostname.includes('globaltest') && !location.hostname.includes('devtunnels.ms')) {
 			await sentryInit();
 			/* Sentry Log */
 			sentrySetTag('appV', String(process.env.__AppVersion__));
-			sentrySetTag('customername', `${$accountInformation.cid} - ${$accountInformation.customerName}`);
-			sentrySetTag('username', `${$accountInformation.uid} - ${$accountInformation.firstName}`);
+			sentrySetTag('customername', `${$accountInformation.customerName} - ${$accountInformation.cid}`);
+			sentrySetTag('username', `${$accountInformation.firstName} - ${$accountInformation.uid}`);
 			/* End Sentry Log */
 		}
 

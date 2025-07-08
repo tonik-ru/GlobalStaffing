@@ -3,7 +3,7 @@
 	import Wallets from '$lib/components/Dashboard/Wallets.svelte';
 	import Activity from '$lib/components/Dashboard/Activity.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 
 	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '$lib/services/loaders';
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
@@ -11,11 +11,18 @@
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
 	import { AccountsBalancesClearCache } from '$lib/components/Dashboard/services';
+	import { sentrySetTag } from '$lib/services/sentry';
+	import { accountInformation } from '$lib/services/utilities/stores';
 
 	let isMounted = false;
 	onMount(async () => {
 		await AccountsBalancesClearCache();
 		isMounted = true;
+
+		if (isProduction && !location.hostname.includes('globaltest')) {
+			sentrySetTag('customername', `${$accountInformation.customerName} - ${$accountInformation.cid}`);
+			sentrySetTag('username', `${$accountInformation.firstName} - ${$accountInformation.uid}`);
+		}
 	});
 </script>
 
