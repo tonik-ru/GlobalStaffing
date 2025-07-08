@@ -44,6 +44,7 @@ Public Class RestMPC
             r.MessageToSign = sr.MessageToSign
             r.MessagesToSign = sr.MessagesToSign.Select(Function(x) New MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList()
             r.TxDetails = sr.Details
+            r.ExpectedTransactionsCount = sr.ExpectedTransactionsCount
             r.IsTxDetailsReady = True
         End If
 

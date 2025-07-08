@@ -14,6 +14,7 @@
         Public Property MessagesToSign As List(Of MsgToSignDto)
         Public Property TxDetails As String
         Public Property TransactionId As Integer
+        Public Property ExpectedTransactionsCount As Integer
     End Class
 
     Public Class MsgToSignDto

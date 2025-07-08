@@ -117,6 +117,7 @@ Public Class MpcSignatureData
     Public Property ErrorMessage As String
     Public Property FromAddress As String
     Public Property CreateDate As DateTime
+    Public Property ExpectedTransactionsCount As Integer
 End Class
 
 Public Class MsgToSign

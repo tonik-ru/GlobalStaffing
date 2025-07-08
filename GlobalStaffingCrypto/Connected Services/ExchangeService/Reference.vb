@@ -11628,6 +11628,9 @@ Namespace ExchangeService
         Private InputCoinField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxSlippagePercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private PoolKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -11691,6 +11694,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InputCoinField, value) <> true) Then
                     Me.InputCoinField = value
                     Me.RaisePropertyChanged("InputCoin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxSlippagePercent() As Double
+            Get
+                Return Me.MaxSlippagePercentField
+            End Get
+            Set
+                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
+                    Me.MaxSlippagePercentField = value
+                    Me.RaisePropertyChanged("MaxSlippagePercent")
                 End If
             End Set
         End Property
