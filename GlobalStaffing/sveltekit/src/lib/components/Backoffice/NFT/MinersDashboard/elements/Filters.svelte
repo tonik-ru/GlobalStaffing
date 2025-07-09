@@ -139,6 +139,7 @@
 						elementClass="fs90"
 						size="sm"
 						items={[
+							{ text: 'Any', value: 0 },
 							{ text: 'Not Locked', value: 1 },
 							{ text: 'Locked', value: 3 },
 							{ text: 'Locked by me', value: 2 },
