@@ -876,3 +876,20 @@ begin
 	from transactions t
 	where t.id = @id 
 end
+go
+create or alter proc spGetInvestBook
+	@customerID int,
+	@investID int = null,
+	@transactionID int = null,
+	@fromDt datetime = null,
+	@toDt datetime = null
+as
+	select *
+	from investBook l
+	inner join invest i on l.investID=i.id
+	where i.customerID = @customerID and
+		(@investID is null or investID=@investID) and
+		(@fromDt is null or dt>=@fromDt) and
+		(@toDt is null or dt<=@toDt) and
+		(@transactionID is null or l.transactionID=@transactionID)
+go
