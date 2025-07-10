@@ -1584,7 +1584,7 @@ declare global {
 
 	interface SaveProfileResult {
 		errors: any[];
-		profile: ProfileViewFull;
+		profile: iProfileViewFull | undefined;
 		qbURL: string;
 	}
 

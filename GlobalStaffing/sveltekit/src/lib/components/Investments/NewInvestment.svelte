@@ -330,6 +330,12 @@
 					<div class="d-flex flex-column gap-1">
 						<Label text="Investment Amount" />
 						<div class="d-flex flex-row gap-0 ai-c">
+							<!-- on:enterKey={() => {
+								estimateHandleInput(0);
+							}}
+							onInput={() => {
+								estimateHandleInput();
+							}} -->
 							<Input
 								disabled={!$InvestmentsUIStore.newInvestment.sourceID}
 								min={0}
@@ -341,12 +347,6 @@
 								format="currency"
 								placeholder="Enter the amount"
 								bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
-								on:enterKey={() => {
-									estimateHandleInput(0);
-								}}
-								onInput={() => {
-									estimateHandleInput();
-								}}
 							/>
 							<Dropdown
 								disabled={!$InvestmentsUIStore.newInvestment.sourceID}

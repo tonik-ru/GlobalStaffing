@@ -432,7 +432,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	if (!config.recipient) {
 		config.recipient = {} as iAddress;
 	}
-	const _NewProfile = config.profile;
+	const _NewProfile: iProfileViewFull = config.profile;
 	let spritz: undefined | SpritzInput = undefined;
 	let save: boolean = true;
 	let wireApps: any[] = [];

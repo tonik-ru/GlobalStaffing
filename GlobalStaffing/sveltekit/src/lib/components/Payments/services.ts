@@ -1543,8 +1543,8 @@ export class Payments {
 
 			if (response.ok) {
 				let res: SaveProfileResult = (await response.json()) ?? ({} as SaveProfileResult);
-				_PaymentsInterface.profile.data = res.profile;
-				_PaymentsInterface.profile.id = res.profile.id;
+				_PaymentsInterface.profile.data = res.profile ?? ({} as iProfileViewFull);
+				_PaymentsInterface.profile.id = res.profile?.id ?? -1;
 			}
 			await prepareDestinationForTransaction(_PaymentsInterface);
 
@@ -2523,14 +2523,14 @@ export class Payments {
 			if (save?.useExistingAccount) {
 				updateStore.store = PaymentsInterface;
 				updateStore.object = 'profile.id';
-				updateStore.value = save.profile.id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+				updateStore.value = save.profile?.id ?? -1; // set profile id so wizardPayAccountsSetup can find it if selection missing
 				await updateStore.update();
 				await this.navigate(true);
 			} else if (save) {
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
-					{ object: 'profile.id', value: save.profile.id },
-					{ object: 'profile.data', value: save.profile },
+					{ object: 'profile.id', value: save.profile?.id ?? -1 },
+					{ object: 'profile.data', value: save.profile ?? ({} as iProfileViewFull) },
 					{ object: 'objects.withdrawalApps', value: [] },
 					{ object: 'objects.wireApps', value: save?.wireApps && save.wireApps.length ? save.wireApps : [] }
 				];

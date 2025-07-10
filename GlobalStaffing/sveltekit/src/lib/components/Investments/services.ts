@@ -7,6 +7,7 @@ import { gotoAdvanced } from '$services/utilities/urls';
 import { calculatePercentDifference } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
+import { RecurringModals } from '$components/modals/recurringModals';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -27,6 +28,7 @@ export enum eInvestChartType {
 export class InvestmentsServices {
 	permissions = get(permissions);
 	accountInformation = get(accountInformation);
+	recurringModals = new RecurringModals();
 
 	async getActiveInvestments() {
 		const state = get(ActiveInvestmentsStore);
@@ -117,22 +119,8 @@ export class InvestmentsServices {
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 
-	async estimateTransaction(config: { state?: InvestmentsUIState } = {}) {
-		let { state = get(InvestmentsUIStore) } = config;
-		//$InvestmentsUIStore.newInvestment.sourceID
-		//$InvestmentsUIStore.newInvestment.amount
-		//state.newInvestment.offerID = offer.id;
-		//state.newInvestment.offer = offer;
-
-		const transaction = new Transaction();
-		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
-		transaction.fromAccountID = state.newInvestment.sourceID;
-		transaction.fromAmount = state.newInvestment.amount;
-		transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
-		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
-		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
-		debugger;
-		const profile = new NewProfileObject();
+	async handleRecipient() {
+		let profile: iProfileViewFull | undefined = new NewProfileObject();
 		const recipients = await recipientsGet();
 		let genericRecipient = recipients?.recipients?.find((r) => r.name === 'Generic') ?? undefined;
 		if (!genericRecipient) {
@@ -148,6 +136,7 @@ export class InvestmentsServices {
 			let investmentsProfile = genericRecipient.profilesFull.find((i) => i.name.toLowerCase() === 'investments');
 			if (investmentsProfile) {
 				genericInvestmetnsProfile = investmentsProfile;
+				profile = genericInvestmetnsProfile;
 			} else {
 				profile.name = 'Investments';
 				profile.toCoinCode = 'USDC';
@@ -157,8 +146,32 @@ export class InvestmentsServices {
 					profile: profile,
 					editProfile: false
 				});
+				profile = save?.profile;
 			}
 		}
+		return profile;
+	}
+
+	async estimateTransaction(config: { state?: InvestmentsUIState } = {}) {
+		let { state = get(InvestmentsUIStore) } = config;
+		//$InvestmentsUIStore.newInvestment.sourceID
+		//$InvestmentsUIStore.newInvestment.amount
+		//state.newInvestment.offerID = offer.id;
+		//state.newInvestment.offer = offer;
+
+		const profile = await this.handleRecipient();
+		if (!profile) {
+			return;
+		}
+		const transaction = new Transaction();
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
+		transaction.fromAccountID = state.newInvestment.sourceID;
+		transaction.fromAmount = state.newInvestment.amount;
+		transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
+		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
+		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		transaction.toProfileID = profile.id;
+		debugger;
 
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: transaction, profile: profile }, { singleInstance: true, silent: true });
 		if (response.ok) {
@@ -173,12 +186,91 @@ export class InvestmentsServices {
 		return state;
 	}
 
+	createTransaction = async (authed: boolean) => {
+		const state = get(InvestmentsUIStore);
+		const transaction = new Transaction();
+
+		const profile = await this.handleRecipient();
+		if (!profile) {
+			return;
+		}
+		transaction.toProfileID = profile.id;
+
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
+		transaction.fromAccountID = state.newInvestment.sourceID;
+		transaction.fromAmount = state.newInvestment.amount;
+		transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
+		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
+		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		if (!authed) {
+			transaction.authentication = {};
+		}
+		debugger;
+		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false, errorHandler: { customErrorHandler: true } });
+		let success = false;
+
+		try {
+			if (response?.ok) {
+				const res: iCreateTransactionResult = await response.json();
+
+				transaction.authentication = res.authentication;
+				// $payments.transactionResults = { ...$payments.transaction, ...res };
+				// await bbaLoaderComponent({ open: true, identifier: 'createTransaction' });
+
+				if (res && res.authentication && res.authentication.success) {
+					success = true;
+				} else {
+					success = false;
+				}
+
+				state.authOpen = true;
+				if (success) {
+					state.authOpen = false;
+				}
+			} else if (response !== undefined) {
+				const res: iCreateTransactionResult = await response?.json();
+				if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
+					// const warningModal = $payments.modals.transactionDirectiveConfirmation;
+					// warningModal.modalOpen = true;
+					// if (res.errors[0]?.Value) {
+					// 	warningModal.modalText = res.errors[0]?.Value;
+					// }
+					// $payments.modals.transactionDirectiveConfirmation = warningModal;
+					// await storeUpdate(PaymentsInterface, $payments, { replace: true });
+				} else if (response.status >= 200 && response.status <= 300) {
+					if (res.errors?.length) {
+						let title = res.errors[0].Value ?? 'Error';
+						let text = (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await this.recurringModals.error({ title: title, text: text });
+					} else if (Array.isArray(res) && res[0]?.ID) {
+						const errorTextLong = res[0].Value.length > 80 ? true : false;
+						let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
+						let text = errorTextLong ? res[0]?.Value : (res[0]?.Value2 ?? res[0]?.Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await this.recurringModals.error({ title: title, text: text });
+					}
+				} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
+					const errorTextLong = res[0].Value.length > 80 ? true : false;
+					let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
+					let text = errorTextLong ? res[0].Value : (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
+					await this.recurringModals.error({ title: title, text: text });
+				} else {
+					await this.recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
+				}
+			}
+		} catch (error) {
+			// await this.updateState($payments);
+			// await bbaLoaderComponent({ open: false, identifier: 'createTransaction' });
+			throw new Error(`Error creating transaction: ${error}`);
+		}
+	};
+
 	async invest() {
 		const state = get(InvestmentsUIStore);
-		const transaction = await this.estimateTransaction();
-		if (transaction) {
-			// await this.executeTransaction(transaction);
-		}
+		await this.createTransaction(false);
+		// const transaction = await this.estimateTransaction();
+		// if (transaction) {
+		// 	// await this.executeTransaction(transaction);
+		// }
 	}
 }
 
@@ -237,6 +329,7 @@ export class InvestmentsUIState {
 		network: ''
 	};
 	estimate: tEstimateTransactionResult | undefined = undefined;
+	authOpen: boolean = false;
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());

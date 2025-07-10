@@ -1405,8 +1405,8 @@ export class Payments extends PaymentsBase {
 				const affectedRecipientID = save.profile?.addressID ?? 0;
 				let matchRecipient = $payments.recipient.id === affectedRecipientID || false;
 
-				if ($payments.transaction.toProfileID === save.profile.id || matchRecipient) {
-					$payments.transaction.toProfileID = save.profile.id;
+				if ($payments.transaction.toProfileID === save.profile?.id || matchRecipient) {
+					$payments.transaction.toProfileID = save.profile?.id ?? 0;
 					$payments.transaction._profile = save.profile;
 					if (matchRecipient) {
 						const recipientFilter = recipients.recipients.filter((i: any) => i.id === $payments.recipient.id);
