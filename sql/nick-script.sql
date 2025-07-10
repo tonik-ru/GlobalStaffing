@@ -2536,7 +2536,7 @@ as
 				or (@searchType in(0,11) and a.soID like @searchPhrase + '%')
 			)
 		and (@lockState is null
-				or (@lockState = 1 and l.assetID is null) --not locked
+				or (@lockState = 1 and l.lockBy is null) --not locked
 				or (@lockState = 2 and l.lockBy = @operatorUerId) --locked by me
 				or (@lockState = 3 and l.lockBy is not null) --locked by anybody
 				or (@lockState = 4 and l.lockBy is not null and l.lockBy != @operatorUerId) --locked by me
