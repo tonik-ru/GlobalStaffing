@@ -16,6 +16,7 @@
 	import Dropdown from '$components/elements/Dropdown.svelte';
 	import Input from '$components/elements/Input.svelte';
 	import InvestmentPair from './components/InvestmentPair.svelte';
+	import AuthCheck from '$components/modals/AuthCheck.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -58,6 +59,18 @@
 				prevAmount = null;
 			}, 2000);
 		}, timeout);
+	};
+
+	const handleAuthSubmit = async () => {
+		const success = await investmentsServices.createTransaction(true);
+		if (success) {
+			// destroyStore = false;
+			// if (!isProduction) {
+			// 	storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
+			// }
+			// mobileStep = 0;
+			// goto('/payments/status');
+		}
 	};
 
 	// $: maxSource = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
@@ -406,3 +419,7 @@
 		</div>
 	{/if}
 </div>
+
+{#if $InvestmentsUIStore.authOpen}
+	<AuthCheck bind:open={$InvestmentsUIStore.authOpen} bind:data={$InvestmentsUIStore.transaction.authentication} on:submit={handleAuthSubmit} />
+{/if}

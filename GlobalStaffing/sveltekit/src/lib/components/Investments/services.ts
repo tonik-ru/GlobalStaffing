@@ -188,32 +188,34 @@ export class InvestmentsServices {
 
 	createTransaction = async (authed: boolean) => {
 		const state = get(InvestmentsUIStore);
-		const transaction = new Transaction();
+		if (!authed) {
+			state.transaction = new Transaction();
+		}
 
 		const profile = await this.handleRecipient();
 		if (!profile) {
 			return;
 		}
-		transaction.toProfileID = profile.id;
+		state.transaction.toProfileID = profile.id;
 
 		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
-		transaction.fromAccountID = state.newInvestment.sourceID;
-		transaction.fromAmount = state.newInvestment.amount;
-		transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
-		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
-		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		state.transaction.fromAccountID = state.newInvestment.sourceID;
+		state.transaction.fromAmount = state.newInvestment.amount;
+		state.transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
+		state.transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
+		state.transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
 		if (!authed) {
-			transaction.authentication = {};
+			state.transaction.authentication = {};
 		}
-		debugger;
-		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false, errorHandler: { customErrorHandler: true } });
+
+		const response = await fetch.POSTJSON('CreateTransaction', state.transaction, { cache: false, errorHandler: { customErrorHandler: true } });
 		let success = false;
 
 		try {
 			if (response?.ok) {
 				const res: iCreateTransactionResult = await response.json();
 
-				transaction.authentication = res.authentication;
+				state.transaction.authentication = res.authentication;
 				// $payments.transactionResults = { ...$payments.transaction, ...res };
 				// await bbaLoaderComponent({ open: true, identifier: 'createTransaction' });
 
@@ -227,6 +229,9 @@ export class InvestmentsServices {
 				if (success) {
 					state.authOpen = false;
 				}
+				debugger;
+				await storeUpdate(InvestmentsUIStore, state, { replace: true });
+				return success;
 			} else if (response !== undefined) {
 				const res: iCreateTransactionResult = await response?.json();
 				if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
@@ -256,6 +261,7 @@ export class InvestmentsServices {
 				} else {
 					await this.recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}
+				return success;
 			}
 		} catch (error) {
 			// await this.updateState($payments);
@@ -329,6 +335,7 @@ export class InvestmentsUIState {
 		network: ''
 	};
 	estimate: tEstimateTransactionResult | undefined = undefined;
+	transaction: Transaction = new Transaction();
 	authOpen: boolean = false;
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
 }
