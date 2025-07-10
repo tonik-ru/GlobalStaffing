@@ -79,8 +79,8 @@ Partial Class PendingTransactionHandler
         ' call PrepareInvest
         Dim req As New InvestPrepare
         Dim Svc As New Invest
-        req.PoolKey = T.toAddress.Trim.Substring(7) ' "invest:<poolKey>"
-        Dim offer = Await InvestHandler.FindOffer(req.PoolKey).ConfigureAwait(False)
+        req.PoolKey = T.toAddress.Trim ' "invest:<poolKey>"
+        Dim offer = Await InvestHandler.FindOffer(req.PoolKey.Substring(7)).ConfigureAwait(False)
         If offer Is Nothing Then
             Throw New Exception("Invest offer not found")
         End If
@@ -142,11 +142,26 @@ Partial Class PendingTransactionHandler
             inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
             Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
         End If
+        If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+            'TODO добавить investbook
+            'TODO добавить комиссии за транзакцию
+            Dim pList As New List(Of SqlParameter) From {
+                New SqlParameter("@id", T.id),
+                New SqlParameter("@customerID", T.CustomerID),
+                New SqlParameter("@createBy", DBNull.Value),
+                New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
+                New SqlParameter("@confirmDate", Now)
+                }
+            T.confirmStatus = eTransactionStatus.Complete
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+            Return
+        End If
         For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
             Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
             If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
                 D = New TransactionDetail With {
-                    .id = If(tx.RawTx <> D.rawTx, D.id, 0),
+                    .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
+                    .transactionID = T.id,
                     .rawTx = tx.RawTx,
                     .fromWallet = tx.FromAddress,
                     .toWallet = tx.ToAddress,
@@ -205,6 +220,10 @@ Partial Class PendingTransactionHandler
         ' check which details were done and start next transaction
         ' check if transaction finished on blockchain and create investBook record
         ' finish transaction if all details done 
+        'If rslt.ExpectedTransactionsCount = rslt.Transactions.Count AndAlso
+        '        rslt.Transactions.FirstOrDefault(Function(x) T.Details.Exists(Function(y) y.groupID = x.GroupID) = False OrElse T.Details.First(Function(y) y.groupID = x.GroupID).Status <> 2) Is Nothing Then
+
+        'End If
     End Function
 
     Private Async Function SaveTransactionDetail(D As TransactionDetail) As Task(Of DataTable)
@@ -226,9 +245,9 @@ Partial Class PendingTransactionHandler
         pDetail.Add(New SqlParameter("@toWallet", D.toWallet))
         pDetail.Add(New SqlParameter("@fromCoinCode", D.fromCoinCode))
         pDetail.Add(New SqlParameter("@fromAmount", D.fromAmount))
-        pDetail.Add(New SqlParameter("@gasLimit", D.gasLimit))
-        pDetail.Add(New SqlParameter("@gasPrice", D.gasPrice))
-        pDetail.Add(New SqlParameter("@nonce", D.nonce))
+        pDetail.Add(New SqlParameter("@gasLimit", CDec(D.gasLimit)))
+        pDetail.Add(New SqlParameter("@gasPrice", CDec(D.gasPrice)))
+        pDetail.Add(New SqlParameter("@nonce", CDec(D.nonce)))
         pDetail.Add(New SqlParameter("@isGas", D.isGas))
         If D.Status.HasValue Then
             pDetail.Add(New SqlParameter("@status", D.Status))
@@ -243,7 +262,7 @@ Partial Class PendingTransactionHandler
         End If
         pDetail.Add(New SqlParameter("@network", D.Network))
         If D.BlockNumber <> 0 Then
-            pDetail.Add(New SqlParameter("@blockNumber", D.BlockNumber))
+            pDetail.Add(New SqlParameter("@blockNumber", CDec(D.BlockNumber)))
         End If
         If D.id > 0 Then
             pDetail.Add(New SqlParameter("@updateOnly", 1))

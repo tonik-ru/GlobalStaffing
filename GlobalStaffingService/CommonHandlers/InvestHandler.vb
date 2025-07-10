@@ -43,7 +43,7 @@ Public Class InvestHandler
         End Try
     End Function
 
-    Private Sub Init()
+    Private Shared Sub Init()
         If Svc IsNot Nothing Then Return
         Svc = New Invest()
         lProviders = Svc.GetProviders().ToList()
@@ -56,6 +56,7 @@ Public Class InvestHandler
         If lOffers.Count = 0 Then
             Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
             newOffers.AddRange(DT.Select().Select(Function(x) New GlobalStaffing.InvestOffer(x)))
+            lOffers.AddRange(newOffers)
         Else
             newOffers.AddRange(lOffers)
         End If
@@ -121,7 +122,11 @@ Public Class InvestHandler
         For Each inv In lInv
             Dim pos = lPos.Where(Function(x) x.InvestID = inv.ID)
             Dim bal = lBal.FirstOrDefault(Function(x) x.InvestID = inv.ID)
-            Await UpdateInvestment(inv, pos, bal).ConfigureAwait(False)
+            Try
+                Await UpdateInvestment(inv, pos, bal).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Log("InvestHandler.UpdateInvestment", ex)
+            End Try
         Next
     End Function
 
@@ -146,11 +151,64 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
+        If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
+            If bal Is Nothing Then
+                bal = New InvestBalance With {
+                    .ID = 0,
+                    .CreateDate = Today,
+                    .InvestID = inv.ID,
+                    .EarnBalanceCoin = 0,
+                    .EarnBalanceFiat = 0,
+                    .PrincipalBalanceCoin = 0,
+                    .PrincipalBalanceFiat = 0,
+                    .PrincipalRunningBalanceCoin = 0,
+                    .PrincipalRunningBalanceFiat = 0,
+                    .TotalDeposits = 0,
+                    .TotalWithdrawals = 0
+                    }
+            End If
+            Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
+            If cust Is Nothing Then Throw New Exception($"Customer not found in cache: {inv.CustomerID}")
+            Dim app = cust.Apps.FirstOrDefault(Function(x) x.groupID = inv.AppGroupID AndAlso x.archiveDate <= #1/1/2000#)
+            If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appGroupID: {inv.AppGroupID}")
+            Dim coinCode = app.bankName
+            Dim newBal As New InvestBalance With {
+                    .ID = 0,
+                    .CreateDate = Today,
+                    .InvestID = inv.ID,
+                    .EarnBalanceCoin = newPos.Sum(Function(x) CoinRates.ConvertAmountAsync(x.CoinCode, coinCode, x.Earned).GetAwaiter().GetResult()),
+                    .EarnBalanceFiat = 0,
+                    .PrincipalBalanceCoin = bal.PrincipalBalanceCoin,
+                    .PrincipalBalanceFiat = bal.PrincipalBalanceFiat,
+                    .PrincipalRunningBalanceCoin = newPos.Sum(Function(x) CoinRates.ConvertAmountAsync(x.CoinCode, coinCode, x.Balance).GetAwaiter().GetResult()),
+                    .PrincipalRunningBalanceFiat = 0,
+                    .TotalDeposits = bal.TotalDeposits,
+                    .TotalWithdrawals = bal.TotalWithdrawals
+                }
+            newBal.EarnBalanceFiat = Await CoinRates.ConvertAmountAsync(coinCode, cust.fiatCode, newBal.EarnBalanceCoin).ConfigureAwait(False)
+            newBal.PrincipalRunningBalanceFiat = Await CoinRates.ConvertAmountAsync(coinCode, cust.fiatCode, newBal.PrincipalRunningBalanceCoin).ConfigureAwait(False)
+            Await DB.SaveInvestBalanceAsync(newBal).ConfigureAwait(False)
+        End If
+
     End Function
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
         If lOffers.Count = 0 Then
-            Await UpdateOffers().ConfigureAwait(False)
+            Init()
+            Dim retry As Boolean
+            Dim tryCount = 5
+            Do
+                retry = False
+                Try
+                    Await UpdateOffers().ConfigureAwait(False)
+                Catch ex As Exception
+                    If ex.Message.IndexOf("Please retry") >= 0 Then
+                        retry = True
+                        tryCount -= 1
+                    End If
+                End Try
+            Loop While (retry AndAlso tryCount > 0)
+
         End If
         Return lOffers.FirstOrDefault(Function(x) x.PoolKey = poolKey)
     End Function

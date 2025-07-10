@@ -280,7 +280,7 @@ Public Class Form1
 
         'Await ReplenishmentTest().ConfigureAwait(False)
 
-        Await ExecuteSteps(289620).ConfigureAwait(False)
+        Await ExecuteSteps(293614).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvestHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))

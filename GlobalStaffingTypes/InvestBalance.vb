@@ -24,6 +24,10 @@ Public Class InvestBalance
 
     Public Property CreateDate As Date
 
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow)
         Init(R)
     End Sub
