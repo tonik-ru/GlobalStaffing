@@ -1637,8 +1637,10 @@
     <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
     <Content Include="src\lib\components\MPC\MPCBulkSigningLoader.svelte" />
+    <Content Include="src\lib\components\MPC\MPCKeyBridge.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecovery.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecoveryAdmin.svelte" />
+    <Content Include="src\lib\components\MPC\MPCTransferKey.svelte" />
     <Content Include="src\lib\components\MPC\NoKeyAvailableImport.svelte" />
     <Content Include="src\lib\components\MPC\ProvideKeyMPCBulk.svelte" />
     <Content Include="src\lib\components\Payments3\Amount.svelte" />
