@@ -68,7 +68,7 @@ Namespace BlockchainAccess.Ethereum
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
             'if we are signing some other detail for same tx, we need to cleanup
-            If _mpcSd IsNot Nothing AndAlso _mpcSd.TxKey <> _te.Nonce.ToString() Then
+            If _mpcSd IsNot Nothing AndAlso _mpcSd.MessageToSign <> Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes) Then
                 _mpcSd = Nothing
             End If
             If _mpcSd Is Nothing Then
