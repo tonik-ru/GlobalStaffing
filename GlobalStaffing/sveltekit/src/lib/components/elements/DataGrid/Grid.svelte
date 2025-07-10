@@ -760,7 +760,7 @@
 	role="button"
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="d-flex w100 gap-2 ai-c mb-2">
+		<div class="d-flex w100 gap-2 ai-c mb-2" style="cursor:default !important;">
 			<slot name="toolbar-left" />
 
 			{#if search && id}

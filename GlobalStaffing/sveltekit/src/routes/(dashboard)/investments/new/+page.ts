@@ -5,6 +5,7 @@ export const load = (async () => {
 	return {
 		wide: false,
 		title: 'Liquid Staking',
+		// contentPadding: 0,
 		background: false,
 		action: [
 			{

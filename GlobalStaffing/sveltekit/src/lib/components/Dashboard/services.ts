@@ -1424,7 +1424,7 @@ export class Accounts {
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null;
 		let recoverWallet: iContextItem = a.coldStorageID && a.recoveryAvailable ? { text: 'Recover', value: a.id, onClick: () => MPCWalletRecoverInit(a) } : null;
-		let mpcOptions: iContextItem = a.coldStorageID ? { text: 'Transfer MPC Key', value: a.id, onClick: () => mpcKeyTransferState.init(a) } : null;
+		let mpcOptions: iContextItem = a.coldStorageID && !isProduction ? { text: 'Transfer MPC Key', value: a.id, onClick: () => mpcKeyTransferState.init(a) } : null;
 		let deleteWallet: iContextItem = a.isRemoveAllowed ? { pin: true, text: 'Delete', icon: 'trash-o', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
 
 		let SEPARATOR: {} | undefined = {};

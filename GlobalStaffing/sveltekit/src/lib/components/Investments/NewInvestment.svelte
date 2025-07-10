@@ -38,6 +38,37 @@
 	onDestroy(async () => {
 		await investmentsServices.resetNewInvestment();
 	});
+
+	let estimateTmr: NodeJS.Timeout;
+	let prevAmount: number | null = null;
+	const estimateHandleInput = async (timeout = 700) => {
+		clearTimeout(estimateTmr);
+		if ($InvestmentsUIStore.estimate) {
+			if (prevAmount && $InvestmentsUIStore.newInvestment.amount !== prevAmount) {
+				$InvestmentsUIStore.estimate.estimateID = '';
+			}
+		}
+		estimateTmr = setTimeout(async () => {
+			if (!$InvestmentsUIStore.newInvestment.amount || $InvestmentsUIStore.newInvestment.amount <= 0) return;
+			// if (maxSource && $PaymentsStore.transaction.fromAmount > maxSource) return;
+			// if (prevAmount && $PaymentsStore.transaction.fromAmount === prevAmount) return;
+			await investmentsServices.estimateTransaction();
+			prevAmount = structuredClone($InvestmentsUIStore.newInvestment.amount);
+			setTimeout(async () => {
+				prevAmount = null;
+			}, 2000);
+		}, timeout);
+	};
+
+	// $: maxSource = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
+	// 	? number($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin)
+	// 	: ($PaymentsStore.transaction._fromAccount?.balanceFiat ?? undefined);
+
+	// $: availableBalance = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
+	// 	? FormatString.Currency($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })
+	// 	: $PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat
+	// 		? `${FormatString.Currency($PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })}`
+	// 		: '';
 </script>
 
 <div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}">
@@ -296,17 +327,40 @@
 						{/if}
 					</div>
 
-					<Input
-						disabled={!$InvestmentsUIStore.newInvestment.sourceID}
-						min={0}
-						max={$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.balanceFiat ?? 0}
-						inputmode="decimal"
-						required
-						label="Investment Amount"
-						format="currency"
-						placeholder="Enter the amount you want to invest"
-						bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
-					/>
+					<div class="d-flex flex-column gap-1">
+						<Label text="Investment Amount" />
+						<div class="d-flex flex-row gap-0 ai-c">
+							<Input
+								disabled={!$InvestmentsUIStore.newInvestment.sourceID}
+								min={0}
+								max={$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.balanceFiat ?? 0}
+								inputmode="decimal"
+								required
+								className="flex-3"
+								componentClass="btr0 bbr0"
+								format="currency"
+								placeholder="Enter the amount"
+								bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
+								on:enterKey={() => {
+									estimateHandleInput(0);
+								}}
+								onInput={() => {
+									estimateHandleInput();
+								}}
+							/>
+							<Dropdown
+								disabled={!$InvestmentsUIStore.newInvestment.sourceID}
+								className="flex-1"
+								style="min-width:120px;"
+								elementClass="btl0 bbl0"
+								items={[
+									{ text: 'USDC', value: 'USDC' },
+									{ text: 'USDT', value: 'USDT' }
+								]}
+								bind:selectedValue={$InvestmentsUIStore.newInvestment.coinCode}
+							/>
+						</div>
+					</div>
 				</div>
 			</div>
 
@@ -322,7 +376,7 @@
 					iconAlign="right"
 					iconSize={6}
 					iconClass="ms-4"
-					on:submit={() => alert('Invest')}
+					on:submit={() => investmentsServices.invest()}
 				/>
 			</div>
 		</div>

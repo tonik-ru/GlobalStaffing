@@ -1,12 +1,12 @@
 import { get, writable } from 'svelte/store';
 import fetch from '$services/utilities/fetch';
-import { accountInformation, storeUpdate } from '$services/utilities/stores';
+import { accountInformation, accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { gotoAdvanced } from '$services/utilities/urls';
 import { calculatePercentDifference } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
-import { profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
+import { NewProfileObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -117,19 +117,22 @@ export class InvestmentsServices {
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 
-	async estimateTransaction() {
-		const state = get(InvestmentsUIStore);
+	async estimateTransaction(config: { state?: InvestmentsUIState } = {}) {
+		let { state = get(InvestmentsUIStore) } = config;
 		//$InvestmentsUIStore.newInvestment.sourceID
 		//$InvestmentsUIStore.newInvestment.amount
 		//state.newInvestment.offerID = offer.id;
 		//state.newInvestment.offer = offer;
 
 		const transaction = new Transaction();
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
 		transaction.fromAccountID = state.newInvestment.sourceID;
 		transaction.fromAmount = state.newInvestment.amount;
+		transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
+		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
 		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
 		debugger;
-		const profile = {} as iProfileViewFull;
+		const profile = new NewProfileObject();
 		const recipients = await recipientsGet();
 		let genericRecipient = recipients?.recipients?.find((r) => r.name === 'Generic') ?? undefined;
 		if (!genericRecipient) {
@@ -147,6 +150,8 @@ export class InvestmentsServices {
 				genericInvestmetnsProfile = investmentsProfile;
 			} else {
 				profile.name = 'Investments';
+				profile.toCoinCode = 'USDC';
+				profile.preferredNetwork = 'ETH';
 				const save = await profileSave({
 					recipient: genericRecipient,
 					profile: profile,
@@ -158,9 +163,22 @@ export class InvestmentsServices {
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: transaction, profile: profile }, { singleInstance: true, silent: true });
 		if (response.ok) {
 			const res = await response.json();
+			state.estimate = res;
 			return res;
 		}
-		return undefined;
+
+		if (!config.state) {
+			await storeUpdate(InvestmentsUIStore, state, { replace: true });
+		}
+		return state;
+	}
+
+	async invest() {
+		const state = get(InvestmentsUIStore);
+		const transaction = await this.estimateTransaction();
+		if (transaction) {
+			// await this.executeTransaction(transaction);
+		}
 	}
 }
 
@@ -214,8 +232,11 @@ export class InvestmentsUIState {
 		sourceID: 0,
 		offerID: 0,
 		offer: null as Investments.InvestOfferView | null,
-		amount: null as number | null
+		amount: null as number | null,
+		coinCode: '',
+		network: ''
 	};
+	estimate: tEstimateTransactionResult | undefined = undefined;
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());

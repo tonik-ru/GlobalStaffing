@@ -11,7 +11,18 @@ import { getAccounts, getAccountsBalances } from '$lib/components//Dashboard/ser
 import { Invoices } from '$lib/components/Invoices/services';
 import { deleteParam, deleteParams, getParam } from '$lib/services/utilities/urls';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
-import { profileSave, profileArchive, profileRemove, profileGet, recipientsGet, recipientGet, recipientRemove, profilesGet } from '$lib/components/AddressBook/services';
+import {
+	profileSave,
+	profileArchive,
+	profileRemove,
+	profileGet,
+	recipientsGet,
+	recipientGet,
+	recipientRemove,
+	profilesGet,
+	NewProfileObject,
+	NewRecipientObject
+} from '$lib/components/AddressBook/services';
 import {
 	SpritzAppObject,
 	eSpritzUI,
@@ -1183,7 +1194,7 @@ export class Payments extends PaymentsBase {
 		$payments.ui.settings.recipient = settingsRecipientNew;
 		$payments.ui.settings.recipient.modalOpen = true;
 		$payments.recipientDetails = newRecipient;
-		await storeUpdate(NewRecipient, new newRecipientClass(), { replace: true });
+		await storeUpdate(NewRecipient, new NewRecipientObject(), { replace: true });
 		await this.updateState($payments);
 	};
 	recipientEdit = async (id: number) => {
@@ -1270,7 +1281,7 @@ export class Payments extends PaymentsBase {
 			if (!config.state) {
 				await this.updateState(state);
 			}
-			await storeUpdate(NewRecipient, new newRecipientClass(), { replace: true });
+			await storeUpdate(NewRecipient, new NewRecipientObject(), { replace: true });
 
 			if (newDestination) {
 				await this.recipientDestinationsNew(state.recipient.id);
@@ -1413,7 +1424,7 @@ export class Payments extends PaymentsBase {
 		res = save;
 		return res;
 	};
-	recipientDestinationsValidate = async (config: { profile: NewProfileMethod; recipient: tPaymentMethodsRecipient }) => {
+	recipientDestinationsValidate = async (config: { profile: NewProfileObject; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
 		const $payments = this.getState();
 		debugger;
@@ -1482,7 +1493,7 @@ export class Payments extends PaymentsBase {
 		await storeUpdate(NewProfile, profile, { replace: true });
 	};
 	recipientDestinationFormClear = async () => {
-		await storeUpdate(NewProfile, new NewProfileMethod(), { replace: true });
+		await storeUpdate(NewProfile, new NewProfileObject(), { replace: true });
 	};
 	recipientDestinationSafeCheck = async () => {
 		const $NewProfile = get(NewProfile);
@@ -1772,93 +1783,9 @@ export class PaymentsUIMicroState {
 }
 export const PaymentsUIMicroStore = writable(new PaymentsUIMicroState());
 
-class newRecipientClass implements iAddress {
-	id = -1;
-	name = '';
-	company = '';
-	address1 = '';
-	address2 = '';
-	city = '';
-	state = '';
-	zip = '';
-	country = '';
-	phone = '';
-	accountingVendor = '';
-	accountingCategory = ''; // -1 new record
-	emailAddress = '';
-	ein = '';
-	bankCompanyType = 0;
-	bankAccountType = 0;
-	bankCurrency = 'USD';
-	bankFirstName = '';
-	bankLastName = '';
-	bankAccountNum = '';
-	bankRoutingNum = '';
-	bankSwiftBic = '';
-	bankCountry = '';
-	categoryID = 0;
-	typeID = 1;
-	triggerID = 0;
-	linkedCustomerID = 0;
-	status = 2;
-	accountingVendorNewName = '';
-	accountingCategoryNewName = '';
-	lastTransactionDt = '';
-	profiles = [];
-	profilesFull = [];
-	receipt = [];
-	tag = '';
-}
+export const NewRecipient = writable(new NewRecipientObject());
 
-export const NewRecipient = writable(new newRecipientClass());
-
-class NewProfileMethod implements iProfileViewFull {
-	id = -1;
-	type = 1; // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
-	segment = 1; // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
-	name = '';
-	toAddress = '';
-	description = '';
-	addressID = 0;
-	publicAddressID = 0;
-	withdrawApiKey = '';
-	withdrawBankName = '';
-	withdrawAppID = 0;
-	lastTransaction = '';
-	lastAmount = 0;
-	addressName = '';
-	publicAddressName = '';
-	withdrawExchangeID = 0;
-	withdrawBankID = '';
-	withdrawProxy = '';
-	createDate = new Date().toUTCString();
-	locked = false;
-	bankSettings = {} as iBankSettings;
-	withdrawSecretKeyID = '';
-	isClone = false;
-	recipient = {} as iAddress;
-	availableExchangeProviderType = {} as iLookupItem2;
-	destinationTransactionNote = '';
-	toCoinCode = '';
-	preferredNetwork = '';
-	fiatLimit7Day = 0;
-	fiatLimit30Day = 0;
-	Anonymous = 0;
-	exchangeDelay = 0;
-	exchangeSplit = 0;
-	accountingCompanySale = '';
-	accountingCompanySaleProxyID = 0;
-	preferredExchangeProviderAppID = 0;
-	preferredExchangeProviderType = 0;
-	destinationWalletOriginID = 0;
-	incomingWallet = ''; // customer mapping (manual mapping from transactions, not used in wizard)
-	status = eStatus.NewAdded;
-	active = true; // will make profile active // 0 is deactivated
-	_dynamicWallet = false;
-	_toAddressRegexMatch = false;
-}
-
-export const NewProfile = writable(new NewProfileMethod());
+export const NewProfile = writable(new NewProfileObject());
 
 class CreateTransactionConfig {
 	resetPrefill? = false;

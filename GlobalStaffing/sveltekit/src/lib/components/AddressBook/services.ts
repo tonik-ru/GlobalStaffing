@@ -3,7 +3,6 @@ import fetch from '$lib/services/utilities/fetch';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
-import { NewRecipient, PaymentsStore } from '$lib/components/Payments3/services';
 import { eStatus } from '$lib/services/misc/types';
 
 const updateStore = new UpdateStore();
@@ -343,6 +342,90 @@ type tProfileSaveConfig =
 			withdrawAppID?: number;
 	  };
 
+export class NewRecipientObject implements iAddress {
+	id = -1;
+	name = '';
+	company = '';
+	address1 = '';
+	address2 = '';
+	city = '';
+	state = '';
+	zip = '';
+	country = '';
+	phone = '';
+	accountingVendor = '';
+	accountingCategory = ''; // -1 new record
+	emailAddress = '';
+	ein = '';
+	bankCompanyType = 0;
+	bankAccountType = 0;
+	bankCurrency = 'USD';
+	bankFirstName = '';
+	bankLastName = '';
+	bankAccountNum = '';
+	bankRoutingNum = '';
+	bankSwiftBic = '';
+	bankCountry = '';
+	categoryID = 0;
+	typeID = 1;
+	triggerID = 0;
+	linkedCustomerID = 0;
+	status = 2;
+	accountingVendorNewName = '';
+	accountingCategoryNewName = '';
+	lastTransactionDt = '';
+	profiles = [];
+	profilesFull = [];
+	receipt = [];
+	tag = '';
+}
+
+export class NewProfileObject implements iProfileViewFull {
+	id = -1;
+	type = 1; // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
+	segment = 1; // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
+	name = '';
+	toAddress = '';
+	description = '';
+	addressID = 0;
+	publicAddressID = 0;
+	withdrawApiKey = '';
+	withdrawBankName = '';
+	withdrawAppID = 0;
+	lastTransaction = '';
+	lastAmount = 0;
+	addressName = '';
+	publicAddressName = '';
+	withdrawExchangeID = 0;
+	withdrawBankID = '';
+	withdrawProxy = '';
+	createDate = new Date().toUTCString();
+	locked = false;
+	bankSettings = {} as iBankSettings;
+	withdrawSecretKeyID = '';
+	isClone = false;
+	recipient = {} as iAddress;
+	availableExchangeProviderType = {} as iLookupItem2;
+	destinationTransactionNote = '';
+	toCoinCode = '';
+	preferredNetwork = '';
+	fiatLimit7Day = 0;
+	fiatLimit30Day = 0;
+	Anonymous = 0;
+	exchangeDelay = 0;
+	exchangeSplit = 0;
+	accountingCompanySale = '';
+	accountingCompanySaleProxyID = 0;
+	preferredExchangeProviderAppID = 0;
+	preferredExchangeProviderType = 0;
+	destinationWalletOriginID = 0;
+	incomingWallet = ''; // customer mapping (manual mapping from transactions, not used in wizard)
+	status = eStatus.NewAdded;
+	active = true; // will make profile active // 0 is deactivated
+	_dynamicWallet = false;
+	_toAddressRegexMatch = false;
+}
+
 export const profileSave = async (config: tProfileSaveConfig) => {
 	let res: (SaveProfileResult & { existingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let existingAccount = false;
@@ -396,8 +479,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	}
 
 	if (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill) {
-		const $payments = get(PaymentsStore);
-		debugger;
+		// TODO: Implement Spritz functionality
 		// spritz = {
 		// 	institutionId: $payments.spritz.spritzConstructor.institutiontID,
 		// 	accountNumber: $payments.spritz.spritzConstructor.toAddress,
