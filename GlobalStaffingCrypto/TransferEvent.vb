@@ -100,6 +100,7 @@ Public Class TransferEvent
     Public Property TransactionId As Integer?
     Public Property MpcSignatureData As MpcSignatureData
     Public Property CustomerID As Integer
+    Public Property Description As String
 End Class
 
 Public Class MpcSignatureData

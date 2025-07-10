@@ -636,7 +636,8 @@ Public Class PendingTransactionHandler
                             .[To] = detail.toWallet,
                             .SignStatus = detail.SignStatus,
                             .TransactionId = T.id,
-                            .IsColdStorage = T.fromWallet?.App.ColdStorageID <> ""
+                            .IsColdStorage = T.fromWallet?.App.ColdStorageID <> "",
+                            .Description = detail.lastError
                         }
                     detID = detail.id
 
