@@ -67,13 +67,18 @@ Namespace BlockchainAccess.Ethereum
         End Function
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
+            'if we are signing some other detail for same tx, we need to cleanup
+            If _mpcSd IsNot Nothing AndAlso _mpcSd.TxKey <> _te.Nonce.ToString() Then
+                _mpcSd = Nothing
+            End If
             If _mpcSd Is Nothing Then
                 Dim uuid = Guid.NewGuid().ToString(),
                 _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId.Value,
                     .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes),
                     .SessionUuid = uuid,
                     .CreateDate = DateTime.Now,
-                    .MessagesToSign = New List(Of MsgToSign) From {New MsgToSign With {.Uuid = uuid, .Message = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}}
+                    .MessagesToSign = New List(Of MsgToSign) From {New MsgToSign With {.Uuid = uuid, .Message = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}},
+                    .TxKey = $"{_te.Nonce}"
                     }
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})

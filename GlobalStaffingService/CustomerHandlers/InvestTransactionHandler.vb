@@ -1,8 +1,10 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.EthDTO
 Imports Org.BouncyCastle.Asn1
+Imports Org.BouncyCastle.Crypto.Signers
 
 Partial Class PendingTransactionHandler
     Private Function isInvestTransaction(T As Transaction) As Boolean
@@ -129,6 +131,18 @@ Partial Class PendingTransactionHandler
         Throw New NotImplementedException()
     End Function
 
+    Private Sub PopulateMPCDetailsForSigning(transactionId As Integer, irt As InvestRawTransactions)
+        Dim ctd = New ChildTxDetails With {.ExpectedTransactionsCount = irt.ExpectedTransactionsCount}
+        Dim dDescr = New Dictionary(Of String, String)()
+        If irt.Transactions IsNot Nothing Then
+            irt.Transactions.ToList().ForEach(Sub(x) dDescr(x.Nonce) = x.Description)
+            ctd.Descriptions = dDescr.Select(Function(k) New SignTxInfo With {.Key = k.Key, .Description = k.Value}).ToList()
+
+            Dim mrs = ServiceFactory.GetMpcRequestsService()
+            mrs.RegisterTxSigningRequestChildDetails(transactionId, ctd)
+        End If
+    End Sub
+
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
         ' check status and get list of details
@@ -156,6 +170,9 @@ Partial Class PendingTransactionHandler
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
             Return
         End If
+
+        PopulateMPCDetailsForSigning(T.id, rslt)
+
         For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
             Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
             If D Is Nothing OrElse tx.RawTx <> D.rawTx Then

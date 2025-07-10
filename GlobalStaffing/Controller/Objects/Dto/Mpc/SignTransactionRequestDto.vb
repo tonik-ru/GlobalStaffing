@@ -15,7 +15,15 @@
         Public Property TxDetails As String
         Public Property TransactionId As Integer
         Public Property ExpectedTransactionsCount As Integer
+        Public Property Descriptions As List(Of SignTxInfo)
+        Public Property TxKey As String
     End Class
+
+    'Public Class SignTxInfoDto
+    '    Public Property Key As String
+    '    Public Property Description As String
+    'End Class
+
 
     Public Class MsgToSignDto
         Public Property Uuid As String

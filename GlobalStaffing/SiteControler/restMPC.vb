@@ -37,15 +37,20 @@ Public Class RestMPC
         Catch ex As NotSignedYetException
         End Try
         Dim r = New TransactionSigningDetailsResponseDto()
-        If sr Is Nothing Then
+        If sr Is Nothing OrElse sr.ClientFinishedSigning Then
             r.IsTxDetailsReady = False
         Else
+            Dim ctd = mrs.GetTxSigningRequestChildDetails(req.TransactionId)
             r.SessionUuid = sr.SessionUuid
             r.MessageToSign = sr.MessageToSign
             r.MessagesToSign = sr.MessagesToSign.Select(Function(x) New MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList()
             r.TxDetails = sr.Details
-            r.ExpectedTransactionsCount = sr.ExpectedTransactionsCount
             r.IsTxDetailsReady = True
+            r.TxKey = sr.TxKey
+            If ctd IsNot Nothing Then
+                r.ExpectedTransactionsCount = ctd.ExpectedTransactionsCount
+                r.Descriptions = ctd.Descriptions
+            End If
         End If
 
         Return OK(request, r)

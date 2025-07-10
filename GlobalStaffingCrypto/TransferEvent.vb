@@ -99,6 +99,7 @@ Public Class TransferEvent
     Public Property IsColdStorage As Boolean
     Public Property TransactionId As Integer?
     Public Property MpcSignatureData As MpcSignatureData
+    Public Property ChildDetails As ChildTxDetails
     Public Property CustomerID As Integer
     Public Property Description As String
 End Class
@@ -118,7 +119,17 @@ Public Class MpcSignatureData
     Public Property ErrorMessage As String
     Public Property FromAddress As String
     Public Property CreateDate As DateTime
+    Public Property TxKey As String
+End Class
+
+Public Class ChildTxDetails
     Public Property ExpectedTransactionsCount As Integer
+    Public Property Descriptions As List(Of SignTxInfo)
+End Class
+
+Public Class SignTxInfo
+    Public Property Key As String
+    Public Property Description As String
 End Class
 
 Public Class MsgToSign

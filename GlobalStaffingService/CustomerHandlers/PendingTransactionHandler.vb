@@ -700,7 +700,9 @@ Public Class PendingTransactionHandler
 
                             If te.IsColdStorage Then
                                 Dim sr = mrs.GetTxSigningRequest(T.id)
+                                Dim ctd = mrs.GetTxSigningRequestChildDetails(T.id)
                                 te.MpcSignatureData = sr
+                                te.ChildDetails = ctd
                                 Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WisColdStorage({T.id})", st).ConfigureAwait(False)
                             End If
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP1.CallSign({T.id})", st).ConfigureAwait(False)
@@ -886,7 +888,9 @@ Public Class PendingTransactionHandler
 
                         If te.IsColdStorage Then
                             Dim sr = mrs.GetTxSigningRequest(T.id)
+                            Dim ctd = mrs.GetTxSigningRequestChildDetails(T.id)
                             te.MpcSignatureData = sr
+                            te.ChildDetails = ctd
                             te.TransactionId = T.id
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP2.WisColdStorage({T.id})", st).ConfigureAwait(False)
                         End If
@@ -6352,6 +6356,8 @@ Public Class PendingTransactionHandler
                                      New SqlParameter("@transactionID", transactionID),
                                      New SqlParameter("@status", 0)}, "PendingTransactionHandler.AbortSigningTransaction").ConfigureAwait(False)
         CommonPendingTransactionHandler.NeedRefresh(transactionID) = True
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        mrs.RemoveTxSigningRequest(transactionID)
     End Function
 End Class
 

@@ -31,6 +31,11 @@ Namespace Biz.Services
             cache.Insert(cKey, sr, New CreatePolicy(6, True), True, False)
         End Sub
 
+        Public Sub RegisterTxSigningRequestChildDetails(transactionId As Integer, cd As ChildTxDetails)
+            Dim cKey = $"MPC-Sign-Request-children-{transactionId}"
+            cache.Insert(cKey, cd, New CreatePolicy(6, True), True, False)
+        End Sub
+
         Public Function GetTxSigningRequest(transactionId As Integer, Optional Test As Boolean = False) As MpcSignatureData
             If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(transactionId) Then
                 Throw New NotSignedYetException()
@@ -38,6 +43,12 @@ Namespace Biz.Services
 
             Dim cKey = $"MPC-Sign-Request-{transactionId}"
             Dim r = cache.Get(Of MpcSignatureData)(cKey)
+            Return r
+        End Function
+
+        Public Function GetTxSigningRequestChildDetails(transactionId As Integer) As ChildTxDetails
+            Dim cKey = $"MPC-Sign-Request-children-{transactionId}"
+            Dim r = cache.Get(Of ChildTxDetails)(cKey)
             Return r
         End Function
 
