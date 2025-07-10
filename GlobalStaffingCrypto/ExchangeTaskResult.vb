@@ -102,6 +102,7 @@ Public Class ExchangeTaskResult
 
     Public Class InvestTaskInfo
         Public Property ExpectedTransactionsCount As Integer
+        Public Property InvestId As String
 
     End Class
 End Class
