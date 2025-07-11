@@ -699,10 +699,7 @@ Public Class PendingTransactionHandler
                             End If
 
                             If te.IsColdStorage Then
-                                Dim sr = mrs.GetTxSigningRequest(T.id)
-                                Dim ctd = mrs.GetTxSigningRequestChildDetails(T.id)
-                                te.MpcSignatureData = sr
-                                te.ChildDetails = ctd
+                                PopulateMPCSigningData(T, te)
                                 Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WisColdStorage({T.id})", st).ConfigureAwait(False)
                             End If
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP1.CallSign({T.id})", st).ConfigureAwait(False)
@@ -887,10 +884,7 @@ Public Class PendingTransactionHandler
                         End If
 
                         If te.IsColdStorage Then
-                            Dim sr = mrs.GetTxSigningRequest(T.id)
-                            Dim ctd = mrs.GetTxSigningRequestChildDetails(T.id)
-                            te.MpcSignatureData = sr
-                            te.ChildDetails = ctd
+                            PopulateMPCSigningData(T, te)
                             te.TransactionId = T.id
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP2.WisColdStorage({T.id})", st).ConfigureAwait(False)
                         End If
@@ -6359,6 +6353,14 @@ Public Class PendingTransactionHandler
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         mrs.RemoveTxSigningRequest(transactionID)
     End Function
+
+    Private Shared Sub PopulateMPCSigningData(t As Transaction, te As TransferEvent)
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(t.id)
+        Dim ctd = mrs.GetTxSigningRequestChildDetails(t.id)
+        te.MpcSignatureData = sr
+        te.ChildDetails = ctd
+    End Sub
 End Class
 
 'Public Class EthReplenishment
