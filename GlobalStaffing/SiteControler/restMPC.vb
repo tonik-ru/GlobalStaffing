@@ -48,6 +48,9 @@ Public Class RestMPC
             r.IsTxDetailsReady = True
             r.TxKey = sr.TxKey
             r.TransactionId = sr.TransactionId
+            r.IsFinished = sr.IsFinished
+            r.IsSuccess = sr.IsSuccess
+            r.LastError = sr.LastError
             If ctd IsNot Nothing Then
                 r.ExpectedTransactionsCount = ctd.ExpectedTransactionsCount
                 r.Descriptions = ctd.Descriptions

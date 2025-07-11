@@ -120,6 +120,9 @@ Public Class MpcSignatureData
     Public Property FromAddress As String
     Public Property CreateDate As DateTime
     Public Property TxKey As String
+    Public Property IsFinished As Boolean
+    Public Property IsSuccess As Boolean
+    Public Property LastError As String
 End Class
 
 Public Class ChildTxDetails

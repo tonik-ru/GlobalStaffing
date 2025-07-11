@@ -17,6 +17,9 @@
         Public Property ExpectedTransactionsCount As Integer
         Public Property Descriptions As List(Of SignTxInfo)
         Public Property TxKey As String
+        Public Property IsFinished As Boolean
+        Public Property IsSuccess As Boolean
+        Public Property LastError As String
     End Class
 
     'Public Class SignTxInfoDto

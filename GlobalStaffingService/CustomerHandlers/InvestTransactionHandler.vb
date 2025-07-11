@@ -143,6 +143,12 @@ Partial Class PendingTransactionHandler
         End If
     End Sub
 
+    Private Sub MarkMPCDetailsAsFinished(transactionId As Integer, irt As InvestRawTransactions)
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = irt.lastError, .IsFinished = True, .IsSuccess = (irt.Status = ExchangeService.ExchangeTaskState.Completed)}
+        mrs.RegisterTxSigningRequest(sr)
+    End Sub
+
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
         ' check status and get list of details
@@ -159,6 +165,7 @@ Partial Class PendingTransactionHandler
                 Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
             If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+                MarkMPCDetailsAsFinished(T.id, rslt)
                 'TODO добавить investbook
                 'TODO добавить комиссии за транзакцию
                 Dim pList As New List(Of SqlParameter) From {
