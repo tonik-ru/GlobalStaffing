@@ -135,7 +135,7 @@ Partial Class PendingTransactionHandler
         Dim ctd = New ChildTxDetails With {.ExpectedTransactionsCount = irt.ExpectedTransactionsCount}
         Dim dDescr = New Dictionary(Of String, String)()
         If irt.Transactions IsNot Nothing Then
-            irt.Transactions.ToList().ForEach(Sub(x) dDescr(x.Nonce) = x.Description)
+            irt.Transactions.ToList().ForEach(Sub(x) dDescr($"{x.Nonce}") = x.Description)
             ctd.Descriptions = dDescr.Select(Function(k) New SignTxInfo With {.Key = k.Key, .Description = k.Value}).ToList()
 
             Dim mrs = ServiceFactory.GetMpcRequestsService()
