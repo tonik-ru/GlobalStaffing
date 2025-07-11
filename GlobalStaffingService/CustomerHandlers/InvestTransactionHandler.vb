@@ -173,8 +173,6 @@ Partial Class PendingTransactionHandler
                 Return
             End If
 
-            PopulateMPCDetailsForSigning(T.id, rslt)
-
             For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
                 Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
                 If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
@@ -202,6 +200,12 @@ Partial Class PendingTransactionHandler
                     T.Details.Add(D)
                 End If
             Next
+
+            rslt.ExpectedTransactionsCount = T.Details.Where(Function(x) x.SignStatus = eSignTransactionStatus.FullSigned).Count
+            rslt.ExpectedTransactionsCount += T.Details.Where(Function(x) x.SignStatus <> eSignTransactionStatus.FullSigned).Select(Function(x) x.nonce).Distinct.Count
+
+            PopulateMPCDetailsForSigning(T.id, rslt)
+
 
             T.ExchangeStateDate = Now
         End If
