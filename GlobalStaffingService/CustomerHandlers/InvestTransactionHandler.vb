@@ -151,58 +151,67 @@ Partial Class PendingTransactionHandler
         If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
         Dim inv = New Investment(dtInvest.Rows(0))
         Dim Svc = New Invest()
-        Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
-        If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then
-            inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
-            Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
-        End If
-        If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
-            'TODO добавить investbook
-            'TODO добавить комиссии за транзакцию
-            Dim pList As New List(Of SqlParameter) From {
-                New SqlParameter("@id", T.id),
-                New SqlParameter("@customerID", T.CustomerID),
-                New SqlParameter("@createBy", DBNull.Value),
-                New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
-                New SqlParameter("@confirmDate", Now)
-                }
-            T.confirmStatus = eTransactionStatus.Complete
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
-            Return
-        End If
+        If T.Details.Count = 0 OrElse T.ExchangeStateDate - Now >= TimeSpan.FromSeconds(10) Then
 
-        PopulateMPCDetailsForSigning(T.id, rslt)
-
-        For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
-            Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
-            If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
-                D = New TransactionDetail With {
-                    .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
-                    .transactionID = T.id,
-                    .rawTx = tx.RawTx,
-                    .fromWallet = tx.FromAddress,
-                    .toWallet = tx.ToAddress,
-                    .fromCoinCode = tx.FromCoinCode,
-                    .fromAmount = tx.Amount,
-                    .gasLimit = tx.GasLimit,
-                    .gasPrice = tx.GasPrice,
-                    .nonce = tx.Nonce, ' ? уточнить у Антона может ли он давать nonce
-                    .isGas = 0,
-                    .groupID = tx.GroupID,
-                    .privateKeyID = wFrom.PrivateKeyID,
-                    .signerKeyID = wFrom.SignerKeyID,
-                    .lastError = tx.Description,
-                    .Network = tx.Network,
-                    .SignStatus = eSignTransactionStatus.NotSigned
-                    }
-                Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
-                D.id = CInt(DT.Rows(0)("id"))
-                T.Details.Add(D)
+            Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
+            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then
+                inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
+                Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
+            If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+                'TODO добавить investbook
+                'TODO добавить комиссии за транзакцию
+                Dim pList As New List(Of SqlParameter) From {
+                    New SqlParameter("@id", T.id),
+                    New SqlParameter("@customerID", T.CustomerID),
+                    New SqlParameter("@createBy", DBNull.Value),
+                    New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
+                    New SqlParameter("@confirmDate", Now)
+                    }
+                T.confirmStatus = eTransactionStatus.Complete
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                Return
+            End If
+
+            PopulateMPCDetailsForSigning(T.id, rslt)
+
+            For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
+                Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
+                If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
+                    D = New TransactionDetail With {
+                        .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
+                        .transactionID = T.id,
+                        .rawTx = tx.RawTx,
+                        .fromWallet = tx.FromAddress,
+                        .toWallet = tx.ToAddress,
+                        .fromCoinCode = tx.FromCoinCode,
+                        .fromAmount = tx.Amount,
+                        .gasLimit = tx.GasLimit,
+                        .gasPrice = tx.GasPrice,
+                        .nonce = tx.Nonce,
+                        .isGas = 0,
+                        .groupID = tx.GroupID,
+                        .privateKeyID = wFrom.PrivateKeyID,
+                        .signerKeyID = wFrom.SignerKeyID,
+                        .lastError = tx.Description,
+                        .Network = tx.Network,
+                        .SignStatus = eSignTransactionStatus.NotSigned
+                        }
+                    Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
+                    D.id = CInt(DT.Rows(0)("id"))
+                    T.Details.Add(D)
+                End If
+            Next
+
+            T.ExchangeStateDate = Now
+        End If
+
+        For Each D In T.Details
             Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
             If Not String.IsNullOrEmpty(D.txID) Then
                 Dim TE As New TransferEvent With {
-                    .TxID = D.txID
+                    .TxID = D.txID,
+                    .RawTx = D.rawTx
                     }
                 Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, coin, 1).ConfigureAwait(False)
                 If status.Status = eTransactionStatus.Complete Then
@@ -210,7 +219,12 @@ Partial Class PendingTransactionHandler
                 ElseIf status.Status = eTransactionStatus.Cancelled Then
                     Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, TE.RawTx, "Transaction Failed").ConfigureAwait(False)
                 End If
-            Else
+            End If
+        Next
+        For Each N In T.Details.Select(Function(x) x.nonce).Distinct.OrderBy(Function(y) y)
+            Dim D = T.Details.Where(Function(x) x.nonce = N).OrderByDescending(Function(y) CInt(y.groupID)).FirstOrDefault()
+            If D IsNot Nothing AndAlso String.IsNullOrEmpty(D.txID) Then
+                Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
                 Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                 Dim SK = Nothing
                 If Not String.IsNullOrEmpty(D.signerKeyID) Then
