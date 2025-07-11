@@ -16,7 +16,6 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import AnimatedDots from '$lib/components/elements/AnimatedDots.svelte';
 	import { device } from '$lib/services/utilities/general';
-	// import { Button, Dropzone, SvgIcon, Checkbox, ToggleButton } from '$lib/services/elements';
 	import Button from '$elements/Button.svelte';
 	import Dropzone from '$elements/Dropzone.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
@@ -27,15 +26,13 @@
 	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import { helloBar } from '../elements/services';
+
 	export let open = false;
 	export let modal = true;
 
 	const _MPCKeysImport = new MPCKeysImport();
-	// $: mpcKeyByClip = '';
 	export let allowProceed = false;
 	$: droppedFile = '';
-	// $: droppedFileEvent = undefined as any;
-
 	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
 		allowProceed = true;
 	}

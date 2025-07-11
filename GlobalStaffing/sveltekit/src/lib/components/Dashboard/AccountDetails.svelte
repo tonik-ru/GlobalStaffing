@@ -159,6 +159,10 @@
 		// filterByCoin = account?.coins[0]?.coinCode;
 		activity(walletAddress, activityDays, filterByCoin);
 	};
+
+	const handleMPCKeyTest = (account: iAccountView3) => {
+		console.log(account);
+	};
 </script>
 
 {#if isMounted && open && account}
@@ -267,11 +271,15 @@
 									{#if account.coldStorageID}
 										<tr>
 											<td class="text-uppercase t-6 fs85">MPC Key ID:</td>
-											<td
-												><span class="lh-md fs85 t-6 bg-default px-2 br-100 b-1 b-light d-inline-flex ai-c jc-c gap-1"
-													><SvgIcon icon="key" size={10} className="text-warning" /> {account.id}-{account.name}</span
-												></td
-											>
+											<td>
+												<span class="lh-md fs85 t-6 d-inline-flex ai-c jc-c gap-1">
+													<span class="d-flex ai-c jc-c gap-1">
+														<SvgIcon icon="key" size={10} className="text-warning" />
+														{account.id}-{account.name}
+													</span>
+													<Context kind="default" round={false} size={16} iconSize={11} sizeY={18} sizeX={24} items={[{ text: 'Test Key', value: 'test', onClick: () => handleMPCKeyTest(account) }]} />
+												</span>
+											</td>
 										</tr>
 									{/if}
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}

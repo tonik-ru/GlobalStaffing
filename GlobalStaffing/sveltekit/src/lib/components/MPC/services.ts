@@ -511,7 +511,6 @@ export const MPCRUseRequestSignature = async (account: iAccountView3) => {
 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 };
-// export const $MPCSystemInterface?.signature?.importKeyNeeded
 
 export class MPCKeyTransferState {
 	open: boolean = false;
