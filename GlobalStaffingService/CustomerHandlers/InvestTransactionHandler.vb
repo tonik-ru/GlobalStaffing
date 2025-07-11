@@ -178,6 +178,19 @@ Partial Class PendingTransactionHandler
                 T.confirmStatus = eTransactionStatus.Complete
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Return
+            ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Cancelled Then
+                MarkMPCDetailsAsFinished(T.id, rslt)
+                'TODO добавить рефанды и комиссии, если применимо
+                Dim pList As New List(Of SqlParameter) From {
+                    New SqlParameter("@id", T.id),
+                    New SqlParameter("@customerID", T.CustomerID),
+                    New SqlParameter("@createBy", DBNull.Value),
+                    New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled),
+                    New SqlParameter("@confirmDate", Now)
+                    }
+                T.confirmStatus = eTransactionStatus.Cancelled
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                Return
             End If
 
             For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
