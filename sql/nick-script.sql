@@ -12203,19 +12203,19 @@ as
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'SHA-256 Th' = format(isnull(sum(case 
-								when algo.algorithm = 'SHA-256' then stat.avg / 1000
+								when algo.algorithm = 'SHA-256' and stat.avg > 0 then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'Etchash Gh' = format(isnull(sum(case 
-								when algo.algorithm = 'Etchash' then stat.avg
+								when algo.algorithm = 'Etchash' and stat.avg > 0 then stat.avg
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'Kadena Th' = format(isnull(sum(case 
-								when algo.algorithm = 'Kadena' then stat.avg / 1000
+								when algo.algorithm = 'Kadena' and stat.avg > 0 then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'kHeavyHash Th' = format(isnull(sum(case 
-								when algo.algorithm = 'kHeavyHash' then stat.avg / 1000
+								when algo.algorithm = 'kHeavyHash' and stat.avg > 0 then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'Scrypt $/Gh' = format(isnull(sum(incoming.LTC + incoming.DOGE)
@@ -12225,22 +12225,22 @@ as
 									 end),0),'$###,###,##0.00')
 			,'SHA-256 $/Th' = format(isnull(sum(incoming.BTC)
 									/ sum(case 
-										when algo.algorithm = 'SHA-256' then stat.avg  / 1000
+										when algo.algorithm = 'SHA-256' and stat.avg > 0 then stat.avg  / 1000
 										else 1
 									 end),0),'$###,###,##0.00')
 			,'Etchash $/Gh' = format(isnull(sum(incoming.ETC + incoming.ZIL)
 									/ sum(case 
-										when algo.algorithm = 'Etchash' then stat.avg
+										when algo.algorithm = 'Etchash' and stat.avg > 0 then stat.avg
 										else 1
 									 end),0),'$###,###,##0.00')
 			,'Kadena $/Th' = format(isnull(cast(sum(incoming.KDA) as decimal(15,5)) 
 									/ cast(sum(case 
-										when algo.algorithm = 'Kadena' then stat.avg  / 1000
+										when algo.algorithm = 'Kadena' and stat.avg > 0 then stat.avg  / 1000
 										else 1
 									 end) as decimal(15,5)) ,0),'$###,###,##0.000')
 			,'kHeavyHash $/Th' = format(isnull(cast(sum(incoming.KAS) as decimal(15,5)) 
 									/ cast(sum(case 
-										when algo.algorithm = 'kHeavyHash' then stat.avg  / 1000
+										when algo.algorithm = 'kHeavyHash' and stat.avg > 0 then stat.avg  / 1000
 										else 1
 									 end) as decimal(15,5)) ,0),'$###,###,##0.000')
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
@@ -12534,12 +12534,14 @@ as
 				(				
 					select 
 						'ID' =  n.value('(./type/text())[1]','Varchar(50)'),
-						'Value' = case 
+						'Value' = 
+						replace(
+						case 
 							when n.value('(./type/text())[1]','Varchar(50)') = 'eZil' then 'https://ezil.me/personal_stats?wallet=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=etc&selectedPool=etc_zil&path=workers'
 							when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + n.value('(./coinCode/text())[1]','Varchar(50)')
 							when n.value('(./type/text())[1]','Varchar(50)') = 'F2Pool' then 'https://www.f2pool.com/mining-user/' + n.value('(./accessKey/text())[1]','Varchar(50)') + '?user_name=' + n.value('(./userID/text())[1]','Varchar(50)')
 							when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + n.value('(./coinCode/text())[1]','Varchar(50)') + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
-						end
+						end,'&amp;','&')
 					FROM harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
 					FOR XML RAW ('DataItem'), ROOT ('ArrayOfDataItem'), ELEMENTS
 				)
@@ -12553,7 +12555,7 @@ as
 		
 
 		select @sql = 'select ' +
-			'dt ' +
+			'''dt'' = convert(datetime,convert(varchar(20), dt, 101)) ' +
 			case when @breakPackages is null then '' else ',package ' end +
 			case when @breakPackages = 1 then ',[location],[Online],[Offline],[max Output] ' else ' ' end +
 			case when @showScrypt=1 then ',[Scrypt Gh], [Scrypt $/Gh], [Scrypt $] ' else ' ' end +
@@ -12568,7 +12570,9 @@ as
 			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd], [ETC coin], [ZIL coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKDA = 1 then ',[breakdown KDA], [KDA/usd], [KDA coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKAS = 1 then ',[breakdown KAS], [KAS/usd], [KAS coin] ' else ' ' end +
-			'from #temp t
+			'
+			,''mm'' = month(dt), ''dd''=day(dt), ''yy'' = year(dt)
+			from #temp t
 			order by dt' + case when @breakPackages is null then '' else ', package' end
 
 		exec(@sql)
