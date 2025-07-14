@@ -200,7 +200,8 @@ Public Class InvestHandler
             Do
                 retry = False
                 Try
-                    Await UpdateOffers().ConfigureAwait(False)
+                    Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
+                    lOffers.AddRange(DT.Select().Select(Function(x) New GlobalStaffing.InvestOffer(x)))
                 Catch ex As Exception
                     If ex.Message.IndexOf("Please retry") >= 0 Then
                         retry = True
