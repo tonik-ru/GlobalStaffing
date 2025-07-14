@@ -15,7 +15,7 @@ import { URLParams } from '$lib/services/utilities/urls';
 import { RecurringModals } from '../modals/recurringModals';
 import { calculateOriginalNumber } from '$lib/services/utilities/math';
 import { Approvals } from '$lib/components/Header/services';
-import { MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCSystemInterface, MPCSystemInterfaceReset } from '$lib/components/MPC/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -717,6 +717,7 @@ export const cancelTransaction = async (id: number, search: boolean = false) => 
 	await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 	const approvals = new Approvals();
 	await approvals.getApprovals(true);
+	await MPCSystemInterfaceReset();
 	return true;
 };
 
@@ -727,6 +728,8 @@ export const cancelMPCSignature = async (transactionID: number, reload: boolean 
 	const response = await fetch.POSTJSON('processTransactionSignature', postData);
 	if (reload) {
 		window.location.reload();
+	} else {
+		await MPCSystemInterfaceReset();
 	}
 };
 class TransactionDetails {

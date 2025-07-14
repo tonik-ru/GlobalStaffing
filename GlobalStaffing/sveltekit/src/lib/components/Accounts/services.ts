@@ -10,7 +10,7 @@ import { getAccounts, ForwardToGroupName, AccountsInterface as AccountsInterface
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface, MPCSystemInterfaceReset, MPCWalletCreateInterfaceReset } from '$lib/components/MPC/services';
+import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface, MPCSystemInterfaceReset, MPCWalletCreateInterfaceReset, MPCMultipleTransactionsApprovalState } from '$lib/components/MPC/services';
 import * as bigintConversion from 'bigint-conversion';
 import { isProduction } from '$lib/services/utilities/general';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
@@ -77,82 +77,88 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
-		await sleep(2000);
+		// await sleep(2000);
 		//mpcTestGetTransactionSigningDetails
-		const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
-		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-		if (mpcStartSign.ok) {
-			const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
-			console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
-			if (res.IsTxDetailsReady) {
-				const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', {
-					TransactionId: TransactionId,
-					SessionUuid: res.SessionUuid
-				});
-				if (startTransactionSigning.ok) {
-					const module = await import('$lib/services/mpcWallet/services');
-					const mpcWallet = new module.MpcWallet();
-					const p: MpcWallet.Model.GenerateKeyParams = {
-						shareCount: 3,
-						threshold: 1,
-						uuid: res.SessionUuid
-					};
-
-					const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
-					_MPCSystemInterface.signature.signingInProgress = false;
-					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-
-					let r = false;
-					if (Array.isArray(mpc) && mpc.length && !(mpc[0] instanceof Response)) {
-						let extSignatures: string[] = [];
-						for (let i = 0; i < mpc.length; i++) {
-							const sig = mpc[i] ?? undefined;
-							if (sig) {
-								const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
-								extSignatures.push(prepSignature);
-							}
-						}
-						if (extSignatures.length) {
-							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {
-								TransactionId: TransactionId,
-								SessionUuid: res.SessionUuid,
-								ExtSignatures: extSignatures
-							});
-							if (finish.ok) {
-								r = true;
-								_MPCSystemInterface.signature.signingSuccess = true;
-							}
-						}
-					}
-					return r;
-				} else {
-					_MPCSystemInterface.signature.signingInProgress = false;
-					_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
-					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-					throw Error('Failed to start transaction signing');
-				}
-			} else {
-				await sleep(2000);
-				// check if transaction is still OK, no severe errors
-				const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
-				let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
-				let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === TransactionId);
-				if (tx1) {
-					txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
-				} else {
-					const _TransactionDetailsInterface = get(TransactionDetailsInterface);
-					let tx2 = _TransactionDetailsInterface.transaction.id === TransactionId ? _TransactionDetailsInterface.transaction : undefined;
-					if (tx2) {
-						txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
-					}
-				}
-				if (txDetails?.id === TransactionId) {
-					if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
-						throw Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
-					}
-				}
-				return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
+		if (!_MPCSystemInterface.signature.txDetails) {
+			const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
+			if (mpcStartSign.ok) {
+				const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
+				_MPCSystemInterface.signature.txDetails = res;
 			}
+		}
+		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+		if (_MPCSystemInterface.signature.txDetails !== undefined && _MPCSystemInterface.signature.txDetails.IsTxDetailsReady) {
+			const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', {
+				TransactionId: TransactionId,
+				SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid
+			});
+			if (startTransactionSigning.ok) {
+				const module = await import('$lib/services/mpcWallet/services');
+				const mpcWallet = new module.MpcWallet();
+				const p: MpcWallet.Model.GenerateKeyParams = {
+					shareCount: 3,
+					threshold: 1,
+					uuid: _MPCSystemInterface.signature.txDetails?.SessionUuid ?? ''
+				};
+
+				const mpc = await mpcWallet.sign(p, _MPCSystemInterface.signature.txDetails as ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID, recoveryKey, keyPair);
+				if (_MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount === 0 || _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount === undefined) {
+					_MPCSystemInterface.signature.signingInProgress = false;
+					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+				}
+
+				let r = false;
+				if (Array.isArray(mpc) && mpc.length && !(mpc[0] instanceof Response)) {
+					let extSignatures: string[] = [];
+					for (let i = 0; i < mpc.length; i++) {
+						const sig = mpc[i] ?? undefined;
+						if (sig) {
+							const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
+							extSignatures.push(prepSignature);
+						}
+					}
+					if (extSignatures.length) {
+						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {
+							TransactionId: TransactionId,
+							SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid ?? '',
+							ExtSignatures: extSignatures
+						});
+						if (finish.ok) {
+							r = true;
+							_MPCSystemInterface.signature.signingSuccess = true;
+						}
+					}
+				}
+				return r;
+			} else {
+				_MPCSystemInterface.signature.signingInProgress = false;
+				_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+				throw Error('Failed to start transaction signing');
+			}
+			// if (_MPCSystemInterface.signature.txDetails?.IsTxDetailsReady) {
+			// } else {
+			// 	await sleep(2000);
+			// 	// check if transaction is still OK, no severe errors
+			// 	const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
+			// 	let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
+			// 	let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === TransactionId);
+			// 	if (tx1) {
+			// 		txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+			// 	} else {
+			// 		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+			// 		let tx2 = _TransactionDetailsInterface.transaction.id === TransactionId ? _TransactionDetailsInterface.transaction : undefined;
+			// 		if (tx2) {
+			// 			txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+			// 		}
+			// 	}
+			// 	if (txDetails?.id === TransactionId) {
+			// 		if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
+			// 			throw Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
+			// 		}
+			// 	}
+			// 	return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
+			// }
 		} else {
 			_MPCSystemInterface.signature.signingInProgress = false;
 			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;

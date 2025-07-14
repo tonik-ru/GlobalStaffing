@@ -23,13 +23,13 @@
 	const dispatch = createEventDispatcher();
 
 	let approveTmr: NodeJS.Timeout | undefined = undefined;
-	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
+	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action: eApprovalType) => {
 		clearTimeout(approveTmr);
 		approveTmr = setTimeout(async () => {
 			if (!core) {
 				core = new Approvals();
 			}
-			await core.approve(e, item.transactionID ?? 0, item.id, action);
+			await core.approve({ approve: e, transactionID: item.transactionID ?? 0, approveID: item.id, action });
 			await core.getApprovals(true);
 			const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
 			let transactionID_isolated = false;
@@ -95,7 +95,7 @@
 						{#if approval.action === eApprovalType.Recovery}
 							<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
 						{/if}
-						{approval.detail}
+						{approval.detail || 'Transaction'}
 					</span>
 				{/if}
 				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>

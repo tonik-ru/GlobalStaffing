@@ -1638,6 +1638,8 @@
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
     <Content Include="src\lib\components\MPC\MPCBulkSigningLoader.svelte" />
     <Content Include="src\lib\components\MPC\MPCKeyBridge.svelte" />
+    <Content Include="src\lib\components\MPC\MPCKeyTest.svelte" />
+    <Content Include="src\lib\components\MPC\MPCMultipleTransactionsApproval.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecovery.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecoveryAdmin.svelte" />
     <Content Include="src\lib\components\MPC\MPCTransferKey.svelte" />

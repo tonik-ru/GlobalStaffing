@@ -4,19 +4,20 @@ import { UpdateStore, accountInformation, approvals, storeUpdate } from '$lib/se
 import fetch from '$lib/services/utilities/fetch';
 import { ModalCreate } from '../modals/modalHandler';
 import { writable, get } from 'svelte/store';
-import { Transactions, AccountsInterface, getAccounts, DashboardGroups } from '../Dashboard/services';
+import { Transactions, AccountsInterface, getAccounts, DashboardGroups, AccountsInterface as AccountsInterfaceDashboard } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType, eTestingLevel } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
-import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceReset } from '$lib/components/MPC/services';
+import { MPCOperationalStepsInterface, MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceReset, MPCMultipleTransactionsApprovalState } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
-import { isProduction } from '$lib/services/utilities/general';
+import { isProduction, sleep } from '$lib/services/utilities/general';
 import { page } from '$app/stores';
 import { PendingApprovals } from '$lib/components/Approvals/services';
 import { ErrorModalAdd } from '$lib/components/elements/services';
+import { TransactionDetailsInterface } from '../Transactions/services';
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -173,9 +174,20 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: boolean, transactionID: number, approveID: number, action: eApprovalType, trustDevice: boolean = false, keyPair?: { name: string; key: string }) => {
+	// approve = async (e: boolean, transactionID: number, approveID: number, action: eApprovalType, trustDevice: boolean = false, keyPair?: { name: string; key: string }) => {
+	approve = async (config: {
+		approve: boolean;
+		transactionID: number;
+		approveID: number;
+		action: eApprovalType;
+		trustDevice?: boolean;
+		keyPair?: { name: string; key: string };
+		continuation?: boolean;
+	}) => {
+		const { approve, transactionID, approveID, action, trustDevice, keyPair, continuation } = config;
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
+		debugger;
 		if (action === eApprovalType.Admin || action === eApprovalType.MPCSign || action === eApprovalType.Recovery) {
 			let item: ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(
 				(i) => i.transactionID === transactionID
@@ -183,14 +195,22 @@ export class Approvals {
 			if (!item) {
 				item = _AnnouncementsInterface.mpcSignatures.data.find((i) => i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 			}
+
 			if (!item) {
+				const _MPCSystemInterface = get(MPCSystemInterface);
+				if (_MPCSystemInterface.signature.signingItem?.transactionID === transactionID) {
+					item = _MPCSystemInterface.signature.signingItem;
+				}
+			}
+			if (!item) {
+				await _HelloBar.open({ open: true, title: `Transaction not found`, message: 'Please try again later.', type: 'error' });
 				return false;
 			}
-			const postData = { transactionID: item.transactionID, approved: e, approveID: approveID ?? undefined };
+			const postData = { transactionID: item.transactionID, approved: approve, approveID: approveID ?? undefined };
 			if (action === eApprovalType.Admin && !item._coldStorage) {
-				const response = await fetch.POSTJSON('processTransactionApproval', postData);
+				const response = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
 				if (response.ok) {
-					await _HelloBar.open({ open: true, title: `Transaction ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
+					await _HelloBar.open({ open: true, title: `Transaction ${approve ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
 					await getSessionSettings();
 					await tx.dashboardRecentTransactions({ clearCache: true });
 					await this.getApprovals(true);
@@ -198,42 +218,184 @@ export class Approvals {
 			} else if (action !== eApprovalType.Recovery) {
 				let responseApprove;
 				if (action === eApprovalType.Admin) {
-					responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
+					responseApprove = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
 				}
 				const _MPCSystemInterface = get(MPCSystemInterface);
 				_MPCSystemInterface.signature.signingItem = item;
 				_MPCSystemInterface.signature.importSeekKey = '';
 				_MPCSystemInterface.signature.importKeyNeeded = false;
 				_MPCSystemInterface.signature.signingRequestedByUser = true;
+				_MPCSystemInterface.signature.transactionID = item.transactionID;
 
-				if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
+				if (approve && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
 					try {
 						_MPCSystemInterface.signature.importKeyNeeded = false;
 						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
-						if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
-							const response = await fetch.POSTJSON('processTransactionSignature', postData);
-							if (response.ok) {
-								await getSessionSettings();
-								await tx.dashboardRecentTransactions({ clearCache: true });
-								await this.getApprovals(true);
-								const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, '', keyPair);
-								if (sign === true) {
-									await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
+						const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData);
+
+						if (response.ok) {
+							_MPCSystemInterface.signature.signingInProgress = true;
+							_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+							const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+							_MPCOperationalStepsInterface.mpcSpecificActiveStepText = '';
+							_MPCOperationalStepsInterface.mpcLoaderTitle = 'Preparing Signing Details';
+							_MPCOperationalStepsInterface.prepareStepsActive = 1;
+							_MPCOperationalStepsInterface.prepareStepsTotal = 2;
+							await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+							await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+
+							let mpcTransactionDetailsReady = false;
+							let limitRetries = 10;
+							let isMultipleTransactions = false;
+							// if (_MPCSystemInterface.signature.txDetails) {
+							// 	mpcTransactionDetailsReady = true;
+							// }
+							while (!mpcTransactionDetailsReady && limitRetries > 0) {
+								await sleep(isProduction ? 3000 : 500);
+								const mpcStartSign = await fetch.POSTJSONSILENT(
+									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails',
+									{ TransactionId: transactionID },
+									{ cache: true, cacheMaxAgeSeconds: 0.2 }
+								);
+								limitRetries--;
+								if (mpcStartSign.ok) {
+									const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
+
+									// TEST REMOVE LATER
+									// if (!isProduction) {
+									// 	/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
+									// 	res.Descriptions = [
+									// 		{
+									// 			Key: '10001',
+									// 			Description:
+									// 				'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.0000000000000000000,"CoinCode":"USDC","Action":"Allowance"}'
+									// 		},
+									// 		{
+									// 			Key: '10002',
+									// 			Description:
+									// 				'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+									// 		},
+									// 		{
+									// 			Key: '10002',
+									// 			Description:
+									// 				'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+									// 		},
+									// 		{
+									// 			Key: '10002',
+									// 			Description:
+									// 				'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+									// 		},
+									// 		{
+									// 			Key: '10002',
+									// 			Description:
+									// 				'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+									// 		}
+									// 	];
+									// 	res.ExpectedTransactionsCount = 2;
+									// }
+									// END TEST REMOVE LATER
+
+									if (res.LastError && res.IsSuccess === false) {
+										throw Error(`Failed preparing transaction. Error: "${res.LastError}"`);
+									}
+
+									if (res.ExpectedTransactionsCount && res.ExpectedTransactionsCount > 0) {
+										isMultipleTransactions = true;
+									}
+									if (res.IsTxDetailsReady) {
+										mpcTransactionDetailsReady = true;
+									}
+									_MPCSystemInterface.signature.txDetails = res;
+								}
+
+								const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
+								let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
+								let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === transactionID);
+								if (tx1) {
+									txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+								} else {
+									const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+									let tx2 = _TransactionDetailsInterface.transaction.id === transactionID ? _TransactionDetailsInterface.transaction : undefined;
+									if (tx2) {
+										txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+									}
+								}
+								if (txDetails?.id === transactionID) {
+									if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
+										throw Error(`Failed Preparing Transaction "${txDetails.lastError}"`);
+									}
+								}
+							}
+
+							if (isMultipleTransactions && _MPCSystemInterface.signature.multipleTransactionsApproved === false) {
+								// return undefined;
+								const _MPCMultipleTransactionsApprovalState = new MPCMultipleTransactionsApprovalState();
+								if (!_MPCSystemInterface.signature.multipleTransactionsApproved) {
+									_MPCSystemInterface.signature.importKeyNeeded = false;
+									_MPCSystemInterface.signature.signingInProgress = false;
+									_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+									_MPCSystemInterface.signature.signingItem = item;
+									_MPCSystemInterface.signature.expectedTransactionsCountAtStart = _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount ?? 0;
+									await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+									await _MPCMultipleTransactionsApprovalState.init(_MPCSystemInterface.signature.txDetails as ServerAPI.MPC.TransactionSigningDetailsResponseDto);
+									return undefined;
+								}
+							}
+
+							if (mpcTransactionDetailsReady) {
+								if (item._coldKeyAvailable || keyPair?.name) {
+									_MPCOperationalStepsInterface.mpcLoaderTitle = 'Signing Transaction';
+									if (isMultipleTransactions && _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount && _MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount > 0) {
+										let activeStep = Math.round(_MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount / _MPCSystemInterface.signature.expectedTransactionsCountAtStart);
+										_MPCOperationalStepsInterface.mpcBulkSigningActiveStep = activeStep;
+										_MPCOperationalStepsInterface.mpcBulkSigningSteps = _MPCSystemInterface.signature.expectedTransactionsCountAtStart;
+										_MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${activeStep} of ${_MPCSystemInterface.signature.expectedTransactionsCountAtStart}`;
+									}
+									await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+
 									await getSessionSettings();
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
+									const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, '', keyPair);
+									debugger;
+									if (sign === true) {
+										if (isMultipleTransactions && _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount && _MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount > 0) {
+											// return await this.approve(_MPCSystemInterface.signature.multipleTransactionsApproved, item.transactionID, item.id, eApprovalType.MPCSign);
+											return await this.approve({
+												approve: _MPCSystemInterface.signature.multipleTransactionsApproved,
+												transactionID: item.transactionID,
+												approveID: item.id,
+												action: eApprovalType.MPCSign,
+												continuation: true
+											});
+										} else {
+											await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
+											await getSessionSettings();
+											await tx.dashboardRecentTransactions({ clearCache: true });
+											await this.getApprovals(true);
+										}
+									} else {
+										await MPCSystemInterfaceReset();
+										await cancelMPCSignature(item.transactionID, false);
+										await this.getApprovals(true);
+									}
 								} else {
-									await MPCSystemInterfaceReset();
-									await cancelMPCSignature(item.transactionID, false);
-									await this.getApprovals(true);
+									_MPCSystemInterface.signature.importKeyNeeded = true;
+									_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
+									_MPCSystemInterface.signature.signingInProgress = false;
+									_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+									_MPCSystemInterface.signature.signingItem = item;
+									return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 								}
+							} else {
+								await _HelloBar.open({ open: true, title: `Transaction signing details not ready`, message: 'Please try again later.', type: 'error' });
+								await MPCSystemInterfaceReset();
+								await cancelMPCSignature(item.transactionID, false);
+								return;
 							}
 						} else {
-							const _MPCSystemInterface = get(MPCSystemInterface);
-							_MPCSystemInterface.signature.importKeyNeeded = true;
-							_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
-							return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+							throw Error('Transaction Signing Details Not Ready');
 						}
 					} catch (error) {
 						await MPCSystemInterfaceReset();
@@ -248,11 +410,11 @@ export class Approvals {
 
 						throw error;
 					}
-				} else if (!e && action === eApprovalType.MPCSign) {
+				} else if (!approve && action === eApprovalType.MPCSign) {
 					await cancelTransaction(item.transactionID);
 				}
 			} else {
-				if (e) {
+				if (approve) {
 					const mpcRecoveryAdmin = new MPCRecoveryAdmin();
 					await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
 				} else {
@@ -260,8 +422,8 @@ export class Approvals {
 				}
 			}
 		} else {
-			const postData = { approveID: approveID, transactionID: transactionID, approved: e };
-			const response = await fetch.POSTJSON('processTransactionApproval', postData);
+			const postData = { approveID: approveID, transactionID: transactionID, approved: approve };
+			const response = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
 			if (response.ok) {
 				// const res = await response.json();
 				let title = 'Transaction';
@@ -274,7 +436,7 @@ export class Approvals {
 					await this.DashboardGroups.initGroups();
 				}
 
-				await _HelloBar.open({ open: true, title: `${title} ${e ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
+				await _HelloBar.open({ open: true, title: `${title} ${approve ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
 				await getSessionSettings();
 				// await tx.dashboardRecentTransactions({ clearCache: true });
 				await this.getApprovals(true);

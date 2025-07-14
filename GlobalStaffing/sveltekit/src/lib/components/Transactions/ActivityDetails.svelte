@@ -147,7 +147,7 @@
 		const getApprovals = await approvals.getApprovals();
 		const approval = getApprovals.find((i) => i.transactionID === transaction.id);
 		if (approval) {
-			await approvals.approve(true, approval.transactionID, approval.id, approval.action);
+			await approvals.approve({ approve: true, transactionID: approval.transactionID, approveID: approval.id, action: approval.action });
 			dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
 			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 		}

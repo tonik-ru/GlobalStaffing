@@ -26,6 +26,8 @@ export class MPCGenerateSteps {
 	mpcSpecificActiveStep = 0;
 	mpcSpecificActiveStepText = '';
 
+	mpcLoaderTitle = 'Signing Transaction';
+
 	mpcBulkSigningSteps = 0;
 	mpcBulkSigningActiveStep = 0;
 	mpcBulkSigningActiveStepText = '';
@@ -45,7 +47,10 @@ export class MPCInterface {
 		signingStartedWaitingTransactionDetails: false,
 		importKeyNeeded: false,
 		importSeekKey: '',
-		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse
+		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
+		multipleTransactionsApproved: false, // used for investments - will show a modal to approve multiple transactions first
+		txDetails: undefined as ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined,
+		expectedTransactionsCountAtStart: 0
 	};
 
 	precofig = async (sync: boolean = false) => {
@@ -387,6 +392,7 @@ export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCBulkInterface, new MPCBulkClass(), { replace: true });
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), { replace: true });
 	await storeUpdate(MPCKeysImportMethodInterface, new MPCKeysImportMethod(), { replace: true });
+	await storeUpdate(MPCMultipleTransactionsApprovalStore, new MPCMultipleTransactionsApprovalState(), { replace: true });
 
 	const _pendingApprovalsInterface = get(pendingApprovalsInterface);
 	_pendingApprovalsInterface.bulkSigningInProgress = false;
@@ -525,3 +531,18 @@ export class MPCKeyTransferState {
 	};
 }
 export const MPCKeyTransferStore = writable(new MPCKeyTransferState());
+
+export class MPCMultipleTransactionsApprovalState {
+	open: boolean = false;
+	details: ServerAPI.MPC.TransactionSigningDetailsResponseDto = {} as ServerAPI.MPC.TransactionSigningDetailsResponseDto;
+
+	init = async (details: ServerAPI.MPC.TransactionSigningDetailsResponseDto) => {
+		this.open = true;
+		this.details = details;
+		await storeUpdate(MPCMultipleTransactionsApprovalStore, this, { replace: true });
+	};
+}
+export const MPCMultipleTransactionsApprovalStore = writable(new MPCMultipleTransactionsApprovalState());
+export const MPCMultipleTransactionsApprovalStoreReset = async () => {
+	await storeUpdate(MPCMultipleTransactionsApprovalStore, new MPCMultipleTransactionsApprovalState(), { replace: true });
+};

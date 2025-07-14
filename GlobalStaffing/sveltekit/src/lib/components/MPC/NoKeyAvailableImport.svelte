@@ -82,14 +82,14 @@
 				const _Approvals = new Approvals();
 				open = false;
 				$MPCSystemInterface.signature.importKeyNeeded = open;
-				await _Approvals.approve(
-					true,
-					$MPCSystemInterface.signature.signingItem.transactionID,
-					$MPCSystemInterface.signature.signingItem.id,
-					eApprovalType.MPCSign,
-					$MPCKeysImportMethodInterface.trustDevice,
-					imported.keyPair
-				);
+				await _Approvals.approve({
+					approve: true,
+					transactionID: $MPCSystemInterface.signature.signingItem.transactionID,
+					approveID: $MPCSystemInterface.signature.signingItem.id,
+					action: eApprovalType.MPCSign,
+					trustDevice: $MPCKeysImportMethodInterface.trustDevice,
+					keyPair: imported.keyPair
+				});
 			} else {
 				open = false;
 				handleCancel();

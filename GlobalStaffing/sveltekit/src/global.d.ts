@@ -878,6 +878,17 @@ declare global {
 				MessagesToSign: MsgToSignDto[] | null;
 				TxDetails: string;
 				TransactionId: number;
+				ExpectedTransactionsCount: number;
+				Descriptions: SignTxInfo[];
+				TxKey: string;
+				IsFinished: boolean;
+				IsSuccess: boolean;
+				LastError: string;
+			}
+
+			interface SignTxInfo {
+				Key: string;
+				Description: string;
 			}
 
 			interface mpcRecoveryDetails {

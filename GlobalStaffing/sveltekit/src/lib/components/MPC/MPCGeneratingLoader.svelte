@@ -5,6 +5,8 @@
 	import { MPCOperationalStepsInterface, MPCSystemInterface } from './services';
 	import { cancelMPCSignature } from '../Transactions/services';
 	import { fly, fade } from 'svelte/transition';
+	import MPCBulkSigningLoader from './MPCBulkSigningLoader.svelte';
+
 	export let floating = false;
 	export let type: 'signing' | 'generating' = 'generating';
 
@@ -23,17 +25,17 @@
 
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
-		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
+		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 mpcgenloaderinr w100">
 			<CubeLoader />
 			<h6 class="mt-2 mb-0">
 				{#if type === 'signing'}
-					Signing Transaction
+					{$MPCOperationalStepsInterface.mpcLoaderTitle}
 				{:else}
 					Creating Your Wallet
 				{/if}
 			</h6>
 			<span class="d-flex fs90 text-center ai-c jc-c mt-1">
-				{$MPCOperationalStepsInterface.mpcSpecificActiveStepText}
+				{$MPCOperationalStepsInterface.mpcSpecificActiveStepText || (type === 'signing' ? 'Preparing Transaction' : 'Preparing Wallet')}
 			</span>
 			<span class="d-flex fs90 text-center ai-c jc-c mt-1 mb-1 flex-column gap-1" style="width:120px !important;min-width:120px !important;">
 				<Progress animated progress={prog} />
@@ -45,6 +47,10 @@
 	</div>
 </div>
 
+{#if $MPCSystemInterface?.signature?.expectedTransactionsCountAtStart > 0 && $MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
+	<MPCBulkSigningLoader />
+{/if}
+
 <style>
 	:global(.mpcgenloader.floating) {
 		position: fixed !important;
@@ -55,6 +61,9 @@
 		z-index: 10 !important;
 		padding: 0 !important;
 		margin: 0 !important;
+	}
+	:global(.mpcgenloaderinr) {
+		min-width: 230px;
 	}
 
 	:global(.mpcgenloader.floating:before) {
