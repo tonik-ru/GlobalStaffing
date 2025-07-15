@@ -69,6 +69,7 @@ Namespace Biz.Services.Invest
 
             If ets.InvestTaskResult IsNot Nothing Then
                 res.ExpectedTransactionsCount = ets.InvestTaskResult.ExpectedTransactionsCount
+                res.InvestId = ets.InvestTaskResult.InvestId
             End If
             Return res
         End Function
