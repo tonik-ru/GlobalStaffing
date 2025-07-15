@@ -482,7 +482,7 @@ Public Class EthBase
 
         Return New TransferEvent(Coin, txID) With {.RawTx = rawtx,
                                                         .GasLimit = ti.Gas.Value,
-                                                        .GasPrice = ti.GasPrice.Value,
+                                                        .GasPrice = If(ti.GasPrice?.Value, BigInteger.Zero),
                                                         .Nonce = ti.Nonce.Value,
                                                         .From = ti.From,
                                                         .To = ti.To,
