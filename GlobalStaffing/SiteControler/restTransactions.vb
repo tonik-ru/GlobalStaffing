@@ -663,7 +663,7 @@ Public Class restTransactions
 
             Dim DT As DataTable
 
-            If Tr.exchangeTicketID > 0 Then
+            If Tr.exchangeTicketID > 0 AndAlso Tr.confirmStatus >= eTransactionStatus.Pending Then 'ignore if transaction is back to approve/sign state
                 Try
                     Dim ec As New ExchangeService.TokensExchangeServiceClient()
                     ec.CancelTask(Tr.exchangeTicketID)

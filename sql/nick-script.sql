@@ -14541,9 +14541,9 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 				when t.type = 9 then 'Transfer'
 				else 'unknown'
 			end + 
-			case when t.type = 10 then 'Replenishment'
-				when t.type != 9 then left(p.description,20)
-				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+			case when t.type = 10 then ' Replenishment'
+				when t.type != 9 then ' ' + left(p.description,20)
+				when t.type = 9 then ' ' + isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
