@@ -162,7 +162,8 @@ Partial Class PendingTransactionHandler
         If T.Details.Count = 0 OrElse T.ExchangeStateDate - Now >= TimeSpan.FromSeconds(10) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
-            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then
+            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.investID Then
+                inv.ProviderAccountID = rslt.investID
                 inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
                 Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
