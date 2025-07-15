@@ -151,6 +151,7 @@ Partial Class PendingTransactionHandler
 
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+        If wFrom IsNot Nothing Then T.fromWallet = wFrom
         ' check status and get list of details
         Dim DB = Biz.Services.ServiceFactory.GetInvestService()
         Dim dtInvest = Await DB.GetInvestmentAsync(T.CustomerID, T.investID).ConfigureAwait(False)
