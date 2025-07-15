@@ -211,6 +211,10 @@ Public Class InvestHandler
             Loop While (retry AndAlso tryCount > 0)
 
         End If
-        Return lOffers.FirstOrDefault(Function(x) x.PoolKey = poolKey)
+        Dim res = lOffers.FirstOrDefault(Function(x) x.PoolKey = poolKey)
+        If res Is Nothing Then
+            Logger.Info("InvestHandler.FindOffer", $"PoolKey {poolKey} not found in the list :{vbCrLf}{String.Join(vbCrLf, lOffers.Select(Function(x) x.PoolKey))}")
+        End If
+        Return res
     End Function
 End Class
