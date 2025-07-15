@@ -93,6 +93,7 @@ Partial Class PendingTransactionHandler
         req.Amount = T.fromAmount
         req.FromAddress = T.fromAddress
         req.MaxSlippagePercent = T.allowedSlippage
+        req.TaskId = T.id.ToString
         Dim detail = Await Svc.PrepareInvestAsync(offer.ProviderID, req).ConfigureAwait(False)
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.PrepareInvestAsync({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
         If detail.ExchangeTaskId = 0 Then
