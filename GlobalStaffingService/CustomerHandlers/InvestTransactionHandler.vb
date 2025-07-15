@@ -262,7 +262,7 @@ Partial Class PendingTransactionHandler
                 End If
 
                 Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False).ConfigureAwait(False)
-                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te.TxID, te.RawTx, te.LastError.Message).ConfigureAwait(False)
+                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
                     If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
