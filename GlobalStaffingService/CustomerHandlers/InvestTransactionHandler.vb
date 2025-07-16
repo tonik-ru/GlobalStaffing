@@ -93,7 +93,6 @@ Partial Class PendingTransactionHandler
         req.Amount = T.fromAmount
         req.FromAddress = T.fromAddress
         req.MaxSlippagePercent = T.allowedSlippage
-        req.TaskId = T.id.ToString
         Dim detail = Await Svc.PrepareInvestAsync(offer.ProviderID, req).ConfigureAwait(False)
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.PrepareInvestAsync({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
         If detail.ExchangeTaskId = 0 Then
@@ -152,7 +151,6 @@ Partial Class PendingTransactionHandler
 
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
-        If wFrom IsNot Nothing Then T.fromWallet = wFrom
         ' check status and get list of details
         Dim DB = Biz.Services.ServiceFactory.GetInvestService()
         Dim dtInvest = Await DB.GetInvestmentAsync(T.CustomerID, T.investID).ConfigureAwait(False)
@@ -162,8 +160,7 @@ Partial Class PendingTransactionHandler
         If T.Details.Count = 0 OrElse T.ExchangeStateDate - Now >= TimeSpan.FromSeconds(10) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
-            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.investID Then
-                inv.ProviderAccountID = rslt.investID
+            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then
                 inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
                 Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
@@ -235,7 +232,7 @@ Partial Class PendingTransactionHandler
 
         For Each D In T.Details
             Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
-            If Not String.IsNullOrEmpty(D.txID) AndAlso Not D.isGas Then
+            If Not String.IsNullOrEmpty(D.txID) Then
                 Dim TE As New TransferEvent With {
                     .TxID = D.txID,
                     .RawTx = D.rawTx
@@ -257,12 +254,8 @@ Partial Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(D.signerKeyID) Then
                     SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                 End If
-                If Customer.allowGasReplenish AndAlso coin.IsNative = False Then
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
-                End If
-
-                Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False).ConfigureAwait(False)
-                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
+                Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=True).ConfigureAwait(False)
+                Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te.TxID, te.RawTx, te.LastError.Message).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
                     If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
@@ -275,7 +268,7 @@ Partial Class PendingTransactionHandler
                         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
                         Return
                     End If
-                    Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                    Throw New Exception("Error on process invest transaction in SendAsync", te?.LastError)
                 End If
             End If
         Next

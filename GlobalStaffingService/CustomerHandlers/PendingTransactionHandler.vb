@@ -565,7 +565,7 @@ Public Class PendingTransactionHandler
         Return receipt.Status
     End Function
 
-    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
+    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False, Optional dontSend As Boolean = False) As Task(Of TransferEvent)
         Dim st As Long = ExecutionTimeLogger.Start()
         Dim mrs = ServiceFactory.GetMpcRequestsService()
 
@@ -737,7 +737,7 @@ Public Class PendingTransactionHandler
                     End If
 
 
-                    If te.SignStatus = eSignTransactionStatus.FullSigned Then
+                    If te.SignStatus = eSignTransactionStatus.FullSigned AndAlso Not dontSend Then
                         Try
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP1.SendTransaction({T.id})", st).ConfigureAwait(False)
                             te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
@@ -920,8 +920,10 @@ Public Class PendingTransactionHandler
                     End Try
                 End If
                 If te.SignStatus = eSignTransactionStatus.FullSigned Then
-                    Await ExecutionTimeLogger.Stop($"SendAsync.CP2.SendTransaction({T.id})", st).ConfigureAwait(False)
-                    te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                    If Not dontSend Then
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP2.SendTransaction({T.id})", st).ConfigureAwait(False)
+                        te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                    End If
                 Else
                     Throw New NotSignedYetException
                 End If
@@ -931,7 +933,7 @@ Public Class PendingTransactionHandler
             Cache.Remove(lockKey)
         End Try
 
-        If WaitComplete Then
+        If WaitComplete AndAlso Not dontSend Then
             Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WaitComplete({T.id})", st).ConfigureAwait(False)
             Dim res As GlobalStaffing.eTransactionStatus
             Do
