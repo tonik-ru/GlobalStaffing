@@ -19,6 +19,9 @@ Public Class InvestTransfer
     Public Property Amount As Decimal
 
     Public Property AmountFiat As Decimal
+    Public Sub New()
+
+    End Sub
     Public Sub New(R As DataRow)
         Init(R)
     End Sub

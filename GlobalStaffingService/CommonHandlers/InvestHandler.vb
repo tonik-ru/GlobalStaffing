@@ -146,6 +146,7 @@ Public Class InvestHandler
             If oldP IsNot Nothing Then
                 P.ID = oldP.ID
             End If
+            P.InvestID = inv.ID
             Dim DT = Await DB.SaveInvestPositionAsync(P).ConfigureAwait(False)
             'If DT.Rows.Count > 0 Then
             '    P.ID = CInt(DT.Rows(0)("id"))

@@ -165,11 +165,25 @@ Partial Class PendingTransactionHandler
             If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId Then
                 inv.ProviderAccountID = rslt.InvestId
                 inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
+                If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+                    inv.Status = 2 ' status: Invested
+                End If
                 Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
             If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
                 MarkMPCDetailsAsFinished(T.id, rslt)
-                'TODO добавить investbook
+                Dim book As New InvestTransfer() With {
+                    .ID = 0,
+                    .InvestID = inv.ID,
+                    .TransactionID = T.id,
+                    .Dt = Now,
+                    .Direction = eInvestDirection.Deposit,
+                    .CoinCode = T.fromCoinCode,
+                    .Network = T.fromNetwork,
+                    .Amount = T.fromAmount,
+                    .AmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                    }
+                Await DB.SaveInvestBookAsync(book).ConfigureAwait(False)
                 'TODO добавить комиссии за транзакцию
                 Dim pList As New List(Of SqlParameter) From {
                     New SqlParameter("@id", T.id),
