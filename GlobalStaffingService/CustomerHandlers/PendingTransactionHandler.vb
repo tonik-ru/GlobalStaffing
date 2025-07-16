@@ -330,6 +330,7 @@ Public Class PendingTransactionHandler
         If CommonPendingTransactionHandler.NeedRefresh(T.id) Then
             CommonPendingTransactionHandler.NeedRefresh(T.id) = False
             Await ExecutionTimeLogger.Log($"NeedRefresh {T.id}", TimeSpan.Zero).ConfigureAwait(False)
+            SessionBasket.IsNewTransactionWaiting = True
             Return True
         End If
         If Service1.isPaused(CustomerID) Then
@@ -643,7 +644,7 @@ Public Class PendingTransactionHandler
 
                     Dim dtDetails As DataTable = Nothing
 
-                    If (T.investID = 0 OrElse isGas) AndAlso te.SignStatus = eSignTransactionStatus.FullSigned AndAlso ((coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse (te.IsColdStorage = False AndAlso te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)))) Then
+                    If T.investID = 0 AndAlso te.SignStatus = eSignTransactionStatus.FullSigned AndAlso ((coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse (te.IsColdStorage = False AndAlso te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)))) Then
                         Await ExecutionTimeLogger.Stop($"SendAsync.CP1.PrepareSendAsync({T.id})", st).ConfigureAwait(False)
                         te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                         If te.LastError IsNot Nothing Then
@@ -758,7 +759,7 @@ Public Class PendingTransactionHandler
                 'TODO something
             End If
 
-            If (T.investID = 0 OrElse isGas) AndAlso (detail Is Nothing OrElse nonceToLow) Then
+            If T.investID = 0 AndAlso (detail Is Nothing OrElse nonceToLow) Then
                 Await ExecutionTimeLogger.Stop($"SendAsync.CP2({T.id})", st).ConfigureAwait(False)
                 If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
                     Throw New Exception("Transaction ID missing")
