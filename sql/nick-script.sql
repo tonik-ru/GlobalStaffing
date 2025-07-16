@@ -16938,7 +16938,7 @@ create or alter proc spSaveInvestBalance
 	@earnBalanceFiat money = NULL
 AS
 begin
-	if @id<0
+	if @id<=0
 	begin
 		insert investBalance(investID,principalBalanceCoin,principalBalanceFiat,deposits,withdrawals,
 			principalRunningBalanceCoin,principalRunningBalanceFiat,earnBalanceCoin,earnBalanceFiat,createDate)
