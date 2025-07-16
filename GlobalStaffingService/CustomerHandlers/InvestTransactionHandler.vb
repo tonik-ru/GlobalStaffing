@@ -249,7 +249,7 @@ Partial Class PendingTransactionHandler
             End If
         Next
         For Each N In T.Details.Select(Function(x) x.nonce).Distinct.OrderBy(Function(y) y)
-            Dim D = T.Details.Where(Function(x) x.nonce = N).OrderByDescending(Function(y) CInt(y.groupID)).FirstOrDefault()
+            Dim D = T.Details.Where(Function(x) x.nonce = N AndAlso Not x.isGas).OrderByDescending(Function(y) CInt(y.groupID)).FirstOrDefault()
             If D IsNot Nothing AndAlso String.IsNullOrEmpty(D.txID) Then
                 Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
                 Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
