@@ -159,7 +159,7 @@ Partial Class PendingTransactionHandler
         If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
         Dim inv = New Investment(dtInvest.Rows(0))
         Dim Svc = New Invest()
-        If T.Details.Count = 0 OrElse T.ExchangeStateDate - Now >= TimeSpan.FromSeconds(10) Then
+        If T.Details.Count = 0 OrElse Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
             If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId Then
