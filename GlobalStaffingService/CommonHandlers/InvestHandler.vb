@@ -51,66 +51,74 @@ Public Class InvestHandler
     End Sub
 
     Private Shared Async Function UpdateOffers() As Task
-        Dim tasks As New List(Of Task(Of IList(Of GlobalStaffing.InvestOffer)))
-        Dim newOffers = New List(Of GlobalStaffing.InvestOffer)
-        If lOffers.Count = 0 Then
-            Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
-            newOffers.AddRange(DT.Select().Select(Function(x) New GlobalStaffing.InvestOffer(x)))
-            lOffers.AddRange(newOffers)
-        Else
-            newOffers.AddRange(lOffers)
-        End If
-        For Each P In lProviders
-            tasks.Add(Task.Run(Async Function() Await Svc.GetOffersAsync(P).ConfigureAwait(False)))
-        Next
-        Dim results = (Await Task.WhenAll(tasks).ConfigureAwait(False)).ToList()
-        Dim OffersToRemove As New List(Of Integer)
-        For Each Offer In newOffers
-            Dim O As GlobalStaffing.InvestOffer = Nothing
-            If results.FirstOrDefault(Function(x) x.FirstOrDefault(Function(y)
-                                                                       If y.ProviderID = Offer.ProviderID AndAlso
-                                                                        y.PoolKey = Offer.PoolKey Then
-                                                                           O = y
-                                                                           Return True
-                                                                       End If
-                                                                       Return False
-                                                                   End Function) IsNot Nothing) IsNot Nothing Then
-                Offer.Name = O.Name
-                Offer.Network = O.Network
-                Offer.Protocol = O.Protocol
-                Offer.FeeTier = O.FeeTier
-                Offer.TVL = O.TVL
-                Offer.APY = O.APY
-                Offer.RewardAPY = O.RewardAPY
-                Offer.Vol1 = O.Vol1
-                Offer.Vol30 = O.Vol30
-                Offer.CoinCode1 = O.CoinCode1
-                Offer.CoinCode2 = O.CoinCode2
+        Try
+
+            Dim tasks As New List(Of Task(Of IList(Of GlobalStaffing.InvestOffer)))
+            Dim newOffers = New List(Of GlobalStaffing.InvestOffer)
+            If lOffers.Count = 0 Then
+                Dim DT = Await DB.GetInvestOfferAsync().ConfigureAwait(False)
+                newOffers.AddRange(DT.Select().Select(Function(x) New GlobalStaffing.InvestOffer(x)))
+                lOffers.AddRange(newOffers)
             Else
-                'Offer not found - mark deleted
-                OffersToRemove.Add(Offer.ID)
-                Offer.ProviderID = 0
-                Offer.PoolKey = ""
+                newOffers.AddRange(lOffers)
             End If
-            Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
-            If DT.Rows.Count > 0 Then
-                Offer.Init(DT.Rows(0))
-            End If
-        Next
-        newOffers.RemoveAll(Function(x) OffersToRemove.Contains(x.ID))
-        For Each lst In results
-            For Each Offer In lst
-                If newOffers.FirstOrDefault(Function(x) x.ProviderID = Offer.ProviderID AndAlso x.PoolKey = Offer.PoolKey) Is Nothing Then
-                    Offer.ID = 0
-                    Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
-                    If DT.Rows.Count > 0 Then
-                        Offer.ID = CInt(DT.Rows(0)("id"))
-                        newOffers.Add(Offer)
-                    End If
+            For Each P In lProviders
+                tasks.Add(Task.Run(Async Function() Await Svc.GetOffersAsync(P).ConfigureAwait(False)))
+            Next
+            Dim results = (Await Task.WhenAll(tasks).ConfigureAwait(False)).ToList()
+            Dim OffersToRemove As New List(Of Integer)
+            For Each Offer In newOffers
+                Dim O As GlobalStaffing.InvestOffer = Nothing
+                If results.FirstOrDefault(Function(x) x.FirstOrDefault(Function(y)
+                                                                           If y.ProviderID = Offer.ProviderID AndAlso
+                                                                        y.PoolKey = Offer.PoolKey Then
+                                                                               O = y
+                                                                               Return True
+                                                                           End If
+                                                                           Return False
+                                                                       End Function) IsNot Nothing) IsNot Nothing Then
+                    Offer.Name = O.Name
+                    Offer.Network = O.Network
+                    Offer.Protocol = O.Protocol
+                    Offer.FeeTier = O.FeeTier
+                    Offer.TVL = O.TVL
+                    Offer.APY = O.APY
+                    Offer.RewardAPY = O.RewardAPY
+                    Offer.Vol1 = O.Vol1
+                    Offer.Vol30 = O.Vol30
+                    Offer.CoinCode1 = O.CoinCode1
+                    Offer.CoinCode2 = O.CoinCode2
+                Else
+                    'Offer not found - mark deleted
+                    OffersToRemove.Add(Offer.ID)
+                    Offer.ProviderID = 0
+                    Offer.PoolKey = ""
                 End If
-            Next Offer
-        Next lst
-        lOffers = newOffers
+                Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
+                If DT.Rows.Count > 0 Then
+                    Offer.Init(DT.Rows(0))
+                End If
+            Next
+            newOffers.RemoveAll(Function(x) OffersToRemove.Contains(x.ID))
+            For Each lst In results
+                For Each Offer In lst
+                    If newOffers.FirstOrDefault(Function(x) x.ProviderID = Offer.ProviderID AndAlso x.PoolKey = Offer.PoolKey) Is Nothing Then
+                        Offer.ID = 0
+                        Dim DT = Await DB.SaveInvestOfferAsync(Offer).ConfigureAwait(False)
+                        If DT.Rows.Count > 0 Then
+                            Offer.ID = CInt(DT.Rows(0)("id"))
+                            newOffers.Add(Offer)
+                        End If
+                    End If
+                Next Offer
+            Next lst
+            lOffers = newOffers
+        Catch ex As Exception
+            If lastException Is Nothing OrElse lastException.Message <> ex.Message Then
+                lastException = ex
+                Logger.Log("InvestHandler.ProcessTasks", ex)
+            End If
+        End Try
     End Function
 
     Private Async Function UpdateRunningInvestments() As Task
