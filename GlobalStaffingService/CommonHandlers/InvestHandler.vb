@@ -119,7 +119,7 @@ Public Class InvestHandler
         Dim lPos = DS.Tables(1).Select().Select(Function(x) New InvestPosition(x))
         Dim lBal = DS.Tables(2).Select().Select(Function(x) New InvestBalance(x))
 
-        For Each inv In lInv
+        For Each inv In lInv.Where(Function(x) x.Status > 1)
             Dim pos = lPos.Where(Function(x) x.InvestID = inv.ID)
             Dim bal = lBal.FirstOrDefault(Function(x) x.InvestID = inv.ID)
             Try
