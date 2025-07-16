@@ -6,6 +6,8 @@
 	import { cancelMPCSignature } from '../Transactions/services';
 	import { fly, fade } from 'svelte/transition';
 
+	export let combined = false;
+
 	// $MPCOperationalStepsInterface.prepareStepsTotal = 10;
 	// $MPCOperationalStepsInterface.prepareStepsActive = 1;
 	// $MPCOperationalStepsInterface.activeStepText = 'Signing Transaction 1 of 10';
@@ -15,12 +17,21 @@
 	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
 
 	const handleAbort = async () => {
+		if ($MPCSystemInterface.signature.transactionID) {
+			await cancelMPCSignature($MPCSystemInterface.signature.transactionID);
+		}
 		window.location.href = '/';
 	};
 </script>
 
-<div transition:fade={{ duration: 100 }} class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 p-r ns floating" class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress} class:additional={$MPCSystemInterface?.signature?.signingInProgress}>
-	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-5">
+<div
+	transition:fade={{ duration: 100 }}
+	class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 p-r ns floating ni ns"
+	class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress && !combined}
+	class:additional={$MPCSystemInterface?.signature?.signingInProgress}
+	class:combined
+>
+	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-5" style="pointer-events:all !important;">
 		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 p-r">
 			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 p-a" style="width:100% !important; top:0;">
 				<Progress animated progress={prog} />
@@ -33,9 +44,8 @@
 				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
 					{$MPCOperationalStepsInterface.activeStepText}
 				</span> -->
-				
-				<!-- <span class="t-6 fs80 lh-sm text-center">This may take a while.</span> -->
 
+				<!-- <span class="t-6 fs80 lh-sm text-center">This may take a while.</span> -->
 			</div>
 			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
 		</div>
@@ -52,6 +62,10 @@
 		z-index: 11 !important;
 	}
 	:global(.mpcgenloader.bulk-signing-loader.additional:before) {
+		display: none !important;
+	}
+
+	:global(.mpcgenloader.combined:before) {
 		display: none !important;
 	}
 </style>
