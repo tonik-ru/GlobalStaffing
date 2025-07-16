@@ -34,6 +34,7 @@ Namespace Biz.Services.Rates
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
             If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
+            If coinCode = "WETH" Then coinCode = "ETH"
             If busdLikeCoins.Contains(coinCode) Then Return "USDT"
             Return coinCode
         End Function
