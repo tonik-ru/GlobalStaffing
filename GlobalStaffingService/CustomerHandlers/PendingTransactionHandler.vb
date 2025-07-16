@@ -6355,6 +6355,7 @@ Public Class PendingTransactionHandler
         CommonPendingTransactionHandler.NeedRefresh(transactionID) = True
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         mrs.RemoveTxSigningRequest(transactionID)
+        Await ExecutionTimeLogger.Log($"AbortSigningTransaction({transactionID})", TimeSpan.Zero).ConfigureAwait(False)
     End Function
 
     Private Shared Sub PopulateMPCSigningData(t As Transaction, te As TransferEvent)

@@ -187,7 +187,10 @@ Public Class Service1
                             runningHandlers.Remove(h)
                         End If
                         If IsHandlerReadyToRun(h) Then
-                            If handlersToRun.Contains(h) = False Then
+                            If h.Type = GetType(CommonPendingTransactionHandler) Then
+                                h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                                runningHandlers.Add(h)
+                            ElseIf handlersToRun.Contains(h) = False Then
                                 handlersToRun.Enqueue(h)
                             End If
                             'h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
