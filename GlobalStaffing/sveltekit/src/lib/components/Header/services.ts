@@ -232,9 +232,19 @@ export class Approvals {
 						_MPCSystemInterface.signature.importKeyNeeded = false;
 						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
-						const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData);
+						const signatureAlreadyApproved = _MPCSystemInterface.signature.multipleTransactionsApproved && approve === true ? true : false;
 
-						if (response.ok) {
+						let proceed = false;
+						if (!signatureAlreadyApproved) {
+							const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData);
+							if (response.ok) {
+								proceed = true;
+							}
+						} else {
+							proceed = true;
+						}
+
+						if (proceed) {
 							_MPCSystemInterface.signature.signingInProgress = true;
 							_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
 							const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
@@ -246,13 +256,14 @@ export class Approvals {
 							await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
 							let mpcTransactionDetailsReady = false;
-							let limitRetries = 10;
+							let limitRetries = 60;
 							let isMultipleTransactions = false;
 							// if (_MPCSystemInterface.signature.txDetails) {
 							// 	mpcTransactionDetailsReady = true;
 							// }
 							while (!mpcTransactionDetailsReady && limitRetries > 0) {
-								await sleep(isProduction ? 3000 : 500);
+								let refreshSpeed = isProduction ? (limitRetries < 20 ? 3500 : 5000) : 500;
+								await sleep(refreshSpeed);
 								const mpcStartSign = await fetch.POSTJSONSILENT(
 									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails',
 									{ TransactionId: transactionID },
@@ -261,7 +272,6 @@ export class Approvals {
 								limitRetries--;
 								if (mpcStartSign.ok) {
 									const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
-
 									// TEST REMOVE LATER
 									// if (!isProduction) {
 									// 	/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
@@ -295,7 +305,6 @@ export class Approvals {
 									// 	res.ExpectedTransactionsCount = 2;
 									// }
 									// END TEST REMOVE LATER
-
 									if (res.LastError && res.IsSuccess === false) {
 										throw Error(`Failed preparing transaction. Error: "${res.LastError}"`);
 									}
@@ -347,13 +356,12 @@ export class Approvals {
 								if (item._coldKeyAvailable || keyPair?.name) {
 									_MPCOperationalStepsInterface.mpcLoaderTitle = 'Signing Transaction';
 									if (isMultipleTransactions && _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount && _MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount > 0) {
-										let activeStep = Math.round(_MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount / _MPCSystemInterface.signature.expectedTransactionsCountAtStart);
+										let activeStep = _MPCSystemInterface.signature.expectedTransactionsCountAtStart - _MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount + 1;
 										_MPCOperationalStepsInterface.mpcBulkSigningActiveStep = activeStep;
 										_MPCOperationalStepsInterface.mpcBulkSigningSteps = _MPCSystemInterface.signature.expectedTransactionsCountAtStart;
 										_MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${activeStep} of ${_MPCSystemInterface.signature.expectedTransactionsCountAtStart}`;
 									}
 									await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-
 									await getSessionSettings();
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
@@ -367,7 +375,8 @@ export class Approvals {
 												transactionID: item.transactionID,
 												approveID: item.id,
 												action: eApprovalType.MPCSign,
-												continuation: true
+												continuation: true,
+												keyPair: keyPair
 											});
 										} else {
 											await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
@@ -402,10 +411,12 @@ export class Approvals {
 						await cancelMPCSignature(item.transactionID, false);
 						await this.getApprovals(true);
 						// await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
+						const errorMessage = error instanceof Error ? error.message : String(error);
 						ErrorModalAdd({
 							id: 'mpc-approval-error',
 							title: 'Approval Failed',
-							message: `${JSON.stringify(error)}. HDR service - L246`
+							message: `${errorMessage}.`,
+							trace: 'HDR service - L246'
 						});
 
 						throw error;
@@ -462,7 +473,7 @@ export class Navigation {
 			// { title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			// { title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
 			{ title: 'Payments', route: '/payments', icon: 'bolt', visibility: this.permissions.payment }, // this.permissions.testingLevel === eTestingLevel.Alpha
-			{ title: 'Investments', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment && !isProduction } // this.permissions.testingLevel === eTestingLevel.Alpha
+			{ title: 'Investments', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment && (!isProduction || location.hostname.startsWith('stage.')) } // this.permissions.testingLevel === eTestingLevel.Alpha
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},

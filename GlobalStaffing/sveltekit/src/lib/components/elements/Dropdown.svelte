@@ -498,6 +498,9 @@
 		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 		if (preselectItem !== false && typeof preselectItem == 'number' && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
 			setSelectedValue(preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey]);
+		} else if (preselectItem === true && !selectedValue && !interacted && items.length) {
+			setSelectedValue(items[0][itemValueKey]);
+			selectedItem = items[0];
 		}
 
 		if (placeholder != '' && forceDefault.length > 0) {
@@ -1114,7 +1117,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex word-break gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-2 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
+				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-2 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup
@@ -1123,11 +1126,11 @@
 				tabindex="0"
 			>
 				{#if accounts.length > 0 && selectedItem && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
-					<SvgIcon coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
+					<SvgIcon size={18} coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
 				{/if}
 
 				{#if coins}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
+					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} size={18} coinCode={selectedItem[itemValueKey]} /></span>
 				{/if}
 				{#if icon && selectedItem[itemIconKey]}
 					<span class="wfc nowrap d-flex ai-c"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
@@ -1169,8 +1172,8 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="p-a l-r z10 text-default ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 16} />
+					<span class="p-a l-r z10 text-default ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				{/if}
 			</span>

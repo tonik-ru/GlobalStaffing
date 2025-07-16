@@ -1367,8 +1367,23 @@ body .AlignCenter,
 	padding-right: 0 !important;
 }
 
+.ps-25 {
+	padding-left: 0.8rem !important;
+}
+.pe-25 {
+	padding-right: 0.8rem !important;
+}
 .pe-45 {
 	padding-right: 2.2rem !important;
+}
+.pe-46 {
+	padding-right: 2.3rem !important;
+}
+.pe-47 {
+	padding-right: 2.4rem !important;
+}
+.pe-48 {
+	padding-right: 2.5rem !important;
 }
 
 .m0 {

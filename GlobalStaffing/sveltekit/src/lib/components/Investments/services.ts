@@ -3,7 +3,7 @@ import fetch from '$services/utilities/fetch';
 import { accountInformation, accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
-import { gotoAdvanced } from '$services/utilities/urls';
+import { getParam, gotoAdvanced } from '$services/utilities/urls';
 import { calculatePercentDifference } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
@@ -229,8 +229,14 @@ export class InvestmentsServices {
 				if (success) {
 					state.authOpen = false;
 				}
-				debugger;
+
 				await storeUpdate(InvestmentsUIStore, state, { replace: true });
+				if (success) {
+					await this.recurringModals.hellobar_success({ open: true, message: 'Transaction has been created successfully.', type: 'success' });
+					await this.resetNewInvestment();
+					const type = getParam('type') as eInvestmentsType;
+					await this.initNewInvestment(type);
+				}
 				return success;
 			} else if (response !== undefined) {
 				const res: iCreateTransactionResult = await response?.json();
@@ -270,9 +276,33 @@ export class InvestmentsServices {
 		}
 	};
 
+	async extractAssets() {
+		const _accounts = get(accountsIncludingSub);
+		const state = get(InvestmentsUIStore);
+		const fundingAccount = _accounts.find((a) => a.id === state.newInvestment.sourceID);
+		let assets = fundingAccount?.coins?.map((c) => c.coinCode);
+		assets = assets?.filter((a) => a !== '');
+		assets?.push('USD');
+		state.newInvestment.availableAssets = assets ?? [];
+		state.newInvestment.coinCode = assets?.[0] ?? '';
+		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+		await this.extractMaxAvailableAmount();
+	}
+
+	async extractMaxAvailableAmount() {
+		const state = get(InvestmentsUIStore);
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
+		if (state.newInvestment.coinCode === 'USD') {
+			state.newInvestment.maxAvailableAmount = fundingAccount?.balanceFiat ?? 0;
+		} else {
+			state.newInvestment.maxAvailableAmount = fundingAccount?.coins?.find((c) => c.coinCode === state.newInvestment.coinCode)?.balanceCoin ?? 0;
+		}
+		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+	}
+
 	async invest() {
 		const state = get(InvestmentsUIStore);
-		await this.createTransaction(false);
+		const success = await this.createTransaction(false);
 		// const transaction = await this.estimateTransaction();
 		// if (transaction) {
 		// 	// await this.executeTransaction(transaction);
@@ -332,7 +362,9 @@ export class InvestmentsUIState {
 		offer: null as Investments.InvestOfferView | null,
 		amount: null as number | null,
 		coinCode: '',
-		network: ''
+		network: '',
+		availableAssets: [] as string[],
+		maxAvailableAmount: 0
 	};
 	estimate: tEstimateTransactionResult | undefined = undefined;
 	transaction: Transaction = new Transaction();

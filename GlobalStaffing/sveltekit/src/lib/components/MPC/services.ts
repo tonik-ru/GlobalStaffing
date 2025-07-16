@@ -14,6 +14,7 @@ import * as bigintConversion from 'bigint-conversion';
 import { Accounts, getApp, paddedBigintToHex, saveApp } from '../Accounts/services';
 import { DashboardGroups, getAccounts } from '../Dashboard/services';
 import { pendingApprovalsInterface } from '$components/Approvals/services';
+import { updatePermissions } from '$lib/services/utilities/permissions';
 
 const recurringModals = new RecurringModals();
 
@@ -481,9 +482,13 @@ export class MPCKeyValidation {
 				if (finish.ok) {
 					r = true;
 					if (r && account?.id) {
-						const _accountInformation = get(accountInformation);
 						const app = await getApp(account.appID, true);
 						if (app) {
+							let _accountInformation = get(accountInformation);
+							if (!_accountInformation.uid) {
+								await updatePermissions();
+								_accountInformation = get(accountInformation);
+							}
 							const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
 							if (savedApp) {
 								r = true;

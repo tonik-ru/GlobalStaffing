@@ -51,9 +51,12 @@
 				</span>
 
 				{#if Array.isArray(modal.errorData) && modal.errorData.length && modal.errorData[0].Value}
-					<span class="bbEM_message break-all w100 h-100 overflow-y-a">{modal.errorData[0].Value}</span>
+					<span class="bbEM_message wb-all w100 h-100 overflow-y-a">{modal.errorData[0].Value}</span>
 				{:else}
-					<span class="bbEM_message break-all w100 h-100 overflow-y-a">{modal.message}</span>
+					<span class="bbEM_message wb-all w100 h-100 overflow-y-a">{modal.message}</span>
+				{/if}
+				{#if modal.trace}
+					<span class="bbEM_trace wb-all w100 fs80">{modal.trace}</span>
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>

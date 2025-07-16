@@ -187,7 +187,14 @@ export class MpcWallet {
 			if (this.createKeyTry < 3) {
 				await this.createKeyGenClientWorker(p, i);
 			} else {
-				recurringModals.error({ title: 'Problem Creating Your Wallet', text: 'There was a problem creating your wallet. Please try again.', onCloseRun: () => window.location.reload() });
+				const errorMessage = error instanceof Error ? error.message : String(error);
+				ErrorModalAdd({
+					id: 'mpc-wallet-creation-error',
+					title: 'Problem Creating Your Wallet',
+					message: `${errorMessage}.`,
+					trace: 'Service mpcWallet - L195'
+				});
+				// recurringModals.error({ title: 'Problem Creating Your Wallet', text: 'There was a problem creating your wallet. Please try again.', onCloseRun: () => window.location.reload() });
 				throw error;
 			}
 		}
@@ -269,12 +276,13 @@ export class MpcWallet {
 						}
 						if (signingAttempt >= 4) {
 							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
+							const errorMessage = error instanceof Error ? error.message : String(error);
 							// await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
 							ErrorModalAdd({
 								id: 'mpc-wallet-signing-error',
 								title: 'There was a problem signing your transaction. Please try again or contact support.',
-								message: 'Service mpcWallet - L259',
-								details: JSON.stringify(error)
+								message: `${errorMessage}.`,
+								trace: 'Service mpcWallet - L259'
 							});
 							throw error;
 						}

@@ -1085,7 +1085,7 @@
 	};
 </script>
 
-<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 p-r mb-1 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={label} {tip} />
 	{/if}
@@ -1276,7 +1276,7 @@
 	{/if}
 
 	{#if errorMessage && error}
-		<span class="bbInputErr db w100 text-danger fs80 or2">{errorMessage}</span>
+		<span class="bbInputErr db w100 text-danger fs80 or2 p-a lh-sm" style="top:100%;">{errorMessage}</span>
 		<!-- FORCES or2 order 2 // mobile app AC modal appends input back on acMobileModalComponent close, this keeps displayed elements in correct order-->
 	{/if}
 </div>

@@ -56,6 +56,7 @@ export interface ErrorModal {
 	title: string;
 	message: string;
 	details?: string;
+	trace?: string;
 	errorData?: Array<iDataItem>;
 	onClose?: () => void;
 }

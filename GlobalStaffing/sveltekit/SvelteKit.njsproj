@@ -156,6 +156,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\investments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\investments\new\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\investments\status\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
@@ -358,6 +359,7 @@
     <Folder Include="src\routes\%28dashboard%29\helpdesk\" />
     <Folder Include="src\routes\%28dashboard%29\investments\" />
     <Folder Include="src\routes\%28dashboard%29\investments\new\" />
+    <Folder Include="src\routes\%28dashboard%29\investments\status\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
@@ -1626,6 +1628,7 @@
     <Content Include="src\lib\components\Investments\components\PNLText.svelte" />
     <Content Include="src\lib\components\Investments\DashboardInvestmentsModule.svelte" />
     <Content Include="src\lib\components\Investments\NewInvestment.svelte" />
+    <Content Include="src\lib\components\Investments\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\loaders\CanvasBlobBackground.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
     <Content Include="src\lib\components\loaders\GridWavesBackground.svelte" />
@@ -1983,6 +1986,7 @@
     <Content Include="src\routes\%28dashboard%29\helpdesk\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\investments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\investments\new\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\investments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />

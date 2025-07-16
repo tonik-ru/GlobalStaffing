@@ -473,12 +473,13 @@ export class Accounts {
 				const _MPCWalletCreateInterface = new MPCGenerate();
 				await storeUpdate(MPCWalletCreateInterface, _MPCWalletCreateInterface);
 			} catch (error) {
+				const errorMessage = error instanceof Error ? error.message : String(error);
 				// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
 				ErrorModalAdd({
 					id: 'mpc-wallet-creation-error',
 					title: 'Problem generating MPC wallet. Please try again or contact support.',
-					message: 'Service accounts - L474',
-					details: JSON.stringify(error)
+					message: `${errorMessage}.`,
+					trace: 'Service accounts - L474'
 				});
 				throw Error('Error generating cold wallet');
 			}
@@ -712,12 +713,13 @@ export class Accounts {
 					}
 					console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
 				} catch (error) {
+					const errorMessage = error instanceof Error ? error.message : String(error);
 					// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
 					ErrorModalAdd({
 						id: 'mpc-wallet-creation-error',
 						title: 'Problem generating MPC wallet. Please try again or contact support.',
-						message: 'Service accounts - L713',
-						details: JSON.stringify(error)
+						message: `${errorMessage}.`,
+						trace: 'Service accounts - L713'
 					});
 				}
 			}
@@ -1083,7 +1085,7 @@ export class Accounts {
 			}
 			modal.modalKind = 'success';
 			modal.modalOpen = true;
-			modal.modalTitle = 'Account Updated Successfully';
+			modal.modalTitle = 'Wallet Updated Successfully';
 			modal.modalOnClose = async () => {
 				await this.closeModal();
 			};
