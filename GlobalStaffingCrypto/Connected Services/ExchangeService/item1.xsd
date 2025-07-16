@@ -1789,6 +1789,7 @@
       <xs:element minOccurs="0" name="CoinCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="EarnedFees" type="xs:decimal" />
       <xs:element minOccurs="0" name="HoldingAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="InvestAmountDto" nillable="true" type="tns:InvestAmountDto" />

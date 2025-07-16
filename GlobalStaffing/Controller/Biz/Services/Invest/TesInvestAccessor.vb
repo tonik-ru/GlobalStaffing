@@ -39,7 +39,7 @@ Namespace Biz.Services.Invest
         Public Async Function GetPosition(providerAccountID As String) As Task(Of List(Of InvestPosition)) Implements IInvestAccessor.GetPosition
             Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
             Dim r1 = Await client.GetInvestmentHoldingsAsync(New ExchangeService.GetInvestmentHoldingsRequest With {.InvestId = providerAccountID}).ConfigureAwait(False)
-            Return r1.Amounts.Select(Function(x) New InvestPosition With {.CoinCode = x.CoinCode, .Balance = x.HoldingAmount, .Earned = x.EarnedFees}).ToList()
+            Return r1.Amounts.Select(Function(x) New InvestPosition With {.CoinCode = x.CoinCode, .Balance = x.HoldingAmount, .Earned = x.EarnedFees, .Network = x.Network}).ToList()
         End Function
 
         Public Async Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
