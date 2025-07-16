@@ -12,16 +12,15 @@
 	import { storeUpdate } from '$services/utilities/stores';
 	import { device } from '$lib/services/utilities/general';
 	import { page } from '$app/stores';
-	import { getParam } from '$services/utilities/urls';
+	import { deleteParam, getParam } from '$services/utilities/urls';
 
 	export let data: PageData;
 
 	let isMounted = false;
 	const storage = new Storage();
-	let txID = 0;
+	let txID = getParam('id') ?? 0;
 	onMount(async () => {
-		txID = getParam('id');
-		console.log(txID);
+		let params = deleteParam('id', true);
 		isMounted = true;
 		const approvals = new Approvals();
 		await getSessionSettings();

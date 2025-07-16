@@ -64,9 +64,10 @@ export const gotoAdvanced = async (
 		  } & { replaceParams?: boolean } & { preserveParams?: string[] }) // replaceParams will remove all existing parameters and replace with new or non if empty provided
 		| undefined = undefined
 ) => {
-	let goToPath: string | URL = path;	if (params !== undefined) {
+	let goToPath: string | URL = path;
+	if (params !== undefined) {
 		if (opts && !Array.isArray(opts?.preserveParams)) opts.preserveParams = [];
-		
+
 		// Get the base path without query string
 		let makePath = '';
 		if (typeof goToPath === 'string' && goToPath !== '') {
@@ -77,10 +78,10 @@ export const gotoAdvanced = async (
 		} else if (window) {
 			makePath = window.location.pathname;
 		}
-		
+
 		// Create a clean array for parameters
 		const paramPairs: string[] = [];
-		
+
 		// Add existing parameters if not replacing
 		if (!opts?.replaceParams && window && window.location.search) {
 			const currentParams = new URLSearchParams(window.location.search);
@@ -88,7 +89,7 @@ export const gotoAdvanced = async (
 				if (key.includes('http') || key.includes('://') || key.includes('%2F')) {
 					return;
 				}
-				
+
 				// Only preserve parameters if they're in the preserveParams array
 				if (!opts?.preserveParams?.length || opts.preserveParams.includes(key)) {
 					// Check if this parameter will be overwritten by new params
@@ -98,21 +99,21 @@ export const gotoAdvanced = async (
 				}
 			});
 		}
-		
+
 		// Add new parameters
-		Object.keys(params).forEach(key => {
+		Object.keys(params).forEach((key) => {
 			// Skip keys that look like encoded URLs
-			console.log(key)
+			console.log(key);
 			if (key.includes('http') || key.includes('://') || key.includes('%2F')) {
 				return;
 			}
-			
+
 			// Add valid parameters that aren't undefined/null
-			if (params[key] !== undefined && params[key] !== "undefined" && params[key] !== null && params[key] !== "null") {
+			if (params[key] !== undefined && params[key] !== 'undefined' && params[key] !== null && params[key] !== 'null') {
 				paramPairs.push(`${key}=${params[key]}`);
 			}
 		});
-		
+
 		// Construct the final URL
 		goToPath = paramPairs.length > 0 ? `${makePath}?${paramPairs.join('&')}` : makePath;
 	}
@@ -200,13 +201,18 @@ export const deleteParam = (key: string, spread = false) => {
 	const url = window.location;
 	const params = new URLSearchParams(url.search);
 	params.delete(key);
-	
+
 	// Update route store
-	route.update(r => {
+	route.update((r) => {
 		r.params = getEntries(params, true);
 		return r;
 	});
-	
+
+	// Update the actual URL
+	const newParams = params.toString();
+	const newPath = `${window.location.pathname}${newParams ? '?' + newParams : ''}`;
+	goto(newPath, { replaceState: true, noScroll: true });
+
 	return getEntries(params, spread);
 };
 
@@ -217,7 +223,6 @@ export const deleteParams = (params: any, spread = false) => {
 	const url = window.location;
 	const urlParams = new URLSearchParams(url.search);
 	const paramsKeysArray = Object.keys(params);
-	
 	for (const key of paramsKeysArray) {
 		if (Array.isArray(params[key])) {
 			paramValLoop: for (const value of Object.values(params[key])) {
@@ -236,20 +241,20 @@ export const deleteParams = (params: any, spread = false) => {
 			}
 		}
 	}
-	
+
 	// Apply the changes to the URL
 	if (window.history) {
 		const queryString = urlParams.toString();
 		const newPath = `${window.location.pathname}${queryString ? '?' + queryString : ''}`;
 		history.pushState({}, '', newPath);
 	}
-	
+
 	// Update route store
-	route.update(r => {
+	route.update((r) => {
 		r.params = getEntries(urlParams, true);
 		return r;
 	});
-	
+
 	const ge: string[] | Dictionary<any> = getEntries(urlParams, spread);
 	return ge;
 };
@@ -332,11 +337,11 @@ export class URLParams {
 
 	delete = (key: string) => {
 		this.params.delete(key);
-		route.update(r => {
+		route.update((r) => {
 			r.params = getEntries(this.params, true);
 			return r;
 		});
-	
+
 		const newParams = this.params.toString();
 		const newPath = `${window.location.pathname}${newParams ? '?' + newParams : ''}`;
 		goto(newPath, { noScroll: true });
@@ -351,7 +356,7 @@ export class URLParams {
 			if (locationSearch === newParams) return;
 		}
 
-		route.update(r => {
+		route.update((r) => {
 			r.params = getEntries(this.params, true);
 			return r;
 		});
@@ -370,7 +375,7 @@ export class URLParams {
 		});
 		this.push();
 		// Update route store
-		route.update(r => {
+		route.update((r) => {
 			r.params = getEntries(this.params, true);
 			return r;
 		});
@@ -404,4 +409,3 @@ export const reservedURLParameters = {
 
 	account_id_key: 'aid'
 };
-

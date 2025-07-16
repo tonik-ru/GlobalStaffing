@@ -105,11 +105,12 @@
 							<!-- <h6 class="fs100">Make sure to save and keep your <u class="">BBK private key safe!</u></h6> -->
 							<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
 							<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
-							<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90" style="max-width: 700px">
+							<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90 mb-2" style="max-width: 700px">
 								<span>Your MPC key will be required to sign all the necessary transactions shown below.</span>
 								<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 							</div>
-							<div class="d-flex w100 flex-column gap-2 mt-2 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-3 h100 overflow-auto" style="max-height:40vh">
+							<span class="t-6 fs90">Number of transactions: {$MPCMultipleTransactionsApprovalStore.details?.Descriptions.length}</span>
+							<div class="d-flex w100 flex-column gap-2 mt-1 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-3 h100 overflow-auto" style="max-height:40vh">
 								<!-- <span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
 									<span class="d-flex gap-1 ai-c mmb-2 fs90">
 										Transaction Details:
@@ -130,6 +131,7 @@
 											</div>
 
 											{#if transaction.Description}
+												<span class=" ">{JSON.parse(transaction.Description)?.ToAddressDescription}</span>
 												<span class=" ">From: {JSON.parse(transaction.Description)?.FromAddress}</span>
 												<span class=" ">To: {JSON.parse(transaction.Description)?.ToAddress}</span>
 											{:else}

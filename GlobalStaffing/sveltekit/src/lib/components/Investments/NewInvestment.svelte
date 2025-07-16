@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType } from './services';
+	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType, InvestmentsTransactionStore } from './services';
 	import { accounts } from '$services/utilities/stores';
 	import { device, sleep } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
@@ -10,7 +10,7 @@
 	import Row from '$components/elements/DataGrid/Row.svelte';
 	import Cell from '$components/elements/DataGrid/Cell.svelte';
 	import SvgIcon from '$components/elements/SvgIcon.svelte';
-	import { getParam } from '$services/utilities/urls';
+	import { getParam, gotoAdvanced } from '$services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$services/utilities/format';
 	import Dropdown from '$components/elements/Dropdown.svelte';
@@ -66,14 +66,17 @@
 	const handleAuthSubmit = async () => {
 		const success = await investmentsServices.createTransaction(true);
 		if (success) {
-			await sleep(1000);
-			await approvals.getApprovals(true);
+			// await sleep(1000);
+			// await approvals.getApprovals(true);
 			// destroyStore = false;
 			// if (!isProduction) {
 			// 	storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
 			// }
 			// mobileStep = 0;
 			// goto('/payments/status');
+			if ($InvestmentsTransactionStore.txID) {
+				gotoAdvanced('/investments/status', { id: $InvestmentsTransactionStore.txID });
+			}
 		}
 	};
 

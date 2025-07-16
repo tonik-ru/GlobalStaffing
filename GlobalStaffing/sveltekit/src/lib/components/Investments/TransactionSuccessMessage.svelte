@@ -16,6 +16,8 @@
 	import ApprovalTicket from '$components/Header/elements/ApprovalTicket.svelte';
 	import { goto } from '$app/navigation';
 	import Link from '$components/elements/Link.svelte';
+	import { InvestmentsTransactionStore } from './services';
+	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 
 	export let txID: number = 0;
 
@@ -23,10 +25,13 @@
 	const storage = new Storage();
 	let pollingTimeout: ReturnType<typeof setTimeout> | null = null;
 	let isPolling = false;
+	let txDetails = undefined as Transactions.iTransactionView1 | undefined;
 
-	onMount(() => {
+	onMount(async () => {
+		const _txDetails = await getTransactionDetails(txID, { cache: true, cacheMaxAgeSeconds: 8 });
+		txDetails = _txDetails?.transactions?.[0] ?? undefined;
 		isMounted = true;
-		transactionDetails();
+		await transactionDetails();
 	});
 
 	onDestroy(() => {
@@ -35,8 +40,6 @@
 			pollingTimeout = null;
 		}
 	});
-
-	let txDetails = undefined as Transactions.iTransactionView1 | undefined;
 
 	const transactionDetails = async () => {
 		if (isPolling) return;
@@ -92,51 +95,80 @@
 	};
 </script>
 
-{#if isMounted}
-	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
-		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
-			<SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" />
-			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
-				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
-					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
-					{#if txDetails?.id}
-						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
-					{:else}
-						<span class="fs85 lh-1 t-5">Preparing Transaction</span>
-					{/if}
+<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
+	{#if isMounted}
+		{#if txDetails?.id}
+			<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
+				<SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" />
+				<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
+					<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
+						<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
+						{#if txDetails?.id}
+							<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
+						{:else}
+							<span class="fs85 lh-1 t-5">Preparing Transaction</span>
+						{/if}
+					</div>
+
+					<span class="fs80 t-6 mt-3 mt-md-0">
+						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+						{#if txDetails?.id}
+							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+						{:else}
+							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+						{/if}
+					</span>
 				</div>
-
-				<span class="fs80 t-6 mt-3 mt-md-0">
-					<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
-					{#if txDetails?.id}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
-					{:else}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
-					{/if}
-				</span>
 			</div>
-		</div>
 
-		<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-			<table class="w100 confirmTable fs90">
-				<tr>
-					<td class="text-neutral">Investment</td>
-					<td class="t-6">Investment</td>
-				</tr>
+			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+				<table class="w100 confirmTable fs90">
+					<tr>
+						<td class="text-neutral">Transaction</td>
+						<td class="t-6">Investment - {$InvestmentsTransactionStore.investment.newInvestment.type}</td>
+					</tr>
 
-				<tr>
-					<td class="text-neutral"> Destination Wallet </td>
-					<td class="t-6">
-						<!-- <WalletAddress
-							shorten
-							address={$PaymentsStore.transactionResults?.toAddress}
-							coinCode={$PaymentsStore.transactionResults.toCoin.coinCode}
-							network={$PaymentsStore.transactionResults.toCoin.network}
-						/> -->
-					</td>
-				</tr>
+					<tr>
+						<td class="text-neutral">Funding Wallet</td>
+						<td class="t-6">
+							<WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} />
+						</td>
+					</tr>
 
-				<!-- {#if $PaymentsStore.estimate}
+					<tr>
+						<td class="text-neutral">Investment Amount</td>
+						<td class="t-6">
+							<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+								<span>
+									{FormatString.Currency(txDetails?.fromAmount, { forceCrypto: true, currency: txDetails?.fromCoinCode ?? '' })}
+								</span>
+								<span class="text-neutral fs90 t-4">
+									~{FormatString.Currency(txDetails?.fromAmountFiat ?? 0)}
+								</span>
+							</span>
+						</td>
+					</tr>
+
+					{#if $InvestmentsTransactionStore.investment.newInvestment.offer}
+						<tr>
+							<td class="text-neutral">Pool</td>
+							<td class="t-6">
+								<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+									{$InvestmentsTransactionStore.investment.newInvestment.offer.name}
+								</span>
+							</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Network</td>
+							<td class="t-6">
+								<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+									{$InvestmentsTransactionStore.investment.newInvestment.offer.network}
+								</span>
+							</td>
+						</tr>
+					{/if}
+
+					<!-- {#if $PaymentsStore.estimate}
 					{#if $PaymentsStore.transactionResults?.profile}
 						<tr>
 							<td class="text-neutral">Amount</td>
@@ -212,39 +244,47 @@
 						</tr>
 					{/if}
 				{/if} -->
-			</table>
-		</div>
+				</table>
+			</div>
 
-		{#key $AnnouncementsInterface.approvals.states.key}
-			{#if findMatchApproval()}
-				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3">
-					<span
-						class="fs85 t-6 lh-md bg-primary-alt px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2"
-						style="position: relative; margin-bottom:-4px; padding-top:3px; padding-bottom:5px;"
-					>
-						<SvgIcon icon="outline/user-check" size={12} className="p-r" />
-						New Pending Approval
-					</span>
-					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-primary-alt" approveButtonType="primary alt" />
-				</div>
-			{/if}
-		{/key}
+			{#key $AnnouncementsInterface.approvals.states.key}
+				{#if findMatchApproval()}
+					<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3">
+						<span
+							class="fs85 t-6 lh-md bg-primary-alt px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2"
+							style="position: relative; margin-bottom:-4px; padding-top:3px; padding-bottom:5px;"
+						>
+							<SvgIcon icon="outline/user-check" size={12} className="p-r" />
+							New Pending Approval
+						</span>
+						<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-primary-alt" approveButtonType="primary alt" />
+					</div>
+				{/if}
+			{/key}
 
-		<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
-			<Button
-				text="Make Another Transaction"
-				iconSize={12}
-				iconAlign="left"
-				iconClass="me-4"
-				kind="primary light round"
-				size={$device.desktop ? 'md' : 'xl'}
-				className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
-				onClick={() => goto('/payments')}
-			/>
-			<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
-		</div>
-	</div>
-{/if}
+			<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
+				<Button
+					text="Make Another Investment"
+					iconSize={12}
+					iconAlign="left"
+					iconClass="me-4"
+					kind="primary light round"
+					size={$device.desktop ? 'md' : 'xl'}
+					className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
+					onClick={() => goto('/investments/new')}
+				/>
+				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
+			</div>
+		{:else}
+			<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">
+				<span class="fs110 t-6">Transaction Not Found </span>
+				<span class="fs90 t-4"> Please provide transaction ID or contact support if you believe this is an error. </span>
+			</div>
+		{/if}
+	{:else}
+		<ActivityLoader />
+	{/if}
+</div>
 
 <style>
 	.confirmTable tr td {

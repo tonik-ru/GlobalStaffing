@@ -229,8 +229,8 @@ export class InvestmentsServices {
 				if (success) {
 					state.authOpen = false;
 				}
-
 				await storeUpdate(InvestmentsUIStore, state, { replace: true });
+				await storeUpdate(InvestmentsTransactionStore, { investment: state, txID: res.transactionID }, { replace: true });
 				if (success) {
 					await this.recurringModals.hellobar_success({ open: true, message: 'Transaction has been created successfully.', type: 'success' });
 					await this.resetNewInvestment();
@@ -385,3 +385,9 @@ export class ActiveInvestmentsState {
 	_timelineRefreshKey: number = 0;
 }
 export const ActiveInvestmentsStore = writable<ActiveInvestmentsState>(new ActiveInvestmentsState());
+
+export class InvestmentsTransactionState {
+	txID: number = 0;
+	investment: InvestmentsUIState = new InvestmentsUIState();
+}
+export const InvestmentsTransactionStore = writable<InvestmentsTransactionState>(new InvestmentsTransactionState());
