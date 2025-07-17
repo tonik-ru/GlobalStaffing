@@ -275,7 +275,7 @@ Partial Class PendingTransactionHandler
                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
                 End If
 
-                Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
+                Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=True).ConfigureAwait(False)
                 Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Dim bal = CDec(Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False))
