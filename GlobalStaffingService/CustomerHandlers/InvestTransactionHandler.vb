@@ -212,7 +212,7 @@ Partial Class PendingTransactionHandler
 
             For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
                 Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
-                If D Is Nothing OrElse tx.RawTx <> D.rawTx Then
+                If D Is Nothing Then
                     D = New TransactionDetail With {
                         .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
                         .transactionID = T.id,
