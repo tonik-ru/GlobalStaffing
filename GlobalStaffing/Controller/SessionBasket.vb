@@ -5569,4 +5569,32 @@ Public Class SessionBasket
 
         Return output
     End Function
+
+    Public Shared Property GetInvest() As DataSet
+        Get
+            Dim customerID = CurrentVisitor.ActiveCustomer.ID
+            Dim DS = _cache.GetOrAddWithPolling($"invest-{customerID}", Function()
+                                                                            Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                Dim ds2 = DB.ExecuteDS(cn2, "spGetInvest", New SqlParameter() {New SqlParameter("@customerID", customerID)})
+
+                                                                                ds2.RemotingFormat = SerializationFormat.Binary
+                                                                                ds2.Tables(0).TableName = "invest"
+                                                                                ds2.Tables(1).TableName = "position"
+                                                                                ds2.Relations.Add(New DataRelation("positions", ds2.Tables("invest").Columns("id"), ds2.Tables("position").Columns("investID")))
+                                                                                Return ds2
+                                                                            End Using
+                                                                        End Function, 10)
+
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "invest-" & SessionBasket.CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
 End Class

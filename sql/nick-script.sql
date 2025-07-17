@@ -17079,3 +17079,59 @@ begin
 	end
 end
 go
+
+create or alter proc spGetInvest
+@customerID int 
+as
+
+declare @ids table (id int, coinCode nvarchar(10), startDt datetime, lastDt datetime,yestDt datetime,monthDt datetime)
+
+insert into @ids 
+select 
+	i.id,
+	app.bankName,
+	min(b.createDate),
+	max(b.createDate),
+	max(b2.createDate),
+	max(b3.createDate)
+from invest i
+	inner join investOffer o on i.offerID = o.id 
+	inner join vCustomerApp app on i.appGroupID = app.groupID 
+	inner join investPosition p on i.id = p.investID 
+	left join investBalance b on i.id = b.investID 
+	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date)
+	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
+where i.customerid = @customerID
+	and p.balance + p.earned > 0
+group by i.id, app.bankName 
+having max(b.createDate) > isnull(max(b2.createDate),'1/1/2000')
+	and max(b.createDate) > isnull(max(b3.createDate),'1/1/2000')
+
+
+select 
+	i.id,
+	i.offerID,
+	i.providerAccountID,
+	i.createDate,
+	o.name,
+	o.protocol,
+	o.feeTier, 
+	o.coinCode1,
+	o.coinCode2,
+	o.providerID,
+	o.apy,
+	o.rewardAPY,
+	'startPrincipalFiat' = isnull((select principalBalanceFiat from investBalance where investID = ids.id and createDate = ids.startDt),0),
+	'monthPrincipalFiat' = isnull((select principalBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
+	'yesterdayPrincipalFiat' = isnull((select principalBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
+	'todayPrincipalFiat' = isnull((select principalBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'yesterdayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
+	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'monthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0)
+from @ids ids inner join invest i on i.id = ids.id 
+	inner join investOffer o on i.offerID = o.id 
+
+
+select p.* 
+from investPosition p inner join @ids ids on p.investID = ids.id
+Go

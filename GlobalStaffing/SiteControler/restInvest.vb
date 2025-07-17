@@ -50,13 +50,13 @@ Public Class RestInvest
     Public Shared Function GetInvestPositions(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As New GetInvestPositionsResult
 
-        output.positions.Add(New InvestPositionView1 With {.id = 1, .createDate = #2/1/2025#, .name = "ETH/USDC", .coin1 = "ETH", .coin2 = "USDC", .startPrincipalFiat = 1000, .monthPrincipalFiat = 1000, .yesterdayPrincipalFiat = 1002, .todayPrincipalFiat = 1003, .yesterdayEarnFiat = 1.5D, .todayEarnFiat = 1.55D, .apy = 10, .type = eInvestType.LP})
-        output.positions.Add(New InvestPositionView1 With {.id = 2, .createDate = #2/1/2025#, .name = "BTC/USDC", .coin1 = "BTC", .coin2 = "USDC", .startPrincipalFiat = 8000, .monthPrincipalFiat = 1000, .yesterdayPrincipalFiat = 7800, .todayPrincipalFiat = 8050, .yesterdayEarnFiat = 11.5D, .todayEarnFiat = 14.55D, .apy = 8, .type = eInvestType.LP})
-        output.positions.Add(New InvestPositionView1 With {.id = 3, .createDate = #2/1/2025#, .name = "BTC/ETH", .coin1 = "BTC", .coin2 = "ETH", .startPrincipalFiat = 3000, .monthPrincipalFiat = 1000, .yesterdayPrincipalFiat = 2800, .todayPrincipalFiat = 2750, .yesterdayEarnFiat = 4.5D, .todayEarnFiat = 4.5D, .apy = 5, .type = eInvestType.LP})
+        Dim DS = SessionBasket.GetInvest
 
-        output.todayBalanceFiat = 10005
-        output.yesterdayBalanceFiat = 9800
-        output.monthBalanceFiat = 5000
+        output.positions = DS.Tables("invest").Select.Select(Function(x) New InvestPositionView1(x)).ToList
+
+        output.todayBalanceFiat = output.positions.Sum(Function(x) x.todayPrincipalFiat + x.todayEarnFiat)
+        output.yesterdayBalanceFiat = output.positions.Sum(Function(x) x.yesterdayPrincipalFiat + x.yesterdayEarnFiat)
+        output.monthBalanceFiat = output.positions.Sum(Function(x) x.monthPrincipalFiat + x.monthEarnFiat)
 
         Return OK(Request, output)
     End Function
