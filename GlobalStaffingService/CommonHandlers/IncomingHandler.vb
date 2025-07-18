@@ -35,7 +35,7 @@ Public Class IncomingHandler
     Protected ict As CancellationToken
     Protected iTask As Task
 
-    Const KASPATHREADS As Integer = 10
+    Const KASPATHREADS As Integer = 3
 
     Public Class BlockchainInfo
         Friend ct As CancellationToken
