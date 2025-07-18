@@ -16,7 +16,7 @@ Public Class ReserveHandler
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
     Private Const consolidationIntervalSeconds = 120
-    Private Shared ReadOnly requestMaturitySeconds As Dictionary(Of String, Integer) = New Dictionary(Of String, Integer) From {{"TRX", 3 * 60}, {"ALL", 15 * 60}, {"DOGE", 30 * 60}, {"KDA", 12 * 60 * 60}, {"KAS", 24 * 60 * 60}}
+    Private Shared ReadOnly requestMaturitySeconds As Dictionary(Of String, Integer) = New Dictionary(Of String, Integer) From {{"TRX", 3 * 60}, {"ALL", 15 * 60}, {"DOGE", 30 * 60}, {"KDA", 12 * 60 * 60}, {"KAS", 24 * 4 * 60 * 60}}
     Private Shared ReadOnly maxExchangeTxSizeUsd As Decimal = 10000
 
 
