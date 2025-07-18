@@ -539,7 +539,8 @@ Public Class Crypto
                     .GroupID = T.Id.ToString(),
                     .Network = T.Network,
                     .Description = T.InfoData,
-                    .Nonce = T.Nonce
+                    .Nonce = T.Nonce,
+                    .SentAmount = T.SentAmount
                     }
                 ret.Transactions.Add(tt)
             Next

@@ -4037,6 +4037,9 @@ Namespace ExchangeService
         Private RawTxField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SentAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TagField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -4236,6 +4239,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.RawTxField, value) <> true) Then
                     Me.RawTxField = value
                     Me.RaisePropertyChanged("RawTx")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SentAmount() As Decimal
+            Get
+                Return Me.SentAmountField
+            End Get
+            Set
+                If (Me.SentAmountField.Equals(value) <> true) Then
+                    Me.SentAmountField = value
+                    Me.RaisePropertyChanged("SentAmount")
                 End If
             End Set
         End Property

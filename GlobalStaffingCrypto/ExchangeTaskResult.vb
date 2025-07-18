@@ -98,6 +98,7 @@ Public Class ExchangeTaskResult
         Public Property LastError As String
         Public Property Description As String
         Public Property Nonce As Integer
+        Public Property SentAmount As Decimal
     End Class
 
     Public Class InvestTaskInfo
