@@ -367,7 +367,7 @@ Public Class IncomingHandler
         Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Try
             Dim info = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(blockchain.Network, nBlock, Nothing, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            If info IsNot Nothing Then
+            If info IsNot Nothing AndAlso Blocks IsNot Nothing Then
                 Dim _Blocks = Blocks($"{blockchain.Network.ToLower}_{blockchain.VariantID}")
                 Dim B As BlockInfo
                 Await blocksSync.WaitAsync().ConfigureAwait(False)
