@@ -8562,7 +8562,7 @@ namespace KaspaClient
         public bool Active { get; set; }
 
         [Newtonsoft.Json.JsonProperty("lastTxBlockTime", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int LastTxBlockTime { get; set; }
+        public long LastTxBlockTime { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8707,10 +8707,10 @@ namespace KaspaClient
         public string SignatureScript { get; set; }
 
         [Newtonsoft.Json.JsonProperty("sigOpCount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int SigOpCount { get; set; }
+        public long SigOpCount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("sequence", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Sequence { get; set; }
+        public long Sequence { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8731,7 +8731,7 @@ namespace KaspaClient
         public string TransactionId { get; set; }
 
         [Newtonsoft.Json.JsonProperty("index", Required = Newtonsoft.Json.Required.Always)]
-        public int Index { get; set; }
+        public long Index { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8764,16 +8764,16 @@ namespace KaspaClient
         public BlockTxVerboseDataModel VerboseData { get; set; } = new BlockTxVerboseDataModel();
 
         [Newtonsoft.Json.JsonProperty("lockTime", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int LockTime { get; set; }
+        public long LockTime { get; set; }
 
         [Newtonsoft.Json.JsonProperty("gas", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Gas { get; set; }
+        public long Gas { get; set; }
 
         [Newtonsoft.Json.JsonProperty("mass", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Mass { get; set; }
+        public long Mass { get; set; }
 
         [Newtonsoft.Json.JsonProperty("version", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Version { get; set; }
+        public long Version { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8790,7 +8790,7 @@ namespace KaspaClient
     public partial class BlockTxOutputModel
     {
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("scriptPublicKey", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public BlockTxOutputScriptPublicKeyModel ScriptPublicKey { get; set; }
@@ -8816,7 +8816,7 @@ namespace KaspaClient
         public string ScriptPublicKey { get; set; }
 
         [Newtonsoft.Json.JsonProperty("version", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Version { get; set; }
+        public long Version { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8860,13 +8860,13 @@ namespace KaspaClient
         public string Hash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("computeMass", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int ComputeMass { get; set; }
+        public long ComputeMass { get; set; }
 
         [Newtonsoft.Json.JsonProperty("blockHash", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string BlockHash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("blockTime", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int BlockTime { get; set; }
+        public long BlockTime { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8936,7 +8936,7 @@ namespace KaspaClient
     public partial class BlueScoreResponse
     {
         [Newtonsoft.Json.JsonProperty("blueScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int BlueScore { get; set; } = 260890;
+        public long BlueScore { get; set; } = 260890;
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -8976,16 +8976,16 @@ namespace KaspaClient
         public bool IsSynced { get; set; } = true;
 
         [Newtonsoft.Json.JsonProperty("blueScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int BlueScore { get; set; }
+        public long BlueScore { get; set; }
 
         [Newtonsoft.Json.JsonProperty("blueScoreDiff", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int BlueScoreDiff { get; set; }
+        public long BlueScoreDiff { get; set; }
 
         [Newtonsoft.Json.JsonProperty("acceptedTxBlockTime", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int AcceptedTxBlockTime { get; set; }
+        public long AcceptedTxBlockTime { get; set; }
 
         [Newtonsoft.Json.JsonProperty("acceptedTxBlockTimeDiff", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int AcceptedTxBlockTimeDiff { get; set; }
+        public long AcceptedTxBlockTimeDiff { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9002,13 +9002,13 @@ namespace KaspaClient
     public partial class DistributionTier
     {
         [Newtonsoft.Json.JsonProperty("tier", Required = Newtonsoft.Json.Required.Always)]
-        public int Tier { get; set; }
+        public long Tier { get; set; }
 
         [Newtonsoft.Json.JsonProperty("count", Required = Newtonsoft.Json.Required.Always)]
-        public int Count { get; set; }
+        public long Count { get; set; }
 
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Always)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9025,7 +9025,7 @@ namespace KaspaClient
     public partial class DistributionTiers
     {
         [Newtonsoft.Json.JsonProperty("timestamp", Required = Newtonsoft.Json.Required.Always)]
-        public int Timestamp { get; set; }
+        public long Timestamp { get; set; }
 
         [Newtonsoft.Json.JsonProperty("tiers", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
@@ -9069,7 +9069,7 @@ namespace KaspaClient
     public partial class FeeEstimateBucket
     {
         [Newtonsoft.Json.JsonProperty("feerate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Feerate { get; set; } = 1;
+        public long Feerate { get; set; } = 1;
 
         [Newtonsoft.Json.JsonProperty("estimatedSeconds", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public double EstimatedSeconds { get; set; } = 0.004D;
@@ -9155,26 +9155,26 @@ namespace KaspaClient
     public partial class HashrateHistoryResponse
     {
         [Newtonsoft.Json.JsonProperty("daaScore", Required = Newtonsoft.Json.Required.Always)]
-        public int DaaScore { get; set; }
+        public long DaaScore { get; set; }
 
         [Newtonsoft.Json.JsonProperty("blueScore", Required = Newtonsoft.Json.Required.Always)]
-        public int BlueScore { get; set; }
+        public long BlueScore { get; set; }
 
         [Newtonsoft.Json.JsonProperty("timestamp", Required = Newtonsoft.Json.Required.Always)]
-        public int Timestamp { get; set; }
+        public long Timestamp { get; set; }
 
         [Newtonsoft.Json.JsonProperty("date_time", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Date_time { get; set; }
 
         [Newtonsoft.Json.JsonProperty("bits", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Bits { get; set; }
+        public long Bits { get; set; }
 
         [Newtonsoft.Json.JsonProperty("difficulty", Required = Newtonsoft.Json.Required.Always)]
-        public int Difficulty { get; set; }
+        public long Difficulty { get; set; }
 
         [Newtonsoft.Json.JsonProperty("hashrate_kh", Required = Newtonsoft.Json.Required.Always)]
-        public int Hashrate_kh { get; set; }
+        public long Hashrate_kh { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9274,7 +9274,7 @@ namespace KaspaClient
         public string P2pId { get; set; } = "1231312";
 
         [Newtonsoft.Json.JsonProperty("blueScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int BlueScore { get; set; } = 0;
+        public long BlueScore { get; set; } = 0;
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9291,7 +9291,7 @@ namespace KaspaClient
     public partial class MarketCapResponse
     {
         [Newtonsoft.Json.JsonProperty("marketcap", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Marketcap { get; set; } = 12000132;
+        public long Marketcap { get; set; } = 12000132;
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9332,7 +9332,7 @@ namespace KaspaClient
         public string TransactionId { get; set; } = "ef62efbc2825d3ef9ec1cf9b80506876ac077b64b11a39c8ef5e028415444dc9";
 
         [Newtonsoft.Json.JsonProperty("index", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Index { get; set; } = 0;
+        public long Index { get; set; } = 0;
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9467,10 +9467,10 @@ namespace KaspaClient
         public string SignatureScript { get; set; }
 
         [Newtonsoft.Json.JsonProperty("sequence", Required = Newtonsoft.Json.Required.Always)]
-        public int Sequence { get; set; }
+        public long Sequence { get; set; }
 
         [Newtonsoft.Json.JsonProperty("sigOpCount", Required = Newtonsoft.Json.Required.Always)]
-        public int SigOpCount { get; set; }
+        public long SigOpCount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9487,7 +9487,7 @@ namespace KaspaClient
     public partial class SubmitTxModel
     {
         [Newtonsoft.Json.JsonProperty("version", Required = Newtonsoft.Json.Required.Always)]
-        public int Version { get; set; }
+        public long Version { get; set; }
 
         [Newtonsoft.Json.JsonProperty("inputs", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
@@ -9498,7 +9498,7 @@ namespace KaspaClient
         public System.Collections.Generic.ICollection<SubmitTxOutput> Outputs { get; set; } = new System.Collections.ObjectModel.Collection<SubmitTxOutput>();
 
         [Newtonsoft.Json.JsonProperty("lockTime", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int LockTime { get; set; } = 0;
+        public long LockTime { get; set; } = 0;
 
         [Newtonsoft.Json.JsonProperty("subnetworkId", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string SubnetworkId { get; set; }
@@ -9522,7 +9522,7 @@ namespace KaspaClient
         public string TransactionId { get; set; }
 
         [Newtonsoft.Json.JsonProperty("index", Required = Newtonsoft.Json.Required.Always)]
-        public int Index { get; set; }
+        public long Index { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9539,7 +9539,7 @@ namespace KaspaClient
     public partial class SubmitTxOutput
     {
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Always)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("scriptPublicKey", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
@@ -9560,7 +9560,7 @@ namespace KaspaClient
     public partial class SubmitTxScriptPublicKey
     {
         [Newtonsoft.Json.JsonProperty("version", Required = Newtonsoft.Json.Required.Always)]
-        public int Version { get; set; }
+        public long Version { get; set; }
 
         [Newtonsoft.Json.JsonProperty("scriptPublicKey", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
@@ -9581,14 +9581,14 @@ namespace KaspaClient
     public partial class TopAddress
     {
         [Newtonsoft.Json.JsonProperty("rank", Required = Newtonsoft.Json.Required.Always)]
-        public int Rank { get; set; }
+        public long Rank { get; set; }
 
         [Newtonsoft.Json.JsonProperty("address", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Address { get; set; }
 
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Always)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9605,7 +9605,7 @@ namespace KaspaClient
     public partial class TopAddresses
     {
         [Newtonsoft.Json.JsonProperty("timestamp", Required = Newtonsoft.Json.Required.Always)]
-        public int Timestamp { get; set; }
+        public long Timestamp { get; set; }
 
         [Newtonsoft.Json.JsonProperty("ranking", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
@@ -9626,7 +9626,7 @@ namespace KaspaClient
     public partial class TransactionCount
     {
         [Newtonsoft.Json.JsonProperty("total", Required = Newtonsoft.Json.Required.Always)]
-        public int Total { get; set; }
+        public long Total { get; set; }
 
         [Newtonsoft.Json.JsonProperty("limit_exceeded", Required = Newtonsoft.Json.Required.Always)]
         public bool Limit_exceeded { get; set; }
@@ -9670,7 +9670,7 @@ namespace KaspaClient
         public bool Accepted { get; set; }
 
         [Newtonsoft.Json.JsonProperty("acceptingBlueScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int AcceptingBlueScore { get; set; }
+        public long AcceptingBlueScore { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9691,7 +9691,7 @@ namespace KaspaClient
         public string Transaction_id { get; set; }
 
         [Newtonsoft.Json.JsonProperty("index", Required = Newtonsoft.Json.Required.Always)]
-        public int Index { get; set; }
+        public long Index { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_hash", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
@@ -9708,7 +9708,7 @@ namespace KaspaClient
         public string Previous_outpoint_address { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_amount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Previous_outpoint_amount { get; set; }
+        public long Previous_outpoint_amount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("signature_script", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Signature_script { get; set; }
@@ -9731,13 +9731,13 @@ namespace KaspaClient
     public partial class TxMass
     {
         [Newtonsoft.Json.JsonProperty("mass", Required = Newtonsoft.Json.Required.Always)]
-        public int Mass { get; set; }
+        public long Mass { get; set; }
 
         [Newtonsoft.Json.JsonProperty("storage_mass", Required = Newtonsoft.Json.Required.Always)]
-        public int Storage_mass { get; set; }
+        public long Storage_mass { get; set; }
 
         [Newtonsoft.Json.JsonProperty("compute_mass", Required = Newtonsoft.Json.Required.Always)]
-        public int Compute_mass { get; set; }
+        public long Compute_mass { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9772,7 +9772,7 @@ namespace KaspaClient
         public System.Collections.Generic.ICollection<string> Block_hash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("block_time", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Block_time { get; set; }
+        public long Block_time { get; set; }
 
         [Newtonsoft.Json.JsonProperty("is_accepted", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public bool Is_accepted { get; set; }
@@ -9781,10 +9781,10 @@ namespace KaspaClient
         public string Accepting_block_hash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("accepting_block_blue_score", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Accepting_block_blue_score { get; set; }
+        public long Accepting_block_blue_score { get; set; }
 
         [Newtonsoft.Json.JsonProperty("accepting_block_time", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Accepting_block_time { get; set; }
+        public long Accepting_block_time { get; set; }
 
         [Newtonsoft.Json.JsonProperty("inputs", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<TxInput> Inputs { get; set; }
@@ -9811,10 +9811,10 @@ namespace KaspaClient
         public string Transaction_id { get; set; }
 
         [Newtonsoft.Json.JsonProperty("index", Required = Newtonsoft.Json.Required.Always)]
-        public int Index { get; set; }
+        public long Index { get; set; }
 
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Always)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("script_public_key", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Script_public_key { get; set; }
@@ -9863,10 +9863,10 @@ namespace KaspaClient
     public partial class TxSearchAcceptingBlueScores
     {
         [Newtonsoft.Json.JsonProperty("gte", Required = Newtonsoft.Json.Required.Always)]
-        public int Gte { get; set; }
+        public long Gte { get; set; }
 
         [Newtonsoft.Json.JsonProperty("lt", Required = Newtonsoft.Json.Required.Always)]
-        public int Lt { get; set; }
+        public long Lt { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -9982,13 +9982,13 @@ namespace KaspaClient
         public string Hash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("blue_score", Required = Newtonsoft.Json.Required.Always)]
-        public int Blue_score { get; set; }
+        public long Blue_score { get; set; }
 
         [Newtonsoft.Json.JsonProperty("daa_score", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Daa_score { get; set; }
+        public long Daa_score { get; set; }
 
         [Newtonsoft.Json.JsonProperty("timestamp", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Timestamp { get; set; }
+        public long Timestamp { get; set; }
 
         [Newtonsoft.Json.JsonProperty("transactions", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<VcTxModel> Transactions { get; set; }
@@ -10012,7 +10012,7 @@ namespace KaspaClient
         public string Previous_outpoint_hash { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_index", Required = Newtonsoft.Json.Required.Always)]
-        public int Previous_outpoint_index { get; set; }
+        public long Previous_outpoint_index { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_script", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Previous_outpoint_script { get; set; }
@@ -10021,7 +10021,7 @@ namespace KaspaClient
         public string Previous_outpoint_address { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_amount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Previous_outpoint_amount { get; set; }
+        public long Previous_outpoint_amount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -10073,7 +10073,7 @@ namespace KaspaClient
         public string Script_public_key_address { get; set; }
 
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Always)]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -10131,7 +10131,7 @@ namespace KaspaClient
     public partial class Endpoints__get_blocks__BlockHeader
     {
         [Newtonsoft.Json.JsonProperty("version", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Version { get; set; } = 1;
+        public long Version { get; set; } = 1;
 
         [Newtonsoft.Json.JsonProperty("hashMerkleRoot", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string HashMerkleRoot { get; set; } = "e6641454e16cff4f232b899564eeaa6e480b66069d87bee6a2b2476e63fcd887";
@@ -10146,7 +10146,7 @@ namespace KaspaClient
         public string Timestamp { get; set; } = "1656450648874";
 
         [Newtonsoft.Json.JsonProperty("bits", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Bits { get; set; } = 455233226;
+        public long Bits { get; set; } = 455233226;
 
         [Newtonsoft.Json.JsonProperty("nonce", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Nonce { get; set; } = "14797571275553019490";
@@ -10187,7 +10187,7 @@ namespace KaspaClient
         public string Timestamp { get; set; } = "1656450648874";
 
         [Newtonsoft.Json.JsonProperty("difficulty", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Difficulty { get; set; } = 1212312312;
+        public long Difficulty { get; set; } = 1212312312;
 
         [Newtonsoft.Json.JsonProperty("daaScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string DaaScore { get; set; } = "19984482";
@@ -10350,13 +10350,13 @@ namespace KaspaClient
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
     public partial class ApiException : System.Exception
     {
-        public int StatusCode { get; private set; }
+        public long StatusCode { get; private set; }
 
         public string Response { get; private set; }
 
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> Headers { get; private set; }
 
-        public ApiException(string message, int statusCode, string response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, System.Exception innerException)
+        public ApiException(string message, long statusCode, string response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, System.Exception innerException)
             : base(message + "\n\nStatus: " + statusCode + "\nResponse: \n" + ((response == null) ? "(null)" : response.Substring(0, response.Length >= 512 ? 512 : response.Length)), innerException)
         {
             StatusCode = statusCode;
@@ -10375,7 +10375,7 @@ namespace KaspaClient
     {
         public TResult Result { get; private set; }
 
-        public ApiException(string message, int statusCode, string response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, TResult result, System.Exception innerException)
+        public ApiException(string message, long statusCode, string response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, TResult result, System.Exception innerException)
             : base(message, statusCode, response, headers, innerException)
         {
             Result = result;
