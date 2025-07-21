@@ -5,6 +5,7 @@ Imports BitcoreClient.Model
 Imports GlobalStaffingCrypto.Core
 Imports Google.Protobuf
 Imports Kaspa
+Imports KaspaClient
 Imports Kaspawalletd
 Imports Kaspawalletd.kaspawalletd
 Imports NBitcoin
@@ -24,9 +25,11 @@ Namespace BlockchainAccess.Kaspa
         Protected _nativeCoin As CryptoCoin
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
         Protected _walletUrl As String
-        Protected _rc As KaspaRestClient
+        'Protected _rc As KaspaRestClient
+        Protected _rcBlocks As KaspaClient.BlocksClient
 
-        Protected Property restClient As KaspaRestClient
+
+        'Protected Property restClient As KaspaRestClient
 
 
         Public Sub New(kaspadUrl As String)
@@ -38,7 +41,7 @@ Namespace BlockchainAccess.Kaspa
             _walletUrl = walletUrl
             Me.RestUrl = restUrl
             _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
-            _rc = GetRestClient()
+            '_rc = GetRestClient()
 
             Dim fee = 1000D
             _recommendedFeeRate.Add("recommended", fee)
@@ -48,21 +51,70 @@ Namespace BlockchainAccess.Kaspa
             _recommendedFeeRate.Add("fastest", fee)
         End Sub
 
-        Protected Function GetRestClient() As KaspaRestClient
-            'Return New KaspaRestClient(RestUrl, New Net.Http.HttpClient())
-            If _rc Is Nothing Then
-                Dim hc = New Net.Http.HttpClient()
-                _rc = New KaspaRestClient(RestUrl, hc)
-                _rc.ReadResponseAsString = True
-            End If
+        'Protected Function GetRestClient() As KaspaRestClient
+        '    'Return New KaspaRestClient(RestUrl, New Net.Http.HttpClient())
+        '    If _rc Is Nothing Then
+        '        Dim hc = New Net.Http.HttpClient()
+        '        _rc = New KaspaRestClient(RestUrl, hc)
+        '        _rc.ReadResponseAsString = True
+        '    End If
+        '    Return _rc
+        'End Function
+
+        Protected Function GetBlocksClient() As KaspaClient.BlocksClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.BlocksClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetClient() As KaspaClient.Client
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.Client(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetBluescoreClient() As KaspaClient.BluescoreClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.BluescoreClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetBlockdagClient() As KaspaClient.BlockdagClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.BlockdagClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetBalanceClient() As KaspaClient.BalanceClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.BalanceClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetTransactionsClient() As KaspaClient.TransactionsClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.TransactionsClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetSearchClient() As KaspaClient.SearchClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.SearchClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
+            Return _rc
+        End Function
+        Protected Function GetCountClient() As KaspaClient.CountClient
+            Dim hc = New Net.Http.HttpClient()
+            Dim _rc = New KaspaClient.CountClient(RestUrl, hc)
+            _rc.ReadResponseAsString = True
             Return _rc
         End Function
 
-        Protected Function GetStream() As Grpc.Core.AsyncDuplexStreamingCall(Of Protowire.KaspadMessage, Protowire.KaspadMessage)
-            Dim client = New KaspadClient(KaspadUrl)
-            Dim stream = client.Client.MessageStream()
-            Return stream
-        End Function
+        'Protected Function GetStream() As Grpc.Core.AsyncDuplexStreamingCall(Of Protowire.KaspadMessage, Protowire.KaspadMessage)
+        '    Dim client = New KaspadClient(KaspadUrl)
+        '    Dim stream = client.Client.MessageStream()
+        '    Return stream
+        'End Function
 
         Protected Function GetWalletClient() As WalletClient
             Return New WalletClient(_walletUrl)
@@ -77,59 +129,59 @@ Namespace BlockchainAccess.Kaspa
             Return bytes
         End Function
 
-        Public Async Function Test() As Task
-            Dim blkList As New List(Of BlockModel)
-            Dim trList As New List(Of TxModel)
-            Try
+        'Public Async Function Test() As Task
+        '    Dim blkList As New List(Of BlockModel)
+        '    Dim trList As New List(Of TxModel)
+        '    Try
 
-                Dim rc = GetRestClient()
-                Dim blk As BlockModel
-                Dim hash = "d971146c33a174623fcc1b218bfcdeea41330107bf5d11fd81df28ffd99460ed"
-                blk = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
-                Do
-                    blkList.Add(blk)
-                    If blk.Transactions IsNot Nothing AndAlso blk.Transactions.Any Then
-                        For Each T In blk.Transactions
-                            Dim txID = T("verboseData")("transactionId").ToString
-                            Await ExecuteWithRetry(Async Function()
-                                                       Dim tx = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
-                                                       trList.Add(tx)
-                                                   End Function, 3).ConfigureAwait(False)
-                        Next
-                    End If
-                    If blk.VerboseData.ChildrenHashes.Any Then
-                        For Each hash In blk.VerboseData.ChildrenHashes
-                            Dim b As BlockModel = Nothing
-                            Await ExecuteWithRetry(Async Function()
-                                                       b = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
-                                                   End Function, 3)
-                            If b.VerboseData.IsChainBlock Then
-                                blk = b
-                                Exit For
-                            End If
-                        Next
-                    End If
-                    Await Task.Delay(200).ConfigureAwait(False)
-                Loop While blk.VerboseData.ChildrenHashes.Count > 0
-            Catch ex As Exception
-                ex.ToString()
-            End Try
-        End Function
+        '        Dim rc = GetRestClient()
+        '        Dim blk As BlockModel
+        '        Dim hash = "d971146c33a174623fcc1b218bfcdeea41330107bf5d11fd81df28ffd99460ed"
+        '        blk = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
+        '        Do
+        '            blkList.Add(blk)
+        '            If blk.Transactions IsNot Nothing AndAlso blk.Transactions.Any Then
+        '                For Each T In blk.Transactions
+        '                    Dim txID = T("verboseData")("transactionId").ToString
+        '                    Await ExecuteWithRetry(Async Function()
+        '                                               Dim tx = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
+        '                                               trList.Add(tx)
+        '                                           End Function, 3).ConfigureAwait(False)
+        '                Next
+        '            End If
+        '            If blk.VerboseData.ChildrenHashes.Any Then
+        '                For Each hash In blk.VerboseData.ChildrenHashes
+        '                    Dim b As BlockModel = Nothing
+        '                    Await ExecuteWithRetry(Async Function()
+        '                                               b = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
+        '                                           End Function, 3)
+        '                    If b.VerboseData.IsChainBlock Then
+        '                        blk = b
+        '                        Exit For
+        '                    End If
+        '                Next
+        '            End If
+        '            Await Task.Delay(200).ConfigureAwait(False)
+        '        Loop While blk.VerboseData.ChildrenHashes.Count > 0
+        '    Catch ex As Exception
+        '        ex.ToString()
+        '    End Try
+        'End Function
 
-        Public Async Function Test2() As Task
-            'Using stream = GetStream()
-            '    Dim msg = New KaspadMessage() With {
-            '        .GetBlockRequest = New GetBlockRequestMessage() With {
-            '            .Hash = "e4666ab9727aafeb1e3ec2b00396048f24b3735854cb2564fb4b39b2ac629d9d",
-            '            .IncludeTransactions = True
-            '        }
-            '    }
-            '    Await stream.RequestStream.WriteAsync(msg).ConfigureAwait(False)
-            '    Await stream.ResponseStream.MoveNext(CancellationToken.None).ConfigureAwait(False)
-            '    Dim resp = stream.ResponseStream.Current
-            '    resp.ToString()
-            'End Using
-        End Function
+        'Public Async Function Test2() As Task
+        '    'Using stream = GetStream()
+        '    '    Dim msg = New KaspadMessage() With {
+        '    '        .GetBlockRequest = New GetBlockRequestMessage() With {
+        '    '            .Hash = "e4666ab9727aafeb1e3ec2b00396048f24b3735854cb2564fb4b39b2ac629d9d",
+        '    '            .IncludeTransactions = True
+        '    '        }
+        '    '    }
+        '    '    Await stream.RequestStream.WriteAsync(msg).ConfigureAwait(False)
+        '    '    Await stream.ResponseStream.MoveNext(CancellationToken.None).ConfigureAwait(False)
+        '    '    Dim resp = stream.ResponseStream.Current
+        '    '    resp.ToString()
+        '    'End Using
+        'End Function
 
         Private Async Function ExecuteWithRetry(action As Func(Of Task), tryCount As Integer) As Task
             While tryCount > 0
@@ -161,10 +213,10 @@ Namespace BlockchainAccess.Kaspa
         End Function
 
         Public Async Function GetBlockTimestamp(blockNumber As BigInteger) As Task(Of Date) Implements IBlockchainAccess.GetBlockTimestamp
-            Dim b As BlockModel = Nothing
+            Dim b As KaspaClient.BlockModel = Nothing
             Await ExecuteWithRetry(Async Function()
-                                       Dim rc = GetRestClient()
-                                       Dim bc = Await rc.GetBlocksAsync(blockNumber, False).ConfigureAwait(False)
+                                       Dim rc = GetBluescoreClient()
+                                       Dim bc = Await rc.GetAsync(blockNumber, False).ConfigureAwait(False)
                                        b = bc.FirstOrDefault()
                                    End Function, 3).ConfigureAwait(False)
             If b Is Nothing Then Throw New ArgumentException("The block is not found", "blockNumber")
@@ -176,11 +228,12 @@ Namespace BlockchainAccess.Kaspa
         Public Async Function GetLastBlockAsync() As Task(Of BigInteger) Implements IBlockchainAccess.GetLastBlockAsync
             Dim lb As BigInteger = Nothing
             Await ExecuteWithRetry(Async Function()
-                                       Dim rc = GetRestClient()
-                                       Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
+                                       Dim bdc = GetBlockdagClient()
+                                       Dim bd = Await bdc.GetAsync().ConfigureAwait(False)
                                        Dim tryNext As Boolean = False
+                                       Dim rc = GetClient()
                                        Try
-                                           Dim b = Await rc.GetBlockAsync(bd.TipHashes.First, False).ConfigureAwait(False)
+                                           Dim b = Await rc.GetAsync(bd.TipHashes.First, False, False).ConfigureAwait(False)
                                            BigInteger.TryParse(b.VerboseData.BlueScore, lb)
                                        Catch ex As Exception
                                            If ex.Message.IndexOf("response was not expected (404)") Then
@@ -188,7 +241,7 @@ Namespace BlockchainAccess.Kaspa
                                            End If
                                        End Try
                                        If tryNext Then
-                                           Dim b = Await rc.GetBlockAsync(bd.TipHashes.Skip(1).First, False).ConfigureAwait(False)
+                                           Dim b = Await rc.GetAsync(bd.TipHashes.Skip(1).First, False, False).ConfigureAwait(False)
                                            BigInteger.TryParse(b.VerboseData.BlueScore, lb)
                                        End If
                                    End Function, 3).ConfigureAwait(False)
@@ -248,8 +301,8 @@ Namespace BlockchainAccess.Kaspa
                 Throw New ArgumentNullException("incomingAddress")
             End If
             Await ExecuteWithRetry(Async Function()
-                                       Dim rc = GetRestClient()
-                                       Dim resp = Await rc.GetBalanceAsync(incomingAddress).ConfigureAwait(False)
+                                       Dim rc = GetBalanceClient()
+                                       Dim resp = Await rc.GetAsync(incomingAddress).ConfigureAwait(False)
                                        bal = resp.Balance
                                    End Function, 3).ConfigureAwait(False)
             Return bal
@@ -274,11 +327,11 @@ Namespace BlockchainAccess.Kaspa
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
-            Dim rc = GetRestClient()
+            Dim rc = GetClient()
             Dim T As TxModel = Nothing
             If txID.StartsWith("0x") Then txID = txID.Substring(2)
             Await ExecuteWithRetry(Async Function()
-                                       T = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
+                                       T = Await rc.GetAsync(txID, Nothing, True, True, PreviousOutpointLookupMode.Light).ConfigureAwait(False)
                                    End Function, 3).ConfigureAwait(False)
             Dim ret As BlockchainDetail = Nothing
             If T IsNot Nothing Then
@@ -290,7 +343,7 @@ Namespace BlockchainAccess.Kaspa
                 Else
                     Dim B As BlockModel = Nothing
                     Await ExecuteWithRetry(Async Function()
-                                               B = Await rc.GetBlockAsync(T.Block_hash.First(), False).ConfigureAwait(False)
+                                               B = Await rc.GetAsync(T.Block_hash.First(), False, False).ConfigureAwait(False)
                                            End Function, 3).ConfigureAwait(False)
                     ULong.TryParse(B.Header.DaaScore, daaScore)
                     ULong.TryParse(B.Header.BlueScore, ret.blockNum)
@@ -301,8 +354,9 @@ Namespace BlockchainAccess.Kaspa
                 ret.amount = New BigInteger(outputs.Sum(Function(x) CDec(x.Amount)))
                 ret.coinCode = _nativeCoin.CoinCode
                 Dim height As ULong
+                Dim bdc = GetBlockdagClient()
                 Await ExecuteWithRetry(Async Function()
-                                           Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
+                                           Dim bd = Await bdc.GetAsync().ConfigureAwait(False)
                                            ULong.TryParse(bd.VirtualDaaScore, height)
                                        End Function, 3).ConfigureAwait(False)
                 ret.Confirmations = New BigInteger(If(ret.blockNum.IsZero, 0UL, height - daaScore))
@@ -388,12 +442,15 @@ Namespace BlockchainAccess.Kaspa
 
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Dim ret = New List(Of TransferEvent)
-            Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlocksAsync(startBlock, False), 3).ConfigureAwait(False)
+            Dim bc = GetBluescoreClient()
+            Dim rc = GetClient()
+            Dim sc = GetSearchClient()
+            Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() bc.GetAsync(startBlock, False), 3).ConfigureAwait(False)
             If Not blkList.Any Then Return ret
             Dim txIds As New HashSet(Of String)
             Dim Blocks As New List(Of BlockModel)
             For Each Hash In blkList.Select(Function(x) x.VerboseData.Hash)
-                Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash, False), 3)
+                Dim B = Await Executor.ExecuteWithRetryAsync(Function() rc.GetAsync(Hash, False, False), 3)
                 Blocks.Add(B)
                 'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
@@ -403,8 +460,9 @@ Namespace BlockchainAccess.Kaspa
             Dim txList As New List(Of TxModel)
             While txIds.Any
                 Dim idsToRemove = txIds.Take(40).ToList()
-                txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
-                                                                   Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
+                txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() sc.PostAsync(Nothing,
+                                                                   PreviousOutpointLookupMode.Light,
+                                                                   AcceptanceMode.Accepted,
                                                                    New TxSearch() With {.TransactionIds = idsToRemove}), 3).ConfigureAwait(False))
                 idsToRemove.ForEach(Sub(x) txIds.Remove(x))
             End While
@@ -479,8 +537,10 @@ Namespace BlockchainAccess.Kaspa
             Dim firstTx As TxModel = Nothing
             Dim inCount = 0, outCount = 0, offset = 0, bucketSize = 50
             Dim lastTis As New List(Of TransactionInfo)
+            Dim tc = GetTransactionsClient()
+            Dim cc = GetCountClient()
             While acceptedTrxs.Count < 100
-                Dim lastTxs = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetFullTransactionsForAddressAsync(walletAddress, bucketSize, offset, "", Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light), 3).ConfigureAwait(False)
+                Dim lastTxs = Await Executor.ExecuteWithRetryAsync(Function() tc.GetAsync(walletAddress, bucketSize, offset, Nothing, PreviousOutpointLookupMode.Light), 3).ConfigureAwait(False)
                 For Each tx As TxModel In lastTxs
                     If Not tx.Is_accepted OrElse acceptedTrxs.ContainsKey(tx.Transaction_id) Then Continue For
                     acceptedTrxs.Add(tx.Transaction_id, tx)
@@ -509,8 +569,8 @@ Namespace BlockchainAccess.Kaspa
             If acceptedTrxs.Count >= 100 Then
                 For i As Integer = 0 To 2
                     Dim firstTxRes = Await Executor.ExecuteWithRetryAsync(Async Function()
-                                                                              Dim cnt = Await _rc.GetTransactionCountAsync(walletAddress)
-                                                                              Return Await _rc.GetFullTransactionsForAddressAsync(walletAddress, 1, cnt.Total - 1, "", Endpoints__get_address_transactions__PreviousOutpointLookupMode.No)
+                                                                              Dim cnt = Await cc.GetAsync(walletAddress)
+                                                                              Return Await tc.GetAsync(walletAddress, 1, cnt.Total - 1, Nothing, PreviousOutpointLookupMode.No)
                                                                           End Function, 3).ConfigureAwait(False)
                     Dim fTx = firstTxRes?.FirstOrDefault()
                     If fTx IsNot Nothing Then
@@ -547,15 +607,17 @@ Namespace BlockchainAccess.Kaspa
 
         Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
             Dim B As BlockModel
+            Dim _rc = GetBluescoreClient()
+            Dim rc = GetClient()
             If String.IsNullOrEmpty(blockHash) Then
-                Dim bc = Await _rc.GetBlocksAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
+                Dim bc = Await _rc.GetAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
                 B = bc.FirstOrDefault()
                 If B Is Nothing Then
                     Throw New ArgumentException($"The block {blockNum} is not found", "blockNum")
                 End If
                 'B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
             Else
-                B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(blockHash, False), 3).ConfigureAwait(False)
+                B = Await Executor.ExecuteWithRetryAsync(Function() rc.GetAsync(blockHash, False, False), 3).ConfigureAwait(False)
             End If
             Dim ret As New BlockInfo With {
                 .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),

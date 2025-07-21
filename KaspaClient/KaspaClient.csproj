@@ -61,6 +61,10 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="OpenAPIs\openapi.json">
+      <CodeGenerator>NSwagCSharp</CodeGenerator>
+      <SourceUri>https://api.kaspa.org/openapi.json</SourceUri>
+    </None>
+    <None Include="OpenAPIs\openapi.json.old">
       <Namespace>Kaspa</Namespace>
       <ClassName>KaspaRestClient</ClassName>
       <CodeGenerator>NSwagCSharp</CodeGenerator>
