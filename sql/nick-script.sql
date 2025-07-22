@@ -366,6 +366,9 @@ go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('investBalance') and name='deposits')
 	ALTER TABLE investBalance ADD deposits decimal null, withdrawals decimal null
 go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('invest') and name = 'appID')
+	alter table invest ADD appID int null
+GO
 
 if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customView')) 
 begin
@@ -16987,6 +16990,7 @@ create or alter proc spSaveInvestment
 	@customerID int = NULL,
 	@transactionID int = NULL,
 	@appGroupID int = NULL,
+	@appID int = null,
 	@providerID int = NULL,
 	@offerID int = NULL,
 	@providerAccountID nvarchar(100) = NULL,
@@ -16998,8 +17002,11 @@ begin
 		select @id= id from invest where transactionID=@transactionID
 	if @id<=0
 	begin
-		insert invest(customerID,transactionID,appGroupID,providerID,offerID,providerAccountID,createBy,createDate,status,expectedTx)
-		select @customerID,@transactionID,@appGroupID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status,@expectedTx
+		if @appID is null
+			select @appID = id from vCustomerApp where groupID = @appGroupID
+
+		insert invest(customerID,transactionID,appGroupID,appID,providerID,offerID,providerAccountID,createBy,createDate,status,expectedTx)
+		select @customerID,@transactionID,@appGroupID,@appID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status,@expectedTx
 		select @id = SCOPE_IDENTITY()
 	end
 	else
@@ -17011,39 +17018,6 @@ begin
 		where id=@id	
 	end
 	select * from invest where id=@id
-end
-go
-create or alter proc spGetInvestment
-	@customerID int = 0,
-	@investID int = 0,
-	@includeCompleted bit = 0
-as
-begin
-	declare @ids as table(id int)
-
-	insert @ids(id) select id from invest
-	where (@customerID = 0 or customerID=@customerID) and
-		(@investID = 0 or id=@investID) and
-		(@includeCompleted = 1 or status <>3);
-
-	select i.*
-	from invest i
-	inner join @ids as ids on i.id = ids.id;
-
-	if @customerID = 0 and @investID = 0 and @includeCompleted = 0
-	begin
-		select p.*
-		from investPosition p
-		inner join @ids as ids on p.investID = ids.id;
-
-		select b.*
-		from investBalance b
-		inner join (
-			select investID, max(createDate) dt
-			from investBalance b1
-			inner join @ids as ids on b1.investID = ids.id
-			group by investID) a on b.investID = a.investID and b.createDate=a.dt;
-	end
 end
 go
 create or alter proc spGetInvestment
@@ -17084,11 +17058,12 @@ create or alter proc spGetInvest
 @customerID int 
 as
 
-declare @ids table (id int, coinCode nvarchar(10), startDt datetime, lastDt datetime,yestDt datetime,monthDt datetime)
+declare @ids table (id int, appID int, coinCode nvarchar(10), startDt datetime, lastDt datetime,yestDt datetime,monthDt datetime)
 
 insert into @ids 
 select 
 	i.id,
+	i.appID,
 	app.bankName,
 	min(b.createDate),
 	max(b.createDate),
@@ -17096,20 +17071,21 @@ select
 	max(b3.createDate)
 from invest i
 	inner join investOffer o on i.offerID = o.id 
-	inner join vCustomerApp app on i.appGroupID = app.groupID 
+	inner join customerApp app on i.appID = app.id 
 	inner join investPosition p on i.id = p.investID 
 	left join investBalance b on i.id = b.investID 
 	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date)
 	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
 where i.customerid = @customerID
 	and p.balance + p.earned > 0
-group by i.id, app.bankName 
+group by i.id, i.appID, app.bankName 
 having max(b.createDate) > isnull(max(b2.createDate),'1/1/2000')
 	and max(b.createDate) > isnull(max(b3.createDate),'1/1/2000')
 
 
 select 
 	i.id,
+	i.appID,
 	i.offerID,
 	i.providerAccountID,
 	i.createDate,
