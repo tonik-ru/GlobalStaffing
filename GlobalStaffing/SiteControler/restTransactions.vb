@@ -843,6 +843,8 @@ Public Class restTransactions
 
             If req.toInvestOffer IsNot Nothing AndAlso req.toInvestOffer.id > 0 Then
                 type = eTransactionType.Transfer
+            ElseIf req.fromInvestPos IsNot Nothing AndAlso req.fromInvestPos.id > 0 Then
+                type = eTransactionType.Transfer
             Else
                 type = eTransactionType.Vendor
             End If
@@ -891,6 +893,16 @@ Public Class restTransactions
             Dim offer = SessionBasket.GetInvestOffers.FirstOrDefault(Function(x) x.id = req.toInvestOffer.id)
             CoinTo = ActiveCustomer.Coin(WalletFrom.Coins(0).coinCode, WalletFrom.Coins(0).network)
             req.toAddress = "invest:" & offer.PoolKey
+        ElseIf req.fromInvestPos IsNot Nothing Then
+            WalletTo = ActiveCustomer.Accounts.FindtAccountByAppID(req.fromInvestPos.appID)
+            CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
+            req.toAddress = WalletTo.Address
+
+            WalletFrom = New Account With {
+                .Address = req.fromInvestPos.providerAccountID,
+                .Type = eAccountType.StorageWallet
+                }
+            WalletFrom.Coins.Add(New AccountCoin With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network})
         Else
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}

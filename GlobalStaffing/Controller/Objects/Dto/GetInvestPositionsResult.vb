@@ -28,6 +28,7 @@ Public Class InvestPositionView1
 
     Public Property offerID As Integer
     Public Property providerAccountID As String
+    Public Property appID As Integer
 
     Public Property entries As List(Of InvestPositionEntry)
 
@@ -36,6 +37,7 @@ Public Class InvestPositionView1
     Public Sub New(R As DataRow)
         id = R("id")
         offerID = R("offerID")
+        appID = R("appID")
         providerAccountID = R("providerAccountID").ToString
         createDate = Common.ConvertDate(R("createDate"))
         name = R("name").ToString

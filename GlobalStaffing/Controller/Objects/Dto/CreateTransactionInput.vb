@@ -6,6 +6,7 @@
     Public Property toAccountID As Integer
     Public Property toProfileID As Integer
     Public Property toInvestOffer As InvestOfferView
+    Public Property fromInvestPos As InvestPositionView1
     Public Property toAddress As String
     Public Property toNetwork As String
 
