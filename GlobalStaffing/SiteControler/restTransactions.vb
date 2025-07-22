@@ -845,6 +845,8 @@ Public Class restTransactions
                 type = eTransactionType.Transfer
             ElseIf req.fromInvestPos IsNot Nothing AndAlso req.fromInvestPos.id > 0 Then
                 type = eTransactionType.Transfer
+            ElseIf req.toInvestPos IsNot Nothing AndAlso req.toInvestPos.id > 0 Then
+                type = eTransactionType.Transfer
             Else
                 type = eTransactionType.Vendor
             End If
@@ -893,6 +895,9 @@ Public Class restTransactions
             Dim offer = SessionBasket.GetInvestOffers.FirstOrDefault(Function(x) x.id = req.toInvestOffer.id)
             CoinTo = ActiveCustomer.Coin(WalletFrom.Coins(0).coinCode, WalletFrom.Coins(0).network)
             req.toAddress = "invest:" & offer.PoolKey
+        ElseIf req.toInvestPos IsNot Nothing Then
+            CoinTo = ActiveCustomer.Coin(WalletFrom.Coins(0).coinCode, WalletFrom.Coins(0).network)
+            req.toAddress = req.toInvestPos.providerAccountID
         ElseIf req.fromInvestPos IsNot Nothing Then
             WalletTo = ActiveCustomer.Accounts.FindtAccountByAppID(req.fromInvestPos.appID)
             CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
