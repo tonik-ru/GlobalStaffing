@@ -16,6 +16,7 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 
 	let open = false;
 	let isMounted = false;
@@ -148,7 +149,9 @@
 					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
 						<div class="d-flex flex-row ai-c jc-between">
 							<span class="t-6 fs85 py-1">Transactions Approval</span>
+							<!-- {#if $page.url.pathname.includes('approvals')} -->
 							<Button text="Approve Multiple" kind="default" size={25} icon="arrow-right" iconAlign="right" iconSize={5} iconSizeH={5} className="fs80 px-2" onClick={handleGoToApprovals} />
+							<!-- {/if} -->
 						</div>
 					{/if}
 					{#if $AnnouncementsInterface.mpcSignatures.data.length}

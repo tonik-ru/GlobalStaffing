@@ -325,7 +325,12 @@ export class InvestmentsServices {
 	async withdraw(position: Investments.InvestPositionView1) {
 		const state = get(InvestmentOptionsStore);
 
-		const response = await fetch.POSTJSON('CreateTransaction', { fromInvestPos: state.withdrawPosition, prefill: state.withdrawPercent }, { cache: false });
+		const profile = await this.handleRecipient();
+		if (!profile) {
+			return await this.recurringModals.hellobar_error({ open: true, type: 'error', title: 'Missing transaction information', message: 'Please contact support.' });
+		}
+
+		const response = await fetch.POSTJSON('CreateTransaction', { fromInvestPos: state.withdrawPosition, prefill: state.withdrawPercent, toProfileID: profile.id }, { cache: false });
 		let success = false;
 
 		try {
