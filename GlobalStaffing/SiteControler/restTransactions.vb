@@ -1196,7 +1196,7 @@ Public Class restTransactions
             If CoinCurrency.isFiat = False AndAlso (req.direction = eTransferDirection.Sending OrElse req.feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
 
-                If req.prefill > 0 AndAlso req.prefill < 100 Then
+                If req.prefill > 0 AndAlso req.prefill < 100 AndAlso req.fromInvestPos Is Nothing Then
                     convertedAmount = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
@@ -1241,6 +1241,8 @@ Public Class restTransactions
 
                     convertedAmount = Math.Floor((convertedAmount * req.prefill / 100) * CDec(Math.Pow(10, Coin.Decimals))) / CDec(Math.Pow(10, Coin.Decimals))
                     fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
+                ElseIf req.prefill > 0 AndAlso req.fromInvestPos IsNot Nothing Then
+                    convertedAmount = req.prefill * -1
                 ElseIf req.prefill = 100 Then
                     convertedAmount = -100
                 Else
