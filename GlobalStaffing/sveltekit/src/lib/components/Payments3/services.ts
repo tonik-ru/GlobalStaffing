@@ -169,6 +169,8 @@ export class Transaction implements iCreateTransactionPayload {
 	toAccountID = 0;
 	toProfileID = 0;
 	toInvestOffer = undefined as Investments.InvestOfferView | undefined;
+	fromInvestPos = undefined as Investments.InvestPositionView1 | undefined;
+	toInvestPos = undefined as Investments.InvestPositionView1 | undefined;
 	toAddress = '';
 	toNetwork = ''; // alternative networks (override in case of destination wallets)
 	coinCurrency = {
