@@ -302,7 +302,7 @@
 		{#if open && $device.desktop}
 			<div class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
-					<div class="gs_cm_title">
+					<div class="gs_cm_title text-start fs95">
 						{title}
 					</div>
 				{/if}

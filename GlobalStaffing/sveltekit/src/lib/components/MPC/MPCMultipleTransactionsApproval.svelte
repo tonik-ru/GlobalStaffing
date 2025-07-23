@@ -106,10 +106,11 @@
 							<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
 							<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
 							<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90 mb-2" style="max-width: 700px">
-								<span>Your MPC key will be required to sign all the necessary transactions shown below.</span>
+								<span>Your MPC key will be required to sign all the necessary transactions.</span>
 								<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 							</div>
-							<span class="t-6 fs90">Number of transactions: {$MPCMultipleTransactionsApprovalStore.details?.Descriptions.length}</span>
+							<span class="t-6 fs90">Approval Details</span>
+
 							<div class="d-flex w100 flex-column gap-2 mt-1 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-3 h100 overflow-auto" style="max-height:40vh">
 								<!-- <span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
 									<span class="d-flex gap-1 ai-c mmb-2 fs90">
@@ -120,20 +121,21 @@
 									{#each $MPCMultipleTransactionsApprovalStore.details?.Descriptions as transaction, index}
 										<div class="d-flex flex-column fs85 w100 pb-2" class:bb-1={index < $MPCMultipleTransactionsApprovalStore.details?.Descriptions.length - 1}>
 											<div class="d-flex flex-row gap-1 jc-between ai-c mb-1">
-												<span class="t-5">Transaction {index + 1}</span>
-												{#if transaction.Description}
+												<!-- <span class="t-5">Transaction {index + 1}</span> -->
+												<!-- {#if transaction.Description}
 													{#if JSON.parse(transaction.Description)?.Amount && JSON.parse(transaction.Description)?.CoinCode}
 														<span class="t-6 fs100"
 															>{FormatString.Currency(JSON.parse(transaction.Description)?.Amount, { currency: JSON.parse(transaction.Description)?.CoinCode, forceCrypto: true })}</span
 														>
 													{/if}
-												{/if}
+												{/if} -->
 											</div>
 
 											{#if transaction.Description}
-												<span class=" ">{JSON.parse(transaction.Description)?.ToAddressDescription}</span>
-												<span class=" ">From: {JSON.parse(transaction.Description)?.FromAddress}</span>
-												<span class=" ">To: {JSON.parse(transaction.Description)?.ToAddress}</span>
+												<span class=" ">Description: {JSON.parse(transaction.Description)?.Action}</span>
+												<span class=" ">Type: {JSON.parse(transaction.Description)?.ToAddressDescription}</span>
+												<!-- <span class=" ">From: {JSON.parse(transaction.Description)?.FromAddress}</span>
+												<span class=" ">To: {JSON.parse(transaction.Description)?.ToAddress}</span> -->
 											{:else}
 												<span class=" ">No details available.</span>
 											{/if}

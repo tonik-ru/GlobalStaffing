@@ -263,7 +263,7 @@
 			{/key}
 
 			<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
-				<Button
+				<!-- <Button
 					text="Make Another Investment"
 					iconSize={12}
 					iconAlign="left"
@@ -272,13 +272,14 @@
 					size={$device.desktop ? 'md' : 'xl'}
 					className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
 					onClick={() => goto('/investments/new')}
-				/>
+				/> -->
 				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
 			</div>
 		{:else}
 			<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">
 				<span class="fs110 t-6">Transaction Not Found </span>
-				<span class="fs90 t-4"> Please provide transaction ID or contact support if you believe this is an error. </span>
+				<span class="fs90 t-4 mb-4"> Please provide transaction ID or contact support if you believe this is an error. </span>
+				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/investments')} />
 			</div>
 		{/if}
 	{:else}

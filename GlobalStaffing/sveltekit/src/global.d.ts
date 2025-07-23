@@ -2192,6 +2192,8 @@ declare global {
 		toAccountID: number;
 		toProfileID: number;
 		toInvestOffer: Investments.InvestOfferView | undefined;
+		toInvestPos: Investments.InvestPositionView1 | undefined;
+		fromInvestPos: Investments.InvestPositionView1 | undefined;
 		toAddress: string;
 		toNetwork: string; // alternative networks (override in case of destination wallets)
 		coinCurrency: {
@@ -2683,6 +2685,7 @@ declare global {
 			monthBalanceFiat: number;
 		}
 		interface InvestPositionView1 {
+			appID: number;
 			id: number;
 			name: string;
 			createDate: string;
@@ -2696,9 +2699,18 @@ declare global {
 			todayEarnFiat: number;
 			coin1: string;
 			coin2: string;
-
+			protocol: string;
+			offerID: number;
+			entries: InvestPositionEntryView[];
 			_1d: number;
 			_30d: number;
+		}
+
+		interface InvestPositionEntryView {
+			balance: number;
+			coinCode: string;
+			earned: number;
+			updateDate: string;
 		}
 
 		interface GetInvestTimelineResult {

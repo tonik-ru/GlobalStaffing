@@ -208,6 +208,13 @@ class authInterface {
 	OnCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
 }
 export const authenticate = writable(new authInterface());
+export const authenticateInit = async (response: iUserAuthenticationResult) => {
+	await storeUpdate(authenticate, { response: response, open: true, id: response.eventID });
+};
+
+export const authenticateReset = async () => {
+	await storeUpdate(authenticate, new authInterface());
+};
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
 export const fetchPendingCount = writable(0);

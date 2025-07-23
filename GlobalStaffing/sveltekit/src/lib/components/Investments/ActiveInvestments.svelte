@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eInvestmentType } from '$services/misc/types';
-	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType } from './services';
+	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
@@ -21,6 +21,13 @@
 	import PNLText from './components/PNLText.svelte';
 	import { goto } from '$app/navigation';
 	import GridWavesBackground from '$components/loaders/GridWavesBackground.svelte';
+	import Context from '$components/elements/Context.svelte';
+	import Modal from '$components/elements/Modal.svelte';
+	import Input from '$components/elements/Input.svelte';
+	import Label from '$components/elements/Label.svelte';
+	import { FormatString } from '$services/utilities/format';
+	import Note from '$components/elements/Note.svelte';
+	import WalletAddress from '$elements/WalletAddress.svelte';
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 
@@ -54,6 +61,9 @@
 		}
 		return [];
 	};
+
+	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayPrincipalFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
+	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 500 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
 </script>
 
 <div class="d-flex flex-column w100 gap-3 mb-4">
@@ -155,6 +165,25 @@
 						<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 					{/if}
 				</div>
+				<div slot="actions" let:item>
+					<Context
+						title="{item.name} Investment Options"
+						size="xxs"
+						items={[
+							{
+								text: 'Withdraw',
+								onClick: () => investmentsServices.withdrawInit(item)
+							},
+							{
+								text: 'Top-up',
+								onClick: () => {
+									$InvestmentOptionsStore.topUp = true;
+									$InvestmentOptionsStore.topUpPosition = item;
+								}
+							}
+						]}
+					/>
+				</div>
 			</Grid>
 		{:else}
 			<div class="d-flex flex-column gap-1">
@@ -249,7 +278,131 @@
 	</div>
 </div>
 
+{#if $InvestmentOptionsStore.withdraw}
+	<Modal
+		bind:open={$InvestmentOptionsStore.withdraw}
+		title="Withdraw Investment Position"
+		actionText="Withdraw"
+		disabledAction={preventWithdraw}
+		on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
+	>
+		<div class="d-flex flex-column gap-3">
+			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+				<table class="w100 confirmTable fs90">
+					<tr>
+						<td class="text-neutral">Investment Position</td>
+						<td class="t-6">{$InvestmentOptionsStore.withdrawPosition?.name}</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Type Of Investment</td>
+						<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $InvestmentOptionsStore.withdrawPosition?.type)}</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Investment Date</td>
+						<td class="t-6">
+							{FormatString.Date($InvestmentOptionsStore.withdrawPosition?.createDate ?? '')}
+							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+						</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Invested Amount</td>
+						<td class="t-6">
+							{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.startPrincipalFiat ?? 0)}
+							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+						</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Current Balance</td>
+						<td class="t-6">
+							{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.todayPrincipalFiat ?? 0)}
+							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+						</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Funding Wallet</td>
+						<td class="t-6">
+							{#if $InvestmentOptionsStore.fundingAccount}
+								<WalletAddress
+									shorten
+									address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
+									coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
+									network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
+								/>
+							{:else}
+								Unknown Wallet
+							{/if}
+						</td>
+					</tr>
+				</table>
+			</div>
+			<div class="d-flex flex-column gap-1">
+				<Label text="Withdraw Amount" />
+				<ToggleButton
+					nav
+					size="md"
+					items={[
+						{ text: '25%', value: 25 },
+						{ text: '50%', value: 50 },
+						{ text: '75%', value: 75 },
+						{ text: '100%', value: 100 }
+					]}
+					bind:selectedValue={$InvestmentOptionsStore.withdrawPercent}
+				/>
+			</div>
+			<div>
+				<Label text="Withdrawing Amount" />
+				<span class="t-6 fs130 lh-1">
+					{FormatString.Currency(withdrawAmountEstimation)}
+				</span>
+			</div>
+			{#if !preventWithdraw}
+				<div>
+					<Label text="Receiving Wallet" />
+					<span class="t-6 fs90 lh-sm d-flex flex-column gap-1">
+						{#if $InvestmentOptionsStore.fundingAccount}
+							<span class="t-6 fs90 lh-sm d-flex flex-row gap-2 ai-c">
+								<span>
+									<SvgIcon coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''} showCoinCode={false} />
+								</span>
+								<WalletAddress
+									shorten
+									address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
+									coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
+									network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
+								/>
+							</span>
+							<div class="d-flex flex-column gap-1 mt-2">
+								<span class="t-5 fs80 text-neutral">Currency: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}</span>
+								<span class="t-5 fs80 text-neutral">Network: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}</span>
+							</div>
+						{:else}
+							Original Funding Wallet
+						{/if}
+					</span>
+				</div>
+			{/if}
+
+			{#if preventWithdraw}
+				<Note kind="warning" title="Partial Withdrawal Not Possible" text="Partial withdrawal is only possible for withdrawals above $500. Please withdraw the full amount."></Note>
+			{/if}
+		</div>
+	</Modal>
+{/if}
+
 <style>
+	.confirmTable tr td {
+		padding: 10px 10px;
+	}
+	.confirmTable tr:not(:last-child) td {
+		border-bottom: 1px solid var(--border-color);
+	}
+	.confirmTable tr td:first-child {
+		max-width: 150px;
+		width: 150px;
+		font-weight: 500;
+		font-size: 0.7rem;
+	}
+
 	.av_inv_hline:before {
 		content: '';
 		display: block;

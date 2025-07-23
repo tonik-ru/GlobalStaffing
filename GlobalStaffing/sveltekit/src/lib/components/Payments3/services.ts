@@ -39,6 +39,7 @@ import {
 	spritzUINewApp,
 	spritzBankMode
 } from './spritz';
+import { ErrorModalAdd } from '$components/elements/services';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
@@ -1067,20 +1068,40 @@ export class Payments extends PaymentsBase {
 					// await storeUpdate(PaymentsInterface, $payments, { replace: true });
 				} else if (response.status >= 200 && response.status <= 300) {
 					if (res.errors?.length) {
-						let title = res.errors[0].Value ?? 'Error';
-						let text = (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
-						await recurringModals.error({ title: title, text: text });
+						// let title = res.errors[0].Value ?? 'Error';
+						// let text = (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
+						// await recurringModals.error({ title: title, text: text });
+						ErrorModalAdd({
+							id: 'createTransaction-01',
+							title: res.errors[0].Value ?? 'Error',
+							message: (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.',
+							details: JSON.stringify(res),
+							trace: 'Payments service - L1080'
+						});
 					} else if (Array.isArray(res) && res[0]?.ID) {
 						const errorTextLong = res[0].Value.length > 80 ? true : false;
 						let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
 						let text = errorTextLong ? res[0]?.Value : (res[0]?.Value2 ?? res[0]?.Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
-						await recurringModals.error({ title: title, text: text });
+						ErrorModalAdd({
+							id: 'createTransaction-02',
+							title: title,
+							message: text,
+							details: JSON.stringify(res),
+							trace: 'Payments service - L1091'
+						});
 					}
 				} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
 					const errorTextLong = res[0].Value.length > 80 ? true : false;
 					let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
 					let text = errorTextLong ? res[0].Value : (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.';
-					await recurringModals.error({ title: title, text: text });
+					// await recurringModals.error({ title: title, text: text });
+					ErrorModalAdd({
+						id: 'createTransaction-03',
+						title: title,
+						message: text,
+						details: JSON.stringify(res),
+						trace: 'Payments service - L1103'
+					});
 				} else {
 					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}

@@ -843,6 +843,9 @@
 							</div>
 						{/if}
 					{/each}
+					{#if $$slots.actions}
+						<div class="g-c action"></div>
+					{/if}
 				</div>
 			{/if}
 			{#if items && items.length}
@@ -859,6 +862,11 @@
 								</Cell>
 							{/if}
 						{/each}
+						{#if $$slots.actions}
+							<Cell className={cellClass}>
+								<slot name="actions" {item} />
+							</Cell>
+						{/if}
 					</Row>
 				{/each}
 			{:else}
@@ -1459,5 +1467,12 @@
 
 	.limitsHeight {
 		overflow-y: auto;
+	}
+
+	:global(div[slot='actions']) {
+		display: flex;
+		text-align: right;
+		justify-content: flex-end;
+		align-items: center;
 	}
 </style>

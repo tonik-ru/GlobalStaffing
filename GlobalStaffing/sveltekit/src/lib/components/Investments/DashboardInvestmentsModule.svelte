@@ -9,22 +9,25 @@
 	import Grid from '$components/elements/DataGrid/Grid.svelte';
 	import InvestmentPair from './components/InvestmentPair.svelte';
 	import { goto } from '$app/navigation';
-	let isMounted = false;
+	let isLoading = false;
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 
 	onMount(async () => {
-		let positions = await investmentsServices.getInvestPositions({});
-		isMounted = true;
+		isLoading = true;
+		await investmentsServices.getInvestPositions({});
+		isLoading = false;
 	});
 </script>
 
-<div class="d-flex flex-column gap-2 mb-5 w100">
-	<div class="d-flex flex-row gap-2 jc-between ai-c">
-		<span class="t-6">Investments</span>
-		<Button text="Manage" size="xs" kind="default round" onClick={() => goto('/investments')} />
-	</div>
-	{#if isMounted}
+{#if isLoading}
+	<ContentLoader height="160" width="100%" />
+{:else if $ActiveInvestmentsStore.positions.length}
+	<div class="d-flex flex-column gap-2 mb-5 w100">
+		<div class="d-flex flex-row gap-2 jc-between ai-c">
+			<span class="t-6">Investments</span>
+			<Button text="Manage" size="xs" kind="default round" onClick={() => goto('/investments')} />
+		</div>
 		<div class="d-flex flex-column bg-frame b-r ss">
 			<div class="d-flex flex-row w100">
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
@@ -82,7 +85,5 @@
 				</div>
 			</Grid>
 		</div>
-	{:else}
-		<ContentLoader height="160" width="100%" />
-	{/if}
-</div>
+	</div>
+{/if}

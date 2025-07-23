@@ -20,8 +20,9 @@
 		</div>
 		<hr class="w100 m0 p0" />
 		<div class="w100 p30">
-			<Input required label="New Password" type="password" size="lg" className="mb-2" bind:value={core.pass} />
-			<Input required label="Confirm Password" type="password" size="lg" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
+			<Input required label="New Password" maxLength="20" type="password" size="lg" className="mb-1" bind:value={core.pass} />
+			<span class="fs75 t-5 lh-1 d-block mb-2"> Password must not be longer than 20 characters </span>
+			<Input required label="Confirm Password" maxLength="20" type="password" size="lg" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
 			<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
 		</div>
 	</div>

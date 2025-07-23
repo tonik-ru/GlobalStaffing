@@ -22,10 +22,10 @@
 
 	$: mpcApprovals = !$AnnouncementsInterface.approvals.states.transactionID
 		? $AnnouncementsInterface.mpcSignatures.data
-		: $AnnouncementsInterface.mpcSignatures.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.mpcSignatures.data;
+		: ($AnnouncementsInterface.mpcSignatures.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.mpcSignatures.data);
 	$: otherApprovals = !$AnnouncementsInterface.approvals.states.transactionID
 		? $AnnouncementsInterface.approvals.data
-		: $AnnouncementsInterface.approvals.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.approvals.data;
+		: ($AnnouncementsInterface.approvals.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.approvals.data);
 </script>
 
 {#if $AnnouncementsInterface.approvals.states.modalOpen && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}

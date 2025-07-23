@@ -14,6 +14,8 @@
 	import ApprovalTicket from '$lib/components/Header/elements/ApprovalTicket.svelte';
 	import { BottomSheet } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
+	import { Button } from '$lib/services/elements';
+	import { goto } from '$app/navigation';
 
 	let open = false;
 	let isMounted = false;
@@ -94,6 +96,12 @@
 			return showMenuFunc(false);
 		}
 	};
+
+	const handleGoToApprovals = () => {
+		showMenuFunc(false);
+
+		goto('/approvals');
+	};
 </script>
 
 <div
@@ -101,7 +109,7 @@
 	use:hover={{ enabled: true, ignoreElements: ['bbModal', 'loadingAnimation'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
-	on:click={() => showMenuFunc(true)}
+	on:click={(e) => !e?.target?.closest('.btn') && showMenuFunc(true)}
 	role="menu"
 	tabindex="0"
 	on:keyup={() => showMenuFunc(true)}
@@ -138,7 +146,10 @@
 			<div class="p-3 pt-0" use:useScrollbar>
 				<div class="d-flex flex-column gap-2 pt-2">
 					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-						<span class="t-6 fs85 py-1">Transactions Approval</span>
+						<div class="d-flex flex-row ai-c jc-between">
+							<span class="t-6 fs85 py-1">Transactions Approval</span>
+							<Button text="Approve Multiple" kind="default" size={25} icon="arrow-right" iconAlign="right" iconSize={5} iconSizeH={5} className="fs80 px-2" onClick={handleGoToApprovals} />
+						</div>
 					{/if}
 					{#if $AnnouncementsInterface.mpcSignatures.data.length}
 						{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}

@@ -1,6 +1,6 @@
 import { get, writable } from 'svelte/store';
 import fetch from '$services/utilities/fetch';
-import { accountInformation, accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
+import { accountInformation, accountsIncludingSub, authenticateInit, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { getParam, gotoAdvanced } from '$services/utilities/urls';
@@ -8,6 +8,7 @@ import { calculatePercentDifference } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
+import { authenticate } from '$services/utilities/stores';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -297,18 +298,69 @@ export class InvestmentsServices {
 		} else {
 			state.newInvestment.maxAvailableAmount = fundingAccount?.coins?.find((c) => c.coinCode === state.newInvestment.coinCode)?.balanceCoin ?? 0;
 		}
+		state.newInvestment.amount = null;
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 
 	async invest() {
 		const state = get(InvestmentsUIStore);
-		const success = await this.createTransaction(false);
 		// const transaction = await this.estimateTransaction();
+		const success = await this.createTransaction(false);
 		// if (transaction) {
 		// 	// await this.executeTransaction(transaction);
 		// }
 	}
+
+	async withdrawInit(position: Investments.InvestPositionView1) {
+		const state = new InvestmentOptions();
+		const accounts = get(accountsIncludingSub);
+		const fundingAccount = accounts.find((a) => a.appID === position.appID);
+		state.fundingAccount = fundingAccount;
+		state.withdraw = true;
+		state.withdrawPosition = position;
+
+		await storeUpdate(InvestmentOptionsStore, state, { replace: true });
+	}
+
+	async withdraw(position: Investments.InvestPositionView1) {
+		const state = get(InvestmentOptionsStore);
+
+		const response = await fetch.POSTJSON('CreateTransaction', { fromInvestPos: state.withdrawPosition, prefill: state.withdrawPercent }, { cache: false });
+		let success = false;
+
+		try {
+			if (response?.ok) {
+				const res: iCreateTransactionResult = await response.json();
+
+				if (res.authentication.success) {
+					success = true;
+				} else {
+					await authenticateInit(res.authentication);
+				}
+			}
+		} catch (error) {
+			throw new Error(`Error creating transaction: ${error}`);
+		}
+	}
+
+	async topUp(position: Investments.InvestPositionView1) {
+		const state = get(InvestmentsUIStore);
+	}
 }
+
+export class InvestmentOptions {
+	withdraw: boolean = false;
+	withdrawPosition: Investments.InvestPositionView1 = {} as Investments.InvestPositionView1;
+	withdrawPercent: number = 100;
+	fundingAccount: iAccountView3 | undefined = undefined;
+
+	topUp: boolean = false;
+	topUpPosition: Investments.InvestPositionView1 | undefined = undefined;
+	topUpAmount: number = 0;
+	topUpFromAccount: iAccountView3 | undefined = undefined;
+}
+
+export const InvestmentOptionsStore = writable<InvestmentOptions>(new InvestmentOptions());
 
 export class InvestmentState {
 	activeInvestments: any[] = [];

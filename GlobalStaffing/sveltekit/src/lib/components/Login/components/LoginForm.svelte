@@ -91,7 +91,6 @@
 					</div>
 
 					<Input required="ignorePattern" hideErrorMessage type="password" placeholder="Password..." bind:value={core.pass} size="xl" on:enterKey={() => (core.pass ? core.userLogin() : undefined)} />
-
 					<!-- <p class="loginNote">Never share your login credentials with anyone else.</p> -->
 					<Button text={_.GetLabel('login')} validate="_login" kind="primary mt-3" size="xl" className="w100" on:submit={() => core.userLogin()} />
 				</div>

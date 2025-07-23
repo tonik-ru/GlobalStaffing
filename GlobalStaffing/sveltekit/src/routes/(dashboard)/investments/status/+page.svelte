@@ -20,7 +20,7 @@
 	const storage = new Storage();
 	let txID = getParam('id') ?? 0;
 	onMount(async () => {
-		let params = deleteParam('id', true);
+		// let params = deleteParam('id', true);
 		isMounted = true;
 		const approvals = new Approvals();
 		await getSessionSettings();
