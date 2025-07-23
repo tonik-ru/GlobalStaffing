@@ -329,11 +329,14 @@ export class InvestmentsServices {
 		if (!profile) {
 			return await this.recurringModals.hellobar_error({ open: true, type: 'error', title: 'Missing transaction information', message: 'Please contact support.' });
 		}
-		const transaction: Transaction = new Transaction();
+		const transaction: Partial<Transaction> = new Transaction();
 		transaction.fromInvestPos = state.withdrawPosition;
 		transaction.prefill = state.withdrawPercent;
 		transaction.toProfileID = profile.id;
 		transaction.direction = 1;
+		transaction.coinCurrency = undefined;
+		transaction.fromCoin = undefined;
+		transaction.toCoin = undefined;
 
 		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false });
 		let success = false;

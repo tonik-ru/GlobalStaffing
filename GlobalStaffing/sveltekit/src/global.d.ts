@@ -2196,18 +2196,24 @@ declare global {
 		fromInvestPos: Investments.InvestPositionView1 | undefined;
 		toAddress: string;
 		toNetwork: string; // alternative networks (override in case of destination wallets)
-		coinCurrency: {
-			coinCode: string;
-			network: string;
-		};
-		fromCoin: {
-			coinCode: string;
-			network: string;
-		};
-		toCoin: {
-			coinCode: string;
-			network: string;
-		};
+		coinCurrency:
+			| {
+					coinCode: string;
+					network: string;
+			  }
+			| undefined;
+		fromCoin:
+			| {
+					coinCode: string;
+					network: string;
+			  }
+			| undefined;
+		toCoin:
+			| {
+					coinCode: string;
+					network: string;
+			  }
+			| undefined;
 		estimateID: string;
 		direction: number;
 		gurantee: boolean;
