@@ -11,16 +11,7 @@ Imports KaspaClient
 Imports Kaspawalletd
 Imports Kaspawalletd.kaspawalletd
 Imports NBitcoin
-Imports Nethereum.Contracts
-Imports Nethereum.Contracts.QueryHandlers.MultiCall
-Imports Nethereum.Hex.HexTypes
-Imports Nethereum.RPC.Eth
-Imports Org.BouncyCastle.Crypto
-Imports Org.BouncyCastle.Crypto.Tls
-Imports Org.BouncyCastle.Ocsp
-Imports Org.BouncyCastle.Utilities.Encoders
 Imports Protowire
-Imports Zilliqa
 
 Namespace BlockchainAccess.Kaspa
 
