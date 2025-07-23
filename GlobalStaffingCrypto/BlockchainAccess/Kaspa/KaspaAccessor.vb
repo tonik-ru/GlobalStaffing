@@ -33,6 +33,7 @@ Namespace BlockchainAccess.Kaspa
         Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(2)
         Protected ReadOnly _batchSize As Integer = 250
         Protected ReadOnly _trxSearchSize As Integer = 40
+        Private _hc As Net.Http.HttpClient
         Public Sub New(kaspadUrl As String)
             Me.New(kaspadUrl, "https://api.kaspa.org/", "66.216.18.211:8182")
         End Sub
@@ -52,6 +53,11 @@ Namespace BlockchainAccess.Kaspa
             _recommendedFeeRate.Add("fastest", fee)
 
             _cache = ServiceFactory.GetMemoryCache()
+            Dim handler As New Net.Http.HttpClientHandler With {
+                .AutomaticDecompression = System.Net.DecompressionMethods.GZip Or System.Net.DecompressionMethods.Deflate
+            }
+
+            _hc = New Net.Http.HttpClient(handler)
         End Sub
 
         'Protected Function GetRestClient() As KaspaRestClient
@@ -65,20 +71,17 @@ Namespace BlockchainAccess.Kaspa
         'End Function
 
         Protected Function GetBlocksClient() As KaspaClient.BlocksClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.BlocksClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.BlocksClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
         Protected Function GetClient() As KaspaClient.Client
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.Client(RestUrl, hc)
+            Dim _rc = New KaspaClient.Client(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
         Protected Function GetBluescoreClient() As KaspaClient.BluescoreClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.BluescoreClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.BluescoreClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
@@ -89,26 +92,22 @@ Namespace BlockchainAccess.Kaspa
             Return _rc
         End Function
         Protected Function GetBalanceClient() As KaspaClient.BalanceClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.BalanceClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.BalanceClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
         Protected Function GetTransactionsClient() As KaspaClient.TransactionsClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.TransactionsClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.TransactionsClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
         Protected Function GetSearchClient() As KaspaClient.SearchClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.SearchClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.SearchClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
         Protected Function GetCountClient() As KaspaClient.CountClient
-            Dim hc = New Net.Http.HttpClient()
-            Dim _rc = New KaspaClient.CountClient(RestUrl, hc)
+            Dim _rc = New KaspaClient.CountClient(RestUrl, _hc)
             _rc.ReadResponseAsString = True
             Return _rc
         End Function
@@ -617,8 +616,13 @@ Namespace BlockchainAccess.Kaspa
                 Function()
                     Return batchTask.ContinueWith(
                         Function(tsk)
-                            If tsk.IsFaulted OrElse tsk.IsCanceled Then
-                                Return Nothing
+                            If tsk.IsFaulted Then
+                                If bsAndHash.BlueScore = blockNum Then
+                                    Dim exDispatchInfo = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(tsk.Exception.GetBaseException())
+                                    exDispatchInfo.Throw()
+                                Else
+                                    Return Nothing
+                                End If
                             End If
                             Return tsk.Result?.Where(Function(x) x.BlockNumber = bsAndHash.BlueScore)?.ToList()
                         End Function,
