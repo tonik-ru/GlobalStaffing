@@ -3,17 +3,24 @@ Imports System.Runtime.Serialization
 Imports System.Threading
 Imports BitcoreClient.Model
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.Core.Cache
+Imports GlobalStaffingCrypto.Services
 Imports Google.Protobuf
 Imports Kaspa
 Imports KaspaClient
 Imports Kaspawalletd
 Imports Kaspawalletd.kaspawalletd
 Imports NBitcoin
+Imports Nethereum.Contracts
+Imports Nethereum.Contracts.QueryHandlers.MultiCall
 Imports Nethereum.Hex.HexTypes
+Imports Nethereum.RPC.Eth
 Imports Org.BouncyCastle.Crypto
+Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Ocsp
 Imports Org.BouncyCastle.Utilities.Encoders
 Imports Protowire
+Imports Zilliqa
 
 Namespace BlockchainAccess.Kaspa
 
@@ -31,7 +38,10 @@ Namespace BlockchainAccess.Kaspa
 
         'Protected Property restClient As KaspaRestClient
 
-
+        Protected Shared _cache As ICache
+        Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(2)
+        Protected ReadOnly _batchSize As Integer = 250
+        Protected ReadOnly _trxSearchSize As Integer = 40
         Public Sub New(kaspadUrl As String)
             Me.New(kaspadUrl, "https://api.kaspa.org/", "66.216.18.211:8182")
         End Sub
@@ -49,6 +59,8 @@ Namespace BlockchainAccess.Kaspa
             _recommendedFeeRate.Add("average", fee)
             _recommendedFeeRate.Add("fast", fee)
             _recommendedFeeRate.Add("fastest", fee)
+
+            _cache = ServiceFactory.GetMemoryCache()
         End Sub
 
         'Protected Function GetRestClient() As KaspaRestClient
@@ -440,7 +452,241 @@ Namespace BlockchainAccess.Kaspa
             Return "average"
         End Function
 
+        Private Function GetCacheKey(blockNum As BigInteger) As String
+            Return $"kasCoinBlock-{blockNum}"
+        End Function
+
+        Private Shared ReadOnly _processingBlockLock As New SemaphoreSlim(1, 1)
+
+        Private Function FillReorgBlocksWithEmptyTransactions(next250Blocks As List(Of BlockModel)) As List(Of BlueScoreEntity)
+            Dim minBlock As BigInteger = 0
+            Dim maxBlock As BigInteger = 0
+            Dim dic As New Dictionary(Of BigInteger, BlueScoreEntity)
+            For Each block In next250Blocks
+                Dim blueScore = BigInteger.Parse(block.VerboseData.BlueScore)
+                If Not dic.ContainsKey(blueScore) Then
+                    dic(blueScore) = New BlueScoreEntity With {.BlueScore = blueScore}
+                End If
+                dic(blueScore).AddBlock(block)
+                If minBlock = 0 Then
+                    minBlock = blueScore
+                ElseIf minBlock > blueScore Then
+                    minBlock = blueScore
+                End If
+
+                If maxBlock = 0 Then
+                    maxBlock = blueScore
+                ElseIf maxBlock < blueScore Then
+                    maxBlock = blueScore
+                End If
+            Next
+
+            Dim re As New List(Of BlueScoreEntity)
+            Dim bse As BlueScoreEntity = Nothing
+            For i As BigInteger = minBlock To maxBlock
+                If dic.TryGetValue(i, bse) Then
+                    re.Add(bse)
+                Else
+                    re.Add(New BlueScoreEntity With {.BlueScore = i})
+                End If
+            Next
+
+            Return re.OrderBy(Function(x) x.BlueScore).ToList()
+        End Function
+
+        Private Async Function FindInBounds(blockNum As BigInteger) As Task(Of KeyValuePair(Of BigInteger, String))
+            Dim nearestLowerTask As Task(Of List(Of TransferEvent)) = Nothing
+            Dim foundBlock As BigInteger = 0
+            For index = blockNum - 1 To blockNum - _batchSize Step -1
+                If _cache.TryGetValue(GetCacheKey(index), nearestLowerTask) Then
+                    foundBlock = index
+                    Exit For
+                End If
+            Next
+            If nearestLowerTask IsNot Nothing Then
+                Return New KeyValuePair(Of BigInteger, String)(foundBlock, (Await nearestLowerTask).FirstOrDefault(Function(x) Not String.IsNullOrWhiteSpace(x.BlockHash))?.BlockHash)
+            End If
+            Dim nearestHigher As Task(Of List(Of TransferEvent)) = Nothing
+            foundBlock = 0
+            For index = blockNum + 1 To blockNum + _batchSize
+                If _cache.TryGetValue(GetCacheKey(index), nearestHigher) Then
+                    foundBlock = index
+                    Exit For
+                End If
+            Next
+            If nearestHigher Is Nothing Then Return New KeyValuePair(Of BigInteger, String)(0, Nothing)
+            Return New KeyValuePair(Of BigInteger, String)(foundBlock, Nothing)
+        End Function
+
+        Protected Async Function GetCachedDataFromNodeAsync(blockNum As BigInteger) As Task(Of List(Of TransferEvent))
+            Dim res As New List(Of TransferEvent)
+            Dim blockKey = GetCacheKey(blockNum)
+            Dim cachedValue As Object = Nothing
+            If _cache.TryGetValue(blockKey, cachedValue) Then
+                Dim blockTask = TryCast(cachedValue, Task(Of List(Of TransferEvent)))
+                res = Await blockTask.ConfigureAwait(False)
+                If res IsNot Nothing Then
+                    Return res
+                Else
+                    _cache.Remove(blockKey)
+                End If
+            End If
+
+            Dim resultTask As Task(Of List(Of TransferEvent)) = Nothing
+            Using Await _processingBlockLock.UseWaitAsync().ConfigureAwait(False)
+                If _cache.TryGetValue(GetCacheKey(blockNum), cachedValue) Then
+                    resultTask = TryCast(cachedValue, Task(Of List(Of TransferEvent)))
+                End If
+
+                If resultTask Is Nothing Then
+                    Dim bc = GetBluescoreClient()
+                    Dim blckc = GetBlocksClient()
+                    Dim sc = GetSearchClient()
+
+                    Dim startBlock = blockNum
+                    Dim lowHash As String = Nothing
+                    Dim boundInCache = Await FindInBounds(blockNum)
+                    If boundInCache.Key > 0 Then
+                        startBlock = boundInCache.Key
+                        lowHash = boundInCache.Value
+                    End If
+
+                    If String.IsNullOrEmpty(lowHash) Then
+                        Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() bc.GetAsync(blockNum, False), 3).ConfigureAwait(False)
+                        lowHash = If(blkList.FirstOrDefault(Function(x) x.VerboseData.IsChainBlock), blkList.FirstOrDefault())?.VerboseData.Hash
+                    End If
+                    If String.IsNullOrEmpty(lowHash) Then Return res ' there is no start point
+
+                    Dim next250Blocks = (Await Executor.ExecuteWithRetryAsync(Function() blckc.GetAsync(lowHash, True, False), 3).ConfigureAwait(False))?.Blocks.ToList()
+                    If next250Blocks?.Any() <> True Then Return res ' there are no blocks that we can work with
+
+                    Dim next250Bluescores = FillReorgBlocksWithEmptyTransactions(next250Blocks)
+
+                    Dim curIndex = 0
+                    For Each curBlock In next250Bluescores ' find requested blockNum so it will be processsed first
+                        If curBlock.BlueScore < blockNum Then
+                            curIndex += 1
+                        Else
+                            Exit For
+                        End If
+                    Next
+                    If curIndex > next250Bluescores.Count Then curIndex = 0 ' not should be but just in case
+
+                    Dim forwardPart = next250Bluescores.Skip(curIndex) ' make requested blockNum first
+                    Dim backwardPart = next250Bluescores.Take(curIndex).Reverse()
+                    Dim processingOrder = forwardPart.Concat(backwardPart).ToList()
+
+                    Dim trxIds As New HashSet(Of String)
+                    Dim trxsBlueScoresAndHashes As New List(Of BlueScoreEntity)
+                    For Each curBlock In processingOrder
+                        Dim blueScore = curBlock.BlueScore
+                        Dim curTask As Task(Of List(Of TransferEvent))
+                        If Not curBlock?.TransactionIds?.Any() = True Then
+                            curTask = _cache.GetOrCreate(GetCacheKey(blueScore),
+                                    Function()
+                                        Return Task.FromResult(New List(Of TransferEvent))
+                                    End Function,
+                                    _blockCachePeriod)
+                            If blueScore = blockNum Then resultTask = curTask
+                            Continue For
+                        End If
+
+                        If trxIds.Count <> 0 AndAlso trxIds.Count + curBlock.TransactionIds.Count > _trxSearchSize Then
+                            Dim desiredTask = ProcessBatchTransactions(blockNum, trxsBlueScoresAndHashes, trxIds, sc)
+                            If desiredTask IsNot Nothing Then resultTask = desiredTask
+                            trxIds.Clear()
+                            trxsBlueScoresAndHashes.Clear()
+                        End If
+
+                        trxIds.UnionWith(curBlock.TransactionIds)
+                        trxsBlueScoresAndHashes.Add(curBlock)
+                    Next
+
+                    If trxIds.Count > 0 Then
+                        Dim desiredTask = ProcessBatchTransactions(blockNum, trxsBlueScoresAndHashes, trxIds, sc)
+                        If desiredTask IsNot Nothing Then resultTask = desiredTask
+                    End If
+                End If
+
+            End Using
+
+            res = Await resultTask.ConfigureAwait(False)
+            If res Is Nothing Then
+                _cache.Remove(blockKey)
+            End If
+            Return res
+        End Function
+
+        Private Function ProcessBatchTransactions(blockNum As BigInteger, trxsBlueScoresAndHashes As List(Of BlueScoreEntity), trxIds As HashSet(Of String), sc As SearchClient) As Task(Of List(Of TransferEvent))
+            Dim resultTask As Task(Of List(Of TransferEvent)) = Nothing
+            Dim blocks = trxsBlueScoresAndHashes.SelectMany(Function(x) x.Blocks).ToList()
+            Dim batchTask = SearchTransactions(New HashSet(Of String)(trxIds), blocks, sc)
+            For Each bsAndHash In trxsBlueScoresAndHashes
+                Dim curTask = _cache.GetOrCreate(GetCacheKey(bsAndHash.BlueScore),
+                Function()
+                    Return batchTask.ContinueWith(
+                        Function(tsk)
+                            If tsk.IsFaulted OrElse tsk.IsCanceled Then
+                                Return Nothing
+                            End If
+                            Return tsk.Result?.Where(Function(x) x.BlockNumber = bsAndHash.BlueScore)?.ToList()
+                        End Function,
+                        TaskContinuationOptions.ExecuteSynchronously)
+                End Function,
+                _blockCachePeriod)
+                If bsAndHash.BlueScore = blockNum Then resultTask = curTask
+            Next
+            Return resultTask
+        End Function
+
+        Public Async Function SearchTransactions(txIds As HashSet(Of String), blocks As List(Of BlockModel), sc As SearchClient) As Task(Of List(Of TransferEvent))
+            Dim ret = New List(Of TransferEvent)
+            Dim txList As New List(Of TxModel)
+            While txIds.Any
+                Dim idsToRemove = txIds.Take(_trxSearchSize).ToList()
+                txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() sc.PostAsync(Nothing,
+                                                                   PreviousOutpointLookupMode.Light,
+                                                                   AcceptanceMode.Accepted,
+                                                                   New TxSearch() With {.TransactionIds = idsToRemove}), 3).ConfigureAwait(False))
+                idsToRemove.ForEach(Sub(x) txIds.Remove(x))
+            End While
+            For Each T In txList
+                Try
+                    If T.Is_accepted = False Then Continue For
+                    Dim from = New List(Of String)
+                    If T.Inputs IsNot Nothing Then
+                        from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                    End If
+                    Dim fromAddress = String.Join(",", from)
+                    If T.Outputs?.Any Then
+                        ret.AddRange(T.Outputs.Where(Function(x) x.Script_public_key_address Is Nothing OrElse Not from.Contains(x.Script_public_key_address.ToLower)).
+                                             Select(Function(x)
+                                                        Dim B = blocks.FirstOrDefault(Function(y) T.Block_hash.Contains(y.VerboseData.Hash))
+                                                        Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
+                                                            .Amount = CDec(x.Amount),
+                                                            .BlockDate = New DateTime(#1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)).Ticks, DateTimeKind.Utc).ToLocalTime,
+                                                            .BlockNumber = CULng(B.Header.BlueScore),
+                                                            .BlockHash = B.VerboseData.Hash,
+                                                            .From = fromAddress,
+                                                            .[To] = x.Script_public_key_address,
+                                                            .LogIndex = x.Index
+                                                        }
+                                                    End Function))
+                    End If
+                Catch ex As Exception
+                    Throw New KaspaException(T.Block_hash.First, T, ex)
+                End Try
+            Next
+
+            Return ret
+        End Function
+
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            'Return Await GetBlockTransactionsAsyncOld(coins, startBlock)
+            Return Await GetCachedDataFromNodeAsync(startBlock)
+        End Function
+
+        Public Async Function GetBlockTransactionsAsyncOld(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) 'Implements IBlockchainAccess.GetBlockTransactionsAsync
             Dim ret = New List(Of TransferEvent)
             Dim bc = GetBluescoreClient()
             Dim rc = GetClient()
@@ -459,7 +705,7 @@ Namespace BlockchainAccess.Kaspa
             Next
             Dim txList As New List(Of TxModel)
             While txIds.Any
-                Dim idsToRemove = txIds.Take(40).ToList()
+                Dim idsToRemove = txIds.Take(_trxSearchSize).ToList()
                 txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() sc.PostAsync(Nothing,
                                                                    PreviousOutpointLookupMode.Light,
                                                                    AcceptanceMode.Accepted,
@@ -648,6 +894,30 @@ Namespace BlockchainAccess.Kaspa
                 End Get
             End Property
 
+        End Class
+
+        Private Class BlueScoreEntity
+            Property BlueScore As BigInteger
+            Private ReadOnly _blocks As New List(Of BlockModel)
+            ReadOnly Property Blocks As IReadOnlyList(Of BlockModel)
+                Get
+                    Return _blocks
+                End Get
+            End Property
+            Private _transactionsIds As List(Of String)
+            ReadOnly Property TransactionIds As List(Of String)
+                Get
+                    If _transactionsIds Is Nothing Then
+                        _transactionsIds = If(_blocks?.Where(Function(x) x.VerboseData?.TransactionIds IsNot Nothing)?.SelectMany(Function(x) x.VerboseData.TransactionIds).ToList(), New List(Of String))
+                    End If
+                    Return _transactionsIds
+                End Get
+            End Property
+
+            Public Sub AddBlock(block As BlockModel)
+                _blocks.Add(block)
+                _transactionsIds = Nothing
+            End Sub
         End Class
     End Class
 End Namespace
