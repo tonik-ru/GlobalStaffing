@@ -845,6 +845,7 @@ Public Class restTransactions
                 type = eTransactionType.Transfer
             ElseIf req.fromInvestPos IsNot Nothing AndAlso req.fromInvestPos.id > 0 Then
                 type = eTransactionType.Transfer
+                req.fromAmount = req.fromInvestPos.todayPrincipalFiat + req.fromInvestPos.todayEarnFiat
             ElseIf req.toInvestPos IsNot Nothing AndAlso req.toInvestPos.id > 0 Then
                 type = eTransactionType.Transfer
             Else
@@ -860,7 +861,7 @@ Public Class restTransactions
 
         Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
         Dim estimateKey = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
-        If Not req.startRecovery AndAlso req.toInvestOffer Is Nothing AndAlso req.toInvestPos Is Nothing AndAlso req.fromInvestPos Is Nothing Then
+        If Not req.startRecovery AndAlso req.toInvestOffer Is Nothing AndAlso req.toInvestPos Is Nothing AndAlso req.fromInvestPos Is Nothing  Then
             Dim estimateID As String = CType(cache.Retrieve(estimateKey, False), String)
             If String.IsNullOrEmpty(estimateID) Then
                 Throw New gsException("Estimate for this request already expired or missing")
@@ -966,7 +967,6 @@ Public Class restTransactions
         '    req.amount = req.newFromAmount
 
         'End If
-
         If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
             fromAmount = req.fromAmount
         Else
@@ -1066,7 +1066,7 @@ Public Class restTransactions
                     End If
 
 
-                    If output.errors.Count = 0 Then
+                    If output.errors.Count = 0 AndAlso req.fromInvestPos Is Nothing Then
                         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, 0)
                         If avail < 0 Then
                             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", ", " & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
