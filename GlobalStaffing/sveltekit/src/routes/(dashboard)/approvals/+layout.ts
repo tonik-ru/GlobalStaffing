@@ -11,9 +11,9 @@ export const load = (async ({ url, parent }) => {
 		wide: true,
 		autoScale: true,
 		contentPadding: 0,
-		allowScroll:false,
-		action: [_permissions?.isMasterUser ? { text: 'Approval Rules', callback: () => goto('/settings/security/approval') } : null],
-        tabs: [
+		allowScroll: false,
+		action: [_permissions?.isMasterUser ? { text: 'Approval Rules', kind: 'default', callback: () => goto('/settings/security/approval') } : null],
+		tabs: [
 			{ name: 'Transactions', route: '/approvals', routeName: 'transactions', title: 'Transaction Approvals' },
 			{ name: 'Others', route: '/approvals/others', routeName: 'others', title: 'Other Approvals' }
 		]
