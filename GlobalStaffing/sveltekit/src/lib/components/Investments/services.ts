@@ -335,8 +335,6 @@ export class InvestmentsServices {
 		transaction.toProfileID = profile.id;
 		transaction.direction = 1;
 		transaction.coinCurrency = undefined;
-		transaction.fromCoin = undefined;
-		transaction.toCoin = undefined;
 
 		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false });
 		let success = false;

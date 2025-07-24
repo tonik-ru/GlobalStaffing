@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch, { fetchCache, lastActivityTimestamp } from '$lib/services/utilities/fetch';
+import fetch, { fetchCache, lastActivityTimestamp, userInactivePromptStore } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation } from '$lib/services/utilities/stores';
 import { device, isProduction } from '$lib/services/utilities/general';
@@ -61,6 +61,8 @@ export const clearSession = async (auto: boolean | string = false) => {
 	storage.remove('switchCRecent');
 	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
 	storage.deleteCookie('pwaUpdated');
+
+	userInactivePromptStore.set(false);
 
 	await clearPermissions();
 	await clearStores();

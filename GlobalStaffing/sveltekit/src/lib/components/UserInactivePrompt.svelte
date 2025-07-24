@@ -14,6 +14,7 @@
 
 	const handleLogOut = (auto: boolean = true) => {
 		userLogoff({ force: true, refresh: true, auto: auto });
+		location.reload();
 	};
 
 	onDestroy(() => {
