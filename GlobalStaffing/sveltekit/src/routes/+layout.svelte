@@ -33,6 +33,8 @@
 	import { AccountsInterface, Accounts as DashboardAccounts } from '$lib/components/Dashboard/services';
 	import { lastActivityTimestamp } from '$lib/services/utilities/fetch';
 	import { dateNowUTC } from '$lib/services/utilities/dates';
+	import { notificationSupportCheck } from '$lib/services/utilities/notifications';
+
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
@@ -122,6 +124,8 @@
 		}
 
 		document.addEventListener('click', handleActivityExtendByUserClicks);
+
+		await notificationSupportCheck();
 	});
 
 	onDestroy(() => {

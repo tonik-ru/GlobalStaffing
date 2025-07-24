@@ -1,4 +1,15 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy, eStatus, eViewType, eBalanceOperator, eDetailType } from '$lib/services/misc/types';
+import {
+	eAccountType,
+	eNftContractType,
+	eNFTHarvestDataType,
+	eBalanceViewType,
+	eTransactionStatus,
+	eAccountsSortBy,
+	eStatus,
+	eViewType,
+	eBalanceOperator,
+	eDetailType
+} from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -33,6 +44,7 @@ import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCKeyTran
 import { Approvals } from '../Header/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { updateAppFromAccount } from '../Accounts/services';
+import { nativeNotificationTrigger } from '$services/utilities/notifications';
 
 const data = new Data();
 const storage = new Storage();
@@ -1665,6 +1677,17 @@ export class Transactions {
 					tObject.recent.push(transaction);
 				} else {
 					tObject.pending.push(transaction);
+				}
+
+				if (transaction.lastError && transaction.lastErrorSeverity > 1) {
+					nativeNotificationTrigger({
+						category: 'transaction',
+						kind: 'error',
+						id: transaction.id,
+						value: transaction.confirmStatus,
+						title: `Transaction ID ${transaction.id} Error`,
+						body: transaction.lastError
+					});
 				}
 			}
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;

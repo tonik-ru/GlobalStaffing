@@ -122,6 +122,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\languages.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\log.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\math.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\notifications.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\permissions.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\regex.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\serialize.ts" />
