@@ -16946,6 +16946,40 @@ create or alter proc spSaveInvestBalance
 	@earnBalanceFiat money = NULL
 AS
 begin
+	if @deposits is null
+		select @deposits = sum (amount), @depositsFiat = sum (amountFiat) from investbook where investID=@investID and direction=1
+	if @withdrawals is null
+		select @withdrawals = sum (amount), @withdrawalsFiat = sum (amountFiat) from investbook where investID=@investID and direction=2
+	if @principalBalanceCoin is null
+	begin
+		select @principalBalanceCoin = 0
+		select @principalBalanceFiat = 0
+		declare @dir tinyint, @am decimal(38, 18), @af money
+		declare c1 cursor for select direction,amount,amountFiat from investBook where investID=@investID order by dt
+		open c1
+		fetch next from c1 into @dir,@am,@af
+		while @@fetch_status=0
+		begin
+			if @dir=1
+				select @principalBalanceCoin += @am, @principalBalanceFiat += @af
+			else if @dir=2
+			begin
+				if @principalBalanceCoin >= @am
+					select @principalBalanceCoin -= @am
+				else
+					select @principalBalanceCoin = 0
+
+				if @principalBalanceFiat >= @af
+					select @principalBalanceFiat -= @af
+				else
+					select @principalBalanceFiat = 0
+			end
+			fetch next from c1 into @dir,@am,@af
+		end
+		close c1;
+		deallocate c1;
+	end
+
 	if @id<=0
 	begin
 		insert investBalance(investID,principalBalanceCoin,principalBalanceFiat,deposits,depositsFiat,withdrawals,withdrawalsFiat,
@@ -16956,38 +16990,6 @@ begin
 	end
 	else
 	begin
-		if @deposits is null
-			select @deposits = sum (amount), @depositsFiat = sum (amountFiat) from investbook where investID=@investID and direction=1
-		if @withdrawals is null
-			select @withdrawals = sum (amount), @withdrawalsFiat = sum (amountFiat) from investbook where investID=@investID and direction=2
-			if @principalBalanceCoin is null
-			begin
-				select @principalBalanceCoin = 0
-				declare @dir tinyint, @am decimal(38, 18), @af money
-				declare c1 cursor for select direction,amount,amountFiat from investBook where investID=@investID order by createDate
-				open c1
-				fetch next from c1 into @dir,@am,@af
-				while @@fetch_status=0
-				begin
-					if @dir=1
-						select @principalBalanceCoin += @am, @principalBalanceFiat += @af
-					else if @dir=2
-					begin
-						if @principalBalanceCoin >= @am
-							select @principalBalanceCoin -= @am
-						else
-							select @principalBalanceCoin = 0
-
-						if @principalBalanceFiat >= @af
-							select @principalBalanceFiat -= @af
-						else
-							select @principalBalanceFiat = 0
-					end
-					fetch next from c1 into @dir,@am,@af
-				end
-				close c1;
-				deallocate c1;
-			end
 		update investBalance
 		set principalBalanceCoin=isnull(@principalBalanceCoin,principalBalanceCoin),
 			principalBalanceFiat=isnull(@principalBalanceFiat,principalBalanceFiat),
@@ -16998,8 +17000,7 @@ begin
 			principalRunningBalanceCoin=isnull(@principalRunningBalanceCoin,principalRunningBalanceCoin),
 			principalRunningBalanceFiat=isnull(@principalRunningBalanceFiat,principalRunningBalanceFiat),
 			earnBalanceCoin=isnull(@earnBalanceCoin,earnBalanceCoin),
-			earnBalanceFiat=isnull(@earnBalanceFiat,earnBalanceFiat),
-			createDate = getdate()
+			earnBalanceFiat=isnull(@earnBalanceFiat,earnBalanceFiat)
 		where id=@id
 		select * from investBalance where id=@id
 	end
