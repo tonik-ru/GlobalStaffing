@@ -4,12 +4,22 @@
 	import { Settings, SettingsInterface } from './services';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
+	import { setAllowNotificationCookie, nativeNotificationTrigger } from '$lib/services/utilities/notifications';
+	import { themeData } from '$lib/services/utilities/stores';
 
 	let coreSettings = new Settings();
-
+	let nativeNotifications = true;
 	onMount(async () => {
 		await coreSettings.getNotifications();
 	});
+
+	const handleNativeNotificationsChange = () => {
+		if (nativeNotifications) {
+			setAllowNotificationCookie(true);
+		} else {
+			setAllowNotificationCookie(false);
+		}
+	};
 </script>
 
 <p>Below information will be used for security alerts and notifications regarding your account.</p>
@@ -115,10 +125,40 @@
 				</div>
 			</div>
 		{/if}
+
+		<div class="row">
+			<div class="col-5 t-6">
+				<label for="">Native Device Notifications:</label>
+			</div>
+			<div class="col-7 d-flex gap-1 flex-column">
+				<div class="col-7 d-flex gap-2">
+					<ToggleSwitch bind:checked={nativeNotifications} on:change={handleNativeNotificationsChange} size="sm" />
+					<Button
+						text="Test Send"
+						kind="default wire round "
+						size="xxxs"
+						className="px-2"
+						icon="bell-o"
+						iconSize={11}
+						onClick={() =>
+							nativeNotificationTrigger({
+								category: 'info',
+								kind: 'info',
+								id: 1,
+								value: 1,
+								title: 'Test Notification',
+								body: `Test notification from ${$themeData.domain.name}`,
+								singleAlert: false
+							})}
+					/>
+				</div>
+				<span class="fs80 lh-sm mt-1 wb-word">If you don't receive the notification, please check your browser settings.</span>
+			</div>
+		</div>
 	{/if}
 </div>
 <div>
-	<Button text="Save" className="btn-w1" onClick={() => coreSettings.saveNotifications()} />
+	<Button text="Save" className="btn-w2" onClick={() => coreSettings.saveNotifications()} />
 </div>
 
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.type}

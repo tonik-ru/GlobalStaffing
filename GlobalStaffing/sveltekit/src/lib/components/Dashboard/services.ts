@@ -1686,7 +1686,7 @@ export class Transactions {
 						id: transaction.id,
 						value: transaction.confirmStatus,
 						title: `Transaction ID ${transaction.id} Error`,
-						body: transaction.lastError
+						body: transaction.displayName + (transaction.lastError ? ' | ' + transaction.lastError : '')
 					});
 				}
 			}

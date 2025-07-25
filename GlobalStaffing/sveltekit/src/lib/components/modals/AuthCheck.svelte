@@ -197,6 +197,7 @@
 			componentClass="text-center"
 			keepOpen={false}
 			validate
+			differentiateCloseClick
 			on:close
 			on:clickclose
 			on:submit={handleAuthReturn}

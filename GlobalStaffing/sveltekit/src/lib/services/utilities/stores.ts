@@ -208,8 +208,13 @@ class authInterface {
 	OnCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
 }
 export const authenticate = writable(new authInterface());
-export const authenticateInit = async (response: iUserAuthenticationResult) => {
-	await storeUpdate(authenticate, { response: response, open: true, id: response.eventID });
+let authValidTimeout: NodeJS.Timeout | undefined = undefined;
+export const authenticateInit = async (response: iUserAuthenticationResult, OnSubmitRun: () => void | Promise<void> | Promise<Writable<any>>) => {
+	await storeUpdate(authenticate, { response: response, open: true, id: response.eventID, OnSubmitRun });
+};
+export const authenticateRead = async () => {
+	const auth = get(authenticate);
+	return auth;
 };
 
 export const authenticateReset = async () => {

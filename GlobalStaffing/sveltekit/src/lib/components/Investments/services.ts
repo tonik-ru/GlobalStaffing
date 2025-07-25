@@ -1,6 +1,6 @@
 import { get, writable } from 'svelte/store';
 import fetch from '$services/utilities/fetch';
-import { accountInformation, accountsIncludingSub, authenticateInit, storeUpdate } from '$services/utilities/stores';
+import { accountInformation, accountsIncludingSub, authenticateInit, authenticateReset, authenticateRead, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { getParam, gotoAdvanced } from '$services/utilities/urls';
@@ -335,6 +335,11 @@ export class InvestmentsServices {
 		transaction.toProfileID = profile.id;
 		transaction.direction = 1;
 		transaction.coinCurrency = undefined;
+		debugger;
+		const auth = await authenticateRead();
+		if (auth.id) {
+			transaction.authentication = auth.payload;
+		}
 
 		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false });
 		let success = false;
@@ -345,12 +350,19 @@ export class InvestmentsServices {
 
 				if (res.authentication.success) {
 					success = true;
+					await authenticateReset();
 				} else {
-					await authenticateInit(res.authentication);
+					await authenticateInit(res.authentication, () => this.withdraw(position));
 				}
 			}
 		} catch (error) {
 			throw new Error(`Error creating transaction: ${error}`);
+		}
+
+		if (success) {
+			await this.recurringModals.hellobar_success({ open: true, message: 'Withdrawal has been created successfully.', type: 'success' });
+			await InvestmentOptionsReset();
+			await this.getActiveInvestments();
 		}
 	}
 
@@ -372,6 +384,9 @@ export class InvestmentOptions {
 }
 
 export const InvestmentOptionsStore = writable<InvestmentOptions>(new InvestmentOptions());
+export const InvestmentOptionsReset = async () => {
+	await storeUpdate(InvestmentOptionsStore, new InvestmentOptions(), { replace: true });
+};
 
 export class InvestmentState {
 	activeInvestments: any[] = [];

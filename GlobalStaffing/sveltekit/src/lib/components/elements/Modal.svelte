@@ -565,7 +565,7 @@
 		let activeElement: any = document.activeElement;
 		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('bbContext')) {
 			if (id === modalsArrayID[modalsArrayID.length - 1]) {
-				await close();
+				await close(true);
 			}
 		} else if (e.key === 'Escape' && activeElement) {
 			setTimeout(() => {

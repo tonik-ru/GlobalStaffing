@@ -50,7 +50,7 @@ class SettingsMethods {
 			invites: [] as InviteView[]
 		},
 		userData: {} as UserViewPermissions,
-		loggedUser: {} as iUserView1 & { status?: eStatus, emailCode?: string },
+		loggedUser: {} as iUserView1 & { status?: eStatus; emailCode?: string },
 		authentication: {},
 		customer: {} as iCustomerView3,
 		initialCustomerData: {} as iCustomerView3,
@@ -88,7 +88,7 @@ class SettingsMethods {
 		name: '',
 		title: '',
 		text: '',
-		type: '',
+		type: '' as '' | 'form' | 'iframe' | 'success' | 'warning' | 'error' | 'crystal' | 'full' | 'page' | 'message' | 'noaction' | undefined,
 		ask: false,
 		onSubmit: () => {},
 		changeMaster: false,
@@ -365,7 +365,7 @@ export class UserSettings {
 
 		const response = await fetch.POSTJSONSILENT('getUsers', { users: true, invites: true });
 		if (response.ok) {
-			const res = await response.json() as getUsersResult;
+			const res = (await response.json()) as getUsersResult;
 			_SettingsInterface.data.users = res;
 			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
@@ -375,15 +375,16 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal.open = true;
 		if (type == 1) {
-			const permissions = _SettingsInterface.data.users.users?.[0].Permissions.map((user: Permission) => {
-				return {
-					id: user.id,
-					value: false,
-					label: user.label,
-					toolTip: user.toolTip
-				};
-			}) ?? [];
-			_SettingsInterface.data.userData = {Permissions: permissions } as UserViewPermissions;
+			const permissions =
+				_SettingsInterface.data.users.users?.[0].Permissions.map((user: Permission) => {
+					return {
+						id: user.id,
+						value: false,
+						label: user.label,
+						toolTip: user.toolTip
+					};
+				}) ?? [];
+			_SettingsInterface.data.userData = { Permissions: permissions } as UserViewPermissions;
 			debugger;
 			_SettingsInterface.modal.name = 'inviteUserModal';
 			_SettingsInterface.modal.title = 'Invite User';
@@ -876,7 +877,7 @@ export class Approvals {
 		// 	} else if (_SettingsInterface.objects.approval.ApproveBy3 == 0) {
 		// 		_SettingsInterface.objects.approval.ApproveBy4 = 0;
 		// 		_SettingsInterface.objects.approval.ApproveBy5 = 0;
-		// 	} 
+		// 	}
 		// }
 		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
@@ -891,13 +892,12 @@ export class Approvals {
 
 		if (!editMode) {
 			if (walletRules.length && _SettingsInterface.objects.approval.RuleType === eApprovalRuleType.Wallet) {
-				return recurringModals.hellobar_error({open:true, type:'error', message:'Wallet creation approval rule already exists. Only one of this type is allowed.'});
+				return recurringModals.hellobar_error({ open: true, type: 'error', message: 'Wallet creation approval rule already exists. Only one of this type is allowed.' });
 			} else if (transferRules.length && _SettingsInterface.objects.approval.RuleType === eApprovalRuleType.TransferRule) {
-				return recurringModals.hellobar_error({open:true, type:'error', message:'Auto-transfer creation approval rule already exists. Only one of this type is allowed.'});
+				return recurringModals.hellobar_error({ open: true, type: 'error', message: 'Auto-transfer creation approval rule already exists. Only one of this type is allowed.' });
 			}
 		}
 
-		
 		if (editMode) {
 			_SettingsInterface.objects.approval.status = 3; // updated status
 		} else {
@@ -915,7 +915,7 @@ export class Approvals {
 			_SettingsInterface.states.approvalEdit = false;
 			// refreshRules();
 			await storeUpdate(SettingsInterface, _SettingsInterface);
-			await recurringModals.hellobar_success({open:true, type:'success', title:'Approval Rule Saved'});
+			await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Approval Rule Saved' });
 			await this.getRulesData();
 		}
 	};
@@ -1057,7 +1057,7 @@ class AccountControlMethods {
 	};
 }
 export const AccountControlInterface = writable(new AccountControlMethods());
-export const prepareAccountDelete =async () => {
+export const prepareAccountDelete = async () => {
 	const _AccountControl = new AccountControl();
 	_AccountControl.getCoinBalances();
 	await storeUpdate(AccountControlInterface, { 'accountDelete.open': true }, { replace: false });
