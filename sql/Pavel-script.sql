@@ -70,8 +70,7 @@ begin
 			principalRunningBalanceCoin=isnull(@principalRunningBalanceCoin,principalRunningBalanceCoin),
 			principalRunningBalanceFiat=isnull(@principalRunningBalanceFiat,principalRunningBalanceFiat),
 			earnBalanceCoin=isnull(@earnBalanceCoin,earnBalanceCoin),
-			earnBalanceFiat=isnull(@earnBalanceFiat,earnBalanceFiat),
-			--createDate = getdate()
+			earnBalanceFiat=isnull(@earnBalanceFiat,earnBalanceFiat)
 		where id=@id
 		select * from investBalance where id=@id
 	end
