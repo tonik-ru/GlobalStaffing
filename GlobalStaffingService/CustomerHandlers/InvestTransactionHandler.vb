@@ -33,8 +33,8 @@ Partial Class PendingTransactionHandler
         If T.fromAddress.StartsWith("investID:") Then
             Return Await CloseInvestStep1(T).ConfigureAwait(False)
         End If
-        ' check if investID already assigned and move to next step(4) if so
-        If T.investID > 0 Then
+        ' check if exchangeTicketID already assigned and move to next step(4) if so
+        If T.exchangeTicketID > 0 Then
             ' move to step(4) after signing next transaction detail
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -111,7 +111,7 @@ Partial Class PendingTransactionHandler
         ' create invest record
         Dim inv As New Investment
         inv.ProviderID = offer.ProviderID
-        inv.AppGroupID = wFrom.appGroupID
+        inv.AppID = wFrom.App.ID
         inv.ID = 0
         inv.CustomerID = T.CustomerID
         inv.OfferID = offer.ID
@@ -129,7 +129,52 @@ Partial Class PendingTransactionHandler
     End Function
 
     Private Async Function CloseInvestStep1(T As Transaction) As Task(Of Boolean)
-        Throw New NotImplementedException()
+        Dim pList As New List(Of SqlParameter)
+        Dim st As Long = ExecutionTimeLogger.Start()
+        ' check if investID already assigned and move to next step(4) if so
+        If T.exchangeTicketID > 0 Then
+            ' move to step(4) after signing next transaction detail
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            st = ExecutionTimeLogger.Start()
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop($"TransactionProcessor.CloseInvestStep1.spSaveTransaction1({T.id})", st).ConfigureAwait(False)
+            Return True
+        End If
+        Dim toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+        Dim DB = Biz.Services.ServiceFactory.GetInvestService()
+        Dim dtInvest = Await DB.GetInvestmentAsync(T.CustomerID, T.investID).ConfigureAwait(False)
+        If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
+        Dim inv = New Investment(dtInvest.Rows(0))
+        Dim Svc = New Invest()
+        Dim req As New InvestWithdrawalPrepare With {
+            .Amount = T.fromAmount,
+            .Coin = toCoin,
+            .ProviderAccountID = inv.ProviderAccountID,
+            .TaskID = T.id,
+            .ToWallet = T.toAddress,
+            .FromWallet = T.toAddress
+            }
+        Dim detail = Await Svc.PrepareWithdrawal(inv.ProviderID, req).ConfigureAwait(False)
+        If detail.ExchangeTaskId = 0 Then
+            T.LastError = detail.lastError
+            If String.IsNullOrEmpty(T.LastError) Then
+                T.LastError = "Got unknown error while preparing investment"
+            End If
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
+            Throw New Exception(T.LastError)
+        End If
+        T.exchangeTicketID = detail.ExchangeTaskId
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, T.exchangeTicketID).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.CloseInvestStep1.TaskSaved({T.id})(task:{detail.ExchangeTaskId})", st).ConfigureAwait(False)
+        T.investID = inv.ID
+        T.confirmStatus = eTransactionStatus.Processing
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionInvestIDAsync(T).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.CloseInvestStep1.EndSuccess({T.id})", st).ConfigureAwait(False)
+        Return True
     End Function
 
     Private Sub PopulateMPCDetailsForSigning(transactionId As Integer, irt As InvestRawTransactions)
@@ -151,7 +196,13 @@ Partial Class PendingTransactionHandler
     End Sub
 
     Private Async Function InvestStep4(T As Transaction) As Task
-        Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+        Dim wFrom As CustomerAccount
+        Dim modeWithdrawal = T.fromAddress.StartsWith("investID:")
+        If modeWithdrawal Then
+            wFrom = FindWallet(T.toAddress, T.toCoinCode, T.Network)
+        Else
+            wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+        End If
         If wFrom IsNot Nothing Then T.fromWallet = wFrom
         ' check status and get list of details
         Dim DB = Biz.Services.ServiceFactory.GetInvestService()
@@ -163,10 +214,15 @@ Partial Class PendingTransactionHandler
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
             If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId Then
-                inv.ProviderAccountID = rslt.InvestId
-                inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
+                If inv.ProviderAccountID <> rslt.InvestId Then inv.ProviderAccountID = rslt.InvestId
+                If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
                 If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
                     inv.Status = 2 ' status: Invested
+                    'ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Closed Then
+                    '    inv.Status = 3 ' status: Closed
+                    If modeWithdrawal AndAlso T.fromAmount = -100 Then
+                        inv.Status = 3 ' status: Closed
+                    End If
                 End If
                 Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
             End If
@@ -177,11 +233,11 @@ Partial Class PendingTransactionHandler
                     .InvestID = inv.ID,
                     .TransactionID = T.id,
                     .Dt = Now,
-                    .Direction = eInvestDirection.Deposit,
-                    .CoinCode = T.fromCoinCode,
-                    .Network = T.fromNetwork,
-                    .Amount = T.fromAmount,
-                    .AmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                    .Direction = If(modeWithdrawal, eInvestDirection.Withdrowal, eInvestDirection.Deposit),
+                    .CoinCode = If(modeWithdrawal, T.toCoinCode, T.fromCoinCode),
+                    .Network = If(modeWithdrawal, T.Network, T.fromNetwork),
+                    .Amount = If(modeWithdrawal, rslt.ToAmount, rslt.FromAmount),
+                    .AmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, If(modeWithdrawal, rslt.ToAmount, rslt.FromAmount)).ConfigureAwait(False)
                     }
                 Await DB.SaveInvestBookAsync(book).ConfigureAwait(False)
                 'TODO добавить комиссии за транзакцию
@@ -293,13 +349,7 @@ Partial Class PendingTransactionHandler
                 End If
             End If
         Next
-        ' check which details were done and start next transaction
-        ' check if transaction finished on blockchain and create investBook record
-        ' finish transaction if all details done 
-        'If rslt.ExpectedTransactionsCount = rslt.Transactions.Count AndAlso
-        '        rslt.Transactions.FirstOrDefault(Function(x) T.Details.Exists(Function(y) y.groupID = x.GroupID) = False OrElse T.Details.First(Function(y) y.groupID = x.GroupID).Status <> 2) Is Nothing Then
 
-        'End If
     End Function
 
     Private Async Function SaveTransactionDetail(D As TransactionDetail) As Task(Of DataTable)

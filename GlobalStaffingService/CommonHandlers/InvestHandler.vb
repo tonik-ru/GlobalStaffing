@@ -127,7 +127,7 @@ Public Class InvestHandler
         Dim lPos = DS.Tables(1).Select().Select(Function(x) New InvestPosition(x))
         Dim lBal = DS.Tables(2).Select().Select(Function(x) New InvestBalance(x))
 
-        For Each inv In lInv.Where(Function(x) x.Status > 1)
+        For Each inv In lInv.Where(Function(x) x.Status = 2)
             Dim pos = lPos.Where(Function(x) x.InvestID = inv.ID)
             Dim bal = lBal.FirstOrDefault(Function(x) x.InvestID = inv.ID)
             Try
@@ -178,8 +178,8 @@ Public Class InvestHandler
             End If
             Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
             If cust Is Nothing Then Throw New Exception($"Customer not found in cache: {inv.CustomerID}")
-            Dim app = cust.Apps.FirstOrDefault(Function(x) x.groupID = inv.AppGroupID AndAlso x.archiveDate <= #1/1/2000#)
-            If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appGroupID: {inv.AppGroupID}")
+            Dim app = cust.Apps.FirstOrDefault(Function(x) x.ID = inv.AppID)
+            If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appID: {inv.AppID}")
             Dim coinCode = app.bankName
             Dim newBal As New InvestBalance With {
                     .ID = 0,
@@ -187,12 +187,12 @@ Public Class InvestHandler
                     .InvestID = inv.ID,
                     .EarnBalanceCoin = newPos.Sum(Function(x) CoinRates.ConvertAmountAsync(x.CoinCode, coinCode, x.Earned).GetAwaiter().GetResult()),
                     .EarnBalanceFiat = 0,
-                    .PrincipalBalanceCoin = bal.PrincipalBalanceCoin,
-                    .PrincipalBalanceFiat = bal.PrincipalBalanceFiat,
+                    .PrincipalBalanceCoin = -1,
+                    .PrincipalBalanceFiat = -1,
                     .PrincipalRunningBalanceCoin = newPos.Sum(Function(x) CoinRates.ConvertAmountAsync(x.CoinCode, coinCode, x.Balance).GetAwaiter().GetResult()),
                     .PrincipalRunningBalanceFiat = 0,
-                    .TotalDeposits = bal.TotalDeposits,
-                    .TotalWithdrawals = bal.TotalWithdrawals
+                    .TotalDeposits = -1,
+                    .TotalWithdrawals = -1
                 }
             newBal.EarnBalanceFiat = Await CoinRates.ConvertAmountAsync(coinCode, cust.fiatCode, newBal.EarnBalanceCoin).ConfigureAwait(False)
             newBal.PrincipalRunningBalanceFiat = Await CoinRates.ConvertAmountAsync(coinCode, cust.fiatCode, newBal.PrincipalRunningBalanceCoin).ConfigureAwait(False)

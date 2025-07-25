@@ -182,6 +182,7 @@
     <Compile Include="InvestRawTransactions.vb" />
     <Compile Include="InvestTransaction.vb" />
     <Compile Include="InvestTransfer.vb" />
+    <Compile Include="InvestWithdrawalPrepare.vb" />
     <Compile Include="InvoiceBase.vb" />
     <Compile Include="InvoiceItem.vb" />
     <Compile Include="KnownTxInfo.vb" />

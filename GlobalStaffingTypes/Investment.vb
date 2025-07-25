@@ -10,7 +10,7 @@ Public Class Investment
     Public Property CustomerID As Integer
     Public Property TransactionID As Integer
 
-    Public Property AppGroupID As Integer
+    Public Property AppID As Integer
 
     Public Property ProviderID As Integer
 
@@ -38,7 +38,7 @@ Public Class Investment
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         TransactionID = GlobalStaffing.Common.ConvertInteger(R("transactionID"))
-        AppGroupID = GlobalStaffing.Common.ConvertInteger(R("appGroupID"))
+        AppID = GlobalStaffing.Common.ConvertInteger(R("appID"))
         ProviderID = GlobalStaffing.Common.ConvertInteger(R("providerID"))
         OfferID = GlobalStaffing.Common.ConvertInteger(R("offerID"))
         ProviderAccountID = GlobalStaffing.Common.ConvertString(R("providerAccountID"))

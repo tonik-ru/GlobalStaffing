@@ -56,9 +56,6 @@ Namespace Biz.Services.Invest
             Return New InvestDetail With {.ExchangeTaskId = r1.ExchangeTaskId}
         End Function
 
-        Public Async Function CloseInvestment(providerAccountID As String) As Task(Of Boolean) Implements IInvestAccessor.CloseInvestment
-            Throw New NotImplementedException()
-        End Function
 
         Public Async Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
             Dim ets = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(ticketID, False, 20).ConfigureAwait(False)
@@ -78,6 +75,10 @@ Namespace Biz.Services.Invest
             Dim req = New ExchangeService.SetInvestDetailsRequest With {.ExchangeTaskId = ticketID, .Transactions = {New ExchangeService.WalletTxInfo With {.Id = Integer.Parse(groupID), .TxId = txID, .RawTx = rawTx, .LastError = lastError}}}
             Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
             Return client.SetInvestDetailsAsync(req)
+        End Function
+
+        Public Function PrepareWithdrawal(req As InvestWithdrawalPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareWithdrawal
+            Throw New NotImplementedException()
         End Function
     End Class
 End Namespace

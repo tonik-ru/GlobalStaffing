@@ -48,13 +48,24 @@ Namespace Biz.Services
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@id", R.ID),
                 New SqlParameter("@investID", R.InvestID),
-                New SqlParameter("@principalBalanceCoin", R.PrincipalBalanceCoin),
-                New SqlParameter("@principalBalanceFiat", R.PrincipalBalanceFiat),
                 New SqlParameter("@principalRunningBalanceCoin", R.PrincipalRunningBalanceCoin),
                 New SqlParameter("@principalRunningBalanceFiat", R.PrincipalRunningBalanceFiat),
                 New SqlParameter("@earnBalanceCoin", R.EarnBalanceCoin),
                 New SqlParameter("@earnBalanceFiat", R.EarnBalanceFiat)
                 }
+            If R.PrincipalBalanceCoin >= 0 Then
+                params.Add(New SqlParameter("@principalBalanceCoin", R.PrincipalBalanceCoin))
+            End If
+            If R.PrincipalBalanceFiat >= 0 Then
+                params.Add(New SqlParameter("@principalBalanceFiat", R.PrincipalBalanceFiat))
+            End If
+            If R.TotalDeposits >= 0 Then
+                params.Add(New SqlParameter("@deposits", R.TotalDeposits))
+            End If
+            If R.TotalWithdrawals >= 0 Then
+                params.Add(New SqlParameter("@withdrawals", R.TotalWithdrawals))
+            End If
+
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             Return Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveInvestBalance", params.ToArray(), placeTag).ConfigureAwait(False)
         End Function
@@ -79,7 +90,7 @@ Namespace Biz.Services
                 New SqlParameter("@id", R.ID),
                 New SqlParameter("@customerID", R.CustomerID),
                 New SqlParameter("@transactionID", R.TransactionID),
-                New SqlParameter("@appGroupID", R.AppGroupID),
+                New SqlParameter("@appID", R.AppID),
                 New SqlParameter("@providerID", R.ProviderID),
                 New SqlParameter("@offerID", R.OfferID),
                 New SqlParameter("@providerAccountID", R.ProviderAccountID),
