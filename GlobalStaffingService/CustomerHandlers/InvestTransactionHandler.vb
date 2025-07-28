@@ -257,6 +257,19 @@ Partial Class PendingTransactionHandler
                     New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
                     New SqlParameter("@confirmDate", Now)
                     }
+                If rslt.FromAmount > 0 Then
+                    T.fromAmount = rslt.FromAmount
+                    T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(book.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                End If
+                If rslt.ToAmount > 0 Then
+                    T.toAmount = rslt.ToAmount
+                    T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                End If
+
                 T.confirmStatus = eTransactionStatus.Complete
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Return
