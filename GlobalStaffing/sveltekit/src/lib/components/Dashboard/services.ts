@@ -1680,7 +1680,7 @@ export class Transactions {
 				}
 
 				if (transaction.lastError && transaction.lastErrorSeverity > 1) {
-					nativeNotificationTrigger({
+					await nativeNotificationTrigger({
 						category: 'transaction',
 						kind: 'error',
 						id: transaction.id,

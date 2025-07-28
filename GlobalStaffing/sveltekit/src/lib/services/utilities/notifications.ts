@@ -37,7 +37,7 @@ export const notificationSupportCheck = async () => {
 	return false;
 };
 
-export function nativeNotificationTrigger(config: {
+export async function nativeNotificationTrigger(config: {
 	category: 'transaction' | 'approval' | 'info';
 	title: string;
 	body?: string;

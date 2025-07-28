@@ -335,7 +335,7 @@ export class InvestmentsServices {
 		transaction.toProfileID = profile.id;
 		transaction.direction = 1;
 		transaction.coinCurrency = undefined;
-		debugger;
+
 		const auth = await authenticateRead();
 		if (auth.id) {
 			transaction.authentication = auth.payload;

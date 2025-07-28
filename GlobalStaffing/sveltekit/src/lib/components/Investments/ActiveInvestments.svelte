@@ -2,6 +2,7 @@
 	import { eInvestmentType } from '$services/misc/types';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
+	import { device } from '$services/utilities/general';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
 	import Pie from '$components/elements/Pie.svelte';
@@ -322,12 +323,19 @@
 						<td class="text-neutral">Funding Wallet</td>
 						<td class="t-6">
 							{#if $InvestmentOptionsStore.fundingAccount}
-								<WalletAddress
-									shorten
-									address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
-									coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
-									network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
-								/>
+								<div class="d-flex flex-row gap-1 ai-c jc-between">
+									<WalletAddress
+										shorten
+										address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
+										coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
+										network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
+									/>
+									{#if $InvestmentOptionsStore.fundingAccount?.coldStorageID}
+										<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+											<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />Requires MPC Signature</span
+										>
+									{/if}
+								</div>
 							{:else}
 								Unknown Wallet
 							{/if}
