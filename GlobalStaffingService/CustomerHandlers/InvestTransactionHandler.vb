@@ -148,7 +148,9 @@ Partial Class PendingTransactionHandler
         Dim DB = Biz.Services.ServiceFactory.GetInvestService()
         Dim dtInvest = Await DB.GetInvestmentAsync(T.CustomerID, T.investID).ConfigureAwait(False)
         If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
-        Dim inv = New Investment(dtInvest.Rows(0))
+        Dim rows = dtInvest.Select($"providerAccountID='{T.fromAddress}'")
+        If rows.Count() = 0 Then Throw New Exception($"Investment with accountID: {T.fromAddress} not found")
+        Dim inv = New Investment(rows(0))
         Dim Svc = New Invest()
         Dim req As New InvestWithdrawalPrepare With {
             .Amount = T.fromAmount,
