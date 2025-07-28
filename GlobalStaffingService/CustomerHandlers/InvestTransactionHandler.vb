@@ -208,7 +208,7 @@ Partial Class PendingTransactionHandler
 
     Private Async Function InvestStep4(T As Transaction) As Task
         Dim wFrom As CustomerAccount
-        Dim modeWithdrawal = T.fromAddress.StartsWith("investID:")
+        Dim modeWithdrawal = T.fromAddress.StartsWith("invest:")
         If modeWithdrawal Then
             wFrom = FindWallet(T.toAddress, T.toCoinCode, T.Network)
         Else
