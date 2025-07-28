@@ -30,7 +30,7 @@ Partial Class PendingTransactionHandler
         Dim stStep1 = ExecutionTimeLogger.Start()
         Dim pList As New List(Of SqlParameter)
         Dim st As Long
-        If T.fromAddress.StartsWith("investID:") Then
+        If T.fromAddress.StartsWith("invest:") Then
             Return Await CloseInvestStep1(T).ConfigureAwait(False)
         End If
         ' check if exchangeTicketID already assigned and move to next step(4) if so
@@ -50,7 +50,7 @@ Partial Class PendingTransactionHandler
         Dim tPath = Await GetTransactionPath(T).ConfigureAwait(False)
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-        Dim fromCoin = Await GetFromCoin(wFrom).ConfigureAwait(False)
+        Dim fromCoin = tPath.fromCoin
         Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
         Dim toCoin = GetToCoin(T, wal)
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SearchWallets({T.id})", stStep1).ConfigureAwait(False)
