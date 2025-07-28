@@ -6,4 +6,11 @@
     Public Property lastError As String
     Public Property FromAmount As Decimal
     Public Property ToAmount As Decimal
+    Public Property ExpectedActions As List(Of TxKeyDataInfo)
+End Class
+
+
+Public Class TxKeyDataInfo
+    Public Property TxKey As String
+    Public Property InfoDataStr As String
 End Class

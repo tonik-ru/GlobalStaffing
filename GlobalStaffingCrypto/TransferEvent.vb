@@ -140,6 +140,10 @@ Public Class MsgToSign
     Public Property Message As String
 End Class
 
+Public Class WalletDataInfoDto
+    Public Property TxKey As String
+End Class
+
 Public Enum eTransferEventDirection
     Unknown = 0
     Incoming = 1

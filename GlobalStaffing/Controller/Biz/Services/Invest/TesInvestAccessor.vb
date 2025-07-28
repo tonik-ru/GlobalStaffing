@@ -1,5 +1,6 @@
 ﻿Option Strict On
 Imports System.Threading.Tasks
+Imports Antlr.Runtime.Misc
 Imports GlobalStaffing.InvestAccess
 
 Namespace Biz.Services.Invest
@@ -42,16 +43,16 @@ Namespace Biz.Services.Invest
             Return r1.Amounts.Select(Function(x) New InvestPosition With {.CoinCode = x.CoinCode, .Balance = x.HoldingAmount, .Earned = x.EarnedFees, .Network = x.Network}).ToList()
         End Function
 
-        Public Async Function PrepareInvestment(rec As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
+        Public Async Function PrepareInvestment(req As InvestPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareInvestment
             Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
-            Dim r1 = Await client.CreateInvestmentAsync(New ExchangeService.CreateInvestmentRequest With {.ExternalTaskId = rec.TaskId,
-                                                        .PoolKey = rec.PoolKey,
-                                                        .InputCoin = rec.Coin.CoinCode,
-                                                        .InputAmount = rec.Amount,
-                                                        .MaxSlippagePercent = rec.MaxSlippagePercent,
+            Dim r1 = Await client.CreateInvestmentAsync(New ExchangeService.CreateInvestmentRequest With {.ExternalTaskId = req.TaskId,
+                                                        .PoolKey = req.PoolKey,
+                                                        .InputCoin = req.Coin.CoinCode,
+                                                        .InputAmount = req.Amount,
+                                                        .MaxSlippagePercent = req.MaxSlippagePercent,
                                                         .Wallet = New ExchangeService.WalletAccount With {
-                                                            .Network = rec.Coin.Network,
-                                                            .Address = rec.FromAddress}}).ConfigureAwait(False)
+                                                            .Network = req.Coin.Network,
+                                                            .Address = req.FromAddress}}).ConfigureAwait(False)
 
             Return New InvestDetail With {.ExchangeTaskId = r1.ExchangeTaskId}
         End Function
@@ -67,6 +68,11 @@ Namespace Biz.Services.Invest
             If ets.InvestTaskResult IsNot Nothing Then
                 res.ExpectedTransactionsCount = ets.InvestTaskResult.ExpectedTransactionsCount
                 res.InvestId = ets.InvestTaskResult.InvestId
+                If ets.InvestTaskResult.ExpectedActions IsNot Nothing Then
+                    res.ExpectedActions = ets.InvestTaskResult.ExpectedActions.Select(Function(x) New TxKeyDataInfo With {.TxKey = x.TxKey, .InfoDataStr = x.InfoDataStr}).ToList()
+                End If
+                res.FromAmount = ets.InvestTaskResult.FromAmount
+                res.ToAmount = ets.InvestTaskResult.ToAmount
             End If
             Return res
         End Function
@@ -77,8 +83,18 @@ Namespace Biz.Services.Invest
             Return client.SetInvestDetailsAsync(req)
         End Function
 
-        Public Function PrepareWithdrawal(req As InvestWithdrawalPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareWithdrawal
-            Throw New NotImplementedException()
+        Public Async Function PrepareWithdrawal(req As InvestWithdrawalPrepare) As Task(Of InvestDetail) Implements IInvestAccessor.PrepareWithdrawal
+            Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
+            Dim r1 = Await client.CreateInvestmentAsync(New ExchangeService.CreateInvestmentRequest With {.ExternalTaskId = req.TaskID,
+                                                        .PoolKey = req.ProviderAccountID,
+                                                        .InputCoin = req.Coin.CoinCode,
+                                                        .InputAmount = req.Amount,
+                                                        .MaxSlippagePercent = req.MaxSlippagePercent,
+                                                        .Wallet = New ExchangeService.WalletAccount With {
+                                                            .Network = req.Coin.Network,
+                                                            .Address = req.FromWallet}}).ConfigureAwait(False)
+
+            Return New InvestDetail With {.ExchangeTaskId = r1.ExchangeTaskId}
         End Function
     End Class
 End Namespace

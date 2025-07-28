@@ -3603,10 +3603,19 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExpectedActionsField() As ExchangeService.TxKeyDataInfoDto
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExpectedTransactionsCountField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FromAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InvestIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ToAmountField As Decimal
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -3615,6 +3624,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExpectedActions() As ExchangeService.TxKeyDataInfoDto()
+            Get
+                Return Me.ExpectedActionsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExpectedActionsField, value) <> true) Then
+                    Me.ExpectedActionsField = value
+                    Me.RaisePropertyChanged("ExpectedActions")
+                End If
             End Set
         End Property
         
@@ -3632,6 +3654,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FromAmount() As Decimal
+            Get
+                Return Me.FromAmountField
+            End Get
+            Set
+                If (Me.FromAmountField.Equals(value) <> true) Then
+                    Me.FromAmountField = value
+                    Me.RaisePropertyChanged("FromAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property InvestId() As String
             Get
                 Return Me.InvestIdField
@@ -3640,6 +3675,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InvestIdField, value) <> true) Then
                     Me.InvestIdField = value
                     Me.RaisePropertyChanged("InvestId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ToAmount() As Decimal
+            Get
+                Return Me.ToAmountField
+            End Get
+            Set
+                If (Me.ToAmountField.Equals(value) <> true) Then
+                    Me.ToAmountField = value
+                    Me.RaisePropertyChanged("ToAmount")
                 End If
             End Set
         End Property
@@ -4467,6 +4515,69 @@ Namespace ExchangeService
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         TESSystem = 6
     End Enum
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TxKeyDataInfoDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class TxKeyDataInfoDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InfoDataStrField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TxKeyField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InfoDataStr() As String
+            Get
+                Return Me.InfoDataStrField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InfoDataStrField, value) <> true) Then
+                    Me.InfoDataStrField = value
+                    Me.RaisePropertyChanged("InfoDataStr")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TxKey() As String
+            Get
+                Return Me.TxKeyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TxKeyField, value) <> true) Then
+                    Me.TxKeyField = value
+                    Me.RaisePropertyChanged("TxKey")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawStatus", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _

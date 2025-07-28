@@ -1,4 +1,5 @@
 ﻿Imports System.Numerics
+Imports GlobalStaffingCrypto.ExchangeService
 
 Public Class ExchangeTaskResult
     Public Property ExecutionTime As TimeSpan
@@ -104,6 +105,8 @@ Public Class ExchangeTaskResult
     Public Class InvestTaskInfo
         Public Property ExpectedTransactionsCount As Integer
         Public Property InvestId As String
-
+        Public Property ExpectedActions As List(Of TxKeyDataInfoDto)
+        Public Property FromAmount As Decimal
+        Public Property ToAmount As Decimal
     End Class
 End Class

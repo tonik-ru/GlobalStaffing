@@ -6,4 +6,5 @@ Public Class InvestWithdrawalPrepare
     Property Coin As CryptoCoin
     Property Amount As Decimal
     Property TaskID As String
+    Property MaxSlippagePercent As Double
 End Class

@@ -488,7 +488,7 @@ Public Class Crypto
         ret.PurchasedGiftCard = status.PurchasedGiftCard
         ret.SentToDestination = status.CoinsSentToDestination
         If status.InvestmentResult IsNot Nothing Then
-            ret.InvestTaskResult = New ExchangeTaskResult.InvestTaskInfo With {.ExpectedTransactionsCount = status.InvestmentResult.ExpectedTransactionsCount, .InvestId = status.InvestmentResult.InvestId}
+            ret.InvestTaskResult = New ExchangeTaskResult.InvestTaskInfo With {.ExpectedTransactionsCount = status.InvestmentResult.ExpectedTransactionsCount, .InvestId = status.InvestmentResult.InvestId, .FromAmount = status.InvestmentResult.FromAmount, .ToAmount = status.InvestmentResult.ToAmount, .ExpectedActions = status.InvestmentResult.ExpectedActions?.ToList()}
         End If
         If Not chargeNetworkFee Then
             Dim amountUSD = ret.Fees.Where(Function(x) x.FeeType = FeeType.Network).Sum(Function(x) x.AmountUSD)
