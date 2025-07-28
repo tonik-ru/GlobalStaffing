@@ -876,7 +876,7 @@ Public MustInherit Class HandlerBase
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
                 Wfrom = FindWalletFromInvoice(Customer, T)
             End If
-            If Wfrom Is Nothing Then
+            If Wfrom Is Nothing AndAlso T.fromAddress.StartsWith("invest:") = False Then
                 customerService.ClearCache()
                 CommonHandlerBase.CachedCustomers = customerService.GetAll()
                 Customer = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
@@ -889,18 +889,31 @@ Public MustInherit Class HandlerBase
             ret.Wfrom = Wfrom
             ret.Wto = FindWallet(Customer, T.toAddress, T.toCoinCode, T.Network)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin, reserveCoin As CryptoCoin
-            If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
-                fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
-                reserveCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+            If Wfrom Is Nothing Then
+                reserveCoin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
+                If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                    fromCoin = Coins.FindCoin(reserveCoin.bbCoinCode, "BB")
+                Else
+                    fromCoin = reserveCoin
+                End If
+                If fromCoin Is Nothing Then
+                    Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
+                End If
             Else
-                fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-                reserveCoin = fromCoin
+                If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+                    fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+                    reserveCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                Else
+                    fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                    reserveCoin = fromCoin
+                End If
+                If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+                    fromCoin = Coins.FindCoin("USDC", "ETH")
+                ElseIf fromCoin Is Nothing Then
+                    Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
+                End If
             End If
-            If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
-                fromCoin = Coins.FindCoin("USDC", "ETH")
-            ElseIf fromCoin Is Nothing Then
-                Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
-            End If
+
             ret.fromCoin = fromCoin
 
             ret.isSameReservePool = True
@@ -927,12 +940,14 @@ Public MustInherit Class HandlerBase
             'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
             'but for user transactions force TokensExchange
             Dim isSameCoinTransfer = (T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)
-            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
+            Dim forceExchange = (Wfrom?.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
                 AndAlso (Not isSameCoinTransfer Or Not ret.isSameReservePool))
 
             ret.toCoin = toCoin
             Dim Anonymous = ret.P.Anonymous
-            If T.type = eTransactionType.VendorAutoPay AndAlso
+            If T.toAddress.StartsWith("invest:") OrElse T.fromAddress.StartsWith("invest:") Then
+                ret.Path = eTransactionPath.Invest
+            ElseIf T.type = eTransactionType.VendorAutoPay AndAlso
             String.Equals(T.txID, "n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso
             T.toAddress = "Burn" Then
                 ret.Path = eTransactionPath.BBBurn
@@ -949,7 +964,7 @@ Public MustInherit Class HandlerBase
                 ret.Path = eTransactionPath.InvestingWithdrawal
             ElseIf ret.Wto?.typeID = eAccountType.InterestWalet Then
                 ret.Path = eTransactionPath.InvestingDeposit
-            ElseIf Wfrom.IsWalletSource AndAlso (ret.Wto Is Nothing OrElse ret.Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+            ElseIf Wfrom?.IsWalletSource AndAlso (ret.Wto Is Nothing OrElse ret.Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
                 ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not ret.isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
@@ -958,7 +973,7 @@ Public MustInherit Class HandlerBase
                 Not forceExchange AndAlso
                 T.fromNetwork.ToLower = T.Network.ToLower Then
                 ret.Path = eTransactionPath.BBSameBaseCoin
-            ElseIf (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
+            ElseIf (Wfrom?.isCredit OrElse Wfrom?.IsWalletSource AndAlso
                 ((T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower)) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
                 (ret.P.Type = eDestinationProfileType.Wallet OrElse (ret.P.Type = eDestinationProfileType.Withdraw AndAlso ret.P.withdrawAppID = 0)) AndAlso
@@ -974,7 +989,7 @@ Public MustInherit Class HandlerBase
                     String.IsNullOrEmpty(Wfrom.App.ColdStorageID)
                 ) OrElse
                 (
-                    (Not String.IsNullOrEmpty(Wfrom.bbAddress) OrElse Not Wfrom.App.autoReplinish) AndAlso
+                    (Not String.IsNullOrEmpty(Wfrom?.bbAddress) OrElse Not Wfrom.App.autoReplinish) AndAlso
                     reserveCoin.IsNative
                 )) AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso

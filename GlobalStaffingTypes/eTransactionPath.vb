@@ -10,4 +10,5 @@
     Refund                        ' refund made on blockchain
     FakeRefund                    ' virtual refund not executed actually on blockchain
     BBBurn                        ' just burn bb coin
+    Invest
 End Enum
