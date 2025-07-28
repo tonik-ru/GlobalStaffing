@@ -8,7 +8,7 @@ Imports Org.BouncyCastle.Crypto.Signers
 
 Partial Class PendingTransactionHandler
     Private Function isInvestTransaction(T As Transaction) As Boolean
-        Return T.fromAddress.StartsWith("investID:") OrElse T.toAddress.StartsWith("invest:") OrElse T.investID > 0
+        Return T.fromAddress.StartsWith("invest:") OrElse T.toAddress.StartsWith("invest:") OrElse T.investID > 0
     End Function
 
     Private Async Function DispatchInvestTransaction(T As Transaction, stp As eTransactionStatus) As Task(Of Boolean)
