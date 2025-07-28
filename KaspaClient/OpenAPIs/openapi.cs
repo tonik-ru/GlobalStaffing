@@ -8917,7 +8917,7 @@ namespace KaspaClient
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string VirtualDaaScore { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("sink", Required = Newtonsoft.Json.Required.AllowNull)]
+        [Newtonsoft.Json.JsonProperty("sink", Required = Newtonsoft.Json.Required.Default)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Sink { get; set; }
 
