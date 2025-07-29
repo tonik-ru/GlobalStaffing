@@ -43,7 +43,7 @@ Public Class RestMPC
             Dim ctd = mrs.GetTxSigningRequestChildDetails(req.TransactionId)
             r.SessionUuid = sr.SessionUuid
             r.MessageToSign = sr.MessageToSign
-            r.MessagesToSign = sr.MessagesToSign.Select(Function(x) New MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList()
+            r.MessagesToSign = sr.MessagesToSign?.Select(Function(x) New MsgToSignDto With {.Uuid = x.Uuid, .Message = x.Message}).ToList()
             r.TxDetails = sr.Details
             r.IsTxDetailsReady = True
             r.TxKey = sr.TxKey
