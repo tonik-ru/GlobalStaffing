@@ -204,7 +204,7 @@ Partial Class PendingTransactionHandler
 
     Private Sub MarkMPCDetailsAsFinished(transactionId As Integer, irt As InvestRawTransactions)
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = irt.lastError, .IsFinished = True, .IsSuccess = (irt.Status = ExchangeService.ExchangeTaskState.Completed)}
+        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = irt.lastError, .IsFinished = True, .IsSuccess = (irt.Status = ExchangeService.ExchangeTaskState.Completed), .MessagesToSign = New List(Of MsgToSign)()}
         mrs.RegisterTxSigningRequest(sr)
     End Sub
 
