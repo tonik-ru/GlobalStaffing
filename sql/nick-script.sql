@@ -257,7 +257,6 @@ begin
 	CREATE TABLE [dbo].[invest](
 		[id] [int] IDENTITY(1,1) NOT NULL,
 		[customerID] [int] NOT NULL,
-		[appGroupID] [int] NOT NULL,
 		[providerID] [int] NOT NULL,
 		[poolID] [int] NULL,
 		[providerAccountID] [nvarchar](100) NULL,
@@ -316,7 +315,6 @@ begin
 
 
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_customer] FOREIGN KEY([customerID]) REFERENCES [dbo].[customer] ([id])
-	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_customerAppGroup] FOREIGN KEY([appGroupID]) REFERENCES [dbo].[customerAppGroup] ([id])
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_investProvider] FOREIGN KEY([providerID]) REFERENCES [dbo].[investProvider] ([id])
 	ALTER TABLE [dbo].[invest]  WITH CHECK ADD  CONSTRAINT [FK_invest_users] FOREIGN KEY([createBy]) REFERENCES [dbo].[users] ([id])
 	ALTER TABLE [dbo].[investBalance]  WITH CHECK ADD  CONSTRAINT [FK_investBalance_invest] FOREIGN KEY([investID]) REFERENCES [dbo].[invest] ([id])
@@ -5980,7 +5978,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		order by case when confirmStatus in (0,2,3) then 0
 					when t.lastError is null then 1
 					else isnull((select max(lvl) + 1 from @errorLevel where CHARINDEX (txt,t.lastError)>0),4)
-				end desc
+				end desc, createDate desc
 	end
 	else
 		insert into @idTable 
@@ -14845,6 +14843,7 @@ as
 	  ,ids.CustomerName
 	  ,t.estimateCoinAmount
 	  ,'versionStamp' = convert(bigint,t.versionStamp) 
+	  ,t.investID
 	FROM [dbo].[transactions] t WITH(READPAST)
 		inner join @ids as ids on t.id = ids.id 
 		left join [destinationProfile] p WITH(READPAST) on p.id = t.destinationProfileID
