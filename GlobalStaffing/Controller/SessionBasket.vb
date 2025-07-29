@@ -1,14 +1,15 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net
-Imports System.Threading.Tasks
-Imports Soss.Client
-Imports GlobalStaffingCrypto
 Imports System.Numerics
-Imports GlobalStaffing.Core.CacheManager
 Imports System.Threading
-Imports GlobalStaffingCrypto.Core
-Imports GlobalStaffing.DbAccess
+Imports System.Threading.Tasks
 Imports System.Web.Management
+Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffing.DbAccess
+Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.ExchangeService
+Imports Soss.Client
 
 <Serializable()>
 Public Class SessionBasket
@@ -5541,34 +5542,46 @@ Public Class SessionBasket
                                                           End Function, 1)
     End Function
 
-    Public Shared Function GetInvestOffers() As List(Of InvestOfferView)
-        Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
-                                                                Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                    Dim dt2 = DB.ExecuteDT(cn2, "spGetInvestOffer", Nothing)
-                                                                    dt2.RemotingFormat = SerializationFormat.Binary
+    Public Shared Property GetInvestOffers() As List(Of InvestOfferView)
+        Get
+            Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
+                                                                    Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                        Dim dt2 = DB.ExecuteDT(cn2, "spGetInvestOffer", Nothing)
+                                                                        dt2.RemotingFormat = SerializationFormat.Binary
 
-                                                                    Return dt2
-                                                                End Using
-                                                            End Function, 10)
+                                                                        Return dt2
+                                                                    End Using
+                                                                End Function, 10)
 
 
-        Dim output = dt.Select.Select(Function(x) New InvestOfferView(x)).ToList
+            Dim output = dt.Select.Select(Function(x) New InvestOfferView(x)).ToList
 
-        Dim coins = AllCoins.GetAwaiter.GetResult
+            Dim coins = AllCoins.GetAwaiter.GetResult
 
-        output.ForEach(Sub(x)
-                           Dim c1 = coins.FindCoin(x.coin1.ToUpper)
-                           Dim c2 = coins.FindCoin(x.coin2.ToUpper)
+            output.ForEach(Sub(x)
+                               Dim c1 = coins.FindCoin(x.coin1.ToUpper)
+                               Dim c2 = coins.FindCoin(x.coin2.ToUpper)
 
-                           If c1 IsNot Nothing AndAlso c1.isStableCoin AndAlso c2 IsNot Nothing AndAlso c2.isStableCoin Then
-                               x.risk = eOfferRisk.Stable
-                           Else
-                               x.risk = eOfferRisk.Any
-                           End If
-                       End Sub)
+                               If c1 IsNot Nothing AndAlso c1.isStableCoin AndAlso c2 IsNot Nothing AndAlso c2.isStableCoin Then
+                                   x.risk = eOfferRisk.Stable
+                               Else
+                                   x.risk = eOfferRisk.Any
+                               End If
+                           End Sub)
 
-        Return output
-    End Function
+            Return output
+        End Get
+        Set(value As List(Of InvestOfferView))
+            Dim key As String = "investOffers"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
+
 
     Public Shared Property GetInvest() As DataSet
         Get
