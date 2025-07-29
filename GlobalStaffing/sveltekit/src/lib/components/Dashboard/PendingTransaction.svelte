@@ -24,6 +24,13 @@
 	const getProgress = () => {
 		return transaction_progress[data.processStateText.toLowerCase() as TransactionProgressKeys] || 25;
 	};
+
+	const handleDetails = () => {
+		if (window.getSelection()?.toString()) {
+			return false;
+		}
+		transactionDetailsInit(data.id);
+	};
 </script>
 
 {#if data}
@@ -31,8 +38,8 @@
 		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-15'} bg-default px-3 py-2 flex-column c-p p-r {className}"
 		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
-		on:click={() => transactionDetailsInit(data.id)}
-		on:keyup={() => transactionDetailsInit(data.id)}
+		on:click={handleDetails}
+		on:keyup={handleDetails}
 		role="button"
 		tabindex="0"
 	>
@@ -114,7 +121,8 @@
 				/>
 			</InView>
 			<div class="d-flex jc-between ai-c _transactionExtras fs85">
-				<div class="mt-2">
+				<div class="mt-2 d-flex flex-row gap-1">
+					<span class="fs90 text-muted db lh-1">ID: <span class="t-6">{data.id}</span></span>
 					<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
 					<!-- <span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span> -->
 				</div>

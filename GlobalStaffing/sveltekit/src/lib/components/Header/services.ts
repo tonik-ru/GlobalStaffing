@@ -139,7 +139,8 @@ export class Approvals {
 								}, 2000);
 							}
 							if (mID) {
-								const aID = mID.fromAccountID;
+								// const aID = mID.fromAccountID;
+								const aID = approval.accountID;
 								const acc = _AccountsInterface.objects.accounts.find((i) => i.id === aID);
 								const coldID = acc ? acc.coldStorageID : '';
 								approval._coldStorage = coldID;

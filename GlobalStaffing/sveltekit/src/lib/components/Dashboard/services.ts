@@ -122,7 +122,8 @@ export class AccountsMethods {
 			lastOutgoingDate: new Date(),
 			lastIncomingDate: new Date(),
 			lastOutgoingAccountID: 0,
-			lastIncomingAccountID: 0
+			lastIncomingAccountID: 0,
+			erroredTXs: [] as Transactions.TransactionViewDash[]
 		},
 		machinesPendingBalances: {} as Record<string, { pendingBalance: number; pendingBalanceFiat: number }>,
 		detailsTransactions: undefined,
@@ -1640,7 +1641,8 @@ export class Transactions {
 			lastOutgoingDate: new Date(),
 			lastIncomingDate: new Date(),
 			lastOutgoingAccountID: 0,
-			lastIncomingAccountID: 0
+			lastIncomingAccountID: 0,
+			erroredTXs: []
 		};
 		if (config.walletAddress) {
 			toDate = new Date();
@@ -1677,17 +1679,21 @@ export class Transactions {
 					tObject.recent.push(transaction);
 				} else {
 					tObject.pending.push(transaction);
-				}
+					// error test
+					// transaction.lastError = 'sd asd jaskd asjdkasjdkasdasjdk';
+					// transaction.lastErrorSeverity = 3;
 
-				if (transaction.lastError && transaction.lastErrorSeverity > 1) {
-					await nativeNotificationTrigger({
-						category: 'transaction',
-						kind: 'error',
-						id: transaction.id,
-						value: transaction.confirmStatus,
-						title: `Transaction ID ${transaction.id} Error`,
-						body: transaction.displayName + (transaction.lastError ? ' | ' + transaction.lastError : '')
-					});
+					if (transaction.lastError && transaction.lastErrorSeverity > 1) {
+						await nativeNotificationTrigger({
+							category: 'transaction',
+							kind: 'error',
+							id: transaction.id,
+							value: transaction.confirmStatus,
+							title: `Transaction ID ${transaction.id} Error`,
+							body: transaction.displayName + (transaction.lastError ? ' | ' + transaction.lastError : '')
+						});
+						tObject.erroredTXs.push(transaction);
+					}
 				}
 			}
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;

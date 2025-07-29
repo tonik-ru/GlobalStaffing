@@ -132,8 +132,10 @@
 											</div>
 
 											{#if transaction.Description}
-												<span class=" ">Description: {JSON.parse(transaction.Description)?.Action}</span>
-												<span class=" ">Type: {JSON.parse(transaction.Description)?.ToAddressDescription}</span>
+												<span class="text-capitalize">Description: {JSON.parse(transaction.Description)?.Action}</span>
+												{#if JSON.parse(transaction.Description)?.ToAddressDescription !== null && JSON.parse(transaction.Description)?.ToAddressDescription !== 'null' && JSON.parse(transaction.Description)?.ToAddressDescription}
+													<span class="text-capitalize">Type: {JSON.parse(transaction.Description)?.ToAddressDescription}</span>
+												{/if}
 												<!-- <span class=" ">From: {JSON.parse(transaction.Description)?.FromAddress}</span>
 												<span class=" ">To: {JSON.parse(transaction.Description)?.ToAddress}</span> -->
 											{:else}

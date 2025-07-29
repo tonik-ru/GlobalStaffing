@@ -929,7 +929,9 @@ declare global {
 				recovery: ServerAPI.MPC.mpcRecoveryDetails;
 				userNote: string;
 				accountName: string;
+				accountID: number;
 				coldWallet: boolean;
+
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;
 				_accountID: number;
@@ -2086,6 +2088,7 @@ declare global {
 		lastIncomingDate: Date;
 		lastOutgoingAccountID: number;
 		lastIncomingAccountID: number;
+		erroredTXs: Transactions.TransactionViewDash[];
 	}
 
 	interface iAccountsMethods2Objects {

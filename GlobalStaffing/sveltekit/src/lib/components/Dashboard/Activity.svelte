@@ -10,6 +10,7 @@
 	import { Approvals } from '../Header/services';
 	import { handleInit } from '$lib/main-shared';
 	import { DashboardGroups } from './services';
+	import { isProduction } from '$services/utilities/general';
 
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -20,7 +21,7 @@
 	import StatsForNerds from './components/StatsForNerds.svelte';
 	import DashboardInvestmentsModule from '$lib/components/Investments/DashboardInvestmentsModule.svelte';
 	import money from '$lib/money.mp3';
-	import { isProduction } from '$services/utilities/general';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -168,7 +169,14 @@
 				{#if $AccountsInterface.objects.transactions.transactionsExist}
 					<!-- PENDING TRANSACTIONS -->
 					{#if ($permissions.activity || $permissions.payment) && $AccountsInterface.objects.transactions.pending.length > 0}
-						<span class="t-6 mb-2 dt w100">Pending Transactions</span>
+						<div class="pendingTxsTitleBar d-flex flex-row ai-c gap-1 jc-between mb-2" class:error={$AccountsInterface.objects.transactions.erroredTXs.length}>
+							<span class="t-6 dt w100">Pending Transactions</span>
+							{#if $AccountsInterface.objects.transactions.erroredTXs.length}
+								<div class="d-flex ai-c gap-1" data-tip="Error occurred in one or more transactions">
+									<SvgIcon icon="warning-red" size={16} />
+								</div>
+							{/if}
+						</div>
 						<div class="d-flex flex-column gap-2 mb-4_5">
 							{#each $AccountsInterface.objects.transactions.pending as p}
 								<PendingTransaction data={p} {core} />
@@ -239,5 +247,11 @@
 		filter: invert(1);
 		color: white !important;
 		opacity: 1;
+	}
+
+	.pendingTxsTitleBar.error {
+		background: #c601111d;
+		border-radius: var(--border-radius);
+		padding: 5px 10px;
 	}
 </style>
