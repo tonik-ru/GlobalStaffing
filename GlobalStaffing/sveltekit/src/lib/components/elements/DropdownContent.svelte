@@ -107,7 +107,7 @@
 								<DeFiBadge className="mt-1" style="top:-1px" />
 							{/if}
 							{#if accounts[i].coldStorageID}
-								<ColdBadge className="mt-1" style="top:-1px" />
+								<ColdBadge className="mt-1" style="top:-1px" account={accounts[i]} />
 							{/if}
 							<span class="dn-i">{item[itemValue2Key]}</span>
 						</span>

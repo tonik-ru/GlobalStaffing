@@ -118,14 +118,28 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 						}
 					}
 					if (extSignatures.length) {
-						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {
-							TransactionId: TransactionId,
-							SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid ?? '',
-							ExtSignatures: extSignatures
-						});
+						const finish = await fetch.POSTJSONSILENT(
+							isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning',
+							{
+								TransactionId: TransactionId,
+								SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid ?? '',
+								ExtSignatures: extSignatures
+							},
+							{ errorHandler: { customErrorHandler: true } }
+						);
 						if (finish.ok) {
 							r = true;
 							_MPCSystemInterface.signature.signingSuccess = true;
+						} else {
+							try {
+								const res: iDataItem = await finish.json();
+								if (res.ID.toLowerCase() === 'critical' && res.Value.toLowerCase() === 'invalid sessionuuid') {
+									r = true;
+									_MPCSystemInterface.signature.signingSuccess = true;
+								}
+							} catch (error) {
+								throw error;
+							}
 						}
 					}
 				}

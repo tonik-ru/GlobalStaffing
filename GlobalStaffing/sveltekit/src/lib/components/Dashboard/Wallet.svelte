@@ -14,6 +14,7 @@
 	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
 	import GasBadge from './components/GasBadge.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import { searchFeaturedKey } from '$lib/components/elements/Search.svelte';
 	export let account: iAccountView3;
 
 	let cAnim = 0;
@@ -135,7 +136,7 @@
 									<BBBadge />
 								{/if}
 								{#if account.coldStorageID}
-									<ColdBadge />
+									<ColdBadge {account} />
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
@@ -163,13 +164,15 @@
 								{/if}
 							</span>
 						{/if}
-						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c">
+						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c p-r w100">
 							{account.displayNameDashboard}
 							{#if $device.desktop}
 								<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
 							{/if}
 						</span>
-						<span class="dn-i">{account.address}</span>
+						<span class="dn-i">
+							{account.address}
+						</span>
 					</div>
 				</div>
 
@@ -373,7 +376,7 @@
 									<BBBadge style="top-1px" />
 								{/if}
 								{#if account.coldStorageID}
-									<ColdBadge />
+									<ColdBadge {account} />
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}

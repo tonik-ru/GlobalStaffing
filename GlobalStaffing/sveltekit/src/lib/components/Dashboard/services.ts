@@ -258,6 +258,7 @@ export class DashboardGroups {
 			});
 		}
 		_DashboardGroupsStore.selectedGroup = group;
+		_DashboardGroupsStore.selectedGroupObject = customViews.find((v) => v.id === group);
 		_DashboardGroupsStore.groupTotalFiat = groupTotalFiat;
 		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 		setUserStorage(`dashboardGroup-${this.accountInformation.cid}`, group);
@@ -479,6 +480,7 @@ export class DashboardGroups {
 class DashboardGroupsState {
 	groups: any[] = [];
 	selectedGroup: number = 1;
+	selectedGroupObject: CustomView | undefined = undefined;
 	selectedGroupName: string = '';
 	groupedAccounts: iAccountView3[] = [];
 	availableAssets: iAccountCoinView[] = [];

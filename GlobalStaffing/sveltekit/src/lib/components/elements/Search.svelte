@@ -5,6 +5,12 @@
         <Search element="element id or class" child="child class name inside the parent" />
 
 -->
+<script context="module" lang="ts">
+	import { writable } from 'svelte/store';
+	type featuredSearchReturnKey = '' | 'coldStorageID';
+	export const searchFeaturedKey = writable<featuredSearchReturnKey>('');
+</script>
+
 <script lang="ts">
 	import { SvgIcon, Input, Dropdown } from '$lib/services/elements';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
@@ -49,11 +55,22 @@
 		return el;
 	};
 
+	const featuredSearchReturnKey = (searchString: string): featuredSearchReturnKey => {
+		let key: featuredSearchReturnKey = '';
+		if (searchString.toLowerCase() === 'cold' || searchString.toLowerCase() === 'mpc') {
+			key = 'coldStorageID';
+		}
+		searchFeaturedKey.set(key);
+		return key;
+	};
+
 	const handleSearch = () => {
 		if (searchString.length === 0) {
 			dispatch('clear');
+			searchFeaturedKey.set('');
 		} else if (searchString === '') {
 			dispatch('clear');
+			searchFeaturedKey.set('');
 		}
 		if (api) {
 			handleAPISearch();
@@ -67,12 +84,14 @@
 			// Handle items array search if provided
 			if (items.length > 0) {
 				if (searchString && searchString.length > 0) {
-					filteredItems = items.filter((item) => deepSearch(item, searchString));
+					const isSpecialPhrase = featuredSearchReturnKey(searchString);
+					filteredItems = items.filter((item) => deepSearch(item, searchString, { objectFind: { [isSpecialPhrase]: 'notEmpty' } }));
 					hasResult = new Array(filteredItems.length).fill(1);
 					dispatch('filtered', { items: filteredItems });
 				} else {
 					hasResult = [];
 					filteredItems = [];
+					searchFeaturedKey.set('');
 					// dispatch('filtered', { items: [] });
 				}
 				isSearching = false;

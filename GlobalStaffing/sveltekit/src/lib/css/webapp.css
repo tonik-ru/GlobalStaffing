@@ -3420,7 +3420,7 @@ table.pr0 th:last-of-type {
 	height: 6px;
 }
 .tippy-content {
-	word-break: break-all;
+	word-break: break-word;
 }
 
 .grecaptcha-badge {
