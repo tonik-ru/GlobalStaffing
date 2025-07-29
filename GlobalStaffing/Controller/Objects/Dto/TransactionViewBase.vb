@@ -1,4 +1,7 @@
 ﻿Public Class TransactionViewBase
+    Implements IComparer(Of TransactionViewBase)
+    Implements IComparable(Of TransactionViewBase)
+
     Public Property id As Integer
     Public Property type As eTransactionType
     Public Property createDate As DateTime
@@ -210,4 +213,25 @@
         cancelling = (Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished)
         completting = (confirmStatus = eTransactionStatus.Processing OrElse confirmStatus = eTransactionStatus.SentToDestination)
     End Sub
+
+
+    Public Function Compare(x As TransactionViewBase, y As TransactionViewBase) As Integer Implements IComparer(Of TransactionViewBase).Compare
+        If x.lastErrorSeverity > y.lastErrorSeverity Then
+            Return -1
+        ElseIf x.lastErrorSeverity < y.lastErrorSeverity Then
+            Return 1
+        Else
+            Return 0
+        End If
+    End Function
+
+    Public Function CompareTo(other As TransactionViewBase) As Integer Implements IComparable(Of TransactionViewBase).CompareTo
+        If Me.lastErrorSeverity > other.lastErrorSeverity Then
+            Return -1
+        ElseIf Me.lastErrorSeverity < other.lastErrorSeverity Then
+            Return 1
+        Else
+            Return 0
+        End If
+    End Function
 End Class

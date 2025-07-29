@@ -20,6 +20,7 @@ Public Class TransactionApproval
     Public Property confirmDate As DateTime
     Public Property userNote As String
     Public Property customerID As Integer
+    Public Property accountID As Integer
     Public Property accountName As String
     Public Property coldWallet As Boolean
     Public Property action As Integer
@@ -48,8 +49,8 @@ Public Class TransactionApproval
                 Me.confirmDate = R("confirmDate").ToString
                 Me.amountCoin = Common.ConvertNumeric(R("fromAmount"))
                 Me.coinCode = R("fromCoinCode").ToString
-
                 Me.customerID = Common.ConvertInteger(R("customerID"))
+                Me.accountID = Common.ConvertInteger(R("accountID"))
                 Me.accountName = R("accountName").ToString
                 Me.coldWallet = Common.ConvertBoolean(R("coldWallet"))
             Case eAction.TransferRule, eAction.Wallet

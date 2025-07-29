@@ -903,12 +903,16 @@ Public Class restTransactions
             WalletTo = ActiveCustomer.Accounts.FindtAccountByAppID(req.fromInvestPos.appID)
             CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
             req.toAddress = WalletTo.Address
+            req.toNetwork = "ETH"
 
             WalletFrom = New Account With {
                 .Address = req.fromInvestPos.providerAccountID,
                 .Type = eAccountType.StorageWallet
                 }
             WalletFrom.Coins.Add(New AccountCoin With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network})
+
+            appFromR = SessionBasket.Apps.Select("id = " & WalletTo.AppID)(0)
+            appFrom = New App(appFromR)
         Else
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}
@@ -2545,7 +2549,6 @@ Public Class restTransactions
         Else
             output.nextUpdate = 30
         End If
-
 
         Dim lastOutgoing = output.transactions.Where(Function(x) x.outgoing = True AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled)).FirstOrDefault
         Dim lastIncoming = output.transactions.Where(Function(x) x.outgoing = False AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled)).FirstOrDefault

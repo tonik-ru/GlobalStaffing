@@ -5949,6 +5949,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 	declare @idTable table (id int)
 	declare @invoices table (id int, groupNameExists bit, subTotal money, status varchar(20))
 
+	
 	if @ids is not null
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
@@ -5956,11 +5957,31 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		insert @idTable 
 		select @P_id
 	else if @recentOnly = 1
+	begin
+		declare @errorLevel table (txt nvarchar(100), lvl tinyint)
+		insert into @errorLevel select 'waiting', 1
+		insert into @errorLevel select 'in-progress', 1
+		insert into @errorLevel select 'cancelled by', 1
+		insert into @errorLevel select 'Requesting more gas', 1
+		insert into @errorLevel select 'not enough', 2
+		insert into @errorLevel select 'Preparing reserves', 2
+		insert into @errorLevel select 'Gas Price is', 2
+		insert into @errorLevel select 'Transfer amount exceeds', 2
+		insert into @errorLevel select 'may take up', 2
+		insert into @errorLevel select 'Account already has pending tasks', 2
+		insert into @errorLevel select 'above allowed threshold', 2
+		insert into @errorLevel select 'Exchange limit', 2
+
 		insert into @idTable 
-		select t.id
+		select top (@recCount) t.id
 		from transactions t WITH(NOLOCK)
 		where t.customerid = @P_customerID
-		and t.createDate >= @fromDt
+		and (t.createDate >= @fromDt or confirmStatus in(-2,-1,1,4,5,6,7,8,9) )
+		order by case when confirmStatus in (0,2,3) then 0
+					when t.lastError is null then 1
+					else isnull((select max(lvl) + 1 from @errorLevel where CHARINDEX (txt,t.lastError)>0),4)
+				end desc
+	end
 	else
 		insert into @idTable 
 		select t.id
@@ -14499,7 +14520,8 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 			end + 
 			case when t.type = 10 then ' Replenishment'
 				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 then ' ' + isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet like 'invest:%' then ' Invest Position > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -14507,8 +14529,13 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,t.confirmDate 
 	,a.userNote 
 	,'customerID' = t.customerID 
-	,'accountName' = ca1.name 
-	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
+	,'accountID' = case when t.fromWallet not like 'invest:%' then isnull(ca1.id,'')
+						else isnull(ca2.id,'') end
+	,'accountName' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name,'')
+						else isnull(ca2.name,'') end
+	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
+						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
+						else 0 end
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
@@ -15666,7 +15693,9 @@ create or ALTER proc [dbo].[spGetTransactionForSign]
 @customerID int
 as
 
-select 'id'=ca1.id, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
+select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
+				else isnull(ca2.id,0) end
+	,'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
@@ -15675,7 +15704,9 @@ select 'id'=ca1.id, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fr
 			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
 			else 'unknown'
 		end
-	,'detail' = case when t.type = 2 then 'Service Fee'
+	,'detail' = 
+			isnull(
+			case when t.type = 2 then 'Service Fee'
 				when t.type = 3 then 'Tax Fee'
 				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 				when t.type = 10 then 'Fee Escrow'
@@ -15685,15 +15716,21 @@ select 'id'=ca1.id, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fr
 			end + 
 			case when t.type = 10 then 'Replenishment'
 				when t.type != 9 then left(p.description,20)
-				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet like 'invest:%' then ' Invest Position > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
-			end
+			end,'')
 	,t.createBy
 	,t.createDate
 	,t.confirmDate 
 	,'customerID' = t.customerID 
-	,'accountName' = ca1.name 
-	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
+	,'accountID' = case when t.fromWallet not like 'invest:%' then isnull(ca1.id,'')
+						else isnull(ca2.id,'') end
+	,'accountName' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name,'')
+						else isnull(ca2.name,'') end
+	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
+						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
+						else 0 end
 from transactions t
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
