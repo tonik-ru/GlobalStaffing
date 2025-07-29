@@ -5,19 +5,47 @@ export const dateNowUTCToString = () => {
 	return new Date(Date.now()).toUTCString();
 };
 
+// Helper function to convert EST time string to UTC
+const convertESTToUTC = (estDateString: string): Date => {
+	// Parse the date string and treat it as EST (UTC-5)
+	const estDate = new Date(estDateString);
+	// Add 5 hours to convert EST to UTC
+	const utcDate = new Date(estDate.getTime() + 5 * 60 * 60 * 1000);
+	return utcDate;
+};
+
+// Helper function to handle timezone detection and conversion
+const parseWithTimezone = (date: string | number | Date): Date => {
+	if (typeof date === 'string') {
+		// Check for timezone indicators: Z, +, or - (after position 10 to avoid date separators)
+		const hasTimezone = date.includes('Z') || date.includes('+') || date.includes('-', 10);
+
+		if (hasTimezone) {
+			// Date string has timezone info, use it directly
+			return new Date(date);
+		} else {
+			// No timezone info, assume EST and convert to UTC
+			return convertESTToUTC(date);
+		}
+	} else {
+		// For non-string dates, use standard conversion
+		return new Date(date);
+	}
+};
+
 export const dateConvertToUTC = (date: string | number | Date) => {
-	return new Date(date).getTime();
+	return parseWithTimezone(date).getTime();
 };
 
 export const dateConvertToUTCString = (date: string | number | Date) => {
-	return new Date(date).toUTCString();
+	return parseWithTimezone(date).toUTCString();
 };
 
 export class Dates {
 	static DueDays(initDate: string | number | Date, dueDate: string | number | Date) {
 		const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
-		const firstDate = new Date(dueDate).getTime();
-		const secondDate = new Date(initDate).getTime();
+		const firstDate = parseWithTimezone(dueDate).getTime();
+		const secondDate = parseWithTimezone(initDate).getTime();
 
 		const dueD = Math.round(Math.abs((firstDate - secondDate) / oneDay));
 		let response = '';
@@ -33,7 +61,7 @@ export class Dates {
 		const now = new Date();
 		const nowUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds());
 
-		const past = new Date(pastDate);
+		const past = parseWithTimezone(pastDate);
 		const pastUTC = Date.UTC(past.getUTCFullYear(), past.getUTCMonth(), past.getUTCDate(), past.getUTCHours(), past.getUTCMinutes(), past.getUTCSeconds());
 
 		const differenceInSeconds = Math.floor((nowUTC - pastUTC) / 1000);
@@ -72,7 +100,7 @@ export class Dates {
 		const oneYear = oneDay * 365; // Approximation
 
 		const now = new Date();
-		const date = new Date(startDate);
+		const date = parseWithTimezone(startDate);
 
 		const range = Math.abs(now.getTime() - date.getTime());
 
@@ -99,7 +127,7 @@ export class Dates {
 		const oneHour = 60 * 60 * 1000;
 		const oneMinute = 60 * 1000;
 		const today = new Date();
-		const date = new Date(dt);
+		const date = parseWithTimezone(dt);
 		const todayTime = today.getTime();
 		const dateTime = date.getTime();
 
