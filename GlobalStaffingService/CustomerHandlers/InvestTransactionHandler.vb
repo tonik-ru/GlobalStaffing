@@ -227,7 +227,7 @@ Partial Class PendingTransactionHandler
         If T.Details.Count = 0 OrElse Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
-            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId Then
+            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
                 If inv.ProviderAccountID <> rslt.InvestId Then inv.ProviderAccountID = rslt.InvestId
                 If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
                 If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
