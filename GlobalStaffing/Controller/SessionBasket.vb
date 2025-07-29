@@ -5583,12 +5583,11 @@ Public Class SessionBasket
     End Property
 
 
-    Public Shared Property GetInvest() As DataSet
+    Public Shared Property GetInvest(CustomerID As Integer) As DataSet
         Get
-            Dim customerID = CurrentVisitor.ActiveCustomer.ID
-            Dim DS = _cache.GetOrAddWithPolling($"invest-{customerID}", Function()
+            Dim DS = _cache.GetOrAddWithPolling($"invest-{CustomerID}", Function()
                                                                             Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                Dim ds2 = DB.ExecuteDS(cn2, "spGetInvest", New SqlParameter() {New SqlParameter("@customerID", customerID)})
+                                                                                Dim ds2 = DB.ExecuteDS(cn2, "spGetInvest", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
 
                                                                                 ds2.RemotingFormat = SerializationFormat.Binary
                                                                                 ds2.Tables(0).TableName = "invest"
@@ -5601,7 +5600,7 @@ Public Class SessionBasket
             Return DS
         End Get
         Set(value As DataSet)
-            Dim key As String = "invest-" & SessionBasket.CurrentVisitor.ActiveCustomer.ID
+            Dim key As String = "invest-" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)

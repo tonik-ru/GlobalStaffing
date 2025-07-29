@@ -50,7 +50,7 @@ Public Class RestInvest
     Public Shared Function GetInvestPositions(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As New GetInvestPositionsResult
 
-        Dim DS = SessionBasket.GetInvest
+        Dim DS = SessionBasket.GetInvest(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         output.positions = DS.Tables("invest").Select.Select(Function(x) New InvestPositionView1(x)).ToList
 
