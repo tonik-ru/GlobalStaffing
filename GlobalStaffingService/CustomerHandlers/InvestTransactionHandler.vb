@@ -4,6 +4,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.EthDTO
+Imports Nethereum.ABI.Util
 Imports Org.BouncyCastle.Asn1
 Imports Org.BouncyCastle.Crypto.Signers
 Imports Org.BouncyCastle.Ocsp
@@ -332,7 +333,7 @@ Partial Class PendingTransactionHandler
 
         For Each D In T.Details
             Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
-            If Not String.IsNullOrEmpty(D.txID) AndAlso Not D.isGas Then
+            If Not String.IsNullOrEmpty(D.txID) AndAlso Not D.isGas AndAlso String.IsNullOrEmpty(D.groupID) = False Then
                 Dim TE As New TransferEvent With {
                     .TxID = D.txID,
                     .RawTx = D.rawTx
