@@ -106,10 +106,6 @@ Partial Class PendingTransactionHandler
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
             Throw New Exception(T.LastError)
         End If
-        ' save investTaskID into DB
-        T.exchangeTicketID = detail.ExchangeTaskId
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, T.exchangeTicketID).ConfigureAwait(False)
-        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.TaskSaved({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
         ' create invest record
         Dim inv As New Investment
         inv.ProviderID = offer.ProviderID
@@ -122,6 +118,10 @@ Partial Class PendingTransactionHandler
         Dim DT = Await Biz.Services.ServiceFactory.GetInvestService().SaveInvestmentAsync(inv).ConfigureAwait(False)
         inv = New Investment(DT.Select()(0))
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SaveInvestment({T.id})(ID:{inv.ID})", stStep1).ConfigureAwait(False)
+        ' save investTaskID into DB
+        T.exchangeTicketID = detail.ExchangeTaskId
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, T.exchangeTicketID).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.TaskSaved({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
         ' save investID into DB and move to next step (4)
         T.investID = inv.ID
         T.confirmStatus = eTransactionStatus.Processing
