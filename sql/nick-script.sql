@@ -11702,11 +11702,14 @@ GO
 ALTER proc [dbo].[spDeleteTransaction]
 @id int
 as
-if exists(select 1 from transactions where id = @id and  (
-		(createDate > getdate() and confirmStatus = 1)  --schedule
-		or confirmStatus in (-1,-2) --waiting approval
-		or (confirmStatus = 1 and createBy is null and fromAmount = -100) --auto forward transactions
-		))
+if exists(select 1 from transactions where id = @id 
+			and not exists(select 1 from transactionDetails where transactionid = @id and signStatus = 10)
+			and (
+				(createDate > getdate() and confirmStatus = 1)  --schedule
+				or confirmStatus in (-1,-2) --waiting approval
+				or (confirmStatus = 1 and createBy is null and fromAmount = -100) --auto forward transactions
+				)
+		)
 begin
 	delete from customerAccountBalance where transactionID = @id
 	delete from reserveTransactions where parentTransactionID = @id
@@ -11716,9 +11719,10 @@ begin
 	delete from transactionDetails where transactionID = @id
 	delete from transactions where id = @id
 end
+else if exists(select 1 from transactionDetails where transactionid = @id and signStatus = 10)
+	RAISERROR (N'Transaction was signed and cannot be removed', 16, 1)
 else
 	RAISERROR (N'Transaction cannot be removed', 16, 1)
-
 GO
 
 create or ALTER proc [dbo].[spGetSpreadBook]
@@ -17066,7 +17070,6 @@ create or alter proc spSaveInvestment
 	@status int,
 	@customerID int = NULL,
 	@transactionID int = NULL,
-	@appGroupID int = NULL,
 	@appID int = null,
 	@providerID int = NULL,
 	@offerID int = NULL,
@@ -17079,11 +17082,9 @@ begin
 		select @id= id from invest where transactionID=@transactionID
 	if @id<=0
 	begin
-		if @appID is null
-			select @appID = id from vCustomerApp where groupID = @appGroupID
 
-		insert invest(customerID,transactionID,appGroupID,appID,providerID,offerID,providerAccountID,createBy,createDate,status,expectedTx)
-		select @customerID,@transactionID,@appGroupID,@appID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status,@expectedTx
+		insert invest(customerID,transactionID,appID,providerID,offerID,providerAccountID,createBy,createDate,status,expectedTx)
+		select @customerID,@transactionID,@appID,@providerID,@offerID,@providerAccountID,@createBy,getdate(),@status,@expectedTx
 		select @id = SCOPE_IDENTITY()
 	end
 	else
