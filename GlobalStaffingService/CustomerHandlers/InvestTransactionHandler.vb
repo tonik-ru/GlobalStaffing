@@ -340,8 +340,10 @@ Partial Class PendingTransactionHandler
                 Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, coin, 1).ConfigureAwait(False)
                 If status.Status = eTransactionStatus.Complete Then
                     Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, TE.RawTx, Nothing).ConfigureAwait(False)
+                    Await SaveTransactionDetailStatus(CN, status.Status, D).ConfigureAwait(False)
                 ElseIf status.Status = eTransactionStatus.Cancelled Then
                     Await Svc.NotifyTransaction(inv.ProviderID, T.exchangeTicketID, D.groupID, D.txID, TE.RawTx, "Transaction Failed").ConfigureAwait(False)
+                    Await SaveTransactionDetailStatus(CN, status.Status, D).ConfigureAwait(False)
                 End If
             End If
         Next

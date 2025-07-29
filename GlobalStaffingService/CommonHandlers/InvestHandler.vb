@@ -113,6 +113,7 @@ Public Class InvestHandler
                 Next Offer
             Next lst
             lOffers = newOffers
+            SessionBasket.GetInvestOffers = Nothing
         Catch ex As Exception
             If lastException Is Nothing OrElse lastException.Message <> ex.Message Then
                 lastException = ex
@@ -198,7 +199,7 @@ Public Class InvestHandler
             newBal.PrincipalRunningBalanceFiat = Await CoinRates.ConvertAmountAsync(coinCode, cust.fiatCode, newBal.PrincipalRunningBalanceCoin).ConfigureAwait(False)
             Await DB.SaveInvestBalanceAsync(newBal).ConfigureAwait(False)
         End If
-
+        SessionBasket.GetInvest(inv.CustomerID) = Nothing
     End Function
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
