@@ -1,10 +1,12 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Net.Sockets
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.EthDTO
 Imports Org.BouncyCastle.Asn1
 Imports Org.BouncyCastle.Crypto.Signers
+Imports Org.BouncyCastle.Ocsp
 
 Partial Class PendingTransactionHandler
     Private Function isInvestTransaction(T As Transaction) As Boolean
@@ -293,6 +295,7 @@ Partial Class PendingTransactionHandler
             For Each tx As ExchangeTaskResult.TransactionInfo In rslt.Transactions
                 Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
                 If D Is Nothing Then
+                    Dim fromCoin = Coins.FindCoin(tx.FromCoinCode, tx.Network)
                     D = New TransactionDetail With {
                         .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
                         .transactionID = T.id,
@@ -300,7 +303,7 @@ Partial Class PendingTransactionHandler
                         .fromWallet = tx.FromAddress,
                         .toWallet = tx.ToAddress,
                         .fromCoinCode = tx.FromCoinCode,
-                        .fromAmount = tx.Amount,
+                        .fromAmount = tx.Amount * Math.Pow(10, fromCoin.Decimals),
                         .gasLimit = tx.GasLimit,
                         .gasPrice = tx.GasPrice,
                         .nonce = tx.Nonce,
