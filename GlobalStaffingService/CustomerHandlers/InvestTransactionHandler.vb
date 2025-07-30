@@ -254,6 +254,9 @@ Partial Class PendingTransactionHandler
                     .AmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, If(modeWithdrawal, rslt.ToAmount, rslt.FromAmount)).ConfigureAwait(False)
                     }
                 Await DB.SaveInvestBookAsync(book).ConfigureAwait(False)
+
+                Await InvestHandler.UpdateBalances(inv).ConfigureAwait(False)
+
                 'TODO добавить комиссии за транзакцию
                 Dim pList As New List(Of SqlParameter) From {
                     New SqlParameter("@id", T.id),

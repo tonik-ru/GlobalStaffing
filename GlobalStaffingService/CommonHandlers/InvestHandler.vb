@@ -139,7 +139,7 @@ Public Class InvestHandler
         Next
     End Function
 
-    Private Async Function UpdateInvestment(inv As Investment, pos As IEnumerable(Of InvestPosition), bal As InvestBalance) As Task
+    Private Shared Async Function UpdateInvestment(inv As Investment, pos As IEnumerable(Of InvestPosition), bal As InvestBalance) As Task
         'If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
         '    Dim newBal = Await Svc.GetBalanceAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
         '    newBal.ID = 0
@@ -161,7 +161,7 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
-        If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
+        If bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
             If bal Is Nothing Then
                 bal = New InvestBalance With {
                     .ID = 0,
@@ -200,6 +200,12 @@ Public Class InvestHandler
             Await DB.SaveInvestBalanceAsync(newBal).ConfigureAwait(False)
         End If
         SessionBasket.GetInvest(inv.CustomerID) = Nothing
+    End Function
+
+    Public Shared Async Function UpdateBalances(inv As Investment) As Task
+        Dim pos = Await DB.GetPositionsAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
+        Dim bal = Await DB.GetBalancesAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
+        Await UpdateInvestment(inv, pos, bal.LastOrDefault).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
