@@ -210,7 +210,7 @@
 														<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
 													{/if}
 													{#if account.coldStorageID}
-														<ColdBadge --top="0px" {account} />
+														<ColdBadge --top="0px" {account} allowShowKey={false} />
 													{/if}
 												</span>
 											{/if}

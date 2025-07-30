@@ -204,10 +204,6 @@ export class Approvals {
 			await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 		}
 
-		if (approveID && _ApprovalsListStore && (_ApprovalsListStore[approveID]?.details?.isFinished || _ApprovalsListStore[approveID]?.details?.isCancelled)) {
-			return;
-		}
-
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
 
@@ -256,9 +252,10 @@ export class Approvals {
 						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
 						const signatureAlreadyApproved = _MPCSystemInterface.signature.multipleTransactionsApproved && approve === true ? true : false;
+						_ApprovalsListStore = get(ApprovalsListStore);
 
 						let proceed = false;
-						if (!signatureAlreadyApproved) {
+						if (!signatureAlreadyApproved && !_ApprovalsListStore[approveID]?.details?.isFinished && !_ApprovalsListStore[approveID]?.details?.isCancelled) {
 							const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData, { errorHandler: { customErrorHandler: true } });
 							if (response.ok) {
 								proceed = true;
@@ -303,7 +300,7 @@ export class Approvals {
 								firstHit = false;
 
 								const mpcStartSign = await fetch.POSTJSONSILENT(
-									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
+									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
 									{ TransactionId: transactionID },
 									{ cache: true, cacheMaxAgeSeconds: 0.2 }
 								);
@@ -356,10 +353,8 @@ export class Approvals {
 										limitRetries = 0;
 
 										_ApprovalsListStore = get(ApprovalsListStore);
-										if (_ApprovalsListStore[approveID]) {
-											_ApprovalsListStore[approveID].details['isFinished'] = true;
-											await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
-										}
+										_ApprovalsListStore[approveID].details['isFinished'] = true;
+										await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 									}
 									if (res.IsTxDetailsReady) {
 										mpcTransactionDetailsReady = true;
@@ -386,10 +381,10 @@ export class Approvals {
 								}
 							}
 
-							_ApprovalsListStore = get(ApprovalsListStore);
-							if (_ApprovalsListStore[approveID] && (_ApprovalsListStore[approveID].details?.isCancelled || _ApprovalsListStore[approveID].details?.isFinished)) {
-								return;
-							}
+							// _ApprovalsListStore = get(ApprovalsListStore);
+							// if (_ApprovalsListStore[approveID] && _ApprovalsListStore[approveID].details?.isCancelled) {
+							// 	return;
+							// }
 
 							if (isMultipleTransactions && _MPCSystemInterface.signature.multipleTransactionsApproved === false) {
 								// return undefined;
@@ -429,7 +424,8 @@ export class Approvals {
 									if (sign === true) {
 										_ApprovalsListStore = get(ApprovalsListStore);
 										const isFinished = _ApprovalsListStore[approveID]?.details?.isFinished;
-										if (isMultipleTransactions && !isFinished) {
+										const isCancelled = _ApprovalsListStore[approveID]?.details?.isCancelled;
+										if (isMultipleTransactions && !isFinished && !isCancelled) {
 											// return await this.approve(_MPCSystemInterface.signature.multipleTransactionsApproved, item.transactionID, item.id, eApprovalType.MPCSign);
 											return await this.approve({
 												approve: _MPCSystemInterface.signature.multipleTransactionsApproved,
