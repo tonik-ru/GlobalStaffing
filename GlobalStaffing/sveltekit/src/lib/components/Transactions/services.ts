@@ -316,6 +316,9 @@ export class Transactions {
 				transactions = data.transactions;
 			}
 
+			// transactions[0].lastErrorSeverity = 3;
+			// transactions[0].lastError = 'Test error longer error message that should be truncated';
+
 			if (type == 1) {
 				let totalTransactions = 0,
 					totalMoney = 0;
@@ -500,7 +503,7 @@ export class Transactions {
 				{ text: 'Destination', class: 'w23' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
 				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
-				{ text: _.GetLabel('Status'), class: 'w10' },
+				{ text: _.GetLabel('Status'), class: 'w15' },
 				{ text: 'Sent' },
 				{ text: 'Received' },
 

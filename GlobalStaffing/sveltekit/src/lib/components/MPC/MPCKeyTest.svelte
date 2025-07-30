@@ -85,6 +85,7 @@
 					transactionID: $MPCSystemInterface.signature.signingItem.transactionID,
 					approveID: $MPCSystemInterface.signature.signingItem.id,
 					action: eApprovalType.MPCSign,
+					userTriggered: true,
 					trustDevice: $MPCKeysImportMethodInterface.trustDevice,
 					keyPair: imported.keyPair
 				});

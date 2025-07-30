@@ -265,6 +265,13 @@ export class DashboardGroups {
 
 		const _accountsBalances = getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true });
 
+		// sort by selected sort type
+		//Accounts Class sortBy
+		const AccountsService = new Accounts();
+		const _AccountsInterface = get(AccountsInterface);
+		debugger;
+		groupedAccounts = (await AccountsService.sortBy(_AccountsInterface.ui.sortBy, groupedAccounts)) as iAccountView3[];
+
 		if (updateStore) {
 			const _DashboardGroupsStore = get(DashboardGroupsStore);
 			_DashboardGroupsStore.groupedAccounts = groupedAccounts;
@@ -1134,14 +1141,17 @@ export class Accounts {
 		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 	};
 
-	sortBy = async (sort?: eAccountsSortBy) => {
+	sortBy = async (sort?: eAccountsSortBy, groupedAccounts?: iAccountView3[] | undefined) => {
 		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
 		const _DashboardGroupsStore: DashboardGroupsState = get(DashboardGroupsStore);
+		if (groupedAccounts) {
+			_DashboardGroupsStore.groupedAccounts = groupedAccounts;
+		}
 		// let _DashboardWallets: iAccountView3[] = get(DashboardWallets);
 		if (sort !== undefined) {
 			const direction = _AccountsInterface.ui.sortByDirection;
 			const currentSort = _AccountsInterface.ui.sortBy;
-			if (currentSort === sort) {
+			if (currentSort === sort && !groupedAccounts) {
 				_AccountsInterface.ui.sortByDirection = direction === 'desc' ? 'asc' : 'desc';
 			} else {
 				_AccountsInterface.ui.sortBy = sort;
@@ -1164,7 +1174,11 @@ export class Accounts {
 			_DashboardGroupsStore.groupedAccounts.sort((a, b) => (a?._ui_index ?? 0) - (b?._ui_index ?? 0));
 		}
 
-		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+		if (groupedAccounts) {
+			return _DashboardGroupsStore.groupedAccounts;
+		} else {
+			await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+		}
 	};
 
 	removeFilters = () => {

@@ -79,7 +79,7 @@ export class PendingApprovals {
 
 	approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
 		const _approvals = new Approvals();
-		await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action });
+		await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true });
 		await this.reinit();
 	};
 
@@ -135,7 +135,15 @@ export class PendingApprovals {
 						sign = keyPair ? true : false;
 					}
 					if (sign) {
-						let r = await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, trustDevice: false, keyPair: keyPair ?? undefined });
+						let r = await _approvals.approve({
+							approve: e,
+							transactionID: item.transactionID,
+							approveID: item.id,
+							action: item.action,
+							userTriggered: true,
+							trustDevice: false,
+							keyPair: keyPair ?? undefined
+						});
 					}
 				}
 				await this.reinit();
@@ -149,7 +157,7 @@ export class PendingApprovals {
 			}
 		} else {
 			for (const [index, item] of checkedItems.entries()) {
-				await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action });
+				await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true });
 			}
 			await this.reinit();
 		}

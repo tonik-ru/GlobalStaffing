@@ -65,6 +65,9 @@ export class Dates {
 		const pastUTC = Date.UTC(past.getUTCFullYear(), past.getUTCMonth(), past.getUTCDate(), past.getUTCHours(), past.getUTCMinutes(), past.getUTCSeconds());
 
 		const differenceInSeconds = Math.floor((nowUTC - pastUTC) / 1000);
+		if (differenceInSeconds <= 0) {
+			return 'Just now';
+		}
 
 		const f = (property: number, end: string) => {
 			return `${property} ${end}${property > 1 ? 's' : ''} ago`;

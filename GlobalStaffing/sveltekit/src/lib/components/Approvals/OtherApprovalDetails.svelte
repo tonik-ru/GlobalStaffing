@@ -31,7 +31,7 @@
 
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action: eApprovalType) => {
 		const core = new Approvals();
-		await core.approve({ approve: e, transactionID: item.transactionID ?? 0, approveID: item.id, action });
+		await core.approve({ approve: e, transactionID: item.transactionID ?? 0, approveID: item.id, action, userTriggered: true });
 		await core.getApprovals();
 		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
 		let transactionID_isolated = false;

@@ -7,6 +7,7 @@
 	export let className = '';
 	export let iconSize = 20;
 	export let textClass = '';
+	export let mode: 'list' | 'grid' = 'list';
 
 	$: if (transaction) {
 		if (!transaction.lastError) {
@@ -18,7 +19,7 @@
 				returnStatusType = 'pending';
 			}
 		} else {
-			if (transaction.lastErrorSeverity === eTransactionErrorSeverity.Error) {
+			if (transaction.lastErrorSeverity === eTransactionErrorSeverity.Error && mode === 'list') {
 				returnStatusType = 'pending';
 			} else {
 				returnStatusType = 'error';
@@ -27,9 +28,9 @@
 	}
 </script>
 
-<div class="d-flex flex-row gap-2 lh-1 ai-c ns {className}">
+<div class="d-flex flex-row gap-2 lh-1 ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
 	{#if returnStatusType !== 'error'}
-		{#if returnStatusType === 'cancelled'}
+		{#if returnStatusType === 'cancelled' && mode === 'list'}
 			<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
 		{:else if returnStatusType === 'complete'}
 			<SvgIcon icon="check-circle-green" size={iconSize} />
@@ -41,7 +42,14 @@
 	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 		<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 	{/if}
-	<span class="lh-1 {textClass}">
-		{transaction.processStateText ?? 'Preparing Transaction'}
+	<span class="lh-1 {textClass} d-flex flex-column w100" style="max-width: 95%;">
+		<span>
+			{transaction.processStateText ?? 'Preparing Transaction'}
+		</span>
+		{#if transaction.lastError && mode === 'grid'}
+			<span class="db text-muted fs90 lh-sm w100 text-truncate overflow-hidden nowrap text-capitalize" data-tip={transaction.lastError}>
+				{transaction.lastError}
+			</span>
+		{/if}
 	</span>
 </div>

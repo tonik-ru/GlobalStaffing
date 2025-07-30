@@ -10,6 +10,8 @@
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
 	import { validateClickableTargets } from '$lib/services/utilities/validate';
+	import SvgIcon from '$elements/SvgIcon.svelte';
+	import TransactionStatus from './elements/TransactionStatus.svelte';
 	// import ActivityCreditsGrid from '$lib/components/Transactions/elements/ActivityCreditsGrid.svelte';
 	const core = new Transactions();
 
@@ -268,24 +270,37 @@
 
 						<!-- Status column -->
 						<div class="g-c trans_status">
-							<div class="d-flex flex-column wfc">
-								<span class="db lh-sm fs75 text-muted">
-									{item.processStateText}
+							<div class="d-flex flex-column">
+								<span class="d-flex ai-c jc-between w100 gap-1">
+									<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
+									{#if item.allowCancel}
+										<Button
+											kind="default wire"
+											tip="Cancel TX {item.id}"
+											size={18}
+											className="d-inline-flex align-self-start ha px-1 py-2"
+											icon="close"
+											iconSize={11}
+											onClick={() => core.cancelTransaction(item.id)}
+										/>
+									{/if}
 								</span>
-								{#if item.processState != 2 && item.processState != 3}
+
+								<!-- {#if item.processState != 2 && item.processState != 3}
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
-								{/if}
-								{#if item.allowCancel}
+								{/if} -->
+								<!-- {#if item.allowCancel}
 									<Button
 										text="Cancel"
-										kind="default"
-										size={10}
-										className="d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4"
+										kind="default wire"
+										size={16}
+										className="d-inline-flex align-self-start mt-1 ha px-1 py-2 fs85 t-5"
 										icon="close"
 										iconSize={8}
+										iconSizeH={6}
 										onClick={() => core.cancelTransaction(item.id)}
 									/>
-								{/if}
+								{/if} -->
 							</div>
 						</div>
 
@@ -336,7 +351,7 @@
 										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
 									]}
 								>
-									<span class="gs_cm_title d-flex ai-c w100">ID: {item.id}</span>
+									<span class="gs_cm_title d-flex ai-c w100">Transaction ID: {item.id}</span>
 								</Context>
 							</div>
 						</div>

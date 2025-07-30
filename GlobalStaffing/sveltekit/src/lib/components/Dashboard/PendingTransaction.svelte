@@ -114,9 +114,11 @@
 					animated={isInView}
 					kind={data.processStateText.toLowerCase() == 'completing'
 						? 'success'
-						: data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError && data.lastErrorSeverity === eTransactionErrorSeverity.Error)
-							? 'danger'
-							: 'primary'}
+						: data.processStateText.toLowerCase() == 'cancelling' && data.lastErrorSeverity !== eTransactionErrorSeverity.Error
+							? 'warning'
+							: data && data.lastError && data.lastErrorSeverity === eTransactionErrorSeverity.Error
+								? 'danger'
+								: 'primary'}
 					progress={getProgress()}
 				/>
 			</InView>

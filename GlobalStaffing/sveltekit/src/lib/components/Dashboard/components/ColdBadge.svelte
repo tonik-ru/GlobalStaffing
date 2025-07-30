@@ -18,7 +18,7 @@
 		style="background:#006eff;color:white !important;height: 12px !important;line-height: 1 !important;justify-content: center;align-items: center;display: inline-flex;">Cold</span
 	>
 	{#if showKey && account}
-		<span class="t-5 lh-1" style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+		<span class="t-5 lh-1" style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
 			<span class="d-inline-flex ai-c jc-c" style="top:-2px;">
 				<SvgIcon icon="key" size={10} className="svg-warning" />
 			</span>

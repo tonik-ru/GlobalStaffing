@@ -24,7 +24,8 @@
 			approve: $MPCSystemInterface.signature.multipleTransactionsApproved,
 			transactionID: $MPCSystemInterface.signature.transactionID,
 			approveID: $MPCSystemInterface.signature.signingItem.id,
-			action: eApprovalType.MPCSign
+			action: eApprovalType.MPCSign,
+			userTriggered: true
 		});
 
 		// 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
