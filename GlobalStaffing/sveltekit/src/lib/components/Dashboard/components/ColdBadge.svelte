@@ -6,10 +6,12 @@
 	export let style = '';
 	export let className = '';
 	export let account: iAccountView3 | undefined = undefined;
+	export let allowShowKey = true;
 
 	$: console.log($DashboardGroupsStore.selectedGroupObject);
 
-	$: showKey = $device.desktop && account && ($searchFeaturedKey === 'coldStorageID' || $DashboardGroupsStore.selectedGroupObject?.data?.some((d) => d.target === 'exposure' && d.value1 === '1'));
+	$: showKey =
+		$device.desktop && account && allowShowKey && ($searchFeaturedKey === 'coldStorageID' || $DashboardGroupsStore.selectedGroupObject?.data?.some((d) => d.target === 'exposure' && d.value1 === '1'));
 </script>
 
 <span class="d-inline-flex ai-c gap-1" style="display: inline-flex; {style}" data-tip="Cold Wallet, requires a key to sign transactions. Required Key ID: {account?.id}-{account?.name}">

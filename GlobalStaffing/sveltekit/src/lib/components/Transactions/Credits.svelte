@@ -272,17 +272,21 @@
 						<div class="g-c trans_status">
 							<div class="d-flex flex-column">
 								<span class="d-flex ai-c jc-between w100 gap-1">
-									<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
-									{#if item.allowCancel}
-										<Button
-											kind="default wire"
-											tip="Cancel TX {item.id}"
-											size={18}
-											className="d-inline-flex align-self-start ha px-1 py-2"
-											icon="close"
-											iconSize={11}
-											onClick={() => core.cancelTransaction(item.id)}
-										/>
+									{#if $device.desktop}
+										<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
+										{#if item.allowCancel}
+											<Button
+												kind="default wire"
+												tip="Cancel TX {item.id}"
+												size={18}
+												className="d-inline-flex align-self-start ha px-1 py-2"
+												icon="close"
+												iconSize={11}
+												onClick={() => core.cancelTransaction(item.id)}
+											/>
+										{/if}
+									{:else if item.processState != 2 && item.processState != 3}
+										<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 									{/if}
 								</span>
 

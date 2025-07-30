@@ -298,13 +298,12 @@ export class Approvals {
 							// }
 							let firstHit = true;
 							while (limitRetries > 0) {
-								let refreshSpeed = isProduction ? (limitRetries < 20 ? 3500 : 5000) : 500;
-								if (!firstHit) {
-									await sleep(refreshSpeed);
-									firstHit = false;
-								}
+								let refreshSpeed = isProduction ? (firstHit ? 500 : limitRetries < 20 ? 3500 : 5000) : 500;
+								await sleep(refreshSpeed);
+								firstHit = false;
+
 								const mpcStartSign = await fetch.POSTJSONSILENT(
-									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails',
+									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
 									{ TransactionId: transactionID },
 									{ cache: true, cacheMaxAgeSeconds: 0.2 }
 								);
