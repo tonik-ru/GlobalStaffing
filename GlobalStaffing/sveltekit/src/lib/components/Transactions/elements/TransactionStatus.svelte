@@ -42,7 +42,7 @@
 	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 		<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 	{/if}
-	<span class="lh-1 {textClass} d-flex flex-column w100" style="max-width: 95%;">
+	<span class="lh-1 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
 		<span>
 			{transaction.processStateText ?? 'Preparing Transaction'}
 		</span>

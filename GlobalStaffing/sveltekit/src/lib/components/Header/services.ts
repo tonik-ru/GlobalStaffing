@@ -265,10 +265,10 @@ export class Approvals {
 							} else {
 								try {
 									const res: iDataItem = await response.json();
-									if (res.ID.toLowerCase() === 'critical') {
+									if (res?.ID?.toLowerCase() === 'critical') {
 										proceed = true;
 									} else {
-										throw Error(res.Value);
+										throw Error(res?.Value ?? 'Error processing transaction signature');
 									}
 								} catch (error) {
 									throw error;

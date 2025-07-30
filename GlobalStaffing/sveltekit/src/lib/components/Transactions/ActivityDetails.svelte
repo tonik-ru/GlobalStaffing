@@ -25,7 +25,7 @@
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
 	let returnStatusType: Transactions.returnStatusType;
 	let transactionNoteTitle = 'Transaction Note';
-	let transactionNoteType: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'info';
+	$: transactionNoteType = 'info' as 'danger' | 'warning' | 'info' | 'success' | 'primary';
 
 	let isMounted = false;
 	let refreshTimer: NodeJS.Timeout;

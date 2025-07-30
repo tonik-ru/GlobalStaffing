@@ -12,9 +12,9 @@
 	export let shortenAt: number = 150;
 	export let iconSize: number | undefined = undefined;
 
-	let kindIcon = 'warning-red';
-	let kindClass = '';
-	let showAllText = false;
+	$: kindIcon = 'warning-red';
+	$: kindClass = '';
+	$: showAllText = false;
 
 	if (kind === 'warning') {
 		kindIcon = 'warning-black';
