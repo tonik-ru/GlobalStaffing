@@ -3974,7 +3974,7 @@ Public Class SessionBasket
             Dim output As DataItem
 
             Select Case State
-                Case GlobalStaffingCrypto.ExchangeTaskState.New, ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
+                Case GlobalStaffingCrypto.ExchangeTaskState.New, GlobalStaffingCrypto.ExchangeTaskState.NewV2, GlobalStaffingCrypto.ExchangeTaskState.NewDirect
                     output = New DataItem With {.ID = ID, .Value = "5", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Started")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
                     output = New DataItem With {.ID = ID, .Value = "10", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Wallet")}
@@ -4004,7 +4004,7 @@ Public Class SessionBasket
                     output = New DataItem With {.ID = ID, .Value = "80", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Waiting to Withdraw to Bank")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
                     output = New DataItem With {.ID = ID, .Value = "90", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrawing to Bank")}
-                Case ExchangeTaskState.AwaitingBankConfirmation, ExchangeTaskState.AwaitingDefiConfirmation, ExchangeTaskState.AwaitingFees
+                Case GlobalStaffingCrypto.ExchangeTaskState.AwaitingBankConfirmation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingDefiConfirmation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingFees
                     output = New DataItem With {.ID = ID, .Value = "90", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Confirming Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                     output = New DataItem With {.ID = ID, .Value = "95", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Completing Transfer")}
