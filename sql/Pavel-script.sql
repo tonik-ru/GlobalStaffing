@@ -162,3 +162,6 @@ as
 	from transactionDetails d  WITH(READPAST) inner join @ids ids on ids.id = d.transactionID 
 	order by d.id 
 GO
+alter table investBalance alter column deposits decimal(38,18) null;
+alter table investBalance alter column withdrawals decimal(38,18) null;
+GO

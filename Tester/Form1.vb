@@ -1,35 +1,39 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.CodeDom
+Imports System.ComponentModel
+Imports System.Configuration
+Imports System.Data.SqlClient
+Imports System.Diagnostics.Eventing
+Imports System.Globalization
+Imports System.IO
+Imports System.Net
+Imports System.Net.Http
+Imports System.Numerics
+Imports System.Security.Cryptography
+Imports System.Text
 Imports System.Threading
 Imports System.Threading.Tasks
-Imports GlobalStaffingCrypto
-Imports GlobalStaffing
-Imports Nethereum.Hex.HexConvertors.Extensions
-Imports System.Security.Cryptography
-Imports System.Net
-Imports Newtonsoft.Json
-Imports Newtonsoft.Json.Linq
-Imports Nethereum.Hex.HexTypes
-Imports GlobalStaffingService
-Imports System.Configuration
-Imports System.Net.Http
-Imports System.Text
-Imports System.Globalization
-Imports VaultClient
-Imports System.ComponentModel
-Imports GlobalStaffing.Biz.Services
 Imports FxResources.System
+Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
-Imports System.CodeDom
-Imports GlobalStaffingCrypto.Models
-Imports GlobalStaffingCrypto.Core
-Imports Org.BouncyCastle.Asn1
-Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
-Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
+Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
-Imports System.Numerics
-Imports System.IO
+Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
+Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.ExchangeService
+Imports GlobalStaffingCrypto.Models
+Imports GlobalStaffingService
+Imports Kaspa
+Imports KaspaClient
+Imports NBitcoin.RPC
+Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
+Imports Nethereum.Hex.HexConvertors.Extensions
+Imports Nethereum.Hex.HexTypes
+Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
+Imports Org.BouncyCastle.Asn1
+Imports VaultClient
 
 Public Class Form1
     Private mainThread As Thread
@@ -89,6 +93,15 @@ Public Class Form1
         Dim belCoin = New CryptoCoin With {.CoinCode = "BEL", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BEL"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        '        Dim tList = "a4330951118b948c414b695cfce3288e25d9333904946671ad79664a5e2bf02b
+        '6f9039cb95ef3a46855e2ea0ae734e012cf9773775a6a9c2a2276c39ec55ab6b
+        '88112347b0ba7b0dd66511ea8232e44b96b1c065cc9bbff2263e7b065734b7fe
+        '300b2e126360d48f7787f0a271793ee7d7b6ab953b4c15bb4eee7f0ba69d86db
+        'c26784b80caee6e5cd211bdddc7598e0c3716ceef4de7eb057db258c427041c0
+        'fdd0f24ad8f0d4ac1d0446e1e23a32f14397e35cdf38986d1220657cd1bc17cb".Split({vbLf, vbCrLf}, StringSplitOptions.RemoveEmptyEntries).ToList()
+
+
+        '        Await LoadKaspaTransactions(tList, kasCoin).ConfigureAwait(False)
         'Await KaspaTest().ConfigureAwait(False)
 
         'Dim te = New TransferEvent() With {.TxID = "5fbfc09d0570ce2d1571dd73b20646ac90ddf9cbc560fea029694c468ee9f56b", .RawTx = "010000000243a02c70c993e28ec6df8aab74f0a1b36e97e2b6712567b14c436f9624df2d2e010000006a47304402204858b5937214cfaf4dcff09bb10ba0df550498c15c00ef1b390cd22bff2607c8022071c3641b0e4777ffc1550c77e7e0ae5bceecb1f30e92d1e736ddf03d98216109012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff585fad1daf5a70d544964001d7b4869145d687000b7d6782f3ffa4b19227fef5000000006a473044022027923b19cc6a8b3f82106141e12d940ed1ed5b184887d84f7438a28416befd830220452e71177fc2366ef30c4ae3c1ec61aaea46d5101ae08f4e1569aca66cb78472012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff0230f79600000000001976a91443cc2003352ae09bdbfa0ca1f59a4d4a21209ee088ace48a3000000000001976a9146937bf4cbbc600f8e210d226cd116a5e7651b1c388ac00000000"}
@@ -280,7 +293,7 @@ Public Class Form1
 
         'Await ReplenishmentTest().ConfigureAwait(False)
 
-        Await ExecuteSteps(293614).ConfigureAwait(False)
+        Await ExecuteSteps(301955).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvestHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
@@ -309,7 +322,7 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonIncomingTransactionHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftIncomeHandler)).ConfigureAwait(False)
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
@@ -334,6 +347,35 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Shared Async Function LoadKaspaTransactions(tList As List(Of String), kasCoin As CryptoCoin) As Task
+        Dim h As New IncomingHandler()
+        Dim b = New IncomingHandler.BlockchainInfo() With {
+            .Network = "KAS",
+            .VariantID = 0
+            }
+        Await h.GetAddressList().ConfigureAwait(False)
+
+        Dim hc = New Net.Http.HttpClient()
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Dim restUrl = reader.GetValue("KaspaRestUrl", "http://66.216.18.211:3200")
+        Dim _rc = New KaspaClient.SearchClient(restUrl, hc)
+        _rc.ReadResponseAsString = True
+        Dim txs = Await _rc.PostAsync(Nothing, PreviousOutpointLookupMode.Light, Nothing, New TxSearch() With {.TransactionIds = tList}).ConfigureAwait(False)
+        Dim blockHashes = txs.Select(Function(x) x.Block_hash.FirstOrDefault()).Distinct
+        Dim nums As New HashSet(Of ULong)
+        Dim _bc = New KaspaClient.Client(restUrl, hc)
+        _bc.ReadResponseAsString = True
+        For Each hash In blockHashes
+            Dim bl = Await _bc.GetAsync(hash, False, False).ConfigureAwait(False)
+            Dim ul As ULong
+            ULong.TryParse(bl.Header.BlueScore, ul)
+            If ul > 0 Then nums.Add(ul)
+        Next
+        For Each n In nums
+            Await h.LookupNewTransactions(b, {kasCoin}.ToList, n).ConfigureAwait(False)
+        Next
+    End Function
 
     Private Async Function ReplenishmentTest() As Task
         Try

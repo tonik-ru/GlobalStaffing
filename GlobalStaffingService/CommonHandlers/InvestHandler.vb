@@ -161,7 +161,7 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
-        If bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
+        If inv.Status = 3 OrElse bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
             If bal Is Nothing Then
                 bal = New InvestBalance With {
                     .ID = 0,
@@ -203,6 +203,7 @@ Public Class InvestHandler
     End Function
 
     Public Shared Async Function UpdateBalances(inv As Investment) As Task
+        If DB Is Nothing Then Init()
         Dim pos = Await DB.GetPositionsAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
         Dim bal = Await DB.GetBalancesAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
         Await UpdateInvestment(inv, pos, bal.LastOrDefault).ConfigureAwait(False)
@@ -210,7 +211,7 @@ Public Class InvestHandler
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
         If lOffers.Count = 0 Then
-            Init()
+            If DB Is Nothing Then Init()
             Dim retry As Boolean
             Dim tryCount = 5
             Do
