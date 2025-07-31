@@ -233,4 +233,10 @@ Public Class InvestHandler
         'End If
         Return res
     End Function
+    Public Shared Async Function FindInvest(customerID As Integer, providerAccountID As String) As Task(Of GlobalStaffing.Investment)
+        Dim dt = Await DB.GetInvestmentAsync(customerID).ConfigureAwait(False)
+        Dim rows = dt.Select($"providerAccountID='{providerAccountID}'")
+        If rows.Length = 0 Then Return Nothing
+        Return New Investment(rows(0))
+    End Function
 End Class

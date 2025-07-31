@@ -81,13 +81,18 @@ Partial Class PendingTransactionHandler
             End If
         End If
 
+
         ' call PrepareInvest
         Dim req As New InvestPrepare
         Dim Svc As New Invest
         req.PoolKey = T.toAddress.Trim ' "invest:<poolKey>"
-        Dim offer = Await InvestHandler.FindOffer(req.PoolKey.Substring(7)).ConfigureAwait(False)
-        If offer Is Nothing Then
-            Throw New Exception("Invest offer not found")
+        Dim inv = Await InvestHandler.FindInvest(T.CustomerID, req.PoolKey).ConfigureAwait(False)
+        Dim offer As InvestOffer = Nothing
+        If inv Is Nothing Then
+            offer = Await InvestHandler.FindOffer(req.PoolKey.Substring(7)).ConfigureAwait(False)
+            If offer Is Nothing Then
+                Throw New Exception("Invest offer not found")
+            End If
         End If
         req.Coin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
         If req.Coin Is Nothing Then
@@ -97,7 +102,7 @@ Partial Class PendingTransactionHandler
         req.FromAddress = T.fromAddress
         req.MaxSlippagePercent = T.allowedSlippage
         req.TaskId = T.id.ToString
-        Dim detail = Await Svc.PrepareInvestAsync(offer.ProviderID, req).ConfigureAwait(False)
+        Dim detail = Await Svc.PrepareInvestAsync(If(inv Is Nothing, offer.ProviderID, inv.ProviderID), req).ConfigureAwait(False)
         Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.PrepareInvestAsync({T.id})(task:{detail.ExchangeTaskId})", stStep1).ConfigureAwait(False)
         If detail.ExchangeTaskId = 0 Then
             T.LastError = detail.lastError
@@ -107,18 +112,21 @@ Partial Class PendingTransactionHandler
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
             Throw New Exception(T.LastError)
         End If
-        ' create invest record
-        Dim inv As New Investment
-        inv.ProviderID = offer.ProviderID
-        inv.AppID = wFrom.App.ID
-        inv.ID = 0
-        inv.CustomerID = T.CustomerID
-        inv.OfferID = offer.ID
-        inv.Status = 1
-        inv.TransactionID = T.id
-        Dim DT = Await Biz.Services.ServiceFactory.GetInvestService().SaveInvestmentAsync(inv).ConfigureAwait(False)
-        inv = New Investment(DT.Select()(0))
-        Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SaveInvestment({T.id})(ID:{inv.ID})", stStep1).ConfigureAwait(False)
+        If inv Is Nothing Then
+            ' create invest record
+            inv = New Investment
+            inv.ProviderID = offer.ProviderID
+            inv.AppID = wFrom.App.ID
+            inv.ID = 0
+            inv.CustomerID = T.CustomerID
+            inv.OfferID = offer.ID
+            inv.Status = 1
+            inv.TransactionID = T.id
+            Dim DT = Await Biz.Services.ServiceFactory.GetInvestService().SaveInvestmentAsync(inv).ConfigureAwait(False)
+            inv = New Investment(DT.Select()(0))
+            Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SaveInvestment({T.id})(ID:{inv.ID})", stStep1).ConfigureAwait(False)
+        End If
+
         ' save investTaskID into DB
         T.exchangeTicketID = detail.ExchangeTaskId
         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, T.exchangeTicketID).ConfigureAwait(False)
