@@ -183,7 +183,7 @@ Public Class InvestHandler
             If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appID: {inv.AppID}")
             Dim coinCode = app.bankName
             Dim newBal As New InvestBalance With {
-                    .ID = 0,
+                    .ID = If(forceBalances AndAlso bal IsNot Nothing, bal.ID, 0),
                     .CreateDate = Today,
                     .InvestID = inv.ID,
                     .EarnBalanceCoin = newPos.Sum(Function(x) CoinRates.ConvertAmountAsync(x.CoinCode, coinCode, x.Earned).GetAwaiter().GetResult()),
