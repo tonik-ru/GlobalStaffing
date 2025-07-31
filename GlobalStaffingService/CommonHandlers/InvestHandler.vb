@@ -132,14 +132,14 @@ Public Class InvestHandler
             Dim pos = lPos.Where(Function(x) x.InvestID = inv.ID)
             Dim bal = lBal.FirstOrDefault(Function(x) x.InvestID = inv.ID)
             Try
-                Await UpdateInvestment(inv, pos, bal).ConfigureAwait(False)
+                Await UpdateInvestment(inv, pos, bal, False).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("InvestHandler.UpdateInvestment", ex)
             End Try
         Next
     End Function
 
-    Private Shared Async Function UpdateInvestment(inv As Investment, pos As IEnumerable(Of InvestPosition), bal As InvestBalance) As Task
+    Private Shared Async Function UpdateInvestment(inv As Investment, pos As IEnumerable(Of InvestPosition), bal As InvestBalance, forceBalances As Boolean) As Task
         'If bal Is Nothing OrElse bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1) Then
         '    Dim newBal = Await Svc.GetBalanceAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
         '    newBal.ID = 0
@@ -161,7 +161,7 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
-        If inv.Status = 3 OrElse bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
+        If forceBalances OrElse bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
             If bal Is Nothing Then
                 bal = New InvestBalance With {
                     .ID = 0,
@@ -206,7 +206,7 @@ Public Class InvestHandler
         If DB Is Nothing Then Init()
         Dim pos = Await DB.GetPositionsAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
         Dim bal = Await DB.GetBalancesAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
-        Await UpdateInvestment(inv, pos, bal.LastOrDefault).ConfigureAwait(False)
+        Await UpdateInvestment(inv, pos, bal.LastOrDefaul, True).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
