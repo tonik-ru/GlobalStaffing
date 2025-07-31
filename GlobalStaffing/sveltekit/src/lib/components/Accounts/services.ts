@@ -88,10 +88,14 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		}
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 		if (_MPCSystemInterface.signature.txDetails !== undefined && _MPCSystemInterface.signature.txDetails.IsTxDetailsReady) {
-			const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', {
-				TransactionId: TransactionId,
-				SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid
-			});
+			const startTransactionSigning = await fetch.POSTJSONSILENT(
+				isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning',
+				{
+					TransactionId: TransactionId,
+					SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid
+				},
+				{ errorHandler: { customErrorHandler: true } }
+			);
 			let process = false;
 			if (startTransactionSigning.ok) {
 				process = true;
