@@ -67,9 +67,11 @@ Namespace BlockchainAccess.Ethereum
         End Function
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
+            Dim st = ExecutionTimeLogger.Start()
             'if we are signing some other detail for same tx, we need to cleanup
             If _mpcSd IsNot Nothing AndAlso _mpcSd.MessageToSign <> Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes) Then
                 _mpcSd = Nothing
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.ResetSD({_te.ID}), Bytes: {Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}", st).ConfigureAwait(False)
             End If
             If _mpcSd Is Nothing Then
                 Dim wdi As WalletDataInfoDto = Nothing
@@ -93,6 +95,7 @@ Namespace BlockchainAccess.Ethereum
                     }
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.CreateSD({_te.ID}), Data: {ObjectMapper.Stringify(_mpcSd)}", st).ConfigureAwait(False)
                 Throw New NotSignedYetException(_mpcSd)
             End If
 
@@ -101,10 +104,12 @@ Namespace BlockchainAccess.Ethereum
             End If
 
             If Not _mpcSd.ClientStartedSigning Then
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.WaitForClientStart({_te.ID})", st).ConfigureAwait(False)
                 Throw New NotSignedYetException("Awaiting client to start signing")
             End If
 
             If Not _mpcSd.ServerStartedSigning Then
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.StartSign.1({_te.ID}), Data: {ObjectMapper.Stringify(_mpcSd)}", st).ConfigureAwait(False)
                 Await _signerClient.StartSignMessageAsync(New SignerApi.SignMessageRequestDto With {
                                                           .BlockchainType = SignerApi.BlockchainType.Ethereum,
                                                           .SecretKey = _rawKey,
@@ -114,18 +119,22 @@ Namespace BlockchainAccess.Ethereum
 
                 'Dim s1 = New ECDSASignature(Org.BouncyCastle.Utilities.Encoders.Hex.Decode(r.Signature))
                 _mpcSd.ServerStartedSigning = True
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.StartSign.2({_te.ID})", st).ConfigureAwait(False)
                 Throw New NotSignedYetException(_mpcSd)
             End If
 
             If Not _mpcSd.ClientFinishedSigning Then
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.WaitForClientFinish({_te.ID})", st).ConfigureAwait(False)
                 Throw New NotSignedYetException("Waiting for all parties to sign transaction")
             End If
 
             Dim sm = Await _signerClient.GetSignedMessageAsync(New SignerApi.GetSignedMessageRequestDto With {.SessionUuid = _mpcSd.SessionUuid}).ConfigureAwait(False)
             If sm Is Nothing Then
+                Await ExecutionTimeLogger.Stop($"MPC.Sign.WaitForServerFinish({_te.ID})", st).ConfigureAwait(False)
                 Throw New NotSignedYetException("Waiting for server to sign transaction")
             End If
 
+            Await ExecutionTimeLogger.Stop($"MPC.Sign.Signed({_te.ID}), Data: {ObjectMapper.Stringify(sm)}", st).ConfigureAwait(False)
             'ExtSignature is for backward compatibility only. now we use ExtSignatures
             'same for sm: use .Results
             Dim extSignature = _mpcSd.ExtSignature
