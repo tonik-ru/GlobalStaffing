@@ -3,6 +3,7 @@
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
 	import { device } from '$services/utilities/general';
+	import { accounts } from '$services/utilities/stores';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Charts from '$components/elements/Charts.svelte';
 	import Pie from '$components/elements/Pie.svelte';
@@ -177,10 +178,7 @@
 							},
 							{
 								text: 'Top-up',
-								onClick: () => {
-									$InvestmentOptionsStore.topUp = true;
-									$InvestmentOptionsStore.topUpPosition = item;
-								}
+								onClick: () => investmentsServices.topUpInit(item)
 							}
 						]}
 					/>
@@ -393,6 +391,88 @@
 			{#if preventWithdraw}
 				<Note kind="warning" title="Partial Withdrawal Not Possible" text="Partial withdrawal is only possible for withdrawals above $500. Please withdraw the full amount."></Note>
 			{/if}
+		</div>
+	</Modal>
+{/if}
+
+{#if $InvestmentOptionsStore.topUp}
+	<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Investment Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
+		<div class="d-flex flex-column gap-3">
+			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+				<table class="w100 confirmTable fs90">
+					<tr>
+						<td class="text-neutral">Investment Position</td>
+						<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
+					</tr>
+					<tr>
+						<td class="text-neutral">Current Balance</td>
+						<td class="t-6">
+							{FormatString.Currency($InvestmentOptionsStore.topUpPosition?.todayPrincipalFiat ?? 0)}
+						</td>
+					</tr>
+				</table>
+			</div>
+
+			<div class="d-flex flex-column gap-2">
+				<Dropdown
+					label="Funding Wallet"
+					placeholder="Select a funding wallet"
+					search
+					accounts={$accounts.filter((account) => account.balanceFiat > 0)}
+					bind:selectedValue={$InvestmentOptionsStore.topUpSourceID}
+					on:select={() => {
+						investmentsServices.topUpExtractAssets();
+					}}
+					required
+				/>
+				<!-- {#if $InvestmentOptionsStore.topUpSourceID}
+					<span class="fs80 t-4 text-neutral d-block">
+						You are sending investment funds from <span class="t-6">{$accounts.find((account) => account.id === $InvestmentOptionsStore.topUpSourceID)?.displayNameShort}</span>.<br />Rewards will be
+						swapped and automatically returned to the same wallet.
+					</span>
+				{/if} -->
+			</div>
+
+			<div class="d-flex flex-column gap-1">
+				<Label text="Investment Amount" />
+				<div class="d-flex flex-row gap-0 ai-s">
+					<!-- on:enterKey={() => {
+					estimateHandleInput(0);
+				}}
+				onInput={() => {
+					estimateHandleInput();
+				}} -->
+					<Input
+						disabled={!$InvestmentOptionsStore.topUpSourceID}
+						min={0}
+						max={$InvestmentOptionsStore.topUpMaxAvailableAmount}
+						type="text"
+						inputmode="decimal"
+						required
+						className="flex-3"
+						componentClass="btr0 bbr0"
+						format="currency-{$InvestmentOptionsStore.topUpCoinCode}"
+						placeholder="Enter the amount"
+						bind:valueUnmasked={$InvestmentOptionsStore.topUpAmount}
+					/>
+					{#if $InvestmentOptionsStore.topUpSourceID}
+						<Dropdown
+							disabled={!$InvestmentOptionsStore.topUpSourceID}
+							className="flex-1"
+							style="min-width:120px;"
+							elementClass="btl0 bbl0 ps-1"
+							allowInitialRun
+							preselectItem
+							coins
+							items={$InvestmentOptionsStore.topUpAvailableAssets.map((asset) => ({ text: asset, value: asset }))}
+							bind:selectedValue={$InvestmentOptionsStore.topUpCoinCode}
+							on:select={() => {
+								investmentsServices.topUpExtractAssets();
+							}}
+						/>
+					{/if}
+				</div>
+			</div>
 		</div>
 	</Modal>
 {/if}

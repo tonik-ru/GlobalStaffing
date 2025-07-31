@@ -369,7 +369,92 @@ export class InvestmentsServices {
 	}
 
 	async topUp(position: Investments.InvestPositionView1) {
-		const state = get(InvestmentsUIStore);
+		const state = get(InvestmentOptionsStore);
+
+		const profile = await this.handleRecipient();
+		if (!profile) {
+			return await this.recurringModals.hellobar_error({ open: true, type: 'error', title: 'Missing transaction information', message: 'Please contact support.' });
+		}
+		const transaction: Partial<Transaction> = new Transaction();
+		transaction.fromAccountID = state.topUpSourceID;
+		transaction.fromAmount = state.topUpAmount;
+		transaction.coinCurrency = {
+			coinCode: state.topUpCoinCode,
+			network: state.topUpCoinNetwork
+		};
+		transaction.toInvestPos = state.topUpPosition;
+		transaction.toProfileID = profile.id;
+		transaction.direction = 1;
+		transaction.coinCurrency = undefined;
+
+		const auth = await authenticateRead();
+		if (auth.id) {
+			transaction.authentication = auth.payload;
+		}
+
+		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false });
+		let success = false;
+		let txID = 0;
+		try {
+			if (response?.ok) {
+				const res: iCreateTransactionResult = await response.json();
+
+				if (res.authentication.success) {
+					success = true;
+					txID = res.transactionID;
+					await authenticateReset();
+				} else {
+					await authenticateInit(res.authentication, () => this.topUp(position));
+				}
+			}
+		} catch (error) {
+			throw new Error(`Error creating transaction: ${error}`);
+		}
+
+		if (success) {
+			await this.recurringModals.hellobar_success({ open: true, message: 'Top-up has been created successfully.', type: 'success' });
+			gotoAdvanced('/investments/status', { id: txID });
+			// await InvestmentOptionsReset();
+			// await this.getActiveInvestments();
+		}
+	}
+
+	async topUpInit(position: Investments.InvestPositionView1) {
+		const state = get(InvestmentOptionsStore);
+		state.topUp = true;
+		state.topUpPosition = position;
+		state.topUpSourceID = 0;
+		state.topUpAmount = null;
+		state.topUpCoinCode = '';
+		state.topUpCoinNetwork = '';
+		state.topUpMaxAvailableAmount = 0;
+		state.topUpAvailableAssets = [];
+		await storeUpdate(InvestmentOptionsStore, state, { replace: true });
+	}
+
+	async topUpExtractAssets() {
+		const state = get(InvestmentOptionsStore);
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.topUpSourceID);
+		let assets = fundingAccount?.coins?.map((c) => c.coinCode);
+		assets = assets?.filter((a) => a !== '');
+		assets?.push('USD');
+		state.topUpAvailableAssets = assets ?? [];
+		state.topUpCoinCode = assets?.[0] ?? '';
+		state.topUpCoinNetwork = fundingAccount?.coins?.[0]?.network ?? '';
+		await storeUpdate(InvestmentOptionsStore, state, { replace: true });
+		await this.topUpExtractMaxAvailableAmount();
+	}
+
+	async topUpExtractMaxAvailableAmount() {
+		const state = get(InvestmentOptionsStore);
+		const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.topUpSourceID);
+		if (state.topUpCoinCode === 'USD') {
+			state.topUpMaxAvailableAmount = fundingAccount?.balanceFiat ?? 0;
+		} else {
+			state.topUpMaxAvailableAmount = fundingAccount?.coins?.find((c) => c.coinCode === state.topUpCoinCode)?.balanceCoin ?? 0;
+		}
+		state.topUpAmount = null;
+		await storeUpdate(InvestmentOptionsStore, state, { replace: true });
 	}
 }
 
@@ -380,9 +465,14 @@ export class InvestmentOptions {
 	fundingAccount: iAccountView3 | undefined = undefined;
 
 	topUp: boolean = false;
-	topUpPosition: Investments.InvestPositionView1 | undefined = undefined;
-	topUpAmount: number = 0;
+	topUpPosition: Investments.InvestPositionView1 = {} as Investments.InvestPositionView1;
+	topUpAmount: number | null = null;
 	topUpFromAccount: iAccountView3 | undefined = undefined;
+	topUpCoinCode: string = '';
+	topUpCoinNetwork: string = '';
+	topUpSourceID: number = 0;
+	topUpMaxAvailableAmount: number = 0;
+	topUpAvailableAssets: string[] = [];
 }
 
 export const InvestmentOptionsStore = writable<InvestmentOptions>(new InvestmentOptions());
