@@ -409,7 +409,7 @@ export class InvestmentsUIData {
 	liquidityPoolsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Pool', id: 'pool', width: 200, sortable: false, customCellID: 'pool' },
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
-		{ text: 'Reward APY', id: 'rewardAPY', dataType: 'percentage', sortable: true },
+		{ text: 'Reward', id: 'rewardAPY', dataType: 'percentage', sortable: true },
 		{ text: 'TVL', id: 'tvl', dataType: 'currencyShort', sortable: true },
 		{ text: 'Fee Tier', id: 'feeTier', dataType: 'percentage', sortable: true },
 		{ text: '1D Vol', id: 'vol1', dataType: 'currencyShort', sortable: true },
