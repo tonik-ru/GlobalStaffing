@@ -206,7 +206,7 @@ Public Class InvestHandler
         If DB Is Nothing Then Init()
         Dim pos = Await DB.GetPositionsAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
         Dim bal = Await DB.GetBalancesAsync(inv.CustomerID, inv.ID).ConfigureAwait(False)
-        Await UpdateInvestment(inv, pos, bal.LastOrDefaul, True).ConfigureAwait(False)
+        Await UpdateInvestment(inv, pos, bal.LastOrDefault, True).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function FindOffer(poolKey As String) As Task(Of GlobalStaffing.InvestOffer)
