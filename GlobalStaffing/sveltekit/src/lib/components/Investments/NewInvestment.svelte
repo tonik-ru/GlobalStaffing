@@ -75,7 +75,8 @@
 			// mobileStep = 0;
 			// goto('/payments/status');
 			if ($InvestmentsTransactionStore.txID) {
-				gotoAdvanced('/investments/status', { id: $InvestmentsTransactionStore.txID });
+				//await approvals.getApprovals(true);
+				await gotoAdvanced('/investments/status', { id: $InvestmentsTransactionStore.txID });
 			}
 		}
 	};

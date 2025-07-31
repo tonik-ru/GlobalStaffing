@@ -38,7 +38,8 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 	return res;
 };
 
-export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as Fetch.FetchOptions) => {
+export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false, silent: true } as Fetch.FetchOptions) => {
+	debugger;
 	const response = await fetch.POSTJSONSILENT('recipientsGet', { details: true }, configCache);
 	let r;
 	if (response.ok) {

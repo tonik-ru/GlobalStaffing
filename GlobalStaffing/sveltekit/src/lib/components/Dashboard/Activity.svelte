@@ -80,13 +80,13 @@
 						: updateAccounts;
 
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-				if (updateAccounts) {
+				if (updateAccounts || new Date(transactions.lastIncomingDate) > new Date(previousTransactions.lastIncomingDate)) {
 					console.log('updateAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 					await approvals.getApprovals(true);
 					await dashboardGroups.initGroups();
 				}
-				if (transactions.lastIncomingDate > previousTransactions.lastIncomingDate) {
+				if (new Date(transactions.lastIncomingDate) > new Date(previousTransactions.lastIncomingDate)) {
 					playNotificationSound();
 				}
 			}

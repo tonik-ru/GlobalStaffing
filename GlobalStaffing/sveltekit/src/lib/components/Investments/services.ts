@@ -120,9 +120,9 @@ export class InvestmentsServices {
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 	}
 
-	async handleRecipient() {
+	async handleRecipient(config: { silent?: boolean } = {}) {
 		let profile: iProfileViewFull | undefined = new NewProfileObject();
-		const recipients = await recipientsGet();
+		const recipients = await recipientsGet({ silent: config.silent });
 		let genericRecipient = recipients?.recipients?.find((r) => r.name === 'Generic') ?? undefined;
 		if (!genericRecipient) {
 			const newRecipient = {
@@ -193,7 +193,7 @@ export class InvestmentsServices {
 			state.transaction = new Transaction();
 		}
 
-		const profile = await this.handleRecipient();
+		const profile = await this.handleRecipient({ silent: false });
 		if (!profile) {
 			return;
 		}
@@ -234,9 +234,9 @@ export class InvestmentsServices {
 				await storeUpdate(InvestmentsTransactionStore, { investment: state, txID: res.transactionID }, { replace: true });
 				if (success) {
 					await this.recurringModals.hellobar_success({ open: true, message: 'Transaction has been created successfully.', type: 'success' });
-					await this.resetNewInvestment();
-					const type = getParam('type') as eInvestmentsType;
-					await this.initNewInvestment(type);
+					//await this.resetNewInvestment();
+					//const type = getParam('type') as eInvestmentsType;
+					//await this.initNewInvestment(type);
 				}
 				return success;
 			} else if (response !== undefined) {
@@ -343,13 +343,14 @@ export class InvestmentsServices {
 
 		const response = await fetch.POSTJSON('CreateTransaction', transaction, { cache: false });
 		let success = false;
-
+		let txID = 0;
 		try {
 			if (response?.ok) {
 				const res: iCreateTransactionResult = await response.json();
 
 				if (res.authentication.success) {
 					success = true;
+					txID = res.transactionID;
 					await authenticateReset();
 				} else {
 					await authenticateInit(res.authentication, () => this.withdraw(position));
@@ -361,8 +362,9 @@ export class InvestmentsServices {
 
 		if (success) {
 			await this.recurringModals.hellobar_success({ open: true, message: 'Withdrawal has been created successfully.', type: 'success' });
-			await InvestmentOptionsReset();
-			await this.getActiveInvestments();
+			gotoAdvanced('/investments/status', { id: txID });
+			// await InvestmentOptionsReset();
+			// await this.getActiveInvestments();
 		}
 	}
 

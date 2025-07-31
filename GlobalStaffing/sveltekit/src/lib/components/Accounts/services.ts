@@ -92,7 +92,18 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				TransactionId: TransactionId,
 				SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid
 			});
+			let process = false;
 			if (startTransactionSigning.ok) {
+				process = true;
+			} else {
+				const res = await startTransactionSigning.json();
+				if (Array.isArray(res) && res?.length && res[0]?.ID?.toLowerCase() === 'critical' && res?.[0]?.Value?.toLowerCase() === 'invalid sessionuuid') {
+					process = true;
+				} else {
+					process = false;
+				}
+			}
+			if (process) {
 				const module = await import('$lib/services/mpcWallet/services');
 				const mpcWallet = new module.MpcWallet();
 				const p: MpcWallet.Model.GenerateKeyParams = {
