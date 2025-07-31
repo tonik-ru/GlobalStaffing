@@ -133,7 +133,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 						} else {
 							try {
 								const res: iDataItem = await finish.json();
-								if (res.ID.toLowerCase() === 'critical' && res.Value.toLowerCase() === 'invalid sessionuuid') {
+								if (Array.isArray(res) && res?.length && res[0]?.ID?.toLowerCase() === 'critical' && res?.[0]?.Value?.toLowerCase() === 'invalid sessionuuid') {
 									r = true;
 									_MPCSystemInterface.signature.signingSuccess = true;
 								}

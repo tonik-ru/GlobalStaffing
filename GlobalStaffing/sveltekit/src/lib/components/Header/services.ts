@@ -262,7 +262,7 @@ export class Approvals {
 							} else {
 								try {
 									const res: iDataItem = await response.json();
-									if (res?.ID?.toLowerCase() === 'critical') {
+									if (Array.isArray(res) && res?.length && res[0]?.ID?.toLowerCase() === 'critical') {
 										proceed = true;
 									} else {
 										throw Error(res?.Value ?? 'Error processing transaction signature');
@@ -401,7 +401,7 @@ export class Approvals {
 								}
 							}
 
-							if (mpcTransactionDetailsReady) {
+							if (mpcTransactionDetailsReady && !mpcMultipleTransactionsSuccess) {
 								if (item._coldKeyAvailable || keyPair?.name) {
 									_MPCOperationalStepsInterface.mpcLoaderTitle = 'Signing Transaction';
 									if (isMultipleTransactions && _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount && _MPCSystemInterface.signature.txDetails.ExpectedTransactionsCount > 0) {
@@ -457,6 +457,7 @@ export class Approvals {
 								}
 							} else if (mpcMultipleTransactionsSuccess) {
 								await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
+								await MPCSystemInterfaceReset();
 								await getSessionSettings();
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								await this.getApprovals(true);
