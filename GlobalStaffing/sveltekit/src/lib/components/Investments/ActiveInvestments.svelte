@@ -65,7 +65,7 @@
 	};
 
 	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayPrincipalFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
-	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 500 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
+	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
 </script>
 
 <div class="d-flex flex-column w100 gap-3 mb-4">
