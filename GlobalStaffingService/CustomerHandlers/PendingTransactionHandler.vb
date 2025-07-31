@@ -609,6 +609,10 @@ Public Class PendingTransactionHandler
                                                                               x.Network.ToLower = coin.Network.ToLower AndAlso
                                                                               (String.IsNullOrEmpty(x.groupID) AndAlso String.IsNullOrEmpty(groupID) OrElse x.groupID = groupID)
                                                                                                  End Function)
+            If T.investID > 0 AndAlso detail Is Nothing Then
+                Logger.Info($"SendAsync({T.id}) investID:{T.investID} groupID:{groupID} detail not found",
+                            If(String.Join(vbCrLf, T?.Details.Select(Function(x) $"{x.id} {x.fromWallet} {x.toWallet} {x.intermediateID} {x.reserveID} {x.investID} {If(x.Status, "<null>")} {x.isGas} {x.fromAmount} {x.fromCoinCode} {x.Network} {x.groupID} {x.nonce} {x.SignStatus}")), ""))
+            End If
 
             Dim nonceToLow As Boolean = False
 
