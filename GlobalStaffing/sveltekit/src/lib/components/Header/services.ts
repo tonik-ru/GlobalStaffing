@@ -300,7 +300,7 @@ export class Approvals {
 								firstHit = false;
 
 								const mpcStartSign = await fetch.POSTJSONSILENT(
-									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
+									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
 									{ TransactionId: transactionID },
 									{ cache: true, cacheMaxAgeSeconds: 0.2 }
 								);
@@ -434,7 +434,8 @@ export class Approvals {
 												action: eApprovalType.MPCSign,
 												userTriggered: false,
 												continuation: true,
-												keyPair: keyPair
+												keyPair: keyPair,
+												trustDevice: trustDevice
 											});
 										} else {
 											await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
@@ -549,7 +550,7 @@ export class Navigation {
 			// { title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			// { title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
 			{ title: 'Payments', route: '/payments', icon: 'bolt', visibility: this.permissions.payment }, // this.permissions.testingLevel === eTestingLevel.Alpha
-			{ title: 'Investments', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment && (!isProduction || location.hostname.startsWith('stage.')) } // this.permissions.testingLevel === eTestingLevel.Alpha
+			{ title: 'Investments', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment } // this.permissions.testingLevel === eTestingLevel.Alpha
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},

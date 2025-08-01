@@ -273,7 +273,7 @@
 					className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
 					onClick={() => goto('/investments/new')}
 				/> -->
-				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
+				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/investments')} />
 			</div>
 		{:else}
 			<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">

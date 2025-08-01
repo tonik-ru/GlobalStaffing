@@ -73,7 +73,7 @@
 		<div class="d-flex flex-column gap-1">
 			<span class="t-6 fs140 lh-1">
 				{#if isMounted}
-					$65,032.87
+					{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
 				{:else}
 					<ContentLoader width={120} height={19} />
 				{/if}
@@ -83,7 +83,7 @@
 	</div>
 
 	<div class="d-flex flex-row gap-4">
-		<div class=" w100 p-4 b-r ss bg-white" style="flex:2.5;">
+		<div class=" w100 p-4 b-r ss bg-white disabled" style="flex:2.5;">
 			<div class="d-flex flex-row gap-2 mb-2">
 				<ToggleButton
 					nav
