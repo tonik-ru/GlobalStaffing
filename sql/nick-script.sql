@@ -362,7 +362,7 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('invest'
 	ALTER TABLE invest ADD expectedTx int null
 go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('investBalance') and name='deposits')
-	ALTER TABLE investBalance ADD deposits decimal null, withdrawals decimal null
+	ALTER TABLE investBalance ADD deposits decimal(38,18) null, withdrawals decimal(38,18) null
 go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('invest') and name = 'appID')
 	alter table invest ADD appID int null
@@ -15672,22 +15672,19 @@ create or ALTER proc [dbo].[spSaveMpcSignTransactionStatus]
 as
 if exists(select 1 from transactions where id=@transactionID and confirmStatus in(2,3))
 	THROW 50000,'UVE:Cannot change the status. Transaction already finished',1
-if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transactionID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
+if @status = 0 --or exists(select 1 from transactionDetails where transactionID = @transactionID and status is null and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	if exists(select 1 from transactionDetails where transactionID = @transactionID and signStatus >= 10 and isGas=0 and status<>1)
+	if exists(select 1 from transactionDetails where transactionID = @transactionID and signStatus >= 10 and isGas=0 and status is null)
 		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
-
-	update transactionDetails set status=1 where transactionID = @transactionID and status != 1 and signStatus = 1
+	
 	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transactionID 
-
-	if @status = 1
-		THROW 50000,'UVE:Signature process expired.  Need to restart',1
 end
 else
 begin
 	if exists(select 1 from transactions where id = @transactionID and confirmStatus > 1)
 		THROW 50000,'UVE:Cannot change the status. Transaction in progress',1
 
+	update transactionDetails set status=1 where transactionID = @transactionID and status is null and signStatus = 1 and dt < dateadd(minute,-5,getdate())
 	update transactions set confirmStatus = 1, exchangeState = 202 where id = @transactionID 
 end
 go
