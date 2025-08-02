@@ -116,7 +116,7 @@ export const handleInit = async (config?: { url?: URL; SSPayload?: Partial<Sessi
 
 	// HANDLE LANGUAGES
 	const storeddictDt = storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined' ? storage.get('dictDt') : undefined;
-	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
+	if (settings && settings.dictDt && storeddictDt && new Date(settings.dictDt).toUTCString() == new Date(storeddictDt).toUTCString()) {
 		await _.LoadLanguage(false);
 	} else {
 		if (settings && settings.dictDt) {

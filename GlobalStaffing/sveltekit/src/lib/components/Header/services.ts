@@ -9,7 +9,15 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType, eTestingLevel } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
-import { MPCOperationalStepsInterface, MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceReset, MPCMultipleTransactionsApprovalState } from '$lib/components/MPC/services';
+import {
+	MPCOperationalStepsInterface,
+	MPCRecovery,
+	MPCRecoveryAdmin,
+	MPCSystemInterface,
+	MPCSystemInterfaceReset,
+	MPCMultipleTransactionsApprovalState,
+	MPCInterface
+} from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
@@ -133,8 +141,12 @@ export class Approvals {
 				if (a) {
 					let _AccountsInterface = get(AccountsInterface);
 
+					const mpc = new MPCInterface();
+					await mpc.precofig(true);
+
 					const _MPCSystemInterface = get(MPCSystemInterface);
 					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map((i) => i.split(/partyKeys-\d+-/)[1]);
+
 					if (a?.length) {
 						for (let approval of a) {
 							let mID: Transactions.TransactionViewDash | undefined = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
@@ -202,6 +214,9 @@ export class Approvals {
 		if (userTriggered || (!_ApprovalsListStore[approveID] && approveID)) {
 			_ApprovalsListStore[approveID] = { id: approveID, details: {} };
 			await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
+
+			const mpc = new MPCInterface();
+			await mpc.precofig(true);
 		}
 
 		const tx = new Transactions();

@@ -57,13 +57,18 @@
 		}
 
 		isMounted = true;
+
+		if (document.visibilityState) {
+			document.addEventListener('visibilitychange', handleVisibilityChange, false);
+		}
 	});
 
 	const updateDashboardTransactions = async () => {
+		clearTimeout(refreshTimer);
 		if (!$permissions.isLoggedIn) {
-			clearTimeout(refreshTimer);
 			return;
 		}
+		console.log('updateDashboardTransactions');
 		let transactions = await core.dashboardRecentTransactions({ clearCache: true, onErrorClose: () => startTransactionsTimer() });
 
 		if (transactions) {
@@ -103,13 +108,6 @@
 		}, 1000 * t);
 	};
 
-	const handleActivityDetailsCloseEvents = () => {
-		updateDashboardTransactions();
-	};
-
-	if (document.visibilityState) {
-		document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	}
 	function handleVisibilityChange() {
 		if (document.visibilityState == 'visible') {
 			updateDashboardTransactions();
@@ -118,6 +116,7 @@
 		}
 	}
 	onDestroy(() => {
+		document.removeEventListener('visibilitychange', handleVisibilityChange, false);
 		clearTimeout(refreshTimer);
 	});
 

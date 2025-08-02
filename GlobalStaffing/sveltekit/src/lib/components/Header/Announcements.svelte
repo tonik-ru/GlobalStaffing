@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eApprovalType } from '$lib/services/misc/types';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { quadIn } from 'svelte/easing';
 	import { device, hover } from '$lib/services/utilities/general';
@@ -39,6 +39,15 @@
 			open = true;
 		}
 		await startGetApprovalsInterval();
+
+		if (document.visibilityState) {
+			document.addEventListener('visibilitychange', handleVisibilityChange, false);
+		}
+	});
+
+	onDestroy(() => {
+		clearInterval(approvalsInterval);
+		document.removeEventListener('visibilitychange', handleVisibilityChange, false);
 	});
 
 	let approvalsInterval;
@@ -52,9 +61,6 @@
 		}, 1000 * 60);
 	};
 
-	if (document.visibilityState) {
-		document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	}
 	function handleVisibilityChange() {
 		if (document.visibilityState == 'visible') {
 			startGetApprovalsInterval();

@@ -26,6 +26,7 @@
 	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import { helloBar } from '../elements/services';
+	import { cancelMPCSignature } from '$components/Transactions/services';
 
 	export let open = false;
 	export let modal = true;
@@ -69,7 +70,6 @@
 	const handleImport = async () => {
 		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? ($MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
-		debugger;
 		const imported = await _MPCKeysImport.importKeys(
 			keys,
 			false,
@@ -99,7 +99,8 @@
 		}
 	};
 
-	const handleCancel = () => {
+	const handleCancel = async () => {
+		await cancelMPCSignature($MPCSystemInterface.signature.signingItem.transactionID, false);
 		$MPCSystemInterface = new MPCInterface();
 		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
 		signingInProgress = false;

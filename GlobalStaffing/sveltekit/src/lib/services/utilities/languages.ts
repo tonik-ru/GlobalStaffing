@@ -20,7 +20,7 @@ class TranslationService {
 
 		if (pull) {
 			await fetch
-				.POST('getDictionary')
+				.POST('getDictionary', {}, false, { cache: true, cacheMaxAgeSeconds: 60 * 60 })
 				.then((res) => res.json())
 				.then((r) => {
 					window['dictLabel'] = r['1'];
@@ -70,7 +70,7 @@ class TranslationService {
 	}
 
 	async resolveTranslation(type: any) {
-		const getDict = await fetch.POST('getDictionary', { type: type }, false);
+		const getDict = await fetch.POST('getDictionary', { type: type }, false, { cache: true, cacheMaxAgeSeconds: 60 * 60 });
 		const getDictResp = await getDict.json();
 		return getDictResp;
 	}

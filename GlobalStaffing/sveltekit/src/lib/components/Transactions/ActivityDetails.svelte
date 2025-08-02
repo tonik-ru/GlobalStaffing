@@ -49,9 +49,14 @@
 		if (!$TransactionDetailsInterface.open) {
 			_URLParams.deleteTrace('td');
 		}
+
+		if (document.visibilityState) {
+			document.addEventListener('visibilitychange', handleVisibilityChange, false);
+		}
 	});
 
 	onDestroy(async () => {
+		document.removeEventListener('visibilitychange', handleVisibilityChange, false);
 		clearTimeout(refreshTimer);
 	});
 
@@ -88,9 +93,6 @@
 		}
 	};
 
-	if (document.visibilityState) {
-		document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	}
 	function handleVisibilityChange() {
 		if ($TransactionDetailsInterface.open && document.visibilityState == 'visible') {
 			handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
