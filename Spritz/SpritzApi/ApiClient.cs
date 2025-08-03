@@ -209,7 +209,8 @@ namespace SpritzApiClient
         {
             var createPRMut = new MutationQueryBuilder()
                 .WithCreateDirectPayment(
-                    new DirectPaymentQueryBuilder().WithAllScalarFields(),
+                    new DirectPaymentQueryBuilder().WithAllScalarFields()
+                        .ExceptTotalTargetCurrencyAmount(),
                     new CreateDirectPaymentInput()
                     {
                         //Provider = AccountProvider.Checkbook,
