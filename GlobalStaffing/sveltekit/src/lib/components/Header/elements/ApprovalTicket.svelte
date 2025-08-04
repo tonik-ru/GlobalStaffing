@@ -111,7 +111,7 @@
 
 		<div class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
 			{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
-				<span class="db fs90 lh-1">
+				<span class="db fs80 lh-1">
 					{#if approval.amountCoin < -99}
 						DUST
 					{:else if approval.amountCoin < 0}
