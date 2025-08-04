@@ -34,7 +34,7 @@
 			<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
 		{:else if returnStatusType === 'complete'}
 			<SvgIcon icon="check-circle-green" size={iconSize} />
-		{:else}
+		{:else if returnStatusType === 'pending'}
 			<SvgIcon icon="nopack/animated-fixed-loader" size={iconSize} />
 		{/if}
 	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}

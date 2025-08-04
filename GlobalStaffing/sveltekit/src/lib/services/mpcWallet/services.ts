@@ -188,10 +188,22 @@ export class MpcWallet {
 				await this.createKeyGenClientWorker(p, i);
 			} else {
 				const errorMessage = error instanceof Error ? error.message : String(error);
+				let errorDetails = '';
+				if (error instanceof Error) {
+					errorDetails = {
+						message: error.message,
+						name: error.name,
+						stack: error.stack, // This contains the full stack trace!
+						// Custom properties if it's a custom error
+						...(error as any)
+					};
+					errorDetails = JSON.stringify(errorDetails);
+				}
 				ErrorModalAdd({
 					id: 'mpc-wallet-creation-error',
 					title: 'Problem Creating Your Wallet',
 					message: `${errorMessage}.`,
+					details: errorDetails,
 					trace: 'Service mpcWallet - L195'
 				});
 				// recurringModals.error({ title: 'Problem Creating Your Wallet', text: 'There was a problem creating your wallet. Please try again.', onCloseRun: () => window.location.reload() });
@@ -277,11 +289,22 @@ export class MpcWallet {
 						if (signingAttempt >= 4) {
 							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
 							const errorMessage = error instanceof Error ? error.message : String(error);
-							// await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
+							let errorDetails = '';
+							if (error instanceof Error) {
+								errorDetails = {
+									message: error.message,
+									name: error.name,
+									stack: error.stack, // This contains the full stack trace!
+									// Custom properties if it's a custom error
+									...(error as any)
+								};
+								errorDetails = JSON.stringify(errorDetails);
+							}
 							ErrorModalAdd({
 								id: 'mpc-wallet-signing-error',
 								title: 'There was a problem signing your transaction. Please try again or contact support.',
 								message: `${errorMessage}.`,
+								details: errorDetails,
 								trace: 'Service mpcWallet - L259'
 							});
 							throw error;
@@ -426,9 +449,3 @@ function replacer(key, value) {
 		return value;
 	}
 }
-
-// function toHexString(byteArray) {
-//     return Array.from(byteArray, byte => {
-//         return ('0' + (byte & 0xFF).toString(16)).slice(-2);
-//     }).join(' ');
-// }

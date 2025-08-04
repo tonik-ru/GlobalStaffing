@@ -506,11 +506,22 @@ export class Accounts {
 				await storeUpdate(MPCWalletCreateInterface, _MPCWalletCreateInterface);
 			} catch (error) {
 				const errorMessage = error instanceof Error ? error.message : String(error);
-				// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+				let errorDetails = '';
+				if (error instanceof Error) {
+					errorDetails = {
+						message: error.message,
+						name: error.name,
+						stack: error.stack, // This contains the full stack trace!
+						// Custom properties if it's a custom error
+						...(error as any)
+					};
+					errorDetails = JSON.stringify(errorDetails);
+				}
 				ErrorModalAdd({
 					id: 'mpc-wallet-creation-error',
 					title: 'Problem generating MPC wallet. Please try again or contact support.',
 					message: `${errorMessage}.`,
+					details: errorDetails,
 					trace: 'Service accounts - L474'
 				});
 				throw Error('Error generating cold wallet');
@@ -746,11 +757,22 @@ export class Accounts {
 					console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : String(error);
-					// await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Error', message: 'Problem generating MPC wallet. Please try again or contact support.' });
+					let errorDetails = '';
+					if (error instanceof Error) {
+						errorDetails = {
+							message: error.message,
+							name: error.name,
+							stack: error.stack, // This contains the full stack trace!
+							// Custom properties if it's a custom error
+							...(error as any)
+						};
+						errorDetails = JSON.stringify(errorDetails);
+					}
 					ErrorModalAdd({
 						id: 'mpc-wallet-creation-error',
 						title: 'Problem generating MPC wallet. Please try again or contact support.',
 						message: `${errorMessage}.`,
+						details: errorDetails,
 						trace: 'Service accounts - L713'
 					});
 				}

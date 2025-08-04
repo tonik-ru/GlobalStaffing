@@ -505,11 +505,23 @@ export class Approvals {
 						await this.getApprovals(true);
 						// await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
 						const errorMessage = error instanceof Error ? error.message : String(error);
-						console.log('error', error);
+						let errorDetails = '';
+						if (error instanceof Error) {
+							errorDetails = {
+								message: error.message,
+								name: error.name,
+								stack: error.stack, // This contains the full stack trace!
+								// Custom properties if it's a custom error
+								...(error as any)
+							};
+							errorDetails = JSON.stringify(errorDetails);
+						}
+
 						ErrorModalAdd({
 							id: 'mpc-approval-error',
 							title: 'Approval Failed',
 							message: `${errorMessage}.`,
+							details: errorDetails,
 							trace: 'HDR service - L246'
 						});
 						throw error;
