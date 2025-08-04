@@ -163,7 +163,7 @@ Public Class TransactionView1
             Case eTransactionStatus.Step6, eTransactionStatus.Step7
                 If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted, or not started DeFi
                     If exchangeProviderType = eExchangeProviderType.Defi AndAlso lastError <> "" Then
-                        allowCancel = True
+                        allowCancel = (cancelBy = 0)
                     Else
                         allowCancel = False
                     End If
