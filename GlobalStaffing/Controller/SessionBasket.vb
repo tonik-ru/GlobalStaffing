@@ -5609,4 +5609,27 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+
+    Public Shared Property GetInvestTimeline(CustomerID As Integer, Type As Integer) As DataTable
+        Get
+            Dim dt = _cache.GetOrAddWithPolling($"investTimeline-{Type}-{CustomerID}", Function()
+                                                                                           Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                               Dim dt2 = DB.ExecuteDT(cn2, "spGetInvestTimeline", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", Type)})
+
+                                                                                               Return dt2
+                                                                                           End Using
+                                                                                       End Function, 10)
+
+            Return dt
+        End Get
+        Set(value As DataTable)
+            Dim key As String = $"investTimeline-{Type}-{CustomerID}"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
 End Class

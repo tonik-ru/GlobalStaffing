@@ -64,33 +64,39 @@ Public Class RestInvest
     Public Shared Function GetInvestTimeline(Request As HttpRequestMessage, req As GetInvestTimelineInput) As HttpResponseMessage
         Dim output As New GetInvestTimelineResult
 
+        Dim DT = SessionBasket.GetInvestTimeline(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.type)
+
+
         Select Case req.type
             Case GetInvestTimelineInput.eInvestChartType.Balance
+
                 Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "Total"}
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 5000, .earnFiat = 5, .totalFiat = 5005})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 5000, .earnFiat = 5.05D, .totalFiat = 5005.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 4900, .earnFiat = 5.05D, .totalFiat = 4905.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 4800, .earnFiat = 5.15D, .totalFiat = 4805.15D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 5200, .earnFiat = 5.15D, .totalFiat = 5205.15D})
+                p.candles = DT.Select.Select(Function(x)
+                                                 Return New GetInvestTimelineResult.candle With {.dt = Common.ConvertDate(x("dt")),
+                                                                                                .label = x("label").ToString,
+                                                                                                .principalFiat = CDec(x("principal")),
+                                                                                                .earnFiat = CDec(x("earn")),
+                                                                                                .totalFiat = CDec(x("principal")) + CDec(x("earn"))}
+                                             End Function).ToList
 
                 output.positions.Add(p)
             Case GetInvestTimelineInput.eInvestChartType.Assets
-                Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = "ETH/USDC"}
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 5000, .earnFiat = 5, .totalFiat = 5005})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 5000, .earnFiat = 5.05D, .totalFiat = 5005.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 4900, .earnFiat = 5.05D, .totalFiat = 4905.05D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 4800, .earnFiat = 5.15D, .totalFiat = 4805.15D})
-                p.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 5200, .earnFiat = 5.15D, .totalFiat = 5205.15D})
-                output.positions.Add(p)
 
-                Dim pos As New GetInvestTimelineResult.position With {.id = 0, .name = "BTC/USDC"}
-                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Mon Jun 9", .principalFiat = 15000, .earnFiat = 5, .totalFiat = 15005})
-                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Tue Jun 10", .principalFiat = 15000, .earnFiat = 5.05D, .totalFiat = 15005.05D})
-                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Wed Jun 11", .principalFiat = 14900, .earnFiat = 5.05D, .totalFiat = 14905.05D})
-                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Thur Jun 12", .principalFiat = 14800, .earnFiat = 5.15D, .totalFiat = 14805.15D})
-                pos.candles.Add(New GetInvestTimelineResult.candle With {.label = "Fri Jun 15", .principalFiat = 15200, .earnFiat = 5.15D, .totalFiat = 15205.15D})
-                output.positions.Add(pos)
+                Dim positions = DT.Select.Select(Function(x) x("name").ToString).Distinct.ToList
 
+                For Each z In positions
+                    Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = z}
+
+                    p.candles = DT.Select($"name='{z}'").Select(Function(x)
+                                                                    Return New GetInvestTimelineResult.candle With {.dt = Common.ConvertDate(x("dt")),
+                                                                                                    .label = x("label").ToString,
+                                                                                                    .principalFiat = CDec(x("principal")),
+                                                                                                    .earnFiat = CDec(x("earn")),
+                                                                                                    .totalFiat = CDec(x("principal")) + CDec(x("earn"))}
+                                                                End Function).ToList
+
+                    output.positions.Add(p)
+                Next
         End Select
 
         Return OK(Request, output)

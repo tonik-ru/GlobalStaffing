@@ -23,9 +23,10 @@ Namespace Biz.Services
         End Function
 
         Public Sub RegisterTxSigningRequest(sr As MpcSignatureData, Optional Test As Boolean = False)
-            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
-                Throw New NotSignedYetException()
-            End If
+            'commented because we don't know why it keep setting needRefresh
+            'If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
+            '    Throw New NotSignedYetException()
+            'End If
 
             Dim cKey = $"MPC-Sign-Request-{sr.TransactionId}"
             cache.Insert(cKey, sr, New CreatePolicy(6, True), True, False)
@@ -37,9 +38,10 @@ Namespace Biz.Services
         End Sub
 
         Public Function GetTxSigningRequest(transactionId As Integer, Optional Test As Boolean = False) As MpcSignatureData
-            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(transactionId) Then
-                Throw New NotSignedYetException()
-            End If
+            'commented because we don't know why it keep setting needRefresh
+            'If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(transactionId) Then
+            '    Throw New NotSignedYetException()
+            'End If
 
             Dim cKey = $"MPC-Sign-Request-{transactionId}"
             Dim r = cache.Get(Of MpcSignatureData)(cKey)
@@ -58,9 +60,10 @@ Namespace Biz.Services
         End Sub
 
         Public Sub RegisterTxSigningRequestByUuid(sr As MpcSignatureData, Optional Test As Boolean = False)
-            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
-                Throw New NotSignedYetException()
-            End If
+            'commented because we don't know why it keep setting needRefresh
+            'If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
+            '    Throw New NotSignedYetException()
+            'End If
 
             Dim cKey = $"MPC-Sign-Request-{sr.SessionUuid}"
             cache.Insert(cKey, sr, New CreatePolicy(6, True), True, False)

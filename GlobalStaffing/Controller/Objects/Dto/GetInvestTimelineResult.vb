@@ -1,4 +1,6 @@
-﻿Public Class GetInvestTimelineResult
+﻿Imports System.Web.Mvc
+
+Public Class GetInvestTimelineResult
     Public Property type As GetInvestTimelineInput.eInvestChartType
     Public Property positions As New List(Of position)
 
@@ -10,6 +12,7 @@
     End Class
 
     Public Class candle
+        Public Property dt As DateTime
         Public Property label As String
         Public Property principalFiat As Decimal
         Public Property earnFiat As Decimal
