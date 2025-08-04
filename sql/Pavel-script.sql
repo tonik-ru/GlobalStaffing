@@ -40,7 +40,7 @@ AS
 							  )
 							)
 		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet )
-		and not exists(select top 1 1 from transactionDetails where customerID = @customerID and txID = @txID  and toWallet = @toWallet )
+		and not exists(select top 1 1 from transactionDetails d inner join transactions t on t.id=d.transactionID where t.customerID = @customerID and d.txID = @txID  and d.toWallet = @toWallet )
 	begin
 		if @createDate is null
 			set @createDate = getdate()
@@ -266,7 +266,7 @@ AS
 			where id = @newid
 		else
 		begin
-			select @newid=transactionID from transactionDetails where customerid = @customerID and txID = @txID and toWallet=@toWallet
+			select @newid=transactionID from transactionDetails d inner join transactions t on d.transactionID=t.id where t.customerID=@customerID and d.txID = @txID and d.toWallet=@toWallet
 
 			if @newid is null
 				select @newid = parentTransactionID from reserveTransactions where customerid = @customerID and txID = @txID 
