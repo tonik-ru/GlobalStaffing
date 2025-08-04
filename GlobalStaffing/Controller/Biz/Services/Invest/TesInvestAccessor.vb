@@ -64,7 +64,7 @@ Namespace Biz.Services.Invest
             res.Transactions = If(ets.Transactions, New List(Of ExchangeTaskResult.TransactionInfo)())
             res.lastError = ets.LastError
             res.Status = CType(ets.State, ExchangeService.ExchangeTaskState)
-            res.Fees = New List(Of ExchangeService.Fee)(res.Fees)
+            res.Fees = New List(Of ExchangeService.Fee)(If(res.Fees, New List(Of ExchangeService.Fee)()))
 
             If ets.InvestTaskResult IsNot Nothing Then
                 res.ExpectedTransactionsCount = ets.InvestTaskResult.ExpectedTransactionsCount
