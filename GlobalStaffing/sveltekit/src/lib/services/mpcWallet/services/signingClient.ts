@@ -139,7 +139,7 @@ export class SigningClient {
 						g_w_i_vec.push(resStage1.signKeys.g_w_i);
 						m_a_vec.push(resStage1.ma.A);
 					} else {
-						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === this.signupData.PartyNum.toString());
+						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === (this.signupData.PartyNum?.toString() ?? ''));
 						const pbcd: MpcWallet.Model.SignStage1BCData = round1_ans_vecComb[round1_ans_vecCombFindNonIndex[0]][0];
 						// const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
 						bc1_vec.push(pbcd.Bc1);

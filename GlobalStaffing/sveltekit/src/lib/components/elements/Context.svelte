@@ -44,6 +44,7 @@
 	export let sizeX: number = 0;
 	export let sizeY: number = 0;
 	export let title = '';
+	export let subTitle = '';
 	export let maxPinnedItemsWithLabel = 4;
 	/* End element options */
 
@@ -302,8 +303,15 @@
 		{#if open && $device.desktop}
 			<div class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
-					<div class="gs_cm_title text-start fs95">
-						{title}
+					<div class="gs_cm_title text-start fs95 w100 d-flex jc-between ai-c lh-1">
+						<span>
+							{title}
+						</span>
+						{#if subTitle}
+							<span class="fs85">
+								{subTitle}
+							</span>
+						{/if}
 					</div>
 				{/if}
 				<slot />

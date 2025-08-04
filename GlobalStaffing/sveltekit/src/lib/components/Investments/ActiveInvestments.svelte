@@ -40,15 +40,29 @@
 	});
 
 	const handleTimelineSeries = () => {
+		if ($ActiveInvestmentsStore.positions.length === 0) {
+			return [500, 950, 1100, 1050, 1200, 1150, 1300, 1250, 1400, 1350];
+		}
+
 		if ($ActiveInvestmentsStore.timeline) {
+			console.log($ActiveInvestmentsStore);
+
 			if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Balance) {
-				return $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
+				const obj = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
+				if (obj.length === 1) {
+					// prevents empty chart on day 1
+					obj.push(obj[0]);
+				}
+				return obj;
 			} else if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Assets) {
 				const obj = $ActiveInvestmentsStore.timeline.positions.reduce((acc, position) => {
 					acc[position.name] = position.candles.map((candle) => candle.principalFiat);
 					return acc;
 				}, {});
-
+				if (Object.keys(obj).length === 1) {
+					// prevents empty chart on day 1
+					obj[Object.keys(obj)[0]].push(obj[Object.keys(obj)[0]][0]);
+				}
 				return obj;
 			}
 		}
@@ -56,10 +70,19 @@
 	};
 
 	const handleTimelineCategories = () => {
+		if ($ActiveInvestmentsStore.positions.length === 0) {
+			return ['Aug 1', 'Aug 2', 'Aug 3', 'Aug 4', 'Aug 5', 'Aug 6', 'Aug 7', 'Aug 8', 'Aug 9', 'Aug 10'];
+		}
+
 		if ($ActiveInvestmentsStore.timeline) {
 			let map = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.label));
 			let set = new Set(map);
-			return Array.from(set);
+			const array = Array.from(set);
+			if (array.length === 1) {
+				// prevents empty chart on day 1
+				array.push(array[0]);
+			}
+			return array;
 		}
 		return [];
 	};
@@ -68,413 +91,427 @@
 	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
 </script>
 
-<div class="d-flex flex-column w100 gap-3 mb-4">
-	<div class="d-flex flex-row gap-2">
-		<div class="d-flex flex-column gap-1">
-			<span class="t-6 fs140 lh-1">
-				{#if isMounted}
-					{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
-				{:else}
-					<ContentLoader width={120} height={19} />
-				{/if}
-			</span>
-			<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
-		</div>
-	</div>
-
-	<div class="d-flex flex-row gap-4">
-		<div class=" w100 p-4 b-r ss bg-white disabled" style="flex:2.5;">
-			<div class="d-flex flex-row gap-2 mb-2">
-				<ToggleButton
-					nav
-					size="sm"
-					items={[
-						{ text: '1D', value: '1D' },
-						{ text: '7D', value: '7D' },
-						{ text: '30D', value: '30D' },
-						{ text: '90D', value: '90D' }
-					]}
-					bind:selectedValue={$ActiveInvestmentsStore.timelinePeriod}
-				/>
-				<div class="ms-auto">
-					<Dropdown
-						size="md"
-						items={investmentsUIData.activeInvestmentsViews}
-						bind:selectedValue={$ActiveInvestmentsStore.timelineView}
-						on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
-					/>
-				</div>
-			</div>
-			{#if isMounted}
-				{#key $ActiveInvestmentsStore._timelineRefreshKey}
-					<Charts height={250} width="100%" series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
-				{/key}
-			{:else}
-				<ContentLoader width="100%" height={250} />
-			{/if}
-		</div>
-		<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-white overflow-hidden p-r">
-			{#if isMounted}
-				{#if $ActiveInvestmentsStore.positions.length > 0}
-					<ChartsPie
-						legend
-						legendPosition="bottom"
-						height={200}
-						width={280}
-						labels={$ActiveInvestmentsStore.positions.map((position) => position.name) || []}
-						data={$ActiveInvestmentsStore.positions.map((position) => position.todayPrincipalFiat) || []}
-						dataSuffix=" USD"
-						cutout={0}
-						dataColors="primaryBigMonochromeOther"
-						showDataLabels
-						seriesDisplayFormat="currency"
-						gradients
-					/>
-				{:else}
-					<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
-						<span class="t-6 fs100">No active staking positions</span>
-						<span class="t-5 fs90">
-							<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
-						</span>
-					</div>
-					<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
-				{/if}
-			{:else}
-				<ContentLoader width="100%" height={250} className="align-self-center" />
-			{/if}
-		</div>
-	</div>
-</div>
-
-<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
-	<h6>Active Staking Positions</h6>
-	{#if isMounted}
-		{#if $ActiveInvestmentsStore.positions.length > 0}
-			<Grid sortable search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
-				<div slot="toolbar-left">
-					<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active staking positions</span>
-				</div>
-				<div slot="customCell" let:item let:header>
-					{#if header?.customCellID === 'type'}
-						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
-							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
-						>
-					{:else if header?.customCellID === 'name'}
-						<span class="t-5 fs90">{item.name}</span>
-					{:else if header?.customCellID === '_1d'}
-						<PNLText className="t-5" showIcon previousValue={item.yesterdayPrincipalFiat} currentValue={item.todayPrincipalFiat} />
-					{:else if header?.customCellID === '_30d'}
-						<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
-					{/if}
-				</div>
-				<div slot="actions" let:item>
-					<Context
-						title="{item.name} Investment Options"
-						size="xxs"
-						items={[
-							{
-								text: 'Withdraw',
-								onClick: () => investmentsServices.withdrawInit(item)
-							},
-							{
-								text: 'Top-up',
-								onClick: () => investmentsServices.topUpInit(item)
-							}
-						]}
-					/>
-				</div>
-			</Grid>
-		{:else}
+{#if $device.desktop}
+	<div class="d-flex flex-column w100 gap-3 mb-4">
+		<div class="d-flex flex-row gap-2 ai-c jc-between w100">
 			<div class="d-flex flex-column gap-1">
-				<span class="t-5 fs90">You have no active staking positions</span>
+				<span class="t-6 fs140 lh-1">
+					{#if isMounted}
+						{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
+					{:else}
+						<ContentLoader width={120} height={19} />
+					{/if}
+				</span>
+				<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 			</div>
-		{/if}
-	{:else}
-		<ActivityLoader width="100%" height={240} />
-	{/if}
-</div>
-
-<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
-	<h6>Available Staking Pools</h6>
-	<div class="row g-4">
-		<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-			<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-				<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
-					<div class="d-flex flex-row p-r" style="margin-top: -2px;">
-						<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
-					</div>
-					<div class="d-flex flex-column gap-1">
-						<span class="t-6 fs100">Liquid Staking</span>
-						<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-							<span class="fs75 t-5 text-neutral">Minimum Investment</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
-							<span class="fs75 t-5 text-neutral">APY Range</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
-							<span class="fs75 t-5 text-neutral">Minimum Duration</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
-							<span class="fs75 t-5 text-neutral">Withdrawal</span>
-						</div>
-					</div>
-				</div>
-				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
-				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
-					<InView let:isInView>
-						{#if isInView}
-							<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
-							<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
-						{/if}
-					</InView>
-				</div>
-			</div>
+			{#if isMounted && $ActiveInvestmentsStore.positions.length > 0}
+				<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+			{/if}
 		</div>
 
-		<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-			<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-				<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
-					<div class="d-flex flex-row p-r" style="margin-top: -2px;">
-						<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
+		<div class="d-flex flex-row gap-4">
+			<div class=" w100 p-4 b-r ss bg-white" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
+				<div class="d-flex flex-row gap-2 mb-2">
+					<div class="d-flex flex-row gap-1" data-tip="Resolution toggle is currently not available">
+						<ToggleButton
+							nav
+							disabled
+							size="sm"
+							items={[
+								{ text: '1D', value: '1D' },
+								{ text: '7D', value: '7D' },
+								{ text: '30D', value: '30D' },
+								{ text: '90D', value: '90D' }
+							]}
+							bind:selectedValue={$ActiveInvestmentsStore.timelinePeriod}
+						/>
 					</div>
-					<div class="d-flex flex-column gap-1">
-						<span class="t-6 fs100">Staking</span>
-						<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-							<span class="fs75 t-5 text-neutral">Minimum Investment</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
-							<span class="fs75 t-5 text-neutral">APY Range</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
-							<span class="fs75 t-5 text-neutral">Minimum Duration</span>
-						</div>
-						<div class="d-flex flex-column lh-sm mb-1">
-							<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
-							<span class="fs75 t-5 text-neutral">Withdrawal</span>
-						</div>
+					<div class="ms-auto">
+						<Dropdown
+							size="md"
+							items={investmentsUIData.activeInvestmentsViews}
+							bind:selectedValue={$ActiveInvestmentsStore.timelineView}
+							on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
+						/>
 					</div>
 				</div>
-				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
-				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
-					<InView let:isInView>
-						{#if isInView}
-							<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
-							<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+				{#if isMounted}
+					{#key $ActiveInvestmentsStore._timelineRefreshKey}
+						<Charts height={250} width="100%" series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
+					{/key}
+				{:else}
+					<ContentLoader width="100%" height={250} />
+				{/if}
+			</div>
+			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-white overflow-hidden p-r">
+				{#if isMounted}
+					{#if $ActiveInvestmentsStore.positions.length > 0}
+						<ChartsPie
+							legend
+							legendPosition="bottom"
+							height={200}
+							width={280}
+							labels={$ActiveInvestmentsStore.positions.map((position) => position.name) || []}
+							data={$ActiveInvestmentsStore.positions.map((position) => position.todayPrincipalFiat) || []}
+							dataSuffix=" USD"
+							cutout={0}
+							dataColors="primaryBigMonochromeOther"
+							showDataLabels
+							seriesDisplayFormat="currency"
+							gradients
+						/>
+					{:else}
+						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
+							<span class="t-6 fs100">No active staking positions</span>
+							<span class="t-5 fs90">
+								<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
+							</span>
+						</div>
+						<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
+					{/if}
+				{:else}
+					<ContentLoader width="100%" height={250} className="align-self-center" />
+				{/if}
+			</div>
+		</div>
+	</div>
+
+	<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
+		<h6>Active Staking Positions</h6>
+		{#if isMounted}
+			{#if $ActiveInvestmentsStore.positions.length > 0}
+				<Grid sortable search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
+					<div slot="toolbar-left">
+						<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active staking positions</span>
+					</div>
+					<div slot="customCell" let:item let:header>
+						{#if header?.customCellID === 'type'}
+							<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
+								>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
+							>
+						{:else if header?.customCellID === 'name'}
+							<span class="t-5 fs90">{item.name}</span>
+						{:else if header?.customCellID === '_1d'}
+							<PNLText className="t-5" showIcon previousValue={item.yesterdayPrincipalFiat} currentValue={item.todayPrincipalFiat} />
+						{:else if header?.customCellID === '_30d'}
+							<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 						{/if}
-					</InView>
+					</div>
+					<div slot="actions" let:item>
+						<Context
+							title="{item.name} Position"
+							subTitle="ID: {item.id.toString()}"
+							size="xxs"
+							items={[
+								{
+									text: 'Withdraw',
+									onClick: () => investmentsServices.withdrawInit(item)
+								},
+								{
+									text: 'Top-up',
+									onClick: () => investmentsServices.topUpInit(item)
+								}
+							]}
+						/>
+					</div>
+				</Grid>
+			{:else}
+				<div class="d-flex flex-row gap-1 ai-c jc-between">
+					<span class="t-5 fs90">You have no active staking positions</span>
+					<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+				</div>
+			{/if}
+		{:else}
+			<ActivityLoader width="100%" height={240} />
+		{/if}
+	</div>
+
+	<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
+		<h6>Available Staking Pools</h6>
+		<div class="row g-4">
+			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+				<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+					<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
+						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+							<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
+						</div>
+						<div class="d-flex flex-column gap-1">
+							<span class="t-6 fs100">Liquid Staking</span>
+							<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+								<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
+								<span class="fs75 t-5 text-neutral">APY Range</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
+								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
+								<span class="fs75 t-5 text-neutral">Withdrawal</span>
+							</div>
+						</div>
+					</div>
+					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+						<InView let:isInView>
+							{#if isInView}
+								<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
+								<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+							{/if}
+						</InView>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+				<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+					<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
+						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+							<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
+						</div>
+						<div class="d-flex flex-column gap-1">
+							<span class="t-6 fs100">Staking</span>
+							<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+								<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
+								<span class="fs75 t-5 text-neutral">APY Range</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
+								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+							</div>
+							<div class="d-flex flex-column lh-sm mb-1">
+								<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
+								<span class="fs75 t-5 text-neutral">Withdrawal</span>
+							</div>
+						</div>
+					</div>
+					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
+					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+						<InView let:isInView>
+							{#if isInView}
+								<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+								<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+							{/if}
+						</InView>
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-</div>
 
-{#if $InvestmentOptionsStore.withdraw}
-	<Modal
-		bind:open={$InvestmentOptionsStore.withdraw}
-		title="Withdraw Investment Position"
-		actionText="Withdraw"
-		disabledAction={preventWithdraw}
-		on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
-	>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-				<table class="w100 confirmTable fs90">
-					<tr>
-						<td class="text-neutral">Investment Position</td>
-						<td class="t-6">{$InvestmentOptionsStore.withdrawPosition?.name}</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Type Of Investment</td>
-						<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $InvestmentOptionsStore.withdrawPosition?.type)}</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Investment Date</td>
-						<td class="t-6">
-							{FormatString.Date($InvestmentOptionsStore.withdrawPosition?.createDate ?? '')}
-							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
-						</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Invested Amount</td>
-						<td class="t-6">
-							{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.startPrincipalFiat ?? 0)}
-							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
-						</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Current Balance</td>
-						<td class="t-6">
-							{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.todayPrincipalFiat ?? 0)}
-							<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
-						</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Funding Wallet</td>
-						<td class="t-6">
+	{#if $InvestmentOptionsStore.withdraw}
+		<Modal
+			bind:open={$InvestmentOptionsStore.withdraw}
+			title="Withdraw Investment Position"
+			actionText="Withdraw"
+			disabledAction={preventWithdraw}
+			on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
+		>
+			<div class="d-flex flex-column gap-3">
+				<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+					<table class="w100 confirmTable fs90">
+						<tr>
+							<td class="text-neutral">Investment Position</td>
+							<td class="t-6">{$InvestmentOptionsStore.withdrawPosition?.name}</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Type Of Investment</td>
+							<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $InvestmentOptionsStore.withdrawPosition?.type)}</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Investment Date</td>
+							<td class="t-6">
+								{FormatString.Date($InvestmentOptionsStore.withdrawPosition?.createDate ?? '')}
+								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+							</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Invested Amount</td>
+							<td class="t-6">
+								{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.startPrincipalFiat ?? 0)}
+								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+							</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Current Balance</td>
+							<td class="t-6">
+								{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.todayPrincipalFiat ?? 0)}
+								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+							</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Funding Wallet</td>
+							<td class="t-6">
+								{#if $InvestmentOptionsStore.fundingAccount}
+									<div class="d-flex flex-row gap-1 ai-c jc-between">
+										<WalletAddress
+											shorten
+											address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
+											coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
+											network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
+										/>
+										{#if $InvestmentOptionsStore.fundingAccount?.coldStorageID}
+											<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+												<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />Requires MPC Signature</span
+											>
+										{/if}
+									</div>
+								{:else}
+									Unknown Wallet
+								{/if}
+							</td>
+						</tr>
+					</table>
+				</div>
+				<div class="d-flex flex-column gap-1">
+					<Label text="Withdraw Amount" />
+					<ToggleButton
+						nav
+						size="md"
+						items={[
+							{ text: '25%', value: 25 },
+							{ text: '50%', value: 50 },
+							{ text: '75%', value: 75 },
+							{ text: '100%', value: 100 }
+						]}
+						bind:selectedValue={$InvestmentOptionsStore.withdrawPercent}
+					/>
+				</div>
+				<div>
+					<Label text="Withdrawing Amount" />
+					<span class="t-6 fs130 lh-1">
+						{FormatString.Currency(withdrawAmountEstimation)}
+					</span>
+				</div>
+				{#if !preventWithdraw}
+					<div>
+						<Label text="Receiving Wallet" />
+						<span class="t-6 fs90 lh-sm d-flex flex-column gap-1">
 							{#if $InvestmentOptionsStore.fundingAccount}
-								<div class="d-flex flex-row gap-1 ai-c jc-between">
+								<span class="t-6 fs90 lh-sm d-flex flex-row gap-2 ai-c">
+									<span>
+										<SvgIcon coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''} showCoinCode={false} />
+									</span>
 									<WalletAddress
 										shorten
 										address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
 										coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
 										network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
 									/>
-									{#if $InvestmentOptionsStore.fundingAccount?.coldStorageID}
-										<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
-											<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />Requires MPC Signature</span
-										>
-									{/if}
+								</span>
+								<div class="d-flex flex-column gap-1 mt-2">
+									<span class="t-5 fs80 text-neutral">Currency: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}</span>
+									<span class="t-5 fs80 text-neutral">Network: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}</span>
 								</div>
 							{:else}
-								Unknown Wallet
+								Original Funding Wallet
 							{/if}
-						</td>
-					</tr>
-				</table>
+						</span>
+					</div>
+				{/if}
+
+				{#if preventWithdraw}
+					<Note kind="warning" title="Partial Withdrawal Not Possible" text="Partial withdrawal is only possible for withdrawals above $500. Please withdraw the full amount."></Note>
+				{/if}
 			</div>
-			<div class="d-flex flex-column gap-1">
-				<Label text="Withdraw Amount" />
-				<ToggleButton
-					nav
-					size="md"
-					items={[
-						{ text: '25%', value: 25 },
-						{ text: '50%', value: 50 },
-						{ text: '75%', value: 75 },
-						{ text: '100%', value: 100 }
-					]}
-					bind:selectedValue={$InvestmentOptionsStore.withdrawPercent}
-				/>
-			</div>
-			<div>
-				<Label text="Withdrawing Amount" />
-				<span class="t-6 fs130 lh-1">
-					{FormatString.Currency(withdrawAmountEstimation)}
-				</span>
-			</div>
-			{#if !preventWithdraw}
-				<div>
-					<Label text="Receiving Wallet" />
-					<span class="t-6 fs90 lh-sm d-flex flex-column gap-1">
-						{#if $InvestmentOptionsStore.fundingAccount}
-							<span class="t-6 fs90 lh-sm d-flex flex-row gap-2 ai-c">
-								<span>
-									<SvgIcon coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''} showCoinCode={false} />
-								</span>
-								<WalletAddress
-									shorten
-									address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
-									coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
-									network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
-								/>
-							</span>
-							<div class="d-flex flex-column gap-1 mt-2">
-								<span class="t-5 fs80 text-neutral">Currency: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}</span>
-								<span class="t-5 fs80 text-neutral">Network: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}</span>
-							</div>
-						{:else}
-							Original Funding Wallet
-						{/if}
-					</span>
+		</Modal>
+	{/if}
+
+	{#if $InvestmentOptionsStore.topUp}
+		<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Investment Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
+			<div class="d-flex flex-column gap-3">
+				<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+					<table class="w100 confirmTable fs90">
+						<tr>
+							<td class="text-neutral">Investment Position</td>
+							<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
+						</tr>
+						<tr>
+							<td class="text-neutral">Current Balance</td>
+							<td class="t-6">
+								{FormatString.Currency($InvestmentOptionsStore.topUpPosition?.todayPrincipalFiat ?? 0)}
+							</td>
+						</tr>
+					</table>
 				</div>
-			{/if}
 
-			{#if preventWithdraw}
-				<Note kind="warning" title="Partial Withdrawal Not Possible" text="Partial withdrawal is only possible for withdrawals above $500. Please withdraw the full amount."></Note>
-			{/if}
-		</div>
-	</Modal>
-{/if}
-
-{#if $InvestmentOptionsStore.topUp}
-	<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Investment Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
-				<table class="w100 confirmTable fs90">
-					<tr>
-						<td class="text-neutral">Investment Position</td>
-						<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
-					</tr>
-					<tr>
-						<td class="text-neutral">Current Balance</td>
-						<td class="t-6">
-							{FormatString.Currency($InvestmentOptionsStore.topUpPosition?.todayPrincipalFiat ?? 0)}
-						</td>
-					</tr>
-				</table>
-			</div>
-
-			<div class="d-flex flex-column gap-2">
-				<Dropdown
-					label="Funding Wallet"
-					placeholder="Select a funding wallet"
-					search
-					accounts={$accounts.filter((account) => account.balanceFiat > 0)}
-					bind:selectedValue={$InvestmentOptionsStore.topUpSourceID}
-					on:select={() => {
-						investmentsServices.topUpExtractAssets();
-					}}
-					required
-				/>
-				<!-- {#if $InvestmentOptionsStore.topUpSourceID}
+				<div class="d-flex flex-column gap-2">
+					<Dropdown
+						label="Funding Wallet"
+						placeholder="Select a funding wallet"
+						search
+						accounts={$accounts.filter((account) => account.balanceFiat > 0)}
+						bind:selectedValue={$InvestmentOptionsStore.topUpSourceID}
+						on:select={() => {
+							investmentsServices.topUpExtractAssets();
+						}}
+						required
+					/>
+					<!-- {#if $InvestmentOptionsStore.topUpSourceID}
 					<span class="fs80 t-4 text-neutral d-block">
 						You are sending investment funds from <span class="t-6">{$accounts.find((account) => account.id === $InvestmentOptionsStore.topUpSourceID)?.displayNameShort}</span>.<br />Rewards will be
 						swapped and automatically returned to the same wallet.
 					</span>
 				{/if} -->
-			</div>
+				</div>
 
-			<div class="d-flex flex-column gap-1">
-				<Label text="Investment Amount" />
-				<div class="d-flex flex-row gap-0 ai-s">
-					<!-- on:enterKey={() => {
+				<div class="d-flex flex-column gap-1">
+					<Label text="Investment Amount" />
+					<div class="d-flex flex-row gap-0 ai-s">
+						<!-- on:enterKey={() => {
 					estimateHandleInput(0);
 				}}
 				onInput={() => {
 					estimateHandleInput();
 				}} -->
-					<Input
-						disabled={!$InvestmentOptionsStore.topUpSourceID}
-						min={0}
-						max={$InvestmentOptionsStore.topUpMaxAvailableAmount}
-						type="text"
-						inputmode="decimal"
-						required
-						className="flex-3"
-						componentClass="btr0 bbr0"
-						format="currency-{$InvestmentOptionsStore.topUpCoinCode}"
-						placeholder="Enter the amount"
-						bind:valueUnmasked={$InvestmentOptionsStore.topUpAmount}
-					/>
-					{#if $InvestmentOptionsStore.topUpSourceID}
-						<Dropdown
+						<Input
 							disabled={!$InvestmentOptionsStore.topUpSourceID}
-							className="flex-1"
-							style="min-width:120px;"
-							elementClass="btl0 bbl0 ps-1"
-							allowInitialRun
-							preselectItem
-							coins
-							items={$InvestmentOptionsStore.topUpAvailableAssets.map((asset) => ({ text: asset, value: asset }))}
-							bind:selectedValue={$InvestmentOptionsStore.topUpCoinCode}
-							on:select={() => {
-								investmentsServices.topUpExtractAssets();
-							}}
+							min={0}
+							max={$InvestmentOptionsStore.topUpMaxAvailableAmount}
+							type="text"
+							inputmode="decimal"
+							required
+							className="flex-3"
+							componentClass="btr0 bbr0"
+							format="currency-{$InvestmentOptionsStore.topUpCoinCode}"
+							placeholder="Enter the amount"
+							bind:valueUnmasked={$InvestmentOptionsStore.topUpAmount}
 						/>
-					{/if}
+						{#if $InvestmentOptionsStore.topUpSourceID}
+							<Dropdown
+								disabled={!$InvestmentOptionsStore.topUpSourceID}
+								className="flex-1"
+								style="min-width:120px;"
+								elementClass="btl0 bbl0 ps-1"
+								allowInitialRun
+								preselectItem
+								coins
+								items={$InvestmentOptionsStore.topUpAvailableAssets.map((asset) => ({ text: asset, value: asset }))}
+								bind:selectedValue={$InvestmentOptionsStore.topUpCoinCode}
+								on:select={() => {
+									investmentsServices.topUpExtractAssets();
+								}}
+							/>
+						{/if}
+					</div>
 				</div>
 			</div>
-		</div>
-	</Modal>
+		</Modal>
+	{/if}
+{:else}
+	<div class="d-flex flex-column gap-2 w100 h-100 ai-c jc-c">
+		<h5>Currently only available on desktop</h5>
+	</div>
 {/if}
 
 <style>

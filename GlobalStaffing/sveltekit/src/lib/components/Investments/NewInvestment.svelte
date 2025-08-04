@@ -18,6 +18,7 @@
 	import InvestmentPair from './components/InvestmentPair.svelte';
 	import AuthCheck from '$components/modals/AuthCheck.svelte';
 	import { Approvals } from '$components/Header/services';
+	import { goto } from '$app/navigation';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -261,7 +262,7 @@
 				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1">
 					<div class="d-flex flex-column bg-frame ss">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
-							Staking Details
+							Pool Details
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
 						<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">
@@ -440,6 +441,10 @@
 				/> -->
 			</div>
 		{/if}
+	</div>
+
+	<div class="d-flex flex-row gap-1 ai-c jc-between mt-2">
+		<Button text="Cancel" size="sm" kind="default" icon="arrow-left" iconSize={6} className="t-6 fs90 z2 p-r " onClick={() => goto('/investments')} />
 	</div>
 {/if}
 

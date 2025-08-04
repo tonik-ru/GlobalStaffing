@@ -38,6 +38,8 @@
 		<BackofficeContentShell
 			title={$page.data.title || ''}
 			background={$page.data.background ?? true}
+			titleDesktop={$page.data.titleDesktop ?? true}
+			titleMobile={$page.data.titleMobile ?? true}
 			contentPadding={$page.data.contentPadding ?? 4}
 			contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
 			fullWidth={$page.data.wide ?? false}
@@ -62,6 +64,8 @@
 	<BackofficeContentShell
 		title={$page.data.title || ''}
 		background={$page.data.background ?? true}
+		titleDesktop={$page.data.titleDesktop ?? true}
+		titleMobile={$page.data.titleMobile ?? true}
 		contentPadding={$page.data.contentPadding ?? 4}
 		contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
 		fullWidth={$page.data.wide ?? false}

@@ -6,6 +6,8 @@
 
 	export let title: string = '';
 	export let titleComponent: UI.Layout.TitleComponent | undefined = undefined;
+	export let titleDesktop: boolean = true;
+	export let titleMobile: boolean = true;
 	export let action: UI.Layout.Action = [];
 	export let tabs: UI.tabs[] = [];
 	export let fullWidth = false;
@@ -14,10 +16,20 @@
 	export let autoScale = true;
 	export let background = true;
 	export let allowScroll = true;
+
 	let activePath: string;
 	let isMounted = false;
 
 	$: titleBar = title || action?.length ? true : false;
+	$: if (titleBar) {
+		if (titleDesktop && $device.desktop) {
+			titleBar = true;
+		} else if (titleMobile && !$device.desktop) {
+			titleBar = true;
+		} else {
+			titleBar = false;
+		}
+	}
 
 	onMount(() => {
 		isMounted = true;

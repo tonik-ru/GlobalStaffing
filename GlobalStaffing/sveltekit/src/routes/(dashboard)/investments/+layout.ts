@@ -22,6 +22,7 @@ export const load = (async ({ parent, url }) => {
 	return {
 		wide: false,
 		title: 'Staking',
+		titleDesktop: false,
 		background: false,
 		action: [
 			{

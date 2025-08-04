@@ -505,6 +505,7 @@ export class Approvals {
 						await this.getApprovals(true);
 						// await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
 						const errorMessage = error instanceof Error ? error.message : String(error);
+						console.log('error', error);
 						ErrorModalAdd({
 							id: 'mpc-approval-error',
 							title: 'Approval Failed',
@@ -565,7 +566,7 @@ export class Navigation {
 			// { title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			// { title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
 			{ title: 'Payments', route: '/payments', icon: 'bolt', visibility: this.permissions.payment }, // this.permissions.testingLevel === eTestingLevel.Alpha
-			{ title: 'Staking', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment } // this.permissions.testingLevel === eTestingLevel.Alpha
+			{ title: 'Stake', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment } // this.permissions.testingLevel === eTestingLevel.Alpha
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},
