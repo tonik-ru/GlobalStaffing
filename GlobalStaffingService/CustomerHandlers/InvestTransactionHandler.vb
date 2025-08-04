@@ -265,7 +265,6 @@ Partial Class PendingTransactionHandler
 
                 Await InvestHandler.UpdateBalances(inv).ConfigureAwait(False)
 
-                'TODO добавить комиссии за транзакцию
                 Dim pList As New List(Of SqlParameter) From {
                     New SqlParameter("@id", T.id),
                     New SqlParameter("@customerID", T.CustomerID),
@@ -285,6 +284,17 @@ Partial Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                 End If
+
+                Dim dir = If(modeWithdrawal, eTransferDirection.Receiving, eTransferDirection.Sending)
+                Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, 0, 0, eAnonymousType.None, False, 0, 0, T.toCoinCode, dir, False).Amount
+                Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, T.fromAmountFiat, 0, eAnonymousType.None, False, T.id, 0, T.toCoinCode, dir, False).Amount
+                Dim filedGasAmount = rslt.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
+                Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, rslt.Fees).ConfigureAwait(False)
+
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.fromCoinCode)
+
 
                 T.confirmStatus = eTransactionStatus.Complete
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)

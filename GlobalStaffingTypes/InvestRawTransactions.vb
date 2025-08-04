@@ -1,4 +1,6 @@
-﻿Public Class InvestRawTransactions
+﻿Imports GlobalStaffingCrypto
+
+Public Class InvestRawTransactions
     Public Property ExpectedTransactionsCount As Integer
     Public Property InvestId As String
     Public Property Transactions As IList(Of GlobalStaffingCrypto.ExchangeTaskResult.TransactionInfo)
@@ -7,6 +9,7 @@
     Public Property FromAmount As Decimal
     Public Property ToAmount As Decimal
     Public Property ExpectedActions As List(Of TxKeyDataInfo)
+    Public Property Fees As List(Of ExchangeService.Fee)
 End Class
 
 

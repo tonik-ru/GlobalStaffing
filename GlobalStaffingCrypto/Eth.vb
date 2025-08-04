@@ -415,7 +415,7 @@ Public Class EthBase
                     Throw New Exception("SendTransaction Error - " & ex.Message, ex)
                 End If
             Finally
-                Dim rec As New SendTxLogRecord With {.txID = TE.TxID, .err = lastException?.ToString}
+                Dim rec As New SendTxLogRecord With {.txID = TE.TxID, .err = lastException?.ToString, .rawTx = TE.RawTx}
                 LogTx("SendTransaction: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
             End Try
         Finally

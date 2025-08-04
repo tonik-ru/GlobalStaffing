@@ -8,4 +8,5 @@ Public Class SendTxLogRecord
     Public Property gasDetails As String
     Public Property maxFeePerGas As String
     Public Property maxPriorityFeePerGas As String
+    Public Property rawTx As String
 End Class
