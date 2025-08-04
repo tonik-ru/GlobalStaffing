@@ -224,7 +224,7 @@
 						</div>
 					</div>
 				</div>
-				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create LP Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
 				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
 					<InView let:isInView>
 						{#if isInView}

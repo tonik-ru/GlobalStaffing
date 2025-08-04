@@ -134,7 +134,7 @@ export class Approvals {
 		let res: ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
 		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: purgeCache, errorHandler: { customErrorHandler: true } });
-		let getTransactionsRanInLast2Seconds = false;
+		let recentTransactionsPull = false;
 		if (response.ok) {
 			try {
 				const a: ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
@@ -150,14 +150,14 @@ export class Approvals {
 					if (a?.length) {
 						for (let approval of a) {
 							let mID: Transactions.TransactionViewDash | undefined = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
-							if (!mID && !getTransactionsRanInLast2Seconds) {
+							if (!mID && !recentTransactionsPull) {
 								const tx = new Transactions();
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								_AccountsInterface = get(AccountsInterface);
 								mID = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
-								getTransactionsRanInLast2Seconds = true;
+								recentTransactionsPull = true;
 								setTimeout(() => {
-									getTransactionsRanInLast2Seconds = false;
+									recentTransactionsPull = false;
 								}, 2000);
 							}
 							if (mID) {
