@@ -277,6 +277,11 @@ Partial Class PendingTransactionHandler
                     T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(book.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                ElseIf modeWithdrawal AndAlso rslt.ToAmount > 0 Then
+                    T.fromAmount = rslt.ToAmount
+                    T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(book.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                 End If
                 If rslt.ToAmount > 0 Then
                     T.toAmount = rslt.ToAmount
