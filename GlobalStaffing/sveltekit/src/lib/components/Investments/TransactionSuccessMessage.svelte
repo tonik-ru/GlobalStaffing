@@ -140,7 +140,13 @@
 						<td class="t-6">
 							<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
 								<span>
-									{FormatString.Currency(txDetails?.fromAmount, { forceCrypto: true, currency: txDetails?.fromCoinCode ?? '' })}
+									{#if txDetails?.fromAmount === -100}
+										Close Position
+									{:else if txDetails?.fromAmount < 0}
+										Withdraw {Math.abs(txDetails?.fromAmount)}%
+									{:else}
+										{FormatString.Currency(txDetails?.fromAmount, { forceCrypto: true, currency: txDetails?.fromCoinCode ?? '' })}
+									{/if}
 								</span>
 								<span class="text-neutral fs90 t-4">
 									~{FormatString.Currency(txDetails?.fromAmountFiat ?? 0)}
