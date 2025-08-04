@@ -9,7 +9,7 @@ export const load = (async () => {
 		background: false,
 		action: [
 			{
-				text: 'Back to Investments',
+				text: 'Back to Dashboard',
 				kind: 'default ',
 				callback: () => goto('/investments') //investmentServices.initNewInvestment(eInvestmentType.LIQUID_STAKING)
 			}

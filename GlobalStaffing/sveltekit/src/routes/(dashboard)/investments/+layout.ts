@@ -10,7 +10,7 @@ import { gotoAdvanced } from '$services/utilities/urls';
 
 export const load = (async ({ parent, url }) => {
 	const parentData = await parent();
-	const title = 'investments';
+	const title = 'Staking';
 	const investmentsServices = new InvestmentsServices();
 	if (!parentData.permissions.payment) {
 		const recurringModals = new RecurringModals();
@@ -21,11 +21,11 @@ export const load = (async ({ parent, url }) => {
 
 	return {
 		wide: false,
-		title: 'Investments',
+		title: 'Staking',
 		background: false,
 		action: [
 			{
-				text: 'New Investment',
+				text: 'Create Position',
 				callback: () => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP }) //investmentServices.initNewInvestment(eInvestmentType.LIQUID_STAKING)
 			}
 		]

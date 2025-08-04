@@ -1,12 +1,12 @@
 import { eAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
-import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate, route } from '$lib/services/utilities/stores';
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import _ from '$lib/services/utilities/languages';
-import { Transactions as DashboardTransactions } from '../Dashboard/services';
+import { Transactions as DashboardTransactions, getAccounts } from '../Dashboard/services';
 import { page } from '$app/stores';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 
@@ -16,6 +16,7 @@ import { RecurringModals } from '../modals/recurringModals';
 import { calculateOriginalNumber } from '$lib/services/utilities/math';
 import { Approvals } from '$lib/components/Header/services';
 import { MPCSystemInterface, MPCSystemInterfaceReset } from '$lib/components/MPC/services';
+import { ErrorModal, ErrorModalAdd } from '$components/elements/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -726,13 +727,39 @@ export const cancelTransaction = async (id: number, search: boolean = false) => 
 
 export const cancelMPCSignature = async (transactionID: number, reload: boolean = true) => {
 	const approvals = new Approvals();
-	const _MPCSystemInterface = get(MPCSystemInterface);
 	const postData = { transactionID: transactionID, approved: false };
-	const response = await fetch.POSTJSON('processTransactionSignature', postData);
+	const response = await fetch.POSTJSON('processTransactionSignature', postData, { errorHandler: { customErrorHandler: true } });
+	let errorMSG = '';
+	if (!response.ok) {
+		try {
+			let res = await response.json();
+			if (Array.isArray(res) && res.length && res[0].ID.toLowerCase() === 'critical') {
+				errorMSG = res[0].Value;
+			} else {
+				errorMSG = 'An error occurred while cancelling the transaction. Please try again later.';
+			}
+		} catch (error) {
+			errorMSG = 'An error occurred while cancelling the transaction. Please try again later.';
+		}
+	}
 	if (reload) {
 		window.location.reload();
 	} else {
+		if (errorMSG) {
+			ErrorModalAdd({
+				id: transactionID,
+				title: 'Error',
+				message: errorMSG,
+				trace: 'TX Service - 753'
+			});
+		}
 		await MPCSystemInterfaceReset();
+		await approvals.getApprovals(true);
+		if (get(route).isDashboard) {
+			await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+			const dashboardTransactions = new DashboardTransactions();
+			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+		}
 	}
 };
 class TransactionDetails {

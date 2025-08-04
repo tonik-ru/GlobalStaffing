@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { scrollX, scrollY } from './../lib/services/misc/window-stores/viewport/_scroll.js';
 	import { onMount, onDestroy } from 'svelte';
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar, SvgIcon } from '$lib/services/elements';
 	import { themeID, themeData, route, fetchPendingEndpoints, accountInformation } from '$lib/services/utilities/stores';
+	import { get } from 'svelte/store';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
@@ -164,6 +164,9 @@
 		let p = getAllParams(true, config.params ? config.params : undefined);
 		$route.params = p;
 		$route.page = config.navigation.to?.route?.id;
+		if (!isProduction) {
+			window._BBA_ROUTE = get(route) as any;
+		}
 		return p;
 	};
 

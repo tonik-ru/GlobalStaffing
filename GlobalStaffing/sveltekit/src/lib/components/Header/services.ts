@@ -565,7 +565,7 @@ export class Navigation {
 			// { title: 'Pay', route: '/pay', icon: 'bolt', visibility: this.permissions.payment },
 			// { title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: this.permissions.payment },
 			{ title: 'Payments', route: '/payments', icon: 'bolt', visibility: this.permissions.payment }, // this.permissions.testingLevel === eTestingLevel.Alpha
-			{ title: 'Investments', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment } // this.permissions.testingLevel === eTestingLevel.Alpha
+			{ title: 'Staking', route: '/investments', icon: 'outline/coins', visibility: this.permissions.payment } // this.permissions.testingLevel === eTestingLevel.Alpha
 			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
 
 			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},

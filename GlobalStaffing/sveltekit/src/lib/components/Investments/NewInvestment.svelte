@@ -261,7 +261,7 @@
 				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1">
 					<div class="d-flex flex-column bg-frame ss">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
-							Investment Details
+							Staking Details
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
 						<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">
@@ -288,7 +288,7 @@
 									{:else}
 										<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
 									{/if}
-									<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter amount to invest</span>
+									<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter amount to stake</span>
 								</span>
 							{:else}
 								<div class="d-flex ai-c gap-1 ai-c jc-s">
@@ -357,7 +357,7 @@
 						</div>
 
 						<div class="d-flex flex-column gap-1">
-							<Label text="Investment Amount" />
+							<Label text="Stake Amount" />
 							<div class="d-flex flex-row gap-0 ai-s">
 								<!-- on:enterKey={() => {
 								estimateHandleInput(0);
@@ -402,7 +402,7 @@
 				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
-						text="Invest"
+						text="Stake"
 						validate="payWrapSlot"
 						kind="primary round"
 						size="xl"

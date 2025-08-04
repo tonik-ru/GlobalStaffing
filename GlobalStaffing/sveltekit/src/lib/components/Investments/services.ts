@@ -6,9 +6,10 @@ import { goto } from '$app/navigation';
 import { getParam, gotoAdvanced } from '$services/utilities/urls';
 import { calculatePercentDifference } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
-import { NewProfileObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
+import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
 import { authenticate } from '$services/utilities/stores';
+import { eStatus } from '$services/misc/types';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -125,10 +126,11 @@ export class InvestmentsServices {
 		const recipients = await recipientsGet({ silent: config.silent });
 		let genericRecipient = recipients?.recipients?.find((r) => r.name === 'Generic') ?? undefined;
 		if (!genericRecipient) {
-			const newRecipient = {
-				name: 'Generic',
-				company: 'Generic'
-			} as iAddress;
+			const newRecipient = new NewRecipientObject();
+			newRecipient.name = 'Generic';
+			newRecipient.company = 'Generic';
+			newRecipient.emailAddress = '';
+			newRecipient.status = eStatus.NewAdded;
 			const rec = await recipientSave(newRecipient);
 			genericRecipient = rec?.recipient;
 		}

@@ -594,7 +594,7 @@ export class AddressBook {
 
 			for (let recipient of recipients.recipients) {
 				if (recipient.name === 'Generic') {
-					recipient._hidden = true;
+					// recipient._hidden = true;
 				}
 				recipient.profilesFull = recipient.profilesFull.sort((a, b) => {
 					if (a.active === b.active) {

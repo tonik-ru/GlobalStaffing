@@ -78,7 +78,7 @@
 					<ContentLoader width={120} height={19} />
 				{/if}
 			</span>
-			<span class="t-5 text-neutral lh-1 fs80">Total Investments Balance</span>
+			<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 		</div>
 	</div>
 
@@ -132,9 +132,9 @@
 					/>
 				{:else}
 					<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
-						<span class="t-6 fs100">You have no active investments</span>
+						<span class="t-6 fs100">No active staking positions</span>
 						<span class="t-5 fs90">
-							<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Available Investments" onClick={() => goto('#available-investments')} />
+							<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
 						</span>
 					</div>
 					<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
@@ -147,12 +147,12 @@
 </div>
 
 <div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
-	<h6>Active Investments</h6>
+	<h6>Active Staking Positions</h6>
 	{#if isMounted}
 		{#if $ActiveInvestmentsStore.positions.length > 0}
 			<Grid sortable search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
 				<div slot="toolbar-left">
-					<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active investments</span>
+					<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active staking positions</span>
 				</div>
 				<div slot="customCell" let:item let:header>
 					{#if header?.customCellID === 'type'}
@@ -186,7 +186,7 @@
 			</Grid>
 		{:else}
 			<div class="d-flex flex-column gap-1">
-				<span class="t-5 fs90">You have no active investments</span>
+				<span class="t-5 fs90">You have no active staking positions</span>
 			</div>
 		{/if}
 	{:else}
@@ -195,7 +195,7 @@
 </div>
 
 <div class="d-flex flex-column gap-2 mb-5" id="available-investments">
-	<h6>Available Investments</h6>
+	<h6>Available Staking Pools</h6>
 	<div class="row g-4">
 		<div class="col-6 col-md-4 col-lg-4 col-xl-4">
 			<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
@@ -224,7 +224,7 @@
 						</div>
 					</div>
 				</div>
-				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="View Liquid Staking Pools" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+				<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create LP Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
 				<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
 					<InView let:isInView>
 						{#if isInView}
