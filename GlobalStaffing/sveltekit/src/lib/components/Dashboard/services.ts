@@ -40,7 +40,7 @@ import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInter
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
-import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCKeyTransferState, MPCKeyTransferStore, MPCWalletRecoverInit } from '$lib/components/MPC/services';
+import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCKeyTransferState, MPCKeyTransferStore, MPCWalletRecoverInit, MPCKeyValidationStore } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { updateAppFromAccount } from '../Accounts/services';
@@ -1453,7 +1453,7 @@ export class Accounts {
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null;
 		let recoverWallet: iContextItem = a.coldStorageID && a.recoveryAvailable ? { text: 'Recover', value: a.id, onClick: () => MPCWalletRecoverInit(a) } : null;
-		let mpcOptions: iContextItem = a.coldStorageID && !isProduction ? { text: 'Transfer MPC Key', value: a.id, onClick: () => mpcKeyTransferState.init(a) } : null;
+		let mpcOptions: iContextItem = a.coldStorageID && !isProduction ? { text: 'Validate MPC Key', value: a.id, onClick: () => get(MPCKeyValidationStore).init(account) } : null;
 		let deleteWallet: iContextItem = a.isRemoveAllowed ? { pin: true, text: 'Delete', icon: 'trash-o', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
 
 		let SEPARATOR: {} | undefined = {};

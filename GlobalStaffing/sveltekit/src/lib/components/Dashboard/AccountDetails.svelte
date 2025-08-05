@@ -23,6 +23,7 @@
 	import { accountsIncludingSub, accounts, accountsTokens, accountsWithBalance, subAccountsWithBalance } from '$lib/services/utilities/stores';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountEdit } from '$lib/components/Accounts/services';
+	import { MPCKeyValidationStore } from '$lib/components/MPC/services';
 
 	import NFTType from './NFTType.svelte';
 	import PageEmpty from '../modals/PageEmpty.svelte';
@@ -160,8 +161,8 @@
 		activity(walletAddress, activityDays, filterByCoin);
 	};
 
-	const handleMPCKeyTest = (account: iAccountView3) => {
-		console.log(account);
+	const handleMPCKeyTest = async (account: iAccountView3) => {
+		await $MPCKeyValidationStore.init(account);
 	};
 </script>
 
@@ -277,7 +278,15 @@
 														<SvgIcon icon="key" size={10} className="text-warning" />
 														{account.id}-{account.name}
 													</span>
-													<Context kind="default" round={false} size={16} iconSize={11} sizeY={18} sizeX={24} items={[{ text: 'Test Key', value: 'test', onClick: () => handleMPCKeyTest(account) }]} />
+													<Context
+														kind="default"
+														round={false}
+														size={16}
+														iconSize={11}
+														sizeY={18}
+														sizeX={24}
+														items={[{ text: 'Validate MPC Key', value: 'test', onClick: () => handleMPCKeyTest(account) }]}
+													/>
 												</span>
 											</td>
 										</tr>

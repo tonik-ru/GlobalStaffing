@@ -23,7 +23,8 @@
 		MPCRecoverAdminInterface,
 		MPCBulkInterface,
 		MPCKeyTransferStore,
-		MPCMultipleTransactionsApprovalStore
+		MPCMultipleTransactionsApprovalStore,
+		MPCKeyValidationStore
 	} from '$lib/components/MPC/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
@@ -34,6 +35,7 @@
 	import { lastActivityTimestamp } from '$lib/services/utilities/fetch';
 	import { dateNowUTC } from '$lib/services/utilities/dates';
 	import { notificationSupportCheck } from '$lib/services/utilities/notifications';
+	import { permissions } from '$lib/services/utilities/permissions';
 
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
@@ -59,6 +61,7 @@
 	import MPCKeyTransfer from '$lib/components/MPC/MPCTransferKey.svelte';
 	import ErrorModal from '$lib/components/elements/ErrorModal.svelte';
 	import MPCMultipleTransactionsApproval from '$lib/components/MPC/MPCMultipleTransactionsApproval.svelte';
+	import MpcKeyTest from '$lib/components/MPC/MPCKeyTest.svelte';
 
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
@@ -283,6 +286,11 @@
 	{#if $MPCKeyTransferStore.open}
 		<MPCKeyTransfer />
 	{/if}
+
+	{#if $permissions.payment && $MPCKeyValidationStore.open}
+		<MpcKeyTest bind:open={$MPCKeyValidationStore.open} />
+	{/if}
+
 	{#if $MPCMultipleTransactionsApprovalStore.open}
 		<MPCMultipleTransactionsApproval bind:open={$MPCMultipleTransactionsApprovalStore.open} />
 	{/if}
@@ -291,7 +299,7 @@
 {/if}
 
 <style>
-	.device_m {
+	/* .device_m {
 		width: 100%;
 		overflow-x: hidden;
 		display: flex;
@@ -301,7 +309,7 @@
 	.growlNotification {
 		top: 0px;
 		right: 0px;
-	}
+	} */
 
 	/* ==========================================================================
 	MOBILE ONLY

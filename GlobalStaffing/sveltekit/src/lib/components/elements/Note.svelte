@@ -16,7 +16,7 @@
 	$: kindClass = '';
 	$: showAllText = false;
 
-	if (kind === 'warning') {
+	$: if (kind === 'warning') {
 		kindIcon = 'warning-black';
 		kindClass = 'text-warning';
 	} else if (kind === 'info') {
@@ -27,7 +27,7 @@
 		kindClass = '';
 	}
 
-	if (customIcon) {
+	$: if (customIcon) {
 		kindIcon = customIcon;
 	}
 </script>

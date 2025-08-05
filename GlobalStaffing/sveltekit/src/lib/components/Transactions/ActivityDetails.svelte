@@ -39,6 +39,7 @@
 			isColdTransaction = fromAccount.coldStorageID ? true : false;
 		}
 	}
+	$: isInvestment = $TransactionDetailsInterface?.transaction?.toAddress?.includes('invest:') ?? false;
 
 	let approvalsAvailableByTransactionID: number[] = [];
 
@@ -252,27 +253,34 @@
 								{/if}
 							</span>
 						{/if}
+
 						<span class="fs110 t-6 mb-0 mt-2">
-							<span class="">
-								{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}
-							</span>
-							{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-								<Link
-									text={$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.description : $TransactionDetailsInterface.transaction.name}
-									onClick={() =>
-										accountDetails(
-											$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.toGroupID : $TransactionDetailsInterface.transaction.id,
-											$TransactionDetailsInterface.transaction.description ? true : false
-										)}
-								/>
-							{:else if $TransactionDetailsInterface.transaction.name}
-								<Link text={$TransactionDetailsInterface.transaction.name} onClick={handleAddressBook} />
-							{:else if $TransactionDetailsInterface.transaction.outgoing}
-								<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+							{#if isInvestment}
+								<span>Stake Investment</span>
 							{:else}
-								<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
+								<span class="">
+									{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}
+								</span>
+
+								{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+									<Link
+										text={$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.description : $TransactionDetailsInterface.transaction.name}
+										onClick={() =>
+											accountDetails(
+												$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.toGroupID : $TransactionDetailsInterface.transaction.id,
+												$TransactionDetailsInterface.transaction.description ? true : false
+											)}
+									/>
+								{:else if $TransactionDetailsInterface.transaction.name}
+									<Link text={$TransactionDetailsInterface.transaction.name} onClick={handleAddressBook} />
+								{:else if $TransactionDetailsInterface.transaction.outgoing}
+									<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+								{:else}
+									<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
+								{/if}
 							{/if}
 						</span>
+
 						<span>
 							{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 								<WalletAddress

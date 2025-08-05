@@ -950,8 +950,11 @@
 	}
 	:global(.g-c.sortable > svg) {
 		position: absolute;
-		right: 0;
-		top: calc(50% - 6px);
+		margin-left: 3px;
+		margin-top: 1px;
+		opacity: 0.8;
+		zoom: 0.9;
+		top: calc(50% - 7px);
 	}
 
 	:global(.dynamic_h.hdr_stick) {

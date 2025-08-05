@@ -100,7 +100,9 @@
 	};
 
 	const handleCancel = async () => {
-		await cancelMPCSignature($MPCSystemInterface.signature.signingItem.transactionID, false);
+		if ($MPCSystemInterface.signature.signingItem.transactionID) {
+			await cancelMPCSignature($MPCSystemInterface.signature.signingItem.transactionID, false);
+		}
 		$MPCSystemInterface = new MPCInterface();
 		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
 		signingInProgress = false;

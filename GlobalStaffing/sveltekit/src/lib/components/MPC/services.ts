@@ -132,17 +132,18 @@ export class MPCKeysImport {
 	open: boolean = false;
 	bbkPass: string = '';
 
-	importKeys = async (keys: any[], announceResult = true, seekKey: string = '', importedByFile = true, storeKey = false) => {
+	processKey = async (keys: any[], seekKey: string = '', importedByFile = true, storeKey = false) => {
 		const storage = new Storage();
-		const approvals = new Approvals();
-		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
 		const _accountInformation = get(accountInformation);
-		const AES = new AesEncryptor();
+		// const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
 		let keyPairName = '';
 		let keyPair = [''];
 		let r = false;
+		let keysAlreadyExist = 0;
+		let incorrectCustomer = 0;
+		let givenKeyPairNames: string[] = [];
 		for (let key of keys) {
 			let k: string = '';
 			if (importedByFile) {
@@ -155,9 +156,6 @@ export class MPCKeysImport {
 			const keysArray = k.split('~~????~~');
 			await MPCKeysStorageSync();
 			let imported = 0;
-			let incorrectCustomer = 0;
-			let keysAlreadyExist = 0;
-			let givenKeyPairNames: string[] = [];
 			for (let keyParsed of keysArray) {
 				if (keyParsed === '') {
 					continue;
@@ -178,45 +176,61 @@ export class MPCKeysImport {
 
 				const keyExists = storage.get(keyPairName);
 				if (!keyExists) {
-					if (storeKey) {
+					if (storeKey && givenKeyPairNames.includes(seekKey)) {
 						storage.set(keyPairName, keyPair[1]);
 						await storage.setLocalForage(keyPairName, keyPair[1]);
+						imported += 1;
 					}
 				} else {
 					keysAlreadyExist += 1;
 				}
-				imported += 1;
 			}
 			if (imported) {
 				r = true;
-				if (announceResult) {
-					await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Keys Imported', message: 'Keys have been successfully imported.' });
-				}
-			} else {
-				if (announceResult) {
-					await recurringModals.hellobar_success({
-						open: true,
-						type: 'warning',
-						title: 'No Keys Imported',
-						message: `${keysAlreadyExist ? 'Keys already exists in your account.' : incorrectCustomer > 0 ? 'Imported keys do not match your account.' : ''}`
-					});
-				}
-			}
-			if (seekKey) {
-				if (givenKeyPairNames.includes(seekKey)) {
-					r = true;
-					await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Key Matched', message: 'Proceeding with transaction.' });
-				} else {
-					r = false;
-					await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Required key not provided.` });
-				}
 			}
 		}
 
+		return {
+			imported: r,
+			keysAlreadyExist: keysAlreadyExist > 0,
+			keyMatch: givenKeyPairNames.includes(seekKey),
+			incorrectCustomer: incorrectCustomer > 0,
+			givenKeyPairNames: givenKeyPairNames,
+			keyPair: { name: keyPairName, key: keyPair[1] }
+		};
+	};
+
+	importKeys = async (keys: any[], announceResult = true, seekKey: string = '', importedByFile = true, storeKey = false) => {
+		const r = await this.processKey(keys, seekKey, importedByFile, storeKey);
+		if (r.imported) {
+			if (announceResult) {
+				await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Keys Imported', message: 'Keys have been successfully imported.' });
+			}
+		} else {
+			if (announceResult) {
+				await recurringModals.hellobar_success({
+					open: true,
+					type: 'warning',
+					title: 'No Keys Imported',
+					message: `${r.keysAlreadyExist ? 'Keys already exists in your account.' : r.incorrectCustomer ? 'Imported keys do not match your account.' : ''}`
+				});
+			}
+		}
+		if (seekKey) {
+			if (r.givenKeyPairNames.includes(seekKey)) {
+				r.imported = true;
+				await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Key Matched', message: 'Proceeding with transaction.' });
+			} else {
+				r.imported = false;
+				await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Required key not provided.` });
+			}
+		}
+
+		const approvals = new Approvals();
 		const _MPCInterface = get(MPCSystemInterface);
 		await _MPCInterface.precofig(true);
 		await approvals.getApprovals();
-		return { imported: r, keyPair: { name: keyPairName, key: keyPair[1] } };
+		return { imported: r.imported, keyPair: r.keyPair };
 	};
 }
 export class MPCKeysImportMethod {
@@ -426,6 +440,7 @@ export class MPCKeyValidation {
 
 		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+		_MPCOperationalStepsInterface.mpcLoaderTitle = 'Validating Your MPC Key';
 		_MPCOperationalStepsInterface.prepareStepsActive = 1;
 		_MPCOperationalStepsInterface.prepareStepsTotal = 2;
 		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Preparing Transaction';
@@ -513,6 +528,90 @@ export class MPCKeyValidation {
 		return r;
 	};
 }
+
+export class MPCKeyValidationService {
+	open: boolean = false;
+	account: iAccountView3 = {} as iAccountView3;
+	keys: any[] = [];
+	mpcKeyByClip: string = '';
+	droppedFileEvent: any = undefined;
+	signingInProgress: boolean = false;
+
+	init = async (account: iAccountView3, keys?: any[], trustDevice: boolean = false) => {
+		this.open = true;
+		this.account = account;
+		if (keys) {
+			this.keys = keys;
+			const importedByFile = Array.isArray(keys) && keys.length > 0 && keys[0]?.blob;
+			const _MPCKeysImport = new MPCKeysImport();
+			const seekKey = account.coldStorageID;
+			const r = await _MPCKeysImport.processKey(keys, seekKey, importedByFile, trustDevice);
+			let success = false;
+			if (r.keyMatch) {
+				try {
+					const MPCKeyValidationService = new MPCKeyValidation();
+					await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Key Matched', message: `Proceeding with validation` });
+					// this.signingInProgress = true;
+					// await storeUpdate(MPCKeyValidationStore, this, { replace: true });
+					const message = await MPCKeyValidationService.mpcKeyValidationGetMessage(account.address ?? '');
+					const start = await MPCKeyValidationService.mpcKeyValidationStartSigning(message, { imported: r.imported, keyPair: r.keyPair });
+					if (!start || !message) {
+						success = false;
+					} else {
+						if (Array.isArray(start) && !start[0]?.r) {
+							return (success = false);
+						}
+						const finish = await MPCKeyValidationService.mpcKeyValidationFinishSigning(start, message, account);
+						if (finish) {
+							success = true;
+						} else {
+							success = false;
+						}
+					}
+				} catch (error) {
+					success = false;
+				}
+			} else {
+				success = false;
+			}
+
+			if (success) {
+				await this.reset();
+				await recurringModals.hellobar_success({ open: true, type: 'success', title: 'MPC Key Validated Successfully', message: `` });
+			} else {
+				await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Provided key does not match the MPC wallet` });
+			}
+		} else {
+			await storeUpdate(MPCKeyValidationStore, this, { replace: true });
+		}
+	};
+
+	reset = async () => {
+		await storeUpdate(MPCKeyValidationStore, new MPCKeyValidationService(), { replace: true });
+	};
+
+	// mpcKeyValidationWorkFlow = async (account: iAccountView3, key?: { name: string; key: string; cid?: string }) => {
+	// if (!key) {
+	// 	// await MPCRUseRequestSignature(account);
+	// 	return;
+	// }
+	// const message = await this.mpcKeyValidationGetMessage(account.address ?? '');
+	// const start = await this.mpcKeyValidationStartSigning(message, key);
+	// if (!start || !message) return await signFailedMessage();
+	// if (Array.isArray(start) && !start[0]?.r) {
+	// 	return await signFailedMessage();
+	// }
+	// const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
+	// if (finish) {
+	// 	await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Signature verified. Your new MPC wallet has been added to your account.' });
+	// 	handleClose();
+	// } else {
+	// 	await signFailedMessage();
+	// }
+	// return finish;
+}
+
+export const MPCKeyValidationStore = writable(new MPCKeyValidationService());
 
 export const MPCRUseRequestSignature = async (account: iAccountView3) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);

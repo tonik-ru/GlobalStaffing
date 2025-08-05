@@ -1,16 +1,3 @@
-<!-- <script context="module">
-	import { MPCKeysImportMethodInterface as mpcinterface } from './services';
-	import { get } from 'svelte/store';
-	export const importKey = async () => {
-		const _MPCKeysImportMethodInterface = get(mpcinterface);
-		const _MPCKeysImport = new MPCKeysImport();
-		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? _MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
-		if (!keys.length) return;
-		const imported = await _MPCKeysImport.importKeys(keys, false, '', _MPCKeysImportMethodInterface.droppedFileEvent ? true : false, _MPCKeysImportMethodInterface.trustDevice);
-		return imported;
-	};
-</script> -->
-
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
