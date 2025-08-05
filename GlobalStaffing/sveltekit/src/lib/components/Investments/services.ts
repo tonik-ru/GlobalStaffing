@@ -10,6 +10,7 @@ import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recip
 import { RecurringModals } from '$components/modals/recurringModals';
 import { authenticate } from '$services/utilities/stores';
 import { eStatus } from '$services/misc/types';
+import { isProduction } from '$services/utilities/general';
 
 export enum ActiveInvestmentsView {
 	TOTAL_BALANCE = 0,
@@ -79,6 +80,212 @@ export class InvestmentsServices {
 		if (response.ok) {
 			const timelineData = await response.json();
 			res = timelineData;
+			// if (!isProduction) {
+			// 	res = {
+			// 		type: 0,
+			// 		positions: [
+			// 			{
+			// 				id: 0,
+			// 				name: 'USDC / ETH',
+			// 				candles: [
+			// 					{
+			// 						dt: '2025-07-16T00:00:00',
+			// 						label: 'Wed Jul 16',
+			// 						principalFiat: 122.1029,
+			// 						earnFiat: 0.0043,
+			// 						totalFiat: 122.1072
+			// 					},
+			// 					{
+			// 						dt: '2025-07-17T00:00:00',
+			// 						label: 'Thu Jul 17',
+			// 						principalFiat: 61.7561,
+			// 						earnFiat: 0.0056,
+			// 						totalFiat: 61.7617
+			// 					},
+			// 					{
+			// 						dt: '2025-07-18T00:00:00',
+			// 						label: 'Fri Jul 18',
+			// 						principalFiat: 64.1809,
+			// 						earnFiat: 0.0234,
+			// 						totalFiat: 64.2043
+			// 					},
+			// 					{
+			// 						dt: '2025-07-19T00:00:00',
+			// 						label: 'Sat Jul 19',
+			// 						principalFiat: 63.9282,
+			// 						earnFiat: 0.0301,
+			// 						totalFiat: 63.9583
+			// 					},
+			// 					{
+			// 						dt: '2025-07-20T00:00:00',
+			// 						label: 'Sun Jul 20',
+			// 						principalFiat: 64.5319,
+			// 						earnFiat: 0.0431,
+			// 						totalFiat: 64.575
+			// 					},
+			// 					{
+			// 						dt: '2025-07-21T00:00:00',
+			// 						label: 'Mon Jul 21',
+			// 						principalFiat: 65.4227,
+			// 						earnFiat: 0.0491,
+			// 						totalFiat: 65.4718
+			// 					},
+			// 					{
+			// 						dt: '2025-07-22T00:00:00',
+			// 						label: 'Tue Jul 22',
+			// 						principalFiat: 64.5074,
+			// 						earnFiat: 0.0642,
+			// 						totalFiat: 64.5716
+			// 					},
+			// 					{
+			// 						dt: '2025-07-23T00:00:00',
+			// 						label: 'Wed Jul 23',
+			// 						principalFiat: 65.2195,
+			// 						earnFiat: 0.0685,
+			// 						totalFiat: 65.288
+			// 					},
+			// 					{
+			// 						dt: '2025-07-24T00:00:00',
+			// 						label: 'Thu Jul 24',
+			// 						principalFiat: 64.1012,
+			// 						earnFiat: 0.0828,
+			// 						totalFiat: 64.184
+			// 					},
+			// 					{
+			// 						dt: '2025-07-25T00:00:00',
+			// 						label: 'Fri Jul 25',
+			// 						principalFiat: 64.424,
+			// 						earnFiat: 0.0882,
+			// 						totalFiat: 64.5122
+			// 					},
+			// 					{
+			// 						dt: '2025-07-26T00:00:00',
+			// 						label: 'Sat Jul 26',
+			// 						principalFiat: 65.3333,
+			// 						earnFiat: 0.1019,
+			// 						totalFiat: 65.4352
+			// 					},
+			// 					{
+			// 						dt: '2025-07-27T00:00:00',
+			// 						label: 'Sun Jul 27',
+			// 						principalFiat: 65.6586,
+			// 						earnFiat: 0.1037,
+			// 						totalFiat: 65.7623
+			// 					},
+			// 					{
+			// 						dt: '2025-07-28T00:00:00',
+			// 						label: 'Mon Jul 28',
+			// 						principalFiat: 66.6496,
+			// 						earnFiat: 0.1066,
+			// 						totalFiat: 66.7562
+			// 					},
+			// 					{
+			// 						dt: '2025-07-29T00:00:00',
+			// 						label: 'Tue Jul 29',
+			// 						principalFiat: 216.4777,
+			// 						earnFiat: 0.1201,
+			// 						totalFiat: 216.5978
+			// 					},
+			// 					{
+			// 						dt: '2025-07-30T00:00:00',
+			// 						label: 'Wed Jul 30',
+			// 						principalFiat: 24.9734,
+			// 						earnFiat: 0,
+			// 						totalFiat: 24.9734
+			// 					},
+			// 					{
+			// 						dt: '2025-07-31T00:00:00',
+			// 						label: 'Thu Jul 31',
+			// 						principalFiat: 88.8498,
+			// 						earnFiat: 0.0004,
+			// 						totalFiat: 88.8502
+			// 					},
+			// 					{
+			// 						dt: '2025-08-01T00:00:00',
+			// 						label: 'Fri Aug 01',
+			// 						principalFiat: 32.8847,
+			// 						earnFiat: 0.0007,
+			// 						totalFiat: 32.8854
+			// 					},
+			// 					{
+			// 						dt: '2025-08-02T00:00:00',
+			// 						label: 'Sat Aug 02',
+			// 						principalFiat: 6.7406,
+			// 						earnFiat: 0.0014,
+			// 						totalFiat: 6.742
+			// 					},
+			// 					{
+			// 						dt: '2025-08-03T00:00:00',
+			// 						label: 'Sun Aug 03',
+			// 						principalFiat: 6.6493,
+			// 						earnFiat: 0.0021,
+			// 						totalFiat: 6.6514
+			// 					},
+			// 					{
+			// 						dt: '2025-08-04T00:00:00',
+			// 						label: 'Mon Aug 04',
+			// 						principalFiat: 6.7436,
+			// 						earnFiat: 0.0023,
+			// 						totalFiat: 6.7459
+			// 					},
+			// 					{
+			// 						dt: '2025-08-05T00:00:00',
+			// 						label: 'Tue Aug 05',
+			// 						principalFiat: 6.8462,
+			// 						earnFiat: 0.0027,
+			// 						totalFiat: 6.8489
+			// 					}
+			// 				]
+			// 			},
+			// 			{
+			// 				id: 0,
+			// 				name: 'WBTC / USDC',
+			// 				candles: [
+			// 					{
+			// 						dt: '2025-08-01T00:00:00',
+			// 						label: 'Fri Aug 01',
+			// 						principalFiat: 0,
+			// 						earnFiat: 0,
+			// 						totalFiat: 0
+			// 					}
+			// 				]
+			// 			},
+			// 			{
+			// 				id: 0,
+			// 				name: 'WBTC / ETH',
+			// 				candles: [
+			// 					{
+			// 						dt: '2025-08-04T00:00:00',
+			// 						label: 'Mon Aug 04',
+			// 						principalFiat: 19.95,
+			// 						earnFiat: 0,
+			// 						totalFiat: 19.95
+			// 					},
+			// 					{
+			// 						dt: '2025-08-05T00:00:00',
+			// 						label: 'Tue Aug 05',
+			// 						principalFiat: 14.93,
+			// 						earnFiat: 0,
+			// 						totalFiat: 14.93
+			// 					}
+			// 				]
+			// 			},
+			// 			{
+			// 				id: 0,
+			// 				name: 'ETH / USDT',
+			// 				candles: [
+			// 					{
+			// 						dt: '2025-08-05T00:00:00',
+			// 						label: 'Tue Aug 05',
+			// 						principalFiat: 99.9247,
+			// 						earnFiat: 0,
+			// 						totalFiat: 99.9247
+			// 					}
+			// 				]
+			// 			}
+			// 		]
+			// 	};
+			// }
 			state.timeline = res;
 			state._timelineRefreshKey = new Date().getTime();
 		}
@@ -553,7 +760,7 @@ export class ActiveInvestmentsState {
 
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
 	timelineView: eInvestChartType = eInvestChartType.Balance;
-	timelinePeriod: string = '1D';
+	timelinePeriod: string = '30D';
 	_timelineRefreshKey: number = 0;
 }
 export const ActiveInvestmentsStore = writable<ActiveInvestmentsState>(new ActiveInvestmentsState());

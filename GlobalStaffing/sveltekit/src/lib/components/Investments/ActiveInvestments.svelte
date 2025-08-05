@@ -47,6 +47,13 @@
 		if ($ActiveInvestmentsStore.timeline) {
 			console.log($ActiveInvestmentsStore);
 
+			let dtMap = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.dt));
+			let set = new Set(dtMap);
+			const dtArray = Array.from(set);
+			if (dtArray.length === 1) {
+				dtArray.push(dtArray[0]);
+			}
+
 			if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Balance) {
 				const obj = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
 				if (obj.length === 1) {
@@ -55,14 +62,32 @@
 				}
 				return obj;
 			} else if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Assets) {
+				// pad position candels with missing dates with 0, dates are in dtArray
+				// let positionsPadded = $ActiveInvestmentsStore.timeline.positions.map((position) => {
+				// 	let obj = {};
+				// 	dtArray.forEach((dt) => {
+				// 		obj[dt] = position.candles.find((candle) => candle.dt === dt)?.principalFiat || 0;
+				// 	});
+				// 	return obj;
+				// });
+				const positionsPad = (candles) => {
+					let obj: number[] = [];
+					dtArray.forEach((dt) => {
+						obj.push(candles.find((candle) => candle.dt === dt)?.principalFiat || 0);
+					});
+					return obj;
+				};
+				// console.log(positionsPadded);
+
 				const obj = $ActiveInvestmentsStore.timeline.positions.reduce((acc, position) => {
-					acc[position.name] = position.candles.map((candle) => candle.principalFiat);
+					acc[position.name] = positionsPad(position.candles);
 					return acc;
 				}, {});
 				if (Object.keys(obj).length === 1) {
 					// prevents empty chart on day 1
 					obj[Object.keys(obj)[0]].push(obj[Object.keys(obj)[0]][0]);
 				}
+				console.log(obj);
 				return obj;
 			}
 		}
@@ -110,7 +135,7 @@
 		</div>
 
 		<div class="d-flex flex-row gap-4">
-			<div class=" w100 p-4 b-r ss bg-white" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
+			<div class=" w100 p-4 b-r ss bg-frame" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
 				<div class="d-flex flex-row gap-2 mb-2">
 					<div class="d-flex flex-row gap-1" data-tip="Resolution toggle is currently not available">
 						<ToggleButton
@@ -118,7 +143,6 @@
 							disabled
 							size="sm"
 							items={[
-								{ text: '1D', value: '1D' },
 								{ text: '7D', value: '7D' },
 								{ text: '30D', value: '30D' },
 								{ text: '90D', value: '90D' }
@@ -137,13 +161,13 @@
 				</div>
 				{#if isMounted}
 					{#key $ActiveInvestmentsStore._timelineRefreshKey}
-						<Charts height={250} width="100%" series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
+						<Charts height={250} width="100%" singleScale showCheckboxes series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
 					{/key}
 				{:else}
 					<ContentLoader width="100%" height={250} />
 				{/if}
 			</div>
-			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-white overflow-hidden p-r">
+			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden p-r">
 				{#if isMounted}
 					{#if $ActiveInvestmentsStore.positions.length > 0}
 						<ChartsPie
@@ -159,6 +183,12 @@
 							showDataLabels
 							seriesDisplayFormat="currency"
 							gradients
+							padding={{
+								top: 20,
+								right: 20,
+								bottom: 20,
+								left: 20
+							}}
 						/>
 					{:else}
 						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">

@@ -28,11 +28,9 @@
 	$: uploadMode = 0;
 	$: trustDevice = false;
 
+	let mpcKeyElement: HTMLDivElement;
 	onMount(() => {
-		// if ($MPCSystemInterface.signature.signingRequestedByUser) {
-		// 	// not signingRequestedByUser means user is importing key on his own from accounts area
-		// 	$MPCKeysImportMethodInterface.trustDevice = false;
-		// }
+		setMinDimensions(mpcKeyElement);
 	});
 
 	const dropped = (e?) => {
@@ -56,147 +54,149 @@
 		const keys = $MPCKeyValidationStore.droppedFileEvent ? ($MPCKeyValidationStore.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeyValidationStore.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		await $MPCKeyValidationStore.init($MPCKeyValidationStore.account, keys, trustDevice);
-
-		// const _MPCKeysImport = new MPCKeysImport();
-		// const r = await _MPCKeysImport.processKey(keys, $MPCKeyValidationStore.droppedFileEvent ? true : false, false);
-		// console.log(r);
-		// const imported = await _MPCKeysImport.importKeys(
-		// 	keys,
-		// 	false,
-		// 	$MPCSystemInterface.signature.importSeekKey,
-		// 	$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
-		// 	$MPCKeysImportMethodInterface.trustDevice
-		// );
-		// if (imported?.imported) {
-		// 	if ($MPCSystemInterface.signature.signingRequestedByUser) {
-		// 		const _Approvals = new Approvals();
-		// 		open = false;
-		// 		$MPCSystemInterface.signature.importKeyNeeded = open;
-		// 		await _Approvals.approve({
-		// 			approve: true,
-		// 			transactionID: $MPCSystemInterface.signature.signingItem.transactionID,
-		// 			approveID: $MPCSystemInterface.signature.signingItem.id,
-		// 			action: eApprovalType.MPCSign,
-		// 			userTriggered: true,
-		// 			trustDevice: $MPCKeysImportMethodInterface.trustDevice,
-		// 			keyPair: imported.keyPair
-		// 		});
-		// 	} else {
-		// 		open = false;
-		// 		handleCancel();
-		// 		await $helloBar.open({ title: 'Key imported', type: 'success', open: true });
-		// 	}
-		// }
 	};
 
 	const handleCancel = async () => {
-		await MPCSystemInterfaceReset();
-		await $MPCKeyValidationStore.reset();
+		await $MPCKeyValidationStore.reset(true);
 	};
 
-	const handleSign = async (accountID: number) => {
-		console.log();
-		// const key = await importKey();
-		// if (!key) return await signFailedMessage();
-		// // const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
-		// // const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
-		// const accounts = await getAccounts();
-		// const account = accounts.find((a) => a.id === accountID) ?? undefined;
-		// if (!account) return await _recurringModals.hellobar_error({ open: true, type: 'error', title: 'Issue verifying signature, please try again' });
-		// const mpcKeyValidation = new MPCKeyValidation();
-		// const message = await mpcKeyValidation.mpcKeyValidationGetMessage(account.address ?? '');
-		// const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);
-		// if (!start || !message) return await signFailedMessage();
-		// if (Array.isArray(start) && !start[0]?.r) {
-		// 	return await signFailedMessage();
-		// }
-		// const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
-		// if (finish) {
-		// 	await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Signature verified. Your new MPC wallet has been added to your account.' });
-		// 	handleClose();
-		// } else {
-		// 	await signFailedMessage();
-		// }
-		// return finish;
+	const handleBack = async () => {
+		await $MPCKeyValidationStore.reset(false, $MPCKeyValidationStore.account);
 	};
-
 	const clearKeyDrop = () => {
 		allowProceed = false;
 		$MPCKeyValidationStore.mpcKeyByClip = '';
 		$MPCKeyValidationStore.droppedFileEvent = undefined;
 		droppedFile = '';
 	};
+
+	const setMinDimensions = (node) => {
+		if (!node) return;
+		node.style.minWidth = $device.desktop ? node.clientWidth + 'px' : '90%';
+		node.style.minHeight = $device.desktop ? node.clientHeight + 'px' : '90%';
+	};
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating">
-		{#if signingInProgress}
+	<div
+		transition:fade={{ duration: 100 }}
+		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating"
+		class:desktop={$device.desktop}
+		class:mobile={!$device.desktop}
+		style="z-index:9 !important;"
+	>
+		<!-- {#if signingInProgress}
 			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
 				<CubeLoader />
 				<h6 class="mt-2 fs90 t-6">Validating Your MPC Key <AnimatedDots /></h6>
-				<!-- <Button text="Cancel" kind="default" size="xs" className="position-absolute" onClick={handleCancel} style="bottom:38px;" /> -->
 			</div>
-		{/if}
+		{/if} -->
 
 		<div
 			transition:fly={{ y: 100, duration: 500 }}
 			class:disabled={signingInProgress}
 			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket"
+			bind:this={mpcKeyElement}
+			use:setMinDimensions
 		>
-			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p bg-blur overflow-hidden position-relative p-4">
-				<h6 class="mt-2 mb-3 fs130">MPC Key Validation</h6>
-
-				<span class="t-4 fs80">Required Key Identifier</span>
-				<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;">{$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span>
-				<ToggleButton
-					className="w100"
-					size={$device.desktop ? 'sm' : 'lg'}
-					nav
-					items={[
-						{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
-						{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
-					]}
-					bind:selectedValue={uploadMode}
-					on:select={clearKeyDrop}
-				/>
-
-				{#if uploadMode == 0}
-					<div class="position-relative mb-3">
-						<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
-							{#if droppedFile}
-								<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
-							{:else}
-								<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
-									<SvgIcon icon="outline/file-upload" size={30} />
-									Drop your BBK file here to validate
-								</span>
-							{/if}
-							<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
-						</Dropzone>
-						{#if droppedFile}
-							<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
-								><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
-							>
+			<div
+				class="mpcKeyTestEl d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p overflow-hidden position-relative p-4 w100 h100"
+				class:finished={$MPCKeyValidationStore.keyValidationFinished}
+				class:success={$MPCKeyValidationStore.keyValidationSuccess}
+				class:failed={!$MPCKeyValidationStore.keyValidationSuccess}
+				style="min-width:300px; min-height:300px;"
+			>
+				{#if $MPCKeyValidationStore.keyValidationFinished}
+					<div class="d-flex ai-c jc-c flex-column w-100 h-100">
+						{#if $MPCKeyValidationStore.keyValidationSuccess}
+							<div class="d-flex h-100 ai-c jc-c flex-column gap-4 align-self-center justify-self-center">
+								<div class="bg-success rounded-circle">
+									<SvgIcon icon="nopack/animated-success.svg" size={100} />
+								</div>
+								<div class="d-flex flex-column gap-1 lh-sm">
+									<span class="fs90 t-5 text-center">{$MPCKeyValidationStore.account.name}</span>
+									<span class="fs80 t-5 text-center d-flex ai-c jc-c gap-1"
+										><SvgIcon icon="key" className="" size={10} /> {$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span
+									>
+									<span class="fs90 t-5 text-center mt-3 mb-2 lh-md">MPC key validation was successful.<br />You can now close this window.</span>
+								</div>
+							</div>
+							<div class="d-flex flex-column gap-2 ai-c text-center mt-auto w100">
+								<Button text="OK" kind="primary" size="lg" className="align-self-center w100" onClick={handleCancel} />
+							</div>
+						{:else}
+							<div class="d-flex h-100 ai-c jc-c flex-column gap-4 align-self-center justify-self-center">
+								<div class=" rounded-circle">
+									<SvgIcon icon="nopack/animated-warning.svg" size={100} />
+								</div>
+								<div class="d-flex flex-column gap-1 lh-sm">
+									<span class="fs90 t-5 text-center">{$MPCKeyValidationStore.account.name}</span>
+									<span class="fs80 t-5 text-center d-flex ai-c jc-c gap-1"
+										><SvgIcon icon="key" className="" size={10} /> {$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span
+									>
+									<span class="fs90 t-5 text-center mt-3 mb-2 lh-md">MPC key validation failed.<br />Please try a different key.</span>
+								</div>
+							</div>
+							<div class=" w100 d-flex flex-column gap-2 ai-c jc-e text-center mt-auto">
+								<Button text="Try a Different Key" kind="primary" size="lg" className=" w100" onClick={handleBack} />
+								<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+							</div>
 						{/if}
 					</div>
-				{:else if !droppedFile}
-					<div class="d-flex flex-column ai-c w100 mt-1">
-						<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
-							<textarea class="form-control w100" placeholder="Paste your MPC key to validate..." bind:value={$MPCKeyValidationStore.mpcKeyByClip}></textarea>
+				{:else}
+					<h6 class="mt-2 mb-3 fs130">MPC Key Validation</h6>
+
+					<span class="t-4 fs80">Required Key Identifier</span>
+					<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;">{$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span>
+					<ToggleButton
+						className="w100"
+						size={$device.desktop ? 'sm' : 'lg'}
+						nav
+						items={[
+							{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
+							{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
+						]}
+						bind:selectedValue={uploadMode}
+						on:select={clearKeyDrop}
+					/>
+
+					{#if uploadMode == 0}
+						<div class="position-relative mb-4">
+							<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
+								{#if droppedFile}
+									<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+								{:else}
+									<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+										<SvgIcon icon="outline/file-upload" size={30} />
+										Drop your BBK file here to validate
+									</span>
+								{/if}
+								<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+							</Dropzone>
+							{#if droppedFile}
+								<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+									><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
+								>
+							{/if}
 						</div>
+					{:else if !droppedFile}
+						<div class="d-flex flex-column ai-c w100 mt-1">
+							<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+								<textarea class="form-control w100" placeholder="Paste your MPC key to validate..." bind:value={$MPCKeyValidationStore.mpcKeyByClip}></textarea>
+							</div>
+						</div>
+					{/if}
+
+					<div class=" w100 d-flex flex-column gap-2 ai-c text-center mt-auto pt-1">
+						<!-- {#if $MPCSystemInterface.signature.signingRequestedByUser} -->
+						<Checkbox bind:checked={trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+						<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, your validated key will be stored on this device for faster future access.</span>
+						<!-- {/if} -->
+						<Button kind="primary" disabled={!allowProceed} text="Validate" size="lg" className="w100" onClick={() => handleImport()} />
+						<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 					</div>
 				{/if}
-
-				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
-					<!-- {#if $MPCSystemInterface.signature.signingRequestedByUser} -->
-					<Checkbox bind:checked={trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-					<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, your validated key will be stored on this device for faster future access.</span>
-					<!-- {/if} -->
-					<Button kind="primary" disabled={!allowProceed} text="Validate" size="lg" className="w100" onClick={() => handleImport()} />
-					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
-				</div>
 			</div>
-
 			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
 		</div>
 	</div>
@@ -241,6 +241,23 @@
 		}
 	}
 
+	.mpcgenloader.desktop .keyimported {
+		min-width: 300px;
+		max-width: 370px;
+		min-height: 500px;
+	}
+
+	.mpcKeyTestEl {
+		background: rgba(255, 255, 255, 0.75);
+		backdrop-filter: blur(20px);
+		transition: background 1s ease-in-out;
+	}
+	.mpcKeyTestEl.finished {
+		background: rgba(255, 255, 255, 0.85);
+	}
+	.mpcKeyTestEl.success {
+		background: rgba(255, 255, 255, 0.75);
+	}
 	@media (max-width: 992px) {
 		.dropfilebox,
 		.mpcbyclip,
@@ -257,22 +274,5 @@
 
 			background: rgba(255, 255, 255, 0.8);
 		}
-	}
-
-	:global(.mpcgenloader.floating:before) {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		width: 100%;
-		height: 100%;
-		content: '';
-		opacity: 0.1;
-		background: linear-gradient(10deg, #f79533, #003cff, #00bbff, #a166ab, #5073b8, #5100ff, #07b39b, #6fba82);
-
-		animation: animatedgradient 6s ease alternate infinite;
-		-webkit-animation: animatedgradient 6s ease alternate infinite;
-		background-size: 300% 300%;
 	}
 </style>

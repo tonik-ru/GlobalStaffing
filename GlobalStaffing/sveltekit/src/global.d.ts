@@ -2732,6 +2732,7 @@ declare global {
 			principalFiat: number;
 			earnFiat: number;
 			totalFiat: number;
+			dt: string;
 		}
 
 		interface InvestOfferView {

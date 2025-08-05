@@ -481,7 +481,12 @@ export class MPCKeyValidation {
 		}
 	};
 
-	mpcKeyValidationFinishSigning = async (mpc: MpcWallet.Model.SignatureRecid[], message: ServerAPI.MPC.TransactionSigningDetailsResponseDto, account: iAccountView3 | undefined) => {
+	mpcKeyValidationFinishSigning = async (
+		mpc: MpcWallet.Model.SignatureRecid[],
+		message: ServerAPI.MPC.TransactionSigningDetailsResponseDto,
+		account: iAccountView3 | undefined,
+		saveAccount: boolean = true
+	) => {
 		let r = false;
 		const _MPCSystemInterface = get(MPCSystemInterface);
 		// prevents mpc loader to disapear before accounts is finalized
@@ -496,28 +501,32 @@ export class MPCKeyValidation {
 				const finish = await fetch.POSTJSONSILENT('mpcKeyValidationFinishSigning', { TransactionId: 0, SessionUuid: message.SessionUuid, ExtSignature: prepSignature });
 				if (finish.ok) {
 					r = true;
-					if (r && account?.id) {
-						const app = await getApp(account.appID, true);
-						if (app) {
-							let _accountInformation = get(accountInformation);
-							if (!_accountInformation.uid) {
-								await updatePermissions();
-								_accountInformation = get(accountInformation);
+					if (saveAccount) {
+						if (r && account?.id) {
+							const app = await getApp(account.appID, true);
+							if (app) {
+								let _accountInformation = get(accountInformation);
+								if (!_accountInformation.uid) {
+									await updatePermissions();
+									_accountInformation = get(accountInformation);
+								}
+								const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
+								if (savedApp) {
+									r = true;
+									await getAccounts({ forceRerender: true });
+									await this.DashboardGroups.initGroups();
+									_MPCSystemInterface.signature.signingInProgress = false;
+									_MPCSystemInterface.signature.signingSuccess = true;
+									await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+								} else {
+									r = false;
+								}
 							}
-							const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
-							if (savedApp) {
-								r = true;
-								await getAccounts({ forceRerender: true });
-								await this.DashboardGroups.initGroups();
-								_MPCSystemInterface.signature.signingInProgress = false;
-								_MPCSystemInterface.signature.signingSuccess = true;
-								await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-							} else {
-								r = false;
-							}
+						} else {
+							r = false;
 						}
 					} else {
-						r = false;
+						r = true;
 					}
 
 					_MPCSystemInterface.signature.signingInProgress = false;
@@ -537,12 +546,15 @@ export class MPCKeyValidationService {
 	droppedFileEvent: any = undefined;
 	signingInProgress: boolean = false;
 
+	keyValidationFinished: boolean = false;
+	keyValidationSuccess: boolean = false;
+
 	init = async (account: iAccountView3, keys?: any[], trustDevice: boolean = false) => {
 		this.open = true;
 		this.account = account;
 		if (keys) {
 			this.keys = keys;
-			const importedByFile = Array.isArray(keys) && keys.length > 0 && keys[0]?.blob;
+			const importedByFile = Array.isArray(keys) && keys.length > 0 && keys[0]?.blob ? true : false;
 			const _MPCKeysImport = new MPCKeysImport();
 			const seekKey = account.coldStorageID;
 			const r = await _MPCKeysImport.processKey(keys, seekKey, importedByFile, trustDevice);
@@ -561,7 +573,7 @@ export class MPCKeyValidationService {
 						if (Array.isArray(start) && !start[0]?.r) {
 							return (success = false);
 						}
-						const finish = await MPCKeyValidationService.mpcKeyValidationFinishSigning(start, message, account);
+						const finish = await MPCKeyValidationService.mpcKeyValidationFinishSigning(start, message, account, false);
 						if (finish) {
 							success = true;
 						} else {
@@ -575,19 +587,30 @@ export class MPCKeyValidationService {
 				success = false;
 			}
 
+			this.keyValidationFinished = true;
 			if (success) {
-				await this.reset();
-				await recurringModals.hellobar_success({ open: true, type: 'success', title: 'MPC Key Validated Successfully', message: `` });
+				this.keyValidationSuccess = true;
+				// await this.reset();
+				// await recurringModals.hellobar_success({ open: true, type: 'success', title: 'MPC Key Validated Successfully', message: `` });
+				// await recurringModals.success({ title: 'MPC Key Validated', text: `Your MPC Key ${r.keyPair.name} matched successfully with wallet ${account.name}` });
 			} else {
-				await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Provided key does not match the MPC wallet` });
+				this.keyValidationSuccess = false;
+				// await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Provided key does not match the MPC wallet` });
+				// await recurringModals.warning({ title: 'MPC Key Validation Failed', text: `Provided key does not match the MPC wallet` });
 			}
+			await storeUpdate(MPCKeyValidationStore, this, { replace: true });
 		} else {
 			await storeUpdate(MPCKeyValidationStore, this, { replace: true });
 		}
 	};
 
-	reset = async () => {
-		await storeUpdate(MPCKeyValidationStore, new MPCKeyValidationService(), { replace: true });
+	reset = async (close: boolean = true, account?: iAccountView3 | undefined) => {
+		const _MPCKeyValidationStore = new MPCKeyValidationService();
+		_MPCKeyValidationStore.open = !close;
+		if (_MPCKeyValidationStore.open && account) {
+			_MPCKeyValidationStore.account = account;
+		}
+		await storeUpdate(MPCKeyValidationStore, _MPCKeyValidationStore, { replace: true });
 	};
 
 	// mpcKeyValidationWorkFlow = async (account: iAccountView3, key?: { name: string; key: string; cid?: string }) => {

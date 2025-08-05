@@ -21,6 +21,12 @@
 	export let showDataLabels: boolean = false;
 	export let seriesDisplayFormat: 'currency' | 'number' | 'percentage' | '' = '';
 	export let gradients: boolean = false;
+	export let padding = {
+		top: 20,
+		right: 20,
+		bottom: 20,
+		left: 20
+	};
 
 	const dispatch = createEventDispatcher();
 	let refCanvas: HTMLCanvasElement;
@@ -250,12 +256,7 @@
 					}
 				},
 				layout: {
-					padding: {
-						top: 20,
-						right: 20,
-						bottom: 20,
-						left: 20
-					}
+					padding: padding
 				}
 				// onClick: function (e, item) {
 				// 	console.log(item);

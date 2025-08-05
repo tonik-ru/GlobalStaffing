@@ -30,6 +30,7 @@
 	export let className: string = '';
 	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
+	export let singleScale: boolean = false;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
 	export let showLegend = false;
 	export let legendAlign: 'start' | 'center' | 'end' = 'center';
@@ -138,7 +139,8 @@
 						tension: 0.3,
 						backgroundColor: type === 'bar' ? borderColors[i] : undefined,
 						hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
-						yAxisID: chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
+						yAxisID: singleScale ? 'y0' : chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
+						showYScales: singleScale ? false : true,
 						pointRadius: 0,
 						pointHoverRadius: 6
 					});
@@ -160,7 +162,7 @@
 			}
 		};
 
-		if (chartDataset.length > 1) {
+		if (chartDataset.length > 1 && !singleScale) {
 			showLabel = showLabel;
 			setScales.y0 = {
 				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[0])),
@@ -224,6 +226,7 @@
 			showLabel = false;
 			setScales.y0 = {
 				display: showYScales,
+				position: 'right',
 				ticks: {
 					precision: 4,
 					color: $device.darkMode ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)',

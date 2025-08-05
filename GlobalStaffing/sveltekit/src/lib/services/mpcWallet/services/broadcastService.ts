@@ -44,13 +44,12 @@ export class BroadcastService {
 					await sleep(3000);
 				}
 			}
-
 			if (val?.value) {
 				const valParsed = JSON.parse(val.value); //: MpcWallet.Model.KeyGenBroadcastMessage1
 				if (!isProduction) {
 					console.log('pollForBroadcastsRound1', valParsed);
 				}
-				res.push(valParsed);
+				// res.push(valParsed);
 				valParsed.com = bigintConversion.hexToBigint(valParsed.com);
 				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(valParsed.composite_dlog_proof.x);
 				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(valParsed.composite_dlog_proof.y);

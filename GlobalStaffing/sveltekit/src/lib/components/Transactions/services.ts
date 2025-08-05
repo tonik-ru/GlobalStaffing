@@ -56,8 +56,9 @@ export const activityDetailsRefresh = async (id: number) => {
 	if (!transactions) {
 		return;
 	}
-	const r = transactions?.transactions?.[0] ?? ({} as Transactions.iTransactionView1);
-	if (transactions?.transactions[0]) {
+	// const r = transactions?.transactions?.[0] ?? ({} as Transactions.iTransactionView1);
+	const r = transactions.transactions.find((i) => i.id === id) ?? ({} as Transactions.iTransactionView1);
+	if (r) {
 		await storeUpdate(TransactionDetailsInterface, { transaction: r } as TransactionDetails);
 		await storeUpdate(TransactionDetailsInterfaceUpdater, new Date());
 	}
