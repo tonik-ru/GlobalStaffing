@@ -66,6 +66,10 @@ Partial Class PendingTransactionHandler
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Balance error").ConfigureAwait(False)
             Return False
         End If
+        If Not String.IsNullOrEmpty(wFrom.bbAddress) Then
+            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Layer 2 wallets don't support Staking").ConfigureAwait(False)
+            Return True
+        End If
         Dim amount As Decimal = Await CalcAmount(T, fromCoin, toCoin).ConfigureAwait(False)
 
         If amount < -100 OrElse amount = 0 Then
