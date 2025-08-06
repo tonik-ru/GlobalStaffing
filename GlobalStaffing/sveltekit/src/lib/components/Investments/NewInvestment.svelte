@@ -133,7 +133,7 @@
 										<InvestmentPair coin1={item.coin1} coin2={item.coin2} />
 										<span class="d-flex flex-column ai-s jc-s lh-sm">
 											<span>
-												{item.coin1}/{item.coin2}
+												{item.name}
 											</span>
 											<span class="fs80 text-neutral lh-1">
 												{item.protocol} - {item.network}
@@ -303,7 +303,7 @@
 									</div>
 									<span class="d-flex flex-column ai-s jc-s lh-sm fs100 t-6">
 										<span>
-											{$InvestmentsUIStore.newInvestment.offer?.coin1}/{$InvestmentsUIStore.newInvestment.offer?.coin2}
+											{$InvestmentsUIStore.newInvestment.offer?.name}
 										</span>
 									</span>
 									<span class="fs90 t-5 text-neutral ms-auto d-flex flex-column lh-sm text-end">

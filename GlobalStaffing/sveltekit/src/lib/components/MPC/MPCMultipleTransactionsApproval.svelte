@@ -110,7 +110,7 @@
 								<span>Your MPC key will be required to sign all the necessary transactions.</span>
 								<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 							</div>
-							<span class="t-6 fs90">Approval Details</span>
+							<span class="t-6 fs90">Approval Process Description</span>
 
 							<div class="d-flex w100 flex-column gap-2 mt-1 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-3 h100 overflow-auto" style="max-height:40vh">
 								<!-- <span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
@@ -133,7 +133,7 @@
 											</div>
 
 											{#if transaction.Description}
-												<span class="text-capitalize">Description: {JSON.parse(transaction.Description)?.Action}</span>
+												<span class="text-capitalize">{index + 1} - {JSON.parse(transaction.Description)?.Action}</span>
 												{#if JSON.parse(transaction.Description)?.ToAddressDescription !== null && JSON.parse(transaction.Description)?.ToAddressDescription !== 'null' && JSON.parse(transaction.Description)?.ToAddressDescription}
 													<span class="text-capitalize">Type: {JSON.parse(transaction.Description)?.ToAddressDescription}</span>
 												{/if}

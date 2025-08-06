@@ -20,6 +20,7 @@
 	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
+	export let dataColors: string[] | 'primaryBigMonochromeOther' = [];
 	export let borderDash: Array<number[]> = [[0, 0]];
 	export let width: number | string | undefined = '100%';
 	export let height: number | string = 300;
@@ -55,6 +56,53 @@
 	});
 
 	const init = () => {
+		// Define gradient generation function first
+		let gradientAbove, gradientBelow;
+		let processedColors = {};
+
+		const generateGradient = (color: string) => {
+			// Use a standardized gradient approach that's consistent regardless of canvas state
+			const ctx = refCanvas.getContext('2d');
+
+			// Convert hex to rgba if needed
+			let rgbColor = color;
+			let rgbColorBelow = color;
+
+			if (color.startsWith('#')) {
+				// Convert hex to rgba
+				const hex = color.slice(1);
+				const r = parseInt(hex.substring(0, 2), 16);
+				const g = parseInt(hex.substring(2, 4), 16);
+				const b = parseInt(hex.substring(4, 6), 16);
+				rgbColor = `rgba(${r}, ${g}, ${b}, 0.7)`;
+				rgbColorBelow = `rgba(${r}, ${g}, ${b}, 0.05)`;
+			} else if (color.includes('rgba')) {
+				// Handle rgba colors
+				rgbColor = color?.replaceAll(' ', '') ?? color;
+				rgbColorBelow = color?.replaceAll(' ', '') ?? color;
+				if (rgbColor.endsWith(',1)')) {
+					rgbColor = rgbColor.replace(',1)', ',0.7)');
+				}
+				if (rgbColorBelow.endsWith(',1)')) {
+					rgbColorBelow = rgbColorBelow.replace(',1)', ',0.05)');
+				}
+			}
+
+			// Use a consistent height that works for typical chart sizes
+			// This ensures gradients look the same regardless of timing
+			const standardHeight = 250;
+
+			gradientAbove = ctx?.createLinearGradient(0, 0, 0, standardHeight);
+			gradientAbove?.addColorStop(0, rgbColor);
+			gradientAbove?.addColorStop(1, rgbColorBelow);
+
+			gradientBelow = ctx?.createLinearGradient(0, 0, 0, standardHeight);
+			gradientBelow?.addColorStop(0, rgbColorBelow);
+			gradientBelow?.addColorStop(1, rgbColor);
+
+			return { gradientAbove, gradientBelow };
+		};
+
 		if (showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1) {
 			let isTrue = false;
 			for (let key in seriesKeys) {
@@ -78,20 +126,100 @@
 			]
 		};
 
+		if (dataColors === 'primaryBigMonochromeOther') {
+			// Check if series is an array or object with multiple series
+			if (Array.isArray(series)) {
+				// Handle single series array
+				const maxValue = Math.max(...series.map((value) => Number(value)));
+				const maxIndex = series.findIndex((value) => Number(value) === maxValue);
+
+				// Create a sorted array of indices by value (descending)
+				const sortedIndices = series
+					.map((value, index) => ({ value: Number(value), index }))
+					.sort((a, b) => b.value - a.value)
+					.map((item) => item.index);
+
+				// Initialize borderColors array to match series length
+				borderColors = new Array(series.length);
+
+				// Generate colors
+				dataColors = series.map((value, index) => {
+					if (index === maxIndex) {
+						// Biggest slice gets primary blue color
+						borderColors[index] = '#2563eb';
+						return '#2563eb';
+					} else {
+						// Other slices get different shades of grey
+						// Darker grey for larger values, lighter grey for smaller values
+						const sortPosition = sortedIndices.indexOf(index);
+						const greyIntensity = 120 + sortPosition * (80 / (series.length - 1)); // Adjust grey range based on number of items
+						const clampedIntensity = Math.min(200, greyIntensity); // Cap at 200 to not get too light
+						const hex = Math.round(clampedIntensity).toString(16).padStart(2, '0');
+						const greyColor = `#${hex}${hex}${hex}`;
+						borderColors[index] = greyColor;
+						return greyColor;
+					}
+				});
+			} else if (typeof series === 'object' && series !== null) {
+				// Handle multiple series object
+				const seriesKeys = Object.keys(series);
+				const numSeries = seriesKeys.length;
+
+				// Initialize borderColors array to match number of series
+				borderColors = new Array(numSeries);
+
+				// Find the series with the maximum total value
+				let maxSeriesTotal = -Infinity;
+				let maxSeriesIndex = 0;
+
+				seriesKeys.forEach((key, index) => {
+					const seriesData = series[key];
+					if (Array.isArray(seriesData)) {
+						const total = seriesData.reduce((sum, val) => sum + Number(val), 0);
+						if (total > maxSeriesTotal) {
+							maxSeriesTotal = total;
+							maxSeriesIndex = index;
+						}
+					}
+				});
+
+				// Generate colors for each series
+				dataColors = seriesKeys.map((key, index) => {
+					if (index === maxSeriesIndex) {
+						// Biggest series gets primary blue color
+						borderColors[index] = '#2563eb';
+						return '#2563eb';
+					} else {
+						// Other series get different shades of grey
+						const greyIntensity = 120 + index * (80 / (numSeries - 1)); // Distribute grey tones evenly
+						const clampedIntensity = Math.min(200, greyIntensity);
+						const hex = Math.round(clampedIntensity).toString(16).padStart(2, '0');
+						const greyColor = `#${hex}${hex}${hex}`;
+						borderColors[index] = greyColor;
+						return greyColor;
+					}
+				});
+			}
+		}
+
 		let chartDataset: any = [];
 		if (Array.isArray(series) && typeof series[0] === 'number') {
 			seriesKeys = {};
+			// Use blue color for single series
+			const singleSeriesColor = '#2563eb';
+			// Generate gradient for this series color
+			const gradients = generateGradient(singleSeriesColor);
 			chartDataset.push({
 				label: title && title !== 'false' ? title : '',
 				data: series,
 				fill: fillLines
 					? {
 							target: 'origin',
-							above: generateGradient(borderColors[0]).gradientAbove, // Use gradient above the origin
-							below: generateGradient(borderColors[0]).gradientBelow // Use gradient below the origin
+							above: gradients.gradientAbove, // Use gradient above the origin
+							below: gradients.gradientBelow // Use gradient below the origin
 						}
 					: false,
-				borderColor: borderColors[0],
+				borderColor: singleSeriesColor,
 				tension: 0.4,
 				index: 0,
 				yAxisID: 'y0',
@@ -328,38 +456,6 @@
 		});
 	};
 
-	let gradientAbove, gradientBelow;
-	let processedColors = {};
-
-	const generateGradient = (color: string) => {
-		if (processedColors[color] === undefined) {
-			const ctx = refCanvas.getContext('2d');
-			let rgbColor = color?.replaceAll(' ', '') ?? color;
-			let rgbColorBelow = color?.replaceAll(' ', '') ?? color;
-			// add a bit of transaparency to the color
-			if (rgbColor.endsWith(',1)')) {
-				rgbColor = rgbColor.replace(',1)', ',0.5)');
-			}
-			if (rgbColorBelow.endsWith(',1)')) {
-				rgbColorBelow = rgbColorBelow.replace(',1)', ',0.02)');
-			}
-
-			gradientAbove = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-			gradientAbove?.addColorStop(0.2, rgbColor);
-			gradientAbove?.addColorStop(1, rgbColorBelow);
-
-			gradientBelow = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-			gradientBelow?.addColorStop(0.5, rgbColorBelow);
-			gradientBelow?.addColorStop(1, rgbColor);
-
-			processedColors[color] = { gradientAbove, gradientBelow };
-
-			return { gradientAbove, gradientBelow };
-		} else {
-			return processedColors[color] ?? { gradientAbove, gradientBelow };
-		}
-	};
-
 	/*kalmanjs, Wouter Bulten, MIT, https://github.com/wouterbulten/kalmanjs */
 	var KalmanFilter = (function (this: any) {
 		'use strict';
@@ -481,7 +577,7 @@
 	<div class="AlignRight pe-3 pb-1">
 		<div class="d-flex gap-2 ns">
 			{#each Object.keys(seriesKeys) as key, index}
-				<Checkbox bgColor={borderColors[index]} text={key} size="sm" bind:checked={seriesKeys[key]} on:change={init} />
+				<Checkbox bgColor={borderColors[index]} text={key} size="xs" componentClass="" bind:checked={seriesKeys[key]} on:change={init} />
 			{/each}
 			<!-- <Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 			{#if !pieSelectedLabel.startsWith('USD') && pieSelectedLabel !== 'total'}

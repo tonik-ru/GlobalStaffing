@@ -135,7 +135,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 
 	if (_accountInformation && _accountInformation.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
 	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
-
+	// return location.replace('/login?sessionexpired=1');
 	if (config.refresh) {
 		if (config.auto) {
 			if (config.auto === 'expired') {

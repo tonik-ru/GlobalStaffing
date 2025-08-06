@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, SvgIcon, Input } from '$lib/services/elements';
-	import { forceuserLogoff, handleInvite, storage, type LoginURLObject } from '../services';
+	import { forceuserLogoff, handleInvite, storage, type LoginURLObject, LoginInterface } from '../services';
 	import type { Login } from '../services';
 	import { route, accountInformation } from '$lib/services/utilities/stores';
 	import { Regex } from '$lib/services/utilities/regex';
@@ -23,6 +23,9 @@
 		const sessionexpired = URL?.params ? URL?.params['sessionexpired'] : '';
 		if (sessionexpired === '1') {
 			sessionExpired = true;
+			$LoginInterface.state = eLoginStates.Login;
+			$LoginInterface.ui.loginAttempted = false;
+			//_LoginInterface.state === eLoginStates.Login && !_LoginInterface.ui.loginAttempted
 			removeURLQuery('sessionexpired');
 		}
 

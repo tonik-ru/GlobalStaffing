@@ -104,7 +104,7 @@
 	{:else}
 		<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
 	{/if}
-	<div class="d-flex flow-column align-items-{align} gap-2 {componentClass}">
+	<div class="d-flex flow-column align-items-{align} gap-15 {componentClass}">
 		{#if !pill}
 			<div class="cb db p-r">
 				<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
@@ -144,6 +144,16 @@
 	.bbCB.sm .cb_c {
 		line-height: 21px;
 		font-size: 90%;
+	}
+
+	.bbCB.xs .cb {
+		width: 14px;
+		height: 14px;
+		min-width: 14px;
+	}
+	.bbCB.xs .cb_c {
+		line-height: 18px;
+		font-size: 80%;
 	}
 	.bbCB.error .cb span {
 		border: 2px solid var(--color-danger);

@@ -450,7 +450,7 @@
 			sortDecending = !sortDecending;
 		}
 		prevSortingID = sortingID;
-
+		debugger;
 		if (items.length && sortingID !== undefined) {
 			const sortedItems = [...items].sort((a, b) => {
 				const aVal = a[sortingID as keyof typeof a];
@@ -458,8 +458,9 @@
 				if (aVal == null && bVal == null) return 0;
 				if (aVal == null) return sortDecending ? 1 : -1;
 				if (bVal == null) return sortDecending ? -1 : 1;
-				const aNum = parseFloat(String(aVal));
-				const bNum = parseFloat(String(bVal));
+				const isDate = new Date(String(aVal)).toString() !== 'Invalid Date' && new Date(String(bVal)).toString() !== 'Invalid Date';
+				const aNum = isDate ? new Date(String(aVal)).getTime() : parseFloat(String(aVal));
+				const bNum = isDate ? new Date(String(bVal)).getTime() : parseFloat(String(bVal));
 				if (!isNaN(aNum) && !isNaN(bNum)) {
 					return sortDecending ? bNum - aNum : aNum - bNum;
 				}

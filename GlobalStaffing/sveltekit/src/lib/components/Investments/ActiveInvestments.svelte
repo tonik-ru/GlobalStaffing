@@ -161,7 +161,16 @@
 				</div>
 				{#if isMounted}
 					{#key $ActiveInvestmentsStore._timelineRefreshKey}
-						<Charts height={250} width="100%" singleScale showCheckboxes series={handleTimelineSeries()} categories={handleTimelineCategories()} seriesDisplayFormat="currency" />
+						<Charts
+							height={250}
+							width="100%"
+							dataColors="primaryBigMonochromeOther"
+							singleScale
+							showCheckboxes
+							series={handleTimelineSeries()}
+							categories={handleTimelineCategories()}
+							seriesDisplayFormat="currency"
+						/>
 					{/key}
 				{:else}
 					<ContentLoader width="100%" height={250} />

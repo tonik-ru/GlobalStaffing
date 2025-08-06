@@ -93,6 +93,11 @@
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;
 	};
+
+	$: fundingWallet = txDetails?.fromAddress ?? '';
+	$: if (txDetails?.fromAddress?.includes('invest:')) {
+		fundingWallet = txDetails?.toAddress ?? '';
+	}
 </script>
 
 <div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
@@ -131,7 +136,7 @@
 					<tr>
 						<td class="text-neutral">Funding Wallet</td>
 						<td class="t-6">
-							<WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} />
+							<WalletAddress shorten address={fundingWallet} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} />
 						</td>
 					</tr>
 

@@ -1638,6 +1638,10 @@ body .AlignCenter,
 	gap: 0.15rem !important;
 }
 
+.gap-15 {
+	gap: 0.33rem !important;
+}
+
 .gap-x-1 {
 	gap: 0 0.25rem !important;
 }

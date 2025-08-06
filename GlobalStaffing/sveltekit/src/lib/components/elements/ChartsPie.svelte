@@ -44,19 +44,25 @@
 				.sort((a, b) => b.value - a.value)
 				.map((item) => item.index);
 
+			// Initialize borderColors array to match data length
+			const borderColors: string[] = new Array(data.length);
+
 			// Generate colors
 			dataColors = data.map((value, index) => {
 				if (index === maxIndex) {
 					// Biggest slice gets primary blue color
+					borderColors[index] = '#2563eb';
 					return '#2563eb';
 				} else {
 					// Other slices get different shades of grey
 					// Darker grey for larger values, lighter grey for smaller values
 					const sortPosition = sortedIndices.indexOf(index);
-					const greyIntensity = 120 + sortPosition * 20; // Range from 120 to 200+
+					const greyIntensity = 120 + sortPosition * (80 / (data.length - 1)); // Adjust grey range based on number of items
 					const clampedIntensity = Math.min(200, greyIntensity); // Cap at 200 to not get too light
-					const hex = clampedIntensity.toString(16).padStart(2, '0');
-					return `#${hex}${hex}${hex}`;
+					const hex = Math.round(clampedIntensity).toString(16).padStart(2, '0');
+					const greyColor = `#${hex}${hex}${hex}`;
+					borderColors[index] = greyColor;
+					return greyColor;
 				}
 			});
 		}
