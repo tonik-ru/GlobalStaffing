@@ -262,6 +262,10 @@ Public Class PendingTransactionHandler
                         Await ExecutionTimeLogger.Log($"TransactionProcessor.DeferTaskStart({T.errorDelaySeconds},{T.id})", TimeSpan.Zero)
                         DeferTaskStart = ExecutionTimeLogger.Start
                     End If
+                    If T.createDate.AddDays(2) < Now Then
+                        Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionDetected({T.id})", TimeSpan.Zero)
+                        Exit While
+                    End If
                 End While
 
             Catch ex As Exception
@@ -704,6 +708,7 @@ Public Class PendingTransactionHandler
                             End If
 
                             If te.IsColdStorage Then
+                                te.groupID = groupID
                                 PopulateMPCSigningData(T, te)
                                 Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WisColdStorage({T.id})", st).ConfigureAwait(False)
                             End If
@@ -889,6 +894,7 @@ Public Class PendingTransactionHandler
                         End If
 
                         If te.IsColdStorage Then
+                            te.groupID = groupID
                             PopulateMPCSigningData(T, te)
                             te.TransactionId = T.id
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP2.WisColdStorage({T.id})", st).ConfigureAwait(False)

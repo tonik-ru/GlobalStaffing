@@ -236,7 +236,10 @@ Partial Class PendingTransactionHandler
         If dtInvest.Rows.Count = 0 Then Throw New Exception($"Investment {T.investID} not found")
         Dim inv = New Investment(dtInvest.Rows(0))
         Dim Svc = New Invest()
-        If T.Details.Count = 0 OrElse Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) Then
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(T.id)
+        Dim signingInProgress = sr IsNot Nothing AndAlso sr.ClientStartedSigning AndAlso Not sr.ClientFinishedSigning AndAlso (Now - sr.ClientSigningStartedAt).TotalMinutes < 1 AndAlso T.Details.FirstOrDefault(Function(x) x.Status Is Nothing AndAlso x.SignStatus = 1 AndAlso x.groupID = sr.GroupID) IsNot Nothing
+        If T.Details.Count = 0 OrElse (Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) AndAlso Not signingInProgress) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
             If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
