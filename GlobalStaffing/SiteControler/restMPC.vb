@@ -138,6 +138,7 @@ Public Class RestMPC
         End If
 
         sr.ClientStartedSigning = True
+        sr.ClientSigningStartedAt = DateTime.Now
         mrs.RegisterTxSigningRequest(sr)
 
         'Task.Run(Async Function()

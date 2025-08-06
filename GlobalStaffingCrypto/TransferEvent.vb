@@ -102,6 +102,7 @@ Public Class TransferEvent
     Public Property ChildDetails As ChildTxDetails
     Public Property CustomerID As Integer
     Public Property Description As String
+    Public Property GroupID As String
 End Class
 
 Public Class MpcSignatureData
@@ -123,6 +124,8 @@ Public Class MpcSignatureData
     Public Property IsFinished As Boolean
     Public Property IsSuccess As Boolean
     Public Property LastError As String
+    Public Property ClientSigningStartedAt As DateTime
+    Public Property GroupID As String
 End Class
 
 Public Class ChildTxDetails

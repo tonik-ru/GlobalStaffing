@@ -91,7 +91,8 @@ Namespace BlockchainAccess.Ethereum
                     .SessionUuid = uuid,
                     .CreateDate = DateTime.Now,
                     .MessagesToSign = New List(Of MsgToSign) From {New MsgToSign With {.Uuid = uuid, .Message = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes)}},
-                    .TxKey = txKey
+                    .TxKey = txKey,
+                    .GroupID = _te.GroupID
                     }
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})
