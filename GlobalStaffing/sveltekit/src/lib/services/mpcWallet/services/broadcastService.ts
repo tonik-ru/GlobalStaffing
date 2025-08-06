@@ -1,6 +1,9 @@
 import fetch from '$lib/services/utilities/fetch';
 import { isProduction, sleep } from '$lib/services/utilities/general';
 import * as bigintConversion from 'bigint-conversion';
+import { get } from 'svelte/store';
+import { signShouldCancel } from './signingClient';
+
 export class BroadcastService {
 	pollForBroadcasts = async <T>(partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
 		const res: Array<T> = [];
@@ -9,6 +12,11 @@ export class BroadcastService {
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
 			while (!val || val?.value === null) {
+				if (round === 'round0') {
+					if (get(signShouldCancel)) {
+						return new Response('SignMessage operation timed out', { status: 408 });
+					}
+				}
 				const response: Response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				if (response.ok) {
 					val = await response.json();

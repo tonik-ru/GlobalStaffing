@@ -78,7 +78,10 @@ export class MpcWallet {
 				messageBytes = hexStringToArrayBuffer(r.MessageToSign);
 			}
 			try {
-				await this.signMessageWorker(uuids, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair);
+				const sign = await this.signMessageWorker(uuids, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair);
+				if (Array.isArray(sign) && sign.length && sign[0] instanceof Response && sign[0].status === 408) {
+					return sign[0];
+				}
 			} catch (error) {
 				await cancelMPCSignature(r.TransactionId, false);
 				throw error;
@@ -273,7 +276,7 @@ export class MpcWallet {
 							await sleep(1000);
 						}
 						_signed = await sign.signMessage(smInput);
-						if (_signed instanceof Response && _signed.error) {
+						if (_signed instanceof Response && (_signed.error || _signed.status === 408)) {
 							signingAttempt = 99;
 							sign.signupData = {} as MpcWallet.Dealer.PartySignupDto;
 						}

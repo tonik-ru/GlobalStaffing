@@ -120,6 +120,9 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				};
 
 				const mpc = await mpcWallet.sign(p, _MPCSystemInterface.signature.txDetails as ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID, recoveryKey, keyPair);
+				if (mpc instanceof Response && mpc.status === 408) {
+					return mpc;
+				}
 				if (_MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount === 0 || _MPCSystemInterface.signature.txDetails?.ExpectedTransactionsCount === undefined) {
 					_MPCSystemInterface.signature.signingInProgress = false;
 					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });

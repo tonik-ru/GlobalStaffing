@@ -16,6 +16,7 @@ import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { logServer } from '$lib/services/utilities/log';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { writable } from 'svelte/store';
 
 const SKS = new SignKeysService();
 const LSS = new LocalSignatureService();
@@ -27,6 +28,8 @@ export const hexToEC = (hex: string) => {
 };
 
 // window["converter"] = bigintConversion; // for debugging, remove later
+
+export const signShouldCancel = writable(false);
 
 export class SigningClient {
 	baseCurve = new EC('secp256k1');
@@ -49,6 +52,8 @@ export class SigningClient {
 				this.signupData = (await signupService?.json()) as MpcWallet.Dealer.PartySignupDto;
 			}
 
+			let startProcessTimeAllowanceTimer: NodeJS.Timeout | undefined = undefined;
+
 			if (this.signupData?.PartyNum) {
 				const bs = new BroadcastService();
 				const keypair = smInput.partyKeyPair;
@@ -57,12 +62,24 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 1}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				signShouldCancel.set(false);
+				startProcessTimeAllowanceTimer = setTimeout(() => {
+					signShouldCancel.set(true);
+				}, 25 * 1000);
+
+				// await sleep(30000); // dev test
 
 				const round0_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid, keypair.PartyNum);
 				if (round0_broadcast instanceof Response && round0_broadcast.error) {
 					return round0_broadcast;
 				}
+				if (get(signShouldCancel)) {
+					return new Response('SignMessage operation timed out', { status: 408 });
+				}
 				const round0_ans_vec: any = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid);
+				if (get(signShouldCancel)) {
+					return new Response('SignMessage operation timed out', { status: 408 });
+				}
 				if (round0_ans_vec instanceof Response && round0_ans_vec.error) {
 					return round0_ans_vec;
 				}
@@ -86,6 +103,9 @@ export class SigningClient {
 					PartyKeys: keypair.PartyKeys,
 					SharedKeys: keypair.SharedKeys
 				};
+
+				clearTimeout(startProcessTimeAllowanceTimer);
+				signShouldCancel.set(false);
 
 				const resStage1 = await this.signStage1(input_stage1);
 

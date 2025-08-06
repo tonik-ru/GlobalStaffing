@@ -207,16 +207,19 @@ export class Approvals {
 		trustDevice?: boolean;
 		keyPair?: { name: string; key: string };
 		continuation?: boolean;
+		continuationOfSignature?: boolean;
 	}) => {
-		const { approve, transactionID, approveID, action, userTriggered, trustDevice, keyPair, continuation } = config;
-
+		const { approve, transactionID, approveID, action, userTriggered, trustDevice, keyPair, continuation, continuationOfSignature } = config;
 		let _ApprovalsListStore = get(ApprovalsListStore);
-		if (userTriggered || (!_ApprovalsListStore[approveID] && approveID)) {
-			_ApprovalsListStore[approveID] = { id: approveID, details: {} };
-			await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 
-			const mpc = new MPCInterface();
-			await mpc.precofig(true);
+		if (!continuationOfSignature) {
+			if (userTriggered || (!_ApprovalsListStore[approveID] && approveID)) {
+				_ApprovalsListStore[approveID] = { id: approveID, details: {} };
+				await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
+
+				const mpc = new MPCInterface();
+				await mpc.precofig(true);
+			}
 		}
 
 		const tx = new Transactions();
@@ -250,41 +253,48 @@ export class Approvals {
 					await this.getApprovals(true);
 				}
 			} else if (action !== eApprovalType.Recovery) {
-				let responseApprove;
-				if (action === eApprovalType.Admin) {
-					responseApprove = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
-				}
 				const _MPCSystemInterface = get(MPCSystemInterface);
-				_MPCSystemInterface.signature.signingItem = item;
-				_MPCSystemInterface.signature.importSeekKey = '';
-				_MPCSystemInterface.signature.importKeyNeeded = false;
-				_MPCSystemInterface.signature.signingRequestedByUser = true;
-				_MPCSystemInterface.signature.transactionID = item.transactionID;
+				let responseApprove;
 
-				if (approve && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
+				if (!continuationOfSignature) {
+					if (action === eApprovalType.Admin) {
+						responseApprove = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
+					}
+					_MPCSystemInterface.signature.signingItem = item;
+					_MPCSystemInterface.signature.importSeekKey = '';
+					_MPCSystemInterface.signature.importKeyNeeded = false;
+					_MPCSystemInterface.signature.signingRequestedByUser = true;
+					_MPCSystemInterface.signature.transactionID = item.transactionID;
+				}
+
+				if (continuationOfSignature || (approve && (responseApprove?.ok || action === eApprovalType.MPCSign))) {
 					try {
-						_MPCSystemInterface.signature.importKeyNeeded = false;
-						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-
-						const signatureAlreadyApproved = _MPCSystemInterface.signature.multipleTransactionsApproved && approve === true ? true : false;
-						_ApprovalsListStore = get(ApprovalsListStore);
-
 						let proceed = false;
-						if (!signatureAlreadyApproved && !_ApprovalsListStore[approveID]?.details?.isFinished && !_ApprovalsListStore[approveID]?.details?.isCancelled) {
-							const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData, { errorHandler: { customErrorHandler: true } });
-							if (response.ok) {
-								proceed = true;
-							} else {
-								try {
-									const res: iDataItem = await response.json();
-									if (Array.isArray(res) && res?.length && res[0]?.ID?.toLowerCase() === 'critical') {
-										proceed = true;
-									} else {
-										throw Error(res?.Value ?? 'Error processing transaction signature');
+						if (!continuationOfSignature) {
+							_MPCSystemInterface.signature.importKeyNeeded = false;
+							await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+
+							const signatureAlreadyApproved = _MPCSystemInterface.signature.multipleTransactionsApproved && approve === true ? true : false;
+							_ApprovalsListStore = get(ApprovalsListStore);
+
+							if (!signatureAlreadyApproved && !_ApprovalsListStore[approveID]?.details?.isFinished && !_ApprovalsListStore[approveID]?.details?.isCancelled) {
+								const response = await fetch.POSTJSONSILENT('processTransactionSignature', postData, { errorHandler: { customErrorHandler: true } });
+								if (response.ok) {
+									proceed = true;
+								} else {
+									try {
+										const res: iDataItem = await response.json();
+										if (Array.isArray(res) && res?.length && res[0]?.ID?.toLowerCase() === 'critical') {
+											proceed = true;
+										} else {
+											throw Error(res?.Value ?? 'Error processing transaction signature');
+										}
+									} catch (error) {
+										throw error;
 									}
-								} catch (error) {
-									throw error;
 								}
+							} else {
+								proceed = true;
 							}
 						} else {
 							proceed = true;
@@ -434,8 +444,22 @@ export class Approvals {
 									await getSessionSettings();
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
-									const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, '', keyPair);
-									debugger;
+									const sign = await MPCTransactionSign(Number(item.transactionID), item._coldStorage, '', keyPair);
+									if (typeof sign === 'object' && sign !== null && 'status' in sign && sign && sign['status'] === 408) {
+										// return sign as Response;
+										debugger;
+										return await this.approve({
+											approve: _MPCSystemInterface.signature.multipleTransactionsApproved,
+											transactionID: item.transactionID,
+											approveID: item.id,
+											action: eApprovalType.MPCSign,
+											userTriggered: false,
+											continuation: true,
+											keyPair: keyPair,
+											trustDevice: trustDevice,
+											continuationOfSignature: true
+										});
+									}
 									if (sign === true) {
 										_ApprovalsListStore = get(ApprovalsListStore);
 										const isFinished = _ApprovalsListStore[approveID]?.details?.isFinished;
