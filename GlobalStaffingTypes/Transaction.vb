@@ -5,10 +5,13 @@
 
     Public Sub New()
         RestartMpcThroughIntermediate = False
+        Hanged = False
     End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
         Update(R)
+        Hanged = False
         RestartMpcThroughIntermediate = False
+        ActivityDetected = confirmDate
     End Sub
 
     Public Sub Update(R As DataRow)
@@ -209,6 +212,8 @@
 
     Public Property IntermediateInfo As IntermediateInfo
     Public Property Outdated As Boolean
+    Public Property Hanged As Boolean
+    Public Property ActivityDetected As Date
 
     Public ReadOnly Property isDefi As Boolean
         Get

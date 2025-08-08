@@ -221,7 +221,10 @@ Public Class PendingTransactionHandler
                             If T.confirmStatus = eTransactionStatus.Cancelled Then
                                 Await CleanUpOnCancel(T).ConfigureAwait(False)
                             End If
-                            If T.confirmStatus <> stp Then skipDelay = True
+                            If T.confirmStatus <> stp Then
+                                T.ActivityDetected = Now
+                                skipDelay = True
+                            End If
                         Catch ex As WalletLockedException
                             lastException = ex
                         Catch ex As WaitOperationException
@@ -262,8 +265,16 @@ Public Class PendingTransactionHandler
                         Await ExecutionTimeLogger.Log($"TransactionProcessor.DeferTaskStart({T.errorDelaySeconds},{T.id})", TimeSpan.Zero)
                         DeferTaskStart = ExecutionTimeLogger.Start
                     End If
-                    If T.createDate.AddDays(2) < Now Then
+                    If T.createDate.AddDays(2) < Now AndAlso T.ActivityDetected.AddMinutes(5) < Now AndAlso Not T.Hanged Then
+                        T.Hanged = True
                         Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionDetected({T.id})", TimeSpan.Zero)
+                        Exit While
+                    End If
+                    If T.Hanged Then
+                        If T.ActivityDetected.AddMinutes(5) >= Now Then
+                            T.Hanged = False
+                            Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionActivated({T.id})", TimeSpan.Zero)
+                        End If
                         Exit While
                     End If
                 End While
@@ -708,7 +719,7 @@ Public Class PendingTransactionHandler
                             End If
 
                             If te.IsColdStorage Then
-                                te.groupID = groupID
+                                te.GroupID = groupID
                                 PopulateMPCSigningData(T, te)
                                 Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WisColdStorage({T.id})", st).ConfigureAwait(False)
                             End If
@@ -894,7 +905,7 @@ Public Class PendingTransactionHandler
                         End If
 
                         If te.IsColdStorage Then
-                            te.groupID = groupID
+                            te.GroupID = groupID
                             PopulateMPCSigningData(T, te)
                             te.TransactionId = T.id
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP2.WisColdStorage({T.id})", st).ConfigureAwait(False)

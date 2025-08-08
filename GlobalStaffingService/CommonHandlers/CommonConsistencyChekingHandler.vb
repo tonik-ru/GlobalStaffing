@@ -5,40 +5,48 @@ Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports Nethereum.Hex.HexConvertors.Extensions
 
 
-<WorkingPeriod(3600, 600)>
+<WorkingPeriod(300, 60)>
 Public Class CommonConsistencyChekingHandler
     Inherits CommonHandlerBase
 
     Private Shadows Logger As New Logger With {.Prefix = "ConsistencyChecking", .CopyToTelegram = False}
+    Dim runningTask As Task
+    Dim LastCheck As Date = Date.MinValue
 
     Protected Overrides Async Function RunAsync() As Task
-        Try
-            Dim DS = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactionsForConsistencyCheck", New SqlClient.SqlParameter() {New SqlParameter("@fromDt", Today.AddDays(-1))}).ConfigureAwait(False)
-            DS.Tables(0).TableName = "tx"
-            DS.Tables(1).TableName = "reserve"
-            DS.Tables(2).TableName = "inter"
-            DS.Tables(3).TableName = "interProfile"
-            DS.Tables(4).TableName = "invest"
-            DS.Tables(5).TableName = "book"
-            DS.Tables(6).TableName = "details"
-            DS.Tables(7).TableName = "fees"
-            DS.Tables(8).TableName = "feeDetails"
-            DS.Tables(9).TableName = "spread"
+        If LastCheck.AddHours(1) > Now Then Return
+        If runningTask Is Nothing OrElse runningTask.IsCanceled OrElse runningTask.IsCompleted OrElse runningTask.IsFaulted Then
+            runningTask = Task.Run(Async Sub()
+                                       Try
+                                           LastCheck = Now
+                                           Dim DS = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactionsForConsistencyCheck", New SqlClient.SqlParameter() {New SqlParameter("@fromDt", Today.AddDays(-1))}).ConfigureAwait(False)
+                                           DS.Tables(0).TableName = "tx"
+                                           DS.Tables(1).TableName = "reserve"
+                                           DS.Tables(2).TableName = "inter"
+                                           DS.Tables(3).TableName = "interProfile"
+                                           DS.Tables(4).TableName = "invest"
+                                           DS.Tables(5).TableName = "book"
+                                           DS.Tables(6).TableName = "details"
+                                           DS.Tables(7).TableName = "fees"
+                                           DS.Tables(8).TableName = "feeDetails"
+                                           DS.Tables(9).TableName = "spread"
 
-            DS.Relations.Add(New DataRelation("Details", DS.Tables("tx").Columns("id"), DS.Tables("details").Columns("transactionID")))
+                                           DS.Relations.Add(New DataRelation("Details", DS.Tables("tx").Columns("id"), DS.Tables("details").Columns("transactionID")))
 
-            'Dim customerIDs = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()))
-            'If customerIDs.Length = 0 Then Return
-            'Dim dsCust = Await LoadCustomers(customerIDs).ConfigureAwait(False)
-            CommonHandlerBase.CachedCustomers = Await Biz.Services.ServiceFactory.GetCustomerService().GetAllAsync().ConfigureAwait(False)
-            Dim trList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
-            For Each T In trList
-                Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
-                Await CheckTransaction(T, trList, C.Apps, DS).ConfigureAwait(False)
-            Next
-        Catch ex As Exception
-            Logger.Log("CommonConsistencyChekingHandler.RunAsync", ex)
-        End Try
+                                           'Dim customerIDs = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()))
+                                           'If customerIDs.Length = 0 Then Return
+                                           'Dim dsCust = Await LoadCustomers(customerIDs).ConfigureAwait(False)
+                                           CommonHandlerBase.CachedCustomers = Await Biz.Services.ServiceFactory.GetCustomerService().GetAllAsync().ConfigureAwait(False)
+                                           Dim trList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
+                                           For Each T In trList
+                                               Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                                               Await CheckTransaction(T, trList, C.Apps, DS).ConfigureAwait(False)
+                                           Next
+                                       Catch ex As Exception
+                                           Logger.Log("CommonConsistencyChekingHandler.RunAsync", ex)
+                                       End Try
+                                   End Sub)
+        End If
     End Function
 
     Private Async Function CheckTransaction(T As Transaction, trList As IEnumerable(Of Transaction), appList As List(Of CustomerApp), ds As DataSet) As Task
@@ -56,6 +64,7 @@ Public Class CommonConsistencyChekingHandler
                 Await CheckIncoming(T, App, ds).ConfigureAwait(False)
                 Return
             End If
+            If T.toAddress = "Burn" Then Return
             If T.confirmStatus = eTransactionStatus.Complete AndAlso T.fromAmount = 0 AndAlso T.toAmount = 0 Then Return
             If ds.Tables("inter").Select($"parentTransactionID={T.id}").Count > 1 Then Info(T, $"Transaction consists of several intermediate transactions")
             Dim path = Await HandlerBase.GetTransactionPath(T).ConfigureAwait(False)
