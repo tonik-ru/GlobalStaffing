@@ -126,6 +126,7 @@ Partial Class PendingTransactionHandler
             inv.OfferID = offer.ID
             inv.Status = 1
             inv.TransactionID = T.id
+            inv.CreateBy = T.createBy
             Dim DT = Await Biz.Services.ServiceFactory.GetInvestService().SaveInvestmentAsync(inv).ConfigureAwait(False)
             inv = New Investment(DT.Select()(0))
             Await ExecutionTimeLogger.Stop($"TransactionProcessor.InvestStep1.SaveInvestment({T.id})(ID:{inv.ID})", stStep1).ConfigureAwait(False)
@@ -242,6 +243,10 @@ Partial Class PendingTransactionHandler
         If T.Details.Count = 0 OrElse (Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) AndAlso Not signingInProgress) Then
 
             Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
+            If Not String.IsNullOrEmpty(rslt.lastError) Then
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID)
+                Return
+            End If
             If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
                 If inv.ProviderAccountID <> rslt.InvestId Then inv.ProviderAccountID = rslt.InvestId
                 If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount

@@ -124,6 +124,10 @@ Public MustInherit Class CommonHandlerBase
     Private Shared __cachedCustomers As List(Of Customer)
     Public Shared Property CachedCustomers As List(Of Customer)
         Get
+            If __cachedCustomers Is Nothing Then
+                Threading.Thread.MemoryBarrier()
+                __cachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+            End If
             Dim ret = __cachedCustomers
             Threading.Thread.MemoryBarrier()
             Return ret
@@ -137,7 +141,7 @@ Public MustInherit Class CommonHandlerBase
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
     Shared Sub New()
-        CachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+        'CachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
     End Sub
 
     Protected Sub New()

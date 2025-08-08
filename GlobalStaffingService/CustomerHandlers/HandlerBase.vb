@@ -928,7 +928,8 @@ Public MustInherit Class HandlerBase
                     End If
                 End If
                 Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
-                ret.isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
+                'ret.isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom?.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
+                ret.isSameReservePool = Customer.ReserveID = toCustomer.ReserveID
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then
