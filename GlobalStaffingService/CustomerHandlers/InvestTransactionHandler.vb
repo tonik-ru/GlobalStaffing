@@ -352,7 +352,8 @@ Partial Class PendingTransactionHandler
                         .signerKeyID = wFrom.SignerKeyID,
                         .lastError = tx.Description,
                         .Network = tx.Network,
-                        .SignStatus = eSignTransactionStatus.NotSigned
+                        .SignStatus = eSignTransactionStatus.NotSigned,
+                        .FiatCode = FiatCode
                         }
                     Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
                     D.id = CInt(DT.Rows(0)("id"))
