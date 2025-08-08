@@ -6925,7 +6925,7 @@ AS
 							  )
 							)
 		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet )
-		and not exists(select top 1 1 from transactionDetails d inner join transactions t on t.id=d.transactionID where t.customerID = @customerID and d.txID = @txID  and d.toWallet = @toWallet )
+		and not exists(select top 1 1 from transactionDetails d inner join transactions t on t.id=d.transactionID where t.customerID = @customerID and d.txID = @txID)
 	begin
 		if @createDate is null
 			set @createDate = getdate()
@@ -7151,7 +7151,7 @@ AS
 			where id = @newid
 		else
 		begin
-			select @newid=transactionID from transactionDetails d inner join transactions t on d.transactionID=t.id where t.customerID=@customerID and d.txID = @txID and d.toWallet=@toWallet
+			select @newid=transactionID from transactionDetails d inner join transactions t on d.transactionID=t.id where t.customerID=@customerID and d.txID = @txID
 
 			if @newid is null
 				select @newid = parentTransactionID from reserveTransactions where customerid = @customerID and txID = @txID 
@@ -16835,6 +16835,9 @@ create or alter proc spSaveInvestBook
 	@amountFiat decimal(38,18)
 as
 begin
+	if @id<=0 and exists(select top 1 1 from investBook where @investID=investID and @transactionID=transactionID and @coinCode=coinCode and @network=network)
+		select @id=id from investBook where @investID=investID and @transactionID=transactionID and @coinCode=coinCode and @network=network	
+
 	if @id<=0
 	begin
 		if @dt is null or @investID is null or @transactionID is null or @direction is null or @coinCode is null or @network is null
@@ -16852,6 +16855,7 @@ begin
 	end
 end
 go
+
 create or alter proc spGetInvestBook
 	@customerID int,
 	@investID int = null,
