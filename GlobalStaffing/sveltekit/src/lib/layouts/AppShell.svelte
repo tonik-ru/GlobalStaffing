@@ -309,6 +309,9 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 992px) {
+		#bbAppShellMain {
+			overscroll-behavior: auto !important;
+		}
 		#bbHeaderShell {
 			top: 0;
 			left: 0;

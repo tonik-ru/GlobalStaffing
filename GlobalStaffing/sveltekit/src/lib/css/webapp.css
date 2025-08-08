@@ -10,7 +10,6 @@ body {
 	max-height: 100dvh;
 	max-height: calc(var(--app-height) * 100);
 	scrollbar-width: thin;
-	-webkit-overflow-scrolling: touch;
 }
 body {
 	opacity: 1 !important;

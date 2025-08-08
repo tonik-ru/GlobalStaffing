@@ -71,6 +71,8 @@
 				appShell.style.transform = '';
 				appShell.style.borderRadius = '';
 				appShell.style.filter = '';
+				appShell.style.overflow = '';
+				appShell.style.transition = '';
 			}
 			document.body.classList.remove('bbBottomSheet-active');
 		} catch (err) {
@@ -357,6 +359,7 @@
 		width: 100%;
 		max-width: 100%;
 		z-index: 11;
+		overflow: hidden !important;
 	}
 	.cupertino-pane {
 		margin: 5px;
@@ -383,6 +386,7 @@
 		max-width: 100% !important;
 		left: 0 !important;
 		z-index: 11;
+		overflow: visible !important;
 	}
 	:global(.cupertino-pane-wrapper .pane) {
 		background: var(--bg-white);

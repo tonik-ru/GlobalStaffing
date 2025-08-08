@@ -23,18 +23,21 @@
    ========================================================================== */
 @media (max-width: 992px) {
 	html {
-		overflow: auto;
-		overflow-x: hidden !important;
+		overflow: visible !important;
 		min-height: 100vh;
 		min-height: -webkit-fill-available;
 		-ms-touch-action: manipulation;
 		touch-action: manipulation;
+		overscroll-behavior: auto !important;
 	}
 	body {
 		/* min-height: 100vh;
 		overflow-y: scroll;
 		min-height: -webkit-fill-available; */
 		font-size: 15px;
+		-webkit-overflow-scrolling: inherit !important;
+		overflow: visible !important;
+		overscroll-behavior: auto !important;
 	}
 	html.altStyle,
 	body.altStyle {
@@ -45,6 +48,11 @@
 	body #bba {
 		transition: transform 0.22s cubic-bezier(0, 0.39, 0, 0.99);
 		transform: translateZ(0);
+	}
+	body.bbBottomSheet-active #bbAppShell {
+		touch-action: none !important;
+		pointer-events: none !important;
+		user-select: none !important;
 	}
 	body.modal_fs #bba {
 		transform: scale(1.03);

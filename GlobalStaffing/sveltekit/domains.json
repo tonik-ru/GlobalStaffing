@@ -17,9 +17,9 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://fbf7qftx-5555.euw.devtunnels.ms",
+		"domain": "https://8mcqqnsq-5555.euw.devtunnels.ms",
 		"name": "DEV EZB",
-		"api": "https://bbadev.ngrok.app",
+		"api": "https://8mcqqnsq-5555.euw.devtunnels.ms",
 		"cf": "local",
 		"meta_content": "Demo meta content text..."
 	},
