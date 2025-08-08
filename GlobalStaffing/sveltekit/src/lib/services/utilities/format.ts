@@ -77,12 +77,85 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 	}
 };
 
+const handleLocalizeDecimal = (value: string) => {
+	const accLocale = get(accountLocale);
+	const localeDecimalSeparator = accLocale?.decimals ?? '.';
+	// figure out if the value has a decimal separator and if it's the last non number character
+	// then remove all non number characters and place in the correct decimal separator
+	if (value == null) return '';
+	let str = String(value).trim();
+
+	// preserve sign if present
+	const isNegative = /^\s*-/.test(str);
+
+	// keep only digits and separators ('.' and ',')
+	str = str.replace(/[^0-9.,]+/g, '');
+
+	if (!str) return '';
+
+	// positions and counts
+	const lastDot = str.lastIndexOf('.');
+	const lastComma = str.lastIndexOf(',');
+	const dotCount = (str.match(/\./g) || []).length;
+	const commaCount = (str.match(/,/g) || []).length;
+
+	const lastSepIndex = Math.max(lastDot, lastComma);
+	const hasDot = lastDot !== -1;
+	const hasComma = lastComma !== -1;
+
+	// digits only version (no separators)
+	const digitsOnly = str.replace(/[.,]/g, '');
+
+	// If there is no separator, return digits only
+	if (lastSepIndex === -1) {
+		return (isNegative ? '-' : '') + digitsOnly;
+	}
+
+	// Helper to rebuild with decimal at given index
+	const buildWithDecimalAt = (index: number) => {
+		const before = str.slice(0, index);
+		const after = str.slice(index + 1);
+		const beforeDigits = before.replace(/[.,]/g, '');
+		const afterDigits = after.replace(/[.,]/g, '');
+		if (afterDigits.length === 0) {
+			return (isNegative ? '-' : '') + (beforeDigits + afterDigits);
+		}
+		return (isNegative ? '-' : '') + beforeDigits + localeDecimalSeparator + afterDigits;
+	};
+
+	// If both separators exist, treat the rightmost one as decimal separator
+	if (hasDot && hasComma) {
+		return buildWithDecimalAt(lastSepIndex);
+	}
+
+	// Only one type of separator exists
+	const sepCount = hasDot ? dotCount : commaCount;
+	const digitsAfter = str.length - lastSepIndex - 1;
+
+	// If more than one occurrence of the same separator, assume thousands grouping only
+	if (sepCount > 1) {
+		return (isNegative ? '-' : '') + digitsOnly;
+	}
+
+	// Single separator: decide if decimal or thousands
+	// Heuristic:
+	// - if there are no digits after -> treat as thousands (remove)
+	// - if digitsAfter == 3 -> likely thousands grouping -> remove
+	// - otherwise -> treat as decimal
+	if (digitsAfter === 0 || digitsAfter === 3) {
+		return (isNegative ? '-' : '') + digitsOnly;
+	}
+
+	return buildWithDecimalAt(lastSepIndex);
+};
+
 export default class Format {
 	accLocale = get(accountLocale);
 	Currency(inputElement: any, format?: '' | String | 'currency' | '%' | 'int%', input = false) {
 		// format as string = currency, format as number = decimals
 		const ref = inputElement;
 		if (!ref) return;
+
 		let setNew = true;
 		if (ref && ref.dataset && ref.dataset.imask) {
 			setNew = false;
@@ -105,7 +178,8 @@ export default class Format {
 			ref.addEventListener('paste', (event: any) => {
 				event.preventDefault();
 				const clipboardData = event.clipboardData || window['clipboardData'];
-				const pastedData = clipboardData.getData('Text');
+				let pastedData = clipboardData.getData('Text');
+				pastedData = handleLocalizeDecimal(pastedData);
 				const stripped: number = number(pastedData);
 				if (typeof stripped == 'number' && stripped) {
 					ref.value = stripped;
@@ -277,6 +351,7 @@ export class FormatString {
 		const locale = accLocale?.locale ? accLocale.locale : 'en-US';
 		const decimal = accLocale?.decimals ? accLocale.decimals : '.';
 		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(config.currency) });
+		debugger;
 		let negative = false;
 		if (string.startsWith('-')) {
 			negative = true;

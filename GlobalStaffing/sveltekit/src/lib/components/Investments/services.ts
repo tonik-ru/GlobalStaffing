@@ -33,10 +33,10 @@ export class InvestmentsServices {
 	accountInformation = get(accountInformation);
 	recurringModals = new RecurringModals();
 
-	async getActiveInvestments() {
+	async getActiveInvestments(clearCache: boolean = false) {
 		const state = get(ActiveInvestmentsStore);
-		const positions = await this.getInvestPositions({ state: state });
-		const timeline = await this.getInvestTimeline({ state: state, type: state.timelineView, period: state.timelinePeriod });
+		const positions = await this.getInvestPositions({ state: state, clearCache: clearCache });
+		const timeline = await this.getInvestTimeline({ state: state, type: state.timelineView, period: state.timelinePeriod, clearCache: clearCache });
 
 		console.log('positionsData', positions);
 		console.log('timelineData', timeline);
@@ -49,9 +49,9 @@ export class InvestmentsServices {
 		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
 	}
 
-	async getInvestPositions(config: { state?: ActiveInvestmentsState }) {
-		let { state = get(ActiveInvestmentsStore) } = config;
-		const response = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+	async getInvestPositions(config: { state?: ActiveInvestmentsState; clearCache?: boolean }) {
+		let { state = get(ActiveInvestmentsStore), clearCache = false } = config;
+		const response = await fetch.POSTJSONSILENT('GetInvestPositions', {}, { cache: true, forceNewCache: clearCache, cacheMaxAgeSeconds: 30 });
 		let positionsData: Investments.GetInvestPositionsResult | undefined = undefined;
 		if (response.ok) {
 			positionsData = await response.json();
@@ -77,9 +77,9 @@ export class InvestmentsServices {
 		return positionsData;
 	}
 
-	async getInvestTimeline(config: { type?: eInvestChartType; period?: string; state?: ActiveInvestmentsState }) {
-		let { state = get(ActiveInvestmentsStore), type = eInvestChartType.Balance, period = '1D' } = config;
-		const response = await fetch.POSTJSONSILENT('GetInvestTimeline', { type: config.type }, { cache: true, cacheMaxAgeSeconds: 30 });
+	async getInvestTimeline(config: { type?: eInvestChartType; period?: string; state?: ActiveInvestmentsState; clearCache?: boolean }) {
+		let { state = get(ActiveInvestmentsStore), type = eInvestChartType.Balance, period = '1D', clearCache = false } = config;
+		const response = await fetch.POSTJSONSILENT('GetInvestTimeline', { type: config.type }, { cache: true, forceNewCache: clearCache, cacheMaxAgeSeconds: 30 });
 		let res: Investments.GetInvestTimelineResult | undefined = undefined;
 		if (response.ok) {
 			const timelineData = await response.json();

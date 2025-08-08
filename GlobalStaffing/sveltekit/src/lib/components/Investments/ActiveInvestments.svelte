@@ -35,7 +35,7 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await investmentsServices.getActiveInvestments();
+		await investmentsServices.getActiveInvestments(true);
 		isMounted = true;
 	});
 

@@ -125,6 +125,7 @@ type ApprovalsList = {
 	};
 };
 export const ApprovalsListStore = writable<{ [id: number]: ApprovalsList }>({});
+export const TxKeyCount = writable<{ [key: string]: number }>({});
 
 export class Approvals {
 	PendingApprovals = new PendingApprovals();
@@ -220,6 +221,10 @@ export class Approvals {
 				const mpc = new MPCInterface();
 				await mpc.precofig(true);
 			}
+		}
+
+		if (userTriggered || !continuation) {
+			await storeUpdate(TxKeyCount, {}, { replace: true });
 		}
 
 		const tx = new Transactions();
@@ -319,6 +324,7 @@ export class Approvals {
 							// 	mpcTransactionDetailsReady = true;
 							// }
 							let firstHit = true;
+							let TxKey = '';
 							while (limitRetries > 0) {
 								let refreshSpeed = isProduction ? (firstHit ? 500 : limitRetries < 20 ? 3500 : 5000) : 500;
 								await sleep(refreshSpeed);
@@ -383,6 +389,10 @@ export class Approvals {
 									}
 									if (res.IsTxDetailsReady) {
 										mpcTransactionDetailsReady = true;
+										TxKey = res.TxKey;
+										const _TxKeyCount = get(TxKeyCount);
+										_TxKeyCount[TxKey] = (_TxKeyCount[TxKey] ?? 0) + 1;
+										await storeUpdate(TxKeyCount, _TxKeyCount, { replace: true });
 										limitRetries = 0;
 									}
 								}
@@ -406,13 +416,13 @@ export class Approvals {
 								}
 							}
 
-							// _ApprovalsListStore = get(ApprovalsListStore);
-							// if (_ApprovalsListStore[approveID] && _ApprovalsListStore[approveID].details?.isCancelled) {
-							// 	return;
-							// }
-
 							if (isMultipleTransactions && _MPCSystemInterface.signature.multipleTransactionsApproved === false) {
-								// return undefined;
+								// prevent same TxKey being signed more than 3 times
+								const _TxKeyCount = get(TxKeyCount);
+								if (_TxKeyCount[TxKey] && _TxKeyCount[TxKey] > 3) {
+									throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
+								}
+
 								const _MPCMultipleTransactionsApprovalState = new MPCMultipleTransactionsApprovalState();
 								if (!_MPCSystemInterface.signature.multipleTransactionsApproved) {
 									_MPCSystemInterface.signature.importKeyNeeded = false;

@@ -222,7 +222,7 @@
 		<ActivityLoader height="160" contentR={25} />
 	{/if}
 
-	{#if $permissions.payment && $permissions.tester && !isProduction}
+	{#if $permissions.payment}
 		<DashboardInvestmentsModule />
 	{/if}
 

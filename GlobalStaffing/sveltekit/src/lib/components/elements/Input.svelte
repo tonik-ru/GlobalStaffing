@@ -18,6 +18,7 @@
 	import { fade } from 'svelte/transition';
 	import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
 	import SpinLoader from '$components/loaders/SpinLoader.svelte';
+	import { sessionSettings } from '$services/utilities/stores';
 
 	const storage = new Storage();
 
@@ -482,6 +483,8 @@
 		if (format != '') {
 			if (!clear && prevFormat == format && mask && !reformat) return;
 			if (format) {
+				debugger;
+
 				if (ref && ref.dataset && ref.dataset.imask) {
 					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format, input: true } });
 					ref.dispatchEvent(event);
@@ -1083,6 +1086,14 @@
 	const handleAcItemDetailsShow = () => {
 		setUserStorage('acItemDetailsShowToggle', acItemDetailsShowToggle);
 	};
+
+	// const handlePaste = (e: any) => {
+	// 	// value = handlePasteDecimal(e.clipboardData.getData('text'));
+	// 	// ref.value = value;
+	// 	if (onInput) {
+	// 		onInput(e);
+	// 	}
+	// };
 </script>
 
 <div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 p-r {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>

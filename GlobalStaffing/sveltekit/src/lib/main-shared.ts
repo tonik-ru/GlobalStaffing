@@ -26,6 +26,12 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 		if (request.ok) {
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
+			const locale = navigator.language ?? 'en-US';
+			const decimals = new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
+			const thousands = new Intl.NumberFormat(locale).formatToParts(1000).find((part) => part.type === 'group')?.value ?? ',';
+			set['locale'] = locale;
+			set['decimals'] = decimals;
+			set['thousands'] = thousands;
 			await updatePermissions(set);
 			if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
 				const dateNow = dateNowUTC();

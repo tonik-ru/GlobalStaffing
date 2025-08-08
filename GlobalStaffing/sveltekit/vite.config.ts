@@ -47,6 +47,11 @@ const appVersionND = appVersion !== undefined ? appVersion.replaceAll('.', '') :
 let production = process.env.NODE_ENV === 'production';
 const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined';
 let serverMode = false;
+let branchName = production && process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME : '';
+let stagingMode = production ? (branchName.includes('production') ? false : true) : false;
+
+console.log('stagingMode', stagingMode);
+
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare/assets' : './build/assets';
 const assets = cloudflareMode ? '/assets' : '/assets';
 
@@ -239,7 +244,7 @@ export default defineConfig({
 		include: ['nouislider/dist/nouislider.min.mjs']
 	},
 	esbuild: {
-		drop: production ? ['debugger', 'console'] : []
+		drop: production && !stagingMode ? ['debugger', 'console'] : []
 		// drop: production ? ['debugger'] : []
 	},
 	build: {
@@ -281,6 +286,7 @@ export default defineConfig({
 		'process.env.__AppVersion__': JSON.stringify(appVersionND),
 		'process.env.__AppVersionView__': JSON.stringify(appVersion),
 		'process.env.__ICONSVERSION__': JSON.stringify(ICONSSPRITESVERSION),
-		'process.env.DOMAINS': JSON.stringify(domains)
+		'process.env.DOMAINS': JSON.stringify(domains),
+		'process.env.STAGING': JSON.stringify(stagingMode)
 	}
 });
