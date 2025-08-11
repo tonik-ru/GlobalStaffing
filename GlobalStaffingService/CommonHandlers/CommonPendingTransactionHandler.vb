@@ -25,9 +25,9 @@ Public Class CommonPendingTransactionHandler
         Return r
     End Function
 
-    Private Shared syncRun As New Object
+    Private Shared syncRun As New SemaphoreSlim(1, 1)
     Protected Overrides Async Function RunAsync() As Task
-        If Not Monitor.TryEnter(syncRun) Then
+        If Await syncRun.WaitAsync(0).ConfigureAwait(False) = False Then
             Await ExecutionTimeLogger.Log("CommonPendingTransactionHandler.RunAsync skipped", TimeSpan.Zero).ConfigureAwait(False)
             Return
         End If
@@ -174,13 +174,13 @@ Public Class CommonPendingTransactionHandler
                 Logger.Log("CommonPendingTransactionHandler.RunAsync", ex)
             End If
         Finally
-            Monitor.Exit(syncRun)
+            syncRun.Release()
         End Try
     End Function
 
-    Private Shared syncHanged As New Object
+    Private Shared syncHanged As New SemaphoreSlim(1, 1)
     Private Shared Async Function HangedTransactionsRunner() As Task
-        If Not Monitor.TryEnter(syncHanged) Then
+        If Await syncHanged.WaitAsync(0) = False Then
             Await ExecutionTimeLogger.Log("HangedTransactionsRunner skipped", TimeSpan.Zero).ConfigureAwait(False)
             Return
         End If
@@ -279,7 +279,7 @@ Public Class CommonPendingTransactionHandler
         Catch ex As Exception
             Logger.Log("CommonPendingTransactionHandler.HangedTransactionsRunner", ex)
         Finally
-            Monitor.Exit(syncHanged)
+            syncHanged.Release()
         End Try
     End Function
 
