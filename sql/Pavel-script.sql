@@ -28,7 +28,7 @@ as
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.confirmStatus in(1,4,5,6,7,8,9)  -- exclude negative,0,2,3 and 10
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
-			and t.createDate > DATEADD(day,-2,getdate())
+			--and t.createDate > DATEADD(day,-2,getdate())
 			and c.inactiveDate is null and c.deleteDate is null
 			and (t.id in (81701,82227) or t.id>90000)
 
