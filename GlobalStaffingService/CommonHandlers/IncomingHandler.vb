@@ -120,6 +120,7 @@ Public Class IncomingHandler
                 End Try
             End If
             Blockchains.ForEach(Sub(x)
+                                    If x.Network = "KAS" Then Return
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
                                         Logger.Info($"IncomingHandler.RunAsync", $"Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
                                         Dim cts As New CancellationTokenSource
