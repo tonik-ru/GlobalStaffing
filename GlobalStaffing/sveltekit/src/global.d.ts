@@ -1363,6 +1363,7 @@ declare global {
 
 		ui_active: boolean;
 		owners: iNFTOwner[];
+		_owners: iNFTOwner[];
 
 		poolURLs: iDataItem[];
 		_poolURLsContext: iContextItem[];

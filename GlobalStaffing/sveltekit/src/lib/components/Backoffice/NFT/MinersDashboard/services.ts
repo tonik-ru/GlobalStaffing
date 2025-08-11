@@ -1754,10 +1754,14 @@ export class BulkOperations {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const _AssetsManagement = new AssetsManagement();
 
-		if (_AssetsManagementInterface.search.mode === 1) {
-			await recurringModals.hellobar_error({ open: true, title: 'Changing owner is not allowed', type: 'error' });
-			return;
-		}
+		// if (_AssetsManagementInterface.search.mode === 1) {
+		// 	const _accountInformation = get(accountInformation);
+		// 	const isOwnerOfSelectedAssets = _AssetsManagementInterface.checkedRows.every((i: iAccountNFTAsset) => i._owners?.[0]?.customerID === _accountInformation.cid);
+		// 	if (!isOwnerOfSelectedAssets) {
+		// 		await recurringModals.hellobar_error({ open: true, title: 'Only owner customer account can perform this action', type: 'error' });
+		// 		return;
+		// 	}
+		// }
 
 		if (mode == eBulkModes.AssignTags || mode == eBulkModes.UnassignTags) {
 			await storeUpdate(AssetsManagementInterface, { tags: { bulkAssignTagTab: mode } }, { replace: false });
