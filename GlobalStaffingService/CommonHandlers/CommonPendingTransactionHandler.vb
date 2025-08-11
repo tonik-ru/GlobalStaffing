@@ -173,90 +173,94 @@ Public Class CommonPendingTransactionHandler
     Private Shared Async Function HangedTransactionsRunner() As Task
         Await Task.Delay(500).ConfigureAwait(False)
         While HangedTransactions.Any
-            Dim customerIDs = String.Join(",", Transactions.Values.Where(Function(x) HangedTransactions.Contains(x.id)).Select(Function(y) y.CustomerID))
+            Try
 
-            Dim dsCust As DataSet
-            Using CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                dsCust = Await LoadCustomers(CN, customerIDs).ConfigureAwait(False)
-                Dim ids = HangedTransactions.ToArray
-                For Each id In ids
-                    Dim x As Transaction = Nothing
-                    tLock.ExecuteLocked(Sub()
-                                            Transactions.TryGetValue(id, x)
-                                        End Sub)
-                    If x IsNot Nothing Then
-                        Dim st1 = ExecutionTimeLogger.Start()
-                        Dim instance As PendingTransactionHandler = Nothing
-                        Dim lastError As Exception = Nothing
-                        Dim cRow = dsCust.Tables(0).Select($"id={x.CustomerID}").FirstOrDefault()
-                        If cRow Is Nothing Then
-                            Logger.Log("CommonPendingTransactionHandler.RunAsync", $"The customer not loaded for transaction {x.id}")
-                            Return
-                        End If
-                        Dim StartTime As Date
-                        Service1.IncrementWorkingThreads(x.CustomerID)
-                        Try
+                Dim customerIDs = String.Join(",", Transactions.Values.Where(Function(x) HangedTransactions.Contains(x.id)).Select(Function(y) y.CustomerID))
+
+                Dim dsCust As DataSet
+                Using CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    dsCust = Await LoadCustomers(CN, customerIDs).ConfigureAwait(False)
+                    Dim ids = HangedTransactions.ToArray
+                    For Each id In ids
+                        Dim x As Transaction = Nothing
+                        tLock.ExecuteLocked(Sub()
+                                                Transactions.TryGetValue(id, x)
+                                            End Sub)
+                        If x IsNot Nothing Then
+                            Dim st1 = ExecutionTimeLogger.Start()
+                            Dim instance As PendingTransactionHandler = Nothing
+                            Dim lastError As Exception = Nothing
+                            Dim cRow = dsCust.Tables(0).Select($"id={x.CustomerID}").FirstOrDefault()
+                            If cRow Is Nothing Then
+                                Logger.Log("CommonPendingTransactionHandler.RunAsync", $"The customer not loaded for transaction {x.id}")
+                                Return
+                            End If
+                            Dim StartTime As Date
+                            Service1.IncrementWorkingThreads(x.CustomerID)
                             Try
-                                instance = Activator.CreateInstance(Of PendingTransactionHandler)()
-                                instance.TaskName = $"PendingTransactionHandler customerid: {x.CustomerID} hanged tID: {x.id}"
-                                StartTime = Now
-                                instance.StartTime = StartTime
-                                Await HandlerBase.TaskListSync.ExecuteLockedAsync(Async Function()
-                                                                                      HandlerBase.TaskList.Add(instance)
-                                                                                  End Function).ConfigureAwait(False)
-                                instance.EndTime = DateTime.MinValue
-                                instance.Init(cRow)
+                                Try
+                                    instance = Activator.CreateInstance(Of PendingTransactionHandler)()
+                                    instance.TaskName = $"PendingTransactionHandler customerid: {x.CustomerID} hanged tID: {x.id}"
+                                    StartTime = Now
+                                    instance.StartTime = StartTime
+                                    Await HandlerBase.TaskListSync.ExecuteLockedAsync(Async Function()
+                                                                                          HandlerBase.TaskList.Add(instance)
+                                                                                      End Function).ConfigureAwait(False)
+                                    instance.EndTime = DateTime.MinValue
+                                    instance.Init(cRow)
 
-                                If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
-                                    instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
+                                    If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                                        instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
+                                    End If
+                                    Dim t = instance.RunTransactionAsync(x)
+                                    HandlerStarted(x.id, instance, t)
+                                    Await ExecutionTimeLogger.Stop($"HangedTransactionProcessorStarted({x.id})", st1).ConfigureAwait(False)
+                                    st1 = ExecutionTimeLogger.Start()
+                                    Await t.ConfigureAwait(False)
+                                    Await ExecutionTimeLogger.Stop($"HangedTransactionProcessorStopped({x.id})", st1).ConfigureAwait(False)
+                                Catch e As ObjectDisposedException
+                                    lastError = New Exception($"handler hanged and disposed, customer:{x.CustomerID}, working time: {Now - StartTime}")
+                                    ExecutionTimeLogger.Stop($"HangedTransactionProcessorWasDisposed({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
+                                Catch e As Exception
+                                    lastError = New Exception($"unexpected error, customer:{x.CustomerID} - {e.ToString}")
+                                    ExecutionTimeLogger.Stop($"HangedTransactionProcessorStoppedWithException({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
+                                End Try
+                                If instance IsNot Nothing Then
+                                    instance.EndTime = Now
                                 End If
-                                Dim t = instance.RunTransactionAsync(x)
-                                HandlerStarted(x.id, instance, t)
-                                Await ExecutionTimeLogger.Stop($"HangedTransactionProcessorStarted({x.id})", st1).ConfigureAwait(False)
-                                st1 = ExecutionTimeLogger.Start()
-                                Await t.ConfigureAwait(False)
-                                Await ExecutionTimeLogger.Stop($"HangedTransactionProcessorStopped({x.id})", st1).ConfigureAwait(False)
-                            Catch e As ObjectDisposedException
-                                lastError = New Exception($"handler hanged and disposed, customer:{x.CustomerID}, working time: {Now - StartTime}")
-                                ExecutionTimeLogger.Stop($"HangedTransactionProcessorWasDisposed({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
-                            Catch e As Exception
-                                lastError = New Exception($"unexpected error, customer:{x.CustomerID} - {e.ToString}")
-                                ExecutionTimeLogger.Stop($"HangedTransactionProcessorStoppedWithException({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
+
+                                HandlerStopped(x.id)
+                                If Not x.Hanged Then
+                                    HangedTransactions.Remove(x.id)
+                                    SessionBasket.IsNewTransactionWaiting = True ' set the flag to process immediately
+                                End If
+                                If x.Outdated Then
+                                    SessionBasket.IsNewTransactionWaiting = True ' set the flag to process immediately
+                                End If
+
+                            Finally
+                                Service1.DecrementWorkingThreads(x.CustomerID)
                             End Try
-                            If instance IsNot Nothing Then
-                                instance.EndTime = Now
+
+                            Try
+                                If instance IsNot Nothing Then
+                                    Await HandlerBase.TaskListSync.ExecuteLockedAsync(Async Function() HandlerBase.TaskList.Remove(instance)).ConfigureAwait(False)
+                                    instance.Dispose()
+                                End If
+                            Catch
+                            End Try
+
+                            If lastError IsNot Nothing Then
+                                Logger.Log("CommonPendingTransactionHandler.HangedTransactionsRunner", lastError)
                             End If
 
-                            HandlerStopped(x.id)
-                            If Not x.Hanged Then
-                                HangedTransactions.Remove(x.id)
-                                SessionBasket.IsNewTransactionWaiting = True ' set the flag to process immediately
-                            End If
-                            If x.Outdated Then
-                                SessionBasket.IsNewTransactionWaiting = True ' set the flag to process immediately
-                            End If
-
-                        Finally
-                            Service1.DecrementWorkingThreads(x.CustomerID)
-                        End Try
-
-                        Try
-                            If instance IsNot Nothing Then
-                                Await HandlerBase.TaskListSync.ExecuteLockedAsync(Async Function() HandlerBase.TaskList.Remove(instance)).ConfigureAwait(False)
-                                instance.Dispose()
-                            End If
-                        Catch
-                        End Try
-
-                        If lastError IsNot Nothing Then
-                            Logger.Log("CommonPendingTransactionHandler.RunAsync", lastError)
                         End If
-
-                    End If
-                    Await Task.Delay(500).ConfigureAwait(False)
-                Next
-            End Using
-
+                        Await Task.Delay(500).ConfigureAwait(False)
+                    Next
+                End Using
+            Catch ex As Exception
+                Logger.Log("CommonPendingTransactionHandler.HangedTransactionsRunner", ex)
+            End Try
             Await Task.Delay(500).ConfigureAwait(False)
         End While
     End Function
