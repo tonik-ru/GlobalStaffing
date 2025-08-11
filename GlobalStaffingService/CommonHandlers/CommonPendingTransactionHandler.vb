@@ -276,6 +276,8 @@ Public Class CommonPendingTransactionHandler
                 End Try
                 Await Task.Delay(500).ConfigureAwait(False)
             End While
+        Catch ex As Exception
+            Logger.Log("CommonPendingTransactionHandler.HangedTransactionsRunner", ex)
         Finally
             Monitor.Exit(syncHanged)
         End Try
