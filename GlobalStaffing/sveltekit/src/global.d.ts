@@ -47,7 +47,8 @@ import {
 	eApprovalRuleType,
 	eInvestmentsType,
 	eOfferRisk,
-	eOfferProviderType
+	eOfferProviderType,
+	eActiveStatus
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -131,7 +132,7 @@ declare global {
 			customerState: number;
 			publicInvoice: boolean;
 			reserveID: number;
-			systemState: number;
+			systemState: eActiveStatus;
 			accountingToken: boolean;
 			kycLevel: number;
 			uKycId: number;

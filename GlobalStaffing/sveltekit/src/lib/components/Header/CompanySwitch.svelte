@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eActiveStatus } from '$lib/services/misc/types';
 	import { accountInformation, userAccounts } from '$lib/services/utilities/stores';
 	import Data from '$lib/services/utilities/data';
 	import Storage from '$lib/services/utilities/storage';
@@ -98,9 +99,15 @@
 	<div class="bbCSw d-flex ai-c p-r gap-2" use:subMenu>
 		{#if $accountInformation}
 			<div class="w100 d-flex flex-row ai-c gap-2">
-				<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
-					<SvgIcon icon="user-full" size={12} className="text-muted" />
-				</span>
+				{#if $accountInformation.customerState === eActiveStatus.Active}
+					<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
+						<SvgIcon icon="user-full" size={12} className="text-muted" />
+					</span>
+				{:else}
+					<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c bg-warning" data-tip="Your account is not active. Please contact support.">
+						<SvgIcon icon="warning-black" size={14} className="text-white" />
+					</span>
+				{/if}
 				<span class="db w100 t-8 bbCSw_fn flex-1 text-truncate" style="max-width:150px;">
 					{$accountInformation.firstName}
 					{#if $accountInformation.customerName}

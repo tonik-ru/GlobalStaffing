@@ -419,6 +419,7 @@ export class Approvals {
 							if (isMultipleTransactions && _MPCSystemInterface.signature.multipleTransactionsApproved === false) {
 								// prevent same TxKey being signed more than 3 times
 								const _TxKeyCount = get(TxKeyCount);
+								console.log('TxKeyCount', _TxKeyCount);
 								if (_TxKeyCount[TxKey] && _TxKeyCount[TxKey] > 3) {
 									throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
 								}
