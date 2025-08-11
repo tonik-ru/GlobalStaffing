@@ -508,6 +508,9 @@ Namespace BlockchainAccess.Kaspa
             Return New KeyValuePair(Of BigInteger, String)(foundBlock, Nothing)
         End Function
 
+        Private Shared ReadOnly EmptyTransfersTask As Task(Of List(Of TransferEvent)) =
+            Task.FromResult(New List(Of TransferEvent))
+
         Protected Async Function GetCachedDataFromNodeAsync(blockNum As BigInteger) As Task(Of List(Of TransferEvent))
             Dim res As New List(Of TransferEvent)
             Dim blockKey = GetCacheKey(blockNum)
@@ -573,9 +576,7 @@ Namespace BlockchainAccess.Kaspa
                         Dim curTask As Task(Of List(Of TransferEvent))
                         If Not curBlock?.TransactionIds?.Any() = True Then
                             curTask = _cache.GetOrCreate(GetCacheKey(blueScore),
-                                    Function()
-                                        Return Task.FromResult(New List(Of TransferEvent))
-                                    End Function,
+                                    Function() EmptyTransfersTask,
                                     _blockCachePeriod)
                             If blueScore = blockNum Then resultTask = curTask
                             Continue For
@@ -613,25 +614,30 @@ Namespace BlockchainAccess.Kaspa
             Dim batchTask = SearchTransactions(New HashSet(Of String)(trxIds), blocks, sc)
             For Each bsAndHash In trxsBlueScoresAndHashes
                 Dim curTask = _cache.GetOrCreate(GetCacheKey(bsAndHash.BlueScore),
-                Function()
-                    Return batchTask.ContinueWith(
-                        Function(tsk)
-                            If tsk.IsFaulted Then
-                                If bsAndHash.BlueScore = blockNum Then
-                                    Dim exDispatchInfo = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(tsk.Exception.GetBaseException())
-                                    exDispatchInfo.Throw()
-                                Else
-                                    Return Nothing
-                                End If
-                            End If
-                            Return tsk.Result?.Where(Function(x) x.BlockNumber = bsAndHash.BlueScore)?.ToList()
-                        End Function,
-                        TaskContinuationOptions.ExecuteSynchronously)
-                End Function,
-                _blockCachePeriod)
-                If bsAndHash.BlueScore = blockNum Then resultTask = curTask
+                    Function()
+                        Return AwaitFilterAsync(batchTask, bsAndHash.BlueScore, blockNum)
+                    End Function,
+                    _blockCachePeriod)
+
+                If bsAndHash.BlueScore = blockNum Then
+                    resultTask = curTask
+                End If
             Next
+
             Return resultTask
+        End Function
+
+        Private Async Function AwaitFilterAsync(batchTask As Task(Of List(Of TransferEvent)), blueScore As BigInteger, requestedBlockNum As BigInteger) As Task(Of List(Of TransferEvent))
+            Try
+                Dim allResults = Await batchTask.ConfigureAwait(False)
+                Dim filtered = allResults?.Where(Function(x) x.BlockNumber = blueScore)?.ToList()
+                Return If(filtered, New List(Of TransferEvent))
+            Catch ex As Exception
+                If blueScore = requestedBlockNum Then
+                    Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.GetBaseException()).Throw()
+                End If
+                Return New List(Of TransferEvent)
+            End Try
         End Function
 
         Public Async Function SearchTransactions(txIds As HashSet(Of String), blocks As List(Of BlockModel), sc As SearchClient) As Task(Of List(Of TransferEvent))
