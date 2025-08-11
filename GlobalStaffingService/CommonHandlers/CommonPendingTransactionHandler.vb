@@ -19,6 +19,8 @@ Public Class CommonPendingTransactionHandler
     Private Shared pausedTransactionIDs As New HashSet(Of Integer)
     Private Shared HangedTransactions As New HashSet(Of Integer)
     Private Shared HangedTransactionsRunnerTask As Task
+
+    Private Shared taskScheduled As New HashSet(Of Integer)
     Public Shared Function ReadyToRun() As Boolean
         Dim r = SessionBasket.IsNewTransactionWaiting
         'ExecutionTimeLogger.Log($"IsNewTransactionWaiting({r})", TimeSpan.Zero).GetAwaiter.GetResult()
@@ -67,7 +69,7 @@ Public Class CommonPendingTransactionHandler
 
                 tLock.ExecuteLocked(Sub()
                                         customerIDs = String.Join(",", Transactions.Select(Function(x) x.Value.CustomerID.ToString()).Distinct())
-                                        ids = Transactions.Where(Function(x) Handlers.ContainsKey(x.Key) = False AndAlso HangedTransactions.Contains(x.Key) = False).Select(Function(x) x.Value).ToList
+                                        ids = Transactions.Where(Function(x) Handlers.ContainsKey(x.Key) = False AndAlso HangedTransactions.Contains(x.Key) = False AndAlso taskScheduled.Contains(x.Key) = False).Select(Function(x) x.Value).ToList
                                     End Sub)
                 Await ExecutionTimeLogger.Stop($"InsertTransactions", st).ConfigureAwait(False)
                 st = ExecutionTimeLogger.Start()
@@ -147,6 +149,7 @@ Public Class CommonPendingTransactionHandler
                                                          Logger.Log("CommonPendingTransactionHandler.RunAsync", lastError)
                                                      End If
                                                  End Sub)
+                                        taskScheduled.Add(x.id)
                                         ExecutionTimeLogger.Stop($"Added task for ({x.id})", st).GetAwaiter().GetResult()
                                     End If
                                 End Sub)
@@ -293,7 +296,7 @@ Public Class CommonPendingTransactionHandler
 
     Protected Shared Async Function isHandlerStarted(tID As Integer) As Task(Of Boolean)
         Return Await tLock.ExecuteLockedAsync(Async Function()
-                                                  Return Handlers.ContainsKey(tID)
+                                                  Return Handlers.ContainsKey(tID) OrElse taskScheduled.Contains(tID)
                                               End Function).ConfigureAwait(False)
     End Function
 
@@ -301,6 +304,7 @@ Public Class CommonPendingTransactionHandler
         tLock.ExecuteLocked(Sub()
                                 Handlers(tID) = handler
                                 HandlerTasks(tID) = task
+                                taskScheduled.Remove(tID)
                             End Sub)
     End Sub
 
