@@ -31,18 +31,18 @@ Public Class CommonPendingTransactionHandler
             Await ExecutionTimeLogger.Log("CommonPendingTransactionHandler.RunAsync skipped", TimeSpan.Zero).ConfigureAwait(False)
             Return
         End If
+        Dim stRun = ExecutionTimeLogger.Start()
         Try
             Dim pList As New List(Of SqlParameter)
             SessionBasket.IsNewTransactionWaiting = False
-            Dim st = ExecutionTimeLogger.Start()
             Dim etReport = Await ExecutionTimeLogger.GetCollectedDataAsync().ConfigureAwait(False)
             Dim rpt As String = String.Join(vbCrLf, etReport.Select(Function(x) $"""{x.dt:yyyy/MM/dd HH:mm:ss.fff}""{vbTab}""{x.Action}""{vbTab}{x.executionTime}{vbTab}""{x.placeTag}"""))
             If Not String.IsNullOrEmpty(rpt) Then
                 rpt &= vbCrLf
                 IO.File.AppendAllText($"c:\Log\timeReport-{Now:yyyy-MM-dd}.txt", rpt)
-                Await ExecutionTimeLogger.Stop($"WriteTimeLoggerReport({rpt.Length} chars)", st).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop($"WriteTimeLoggerReport({rpt.Length} chars)", stRun).ConfigureAwait(False)
             End If
-            st = ExecutionTimeLogger.Start()
+            Dim st = ExecutionTimeLogger.Start()
             Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionForProcess", Nothing).ConfigureAwait(False)
             Await ExecutionTimeLogger.Stop("SQL:spGetTransactionForProcess", st).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
@@ -76,7 +76,9 @@ Public Class CommonPendingTransactionHandler
                 If ids.Count > 0 Then
                     ids.ForEach(Sub(x)
                                     If isTransactionPaused(x.id) Then Return
-                                    If Not x.Hanged Then
+                                    If x.Hanged Then
+                                        HangedTransactions.Add(x.id)
+                                    Else
                                         Task.Run(Async Sub()
                                                      Dim st1 = ExecutionTimeLogger.Start()
                                                      Dim instance As PendingTransactionHandler = Nothing
@@ -145,6 +147,7 @@ Public Class CommonPendingTransactionHandler
                                                          Logger.Log("CommonPendingTransactionHandler.RunAsync", lastError)
                                                      End If
                                                  End Sub)
+                                        ExecutionTimeLogger.Stop($"Added task for ({x.id})", st).GetAwaiter().GetResult()
                                     End If
                                 End Sub)
                 End If
@@ -175,6 +178,7 @@ Public Class CommonPendingTransactionHandler
             End If
         Finally
             syncRun.Release()
+            ExecutionTimeLogger.Stop($"CommonPendingTransactionHandler.RunAsync exited", stRun).GetAwaiter().GetResult()
         End Try
     End Function
 
@@ -345,8 +349,12 @@ Public Class CommonPendingTransactionHandler
                                                For Each R In rows
                                                    Dim id = GlobalStaffing.Common.ConvertInteger(R("id"))
                                                    If Transactions.ContainsKey(id) = False Then
-                                                       Transactions.Add(id, New GlobalStaffing.Transaction(cn, R))
-                                                       output.Add($"{id.ToString} added")
+                                                       Dim T = New GlobalStaffing.Transaction(cn, R)
+                                                       If T.createDate.AddDays(2) < Now Then
+                                                           T.Hanged = True
+                                                       End If
+                                                       Transactions.Add(id, T)
+                                                       output.Add($"{id.ToString} added{If(T.Hanged, " hanged", "")}")
                                                    Else
                                                        If Transactions(id).versionStamp < GlobalStaffing.Common.ConvertLong(R("versionStamp")) Then
                                                            Transactions(id).Outdated = True
