@@ -231,9 +231,9 @@
 						{:else if header?.customCellID === 'name'}
 							<span class="t-5 fs90">{item.name}</span>
 						{:else if header?.customCellID === '_1d'}
-							<PNLText className="t-5" showIcon previousValue={item.yesterdayPrincipalFiat} currentValue={item.todayPrincipalFiat} />
+							<PNLText className="t-5" showIcon previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 						{:else if header?.customCellID === '_30d'}
-							<PNLText className="t-5" showIcon previousValue={item.monthPrincipalFiat} currentValue={item.todayPrincipalFiat} />
+							<PNLText className="t-5" showIcon previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 						{/if}
 					</div>
 					<div slot="actions" let:item>
@@ -489,7 +489,7 @@
 						label="Funding Wallet"
 						placeholder="Select a funding wallet"
 						search
-						accounts={$accounts.filter((account) => account.balanceFiat > 0)}
+						accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID)}
 						bind:selectedValue={$InvestmentOptionsStore.topUpSourceID}
 						on:select={() => {
 							investmentsServices.topUpExtractAssets();

@@ -342,7 +342,7 @@
 								label="Funding Wallet"
 								placeholder="Select a funding wallet"
 								search
-								accounts={$accounts.filter((account) => account.balanceFiat > 0)}
+								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID)}
 								bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}
 								on:select={() => {
 									investmentsServices.extractAssets();

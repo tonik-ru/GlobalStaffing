@@ -2697,6 +2697,8 @@ declare global {
 			apy: number;
 			startPrincipalFiat: number;
 			monthPrincipalFiat: number;
+			monthEarnFiat: number;
+			prevMonthEarnFiat: number;
 			yesterdayPrincipalFiat: number;
 			todayPrincipalFiat: number;
 			yesterdayEarnFiat: number;
