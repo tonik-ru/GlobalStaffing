@@ -17,9 +17,11 @@ Public Class InvestPositionView1
     Public Property apy As Decimal
     Public Property rewardAPY As Decimal
     Public Property startPrincipalFiat As Decimal
+    Public Property prevMonthPrincipalFiat As Decimal
     Public Property monthPrincipalFiat As Decimal
     Public Property yesterdayPrincipalFiat As Decimal
     Public Property todayPrincipalFiat As Decimal
+    Public Property prevMonthEarnFiat As Decimal
     Public Property monthEarnFiat As Decimal
     Public Property yesterdayEarnFiat As Decimal
     Public Property todayEarnFiat As Decimal
@@ -50,12 +52,14 @@ Public Class InvestPositionView1
         type = Common.ConvertInteger(R("providerID"))
 
         startPrincipalFiat = Common.ConvertDecimal(R("startPrincipalFiat"))
+        prevMonthPrincipalFiat = Common.ConvertDecimal(R("prevMonthPrincipalFiat"))
         monthPrincipalFiat = Common.ConvertDecimal(R("monthPrincipalFiat"))
         yesterdayPrincipalFiat = Common.ConvertDecimal(R("yesterdayPrincipalFiat"))
         todayPrincipalFiat = Common.ConvertDecimal(R("todayPrincipalFiat"))
         yesterdayEarnFiat = Common.ConvertDecimal(R("yesterdayEarnFiat"))
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
         monthEarnFiat = Common.ConvertDecimal(R("monthEarnFiat"))
+        prevMonthEarnFiat = Common.ConvertDecimal(R("prevMonthEarnFiat"))
 
         entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).tolist
     End Sub
