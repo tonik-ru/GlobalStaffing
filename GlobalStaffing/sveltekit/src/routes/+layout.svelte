@@ -222,6 +222,10 @@
 	<BBALoader />
 	<ErrorModal />
 
+	<!-- <span style="position:fixed; top:0; left:0; z-index:1000; background-color:red; color:white; padding:10px; border-radius:5px;">
+		{$MPCSystemInterface?.signature?.signingInProgress ?? 'false'}
+	</span> -->
+
 	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
 		<slot data-sveltekit-noscroll />
 	</AppShell>

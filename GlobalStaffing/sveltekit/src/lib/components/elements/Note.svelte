@@ -38,7 +38,7 @@
 		{#if title}
 			<span class="t-6 lh-1 {titleClassName}" class:lh-sm={text}>{title}</span>
 		{/if}
-		<span class="lh-sm fs90 mt-1 text-neutral {textClassName}" class:fs90={title}>
+		<span class="lh-sm fs90 mt-1 text-neutral break-all {textClassName}" class:fs90={title}>
 			{#if !shortenMessage || showAllText}
 				{text}
 			{:else}

@@ -2,7 +2,7 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { Progress } from '$lib/services/elements';
-	import { MPCOperationalStepsInterface, MPCSystemInterface } from './services';
+	import { MPCOperationalStepsInterface, MPCSystemInterface, MPCSystemInterfaceReset } from './services';
 	import { cancelMPCSignature } from '../Transactions/services';
 	import { fly, fade } from 'svelte/transition';
 	import MPCBulkSigningLoader from './MPCBulkSigningLoader.svelte';
@@ -21,6 +21,23 @@
 			window.location.href = '/';
 		}
 	};
+
+	// let resetTimer: NodeJS.Timeout | undefined = undefined;
+	onMount(async () => {
+		// clearTimeout(resetTimer);
+	});
+
+	onDestroy(async () => {
+		// if (resetTimer) {
+		// 	clearTimeout(resetTimer);
+		// }
+		// resetTimer = setTimeout(
+		// 	async () => {
+		// 		await MPCSystemInterfaceReset();
+		// 	},
+		// 	10 * 60 * 1000
+		// );
+	});
 </script>
 
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>

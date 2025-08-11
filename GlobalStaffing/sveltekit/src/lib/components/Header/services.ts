@@ -145,7 +145,7 @@ export class Approvals {
 					const mpc = new MPCInterface();
 					await mpc.precofig(true);
 
-					const _MPCSystemInterface = get(MPCSystemInterface);
+					let _MPCSystemInterface = get(MPCSystemInterface);
 					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map((i) => i.split(/partyKeys-\d+-/)[1]);
 
 					if (a?.length) {
@@ -258,7 +258,7 @@ export class Approvals {
 					await this.getApprovals(true);
 				}
 			} else if (action !== eApprovalType.Recovery) {
-				const _MPCSystemInterface = get(MPCSystemInterface);
+				let _MPCSystemInterface = get(MPCSystemInterface);
 				let responseApprove;
 
 				if (!continuationOfSignature) {
@@ -446,10 +446,20 @@ export class Approvals {
 										if (activeStep > steps) {
 											steps = activeStep;
 										}
+										if (activeStep > 20) {
+											throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
+										}
 										_MPCOperationalStepsInterface.mpcBulkSigningActiveStep = activeStep;
 										_MPCOperationalStepsInterface.mpcBulkSigningSteps = steps;
 										_MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${activeStep} of ${steps}`;
 									}
+
+									_MPCSystemInterface = get(MPCSystemInterface);
+									if (_MPCSystemInterface.signature.signingInProgress === false) {
+										// protects against user not seeing the signing information, legal
+										throw Error(`There is a problem with the transaction signing. Please try again later or contact support.`);
+									}
+
 									await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 									await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 									await getSessionSettings();
