@@ -3,6 +3,7 @@ Imports System.Runtime.InteropServices
 Imports System.Threading
 Imports System.Web
 Imports GlobalStaffing
+Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingService.Model
 Imports VaultClient
@@ -161,6 +162,7 @@ Public Class Service1
     Public Sub mainLoop()
         Try
             Thread.CurrentThread.Name = "MainLoop"
+            ExecutionTimeLogger.Log("MainLoop started", TimeSpan.Zero).GetAwaiter().GetResult()
             HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             GlobalStaffing.WalletPoolMgr.Load()
