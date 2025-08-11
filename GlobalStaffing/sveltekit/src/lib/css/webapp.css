@@ -1821,10 +1821,12 @@ h7,
 	word-wrap: break-word;
 	word-break: normal;
 }
-.wb-all {
+.wb-all,
+.break-all {
 	word-break: break-all;
 }
-.wb-word {
+.wb-word,
+.break-word {
 	word-break: break-word;
 }
 .fs160 {

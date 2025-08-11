@@ -64,6 +64,10 @@ export class InvestmentsServices {
 				state.todayBalanceFiat = positionsData.todayBalanceFiat;
 				state.yesterdayBalanceFiat = positionsData.yesterdayBalanceFiat;
 				state.monthBalanceFiat = positionsData.monthBalanceFiat;
+				state.todayEarnFiat = positionsData.todayEarnFiat;
+				state.yesterdayEarnFiat = positionsData.yesterdayEarnFiat;
+				state.monthEarnFiat = positionsData.monthEarnFiat;
+				state.prevMonthEarnFiat = positionsData.prevMonthEarnFiat;
 
 				for (const position of state.positions) {
 					position._1d = calculatePercentDifference(position.yesterdayPrincipalFiat, position.todayPrincipalFiat, 2);
@@ -761,6 +765,10 @@ export class ActiveInvestmentsState {
 	todayBalanceFiat: number = 0;
 	yesterdayBalanceFiat: number = 0;
 	monthBalanceFiat: number = 0;
+	todayEarnFiat: number = 0;
+	yesterdayEarnFiat: number = 0;
+	monthEarnFiat: number = 0;
+	prevMonthEarnFiat: number = 0;
 
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
 	timelineView: eInvestChartType = eInvestChartType.Balance;

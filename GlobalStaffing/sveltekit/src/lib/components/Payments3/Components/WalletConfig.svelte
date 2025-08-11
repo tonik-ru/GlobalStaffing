@@ -184,7 +184,7 @@
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile}
 			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c">
-				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s break-all">
+				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s wb-all">
 					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-c"><SvgIcon icon="outline/users" size={14} /> Destination with this address found. Would you like to use this instead?</span>
 					<span class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c">
 						{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name}

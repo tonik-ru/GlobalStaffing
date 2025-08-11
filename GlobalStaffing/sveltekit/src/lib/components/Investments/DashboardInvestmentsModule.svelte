@@ -31,25 +31,25 @@
 		<div class="d-flex flex-column bg-frame b-r ss">
 			<div class="d-flex flex-row w100">
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
-					<span class="t-5 text-neutral fs90 lh-1 mb-1">Active</span>
+					<span class="t-5 text-neutral fs80 lh-1 mb-1">Active</span>
 					<span class="t-6 fs100 lh-1">
 						{$ActiveInvestmentsStore.positions.length}
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs90 lh-1 mb-1">Balance</span>
+					<span class="t-5 text-neutral fs80 lh-1 mb-1">Balance</span>
 					<span class="t-6 fs100 lh-1">
 						{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 1D</span>
+					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 1D</span>
 					<span class="t-6 fs90 lh-1">
 						<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs90 lh-1 mb-1">PnL 30D</span>
+					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 30D</span>
 					<span class="t-6 fs90 lh-1">
 						<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
 					</span>
@@ -72,9 +72,9 @@
 							{/if}
 						</div>
 					{:else if header?.customCellID === '_1d'}
-						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						<PNLText className="t-5 fs85" previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 					{:else if header?.customCellID === '_30d'}
-						<PNLText className="t-5 fs85" previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						<PNLText className="t-5 fs85" previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 					{:else if header?.customCellID === 'type'}
 						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
 							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span

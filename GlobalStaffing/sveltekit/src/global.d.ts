@@ -2687,6 +2687,10 @@ declare global {
 			todayBalanceFiat: number;
 			yesterdayBalanceFiat: number;
 			monthBalanceFiat: number;
+			todayEarnFiat: number;
+			yesterdayEarnFiat: number;
+			monthEarnFiat: number;
+			prevMonthEarnFiat: number;
 		}
 		interface InvestPositionView1 {
 			appID: number;
