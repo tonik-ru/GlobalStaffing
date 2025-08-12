@@ -232,12 +232,12 @@
 							<span class="t-5 fs90">{item.name}</span>
 						{:else if header?.customCellID === '_1d'}
 							{FormatString.Currency(item.todayEarnFiat)}
-							{#if item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
+							{#if (item.todayEarnFiat > 0 || item.todayEarnFiat < 0) && item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
 								<PNLText className="t-5" showIcon={false} previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 							{/if}
 						{:else if header?.customCellID === '_30d'}
 							{FormatString.Currency(item.monthEarnFiat)}
-							{#if item.prevMonthEarnFiat > 0}
+							{#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
 								<PNLText className="t-5" showIcon={false} previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 							{/if}
 						{/if}

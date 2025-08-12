@@ -81,14 +81,14 @@
 							{/if}
 						</div>
 					{:else if header?.customCellID === '_1d'}
-						{#if item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
-							<PNLText className="t-5 fs85" previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
+						{#if (item.yesterdayEarnFiat > 0 || item.yesterdayEarnFiat < 0) && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
+							<PNLText className="t-5 fs85" showZero previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 						{:else}
 							<span class="t-5 fs85">--</span>
 						{/if}
 					{:else if header?.customCellID === '_30d'}
-						{#if item.prevMonthEarnFiat > 0}
-							<PNLText className="t-5 fs85" previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
+						{#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
+							<PNLText className="t-5 fs85" showZero previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 						{:else}
 							<span class="t-5 fs85">--</span>
 						{/if}

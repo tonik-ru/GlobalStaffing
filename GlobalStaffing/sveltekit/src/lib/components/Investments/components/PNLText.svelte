@@ -7,14 +7,15 @@
 	export let decimals: number = 2;
 	export let suffix: string = '%';
 	export let showIcon: boolean = false;
+	export let showZero: boolean = false;
 	$: output = calculatePercentDifference(previousValue, currentValue, decimals);
 </script>
 
 <span class="d-inline-flex ai-c jc-c gap-1 {className}">
-	{#if showIcon && output !== 0}
+	{#if showIcon && (output > 0 || output < 0 || showZero)}
 		<SvgIcon icon="outline/trending-{output > 0 ? 'up' : 'down'}" className="text-{output > 0 ? 'success' : 'danger'}" size={14} />
 	{/if}
-	{#if output !== 0}
+	{#if showZero || output > 0 || output < 0}
 		<span class:text-success={output > 0} class:text-danger={output < 0}>
 			{output > 0 ? '+' : ''}{output}{suffix}
 		</span>
