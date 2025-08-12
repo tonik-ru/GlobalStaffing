@@ -6925,7 +6925,7 @@ AS
 							  )
 							)
 		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet )
-		and not exists(select top 1 1 from transactionDetails d inner join transactions t on t.id=d.transactionID where t.customerID = @customerID and d.txID = @txID)
+		and not exists(select top 1 1 from transactionDetails d inner join transactions t on t.id=d.transactionID where t.investID>0 and t.customerID = @customerID and d.txID = @txID)
 	begin
 		if @createDate is null
 			set @createDate = getdate()
