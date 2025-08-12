@@ -16,7 +16,11 @@ export function calculatePercentDifference(previousValue, currentValue, round = 
 		return currentValue === 0 ? 0 : currentValue > 0 ? 100 : -100;
 	}
 	const percentDifference = ((currentValue - previousValue) / previousValue) * 100;
-	return Number(percentDifference.toFixed(round));
+	let r = Number(percentDifference.toFixed(round));
+	if (isNaN(r)) {
+		return 0;
+	}
+	return r;
 }
 
 export function numberSetDecimals(num, decimals) {

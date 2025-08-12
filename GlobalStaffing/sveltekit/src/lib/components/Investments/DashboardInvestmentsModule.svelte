@@ -5,6 +5,7 @@
 	import Button from '$components/elements/Button.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import { FormatString } from '$services/utilities/format';
+	import { calculatePercentDifference } from '$services/utilities/math';
 	import PNLText from './components/PNLText.svelte';
 	import Grid from '$components/elements/DataGrid/Grid.svelte';
 	import InvestmentPair from './components/InvestmentPair.svelte';
@@ -45,13 +46,21 @@
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
 					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 1D</span>
 					<span class="t-6 fs90 lh-1">
-						<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						{#if $ActiveInvestmentsStore.yesterdayBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.yesterdayBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
+							<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						{:else}
+							<span class="">--</span>
+						{/if}
 					</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
 					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 30D</span>
 					<span class="t-6 fs90 lh-1">
-						<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						{#if $ActiveInvestmentsStore.monthBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.monthBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
+							<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
+						{:else}
+							<span>--</span>
+						{/if}
 					</span>
 				</div>
 			</div>
@@ -72,9 +81,17 @@
 							{/if}
 						</div>
 					{:else if header?.customCellID === '_1d'}
-						<PNLText className="t-5 fs85" previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
+						{#if item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
+							<PNLText className="t-5 fs85" previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
+						{:else}
+							<span class="t-5 fs85">--</span>
+						{/if}
 					{:else if header?.customCellID === '_30d'}
-						<PNLText className="t-5 fs85" previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
+						{#if item.prevMonthEarnFiat > 0}
+							<PNLText className="t-5 fs85" previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
+						{:else}
+							<span class="t-5 fs85">--</span>
+						{/if}
 					{:else if header?.customCellID === 'type'}
 						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
 							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span

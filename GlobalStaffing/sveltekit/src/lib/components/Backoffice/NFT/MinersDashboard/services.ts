@@ -749,6 +749,7 @@ export class AssetsManagement {
 	};
 
 	getCustomViews = async (selectID?: number) => {
+		const _accountInformation = get(accountInformation);
 		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.MiningWorkers } as GetCustomViewsInput);
 		let r;
 		let cvID = -1;
@@ -762,7 +763,8 @@ export class AssetsManagement {
 					name: 'Default',
 					viewType: eViewType.MiningWorkers,
 					data: [],
-					createDate: new Date().toISOString()
+					createDate: new Date().toISOString(),
+					customerID: _accountInformation.cid
 				});
 			} else {
 				cvID = views[0].id;

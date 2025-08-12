@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { eInvestmentType } from '$services/misc/types';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
@@ -15,13 +17,11 @@
 	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 	import InView from '$components/elements/InView.svelte';
 	import { gotoAdvanced } from '$services/utilities/urls';
-	import { onMount } from 'svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import PNLText from './components/PNLText.svelte';
-	import { goto } from '$app/navigation';
 	import GridWavesBackground from '$components/loaders/GridWavesBackground.svelte';
 	import Context from '$components/elements/Context.svelte';
 	import Modal from '$components/elements/Modal.svelte';
@@ -231,9 +231,15 @@
 						{:else if header?.customCellID === 'name'}
 							<span class="t-5 fs90">{item.name}</span>
 						{:else if header?.customCellID === '_1d'}
-							<PNLText className="t-5" showIcon previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
+							{FormatString.Currency(item.todayEarnFiat)}
+							{#if item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
+								<PNLText className="t-5" showIcon={false} previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
+							{/if}
 						{:else if header?.customCellID === '_30d'}
-							<PNLText className="t-5" showIcon previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
+							{FormatString.Currency(item.monthEarnFiat)}
+							{#if item.prevMonthEarnFiat > 0}
+								<PNLText className="t-5" showIcon={false} previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
+							{/if}
 						{/if}
 					</div>
 					<div slot="actions" let:item>

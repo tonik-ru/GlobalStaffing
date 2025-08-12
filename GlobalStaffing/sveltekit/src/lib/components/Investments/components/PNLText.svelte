@@ -14,7 +14,9 @@
 	{#if showIcon && output !== 0}
 		<SvgIcon icon="outline/trending-{output > 0 ? 'up' : 'down'}" className="text-{output > 0 ? 'success' : 'danger'}" size={14} />
 	{/if}
-	<span class:text-success={output > 0} class:text-danger={output < 0}>
-		{output > 0 ? '+' : ''}{output}{suffix}
-	</span>
+	{#if output !== 0}
+		<span class:text-success={output > 0} class:text-danger={output < 0}>
+			{output > 0 ? '+' : ''}{output}{suffix}
+		</span>
+	{/if}
 </span>
