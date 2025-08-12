@@ -67,7 +67,7 @@ Public Class InvestPositionView1
         Select Case type
             Case eInvestType.LP
                 Dim parts = Split(providerAccountID, "_")
-                If parts(0).ToLower = "uni" Then
+                If parts(0).ToLower.EndsWith("uni") Then
                     url = $"https://app.uniswap.org/positions/{parts(2)}/ethereum/{parts(4)}"
                 Else
                     url = ""
