@@ -12,10 +12,10 @@
 </script>
 
 <span class="d-inline-flex ai-c jc-c gap-1 {className}">
-	{#if showIcon && (output > 0 || output < 0 || showZero)}
+	{#if showIcon && (output !== 0 || showZero)}
 		<SvgIcon icon="outline/trending-{output > 0 ? 'up' : 'down'}" className="text-{output > 0 ? 'success' : 'danger'}" size={14} />
 	{/if}
-	{#if showZero || output > 0 || output < 0}
+	{#if showZero || output !== 0}
 		<span class:text-success={output > 0} class:text-danger={output < 0}>
 			{output > 0 ? '+' : ''}{output}{suffix}
 		</span>

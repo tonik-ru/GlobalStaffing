@@ -294,7 +294,11 @@ export class InvestmentsServices {
 					]
 				};
 			}
-			state.timeline = res;
+			if (type === eInvestChartType.Balance) {
+				state.timelineBalance = res;
+			} else {
+				state.timeline = res;
+			}
 			state._timelineRefreshKey = new Date().getTime();
 		}
 
@@ -745,7 +749,7 @@ export class InvestmentsUIData {
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
 		{ text: '1D Earn', id: '_1d', sortable: true, customCellID: '_1d' },
 		{ text: '30D Earn', id: '_30d', sortable: true, customCellID: '_30d' },
-		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true }
+		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, customCellID: 'balance' }
 	];
 	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 150, sortable: false, customCellID: 'name' },
@@ -786,6 +790,7 @@ export class ActiveInvestmentsState {
 	prevMonthEarnFiat: number = 0;
 
 	timeline: Investments.GetInvestTimelineResult | undefined = undefined;
+	timelineBalance: Investments.GetInvestTimelineResult | undefined = undefined;
 	timelineView: eInvestChartType = eInvestChartType.Balance;
 	timelinePeriod: string = '30D';
 	_timelineRefreshKey: number = 0;

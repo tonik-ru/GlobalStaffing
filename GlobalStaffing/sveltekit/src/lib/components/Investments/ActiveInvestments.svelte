@@ -30,6 +30,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import Note from '$components/elements/Note.svelte';
 	import WalletAddress from '$elements/WalletAddress.svelte';
+	import Link from '$components/elements/Link.svelte';
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 
@@ -44,10 +45,12 @@
 			return [500, 950, 1100, 1050, 1200, 1150, 1300, 1250, 1400, 1350];
 		}
 
-		if ($ActiveInvestmentsStore.timeline) {
+		const timeline = $ActiveInvestmentsStore.timelineView === eInvestChartType.Balance ? $ActiveInvestmentsStore.timelineBalance : $ActiveInvestmentsStore.timeline;
+
+		if (timeline) {
 			console.log($ActiveInvestmentsStore);
 
-			let dtMap = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.dt));
+			let dtMap = timeline.positions.flatMap((position) => position.candles.map((candle) => candle.dt));
 			let set = new Set(dtMap);
 			const dtArray = Array.from(set);
 			if (dtArray.length === 1) {
@@ -55,7 +58,7 @@
 			}
 
 			if ($ActiveInvestmentsStore.timelineView === eInvestChartType.Balance) {
-				const obj = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
+				const obj = timeline.positions.flatMap((position) => position.candles.map((candle) => candle.principalFiat));
 				if (obj.length === 1) {
 					// prevents empty chart on day 1
 					obj.push(obj[0]);
@@ -79,7 +82,7 @@
 				};
 				// console.log(positionsPadded);
 
-				const obj = $ActiveInvestmentsStore.timeline.positions.reduce((acc, position) => {
+				const obj = timeline.positions.reduce((acc, position) => {
 					acc[position.name] = positionsPad(position.candles);
 					return acc;
 				}, {});
@@ -99,8 +102,10 @@
 			return ['Aug 1', 'Aug 2', 'Aug 3', 'Aug 4', 'Aug 5', 'Aug 6', 'Aug 7', 'Aug 8', 'Aug 9', 'Aug 10'];
 		}
 
-		if ($ActiveInvestmentsStore.timeline) {
-			let map = $ActiveInvestmentsStore.timeline.positions.flatMap((position) => position.candles.map((candle) => candle.label));
+		const timeline = $ActiveInvestmentsStore.timelineView === eInvestChartType.Balance ? $ActiveInvestmentsStore.timelineBalance : $ActiveInvestmentsStore.timeline;
+
+		if (timeline) {
+			let map = timeline.positions.flatMap((position) => position.candles.map((candle) => candle.label));
 			let set = new Set(map);
 			const array = Array.from(set);
 			if (array.length === 1) {
@@ -216,12 +221,12 @@
 	</div>
 
 	<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
-		<h6>Active Staking Positions</h6>
 		{#if isMounted}
 			{#if $ActiveInvestmentsStore.positions.length > 0}
 				<Grid
 					sortable
 					search
+					searchSize="sm"
 					className="mb-0"
 					items={$ActiveInvestmentsStore.positions}
 					rowClass="fs90"
@@ -229,7 +234,12 @@
 					rowClick={(item) => investmentsServices.viewPosition(item)}
 				>
 					<div slot="toolbar-left">
-						<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active staking positions</span>
+						<!-- <span class="t-5 fs90">{$ActiveInvestmentsStore.positions.length || 0} staking position{$ActiveInvestmentsStore.positions.length > 1 ? 's' : ''}</span> -->
+						<h6 class="d-flex flex-row gap-2 ai-c jc-s">
+							Active Staking Positions <span class="d-flex round bg-danger bg-danger-text d-flex br-100 text-center ai-c jc-c" style="width:20px; height:20px; line-height:20px; font-size:12px;"
+								>{$ActiveInvestmentsStore.positions.length || 0}</span
+							>
+						</h6>
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'type'}
@@ -248,6 +258,9 @@
 							{#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
 								<PNLText className="t-5" showIcon={false} previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 							{/if}
+						{:else if header?.customCellID === 'balance'}
+							{FormatString.Currency(item.todayPrincipalFiat)}
+							<PNLText className="t-5" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 						{/if}
 					</div>
 					<div slot="actions" let:item>
@@ -566,16 +579,18 @@
 		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0" width={650} message>
 			<div slot="subtitle" class="p0 w100">
 				<div class="d-flex flex-column w100">
-					<Charts
-						showLabel={false}
-						showXScale={false}
-						showYScales={false}
-						showGrid={false}
-						height={150}
-						seriesDisplayFormat="currency"
-						series={$ActiveInvestmentsStore.viewPositionChart.series}
-						categories={$ActiveInvestmentsStore.viewPositionChart.categories}
-					/>
+					{#if $ActiveInvestmentsStore.viewPositionChart.series.length && Math.max(...$ActiveInvestmentsStore.viewPositionChart.series) > 0}
+						<Charts
+							showLabel={false}
+							showXScale={false}
+							showYScales={true}
+							showGrid={false}
+							height={110}
+							seriesDisplayFormat="currency"
+							series={$ActiveInvestmentsStore.viewPositionChart.series}
+							categories={$ActiveInvestmentsStore.viewPositionChart.categories}
+						/>
+					{/if}
 				</div>
 			</div>
 			{#if $ActiveInvestmentsStore.viewPosition}
@@ -584,7 +599,7 @@
 						<table class="w100 confirmTable fs90">
 							<tr>
 								<td class="text-neutral">Staking Position</td>
-								<td class="t-6">{$ActiveInvestmentsStore.viewPosition?.name}</td>
+								<td class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} <span class="t-5 fs80 text-neutral ms-2">ID: {$ActiveInvestmentsStore.viewPosition?.id}</span></td>
 							</tr>
 							<tr>
 								<td class="text-neutral">Type Of Investment</td>
@@ -615,7 +630,7 @@
 								<td class="text-neutral">1D Earnings</td>
 								<td class="t-6">
 									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}
-									{#if $ActiveInvestmentsStore.viewPosition?.todayEarnFiat > 0 || $ActiveInvestmentsStore.viewPosition?.todayEarnFiat < 0}
+									{#if $ActiveInvestmentsStore.viewPosition?.todayEarnFiat !== 0}
 										<PNLText
 											className="t-5"
 											showIcon={false}
@@ -630,7 +645,7 @@
 								<td class="text-neutral">30D Earnings</td>
 								<td class="t-6">
 									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.monthEarnFiat ?? 0)}
-									{#if $ActiveInvestmentsStore.viewPosition?.monthEarnFiat > 0 || $ActiveInvestmentsStore.viewPosition?.monthEarnFiat < 0}
+									{#if $ActiveInvestmentsStore.viewPosition?.monthEarnFiat !== 0}
 										<PNLText
 											className="t-5"
 											showIcon={false}
@@ -639,6 +654,16 @@
 										/>
 									{/if}
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Position URL</td>
+								<td class="t-6">
+									{#if $ActiveInvestmentsStore.viewPosition?.url}
+										<Link href={$ActiveInvestmentsStore.viewPosition.url} icon="external-link" iconAlign="right" iconSize={14} target="_blank" class="t-6">
+											{$ActiveInvestmentsStore.viewPosition.protocol}
+										</Link>
+									{/if}
 								</td>
 							</tr>
 							<!-- <tr>

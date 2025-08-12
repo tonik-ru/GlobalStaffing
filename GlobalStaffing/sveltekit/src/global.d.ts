@@ -2713,6 +2713,7 @@ declare global {
 			protocol: string;
 			offerID: number;
 			entries: InvestPositionEntryView[];
+			url: string;
 			_1d: number;
 			_30d: number;
 		}
