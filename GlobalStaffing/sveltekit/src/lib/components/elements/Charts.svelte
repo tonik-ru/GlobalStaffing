@@ -32,6 +32,7 @@
 	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
 	export let singleScale: boolean = false;
+	export let showGrid: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
 	export let showLegend = false;
 	export let legendAlign: 'start' | 'center' | 'end' = 'center';
@@ -90,7 +91,7 @@
 
 			// Use a consistent height that works for typical chart sizes
 			// This ensures gradients look the same regardless of timing
-			const standardHeight = 250;
+			const standardHeight = Number(height) ?? 250;
 
 			gradientAbove = ctx?.createLinearGradient(0, 0, 0, standardHeight);
 			gradientAbove?.addColorStop(0, rgbColor);
@@ -286,7 +287,7 @@
 						size: 10
 					}
 				},
-				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }
+				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }
 			}
 		};
 
@@ -309,7 +310,7 @@
 							.flat()
 							.filter((n): n is number => typeof n === 'number')
 					) * 1.1,
-				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
+				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
 			};
 			if (Object.keys(seriesKeys).length > 1) {
 				setScales.y1 = {
@@ -325,6 +326,7 @@
 					},
 					min: 0,
 					grid: {
+						display: showGrid,
 						drawOnChartArea: false,
 						color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
 					}
@@ -345,13 +347,15 @@
 					max: barMax ? barMax * 3 : undefined,
 					min: 0,
 					grid: {
+						display: showGrid,
 						drawOnChartArea: false,
 						color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'
 					}
 				};
 			}
 		} else {
-			showLabel = false;
+			showLabel = showLabel;
+
 			setScales.y0 = {
 				display: showYScales,
 				position: 'right',
@@ -363,7 +367,7 @@
 					}
 				},
 				min: 0,
-				grid: { color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
+				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
 			};
 		}
 
@@ -389,7 +393,14 @@
 			animation: {
 				duration: 0
 			},
-
+			layout: {
+				padding: {
+					top: 0,
+					bottom: 0,
+					left: 0,
+					right: 0
+				}
+			},
 			plugins: {
 				legend: {
 					display: showLegend,

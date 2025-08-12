@@ -219,7 +219,15 @@
 		<h6>Active Staking Positions</h6>
 		{#if isMounted}
 			{#if $ActiveInvestmentsStore.positions.length > 0}
-				<Grid sortable search className="mb-0" items={$ActiveInvestmentsStore.positions} rowClass="fs90" dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}>
+				<Grid
+					sortable
+					search
+					className="mb-0"
+					items={$ActiveInvestmentsStore.positions}
+					rowClass="fs90"
+					dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}
+					rowClick={(item) => investmentsServices.viewPosition(item)}
+				>
 					<div slot="toolbar-left">
 						<span class="t-5 fs90">You have {$ActiveInvestmentsStore.positions.length || 0} active staking positions</span>
 					</div>
@@ -551,6 +559,118 @@
 					</div>
 				</div>
 			</div>
+		</Modal>
+	{/if}
+
+	{#if $ActiveInvestmentsStore.viewPositionOpen}
+		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0" width={650} message>
+			<div slot="subtitle" class="p0 w100">
+				<div class="d-flex flex-column w100">
+					<Charts
+						showLabel={false}
+						showXScale={false}
+						showYScales={false}
+						showGrid={false}
+						height={150}
+						seriesDisplayFormat="currency"
+						series={$ActiveInvestmentsStore.viewPositionChart.series}
+						categories={$ActiveInvestmentsStore.viewPositionChart.categories}
+					/>
+				</div>
+			</div>
+			{#if $ActiveInvestmentsStore.viewPosition}
+				<div class="w100 d-flex p-3">
+					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+						<table class="w100 confirmTable fs90">
+							<tr>
+								<td class="text-neutral">Staking Position</td>
+								<td class="t-6">{$ActiveInvestmentsStore.viewPosition?.name}</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Type Of Investment</td>
+								<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $ActiveInvestmentsStore.viewPosition?.type)}</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Investment Date</td>
+								<td class="t-6">
+									{FormatString.Date($ActiveInvestmentsStore.viewPosition?.createDate ?? '')}
+									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Invested Amount</td>
+								<td class="t-6">
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.startPrincipalFiat ?? 0)}
+									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">Current Balance</td>
+								<td class="t-6">
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat ?? 0)}
+									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">1D Earnings</td>
+								<td class="t-6">
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}
+									{#if $ActiveInvestmentsStore.viewPosition?.todayEarnFiat > 0 || $ActiveInvestmentsStore.viewPosition?.todayEarnFiat < 0}
+										<PNLText
+											className="t-5"
+											showIcon={false}
+											previousValue={$ActiveInvestmentsStore.viewPosition?.yesterdayEarnFiat ?? 0}
+											currentValue={$ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0}
+										/>
+									{/if}
+									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">30D Earnings</td>
+								<td class="t-6">
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.monthEarnFiat ?? 0)}
+									{#if $ActiveInvestmentsStore.viewPosition?.monthEarnFiat > 0 || $ActiveInvestmentsStore.viewPosition?.monthEarnFiat < 0}
+										<PNLText
+											className="t-5"
+											showIcon={false}
+											previousValue={$ActiveInvestmentsStore.viewPosition?.prevMonthEarnFiat ?? 0}
+											currentValue={$ActiveInvestmentsStore.viewPosition?.monthEarnFiat ?? 0}
+										/>
+									{/if}
+									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+								</td>
+							</tr>
+							<!-- <tr>
+							<td class="text-neutral">Funding Wallet</td>
+							<td class="t-6">
+								{#if $ActiveInvestmentsStore.viewPosition?.fundingAccount}
+									<div class="d-flex flex-row gap-1 ai-c jc-between">
+										<WalletAddress
+											shorten
+											address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
+											coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}
+											network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
+										/>
+										{#if $InvestmentOptionsStore.fundingAccount?.coldStorageID}
+											<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+												<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />Requires MPC Signature</span
+											>
+										{/if}
+									</div>
+								{:else}
+									Unknown Wallet
+								{/if}
+							</td>
+						</tr> -->
+						</table>
+					</div>
+				</div>
+			{:else}
+				<div class="d-flex flex-column gap-3">
+					<span class="t-5 fs90">No active staking position</span>
+				</div>
+			{/if}
 		</Modal>
 	{/if}
 {:else}

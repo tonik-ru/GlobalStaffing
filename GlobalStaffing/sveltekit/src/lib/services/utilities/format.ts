@@ -351,7 +351,6 @@ export class FormatString {
 		const locale = accLocale?.locale ? accLocale.locale : 'en-US';
 		const decimal = accLocale?.decimals ? accLocale.decimals : '.';
 		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(config.currency) });
-		debugger;
 		let negative = false;
 		if (string.startsWith('-')) {
 			negative = true;

@@ -673,6 +673,20 @@ export class InvestmentsServices {
 		state.topUpAmount = null;
 		await storeUpdate(InvestmentOptionsStore, state, { replace: true });
 	}
+
+	async viewPosition(position: Investments.InvestPositionView1) {
+		const state = get(ActiveInvestmentsStore);
+		state.viewPositionOpen = true;
+		state.viewPosition = position;
+		const timeline = await this.getInvestTimeline({ type: eInvestChartType.Assets, period: '30D', state: state });
+		const positionChart = timeline?.positions?.find((p) => p.id === position.id);
+		state.viewPositionChart = {
+			series: positionChart?.candles?.map((c) => c.principalFiat) ?? [],
+			categories: positionChart?.candles?.map((c) => c.dt) ?? []
+		};
+		// state.viewPositionChart = timeline;
+		await storeUpdate(ActiveInvestmentsStore, state, { replace: true });
+	}
 }
 
 export class InvestmentOptions {
@@ -725,6 +739,7 @@ export class InvestmentsUIData {
 
 	activeInvestmentsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 200, sortable: false, customCellID: 'name' },
+		{ text: 'ID', id: 'id', width: 50, sortable: false },
 		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type' },
 		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true },
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
@@ -774,6 +789,10 @@ export class ActiveInvestmentsState {
 	timelineView: eInvestChartType = eInvestChartType.Balance;
 	timelinePeriod: string = '30D';
 	_timelineRefreshKey: number = 0;
+
+	viewPositionOpen: boolean = false;
+	viewPosition: Investments.InvestPositionView1 | undefined = undefined;
+	viewPositionChart: { series: number[]; categories: string[] } = { series: [], categories: [] };
 }
 export const ActiveInvestmentsStore = writable<ActiveInvestmentsState>(new ActiveInvestmentsState());
 
