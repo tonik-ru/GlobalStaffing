@@ -27,6 +27,7 @@ Public Class InvestPositionView1
     Public Property todayEarnFiat As Decimal
     Public Property coin1 As String
     Public Property coin2 As String
+    Public Property url As String
 
     Public Property offerID As Integer
     Public Property providerAccountID As String
@@ -61,7 +62,15 @@ Public Class InvestPositionView1
         monthEarnFiat = Common.ConvertDecimal(R("monthEarnFiat"))
         prevMonthEarnFiat = Common.ConvertDecimal(R("prevMonthEarnFiat"))
 
-        entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).tolist
+        entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).ToList
+
+        Select Case protocol
+            Case "1" 'uniswap
+                Dim parts = Split(providerAccountID, "_")
+                url = $"https://app.uniswap.org/positions/{parts(2)}/ethereum/{parts(4)}"
+            Case Else
+                url = ""
+        End Select
     End Sub
 End Class
 
