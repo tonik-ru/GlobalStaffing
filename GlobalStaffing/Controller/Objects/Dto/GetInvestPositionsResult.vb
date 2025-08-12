@@ -64,10 +64,14 @@ Public Class InvestPositionView1
 
         entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).ToList
 
-        Select Case protocol
-            Case "1" 'uniswap
+        Select Case type
+            Case eInvestType.Stake
                 Dim parts = Split(providerAccountID, "_")
-                url = $"https://app.uniswap.org/positions/{parts(2)}/ethereum/{parts(4)}"
+                If parts(0).ToLower = "uni" Then
+                    url = $"https://app.uniswap.org/positions/{parts(2)}/ethereum/{parts(4)}"
+                Else
+                    url = ""
+                End If
             Case Else
                 url = ""
         End Select
