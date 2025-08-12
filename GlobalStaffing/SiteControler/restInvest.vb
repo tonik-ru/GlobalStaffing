@@ -82,10 +82,11 @@ Public Class RestInvest
                 output.positions.Add(p)
             Case GetInvestTimelineInput.eInvestChartType.Assets
 
-                Dim positions = DT.Select.Select(Function(x) x("name").ToString).Distinct.ToList
+                Dim positions = DT.Select.Select(Function(x) x("id").ToString).Distinct.ToList
 
                 For Each z In positions
-                    Dim p As New GetInvestTimelineResult.position With {.id = 0, .name = z}
+                    Dim name = DT.Select($"id ={z}").Select(Function(x) x("name").ToString).FirstOrDefault
+                    Dim p As New GetInvestTimelineResult.position With {.id = CInt(z), .name = name}
 
                     p.candles = DT.Select($"name='{z}'").Select(Function(x)
                                                                     Return New GetInvestTimelineResult.candle With {.dt = Common.ConvertDate(x("dt")),

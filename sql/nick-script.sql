@@ -17201,7 +17201,7 @@ select p.*
 from investPosition p inner join @ids ids on p.investID = ids.id
 Go
 
-create or alter proc spGetInvestTimeline
+create or ALTER proc [dbo].[spGetInvestTimeline]
 @customerID int,
 @type int
 as
@@ -17212,6 +17212,7 @@ if @type=1
 		, 'principal' = sum(principalRunningBalanceFiat)
 		, 'earn' = sum(earnBalanceFiat)
 		, 'name' = 'Total'
+		, 'id' = 0
 	from invest i inner join investBalance b on i.id = b.investID 
 	where customerid = @customerID 
 	and b.createDate > DATEADD(month,-3,getdate())
@@ -17223,11 +17224,12 @@ else if @type = 2
 		, 'principal' = sum(principalRunningBalanceFiat)
 		, 'earn' = sum(earnBalanceFiat)
 		, 'name' = o.name 
+		, 'id' = b.investID 
 	from invest i 
 		inner join investBalance b on i.id = b.investID 
 		left join investOffer o on o.id = i.offerID 
 	where customerid = @customerID 
 	and b.createDate > DATEADD(month,-3,getdate())
-	group by o.name, FORMAT(b.createDate, 'ddd MMM dd'), convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
+	group by b.investID, o.name, FORMAT(b.createDate, 'ddd MMM dd'), convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 	order by convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 GO
