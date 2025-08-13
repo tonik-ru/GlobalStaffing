@@ -269,7 +269,6 @@ export class DashboardGroups {
 		//Accounts Class sortBy
 		const AccountsService = new Accounts();
 		const _AccountsInterface = get(AccountsInterface);
-		debugger;
 		groupedAccounts = (await AccountsService.sortBy(_AccountsInterface.ui.sortBy, groupedAccounts)) as iAccountView3[];
 
 		if (updateStore) {
@@ -1699,7 +1698,7 @@ export class Transactions {
 					// transaction.lastError = 'sd asd jaskd asjdkasjdkasdasjdk';
 					// transaction.lastErrorSeverity = 3;
 
-					if (transaction.lastError && transaction.lastErrorSeverity > 1) {
+					if (transaction.lastError && transaction.lastErrorSeverity > 2) {
 						await nativeNotificationTrigger({
 							category: 'transaction',
 							kind: 'error',

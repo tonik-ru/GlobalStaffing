@@ -45,13 +45,10 @@ jobs:
           path: .svelte-kit/cloudflare
 
       - name: Publish MD
-        uses: cloudflare/pages-action@main
-        with:
-          apiToken: ${{ secrets.MD_CF_API }}
-          accountId: ${{ secrets.MD_CF_ID }}
-          projectName: dashboard
-          directory: .svelte-kit/cloudflare
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.MD_CF_API }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.MD_CF_ID }}
 
   deploy-2:
     name: Deploy ZEPHYRMINING
@@ -71,13 +68,10 @@ jobs:
           path: .svelte-kit/cloudflare
 
       - name: Publish ZEPHYRMINING
-        uses: cloudflare/pages-action@main
-        with:
-          apiToken: ${{ secrets.ZEPHYRMINING_CF_API }}
-          accountId: ${{ secrets.ZEPHYRMINING_CF_ID }}
-          projectName: dashboard
-          directory: .svelte-kit/cloudflare
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ZEPHYRMINING_CF_API }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ZEPHYRMINING_CF_ID }}
 
   deploy-3:
     name: Deploy EZB
@@ -97,13 +91,10 @@ jobs:
           path: .svelte-kit/cloudflare
 
       - name: Publish EZB
-        uses: cloudflare/pages-action@main
-        with:
-          apiToken: ${{ secrets.EZB_CF_API }}
-          accountId: ${{ secrets.EZB_CF_ID }}
-          projectName: dashboard
-          directory: .svelte-kit/cloudflare
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.EZB_CF_API }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.EZB_CF_ID }}
 
   deploy-4:
     name: Deploy ALPHABCS
@@ -123,10 +114,7 @@ jobs:
           path: .svelte-kit/cloudflare
 
       - name: Publish AD
-        uses: cloudflare/pages-action@main
-        with:
-          apiToken: ${{ secrets.ALPHABCS_CF_API }}
-          accountId: ${{ secrets.ALPHABCS_CF_ID }}
-          projectName: dashboard
-          directory: .svelte-kit/cloudflare
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPHABCS_CF_API }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ALPHABCS_CF_ID }}

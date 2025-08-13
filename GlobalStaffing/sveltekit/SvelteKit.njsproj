@@ -409,6 +409,7 @@
     <Content Include=".eslintignore" />
     <Content Include=".eslintrc.cjs" />
     <Content Include=".github\workflows\pages-deployment.yaml" />
+    <Content Include=".github\workflows\stage-deployment.yaml" />
     <Content Include=".gitignore" />
     <Content Include=".node-version" />
     <Content Include=".npmrc" />
