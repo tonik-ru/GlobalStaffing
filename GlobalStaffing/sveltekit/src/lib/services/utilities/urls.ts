@@ -103,7 +103,6 @@ export const gotoAdvanced = async (
 		// Add new parameters
 		Object.keys(params).forEach((key) => {
 			// Skip keys that look like encoded URLs
-			console.log(key);
 			if (key.includes('http') || key.includes('://') || key.includes('%2F')) {
 				return;
 			}

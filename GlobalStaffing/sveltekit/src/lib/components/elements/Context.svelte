@@ -46,6 +46,7 @@
 	export let title = '';
 	export let subTitle = '';
 	export let maxPinnedItemsWithLabel = 4;
+	export let allowItemsIcon = false;
 	/* End element options */
 
 	export let itemsConstructor = {} as ItemsConstructor;
@@ -343,10 +344,10 @@
 								<hr />
 							{:else}
 								<span class="gs_cm_item px-3 py-2 lh-md {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
-									<!-- {#if item.icon}
-										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} />
-									{/if} -->
 									{item.text}
+									{#if allowItemsIcon && item.icon}
+										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-1" />
+									{/if}
 								</span>
 							{/if}
 						{/if}

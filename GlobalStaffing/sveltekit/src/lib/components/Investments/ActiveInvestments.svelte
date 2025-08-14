@@ -83,9 +83,17 @@
 				// console.log(positionsPadded);
 
 				const obj = timeline.positions.reduce((acc, position) => {
-					acc[position.name] = positionsPad(position.candles);
+					debugger;
+					// there might be multiple same name positions, so we need to add them together
+					if (acc[position.name]) {
+						acc[position.name] = acc[position.name].map((val, index) => val + positionsPad(position.candles)[index]);
+					} else {
+						acc[position.name] = positionsPad(position.candles);
+					}
+					// acc[position.name] = positionsPad(position.candles);
 					return acc;
 				}, {});
+				debugger;
 				if (Object.keys(obj).length === 1) {
 					// prevents empty chart on day 1
 					obj[Object.keys(obj)[0]].push(obj[Object.keys(obj)[0]][0]);
@@ -115,6 +123,20 @@
 			return array;
 		}
 		return [];
+	};
+
+	const handlePieChartData = () => {
+		// there might be multiple same name positions, so we need to add them together
+		const obj: Record<string, number> = $ActiveInvestmentsStore.positions.reduce((acc, position) => {
+			if (acc[position.name]) {
+				acc[position.name] = acc[position.name] + position.todayPrincipalFiat;
+			} else {
+				acc[position.name] = position.todayPrincipalFiat;
+			}
+			return acc;
+		}, {});
+		return Object.values(obj);
+		// return Object.keys(obj);
 	};
 
 	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayPrincipalFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
@@ -190,7 +212,7 @@
 							height={200}
 							width={280}
 							labels={$ActiveInvestmentsStore.positions.map((position) => position.name) || []}
-							data={$ActiveInvestmentsStore.positions.map((position) => position.todayPrincipalFiat) || []}
+							data={handlePieChartData()}
 							dataSuffix=" USD"
 							cutout={0}
 							dataColors="primaryBigMonochromeOther"
@@ -236,7 +258,7 @@
 					<div slot="toolbar-left">
 						<!-- <span class="t-5 fs90">{$ActiveInvestmentsStore.positions.length || 0} staking position{$ActiveInvestmentsStore.positions.length > 1 ? 's' : ''}</span> -->
 						<h6 class="d-flex flex-row gap-2 ai-c jc-s">
-							Active Staking Positions <span class="d-flex round bg-danger bg-danger-text d-flex br-100 text-center ai-c jc-c" style="width:20px; height:20px; line-height:20px; font-size:12px;"
+							Active Staking Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c" style="width:20px; height:20px; line-height:20px; font-size:12px;"
 								>{$ActiveInvestmentsStore.positions.length || 0}</span
 							>
 						</h6>
@@ -249,18 +271,22 @@
 						{:else if header?.customCellID === 'name'}
 							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
 						{:else if header?.customCellID === '_1d'}
-							{FormatString.Currency(item.todayEarnFiat)}
+							{FormatString.Currency(item.todayEarnFiat - item.yesterdayEarnFiat)}
 							<!-- {#if (item.todayEarnFiat > 0 || item.todayEarnFiat < 0) && item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
 								<PNLText className="t-5" showIcon={false} previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 							{/if} -->
 						{:else if header?.customCellID === '_30d'}
-							{FormatString.Currency(item.monthEarnFiat)}
-							{#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
+							{FormatString.Currency(item.todayEarnFiat - item.monthEarnFiat)}
+							<!-- {#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
 								<PNLText className="t-5" showIcon={false} previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
-							{/if}
+							{/if} -->
+						{:else if header?.customCellID === 'allTimeEarn'}
+							{FormatString.Currency(item.todayEarnFiat)}
+							<!-- <span class="t-5 fs90 text-success">{calculatePercentDifference(item.startPrincipalFiat, item.todayEarnFiat + item.startPrincipalFiat, 2)}%</span> -->
+							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.startPrincipalFiat + item.todayEarnFiat} />
 						{:else if header?.customCellID === 'balance'}
 							{FormatString.Currency(item.todayPrincipalFiat)}
-							<PNLText className="t-5" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.todayPrincipalFiat} />
+							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.todayPrincipalFiat} />
 						{/if}
 					</div>
 					<div slot="actions" let:item>
@@ -271,9 +297,10 @@
 							kind="white"
 							size="xxs"
 							iconSize={16}
+							allowItemsIcon
 							items={[
 								{
-									text: 'View Position',
+									text: 'View',
 									onClick: () => investmentsServices.viewPosition(item)
 								},
 								{
@@ -283,6 +310,11 @@
 								{
 									text: 'Top-up',
 									onClick: () => investmentsServices.topUpInit(item)
+								},
+								{
+									text: `Go To ${item.protocol} Position`,
+									icon: 'external-link',
+									onClick: () => window.open(item.url, '_blank')
 								}
 							]}
 						/>

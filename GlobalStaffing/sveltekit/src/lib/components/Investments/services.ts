@@ -544,7 +544,7 @@ export class InvestmentsUIData {
 		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true, width: 80 },
 		{ text: '1D Earn', id: '_1d', sortable: true, customCellID: '_1d' },
 		{ text: '30D Earn', id: '_30d', sortable: true, customCellID: '_30d' },
-		{ text: 'All-Time Earn', id: '_allTime', sortable: true, customCellID: '_allTime' },
+		{ text: 'All-Time Earn', id: 'todayEarnFiat', sortable: true, customCellID: 'allTimeEarn' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, customCellID: 'balance' }
 	];
 	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
