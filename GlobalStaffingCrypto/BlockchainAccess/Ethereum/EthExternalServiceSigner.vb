@@ -100,7 +100,7 @@ Namespace BlockchainAccess.Ethereum
                 Throw New NotSignedYetException(_mpcSd)
             End If
 
-            If _mpcSd.CreateDate.AddMinutes(5) < DateTime.Now Then
+            If _mpcSd.CreateDate.AddMinutes(3) < DateTime.Now Then
                 Throw New SigningAbortedException()
             End If
 
