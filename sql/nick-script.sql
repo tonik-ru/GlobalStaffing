@@ -17165,8 +17165,7 @@ from invest i
 	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
 	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date))
 where i.customerid = @customerID
-	and p.balance + p.earned > 0
-	and (b2nd.earnBalanceCoin > 0 or i.createDate > DATEADD(day,-1, GETDATE()))
+	and p.balance > 0
 group by i.id, i.appID, app.bankName 
 having 
 	max(b.createDate) > DATEADD(day,-3,getdate()) 
