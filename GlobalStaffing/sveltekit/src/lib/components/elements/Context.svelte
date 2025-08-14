@@ -295,7 +295,7 @@
 		{:else}
 			<SvgIcon
 				icon={open && replaceCloseIcon ? 'close' : icon}
-				size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 10) : typeof iconSize === 'number' ? iconSize : 18}
+				size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 5 : 10) : typeof iconSize === 'number' ? iconSize : 18}
 				className="ns ni"
 			/>
 		{/if}
@@ -586,9 +586,9 @@
 		min-width: var(--control-size-xs) !important;
 	}
 	:global(.bbContext.xxs) {
-		height: 20px !important;
+		height: 21px !important;
 		border-radius: var(--border-radius);
-		width: 20px !important;
+		width: 23px !important;
 		min-width: 20px !important;
 	}
 

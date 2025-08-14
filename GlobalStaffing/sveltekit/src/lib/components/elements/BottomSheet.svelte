@@ -63,21 +63,31 @@
 
 	export let fullHeight: boolean = false;
 
-	// Function to reset transforms on the app shell
+	let resetTmr: NodeJS.Timeout | null = null;
 	const resetAppShellTransform = () => {
-		try {
-			const appShell = document.getElementById('bbAppShell');
-			if (appShell) {
-				appShell.style.transform = '';
-				appShell.style.borderRadius = '';
-				appShell.style.filter = '';
-				appShell.style.overflow = '';
-				appShell.style.transition = '';
+		if (resetTmr) clearTimeout(resetTmr);
+		resetTmr = setTimeout(() => {
+			console.log('resetAppShellTransform');
+			try {
+				const appShell = document.getElementById('bbAppShell');
+				if (appShell) {
+					appShell.style.transform = '';
+					appShell.style.borderRadius = '';
+					appShell.style.filter = '';
+					appShell.style.overflow = '';
+					appShell.style.transition = '';
+					// document.getElementById('recSearchA')?.focus();
+				}
+
+				// console log clicked element on click document
+				// document.addEventListener('click', (event) => {
+				// 	const clickedElement = event.target;
+				// 	console.log('clickedElement', clickedElement);
+				// });
+			} catch (err) {
+				console.error('Error resetting app shell transform:', err);
 			}
-			document.body.classList.remove('bbBottomSheet-active');
-		} catch (err) {
-			console.error('Error resetting app shell transform:', err);
-		}
+		}, 300);
 	};
 
 	// Function to set body background to black
@@ -153,8 +163,8 @@
 			maxFitHeight: maxPaneHeight, // Limit auto-calculated height
 			fastSwipeClose: true,
 			touchAngle: 45,
-			animationType: 'ease',
-			animationDuration: 250,
+			// animationType: 'ease',
+			animationDuration: 200,
 			upperThanTop: false, // Prevent pane from going beyond top safe area
 			// 3D Push effect - push back bbAppShell element
 			...(appShellExists
@@ -234,12 +244,12 @@
 		const destroyAction = async () => {
 			if (destroyed) return;
 			destroyed = true;
-
+			console.log('destroyPane');
 			// Reset transforms first
 			resetAppShellTransform();
-
 			// Restore body background
 			restoreBodyBackground();
+			document.body.classList.remove('bbBottomSheet-active');
 
 			if (pane) {
 				try {

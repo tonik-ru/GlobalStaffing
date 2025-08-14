@@ -247,12 +247,12 @@
 								>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
 							>
 						{:else if header?.customCellID === 'name'}
-							<span class="t-5 fs90">{item.name}</span>
+							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
 						{:else if header?.customCellID === '_1d'}
 							{FormatString.Currency(item.todayEarnFiat)}
-							{#if (item.todayEarnFiat > 0 || item.todayEarnFiat < 0) && item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
+							<!-- {#if (item.todayEarnFiat > 0 || item.todayEarnFiat < 0) && item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
 								<PNLText className="t-5" showIcon={false} previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
-							{/if}
+							{/if} -->
 						{:else if header?.customCellID === '_30d'}
 							{FormatString.Currency(item.monthEarnFiat)}
 							{#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
@@ -267,8 +267,15 @@
 						<Context
 							title="{item.name} Position"
 							subTitle="ID: {item.id.toString()}"
+							round={false}
+							kind="white"
 							size="xxs"
+							iconSize={16}
 							items={[
+								{
+									text: 'View Position',
+									onClick: () => investmentsServices.viewPosition(item)
+								},
 								{
 									text: 'Withdraw',
 									onClick: () => investmentsServices.withdrawInit(item)
@@ -579,7 +586,7 @@
 		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0" width={650} message>
 			<div slot="subtitle" class="p0 w100">
 				<div class="d-flex flex-column w100 bg-frame p-3 b-r ss mb-3">
-					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Statistics</h6>
+					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
 					{#if $ActiveInvestmentsStore.viewPositionChart.series.length && Math.max(...$ActiveInvestmentsStore.viewPositionChart.series) > 0}
 						<Charts
 							showLabel={false}
