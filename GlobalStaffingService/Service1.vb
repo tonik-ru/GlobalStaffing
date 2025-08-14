@@ -55,6 +55,7 @@ Public Class Service1
                 End Function
 
         Net.ServicePointManager.ServerCertificateValidationCallback = f
+        Net.ServicePointManager.DefaultConnectionLimit = 100
 
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreWalletService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreCustomerWalletService())
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreApiKeyService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreApiKeyService())

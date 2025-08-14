@@ -22,6 +22,7 @@ Namespace BlockchainAccess.Kadena
         Protected Shared _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
         Protected Shared _timeConstraint As RateLimiter.TimeLimiter = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(10, TimeSpan.FromSeconds(10))
+        Protected Shared _timeConstraintBalance As RateLimiter.TimeLimiter = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(5, TimeSpan.FromSeconds(5))
 
         Protected _chain As String
         Protected _apiUsername As String
@@ -183,8 +184,9 @@ Namespace BlockchainAccess.Kadena
             Return New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress, .SignStatus = eSignTransactionStatus.FullSigned}
         End Function
 
-        Public Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
-            Return _timeConstraint.Perform(Function() GetBalanceAsyncImp(incomingAddress, coin, blockNumber))
+        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+            Await _timeConstraintBalance.Perform(Function() Task.FromResult(0)).ConfigureAwait(False)
+            Return Await GetBalanceAsyncImp(incomingAddress, coin, blockNumber).ConfigureAwait(False)
         End Function
 
         Private Async Function GetBalanceAsyncImp(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -194,8 +196,9 @@ Namespace BlockchainAccess.Kadena
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
         End Function
 
-        Public Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
-            Return _timeConstraint.Perform(Function() GetTransactionStatusAsyncImp(TE, pk, coin, ConfirmationsNeeded))
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
+            Await _timeConstraint.Perform(Function() Task.FromResult(0)).ConfigureAwait(False)
+            Return Await GetTransactionStatusAsyncImp(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
         End Function
 
         Protected Async Function GetTransactionStatusAsyncImp(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
@@ -247,8 +250,9 @@ Namespace BlockchainAccess.Kadena
             Return Task.FromResult(New List(Of NewWallet) From {wallet})
         End Function
 
-        Public Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
-            Return _timeConstraint.Perform(Function() GetTransactionDetailsAsyncImp(txID, coin))
+        Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
+            Await _timeConstraint.Perform(Function() Task.FromResult(0)).ConfigureAwait(False)
+            Return Await GetTransactionDetailsAsyncImp(txID, coin).ConfigureAwait(False)
         End Function
 
         Protected Async Function GetTransactionDetailsAsyncImp(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
@@ -380,7 +384,8 @@ Namespace BlockchainAccess.Kadena
 
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Try
-                Return Await _timeConstraint.Perform(Function() GetBlockTransactionsAsyncImp(coins, startBlock, endBlock, getIncoming, getOutgoing)).ConfigureAwait(False)
+                Await _timeConstraint.Perform(Function() Task.FromResult(0)).ConfigureAwait(False)
+                Return Await GetBlockTransactionsAsyncImp(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
             Catch ex As Exception
                 If ex.ToString().Contains("key not found") Then
                     Throw New NodeNotReadyException()
