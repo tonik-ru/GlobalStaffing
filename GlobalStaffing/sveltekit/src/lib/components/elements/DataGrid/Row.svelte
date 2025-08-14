@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-
+	import { validateClickableTargets } from '$services/utilities/validate';
 	export let className: string = '';
 	export let onClick: VoidFunction | undefined = undefined;
 	export let pinCellIndexes: number[] = [];
@@ -33,6 +33,14 @@
 			}
 		}
 	});
+
+	const handleClick = (e: MouseEvent) => {
+		if (onClick && validateClickableTargets(e)) {
+			onClick();
+		} else {
+			e.preventDefault();
+		}
+	};
 </script>
 
 <div
@@ -43,7 +51,7 @@
 	class:singleCell
 	class:active
 	class:row={gridMode === 'col'}
-	on:click={onClick || undefined}
+	on:click={handleClick}
 	role="cell"
 	tabindex="0"
 >

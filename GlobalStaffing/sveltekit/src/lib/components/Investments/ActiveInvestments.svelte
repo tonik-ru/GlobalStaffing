@@ -578,14 +578,15 @@
 	{#if $ActiveInvestmentsStore.viewPositionOpen}
 		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0" width={650} message>
 			<div slot="subtitle" class="p0 w100">
-				<div class="d-flex flex-column w100">
+				<div class="d-flex flex-column w100 bg-frame p-3 b-r ss mb-3">
+					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Statistics</h6>
 					{#if $ActiveInvestmentsStore.viewPositionChart.series.length && Math.max(...$ActiveInvestmentsStore.viewPositionChart.series) > 0}
 						<Charts
 							showLabel={false}
 							showXScale={false}
 							showYScales={true}
-							showGrid={false}
-							height={110}
+							showGrid={true}
+							height={150}
 							seriesDisplayFormat="currency"
 							series={$ActiveInvestmentsStore.viewPositionChart.series}
 							categories={$ActiveInvestmentsStore.viewPositionChart.categories}

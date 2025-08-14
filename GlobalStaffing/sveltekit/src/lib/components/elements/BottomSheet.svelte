@@ -360,6 +360,8 @@
 		max-width: 100%;
 		z-index: 11;
 		overflow: hidden !important;
+		overscroll-behavior-y: none !important;
+		touch-action: none !important;
 	}
 	.cupertino-pane {
 		margin: 5px;
@@ -374,6 +376,8 @@
 		margin-left: auto;
 		margin-right: auto;
 		max-height: 96vh; /* Limit maximum height in CSS as well */
+		overscroll-behavior-y: none !important;
+		touch-action: none !important;
 	}
 	.cupertino-pane.search {
 		min-height: 96vh !important;
@@ -396,6 +400,7 @@
 		-webkit-transform: translateZ(0);
 		width: 100% !important;
 		max-width: 100% !important;
+		overscroll-behavior-y: none !important;
 	}
 	:global(.cupertino-pane-wrapper .destroy-button) {
 		top: 20px !important;

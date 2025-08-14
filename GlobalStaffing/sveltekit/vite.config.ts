@@ -234,6 +234,7 @@ export default defineConfig({
 	clearScreen: false,
 	server: {
 		hmr: true,
+		// host: '192.168.185.14',
 		port: 5555,
 		fs: { strict: true },
 		watch: {

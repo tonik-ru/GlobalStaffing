@@ -9,9 +9,9 @@
 	},
 	{
 		"id": 2,
-		"domain": "http://192.168.1.168:5555",
+		"domain": "http://192.168.185.14:5555",
 		"name": "DEV EZB",
-		"api": "https://192.168.185.14:45455",
+		"api": "https://www.globaltest.com",
 		"cf": "local",
 		"meta_content": "Demo meta content text..."
 	},
@@ -19,7 +19,7 @@
 		"id": 2,
 		"domain": "https://8mcqqnsq-5555.euw.devtunnels.ms",
 		"name": "DEV EZB",
-		"api": "https://8mcqqnsq-5555.euw.devtunnels.ms",
+		"api": "https://instantly-golden-pangolin.ngrok-free.app",
 		"cf": "local",
 		"meta_content": "Demo meta content text..."
 	},

@@ -3,8 +3,9 @@
    ========================================================================== */
 @media (max-width: 992px) {
 	:root {
+		overflow: visible !important;
+		overscroll-behavior: auto !important;
 		--border-radius: 5px;
-
 		--shadow-ticket: 0 2px 10px -6px rgba(40, 77, 165, 0.3);
 		--shadow-normal: 0 3px 27px -6px rgba(4, 28, 72, 0.05);
 		--shadow-popup: 0 3px 20px -6px rgba(0, 0, 0, 0.1);
@@ -35,7 +36,13 @@
 		height: 100lvh;
 		-webkit-text-size-adjust: 100%;
 		text-size-adjust: 100%;
-		max-height: 100lvh;
+		overflow: hidden !important;
+		-ms-touch-action: none !important;
+		touch-action: none !important;
+		overscroll-behavior-y: none !important;
+		height: calc(var(--app-height) * 100);
+		max-height: calc(var(--app-height) * 100);
+		min-height: calc(var(--app-height) * 100);
 	}
 	body {
 		-moz-osx-font-smoothing: grayscale;
@@ -46,41 +53,20 @@
 		position: fixed;
 		width: 100%;
 		max-width: 100%;
-		height: 100lvh !important;
-		min-height: 100lvh;
-		max-height: 100lvh;
-		/* max-height: calc(var(--app-height) * 100); */
-		/**
-		 * Because body has position: fixed,
-		 * it should be promoted to its own
-		 * layer.
-		 *
-		 * WebKit does not always promote
-		 * the body to its own layer on page
-		 * load in Ionic apps. Once scrolling on
-		 * ion-content starts, WebKit will promote
-		 * body. Unfortunately, this causes a re-paint
-		 * which results in scrolling being halted
-		 * until the next user gesture.
-		 *
-		 * This impacts the Custom Elements build.
-		 * The lazy loaded build causes the browser to
-		 * re-paint during hydration which causes WebKit
-		 * to promote body to its own layer.
-		 * In the CE Build, this hydration does not
-		 * happen, so the additional re-paint does not occur.
-		 */
+		height: calc(var(--app-height) * 100);
+		max-height: calc(var(--app-height) * 100);
+		min-height: calc(var(--app-height) * 100);
 		transform: translateZ(0);
 		text-rendering: optimizeLegibility;
 		overflow: hidden;
-		touch-action: manipulation;
+		-ms-touch-action: none !important;
+		touch-action: none !important;
 		-webkit-user-drag: none;
 		-ms-content-zooming: none;
 		word-wrap: break-word;
 		overscroll-behavior-y: none;
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
-		-webkit-overflow-scrolling: auto !important;
 	}
 
 	body.modal_fs #bbAppShell,
