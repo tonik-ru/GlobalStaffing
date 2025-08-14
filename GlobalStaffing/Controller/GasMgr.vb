@@ -294,7 +294,7 @@ Public Class GasMgr
         Catch ex As Soss.Client.ObjectExistsException
             output = CType(SessionBasket.PollForCachedObj(key), Dictionary(Of String, BigInteger))
         Catch ex As Exception
-            Throw New gsException("Error getting RefreshGasPriceAsync")
+            Throw New gsException($"Error getting RefreshGasPriceAsync. Err: {ex}")
         End Try
 
         Using waiter.UseWait()
