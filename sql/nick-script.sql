@@ -5302,6 +5302,7 @@ GO
 
 ALTER PROCEDURE [dbo].[spCreateTransactionForNftIncomeDistribution] @nftIncomeDistributionId INT
 AS
+
 BEGIN
     DECLARE @customerID INT
        ,@type INT
@@ -5324,6 +5325,8 @@ BEGIN
 
     SET NOCOUNT ON;
 
+	BEGIN TRAN;
+
     SELECT TOP 1 @customerID = appFrom.customerID
        ,@type = 6
        ,@destinationProfileID =  th.id 
@@ -5343,7 +5346,7 @@ BEGIN
 	   ,@incomeTransactionId = ni.transactionId
 	   ,@isDirectDeposit = CASE WHEN appFrom.bbWallet IS NULL THEN 1 ELSE 0 END
     FROM dbo.nftIncome ni
-        INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
+        INNER JOIN dbo.nftIncomeDistribution nid WITH(UPDLOCK) ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
 		left join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = isnull(n.distributionCustomerID, ni.serviceCustomerId)
         INNER JOIN vCustomerApp appFrom ON appFrom.id = ni.appId
@@ -5352,10 +5355,8 @@ BEGIN
     WHERE nid.id = @nftIncomeDistributionId
           AND nid.transactionId IS NULL;
 
-
     IF @customerID IS NOT NULL
     BEGIN
-        BEGIN TRAN;
 		IF @isDirectDeposit=0 AND @destinationProfileID IS NOT NULL
 		BEGIN
 			EXEC dbo.spSaveTransaction @id = 0
@@ -5384,10 +5385,9 @@ BEGIN
 		feeIssued = CASE WHEN customerAppID IS NULL THEN 1 ELSE feeIssued END,
 		transactionId = CASE WHEN @isDirectDeposit = 1 THEN @incomeTransactionId ELSE transactionId END
 		WHERE id = @nftIncomeDistributionId;
-
-        COMMIT;
     END;
 
+	COMMIT;
 END;
 GO
 
@@ -17166,9 +17166,11 @@ from invest i
 	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date))
 where i.customerid = @customerID
 	and p.balance + p.earned > 0
-	and b2nd.earnBalanceCoin > 0
+	and (b2nd.earnBalanceCoin > 0 or i.createDate > DATEADD(day,-1, GETDATE()))
 group by i.id, i.appID, app.bankName 
-having max(b.createDate) > isnull(max(b2.createDate),'1/1/2000')
+having 
+	max(b.createDate) > DATEADD(day,-3,getdate()) 
+	and max(b.createDate) > isnull(max(b2.createDate),'1/1/2000')
 	and max(b.createDate) > isnull(max(b3.createDate),'1/1/2000')
 
 select 
@@ -17185,11 +17187,11 @@ select
 	o.providerID,
 	o.apy,
 	o.rewardAPY,
-	'startPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.startDt),0),
-	'prevMonthPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.prevMonthDt ),0),
-	'monthPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
-	'yesterdayPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
-	'todayPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'startPrincipalFiat' = isnull((select depositsFiat - isnull(withdrawalsFiat,0) from investBalance where investID = ids.id and createDate = ids.startDt),0),
+	'prevMonthPrincipalFiat' = isnull((select depositsFiat - isnull(withdrawalsFiat,0) from investBalance where investID = ids.id and createDate = ids.prevMonthDt ),0),
+	'monthPrincipalFiat' = isnull((select depositsFiat - isnull(withdrawalsFiat,0) from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
+	'yesterdayPrincipalFiat' = isnull((select depositsFiat - isnull(withdrawalsFiat,0) from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
+	'todayPrincipalFiat' = isnull((select depositsFiat - isnull(withdrawalsFiat,0) from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
 	'yesterdayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
 	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
 	'monthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
