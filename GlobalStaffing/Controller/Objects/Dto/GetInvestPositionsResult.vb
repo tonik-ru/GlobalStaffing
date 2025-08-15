@@ -25,6 +25,10 @@ Public Class InvestPositionView1
     Public Property monthEarnFiat As Decimal
     Public Property yesterdayEarnFiat As Decimal
     Public Property todayEarnFiat As Decimal
+    Public Property totalDepositFiat As Decimal
+    Public Property totalWithdrawFiat As Decimal
+    Public Property avgAPY As Decimal
+    Public Property avgDPY As Decimal
     Public Property coin1 As String
     Public Property coin2 As String
     Public Property url As String
@@ -61,6 +65,12 @@ Public Class InvestPositionView1
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
         monthEarnFiat = Common.ConvertDecimal(R("monthEarnFiat"))
         prevMonthEarnFiat = Common.ConvertDecimal(R("prevMonthEarnFiat"))
+
+        totalDepositFiat = Common.ConvertDecimal(R("totalDepositFiat"))
+        totalWithdrawFiat = Common.ConvertDecimal(R("totalWithdrawFiat"))
+
+        avgAPY = todayEarnFiat * 100 / (totalDepositFiat - totalWithdrawFiat) * 365
+        avgDPY = todayEarnFiat * 100 / (totalDepositFiat - totalWithdrawFiat)
 
         entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).ToList
 
