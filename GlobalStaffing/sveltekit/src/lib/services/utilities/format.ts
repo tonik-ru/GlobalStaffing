@@ -65,7 +65,11 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 	const minDecimal = input ? 8 : 2;
 	if (!currency) return minDecimal;
 	const c = currency.split('-')[currency.toLowerCase().startsWith('currency') ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network
+	const isStable = isStableCoin(c);
 	const _publicTokens = get(publicTokens);
+	if (isStable) {
+		return 2;
+	}
 	if (!_publicTokens?.length) {
 		return minDecimal;
 	}

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { eInvestmentType } from '$services/misc/types';
+	import { assets, isProduction } from '$services/utilities/general';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
 	import { device } from '$services/utilities/general';
@@ -125,6 +126,12 @@
 		return [];
 	};
 
+	const handlePieChartLabels = () => {
+		const array = $ActiveInvestmentsStore.positions.map((position) => position.name) || [];
+		const set = new Set(array);
+		return Array.from(set);
+	};
+
 	const handlePieChartData = () => {
 		// there might be multiple same name positions, so we need to add them together
 		const obj: Record<string, number> = $ActiveInvestmentsStore.positions.reduce((acc, position) => {
@@ -143,7 +150,7 @@
 	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
 </script>
 
-{#if $device.desktop}
+{#if $device.desktop || !isProduction}
 	<div class="d-flex flex-column w100 gap-3 mb-4">
 		<div class="d-flex flex-row gap-2 ai-c jc-between w100">
 			<div class="d-flex flex-column gap-1">
@@ -192,6 +199,7 @@
 							height={250}
 							width="100%"
 							dataColors="primaryBigMonochromeOther"
+							showXScale={$device.desktop}
 							singleScale
 							showCheckboxes
 							series={handleTimelineSeries()}
@@ -203,42 +211,44 @@
 					<ContentLoader width="100%" height={250} />
 				{/if}
 			</div>
-			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden p-r">
-				{#if isMounted}
-					{#if $ActiveInvestmentsStore.positions.length > 0}
-						<ChartsPie
-							legend
-							legendPosition="bottom"
-							height={200}
-							width={280}
-							labels={$ActiveInvestmentsStore.positions.map((position) => position.name) || []}
-							data={handlePieChartData()}
-							dataSuffix=" USD"
-							cutout={0}
-							dataColors="primaryBigMonochromeOther"
-							showDataLabels
-							seriesDisplayFormat="currency"
-							gradients
-							padding={{
-								top: 20,
-								right: 20,
-								bottom: 20,
-								left: 20
-							}}
-						/>
+			{#if $device.desktop}
+				<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden p-r">
+					{#if isMounted}
+						{#if $ActiveInvestmentsStore.positions.length > 0}
+							<ChartsPie
+								legend
+								legendPosition="bottom"
+								height={200}
+								width={280}
+								labels={handlePieChartLabels()}
+								data={handlePieChartData()}
+								dataSuffix=" USD"
+								cutout={0}
+								dataColors="primaryBigMonochromeOther"
+								showDataLabels
+								seriesDisplayFormat="currency"
+								gradients
+								padding={{
+									top: 20,
+									right: 20,
+									bottom: 20,
+									left: 20
+								}}
+							/>
+						{:else}
+							<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
+								<span class="t-6 fs100">No active staking positions</span>
+								<span class="t-5 fs90">
+									<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
+								</span>
+							</div>
+							<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
+						{/if}
 					{:else}
-						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
-							<span class="t-6 fs100">No active staking positions</span>
-							<span class="t-5 fs90">
-								<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
-							</span>
-						</div>
-						<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
+						<ContentLoader width="100%" height={250} className="align-self-center" />
 					{/if}
-				{:else}
-					<ContentLoader width="100%" height={250} className="align-self-center" />
-				{/if}
-			</div>
+				</div>
+			{/if}
 		</div>
 	</div>
 
@@ -247,9 +257,12 @@
 			{#if $ActiveInvestmentsStore.positions.length > 0}
 				<Grid
 					sortable
-					search
+					search={$device.desktop}
 					searchSize="sm"
 					className="mb-0"
+					modeMobile="table"
+					mobileColumnsIndex={['0', '2', '5']}
+					allowToggle={false}
 					items={$ActiveInvestmentsStore.positions}
 					rowClass="fs90"
 					dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}
@@ -258,7 +271,7 @@
 					<div slot="toolbar-left">
 						<!-- <span class="t-5 fs90">{$ActiveInvestmentsStore.positions.length || 0} staking position{$ActiveInvestmentsStore.positions.length > 1 ? 's' : ''}</span> -->
 						<h6 class="d-flex flex-row gap-2 ai-c jc-s">
-							Active Staking Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c" style="width:20px; height:20px; line-height:20px; font-size:12px;"
+							Active Staking Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c fs75 t-6 lh-1" style="width:20px; height:20px; "
 								>{$ActiveInvestmentsStore.positions.length || 0}</span
 							>
 						</h6>
@@ -311,6 +324,7 @@
 									text: 'Top-up',
 									onClick: () => investmentsServices.topUpInit(item)
 								},
+								{},
 								{
 									text: `Go To ${item.protocol} Position`,
 									icon: 'external-link',
@@ -331,89 +345,90 @@
 		{/if}
 	</div>
 
-	<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
-		<h6>Available Staking Pools</h6>
-		<div class="row g-4">
-			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-					<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
-						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
-							<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
+	{#if $device.desktop}
+		<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
+			<h6>Available Staking Pools</h6>
+			<div class="row g-4">
+				<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+					<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+						<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
+							<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+								<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
+							</div>
+							<div class="d-flex flex-column gap-1">
+								<span class="t-6 fs100">Liquid Staking</span>
+								<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+									<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
+									<span class="fs75 t-5 text-neutral">APY Range</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
+									<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
+									<span class="fs75 t-5 text-neutral">Withdrawal</span>
+								</div>
+							</div>
 						</div>
-						<div class="d-flex flex-column gap-1">
-							<span class="t-6 fs100">Liquid Staking</span>
-							<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-								<span class="fs75 t-5 text-neutral">Minimum Investment</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
-								<span class="fs75 t-5 text-neutral">APY Range</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
-								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
-								<span class="fs75 t-5 text-neutral">Withdrawal</span>
-							</div>
+						<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
+						<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+							<InView let:isInView>
+								{#if isInView}
+									<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
+									<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								{/if}
+							</InView>
 						</div>
-					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
-					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
-						<InView let:isInView>
-							{#if isInView}
-								<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
-								<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
-							{/if}
-						</InView>
 					</div>
 				</div>
-			</div>
 
-			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-					<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
-						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
-							<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
+				<div class="col-6 col-md-4 col-lg-4 col-xl-4">
+					<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
+						<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
+							<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+								<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
+							</div>
+							<div class="d-flex flex-column gap-1">
+								<span class="t-6 fs100">Staking</span>
+								<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+									<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
+									<span class="fs75 t-5 text-neutral">APY Range</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
+									<span class="fs75 t-5 text-neutral">Minimum Duration</span>
+								</div>
+								<div class="d-flex flex-column lh-sm mb-1">
+									<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
+									<span class="fs75 t-5 text-neutral">Withdrawal</span>
+								</div>
+							</div>
 						</div>
-						<div class="d-flex flex-column gap-1">
-							<span class="t-6 fs100">Staking</span>
-							<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-								<span class="fs75 t-5 text-neutral">Minimum Investment</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
-								<span class="fs75 t-5 text-neutral">APY Range</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
-								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
-							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
-								<span class="fs75 t-5 text-neutral">Withdrawal</span>
-							</div>
+						<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
+						<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+							<InView let:isInView>
+								{#if isInView}
+									<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+									<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								{/if}
+							</InView>
 						</div>
-					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
-					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
-						<InView let:isInView>
-							{#if isInView}
-								<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
-								<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
-							{/if}
-						</InView>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-
+	{/if}
 	{#if $InvestmentOptionsStore.withdraw}
 		<Modal
 			bind:open={$InvestmentOptionsStore.withdraw}
@@ -615,7 +630,7 @@
 	{/if}
 
 	{#if $ActiveInvestmentsStore.viewPositionOpen}
-		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0" width={650} message>
+		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0 bg-none shadow_n" width={850} message>
 			<div slot="subtitle" class="p0 w100">
 				<div class="d-flex flex-column w100 bg-frame p-3 b-r ss mb-3">
 					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
@@ -625,7 +640,7 @@
 							showXScale={false}
 							showYScales={true}
 							showGrid={true}
-							height={150}
+							height={200}
 							seriesDisplayFormat="currency"
 							series={$ActiveInvestmentsStore.viewPositionChart.series}
 							categories={$ActiveInvestmentsStore.viewPositionChart.categories}
@@ -634,8 +649,8 @@
 				</div>
 			</div>
 			{#if $ActiveInvestmentsStore.viewPosition}
-				<div class="w100 d-flex p-3">
-					<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+				<div class="w100 d-flex p-0 d-flex flex-row gap-4">
+					<div class="d-flex w100 bg-blur p-0 b-r ss b-1 b-light w100">
 						<table class="w100 confirmTable fs90">
 							<tr>
 								<td class="text-neutral">Staking Position</td>
@@ -663,37 +678,40 @@
 								<td class="text-neutral">Current Balance</td>
 								<td class="t-6">
 									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat ?? 0)}
+									<PNLText
+										className="t-5 fs90"
+										showIcon={false}
+										previousValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat}
+										currentValue={$ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat}
+									/>
+
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
 								<td class="text-neutral">1D Earnings</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}
-									{#if $ActiveInvestmentsStore.viewPosition?.todayEarnFiat !== 0}
-										<PNLText
-											className="t-5"
-											showIcon={false}
-											previousValue={$ActiveInvestmentsStore.viewPosition?.yesterdayEarnFiat ?? 0}
-											currentValue={$ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0}
-										/>
-									{/if}
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.yesterdayEarnFiat)}
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
 								<td class="text-neutral">30D Earnings</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.monthEarnFiat ?? 0)}
-									{#if $ActiveInvestmentsStore.viewPosition?.monthEarnFiat !== 0}
-										<PNLText
-											className="t-5"
-											showIcon={false}
-											previousValue={$ActiveInvestmentsStore.viewPosition?.prevMonthEarnFiat ?? 0}
-											currentValue={$ActiveInvestmentsStore.viewPosition?.monthEarnFiat ?? 0}
-										/>
-									{/if}
-									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-neutral">All-Time Earnings</td>
+								<td class="t-6">
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat)}
+									<!-- <span class="t-5 fs90 text-success">{calculatePercentDifference(item.startPrincipalFiat, item.todayEarnFiat + item.startPrincipalFiat, 2)}%</span> -->
+									<PNLText
+										className="t-5 fs90"
+										showIcon={false}
+										previousValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat}
+										currentValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat + $ActiveInvestmentsStore.viewPosition?.todayEarnFiat}
+									/>
 								</td>
 							</tr>
 							<tr>
@@ -729,6 +747,83 @@
 							</td>
 						</tr> -->
 						</table>
+					</div>
+					<div class="w100 d-flex flex-column gap-3" style="max-width:300px; min-width:200px;">
+						<div class="w100 d-flex flex-column gap-1 bg-blur b-r p-3 ss">
+							<Label text="Position" />
+							<h5 class="t-6 mb-2">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat ?? 0)}</h5>
+
+							<div class="d-flex flex-row gap-1 w100">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<div class="b-r" style="width:50%; height:4px; background:url({assets}/content/icons/icons/crypto/{entry.coinCode}.svg) repeat center center; background-size:1px;"></div>
+								{/each}
+							</div>
+
+							<div class="d-flex flex-row gap-2 w100 mb-3">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<span>
+										<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={14} />
+										<span class="t-5 fs80">50%</span>
+									</span>
+								{/each}
+							</div>
+
+							<div class="d-flex flex-column gap-2 w100">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<span class="d-flex flex-row gap-2 ai-c jc-between">
+										<div>
+											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
+											<span class="t-5 fs100 lh-1">
+												{FormatString.Currency(entry.balance)}
+											</span>
+										</div>
+										<div>
+											<span class="t-4 fs80 text-neutral lh-1">
+												{FormatString.Currency(entry.balance, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
+											</span>
+										</div>
+									</span>
+								{/each}
+							</div>
+						</div>
+
+						<div class="w100 d-flex flex-column gap-1 bg-blur b-r p-3 ss">
+							<Label text="Fees Earned" />
+							<h5 class="t-6 mb-2">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
+
+							<div class="d-flex flex-row gap-1 w100">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<div class="b-r" style="width:50%; height:4px; background:url({assets}/content/icons/icons/crypto/{entry.coinCode}.svg) repeat center center; background-size:1px;"></div>
+								{/each}
+							</div>
+
+							<div class="d-flex flex-row gap-2 w100 mb-3">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<span>
+										<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={14} />
+										<span class="t-5 fs80">50%</span>
+									</span>
+								{/each}
+							</div>
+
+							<div class="d-flex flex-column gap-2 w100">
+								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
+									<span class="d-flex flex-row gap-2 ai-c jc-between">
+										<div>
+											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
+											<span class="t-5 fs100 lh-1">
+												{FormatString.Currency(entry.balance)}
+											</span>
+										</div>
+										<div>
+											<span class="t-4 fs80 text-neutral lh-1">
+												{FormatString.Currency(entry.balance, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
+											</span>
+										</div>
+									</span>
+								{/each}
+							</div>
+						</div>
 					</div>
 				</div>
 			{:else}
