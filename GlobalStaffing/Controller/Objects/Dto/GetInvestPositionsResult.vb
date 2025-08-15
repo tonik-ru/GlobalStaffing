@@ -1,7 +1,6 @@
 ﻿Public Class GetInvestPositionsResult
     Public Property positions As New List(Of InvestPositionView1)
     Public Property todayBalanceFiat As Decimal
-    Public Property yesterdayBalanceFiat As Decimal
     Public Property monthBalanceFiat As Decimal
 
 

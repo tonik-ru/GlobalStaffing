@@ -845,7 +845,7 @@ Public Class restTransactions
                 type = eTransactionType.Transfer
             ElseIf req.fromInvestPos IsNot Nothing AndAlso req.fromInvestPos.id > 0 Then
                 type = eTransactionType.Transfer
-                req.fromAmount = req.fromInvestPos.todayPrincipalFiat + req.fromInvestPos.todayEarnFiat
+                req.fromAmount = req.fromInvestPos.todayBalanceFiat
             ElseIf req.toInvestPos IsNot Nothing AndAlso req.toInvestPos.id > 0 Then
                 type = eTransactionType.Transfer
             Else
@@ -1247,7 +1247,7 @@ Public Class restTransactions
                     fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
                 ElseIf req.prefill > 0 AndAlso req.fromInvestPos IsNot Nothing Then
                     convertedAmount = req.prefill * -1
-                    fiatAmount = (req.fromInvestPos.todayEarnFiat + req.fromInvestPos.todayPrincipalFiat) * (req.prefill / 100)
+                    fiatAmount = (req.fromInvestPos.todayBalanceFiat) * (req.prefill / 100)
                 ElseIf req.prefill = 100 Then
                     convertedAmount = -100
                 Else

@@ -54,9 +54,8 @@ Public Class RestInvest
 
         output.positions = DS.Tables("invest").Select.Select(Function(x) New InvestPositionView1(x)).ToList
 
-        output.todayBalanceFiat = output.positions.Sum(Function(x) x.todayPrincipalFiat + x.todayEarnFiat)
-        output.yesterdayBalanceFiat = output.positions.Sum(Function(x) x.yesterdayPrincipalFiat + x.yesterdayEarnFiat)
-        output.monthBalanceFiat = output.positions.Sum(Function(x) x.monthPrincipalFiat + x.monthEarnFiat)
+        output.todayBalanceFiat = output.positions.Sum(Function(x) x.todayBalanceFiat)
+        output.monthBalanceFiat = output.positions.Sum(Function(x) x.monthBalanceFiat)
 
         Return OK(Request, output)
     End Function
