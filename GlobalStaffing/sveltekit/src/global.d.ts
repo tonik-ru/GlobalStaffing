@@ -2694,28 +2694,33 @@ declare global {
 			prevMonthEarnFiat: number;
 		}
 		interface InvestPositionView1 {
-			appID: number;
-			id: number;
-			name: string;
-			createDate: string;
-			type: eInvestmentsType;
-			apy: number;
-			startPrincipalFiat: number;
-			monthPrincipalFiat: number;
-			monthEarnFiat: number;
-			prevMonthEarnFiat: number;
-			yesterdayPrincipalFiat: number;
-			todayPrincipalFiat: number;
-			yesterdayEarnFiat: number;
-			todayEarnFiat: number;
-			coin1: string;
-			coin2: string;
-			protocol: string;
-			offerID: number;
-			entries: InvestPositionEntryView[];
-			url: string;
 			_1d: number;
 			_30d: number;
+
+			id: number;
+			appID: number;
+			apy: number;
+			avgAPY: number;
+			avgDPY: number;
+			coin1: string;
+			coin2: string;
+			createDate: string;
+			entries: InvestPositionEntryView[];
+			feeTier: number;
+			monthBalanceFiat: number;
+			monthDepositFiat: number;
+			monthWithdrawFiat: number;
+			name: string;
+			offerID: number;
+			protocol: string;
+			providerAccountID: string;
+			rewardAPY: number;
+			todayBalanceFiat: number;
+			todayDepositFiat: number;
+			todayEarnFiat: number;
+			todayWithdrawFiat: number;
+			type: number;
+			url: string;
 		}
 
 		interface InvestPositionEntryView {

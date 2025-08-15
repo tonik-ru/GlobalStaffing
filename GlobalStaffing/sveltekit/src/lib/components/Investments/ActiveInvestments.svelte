@@ -136,9 +136,9 @@
 		// there might be multiple same name positions, so we need to add them together
 		const obj: Record<string, number> = $ActiveInvestmentsStore.positions.reduce((acc, position) => {
 			if (acc[position.name]) {
-				acc[position.name] = acc[position.name] + position.todayPrincipalFiat;
+				acc[position.name] = acc[position.name] + position.todayBalanceFiat;
 			} else {
-				acc[position.name] = position.todayPrincipalFiat;
+				acc[position.name] = position.todayBalanceFiat;
 			}
 			return acc;
 		}, {});
@@ -146,7 +146,7 @@
 		// return Object.keys(obj);
 	};
 
-	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayPrincipalFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
+	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayBalanceFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
 	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
 </script>
 
@@ -163,7 +163,7 @@
 				</span>
 				<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 			</div>
-			{#if isMounted && $ActiveInvestmentsStore.positions.length > 0}
+			{#if isMounted && $ActiveInvestmentsStore.positions.length > 0 && $device.desktop}
 				<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/investments/new', { type: eInvestmentsType.LP })} />
 			{/if}
 		</div>
@@ -283,23 +283,12 @@
 							>
 						{:else if header?.customCellID === 'name'}
 							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
-						{:else if header?.customCellID === '_1d'}
-							{FormatString.Currency(item.todayEarnFiat - item.yesterdayEarnFiat)}
-							<!-- {#if (item.todayEarnFiat > 0 || item.todayEarnFiat < 0) && item.yesterdayEarnFiat > 0 && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
-								<PNLText className="t-5" showIcon={false} previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
-							{/if} -->
 						{:else if header?.customCellID === '_30d'}
-							{FormatString.Currency(item.todayEarnFiat - item.monthEarnFiat)}
-							<!-- {#if (item.monthEarnFiat > 0 || item.monthEarnFiat < 0) && item.prevMonthEarnFiat > 0}
-								<PNLText className="t-5" showIcon={false} previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
-							{/if} -->
-						{:else if header?.customCellID === 'allTimeEarn'}
-							{FormatString.Currency(item.todayEarnFiat)}
-							<!-- <span class="t-5 fs90 text-success">{calculatePercentDifference(item.startPrincipalFiat, item.todayEarnFiat + item.startPrincipalFiat, 2)}%</span> -->
-							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.startPrincipalFiat + item.todayEarnFiat} />
+							{FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)}
+							<PNLText className="t-5" showIcon={false} previousValue={item.monthDepositFiat - item.monthWithdrawFiat} currentValue={item.monthBalanceFiat} />
 						{:else if header?.customCellID === 'balance'}
-							{FormatString.Currency(item.todayPrincipalFiat)}
-							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.startPrincipalFiat} currentValue={item.todayPrincipalFiat} />
+							{FormatString.Currency(item.todayBalanceFiat)}
+							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.todayDepositFiat - item.todayWithdrawFiat} currentValue={item.todayBalanceFiat} />
 						{/if}
 					</div>
 					<div slot="actions" let:item>
@@ -458,14 +447,14 @@
 						<tr>
 							<td class="text-neutral">Invested Amount</td>
 							<td class="t-6">
-								{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.startPrincipalFiat ?? 0)}
+								{FormatString.Currency(($InvestmentOptionsStore.withdrawPosition?.todayDepositFiat ?? 0) - ($InvestmentOptionsStore.withdrawPosition?.todayWithdrawFiat ?? 0))}
 								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 							</td>
 						</tr>
 						<tr>
 							<td class="text-neutral">Current Balance</td>
 							<td class="t-6">
-								{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.todayPrincipalFiat ?? 0)}
+								{FormatString.Currency($InvestmentOptionsStore.withdrawPosition?.todayBalanceFiat ?? 0)}
 								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 							</td>
 						</tr>
@@ -557,9 +546,15 @@
 							<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
 						</tr>
 						<tr>
+							<td class="text-neutral">Invested Amount</td>
+							<td class="t-6">
+								{FormatString.Currency(($InvestmentOptionsStore.topUpPosition?.todayDepositFiat ?? 0) - ($InvestmentOptionsStore.topUpPosition?.todayWithdrawFiat ?? 0))}
+							</td>
+						</tr>
+						<tr>
 							<td class="text-neutral">Current Balance</td>
 							<td class="t-6">
-								{FormatString.Currency($InvestmentOptionsStore.topUpPosition?.todayPrincipalFiat ?? 0)}
+								{FormatString.Currency($InvestmentOptionsStore.topUpPosition?.todayBalanceFiat ?? 0)}
 							</td>
 						</tr>
 					</table>
@@ -630,10 +625,12 @@
 	{/if}
 
 	{#if $ActiveInvestmentsStore.viewPositionOpen}
-		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0 bg-none shadow_n" width={850} message>
+		<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0 bg-none shadow_n" width={850} message mobileBarTitle={$ActiveInvestmentsStore.viewPosition?.name}>
 			<div slot="subtitle" class="p0 w100">
 				<div class="d-flex flex-column w100 bg-frame p-3 b-r ss mb-3">
-					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
+					{#if $device.desktop}
+						<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
+					{/if}
 					{#if $ActiveInvestmentsStore.viewPositionChart.series.length && Math.max(...$ActiveInvestmentsStore.viewPositionChart.series) > 0}
 						<Charts
 							showLabel={false}
@@ -649,15 +646,15 @@
 				</div>
 			</div>
 			{#if $ActiveInvestmentsStore.viewPosition}
-				<div class="w100 d-flex p-0 d-flex flex-row gap-4">
+				<div class="w100 d-flex d-flex flex-column flex-md-row gap-4 p-3 p-md-0">
 					<div class="d-flex w100 bg-blur p-0 b-r ss b-1 b-light w100">
 						<table class="w100 confirmTable fs90">
 							<tr>
-								<td class="text-neutral">Staking Position</td>
+								<td class="text-neutral">Position Name</td>
 								<td class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} <span class="t-5 fs80 text-neutral ms-2">ID: {$ActiveInvestmentsStore.viewPosition?.id}</span></td>
 							</tr>
 							<tr>
-								<td class="text-neutral">Type Of Investment</td>
+								<td class="text-neutral">Type</td>
 								<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $ActiveInvestmentsStore.viewPosition?.type)}</td>
 							</tr>
 							<tr>
@@ -670,50 +667,63 @@
 							<tr>
 								<td class="text-neutral">Invested Amount</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.startPrincipalFiat ?? 0)}
-									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+									{FormatString.Currency(($ActiveInvestmentsStore.viewPosition?.todayDepositFiat ?? 0) - ($ActiveInvestmentsStore.viewPosition?.todayWithdrawFiat ?? 0))}
 								</td>
 							</tr>
 							<tr>
 								<td class="text-neutral">Current Balance</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat ?? 0)}
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayBalanceFiat ?? 0)}
 									<PNLText
 										className="t-5 fs90"
 										showIcon={false}
-										previousValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat}
-										currentValue={$ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat}
+										previousValue={$ActiveInvestmentsStore.viewPosition?.todayDepositFiat - $ActiveInvestmentsStore.viewPosition?.todayWithdrawFiat}
+										currentValue={$ActiveInvestmentsStore.viewPosition?.todayBalanceFiat}
 									/>
 
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">1D Earnings</td>
+								<td class="text-neutral">Expected APY</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.yesterdayEarnFiat)}
+									{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.apy ?? 0)}
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">30D Earnings</td>
+								<td class="text-neutral">APY</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+									{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.avgAPY ?? 0)}
 								</td>
 							</tr>
 							<tr>
+								<td class="text-neutral">30D Balance Change</td>
+								<td class="t-6">
+									{FormatString.Currency(
+										$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat - $ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat
+									)}
+									<PNLText
+										className="t-5"
+										showIcon={false}
+										previousValue={$ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat}
+										currentValue={$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat}
+									/>
+								</td>
+							</tr>
+							<!-- <tr>
 								<td class="text-neutral">All-Time Earnings</td>
 								<td class="t-6">
-									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat)}
-									<!-- <span class="t-5 fs90 text-success">{calculatePercentDifference(item.startPrincipalFiat, item.todayEarnFiat + item.startPrincipalFiat, 2)}%</span> -->
-									<PNLText
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat)} -->
+							<!-- <span class="t-5 fs90 text-success">{calculatePercentDifference(item.startPrincipalFiat, item.todayEarnFiat + item.startPrincipalFiat, 2)}%</span> -->
+							<!-- <PNLText
 										className="t-5 fs90"
 										showIcon={false}
 										previousValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat}
 										currentValue={$ActiveInvestmentsStore.viewPosition?.startPrincipalFiat + $ActiveInvestmentsStore.viewPosition?.todayEarnFiat}
-									/>
-								</td>
-							</tr>
+									/> -->
+							<!-- </td>
+							</tr> -->
 							<tr>
 								<td class="text-neutral">Position URL</td>
 								<td class="t-6">
@@ -748,12 +758,12 @@
 						</tr> -->
 						</table>
 					</div>
-					<div class="w100 d-flex flex-column gap-3" style="max-width:300px; min-width:200px;">
-						<div class="w100 d-flex flex-column gap-1 bg-blur b-r p-3 ss">
+					<div class="w100 d-flex flex-column gap-3" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
+						<div class="w100 d-flex flex-column gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r p-3 ss mb-2">
 							<Label text="Position" />
-							<h5 class="t-6 mb-2">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayPrincipalFiat ?? 0)}</h5>
+							<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayBalanceFiat ?? 0)}</h5>
 
-							<div class="d-flex flex-row gap-1 w100">
+							<!-- <div class="d-flex flex-row gap-1 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 									<div class="b-r" style="width:50%; height:4px; background:url({assets}/content/icons/icons/crypto/{entry.coinCode}.svg) repeat center center; background-size:1px;"></div>
 								{/each}
@@ -766,45 +776,45 @@
 										<span class="t-5 fs80">50%</span>
 									</span>
 								{/each}
-							</div>
+							</div> -->
 
 							<div class="d-flex flex-column gap-2 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 									<span class="d-flex flex-row gap-2 ai-c jc-between">
 										<div>
 											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
-											<span class="t-5 fs100 lh-1">
-												{FormatString.Currency(entry.balance)}
+											<span class="t-6 fs100 lh-1">
+												{FormatString.Currency(entry.balance, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
 											</span>
 										</div>
-										<div>
+										<!-- <div>
 											<span class="t-4 fs80 text-neutral lh-1">
 												{FormatString.Currency(entry.balance, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
 											</span>
-										</div>
+										</div> -->
 									</span>
 								{/each}
 							</div>
 						</div>
 
-						<div class="w100 d-flex flex-column gap-1 bg-blur b-r p-3 ss">
+						<div class="w100 d-flex flex-column gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r p-3 ss">
 							<Label text="Fees Earned" />
-							<h5 class="t-6 mb-2">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
+							<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
 
-							<div class="d-flex flex-row gap-1 w100">
+							<!-- <div class="d-flex flex-row gap-1 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 									<div class="b-r" style="width:50%; height:4px; background:url({assets}/content/icons/icons/crypto/{entry.coinCode}.svg) repeat center center; background-size:1px;"></div>
 								{/each}
-							</div>
+							</div> -->
 
-							<div class="d-flex flex-row gap-2 w100 mb-3">
+							<!-- <div class="d-flex flex-row gap-2 w100 mb-3">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 									<span>
 										<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={14} />
 										<span class="t-5 fs80">50%</span>
 									</span>
 								{/each}
-							</div>
+							</div> -->
 
 							<div class="d-flex flex-column gap-2 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
@@ -812,14 +822,14 @@
 										<div>
 											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
 											<span class="t-5 fs100 lh-1">
-												{FormatString.Currency(entry.balance)}
+												{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
 											</span>
 										</div>
-										<div>
+										<!-- <div>
 											<span class="t-4 fs80 text-neutral lh-1">
-												{FormatString.Currency(entry.balance, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
+												{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
 											</span>
-										</div>
+										</div> -->
 									</span>
 								{/each}
 							</div>

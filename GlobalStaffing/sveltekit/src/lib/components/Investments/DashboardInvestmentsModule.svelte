@@ -65,8 +65,16 @@
 				</div>
 			</div>
 
-			<Grid className="mb-0" sortable thClass="fs90" rowClass="fs90" items={$ActiveInvestmentsStore.positions} dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}>
-				<div slot="customCell" class="text-center" let:header let:item>
+			<Grid
+				className="mb-0"
+				modeMobile="table"
+				sortable
+				thClass="fs90"
+				rowClass="fs90"
+				items={$ActiveInvestmentsStore.positions}
+				dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}
+			>
+				<div slot="customCell" class="text-start fs95" let:header let:item>
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">
 							{#if item.type === eInvestmentType.LP && item.coin1 && item.coin2}
@@ -80,7 +88,7 @@
 								<span class="t-5 fs90">{item.name}</span>
 							{/if}
 						</div>
-					{:else if header?.customCellID === '_1d'}
+						<!-- {:else if header?.customCellID === '_1d'}
 						{#if (item.yesterdayEarnFiat > 0 || item.yesterdayEarnFiat < 0) && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
 							<PNLText className="t-5 fs85" showZero previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
 						{:else}
@@ -91,13 +99,16 @@
 							<PNLText className="t-5 fs85" showZero previousValue={item.prevMonthEarnFiat} currentValue={item.monthEarnFiat} />
 						{:else}
 							<span class="t-5 fs85">--</span>
-						{/if}
+						{/if} -->
 					{:else if header?.customCellID === 'type'}
-						<span class="t-5 fs85 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
+						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
 							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
 						>
 					{:else if header?.customCellID === 'todayPrincipalFiat'}
-						<span class="t-6 fs95 text-center">{FormatString.Currency(item.todayPrincipalFiat)}</span>
+						<span class="t-6 nowrap">
+							{FormatString.Currency(item.todayBalanceFiat)}
+							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.todayDepositFiat - item.todayWithdrawFiat} currentValue={item.todayBalanceFiat} />
+						</span>
 					{/if}
 				</div>
 			</Grid>

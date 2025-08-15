@@ -70,8 +70,8 @@ export class InvestmentsServices {
 				state.prevMonthEarnFiat = positionsData.prevMonthEarnFiat;
 
 				for (const position of state.positions) {
-					position._1d = calculatePercentDifference(position.yesterdayPrincipalFiat, position.todayPrincipalFiat, 2);
-					position._30d = calculatePercentDifference(position.monthPrincipalFiat, position.todayPrincipalFiat, 2);
+					// position._1d = calculatePercentDifference(position.yesterdayPrincipalFiat, position.todayPrincipalFiat, 2);
+					// position._30d = calculatePercentDifference(position.monthPrincipalFiat, position.todayPrincipalFiat, 2);
 				}
 			}
 		}
@@ -539,20 +539,21 @@ export class InvestmentsUIData {
 	activeInvestmentsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 180, sortable: false, customCellID: 'name' },
 		{ text: 'ID', id: 'id', width: 50, sortable: false },
-		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', width: 80 },
-		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true, width: 85 },
-		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true, width: 90 },
-		{ text: '1D Earn', id: '_1d', sortable: true, customCellID: '_1d' },
-		{ text: '30D Earn', id: '_30d', sortable: true, customCellID: '_30d' },
-		{ text: 'All-Time Earn', id: 'todayEarnFiat', sortable: true, customCellID: 'allTimeEarn' },
+		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type' },
+		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true },
+		{ text: 'Expected APY', id: 'apy', dataType: 'percentage', sortable: true, width: 110 },
+		{ text: 'APY', id: 'avgAPY', dataType: 'percentage', sortable: true, width: 110 },
+		{ text: '30D', id: '_30d', sortable: true, customCellID: '_30d' },
+		// { text: 'All-Time Earn', id: 'todayEarnFiat', sortable: true, customCellID: 'allTimeEarn' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, customCellID: 'balance' }
 	];
 	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 150, sortable: false, customCellID: 'name' },
-		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', class: 'text-center' },
-		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, class: 'text-center', customCellID: 'todayPrincipalFiat' },
-		{ text: '1D', id: '_1d', sortable: true, customCellID: '_1d', class: 'text-center' },
-		{ text: '30D', id: '_30d', sortable: true, customCellID: '_30d', class: 'text-center' }
+		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', class: 'text-start' },
+		{ text: 'APY', id: 'avgAPY', dataType: 'percentage', sortable: true, class: 'text-start' },
+		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, class: 'text-start', customCellID: 'todayPrincipalFiat' }
+		// { text: '1D', id: '_1d', sortable: true, customCellID: '_1d', class: 'text-center' },
+		// { text: '30D', id: '_30d', sortable: true, customCellID: '_30d', class: 'text-center' }
 	];
 }
 
