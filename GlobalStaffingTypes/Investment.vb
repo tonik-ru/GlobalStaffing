@@ -22,7 +22,7 @@ Public Class Investment
 
     Public Property CreateBy As Integer
 
-    Public Property Status As Integer
+    Public Property Status As eStatus
 
     Public Property ExpectedTransactionsCount As Integer
 
@@ -48,4 +48,10 @@ Public Class Investment
         ExpectedTransactionsCount = GlobalStaffing.Common.ConvertInteger(R("expectedTx"))
     End Sub
 
+    Public Enum eStatus
+        None = 0
+        NotInvested = 1
+        Invested = 2
+        Closed = 3
+    End Enum
 End Class

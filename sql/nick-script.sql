@@ -17152,15 +17152,14 @@ select
 	app.bankName,
 	min(b.createDate),
 	max(b.createDate),
-	isnull(case when min(b2nd.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b2nd.createDate) end ,min(b.createDate)),
-	isnull(case when min(b2nd.createDate) < max(b3.createDate) then max(b3.createDate) else  min(b2nd.createDate) end ,min(b.createDate)),
-	isnull(case when min(b2nd.createDate) < max(b4.createDate) then max(b4.createDate) else  min(b2nd.createDate) end ,min(b.createDate))
+	isnull(case when min(b.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b.createDate) end ,min(b.createDate)),
+	isnull(case when min(b.createDate) < max(b3.createDate) then max(b3.createDate) else  min(b.createDate) end ,min(b.createDate)),
+	isnull(case when min(b.createDate) < max(b4.createDate) then max(b4.createDate) else  min(b.createDate) end ,min(b.createDate))
 from invest i
 	inner join investOffer o on i.offerID = o.id 
 	inner join customerApp app on i.appID = app.id 
 	inner join investPosition p on i.id = p.investID 
 	left join investBalance b on i.id = b.investID 
-	left join investBalance b2nd on i.id = b2nd.investID 
 	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date)
 	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
 	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date))
@@ -17169,8 +17168,8 @@ where i.customerid = @customerID
 group by i.id, i.appID, app.bankName 
 having 
 	max(b.createDate) > DATEADD(day,-3,getdate()) 
-	and max(b.createDate) > isnull(max(b2.createDate),'1/1/2000')
-	and max(b.createDate) > isnull(max(b3.createDate),'1/1/2000')
+	and isnull(max(b.createDate),getdate()) >= isnull(max(b2.createDate),'1/1/2000')
+	and isnull(max(b.createDate),getdate()) >= isnull(max(b3.createDate),'1/1/2000')
 
 select 
 	i.id,
