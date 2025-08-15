@@ -16,19 +16,18 @@ Public Class InvestPositionView1
     Public Property type As eInvestType
     Public Property apy As Decimal
     Public Property rewardAPY As Decimal
-    Public Property startPrincipalFiat As Decimal
-    Public Property prevMonthPrincipalFiat As Decimal
-    Public Property monthPrincipalFiat As Decimal
-    Public Property yesterdayPrincipalFiat As Decimal
-    Public Property todayPrincipalFiat As Decimal
-    Public Property prevMonthEarnFiat As Decimal
-    Public Property monthEarnFiat As Decimal
-    Public Property yesterdayEarnFiat As Decimal
+
+    Public Property todayDepositFiat As Decimal
+    Public Property todayWithdrawFiat As Decimal
+    Public Property monthDepositFiat As Decimal
+    Public Property monthWithdrawFiat As Decimal
+    Public Property todayBalanceFiat As Decimal
+    Public Property monthBalanceFiat As Decimal
     Public Property todayEarnFiat As Decimal
-    Public Property totalDepositFiat As Decimal
-    Public Property totalWithdrawFiat As Decimal
+
     Public Property avgAPY As Decimal
     Public Property avgDPY As Decimal
+
     Public Property coin1 As String
     Public Property coin2 As String
     Public Property url As String
@@ -56,21 +55,16 @@ Public Class InvestPositionView1
         coin2 = R("coinCode2").ToString
         type = Common.ConvertInteger(R("providerID"))
 
-        startPrincipalFiat = Common.ConvertDecimal(R("startPrincipalFiat"))
-        prevMonthPrincipalFiat = Common.ConvertDecimal(R("prevMonthPrincipalFiat"))
-        monthPrincipalFiat = Common.ConvertDecimal(R("monthPrincipalFiat"))
-        yesterdayPrincipalFiat = Common.ConvertDecimal(R("yesterdayPrincipalFiat"))
-        todayPrincipalFiat = Common.ConvertDecimal(R("todayPrincipalFiat"))
-        yesterdayEarnFiat = Common.ConvertDecimal(R("yesterdayEarnFiat"))
+        todayDepositFiat = Common.ConvertDecimal(R("todayDepositFiat"))
+        todayWithdrawFiat = Common.ConvertDecimal(R("todayWithdrawFiat"))
+        monthDepositFiat = Common.ConvertDecimal(R("monthDepositFiat"))
+        monthWithdrawFiat = Common.ConvertDecimal(R("monthWithdrawFiat"))
+        todayBalanceFiat = Common.ConvertDecimal(R("todayBalanceFiat"))
+        monthBalanceFiat = Common.ConvertDecimal(R("monthBalanceFiat"))
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
-        monthEarnFiat = Common.ConvertDecimal(R("monthEarnFiat"))
-        prevMonthEarnFiat = Common.ConvertDecimal(R("prevMonthEarnFiat"))
 
-        totalDepositFiat = Common.ConvertDecimal(R("totalDepositFiat"))
-        totalWithdrawFiat = Common.ConvertDecimal(R("totalWithdrawFiat"))
-
-        avgAPY = todayEarnFiat * 100 / (totalDepositFiat - totalWithdrawFiat) * 365
-        avgDPY = todayEarnFiat * 100 / (totalDepositFiat - totalWithdrawFiat)
+        avgAPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
+        avgDPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat)
 
         entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).ToList
 

@@ -17185,17 +17185,14 @@ select
 	o.providerID,
 	o.apy,
 	o.rewardAPY,
-	'startPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.startDt),0),
-	'prevMonthPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.prevMonthDt ),0),
-	'monthPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
-	'yesterdayPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
-	'todayPrincipalFiat' = isnull((select principalRunningBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
-	'yesterdayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
-	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
-	'monthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
-	'prevMonthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.prevMonthDt ),0),
-	'totalDepositFiat' =  isnull((select depositsFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
-	'totalWithdrawFiat' =  isnull((select withdrawalsFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0)
+
+	'todayDepositFiat' =  isnull((select depositsFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'todayWithdrawFiat' =  isnull((select withdrawalsFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'monthDepositFiat' =  isnull((select depositsFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
+	'monthWithdrawFiat' =  isnull((select withdrawalsFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
+	'todayBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'monthBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
+	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0)
 from @ids ids inner join invest i on i.id = ids.id 
 	inner join investOffer o on i.offerID = o.id 
 
@@ -17203,6 +17200,7 @@ from @ids ids inner join invest i on i.id = ids.id
 select p.* 
 from investPosition p inner join @ids ids on p.investID = ids.id
 Go
+
 
 create or ALTER proc [dbo].[spGetInvestTimeline]
 @customerID int,
