@@ -154,13 +154,12 @@ Public Class PendingTransactionHandler
                         CommonPendingTransactionHandler.RemoveTransaction(T.id)
                         Return
                     End If
-
                     If Not skipDelay Then Await Task.Delay(500).ConfigureAwait(False)
                     skipDelay = False
 
                     'If Service1.isTransactionPaused(T.id) Then Continue While
 
-                    If DeferTask?.IsCompleted = False Then Continue While
+                    If DeferTask?.IsCompleted = False Then GoTo ContinueWhile
                     If DeferTask IsNot Nothing Then
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.DeferTaskFinished({T.id})", DeferTaskStart).ConfigureAwait(False)
                     End If
@@ -172,26 +171,26 @@ Public Class PendingTransactionHandler
 
                     Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
 
-                    If T.confirmStatus = eTransactionStatus.Pending AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso Not AllowToProceed(txs) Then Continue While
+                    If T.confirmStatus = eTransactionStatus.Pending AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso Not AllowToProceed(txs) Then GoTo ContinueWhile
 
                     If (T.confirmStatus = eTransactionStatus.Pending OrElse
-                        T.confirmStatus = eTransactionStatus.Step6) AndAlso
-                        Not Await CheckTransactionQueue(T, txs.OrderBy(Function(x) x.id).ToList()).ConfigureAwait(False) Then Continue While
+                    T.confirmStatus = eTransactionStatus.Step6) AndAlso
+                    Not Await CheckTransactionQueue(T, txs.OrderBy(Function(x) x.id).ToList()).ConfigureAwait(False) Then GoTo ContinueWhile
 
                     If T.fromAmount = -100 Then
                         Dim txWait = txs.FirstOrDefault(Function(x)
                                                             Return x.fromAddress.ToLower = T.fromAddress.ToLower AndAlso
-                                                            x.id < T.id AndAlso
-                                                            x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
-                                                            x.fromNetwork.ToLower = T.fromNetwork.ToLower AndAlso
-                                                            x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
-                                                            x.confirmStatus <> eTransactionStatus.Complete AndAlso
-                                                            x.confirmStatus <> eTransactionStatus.SentToDestination AndAlso
-                                                            T.type <> eTransactionType.ServiceReplenish
+                                                        x.id < T.id AndAlso
+                                                        x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
+                                                        x.fromNetwork.ToLower = T.fromNetwork.ToLower AndAlso
+                                                        x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
+                                                        x.confirmStatus <> eTransactionStatus.Complete AndAlso
+                                                        x.confirmStatus <> eTransactionStatus.SentToDestination AndAlso
+                                                        T.type <> eTransactionType.ServiceReplenish
                                                         End Function)
                         If txWait IsNot Nothing Then
                             Await SaveErrorInTransaction(T, $"Waiting in queue for transaction {txWait.id}")
-                            Continue While
+                            GoTo ContinueWhile
                         End If
                     End If
                     If Not Await AllowProceed(T, txs).ConfigureAwait(False) Then
@@ -202,7 +201,7 @@ Public Class PendingTransactionHandler
                                 Await SaveErrorInTransaction(T, msg)
                             End If
                         End If
-                        Continue While
+                        GoTo ContinueWhile
                     End If
                     lastException = Nothing
                     If Await LockTransaction(T).ConfigureAwait(False) Then
@@ -262,18 +261,19 @@ Public Class PendingTransactionHandler
                     If T.errorDelaySeconds > 0 Then
                         skipDelay = False
                         DeferTask = Task.Delay(T.errorDelaySeconds * 1000)
-                        Await ExecutionTimeLogger.Log($"TransactionProcessor.DeferTaskStart({T.errorDelaySeconds},{T.id})", TimeSpan.Zero)
+                        Await ExecutionTimeLogger.Log($"TransactionProcessor.DeferTaskStart({T.errorDelaySeconds},{T.id})", TimeSpan.Zero).ConfigureAwait(False)
                         DeferTaskStart = ExecutionTimeLogger.Start
                     End If
+ContinueWhile:
                     If T.createDate.AddDays(2) < Now AndAlso T.ActivityDetected.AddMinutes(5) < Now AndAlso Not T.Hanged Then
                         T.Hanged = True
-                        Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionDetected({T.id})", TimeSpan.Zero)
+                        Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionDetected({T.id})", TimeSpan.Zero).ConfigureAwait(False)
                         Exit While
                     End If
                     If T.Hanged Then
                         If T.ActivityDetected.AddMinutes(5) >= Now Then
                             T.Hanged = False
-                            Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionActivated({T.id})", TimeSpan.Zero)
+                            Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionActivated({T.id})", TimeSpan.Zero).ConfigureAwait(False)
                         End If
                         Exit While
                     End If
@@ -354,7 +354,7 @@ Public Class PendingTransactionHandler
         End If
 
         If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then
-            Await ExecutionTimeLogger.Log($"Customer has paused cID: {CustomerID} ({T.id})", TimeSpan.Zero).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Log($"Handler has paused cID: {CustomerID} ({T.id})", TimeSpan.Zero).ConfigureAwait(False)
             Return True
         End If
 
