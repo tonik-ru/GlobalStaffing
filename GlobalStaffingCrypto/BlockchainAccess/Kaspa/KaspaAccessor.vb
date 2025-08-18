@@ -446,23 +446,31 @@ Namespace BlockchainAccess.Kaspa
             Return $"kasCoinBlock-{blockNum}"
         End Function
 
+        Private Function GetCacheInfoKey(blockNum As BigInteger) As String
+            Return $"kasCoinBlockInfo-{blockNum}"
+        End Function
+
+        Private Function GetCacheLastLowHashKey(blockNum As Integer) As String
+            Return $"kasCoinBlockLastLowHash-{blockNum}"
+        End Function
+
+        Private Function GetCacheNextBlocksKey(blockNum As String) As String
+            Return $"kasCoinBlockNextBlocksHash-{blockNum}"
+        End Function
+
         Private Shared ReadOnly _processingBlockLock As New SemaphoreSlim(1, 1)
 
-        Private Function FillReorgBlocksWithEmptyTransactions(next250Blocks As List(Of BlockModel)) As List(Of BlueScoreEntity)
-            Dim minBlock As BigInteger = 0
+        Private Function FillReorgBlocksWithEmptyTransactions(startBlock As BigInteger, next250Blocks As List(Of BlockModel), beyoundNext250Blocks As List(Of BlockModel)) As List(Of BlueScoreEntity)
+            If next250Blocks Is Nothing OrElse next250Blocks.Count = 0 Then Return New List(Of BlueScoreEntity)
             Dim maxBlock As BigInteger = 0
             Dim dic As New Dictionary(Of BigInteger, BlueScoreEntity)
             For Each block In next250Blocks
                 Dim blueScore = BigInteger.Parse(block.VerboseData.BlueScore)
+                If (blueScore < startBlock) Then Continue For
                 If Not dic.ContainsKey(blueScore) Then
                     dic(blueScore) = New BlueScoreEntity With {.BlueScore = blueScore}
                 End If
                 dic(blueScore).AddBlock(block)
-                If minBlock = 0 Then
-                    minBlock = blueScore
-                ElseIf minBlock > blueScore Then
-                    minBlock = blueScore
-                End If
 
                 If maxBlock = 0 Then
                     maxBlock = blueScore
@@ -471,9 +479,20 @@ Namespace BlockchainAccess.Kaspa
                 End If
             Next
 
+            If beyoundNext250Blocks IsNot Nothing Then
+                For Each block In beyoundNext250Blocks
+                    Dim blueScore = BigInteger.Parse(block.VerboseData.BlueScore)
+                    If (blueScore > maxBlock) Then Continue For
+                    If Not dic.ContainsKey(blueScore) Then
+                        dic(blueScore) = New BlueScoreEntity With {.BlueScore = blueScore}
+                    End If
+                    dic(blueScore).AddBlock(block)
+                Next
+            End If
+
             Dim re As New List(Of BlueScoreEntity)
             Dim bse As BlueScoreEntity = Nothing
-            For i As BigInteger = minBlock To maxBlock
+            For i As BigInteger = startBlock To maxBlock
                 If dic.TryGetValue(i, bse) Then
                     re.Add(bse)
                 Else
@@ -484,28 +503,28 @@ Namespace BlockchainAccess.Kaspa
             Return re.OrderBy(Function(x) x.BlueScore).ToList()
         End Function
 
-        Private Async Function FindInBounds(blockNum As BigInteger) As Task(Of KeyValuePair(Of BigInteger, String))
-            Dim nearestLowerTask As Task(Of List(Of TransferEvent)) = Nothing
+        Private Function FindInBounds(blockNum As BigInteger) As KeyValuePair(Of BigInteger, String)
+            Dim nearestLowerHash As String = Nothing
             Dim foundBlock As BigInteger = 0
             For index = blockNum - 1 To blockNum - _batchSize Step -1
-                If _cache.TryGetValue(GetCacheKey(index), nearestLowerTask) Then
+                If _cache.TryGetValue(GetCacheLastLowHashKey(index), nearestLowerHash) Then
                     foundBlock = index
                     Exit For
                 End If
             Next
-            If nearestLowerTask IsNot Nothing Then
-                Return New KeyValuePair(Of BigInteger, String)(foundBlock, (Await nearestLowerTask).FirstOrDefault(Function(x) Not String.IsNullOrWhiteSpace(x.BlockHash))?.BlockHash)
+            If nearestLowerHash IsNot Nothing Then
+                Return New KeyValuePair(Of BigInteger, String)(foundBlock, nearestLowerHash)
             End If
-            Dim nearestHigher As Task(Of List(Of TransferEvent)) = Nothing
+            Dim nearestHigherTask As Task(Of List(Of TransferEvent)) = Nothing
             foundBlock = 0
             For index = blockNum + 1 To blockNum + _batchSize
-                If _cache.TryGetValue(GetCacheKey(index), nearestHigher) Then
+                If _cache.TryGetValue(GetCacheKey(index), nearestHigherTask) Then
                     foundBlock = index
                     Exit For
                 End If
             Next
-            If nearestHigher Is Nothing Then Return New KeyValuePair(Of BigInteger, String)(0, Nothing)
-            Return New KeyValuePair(Of BigInteger, String)(foundBlock, Nothing)
+            If nearestHigherTask Is Nothing Then Return New KeyValuePair(Of BigInteger, String)(0, Nothing)
+            Return New KeyValuePair(Of BigInteger, String)(foundBlock - _batchSize, Nothing)
         End Function
 
         Private Shared ReadOnly EmptyTransfersTask As Task(Of List(Of TransferEvent)) =
@@ -538,7 +557,7 @@ Namespace BlockchainAccess.Kaspa
 
                     Dim startBlock = blockNum
                     Dim lowHash As String = Nothing
-                    Dim boundInCache = Await FindInBounds(blockNum)
+                    Dim boundInCache = FindInBounds(blockNum)
                     If boundInCache.Key > 0 Then
                         startBlock = boundInCache.Key
                         lowHash = boundInCache.Value
@@ -550,18 +569,35 @@ Namespace BlockchainAccess.Kaspa
                     End If
                     If String.IsNullOrEmpty(lowHash) Then Return res ' there is no start point
 
-                    Dim next250Blocks = (Await Executor.ExecuteWithRetryAsync(Function() blckc.GetAsync(lowHash, True, False), 3).ConfigureAwait(False))?.Blocks.ToList()
+                    Dim next250Blocks As List(Of BlockModel) = Nothing
+                    If _cache.TryGetValue(GetCacheNextBlocksKey(lowHash), cachedValue) Then
+                        next250Blocks = TryCast(cachedValue, List(Of BlockModel))
+                    End If
+                    If next250Blocks Is Nothing Then
+                        next250Blocks = (Await Executor.ExecuteWithRetryAsync(Function() blckc.GetAsync(lowHash, True, False), 3).ConfigureAwait(False))?.Blocks.ToList()
+                    End If
                     If next250Blocks?.Any() <> True Then Return res ' there are no blocks that we can work with
 
-                    Dim next250Bluescores = FillReorgBlocksWithEmptyTransactions(next250Blocks)
+                    Dim lastBlock = next250Blocks.Last()
+                    _cache.GetOrCreate(GetCacheLastLowHashKey(BigInteger.Parse(lastBlock.VerboseData.BlueScore)), Function() lastBlock.VerboseData.Hash, _blockCachePeriod)
+                    Dim beyondNext25Blocks = (Await Executor.ExecuteWithRetryAsync(Function() blckc.GetAsync(lastBlock.VerboseData.Hash, True, False), 3).ConfigureAwait(False))?.Blocks.ToList()
+                    If beyondNext25Blocks?.Any() = True Then
+                        _cache.GetOrCreate(GetCacheNextBlocksKey(lastBlock.VerboseData.Hash), Function() beyondNext25Blocks, _blockCachePeriod)
+                    End If
+                    Dim next250Bluescores = FillReorgBlocksWithEmptyTransactions(startBlock, next250Blocks, beyondNext25Blocks)
+
+                    ' fill cache with next few block info to avoid extra request
+                    Dim fewNextBlocks = FillReorgBlocksWithEmptyTransactions(next250Bluescores.Last.BlueScore + 1, beyondNext25Blocks, Nothing)
+                    For Each curBlock In fewNextBlocks.Take(_batchSize / 4)
+                        _cache.GetOrCreate(GetCacheInfoKey(curBlock.BlueScore), Function() curBlock.Blocks.OrderByDescending(Function(x) x.Header.Timestamp).FirstOrDefault(), _blockCachePeriod)
+                    Next
 
                     Dim curIndex = 0
-                    For Each curBlock In next250Bluescores ' find requested blockNum so it will be processsed first
+                    For Each curBlock In next250Bluescores ' find requested blockNum so it will be processsed first and put in chache block data
                         If curBlock.BlueScore < blockNum Then
                             curIndex += 1
-                        Else
-                            Exit For
                         End If
+                        _cache.GetOrCreate(GetCacheInfoKey(curBlock.BlueScore), Function() curBlock.Blocks.OrderByDescending(Function(x) x.Header.Timestamp).FirstOrDefault(), _blockCachePeriod)
                     Next
                     If curIndex > next250Bluescores.Count Then curIndex = 0 ' not should be but just in case
 
@@ -598,7 +634,6 @@ Namespace BlockchainAccess.Kaspa
                         If desiredTask IsNot Nothing Then resultTask = desiredTask
                     End If
                 End If
-
             End Using
 
             res = Await resultTask.ConfigureAwait(False)
@@ -853,18 +888,40 @@ Namespace BlockchainAccess.Kaspa
         End Function
 
         Public Async Function GetBlockInfo(blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo) Implements IGetBlockInfo.GetBlockInfo
-            Dim B As BlockModel
-            Dim _rc = GetBluescoreClient()
-            Dim rc = GetClient()
-            If String.IsNullOrEmpty(blockHash) Then
-                Dim bc = Await _rc.GetAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
-                B = bc.FirstOrDefault()
-                If B Is Nothing Then
-                    Throw New ArgumentException($"The block {blockNum} is not found", "blockNum")
+            Dim B As BlockModel = Nothing
+            If blockNum > 0 Then
+                Dim finded = False
+                Dim blockKey = GetCacheInfoKey(blockNum)
+                Dim cachedValue As Object = Nothing
+                If _cache.TryGetValue(blockKey, cachedValue) Then
+                    B = TryCast(cachedValue, BlockModel)
+                    finded = True
+                    'Else
+                    'Using Await _processingBlockLock.UseWaitAsync().ConfigureAwait(False)
+                    '    If _cache.TryGetValue(blockKey, cachedValue) Then
+                    '        B = TryCast(cachedValue, BlockModel)
+                    '        finded = True
+                    '    End If
+                    'End Using
                 End If
-                'B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
-            Else
-                B = Await Executor.ExecuteWithRetryAsync(Function() rc.GetAsync(blockHash, False, False), 3).ConfigureAwait(False)
+                If finded AndAlso B Is Nothing Then
+                    Return Nothing
+                End If
+            End If
+            If B Is Nothing Then
+                Dim _rc = GetBluescoreClient()
+                Dim rc = GetClient()
+                If String.IsNullOrEmpty(blockHash) Then
+                    Dim bc = Await _rc.GetAsync(CType(blockNum, ULong), False).ConfigureAwait(False)
+                    B = bc.OrderByDescending(Function(x) x.Header.Timestamp).FirstOrDefault()
+                    If B Is Nothing Then
+                        Throw New ArgumentException($"The block {blockNum} is not found or exist", "blockNum")
+                    End If
+                    'B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(B.VerboseData.Hash, False), 3).ConfigureAwait(False)
+                Else
+                    B = Await Executor.ExecuteWithRetryAsync(Function() rc.GetAsync(blockHash, False, False), 3).ConfigureAwait(False)
+                End If
+                _cache.GetOrCreate(GetCacheInfoKey(BigInteger.Parse(B.VerboseData.BlueScore)), Function() B, _blockCachePeriod)
             End If
             Dim ret As New BlockInfo With {
                 .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
