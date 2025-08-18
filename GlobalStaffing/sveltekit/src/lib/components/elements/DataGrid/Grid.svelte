@@ -854,11 +854,11 @@
 					<Row className={rowClass} onClick={() => handleRowClick(item)} active={handleRowActive(item)}>
 						{#each dynamicHeaders as header, i}
 							{#if header && header.customCellID}
-								<Cell className={cellClass}>
+								<Cell className={cellClass + ' ' + header.cellClass}>
 									<slot name="customCell" {item} {header} />
 								</Cell>
 							{:else}
-								<Cell className={cellClass}>
+								<Cell className={cellClass + ' ' + header?.cellClass}>
 									<CellContentProcessor {header} {item} />
 								</Cell>
 							{/if}

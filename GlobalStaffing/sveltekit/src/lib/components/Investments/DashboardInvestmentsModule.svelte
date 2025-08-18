@@ -73,6 +73,9 @@
 				rowClass="fs90"
 				items={$ActiveInvestmentsStore.positions}
 				dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}
+				rowClick={(item) => {
+					goto(`/investments`);
+				}}
 			>
 				<div slot="customCell" class="text-start fs95" let:header let:item>
 					{#if header?.customCellID === 'name'}

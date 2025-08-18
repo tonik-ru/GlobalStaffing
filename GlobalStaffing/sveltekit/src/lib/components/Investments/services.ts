@@ -550,7 +550,7 @@ export class InvestmentsUIData {
 	activeInvestmentsDashboardTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', width: 150, sortable: false, customCellID: 'name' },
 		{ text: 'Type', id: 'type', sortable: true, customCellID: 'type', class: 'text-start' },
-		{ text: 'APY', id: 'avgAPY', dataType: 'percentage', sortable: true, class: 'text-start' },
+		{ text: 'APY', id: 'avgAPY', dataType: 'percentage', sortable: true, class: 'text-start', cellClass: 'fs90' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, class: 'text-start', customCellID: 'todayPrincipalFiat' }
 		// { text: '1D', id: '_1d', sortable: true, customCellID: '_1d', class: 'text-center' },
 		// { text: '30D', id: '_30d', sortable: true, customCellID: '_30d', class: 'text-center' }

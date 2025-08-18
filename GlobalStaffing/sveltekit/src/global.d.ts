@@ -2376,6 +2376,7 @@ declare global {
 		_sort?: number;
 		_format?: string;
 		customCellID?: string;
+		cellClass?: string;
 	}
 
 	interface iInvoiceItem {
