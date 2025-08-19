@@ -58,6 +58,11 @@ Public Class IncomingHandler
         End Sub
     End Class
 
+    Public Class TaskLookupInfo
+        Public t As Task(Of Integer)
+        Public n As ULong
+    End Class
+
     Shared Sub New()
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim dt = GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBlockchainInfo", {}).GetAwaiter().GetResult()
@@ -255,13 +260,13 @@ Public Class IncomingHandler
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {blockchain.Height}")
         Dim endBlock = Math.Min(startBlock + pageSize, lastBlockRead)
 
-        Dim taskLst = New Dictionary(Of Task(Of Integer), ULong)
+        Dim taskLst = New List(Of TaskLookupInfo)
         Dim qBlk = New Queue(Of ULong)
         Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, KASPATHREADS, 1)
         For b = startBlock To endBlock
             qBlk.Enqueue(b)
         Next
-        Dim faultedBlocks As New Dictionary(Of Task(Of Integer), ULong)
+        Dim faultedBlocks As New List(Of Task(Of Integer))
         Dim lastCompleted As ULong = 0
         Try
             While qBlk.Count > 0 OrElse taskLst.Count > 0
@@ -269,23 +274,25 @@ Public Class IncomingHandler
                 blockchain.ct.ThrowIfCancellationRequested()
                 If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
                     Dim nBlock = qBlk.Dequeue()
-                    taskLst.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock), nBlock)
+                    taskLst.Add(New TaskLookupInfo With {.n = nBlock, .t = LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock)})
                 ElseIf taskLst.Count > 0 Then
                     Dim t As Task(Of Integer)
-                    t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
+                    t = Await Task.WhenAny(taskLst.Select(Function(x) x.t)).ConfigureAwait(False)
+                    Dim tli = taskLst.FirstOrDefault(Function(x) x.t Is t)
                     If t.IsCompleted Then
                         ret += t.Result
-                        lastCompleted = Math.Max(lastCompleted, taskLst(t))
-                        taskLst.Remove(t)
+
+                        lastCompleted = Math.Max(lastCompleted, tli.n)
+                        taskLst.Remove(tli)
                     ElseIf t.IsFaulted OrElse t.IsCanceled Then
-                        faultedBlocks(t) = taskLst(t)
-                        taskLst.Remove(t)
+                        faultedBlocks.Add(t)
+                        taskLst.Remove(tli)
                         qBlk.Clear()
                     End If
                 End If
                 Dim lb = endBlock
                 If qBlk.Count > 0 Then lb = Math.Min(lb, qBlk.Min() - 1)
-                If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Values.Min - 1)
+                If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Min(Function(x) x.n) - 1)
                 If faultedBlocks.Count = 0 AndAlso ((qBlk.Count = 0 AndAlso taskLst.Count = 0) OrElse lb >= blockchain.LastBlock + 100UL) Then
                     Await BlockchainsSync.WaitAsync().ConfigureAwait(False)
                     Try
@@ -300,9 +307,9 @@ Public Class IncomingHandler
 
             If faultedBlocks.Count > 0 Then
                 If faultedBlocks.Count = 1 Then
-                    Throw New Exception("Error in ProcessBlockchain", faultedBlocks.Keys(0).Exception)
+                    Throw New Exception("Error in ProcessBlockchain", faultedBlocks.First.Exception)
                 Else
-                    Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Key.Exception))
+                    Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Exception))
                 End If
             End If
         Catch ex As OperationCanceledException
