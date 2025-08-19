@@ -93,16 +93,16 @@ Public Class IncomingHandler
     Protected Overrides Async Function RunAsync() As Task
         Interlocked.Increment(RanCount)
         Try
-            Logger.Info("IncomingHandler.RunAsync", $"Started ({RanCount})", True)
+            'Logger.Info("IncomingHandler.RunAsync", $"Started ({RanCount})", True)
             FlushIncomingTransferLog()
-            Logger.Info("IncomingHandler.RunAsync", "CP1", True)
+            'Logger.Info("IncomingHandler.RunAsync", "CP1", True)
             Await RefreshBlockchainInfo().ConfigureAwait(False)
-            Logger.Info("IncomingHandler.RunAsync", "CP2", True)
+            'Logger.Info("IncomingHandler.RunAsync", "CP2", True)
             Await ProcessSetLastBlockDB().ConfigureAwait(False)
-            Logger.Info("IncomingHandler.RunAsync", "CP3", True)
+            'Logger.Info("IncomingHandler.RunAsync", "CP3", True)
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
-            Logger.Info("IncomingHandler.RunAsync", "CP4", True)
+            'Logger.Info("IncomingHandler.RunAsync", "CP4", True)
 
 
             'Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
@@ -125,7 +125,7 @@ Public Class IncomingHandler
                 Finally
                     blocksSync.Release()
                 End Try
-                Logger.Info("IncomingHandler.RunAsync", "CP5", True)
+                'Logger.Info("IncomingHandler.RunAsync", "CP5", True)
             End If
             Blockchains.ForEach(Sub(x)
                                     'If x.Network = "KAS" Then Return
@@ -143,18 +143,10 @@ Public Class IncomingHandler
                                                                   Interlocked.Decrement(x.RanCount)
                                                               End Try
                                                           End Function, x.ct)
-                                    Else
-                                        Logger.Info($"IncomingHandler.RunAsync", $"Already running Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
+                                        'Else
+                                        '    Logger.Info($"IncomingHandler.RunAsync", $"Already running Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
                                     End If
                                 End Sub)
-            'Dim wt As Integer, cpt As Integer, wt1 As Integer, cpt1 As Integer
-            'ThreadPool.GetMaxThreads(wt, cpt)
-            'ThreadPool.GetAvailableThreads(wt1, cpt1)
-
-            'wt.ToString()
-            'wt1.ToString()
-            'cpt.ToString()
-            'cpt1.ToString()
             Logger.Info("IncomingHandler.RunAsync", $"Finished ({RanCount - 1})", True)
         Catch ex As Exception
             Logger.Log("IncomingHandler.RunAsync", ex)
@@ -286,7 +278,7 @@ Public Class IncomingHandler
                         lastCompleted = Math.Max(lastCompleted, taskLst(t))
                         taskLst.Remove(t)
                     ElseIf t.IsFaulted OrElse t.IsCanceled Then
-                        faultedBlocks.Add(t, taskLst(t))
+                        faultedBlocks(t) = taskLst(t)
                         taskLst.Remove(t)
                         qBlk.Clear()
                     End If

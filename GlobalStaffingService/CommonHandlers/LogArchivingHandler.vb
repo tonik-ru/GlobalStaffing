@@ -4,7 +4,7 @@ Imports System.IO.Compression
 Imports System.Linq
 Imports System.Text.RegularExpressions
 
-<DailyStartTime("1am", 600)>
+<DailyStartTime("1am", 60)>
 Public Class LogArchivingHandler
     Inherits CommonHandlerBase
     Private Shared logPath As String = "c:\Log"
@@ -21,9 +21,9 @@ Public Class LogArchivingHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
-        Await Task.Run(Sub()
-                           ProcessFiles()
-                       End Sub)
+        'Dim unused = Task.Run(Sub()
+        '                          ProcessFiles()
+        '                      End Sub)
     End Function
 
 
