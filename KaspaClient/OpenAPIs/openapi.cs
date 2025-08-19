@@ -9789,7 +9789,7 @@ namespace KaspaClient
         [Newtonsoft.Json.JsonProperty("inputs", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<TxInput> Inputs { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("outputs", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("outputs", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<TxOutput> Outputs { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
