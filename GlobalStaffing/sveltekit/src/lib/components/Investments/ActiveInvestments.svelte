@@ -780,13 +780,12 @@
 
 							<div class="d-flex flex-column gap-2 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
-									<span class="d-flex flex-row gap-2 ai-c jc-between">
-										<div>
-											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
-											<span class="t-6 fs100 lh-1">
-												{FormatString.Currency(entry.balance, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
-											</span>
-										</div>
+									<span class="d-flex flex-row gap-2 ai-c jc-s">
+										<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
+										<span class="t-6 fs100 lh-1">
+											{FormatString.Currency(entry.balance, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
+										</span>
+
 										<!-- <div>
 											<span class="t-4 fs80 text-neutral lh-1">
 												{FormatString.Currency(entry.balance, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
@@ -818,13 +817,12 @@
 
 							<div class="d-flex flex-column gap-2 w100">
 								{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
-									<span class="d-flex flex-row gap-2 ai-c jc-between">
-										<div>
-											<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
-											<span class="t-5 fs100 lh-1">
-												{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
-											</span>
-										</div>
+									<span class="d-flex flex-row gap-2 ai-c jc-s">
+										<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
+										<span class="t-5 fs100 lh-1">
+											{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
+										</span>
+
 										<!-- <div>
 											<span class="t-4 fs80 text-neutral lh-1">
 												{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}

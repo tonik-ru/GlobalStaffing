@@ -99,6 +99,8 @@
 		}
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
+		const coins = await import(`${assets}/coins-${process.env.__ICONSVERSION__}.js`);
+		$themeData.coinSVGIcons = coins?.coins ?? [];
 
 		appStarted = true;
 		bodyTag.classList.add('mounted');

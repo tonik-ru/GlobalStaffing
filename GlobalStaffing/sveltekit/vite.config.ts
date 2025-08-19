@@ -126,11 +126,22 @@ async function IconSpritePlugin() {
 			}
 
 			let symbols = '';
+			const cryptoSVGs: string[] = [];
 
 			// Build up the SVG sprite from the SVG files
 			for (const filePath of files) {
+				if (filePath.includes('\\crypto\\') || filePath.includes('/crypto/')) {
+					const includeType = filePath.includes('\\crypto\\') ? 0 : 1;
+					let coinName =
+						filePath
+							?.split(includeType == 0 ? '\\' : '/')
+							?.pop()
+							?.split('.')
+							?.shift() ?? '';
+					console.log('filePath', filePath, coinName);
+					cryptoSVGs.push(coinName);
+				}
 				const svgContent = await fs.promises.readFile(filePath, 'utf8');
-
 				// Generate ID that preserves folder structure
 				const relativePath = path.relative(iconsDir, filePath);
 				const id = relativePath
@@ -211,6 +222,9 @@ async function IconSpritePlugin() {
 						await fs.promises.unlink(path.join(outputDir, file));
 					}
 				}
+				console.log('cryptoSVGs', cryptoSVGs);
+				// store cryptoSVGs as coins.txt in the output directory
+				await fs.promises.writeFile(path.join(outputDir, `coins-${ICONSSPRITESVERSION}.js`), `export const coins = ${JSON.stringify(cryptoSVGs)};`, 'utf8');
 			} catch (error) {
 				// Directory might not exist yet, which is fine
 				console.log('No previous sprite files to clean up');

@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { isProduction, src, assets } from '$lib/services/utilities/general';
 	import { FormatString, number } from '$services/utilities/format';
+	import { themeData } from '$lib/services/utilities/stores';
 	export let icon: string = '', // icon name from icons folder only.
 		size: string | number = 'xs',
 		sizeH: any = undefined,
@@ -52,7 +53,32 @@
 	}
 </script>
 
-{#if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
+{#if coinCode && !$themeData.coinSVGIcons.includes(coinCode.toLowerCase())}
+	<object
+		type="image/png"
+		data={`${$themeData.domain.api}/v1/ui/assets/icons/128/${coinCode.toLowerCase()}.png`}
+		aria-label={coinCode}
+		class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+		{...$$restProps}
+		style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+	>
+		<img
+			src={`${$themeData.domain.api}/v1/ui/assets/icons/128/0chain.png`}
+			alt={coinCode}
+			class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+			{...$$restProps}
+			style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+		/>
+	</object>
+
+	<!-- <img
+		class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+		alt={_icon}
+		src={`https://api.zephyrmining.com/v1/ui/assets/icons/128/${coinCode.toLowerCase()}.png`}
+		{...$$restProps}
+		style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+	/> -->
+{:else if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
 		<span class="d-flex ai-c nowrap {wrapperClass}" style={wrapperStyle || undefined}>
 			<!-- {#key icon} -->

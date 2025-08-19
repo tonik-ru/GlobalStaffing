@@ -280,6 +280,7 @@ interface themeData {
 	darkMode: boolean;
 	defaults: themeDataDefaults;
 	domain: themeDataDoamin;
+	coinSVGIcons: string[];
 }
 export const themeData: Writable<themeData> = writable({
 	statusBarColor: '#FFFFFF',
@@ -298,7 +299,8 @@ export const themeData: Writable<themeData> = writable({
 		meta: {
 			content: ''
 		}
-	}
+	},
+	coinSVGIcons: [] as string[]
 });
 
 class StoreObjectData {

@@ -392,6 +392,7 @@ export class Approvals {
 										TxKey = res.TxKey;
 										const _TxKeyCount = get(TxKeyCount);
 										_TxKeyCount[TxKey] = (_TxKeyCount[TxKey] ?? 0) + 1;
+										console.log('TxKey', TxKey, _TxKeyCount[TxKey]);
 										await storeUpdate(TxKeyCount, _TxKeyCount, { replace: true });
 										limitRetries = 0;
 									}
@@ -417,13 +418,6 @@ export class Approvals {
 							}
 
 							if (isMultipleTransactions && _MPCSystemInterface.signature.multipleTransactionsApproved === false) {
-								// prevent same TxKey being signed more than 3 times
-								const _TxKeyCount = get(TxKeyCount);
-								console.log('TxKeyCount', _TxKeyCount);
-								if (_TxKeyCount[TxKey] && _TxKeyCount[TxKey] > 3) {
-									throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
-								}
-
 								const _MPCMultipleTransactionsApprovalState = new MPCMultipleTransactionsApprovalState();
 								if (!_MPCSystemInterface.signature.multipleTransactionsApproved) {
 									_MPCSystemInterface.signature.importKeyNeeded = false;
@@ -446,7 +440,13 @@ export class Approvals {
 										if (activeStep > steps) {
 											steps = activeStep;
 										}
-										if (activeStep > 20) {
+
+										// prevent same TxKey being signed more than 3 times
+										const _TxKeyCount = get(TxKeyCount);
+										console.log('TxKeyCount', _TxKeyCount);
+										if (_TxKeyCount[TxKey] && _TxKeyCount[TxKey] > 3) {
+											throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
+										} else if (activeStep > 20) {
 											throw Error(`There is a problem with the transaction signing details. Please try again later or contact support.`);
 										}
 										_MPCOperationalStepsInterface.mpcBulkSigningActiveStep = activeStep;

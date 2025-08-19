@@ -71,13 +71,13 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 		return 2;
 	}
 	if (!_publicTokens?.length) {
-		return minDecimal;
+		return isStable && !input ? 2 : 8;
 	}
 	const filterredPT = _publicTokens.filter((pt: iCryptoCoinView1) => pt.coinCode == c);
 	if (filterredPT.length > 0) {
 		return filterredPT[0].decimals;
 	} else {
-		return minDecimal;
+		return isStable && !input ? 2 : 8;
 	}
 };
 
