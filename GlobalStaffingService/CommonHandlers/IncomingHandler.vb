@@ -19,7 +19,7 @@ Imports WyreApi.Model
 <WorkingPeriod(30, 300)>
 Public Class IncomingHandler
     Inherits CommonHandlerBase
-
+    Private Shared RanCount As Long = 0
     Protected Shared Shadows Logger As New Logger With {.Prefix = "Incoming"}
     Friend Shared Blockchains As New List(Of BlockchainInfo)
     'Protected Blocks As List(Of BlockInfo)
@@ -45,6 +45,7 @@ Public Class IncomingHandler
         Public Property LastBlock As Long
         Public Property OldLastBlock As Long
         Public Property Task As Task
+        Public RanCount As Long
         Public Sub New()
 
         End Sub
@@ -90,12 +91,18 @@ Public Class IncomingHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
+        Interlocked.Increment(RanCount)
         Try
+            Logger.Info("IncomingHandler.RunAsync", $"Started ({RanCount})", True)
             FlushIncomingTransferLog()
+            Logger.Info("IncomingHandler.RunAsync", "CP1", True)
             Await RefreshBlockchainInfo().ConfigureAwait(False)
+            Logger.Info("IncomingHandler.RunAsync", "CP2", True)
             Await ProcessSetLastBlockDB().ConfigureAwait(False)
+            Logger.Info("IncomingHandler.RunAsync", "CP3", True)
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
+            Logger.Info("IncomingHandler.RunAsync", "CP4", True)
 
 
             'Dim cache = CacheFactory.GetCache(SessionBasket.CacheName)
@@ -118,15 +125,26 @@ Public Class IncomingHandler
                 Finally
                     blocksSync.Release()
                 End Try
+                Logger.Info("IncomingHandler.RunAsync", "CP5", True)
             End If
             Blockchains.ForEach(Sub(x)
                                     'If x.Network = "KAS" Then Return
                                     If x.Network = "KDA" AndAlso x.VariantID <> 0 AndAlso x.VariantID <> 2 Then Return
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
-                                        Logger.Info($"IncomingHandler.RunAsync", $"Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
+                                        Interlocked.Increment(x.RanCount)
+                                        Logger.Info($"IncomingHandler.RunAsync", $"Task started Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}, RanCount: {x.RanCount}")
                                         Dim cts As New CancellationTokenSource
                                         x.ct = cts.Token
-                                        x.Task = Task.Run(Function() StartProcessBlockchain(x), x.ct)
+                                        x.Task = Task.Run(Async Function()
+                                                              Try
+                                                                  Await StartProcessBlockchain(x)
+                                                                  Logger.Info($"IncomingHandler.RunAsync", $"Task finished Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}, RanCount: {x.RanCount - 1}")
+                                                              Finally
+                                                                  Interlocked.Decrement(x.RanCount)
+                                                              End Try
+                                                          End Function, x.ct)
+                                    Else
+                                        Logger.Info($"IncomingHandler.RunAsync", $"Already running Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
                                     End If
                                 End Sub)
             'Dim wt As Integer, cpt As Integer, wt1 As Integer, cpt1 As Integer
@@ -137,8 +155,11 @@ Public Class IncomingHandler
             'wt1.ToString()
             'cpt.ToString()
             'cpt1.ToString()
+            Logger.Info("IncomingHandler.RunAsync", $"Finished ({RanCount - 1})", True)
         Catch ex As Exception
             Logger.Log("IncomingHandler.RunAsync", ex)
+        Finally
+            Interlocked.Decrement(RanCount)
         End Try
     End Function
 
