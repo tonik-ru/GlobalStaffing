@@ -21,28 +21,23 @@ Public Class LogArchivingHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
-        'Dim unused = Task.Run(Sub()
-        '                          ProcessFiles()
-        '                      End Sub)
+        Dim unused = Task.Run(Sub()
+                                  ProcessFiles()
+                              End Sub)
     End Function
 
 
     Public Sub ProcessFiles()
         Try
-            ' Обрабатываем основной архив (по месяцам)
-            ProcessMonthlyArchives()
-
-            ' Обрабатываем архив за последнюю неделю
-            ProcessLastWeekArchive()
-
-            ' Удаляем старые исходные файлы
-            CleanupOldSourceFiles()
+            Logger.Info("LogArchivingHandler.ProcessFiles", "Started", True)
+            ProcessDailyArchive()
+            Logger.Info("LogArchivingHandler.ProcessFiles", "Finished", True)
         Catch ex As Exception
             Logger.Log("LogArchivingHandler.ProcessFiles", ex)
         End Try
     End Sub
 
-    Private Sub ProcessMonthlyArchives()
+    Private Sub ProcessDailyArchive()
         Dim logFiles = Directory.GetFiles(logPath, "*.*", SearchOption.TopDirectoryOnly).
             Where(Function(f) IsLogFile(f)).
             ToList()
@@ -53,77 +48,25 @@ Public Class LogArchivingHandler
                 .Date = ExtractDateFromFileName(f)
             }).
             Where(Function(x) x.Date.HasValue).
-            GroupBy(Function(x) New With {
-                x.Date.Value.Year,
-                x.Date.Value.Month
-            })
+            GroupBy(Function(x) x.Date.Value)
 
         For Each group In groupedFiles
-            Dim archiveName = $"{group.Key.Year}-{group.Key.Month:D2}.zip"
+            Dim archiveName = $"{group.Key.Year}-{group.Key.Month:D2}-{group.Key.Day:D2}.zip"
             Dim archivePath = Path.Combine(arcPath, archiveName)
 
-            Using archive = OpenOrCreateArchive(archivePath)
-                For Each file In group
+            For Each file In group
+                Using archive = OpenOrCreateArchive(archivePath)
                     UpdateArchiveEntry(archive, file.FilePath)
+                End Using
+            Next
+            If Today.AddDays(-1) > group.Key Then
+                For Each f In group
+                    File.Delete(f.FilePath)
                 Next
-            End Using
+            End If
         Next
     End Sub
 
-    Private Sub ProcessLastWeekArchive()
-        Dim lastWeekArchivePath = Path.Combine(arcPath, "lastweek.zip")
-        Dim thresholdDate = DateTime.Today.AddDays(-7)
-
-        Dim lastWeekFiles = Directory.GetFiles(logPath, "*.*", SearchOption.TopDirectoryOnly).
-            Where(Function(f) IsLogFile(f)).
-            Select(Function(f) New With {
-                .FilePath = f,
-                .Date = ExtractDateFromFileName(f)
-            }).
-            Where(Function(x) x.Date.HasValue AndAlso x.Date.Value >= thresholdDate).
-            ToList()
-
-        Using archive = OpenOrCreateArchive(lastWeekArchivePath)
-            ' Удаляем старые записи
-            Dim entriesToRemove = archive.Entries.
-                Where(Function(e)
-                          Dim entryDate = ExtractDateFromFileName(e.FullName)
-                          Return entryDate.HasValue AndAlso entryDate.Value < thresholdDate
-                      End Function).
-                ToList()
-
-            For Each entry In entriesToRemove
-                entry.Delete()
-            Next
-
-            ' Добавляем или обновляем файлы
-            For Each file In lastWeekFiles
-                UpdateArchiveEntry(archive, file.FilePath)
-            Next
-        End Using
-    End Sub
-
-    Private Sub CleanupOldSourceFiles()
-        Dim thresholdDate = DateTime.Today.AddDays(-1)
-
-        Dim filesToDelete = Directory.GetFiles(logPath, "*.*", SearchOption.TopDirectoryOnly).
-            Where(Function(f) IsLogFile(f)).
-            Select(Function(f) New With {
-                .Path = f,
-                .Date = ExtractDateFromFileName(f),
-                .FileInfo = New FileInfo(f)
-            }).
-            Where(Function(x) x.Date.HasValue AndAlso x.FileInfo.LastWriteTime < thresholdDate).
-            ToList()
-
-        For Each f In filesToDelete
-            Try
-                File.Delete(f.Path)
-            Catch ex As Exception
-                Logger.Log("LogArchivingHandler.CleanupOldSourceFiles", ex)
-            End Try
-        Next
-    End Sub
 
     Private Function OpenOrCreateArchive(archivePath As String) As ZipArchive
         Return ZipFile.Open(archivePath, ZipArchiveMode.Update)
