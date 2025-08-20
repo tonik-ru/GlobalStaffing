@@ -372,7 +372,7 @@ Partial Class PendingTransactionHandler
 
         For Each D In T.Details
             Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
-            If Not String.IsNullOrEmpty(D.txID) AndAlso Not D.isGas AndAlso String.IsNullOrEmpty(D.groupID) = False Then
+            If Not String.IsNullOrEmpty(D.txID) AndAlso Not D.isGas AndAlso String.IsNullOrEmpty(D.groupID) = False AndAlso Not D.Status.HasValue() Then
                 Dim TE As New TransferEvent With {
                     .TxID = D.txID,
                     .RawTx = D.rawTx

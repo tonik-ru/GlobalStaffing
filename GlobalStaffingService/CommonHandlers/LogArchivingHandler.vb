@@ -47,18 +47,48 @@ Public Class LogArchivingHandler
                 .FilePath = f,
                 .Date = ExtractDateFromFileName(f)
             }).
-            Where(Function(x) x.Date.HasValue).
+            Where(Function(x) x.Date.HasValue AndAlso x.Date < Today).
+            GroupBy(Function(x) x.Date.Value)
+        For Each group In groupedFiles
+            Dim archiveName = $"{group.Key.Year}-{group.Key.Month:D2}-{group.Key.Day:D2}.zip"
+            Dim archivePath = Path.Combine(arcPath, archiveName)
+
+            If File.Exists(archivePath) Then
+                Using archive = OpenForReadArchive(archivePath)
+                    For Each f In archive.Entries
+                        Dim extractPath = Path.Combine(logPath, f.Name)
+                        If Not File.Exists(extractPath) OrElse File.GetLastWriteTime(extractPath) < f.LastWriteTime Then
+                            If File.Exists(extractPath) Then File.Delete(extractPath)
+                            f.ExtractToFile(extractPath)
+                        End If
+                    Next
+                End Using
+                File.Delete(archivePath)
+            End If
+        Next
+
+        logFiles = Directory.GetFiles(logPath, "*.*", SearchOption.TopDirectoryOnly).
+            Where(Function(f) IsLogFile(f)).
+            ToList()
+        groupedFiles = logFiles.
+            Select(Function(f) New With {
+                .FilePath = f,
+                .Date = ExtractDateFromFileName(f)
+            }).
+            Where(Function(x) x.Date.HasValue AndAlso x.Date < Today).
             GroupBy(Function(x) x.Date.Value)
 
         For Each group In groupedFiles
             Dim archiveName = $"{group.Key.Year}-{group.Key.Month:D2}-{group.Key.Day:D2}.zip"
             Dim archivePath = Path.Combine(arcPath, archiveName)
 
-            For Each file In group
-                Using archive = OpenOrCreateArchive(archivePath)
+            If File.Exists(archivePath) Then Throw New Exception($"Archive {archivePath} exists already")
+
+            Using archive = CreateArchive(archivePath)
+                For Each file In group
                     UpdateArchiveEntry(archive, file.FilePath)
-                End Using
-            Next
+                Next
+            End Using
             If Today.AddDays(-1) > group.Key Then
                 For Each f In group
                     File.Delete(f.FilePath)
@@ -67,24 +97,29 @@ Public Class LogArchivingHandler
         Next
     End Sub
 
+    Private Function OpenForReadArchive(archivePath As String) As ZipArchive
+        Return ZipFile.Open(archivePath, ZipArchiveMode.Read)
+    End Function
 
-    Private Function OpenOrCreateArchive(archivePath As String) As ZipArchive
-        Return ZipFile.Open(archivePath, ZipArchiveMode.Update)
+    Private Function CreateArchive(archivePath As String) As ZipArchive
+        Return ZipFile.Open(archivePath, ZipArchiveMode.Create)
     End Function
 
     Private Sub UpdateArchiveEntry(archive As ZipArchive, filePath As String)
         Dim entryName = Path.GetFileName(filePath)
         Dim fileInfo = New FileInfo(filePath)
+        If archive.Mode <> ZipArchiveMode.Create Then
 
-        Dim existingEntry = archive.GetEntry(entryName)
+            Dim existingEntry = archive.GetEntry(entryName)
 
-        If existingEntry IsNot Nothing Then
-            ' Проверяем, нужно ли обновлять файл
-            If fileInfo.LastWriteTime <= existingEntry.LastWriteTime Then
-                Return
+            If existingEntry IsNot Nothing Then
+                ' Проверяем, нужно ли обновлять файл
+                If fileInfo.LastWriteTime <= existingEntry.LastWriteTime Then
+                    Return
+                End If
+
+                existingEntry.Delete()
             End If
-
-            existingEntry.Delete()
         End If
 
         archive.CreateEntryFromFile(filePath, entryName)
