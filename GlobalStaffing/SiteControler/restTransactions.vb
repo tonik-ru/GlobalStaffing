@@ -1708,6 +1708,11 @@ Public Class restTransactions
             End If
         ElseIf req.transaction.toProfileID > 0 Then
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0))
+            If req.transaction.toInvestOffer IsNot Nothing Then
+                Profile.toAddress = $"invest:{req.transaction.toInvestOffer.PoolKey}"
+            ElseIf req.transaction.toInvestPos IsNot Nothing Then
+                Profile.toAddress = req.transaction.toInvestPos.providerAccountID
+            End If
         Else
             Throw New gsException("Destination not defined")
         End If

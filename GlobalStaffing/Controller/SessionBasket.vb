@@ -3114,6 +3114,9 @@ Public Class SessionBasket
             cardProvider = ExchangeService.CardProvider.BitPay
             taskDestination = ExchangeService.TaskDestination.DebitCard
         End If
+        If Profile.toAddress.StartsWith("invest:") Then
+            RequestRequired = True
+        End If
         If toAddress = "123" Then
             toAddress = ""
         End If
