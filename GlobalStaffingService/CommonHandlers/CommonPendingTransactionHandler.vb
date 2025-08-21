@@ -78,9 +78,10 @@ Public Class CommonPendingTransactionHandler
                 If ids.Count > 0 Then
                     ids.ForEach(Sub(x)
                                     If isTransactionPaused(x.id) Then Return
-                                    If x.Hanged Then
+                                    If x.Hanged AndAlso x.confirmDate.AddMinutes(5) < Now Then
                                         HangedTransactions.Add(x.id)
                                     Else
+                                        HangedTransactions.Remove(x.id)
                                         Task.Run(Async Sub()
                                                      Dim st1 = ExecutionTimeLogger.Start()
                                                      Dim instance As PendingTransactionHandler = Nothing
@@ -207,6 +208,7 @@ Public Class CommonPendingTransactionHandler
                             tLock.ExecuteLocked(Sub()
                                                     Transactions.TryGetValue(id, x)
                                                 End Sub)
+                            If Not HangedTransactions.Contains(id) Then Continue For
                             If x IsNot Nothing AndAlso isTransactionPaused(id) = False Then
                                 Dim st1 = ExecutionTimeLogger.Start()
                                 Dim instance As PendingTransactionHandler = Nothing
