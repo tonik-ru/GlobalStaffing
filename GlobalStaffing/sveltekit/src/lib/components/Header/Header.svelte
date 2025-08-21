@@ -226,9 +226,6 @@
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
 	@media only screen and (max-width: 992px) {
-		/* #bbHeader.dashboard {
-			background: var(--bg-panels);
-		} */
 		#bbHeader {
 			min-height: 4rem;
 		}

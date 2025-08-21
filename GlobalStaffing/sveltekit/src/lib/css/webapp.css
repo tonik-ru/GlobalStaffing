@@ -110,7 +110,8 @@ body > form {
 	--icon-fill-primary: #4471dc;
 	--icon-fill-primary-alt: #1a3157;
 	--icon-fill-accent: #f9be18;
-	--bg-panels: #214ee2;
+	--bg-panels: #0339e9df;
+	--bg-panels-darker: #103bca;
 	--bg-panels-text: white;
 	--bg-balance-box: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.02) 100%);
 
@@ -193,6 +194,8 @@ body.mounted {
 	--primary-light: #e7f3fb;
 	--primary-light-hover: #ceeaff;
 	--primary-light-border: #93cdff;
+	--primary-light-alt: #557deaeb;
+	--primary-light-alt-text: #dbe5ff;
 	--bg-disabled: #e9ecef;
 	--loader-bg: rgba(255, 255, 255, 0.7);
 	--loaderSpinnerC1: #000;
@@ -299,6 +302,9 @@ div[role='button']:focus-visible {
 }
 .text-primary {
 	color: var(--color-primary) !important;
+}
+.text-primary-light-alt {
+	color: var(--primary-light-alt-text) !important;
 }
 .text-success {
 	color: var(--color-success) !important;
@@ -2405,6 +2411,9 @@ body .bg-none {
 .bg-primary-light {
 	background: var(--primary-light) !important;
 }
+.bg-primary-light-alt {
+	background: var(--primary-light-alt) !important;
+}
 .bg-primary-hover {
 	background: var(--bg-primary-hover) !important;
 }
@@ -2514,6 +2523,9 @@ body .bg-blur-nobg {
 
 .bg-panels {
 	background: var(--bg-panels) !important;
+}
+.bg-panels-darker {
+	background: var(--bg-panels-darker) !important;
 }
 .bg-panels-text {
 	color: var(--bg-panels-text) !important;

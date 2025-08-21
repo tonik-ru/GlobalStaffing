@@ -41,6 +41,9 @@
 	import Storage from '$lib/services/utilities/storage';
 	import Wallet from './Wallet.svelte';
 	import Filters from './components/Filters.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -185,6 +188,8 @@
 						on:click={() => ($TotalBalanceViewInterface.open = true)}
 						on:keyup={() => ($TotalBalanceViewInterface.open = true)}
 						data-tip="View Total Balance"
+						role="button"
+						tabindex="0"
 						class="text-default h-primary-text d-inline-block fs130 lh-sm nowrap mt-1 t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
 					>
 					<div class="d-flex flex-row ai-c jc-s wfc">
@@ -239,33 +244,73 @@
 				</div>
 			</div>
 		{:else}
-			<div class="d-flex flex-row gap-1 jc-between ai-c">
-				<!-- <span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span> -->
-				<!-- <DashboardToolBar bind:core {enableSortable} /> -->
-			</div>
-
-			<div class="w100 flex-1">
-				<div
-					class="dash_m_balance d-flex flex-column jc-c ai-c py-4"
-					on:click={() => ($TotalBalanceViewInterface.open = true)}
-					on:keypress={() => ($TotalBalanceViewInterface.open = true)}
-					role="button"
-					tabindex="0"
-				>
-					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
-					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
+			<div class="w100 flex-1 position-relative">
+				<div class="d-flex flex-column ai-c jc-s w100 pt-4 z2 position-relative">
+					<div class="d-flex flex-row ai-c jc-s wfc">
+						{#if $DashboardGroupsStore?.groups?.length}
+							<Dropdown
+								items={$DashboardGroupsStore.groups}
+								size="sm"
+								className="wfc p0"
+								elementClass="bg-primary-light-alt text-primary-light-alt b-0 t-6  p-r fs90 "
+								elementStyle=" padding-right: 30px !important; height:28px !important;  min-width: 110px !important;"
+								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
+								on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
+							>
+								<svelte:fragment slot="dropdownItem" let:item>
+									{#if item}
+										<div class="d-flex flex-row w100 ai-c jc-between px-2 py-0" style="height: 33px !important;">
+											<span class="fs100 lh-1">{item.text}</span>
+											{#if item.value && item.value > 2}
+												<div class="d-flex flex-row">
+													<Button icon="pencil-square-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroupEdit(item.value)} />
+													<Button icon="trash-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroups.deleteCustomView(item.value)} />
+												</div>
+											{/if}
+										</div>
+									{/if}
+								</svelte:fragment>
+							</Dropdown>
+						{/if}
+					</div>
+					<div
+						class="dash_m_balance d-flex flex-column jc-c ai-c pt-3 pb-4"
+						on:click={() => ($TotalBalanceViewInterface.open = true)}
+						on:keypress={() => ($TotalBalanceViewInterface.open = true)}
+						role="button"
+						tabindex="0"
+					>
+						<span class="db t-bold lh-1 bg-panels-text" style="font-size: 2rem;">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
+						<!-- <span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span> -->
+					</div>
 				</div>
-				<BalanceViewer />
+				<BalanceViewer className="z2 position-relative" />
+
+				<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden" style="border-top-left-radius: 25px; border-top-right-radius: 25px;">
+					<CanvasBlobBackground blur={8} className="w-100 h-100" width="100%" height="100%" opacity={0.7} />
+				</div>
 			</div>
-			<div class="pb-3 px-3 d-flex flex-row gap-2 ai-s jc-s w100">
+			<!-- <div class="pb-3 px-3 d-flex flex-row gap-2 ai-s jc-s w100">
 				<span class="d-flex flex-row gap-2 ai-c" role="button" tabindex="0" on:click={handleNewAccount} on:keypress={handleNewAccount}>
 					<Button icon="add-plus" size="md" kind="none round" iconOnly className="p0 br-100 dash_setBtn cnw_btn" onClick={() => ($TotalBalanceViewInterface.open = true)} />
 
 					<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8;">New Wallet</span></span
 				>
-			</div>
+			</div> -->
+			<span
+				class="b-0 t-6 p-r fs100 btn btn-primary w100 d-flex ai-c jc-c bg-panels-darker"
+				style="border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;"
+				on:click={handleNewAccount}
+				on:keypress={handleNewAccount}
+				role="button"
+				tabindex="0"
+			>
+				<SvgIcon icon="add-plus" size={12} />
+				New Wallet
+			</span>
 		{/if}
 	</div>
+
 	<!-- LIST OF ACCOUNTS-->
 	{#if $DashboardGroupsStore.groupedAccounts.length > 0}
 		{#key $DashboardGroupsStore.groupedAccountsKey}

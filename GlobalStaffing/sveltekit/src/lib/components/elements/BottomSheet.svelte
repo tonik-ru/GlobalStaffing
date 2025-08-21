@@ -413,8 +413,8 @@
 		overscroll-behavior-y: none !important;
 	}
 	:global(.cupertino-pane-wrapper .destroy-button) {
-		top: 20px !important;
-		right: 5px !important;
+		top: 10px !important;
+		right: 10px !important;
 		background: var(--bg-default);
 	}
 	.bbHM_item {

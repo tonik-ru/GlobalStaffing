@@ -6,6 +6,8 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { AccountsInterface, Accounts, BalanceCollection } from '../services';
 
+	export let className = '';
+
 	let core = new Accounts();
 	let isMounted = false;
 	onMount(async () => {
@@ -26,7 +28,7 @@
 		<span class="t-6 mb-2 dt w100">My Portfolio</span>
 	{/if}
 	<div
-		class="bbBW {!$device.desktop ? 'mb-3 px-0' : ' gap-3 mb-4_5 pt-0'}"
+		class="bbBW {!$device.desktop ? 'mb-4 px-0' : ' gap-3 mb-4_5 pt-0'} {className}"
 		class:hovered={componentHovered}
 		use:hover
 		on:blur

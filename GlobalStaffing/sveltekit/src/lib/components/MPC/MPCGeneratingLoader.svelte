@@ -64,7 +64,7 @@
 	</div>
 </div>
 
-{#if $MPCSystemInterface?.signature?.expectedTransactionsCountAtStart > 0 && $MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
+{#if $MPCSystemInterface?.signature?.signingInProgress && $MPCSystemInterface?.signature?.expectedTransactionsCountAtStart > 0 && $MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
 	<MPCBulkSigningLoader combined />
 {/if}
 

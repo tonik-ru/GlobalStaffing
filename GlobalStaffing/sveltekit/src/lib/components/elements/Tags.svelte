@@ -12,6 +12,7 @@
 	import clone from 'just-clone';
 	import { colors } from '$lib/services/misc/tagsColors';
 	import { FormatString } from '$lib/services/utilities/format';
+	import { ErrorModalAdd } from './services';
 
 	export let className = '',
 		availableTags: any = [],
@@ -157,7 +158,13 @@
 		if (!remove) return;
 		const tagExists = availableTags.find((t: any) => t[itemValueKey] == tag[itemValueKey] && t.id === tag.id) ? true : false;
 		if (!tagExists) {
-			alert("User can't remove this tag");
+			// alert("User can't remove this tag");
+			ErrorModalAdd({
+				id: 'tags-remove',
+				title: 'Cannot Remove Tag',
+				message: 'This tag belongs to another owner and cannot be removed from your account.',
+				trace: 'Tags - L165'
+			});
 			return;
 		}
 

@@ -1172,7 +1172,7 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="p-a l-r z10 text-default ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				{/if}

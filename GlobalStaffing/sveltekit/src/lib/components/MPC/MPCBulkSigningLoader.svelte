@@ -25,7 +25,6 @@
 </script>
 
 <div
-	transition:fade={{ duration: 100 }}
 	class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 p-r ns floating ni ns"
 	class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress && !combined}
 	class:additional={$MPCSystemInterface?.signature?.signingInProgress}

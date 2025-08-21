@@ -326,6 +326,7 @@ interface iCurrencyConfig {
 	isInput?: boolean;
 	forceCrypto?: boolean;
 	showCurrency?: boolean;
+	maxDecimals?: number;
 }
 
 export class FormatString {
@@ -354,7 +355,11 @@ export class FormatString {
 		const format = forcedCurrency ? forcedCurrency : accLocale?.currencyFormat ? accLocale.currencyFormat : '$x';
 		const locale = accLocale?.locale ? accLocale.locale : 'en-US';
 		const decimal = accLocale?.decimals ? accLocale.decimals : '.';
-		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(config.currency) });
+		let getCoinDecimals = getCoinDecimalLength(config.currency);
+		if (config.maxDecimals && getCoinDecimals > config.maxDecimals) {
+			getCoinDecimals = config.maxDecimals;
+		}
+		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimals });
 		let negative = false;
 		if (string.startsWith('-')) {
 			negative = true;

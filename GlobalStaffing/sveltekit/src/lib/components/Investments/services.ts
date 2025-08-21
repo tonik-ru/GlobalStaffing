@@ -171,10 +171,11 @@ export class InvestmentsServices {
 
 	async estimateTransaction(config: { state?: InvestmentsUIState } = {}) {
 		let { state = get(InvestmentsUIStore) } = config;
-		//$InvestmentsUIStore.newInvestment.sourceID
-		//$InvestmentsUIStore.newInvestment.amount
-		//state.newInvestment.offerID = offer.id;
-		//state.newInvestment.offer = offer;
+
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: true }, { replace: true });
+
+		// set slippage to 1%
+		// add slippage controller
 
 		const profile = await this.handleRecipient();
 		if (!profile) {
@@ -188,23 +189,36 @@ export class InvestmentsServices {
 		transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
 		transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
 		transaction.toProfileID = profile.id;
+		transaction.allowedSlippage = state.newInvestment.allowedSlippage;
 		debugger;
 
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: transaction, profile: profile }, { singleInstance: true, silent: true });
 		if (response.ok) {
 			const res = await response.json();
 			state.estimate = res;
-			return res;
 		}
 
 		if (!config.state) {
 			await storeUpdate(InvestmentsUIStore, state, { replace: true });
 		}
+
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: true });
 		return state;
+	}
+
+	async resetEstimate() {
+		const state = get(InvestmentsUIStore);
+		state.estimate = undefined;
+		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: true });
 	}
 
 	createTransaction = async (authed: boolean) => {
 		const state = get(InvestmentsUIStore);
+		if (!state.estimate) {
+			return;
+		}
 		if (!authed) {
 			state.transaction = new Transaction();
 		}
@@ -221,6 +235,8 @@ export class InvestmentsServices {
 		state.transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
 		state.transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
 		state.transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		state.transaction.allowedSlippage = state.newInvestment.allowedSlippage;
+		state.transaction.estimateID = state.estimate.estimateID;
 		if (!authed) {
 			state.transaction.authentication = {};
 		}
@@ -567,7 +583,8 @@ export class InvestmentsUIState {
 		coinCode: '',
 		network: '',
 		availableAssets: [] as string[],
-		maxAvailableAmount: 0
+		maxAvailableAmount: 0,
+		allowedSlippage: 1
 	};
 	estimate: tEstimateTransactionResult | undefined = undefined;
 	transaction: Transaction = new Transaction();
@@ -575,6 +592,11 @@ export class InvestmentsUIState {
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());
+
+export class InvestmentsUIMiniState {
+	estimateLoading: boolean = false;
+}
+export const InvestmentsUIMiniStore = writable<InvestmentsUIMiniState>(new InvestmentsUIMiniState());
 
 export class ActiveInvestmentsState {
 	positions: Investments.InvestPositionView1[] = [];

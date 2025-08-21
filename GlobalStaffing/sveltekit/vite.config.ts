@@ -138,7 +138,6 @@ async function IconSpritePlugin() {
 							?.pop()
 							?.split('.')
 							?.shift() ?? '';
-					console.log('filePath', filePath, coinName);
 					cryptoSVGs.push(coinName);
 				}
 				const svgContent = await fs.promises.readFile(filePath, 'utf8');

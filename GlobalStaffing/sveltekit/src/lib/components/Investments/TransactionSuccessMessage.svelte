@@ -287,10 +287,11 @@
 				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/investments')} />
 			</div>
 		{:else}
-			<div class="d-flex flex-column gap-2 ai-c jc-c w100 mt-3">
-				<span class="fs110 t-6">Transaction Not Found </span>
-				<span class="fs90 t-4 mb-4"> Please provide transaction ID or contact support if you believe this is an error. </span>
-				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/investments')} />
+			<div class="d-flex flex-column gap-1 ai-c jc-c w100 mt-3">
+				<span class="fs110 t-6 mb-2">Transaction Not Found</span>
+				<span class="fs90 t-4">Transaction ID {txID ? txID : ''} does not exist, or has been cancelled.</span>
+				<span class="fs90 t-4 mb-4">If you believe this is an error, please contact support.</span>
+				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="primary round" size="sm" className="btn-w2" onClick={() => goto('/investments')} />
 			</div>
 		{/if}
 	{:else}

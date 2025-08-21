@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType, InvestmentsTransactionStore } from './services';
+	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType, InvestmentsTransactionStore, InvestmentsUIMiniStore } from './services';
 	import { accounts } from '$services/utilities/stores';
 	import { device, sleep } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
@@ -12,13 +12,15 @@
 	import SvgIcon from '$components/elements/SvgIcon.svelte';
 	import { getParam, gotoAdvanced } from '$services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
-	import { FormatString } from '$services/utilities/format';
+	import Format, { FormatString } from '$services/utilities/format';
 	import Dropdown from '$components/elements/Dropdown.svelte';
 	import Input from '$components/elements/Input.svelte';
 	import InvestmentPair from './components/InvestmentPair.svelte';
 	import AuthCheck from '$components/modals/AuthCheck.svelte';
 	import { Approvals } from '$components/Header/services';
 	import { goto } from '$app/navigation';
+	import Slider from '$components/elements/Slider.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -337,35 +339,30 @@
 						</div>
 					</div>
 					<div class="d-flex flex-column gap-3" class:disabled={!$InvestmentsUIStore.newInvestment.offerID}>
-						<div class="d-flex flex-column gap-2">
+						<div class="d-flex flex-column">
+							<Label text="Funding Wallet" tip="Funding wallet is the wallet you are sending investment funds from. Withdrawals will be returned to the same wallet." />
 							<Dropdown
-								label="Funding Wallet"
 								placeholder="Select a funding wallet"
 								search
 								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID)}
 								bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}
 								on:select={() => {
+									investmentsServices.resetEstimate();
 									investmentsServices.extractAssets();
 								}}
 								required
 							/>
-							{#if $InvestmentsUIStore.newInvestment.sourceID}
+							<!-- {#if $InvestmentsUIStore.newInvestment.sourceID}
 								<span class="fs80 t-4 text-neutral d-block">
-									You are sending investment funds from <span class="t-6">{$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.displayNameShort}</span>.<br
-									/>Rewards will be swapped and automatically returned to the same wallet.
+									You are sending investment funds from <span class="t-6">{$accounts.find((account) => account.id === $InvestmentsUIStore.newInvestment.sourceID)?.displayNameShort}</span>. Withdrawals
+									will be returned to the same wallet.
 								</span>
-							{/if}
+							{/if} -->
 						</div>
 
 						<div class="d-flex flex-column gap-1">
 							<Label text="Stake Amount" />
 							<div class="d-flex flex-row gap-0 ai-s">
-								<!-- on:enterKey={() => {
-								estimateHandleInput(0);
-							}}
-							onInput={() => {
-								estimateHandleInput();
-							}} -->
 								<Input
 									disabled={!$InvestmentsUIStore.newInvestment.sourceID}
 									min={0}
@@ -378,6 +375,12 @@
 									format="currency-{$InvestmentsUIStore.newInvestment.coinCode}"
 									placeholder="Enter the amount"
 									bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
+									on:enterKey={() => {
+										estimateHandleInput(0);
+									}}
+									onInput={() => {
+										estimateHandleInput();
+									}}
 								/>
 								{#if $InvestmentsUIStore.newInvestment.sourceID}
 									<Dropdown
@@ -390,13 +393,84 @@
 										coins
 										items={$InvestmentsUIStore.newInvestment.availableAssets.map((asset) => ({ text: asset, value: asset }))}
 										bind:selectedValue={$InvestmentsUIStore.newInvestment.coinCode}
-										on:select={() => {
-											investmentsServices.extractMaxAvailableAmount();
+										on:select={async () => {
+											await investmentsServices.extractMaxAvailableAmount();
+											await estimateHandleInput(0);
 										}}
 									/>
 								{/if}
 							</div>
 						</div>
+
+						{#if $InvestmentsUIStore.newInvestment.sourceID}
+							<div class="d-flex flex-column gap-1 w100">
+								<!-- <Label text="Transaction Settings" className="" /> -->
+								<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100">
+									<span class="fs75 lh-1 db mb-2 t-6 text-neutral routeSettingItemLabel">Slippage Tolerance</span>
+									<Slider
+										bind:minValue={$InvestmentsUIStore.newInvestment.allowedSlippage}
+										min={0}
+										max={10}
+										inputMax={100}
+										step={0.1}
+										range={false}
+										showInputOnly
+										showInput
+										shortCuts={[0.1, 0.5, 1, 3, 5]}
+										className="w100 "
+										inputSize={$device.desktop ? 'sm' : 'md'}
+										inputSuffixSymbol="%"
+										on:set={() => estimateHandleInput(0)}
+									/>
+								</div>
+
+								{#if $InvestmentsUIMiniStore.estimateLoading}
+									<div class="d-flex flex-column ai-c gap-2 w100 mt-2">
+										<ContentLoader height="24" />
+										<ContentLoader height="24" />
+									</div>
+								{:else if $InvestmentsUIStore.estimate}
+									<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100 mt-2">
+										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Fees</span>
+										<span class="fs90 t-6 text-neutral d-flex gap-2 ai-c">
+											{FormatString.Currency($InvestmentsUIStore.estimate.fromFeesCoin, {
+												forceCrypto: true,
+												currency: $InvestmentsUIStore.newInvestment.coinCode,
+												showCurrency: true,
+												maxDecimals: 8
+											})}
+											<span class="fs100 t-4 text-muted">
+												~{FormatString.Currency($InvestmentsUIStore.estimate.fromFeesFiat)}
+											</span>
+										</span>
+									</div>
+									<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100 mt-1">
+										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Total</span>
+										<span class="fs90 t-6 text-neutral d-flex gap-2 ai-c">
+											{FormatString.Currency($InvestmentsUIStore.estimate.toAmount, {
+												forceCrypto: true,
+												currency: $InvestmentsUIStore.newInvestment.coinCode,
+												showCurrency: true,
+												maxDecimals: 8
+											})}
+											<span class="fs100 t-4 text-muted">
+												~{FormatString.Currency($InvestmentsUIStore.estimate.toAmountFiat)}
+											</span>
+										</span>
+									</div>
+								{/if}
+							</div>
+						{/if}
+						<!-- {#if $InvestmentsUIStore.estimate}
+							<div class="d-flex flex-column gap-1 w100">
+								<Label text="Estimate" className="" />
+								<div class="d-flex flex-column gap-1 w100">
+									<span class="fs80 t-4 text-neutral">
+										{FormatString.Currency($InvestmentsUIStore.estimate.fromAmountFiat)}
+									</span>
+								</div>
+							</div>
+						{/if} -->
 					</div>
 				</div>
 
@@ -451,3 +525,38 @@
 {#if $InvestmentsUIStore.authOpen}
 	<AuthCheck bind:open={$InvestmentsUIStore.authOpen} bind:data={$InvestmentsUIStore.transaction.authentication} on:submit={handleAuthSubmit} />
 {/if}
+
+<style>
+	@media (min-width: 992px) {
+		.routeSettingItem {
+			width: 100%;
+			min-width: 50px;
+		}
+
+		.routeSettingItemLabel {
+			width: 130px;
+			padding-top: 1em;
+			flex: 1;
+			max-width: 130px;
+			min-width: 130px;
+		}
+	}
+
+	@media (max-width: 992px) {
+		.routeSettingItem {
+			width: 100%;
+			align-items: center;
+		}
+
+		.routeSettingItemLabel {
+			width: 100%;
+			max-width: 40%;
+			margin-bottom: 0 !important;
+			margin-top: 0 !important;
+		}
+
+		.routeSettingItem > span + span {
+			width: 100%;
+		}
+	}
+</style>
