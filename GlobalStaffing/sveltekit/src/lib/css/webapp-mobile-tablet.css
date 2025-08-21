@@ -5,6 +5,17 @@
 	:root {
 		overflow: visible !important;
 		overscroll-behavior: auto !important;
+
+		--control-size: 52px;
+
+		--control-size-xxxs: calc(var(--control-size) * 0.5);
+		--control-size-xxs: calc(var(--control-size) * 0.55);
+		--control-size-xs: calc(var(--control-size) * 0.65);
+		--control-size-sm: calc(var(--control-size) * 0.8);
+		--control-size-md: calc(var(--control-size) * 1);
+		--control-size-lg: calc(var(--control-size) * 1.1);
+		--control-size-xl: calc(var(--control-size) * 1.2);
+
 		--border-radius: 5px;
 		--shadow-ticket: 0 2px 10px -6px rgba(40, 77, 165, 0.3);
 		--shadow-normal: 0 3px 27px -6px rgba(4, 28, 72, 0.05);
@@ -67,6 +78,7 @@
 		overscroll-behavior-y: none;
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
+		user-select: none;
 	}
 
 	body.modal_fs #bbAppShell,

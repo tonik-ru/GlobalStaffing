@@ -31,7 +31,7 @@
 </script>
 
 <div id={slideId} data-slide={index + 1} class="bbPSSlide {className}" style="width: {slideWidthPercent}%; flex-shrink: 0;">
-	<slot></slot>
+	<slot {active}></slot>
 </div>
 
 <style>

@@ -1363,7 +1363,7 @@
 		z-index: 3;
 		font-size: 14px;
 		line-height: 23px;
-		height: var(--control-size);
+		height: var(--control-size-md);
 		user-select: none;
 	}
 	.bbDropDown.active > span {

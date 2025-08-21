@@ -33,7 +33,7 @@
 		valueUnmasked: any = null,
 		label = '',
 		tip = '',
-		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'lg', //lg // xl // xxl will change the style to big borderless number input style
+		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md', //lg // xl // xxl will change the style to big borderless number input style
 		className: string = '',
 		elementClass: string = '',
 		componentClass: string = '',

@@ -245,7 +245,7 @@
 	on:touchcancel={handleTouchCancel}
 >
 	<div bind:this={wrapperEl} class={wrapperClass} style={wrapperStyle}>
-		<slot {activeSlide}></slot>
+		<slot {activeSlide} {isSwiping} {isDragging}></slot>
 	</div>
 </div>
 

@@ -344,14 +344,14 @@
 					</div>
 					<div class="d-flex flex-column gap-3" class:disabled={!$InvestmentsUIStore.newInvestment.offerID}>
 						<div class="d-flex flex-column">
-							<Label text="Funding Wallet" tip="Funding wallet is the wallet you are sending investment funds from. Withdrawals will be returned to the same wallet." />
+							<Label
+								text="Funding Wallet"
+								tip="Funding wallet is the wallet you are sending investment funds from. Withdrawals will be returned to the same wallet.\n\nOnly USDC and USDT on Ethereum network are currently supported."
+							/>
 							<Dropdown
 								placeholder="Select a funding wallet"
 								search
-								accounts={$accounts.filter(
-									(account) =>
-										account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && (account.coins?.[0]?.coinCode === 'USDC' || account.coins?.[0]?.coinCode === 'USDT')
-								)}
+								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && account.coins?.[0]?.coinCode !== 'ETH')}
 								bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}
 								on:select={() => {
 									investmentsServices.resetEstimate();
@@ -426,7 +426,7 @@
 										showInput
 										shortCuts={[0.1, 0.5, 1, 3, 5]}
 										className="w100 "
-										inputSize={$device.desktop ? 'sm' : 'md'}
+										inputSize={$device.desktop ? 'xs' : 'sm'}
 										inputSuffixSymbol="%"
 										on:set={() => estimateHandleInput(0)}
 									/>

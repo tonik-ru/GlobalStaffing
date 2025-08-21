@@ -386,8 +386,8 @@
 		margin-left: auto;
 		margin-right: auto;
 		max-height: 96vh; /* Limit maximum height in CSS as well */
-		overscroll-behavior-y: none !important;
-		touch-action: none !important;
+		overscroll-behavior-y: contain !important;
+		/* touch-action: none !important; */
 	}
 	.cupertino-pane.search {
 		min-height: 96vh !important;
@@ -403,7 +403,7 @@
 		overflow: visible !important;
 	}
 	:global(.cupertino-pane-wrapper .pane) {
-		background: var(--bg-white);
+		background: var(--bg-frame);
 		color: var(--text-default);
 		will-change: transform;
 		transform: translateZ(0);

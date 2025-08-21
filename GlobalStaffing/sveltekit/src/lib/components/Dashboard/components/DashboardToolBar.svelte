@@ -29,6 +29,7 @@
 				className="hasTitle bl-1 bbl0 bbr0 btl0 btr0"
 				icon="filter"
 				iconSize={12}
+				size="sm"
 				keepOpen
 				activate
 				replaceCloseIcon={$device.desktop}
@@ -46,6 +47,7 @@
 				data-tip="Sorting Mode"
 				icon="sort"
 				iconSize={13}
+				size="sm"
 				kind="transparent"
 				round={false}
 				className="hasTitle bl-1 bbl0 btl0 bbr0 {$AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort ? 'btr0' : ''}"
@@ -117,7 +119,7 @@
 				kind={$AccountsInterface.ui.dashSettings ? 'default' : 'transparent'}
 				className="hasTitle bl-1 bbl0 btl0 bbr0"
 				icon="outline/user-sort"
-				size="md"
+				size="sm"
 				iconSize={15}
 				onClick={enableSortable}
 			/>

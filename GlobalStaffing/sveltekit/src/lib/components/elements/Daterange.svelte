@@ -23,7 +23,7 @@
 		endDate: any,
 		maxDate: any = '',
 		maxYear: number = 0,
-		size: string = 'lg', // lg, md
+		size: string = 'md', // lg, md
 		preset: string | number | null = null;
 
 	let pickerContainerRef: HTMLDivElement,

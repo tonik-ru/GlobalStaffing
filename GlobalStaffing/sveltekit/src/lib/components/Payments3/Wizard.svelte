@@ -32,7 +32,8 @@
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Invoices from '$lib/components/Payments3/Invoices.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
-
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
+	import { fade } from 'svelte/transition';
 	const PaymentsService = new Payments(),
 		transactions = new Transactions(),
 		storage = new Storage();
@@ -199,7 +200,7 @@
 				</div>
 			{:else}
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
-				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper">
+				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper" let:isSwiping>
 					<Slide index={0} slideWidthPercent={100 / numSlides}>
 						<div class="d-flex flex-column gap-4 ai-s p-3 mt-3 mb-4">
 							<div class="mw100 w100 mb-2">
@@ -254,7 +255,7 @@
 						</div>
 					</Slide>
 
-					<Slide index={2} slideWidthPercent={100 / numSlides} className="">
+					<Slide index={2} slideWidthPercent={100 / numSlides} className="p-r" let:active>
 						<div class="d-flex flex-column gap-4 ai-s h100 p-3 p-r z3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
@@ -267,6 +268,11 @@
 								<Summary device="mobile" />
 							{/if}
 						</div>
+						{#if active && !isSwiping}
+							<div transition:fade={{ duration: 500 }}>
+								<CanvasBlobBackground blur={8} className="p-a z1" style="top:0; right:0; left:0; width:100%; height:400px;" opacity={0.2} height={400} width={'100%'} fadeOutBottom />
+							</div>
+						{/if}
 						<!-- <RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.2;" height={400} width={'100%'} /> -->
 					</Slide>
 				</SlideWrapper>

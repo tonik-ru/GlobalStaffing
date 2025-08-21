@@ -4,10 +4,11 @@
 
 	export let width: number | string = 100;
 	export let height: number | string = 100;
-	export let speed: number = 1;
+	export let speed: number = 0.7;
 	export let className = '';
 	export let opacity: number = 1;
 	export let blur: number = 7;
+	export let fadeOutBottom: boolean = false;
 
 	let canvas: HTMLCanvasElement;
 	let ctx: CanvasRenderingContext2D;
@@ -264,7 +265,6 @@
 				})
 			);
 		}
-
 		// Start animation
 		startAnimation();
 	}
@@ -304,6 +304,7 @@
 		currentSpeed = speed;
 		if (canvas) {
 			ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
 			if (ctx) {
 				initCanvas();
 			}
@@ -355,7 +356,14 @@
 	}
 </script>
 
-<div id="backgroundContainer" bind:this={containerDiv} class="{className} ni" style={containerStyle} {...$$restProps}>
+<div
+	id="backgroundContainer"
+	bind:this={containerDiv}
+	class="{className} ni"
+	class:fadeOutBottom
+	{...$$restProps}
+	style={containerStyle && $$props.style && $$props.style.length > 0 ? containerStyle + ' ' + $$props.style : containerStyle}
+>
 	<InView on:inView={handleInView} on:outView={handleOutView}>
 		<canvas bind:this={canvas} id="background" style="filter: blur(min({blur}vw, {blur}vh));"></canvas>
 	</InView>
@@ -376,5 +384,9 @@
 		transform-origin: top left;
 		width: 100%;
 		height: 100%;
+	}
+
+	#backgroundContainer.fadeOutBottom {
+		mask-image: linear-gradient(to bottom, black 0%, black calc(100% - 100px), transparent 100%);
 	}
 </style>

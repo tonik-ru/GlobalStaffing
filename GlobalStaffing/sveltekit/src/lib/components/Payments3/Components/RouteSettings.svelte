@@ -68,7 +68,7 @@
 					<div class="d-flex flex-row routeSettingItem">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Swapping Route</span>
 						<Dropdown
-							size={$device.desktop ? 'sm' : 'md'}
+							size={$device.desktop ? 'xs' : 'sm'}
 							items={$PaymentsStore.uiData.exchange.exchangeTypes}
 							itemsConstructor="text:Value,value:ID"
 							itemSelectedKey="Selected"
@@ -95,7 +95,7 @@
 								showInput
 								shortCuts={[0.1, 0.5, 1, 3, 5]}
 								className="w100"
-								inputSize={$device.desktop ? 'sm' : 'md'}
+								inputSize={$device.desktop ? 'xs' : 'sm'}
 								inputSuffixSymbol="%"
 								on:set={() => handleSlippageChange(true)}
 							/>
@@ -104,7 +104,7 @@
 							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Allowed Retries</span>
 							<div class="d-flex flex-column gap-0 w100">
 								<Dropdown
-									size={$device.desktop ? 'sm' : 'md'}
+									size={$device.desktop ? 'xs' : 'sm'}
 									items={$PaymentsStore.uiData.allowedRetries}
 									required
 									elementClass="fs90"
@@ -133,7 +133,7 @@
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Exchange App</span>
 							<Dropdown
-								size={$device.desktop ? 'sm' : 'md'}
+								size={$device.desktop ? 'xs' : 'sm'}
 								items={$PaymentsStore.uiData.exchange.exchangeProviders}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
@@ -180,7 +180,7 @@
 								<span class="d-flex ai-c jc-s gap-1 lh-1 t-5 fs90 bba-primary"><SvgIcon icon="bolt" size={14} /> Instant</span>
 							{:else}
 								<Dropdown
-									size={$device.desktop ? 'sm' : 'md'}
+									size={$device.desktop ? 'xs' : 'sm'}
 									elementClass="fs90"
 									items={[
 										{ text: 'Fast', value: 3 },
@@ -199,7 +199,7 @@
 						>
 						{#if $PaymentsStore.uiData?.exchange?.exchangeTypes?.length}
 							<Dropdown
-								size={$device.desktop ? 'sm' : 'md'}
+								size={$device.desktop ? 'xs' : 'sm'}
 								items={$PaymentsStore.uiData.exchange.exchangeTypes}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
@@ -219,7 +219,7 @@
 				{#if isBankWithdraw}
 					<div class="routeSettingItem d-flex flex-row">
 						<span class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel">Wire Note</span>
-						<Input placeholder="Add note..." size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsStore.transaction._wireNote} />
+						<Input placeholder="Add note..." size={$device.desktop ? 'xs' : 'sm'} bind:value={$PaymentsStore.transaction._wireNote} />
 					</div>
 				{/if}
 
@@ -235,7 +235,7 @@
 							class="fs75 lh-1 db mb-2 t-6 text-default routeSettingItemLabel"
 							data-tip="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required.">Destination Tag (MEMO)</span
 						>
-						<Input placeholder="" size={$device.desktop ? 'sm' : 'md'} bind:value={$PaymentsStore.transaction._profile.destinationTransactionNote} />
+						<Input placeholder="" size={$device.desktop ? 'xs' : 'sm'} bind:value={$PaymentsStore.transaction._profile.destinationTransactionNote} />
 					</div>
 				{/if}
 			</div>

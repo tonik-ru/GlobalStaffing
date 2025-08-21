@@ -50,21 +50,21 @@
 	onDestroy(() => {
 		destroySlider(slider);
 		destroySlider(popoverSlider);
-		
+
 		if (showInputOnly) {
 			document.removeEventListener('click', handleClickOutside);
 		}
-		
+
 		clearTimeout(blurTimeout);
 	});
 
 	const handleClickOutside = (event) => {
-		const t = event.target
+		const t = event.target;
 		if (!showPopover || containerRef.contains(t) || t.closest('.bbSliderComponent') || t.classList.contains('bbSliderComponent')) {
 			return;
 		}
 		if (containerRef && !containerRef.contains(t)) {
-			console.log(t)
+			console.log(t);
 			showPopover = false;
 			popoverSliderInitialized = false;
 		}
@@ -85,23 +85,22 @@
 					popoverSliderInitialized = false;
 				}
 			} catch (e) {
-				console.error("Error destroying slider:", e);
+				console.error('Error destroying slider:', e);
 			}
 		}
 	};
 
 	const initSlider = (node) => {
 		if (!node) return;
-		
+
 		// Check if slider already initialized
-		if ((node === slider && sliderInitialized) || 
-			(node === popoverSlider && popoverSliderInitialized)) {
+		if ((node === slider && sliderInitialized) || (node === popoverSlider && popoverSliderInitialized)) {
 			return;
 		}
-		
+
 		// Destroy any existing slider on this node
 		destroySlider(node);
-		
+
 		try {
 			noUiSlider.create(node, {
 				start: minValue,
@@ -123,14 +122,14 @@
 			node.noUiSlider.on('set', handleSet);
 			node.noUiSlider.on('change', handleChange);
 			node.noUiSlider.on('slide', handleSlide);
-			
+
 			if (node === slider) {
 				sliderInitialized = true;
 			} else if (node === popoverSlider) {
 				popoverSliderInitialized = true;
 			}
 		} catch (e) {
-			console.error("Error initializing slider:", e);
+			console.error('Error initializing slider:', e);
 		}
 	};
 
@@ -199,7 +198,7 @@
 	const handleInputInput = (mv?) => {
 		mv = mv ?? minValue;
 		const targetSlider = showInputOnly ? popoverSlider : slider;
-		
+
 		if (!targetSlider || (showInputOnly && !popoverSliderInitialized) || (!showInputOnly && !sliderInitialized)) {
 			// Just update the value directly if no slider is available
 			minValue = number(mv);
@@ -207,7 +206,7 @@
 			dispatch('set', { minValue, maxValue });
 			return;
 		}
-		
+
 		if (!inputMax) {
 			targetSlider.noUiSlider.set([mv, maxValue], true, true);
 		} else {
@@ -235,11 +234,11 @@
 			}
 			showPopover = true;
 		}
-		
+
 		// Select the input text when focused
 		inputRef?.select();
 	};
-	
+
 	const handleInputBlur = (event) => {
 		return;
 		// Use a small delay to allow for click events to trigger first
@@ -252,7 +251,7 @@
 				const isOutsidePopover = popoverRef && !popoverRef.contains(relatedTarget);
 				const isOutsideInput = inputRef && inputRef !== relatedTarget;
 				const isOutsideContainer = !containerRef.contains(relatedTarget);
-				
+
 				if (isOutsidePopover && isOutsideInput && isOutsideContainer) {
 					showPopover = false;
 				}
@@ -261,7 +260,7 @@
 	};
 </script>
 
-<div class="bbSliderComponent d-flex gap-2 ai-s  {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly={showInputOnly}>
+<div class="bbSliderComponent d-flex gap-2 ai-s {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly>
 	{#if !showInputOnly}
 		<!-- Standard view with slider and optional input -->
 		<div class="flex-1 ns">
@@ -314,10 +313,10 @@
 
 			{#if showPopover}
 				<div class="popover-content shadow_l p-3" bind:this={popoverRef}>
-					<div class="slider-container  {showInputOnly ? 'mb-1 mt-1' : 'mb-3 mt-2'}">
+					<div class="slider-container {showInputOnly ? 'mb-1 mt-1' : 'mb-3 mt-2'}">
 						<div bind:this={popoverSlider} id="popoverSlider" class="slider-element" />
 					</div>
-					
+
 					{#if shortCuts.length > 0}
 						<div class="d-flex flex-1 gap-1 {showInputOnly ? 'mt-2' : 'mt-3'} jc-between ai-c">
 							{#each shortCuts as shortcut}
@@ -371,22 +370,22 @@
 		right: 0;
 		left: auto;
 		z-index: 100;
-		background: white;
+		background: var(--bg-frame);
 		border-radius: 4px;
 		margin-top: 2px;
 		width: 300px;
 	}
-	
+
 	.input-only-control {
 		width: 100px;
 		cursor: pointer;
 	}
-	
+
 	.slider-container {
 		width: 100%;
 		min-height: 20px;
 	}
-	
+
 	.showInputOnly .slider-container {
 		min-height: 12px;
 	}
@@ -395,10 +394,12 @@
 		width: 100%;
 		display: block;
 	}
-	
+
 	.w100 {
 		width: 100%;
 	}
 
-	.form-control input {color:var(--text-default)}
+	.form-control input {
+		color: var(--text-default);
+	}
 </style>

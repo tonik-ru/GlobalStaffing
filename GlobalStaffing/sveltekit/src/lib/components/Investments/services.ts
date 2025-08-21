@@ -315,7 +315,9 @@ export class InvestmentsServices {
 		const fundingAccount = _accounts.find((a) => a.id === state.newInvestment.sourceID);
 		let assets = fundingAccount?.coins?.map((c) => c.coinCode);
 		assets = assets?.filter((a) => a !== '');
-		assets?.push('USD');
+		if (!assets?.some((a) => /^USD.*/.test(a))) {
+			assets?.push('USD');
+		}
 		state.newInvestment.availableAssets = assets ?? [];
 		state.newInvestment.coinCode = assets?.[0] ?? '';
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });

@@ -204,13 +204,14 @@ body.mounted {
 	--input-bg: #fff;
 
 	--control-size: 45px;
-	--control-size-xxxs: 22px;
-	--control-size-xxs: 25px;
-	--control-size-xs: 30px;
-	--control-size-sm: 33px;
-	--control-size-md: 40px;
-	--control-size-lg: 45px;
-	--control-size-xl: 55px;
+
+	--control-size-xxxs: calc(var(--control-size) * 0.5);
+	--control-size-xxs: calc(var(--control-size) * 0.65);
+	--control-size-xs: calc(var(--control-size) * 0.75);
+	--control-size-sm: calc(var(--control-size) * 0.85);
+	--control-size-md: calc(var(--control-size) * 1);
+	--control-size-lg: calc(var(--control-size) * 1.1);
+	--control-size-xl: calc(var(--control-size) * 1.2);
 
 	--border-radius-large: 25px;
 	--border-radius-medium: 15px;
@@ -1766,6 +1767,10 @@ body .AlignCenter,
 	height: var(--control-size-xl);
 	font-size: 16px;
 }
+input.xs,
+.form-control.xs {
+	height: var(--control-size-xs);
+}
 input.sm,
 .form-control.sm {
 	height: var(--control-size-sm);
@@ -3249,7 +3254,7 @@ option.dataUnusable {
 /* data styles */
 /*grid*/
 .grid_regular {
-	background: var(--bg-frame);
+	/* background: var(--bg-frame); */
 	margin-bottom: 40px;
 	display: block;
 	width: 100%;

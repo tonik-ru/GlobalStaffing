@@ -78,7 +78,6 @@
 				preventPattern={Regex.digitsOnly()}
 				inputmode="numeric"
 				id="txtID"
-				size="lg"
 				label={_.GetLabel('ID')}
 				autocomplete="off"
 				placeholder={_.GetLabel('pTranID')}

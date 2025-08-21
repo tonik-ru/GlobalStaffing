@@ -748,7 +748,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG grid_regular bg-frame b-r {className} {kind ? 'kind-' + kind : ''} {mode === 'flex' ? 'mode_flex' : ''} {modeMobile === 'flex' ? 'mode_mobileFlex' : ''} {mode === 'col'
+	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {mode === 'flex' ? 'mode_flex' : ''} {modeMobile === 'flex' ? 'mode_mobileFlex' : ''} {mode === 'col'
 		? 'mode_col'
 		: ''} {compact ? 'compact' : ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (mode !== 'flex' && mode !== 'col' && ($device.desktop || modeMobile !== 'flex'))}

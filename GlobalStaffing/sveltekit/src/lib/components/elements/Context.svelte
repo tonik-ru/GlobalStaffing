@@ -417,7 +417,7 @@
 
 	.bbContext.active {
 		background-color: var(--menu-button-bg-hover);
-		z-index: 3;
+		z-index: 4;
 	}
 	.gs_cmw,
 	.gs_sub_cmw {

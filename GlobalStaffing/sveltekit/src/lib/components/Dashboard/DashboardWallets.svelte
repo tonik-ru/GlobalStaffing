@@ -286,9 +286,20 @@
 				</div>
 				<BalanceViewer className="z2 position-relative" />
 
-				<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden" style="border-top-left-radius: 25px; border-top-right-radius: 25px;">
+				<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden" style="border-radius: 25px;">
 					<CanvasBlobBackground blur={8} className="w-100 h-100" width="100%" height="100%" opacity={0.7} />
 				</div>
+				<span
+					class="b-0 t-6 p-r fs100 btn btn-primary w95 d-flex ai-c jc-c bg-panels-darker mb-2 z3"
+					style="border-radius: 25px; left: 50%; transform: translateX(-50%); opacity: 0.9;"
+					on:click={handleNewAccount}
+					on:keypress={handleNewAccount}
+					role="button"
+					tabindex="0"
+				>
+					<SvgIcon icon="add-plus" size={12} />
+					New Wallet
+				</span>
 			</div>
 			<!-- <div class="pb-3 px-3 d-flex flex-row gap-2 ai-s jc-s w100">
 				<span class="d-flex flex-row gap-2 ai-c" role="button" tabindex="0" on:click={handleNewAccount} on:keypress={handleNewAccount}>
@@ -297,17 +308,6 @@
 					<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8;">New Wallet</span></span
 				>
 			</div> -->
-			<span
-				class="b-0 t-6 p-r fs100 btn btn-primary w100 d-flex ai-c jc-c bg-panels-darker"
-				style="border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;"
-				on:click={handleNewAccount}
-				on:keypress={handleNewAccount}
-				role="button"
-				tabindex="0"
-			>
-				<SvgIcon icon="add-plus" size={12} />
-				New Wallet
-			</span>
 		{/if}
 	</div>
 
@@ -321,7 +321,7 @@
 						bind:filteredItems={$DashboardGroupsStore.groupedAccountsSearchFiltered}
 						items={$DashboardGroupsStore.groupedAccounts}
 						showSearchIcon={false}
-						size="md"
+						size="sm"
 						className="w100 b-r"
 						componentClass="bg-transparent b-0 b-r fs95"
 					/>
