@@ -19,7 +19,7 @@ Public Class InvestOfferView
     Public Property vol30 As Decimal
     Public Property createDate As Date
     Public Property risk As eOfferRisk
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property PoolKey As String
+    Public Property poolKey As String
 
     Public Sub New()
     End Sub

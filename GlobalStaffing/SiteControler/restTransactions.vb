@@ -1708,13 +1708,16 @@ Public Class restTransactions
             End If
         ElseIf req.transaction.toProfileID > 0 Then
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0))
+        Else
+            Throw New gsException("Destination not defined")
+        End If
+
+        If Profile IsNot Nothing Then
             If req.transaction.toInvestOffer IsNot Nothing Then
-                Profile.toAddress = $"invest:{req.transaction.toInvestOffer.PoolKey}"
+                Profile.toAddress = $"invest:{req.transaction.toInvestOffer.poolKey}"
             ElseIf req.transaction.toInvestPos IsNot Nothing Then
                 Profile.toAddress = req.transaction.toInvestPos.providerAccountID
             End If
-        Else
-            Throw New gsException("Destination not defined")
         End If
 
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
