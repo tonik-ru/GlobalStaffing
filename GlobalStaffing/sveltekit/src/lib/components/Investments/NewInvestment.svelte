@@ -42,7 +42,6 @@
 		await investmentsServices.initNewInvestment(type);
 		isMounted = true;
 	});
-
 	onDestroy(async () => {
 		await investmentsServices.resetNewInvestment();
 	});
