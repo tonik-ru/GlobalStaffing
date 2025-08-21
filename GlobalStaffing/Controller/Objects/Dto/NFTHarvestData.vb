@@ -59,6 +59,8 @@
                 Return $"https://www.antpool.com/observer?accessKey={accountName}&coinType={coinCode}&observerUserId={userID}"
             ElseIf type = Models.eNftContractType.F2Pool Then
                 Return $"https://www.f2pool.com/mining-user/{accessKey}?user_name={userID}"
+            ElseIf type = Models.eNftContractType.emcd Then
+                Return $"https://emcd.io/pool/watcher/en/{accessKey}"
             Else
                 Throw New Exception("type is not defined")
             End If
@@ -74,4 +76,5 @@ Public Enum eNFTHarvestDataType
     Antpool = 3
     niceHash = 4
     F2Pool = 5
+    emcd = 6
 End Enum

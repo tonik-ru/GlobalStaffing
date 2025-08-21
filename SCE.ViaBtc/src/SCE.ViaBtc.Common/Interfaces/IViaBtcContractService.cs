@@ -32,6 +32,7 @@ namespace SCE.ViaBtc.Common.Interfaces
         ViaBtc = 0,
         Antpool = 1,
         F2Pool = 2,
+        Emcd = 3,
     }
 
     public class BaseRequest

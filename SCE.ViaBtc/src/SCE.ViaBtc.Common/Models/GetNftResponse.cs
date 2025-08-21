@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SCE.ViaBtc.Common.Models
 {
-    public class GetNftResponse: BaseBBAResponse
+    public class GetNftResponse : BaseBBAResponse
     {
         public GetNFTsResult GetNFTsResult { get; set; }
     }
@@ -26,8 +26,8 @@ namespace SCE.ViaBtc.Common.Models
 
     public class NFTHarvestData
     {
-        //public eNFTHarvestDataType type { get; set; }
-        public int type { get; set; }
+        public eNFTHarvestDataType type { get; set; }
+        //public int type { get; set; }
         public string accessKey { get; set; }
         public string userID { get; set; }
         public string apiKey { get; set; }
@@ -39,12 +39,14 @@ namespace SCE.ViaBtc.Common.Models
         public string hashratePresentation { get; set; }
     }
 
-    //public enum eNFTHarvestDataType
-    //{
-    //    None = 0,
-    //    viaBTC = 1,
-    //    eZil = 2,
-    //    Antpool = 3,
-    //    niceHash = 4
-    //}
+    public enum eNFTHarvestDataType
+    {
+        None = 0,
+        viaBTC = 1,
+        eZil = 2,
+        Antpool = 3,
+        niceHash = 4,
+        F2Pool = 5,
+        emcd = 6
+    }
 }

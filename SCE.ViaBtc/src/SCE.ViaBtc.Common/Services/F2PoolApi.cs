@@ -331,12 +331,12 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        protected override int CurrentPoolInt(ViaBtcUser user) => user.BBASettings.HarvestF2PoolDataType;
+        protected override eNFTHarvestDataType CurrentPoolType() => eNFTHarvestDataType.F2Pool;
 
         protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
         {
             harvest.accessKey = accessKey;
-            harvest.type = CurrentPoolInt(user);
+            harvest.type = CurrentPoolType();
             harvest.userID = userId;
             harvest.minimalPaymentAmount = request.MinimalPaymentAmount;
             harvest.accountName = userId;

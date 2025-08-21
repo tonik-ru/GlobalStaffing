@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -25,6 +26,16 @@ namespace SCE.ViaBtc.Common.Services
         {
             _logger = new FileLogger();
             _serviceName = serviceName;
+        }
+
+        protected void LogTraceWithPrefix(string message, [CallerMemberName] string methodName = "")
+        {
+            _logger?.LogTrace($"[{_serviceName}][{methodName}] {message}");
+        }
+
+        protected void LogErrorWithPrefix(string message, Exception ex, [CallerMemberName] string methodName = "")
+        {
+            _logger?.LogError($"[{_serviceName}][{methodName}] {message}", ex);
         }
 
         protected ViaBtcUser CheckUser(Settings setting, string apiKey)
@@ -405,11 +416,11 @@ namespace SCE.ViaBtc.Common.Services
             return res;
         }
 
-        protected abstract int CurrentPoolInt(ViaBtcUser user);
+        protected abstract eNFTHarvestDataType CurrentPoolType();
 
         protected NFTHarvestData FindHarvestForCurrentPool(List<NFTHarvestData> harvestList, ViaBtcUser user)
         {
-            return harvestList?.FirstOrDefault(x => x.type == CurrentPoolInt(user));
+            return harvestList?.FirstOrDefault(x => x.type == CurrentPoolType());
         }
 
         protected void SaveHarvestData(BBAClient bbaClient, SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, List<NFTHarvestData> harvestList)
@@ -443,7 +454,7 @@ namespace SCE.ViaBtc.Common.Services
         {
             foreach (var item in harvestList)
             {
-                if (item.type == 2 && string.IsNullOrWhiteSpace(item.userID))
+                if (item.type == eNFTHarvestDataType.eZil && string.IsNullOrWhiteSpace(item.userID))
                     item.userID = "eZil";
             }
         }

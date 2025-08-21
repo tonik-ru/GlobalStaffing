@@ -19,6 +19,8 @@ namespace PoolWithdrawal.Services
                     return new PoolWithdrawalAntpool(logger);
                 case eNFTHarvestDataType.F2Pool:
                     return new PoolWithdrawalF2Pool(logger);
+                case eNFTHarvestDataType.emcd:
+                    return new PoolWithdrawalEmcd(logger);
                 default:
                     throw new ArgumentException("Unsupported pool type");
             }

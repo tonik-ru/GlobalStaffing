@@ -49,6 +49,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Model\DTO\Emcd\EmcdBaseDto.cs" />
+    <Compile Include="Model\DTO\Emcd\EmcdDto.cs" />
+    <Compile Include="Model\DTO\Emcd\EmcdInfoDto.cs" />
     <Compile Include="Model\Filters.cs" />
     <Compile Include="Model\DTO\Antpool\AntpoolDto.cs" />
     <Compile Include="Model\DTO\Antpool\YearningsDto.cs" />
@@ -60,6 +63,7 @@
     <Compile Include="Services\IPoolWithdrawal.cs" />
     <Compile Include="Services\PoolWithdrawalAntpool.cs" />
     <Compile Include="Services\PoolWithdrawalBase.cs" />
+    <Compile Include="Services\PoolWithdrawalEmcd.cs" />
     <Compile Include="Services\PoolWithdrawalF2Pool.cs" />
     <Compile Include="Services\PoolWithdrawalFactory.cs" />
     <Compile Include="Services\PoolWithdrawalViaBtc.cs" />

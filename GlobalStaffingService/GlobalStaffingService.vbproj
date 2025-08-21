@@ -420,6 +420,10 @@
       <Project>{a1d43a70-83ef-463e-8a7e-79407e2ed415}</Project>
       <Name>CoinLoanApi</Name>
     </ProjectReference>
+    <ProjectReference Include="..\emcd\emcd.csproj">
+      <Project>{b4a346ee-d11e-4bde-afeb-9fddf81df2b8}</Project>
+      <Name>emcd</Name>
+    </ProjectReference>
     <ProjectReference Include="..\F2Pool\F2Pool.csproj">
       <Project>{8dd36d48-1688-43a8-895e-0bb564355829}</Project>
       <Name>F2Pool</Name>

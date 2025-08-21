@@ -211,7 +211,7 @@ namespace SCE.ViaBtc.Common.Services
         protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
         {
             harvest.accessKey = accessKey;
-            harvest.type = CurrentPoolInt(user);
+            harvest.type = CurrentPoolType();
             harvest.userID = userId;
             harvest.minimalPaymentAmount = request.MinimalPaymentAmount;
             harvest.accountName = request.SubAccountName;
@@ -362,8 +362,6 @@ namespace SCE.ViaBtc.Common.Services
             }, TimeSpan.FromSeconds(70), RequestTimes(user).LastEmailRequestTime);
         }
 
-
-
         public AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request)
         {
             var logPrefix = $"[{_serviceName}][{nameof(GetAccountBalanceV2)}]";
@@ -492,6 +490,6 @@ namespace SCE.ViaBtc.Common.Services
 
         protected override string CheckEmailsFrom(ViaBtcUser user) => user.CheckEmailsFrom;
 
-        protected override int CurrentPoolInt(ViaBtcUser user) => user.BBASettings.HarvestDataType;
+        protected override eNFTHarvestDataType CurrentPoolType() => eNFTHarvestDataType.viaBTC;
     }
 }

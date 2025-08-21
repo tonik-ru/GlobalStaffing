@@ -1,12 +1,12 @@
 ﻿using SCE.ViaBtc.Common.Interfaces;
 using SCE.ViaBtc.Common.Models;
+using SCE.ViaBtc.Common.Models.Antpool;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using SCE.ViaBtc.Common.Models.Antpool;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace SCE.ViaBtc.Common.Services
 {
@@ -139,7 +139,7 @@ namespace SCE.ViaBtc.Common.Services
         protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
         {
             harvest.accessKey = user.BBASettings.HarvestAntpoolDataAccessKey;
-            harvest.type = CurrentPoolInt(user);
+            harvest.type = CurrentPoolType();
             harvest.userID = userId;
             harvest.minimalPaymentAmount = request.MinimalPaymentAmount;
             harvest.accountName = accessKey;
@@ -151,7 +151,7 @@ namespace SCE.ViaBtc.Common.Services
         {
             try
             {
-                if (user.BBASettings.HarvestAntpoolDataType == 0) user.BBASettings.HarvestAntpoolDataType = 3; // 3 is eNFTHarvestDataType.Antpool
+                //if (user.BBASettings.HarvestAntpoolDataType == 0) user.BBASettings.HarvestAntpoolDataType = 3; // 3 is eNFTHarvestDataType.Antpool
                 user.BBASettings.HarvestAntpoolApiKey = apiSettings.apiKey;
                 user.BBASettings.HarvestAntpoolDataAccessKey = apiSettings.apiSecret;
                 SaveConfig(user);
@@ -625,6 +625,6 @@ namespace SCE.ViaBtc.Common.Services
 
         protected override string CheckEmailsFrom(ViaBtcUser user) => user.AntpoolCheckEmailsFrom;
 
-        protected override int CurrentPoolInt(ViaBtcUser user) => user.BBASettings.HarvestAntpoolDataType;
+        protected override eNFTHarvestDataType CurrentPoolType() => eNFTHarvestDataType.Antpool;
     }
 }
