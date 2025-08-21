@@ -449,7 +449,7 @@
 										<span class="fs90 t-6 text-neutral d-flex gap-2 ai-c">
 											{FormatString.Currency($InvestmentsUIStore.estimate.toAmount, {
 												forceCrypto: true,
-												currency: $InvestmentsUIStore.newInvestment.coinCode,
+												currency: $InvestmentsUIStore.estimate.CoinTo?.coinCode ?? $InvestmentsUIStore.newInvestment.coinCode,
 												showCurrency: true,
 												maxDecimals: 8
 											})}
