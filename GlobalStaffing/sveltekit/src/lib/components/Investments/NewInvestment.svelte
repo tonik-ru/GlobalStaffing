@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { cancelFetch } from '$lib/services/utilities/fetch';
 	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType, InvestmentsTransactionStore, InvestmentsUIMiniStore } from './services';
-	import { accounts } from '$services/utilities/stores';
-	import { device, sleep } from '$lib/services/utilities/general';
+	import { accounts, storeUpdate } from '$services/utilities/stores';
+	import { device } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
 	import Button from '$elements/Button.svelte';
 	import Label from '$components/elements/Label.svelte';
 	import Grid from '$components/elements/DataGrid/Grid.svelte';
-	import Row from '$components/elements/DataGrid/Row.svelte';
-	import Cell from '$components/elements/DataGrid/Cell.svelte';
 	import SvgIcon from '$components/elements/SvgIcon.svelte';
 	import { getParam, gotoAdvanced } from '$services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
@@ -31,8 +30,11 @@
 
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 	$: mainActionDisabled = true;
-	$: if ($InvestmentsUIStore.newInvestment.amount) {
+	$: amountError = false;
+	$: if ($InvestmentsUIStore.newInvestment.amount && !$InvestmentsUIMiniStore.estimateLoading) {
 		mainActionDisabled = false;
+	} else {
+		mainActionDisabled = true;
 	}
 
 	onMount(async () => {
@@ -55,9 +57,12 @@
 			}
 		}
 		estimateTmr = setTimeout(async () => {
+			if (amountError) {
+				await cancelFetch('EstimateTransaction');
+				await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: true });
+				return;
+			}
 			if (!$InvestmentsUIStore.newInvestment.amount || $InvestmentsUIStore.newInvestment.amount <= 0) return;
-			// if (maxSource && $PaymentsStore.transaction.fromAmount > maxSource) return;
-			// if (prevAmount && $PaymentsStore.transaction.fromAmount === prevAmount) return;
 			await investmentsServices.estimateTransaction();
 			prevAmount = structuredClone($InvestmentsUIStore.newInvestment.amount);
 			setTimeout(async () => {
@@ -344,7 +349,10 @@
 							<Dropdown
 								placeholder="Select a funding wallet"
 								search
-								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID)}
+								accounts={$accounts.filter(
+									(account) =>
+										account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && (account.coins?.[0]?.coinCode === 'USDC' || account.coins?.[0]?.coinCode === 'USDT')
+								)}
 								bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}
 								on:select={() => {
 									investmentsServices.resetEstimate();
@@ -375,6 +383,7 @@
 									format="currency-{$InvestmentsUIStore.newInvestment.coinCode}"
 									placeholder="Enter the amount"
 									bind:valueUnmasked={$InvestmentsUIStore.newInvestment.amount}
+									bind:inErrorState={amountError}
 									on:enterKey={() => {
 										estimateHandleInput(0);
 									}}
@@ -433,9 +442,9 @@
 									<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100 mt-2">
 										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Fees</span>
 										<span class="fs90 t-6 text-neutral d-flex gap-2 ai-c">
-											{FormatString.Currency($InvestmentsUIStore.estimate.fromFeesCoin, {
+											{FormatString.Currency($InvestmentsUIStore.estimate.toFees, {
 												forceCrypto: true,
-												currency: $InvestmentsUIStore.newInvestment.coinCode,
+												currency: $InvestmentsUIStore.estimate.CoinTo?.coinCode ?? $InvestmentsUIStore.newInvestment.coinCode,
 												showCurrency: true,
 												maxDecimals: 8
 											})}

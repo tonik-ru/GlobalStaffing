@@ -70,7 +70,8 @@
 		actionIconClass = '',
 		actionIconTip = '',
 		actionIconFunction: any = undefined,
-		loading = false;
+		loading = false,
+		inErrorState = false;
 
 	export let autoComplete: any = [], // array to search for auto complete
 		nativeAutocomplete = true,
@@ -536,11 +537,13 @@
 		if ((type === 'number' || inputmode === 'decimal') && typeof max === 'number' && max > 0 && valueUnmasked && number(valueUnmasked) > max) {
 			error = true;
 			errorMessage = 'Value cannot exceed ' + max;
+			inErrorState = error;
 			return error;
 		}
 	};
 
 	const errorHandler = () => {
+		inErrorState = false;
 		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern' && required !== false) {
 			error = false;
 			errorMessage = '';
@@ -684,6 +687,8 @@
 				error = false;
 			}
 		}
+
+		inErrorState = error;
 
 		handleMax();
 		return error;
