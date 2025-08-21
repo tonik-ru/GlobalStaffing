@@ -119,7 +119,7 @@
 								{#if $PaymentsStore.transaction.allowedRetries > 1}
 									<div class="d-flex flex-column ai-s mt-1">
 										<span class="fs70 text-default db text-center lh-md nowrap"
-											>* Each retry incurs an extra ~<span class="t-6 text-default">{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}</span> fee</span
+											>* Each retry incurs an extra ≈<span class="t-6 text-default">{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}</span> fee</span
 										>
 										{#if $PaymentsStore.transaction.allowedRetries === 600}
 											<span class="fs70 text-default db text-center lh-sm nowrap">** Retry will run for up to 5 hours</span>
@@ -158,7 +158,7 @@
 
 							<div class="d-flex flex-row gap-3 pt-1 w100 ai-c jc-s">
 								<span class="fs90 t-6">
-									~{FormatString.Currency($PaymentsStore.estimate.lossAmountFiat)}
+									≈{FormatString.Currency($PaymentsStore.estimate.lossAmountFiat)}
 								</span>
 
 								<span
@@ -167,7 +167,7 @@
 								>
 									<span class="d-flex ai-c jc-e gap-1 fs90">Impact:</span>
 
-									<span>~{Math.abs(dexImpact).toFixed(2)}% </span>
+									<span>≈{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
 							</div>
 						</div>

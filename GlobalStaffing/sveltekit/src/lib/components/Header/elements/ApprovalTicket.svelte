@@ -120,7 +120,7 @@
 						{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}
 					{/if}
 				</span>
-				<span class="db fs80 t-4 lh-sm mb-1">~{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+				<span class="db fs80 t-4 lh-sm mb-1">≈{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
 			{/if}
 
 			{#if size === 'sm'}

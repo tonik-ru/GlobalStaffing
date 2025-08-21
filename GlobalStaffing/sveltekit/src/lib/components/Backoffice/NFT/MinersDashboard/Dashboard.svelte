@@ -157,7 +157,7 @@
 					{#if $DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID}
 						<span class="db">
 							<span class="text-muted">Base Price:</span>
-							<b>~$DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID</b>
+							<b>≈$DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID</b>
 						</span>
 					{/if}
 				</div>

@@ -117,7 +117,7 @@
 						{#if item.amountCoin < 0}
 							DUST
 						{:else}
-							{FormatString.Currency(item.amountCoin, { currency: item.coinCode, forceCrypto: true })} <span class="t-4 text-muted fs90">(~{FormatString.Currency(item.amountFiat)})</span>
+							{FormatString.Currency(item.amountCoin, { currency: item.coinCode, forceCrypto: true })} <span class="t-4 text-muted fs90">(≈{FormatString.Currency(item.amountFiat)})</span>
 						{/if}
 					</span>
 				{:else}

@@ -1165,7 +1165,7 @@
 						</span>
 						<span class="text-muted fs80 lh-1 mt-1">
 							<span>
-								~{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+								≈{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
 							</span>
 						</span>
 					</div>

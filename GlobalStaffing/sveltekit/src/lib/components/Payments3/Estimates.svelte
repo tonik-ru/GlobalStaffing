@@ -45,7 +45,7 @@
 						})}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
-						Fee: ~{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}
+						Fee: ≈{FormatString.Currency($PaymentsInterface.estimate.fromFeesFiat)}
 					</span>
 				</div>
 			</div>
@@ -76,7 +76,7 @@
 							})}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
-							Fee: ~{FormatString.Currency($PaymentsInterface.estimate.toFees)}
+							Fee: ≈{FormatString.Currency($PaymentsInterface.estimate.toFees)}
 							{#if $PaymentsInterface.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 								<Button
 									icon="refresh"
@@ -102,12 +102,12 @@
 										title="DEX Loss"
 										text="The DEX Loss is the amount of crypto that is lost in the exchange process. This is due to the fact that the exchange rate is not 1:1. The DEX Loss is calculated based on the current market price of the crypto you are exchanging."
 									/>
-									~{FormatString.Currency($PaymentsInterface.estimate.lossAmountFiat)}
+									≈{FormatString.Currency($PaymentsInterface.estimate.lossAmountFiat)}
 								</span>
 							</span>
 							<span class="fs85 t-i lh-1 mt-1">
 								<span class="d-flex ai-c jc-e gap-1"
-									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>~{Math.abs(dexImpact).toFixed(2)}% </span>
+									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>≈{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
 							</span>
 						{/if}

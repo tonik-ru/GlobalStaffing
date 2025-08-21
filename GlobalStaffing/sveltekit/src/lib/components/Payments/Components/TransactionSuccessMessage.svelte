@@ -28,7 +28,7 @@
 				<div class="mb-5 AlignCenter">
 					<Label text="Total Amount" className="AlignCenter mb-0" />
 					<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
-					<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
+					<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 				</div>
 			{/if}
 
@@ -73,7 +73,7 @@
 			<div class="mb-5 AlignCenter">
 				<Label text="Total Amount" className="AlignCenter mb-0" />
 				<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
-				<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
+				<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 			</div>
 		{/if}
 

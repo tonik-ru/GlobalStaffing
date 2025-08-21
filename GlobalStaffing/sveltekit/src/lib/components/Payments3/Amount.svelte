@@ -167,7 +167,7 @@
 					{#if $PaymentsUIMicroStore.changeDirectionLoading}
 						<ContentLoader width="80px" height="15px" />
 					{:else}
-						<span class="t-6 lh-sm" style="user-select:all;">~{availableBalance}</span>
+						<span class="t-6 lh-sm" style="user-select:all;">≈{availableBalance}</span>
 					{/if}
 				{/if}
 			</span>

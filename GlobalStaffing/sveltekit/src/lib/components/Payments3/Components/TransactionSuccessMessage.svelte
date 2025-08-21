@@ -139,8 +139,8 @@
 							<div class="d-flex flex-column jc-s ai-e">
 								<span class="fs110 t-6 lh-sm nowrap">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span
 								>
-								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+								<span class="fs90 t-6 lh-sm nowrap">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							</div>
 						{/if} -->
 
@@ -179,13 +179,13 @@
 								<tr>
 									<td class="text-neutral">Fiat Value</td>
 									<td>
-										<span class="">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+										<span class="">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 									</td>
 								</tr>
 								<tr>
 									<td class="text-neutral">Fees</td>
 									<td>
-										<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+										<span class="fs85 lh-1 mt-1">Fees: ≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 									</td>
 								</tr>
 							{/if}
@@ -252,13 +252,13 @@
 								<tr>
 									<td class="text-neutral">Fiat Value</td>
 									<td class="t-6">
-										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+										<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 									</td>
 								</tr>
 								<tr>
 									<td class="text-neutral">Fees</td>
 									<td class="t-6">
-										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+										<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 									</td>
 								</tr>
 							{:else}
@@ -271,13 +271,13 @@
 								<tr>
 									<td class="text-neutral">Fiat Value</td>
 									<td class="t-6">
-										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+										<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 									</td>
 								</tr>
 								<tr>
 									<td class="text-neutral">Fees</td>
 									<td class="t-6">
-										<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+										<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 									</td>
 								</tr>
 							{/if}
@@ -335,13 +335,13 @@
 								<span class="fs110 t-6 lh-sm nowrap"
 									>{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode })}</span
 								>
-								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+								<span class="fs90 t-6 lh-sm nowrap">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{:else}
 								<span class="fs110 t-6 lh-sm nowrap">{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode })}</span
 								>
-								<span class="fs90 t-6 lh-sm nowrap">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
-								<span class="fs85 lh-1 mt-1">Fees: ~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+								<span class="fs90 t-6 lh-sm nowrap">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class="fs85 lh-1 mt-1">Fees: ≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							{/if}
 						</div>
 					{/if} -->

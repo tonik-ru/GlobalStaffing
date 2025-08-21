@@ -249,7 +249,7 @@
 								{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
 									DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
 								{:else}
-									~{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+									≈{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
 								{/if}
 							</span>
 						{/if}
@@ -624,7 +624,7 @@
 
 			<span class="t-6 mt-3 mb-1">Estimated Receiving Amount</span>
 			<span class="fs120 t-6"
-				>~{FormatString.Currency($TransactionDetailsInterface.changeSlippage.newSlippageMinAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}</span
+				>≈{FormatString.Currency($TransactionDetailsInterface.changeSlippage.newSlippageMinAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}</span
 			>
 		</div>
 	</Modal>

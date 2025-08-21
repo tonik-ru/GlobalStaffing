@@ -64,11 +64,11 @@
 							})}
 						</span>
 						{#if $PaymentsStore.transaction.direction === 1}
-							<span class="fs90">~{FormatString.Currency($PaymentsStore.estimate?.fromAmountFiatTotal)}</span>
+							<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate?.fromAmountFiatTotal)}</span>
 						{/if}
 
 						<span class="fs75 lh-md">
-							Fee: ~{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}
+							Fee: ≈{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}
 						</span>
 					</div>
 				</div>
@@ -102,10 +102,10 @@
 										forceCrypto: true
 									})}
 								</span>
-								<span class="fs90">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal)}</span>
+								<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal)}</span>
 
 								<span class="fs75 lh-md" style="margin-top:2px;">
-									Fee: ~{FormatString.Currency($PaymentsStore.estimate.toFees)}
+									Fee: ≈{FormatString.Currency($PaymentsStore.estimate.toFees)}
 									{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 										<Button
 											icon="refresh"
@@ -192,10 +192,10 @@
 										forceCrypto: true
 									})}
 								</span>
-								<span class="fs90">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal)}</span>
+								<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal)}</span>
 
 								<span class="fs75 lh-md" style="margin-top:2px;">
-									Fee: ~{FormatString.Currency($PaymentsStore.estimate.toFees)}
+									Fee: ≈{FormatString.Currency($PaymentsStore.estimate.toFees)}
 									{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 										<Button
 											icon="refresh"

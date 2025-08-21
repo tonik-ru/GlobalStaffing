@@ -265,7 +265,7 @@
 									{#if account.balanceFiat}
 										<tr>
 											<td class="text-uppercase t-6 fs85">Coin Price:</td>
-											<td>1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
+											<td>1 {account.coins[0].coinCodeDisplay} = ≈{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
 										</tr>
 									{/if}
 
@@ -644,7 +644,7 @@
 																				<div class="d-flex flex-column">
 																					<Label text="Current Hash Rate" className="mb-0 nowrap" />
 																					<span class="fs90 lh-1 nowrap">
-																						<span class="fs120 lh-1">~</span>
+																						<span class="fs120 lh-1">≈</span>
 																						{round(asset.currentHashrate, 3)}
 																						{$MachinesData[nft.id].workerHashratePresentation}H
 																					</span>

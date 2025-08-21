@@ -68,7 +68,7 @@
 						})}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
-						Fee: ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)}
+						Fee: ≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)}
 					</span>
 				</div>
 			</div>
@@ -99,7 +99,7 @@
 							})}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
-							Fee: ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
+							Fee: ≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 								<Button
 									icon="refresh"
@@ -125,12 +125,12 @@
 										title="DEX Loss"
 										text="The DEX Loss is the amount of crypto that is lost in the exchange process. This is due to the fact that the exchange rate is not 1:1. The DEX Loss is calculated based on the current market price of the crypto you are exchanging."
 									/>
-									~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat)}
+									≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat)}
 								</span>
 							</span>
 							<span class="fs85 t-i lh-1 mt-1">
 								<span class="d-flex ai-c jc-e gap-1"
-									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>~{Math.abs(dexImpact).toFixed(2)}% </span>
+									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>≈{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
 							</span>
 						{/if}
@@ -251,7 +251,7 @@
 									onBlur={() => handleSlippageChange(true)}
 								/> -->
 								<!-- <div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
-									~{FormatString.Currency($PaymentsInterface.transactionInput._convertedSlippageToAmount)}
+									≈{FormatString.Currency($PaymentsInterface.transactionInput._convertedSlippageToAmount)}
 								</div> -->
 							</div>
 							<Slider
@@ -284,7 +284,7 @@
 							/>
 							{#if $PaymentsInterface.transactionInput.allowedRetries > 1}
 								<span class="fs75 text-muted db text-center lh-sm pt-1"
-									>Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
+									>Each retry incurs an extra ≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
 								>
 							{/if}
 						</td>
@@ -461,7 +461,7 @@
 					currency: $PaymentsInterface.transactionInput.fromCoin.coinCode
 				})}</span
 			>
-			<span>~{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
+			<span>≈{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
 		</div>
 	</Modal>
 {/if}

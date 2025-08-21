@@ -315,7 +315,7 @@
 									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
 								</span>
 								<span class="db fs80 text-neutral">
-									~{FormatString.Currency(item.fromAmountFiat)}
+									≈{FormatString.Currency(item.fromAmountFiat)}
 								</span>
 							{:else}
 								--
@@ -329,7 +329,7 @@
 									<Currency amount={item.toAmount} coinCode={item.toCoinCode} />
 								</span>
 								<span class="db fs80 text-neutral">
-									~{FormatString.Currency(item.toAmountFiat)}
+									≈{FormatString.Currency(item.toAmountFiat)}
 								</span>
 							{:else}
 								--

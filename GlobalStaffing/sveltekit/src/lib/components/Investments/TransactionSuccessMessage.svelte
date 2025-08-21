@@ -154,7 +154,7 @@
 									{/if}
 								</span>
 								<span class="text-neutral fs90 t-4">
-									~{FormatString.Currency(txDetails?.fromAmountFiat ?? 0)}
+									≈{FormatString.Currency(txDetails?.fromAmountFiat ?? 0)}
 								</span>
 							</span>
 						</td>
@@ -200,13 +200,13 @@
 						<tr>
 							<td class="text-neutral">Fiat Value</td>
 							<td class="t-6">
-								<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 							</td>
 						</tr>
 						<tr>
 							<td class="text-neutral">Fees</td>
 							<td class="t-6">
-								<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+								<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							</td>
 						</tr>
 					{:else}
@@ -219,13 +219,13 @@
 						<tr>
 							<td class="text-neutral">Fiat Value</td>
 							<td class="t-6">
-								<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
+								<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiat)}</span>
 							</td>
 						</tr>
 						<tr>
 							<td class="text-neutral">Fees</td>
 							<td class="t-6">
-								<span class=" t-6">~{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
+								<span class=" t-6">≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 							</td>
 						</tr>
 					{/if}

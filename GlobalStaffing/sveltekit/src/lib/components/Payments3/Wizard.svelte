@@ -484,7 +484,7 @@
 					currency: $PaymentsStore.transaction.fromCoin.coinCode
 				})}</span
 			>
-			<span>~{FormatString.Currency($PaymentsStore.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
+			<span>≈{FormatString.Currency($PaymentsStore.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
 		</div>
 	</Modal>
 {/if}

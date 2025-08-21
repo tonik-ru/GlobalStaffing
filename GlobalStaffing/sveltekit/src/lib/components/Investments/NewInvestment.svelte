@@ -447,22 +447,19 @@
 												showCurrency: true,
 												maxDecimals: 8
 											})}
-											<span class="fs100 t-4 text-muted">
-												~{FormatString.Currency($InvestmentsUIStore.estimate.fromFeesFiat)}
-											</span>
 										</span>
 									</div>
 									<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100 mt-1">
 										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Total</span>
 										<span class="fs90 t-6 text-neutral d-flex gap-2 ai-c">
-											{FormatString.Currency($InvestmentsUIStore.estimate.toAmount, {
-												forceCrypto: true,
-												currency: $InvestmentsUIStore.estimate.CoinTo?.coinCode ?? $InvestmentsUIStore.newInvestment.coinCode,
-												showCurrency: true,
-												maxDecimals: 8
-											})}
+											{FormatString.Currency($InvestmentsUIStore.estimate.toAmountFiat)}
 											<span class="fs100 t-4 text-muted">
-												~{FormatString.Currency($InvestmentsUIStore.estimate.toAmountFiat)}
+												≈{FormatString.Currency($InvestmentsUIStore.estimate.toAmount, {
+													forceCrypto: true,
+													currency: $InvestmentsUIStore.estimate.CoinTo?.coinCode ?? $InvestmentsUIStore.newInvestment.coinCode,
+													showCurrency: true,
+													maxDecimals: 8
+												})}
 											</span>
 										</span>
 									</div>
