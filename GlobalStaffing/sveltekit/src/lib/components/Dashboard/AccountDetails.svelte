@@ -284,7 +284,19 @@
 										<tr>
 											<td class="text-uppercase t-6 fs85">Staked Balance:</td>
 											<td>
-												<Currency className="t-5" amount={account?.investBalance} />
+												<div class="d-flex ai-c">
+													<Currency className="t-5" amount={account?.investBalance} />
+													<Button
+														text="View"
+														kind="default"
+														size={20}
+														className="ms-1 px-1 py-0 fs80 t-6 minW5"
+														icon="arrow-right"
+														iconAlign="right"
+														iconSize={4}
+														onClick={() => gotoAdvanced('/earn/active')}
+													/>
+												</div>
 											</td>
 										</tr>
 									{/if}
