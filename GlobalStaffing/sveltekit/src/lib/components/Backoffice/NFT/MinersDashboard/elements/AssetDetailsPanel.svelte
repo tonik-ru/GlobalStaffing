@@ -124,6 +124,7 @@
 {#if $AssetDetailInterface.open}
 	<div class="assetDetailsPanel d-flex flex-column gap-0 jc-s" bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
 		<div class="resize-handle"></div>
+
 		{#if $AssetDetailInterface.asset}
 			<!-- {$AssetDetailInterface.asset?.lock?.VersionStamp}
 			{editedAsset.lock?.VersionStamp} -->
@@ -135,7 +136,10 @@
 					className="bb-0"
 					bind:activeComponent={$AssetDetailInterface.selectedTab}
 					bind:_activeInternal={$AssetDetailInterface.selectedTab}
-					on:select={() => core.initTabs($AssetDetailInterface.selectedTab)}
+					on:select={() => {
+						core.initTabs($AssetDetailInterface.selectedTab);
+						editedAsset = structuredClone($AssetDetailInterface.asset);
+					}}
 				/>
 				<div class="position-absolute l-t50 end-0 pe-3">
 					<Button
