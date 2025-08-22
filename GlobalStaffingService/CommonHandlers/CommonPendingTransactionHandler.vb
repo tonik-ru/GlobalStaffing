@@ -69,7 +69,7 @@ Public Class CommonPendingTransactionHandler
 
                 tLock.ExecuteLocked(Sub()
                                         customerIDs = String.Join(",", Transactions.Select(Function(x) x.Value.CustomerID.ToString()).Distinct())
-                                        ids = Transactions.Where(Function(x) Handlers.ContainsKey(x.Key) = False AndAlso HangedTransactions.Contains(x.Key) = False AndAlso taskScheduled.Contains(x.Key) = False).Select(Function(x) x.Value).ToList
+                                        ids = Transactions.Where(Function(x) Handlers.ContainsKey(x.Key) = False AndAlso (HangedTransactions.Contains(x.Key) = False OrElse x.Value.confirmDate.AddMinutes(5) > Now) AndAlso taskScheduled.Contains(x.Key) = False).Select(Function(x) x.Value).ToList
                                     End Sub)
                 Await ExecutionTimeLogger.Stop($"InsertTransactions", st).ConfigureAwait(False)
                 st = ExecutionTimeLogger.Start()
