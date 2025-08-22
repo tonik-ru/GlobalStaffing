@@ -349,7 +349,7 @@
 								<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
 								<div class="d-flex flex-column lh-sm mb-1">
 									<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-									<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+									<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 								</div>
 								<div class="d-flex flex-column lh-sm mb-1">
 									<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
@@ -388,7 +388,7 @@
 								<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
 								<div class="d-flex flex-column lh-sm mb-1">
 									<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
-									<span class="fs75 t-5 text-neutral">Minimum Investment</span>
+									<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 								</div>
 								<div class="d-flex flex-column lh-sm mb-1">
 									<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>

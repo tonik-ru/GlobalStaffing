@@ -1603,6 +1603,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
     <Content Include="src\lib\components\Dashboard\components\Filters.svelte" />
     <Content Include="src\lib\components\Dashboard\components\GasBadge.svelte" />
+    <Content Include="src\lib\components\Dashboard\components\StakeBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\StatsForNerds.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallet.svelte" />
     <Content Include="src\lib\components\Earn\ActiveInvestments.svelte" />

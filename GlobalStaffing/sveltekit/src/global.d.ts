@@ -1240,6 +1240,10 @@ declare global {
 
 		displayName: string;
 		coinCodeDisplay: string;
+
+		investedEarnedFiat: number;
+		investedFiat: number;
+		investedUnpaidFiat: number;
 	}
 
 	interface iAccountNFTAssetTag {
@@ -1510,6 +1514,7 @@ declare global {
 
 		gasReplenishAppID: number;
 		gasReplenishPossible: boolean;
+		investBalance: number;
 		_coins: string[];
 		_gasBalance?: iGetGasBalanceResult;
 		_ui_index?: number;

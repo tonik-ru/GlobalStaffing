@@ -11,6 +11,7 @@
 	import BBBadge from './components/BBBadge.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import DeFiBadge from './components/DeFiBadge.svelte';
+	import StakeBadge from './components/StakeBadge.svelte';
 	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
 	import GasBadge from './components/GasBadge.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
@@ -135,6 +136,12 @@
 								{#if account.isBB}
 									<BBBadge />
 								{/if}
+								{#if account.investBalance}
+									<StakeBadge />
+								{/if}
+								{#if account.autoReplenish}
+									<DeFiBadge />
+								{/if}
 								{#if account.coldStorageID}
 									<ColdBadge {account} />
 								{/if}
@@ -154,9 +161,6 @@
 											size={12}
 										/>
 									</span>
-								{/if}
-								{#if account.autoReplenish}
-									<DeFiBadge />
 								{/if}
 
 								{#if account.gasReplenishPossible}
@@ -375,6 +379,13 @@
 								{#if account.isBB}
 									<BBBadge style="top-1px" />
 								{/if}
+								{#if account.investBalance}
+									<StakeBadge />
+								{/if}
+								{#if account.autoReplenish}
+									<DeFiBadge />
+								{/if}
+
 								{#if account.coldStorageID}
 									<ColdBadge {account} />
 								{/if}
@@ -383,9 +394,6 @@
 									<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
 										<SvgIcon icon="forward" className="text-success me-1" size={12} />
 									</span>
-								{/if}
-								{#if account.autoReplenish}
-									<DeFiBadge />
 								{/if}
 							</span>
 						{/if}

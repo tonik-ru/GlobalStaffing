@@ -250,6 +250,7 @@ export class DashboardGroups {
 		_DashboardGroupsStore.availableAssets = [];
 		for (const account of groupedAccounts) {
 			groupTotalFiat += account.balanceFiat;
+			groupTotalFiat += account.investBalance;
 			account.coins.forEach((coin) => {
 				if (!coinsArray.includes(coin.coinCode)) {
 					_DashboardGroupsStore.availableAssets.push(coin);

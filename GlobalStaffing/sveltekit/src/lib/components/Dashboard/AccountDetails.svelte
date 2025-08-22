@@ -52,6 +52,7 @@
 	import AppBalance from './AppBalance.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import GasBadge from './components/GasBadge.svelte';
+	import StakeBadge from './components/StakeBadge.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 
 	export let open = false;
@@ -198,6 +199,7 @@
 								{#if !account.nftStore || $device.desktop}
 									<h5 class="m0 p0 mfs110">{account.displayName}</h5>
 								{/if}
+
 								{#if singleAssetWallet}
 									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 										<div class="d-flex jc-s ai-c gap-2">
@@ -209,6 +211,9 @@
 													{/if}
 													{#if account.isBB}
 														<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
+													{/if}
+													{#if account.investBalance}
+														<StakeBadge />
 													{/if}
 													{#if account.coldStorageID}
 														<ColdBadge --top="0px" {account} allowShowKey={false} />
@@ -224,6 +229,7 @@
 								{#if account.coins.length}
 									<span class="d-flex gap-1 flex-column align-items-center align-items-lg-end">
 										{#if !account.subAccount}
+											<span class="fs80 t-4 lh-1 text-neutral">Available Balance</span>
 											<Currency
 												className="fs130 t-6 lh-1"
 												amount={$accountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
@@ -262,6 +268,26 @@
 										<td class="text-uppercase t-6 fs85">Network:</td>
 										<td>{account.coins[0].network}</td>
 									</tr>
+									<tr>
+										<td class="text-uppercase t-6 fs85">Available Balance:</td>
+										<td>
+											<Currency
+												className="t-5"
+												amount={$accountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
+												coinCode={$accountsWithBalance?.[account.id]?.coins[0]?.coinCodeDisplay}
+												forceCoinCode
+											/>
+											<Currency approximateAmont className="ms-1 text-neutral" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
+										</td>
+									</tr>
+									{#if account?.investBalance}
+										<tr>
+											<td class="text-uppercase t-6 fs85">Staked Balance:</td>
+											<td>
+												<Currency className="t-5" amount={account?.investBalance} />
+											</td>
+										</tr>
+									{/if}
 									{#if account.balanceFiat}
 										<tr>
 											<td class="text-uppercase t-6 fs85">Coin Price:</td>
@@ -366,16 +392,15 @@
 								<div class="d-flex flex-row flex-lg-column gap-2 {$device.desktop ? 'ms-auto' : 'jc-c ai-c mt-3'}">
 									<div class="d-flex {$device.desktop ? 'ms-auto  gap-2 ai-c' : 'ai-c jc-c'} gap-2 flex-column-reverse flex-lg-row">
 										<div class="d-flex gap-2 gap-lg-1 me-2">
-											<Button icon="edit-full" kind="white h-white" size="xs" data-tip="Edit Account" onClick={async () => await accountEdit(account)} />
-											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+											<Button icon="pencil-square-o" kind="white" size="sm" data-tip="Edit Account" onClick={async () => await accountEdit(account)} />
+											<!-- {#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												{#if account.isBB}
 													<Button size="xs" kind="white h-white" data-tip="Internal Blockchain" icon="cube" onClick={() => window.open(blockchainInternalURL, '_blank')} />
 												{/if}
 												{#if blockchainExternalURL}
 													<Button size="xs" kind="white h-white" data-tip="External Blockchain" icon="cube" onClick={() => window.open(blockchainExternalURL, '_blank')} />
-													<!-- <Link text="{account.isBB ? 'External ' : 'View '}Blockchain" className="fs80" onClick={() => window.open(blockchainExternalURL, '_blank')} /> -->
 												{/if}
-											{/if}
+											{/if} -->
 										</div>
 
 										<div class="d-flex gap-2">
