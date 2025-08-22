@@ -334,35 +334,35 @@
 </script>
 
 <Portal target={document.body}>
-	{#if open}
-		<div {id} class="bbBottomSheet {className ? className : ''}">
-			{#key requestVersion}
-				<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
-					<ion-content scroll-y="true">
-						<ion-drawer style="padding: 0 20px;">
-							{#if title}
-								<h2>{title}</h2>
+	<!-- {#if open} -->
+	<div {id} class="bbBottomSheet {className ? className : ''}">
+		{#key requestVersion}
+			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
+				<ion-content scroll-y="true">
+					<ion-drawer style="padding: 0 20px;">
+						{#if title}
+							<h2>{title}</h2>
+						{/if}
+						<div class="content" hide-on-bottom>
+							<slot />
+							{#if items.length}
+								<div class="bbHM_items d-flex flex-column">
+									{#each items as item}
+										{#if item && item[itemTextKey]}
+											<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
+												{item[itemTextKey]}
+											</span>
+										{/if}
+									{/each}
+								</div>
 							{/if}
-							<div class="content" hide-on-bottom>
-								<slot />
-								{#if items.length}
-									<div class="bbHM_items d-flex flex-column">
-										{#each items as item}
-											{#if item && item[itemTextKey]}
-												<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
-													{item[itemTextKey]}
-												</span>
-											{/if}
-										{/each}
-									</div>
-								{/if}
-							</div>
-						</ion-drawer>
-					</ion-content>
-				</div>
-			{/key}
-		</div>
-	{/if}
+						</div>
+					</ion-drawer>
+				</ion-content>
+			</div>
+		{/key}
+	</div>
+	<!-- {/if} -->
 </Portal>
 
 <style>
