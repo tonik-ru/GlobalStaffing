@@ -82,6 +82,7 @@ Public Class CommonPendingTransactionHandler
                                         HangedTransactions.Add(x.id)
                                     Else
                                         HangedTransactions.Remove(x.id)
+                                        x.Hanged = False
                                         Task.Run(Async Sub()
                                                      Dim st1 = ExecutionTimeLogger.Start()
                                                      Dim instance As PendingTransactionHandler = Nothing

@@ -265,7 +265,7 @@ Public Class PendingTransactionHandler
                         DeferTaskStart = ExecutionTimeLogger.Start
                     End If
 ContinueWhile:
-                    If T.createDate.AddDays(2) < Now AndAlso T.ActivityDetected.AddMinutes(5) < Now AndAlso Not T.Hanged Then
+                    If T.createDate.AddDays(2) < Now AndAlso T.ActivityDetected.AddMinutes(5) < Now AndAlso T.confirmDate.AddMinutes(5) < Now AndAlso Not T.Hanged Then
                         T.Hanged = True
                         Await ExecutionTimeLogger.Log($"TransactionProcessor.HangedTransactionDetected({T.id})", TimeSpan.Zero).ConfigureAwait(False)
                         Exit While
