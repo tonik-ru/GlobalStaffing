@@ -19,7 +19,7 @@
 	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
 	import GasStation from './GasStation.svelte';
 	import StatsForNerds from './components/StatsForNerds.svelte';
-	import DashboardInvestmentsModule from '$lib/components/Investments/DashboardInvestmentsModule.svelte';
+	import DashboardInvestmentsModule from '$lib/components/Earn/DashboardInvestmentsModule.svelte';
 	import money from '$lib/money.mp3';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 

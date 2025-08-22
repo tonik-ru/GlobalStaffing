@@ -501,7 +501,7 @@ export class Helpdesk {
 		const _HelpdeskMethods = clone(HelpdeskMethods);
 
 		if (e !== 'modal') {
-			document.body.classList.remove('noScroll');
+			// document.body.classList.remove('noScroll');
 			await this.loadTickets(false);
 		}
 

@@ -350,9 +350,9 @@
 	const handleBodyScroller = async (close = false) => {
 		if (open && !close) {
 			if ($route.modalComponent.fullscreenModals) {
-				body.classList.add('modal_fs');
-				body.classList.add('noScroll');
-				htmlTag.classList.add('noScroll');
+				// body.classList.add('modal_fs');
+				// body.classList.add('noScroll');
+				// htmlTag.classList.add('noScroll');
 				bodyScroller = false;
 			}
 		} else {

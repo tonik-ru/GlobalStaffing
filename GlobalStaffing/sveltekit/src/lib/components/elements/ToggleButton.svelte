@@ -1035,7 +1035,7 @@
 		display: block;
 		width: 100px;
 		height: 0;
-		border-radius: 25px;
+		border-radius: 50px;
 		position: absolute;
 		top: 0;
 		left: 0;

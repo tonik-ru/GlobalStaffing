@@ -334,33 +334,35 @@
 </script>
 
 <Portal target={document.body}>
-	<div {id} class="bbBottomSheet {className ? className : ''}">
-		{#key requestVersion}
-			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
-				<ion-content scroll-y="true">
-					<ion-drawer style="padding: 0 20px;">
-						{#if title}
-							<h2>{title}</h2>
-						{/if}
-						<div class="content" hide-on-bottom>
-							<slot />
-							{#if items.length}
-								<div class="bbHM_items d-flex flex-column">
-									{#each items as item}
-										{#if item && item[itemTextKey]}
-											<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
-												{item[itemTextKey]}
-											</span>
-										{/if}
-									{/each}
-								</div>
+	{#if open}
+		<div {id} class="bbBottomSheet {className ? className : ''}">
+			{#key requestVersion}
+				<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
+					<ion-content scroll-y="true">
+						<ion-drawer style="padding: 0 20px;">
+							{#if title}
+								<h2>{title}</h2>
 							{/if}
-						</div>
-					</ion-drawer>
-				</ion-content>
-			</div>
-		{/key}
-	</div>
+							<div class="content" hide-on-bottom>
+								<slot />
+								{#if items.length}
+									<div class="bbHM_items d-flex flex-column">
+										{#each items as item}
+											{#if item && item[itemTextKey]}
+												<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
+													{item[itemTextKey]}
+												</span>
+											{/if}
+										{/each}
+									</div>
+								{/if}
+							</div>
+						</ion-drawer>
+					</ion-content>
+				</div>
+			{/key}
+		</div>
+	{/if}
 </Portal>
 
 <style>
@@ -386,8 +388,14 @@
 		margin-left: auto;
 		margin-right: auto;
 		max-height: 96vh; /* Limit maximum height in CSS as well */
-		overscroll-behavior-y: contain !important;
-		/* touch-action: none !important; */
+		overscroll-behavior-y: none !important;
+		touch-action: none !important;
+		user-select: none !important;
+		overflow: hidden !important;
+	}
+	:global(.rendered .cupertino-pane) {
+		touch-action: auto !important;
+		overflow: auto !important;
 	}
 	.cupertino-pane.search {
 		min-height: 96vh !important;
@@ -401,6 +409,7 @@
 		left: 0 !important;
 		z-index: 11;
 		overflow: visible !important;
+		touch-action: none !important;
 	}
 	:global(.cupertino-pane-wrapper .pane) {
 		background: var(--bg-frame);

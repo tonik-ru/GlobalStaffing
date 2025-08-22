@@ -68,11 +68,17 @@
 		isMounted = true;
 	});
 
+	$: if (open) {
+		body.classList.add('sheetOpen');
+	} else {
+		body.classList.remove('sheetOpen');
+	}
+
 	onDestroy(async () => {
+		open = false;
 		if (body) {
 			body.classList.remove('sheetOpen');
 		}
-		open = false;
 		if (!$device.desktop) {
 			await handleBSClose();
 		}
@@ -182,9 +188,9 @@
 	const handleOpen = (target: EventTarget | null) => {
 		open = ref?.contains(target as Node) ? !open : false;
 		if (!open) {
-			if (body) {
-				body.classList.add('sheetOpen');
-			}
+			// if (body) {
+			// 	body.classList.add('sheetOpen');
+			// }
 
 			return;
 		}
@@ -230,10 +236,10 @@
 
 	const handleClose = () => {
 		document.removeEventListener('click', documentClick, true);
+		open = false;
 		if (body) {
 			body.classList.remove('sheetOpen');
 		}
-		open = false;
 		if (!$device.desktop) {
 			handleBSClose();
 		}
@@ -256,6 +262,9 @@
 	const handleBSClose = async () => {
 		if (!_BSCreate) return;
 		await _BSCreate.destroy();
+		if (body) {
+			body.classList.remove('sheetOpen');
+		}
 		_BSCreate = undefined;
 	};
 

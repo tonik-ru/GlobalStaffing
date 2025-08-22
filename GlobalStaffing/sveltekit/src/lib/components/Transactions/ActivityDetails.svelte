@@ -256,7 +256,7 @@
 
 						<span class="fs110 t-6 mb-0 mt-2">
 							{#if isInvestment}
-								<span>Stake Investment</span>
+								<span>Staking</span>
 							{:else}
 								<span class="">
 									{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}

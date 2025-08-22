@@ -49,7 +49,7 @@ export class MPCInterface {
 		importKeyNeeded: false,
 		importSeekKey: '',
 		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
-		multipleTransactionsApproved: false, // used for investments - will show a modal to approve multiple transactions first
+		multipleTransactionsApproved: false, // used for staking - will show a modal to approve multiple transactions first
 		txDetails: undefined as ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined,
 		expectedTransactionsCountAtStart: 0
 	};

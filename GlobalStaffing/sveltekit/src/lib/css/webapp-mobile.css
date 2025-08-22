@@ -22,6 +22,12 @@
 /* ==========================================================================
    ========================================================================== */
 @media (max-width: 992px) {
+	html {
+		overflow: hidden !important;
+		overscroll-behavior-y: none !important;
+		touch-action: none !important;
+		user-select: none !important;
+	}
 	html.altStyle,
 	body.altStyle {
 		height: 100vh;
@@ -35,16 +41,16 @@
 	body {
 		overscroll-behavior-y: none !important;
 	}
-	body.bbBottomSheet-active #bbAppShell {
+	/* body.bbBottomSheet-active #bbAppShell {
 		touch-action: none !important;
 		pointer-events: none !important;
 		user-select: none !important;
 		overscroll-behavior-y: none !important;
-	}
-	body.modal_fs #bba {
+	} */
+	/* body.modal_fs #bba {
 		transform: scale(1.03);
 		transform-origin: center center;
-	}
+	} */
 
 	main div.mainContainer {
 		padding: 0;

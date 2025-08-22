@@ -213,6 +213,7 @@
 		overflow-x: hidden !important;
 		scrollbar-width: thin;
 		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch !important;
 	}
 	#bbAppShellMain:not(.allowScroll) {
 		overflow: hidden !important;
@@ -317,6 +318,12 @@
 			left: 0;
 			right: 0;
 			z-index: 3;
+		}
+		#bbAppShell {
+			overflow: hidden !important;
+			overscroll-behavior: none !important;
+			touch-action: none !important;
+			user-select: none !important;
 		}
 	}
 </style>

@@ -6,7 +6,7 @@
 		overflow: visible !important;
 		overscroll-behavior: auto !important;
 
-		--control-size: 52px;
+		--control-size: 49px;
 
 		--control-size-xxxs: calc(var(--control-size) * 0.5);
 		--control-size-xxs: calc(var(--control-size) * 0.55);
@@ -81,12 +81,12 @@
 		user-select: none;
 	}
 
-	body.modal_fs #bbAppShell,
+	/* body.modal_fs #bbAppShell,
 	body.sheetOpen #bbAppShell,
 	body.modal_fs #bbBottomSheet #bbAppShell {
 		pointer-events: none;
 		user-select: none;
-	}
+	} */
 
 	/* FRAMING */
 	/* body bba-content {
