@@ -62,8 +62,10 @@ Public Class InvestPositionView1
         monthBalanceFiat = Common.ConvertDecimal(R("monthBalanceFiat"))
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
 
-        avgAPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
-        avgDPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat)
+        If todayDepositFiat - todayWithdrawFiat > 0 Then
+            avgAPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
+            avgDPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat)
+        End If
 
         entries = R.GetChildRows("positions").Select(Function(x) New InvestPositionEntry(x)).ToList
 

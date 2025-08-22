@@ -4772,7 +4772,7 @@ begin
 	UPDATE [dbo].[transactions]
 		SET 
       [confirmStatus] = isnull(@confirmStatus,[confirmStatus])
-      ,[confirmDate] = isnull(@confirmDate,[confirmDate])
+      ,[confirmDate] = isnull(@confirmDate,CASE WHEN @confirmStatus=@extConfirmStatus THEN [confirmDate] ELSE getdate() END )
 	  ,exchangeState = isnull(@exchangeState,exchangeState)
 	  ,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
 	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
@@ -4801,7 +4801,7 @@ begin
       ,[toAmount] = isnull(@toAmount,[toAmount])
       ,[txID] = isnull(@txID,[txID])
       ,[confirmStatus] = isnull(@confirmStatus,[confirmStatus])
-      ,[confirmDate] = isnull(@confirmDate,[confirmDate])
+      ,[confirmDate] = isnull(@confirmDate,CASE WHEN @confirmStatus=@extConfirmStatus THEN [confirmDate] ELSE getdate() END )
       ,[notes] = isnull(@notes,[notes])
 	  ,externalPrivateInvoiceID = isnull(@externalPrivateInvoiceID,externalPrivateInvoiceID)
 	  ,externalPublicInvoiceID = isnull(@externalPublicInvoiceID,externalPublicInvoiceID)

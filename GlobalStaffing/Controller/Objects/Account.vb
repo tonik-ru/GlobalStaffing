@@ -495,6 +495,7 @@ Public Class Account
         Public Property approveDate As DateTime
         Public Property gasReplenishAppID As Integer
         Public Property gasReplenishPossible As Boolean
+        Public Property investBalance As Decimal
 
         Public Property subAccounts As New List(Of AccountView3)
 
@@ -577,8 +578,13 @@ Public Class Account
                     Else
                         gasReplenishPossible = False
                     End If
+
+                    If App IsNot Nothing Then
+                        Dim DT = SessionBasket.GetInvest(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("invest")
+                        investBalance = DT.Select($"appID = {App.id.ToString}").Sum(Function(x) Common.ConvertDecimal(x("todayDepositFiat")) + Common.ConvertDecimal(x("todayWithdrawFiat")))
+                    End If
                 End If
-                End If
+            End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then
                 isRemoveAllowed = False
