@@ -862,7 +862,7 @@ Public Class ReserveHandler
         Dim poolWallets = GetPoolWallets(p, reserveRule)
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, reserveRule.CoinCode, reserveRule.Network)
 
-        Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
+        Dim immediateAmountCoin = immediateTasks.Where(Function(x) x.WalletId = 0).Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
 
         'we use WalletBalance instead of Balance, because we don't know if pending transactions finished
         'so WalletBalance will be >
