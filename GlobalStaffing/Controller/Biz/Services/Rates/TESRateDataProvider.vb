@@ -28,45 +28,49 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function GetAllPairsImp() As Task(Of SymbolsList)
-            Dim client = ServiceFactory.GetTokensExchangeService()
+            Using client = ServiceFactory.GetTokensExchangeService()
 
-            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
+                Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
 
-            Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
-            Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
+                Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
+                Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
 
-            'remove .Where if we need all pairs
-            Dim knownSymbols = allRates.Rates.Where(Function(x) knownCoins.ContainsKey(x.BaseAsset) AndAlso knownCoins.ContainsKey(x.QuoteAsset)).ToList()
-            Dim res = New SymbolsList()
-            res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.Symbol, .baseAsset = x.BaseAsset, .quoteAsset = x.QuoteAsset}).ToList()
-            Return res
+                'remove .Where if we need all pairs
+                Dim knownSymbols = allRates.Rates.Where(Function(x) knownCoins.ContainsKey(x.BaseAsset) OrElse knownCoins.ContainsKey(x.QuoteAsset)).ToList()
+                Dim res = New SymbolsList()
+                res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.Symbol, .baseAsset = x.BaseAsset, .quoteAsset = x.QuoteAsset}).ToList()
+                Return res
+            End Using
         End Function
 
         Public Async Function GetRates() As Task(Of RatesList) Implements IRateDataProvider.GetRates
-            Dim client = ServiceFactory.GetTokensExchangeService()
+            Using client = ServiceFactory.GetTokensExchangeService()
 
-            Dim lstPairs = Await GetAllPairs().ConfigureAwait(False)
+                Dim lstPairs = Await GetAllPairs().ConfigureAwait(False)
 
-            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
-            Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
+                Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
+                Dim allPairs = New Dictionary(Of String, SymbolInfo)()
+                lstPairs.Symbols.ForEach(Sub(x) allPairs(x.symbol) = x)
+                'Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
 
-            Dim validRates = allRates.Rates.Where(Function(x) allPairs.ContainsKey(x.Symbol)).ToList()
+                Dim validRates = allRates.Rates.Where(Function(x) allPairs.ContainsKey(x.Symbol)).ToList()
 
-            Dim ratesList = New RatesList With {.Rates = New List(Of RateInfo)()}
-            For Each item In validRates
-                Dim pair = allPairs(item.Symbol)
+                Dim ratesList = New RatesList With {.Rates = New List(Of RateInfo)()}
+                For Each item In validRates
+                    Dim pair = allPairs(item.Symbol)
 
-                ratesList.Rates.Add(New RateInfo With
-                                    {
-                                        .BaseAsset = pair.baseAsset,
-                                        .QuoteAsset = pair.quoteAsset,
-                                        .Symbol = pair.symbol,
-                                        .Rate = item.Rate
-                                    })
+                    ratesList.Rates.Add(New RateInfo With
+                                        {
+                                            .BaseAsset = pair.baseAsset,
+                                            .QuoteAsset = pair.quoteAsset,
+                                            .Symbol = pair.symbol,
+                                            .Rate = item.Rate
+                                        })
 
-            Next
+                Next
 
-            Return ratesList
+                Return ratesList
+            End Using
         End Function
 
         Public Function GetHistorySymbolRate(symbol As String, dt As Date) As Task(Of Decimal) Implements IRateDataProvider.GetHistorySymbolRate

@@ -56,7 +56,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Function CreatePairKey(baseAsset As String, quoteAsset As String) As String
-            Return $"{baseAsset}-{quoteAsset}"
+            Return $"{baseAsset.ToUpper()}-{quoteAsset.ToUpper()}"
         End Function
 
         Private Async Function GetCoinRoundingDecimals(coinCode As String) As Task(Of Integer)
