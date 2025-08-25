@@ -54,15 +54,21 @@ Public Class LogArchivingHandler
             Dim archivePath = Path.Combine(arcPath, archiveName)
 
             If File.Exists(archivePath) Then
-                Using archive = OpenForReadArchive(archivePath)
-                    For Each f In archive.Entries
-                        Dim extractPath = Path.Combine(logPath, f.Name)
-                        If Not File.Exists(extractPath) OrElse File.GetLastWriteTime(extractPath) < f.LastWriteTime Then
-                            If File.Exists(extractPath) Then File.Delete(extractPath)
-                            f.ExtractToFile(extractPath)
-                        End If
-                    Next
-                End Using
+                Try
+                    Using archive = OpenForReadArchive(archivePath)
+                        For Each f In archive.Entries
+                            Dim extractPath = Path.Combine(logPath, f.Name)
+                            If Not File.Exists(extractPath) OrElse File.GetLastWriteTime(extractPath) < f.LastWriteTime Then
+                                If File.Exists(extractPath) Then File.Delete(extractPath)
+                                f.ExtractToFile(extractPath)
+                            End If
+                        Next
+                    End Using
+                Catch ex As System.IO.InvalidDataException
+                    Dim renPath As String = Path.Combine(archivePath, "corrupted-" + archiveName)
+                    If File.Exists(renPath) Then File.Delete(renPath)
+                    File.Move(archivePath, renPath)
+                End Try
                 File.Delete(archivePath)
             End If
         Next
