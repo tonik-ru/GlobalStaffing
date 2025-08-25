@@ -72,13 +72,13 @@ Partial Class PendingTransactionHandler
             Return False
         End If
         If Not String.IsNullOrEmpty(wFrom.bbAddress) Then
-            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Layer 2 wallets don't support Staking").ConfigureAwait(False)
+            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Layer 2 wallets don't support Staking", True).ConfigureAwait(False)
             Return True
         End If
         Dim amount As Decimal = Await CalcAmount(T, fromCoin, toCoin).ConfigureAwait(False)
 
         If amount < -100 OrElse amount = 0 Then
-            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Zero amount transactions cannot be processed").ConfigureAwait(False)
+            Await CancelPendingTransaction(T, P, wFrom, Nothing, "Zero amount transactions cannot be processed", True).ConfigureAwait(False)
             Return True
         End If
         If T.ScheduleID > 0 Then
@@ -336,7 +336,7 @@ Partial Class PendingTransactionHandler
                     Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                     Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, rslt.Fees).ConfigureAwait(False)
                 End If
-                Await CancelPendingTransaction(T, Nothing, wFrom, Nothing, If(T.cancelBy > 0, "canceled by user", "canceled by exchange service")).ConfigureAwait(False)
+                Await CancelPendingTransaction(T, Nothing, wFrom, Nothing, If(T.cancelBy > 0, "canceled by user", "canceled by exchange service"), True).ConfigureAwait(False)
                 'Dim pList As New List(Of SqlParameter) From {
                 '    New SqlParameter("@id", T.id),
                 '    New SqlParameter("@customerID", T.CustomerID),
