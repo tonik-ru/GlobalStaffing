@@ -31,7 +31,7 @@ Namespace BlockchainAccess.Kaspa
 
         Protected Shared _cache As ICache
         Protected ReadOnly _blockCachePeriod As TimeSpan = TimeSpan.FromMinutes(2)
-        Protected ReadOnly _batchSize As Integer = 250
+        Protected ReadOnly _approximateBatchSize As Integer = 250
         Protected ReadOnly _trxSearchSize As Integer = 40
         Private _hc As Net.Http.HttpClient
         Public Sub New(kaspadUrl As String)
@@ -503,28 +503,31 @@ Namespace BlockchainAccess.Kaspa
             Return re.OrderBy(Function(x) x.BlueScore).ToList()
         End Function
 
-        Private Function FindInBounds(blockNum As BigInteger) As KeyValuePair(Of BigInteger, String)
-            Dim nearestLowerHash As String = Nothing
-            Dim foundBlock As BigInteger = 0
-            For index = blockNum - 1 To blockNum - _batchSize Step -1
+        Private Function FindInBounds(blockNum As BigInteger) As BlueScoreAndHash
+            Dim nearestLowerHash As BlueScoreAndHash = Nothing
+            For index = blockNum - 1 To blockNum - _approximateBatchSize * 1.2 Step -1 ' we can check more then _batchSize becouse we add a LastBlueScoreInBatch check
                 If _cache.TryGetValue(GetCacheLastLowHashKey(index), nearestLowerHash) Then
-                    foundBlock = index
+                    If nearestLowerHash.LastBlueScoreInBatch < blockNum Then
+                        nearestLowerHash = Nothing ' in case if batch last bluesScore not enough 
+                        Continue For
+                    End If
                     Exit For
                 End If
             Next
             If nearestLowerHash IsNot Nothing Then
-                Return New KeyValuePair(Of BigInteger, String)(foundBlock, nearestLowerHash)
+                Return nearestLowerHash
             End If
             Dim nearestHigherTask As Task(Of List(Of TransferEvent)) = Nothing
-            foundBlock = 0
-            For index = blockNum + 1 To blockNum + _batchSize
+            Dim foundBlock = 0
+            Dim futureBlockDistance = _approximateBatchSize / 2 ' there could be a problem becouse batch size could less then _batchSize so we devide it in a half
+            For index = blockNum + 1 To blockNum + futureBlockDistance ' there could be a problem becouse batch size could less then _batchSize so we devide it in a half
                 If _cache.TryGetValue(GetCacheKey(index), nearestHigherTask) Then
                     foundBlock = index
                     Exit For
                 End If
             Next
-            If nearestHigherTask Is Nothing Then Return New KeyValuePair(Of BigInteger, String)(0, Nothing)
-            Return New KeyValuePair(Of BigInteger, String)(foundBlock - _batchSize, Nothing)
+            If nearestHigherTask Is Nothing Then Return New BlueScoreAndHash(0, Nothing)
+            Return New BlueScoreAndHash(foundBlock - futureBlockDistance, Nothing)
         End Function
 
         Private Shared ReadOnly EmptyTransfersTask As Task(Of List(Of TransferEvent)) =
@@ -558,9 +561,9 @@ Namespace BlockchainAccess.Kaspa
                     Dim startBlock = blockNum
                     Dim lowHash As String = Nothing
                     Dim boundInCache = FindInBounds(blockNum)
-                    If boundInCache.Key > 0 Then
-                        startBlock = boundInCache.Key
-                        lowHash = boundInCache.Value
+                    If boundInCache.BlueScore > 0 Then
+                        startBlock = boundInCache.BlueScore
+                        lowHash = boundInCache.Hash
                     End If
 
                     If String.IsNullOrEmpty(lowHash) Then
@@ -579,7 +582,7 @@ Namespace BlockchainAccess.Kaspa
                     If next250Blocks?.Any() <> True Then Return res ' there are no blocks that we can work with
 
                     Dim lastBlock = next250Blocks.Last()
-                    _cache.GetOrCreate(GetCacheLastLowHashKey(BigInteger.Parse(lastBlock.VerboseData.BlueScore)), Function() lastBlock.VerboseData.Hash, _blockCachePeriod)
+                    Dim lasLowHashData = New BlueScoreAndHash(BigInteger.Parse(lastBlock.VerboseData.BlueScore), lastBlock.VerboseData.Hash)
                     Dim beyondNext25Blocks = (Await Executor.ExecuteWithRetryAsync(Function() blckc.GetAsync(lastBlock.VerboseData.Hash, True, False), 3).ConfigureAwait(False))?.Blocks.ToList()
                     If beyondNext25Blocks?.Any() = True Then
                         _cache.GetOrCreate(GetCacheNextBlocksKey(lastBlock.VerboseData.Hash), Function() beyondNext25Blocks, _blockCachePeriod)
@@ -588,9 +591,17 @@ Namespace BlockchainAccess.Kaspa
 
                     ' fill cache with next few block info to avoid extra request
                     Dim fewNextBlocks = FillReorgBlocksWithEmptyTransactions(next250Bluescores.Last.BlueScore + 1, beyondNext25Blocks, Nothing)
-                    For Each curBlock In fewNextBlocks.Take(_batchSize / 4)
-                        _cache.GetOrCreate(GetCacheInfoKey(curBlock.BlueScore), Function() curBlock.Blocks.OrderByDescending(Function(x) x.Header.Timestamp).FirstOrDefault(), _blockCachePeriod)
-                    Next
+                    If fewNextBlocks.Count > 0 Then
+                        For Each curBlock In fewNextBlocks.Take(_approximateBatchSize / 4)
+                            _cache.GetOrCreate(GetCacheInfoKey(curBlock.BlueScore), Function() curBlock.Blocks.OrderByDescending(Function(x) x.Header.Timestamp).FirstOrDefault(), _blockCachePeriod)
+                        Next
+                        lasLowHashData.LastBlueScoreInBatch = fewNextBlocks.Last().BlueScore
+                    Else
+                        lasLowHashData.LastBlueScoreInBatch = lasLowHashData.BlueScore + _approximateBatchSize / 2
+                    End If
+
+                    ' fill cache with last low hash to avoid extra request
+                    _cache.GetOrCreate(GetCacheLastLowHashKey(lasLowHashData.BlueScore), Function() lasLowHashData, _blockCachePeriod)
 
                     Dim curIndex = 0
                     For Each curBlock In next250Bluescores ' find requested blockNum so it will be processsed first and put in chache block data
@@ -632,6 +643,10 @@ Namespace BlockchainAccess.Kaspa
                     If trxIds.Count > 0 Then
                         Dim desiredTask = ProcessBatchTransactions(blockNum, trxsBlueScoresAndHashes, trxIds, sc)
                         If desiredTask IsNot Nothing Then resultTask = desiredTask
+                    End If
+                    If resultTask Is Nothing Then
+                        Throw New Exception($"Something wrong with bluescore ranges. blockNum: {blockNum}, startBlock: {startBlock}")
+                        'System.Diagnostics.Debugger.Break()
                     End If
                 End If
             End Using
@@ -975,6 +990,20 @@ Namespace BlockchainAccess.Kaspa
             Public Sub AddBlock(block As BlockModel)
                 _blocks.Add(block)
                 _transactionsIds = Nothing
+            End Sub
+        End Class
+
+        Private Class BlueScoreAndHash
+            Property BlueScore As BigInteger
+            Property Hash As String
+            Property LastBlueScoreInBatch As BigInteger
+            Sub New()
+
+            End Sub
+            Sub New(BlueScore As BigInteger, Hash As String, Optional LastBlueScoreInBatch As BigInteger? = Nothing)
+                Me.BlueScore = BlueScore
+                Me.Hash = Hash
+                Me.LastBlueScoreInBatch = If(LastBlueScoreInBatch, BigInteger.Zero)
             End Sub
         End Class
     End Class
