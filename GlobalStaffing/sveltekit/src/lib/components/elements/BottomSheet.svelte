@@ -48,6 +48,8 @@
 
 	let originalBodyBackground: string = '';
 
+	$: swipping = false;
+
 	const dispatch = createEventDispatcher();
 
 	onMount(() => {
@@ -206,6 +208,14 @@
 
 		pane.on('onWillDismiss', () => {
 			resetAppShellTransform();
+		});
+
+		pane.on('onDragStart', () => {
+			document.documentElement.classList.add('bs_swipping');
+		});
+
+		pane.on('onDragEnd', () => {
+			document.documentElement.classList.remove('bs_swipping');
 		});
 
 		try {
@@ -402,8 +412,9 @@
 	}
 	:global(.rendered .cupertino-pane) {
 		touch-action: auto !important;
-		overflow: hidden !important;
+		overflow: auto !important;
 	}
+
 	.cupertino-pane.search {
 		min-height: 96vh !important;
 	}
