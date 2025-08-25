@@ -94,6 +94,8 @@
 		mobileBarTitle = '',
 		mobileBarClose = true,
 		mobileBarBack = false,
+		mobileBarActionIcon = '',
+		mobileBarActionCallback: any = undefined,
 		iframeConfig: ModalIframe = {} as ModalIframe;
 
 	type ModalIframe = {
@@ -730,6 +732,8 @@
 								<div class="m_n_b_rb d-flex ai-c jc-c p-a">
 									{#if !$device.desktop && mobileBarTitle && $page.data.action && $page.data.action?.text && kind === 'page'}
 										<Button size="sm" kind="link" className="pe-4 ps-4" text={$page.data.action?.text} onClick={$page.data.action?.callback} />
+									{:else if !$device.desktop && mobileBarActionIcon && mobileBarActionCallback}
+										<Button size="sm" kind="link" className="pe-4 ps-4 ai-c jc-c d-flex" icon={mobileBarActionIcon} iconSize={20} onClick={mobileBarActionCallback} />
 									{/if}
 								</div>
 							</div>

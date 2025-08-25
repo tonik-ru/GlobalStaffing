@@ -165,6 +165,12 @@
 	const handleMPCKeyTest = async (account: iAccountView3) => {
 		await $MPCKeyValidationStore.init(account);
 	};
+
+	const handleTransfer = async () => {
+		await coreAccounts.detailsClose();
+		$TransactionDetailsInterface.open = false;
+		await coreAccounts.transferFromAccount(account.id);
+	};
 </script>
 
 {#if isMounted && open && account}
@@ -180,6 +186,10 @@
 		componentClass="bg-white b-r shadow-ticket"
 		contentClass="m0 shadow_n p-0 p-lg-3"
 		allowFootSlot={true}
+		actionText={singleAssetWallet && !$device.desktop ? 'Transfer / Pay' : undefined}
+		mobileBarActionIcon={singleAssetWallet && !$device.desktop ? 'pencil-square-o' : undefined}
+		mobileBarActionCallback={singleAssetWallet && !$device.desktop ? () => accountEdit(account) : undefined}
+		on:submit={singleAssetWallet && !$device.desktop ? handleTransfer : undefined}
 		{...$$restProps}
 		mobileBarTitle={account.nftStore ? account.displayName : account.displayName}
 		on:close={() => {
@@ -192,51 +202,77 @@
 				<div class="d-flex flex-column">
 					{#if $device.desktop || singleAssetWallet}
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
-							{#if singleAssetWallet && account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-								<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={$device.desktop ? 32 : 42} />
-							{/if}
-							<div class="d-flex flex-column align-items-center align-items-lg-start gap-1 gap-lg-0">
-								{#if !account.nftStore || $device.desktop}
-									<h5 class="m0 p0 mfs110">{account.displayName}</h5>
-								{/if}
-
-								{#if singleAssetWallet}
-									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-										<div class="d-flex jc-s ai-c gap-2">
-											<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
-											{#if account.autoReplenish || account.isBB || account.coldStorageID}
-												<span class="d-flex gap-1 ms-1">
-													{#if account.autoReplenish}
-														<DeFiBadge className="bg-default lh-sm px-1 py-0 fs70 " --top="0" />
-													{/if}
-													{#if account.isBB}
-														<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
-													{/if}
-													{#if account.investBalance}
-														<StakeBadge />
-													{/if}
-													{#if account.coldStorageID}
-														<ColdBadge --top="0px" {account} allowShowKey={false} />
-													{/if}
-												</span>
-											{/if}
-										</div>
+							<div class="d-flex flex-column">
+								<div class="d-flex align-items-center align-items-md-start gap-2 flex-column flex-md-row flex-shrink-0">
+									{#if singleAssetWallet && account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+										<span>
+											<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} className="mt-1 pt-1" size={$device.desktop ? 32 : 42} />
+										</span>
 									{/if}
-								{/if}
+									<div class="d-flex flex-column align-items-center align-items-lg-start gap-1 gap-lg-0">
+										{#if !account.nftStore || $device.desktop}
+											<h5 class="m0 p0 mfs110">{account.displayName}</h5>
+										{/if}
+
+										{#if singleAssetWallet}
+											{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+												<div class="d-flex jc-s ai-c gap-2">
+													<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
+													{#if account.autoReplenish || account.isBB || account.coldStorageID}
+														<span class="d-flex gap-1 ms-1">
+															{#if account.autoReplenish}
+																<DeFiBadge className="bg-default lh-sm px-1 py-0 fs70 " --top="0" />
+															{/if}
+															{#if account.isBB}
+																<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
+															{/if}
+															{#if account.investBalance}
+																<StakeBadge />
+															{/if}
+															{#if account.coldStorageID}
+																<ColdBadge --top="0px" {account} allowShowKey={false} />
+															{/if}
+														</span>
+													{/if}
+												</div>
+											{/if}
+										{/if}
+										{#if account.coldStorageID}
+											<span class="lh-1 fs80 t-4 d-inline-flex ai-c jc-c gap-1 bg-primary-light br-100 b-l b-t b-b ps-2 b-1 b-primary {$device.desktop ? 'mt-1 ' : 'py-1 px-1 mt-2'}">
+												<span class="d-flex ai-c jc-c gap-1 me-1">
+													<SvgIcon icon="key" size={10} className="text-default" />
+													<span class="t-5 fs90 text-uppercase text-default"> MPC Key ID: </span>
+													<span class="t-6 text-primary">
+														{account.id}-{account.name}
+													</span>
+												</span>
+												<Context
+													kind="transparent"
+													round={true}
+													size={16}
+													iconSize={13}
+													sizeY={18}
+													sizeX={24}
+													items={[{ text: 'Validate MPC Key', value: 'test', onClick: () => handleMPCKeyTest(account) }]}
+												/>
+											</span>
+										{/if}
+									</div>
+								</div>
 							</div>
 
 							<div class="d-flex gap-2 {$device.desktop ? 'ms-auto' : 'mt-3'}">
 								{#if account.coins.length}
-									<span class="d-flex gap-1 flex-column align-items-center align-items-lg-end">
+									<span class="d-flex gap-2 gap-md-1 flex-column align-items-center align-items-lg-end">
 										{#if !account.subAccount}
-											<span class="fs80 t-4 lh-1 text-neutral">Available Balance</span>
+											<!-- <span class="fs80 t-4 lh-1 text-neutral">Available Balance</span> -->
 											<Currency
-												className="fs130 t-6 lh-1"
+												className="fs130 mfs150 t-6 lh-1"
 												amount={$accountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
 												coinCode={$accountsWithBalance?.[account.id]?.coins[0]?.coinCodeDisplay}
 												forceCoinCode
 											/>
-											<Currency approximateAmont className="fs100 t-4 lh-1" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
+											<Currency approximateAmont className="fs100 mfs110 t-4 lh-1" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
 										{:else if account.subAccount}
 											<Currency
 												className="fs130 t-6 lh-1"
@@ -252,12 +288,6 @@
 									</span>
 								{/if}
 							</div>
-
-							{#if singleAssetWallet && !$device.desktop}
-								<div class="d-flex ai-c jc-c mt-2">
-									<Button kind="primary round" size="xs" text="Edit Wallet" className="" onClick={() => accountEdit(account)} />
-								</div>
-							{/if}
 						</div>
 					{/if}
 					{#if singleAssetWallet && account?.coins[0]}
@@ -268,25 +298,35 @@
 										<td class="text-uppercase t-6 fs85">Network:</td>
 										<td>{account.coins[0].network}</td>
 									</tr>
+									{#if account.balanceFiat}
+										<tr>
+											<td class="text-uppercase t-6 fs85">Coin Price:</td>
+											<td>1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
+										</tr>
+									{/if}
+
 									<tr>
-										<td class="text-uppercase t-6 fs85">Available Balance:</td>
+										<td class="text-uppercase t-6 fs85">Fiat Value:</td>
 										<td>
-											<Currency
-												className="t-5"
+											<Currency approximateAmont className="t-6" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
+
+											<!-- <Currency
+												className="t-6"
 												amount={$accountsWithBalance?.[account.id]?.coins[0]?.balanceCoin}
 												coinCode={$accountsWithBalance?.[account.id]?.coins[0]?.coinCodeDisplay}
 												forceCoinCode
-											/>
-											<Currency approximateAmont className="ms-1 text-neutral" amount={$accountsWithBalance?.[account.id]?.balanceFiat} />
+											/> -->
 										</td>
 									</tr>
 									{#if account?.investBalance}
 										<tr>
-											<td class="text-uppercase t-6 fs85">Staked Balance:</td>
+											<td class="text-uppercase t-6 fs85" style="vertical-align: top; padding-top: 2px;">Stake Value:</td>
 											<td>
-												<div class="d-flex ai-c">
-													<Currency className="t-5" amount={account?.investBalance} />
-													<Button
+												<div class="d-flex ai-s flex-column">
+													<Currency className="t-6 lh-md" approximateAmont amount={account?.investBalance} />
+													<span class="t-4 fs85 lh-sm text-neutral">Estimated value of active staking positions</span>
+													<!-- <span class="t-4 fs85 lh-md bbLink">View Stakings</span> -->
+													<!-- <Button
 														text="View"
 														kind="default"
 														size={20}
@@ -294,41 +334,18 @@
 														icon="arrow-right"
 														iconAlign="right"
 														iconSize={4}
-														onClick={() => gotoAdvanced('/earn/active')}
-													/>
+														onClick={() => {
+															open = false;
+															setTimeout(() => {
+																gotoAdvanced('/earn');
+															}, 200);
+														}}
+													/> -->
 												</div>
 											</td>
 										</tr>
 									{/if}
-									{#if account.balanceFiat}
-										<tr>
-											<td class="text-uppercase t-6 fs85">Coin Price:</td>
-											<td>1 {account.coins[0].coinCodeDisplay} = ≈{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
-										</tr>
-									{/if}
 
-									{#if account.coldStorageID}
-										<tr>
-											<td class="text-uppercase t-6 fs85">MPC Key ID:</td>
-											<td>
-												<span class="lh-md fs85 t-6 d-inline-flex ai-c jc-c gap-1">
-													<span class="d-flex ai-c jc-c gap-1">
-														<SvgIcon icon="key" size={10} className="text-warning" />
-														{account.id}-{account.name}
-													</span>
-													<Context
-														kind="default"
-														round={false}
-														size={16}
-														iconSize={11}
-														sizeY={18}
-														sizeX={24}
-														items={[{ text: 'Validate MPC Key', value: 'test', onClick: () => handleMPCKeyTest(account) }]}
-													/>
-												</span>
-											</td>
-										</tr>
-									{/if}
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
 										<tr>
 											<td class="text-uppercase t-6 fs85">Pending Balance:</td>
@@ -404,7 +421,7 @@
 								<div class="d-flex flex-row flex-lg-column gap-2 {$device.desktop ? 'ms-auto' : 'jc-c ai-c mt-3'}">
 									<div class="d-flex {$device.desktop ? 'ms-auto  gap-2 ai-c' : 'ai-c jc-c'} gap-2 flex-column-reverse flex-lg-row">
 										<div class="d-flex gap-2 gap-lg-1 me-2">
-											<Button icon="pencil-square-o" kind="white" size="sm" data-tip="Edit Account" onClick={async () => await accountEdit(account)} />
+											<Button icon="pencil-square-o" kind="white" size="sm" data-tip="Edit Wallet" onClick={async () => await accountEdit(account)} />
 											<!-- {#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												{#if account.isBB}
 													<Button size="xs" kind="white h-white" data-tip="Internal Blockchain" icon="cube" onClick={() => window.open(blockchainInternalURL, '_blank')} />
@@ -456,43 +473,7 @@
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0"></div>
 
 				{#if singleAssetWallet && !$device.desktop}
-					<!-- <div class="p-f bg-primary b-r btl0 bbl0 d-flex ai-c jc-c">
-						<Button icon="edit-full" kind="transparent" size="md" iconSize={20} className="bg-primary-text" onClick={() => accountEdit(account)} />
-					</div> -->
-
-					<div class="d-flex gap-2 ai-c jc-c w100">
-						{#if account.isTransferAllowed}
-							<Button
-								text="Transfer"
-								className="btn-w1"
-								size="lg"
-								style="min-width:120px"
-								kind="default"
-								icon="exchange"
-								onClick={async () => {
-									await coreAccounts.detailsClose();
-									$TransactionDetailsInterface.open = false;
-									await coreAccounts.transferFromAccount(account.id);
-								}}
-							/>
-						{/if}
-						{#if account.isTransferAllowed}
-							<Button
-								text="Pay"
-								style="min-width:120px"
-								size="lg"
-								className="btn-w1"
-								kind="default"
-								icon="bolt"
-								onClick={async () => {
-									await coreAccounts.detailsClose();
-									$TransactionDetailsInterface.open = false;
-									await coreAccounts.payFromAccount(account.id);
-								}}
-							/>
-						{/if}
-					</div>
-					<div class=" w100 pt-3 d-block"><hr /></div>
+					<div class=" w100 d-block"><hr /></div>
 				{/if}
 
 				{#if account.balanceLastError}
@@ -982,7 +963,7 @@
 		padding-right: 15px;
 	}
 	.walletTable tr > td {
-		line-height: 1.5;
+		line-height: 1.6;
 	}
 	:global(.nft_c_btn svg) {
 		width: 14px !important;

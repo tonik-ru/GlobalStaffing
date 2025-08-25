@@ -5,7 +5,7 @@
 	import { ModalHandler, HelloBar, SvgIcon } from '$lib/services/elements';
 	import { themeID, themeData, route, fetchPendingEndpoints, accountInformation } from '$lib/services/utilities/stores';
 	import { get } from 'svelte/store';
-	import { device, isProduction, assets } from '$lib/services/utilities/general';
+	import { device, isProduction, assets, checkDevice } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
 	import { userInactivePromptStore } from '$lib/services/utilities/fetch';
@@ -85,6 +85,7 @@
 	initViewportHeight();
 
 	onMount(async () => {
+		await checkDevice();
 		await readColorScheme();
 
 		themeSettings = new Theme($themeID);

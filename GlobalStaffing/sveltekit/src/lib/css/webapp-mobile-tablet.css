@@ -50,10 +50,10 @@
 		overflow: hidden !important;
 		-ms-touch-action: none !important;
 		touch-action: none !important;
-		overscroll-behavior-y: none !important;
-		height: calc(var(--app-height) * 100);
-		max-height: calc(var(--app-height) * 100);
-		min-height: calc(var(--app-height) * 100);
+		overscroll-behavior: none !important;
+		height: calc(var(--app-height) * 99.9); /* 99.9 prevents elastic ios overscroll issue in layer2+ elements*/
+		max-height: calc(var(--app-height) * 99.9);
+		min-height: calc(var(--app-height) * 99.9);
 	}
 	body {
 		-moz-osx-font-smoothing: grayscale;
@@ -75,7 +75,7 @@
 		-webkit-user-drag: none;
 		-ms-content-zooming: none;
 		word-wrap: break-word;
-		overscroll-behavior-y: none;
+		overscroll-behavior: none;
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
 		user-select: none;

@@ -8,5 +8,6 @@
 </script>
 
 <span class={className}>
-	{#if approximateAmont && number(amount) > 0}≈{/if}{FormatString.Currency(amount, { currency: coinCode, forceCrypto: forceCoinCode })}
+	{#if approximateAmont && number(amount) > 0}<span style="font-weight: 400 !important;">≈</span>
+	{/if}{FormatString.Currency(amount, { currency: coinCode, forceCrypto: forceCoinCode })}
 </span>

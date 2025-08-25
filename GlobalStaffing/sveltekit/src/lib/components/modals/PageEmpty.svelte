@@ -26,6 +26,7 @@
 		singleAction={!actionText ? true : undefined}
 		on:close={() => dispatch('close')}
 		on:clickclose={() => dispatch('clickclose')}
+		on:submit
 	>
 		{#if $$slots.aboveTitle}
 			<slot name="aboveTitle" />

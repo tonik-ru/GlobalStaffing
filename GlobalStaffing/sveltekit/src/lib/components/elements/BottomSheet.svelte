@@ -76,6 +76,7 @@
 					appShell.style.filter = '';
 					appShell.style.overflow = '';
 					appShell.style.transition = '';
+					appShell.style.removeProperty('--push-multiplicator');
 					// document.getElementById('recSearchA')?.focus();
 				}
 
@@ -245,6 +246,14 @@
 			if (destroyed) return;
 			destroyed = true;
 			console.log('destroyPane');
+
+			// const bbAppShellMain = document.getElementById('bbAppShellMain');
+			// if (bbAppShellMain) {
+			// 	bbAppShellMain.style.height = '100px';
+			// 	setTimeout(() => {
+			// 		bbAppShellMain.style.height = '';
+			// 	}, 100);
+			// }
 			// Reset transforms first
 			resetAppShellTransform();
 			// Restore body background
@@ -334,7 +343,6 @@
 </script>
 
 <Portal target={document.body}>
-	<!-- {#if open} -->
 	<div {id} class="bbBottomSheet {className ? className : ''}">
 		{#key requestVersion}
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
@@ -362,7 +370,6 @@
 			</div>
 		{/key}
 	</div>
-	<!-- {/if} -->
 </Portal>
 
 <style>
@@ -395,7 +402,7 @@
 	}
 	:global(.rendered .cupertino-pane) {
 		touch-action: auto !important;
-		overflow: auto !important;
+		overflow: hidden !important;
 	}
 	.cupertino-pane.search {
 		min-height: 96vh !important;

@@ -75,7 +75,7 @@ export const debounce = (func: any, time = 100) => {
 };
 
 let widthDebouncedTMR: NodeJS.Timeout;
-const checkDevice = (resize = false) => {
+export const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
 		_DeviceMethods.width = WINDOW.innerWidth;
