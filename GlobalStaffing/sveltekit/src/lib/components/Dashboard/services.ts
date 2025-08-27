@@ -251,6 +251,13 @@ export class DashboardGroups {
 		for (const account of groupedAccounts) {
 			groupTotalFiat += account.balanceFiat;
 			groupTotalFiat += account.investBalance;
+
+			if (account.isPrivateKeyExists) {
+				_DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat += account.balanceFiat;
+			} else {
+				_DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat += account.balanceFiat;
+			}
+
 			account.coins.forEach((coin) => {
 				if (!coinsArray.includes(coin.coinCode)) {
 					_DashboardGroupsStore.availableAssets.push(coin);
@@ -496,6 +503,9 @@ class DashboardGroupsState {
 	groupedAccountsSearchFiltered: iAccountView3[] = [];
 	groupedAccountsHiddenByIndex: number[] = [];
 	customViews: CustomView[] = [];
+
+	getAccountsReturnedOwnBalanceFiat: number = 0;
+	getAccountsReturnedMonitorBalanceFiat: number = 0;
 }
 
 type tDashboardGroupFilters = {

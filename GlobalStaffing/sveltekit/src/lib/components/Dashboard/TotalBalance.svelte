@@ -94,8 +94,18 @@
 {#if isMounted}
 	<div class="d-flex ai-c jc-c flex-column">
 		<div class="d-flex flex-column ai-c mb-4">
-			<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
-			<span class="text-muted fs90 text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets Total Balance</span>
+			<!-- <span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span> -->
+			<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span>
+			<span class="text-muted fs90">
+				<span class="text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets Total Balance</span>{$DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat
+					? ' (excl. monitored)'
+					: ''}</span
+			>
+			{#if $DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat}
+				<span class="fs90 t-4 text-neutral pt-1 lh-sm"
+					>Monitored Wallets Total Balance: <span class="t-6 text-default">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat)}</span></span
+				>
+			{/if}
 		</div>
 
 		<div class="d-flex align-items-center justify-content-start align-items-lg-center justify-content-lg-center w100 p-r mb-2">

@@ -110,7 +110,7 @@ Public Class restProfiles
 
         If P.status <> eStatus.Deleted Then
             If P.type = eDestinationProfileType.None Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
-            If String.IsNullOrEmpty(P.name) OrElse Len(P.name) < 2 Then
+            If String.IsNullOrEmpty(P.name) OrElse Len(P.name) < 1 Then
                 errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
             End If
             If P.addressID = 0 Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})

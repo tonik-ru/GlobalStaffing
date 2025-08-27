@@ -331,7 +331,6 @@ interface iCurrencyConfig {
 
 export class FormatString {
 	static Currency(string: any, config: iCurrencyConfig = {}) {
-		// set defaults
 		if (config.currency === undefined) config.currency = '';
 		if (config.isInput === undefined) config.isInput = false;
 		if (config.forceCrypto === undefined) config.forceCrypto = false;

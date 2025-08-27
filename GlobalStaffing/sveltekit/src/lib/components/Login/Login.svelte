@@ -122,6 +122,15 @@
 			if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
 				pageAlignment = 'jc-s';
 			}
+		} else if (
+			!$LoginInterface.screens.login &&
+			!$LoginInterface.screens.invite &&
+			!$LoginInterface.screens.kyc &&
+			!$LoginInterface.screens.register &&
+			!$LoginInterface.screens.kyc &&
+			!$LoginInterface.state
+		) {
+			pageAlignment = 'jc-c';
 		} else if ($LoginInterface.screens.register) {
 			if ($RegisterInterface.states.terms) {
 				pageAlignment = 'jc-c';
