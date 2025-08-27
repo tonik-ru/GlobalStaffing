@@ -678,7 +678,7 @@ Public Class restTransactions
                 Catch ex As Exception
                     Throw New gsException("Transaction cannot be cancelled at this time")
                 End Try
-            ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation OrElse Tr.confirmStatus = eTransactionStatus.mpcSign Then 'future payment schedule
+            ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation Then 'future payment schedule
                 DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
                 SessionBasket.Schedules = Nothing
                 SessionBasket.IsNewTransactionWaiting = True

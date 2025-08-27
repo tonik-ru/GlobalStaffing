@@ -6058,6 +6058,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 						when t.type = 10 then 'Fee Escrow'
+						when t.type = 9 and t.toWallet like 'invest:%' then 'Stake'
 						when t.type != 9 then p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'To'
 						when w2.id is not null then 'From'
@@ -6205,6 +6206,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 						when t.type = 10 then 'Fee Escrow'
+						when t.type = 9 and t.toWallet like 'invest:%' then 'Stake'
 						when t.type != 9 then p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'To'
 						when w2.id is not null then 'From'
@@ -15684,7 +15686,7 @@ begin
 	if exists(select 1 from transactionDetails where transactionID = @transactionID and signStatus >= 10 and isGas=0 and status is null)
 		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
 	
-	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transactionID 
+	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null, cancelBy = null where id = @transactionID 
 end
 else
 begin
@@ -15692,7 +15694,7 @@ begin
 		THROW 50000,'UVE:Cannot change the status. Transaction in progress',1
 
 	update transactionDetails set status=1 where transactionID = @transactionID and status is null and signStatus = 1 and dt < dateadd(minute,-5,getdate())
-	update transactions set confirmStatus = 1, exchangeState = 202 where id = @transactionID 
+	update transactions set confirmStatus = 1, exchangeState = 202, confirmDate = getdate() where id = @transactionID 
 end
 go
 
@@ -17233,4 +17235,35 @@ else if @type = 2
 	and b.createDate > DATEADD(month,-3,getdate())
 	group by b.investID, o.name, FORMAT(b.createDate, 'ddd MMM dd'), convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 	order by convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
+GO
+
+ALTER proc [dbo].[spSaveTransactionCancelBy]
+@id int,
+@cancelBy int,
+@ticketID int
+as
+
+if @ticketID = 0 and 
+	(
+	exists(select 1 from transactions where id = @id and isnull(exchangeTicketID,0) > 0)
+	or
+	exists(select 1 from reserveTransactions where parentTransactionID = @id and confirmStatus in (2,4,7,8))
+	)
+begin
+	select 'result'= 0, id, exchangeTicketID 
+	from transactions 
+	where id = @id
+end
+else
+begin
+	update transactions set
+		cancelBy = @cancelBy,
+		confirmStatus = case when confirmStatus =-2 then 1 else confirmStatus end,
+		exchangeState = 202
+	where id = @id
+
+	select 'result'= 1, id, exchangeTicketID 
+	from transactions 
+	where id = @id
+end
 GO

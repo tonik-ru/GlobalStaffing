@@ -164,7 +164,7 @@ Public Class CryptoCoin
         Select Case CoinCode.ToLower
             Case "btc", "wbtc"
                 Return 8
-            Case "eth"
+            Case "eth", "ltc", "paxg"
                 Return 6
             Case Else
                 Return 2

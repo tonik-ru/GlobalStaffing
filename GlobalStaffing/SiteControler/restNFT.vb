@@ -1990,6 +1990,7 @@ Public Class restNFT
     Public Shared Function GetTableColumns(Request As HttpRequestMessage, req As GetTableColumnsInput) As HttpResponseMessage
         Dim output As New List(Of TableColumn)
 
+        output.Add(New TableColumn With {.displayName = "ID", .group = "", .bindName = "id", .format = "", .visible = False, .dataType = "number", .frozen = True, .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Name", .group = "", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Output", .group = "Unit", .bindName = "OutputTH", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Address", .group = "Location", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
@@ -1998,9 +1999,9 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Current", .group = "Location", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Average", .group = "Location", .bindName = "avgHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Uptime", .group = "Location", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "PSU", .group = "Unit", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "PSU", .group = "Unit", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Power", .group = "Unit", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Serial", .group = "Unit", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Serial", .group = "Unit", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "IP", .group = "Location", .bindName = "ipAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Mac Address", .group = "Unit", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = False})
         output.Add(New TableColumn With {.displayName = "Added", .group = "Unit", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
@@ -2017,7 +2018,8 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Ordered", .group = "Organization", .bindName = "orderDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Delivered", .group = "Organization", .bindName = "deliveryDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "SO id qty", .group = "Organization", .bindName = "soIDqty", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-
+        output.Add(New TableColumn With {.displayName = "Seller Warranty", .group = "Warranty", .bindName = "sellerWarrantyDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Manufaturer Warranty", .group = "Warranty", .bindName = "manufWarrantyDate", .format = "date", .visible = False, .dataType = "", .allowEdit = True, .allowSort = True})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
