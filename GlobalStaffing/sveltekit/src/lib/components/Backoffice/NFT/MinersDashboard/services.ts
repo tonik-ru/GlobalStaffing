@@ -1639,7 +1639,6 @@ export class AssetDetails {
 			asset.history = null;
 		}
 		const res: iSaveNFTAssetResult | undefined = await _AssetsManagement.saveMiner(asset);
-		debugger;
 		if (res && Array.isArray(res.assets)) {
 			const matchAsset = res.assets.find((i: iAccountNFTAsset) => i.id == asset.id);
 			if (matchAsset) {

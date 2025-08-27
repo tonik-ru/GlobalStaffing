@@ -27,7 +27,7 @@
 
 	export let id = 'bbInput-' + randomN,
 		name = 'bbInput-' + randomN,
-		type: string = 'text',
+		type: 'text' | 'date' | 'daterange' | 'password' | 'password-confirm' | 'pin' | 'email' | 'number' | 'search' = 'text',
 		inputmode: 'text' | 'search' | 'none' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | null | undefined = 'text',
 		value: any = null,
 		valueUnmasked: any = null,
@@ -71,7 +71,8 @@
 		actionIconTip = '',
 		actionIconFunction: any = undefined,
 		loading = false,
-		inErrorState = false;
+		inErrorState = false,
+		locked = false;
 
 	export let autoComplete: any = [], // array to search for auto complete
 		nativeAutocomplete = true,
@@ -130,7 +131,8 @@
 		badFormat = false,
 		passwordInput: any = undefined,
 		isDate = false,
-		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
+		inputType = 'text',
+		unlocked = false;
 	const dispatch = createEventDispatcher();
 
 	$: if (!isMounted && valueUnmasked !== undefined && (value === undefined || value === null)) {
@@ -315,8 +317,12 @@
 
 	const checkFormatDate = (importing: boolean) => {
 		/* DATE TYPE - IMPORT CALENDAR */
-		if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
+
+		if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate || format == 'date') {
 			isDate = true;
+			if (!value && valueUnmasked) {
+				value = valueUnmasked;
+			}
 			type = 'text'; // resets to text because if date type, browser will force its own calendar component
 			if (value && !value.startsWith('000')) {
 				value = new Date(value).toLocaleDateString('en-US', {
@@ -327,6 +333,8 @@
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
+
+			valueUnmasked = value;
 
 			if (importing) {
 				import('litepicker').then((res) => {
@@ -368,7 +376,7 @@
 									let DD = ('0' + d.getDate()).slice(-2);
 									let YYYY = d.getFullYear();
 									value = `${MM}/${DD}/${YYYY}`;
-
+									valueUnmasked = value;
 									let event_input = new Event('input');
 									ref.dispatchEvent(event_input);
 									errorHandler();
@@ -402,6 +410,7 @@
 										let DD = ('0' + _today.getDate()).slice(-2);
 										let YYYY = _today.getFullYear();
 										value = `${MM}/${DD}/${YYYY}`;
+										valueUnmasked = value;
 										picker.setDate(value);
 										picker.hide();
 									});
@@ -443,6 +452,7 @@
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
+			valueUnmasked = value;
 		}
 	};
 
@@ -483,9 +493,7 @@
 		if (!ref) return;
 		if (format != '') {
 			if (!clear && prevFormat == format && mask && !reformat) return;
-			if (format) {
-				debugger;
-
+			if (format && format != 'date') {
 				if (ref && ref.dataset && ref.dataset.imask) {
 					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format, input: true } });
 					ref.dispatchEvent(event);
@@ -517,7 +525,7 @@
 	};
 
 	const errorOnBlur = () => {
-		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
+		if (type == 'date' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
 			time = 300;
 		}
 		clearTimeout(fixTmr);
@@ -1165,7 +1173,7 @@
 			on:keyup={autoComplete.length > 0 ? handleInputKeyUp : undefined}
 			on:keyup={onKeyUp || undefined}
 			on:keydown={onKeyDown || undefined}
-			disabled={disabled || undefined}
+			disabled={disabled || (locked && !unlocked) || undefined}
 			{placeholder}
 			data-pattern={pattern}
 			aria-disabled={disabled || undefined}
@@ -1182,6 +1190,14 @@
 			maxlength={maxLength}
 			class:loading
 		/>
+		{#if locked && !unlocked}
+			<div class="d-flex ms-1">
+				<span class="btn btn-default wire btn-{size} fs80 t-6 c-p" on:click={() => (unlocked = true)}>
+					<SvgIcon icon="unlock-alt" size={8} />
+					Unlock
+				</span>
+			</div>
+		{/if}
 	</div>
 
 	{#if (isMounted && acOpen) || ($device.mobile && autoComplete.length)}

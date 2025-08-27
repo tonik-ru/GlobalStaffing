@@ -316,6 +316,7 @@
 									<Input
 										label={item.displayName}
 										disabled={!item.allowEdit}
+										locked={item.bindName === 'serialNumber'}
 										format={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : ''}
 										size="sm"
 										bind:valueUnmasked={editedAsset[item.bindName]}
@@ -325,7 +326,15 @@
 						</div>
 
 						<div class="d-flex jc-c ai-c position-sticky bottom-0">
-							<Button text="Save" kind="primary w100" size="xl" onClick={() => core.saveAsset(editedAsset)} />
+							<Button
+								text="Save"
+								kind="primary w100"
+								size="xl"
+								onClick={() => {
+									core.saveAsset(editedAsset);
+									editedAsset = structuredClone($AssetDetailInterface.asset);
+								}}
+							/>
 						</div>
 					{:else}
 						<div class="d-flex jc-c ai-c">
