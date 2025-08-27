@@ -649,8 +649,8 @@ export class AssetsManagement {
 				asset.lock['status'] = 4;
 				asset.lock['systemLock'] = undefined;
 				asset.lock['VersionStamp'] = currentVersionStamp;
-				asset.status = 3;
 			}
+			asset.status = 3;
 		}
 
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
@@ -682,6 +682,7 @@ export class AssetsManagement {
 		}
 
 		let r: iAccountNFTAsset[] | undefined = undefined;
+		let res: iSaveNFTAssetResult | undefined = undefined;
 		if (assets.length) {
 			for (const asset of assets) {
 				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
@@ -708,7 +709,7 @@ export class AssetsManagement {
 
 			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
 			if (response?.ok) {
-				const res: iSaveNFTAssetResult = await response.json();
+				res = (await response.json()) as iSaveNFTAssetResult;
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
 					const updateData: { lock: iAccountNFTAssetLock; id: number }[] = [];
@@ -735,7 +736,7 @@ export class AssetsManagement {
 				}
 			}
 		}
-		return r;
+		return { assets: r, response: res };
 	};
 
 	ASSETDETAIL = new AssetDetails();
@@ -1570,10 +1571,16 @@ export class AssetsManagement {
 			const assets = _AssetsManagementInterface.checkedRows;
 			const newPackage = _BulkOperationsInterface.bulk_changePackage_nftID;
 			if (!newPackage) return;
+			let assetIDs: number[] = [];
 			for (const asset of assets) {
 				asset.nftID = newPackage;
+				assetIDs.push(asset.id);
 			}
-			await this.saveMiners(assets);
+			const savingAssets = await this.lockAsset(assetIDs, true);
+			if (savingAssets?.assets) {
+				await this.saveMiners(savingAssets.assets);
+				await this.loadAssets(true, 0);
+			}
 		}
 		await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
 		await BulkOperationsReset();
