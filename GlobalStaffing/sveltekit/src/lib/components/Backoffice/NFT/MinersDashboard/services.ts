@@ -639,13 +639,37 @@ export class AssetsManagement {
 		}
 		return res;
 	};
-	// getBulkAssets = async () => {
-	// 	const _Assets: iAccountNFTAsset[] = get(Assets);
-	// 	const _MinersInterface = get(MinersInterface);
-	// 	let selectedAssets: iAccountNFTAsset[] = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
-	// 	const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
-	// 	return (selectedAssets = _Assets.filter((i: iAccountNFTAsset) => selectedAssetsIDs.includes(i.id)));
-	// };
+
+	saveMiners = async (assets: iAccountNFTAsset[]) => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		for (const asset of assets) {
+			if (asset.lock?.LockBy) {
+				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
+				asset.lock.LockBy = null;
+				asset.lock['status'] = 4;
+				asset.lock['systemLock'] = undefined;
+				asset.lock['VersionStamp'] = currentVersionStamp;
+				asset.status = 3;
+			}
+		}
+
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
+		let res: iSaveNFTAssetResult | undefined = undefined;
+		if (response?.ok) {
+			res = await response.json();
+			if (res && Array.isArray(res.assets)) {
+				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+				for (const asset of res.assets) {
+					let i: number = _AssetsManagementInterface.assets.findIndex((i: iAccountNFTAsset) => i.id == asset.id);
+					if (i > -1) {
+						_AssetsManagementInterface.assets[i] = asset;
+					}
+				}
+				await storeUpdate(AssetsManagementInterface, { assets: _AssetsManagementInterface.assets } as AssetsManagementInterfaceMethods, { replace: false });
+			}
+		}
+		return res;
+	};
 
 	lockAsset = async (ID: number[], systemLock: boolean = false, lock: boolean = true) => {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
@@ -1536,6 +1560,24 @@ export class AssetsManagement {
 		});
 		return headerItems;
 	};
+
+	bulkOperationSubmit = async (mode: eBulkModes) => {
+		const _BulkOperationsInterface = get(BulkOperationsInterface) as BulkOperations;
+
+		debugger;
+		if (mode == eBulkModes.ChangePackage) {
+			const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+			const assets = _AssetsManagementInterface.checkedRows;
+			const newPackage = _BulkOperationsInterface.bulk_changePackage_nftID;
+			if (!newPackage) return;
+			for (const asset of assets) {
+				asset.nftID = newPackage;
+			}
+			await this.saveMiners(assets);
+		}
+		await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
+		await BulkOperationsReset();
+	};
 }
 
 export class BulkUploadingAssetsClass {
@@ -1717,7 +1759,8 @@ export enum eBulkModes {
 	UnassignTags = 2,
 	ChangeOwner = 3,
 	AssignAsanaTask = 4,
-	LockUnlock = 5
+	LockUnlock = 5,
+	ChangePackage = 6
 }
 export class BulkOperations {
 	open: boolean = false;
@@ -1755,8 +1798,18 @@ export class BulkOperations {
 			onClick: () => {
 				this.initBulkOperation(eBulkModes.AssignAsanaTask);
 			}
+		},
+		{
+			text: 'Change Package',
+			value: eBulkModes.ChangePackage,
+			icon: 'tag',
+			onClick: () => {
+				this.initBulkOperation(eBulkModes.ChangePackage);
+			}
 		}
 	];
+
+	bulk_changePackage_nftID: number | undefined;
 
 	initBulkOperation = async (mode: eBulkModes) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -1786,6 +1839,12 @@ export class BulkOperations {
 		} else if (mode == eBulkModes.AssignAsanaTask) {
 			// await _AssetsManagement.assignAsanaTask(_AssetsManagementInterface.checkedRows);
 			await _AssetsManagement.viewAsana(_AssetsManagementInterface.checkedRows);
+		} else if (mode == eBulkModes.ChangePackage) {
+			const _BulkOperationsInterface = get(BulkOperationsInterface) as BulkOperations;
+			_BulkOperationsInterface.open = true;
+			_BulkOperationsInterface.bulkMode = mode;
+			// const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+			await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
 		}
 
 		// await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, {replace:false});
@@ -1794,6 +1853,9 @@ export class BulkOperations {
 	};
 }
 export const BulkOperationsInterface: Writable<BulkOperations> = writable(new BulkOperations());
+export const BulkOperationsReset = async () => {
+	await storeUpdate(BulkOperationsInterface, new BulkOperations(), { replace: true });
+};
 
 export class CustomizeGrid {
 	open: boolean = false;

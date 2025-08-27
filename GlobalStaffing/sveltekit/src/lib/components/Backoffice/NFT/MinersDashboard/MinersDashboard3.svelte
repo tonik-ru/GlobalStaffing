@@ -694,6 +694,32 @@
 	</Modal>
 {/if}
 
+{#if $BulkOperationsInterface.open}
+	{#if $BulkOperationsInterface.bulkMode === eBulkModes.ChangePackage}
+		<Modal
+			bind:open={$BulkOperationsInterface.open}
+			title="Change Package"
+			kind="crystal"
+			actionText="Change"
+			width={500}
+			validate
+			on:submit={() => core.bulkOperationSubmit($BulkOperationsInterface.bulkMode)}
+		>
+			<div class="d-flex flex-column gap-2 flex-wrap">
+				<Dropdown
+					search
+					label="New Package"
+					placeholder="Select new package"
+					required
+					items={$AssetsManagementInterface?.search?.tags?.find((i) => i.Name === 'Packages')?.Tags ?? []}
+					itemsConstructor="text:tag,value:id"
+					bind:selectedValue={$BulkOperationsInterface.bulk_changePackage_nftID}
+				/>
+			</div>
+		</Modal>
+	{/if}
+{/if}
+
 <style>
 	.customViewTab.active {
 		background: none !important;
