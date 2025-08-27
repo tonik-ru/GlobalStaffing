@@ -332,7 +332,7 @@
 								size="xl"
 								onClick={() => {
 									core.saveAsset(editedAsset);
-									editedAsset = structuredClone($AssetDetailInterface.asset);
+									// editedAsset = structuredClone($AssetDetailInterface.asset);
 								}}
 							/>
 						</div>

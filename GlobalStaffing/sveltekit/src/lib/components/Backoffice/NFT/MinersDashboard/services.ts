@@ -875,22 +875,29 @@ export class AssetsManagement {
 			}
 			newID = _AssetsManagementInterface.activeCustomView.id;
 		}
-		let headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
+		let headerItems = this.WORKERS_TABLE_COLUMNS;
 		const activeCustomView = this.CUSTOMVIEWS.find((i) => i.id === newID) ?? undefined;
 		const activeCustomViewData = activeCustomView?.data ?? ([] as CustomViewDetail[]);
 		const activeCustomViewDataColumns = activeCustomView?.data.filter((i) => i.type === eDetailType.Column);
 		const activeCustomViewColumnsValue1 = activeCustomViewDataColumns?.[0]?.value1 ?? '';
 		if (activeCustomViewColumnsValue1) {
 			const activeCustomViewData_json = JSON.parse(activeCustomViewColumnsValue1);
+			const findMissingItems = headerItems.filter((i) => !activeCustomViewData_json.some((j) => j.bindName === i.bindName));
+			activeCustomViewData_json.push(...findMissingItems);
 			new_selectedCustomViewData.push(...activeCustomViewData);
+
 			headerItems = activeCustomViewData_json;
+			// merge headerItems with activeCustomViewData_json but PREVENT DUPLICATES and take priority from activeCustomViewData_json
+			// headerItems = [...headerItems, ...activeCustomViewData_json];
+			// headerItems = headerItems.filter((i, index, self) => index === self.findIndex((t) => t.bindName === i.bindName));
+
 			const headerItemsFrozen = headerItems.filter((i) => i.frozen);
 			const headerItemsNotFrozen = headerItems.filter((i) => !i.frozen);
 			headerItems = [...headerItemsFrozen, ...headerItemsNotFrozen];
 			_AssetsManagementInterface.headerItems = headerItems;
 			_AssetsManagementInterface.activeCustomView.name = activeCustomView?.name ?? _AssetsManagementInterface.activeCustomView.name;
 		} else {
-			_AssetsManagementInterface.headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
+			_AssetsManagementInterface.headerItems = this.WORKERS_TABLE_COLUMNS;
 
 			const headerItemsFrozen = _AssetsManagementInterface.headerItems.filter((i) => i.frozen);
 			const headerItemsNotFrozen = _AssetsManagementInterface.headerItems.filter((i) => !i.frozen);

@@ -340,7 +340,7 @@
 						{#if header.visible}
 							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
 								<div
-									class="headerCellText flex-1"
+									class="headerCellText nowrap flex-1"
 									draggable="true"
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
@@ -374,7 +374,7 @@
 						{#if header.visible}
 							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
 								<div
-									class="headerCellText flex-1"
+									class="headerCellText nowrap flex-1"
 									draggable="true"
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
@@ -627,14 +627,14 @@
 	 ========================================================================== */
 	@media (min-width: 992px) {
 		:global(
-				#bbGridMin .grid-row.hover,
-				#bbGridMin .grid-row.hover .grid-cell,
-				#bbGridMin .grid-row.hover .grid-tick,
-				#bbGridMin .grid-row.hover .grid-lock,
-				#bbGridMin .grid-row.rowActive .grid-cell,
-				#bbGridMin .grid-row.rowActive .grid-tick,
-				#bbGridMin .grid-row.rowActive .grid-lock
-			) {
+			#bbGridMin .grid-row.hover,
+			#bbGridMin .grid-row.hover .grid-cell,
+			#bbGridMin .grid-row.hover .grid-tick,
+			#bbGridMin .grid-row.hover .grid-lock,
+			#bbGridMin .grid-row.rowActive .grid-cell,
+			#bbGridMin .grid-row.rowActive .grid-tick,
+			#bbGridMin .grid-row.rowActive .grid-lock
+		) {
 			background-color: var(--primary-light); /* f0f2ff*/
 		}
 		:global(#bbGridMin .grid-row.rowActive .grid-cell, #bbGridMin .grid-row.rowActive .grid-tick, #bbGridMin .grid-row.rowActive .grid-lock) {

@@ -7,7 +7,7 @@
 	import Button from '$lib/components/elements/Button.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
-	
+
 	import { createEventDispatcher } from 'svelte';
 	import { fly, crossfade } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
