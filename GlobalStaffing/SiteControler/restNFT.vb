@@ -1311,7 +1311,7 @@ Public Class restNFT
                 A.lock.VersionStamp = DT.Rows(0)("timeStamp")
                 output.assets.Add(A)
             Catch ex As Exception When ex.ToString.Contains("is outdated")
-                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id})
+                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id, .Value2 = A.id})
             End Try
 
             resetCache = True
@@ -1735,11 +1735,11 @@ Public Class restNFT
 
         Dim nftRows As DataRow()
         If req.mode = GetNFTAssetInput.eMode.Manager Then
-            nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={activeCustomerID}")
+            nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={activeCustomerID}", "name")
         Else
             Dim ids = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={activeCustomerID}").AsEnumerable.Select(Function(x) x("nftID").ToString).ToArray
             If ids IsNot Nothing AndAlso ids.Count > 0 Then
-                nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"id in ({Join(ids, ",")})")
+                nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"id in ({Join(ids, ",")})", "name")
             Else
                 nftRows = New DataRow() {}
             End If

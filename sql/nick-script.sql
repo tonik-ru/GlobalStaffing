@@ -10856,8 +10856,8 @@ as
 		nft.grossWallet 
 	from customerNft nft
 		left join customerApp aF on nft.serviceAppID = af.id 
-	where harvestData is not null
-	and af.deleteDate is null
+	where af.deleteDate is null
+	--and harvestData is not null
 
 	select 
 		c.nftid,
@@ -10870,8 +10870,8 @@ as
 	from customerNft nft
 		inner join customerAppNft c on nft.id = c.nftID 
 		inner join customerApp aC on c.appID = aC.id 
-	where nft.harvestData is not null
-	and ac.deleteDate is null
+	where ac.deleteDate is null
+	and (nft.harvestData is not null or nft.tokenID = 0)
 
 	select dApp.nftID,
 		'depositAppID' = aD.id ,
@@ -10883,8 +10883,8 @@ as
 		inner join customerNftDepositApps dApp on dApp.depositAppID = aD.id
 		inner join customerApp a on dapp.depositAppID = a.id 
 		inner join customerNft nft on nft.id = dApp.nftID 
-	where nft.harvestData is not null
-	and a.deleteDate is null
+	where a.deleteDate is null
+	and nft.harvestData is not null
 GO
 
 ALTER proc [dbo].[spGetNFTClients]
@@ -12732,7 +12732,9 @@ else
 begin
 	UPDATE [dbo].[customerNftAsset]
 	   SET [name] = isnull(@name,name)
-		  --,[serialNumber] = isnull(@serialNumber,serialNumber )
+		  ,[serialNumber] = isnull(@serialNumber,serialNumber )
+		  ,nftID = isnull(@nftID, nftID)
+		  ,createDate = case when @serialNumber is not null then getdate() else createDate end -- set new date if new replacement unit coming online
 		  ,[internalName] = isnull(@internalName,internalName )
 		  ,[description] = isnull(@description,[description])
 		  ,[power] = isnull(@power,[power])
