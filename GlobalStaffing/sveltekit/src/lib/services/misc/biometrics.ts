@@ -39,7 +39,7 @@ type CredentialOptions = {
 	errorMessage: string;
 };
 
-type PublicKeyCredentialResponse = {
+export type PublicKeyCredentialResponse = {
 	id: string;
 	rawId: ArrayBuffer | string;
 	type: 'public-key';

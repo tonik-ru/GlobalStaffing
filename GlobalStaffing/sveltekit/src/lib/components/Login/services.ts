@@ -1154,6 +1154,7 @@ export class Login {
 	};
 
 	checkExistingPasskeys = async () => {
+		debugger;
 		const checkCredentials = await checkBiometrics(true);
 		const _accountInformation = get(accountInformation);
 		if (checkCredentials && checkCredentials.status === 'ok') {
