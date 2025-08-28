@@ -36,8 +36,10 @@ Public Class CommonBalanceTrackingHandler
                                                Dim appID = GlobalStaffing.Common.ConvertInteger(x("appID"))
                                                Dim R = results.FirstOrDefault(Function(rs) rs IsNot Nothing AndAlso rs.Data IsNot Nothing AndAlso rs.Data.appID = appID)
                                                If R Is Nothing Then Return
-                                               If R.isGood OrElse lostGoodnessCache.ContainsKey(appID) = False OrElse lostGoodnessCache(appID).AddMinutes(8) < Now Then
-                                                   If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
+                                               If lostGoodnessCache.ContainsKey(appID) Then
+                                                   If R.isGood Then
+                                                       lostGoodnessCache.Remove(appID)
+                                                   ElseIf lostGoodnessCache(appID).AddMinutes(8) < Now Then
                                                        Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & R.Data.customerID & ", accID: " & If(Convert.IsDBNull(x("accountID")), "", x("accountID").ToString) & ", appID: " & appID & ", address: " & R.address & ", coin: " & R.Coin.CoinCode
                                                        If R.Data.blockchainBalance < (R.Data.dbBalance + R.Data.dbPending) Then
                                                            message &= ", blockchain amount LESS than db"
@@ -45,6 +47,10 @@ Public Class CommonBalanceTrackingHandler
                                                            message &= ", blockchain amount GREATER than db"
                                                        End If
                                                        _msgService.EnqueueMessage(eTelegramDestination.BbaMonitor, message)
+                                                   End If
+                                               Else
+                                                   If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
+                                                       lostGoodnessCache(appID) = Now
                                                    End If
                                                End If
                                            End Sub)
@@ -97,11 +103,11 @@ Public Class CommonBalanceTrackingHandler
             End If
             isGood = (res.blockchainBalance = res.dbBalance) OrElse (res.blockchainBalance = dbAmountWithPending) OrElse (isPepe AndAlso Math.Abs(res.blockchainBalance.Value - res.dbBalance.Value) <= 1)
 
-            If Not isGood AndAlso Not lostGoodnessCache.ContainsKey(res.appID) Then
-                lostGoodnessCache(res.appID) = Now
-            ElseIf isGood Then
-                lostGoodnessCache.Remove(res.appID)
-            End If
+            'If Not isGood AndAlso Not lostGoodnessCache.ContainsKey(res.appID) Then
+            '    lostGoodnessCache(res.appID) = Now
+            'ElseIf isGood Then
+            '    lostGoodnessCache.Remove(res.appID)
+            'End If
         Catch ex As Exception
             Logger.Log($"CommonBalanceTrackingHandler.CheckApp appID:{R?("appID")}", ex)
             res = Nothing

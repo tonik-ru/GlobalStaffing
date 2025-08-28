@@ -325,7 +325,7 @@ Partial Class PendingTransactionHandler
                 T.confirmStatus = eTransactionStatus.Complete
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Return
-            ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Cancelled OrElse (rslt.Status = ExchangeService.ExchangeTaskState.AwaitingSignatures AndAlso T.cancelBy > 0) Then
+            ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Cancelled OrElse (rslt.Status = ExchangeService.ExchangeTaskState.AwaitingSignatures AndAlso T.cancelBy > 0 AndAlso T.Details.Exists(Function(x) x.BlockNumber > 0) = False) Then
                 MarkMPCDetailsAsFinished(T.id, rslt)
                 'TODO добавить рефанды и комиссии, если применимо
                 If rslt.Fees IsNot Nothing Then
