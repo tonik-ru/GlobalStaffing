@@ -400,8 +400,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
 				userLogoff({ auto: true }, 'fetch.ts 442');
-			} else if (timeSinceLastActivity >= 60 * 1000 * 15) {
-				// 15 minutes
+			} else if (timeSinceLastActivity >= 60 * 1000 * 17) {
+				// 17 minutes
 				promptUserOfInactivity(true);
 			}
 		}
