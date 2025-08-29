@@ -1311,9 +1311,9 @@ Public Class restNFT
                 A.lock.VersionStamp = DT.Rows(0)("timeStamp")
                 output.assets.Add(A)
             Catch ex As Exception When ex.ToString.Contains("is outdated")
-                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id, .Value2 = A.id})
+                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id, .Value2 = A.id, .Value3 = "lock"})
             Catch ex As Exception When ex.ToString.Contains("locked by")
-                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id, .Value2 = A.id})
+                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id, .Value2 = A.id, .Value3 = "lock"})
             End Try
 
             resetCache = True
