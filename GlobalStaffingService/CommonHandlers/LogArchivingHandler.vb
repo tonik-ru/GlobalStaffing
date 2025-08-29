@@ -18,6 +18,16 @@ Public Class LogArchivingHandler
         If Not Directory.Exists(arcPath) Then
             Directory.CreateDirectory(arcPath)
         End If
+        Dim filesToDelete = {"2025-06.zip", "2025-07.zip", "2025-08.zip", "2025-08-23.zip"}
+        For Each f In filesToDelete
+            Dim fp = Path.Combine(arcPath, f)
+            If File.Exists(fp) = False Then Continue For
+            Try
+                File.Delete(fp)
+            Catch ex As Exception
+                Logger.Log($"LogArchivingHandler.DeleteFile {fp}", ex)
+            End Try
+        Next
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
