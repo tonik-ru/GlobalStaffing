@@ -527,13 +527,8 @@ export class AssetsManagement {
 				i++;
 			}
 		}
-		// await storeUpdate(Assets, response.assets, { replace: true });
-
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		// await this.reinitCheckedRows();
-
 		_AssetsManagementInterface.search.apiParameters.searchID = response.searchID;
-
 		const activeIDs: Array<number> = _AssetsManagementInterface.checkedRows.map((i: iAccountNFTAsset) => i.id);
 		if (activeIDs.length) {
 			for (const id of activeIDs) {
@@ -542,7 +537,6 @@ export class AssetsManagement {
 					if (assetIndex < 0) continue;
 					if (response.assets) {
 						response.assets[assetIndex].checked = true;
-						// response.assets[assetIndex].owners = this.getOwners(response.nfts, response.assets, assetIndex);
 					}
 				}
 			}
@@ -550,13 +544,10 @@ export class AssetsManagement {
 		multiUpdateStore.store = AssetsManagementInterface;
 		multiUpdateStore.set = [
 			{ object: 'search.tags', value: response.searchTags },
-			{ object: 'search.apiParameters', value: _AssetsManagementInterface.search.apiParameters }
+			{ object: 'search.apiParameters', value: _AssetsManagementInterface.search.apiParameters },
+			{ object: 'nfts', value: response.nfts }
 		];
 		await multiUpdateStore.update();
-
-		// await storeUpdate(NFTs, response.nfts, { replace: true });
-		// await storeUpdate(AssetsManagementInterface, { nfts: response.nfts } as AssetsManagementInterfaceMethods, { replace: false });
-
 		return response;
 	};
 
@@ -675,7 +666,6 @@ export class AssetsManagement {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const assets = _AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => ID.includes(i.id));
-		debugger;
 		const getAllLocks = assets.filter((i: iAccountNFTAsset) => i.lock.LockBy);
 		if (getAllLocks.length === assets.length && lock) {
 			return;
@@ -1565,7 +1555,6 @@ export class AssetsManagement {
 	bulkOperationSubmit = async (mode: eBulkModes) => {
 		const _BulkOperationsInterface = get(BulkOperationsInterface) as BulkOperations;
 
-		debugger;
 		if (mode == eBulkModes.ChangePackage) {
 			const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 			const assets = _AssetsManagementInterface.checkedRows;
@@ -1579,6 +1568,8 @@ export class AssetsManagement {
 			const savingAssets = await this.lockAsset(assetIDs, true);
 			if (savingAssets?.assets) {
 				await this.saveMiners(savingAssets.assets);
+				_BulkOperationsInterface.open = false;
+				await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
 				await this.loadAssets(true, 0);
 			}
 		}
