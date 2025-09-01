@@ -59,6 +59,21 @@
 		if (init?.totalPages && init?.totalPages > 1) {
 			await core.lazyLoadAdditionalAssets();
 		}
+
+		// $BulkOperationsInterface.bulkUpdateReport.open = true;
+		// $BulkOperationsInterface.bulkUpdateReport.updatedAssets = [$AssetsManagementInterface.assets[0], $AssetsManagementInterface.assets[1]];
+		// $BulkOperationsInterface.bulkUpdateReport.errors = [
+		// 	{ ID: '1', Value: 'Error 1' },
+		// 	{ ID: '2', Value: 'Error 2' },
+		// 	{ ID: '3', Value: 'Error 3' },
+		// 	{ ID: '4', Value: 'Error 4' },
+		// 	{ ID: '5', Value: 'Error 5' },
+		// 	{ ID: '6', Value: 'Error 6' },
+		// 	{ ID: '7', Value: 'Error 7' },
+		// 	{ ID: '8', Value: 'Error 8' },
+		// 	{ ID: '9', Value: 'Error 9' },
+		// 	{ ID: '10', Value: 'Error 10' }
+		// ];
 	});
 
 	onDestroy(() => {
@@ -324,6 +339,57 @@
 	{/if}
 {:else}
 	<MobileNotAvailable />
+{/if}
+
+{#if $BulkOperationsInterface.bulkUpdateReport.open}
+	<Modal bind:open={$BulkOperationsInterface.bulkUpdateReport.open} title="Bulk Update Report" kind="crystal" message width={700}>
+		<div class="d-flex flex-row gap-4 w100 jc-c ai-c mb-4">
+			<div class="d-flex flex-column gap-2 jc-c ai-c">
+				<h4 class="t-6 m0 p0">{$BulkOperationsInterface.bulkUpdateReport.updatedAssets.length}</h4>
+				<span class="fs80 text-muted t-5 lh-1">Updated Assets</span>
+			</div>
+			<div class="d-flex flex-column gap-2 jc-c ai-c">
+				<h4 class="t-6 m0 p0">{$BulkOperationsInterface.bulkUpdateReport.errors.length}</h4>
+				<span class="fs80 text-muted t-5 lh-1">Errors</span>
+			</div>
+		</div>
+		<!-- <div class="d-flex flex-column gap-2">
+			{#each $BulkOperationsInterface.bulkUpdateReport.errors as error}
+				<Note title={error.ID} text={error.Value} kind="danger" titleClassName="text-capitalize" shortenMessage />
+			{/each}
+		</div> -->
+		<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100" style="max-height: 60vh; overflow-y: auto;">
+			<table class="w100 confirmTable fs90 tlf">
+				<thead>
+					<tr class="bg-blur sticky-container">
+						<th style="width: 70px;">Status</th>
+						<th style="width: 100px;">ID</th>
+						<th>Assert</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each $BulkOperationsInterface.bulkUpdateReport.errors as error}
+						<tr>
+							<td class="ps-3"><SvgIcon icon="warning-red" size={14} /></td>
+							<td class="t-6">{error.Value2}</td>
+							<td class="t-5">{error.Value}</td>
+						</tr>
+					{/each}
+					{#each $BulkOperationsInterface.bulkUpdateReport.updatedAssets as asset}
+						<tr>
+							<td class="ps-3"><SvgIcon icon="check-circle-green" size={14} /></td>
+							<td class="t-6">{asset.id}</td>
+							<td class="t-5">{asset.serialNumber} - {asset.name}</td>
+						</tr>
+					{/each}
+				</tbody>
+				<!-- <tr>
+					<td class="text-neutral">Transaction</td>
+					<td class="t-6">Stake - {$InvestmentsTransactionStore.investment.newInvestment.type}</td>
+				</tr> -->
+			</table>
+		</div></Modal
+	>
 {/if}
 
 {#if $AssetsManagementInterface.ui.csvImportReport?.open}
@@ -736,5 +802,25 @@
 		height: 3px;
 		border-radius: 2px;
 		background-color: var(--text-color);
+	}
+
+	.confirmTable tr td {
+		padding: 10px 10px;
+	}
+	.confirmTable tr th {
+		padding: 10px 10px;
+		font-weight: 500;
+		font-size: 0.7rem;
+		border-bottom: 2px solid var(--border-color);
+		z-index: 2;
+	}
+	.confirmTable tr:not(:last-child) td {
+		border-bottom: 1px solid var(--border-color);
+	}
+	.confirmTable tr td:first-child {
+		max-width: 150px;
+		width: 150px;
+		font-weight: 500;
+		font-size: 0.7rem;
 	}
 </style>

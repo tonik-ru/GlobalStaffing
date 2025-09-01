@@ -643,10 +643,9 @@ export class AssetsManagement {
 			}
 			asset.status = 3;
 		}
-
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode }, { errorHandler: { customErrorHandler: true } });
 		let res: iSaveNFTAssetResult | undefined = undefined;
-		if (response?.ok) {
+		try {
 			res = await response.json();
 			if (res && Array.isArray(res.assets)) {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -658,17 +657,24 @@ export class AssetsManagement {
 				}
 				await storeUpdate(AssetsManagementInterface, { assets: _AssetsManagementInterface.assets } as AssetsManagementInterfaceMethods, { replace: false });
 			}
+		} catch (error) {
+			throw error;
 		}
+		// if (response?.ok) {
+		// }
 		return res;
 	};
 
-	lockAsset = async (ID: number[], systemLock: boolean = false, lock: boolean = true) => {
+	lockAsset = async (ID: number[], systemLock: boolean = false, lock: boolean = true, customErrorHandler: boolean = false) => {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		const assets = _AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => ID.includes(i.id));
+		let assets = _AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => ID.includes(i.id));
 		const getAllLocks = assets.filter((i: iAccountNFTAsset) => i.lock.LockBy);
-		if (getAllLocks.length === assets.length && lock) {
-			return;
+		if (getAllLocks.length === assets.length && lock && getAllLocks.every((i: iAccountNFTAsset) => !i.lock.systemLock)) {
+			let _assets = assets.filter((i: iAccountNFTAsset) => i.lock.LockBy?.ID === _accountInformation.uid?.toString());
+			if (_assets.length === 0) {
+				return;
+			}
 		}
 
 		let r: iAccountNFTAsset[] | undefined = undefined;
@@ -697,8 +703,9 @@ export class AssetsManagement {
 				asset.lock['VersionStamp'] = currentVersionStamp;
 			}
 
-			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
-			if (response?.ok) {
+			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode }, { errorHandler: { customErrorHandler } });
+
+			try {
 				res = (await response.json()) as iSaveNFTAssetResult;
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
@@ -708,6 +715,7 @@ export class AssetsManagement {
 						updateData.push({ lock: updatedAsset.lock, id: updatedAsset.id });
 						// assetIDs.push(updatedAsset.id);
 					}
+					r = res.assets;
 
 					if (updateData.length) {
 						const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -720,10 +728,11 @@ export class AssetsManagement {
 							}
 						}
 						await storeUpdate(AssetsManagementInterface, { assets: _Assets } as AssetsManagementInterfaceMethods, { replace: false });
-						r = _Assets;
 					}
 					await this.resolveAssetDetails();
 				}
+			} catch (error) {
+				throw error;
 			}
 		}
 		return { assets: r, response: res };
@@ -1553,7 +1562,7 @@ export class AssetsManagement {
 	};
 
 	bulkOperationSubmit = async (mode: eBulkModes) => {
-		const _BulkOperationsInterface = get(BulkOperationsInterface) as BulkOperations;
+		let _BulkOperationsInterface = get(BulkOperationsInterface) as BulkOperations;
 
 		if (mode == eBulkModes.ChangePackage) {
 			const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -1565,16 +1574,29 @@ export class AssetsManagement {
 				asset.nftID = newPackage;
 				assetIDs.push(asset.id);
 			}
-			const savingAssets = await this.lockAsset(assetIDs, true);
+			const savingAssets = await this.lockAsset(assetIDs, true, true, true);
 			if (savingAssets?.assets) {
-				await this.saveMiners(savingAssets.assets);
-				_BulkOperationsInterface.open = false;
-				await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
+				const res = await this.saveMiners(savingAssets.assets);
+				_BulkOperationsInterface = await BulkOperationsReset();
+				_BulkOperationsInterface.bulkUpdateReport.open = true;
+				_BulkOperationsInterface.bulkUpdateReport.updatedAssets = res?.assets ?? [];
+				const mergeErrors = savingAssets?.response?.errors ?? [];
+				for (const error of res?.errors ?? []) {
+					if (!mergeErrors.some((i) => String(i.ID) === String(error.ID))) {
+						mergeErrors.push(error);
+					}
+				}
+				_BulkOperationsInterface.bulkUpdateReport.errors = mergeErrors;
+				await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: true });
 				await this.loadAssets(true, 0);
+			} else {
+				_BulkOperationsInterface = await BulkOperationsReset();
+				_BulkOperationsInterface.bulkUpdateReport.open = true;
+				_BulkOperationsInterface.bulkUpdateReport.updatedAssets = [];
+				_BulkOperationsInterface.bulkUpdateReport.errors = [...(savingAssets?.response?.errors ?? [])];
+				await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: true });
 			}
 		}
-		await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: false });
-		await BulkOperationsReset();
 	};
 }
 
@@ -1731,21 +1753,6 @@ export class AssetDetails {
 		if (response.ok) {
 			const res: iAccountNFTAsset = await response.json();
 			await storeUpdate(AssetDetailInterface, { asset: res }, { replace: false });
-			// let tasks: iAccountNFTAssetTask[] = [];
-			// let tickets: iAccountNFTAssetTask[] = [];
-			// if (res.tasks && res.tasks.length) {
-			// 	tasks = res.tasks.filter((i: iAccountNFTAssetTask) => i.platform == 1);
-			// 	tickets = res.tasks.filter((i: iAccountNFTAssetTask) => i.platform != 1);
-			// }
-
-			// multiUpdateStore.store = MinersInterface;
-			// multiUpdateStore.set = [
-			// 	{ object: 'miners.history.open', value: true },
-			// 	{ object: 'miners.history.data', value: res.history },
-			// 	{ object: 'miners.history.tasks', value: tasks },
-			// 	{ object: 'miners.history.tickets', value: tickets }
-			// ];
-			// await multiUpdateStore.update();
 		}
 	};
 }
@@ -1808,6 +1815,17 @@ export class BulkOperations {
 	];
 
 	bulk_changePackage_nftID: number | undefined;
+	bulkUpdateReport = {
+		open: false,
+		updatedAssets: [] as iAccountNFTAsset[],
+		errors: [] as iDataItem[]
+		// response: undefined as
+		// 	| {
+		// 			assets: iAccountNFTAsset[] | undefined;
+		// 			response: iSaveNFTAssetResult | undefined;
+		// 	  }
+		// 	| undefined
+	};
 
 	initBulkOperation = async (mode: eBulkModes) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -1853,6 +1871,7 @@ export class BulkOperations {
 export const BulkOperationsInterface: Writable<BulkOperations> = writable(new BulkOperations());
 export const BulkOperationsReset = async () => {
 	await storeUpdate(BulkOperationsInterface, new BulkOperations(), { replace: true });
+	return get(BulkOperationsInterface) as BulkOperations;
 };
 
 export class CustomizeGrid {

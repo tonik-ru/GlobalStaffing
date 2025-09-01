@@ -437,17 +437,6 @@
 											<td>{item.newValue}</td>
 										</tr>
 									</table>
-
-									<!-- {#if item.oldValue || item.newValue}
-										<div class="d-flex flex-column gap-1">
-											{#if item.oldValue}
-												<span class="text-capitalize fs90"><span class="text-muted fs85">Old Value:</span> {item.oldValue}</span>
-											{/if}
-											{#if item.newValue}
-												<span class="text-capitalize fs90"><span class="text-muted fs85">New Value:</span> {item.newValue}</span>
-											{/if}
-										</div>
-									{/if} -->
 									{#if item.reason}
 										<span class="text-capitalize fs90"><span class="text-muted fs85">Reason:</span> {item.reason}</span>
 									{/if}
