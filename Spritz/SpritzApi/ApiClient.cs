@@ -1,15 +1,15 @@
-﻿using GraphQL.Client.Http;
+﻿using GraphQL;
+using GraphQL.Client.Http;
 using GraphQL.Client.Serializer.Newtonsoft;
-using GraphQL;
+using Spritz.GraphQL;
+using SpritzApi;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using Spritz.GraphQL;
-using GraphQL.Client.Abstractions;
-using System.Collections;
-using System.Net.Http;
 
 namespace SpritzApiClient
 {
@@ -163,11 +163,24 @@ namespace SpritzApiClient
         {
             var userQ = new QueryQueryBuilder()
                  .WithMe(new UserQueryBuilder().WithAllScalarFields().ExceptGrowsurfId()
-                    .WithKycStatus(new KycStatusQueryBuilder().WithAllFields()))
+                    /*.WithKycStatus(new KycStatusQueryBuilder().WithAllFields())*/)
                  .Build();
 
             var r1 = await ExecuteQuery(userQ).ConfigureAwait(false);
             return r1.Data.Me;
+        }
+
+        public async Task<UsedAndVerification> GetCurrentUserAndVerification()
+        {
+            var userQ = new QueryQueryBuilder()
+                 .WithMe(new UserQueryBuilder().WithAllScalarFields().ExceptGrowsurfId())
+                 .WithVerification(new VerificationQueryBuilder()
+                    .WithUserId()
+                    .WithIdentity(new IdentityModuleQueryBuilder().WithAllScalarFields()))
+                 .Build();
+
+            var r1 = await ExecuteQuery(userQ).ConfigureAwait(false);
+            return new UsedAndVerification { User = r1.Data.Me, Verification = r1.Data.Verification };
         }
 
         public async Task<Verification> GetUserVerification()

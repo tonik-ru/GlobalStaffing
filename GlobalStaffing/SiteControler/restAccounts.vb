@@ -1473,11 +1473,11 @@ Public Class restAccounts
 
         If req.useExisting Then
             apiClient.SetApiKey(u.ApiKey)
-            Dim u2 = apiClient.GetCurrentUser().GetAwaiter().GetResult()
-            Dim kycComplete = u2.KycStatus.CognitoKycFlow.Status = "complete" OrElse u2.KycStatus.CognitoKycFlow.Status = "success"
-            data.kycStatus = u2.KycStatus.CognitoKycFlow.Status
+            Dim v = apiClient.GetUserVerification().GetAwaiter().GetResult()
+            Dim kycComplete = v.Identity.Status = Spritz.GraphQL.ModuleStatus.Active
+            data.kycStatus = v.Identity.Status.ToString()
             data.kycComplete = kycComplete
-            data.kycUrl = u2.KycStatus.CognitoKycFlow.ShareableUrl
+            data.kycUrl = v.Identity.VerificationUrl
 
             If data.kycComplete Then
                 dataStr = ObjectMapper.Stringify(data)
@@ -1520,9 +1520,9 @@ Public Class restAccounts
 
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
-        Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
-        Dim kycComplete = u.KycStatus.CognitoKycFlow.Status = "complete" OrElse u.KycStatus.CognitoKycFlow.Status = "success"
-        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = kycComplete, .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
+        Dim u = apiClient.GetCurrentUserAndVerification().GetAwaiter().GetResult()
+        Dim kycComplete = u.Verification.Identity.Status = Spritz.GraphQL.ModuleStatus.Active
+        Dim data = New SpritzAccountData With {.id = u.User.Id, .email = u.User.Email, .kycStatus = u.Verification.Identity.Status.ToString(), .kycComplete = kycComplete, .kycUrl = u.Verification.Identity.VerificationUrl}
 
         Dim dataStr = ObjectMapper.Stringify(data)
         app.providerSpritzData = data

@@ -18050,7 +18050,7 @@ namespace Spritz.GraphQL
         public bool? TwitterVerified { get; set; }
         public AttributionSurvey AttributionSurvey { get; set; }
         public DismissedItems DismissedItems { get; set; }
-        public KycStatus KycStatus { get; set; }
+        //public KycStatus KycStatus { get; set; }
         public MethodFiEntity MethodFiEntity { get; set; }
         public ICollection<RewardTransaction> RewardsTransactions { get; set; }
         public decimal? RewardsBalance { get; set; }

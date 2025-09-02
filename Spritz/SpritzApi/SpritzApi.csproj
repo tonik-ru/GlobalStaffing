@@ -87,6 +87,7 @@
     <Compile Include="Dto.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SpritzGraphQL.cs" />
+    <Compile Include="UsedAndVerification.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
