@@ -609,6 +609,7 @@
     <Compile Include="Controller\Objects\Dto\GetCustomViewsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvestOffersInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestPositionsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestTimelineResult.vb" />

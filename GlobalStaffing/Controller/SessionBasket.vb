@@ -5545,7 +5545,7 @@ Public Class SessionBasket
                                                           End Function, 1)
     End Function
 
-    Public Shared Property GetInvestOffers() As List(Of InvestOfferView)
+    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None) As List(Of InvestOfferView)
         Get
             Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
                                                                     Using cn2 = New SqlConnection(CN.ConnectionString)
@@ -5556,8 +5556,11 @@ Public Class SessionBasket
                                                                     End Using
                                                                 End Function, 10)
 
-
-            Dim output = dt.Select.Select(Function(x) New InvestOfferView(x)).ToList
+            Dim where As String = ""
+            If providerID > 0 Then
+                where = $"providerID={providerID}"
+            End If
+            Dim output = dt.Select(where).Select(Function(x) New InvestOfferView(x)).ToList
 
             Dim coins = AllCoins.GetAwaiter.GetResult
 

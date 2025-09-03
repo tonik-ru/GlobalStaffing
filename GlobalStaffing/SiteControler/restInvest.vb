@@ -13,10 +13,10 @@ Imports Twilio.Rest.Chat.V2.Service.User
 Public Class RestInvest
     Inherits RestBase
 
-    Public Shared Function GetInvestOffers(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetInvestOffers(Request As HttpRequestMessage, req As GetInvestOffersInput) As HttpResponseMessage
         Dim output As New GetInvestOffersResult
 
-        output.offers = SessionBasket.GetInvestOffers
+        output.offers = SessionBasket.GetInvestOffers(req.providerID)
 
         Dim temp = output.offers.Select(Function(x) x.coin1).ToList
         Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).ToList).ToList
