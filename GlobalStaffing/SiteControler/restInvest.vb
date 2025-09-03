@@ -28,6 +28,7 @@ Public Class RestInvest
 
         C = New ReportCriteria With {.id = 1, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
+        C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Aave"})
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 2, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
@@ -40,7 +41,7 @@ Public Class RestInvest
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 4, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
-        C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}))
+        C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}).Distinct)
         output.filters.Add(C)
 
 
