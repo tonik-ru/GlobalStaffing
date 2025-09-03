@@ -872,7 +872,7 @@ Public Class restTransactions
 
 
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
-        Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
+        Dim CoinTo As GlobalStaffingCrypto.CryptoCoin = Nothing
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
 
         If req.coinCurrency Is Nothing Then
@@ -946,7 +946,7 @@ Public Class restTransactions
                             output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
                         End If
                     Else
-                        If Common.isValidCoinAddress(CoinTo.CoinCode, req.toAddress) = False Then
+                        If Common.isValidCoinAddress(CoinTo, req.toAddress) = False Then
                             output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
                         Else
                             req.toNetwork = CoinTo.Network

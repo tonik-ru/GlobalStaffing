@@ -48,6 +48,7 @@ End Class
 Public Enum eOfferProviderType
     None = 0
     Uniswap = 1
+    Aave = 2
 End Enum
 
 Public Enum eOfferRisk

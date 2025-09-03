@@ -4385,6 +4385,12 @@ begin
 	THROW 50000,@mes,1
 end
 
+if @id<=0 and @investID is null and @toWallet like 'invest:aave_%' and exists(select 1 from invest i inner join customerApp a on i.appID=a.id where i.status<>3 and i.customerID=@customerID and i.providerAccountID=@toWallet and a.bankID=@fromWallet)
+begin
+	set @mes = 'UVE:Only one lending position allowed per coin for each wallet';
+	THROW 50000,@mes,1
+end
+
 --return existing pending-refund record if exists
 if @id <= 0 and @type=8 and @parentTransactionID is not null and exists(select 1 from transactions with (readpast) where parentTransactionID = @parentTransactionID and confirmStatus = 0 and type = 8)
 begin
