@@ -497,6 +497,13 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="InvestAwaitingClient">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">34</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="ExchangeDone">
         <xs:annotation>
           <xs:appinfo>
@@ -869,6 +876,7 @@
   <xs:complexType name="TxKeyDataInfoDto">
     <xs:sequence>
       <xs:element minOccurs="0" name="InfoDataStr" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
       <xs:element minOccurs="0" name="TxKey" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
@@ -1713,6 +1721,12 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetMaximumExchangeAmountResult" nillable="true" type="tns:GetMaximumExchangeAmountResult" />
+  <xs:complexType name="GetInvestOffersRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Provider" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetInvestOffersRequest" nillable="true" type="tns:GetInvestOffersRequest" />
   <xs:complexType name="InvestOffersResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="Offers" nillable="true" type="tns:ArrayOfInvestOffer" />
@@ -1779,6 +1793,7 @@
       <xs:element minOccurs="0" name="Id" type="xs:int" />
       <xs:element minOccurs="0" name="LastError" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RawTx" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Status" type="xs:int" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>

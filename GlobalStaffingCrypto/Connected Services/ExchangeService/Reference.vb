@@ -1829,6 +1829,9 @@ Namespace ExchangeService
         AwaitingSignatures = 33
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        InvestAwaitingClient = 34
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ExchangeDone = 40
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
@@ -4531,6 +4534,9 @@ Namespace ExchangeService
         Private InfoDataStrField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsFinishedField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxKeyField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -4552,6 +4558,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InfoDataStrField, value) <> true) Then
                     Me.InfoDataStrField = value
                     Me.RaisePropertyChanged("InfoDataStr")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsFinished() As Boolean
+            Get
+                Return Me.IsFinishedField
+            End Get
+            Set
+                If (Me.IsFinishedField.Equals(value) <> true) Then
+                    Me.IsFinishedField = value
+                    Me.RaisePropertyChanged("IsFinished")
                 End If
             End Set
         End Property
@@ -11447,6 +11466,53 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetInvestOffersRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetInvestOffersRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ProviderField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Provider() As String
+            Get
+                Return Me.ProviderField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ProviderField, value) <> true) Then
+                    Me.ProviderField = value
+                    Me.RaisePropertyChanged("Provider")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="InvestOffersResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
     Partial Public Class InvestOffersResult
@@ -12005,6 +12071,9 @@ Namespace ExchangeService
         Private RawTxField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StatusField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -12052,6 +12121,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.RawTxField, value) <> true) Then
                     Me.RawTxField = value
                     Me.RaisePropertyChanged("RawTx")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Status() As Integer
+            Get
+                Return Me.StatusField
+            End Get
+            Set
+                If (Me.StatusField.Equals(value) <> true) Then
+                    Me.StatusField = value
+                    Me.RaisePropertyChanged("Status")
                 End If
             End Set
         End Property
@@ -12575,10 +12657,10 @@ Namespace ExchangeService
         Function GetMaximumExchangeAmountAsync(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetMaximumExchangeAmountResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetInvestOffers", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetInvestOffersResponse")>  _
-        Function GetInvestOffers() As ExchangeService.InvestOffersResult
+        Function GetInvestOffers(ByVal req As ExchangeService.GetInvestOffersRequest) As ExchangeService.InvestOffersResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetInvestOffers", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetInvestOffersResponse")>  _
-        Function GetInvestOffersAsync() As System.Threading.Tasks.Task(Of ExchangeService.InvestOffersResult)
+        Function GetInvestOffersAsync(ByVal req As ExchangeService.GetInvestOffersRequest) As System.Threading.Tasks.Task(Of ExchangeService.InvestOffersResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateInvestment", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateInvestmentResponse")>  _
         Function CreateInvestment(ByVal req As ExchangeService.CreateInvestmentRequest) As ExchangeService.CreateInvestmentResult
@@ -13030,12 +13112,12 @@ Namespace ExchangeService
             Return MyBase.Channel.GetMaximumExchangeAmountAsync(req)
         End Function
         
-        Public Function GetInvestOffers() As ExchangeService.InvestOffersResult Implements ExchangeService.ITokensExchangeService.GetInvestOffers
-            Return MyBase.Channel.GetInvestOffers
+        Public Function GetInvestOffers(ByVal req As ExchangeService.GetInvestOffersRequest) As ExchangeService.InvestOffersResult Implements ExchangeService.ITokensExchangeService.GetInvestOffers
+            Return MyBase.Channel.GetInvestOffers(req)
         End Function
         
-        Public Function GetInvestOffersAsync() As System.Threading.Tasks.Task(Of ExchangeService.InvestOffersResult) Implements ExchangeService.ITokensExchangeService.GetInvestOffersAsync
-            Return MyBase.Channel.GetInvestOffersAsync
+        Public Function GetInvestOffersAsync(ByVal req As ExchangeService.GetInvestOffersRequest) As System.Threading.Tasks.Task(Of ExchangeService.InvestOffersResult) Implements ExchangeService.ITokensExchangeService.GetInvestOffersAsync
+            Return MyBase.Channel.GetInvestOffersAsync(req)
         End Function
         
         Public Function CreateInvestment(ByVal req As ExchangeService.CreateInvestmentRequest) As ExchangeService.CreateInvestmentResult Implements ExchangeService.ITokensExchangeService.CreateInvestment

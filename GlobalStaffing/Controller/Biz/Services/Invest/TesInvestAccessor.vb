@@ -7,12 +7,15 @@ Namespace Biz.Services.Invest
     Public Class TesInvestAccessor
         Implements IInvestAccessor
 
-        Public Sub New()
+        Protected _provider As String
+
+        Public Sub New(provider As String)
+            _provider = provider
         End Sub
 
         Public Async Function GetOffers() As Task(Of IList(Of InvestOffer)) Implements IInvestAccessor.GetOffers
             Dim client = ApiClientFactory.CreateTokensExchangeServiceClient()
-            Dim r1 = Await client.GetInvestOffersAsync().ConfigureAwait(False)
+            Dim r1 = Await client.GetInvestOffersAsync(New ExchangeService.GetInvestOffersRequest With {.Provider = _provider}).ConfigureAwait(False)
 
             Dim res = New List(Of InvestOffer)()
             For Each o In r1.Offers

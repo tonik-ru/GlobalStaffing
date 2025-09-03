@@ -7,9 +7,8 @@ Imports GlobalStaffing.InvestAccess
 Public Class Invest
     Protected Shared InvestAccessors As Dictionary(Of Integer, IInvestAccessor) = New Dictionary(Of Integer, IInvestAccessor)
     Shared Sub New()
-        RegisterAccessor(1, Function()
-                                Return New TesInvestAccessor()
-                            End Function)
+        RegisterAccessor(1, Function() New TesInvestAccessor("uni"))
+        RegisterAccessor(2, Function() New TesInvestAccessor("aave"))
     End Sub
 
     Private Shared Sub Log(text As String)
