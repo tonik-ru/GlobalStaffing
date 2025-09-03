@@ -65,6 +65,7 @@ export const MPCSignProgressUI = (config: { txID: number; title?: string; txLast
 	if (config.txLastErrorSeverity) {
 		store.txLastErrorSeverity = config.txLastErrorSeverity;
 	}
+	debugger;
 
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };

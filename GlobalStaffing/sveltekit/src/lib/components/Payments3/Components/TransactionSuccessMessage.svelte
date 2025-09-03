@@ -94,7 +94,7 @@
 {#if isMounted}
 	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
 		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
-			<SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" />
+			<!-- <SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" /> -->
 			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
 				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
 					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>

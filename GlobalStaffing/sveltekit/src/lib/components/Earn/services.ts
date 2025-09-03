@@ -18,8 +18,10 @@ export enum ActiveInvestmentsView {
 }
 
 export enum eInvestmentsType {
+	None = 'Any',
 	'LP' = 'LP',
-	'Stake' = 'Stake'
+	'Stake' = 'Stake',
+	'Lending' = 'Lending'
 }
 
 export enum eInvestChartType {
@@ -597,6 +599,7 @@ export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUI
 
 export class InvestmentsUIMiniState {
 	estimateLoading: boolean = false;
+	tempProviderFilter: 0 | 1 | 2 = 1;
 }
 export const InvestmentsUIMiniStore = writable<InvestmentsUIMiniState>(new InvestmentsUIMiniState());
 

@@ -119,7 +119,8 @@
 						<Grid
 							className="w100 mb0"
 							height={480}
-							items={$InvestmentsUIStore.liquidityPools?.offers ?? []}
+							items={$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempProviderFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempProviderFilter : true)) ??
+								[]}
 							componentClass="tlf"
 							sortable
 							dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders}
@@ -130,8 +131,18 @@
 							rowClass="fs90"
 							rowClick={(item) => investmentsServices.selectOffer(item)}
 						>
-							<div slot="toolbar-left">
-								<Label text="Liquidity Pools" className="m0 p0" />
+							<div slot="toolbar-left" class="">
+								<Label text="" className="m0 p0" />
+								<Dropdown
+									size="sm"
+									className="t-5"
+									items={[
+										{ text: 'Any Type', value: 0 },
+										{ text: 'Liquidity Staking', value: 1 },
+										{ text: 'Lending', value: 2 }
+									]}
+									bind:selectedValue={$InvestmentsUIMiniStore.tempProviderFilter}
+								/>
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if item && header?.customCellID === 'pool'}
@@ -300,12 +311,13 @@
 							{:else}
 								<div class="d-flex ai-c gap-1 ai-c jc-s">
 									<div class="d-flex ai-c">
-										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 15px; height: 30px; margin-right:1px;">
+										<!-- <div class="d-flex ai-s jc-s overflow-hidden" style="width: 15px; height: 30px; margin-right:1px;">
 											<SvgIcon coinCode={$InvestmentsUIStore.newInvestment.offer?.coin1} showCoinCode={false} size={30} />
 										</div>
 										<div class="d-flex ai-s jc-s overflow-hidden" style="width: 15px; height: 30px;">
 											<SvgIcon coinCode={$InvestmentsUIStore.newInvestment.offer?.coin2} showCoinCode={false} size={30} style="left:-15px; position: relative;" />
-										</div>
+										</div> -->
+										<InvestmentPair coin1={$InvestmentsUIStore.newInvestment.offer?.coin1 ?? ''} coin2={$InvestmentsUIStore.newInvestment.offer?.coin2 ?? ''} size={30} />
 									</div>
 									<span class="d-flex flex-column ai-s jc-s lh-sm fs100 t-6">
 										<span>

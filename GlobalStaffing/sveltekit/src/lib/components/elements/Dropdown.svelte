@@ -1117,7 +1117,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-2 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
+				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup

@@ -26,10 +26,11 @@ export const load = (async ({ parent, url }) => {
 	}
 
 	return {
-		wide: false,
+		// wide: true,
 		title: 'Staking',
 		titleDesktop: false,
 		background: false,
+		// allowScroll: false,
 		action: [
 			{
 				text: 'Create Position',

@@ -67,7 +67,7 @@
 			alt={coinCode}
 			class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 			{...$$restProps}
-			style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+			style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} "
 		/>
 	</object>
 
