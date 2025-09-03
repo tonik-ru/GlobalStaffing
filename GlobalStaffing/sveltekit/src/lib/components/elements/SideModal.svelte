@@ -141,7 +141,7 @@
 								<slot name="titleAdditional" />
 							</div>
 							<div class="sideModalClose">
-								<Button kind="default wire" icon="close" size="sm" iconOnly iconSize={14} onClick={() => (open = false)} />
+								<Button kind="transparent" icon="close" size="sm" style="width:37px; min-width: 37px;" iconOnly iconSize={12} onClick={() => (open = false)} />
 							</div>
 						</div>
 						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">

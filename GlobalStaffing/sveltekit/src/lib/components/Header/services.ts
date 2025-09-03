@@ -11,12 +11,14 @@ import { eApprovalType, eTestingLevel } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
 import {
 	MPCOperationalStepsInterface,
+	MPCSignProgressUIInsertSteps,
 	MPCRecovery,
 	MPCRecoveryAdmin,
 	MPCSystemInterface,
 	MPCSystemInterfaceReset,
 	MPCMultipleTransactionsApprovalState,
-	MPCInterface
+	MPCInterface,
+	MPCSignProgressUI
 } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
@@ -308,13 +310,21 @@ export class Approvals {
 						if (proceed) {
 							_MPCSystemInterface.signature.signingInProgress = true;
 							_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+
+							// TODO: remove basic steps and use advanced steps
 							const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 							_MPCOperationalStepsInterface.mpcSpecificActiveStepText = '';
 							_MPCOperationalStepsInterface.mpcLoaderTitle = 'Preparing Signing Details';
 							_MPCOperationalStepsInterface.prepareStepsActive = 1;
 							_MPCOperationalStepsInterface.prepareStepsTotal = 2;
 							await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-							await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+
+							MPCSignProgressUI({ txID: transactionID });
+							MPCSignProgressUIInsertSteps(undefined, _MPCSystemInterface.signature.txDetails);
+
+							// const _MPCOperationalAdvancedStepsInterface = get(MPCOperationalAdvancedStepsInterface);
+							// _MPCOperationalAdvancedStepsInterface.txID = transactionID;
+							// _MPCOperationalAdvancedStepsInterface.transactions.push({ id: _MPCSystemInterface.signature.signingItem.id , details: undefined, steps: [] });
 
 							let mpcTransactionDetailsReady = false;
 							let mpcMultipleTransactionsSuccess = false;
@@ -338,6 +348,7 @@ export class Approvals {
 								limitRetries--;
 								if (mpcStartSign.ok) {
 									const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
+									MPCSignProgressUIInsertSteps(res.TxKey, res);
 									// TEST REMOVE LATER
 									// if (location.hostname.startsWith('localhost')) {
 									// 	/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
@@ -410,6 +421,7 @@ export class Approvals {
 										txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
 									}
 								}
+								MPCSignProgressUI({ txID: transactionID, txLastError: txDetails.lastError, txLastErrorSeverity: txDetails.lastErrorSeverity });
 								if (txDetails?.id === transactionID) {
 									if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {
 										throw Error(`Failed Preparing Transaction "${txDetails.lastError}"`);

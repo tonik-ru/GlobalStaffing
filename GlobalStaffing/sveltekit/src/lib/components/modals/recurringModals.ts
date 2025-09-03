@@ -8,8 +8,8 @@ const _HelloBar = new HelloBar();
 interface modalConfig {
 	title: string;
 	text?: string;
-	onCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
-	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
+	onCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | (() => any) | undefined;
+	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | (() => any) | undefined;
 }
 
 export class RecurringModals {

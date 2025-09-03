@@ -33,6 +33,94 @@ export class MPCGenerateSteps {
 	mpcBulkSigningActiveStep = 0;
 	mpcBulkSigningActiveStepText = '';
 }
+type mpcSignStep = {
+	title: string;
+	step: number;
+	description?: string;
+	completed: boolean;
+	active: boolean;
+};
+type mpcSignSteps = {
+	id: string;
+	details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
+	steps: mpcSignStep[];
+};
+export class MPCGenerateAdvancedSteps {
+	title = 'Signing in Progress';
+	txID = 0;
+	txLastError = '';
+	txLastErrorSeverity = 0;
+	signatures: mpcSignSteps[] = [];
+}
+
+export const MPCSignProgressUI = (config: { txID: number; title?: string; txLastError?: string; txLastErrorSeverity?: number }) => {
+	const store = get(MPCOperationalAdvancedStepsInterface);
+	store.txID = config.txID;
+	if (config.title) {
+		store.title = config.title;
+	}
+	if (config.txLastError) {
+		store.txLastError = config.txLastError;
+	}
+	if (config.txLastErrorSeverity) {
+		store.txLastErrorSeverity = config.txLastErrorSeverity;
+	}
+
+	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
+};
+export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined) => {
+	const store = get(MPCOperationalAdvancedStepsInterface);
+	if (id !== undefined && store.signatures.findIndex((s) => s.id === id)) {
+		store.signatures.splice(
+			store.signatures.findIndex((s) => s.id === id),
+			1
+		);
+	}
+	const step: mpcSignStep = { title: '', step: 1, description: '', completed: false, active: false };
+	const steps: mpcSignStep[] = [];
+	let title = 'Initiating secure signature broadcast';
+	for (let i = 0; i < 6; i++) {
+		if (i > 0) {
+			title = i === 5 ? 'Finalizing signature' : `Signature broadcast ${i + 1}`;
+		}
+		steps.push({ title: `${title} ${i + 1}`, step: i + 1, description: '', completed: false, active: false });
+	}
+	store.signatures.push({ id: id ?? '', details, steps: [step] });
+	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
+};
+// export const MPCSignProgressUICompleteStep = (id: string, step: number) => {
+// 	const store = get(MPCOperationalAdvancedStepsInterface);
+// 	const stepIndex = store.signatures.findIndex((s) => s.id === id);
+// 	if (stepIndex !== -1 && store.signatures[stepIndex].steps && store.signatures[stepIndex].steps[step]) {
+// 		// set any previous steps to completed
+// 		for (let i = 0; i < step; i++) {
+// 			store.signatures[stepIndex].steps[i].completed = true;
+// 			store.signatures[stepIndex].steps[i].active = false;
+// 		}
+// 		store.signatures[stepIndex].steps[step].completed = true;
+// 		store.signatures[stepIndex].steps[step].active = false;
+// 	}
+// 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
+// };
+export const MPCSignProgressUIActivateStep = () => {
+	const store = get(MPCOperationalAdvancedStepsInterface);
+	const incompleteSignatures = store.signatures.find((s) => !s.steps.every((step) => step.completed));
+	if (incompleteSignatures) {
+		const incompleteStep = incompleteSignatures.steps.find((s) => !s.completed);
+		if (incompleteStep) {
+			incompleteStep.active = true;
+			incompleteStep.completed = false;
+		} else {
+			incompleteSignatures.steps.reduce((acc, step) => {
+				step.active = false;
+				step.completed = true;
+				return acc;
+			}, []);
+		}
+	}
+	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
+};
+
 export class MPCGenerate {
 	generating: boolean = false;
 	SessionUuid: string = '';
@@ -390,6 +478,7 @@ export const MPCKeysImportInterface = writable(new MPCKeysImport());
 export const MPCSystemInterface = writable(new MPCInterface());
 export const MPCBulkInterface = writable(new MPCBulkClass());
 export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps());
+export const MPCOperationalAdvancedStepsInterface = writable(new MPCGenerateAdvancedSteps());
 export const MPCRecoverInterface = writable(new MPCRecovery());
 export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin());
 
@@ -406,6 +495,7 @@ export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), { replace: true });
 	await storeUpdate(MPCBulkInterface, new MPCBulkClass(), { replace: true });
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), { replace: true });
+	await storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
 	await storeUpdate(MPCKeysImportMethodInterface, new MPCKeysImportMethod(), { replace: true });
 	await storeUpdate(MPCMultipleTransactionsApprovalStore, new MPCMultipleTransactionsApprovalState(), { replace: true });
 

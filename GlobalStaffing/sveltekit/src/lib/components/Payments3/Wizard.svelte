@@ -406,7 +406,7 @@
 					iconAlign="right"
 					iconSize={12}
 					text="Destinations"
-					size="sm"
+					size="xs"
 					className="fs80 t-6"
 					onClick={() => {
 						$PaymentsStore.ui.settings.recipient.modalOpen = false;
@@ -435,7 +435,7 @@
 				iconAlign="right"
 				iconSize={12}
 				text="Recipient Info"
-				size="sm"
+				size="xs"
 				className="fs80 t-6"
 				onClick={() => {
 					$PaymentsStore.ui.settings.destinations.modalOpen = false;

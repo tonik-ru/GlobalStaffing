@@ -673,14 +673,14 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">Expected APY</td>
+								<td class="text-neutral">Current APY</td>
 								<td class="t-6">
 									{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.apy ?? 0)}
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">APY</td>
+								<td class="text-neutral">Projected APY</td>
 								<td class="t-6">
 									{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.avgAPY ?? 0)}
 								</td>

@@ -10,7 +10,15 @@ import { getAccounts, ForwardToGroupName, AccountsInterface as AccountsInterface
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface, MPCSystemInterfaceReset, MPCWalletCreateInterfaceReset, MPCMultipleTransactionsApprovalState } from '$lib/components/MPC/services';
+import {
+	MPCWalletCreateInterface,
+	MPCGenerate,
+	MPCSystemInterface,
+	MPCSystemInterfaceReset,
+	MPCWalletCreateInterfaceReset,
+	MPCSignProgressUI,
+	MPCSignProgressUIInsertSteps
+} from '$lib/components/MPC/services';
 import * as bigintConversion from 'bigint-conversion';
 import { isProduction } from '$lib/services/utilities/general';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
@@ -83,10 +91,13 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		// await sleep(2000);
 		//mpcTestGetTransactionSigningDetails
 		if (!_MPCSystemInterface.signature.txDetails) {
+			MPCSignProgressUI({ txID: TransactionId });
+			MPCSignProgressUIInsertSteps(undefined, undefined);
 			const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
 			if (mpcStartSign.ok) {
 				const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
 				_MPCSystemInterface.signature.txDetails = res;
+				MPCSignProgressUIInsertSteps(res.TxKey, res);
 			}
 		}
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });

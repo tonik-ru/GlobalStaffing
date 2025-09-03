@@ -491,6 +491,12 @@
 		fill: var(--bg-primary-text) !important;
 	}
 
+	.h-danger:hover,
+	.h-danger.active {
+		background: var(--color-danger) !important;
+		color: var(--bg-danger-text) !important;
+	}
+
 	.h-link-text:hover {
 		color: var(--link-color);
 	}

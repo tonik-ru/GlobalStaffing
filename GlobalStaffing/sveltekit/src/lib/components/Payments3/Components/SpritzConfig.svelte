@@ -19,7 +19,7 @@
 	import ToggleSwitch from '$components/elements/ToggleSwitch.svelte';
 	import Note from '$components/elements/Note.svelte';
 	import { Dates } from '$services/utilities/dates';
-
+	import { RecurringModals } from '$components/modals/recurringModals';
 	const PaymentsService = new Payments();
 
 	$: spritzStepModalTitle = 'New Spritz Account';
@@ -40,6 +40,16 @@
 			document.removeEventListener('visibilitychange', handleVisibilityChange);
 		}
 	});
+
+	const handleAppRemoval = async (app: any) => {
+		const recurringModal = new RecurringModals();
+		await recurringModal.warning({
+			title: 'Remove Spritz Account',
+			text: 'Are you sure you want to remove this Spritz account?',
+			OnSubmitRun: () => PaymentsService.spritzRemoveApp(app)
+		});
+		// PaymentsService.spritzRemoveApp(app);
+	};
 </script>
 
 {#if $PaymentsStore.spritz.ui.step === eSpritzUI.SelectApp}
@@ -59,9 +69,9 @@
 				<svelte:fragment slot="dropdownItem" let:item>
 					{#if item && item.providerSpritzData}
 						<div class="d-flex flex-row gap-2 ai-c">
-							<div class="d-flex flex-column ai-s">
+							<!-- <div class="d-flex flex-column ai-s">
 								<SvgIcon icon="outline/plug" size={14} />
-							</div>
+							</div> -->
 							<div class="d-flex flex-column ai-s">
 								<span class="t-6 fs95 lh-md">{item.name}</span>
 								<span class="t-6 fs80 lh-1">{item.providerSpritzData?.email}</span>
@@ -95,6 +105,9 @@
 									{/if}
 								</div>
 							</div>
+							<div class="d-flex flex-column ai-c">
+								<Button icon="trash-o" iconSize={12} size="xxs" kind="trannsparent h-danger" className="px-2" onClick={() => handleAppRemoval(item)} />
+							</div>
 						</div>
 					{/if}
 				</svelte:fragment>
@@ -107,7 +120,6 @@
 				className="px-0"
 				icon="add-plus"
 				iconSize={14}
-				size="lg"
 				onClick={() => PaymentsService.spritzStepModalInit()}
 			/>
 		</div>

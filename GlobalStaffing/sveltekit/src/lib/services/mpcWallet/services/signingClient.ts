@@ -12,7 +12,7 @@ import { get } from 'svelte/store';
 import { BNtoHex } from '../../utilities/converter';
 import { SignKeysService } from './signKeysService';
 import { LocalSignatureService } from './localSignatureService';
-import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
+import { MPCOperationalStepsInterface, MPCSignProgressUI, MPCSignProgressUIActivateStep } from '$lib/components/MPC/services';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { logServer } from '$lib/services/utilities/log';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
@@ -68,7 +68,7 @@ export class SigningClient {
 				}, 25 * 1000);
 
 				// await sleep(30000); // dev test
-
+				MPCSignProgressUIActivateStep();
 				const round0_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid, keypair.PartyNum);
 				if (round0_broadcast instanceof Response && round0_broadcast.error) {
 					return round0_broadcast;
@@ -123,6 +123,7 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
+				MPCSignProgressUIActivateStep();
 				const round1_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round1', this.signupData.SessionUuid, this.signupData.PartyUuid, bcd);
 				if (round1_broadcast instanceof Response && round1_broadcast.error) {
 					return round1_broadcast;
@@ -196,6 +197,8 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
+				MPCSignProgressUIActivateStep();
+
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
 					if (i === this.signupData.PartyNum) {
@@ -212,7 +215,6 @@ export class SigningClient {
 						GammaI: c_b_messageb_gammai,
 						Wi: c_b_messageb_wi
 					};
-					// Send the message via P2P
 					const round2_send = await bs.mpcSendP2P(this.signupData.PartyNum, i, 'round2', msgData, this.signupData.PartyUuid, this.signupData.SessionUuid);
 					if (round2_send instanceof Response && round2_send.error) {
 						return round2_send;
@@ -299,6 +301,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 4}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				MPCSignProgressUIActivateStep();
 
 				const round4_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round4', this.signupData.SessionUuid, this.signupData.PartyUuid, bcData);
 				if (round4_broadcast instanceof Response) {
@@ -365,6 +368,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 5}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				MPCSignProgressUIActivateStep();
 
 				const round5_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage5Send);
 				if (round5_broadcast instanceof Response) {
@@ -436,6 +440,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 6}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				MPCSignProgressUIActivateStep();
 
 				const round6_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round6', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage6Send);
 				if (round6_broadcast instanceof Response) {
@@ -462,6 +467,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Signing Transaction';
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				MPCSignProgressUIActivateStep();
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {

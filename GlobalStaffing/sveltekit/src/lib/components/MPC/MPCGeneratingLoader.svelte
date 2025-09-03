@@ -2,7 +2,7 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { Progress } from '$lib/services/elements';
-	import { MPCOperationalStepsInterface, MPCSystemInterface, MPCSystemInterfaceReset } from './services';
+	import { MPCOperationalStepsInterface, MPCSystemInterface, MPCOperationalAdvancedStepsInterface } from './services';
 	import { cancelMPCSignature } from '../Transactions/services';
 	import { fly, fade } from 'svelte/transition';
 	import MPCBulkSigningLoader from './MPCBulkSigningLoader.svelte';

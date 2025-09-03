@@ -4,7 +4,7 @@ import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import { accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accounts } from '$lib/services/utilities/stores';
 import { windowOpen } from '$services/utilities/general';
 import { round, number } from '$lib/services/utilities/format';
-import { Accounts, getApps } from '$lib/components/Accounts/services';
+import { Accounts, deleteApp, getApps } from '$lib/components/Accounts/services';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { getAccounts, getAccountsBalances } from '$lib/components//Dashboard/services';
@@ -1700,6 +1700,11 @@ export class Payments extends PaymentsBase {
 		const institutionObject = $payments.spritz.spritzConstructor.institutions.find((i) => i.ID == $payments.spritz.spritzConstructor.institutiontID) ?? ({} as iDataItem);
 		$payments.spritz.spritzConstructor.institutionSelected = institutionObject;
 		await this.updateState($payments);
+	};
+	spritzRemoveApp = async (spritzApp: any) => {
+		const res = await deleteApp(spritzApp);
+		await this.recipientDestinationsNewTypeInit();
+		return res;
 	};
 
 	// MISCELLANEOUS
