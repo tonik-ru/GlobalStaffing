@@ -67,12 +67,11 @@ export const MPCSignProgressUI = (config: { txID: number; title?: string; txLast
 	if (config.txLastErrorSeverity) {
 		store.txLastErrorSeverity = config.txLastErrorSeverity;
 	}
-	debugger;
 	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
-export const MPCSignProgressUIReset = () => {
-	storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
+export const MPCSignProgressUIReset = async () => {
+	await storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
 };
 export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined) => {
 	const store = get(MPCOperationalAdvancedStepsInterface);
@@ -83,7 +82,15 @@ export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: Se
 		);
 	} else if (id === undefined && store.signatures.length) {
 		return;
+	} else if (store.signatures.length === 1 && id === store.signatures[0].id) {
+		return;
+	} else if (store.signatures.length && store.signatures.some((s) => !s.id)) {
+		store.signatures.splice(
+			store.signatures.findIndex((s) => !s.id),
+			1
+		);
 	}
+
 	const step: mpcSignStep = { title: '', step: 1, description: '', completed: false, active: false };
 	const steps: mpcSignStep[] = [];
 	let title = 'Initiating secure signature broadcast';
@@ -95,7 +102,6 @@ export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: Se
 	}
 	store.signatures.push({ id: id ?? '', details, steps: steps });
 	store.eventKey++;
-	debugger;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
 export const MPCSignProgressUIActivateStep = (step: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) => {
@@ -118,7 +124,6 @@ export const MPCSignProgressUIActivateStep = (step: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 
 			}
 		}
 	}
-	debugger;
 	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
@@ -500,11 +505,11 @@ export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
 	await storeUpdate(MPCKeysImportMethodInterface, new MPCKeysImportMethod(), { replace: true });
 	await storeUpdate(MPCMultipleTransactionsApprovalStore, new MPCMultipleTransactionsApprovalState(), { replace: true });
+	await MPCSignProgressUIReset();
 
 	const _pendingApprovalsInterface = get(pendingApprovalsInterface);
 	_pendingApprovalsInterface.bulkSigningInProgress = false;
 	await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
-	MPCSignProgressUIReset();
 };
 
 export const MPCWalletCreateInterfaceReset = async () => {

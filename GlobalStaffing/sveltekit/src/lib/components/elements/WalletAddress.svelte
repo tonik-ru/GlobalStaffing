@@ -49,6 +49,7 @@
 	let hbsTmr;
 	let copyInProgress = false;
 	const handleCopy = async () => {
+		if (!$helloBar) return;
 		const randomms = Math.floor(Math.random() * 100);
 		if (copyInProgress) return;
 		navigator.clipboard.writeText(address).then(async function () {

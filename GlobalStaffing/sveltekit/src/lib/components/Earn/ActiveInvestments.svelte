@@ -237,9 +237,9 @@
 							/>
 						{:else}
 							<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
-								<span class="t-6 fs100">No active staking positions</span>
+								<span class="t-6 fs100">No active positions</span>
 								<span class="t-5 fs90">
-									<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Staking Pools" onClick={() => goto('#available-investments')} />
+									<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
 								</span>
 							</div>
 							<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
@@ -271,7 +271,7 @@
 					<div slot="toolbar-left">
 						<!-- <span class="t-5 fs90">{$ActiveInvestmentsStore.positions.length || 0} staking position{$ActiveInvestmentsStore.positions.length > 1 ? 's' : ''}</span> -->
 						<h6 class="d-flex flex-row gap-2 ai-c jc-s">
-							Active Staking Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c fs75 t-6 lh-1" style="width:20px; height:20px; "
+							Active Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c fs75 t-6 lh-1" style="width:20px; height:20px; "
 								>{$ActiveInvestmentsStore.positions.length || 0}</span
 							>
 						</h6>
@@ -325,7 +325,7 @@
 				</Grid>
 			{:else}
 				<div class="d-flex flex-row gap-1 ai-c jc-between">
-					<span class="t-5 fs90">You have no active staking positions</span>
+					<span class="t-5 fs90">You have no active positions</span>
 					<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 				</div>
 			{/if}
@@ -336,7 +336,7 @@
 
 	{#if $device.desktop}
 		<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
-			<h6>Available Staking Pools</h6>
+			<h6>Available Options</h6>
 			<div class="row g-4">
 				<div class="col-6 col-md-4 col-lg-4 col-xl-4">
 					<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
@@ -421,7 +421,7 @@
 	{#if $InvestmentOptionsStore.withdraw}
 		<Modal
 			bind:open={$InvestmentOptionsStore.withdraw}
-			title="Withdraw Staking Position"
+			title="Withdraw Position"
 			actionText="Withdraw"
 			disabledAction={preventWithdraw}
 			on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
@@ -445,7 +445,7 @@
 							</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Initial Amount</td>
+							<td class="text-neutral">Deposited Amount</td>
 							<td class="t-6">
 								{FormatString.Currency(($InvestmentOptionsStore.withdrawPosition?.todayDepositFiat ?? 0) - ($InvestmentOptionsStore.withdrawPosition?.todayWithdrawFiat ?? 0))}
 								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
@@ -537,16 +537,16 @@
 	{/if}
 
 	{#if $InvestmentOptionsStore.topUp}
-		<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Staking Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
+		<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
 			<div class="d-flex flex-column gap-3">
 				<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 					<table class="w100 confirmTable fs90">
 						<tr>
-							<td class="text-neutral">Staking Position</td>
+							<td class="text-neutral">Position</td>
 							<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Staked Amount</td>
+							<td class="text-neutral">Deposited Amount</td>
 							<td class="t-6">
 								{FormatString.Currency(($InvestmentOptionsStore.topUpPosition?.todayDepositFiat ?? 0) - ($InvestmentOptionsStore.topUpPosition?.todayWithdrawFiat ?? 0))}
 							</td>
@@ -575,7 +575,7 @@
 				</div>
 
 				<div class="d-flex flex-column gap-1">
-					<Label text="Staking Amount" />
+					<Label text="Amount" />
 					<div class="d-flex flex-row gap-0 ai-s">
 						<Input
 							disabled={!$InvestmentOptionsStore.topUpSourceID}
@@ -646,14 +646,14 @@
 								<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $ActiveInvestmentsStore.viewPosition?.type)}</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">Staking Date</td>
+								<td class="text-neutral">Create Date</td>
 								<td class="t-6">
 									{FormatString.Date($ActiveInvestmentsStore.viewPosition?.createDate ?? '')}
 									<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 								</td>
 							</tr>
 							<tr>
-								<td class="text-neutral">Staked Amount</td>
+								<td class="text-neutral">Deposited Amount</td>
 								<td class="t-6">
 									{FormatString.Currency(($ActiveInvestmentsStore.viewPosition?.todayDepositFiat ?? 0) - ($ActiveInvestmentsStore.viewPosition?.todayWithdrawFiat ?? 0))}
 								</td>
@@ -747,7 +747,7 @@
 				</div>
 			{:else}
 				<div class="d-flex flex-column gap-3">
-					<span class="t-5 fs90">No active staking position</span>
+					<span class="t-5 fs90">No active positions</span>
 				</div>
 			{/if}
 		</Modal>

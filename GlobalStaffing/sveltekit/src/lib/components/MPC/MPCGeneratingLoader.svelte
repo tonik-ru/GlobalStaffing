@@ -40,6 +40,7 @@
 		// 	},
 		// 	10 * 60 * 1000
 		// );
+		// await MPCSystemInterfaceReset();
 	});
 
 	const autoScroll = (node: any) => {
@@ -52,7 +53,7 @@
 	const handleSignatureExpand = (signature: any) => {
 		let expand = false;
 		if (Array.isArray(signature.details?.Descriptions) && signature.details?.Descriptions.length) {
-			if (signature.details?.Descriptions.some((d: any) => d.Key === signature.details?.TxKey)) {
+			if (signature.details?.Descriptions.some((d: any) => d.Key === signature.details?.TxKey) && !signature.details?.IsFinished) {
 				expand = true;
 			} else {
 				expand = false;
@@ -69,7 +70,7 @@
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
 		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 mpcgenloaderinr w100">
-			{#if isProduction && $accountInformation.uid !== 37}
+			{#if isProduction && $accountInformation.uid !== 37 && $accountInformation.uid !== 386}
 				<CubeLoader />
 				<h6 class="mt-2 mb-0">
 					{#if type === 'signing'}

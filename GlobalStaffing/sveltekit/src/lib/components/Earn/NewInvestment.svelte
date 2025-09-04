@@ -374,7 +374,7 @@
 						</div>
 
 						<div class="d-flex flex-column gap-1">
-							<Label text="Stake Amount" />
+							<Label text="Amount" />
 							<div class="d-flex flex-row gap-0 ai-s">
 								<Input
 									disabled={!$InvestmentsUIStore.newInvestment.sourceID}

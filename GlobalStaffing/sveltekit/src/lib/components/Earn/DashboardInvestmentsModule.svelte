@@ -26,7 +26,7 @@
 {:else if $ActiveInvestmentsStore.positions.length}
 	<div class="d-flex flex-column gap-2 mb-5 w100">
 		<div class="d-flex flex-row gap-2 jc-between ai-c">
-			<span class="t-6">Staking</span>
+			<span class="t-6">Staking Positions</span>
 			<Button text="Manage" size="xs" kind="default round" onClick={() => goto('/earn')} />
 		</div>
 		<div class="d-flex flex-column bg-frame b-r ss">
