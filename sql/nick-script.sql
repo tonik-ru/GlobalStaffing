@@ -4385,7 +4385,7 @@ begin
 	THROW 50000,@mes,1
 end
 
-if @id<=0 and @investID is null and @toWallet like 'invest:aave_%' and exists(select 1 from invest i inner join customerApp a on i.appID=a.id where i.status<>3 and i.customerID=@customerID and i.providerAccountID=@toWallet and a.bankID=@fromWallet)
+if @id<=0 and @investID is null and @toWallet like 'invest:aave_%' and exists(select 1 from invest i inner join customerApp a on i.appID=a.id inner join investOffer o on i.offerID= o.id where i.status<>3 and i.customerID=@customerID and (i.providerAccountID=@toWallet or @toWallet = ('invest:' + o.poolKey))and a.bankID=@fromWallet)
 begin
 	set @mes = 'UVE:Only one lending position allowed per coin for each wallet';
 	THROW 50000,@mes,1
@@ -6213,6 +6213,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 						when t.type = 10 then 'Fee Escrow'
 						when t.type = 9 and t.toWallet like 'invest:%' then 'Stake'
+						when t.type = 9 and t.fromWallet like 'invest:%' then 'Withdraw Stake'
 						when t.type != 9 then p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'To'
 						when w2.id is not null then 'From'
@@ -6221,12 +6222,17 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		  ,'description' = case when t.type = 2 then ''
 								when t.type = 6 and t.toWallet = '' then ''
 								when t.type = 10 then 'Replenishment'
+								when invO.name is not null then invO.name 
 								when t.type != 9 then left(p.description,20)
 								when w2.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups)) then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 								when w1.id is not null then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
 								else 'unknown'
 						end
-		  ,'fromAccountName' = ca1.name
+		  ,'fromAccountName' = case 
+		  							when t.type = 9 and t.toWallet like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+									when invO.name is not null then  isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+								else ca1.name
+						end
 		  ,'fromAccountID' = ca1.id
 		  ,'toAccountName' = case when t.type = 2 then ''
 								when t.type = 10 then 'Replenishment'
@@ -6376,6 +6382,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 						and createDate >= @fromDt
 						group by parentTransactionID) as tFeeIDs on tFeeIDs.parentTransactionID = t.id 
 			left join transactions tFee WITH(NOLOCK) on tFee.id = tFeeIDs.id 
+			left join invest inv on inv.id = t.investID 
+			left join investOffer invO on invO.id = inv.offerID 
 		order by sortOrder desc
 
 	if @webCall = 1

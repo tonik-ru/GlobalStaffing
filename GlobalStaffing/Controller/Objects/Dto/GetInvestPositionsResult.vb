@@ -62,6 +62,7 @@ Public Class InvestPositionView1
         monthBalanceFiat = Common.ConvertDecimal(R("monthBalanceFiat"))
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
 
+
         If todayDepositFiat - todayWithdrawFiat > 0 Then
             avgAPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
             avgDPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat)
