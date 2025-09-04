@@ -430,22 +430,22 @@
 				<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 					<table class="w100 confirmTable fs90">
 						<tr>
-							<td class="text-neutral">Staking Position</td>
+							<td class="text-neutral">Position</td>
 							<td class="t-6">{$InvestmentOptionsStore.withdrawPosition?.name}</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Type Of Staking</td>
+							<td class="text-neutral">Type</td>
 							<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $InvestmentOptionsStore.withdrawPosition?.type)}</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Staking Date</td>
+							<td class="text-neutral">Create Date</td>
 							<td class="t-6">
 								{FormatString.Date($InvestmentOptionsStore.withdrawPosition?.createDate ?? '')}
 								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
 							</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Staked Amount</td>
+							<td class="text-neutral">Initial Amount</td>
 							<td class="t-6">
 								{FormatString.Currency(($InvestmentOptionsStore.withdrawPosition?.todayDepositFiat ?? 0) - ($InvestmentOptionsStore.withdrawPosition?.todayWithdrawFiat ?? 0))}
 								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->

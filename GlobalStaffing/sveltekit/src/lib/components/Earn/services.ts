@@ -174,7 +174,7 @@ export class InvestmentsServices {
 	async estimateTransaction(config: { state?: InvestmentsUIState } = {}) {
 		let { state = get(InvestmentsUIStore) } = config;
 
-		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: true }, { replace: true });
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: true }, { replace: false });
 
 		// set slippage to 1%
 		// add slippage controller
@@ -204,7 +204,7 @@ export class InvestmentsServices {
 			await storeUpdate(InvestmentsUIStore, state, { replace: true });
 		}
 
-		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: true });
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: false });
 		return state;
 	}
 
@@ -213,7 +213,7 @@ export class InvestmentsServices {
 		state.estimate = undefined;
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
 
-		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: true });
+		await storeUpdate(InvestmentsUIMiniStore, { estimateLoading: false }, { replace: false });
 	}
 
 	createTransaction = async (authed: boolean) => {

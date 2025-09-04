@@ -47,10 +47,12 @@ type mpcSignSteps = {
 };
 export class MPCGenerateAdvancedSteps {
 	title = 'Signing in Progress';
+	description = '';
 	txID = 0;
 	txLastError = '';
 	txLastErrorSeverity = 0;
 	signatures: mpcSignSteps[] = [];
+	eventKey = 0;
 }
 
 export const MPCSignProgressUI = (config: { txID: number; title?: string; txLastError?: string; txLastErrorSeverity?: number }) => {
@@ -66,59 +68,58 @@ export const MPCSignProgressUI = (config: { txID: number; title?: string; txLast
 		store.txLastErrorSeverity = config.txLastErrorSeverity;
 	}
 	debugger;
-
+	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
+};
+export const MPCSignProgressUIReset = () => {
+	storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
 };
 export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined) => {
 	const store = get(MPCOperationalAdvancedStepsInterface);
-	if (id !== undefined && store.signatures.findIndex((s) => s.id === id)) {
+	if (id !== undefined && store.signatures.findIndex((s) => s.id === id) > -1) {
 		store.signatures.splice(
 			store.signatures.findIndex((s) => s.id === id),
 			1
 		);
+	} else if (id === undefined && store.signatures.length) {
+		return;
 	}
 	const step: mpcSignStep = { title: '', step: 1, description: '', completed: false, active: false };
 	const steps: mpcSignStep[] = [];
 	let title = 'Initiating secure signature broadcast';
 	for (let i = 0; i < 6; i++) {
 		if (i > 0) {
-			title = i === 5 ? 'Finalizing signature' : `Signature broadcast ${i + 1}`;
+			title = i === 5 ? 'Finalizing signature' : `Signature broadcast round ${i}`;
 		}
-		steps.push({ title: `${title} ${i + 1}`, step: i + 1, description: '', completed: false, active: false });
+		steps.push({ title: `${title}`, step: i + 1, description: '', completed: false, active: false });
 	}
-	store.signatures.push({ id: id ?? '', details, steps: [step] });
+	store.signatures.push({ id: id ?? '', details, steps: steps });
+	store.eventKey++;
+	debugger;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
-// export const MPCSignProgressUICompleteStep = (id: string, step: number) => {
-// 	const store = get(MPCOperationalAdvancedStepsInterface);
-// 	const stepIndex = store.signatures.findIndex((s) => s.id === id);
-// 	if (stepIndex !== -1 && store.signatures[stepIndex].steps && store.signatures[stepIndex].steps[step]) {
-// 		// set any previous steps to completed
-// 		for (let i = 0; i < step; i++) {
-// 			store.signatures[stepIndex].steps[i].completed = true;
-// 			store.signatures[stepIndex].steps[i].active = false;
-// 		}
-// 		store.signatures[stepIndex].steps[step].completed = true;
-// 		store.signatures[stepIndex].steps[step].active = false;
-// 	}
-// 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
-// };
-export const MPCSignProgressUIActivateStep = () => {
+export const MPCSignProgressUIActivateStep = (step: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) => {
 	const store = get(MPCOperationalAdvancedStepsInterface);
 	const incompleteSignatures = store.signatures.find((s) => !s.steps.every((step) => step.completed));
 	if (incompleteSignatures) {
-		const incompleteStep = incompleteSignatures.steps.find((s) => !s.completed);
-		if (incompleteStep) {
-			incompleteStep.active = true;
-			incompleteStep.completed = false;
-		} else {
-			incompleteSignatures.steps.reduce((acc, step) => {
-				step.active = false;
-				step.completed = true;
-				return acc;
-			}, []);
+		for (let i = 0; i < incompleteSignatures.steps.length; i++) {
+			if (!incompleteSignatures.steps[i]) {
+				break;
+			}
+			if (i < step - 1) {
+				incompleteSignatures.steps[i].active = false;
+				incompleteSignatures.steps[i].completed = true;
+			} else if (i === step - 1) {
+				incompleteSignatures.steps[i].active = true;
+				incompleteSignatures.steps[i].completed = false;
+			} else {
+				incompleteSignatures.steps[i].active = false;
+				incompleteSignatures.steps[i].completed = false;
+			}
 		}
 	}
+	debugger;
+	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
 
@@ -503,6 +504,7 @@ export const MPCSystemInterfaceReset = async () => {
 	const _pendingApprovalsInterface = get(pendingApprovalsInterface);
 	_pendingApprovalsInterface.bulkSigningInProgress = false;
 	await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
+	MPCSignProgressUIReset();
 };
 
 export const MPCWalletCreateInterfaceReset = async () => {

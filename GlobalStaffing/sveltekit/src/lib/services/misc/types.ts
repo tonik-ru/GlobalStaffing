@@ -541,7 +541,7 @@ export enum eBalanceOperator {
 export enum eInvestmentType {
 	None = 0,
 	LP = 1,
-	Stake = 2
+	Lending = 2
 }
 
 export enum eOfferRisk {

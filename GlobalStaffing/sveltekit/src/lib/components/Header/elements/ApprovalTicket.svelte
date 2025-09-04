@@ -131,6 +131,8 @@
 						kind={approveButtonType}
 						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 						onClick={() => approve(true, approval, approval.action)}
+						loadingShowOnClick
+						loadingMinimumShowTime={3000}
 					/>
 					<!-- <Context /> -->
 					<Button
@@ -139,6 +141,8 @@
 						kind="default wire"
 						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
 						onClick={() => approve(false, approval, approval.action)}
+						loadingShowOnClick
+						loadingMinimumShowTime={3000}
 					/>
 				</div>
 			{/if}
@@ -169,8 +173,21 @@
 				size="sm"
 				className="w100 btr0 bbr0"
 				onClick={() => approve(true, approval, approval.action)}
+				loadingShowOnClick
+				loadingMinimumShowTime={3000}
 			/>
-			<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(false, approval, approval.action)} />
+			<Button
+				text="Reject"
+				iconSize={14}
+				iconClass="text-danger"
+				icon="close"
+				size="sm"
+				kind="default"
+				className="w100 btl0 bbl0"
+				onClick={() => approve(false, approval, approval.action)}
+				loadingShowOnClick
+				loadingMinimumShowTime={3000}
+			/>
 		</div>
 	{/if}
 </div>

@@ -68,7 +68,7 @@ export class SigningClient {
 				}, 25 * 1000);
 
 				// await sleep(30000); // dev test
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(1);
 				const round0_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid, keypair.PartyNum);
 				if (round0_broadcast instanceof Response && round0_broadcast.error) {
 					return round0_broadcast;
@@ -123,7 +123,7 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(2);
 				const round1_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round1', this.signupData.SessionUuid, this.signupData.PartyUuid, bcd);
 				if (round1_broadcast instanceof Response && round1_broadcast.error) {
 					return round1_broadcast;
@@ -197,7 +197,7 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(3);
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
@@ -301,7 +301,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 4}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(4);
 
 				const round4_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round4', this.signupData.SessionUuid, this.signupData.PartyUuid, bcData);
 				if (round4_broadcast instanceof Response) {
@@ -368,7 +368,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 5}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(5);
 
 				const round5_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage5Send);
 				if (round5_broadcast instanceof Response) {
@@ -440,7 +440,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 6}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(6);
 
 				const round6_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round6', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage6Send);
 				if (round6_broadcast instanceof Response) {
@@ -467,7 +467,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Signing Transaction';
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep();
+				MPCSignProgressUIActivateStep(7);
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
@@ -496,6 +496,7 @@ export class SigningClient {
 				const resStage7 = await this.signStage7(inputStage7);
 				resStage7.LocalSig.r = BNtoBigInt(resStage7.LocalSig.r);
 				resStage7.LocalSig.s = BNtoBigInt(resStage7.LocalSig.s);
+				debugger;
 				return resStage7.LocalSig;
 			} else {
 				if (signupService) {

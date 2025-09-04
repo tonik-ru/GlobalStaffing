@@ -130,7 +130,7 @@
 				<table class="w100 confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Transaction</td>
-						<td class="t-6">Stake - {$InvestmentsTransactionStore.investment.newInvestment.type}</td>
+						<td class="t-6">Earn - {$InvestmentsTransactionStore.investment.newInvestment.type}</td>
 					</tr>
 
 					<tr>

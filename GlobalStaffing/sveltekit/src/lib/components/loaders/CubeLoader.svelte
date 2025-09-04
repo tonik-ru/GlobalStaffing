@@ -1,10 +1,12 @@
 <script lang="ts">
 	export let size = 0.22;
 	export let speed = '';
+	export let height = 100;
+	export let width = 86;
 </script>
 
 <div class="cubeLoader ns ni" {...$$restProps}>
-	<div class="cubeLoaderCont" style="transform: scale({size});">
+	<div class="cubeLoaderCont" style="transform: scale({size});height:{height}px;width:{width}px;">
 		<div class="h1Container">
 			<div class="cl_cube _h1 _w1 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />

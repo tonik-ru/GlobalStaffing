@@ -78,6 +78,7 @@ body > form {
 	--bg-warning-text: #1e1f21;
 	--bg-success-text: white;
 	--bg-success-light: #0c980e15;
+	--bg-success-mid: #2bd61b69;
 	--tabs-color-default: #515b6c;
 	--tabs-color-active: #214ee2;
 	--header-bg-primary: #0c244c;
@@ -2476,6 +2477,9 @@ html[data-theme='dark'] .bg-frame-alt {
 }
 .bg-success-light {
 	background: var(--bg-success-light) !important;
+}
+.bg-success-mid {
+	background: var(--bg-success-mid) !important;
 }
 .bg-input {
 	background: var(--input-bg) !important;

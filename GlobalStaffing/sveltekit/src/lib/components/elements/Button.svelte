@@ -29,6 +29,7 @@
 		clipboard: string = '',
 		loading: boolean = false,
 		loadingShowOnClick = false,
+		loadingMinimumShowTime = 0,
 		validate: string = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
 
 	let valid: boolean | undefined = true, // default set to valid unless validate function returns false
@@ -179,14 +180,15 @@
 	};
 
 	const handleValidateOnClick = async (event) => {
-		// if (loadingShowOnClick) {
-		// 	loading = true;
-		// }
 		if (onClick && validateFunction) {
+			loading = true;
 			valid = await validateFunction(validate);
 			if (valid && typeof onClick == 'function') {
 				await onClickHandler(event);
 			}
+			setTimeout(() => {
+				loading = false;
+			}, loadingMinimumShowTime);
 		}
 	};
 
@@ -219,7 +221,9 @@
 				if (ref && ref.style && rW) {
 					ref.style.minWidth = rW;
 				}
-				loading = false;
+				setTimeout(() => {
+					loading = false;
+				}, loadingMinimumShowTime);
 			});
 		}
 	};
@@ -227,7 +231,7 @@
 
 <button
 	bind:this={ref}
-	class="btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
+	class="p-r btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
 		? 'jc-between'
 		: ''}"
 	class:disabled={loading || disabled}
