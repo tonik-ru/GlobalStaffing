@@ -259,7 +259,7 @@ begin
 		[customerID] [int] NOT NULL,
 		[providerID] [int] NOT NULL,
 		[poolID] [int] NULL,
-		[providerAccountID] [nvarchar](100) NULL,
+		[providerAccountID] [nvarchar](256) NULL,
 		[createDate] [datetime] NULL,
 		[createBy] [int] NULL,
 		[status] [int] NOT NULL,
@@ -4301,7 +4301,7 @@ ALTER proc [dbo].[spSaveTransaction]
 @scheduleID int = null,
 @parentTransactionID int = null,
 @destinationProfileID int = null,
-@fromWallet nvarchar(100) = null,
+@fromWallet nvarchar(120) = null,
 @toWallet nvarchar(600) = null,
 @fromCoinCode nvarchar(20) = null,
 @toCoinCode nvarchar(20) = null,
@@ -16978,15 +16978,19 @@ begin
 	end
 end
 go
-create or alter proc spGetInvestOffer
+create or ALTER proc [dbo].[spGetInvestOffer]
 	@providerID int=null,
 	@poolKey nvarchar(100)=null,
 	@includeDeleted bit=0
 as
 	select * from investOffer
-	where (@includeDeleted>0 or deleteDate is null) and (
-		(@providerID is null or providerID=@providerID) or
-		(@poolKey is null or poolKey=@poolKey)
+	where (@includeDeleted>0 or deleteDate is null) 
+		and (
+			(@providerID is null or providerID=@providerID) or
+			(@poolKey is null or poolKey=@poolKey)
+		)
+		and (
+			providerID !=2 or (apy > 0 and name in (select code from coin))
 		)
 go
 create or alter proc spSaveInvestBalance
@@ -17090,7 +17094,7 @@ create or alter proc spSaveInvestment
 	@appID int = null,
 	@providerID int = NULL,
 	@offerID int = NULL,
-	@providerAccountID nvarchar(100) = NULL,
+	@providerAccountID nvarchar(256) = NULL,
 	@createBy int = NULL,
 	@expectedTx int = NULL
 as

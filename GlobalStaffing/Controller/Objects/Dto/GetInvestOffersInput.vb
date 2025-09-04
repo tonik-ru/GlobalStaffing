@@ -1,3 +1,6 @@
 ﻿Public Class GetInvestOffersInput
     Public Property providerID As eOfferProviderType
+    Public Property riskID As eOfferRisk
+    Public Property coinCodes As List(Of String)
+    Public Property networks As List(Of String)
 End Class

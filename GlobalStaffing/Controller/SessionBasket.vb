@@ -4,6 +4,7 @@ Imports System.Numerics
 Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Web.Management
+Imports System.Windows.Navigation
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
@@ -5545,7 +5546,7 @@ Public Class SessionBasket
                                                           End Function, 1)
     End Function
 
-    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None) As List(Of InvestOfferView)
+    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None, Optional riskID As eOfferRisk = 0, Optional coinCodes As List(Of String) = Nothing, Optional networks As List(Of String) = Nothing) As List(Of InvestOfferView)
         Get
             Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
                                                                     Using cn2 = New SqlConnection(CN.ConnectionString)
@@ -5560,6 +5561,15 @@ Public Class SessionBasket
             If providerID > 0 Then
                 where = $"providerID={providerID}"
             End If
+            If coinCodes IsNot Nothing AndAlso coinCodes.Count > 0 Then
+                If where <> "" Then where &= " and "
+                where &= $"( coin1 in ('{Join(coinCodes.ToArray, "','")}') or coin2 in (('{Join(coinCodes.ToArray, "','")}')) )"
+            End If
+            If networks IsNot Nothing AndAlso networks.Count > 0 Then
+                If where <> "" Then where &= " and "
+                where &= $"network in ('{Join(networks.ToArray, "','")}')"
+            End If
+
             Dim output = dt.Select(where).Select(Function(x) New InvestOfferView(x)).ToList
 
             Dim coins = AllCoins.GetAwaiter.GetResult
@@ -5575,7 +5585,12 @@ Public Class SessionBasket
                                End If
                            End Sub)
 
-            Return output
+            If riskID = eOfferRisk.None OrElse riskID = eOfferRisk.Any Then
+                Return output
+            Else
+                Return output.Where(Function(x) x.risk = eOfferRisk.Stable).ToList
+            End If
+
         End Get
         Set(value As List(Of InvestOfferView))
             Dim key As String = "investOffers"

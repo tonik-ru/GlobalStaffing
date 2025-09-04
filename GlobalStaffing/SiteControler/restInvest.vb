@@ -16,7 +16,7 @@ Public Class RestInvest
     Public Shared Function GetInvestOffers(Request As HttpRequestMessage, req As GetInvestOffersInput) As HttpResponseMessage
         Dim output As New GetInvestOffersResult
 
-        output.offers = SessionBasket.GetInvestOffers(req.providerID)
+        output.offers = SessionBasket.GetInvestOffers(req.providerID, req.riskID, req.coinCodes, req.networks)
 
         Dim temp = output.offers.Select(Function(x) x.coin1).ToList
         Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).ToList).ToList
