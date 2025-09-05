@@ -148,6 +148,11 @@ Public Class InvestHandler
         '    '    newBal.ID = CInt(DT.Rows(0)("id"))
         '    'End If
         'End If
+        Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
+        If cust Is Nothing Then Throw New Exception($"Customer not found in cache: {inv.CustomerID}")
+        Dim app = cust.Apps.FirstOrDefault(Function(x) x.ID = inv.AppID)
+        If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appID: {inv.AppID}")
+        Dim coinCode = app.bankName
 
         Dim newPos = Await Svc.GetPositionAsync(inv.ProviderID, inv.ProviderAccountID).ConfigureAwait(False)
         For Each P In newPos
@@ -156,6 +161,12 @@ Public Class InvestHandler
                 P.ID = oldP.ID
             End If
             P.InvestID = inv.ID
+            If inv.ProviderID = 2 AndAlso newPos.Count = 1 AndAlso bal IsNot Nothing AndAlso Await CoinRates.CanConvert(coinCode, P.CoinCode).ConfigureAwait(False) Then
+                'может работать неправильно, если несколько коинов. общий баланс это не тоже самое, что баланс отдельного коина
+                Dim b = Await CoinRates.ConvertAmountAsync(coinCode, P.CoinCode, bal.TotalDeposits - bal.TotalWithdrawals).ConfigureAwait(False)
+                P.Earned = P.Balance - b
+                P.Balance = b
+            End If
             Dim DT = Await DB.SaveInvestPositionAsync(P).ConfigureAwait(False)
             'If DT.Rows.Count > 0 Then
             '    P.ID = CInt(DT.Rows(0)("id"))
@@ -177,11 +188,7 @@ Public Class InvestHandler
                     .TotalWithdrawals = 0
                     }
             End If
-            Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
-            If cust Is Nothing Then Throw New Exception($"Customer not found in cache: {inv.CustomerID}")
-            Dim app = cust.Apps.FirstOrDefault(Function(x) x.ID = inv.AppID)
-            If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appID: {inv.AppID}")
-            Dim coinCode = app.bankName
+
             Dim newBal As New InvestBalance With {
                     .ID = If(forceBalances AndAlso bal IsNot Nothing, bal.ID, 0),
                     .CreateDate = Today,

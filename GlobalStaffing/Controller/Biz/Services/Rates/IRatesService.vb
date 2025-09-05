@@ -10,5 +10,6 @@ Namespace Biz.Services.Rates
         Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, amount As Decimal) As Task(Of Decimal)
         Function RefreshRates() As Task
         Function GetExistingRates(Optional prov As RateProviderType? = Nothing) As Task(Of RatesList)
+        Function CanConvert(fromCoinCode As String, toCoinCode As String) As Task(Of Boolean)
     End Interface
 End Namespace

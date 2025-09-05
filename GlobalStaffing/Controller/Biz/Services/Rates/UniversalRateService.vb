@@ -231,5 +231,20 @@ Namespace Biz.Services.Rates
                 Throw New ApplicationException($"GetHistorySymbolRate - {symbol} {prov} - {vbCrLf}{ex}")
             End Try
         End Function
+
+        Public Async Function CanConvert(fromCoinCode As String, toCoinCode As String) As Task(Of Boolean) Implements IRatesService.CanConvert
+            fromCoinCode = NormalizeCoin(fromCoinCode)
+            toCoinCode = NormalizeCoin(toCoinCode)
+            If fromCoinCode = toCoinCode Then Return True
+
+            Try
+                Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
+            Catch ex As ApplicationException
+                If ex.Message = $"Route {fromCoinCode}->{toCoinCode} not found" Then
+                    Return False
+                End If
+            End Try
+            Return True
+        End Function
     End Class
 End Namespace

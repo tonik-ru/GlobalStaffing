@@ -313,5 +313,20 @@ Namespace Biz.Services.Rates
         Public Function RefreshRates() As Task Implements IRatesService.RefreshRates
             Return GetRatesDict(True)
         End Function
+
+        Public Async Function CanConvert(fromCoinCode As String, toCoinCode As String) As Task(Of Boolean) Implements IRatesService.CanConvert
+            fromCoinCode = NormalizeCoin(fromCoinCode)
+            toCoinCode = NormalizeCoin(toCoinCode)
+            If fromCoinCode = toCoinCode Then Return True
+
+            Try
+                Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
+            Catch ex As ApplicationException
+                If ex.Message = $"Route {fromCoinCode}->{toCoinCode} not found" Then
+                    Return False
+                End If
+            End Try
+            Return True
+        End Function
     End Class
 End Namespace

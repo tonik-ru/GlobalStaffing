@@ -39,4 +39,8 @@ Public Class CoinRates
     Public Shared Async Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, fromAmount As Decimal) As Task(Of Decimal)
         Return Await _ratesService.ConvertAmountAsync(fromCoinCode, toCoinCode, fromAmount).ConfigureAwait(False)
     End Function
+
+    Public Shared Async Function CanConvert(fromCoinCode As String, toCoinCode As String) As Task(Of Boolean)
+        Return Await _ratesService.CanConvert(fromCoinCode, toCoinCode).ConfigureAwait(False)
+    End Function
 End Class
