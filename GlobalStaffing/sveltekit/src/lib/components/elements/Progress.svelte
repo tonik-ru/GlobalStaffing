@@ -21,20 +21,15 @@
 		kind = 'success';
 	}
 
-	if (!$$props.kind && confirmStatus !== undefined) {
-		switch (confirmStatus) {
-			case eTransactionStatus.Complete:
-				kind = 'success';
-				break;
-			case eTransactionStatus.Cancelled:
-				kind = 'warning';
-				break;
-			case eTransactionStatus.Pending:
-				kind = 'primary';
-				break;
-			default:
-				kind = 'primary';
-				break;
+	$: if (!$$props.kind && confirmStatus !== undefined) {
+		if (confirmStatus === eTransactionStatus.Complete) {
+			kind = 'success';
+		} else if (confirmStatus === eTransactionStatus.Cancelled) {
+			kind = 'warning';
+		} else if (confirmStatus === eTransactionStatus.Pending) {
+			kind = 'primary';
+		} else {
+			kind = 'primary';
 		}
 	}
 

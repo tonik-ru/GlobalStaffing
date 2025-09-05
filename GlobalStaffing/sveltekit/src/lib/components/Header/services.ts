@@ -352,70 +352,98 @@ export class Approvals {
 									let res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
 
 									// TEST REMOVE LATER
-									// if (location.hostname.startsWith('localhost')) {
-									// 	/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
-									// 	res = {
-									// 		SessionUuid: 'ded33b03-f2d0-4b78-a6c1-3289be06bf56',
-									// 		IsTxDetailsReady: true,
-									// 		MessageToSign: 'e00d7b2764bba8e6242b24907dbd527d06679028edb048812c1757a27cd59e43',
-									// 		MessagesToSign: [
-									// 			{
-									// 				Uuid: 'ded33b03-f2d0-4b78-a6c1-3289be06bf56',
-									// 				Message: 'e00d7b2764bba8e6242b24907dbd527d06679028edb048812c1757a27cd59e43'
-									// 			}
-									// 		],
-									// 		TxDetails:
-									// 			'{"From":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","To":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","Amount":10.0,"Coin":"USDC","RawTx":"{\\"nonce\\":\\"0x14\\",\\"accessList\\":null,\\"from\\":\\"0xDE136DEBDdBA6967084808436dCC671Dc610583F\\",\\"to\\":\\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\\",\\"gas\\":\\"0xaae60\\",\\"gasPrice\\":null,\\"value\\":\\"0x0\\",\\"data\\":\\"0xac9650d80000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000e404e45aaf000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000004c4b400000000000000000000000000000000000000000000000000004191f848c12d40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044f2d5d56b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000004c4b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010411ed56c9000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000001f4fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2761a00000000000000000000000000000000000000000000000000000000000d89e600000000000000000000000000000000000000000000000000000000004b7ec1000000000000000000000000000000000000000000000000000413e0a3e25290000000000000000000000000de136debddba6967084808436dcc671dc610583f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044e90a182f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044e90a182f000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\",\\"maxFeePerGas\\":\\"0xfc8beca6\\",\\"maxPriorityFeePerGas\\":\\"0x4190ab00\\",\\"type\\":\\"0x2\\",\\"chainId\\":null}"}',
-									// 		TransactionId: 315674,
-									// 		ExpectedTransactionsCount: 1,
-									// 		Descriptions: [
-									// 			{
-									// 				Key: 'invest',
-									// 				Description:
-									// 					'{"FromAddress":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":10.000000000000000000,"CoinCode":"USDC","Action":"Invest","TxKey":"invest"}'
-									// 			}
-									// 		],
-									// 		TxKey: 'invest',
-									// 		IsFinished: false,
-									// 		IsSuccess: false,
-									// 		LastError: ''
-									// 	};
-									// 	// res.Descriptions = [
-									// 	// 	{
-									// 	// 		Key: '10001',
-									// 	// 		Description:
-									// 	// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.0000000000000000000,"CoinCode":"USDC","Action":"Allowance"}'
-									// 	// 	},
-									// 	// 	{
-									// 	// 		Key: '10002',
-									// 	// 		Description:
-									// 	// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
-									// 	// 	},
-									// 	// 	{
-									// 	// 		Key: '10002',
-									// 	// 		Description:
-									// 	// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
-									// 	// 	},
-									// 	// 	{
-									// 	// 		Key: '10002',
-									// 	// 		Description:
-									// 	// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
-									// 	// 	},
-									// 	// 	{
-									// 	// 		Key: '10002',
-									// 	// 		Description:
-									// 	// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
-									// 	// 	}
-									// 	// ];
-									// 	// res.ExpectedTransactionsCount = 2;
-									// }
-
-									if (Array.isArray(res.Descriptions) && res.Descriptions.length) {
-										for (const description of res.Descriptions) {
-											MPCSignProgressUIInsertSteps(description.Key, res);
-										}
+									if (location.hostname.startsWith('localhost')) {
+										//case0
+										// res = {
+										// 	SessionUuid: null,
+										// 	IsTxDetailsReady: false,
+										// 	MessageToSign: null,
+										// 	MessagesToSign: null,
+										// 	TxDetails: null,
+										// 	TransactionId: 0,
+										// 	ExpectedTransactionsCount: 0,
+										// 	Descriptions: null,
+										// 	TxKey: null,
+										// 	IsFinished: false,
+										// 	IsSuccess: false,
+										// 	LastError: null
+										// };
+										// case1
+										/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
+										// res = {
+										// 	SessionUuid: 'ded33b03-f2d0-4b78-a6c1-3289be06bf56',
+										// 	IsTxDetailsReady: true,
+										// 	MessageToSign: 'e00d7b2764bba8e6242b24907dbd527d06679028edb048812c1757a27cd59e43',
+										// 	MessagesToSign: [
+										// 		{
+										// 			Uuid: 'ded33b03-f2d0-4b78-a6c1-3289be06bf56',
+										// 			Message: 'e00d7b2764bba8e6242b24907dbd527d06679028edb048812c1757a27cd59e43'
+										// 		}
+										// 	],
+										// 	TxDetails:
+										// 		'{"From":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","To":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","Amount":10.0,"Coin":"USDC","RawTx":"{\\"nonce\\":\\"0x14\\",\\"accessList\\":null,\\"from\\":\\"0xDE136DEBDdBA6967084808436dCC671Dc610583F\\",\\"to\\":\\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\\",\\"gas\\":\\"0xaae60\\",\\"gasPrice\\":null,\\"value\\":\\"0x0\\",\\"data\\":\\"0xac9650d80000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000e404e45aaf000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000004c4b400000000000000000000000000000000000000000000000000004191f848c12d40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044f2d5d56b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000004c4b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010411ed56c9000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000001f4fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2761a00000000000000000000000000000000000000000000000000000000000d89e600000000000000000000000000000000000000000000000000000000004b7ec1000000000000000000000000000000000000000000000000000413e0a3e25290000000000000000000000000de136debddba6967084808436dcc671dc610583f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044e90a182f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044e90a182f000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\",\\"maxFeePerGas\\":\\"0xfc8beca6\\",\\"maxPriorityFeePerGas\\":\\"0x4190ab00\\",\\"type\\":\\"0x2\\",\\"chainId\\":null}"}',
+										// 	TransactionId: 315674,
+										// 	ExpectedTransactionsCount: 1,
+										// 	Descriptions: [
+										// 		{
+										// 			Key: 'invest',
+										// 			Description:
+										// 				'{"FromAddress":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":10.000000000000000000,"CoinCode":"USDC","Action":"Invest","TxKey":"invest"}'
+										// 		},
+										// 		{
+										// 			Key: 'swap',
+										// 			Description:
+										// 				'{"FromAddress":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":10.000000000000000000,"CoinCode":"USDC","Action":"Invest","TxKey":"invest"}'
+										// 		},
+										// 		{
+										// 			Key: 'close',
+										// 			Description:
+										// 				'{"FromAddress":"0xDE136DEBDdBA6967084808436dCC671Dc610583F","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":10.000000000000000000,"CoinCode":"USDC","Action":"Invest","TxKey":"invest"}'
+										// 		}
+										// 	],
+										// 	TxKey: 'invest',
+										// 	IsFinished: false,
+										// 	IsSuccess: false,
+										// 	LastError: ''
+										// };
+										// case2
+										// res.Descriptions = [
+										// 	{
+										// 		Key: '10001',
+										// 		Description:
+										// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.0000000000000000000,"CoinCode":"USDC","Action":"Allowance"}'
+										// 	},
+										// 	{
+										// 		Key: '10002',
+										// 		Description:
+										// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+										// 	},
+										// 	{
+										// 		Key: '10002',
+										// 		Description:
+										// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+										// 	},
+										// 	{
+										// 		Key: '10002',
+										// 		Description:
+										// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+										// 	},
+										// 	{
+										// 		Key: '10002',
+										// 		Description:
+										// 			'{"FromAddress":"0x91E64790b7018A995D28Fbf96924301271DdDE9b","ToAddress":"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45","ToAddressDescription":"Uniswap V3: Router 2","Amount":2000.000000000000000000,"CoinCode":"USDC","Action":"Invest"}'
+										// 	}
+										// ];
+										// res.ExpectedTransactionsCount = 2;
+									}
+									debugger;
+									if ((Array.isArray(res.Descriptions) && res.Descriptions.length) || res.ExpectedTransactionsCount > 0) {
+										// for (const description of res.Descriptions) {
+										// 	MPCSignProgressUIInsertSteps(description.Key, res, true);
+										// }
+										MPCSignProgressUIInsertSteps(res.TxKey, res, true);
 									} else {
-										MPCSignProgressUIInsertSteps(res.TxKey, res);
+										MPCSignProgressUIInsertSteps(res.TxKey, res, false);
 									}
 
 									// END TEST REMOVE LATER
@@ -448,16 +476,17 @@ export class Approvals {
 
 								const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
 								let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
-								let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === transactionID);
-								if (tx1) {
-									txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+								const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+								let tx2 = _TransactionDetailsInterface.transaction.id === transactionID ? _TransactionDetailsInterface.transaction : undefined;
+								if (tx2) {
+									txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
 								} else {
-									const _TransactionDetailsInterface = get(TransactionDetailsInterface);
-									let tx2 = _TransactionDetailsInterface.transaction.id === transactionID ? _TransactionDetailsInterface.transaction : undefined;
-									if (tx2) {
-										txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+									let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === transactionID);
+									if (tx1) {
+										txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
 									}
 								}
+
 								MPCSignProgressUI({ txID: transactionID, txLastError: txDetails.lastError, txLastErrorSeverity: txDetails.lastErrorSeverity });
 								if (txDetails?.id === transactionID) {
 									if (txDetails.lastError && txDetails.lastErrorSeverity > 1) {

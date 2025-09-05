@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly, fade } from 'svelte/transition';
+	import { fly, fade, scale } from 'svelte/transition';
 	import { onMount, onDestroy } from 'svelte';
 	import { isProduction } from '$services/utilities/general';
 	import { Progress } from '$lib/services/elements';
@@ -43,12 +43,22 @@
 		// await MPCSystemInterfaceReset();
 	});
 
-	const autoScroll = (node: any) => {
+	const autoScroll = (node?: any) => {
+		if (!node) {
+			node = document.querySelector('.stepGroup');
+		}
+		if (!node) {
+			return;
+		}
 		const stepItem = node.querySelector('.stepItem.active');
 		if (stepItem) {
 			stepItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		}
 	};
+
+	$: if ($MPCOperationalAdvancedStepsInterface.eventKey) {
+		autoScroll();
+	}
 
 	const handleSignatureExpand = (signature: any) => {
 		let expand = false;
@@ -70,7 +80,7 @@
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
 		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 mpcgenloaderinr w100">
-			{#if isProduction && $accountInformation.uid !== 37 && $accountInformation.uid !== 386}
+			{#if isProduction && $accountInformation.uid !== 37 && $accountInformation.uid !== 386 && $accountInformation.uid !== 14}
 				<CubeLoader />
 				<h6 class="mt-2 mb-0">
 					{#if type === 'signing'}
@@ -146,10 +156,26 @@
 					</div>
 				</div> -->
 
+				{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
+					<div class="d-flex flex-row w100 mb-2">
+						<div class="d-flex flex-column">
+							<span class="fs80 t-6 lh-sm nowrap">Transaction {$MPCOperationalAdvancedStepsInterface.txID}</span>
+							<span class="fs70 lh-sm nowrap text-truncate">Multiple Signatures</span>
+						</div>
+						{#if $MPCOperationalStepsInterface.mpcBulkSigningActiveStep > 0}
+							<div in:fly|global={{ y: 50, duration: 300 }} class="d-flex flex-column ai-c jc-c ms-auto gap-1 fs80 t-6">
+								<span>{$MPCOperationalStepsInterface.mpcBulkSigningActiveStep} of {$MPCOperationalStepsInterface.mpcBulkSigningSteps}</span>
+								<Progress animated progress={Math.round(($MPCOperationalStepsInterface.mpcBulkSigningActiveStep / ($MPCOperationalStepsInterface.mpcBulkSigningSteps + 1)) * 100) ?? 10} />
+							</div>
+						{/if}
+					</div>
+				{/if}
+
 				<div class="d-flex flex-column w100 gap-1 mb-2">
-					{#key $MPCOperationalAdvancedStepsInterface.eventKey}
-						{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
-							{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
+					<!-- {#key $MPCOperationalAdvancedStepsInterface.eventKey} -->
+					{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
+						{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
+							{#key $MPCOperationalAdvancedStepsInterface.eventKey}
 								<div
 									class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r"
 									class:activated={signature.steps.length && !signature.details?.IsFinished && signature.details?.IsTxDetailsReady}
@@ -158,7 +184,7 @@
 									<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
 										<div class="d-flex flex-column" style="max-width:90%;">
 											<span class="fs85 t-6 lh-sm text-capitalize">
-												{#if $MPCOperationalAdvancedStepsInterface.signatures.length > 1}
+												{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
 													{#if Array.isArray(signature.details?.Descriptions) && signature.details?.Descriptions.find((d) => d.Key === signature.details?.TxKey)?.Description}
 														{JSON.parse(signature.details?.Descriptions.find((d) => d.Key === signature.details?.TxKey)?.Description ?? "{Action: 'Transaction'}").Action ?? 'Transaction'}
 													{:else}
@@ -168,9 +194,11 @@
 													Transaction {$MPCOperationalAdvancedStepsInterface.txID}
 												{/if}
 											</span>
-											<span class="fs70 lh-sm nowrap text-truncate">
-												{#if $MPCOperationalAdvancedStepsInterface.txLastError}
+											<span class="fs70 lh-sm nowrap text-truncate text-capitalize" data-tip={signature.details?.LastError ?? $MPCOperationalAdvancedStepsInterface.txLastError}>
+												{#if $MPCOperationalAdvancedStepsInterface.txLastError && !signature.details?.IsFinished}
 													{$MPCOperationalAdvancedStepsInterface.txLastError}
+												{:else if signature.details?.LastError && !signature.details?.IsFinished}
+													{signature.details?.LastError}
 												{:else if signature.details?.IsTxDetailsReady}
 													Signature Broadcasting
 												{:else}
@@ -181,6 +209,8 @@
 										<div class="d-flex ai-c jc-c ms-auto gap-1">
 											{#if signature.details?.IsFinished}
 												<SvgIcon icon="check-circle-green" size={14} />
+											{:else if $MPCOperationalAdvancedStepsInterface.txLastError && $MPCOperationalAdvancedStepsInterface.txLastErrorSeverity > 2}
+												<SvgIcon icon="warning-red" size={14} />
 											{:else}
 												<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
 											{/if}
@@ -191,6 +221,7 @@
 										<div class="d-flex flex-column w100 gap-1 p-2">
 											{#each signature.steps as step, index}
 												<div
+													in:scale|global={{ start: 0.9, duration: 200, delay: index * 50 }}
 													class="stepItem d-flex flex-column w100 p-1 b-r p-r overflow-hidden mb-1"
 													class:bg-white={step.active}
 													class:bg-default={!step.active && !step.completed}
@@ -255,10 +286,12 @@
 								</div>
 							{/each}
 						</div> -->
-							{/each}
-						{:else}
-							<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r">
-								<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
+							{/key}
+						{/each}
+					{:else}
+						<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r">
+							<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
+								{#key $MPCOperationalAdvancedStepsInterface.eventKey}
 									<div class="d-flex flex-column" style="max-width:90%;">
 										<span class="fs85 t-6 lh-sm text-capitalize">
 											Transaction {$MPCOperationalAdvancedStepsInterface.txID}
@@ -272,12 +305,17 @@
 										</span>
 									</div>
 									<div class="d-flex ai-c jc-c ms-auto gap-1">
-										<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
+										{#if $MPCOperationalAdvancedStepsInterface.txLastErrorSeverity > 2}
+											<SvgIcon icon="warning-red" size={14} />
+										{:else}
+											<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
+										{/if}
 									</div>
-								</div>
+								{/key}
 							</div>
-						{/if}
-					{/key}
+						</div>
+					{/if}
+					<!-- {/key} -->
 				</div>
 
 				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
@@ -345,5 +383,8 @@
 	.stepGroup.activated {
 		max-height: 190px;
 		background: #2e365817;
+	}
+	:global(html[data-theme='dark'] .stepGroup.activated) {
+		background: #0f121ca3;
 	}
 </style>

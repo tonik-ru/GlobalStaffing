@@ -52,6 +52,7 @@ export class MPCGenerateAdvancedSteps {
 	txLastError = '';
 	txLastErrorSeverity = 0;
 	signatures: mpcSignSteps[] = [];
+	multipleSignatures = false;
 	eventKey = 0;
 }
 
@@ -73,7 +74,7 @@ export const MPCSignProgressUI = (config: { txID: number; title?: string; txLast
 export const MPCSignProgressUIReset = async () => {
 	await storeUpdate(MPCOperationalAdvancedStepsInterface, new MPCGenerateAdvancedSteps(), { replace: true });
 };
-export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined) => {
+export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, multipleSignatures: boolean = false) => {
 	const store = get(MPCOperationalAdvancedStepsInterface);
 	if (id !== undefined && store.signatures.findIndex((s) => s.id === id) > -1) {
 		store.signatures.splice(
@@ -100,7 +101,9 @@ export const MPCSignProgressUIInsertSteps = (id: string | undefined, details: Se
 		}
 		steps.push({ title: `${title}`, step: i + 1, description: '', completed: false, active: false });
 	}
-	store.signatures.push({ id: id ?? '', details, steps: steps });
+	// store.signatures.push({ id: id ?? '', details, steps: steps });
+	store.signatures = [{ id: id ?? '', details, steps: steps }];
+	store.multipleSignatures = multipleSignatures;
 	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };

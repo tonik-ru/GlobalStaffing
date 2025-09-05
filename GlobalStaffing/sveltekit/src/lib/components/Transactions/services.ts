@@ -6,7 +6,7 @@ import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import _ from '$lib/services/utilities/languages';
-import { Transactions as DashboardTransactions, getAccounts } from '../Dashboard/services';
+import { AccountsInterface, Transactions as DashboardTransactions, getAccounts } from '../Dashboard/services';
 import { page } from '$app/stores';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 
@@ -31,7 +31,20 @@ export const getTransactionDetails = async (id: number, config: Fetch.Cache): Pr
 		if (request?.ok) {
 			r = await request.json();
 			if (Array.isArray(r.transactions) && r.transactions.length) {
-				await storeUpdate(TransactionDetailsInterface, { transaction: r.transactions[0] }, { replace: false });
+				const tx = r.transactions[0];
+				await storeUpdate(TransactionDetailsInterface, { transaction: tx }, { replace: false });
+
+				// if (tx.id) {
+				// 	const _AccountsInterface = get(AccountsInterface);
+				// 	if (Array.isArray(_AccountsInterface?.objects?.transactions?.transactions)) {
+				// 		let matchTX = _AccountsInterface?.objects?.transactions?.transactions?.find((i) => i.id === tx.id);
+				// 		if (matchTX) {
+				// 			matchTX = tx
+				// 			await storeUpdate(AccountsInterface, { 'objects.transactions': _AccountsInterface.objects.transactions }, { replace: false });
+				// 		}
+				// 	}
+				// 	//await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
+				// }
 			}
 		} else {
 			try {

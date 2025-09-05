@@ -40,3 +40,59 @@ export const initViewportHeight = () => {
 	}
 };
 export { viewportHeight };
+
+export const verticalCenterAlign = (node: HTMLElement, customElement: string = '') => {
+	let cElement = node;
+	if (customElement) {
+		cElement = document.querySelector('.' + customElement) || (document.querySelector('#' + customElement) as HTMLElement);
+	}
+	if (!node) return;
+
+	const applyAlignment = () => {
+		const windowHeight = window.innerHeight;
+		const contentHeight = cElement ? cElement.offsetHeight : node.offsetHeight;
+		if (contentHeight < windowHeight) {
+			node.classList.add('jc-c');
+			node.classList.remove('jc-s');
+		} else {
+			node.classList.add('jc-s');
+			node.classList.remove('jc-c');
+		}
+	};
+
+	// Run once on mount
+	applyAlignment();
+
+	// Throttled resize handler
+	let timeoutId: number | null = null;
+	let lastRun = 0;
+	const waitMs = 150;
+	const onResize = () => {
+		const now = Date.now();
+		const remaining = waitMs - (now - lastRun);
+		if (remaining <= 0) {
+			lastRun = now;
+			applyAlignment();
+		} else {
+			if (timeoutId !== null) {
+				window.clearTimeout(timeoutId);
+			}
+			timeoutId = window.setTimeout(() => {
+				lastRun = Date.now();
+				applyAlignment();
+				timeoutId = null;
+			}, remaining);
+		}
+	};
+
+	window.addEventListener('resize', onResize);
+
+	return {
+		destroy() {
+			window.removeEventListener('resize', onResize);
+			if (timeoutId !== null) {
+				window.clearTimeout(timeoutId);
+			}
+		}
+	};
+};

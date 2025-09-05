@@ -166,6 +166,7 @@ export class BroadcastService {
 	};
 
 	mpcBroadcast = async (partyNum: number, round: string, senderUuid: string, partyUuid: string, data: any) => {
+		debugger;
 		let dataSend: any = undefined;
 		if (data?.bc_com1_l) {
 			dataSend = data.bc_com1_l;

@@ -147,7 +147,8 @@
 	};
 
 	$: withdrawAmountEstimation = Math.round($InvestmentOptionsStore.withdrawPosition.todayBalanceFiat * $InvestmentOptionsStore.withdrawPercent) / 100 || 0;
-	$: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
+	// $: preventWithdraw = withdrawAmountEstimation > 0 && withdrawAmountEstimation < 2 && $InvestmentOptionsStore.withdrawPercent < 100 ? true : false;
+	let preventWithdraw = false;
 </script>
 
 {#if $device.desktop || !isProduction}
@@ -314,11 +315,13 @@
 									onClick: () => investmentsServices.topUpInit(item)
 								},
 								{},
-								{
-									text: `Go To ${item.protocol} Position`,
-									icon: 'external-link',
-									onClick: () => window.open(item.url, '_blank')
-								}
+								item.url
+									? {
+											text: `Go To ${item.protocol} Position`,
+											icon: 'external-link',
+											onClick: () => window.open(item.url, '_blank')
+										}
+									: null
 							]}
 						/>
 					</div>
@@ -699,16 +702,18 @@
 									/>
 								</td>
 							</tr>
-							<tr>
-								<td class="text-neutral">Position URL</td>
-								<td class="t-6">
-									{#if $ActiveInvestmentsStore.viewPosition?.url}
-										<Link href={$ActiveInvestmentsStore.viewPosition.url} icon="external-link" iconAlign="right" iconSize={14} target="_blank" class="t-6">
-											{$ActiveInvestmentsStore.viewPosition.protocol}
-										</Link>
-									{/if}
-								</td>
-							</tr>
+							{#if $ActiveInvestmentsStore.viewPosition?.url}
+								<tr>
+									<td class="text-neutral">Position URL</td>
+									<td class="t-6">
+										{#if $ActiveInvestmentsStore.viewPosition?.url}
+											<Link href={$ActiveInvestmentsStore.viewPosition.url} icon="external-link" iconAlign="right" iconSize={14} target="_blank" class="t-6">
+												{$ActiveInvestmentsStore.viewPosition.protocol}
+											</Link>
+										{/if}
+									</td>
+								</tr>
+							{/if}
 						</table>
 					</div>
 					<div class="w100 d-flex flex-column gap-3" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
@@ -729,7 +734,7 @@
 						</div>
 
 						<div class="w100 d-flex flex-column gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r p-3 ss">
-							<Label text="Fees Earned" />
+							<Label text="Earning" />
 							<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
 
 							<div class="d-flex flex-column gap-2 w100">

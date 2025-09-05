@@ -60,17 +60,18 @@
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
-			<div class="bbEM_footer flex-column flex-md-row d-flex ai-c jc-s w100 p-3 mt-auto {$device.desktop ? ' bt-1 b-light' : ''}">
+			<div class="bbEM_footer flex-row d-flex ai-c w100 p-r p-3 mt-auto {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
 				<Button
-					text="Copy Error Details"
+					text="Copy {$device.desktop ? 'Error Details' : ''}"
 					clipboard={JSON.stringify(modal)}
 					kind="default wire"
 					icon="clipboard"
-					className="fs90 {$device.desktop ? '' : 'mb-3'} t-6"
+					className="fs90 {$device.desktop ? '' : 'mb-3 '} t-6"
 					size={$device.desktop ? 'md' : 'sm'}
+					style="position: absolute !important; left:15px; top:20px;"
 				/>
 				<div class="d-flex ai-c gap-2 {$device.desktop ? 'ms-auto' : ''}">
-					<Button text="Dismiss" kind="danger wire" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'lg'} onClick={() => handleErrorDismiss()} />
+					<Button text="Dismiss" kind="danger wire" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'md'} onClick={() => handleErrorDismiss()} />
 				</div>
 			</div>
 		</div>

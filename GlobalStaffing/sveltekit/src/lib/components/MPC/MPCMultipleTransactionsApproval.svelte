@@ -13,6 +13,7 @@
 	import CubeLoader from '$components/loaders/CubeLoader.svelte';
 	import { FormatString } from '$services/utilities/format';
 	import { Approvals } from '$lib/components/Header/services';
+	import { verticalCenterAlign } from '$lib/services/misc/window-stores/viewport-height';
 
 	export let open: boolean = false;
 
@@ -53,16 +54,16 @@
 
 	let modalContainer: HTMLElement;
 	let modalContent: HTMLElement;
-	let useTopAlignment = false;
+	// let useTopAlignment = false;
 	let doneAccepted = false;
 
-	const updateAlignment = () => {
-		if (modalContainer && modalContent) {
-			const windowHeight = window.innerHeight;
-			const contentHeight = modalContent.offsetHeight;
-			useTopAlignment = contentHeight > windowHeight;
-		}
-	};
+	// const updateAlignment = () => {
+	// 	if (modalContainer && modalContent) {
+	// 		const windowHeight = window.innerHeight;
+	// 		const contentHeight = modalContent.offsetHeight;
+	// 		useTopAlignment = contentHeight > windowHeight;
+	// 	}
+	// };
 
 	const handleAbort = async () => {
 		await cancelMPCSignature($MPCSystemInterface.signature.transactionID, true);
@@ -74,8 +75,7 @@
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
 		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 p-r bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
-		class:jc-c={!useTopAlignment}
-		class:jc-s={useTopAlignment}
+		use:verticalCenterAlign={'mpcVerifyPrivateKeyInner'}
 	>
 		<div
 			bind:this={modalContent}

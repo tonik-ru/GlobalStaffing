@@ -80,16 +80,8 @@
 				<div slot="customCell" class="text-start fs95" let:header let:item>
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">
-							{#if item.type === eInvestmentType.LP && item.coin1 && item.coin2}
-								<InvestmentPair coin1={item.coin1} coin2={item.coin2} size={16} />
-								<span class="d-flex flex-column ai-s jc-s lh-sm t-5 fs95">
-									<span>
-										{item.coin1}/{item.coin2}
-									</span>
-								</span>
-							{:else}
-								<span class="t-5 fs90">{item.name}</span>
-							{/if}
+							<InvestmentPair coin1={item.coin1} coin2={item.coin2} size={16} />
+							<span class="t-5 fs90">{item.name}</span>
 						</div>
 						<!-- {:else if header?.customCellID === '_1d'}
 						{#if (item.yesterdayEarnFiat > 0 || item.yesterdayEarnFiat < 0) && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
