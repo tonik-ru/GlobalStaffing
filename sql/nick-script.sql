@@ -4393,10 +4393,22 @@ begin
 		select @investID = id from invest where @fromWallet = providerAccountID and status<>3
 end
 
-if @id<=0 and @investID is null and @toWallet like 'invest:aave_%' and exists(select 1 from invest i inner join customerApp a on i.appID=a.id inner join investOffer o on i.offerID= o.id where i.status<>3 and i.customerID=@customerID and (i.providerAccountID=@toWallet or @toWallet = ('invest:' + o.poolKey))and a.bankID=@fromWallet)
+if @id<=0 and @investID is null and @toWallet like 'invest:aave_%'
 begin
-	set @mes = 'UVE:Only one lending position allowed per coin for each wallet';
-	THROW 50000,@mes,1
+	declare @tempIid varchar(20), @tempOname nvarchar(255)
+	select @tempIid = i.id, @tempOname = o.name   
+	from invest i inner join customerApp a on i.appID=a.id 
+		inner join investOffer o on i.offerID= o.id 
+	where i.status<>3 
+		and i.customerID=@customerID 
+		and (i.providerAccountID=@toWallet or @toWallet = ('invest:' + o.poolKey))
+		and a.bankID=@fromWallet
+
+	if @tempIid != ''
+	begin
+		set @mes = 'UVE: Open position ' + @tempOname + ' (id: ' + @tempIid + ') already exists for this wallet (' + right(@fromWallet,4) + ')';
+		THROW 50000,@mes,1
+	end
 end
 
 --return existing pending-refund record if exists

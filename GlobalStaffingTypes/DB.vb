@@ -233,7 +233,11 @@ Public Class DB
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
-        Throw New Exception("SqlError: " + text + " " + pText, err)
+        If err.Message.StartsWith("UVE:") Then
+            Throw New Exception(err.Message)
+        Else
+            Throw New Exception("SqlError: " + text + " " + pText, err)
+        End If
     End Function
 
     Public Shared Async Function ExecuteDSAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional placeTag As String = Nothing) As Task(Of DataSet)
