@@ -22,6 +22,8 @@ Namespace Controller.ErrorHandler
             Dim errors As New List(Of DataItem)
             If ex.Message.StartsWith("UVE:") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
+            ElseIf ex.Message.Contains("UVE:") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Substring(ex.Message.IndexOf("UVE:")).Replace("UVE:", "")})
             ElseIf ex.Message.StartsWith("TES: ") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
             ElseIf TypeOf ex Is gsException Then
