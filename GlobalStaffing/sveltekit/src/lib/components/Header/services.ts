@@ -441,9 +441,9 @@ export class Approvals {
 										// for (const description of res.Descriptions) {
 										// 	MPCSignProgressUIInsertSteps(description.Key, res, true);
 										// }
-										MPCSignProgressUIInsertSteps(res.TxKey, res, true);
+										MPCSignProgressUIInsertSteps(res.TxKey, res, true, transactionID);
 									} else {
-										MPCSignProgressUIInsertSteps(res.TxKey, res, false);
+										MPCSignProgressUIInsertSteps(res.TxKey, res, false, transactionID);
 									}
 
 									// END TEST REMOVE LATER

@@ -97,7 +97,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 			if (mpcStartSign.ok) {
 				const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
 				_MPCSystemInterface.signature.txDetails = res;
-				MPCSignProgressUIInsertSteps(res.TxKey, res);
+				MPCSignProgressUIInsertSteps(res.TxKey, res, false, TransactionId);
 			}
 		}
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });

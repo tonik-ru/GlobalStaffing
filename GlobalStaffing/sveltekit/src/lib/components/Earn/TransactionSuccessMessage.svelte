@@ -129,8 +129,8 @@
 			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
 				<table class="w100 confirmTable fs90">
 					<tr>
-						<td class="text-neutral">Transaction</td>
-						<td class="t-6">Earn - {$InvestmentsTransactionStore.investment.newInvestment.type}</td>
+						<td class="text-neutral">Transaction Type</td>
+						<td class="t-6">Stake</td>
 					</tr>
 
 					<tr>
