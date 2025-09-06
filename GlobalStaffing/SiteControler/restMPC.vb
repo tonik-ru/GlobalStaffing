@@ -36,6 +36,7 @@ Public Class RestMPC
             sr = mrs.GetTxSigningRequest(req.TransactionId)
         Catch ex As NotSignedYetException
         End Try
+        mrs.RegisterClientIsOnline(req.TransactionId)
         Dim r = New TransactionSigningDetailsResponseDto()
         If sr Is Nothing OrElse sr.ClientFinishedSigning Then
             r.IsTxDetailsReady = False
@@ -137,6 +138,7 @@ Public Class RestMPC
             Throw New ApplicationException("Invalid SessionUuid")
         End If
 
+        mrs.RegisterClientIsOnline(req.TransactionId)
         sr.ClientStartedSigning = True
         sr.ClientSigningStartedAt = DateTime.Now
         mrs.RegisterTxSigningRequest(sr)

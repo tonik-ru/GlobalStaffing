@@ -79,5 +79,18 @@ Namespace Biz.Services
             Dim cKey = $"MPC-Sign-Request-{sessionUuid}"
             cache.Remove(cKey)
         End Sub
+
+        Public Sub RegisterClientIsOnline(transactionId As Integer)
+            Dim cKey = $"MPC-Sign-Online-{transactionId}"
+            Dim coi = New ClientOnlineInfo With {.TransactionId = transactionId, .LastOnline = DateTime.Now}
+            cache.Insert(cKey, coi, New CreatePolicy(6, True), True, False)
+        End Sub
+
+        Public Function IsClientSignerOnline(transactionId As Integer) As Boolean
+            Dim cKey = $"MPC-Sign-Online-{transactionId}"
+            Dim r = cache.Get(Of ClientOnlineInfo)(cKey)
+            If r Is Nothing Then Return False
+            Return (DateTime.Now - r.LastOnline).TotalSeconds < 180
+        End Function
     End Class
 End Namespace

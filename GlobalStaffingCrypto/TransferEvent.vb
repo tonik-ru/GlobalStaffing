@@ -147,6 +147,11 @@ Public Class WalletDataInfoDto
     Public Property TxKey As String
 End Class
 
+Public Class ClientOnlineInfo
+    Public Property LastOnline As DateTime
+    Public Property TransactionId As Integer
+End Class
+
 Public Enum eTransferEventDirection
     Unknown = 0
     Incoming = 1
