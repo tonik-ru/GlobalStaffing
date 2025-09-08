@@ -756,7 +756,7 @@
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:semiCompact
 	on:click={$device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
-	on:keyup={$device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
+	on:keyup={(e) => e.key === 'Enter' && ($device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick(e) : undefined)}
 	tabindex="0"
 	role="button"
 >
@@ -823,7 +823,7 @@
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
 								on:click={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
-								on:keyup={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
+								on:keyup={(e) => e.key === 'Enter' && (!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined)}
 								role="button"
 								tabindex="0"
 								style:width={header.width ? `${typeof header.width === 'number' ? header.width + 'px' : header.width}` : ''}

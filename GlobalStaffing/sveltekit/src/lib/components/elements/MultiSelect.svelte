@@ -333,7 +333,11 @@
 			data-selected={selectedArray.length ? true : false}
 			aria-disabled={disabled || undefined}
 			on:click|self={handleClick}
-			on:keyup
+			on:keyup={(e) => {
+				if (e.key === 'Enter') {
+					handleClick(e);
+				}
+			}}
 			on:focus={onFocus}
 			on:mousedown|self={handleMouseDown}
 			role="listbox"
@@ -346,7 +350,11 @@
 					class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
 					style={height ? 'height:' + height + 'px' : undefined}
 					on:click={handleClick}
-					on:keyup
+					on:keyup={(e) => {
+						if (e.key === 'Enter') {
+							handleClick(e);
+						}
+					}}
 					on:mousedown={handleMouseDown}
 					role="link"
 					tabindex="0"
@@ -371,12 +379,16 @@
 					class:text-muted={placeholder != ''}
 					style={height ? 'height:' + height + 'px' : undefined}
 					on:click|self={handleClick}
-					on:keyup
+					on:keyup={(e) => {
+						if (e.key === 'Enter') {
+							handleClick(e);
+						}
+					}}
 					on:mousedown|self={handleMouseDown}
 					role="link"
 					tabindex="0"
 				>
-					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label}`) : placeholder != '' ? placeholder : `Select ${label}`}
+					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`) : placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`}
 
 					<span class="p-a l-r z10 pe-3 text-default ni">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
@@ -416,7 +428,11 @@
 										selectedArray.includes(String(item[config.itemValueKey]))}
 									data-value={item[config.itemValueKey]}
 									on:click={() => handleItemClick(item)}
-									on:keyup
+									on:keyup={(e) => {
+										if (e.key === 'Enter') {
+											handleItemClick(item);
+										}
+									}}
 									role="link"
 									tabindex="0"
 								>
@@ -496,7 +512,11 @@
 						class:active={selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 						data-value={item[config.itemValueKey]}
 						on:click={() => handleItemClick(item)}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								handleItemClick(item);
+							}
+						}}
 						role="link"
 						tabindex="0"
 					>

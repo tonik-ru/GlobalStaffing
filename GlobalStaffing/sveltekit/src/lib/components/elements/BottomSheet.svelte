@@ -19,6 +19,7 @@
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
+	import { destroyBrowserHistorySwipeGestures, preventBrowserHistorySwipeGestures } from '$lib/services/utilities/mobileUX';
 	import Portal from 'svelte-portal';
 
 	let randomN = Math.floor(Math.random() * 10000);
@@ -218,6 +219,8 @@
 			document.documentElement.classList.remove('bs_swipping');
 		});
 
+		preventBrowserHistorySwipeGestures();
+
 		try {
 			if (pane) {
 				// Perform key calculations as in original code
@@ -243,6 +246,7 @@
 		showPane();
 	} else if (!open) {
 		dispatch('close');
+		destroyBrowserHistorySwipeGestures();
 		if (presentedArray.includes(presentedPaneID)) {
 			destroyPane();
 		}
@@ -367,7 +371,13 @@
 								<div class="bbHM_items d-flex flex-column">
 									{#each items as item}
 										{#if item && item[itemTextKey]}
-											<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
+											<span
+												class="bbHM_item d-flex flex-column ai-s jc-c px-2"
+												on:click={() => handleItemSelect(item)}
+												on:keyup={(e) => e.key === 'Enter' && handleItemSelect(item)}
+												role="button"
+												tabindex="0"
+											>
 												{item[itemTextKey]}
 											</span>
 										{/if}

@@ -209,39 +209,21 @@
 				hoverTimeout = null;
 			}
 		}}
+		role="navigation"
+		aria-label="Main navigation"
 	>
 		<div bind:this={navigationInner} class="navInner w100 d-flex flex-column gap-1">
 			<div class="menuGroup d-flex flex-column mb-2">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						{#if menu.route === '/pay'}
-							<span on:click={() => handleWizardOpen(1)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
-								<SvgIcon icon={menu.icon} size={16} />
-								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
-										{menu.title}
-									</span>
-								{/if}
-							</span>
-						{:else if menu.route === '/transfer'}
-							<span on:click={() => handleWizardOpen(0)} class="c-p menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
-								<SvgIcon icon={menu.icon} size={16} />
-								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
-										{menu.title}
-									</span>
-								{/if}
-							</span>
-						{:else}
-							<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
-								<SvgIcon icon={menu.icon} size={16} />
-								{#if navigationFull || hoverNav}
-									<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
-										{menu.title}
-									</span>
-								{/if}
-							</a>
-						{/if}
+						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+							<SvgIcon icon={menu.icon} size={16} />
+							{#if navigationFull || hoverNav}
+								<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
+									{menu.title}
+								</span>
+							{/if}
+						</a>
 					{/if}
 				{/each}
 			</div>

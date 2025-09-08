@@ -873,7 +873,7 @@
 			<span
 				class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}"
 				on:click={() => toggleShowAll(false)}
-				on:keyup={() => toggleShowAll(false)}
+				on:keyup={(e) => e.key === 'Enter' && toggleShowAll(false)}
 				class:active={showingAllItems}
 				role="button"
 				tabindex="0"

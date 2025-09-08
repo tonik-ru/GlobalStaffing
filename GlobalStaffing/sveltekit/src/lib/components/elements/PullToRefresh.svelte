@@ -81,6 +81,6 @@
 	.pull-spinner {
 		position: fixed;
 		z-index: 1000;
-		top: 5%;
+		top: 6%;
 	}
 </style>

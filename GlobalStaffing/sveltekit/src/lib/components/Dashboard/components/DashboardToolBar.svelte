@@ -63,7 +63,12 @@
 							core.sortBy(eAccountsSortBy.UserSort);
 							sortContextOpen = false;
 						}}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.sortBy(eAccountsSortBy.UserSort);
+								sortContextOpen = false;
+							}
+						}}
 						role="button"
 						tabindex="0"
 					>
@@ -76,7 +81,12 @@
 						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.Balance}
 						on:click={() => core.sortBy(eAccountsSortBy.Balance)}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.sortBy(eAccountsSortBy.Balance);
+								sortContextOpen = false;
+							}
+						}}
 						role="button"
 						tabindex="0"
 					>
@@ -89,7 +99,12 @@
 						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.CreateDate}
 						on:click={() => core.sortBy(eAccountsSortBy.CreateDate)}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.sortBy(eAccountsSortBy.CreateDate);
+								sortContextOpen = false;
+							}
+						}}
 						role="button"
 						tabindex="0"
 					>
@@ -102,7 +117,12 @@
 						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.FrequentlyUsed}
 						on:click={() => core.sortBy(eAccountsSortBy.FrequentlyUsed)}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.sortBy(eAccountsSortBy.FrequentlyUsed);
+								sortContextOpen = false;
+							}
+						}}
 						role="button"
 						tabindex="0"
 					>

@@ -92,7 +92,9 @@
 	on:mouseleave={handleQEiMouseOut}
 	on:click={handleQEiClick}
 	contenteditable={contentEditable}
-	on:keypress|stopPropagation={handleSave}
+	on:keypress|stopPropagation={(e) => e.key === 'Enter' && handleSave(e)}
+	role="button"
+	tabindex="0"
 >
 	<slot />
 </div>

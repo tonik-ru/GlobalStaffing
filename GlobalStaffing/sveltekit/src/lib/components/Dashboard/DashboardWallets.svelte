@@ -186,7 +186,7 @@
 				<div class="d-flex flex-column ai-s nowrap w100">
 					<span
 						on:click={() => ($TotalBalanceViewInterface.open = true)}
-						on:keyup={() => ($TotalBalanceViewInterface.open = true)}
+						on:keyup={(e) => e.key === 'Enter' && ($TotalBalanceViewInterface.open = true)}
 						data-tip="View Total Balance"
 						role="button"
 						tabindex="0"
@@ -237,7 +237,7 @@
 					<!-- <span class="text-start fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->
 				</div>
 				<div class="d-flex flex-row ai-c w100 justify-content-end">
-					<span class="d-flex flex-row gap-2 ai-c ms-2" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
+					<span class="d-flex flex-row gap-2 ai-c ms-2" on:click={handleNewAccount} on:keypress={(e) => e.key === 'Enter' && handleNewAccount()} role="button" tabindex="0">
 						<!-- <Button kind="primary" className="p0 br-100 dash_setBtn cnw_btn ss msn" icon="add-plus" size="md" iconSize={14} data-tip="New Wallet/Connector" /> -->
 						<Button kind="primary" icon="add-plus" iconSize={10} text="New Wallet" size="sm" className="px-3" />
 					</span>
@@ -276,7 +276,7 @@
 					<div
 						class="dash_m_balance d-flex flex-column jc-c ai-c pt-3 pb-4"
 						on:click={() => ($TotalBalanceViewInterface.open = true)}
-						on:keypress={() => ($TotalBalanceViewInterface.open = true)}
+						on:keypress={(e) => e.key === 'Enter' && ($TotalBalanceViewInterface.open = true)}
 						role="button"
 						tabindex="0"
 					>
@@ -293,7 +293,7 @@
 					class="b-0 t-6 p-r fs100 btn btn-primary w95 d-flex ai-c jc-c bg-panels-darker mb-2 z3"
 					style="border-radius: 25px; left: 50%; transform: translateX(-50%); opacity: 0.9;"
 					on:click={handleNewAccount}
-					on:keypress={handleNewAccount}
+					on:keypress={(e) => e.key === 'Enter' && handleNewAccount()}
 					role="button"
 					tabindex="0"
 				>
@@ -301,13 +301,6 @@
 					New Wallet
 				</span>
 			</div>
-			<!-- <div class="pb-3 px-3 d-flex flex-row gap-2 ai-s jc-s w100">
-				<span class="d-flex flex-row gap-2 ai-c" role="button" tabindex="0" on:click={handleNewAccount} on:keypress={handleNewAccount}>
-					<Button icon="add-plus" size="md" kind="none round" iconOnly className="p0 br-100 dash_setBtn cnw_btn" onClick={() => ($TotalBalanceViewInterface.open = true)} />
-
-					<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8;">New Wallet</span></span
-				>
-			</div> -->
 		{/if}
 	</div>
 

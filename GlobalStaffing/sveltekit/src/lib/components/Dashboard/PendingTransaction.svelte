@@ -39,7 +39,7 @@
 		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
 		on:click={handleDetails}
-		on:keyup={handleDetails}
+		on:keyup={(e) => e.key === 'Enter' && handleDetails()}
 		role="button"
 		tabindex="0"
 	>

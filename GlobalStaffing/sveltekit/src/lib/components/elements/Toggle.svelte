@@ -39,7 +39,7 @@
 		: ''} {className} {size != '' ? 'btn-' + size : ''}"
 	class:active={checked}
 	on:click|preventDefault={onClickHandler}
-	on:keypress={onClickHandler}
+	on:keypress={(e) => e.key === 'Enter' && onClickHandler()}
 	role="button"
 	tabindex="0"
 	data-required={required || undefined}

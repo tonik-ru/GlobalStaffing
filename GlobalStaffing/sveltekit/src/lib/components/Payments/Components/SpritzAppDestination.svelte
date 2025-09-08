@@ -106,15 +106,28 @@
 						{#if destination.description}
 							<span class="db fs80 lh-md text-break">{destination.description}</span>
 						{/if}
-						<!-- <div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)} /> -->
 					</div>
 
 					<div class="d-flex ms-auto ai-c jc-c gap-1">
 						{#if $permissions.payment}
-							<span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(destination.id)}>
+							<span
+								data-tip="Edit Profile"
+								class="c-p lh-1"
+								role="button"
+								tabindex="0"
+								on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(destination.id)}
+								on:keyup={(e) => e.key === 'Enter' && payments.wizardEditProfile(destination.id)}
+							>
 								<SvgIcon icon="pencil-square-o" size={18} />
 							</span>
-							<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(destination)}>
+							<span
+								data-tip="Remove Profile"
+								class="c-p lh-1"
+								role="button"
+								tabindex="0"
+								on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(destination)}
+								on:keyup={(e) => e.key === 'Enter' && payments.wizardRemoveProfile(destination)}
+							>
 								<SvgIcon icon="trash-o" size={18} className="text-danger" />
 							</span>
 						{/if}

@@ -14,6 +14,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import { Approvals } from '$lib/components/Header/services';
 	import { verticalCenterAlign } from '$lib/services/misc/window-stores/viewport-height';
+	import { E } from '../../../../build/_app/immutable/chunks/scheduler.DZnYZHjM';
 
 	export let open: boolean = false;
 
@@ -180,7 +181,7 @@
 								<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have reviewed the provided transactions details and approve to proceed." />
 							</div>
 							<Button text="Proceed" className="btn-w1 w100" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleSubmit} disabled={!doneAccepted} />
-							<span class="fs80 t-6 c-p text-default h-default p-1 lh-1 b-r" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
+							<span class="fs80 t-6 c-p text-default h-default p-1 lh-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 						</div>
 					</FlexChild>
 				</FlexParent>

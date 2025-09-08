@@ -120,43 +120,6 @@
 	{:else}
 		<Lineloader height="50" contentR={25} />
 	{/if}
-
-	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
-
-	{#if hasGasPrices && ERC20usdc && BTCusdc}
-		<div class="d-flex flex-row mp0 mb-3">
-			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-lg-4 me-2 cursor-p h-default"
-				role="button"
-				tabindex="0"
-				on:click={() => getGas('ETH')}
-				on:keyup={(e) => handleKeyUp2(e, 'ETH')}
-			>
-				<span class="text-center mfs110 fs100">
-					<span class="t-6">{ERC20usdc}</span>
-					&nbsp;
-					<span class="muted t-4">{ERC20unit}</span>
-				</span>
-				<span class="text-center muted fs80">ERC20 Blockchain</span>
-			</div>
-			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-lg-4 ms-2 cursor-p h-default"
-				role="button"
-				tabindex="0"
-				on:click={() => getGas('BTC')}
-				on:keyup={(e) => handleKeyUp2(e, 'BTC')}
-			>
-				<span class="text-center mfs110 fs100">
-					<span class="t-6">{BTCusdc}</span>
-					&nbsp;
-					<span class="muted t-4">{BTCunit}</span>
-				</span>
-				<span class="text-center muted fs80">Bitcoin Blockchain</span>
-			</div>
-		</div>
-	{:else}
-		<Lineloader height="100" contentR={5} />
-	{/if} -->
 </div>
 
 {#if gasData && gasData.activeModal}

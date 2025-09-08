@@ -20,6 +20,7 @@
 	let containerStyle: string;
 	let currentSpeed = speed;
 	let isAnimating = false;
+	$: initVersion = 0;
 
 	class Blob {
 		ctx: CanvasRenderingContext2D;
@@ -204,6 +205,9 @@
 
 	function initCanvas() {
 		if (!canvas || !ctx) return;
+		const canvasVersion = parseInt(canvas.getAttribute('data-v') || '0');
+		if (canvasVersion === initVersion && initVersion > 0) return;
+		const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 		const dimensions = updateCanvasSize();
 		if (!dimensions) return;
@@ -266,18 +270,10 @@
 			);
 		}
 		// Start animation
+
 		startAnimation();
+		initVersion++;
 	}
-
-	// function handleResize() {
-	// 	clearTimeout(resizeTimeout);
-	// 	resizeTimeout = setTimeout(() => {
-	// 		if (!canvas || !ctx) return;
-
-	// 		// Only update the canvas size without recalculating blobs
-	// 		updateCanvasSize();
-	// 	}, 10);
-	// }
 
 	function backgroundMove(coordinates: { x: number; y: number }) {
 		if (!canvas) return;
@@ -365,7 +361,7 @@
 	style={containerStyle && $$props.style && $$props.style.length > 0 ? containerStyle + ' ' + $$props.style : containerStyle}
 >
 	<InView on:inView={handleInView} on:outView={handleOutView}>
-		<canvas bind:this={canvas} id="background" style="filter: blur(min({blur}vw, {blur}vh));"></canvas>
+		<canvas bind:this={canvas} id="background" style="filter: blur(min({blur}vw, {blur}vh));" data-v={initVersion}></canvas>
 	</InView>
 </div>
 

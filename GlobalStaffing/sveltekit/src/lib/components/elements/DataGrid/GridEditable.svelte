@@ -325,7 +325,7 @@
 	}
 </script>
 
-<div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" on:keydown={handleGridKeydown} tabIndex={0} role="grid">
+<div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGridKeydown(e)} tabIndex={0} role="grid">
 	<!-- Header Row -->
 
 	<!-- Virtualized Body -->
@@ -418,7 +418,7 @@
 						style="width: {header.width}px;"
 						role="cell"
 						tabindex="0"
-						on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)}
+						on:keydown={(e) => e.key === 'Enter' && handleKeyboardNavigation(e, index, header.key)}
 					>
 						{#if editTarget.row === index && editTarget.cellKey === header.key}
 							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)} />
@@ -439,10 +439,10 @@
 						style="width: {header.width}px;"
 						role="cell"
 						tabindex="0"
-						on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)}
+						on:keydown={(e) => e.key === 'Enter' && handleKeyboardNavigation(e, index, header.key)}
 					>
 						{#if editTarget.row === index && editTarget.cellKey === header.key}
-							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)} />
+							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => e.key === 'Enter' && handleKeyboardNavigation(e, index, header.key)} />
 						{:else}
 							<div>
 								{items[index][header.key]}

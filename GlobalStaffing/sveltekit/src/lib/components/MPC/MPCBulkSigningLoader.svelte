@@ -46,7 +46,7 @@
 
 				<!-- <span class="t-6 fs80 lh-sm text-center">This may take a while.</span> -->
 			</div>
-			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
+			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 		</div>
 		<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
 	</div>

@@ -39,6 +39,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
+	import { preventBrowserHistorySwipeGestures, destroyBrowserHistorySwipeGestures } from '$lib/services/utilities/mobileUX';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -280,6 +281,8 @@
 		setSize();
 		handleBodyScroller();
 		updateStatusBarColor();
+
+		preventBrowserHistorySwipeGestures();
 	};
 
 	let isMounted = false;
@@ -305,7 +308,7 @@
 					...$route.params,
 					[Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0]
 				},
-				{ noScroll: true }
+				{ noScroll: true, replaceState: true }
 			);
 		}
 		document.addEventListener('click', documentClick, true);
@@ -344,7 +347,7 @@
 			if (currentURL.pathname !== $page.url.pathname) {
 				return;
 			}
-			gotoAdvanced($page.url.pathname, { ...params }, { noScroll: true });
+			gotoAdvanced($page.url.pathname, { ...params }, { noScroll: true, replaceState: true });
 		}
 	});
 
@@ -368,6 +371,7 @@
 	};
 
 	const close = async (click = false) => {
+		destroyBrowserHistorySwipeGestures();
 		if (closeTriggered) return;
 		closeTriggered = true;
 		modals -= 1;
@@ -648,7 +652,7 @@
 					/>
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
-					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => close(true)}>
+					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)} on:click={() => close(true)}>
 						<div>
 							<SvgIcon icon="close.svg" size={14} />
 						</div>
@@ -701,7 +705,7 @@
 						{#if mobileNavBar && !$device.desktop}
 							<div class="mobileNavBar safe-area-top bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
 								{#if mobileBarClose || mobileBarBack}
-									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose} role="button" tabindex="0">
+									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={handleMobileBarBackClose} role="button" tabindex="0">
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}

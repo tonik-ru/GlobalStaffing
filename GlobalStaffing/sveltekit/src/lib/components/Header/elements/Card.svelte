@@ -16,7 +16,7 @@
 	class="bg-lightgrey card-hover b-r p20 d-flex flex-column ai-c jc-c {className}"
 	role="button"
 	tabindex="0"
-	on:keyup={onKeyup}
+	on:keyup={(e) => e.key === 'Enter' && onKeyup()}
 	on:click={onClick}
 >
 	<SvgIcon icon="/nopack/multicolor/{icon}" className="mb-3" size="sm" />

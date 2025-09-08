@@ -242,7 +242,13 @@
 					let:index
 				>
 					{#if item && item['Values']}
-						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')} role="button" tabindex="0">
+						<div
+							class="g-r-vr g-r"
+							on:click={() => (!$device.desktop ? handleVLRefresh() : '')}
+							on:keyup={(e) => e.key === 'Enter' && (!$device.desktop ? handleVLRefresh() : '')}
+							role="button"
+							tabindex="0"
+						>
 							{#each item['Values'] as column}
 								<div class="g-c {item['Type'] == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}

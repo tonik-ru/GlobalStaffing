@@ -13,7 +13,7 @@
 	type T = $$Generic;
 	// Props
 	export let items: Array<T> = [];
-	export let itemsOrderKey: string = "id";
+	export let itemsOrderKey: string = 'id';
 	export let itemsOrder: Array<typeof itemsOrderKey> = [];
 	export let headerItems: Array<iDataGridDynamicHeader> = [];
 	export let itemHeight = 30;
@@ -49,7 +49,7 @@
 	// Create pinnedHeaders and unpinnedHeaders derived from headerItems
 	$: pinnedHeaders = headerItems.filter((header) => header.pin) as iDataGridDynamicHeader[];
 	$: unpinnedHeaders = headerItems.filter((header) => !header.pin) as iDataGridDynamicHeader[];
-	
+
 	// Two-way binding for checkedRows
 	// $: internalCheckedRows = items.filter((item) => item[checkedKey]);
 	// $: if (isMounted && JSON.stringify(internalCheckedRows) !== JSON.stringify(checkedRows)) {
@@ -60,7 +60,7 @@
 	// $: if (isMounted && checkedRows && items.length > 0) {
 	// 	// Create a map of checked item IDs for efficient lookup
 	// 	const checkedIds = new Set(checkedRows.map(row => row[idField]));
-		
+
 	// 	// Update checked state of items based on checkedRows
 	// 	items.forEach(item => {
 	// 		const shouldBeChecked = checkedIds.has(item[idField]);
@@ -92,7 +92,7 @@
 	const handleHeaderResize = () => {
 		if (!gridContainer || !isMounted) return;
 
-		const virtualListComp:HTMLElement = document.querySelector('vlh') as HTMLElement;
+		const virtualListComp: HTMLElement = document.querySelector('vlh') as HTMLElement;
 		let virtualListScrollbarWidth = 30;
 		if (virtualListComp) {
 			virtualListScrollbarWidth = gridContainer.offsetWidth - virtualListComp.offsetWidth;
@@ -101,30 +101,31 @@
 		const gridWidth = gridContainer.clientWidth - virtualListScrollbarWidth;
 		if (gridWidth <= 0) return; // Skip if grid is not visible yet
 		// Include checkbox column width and actions column width in static columns calculation
-		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0); 
-		
+		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0);
+
 		// Get headers with explicit width
 		const headerItemsWithWidth = headerItems.filter((header) => header.width);
-		
+
 		// Calculate total width of fixed-width columns
-		const totalWidth = headerItemsWithWidth.reduce((acc, header) => {
-			const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
-			return acc + width;
-		}, 0) + staticColsWidth;
+		const totalWidth =
+			headerItemsWithWidth.reduce((acc, header) => {
+				const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+				return acc + width;
+			}, 0) + staticColsWidth;
 		// Calculate remaining width for auto-width columns
 		const remainingWidth = Math.max(0, gridWidth - totalWidth);
 		const remainingHeaders = headerItems.filter((header) => !header.width);
 		const widthPerHeader = remainingHeaders.length ? remainingWidth / remainingHeaders.length : 0;
-		
+
 		// Apply auto width to columns without explicit width
 		remainingHeaders.forEach((header) => {
 			header._autoWidth = Math.max(100, Math.floor(widthPerHeader)); // Floor to ensure pixel precision
 		});
-		
+
 		// Force reactivity
 		headerItems = [...headerItems];
 		dispatch('headerUpdate', { headers: headerItems });
-		
+
 		// Trigger a redraw to ensure alignment
 		if (isMounted) {
 			ensureGridWidths();
@@ -161,20 +162,20 @@
 	let resizeObserver: ResizeObserver | undefined;
 	onMount(() => {
 		body = document.body;
-		
+
 		// Apply original indexes when component mounts
 		applyOriginalIndexes();
-		
+
 		// Initial load with a short timeout for basic layout
 		setTimeout(() => {
 			handleHeaderResize();
 		}, 50);
-		
+
 		// Secondary load with longer timeout to ensure DOM is fully rendered
 		setTimeout(() => {
 			handleHeaderResize();
 			syncGridLayout();
-			
+
 			// Force a third calculation after component has fully rendered
 			setTimeout(() => {
 				handleHeaderResize();
@@ -182,13 +183,13 @@
 				initialLayoutComplete = true;
 			}, 300);
 		}, 150);
-		
+
 		isMounted = true;
 
 		document.addEventListener('keydown', handleKeyDown);
 		document.addEventListener('keyup', handleKeyUp);
 		document.addEventListener('selectionchange', handleSelectingText);
-		itemsOrder = items.map(item => item[itemsOrderKey]);
+		itemsOrder = items.map((item) => item[itemsOrderKey]);
 
 		if (typeof ResizeObserver !== 'undefined' && gridContainer) {
 			resizeObserver = new ResizeObserver(() => {
@@ -203,7 +204,7 @@
 		document.removeEventListener('keydown', handleKeyDown);
 		document.removeEventListener('keyup', handleKeyUp);
 		document.removeEventListener('selectionchange', handleSelectingText);
-		
+
 		// Clean up ResizeObserver
 		if (resizeObserver) {
 			resizeObserver.disconnect();
@@ -237,7 +238,7 @@
 		if (header._sort === undefined) {
 			header._sort = 0;
 		}
-		
+
 		// Determine the new sort state
 		let newSortState: number;
 		if (direction === 'asc') {
@@ -250,17 +251,17 @@
 			// Toggle between states if no direction provided
 			newSortState = header._sort === 1 ? 2 : header._sort === 2 ? 0 : 1;
 		}
-		
+
 		// Set the new sort state
 		header._sort = newSortState;
 
 		// Clear other sorts
-		headerItems.forEach(h => {
+		headerItems.forEach((h) => {
 			if (h !== header) h._sort = 0;
 		});
 
 		headerItems = [...headerItems];
-		
+
 		// If clearing sort, restore original order using _originalIndex
 		if (newSortState === 0) {
 			items = [...items].sort((a, b) => {
@@ -268,49 +269,43 @@
 				const bIndex = b['_originalIndex'] !== undefined ? b['_originalIndex'] : 0;
 				return aIndex - bIndex;
 			});
-		} 
+		}
 		// Otherwise, sort by the specified column
 		else if (header.id != null) {
 			const sortDirection = header._sort === 1 ? 'asc' : 'desc';
 			const headerId = header.id.toString();
-			
+
 			// Create a new sorted array
 			items = [...items].sort((a, b) => {
 				let aValue = a;
 				let bValue = b;
-				
+
 				// Handle nested properties using the header.id path
 				const path = headerId.split('.');
 				for (const key of path) {
 					aValue = aValue && typeof aValue === 'object' ? aValue[key] : null;
 					bValue = bValue && typeof bValue === 'object' ? bValue[key] : null;
 				}
-				
+
 				// Handle different value types
 				if (aValue === null || aValue === undefined) return sortDirection === 'asc' ? -1 : 1;
 				if (bValue === null || bValue === undefined) return sortDirection === 'asc' ? 1 : -1;
-				
+
 				// Compare dates if values are date objects
 				if (aValue instanceof Date && bValue instanceof Date) {
-					return sortDirection === 'asc' 
-						? aValue.getTime() - bValue.getTime()
-						: bValue.getTime() - aValue.getTime();
+					return sortDirection === 'asc' ? aValue.getTime() - bValue.getTime() : bValue.getTime() - aValue.getTime();
 				}
-				
+
 				// Compare strings case-insensitively
 				if (typeof aValue === 'string' && typeof bValue === 'string') {
-					return sortDirection === 'asc'
-						? aValue.localeCompare(bValue)
-						: bValue.localeCompare(aValue);
+					return sortDirection === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
 				}
-				
+
 				// Default numeric comparison
-				return sortDirection === 'asc'
-					? (aValue > bValue ? 1 : aValue < bValue ? -1 : 0)
-					: (aValue < bValue ? 1 : aValue > bValue ? -1 : 0);
+				return sortDirection === 'asc' ? (aValue > bValue ? 1 : aValue < bValue ? -1 : 0) : aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
 			});
 		}
-		itemsOrder = items.map(item => item[itemsOrderKey]);
+		itemsOrder = items.map((item) => item[itemsOrderKey]);
 		dispatch('sort', { header, direction: header._sort === 1 ? 'asc' : header._sort === 2 ? 'desc' : 'none' });
 	}
 
@@ -318,18 +313,18 @@
 	const handleCheckboxClickAll = () => {
 		// Count how many items are currently checked
 		const checkedCount = items.filter((item) => item[checkedKey]).length;
-		
+
 		// If all items are already checked, uncheck all
 		// Otherwise, check all items (even if some were already checked)
 		const allChecked = checkedCount === items.length;
 		const newCheckedState = !allChecked;
-		
+
 		// Apply the new state to all items
 		items.forEach((item) => {
 			item[checkedKey] = newCheckedState;
 		});
 		items = [...items];
-		itemsOrder = items.map(item => item[itemsOrderKey]);
+		itemsOrder = items.map((item) => item[itemsOrderKey]);
 		// Update checkedRows
 		// checkedRows = items.filter(item => item[checkedKey]);
 		// dispatch('selectionChange', { selectedItems: checkedRows });
@@ -346,13 +341,13 @@
 			// Force reactivity
 			items = [...items];
 			// checkedRows = items.filter(item => item[checkedKey]);
-			itemsOrder = items.map(item => item[itemsOrderKey]);
+			itemsOrder = items.map((item) => item[itemsOrderKey]);
 			// dispatch('selectionChange', { selectedItems: checkedRows });
 		} else {
 			// When not using shift selection, just update this item
 			items[index][checkedKey] = checked;
 			items = [...items]; // Force reactivity
-			itemsOrder = items.map(item => item[itemsOrderKey]);
+			itemsOrder = items.map((item) => item[itemsOrderKey]);
 		}
 		lastClickedCheckbox = index;
 	};
@@ -360,7 +355,7 @@
 	// Row click handling
 	const handleRowClick = (node: Event, index: number) => {
 		if (!items[index] || items[index]['_loading']) return;
-		
+
 		let s = isSelectingText ?? false;
 		setTimeout(() => {
 			if (window && window.getSelection()?.toString()) {
@@ -377,12 +372,10 @@
 	const handleIncreaseWidth = (header: iDataGridDynamicHeader) => {
 		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
 		if (!headerElement) return;
-		
+
 		const headerWidthMeasure = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
-		const currentWidth = typeof header.width === 'number' 
-			? header.width 
-			: parseInt(header.width as string, 10) || header._autoWidth || 100;
-			
+		const currentWidth = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || header._autoWidth || 100;
+
 		header.width = currentWidth + 50;
 		headerItems = [...headerItems];
 		dispatch('headerUpdate', { headers: headerItems });
@@ -417,12 +410,10 @@
 
 		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
 		if (!headerElement) return;
-		
+
 		const computedWidth = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
-		const currentWidth = typeof header.width === 'number' 
-			? header.width 
-			: parseInt(header.width as string, 10) || header._autoWidth || 100;
-			
+		const currentWidth = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || header._autoWidth || 100;
+
 		header.width = computedWidth || currentWidth;
 
 		const resizeHandle = e.target as HTMLElement;
@@ -457,10 +448,8 @@
 
 		// Get minimum width from CSS or from header
 		const minWidthFromCSS = parseFloat(window.getComputedStyle(headerElement).minWidth) || 0;
-		const minWidthFromHeader = typeof resizeHeader.minWidth === 'number' 
-			? resizeHeader.minWidth 
-			: parseInt(resizeHeader.minWidth as string, 10) || 0;
-			
+		const minWidthFromHeader = typeof resizeHeader.minWidth === 'number' ? resizeHeader.minWidth : parseInt(resizeHeader.minWidth as string, 10) || 0;
+
 		const minWidth = Math.max(minWidthFromCSS, minWidthFromHeader, 100);
 		const headerRect = headerElement.getBoundingClientRect();
 		const headerLeft = headerRect.left - containerRect.left;
@@ -475,31 +464,31 @@
 	function handleResizeEnd() {
 		if (resizing && resizeHeader) {
 			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
-			
+
 			// Apply the exact width (round to whole pixels for consistency)
 			const newWidth = Math.max(100, Math.round(startWidth + widthDiff));
-			
+
 			// Set explicit width and clear auto width
 			resizeHeader.width = newWidth;
 			resizeHeader._autoWidth = undefined;
-			
+
 			// Force reactivity
 			headerItems = [...headerItems];
-			
+
 			// After changing one column width, recalculate all other columns' auto widths
 			handleHeaderResize();
-			
+
 			// Notify parent component
 			dispatch('headerUpdate', { headers: headerItems });
-			
+
 			// Ensure layout is synchronized with new widths
 			setTimeout(() => {
 				// Force all cells with this header to have the exact width
 				const headerCells = document.querySelectorAll(`[data-key="${resizeHeader?.id}"]`);
-				headerCells.forEach(cell => {
+				headerCells.forEach((cell) => {
 					(cell as HTMLElement).style.width = `${newWidth}px`;
 				});
-				
+
 				// Then force a full layout refresh
 				syncGridLayout();
 				ensureInitialWidths();
@@ -518,13 +507,13 @@
 	// Add a function to sync grid layout after DOM updates
 	function syncGridLayout() {
 		if (!gridContainer || !gridHeader) return;
-		
+
 		// Ensure all headers have their widths correctly applied
-		headerItems.forEach(header => {
+		headerItems.forEach((header) => {
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
-			
-			headerCells.forEach(cell => {
+
+			headerCells.forEach((cell) => {
 				(cell as HTMLElement).style.width = width;
 			});
 		});
@@ -538,7 +527,7 @@
 	function handleDragStart(e: DragEvent, header: iDataGridDynamicHeader) {
 		if (!e.dataTransfer || !enableReordering) return;
 		body?.classList.add('resizing');
-		
+
 		// Prevent drag if we're trying to resize
 		if ((e.target as HTMLElement).classList.contains('resize-handle')) {
 			e.preventDefault();
@@ -583,7 +572,7 @@
 			headerCellText.closest('.grid-cell')?.classList.remove('drag-over');
 		});
 		body?.classList.remove('resizing');
-		
+
 		if (!draggedHeader || !dragOverHeader) {
 			isDragging = false;
 			draggedHeader = null;
@@ -612,13 +601,13 @@
 
 		// Update headerItems to reflect the new order
 		headerItems = [...pinnedHeaders, ...unpinnedHeaders];
-		
+
 		// Recalculate column widths after reordering
 		handleHeaderResize();
-		
+
 		// Notify parent component
 		dispatch('headerUpdate', { headers: headerItems });
-		
+
 		// Sync layout after column reordering
 		setTimeout(syncGridLayout, 10);
 
@@ -630,30 +619,30 @@
 
 	export const exportedMethods = {
 		refreshLayout,
-		isItemSelected: (itemId: any) => items.find(item => item[idField] === itemId)?.[checkedKey] || false,
+		isItemSelected: (itemId: any) => items.find((item) => item[idField] === itemId)?.[checkedKey] || false,
 		selectItem: (itemId: any, selected: boolean) => {
-			const item = items.find(item => item[idField] === itemId);
+			const item = items.find((item) => item[idField] === itemId);
 			if (item) {
 				item[checkedKey] = selected;
 				items = [...items];
 				// checkedRows = items.filter(item => item[checkedKey]);
-				itemsOrder = items.map(item => item[itemsOrderKey]);
+				itemsOrder = items.map((item) => item[itemsOrderKey]);
 				// dispatch('selectionChange', { selectedItems: checkedRows });
 			}
 		},
 		// getSelectedItems: () => checkedRows,
 		clearSelection: () => {
-			items.forEach(item => item[checkedKey] = false);
+			items.forEach((item) => (item[checkedKey] = false));
 			items = [...items];
 			// checkedRows = [];
-			itemsOrder = items.map(item => item[itemsOrderKey]);
+			itemsOrder = items.map((item) => item[itemsOrderKey]);
 			// dispatch('selectionChange', { selectedItems: [] });
 		},
 		selectAll: () => {
-			items.forEach(item => item[checkedKey] = true);
+			items.forEach((item) => (item[checkedKey] = true));
 			items = [...items];
 			// checkedRows = [...items];
-			itemsOrder = items.map(item => item[itemsOrderKey]);
+			itemsOrder = items.map((item) => item[itemsOrderKey]);
 			// dispatch('selectionChange', { selectedItems: checkedRows });
 		}
 	};
@@ -672,7 +661,7 @@
 
 	// Helper function to calculate consistent cell width
 	function getCellWidth(header: iDataGridDynamicHeader): string {
-		let width: number;	
+		let width: number;
 		if (header.width) {
 			width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10);
 		} else if (header._autoWidth) {
@@ -680,7 +669,7 @@
 		} else {
 			width = header.minWidth ? (typeof header.minWidth === 'number' ? header.minWidth : parseInt(header.minWidth as string, 10)) : 100;
 		}
-		
+
 		// Ensure we have a valid number
 		return `${Math.max(width || 100, 100)}px`;
 	}
@@ -693,36 +682,36 @@
 	// Add function to ensure initial widths are applied correctly
 	function ensureInitialWidths() {
 		if (!gridContainer || !gridHeader) return;
-		
+
 		// First, get all header cells
-		const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter(h => h.visible !== false);
-		
+		const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter((h) => h.visible !== false);
+
 		// Process in two passes - first set all widths
-		allHeaders.forEach(header => {
+		allHeaders.forEach((header) => {
 			// Calculate cell width before assignment
 			const width = getCellWidth(header);
-			
+
 			// Get all cells with this header's key
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
-			
+
 			// Set width on all matching cells (both header and data cells)
-			headerCells.forEach(cell => {
+			headerCells.forEach((cell) => {
 				(cell as HTMLElement).style.width = width;
 			});
 		});
-		
+
 		// Second pass - force reflows to ensure widths are applied
-		allHeaders.forEach(header => {
+		allHeaders.forEach((header) => {
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
-			
-			headerCells.forEach(cell => {
+
+			headerCells.forEach((cell) => {
 				// Force a reflow
 				void (cell as HTMLElement).offsetWidth;
 				(cell as HTMLElement).style.width = width;
 			});
 		});
-		
+
 		// Force a final container reflow
 		void gridContainer.offsetWidth;
 	}
@@ -753,23 +742,15 @@
 				<div class="pinned-columns">
 					{#if showCheckboxes}
 						<div class="grid-tick ns d-flex align-items-center justify-content-center">
-							<Checkbox 
-								size="sm" 
-								checked={items.length > 0 && items.every(item => item[checkedKey])}
-								on:change={() => handleCheckboxClickAll()} 
-							/>
+							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
 						</div>
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div 
-								class="grid-cell" 
-								class:data-icon-only={header._format === '~icon~'} 
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
-							>
+							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
-									draggable={enableReordering ? "true" : "false"}
+									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
@@ -800,14 +781,10 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div 
-								class="grid-cell" 
-								class:data-icon-only={header._format === '~icon~'} 
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
-							>
+							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
-									draggable={enableReordering ? "true" : "false"}
+									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
@@ -837,8 +814,8 @@
 				</div>
 				{#if showActionsColumn}
 					<div class="right-pinned-columns">
-						<div 
-							class="grid-cell actions-cell" 
+						<div
+							class="grid-cell actions-cell"
 							style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
 							data-key="actions-column"
 						>
@@ -862,7 +839,7 @@
 				on:mouseenter={() => (hoverIndex = rowIndex)}
 				on:mouseleave={() => (hoverIndex = -1)}
 				on:click={(e) => handleRowClick(e, rowIndex)}
-				on:keyup={(e) => handleRowClick(e, rowIndex)}
+				on:keyup={(e) => e.key === 'Enter' && handleRowClick(e, rowIndex)}
 				role="row"
 				tabindex={0}
 			>
@@ -881,8 +858,8 @@
 					</div>
 					{#if showActionsColumn}
 						<div class="right-pinned-columns">
-							<div 
-								class="grid-cell actions-cell" 
+							<div
+								class="grid-cell actions-cell"
 								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
 								data-key="actions-column"
 							>
@@ -921,21 +898,21 @@
 									role="cell"
 									tabindex="0"
 								>
-								<slot name="cell" {header} item={items[rowIndex]}>
-									{#if customCellComponent}
-										<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-									{:else if header.component}
-										<!-- Only render component if it's a valid component -->
-										{@const component = header.component}
-										{#if typeof component === 'function' || typeof component === 'object'}
-											<svelte:component this={component} {header} item={items[rowIndex]} />
+									<slot name="cell" {header} item={items[rowIndex]}>
+										{#if customCellComponent}
+											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+										{:else if header.component}
+											<!-- Only render component if it's a valid component -->
+											{@const component = header.component}
+											{#if typeof component === 'function' || typeof component === 'object'}
+												<svelte:component this={component} {header} item={items[rowIndex]} />
+											{:else}
+												<span class="cell-text">Invalid component</span>
+											{/if}
 										{:else}
-											<span class="cell-text">Invalid component</span>
+											<GridVirtualCell item={items[rowIndex]} {header} />
 										{/if}
-									{:else}
-										<GridVirtualCell item={items[rowIndex]} {header} />
-									{/if}
-								</slot>
+									</slot>
 								</div>
 							{/if}
 						{/each}
@@ -951,29 +928,29 @@
 									role="cell"
 									tabindex="0"
 								>
-								<slot name="cell" {header} item={items[rowIndex]}>
-									{#if customCellComponent}
-										<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-									{:else if header.component}
-										<!-- Only render component if it's a valid component -->
-										{@const component = header.component}
-										{#if typeof component === 'function' || typeof component === 'object'}
-											<svelte:component this={component} {header} item={items[rowIndex]} />
+									<slot name="cell" {header} item={items[rowIndex]}>
+										{#if customCellComponent}
+											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+										{:else if header.component}
+											<!-- Only render component if it's a valid component -->
+											{@const component = header.component}
+											{#if typeof component === 'function' || typeof component === 'object'}
+												<svelte:component this={component} {header} item={items[rowIndex]} />
+											{:else}
+												<span class="cell-text">Invalid component</span>
+											{/if}
 										{:else}
-											<span class="cell-text">Invalid component</span>
+											<GridVirtualCell item={items[rowIndex]} {header} />
 										{/if}
-									{:else}
-										<GridVirtualCell item={items[rowIndex]} {header} />
-									{/if}
-								</slot>
+									</slot>
 								</div>
 							{/if}
 						{/each}
 					</div>
 					{#if showActionsColumn}
 						<div class="right-pinned-columns">
-							<div 
-								class="grid-cell actions-cell" 
+							<div
+								class="grid-cell actions-cell"
 								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
 								data-key="actions-column"
 								role="cell"
@@ -989,9 +966,9 @@
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}
-	<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
-		<span class=" t-6">No data found</span>
-	</div>
+		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
+			<span class=" t-6">No data found</span>
+		</div>
 	{:else}
 		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
 			<span class="text-muted">Loading...</span>
@@ -1023,7 +1000,7 @@
 		display: flex;
 		flex-direction: column;
 	}
-	
+
 	.grid-header {
 		display: flex;
 		position: sticky;
@@ -1040,7 +1017,7 @@
 		height: 34px;
 		white-space: nowrap;
 	}
-	
+
 	.grid-header .right-pinned-columns {
 		position: sticky;
 		right: 0;
@@ -1050,49 +1027,49 @@
 		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
 		height: 100%;
 	}
-	
+
 	.grid-header .grid-cell {
 		background: var(--bg-frame);
 		min-width: 100px;
-		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 		height: 100%;
 	}
-	
+
 	.grid-header .grid-cell.data-icon-only {
 		min-width: 65px;
 	}
-	
+
 	.grid-header .grid-cell > div {
 		padding: 2px 4px;
 		font-size: 0.72rem;
 	}
-	
+
 	.grid-header .grid-tick {
 		background: var(--bg-frame);
 		width: 30px !important;
 		min-width: 30px !important;
 		max-width: 30px !important;
-		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
-	
+
 	.pinned-columns,
 	.unpinned-columns {
 		display: flex;
 		overflow-x: visible;
 		width: 100%;
 	}
-	
+
 	.pinned-columns {
 		position: sticky;
 		left: 0;
 		z-index: 3;
 	}
-	
+
 	.unpinned-columns {
 		overflow-x: visible;
 		flex: 1;
 	}
-	
+
 	.right-pinned-columns {
 		position: sticky;
 		right: 0;
@@ -1104,7 +1081,7 @@
 	.right-pinned-columns:focus-within {
 		z-index: 4;
 	}
-	
+
 	.grid-row {
 		display: flex;
 		min-width: 100%;
@@ -1112,23 +1089,23 @@
 		border-bottom: 1px solid var(--border-color);
 		transform: none !important;
 	}
-	
+
 	.grid-row:last-of-type {
 		border-bottom-right-radius: 8px;
 		border-bottom-left-radius: 8px;
 	}
-	
+
 	.grid-row .pinned-columns {
 		position: sticky;
 		left: 0;
 		z-index: 1;
 	}
-	
+
 	.grid-row .unpinned-columns {
 		display: flex;
 		flex: 1;
 	}
-	
+
 	.grid-cell {
 		display: flex;
 		overflow-x: visible;
@@ -1139,13 +1116,13 @@
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;
-		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
-	
+
 	.pinned-columns .grid-cell:last-of-type {
 		border-right: 2px solid var(--border-color);
 	}
-	
+
 	.grid-cell.data-icon-only {
 		min-width: 65px;
 	}
@@ -1160,7 +1137,7 @@
 		font-size: 11px;
 		line-height: 12px;
 		background: var(--bg-frame);
-		border-right: 1px solid var(--border-color-light, rgba(0,0,0,0.05));
+		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
 
 	.cell-text {
@@ -1172,12 +1149,12 @@
 
 	/* Grid hover and active states */
 	:global(
-			#gridVirtual .grid-row.hover,
-			#gridVirtual .grid-row.hover .grid-cell,
-			#gridVirtual .grid-row.hover .grid-tick,
-			#gridVirtual .grid-row.rowActive .grid-cell,
-			#gridVirtual .grid-row.rowActive .grid-tick
-		) {
+		#gridVirtual .grid-row.hover,
+		#gridVirtual .grid-row.hover .grid-cell,
+		#gridVirtual .grid-row.hover .grid-tick,
+		#gridVirtual .grid-row.rowActive .grid-cell,
+		#gridVirtual .grid-row.rowActive .grid-tick
+	) {
 		background-color: var(--primary-light);
 	}
 	:global(#gridVirtual .grid-row.rowActive .grid-cell, #gridVirtual .grid-row.rowActive .grid-tick) {
@@ -1291,7 +1268,7 @@
 		overflow: visible !important;
 		max-width: var(--actions-width, 80px) !important;
 	}
-	
+
 	.grid-cell.actions-cell {
 		justify-content: end;
 		background: var(--bg-frame);
@@ -1301,11 +1278,8 @@
 		position: relative;
 		z-index: 3;
 	}
-	
-	:global(
-			#gridVirtual .grid-row.hover .right-pinned-columns .grid-cell,
-			#gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell
-		) {
+
+	:global(#gridVirtual .grid-row.hover .right-pinned-columns .grid-cell, #gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell) {
 		background-color: var(--primary-light);
 	}
 
@@ -1316,6 +1290,4 @@
 	.unpinned-columns .grid-cell:last-child {
 		border-right: none;
 	}
-	
-
 </style>

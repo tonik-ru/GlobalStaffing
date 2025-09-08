@@ -9,7 +9,7 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 
 	export let items: any = [];
-	export let selectedValue:any = undefined;
+	export let selectedValue: any = undefined;
 	export let triggerClass = '';
 	export let menuClass = '';
 	export let title = '';
@@ -67,7 +67,7 @@
 		if (show && preventReopenTimeout) {
 			return;
 		}
-		
+
 		if (show) {
 			document.addEventListener('click', documentClick, true);
 			if (beforeOpen) {
@@ -99,12 +99,12 @@
 			prevSelectedValue = selectedValue;
 			selectedValue = item[itemValueKey];
 			dispatch('select', { selectedValue });
-			
+
 			if (closeOnClick) {
 				// Force close with slight delay to ensure event processing completes
 				showMenu = false;
 				document.removeEventListener('click', documentClick, true);
-				
+
 				// Prevent immediate reopening
 				clearTimeout(preventReopenTimeout);
 				preventReopenTimeout = setTimeout(() => {
@@ -180,7 +180,11 @@
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={click ? () => showMenuFunc(true) : undefined}
-	on:keyup
+	on:keyup={(e) => {
+		if (e.key === 'Enter' && click) {
+			showMenuFunc(true);
+		}
+	}}
 	role="button"
 	tabindex="0"
 >
@@ -202,12 +206,20 @@
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}
-								<span 
-									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue ? 't-6 text-primary' : ''}" 
+								<span
+									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue ? 't-6 text-primary' : ''}"
 									on:click={(e) => {
-									e.stopPropagation();
-									handleItemSelect(item);
-								}} on:keyup>
+										e.stopPropagation();
+										handleItemSelect(item);
+									}}
+									on:keyup={(e) => {
+										if (e.key === 'Enter') {
+											handleItemSelect(item);
+										}
+									}}
+									role="button"
+									tabindex="0"
+								>
 									{item[itemTextKey]}
 								</span>
 							{/each}
@@ -239,7 +251,7 @@
 
 	.bbHM_item:hover {
 		font-weight: 400;
-		color:var(--color-primary);
+		color: var(--color-primary);
 		letter-spacing: 0px;
 	}
 </style>

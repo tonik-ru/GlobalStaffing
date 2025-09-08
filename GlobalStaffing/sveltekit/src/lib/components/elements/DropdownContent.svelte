@@ -81,7 +81,12 @@
 				data-value={item[itemValueKey]}
 				on:click={() => handleItemClick(item[itemValueKey])}
 				on:click={item['click'] || undefined}
-				on:keyup
+				on:keyup={(e) => {
+					if (e.key === 'Enter') {
+						handleItemClick(item[itemValueKey]);
+						item['click']?.();
+					}
+				}}
 				role="button"
 				tabindex="0"
 			>
@@ -169,7 +174,12 @@
 				data-value={item[itemValueKey]}
 				on:click={() => handleItemClick(item[itemValueKey])}
 				on:click={item['click'] || undefined}
-				on:keyup
+				on:keyup={(e) => {
+					if (e.key === 'Enter') {
+						handleItemClick(item[itemValueKey]);
+						item['click']?.();
+					}
+				}}
 				role="button"
 				tabindex="0"
 			>

@@ -18,7 +18,7 @@
 	role="button"
 	tabindex="0"
 	on:click|preventDefault={() => handleActiveTab(tab)}
-	on:keyup={(e) => keyup(e)}
+	on:keyup={(e) => e.key === 'Enter' && keyup(e)}
 >
 	{#if tab.icon}
 		<span class="d-flex ai-c jc-c {minimal ? 'ps-1' : 'bg-default br-100 p-2 '}" style={!minimal ? 'width:33px; height:33px' : 'height:25px'}>

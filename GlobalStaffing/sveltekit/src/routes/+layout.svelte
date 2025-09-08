@@ -150,7 +150,9 @@
 		topPageLoader({ open: true });
 	});
 
-	afterNavigate(async ({ to, type }) => {
+	afterNavigate(async ({ to, type, from }) => {
+		debugger;
+		console.log('updateRouteParams', { to, type, from });
 		bodyTag.setAttribute('data-page', to?.url?.pathname ?? '');
 
 		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });

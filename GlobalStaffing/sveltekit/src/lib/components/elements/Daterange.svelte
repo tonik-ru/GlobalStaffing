@@ -470,7 +470,14 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef} on:click={() => (interacted = true)} on:keyup={() => (interacted = true)} role="button" tabindex="0">
+	<div
+		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2"
+		bind:this={pickerContainerRef}
+		on:click={() => (interacted = true)}
+		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}
+		role="button"
+		tabindex="0"
+	>
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>

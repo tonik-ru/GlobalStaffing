@@ -219,7 +219,7 @@
 				{/if}
 			</div>
 			<VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
-				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
+				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => node.key === 'Enter' && handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c trans_name fs90">
 							<div class="fs80">

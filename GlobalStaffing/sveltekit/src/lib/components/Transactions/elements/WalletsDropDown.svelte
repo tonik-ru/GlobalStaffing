@@ -9,6 +9,7 @@
 	export let size: string = 'lg';
 	export let multiSelect: boolean = false;
 	export let label: string = '';
+	export let required: boolean = false;
 	let items: any[] = [];
 	let isMounted = false;
 	onMount(async () => {
@@ -25,13 +26,23 @@
 bind:selectedValues={dataStore.ui.walletAddresses} -->
 {#if isMounted}
 	{#if multiSelect}
-		<MultiSelect {label} className="" search required {size} {items} config={{ itemTextKey: 'displayNameShort', itemValueKey: 'address' }} bind:selectedArray={dataStore.ui.walletAddresses} />
+		<MultiSelect
+			label={label && required ? label + ' *' : label}
+			className=""
+			search
+			{required}
+			{size}
+			{items}
+			config={{ itemTextKey: 'displayNameShort', itemValueKey: 'address' }}
+			bind:selectedArray={dataStore.ui.walletAddresses}
+		/>
 	{:else}
 		<Dropdown
-			{label}
+			label={label && required ? label + ' *' : label}
 			allowInitialRun
 			className=""
 			search
+			{required}
 			{size}
 			forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
 			{items}

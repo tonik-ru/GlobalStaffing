@@ -374,7 +374,13 @@
 											{/if}
 											{#if !account.transferRules || !account.transferRules?.length}
 												<td>
-													<span class="d-flex ai-c c-p" on:click={() => _TransferRules.newTransferRule(account)} role="button" tabindex="0" on:keyup={() => _TransferRules.newTransferRule(account)}>
+													<span
+														class="d-flex ai-c c-p"
+														on:click={() => _TransferRules.newTransferRule(account)}
+														role="button"
+														tabindex="0"
+														on:keyup={(e) => e.key === 'Enter' && _TransferRules.newTransferRule(account)}
+													>
 														<SvgIcon icon="forward" className="text-success me-1" size={14} />
 														Add Auto Transfer Rule
 													</span>

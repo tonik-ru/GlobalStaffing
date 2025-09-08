@@ -87,7 +87,7 @@
 					role="button"
 					tabindex="0"
 					on:click|preventDefault|stopPropagation={() => editProfileFunction(profileData.id)}
-					on:keyup={() => editProfileFunction(profileData.id)}
+					on:keyup={(e) => e.key === 'Enter' && editProfileFunction(profileData.id)}
 				>
 					<SvgIcon icon="pencil-square-o" size={18} />
 				</span>
@@ -97,7 +97,7 @@
 					role="button"
 					tabindex="0"
 					on:click|preventDefault|stopPropagation={() => archiveProfileFunction(profileData)}
-					on:keyup={() => archiveProfileFunction(profileData)}
+					on:keyup={(e) => e.key === 'Enter' && archiveProfileFunction(profileData)}
 				>
 					<SvgIcon icon={profileData.active ? 'archive' : 'ccw'} size={16} />
 				</span>
@@ -107,7 +107,7 @@
 					role="button"
 					tabindex="0"
 					on:click|preventDefault|stopPropagation={() => removeProfileFunction(profileData)}
-					on:keyup={() => removeProfileFunction(profileData)}
+					on:keyup={(e) => e.key === 'Enter' && removeProfileFunction(profileData)}
 				>
 					<SvgIcon icon="trash-o" size={18} className="text-danger" />
 				</span>

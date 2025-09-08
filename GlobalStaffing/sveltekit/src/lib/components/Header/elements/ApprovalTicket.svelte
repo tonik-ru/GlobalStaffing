@@ -51,7 +51,7 @@
 		<span
 			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
 			on:click={() => pendingApprovalDetails(approval)}
-			on:keyup={() => pendingApprovalDetails(approval)}
+			on:keyup={(e) => e.key === 'Enter' && pendingApprovalDetails(approval)}
 			role="button"
 			tabindex="0"
 		>
@@ -67,7 +67,7 @@
 		<span
 			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
 			on:click={() => pendingApprovalDetails(approval)}
-			on:keyup={() => pendingApprovalDetails(approval)}
+			on:keyup={(e) => e.key === 'Enter' && pendingApprovalDetails(approval)}
 			role="button"
 			tabindex="0"
 			data-tip="Transfer Rule {approval.detail}"
@@ -88,7 +88,7 @@
 					<span
 						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
 						on:click={() => transactionDetailsInit(Number(approval.transactionID))}
-						on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
+						on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(Number(approval.transactionID))}
 						role="button"
 						tabindex="0"
 					>

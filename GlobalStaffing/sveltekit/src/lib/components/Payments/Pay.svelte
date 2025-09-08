@@ -138,7 +138,7 @@
 									<div
 										class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee m-b-1"
 										on:click={() => handleRecentPayeeSelect(recipient)}
-										on:keypress={() => handleRecentPayeeSelect(recipient)}
+										on:keypress={(e) => e.key === 'Enter' && handleRecentPayeeSelect(recipient)}
 										role="button"
 										tabindex="0"
 									>
@@ -206,7 +206,7 @@
 											class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
 											role="button"
 											tabindex="0"
-											on:keyup={handleKeyUp}
+											on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
 											on:click={() => {
 												payments.paySomeoneNew();
 												acMobileModalOpen = false;

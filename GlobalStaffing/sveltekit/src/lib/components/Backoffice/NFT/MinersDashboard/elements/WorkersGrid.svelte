@@ -417,7 +417,7 @@
 				on:mouseenter={() => (hoverIndex = index)}
 				on:mouseleave={() => (hoverIndex = -1)}
 				on:click={(e) => handleRowClick(e, index)}
-				on:keyup={(e) => handleRowClick(e, index)}
+				on:keyup={(e) => e.key === 'Enter' && handleRowClick(e, index)}
 				role="cell"
 				tabindex={0}
 			>

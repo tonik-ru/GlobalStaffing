@@ -221,8 +221,15 @@
 				><span class="d-block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
 			>
 			<span class="ms-auto d-flex ai-c lh-1">
-				<span class="t-6 fs110 c-p lh-1 py-3 px-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
-				<span on:click={() => (showNotification = false)} on:keypress={() => (showNotification = false)} class=" c-p lh-1 p-3">
+				<span
+					class="t-6 fs110 c-p lh-1 py-3 px-1"
+					style="color:#a1c2fa !important;"
+					on:click={() => invokeServiceWorkerUpdateFlow()}
+					on:keypress={(e) => e.key === 'Enter' && invokeServiceWorkerUpdateFlow()}
+					role="button"
+					tabindex="0">REFRESH</span
+				>
+				<span on:click={() => (showNotification = false)} on:keypress={(e) => e.key === 'Enter' && (showNotification = false)} class=" c-p lh-1 p-3" role="button" tabindex="0">
 					<SvgIcon icon="close" size={12} />
 				</span>
 			</span>

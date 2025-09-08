@@ -1107,6 +1107,7 @@
 		on:keyup={(e) => {
 			if (e.key === 'Enter') {
 				handleMouseDown(e);
+				handleClick(e);
 			}
 		}}
 		on:focus={onFocus}
@@ -1120,7 +1121,11 @@
 				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
-				on:keyup
+				on:keyup={(e) => {
+					if (e.key === 'Enter') {
+						handleClick(e);
+					}
+				}}
 				on:mousedown={handleMouseDown}
 				role="button"
 				tabindex="0"
@@ -1184,7 +1189,11 @@
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click|self={handleClick}
-				on:keyup
+				on:keyup={(e) => {
+					if (e.key === 'Enter') {
+						handleClick(e);
+					}
+				}}
 				on:mousedown|self={handleMouseDown}
 				role="button"
 				tabindex="0"

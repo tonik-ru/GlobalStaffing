@@ -122,7 +122,7 @@
 							{/if}
 						</span>
 						{#if ui_twoFAExists}
-							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => coreSettings.reset2FA()}> Request Reset </span>
+							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)} on:click={() => coreSettings.reset2FA()}> Request Reset </span>
 						{/if}
 					</span>
 					<ToggleSwitch
@@ -159,7 +159,7 @@
 							{/if}
 						</span>
 						{#if $SettingsInterface.data.loggedUser.pinExists}
-							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp2} on:click={() => coreSettings.changePin(true)}> Change PIN </span>
+							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && handleKeyUp2(e)} on:click={() => coreSettings.changePin(true)}> Change PIN </span>
 						{/if}
 					</span>
 					<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true, true)} />

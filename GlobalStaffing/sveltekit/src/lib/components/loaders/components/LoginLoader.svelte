@@ -8,8 +8,8 @@
 	}
 </script>
 
-<div class="cLoad dt w100">
-	<div class="d-flex flex-column ai-c">
+<div class="cLoad w100 full-height d-flex ai-c jc-c">
+	<div class="d-flex flex-column ai-c w100">
 		{#if state == '2fa'}
 			<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 				<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
@@ -73,7 +73,7 @@
 	._2fa {
 		max-width: 500px;
 	}
-    /*:root {
+	/*:root {
         --2fa-primary: var(--loader-primary);
     }
 	:global([data-theme='dark']) {

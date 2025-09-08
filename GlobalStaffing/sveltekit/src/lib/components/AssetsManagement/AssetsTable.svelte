@@ -107,7 +107,7 @@
 		{style}
 		class="d-flex flex-row ai-c px-3 gap-2"
 		on:click={() => handleVLItemClick(index)}
-		on:keypress={() => handleVLItemClick(index)}
+		on:keypress={(e) => e.key === 'Enter' && handleVLItemClick(index)}
 		role="button"
 		tabindex="0"
 	>
@@ -193,7 +193,7 @@
 		<th>Unit Cost Final</th>
 		<th>Purchase Date</th>
 	</tr>
-	<tr slot="item" let:index let:style {style} class="" on:click={() => handleVLItemClick(index)} on:keypress={() => handleVLItemClick(index)} role="button" tabindex="0">
+	<tr slot="item" let:index let:style {style} class="" on:click={() => handleVLItemClick(index)} on:keypress={(e) => e.key === 'Enter' && handleVLItemClick(index)} role="button" tabindex="0">
 		<td class=""><QuickEditInline>{items[index].serialNumber}</QuickEditInline></td>
 		<td class=""><QuickEditInline>{items[index].internalName}</QuickEditInline></td>
 		<td class=""><QuickEditInline>{items[index].siteName}</QuickEditInline></td>

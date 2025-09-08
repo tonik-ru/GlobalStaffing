@@ -47,13 +47,21 @@
 		await handleClose();
 	});
 
-	const handleGoTo = async (path: string | [string, { any: string }]) => {
+	const handleGoTo = async (url: string) => {
 		await handleClose();
-		if (Array.isArray(path)) {
-			gotoAdvanced(path[0], path[1]);
-		} else {
-			goto(path);
-		}
+		goto(url);
+	};
+
+	const handleSwitchUser = async () => {
+		hamburgerActive = false;
+		active = false;
+		switchUser();
+	};
+
+	const handleLogoff = async () => {
+		hamburgerActive = false;
+		active = false;
+		userLogoff({ auto: false, refresh: true, force: false });
 	};
 </script>
 
@@ -79,6 +87,8 @@
 </div>
 
 {#if hamburgerActive && active}
+	<!-- onMountURLParameter={{ m: 'h' }}
+onDestroyURLParameter={{ m: 'h' }} -->
 	<svelte:component
 		this={Modal}
 		bind:open={active}
@@ -88,8 +98,6 @@
 		message
 		singleAction
 		on:close={handleClose}
-		onMountURLParameter={{ m: 'h' }}
-		onDestroyURLParameter={{ m: 'h' }}
 		footClass={!$device.desktop ? 'dn-i' : ''}
 		className={!$device.desktop ? '' : ''}
 	>
@@ -104,14 +112,14 @@
 				</div>
 
 				<div class="d-flex flex-row fr cr clearfix position-sticky z10 mt-2" style="top:2px">
-					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => goto('/settings/personal/appearance')} />
+					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => handleGoTo('/settings/personal/appearance')} />
 					<Button
 						icon="gear-full"
 						kind="transparent"
 						className="btn-circle"
 						iconSize={18}
 						onClick={() => {
-							goto('/settings');
+							handleGoTo('/settings');
 							// hamburgerActive = false;
 						}}
 					/>
@@ -124,28 +132,12 @@
 			<div class="menuGroup">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						{#if menu.route === '/pay'}
-							<span on:click={() => handleWizardOpen(1)} class="menuItem bg-lightgrey">
-								<SvgIcon icon={menu.icon} size={26} />
-								<span class="">
-									{menu.title}
-								</span>
+						<span on:click={() => handleGoTo(menu.route ?? '')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo(menu.route ?? '')}>
+							<SvgIcon icon={menu.icon} size={26} />
+							<span class="">
+								{menu.title}
 							</span>
-						{:else if menu.route === '/transfer'}
-							<span on:click={() => handleWizardOpen(0)} class="menuItem bg-lightgrey">
-								<SvgIcon icon={menu.icon} size={26} />
-								<span class="">
-									{menu.title}
-								</span>
-							</span>
-						{:else}
-							<a href={menu.route} class="menuItem bg-lightgrey">
-								<SvgIcon icon={menu.icon} size={26} />
-								<span class="">
-									{menu.title}
-								</span>
-							</a>
-						{/if}
+						</span>
 					{/if}
 				{/each}
 			</div>
@@ -153,12 +145,12 @@
 			<div class="menuGroup">
 				{#each $navigationInterface.generalMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem bg-lightgrey">
+						<span on:click={() => handleGoTo(menu.route ?? '')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo(menu.route ?? '')}>
 							<SvgIcon icon={menu.icon} size={26} />
 							<span class="">
 								{menu.title}
 							</span>
-						</a>
+						</span>
 					{/if}
 				{/each}
 			</div>
@@ -167,141 +159,41 @@
 
 			<div class="menuGroup">
 				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/accounts')?.visibility !== false}
-					<a href="/settings/accounts" class="menuItem bg-lightgrey">
+					<span on:click={() => handleGoTo('/settings/accounts')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings/accounts')}>
 						<SvgIcon icon="outline/wallet" size={26} />
 						<span class=""> Wallets </span>
-					</a>
+					</span>
 				{/if}
 				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/users')?.visibility !== false}
-					<a href="/settings/users" class="menuItem bg-lightgrey">
+					<span on:click={() => handleGoTo('/settings/users')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings/users')}>
 						<SvgIcon icon="outline/users" size={26} />
 						<span class=""> Users </span>
-					</a>
+					</span>
 				{/if}
 				{#if $navigationInterface.backofficeMenus.visibility !== false}
-					<a href="/backoffice" class="menuItem bg-lightgrey">
+					<span on:click={() => handleGoTo('/backoffice')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/backoffice')}>
 						<SvgIcon icon="outline/api-app" size={26} />
 						<span class=""> Backoffice </span>
-					</a>
+					</span>
 				{/if}
 			</div>
 
 			<Label text="Account" className="w100 mt-4 dti" />
 
 			<div class="menuGroup">
-				<a href="/settings" class="menuItem bg-lightgrey">
+				<span on:click={() => handleGoTo('/settings')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings')}>
 					<SvgIcon icon="outline/settings" size={26} />
 					<span class=""> Settings </span>
-				</a>
-				<span
-					class="menuItem bg-lightgrey"
-					on:click={() => {
-						hamburgerActive = false;
-						switchUser();
-					}}
-				>
+				</span>
+				<span class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleSwitchUser()} on:click={() => handleSwitchUser()}>
 					<SvgIcon icon="outline/user-share" size={26} />
 					<span class=""> Switch Account </span>
 				</span>
-				<span
-					class="menuItem bg-lightgrey"
-					on:click={() => {
-						hamburgerActive = false;
-						userLogoff({ auto: false, refresh: true, force: false });
-					}}
-				>
+				<span class="menuItem bg-lightgrey" on:click={() => handleLogoff()} on:keydown={(e) => e.key === 'Enter' && handleLogoff()} role="button" tabindex="0">
 					<SvgIcon icon="power-off" size={26} />
 					<span class=""> Logoff </span>
 				</span>
 			</div>
-
-			<!-- <div class="hamMenuGrid">
-				<Card delay={100} icon="mc-wallet" onKeyup={handleKeyUp2('/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
-				{#if $permissions.activity}
-					<Card delay={100} icon="mc-recurringdeposit" onKeyup={handleKeyUp2('/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
-				{/if}
-				{#if $device.desktop}
-					<Card delay={120} icon="mc-settings" onKeyup={handleKeyUp2('/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
-				{/if}
-				<Card
-					delay={140}
-					icon="mc-switch"
-					onKeyup={handleKeyUp3}
-					onClick={() => {
-						hamburgerActive = false;
-						switchUser();
-					}}
-					menuTitle="Switch Customer"
-				/>
-
-				<Card
-					delay={160}
-					icon="mc-logoff"
-					onKeyup={handleKeyUp4}
-					onClick={() => {
-						hamburgerActive = false;
-						userLogoff({ auto: false, refresh: true, force: false });
-					}}
-					menuTitle="Logoff"
-				/>
-			</div>
-
-			{#if $permissions.payment}
-				<Label text="Payments & Transfers" className="w100 mt-4 dti" />
-			{/if}
-
-			<div class="hamMenuGrid">
-				{#if $permissions.payment}
-					<Card
-						delay={160}
-						icon="mc-paybills"
-						onKeyup={handleKeyUp5('wizard-1')}
-						onClick={() => {
-							hamburgerActive = false;
-							passFunction = 'wizard-1';
-						}}
-						menuTitle="Pay"
-					/>
-					<Card
-						delay={180}
-						icon="mc-transfer"
-						onKeyup={handleKeyUp5('wizard-0')}
-						onClick={() => {
-							hamburgerActive = false;
-							passFunction = 'wizard-0';
-						}}
-						menuTitle="Transfer"
-					/>
-					<Card delay={160} icon="mc-paybills" onKeyup={handleKeyUp2('/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request Payment" />
-				{/if}
-			</div>
-
-			<Label text="Manage" className="w100 mt-4 dti" />
-
-			<div class="hamMenuGrid">
-				{#if $permissions.accounts}
-					<Card delay={270} icon="mc-accounts" onKeyup={handleKeyUp6('accounts')} onClick={() => handleGoTo('/settings/accounts')} menuTitle="Wallets" />
-				{/if}
-				<Card delay={280} icon="mc-users" onKeyup={handleKeyUp2('/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
-
-				{#if $permissions.backoffice}
-					<Card delay={160} icon="mc-recurringdeposit" onKeyup={handleKeyUp6('/backoffice')} onClick={() => handleGoTo('/backoffice')} menuTitle="Backoffice" />
-				{/if}
-			</div>
-
-			{#if $permissions.backoffice_superuser}
-				<Label text="Superuser" className="w100 mt-4 dti" />
-
-				<div class="hamMenuGrid">
-					{#if $permissions.newCustomer}
-						<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/backoffice/newcustomer')} menuTitle="New Customer" />
-					{/if}
-					{#if $permissions.compliance}
-						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo('/backoffice/users')} menuTitle="Compliance" />
-					{/if}
-				</div>
-			{/if}
-		</div> -->
 		</div></svelte:component
 	>
 {/if}

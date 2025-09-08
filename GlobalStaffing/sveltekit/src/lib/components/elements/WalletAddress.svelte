@@ -114,7 +114,7 @@
 		class="bbWA c-p {className} ns wfc nowrap"
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
-		on:keyup|preventDefault|stopPropagation={handleCopy}
+		on:keyup|preventDefault|stopPropagation={(e) => e.key === 'Enter' && handleCopy()}
 		role="button"
 		tabindex="0"
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"

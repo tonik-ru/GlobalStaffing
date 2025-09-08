@@ -1255,7 +1255,17 @@
 											{#if acItem1OptionIcon || acItem1OptionText}
 												{#if acItem1OptionIcon}
 													{#if $device.desktop}
-														<span data-tip={acItem1OptionText ? acItem1OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 1)} on:keyup>
+														<span
+															data-tip={acItem1OptionText ? acItem1OptionText : undefined}
+															on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 1)}
+															on:keyup={(e) => {
+																if (e.key === 'Enter') {
+																	handleACOption(acItem, 1);
+																}
+															}}
+															role="button"
+															tabindex="0"
+														>
 															<SvgIcon icon={acItem1OptionIcon} size={acItem1OptionIconSize} />
 														</span>
 													{/if}
@@ -1265,7 +1275,17 @@
 											{#if acItem2OptionIcon || acItem2OptionText}
 												{#if acItem2OptionIcon}
 													{#if $device.desktop}
-														<span data-tip={acItem2OptionText ? acItem2OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 2)} on:keyup>
+														<span
+															data-tip={acItem2OptionText ? acItem2OptionText : undefined}
+															on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 2)}
+															on:keyup={(e) => {
+																if (e.key === 'Enter') {
+																	handleACOption(acItem, 2);
+																}
+															}}
+															role="button"
+															tabindex="0"
+														>
 															<SvgIcon icon={acItem2OptionIcon} size={acItem2OptionIconSize} />
 														</span>
 													{/if}

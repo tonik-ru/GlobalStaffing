@@ -94,8 +94,10 @@
 					!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
 				}}
 				on:keypress={(e) => {
-					handleClick(e, account);
-					!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
+					if (e.key === 'Enter') {
+						handleClick(e, account);
+						!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
+					}
 				}}
 				role="button"
 				tabindex="0"
@@ -254,11 +256,17 @@
 							{#each account.subAccounts as sub, i}
 								{#if sub.coins && sub.coins.length}
 									<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-									<div class="mw_i dt bg-frame ss b-r ps-2 ps-1 w100 c-p py-1 pe-1" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
+									<div
+										class="mw_i dt bg-frame ss b-r ps-2 ps-1 w100 c-p py-1 pe-1"
+										on:click={(e) => handleClick(e, sub)}
+										on:keypress={(e) => e.key === 'Enter' && handleClick(e, sub)}
+										role="button"
+										tabindex="0"
+									>
 										<div class="row ai-c nowrap">
 											<div class="col-5">
 												<div class="d-flex flex-row ai-c gap-2">
-													<span on:click={() => core.details(sub)} on:keypress={() => core.details(sub)} role="button" tabindex="0">
+													<span on:click={() => core.details(sub)} on:keypress={(e) => e.key === 'Enter' && core.details(sub)} role="button" tabindex="0">
 														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 													</span>
 													<div class="d-flex flex-row ai-c gap-1">
@@ -324,7 +332,7 @@
 					<span
 						class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 						on:click={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
-						on:keypress={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
+						on:keypress={(e) => e.key === 'Enter' && (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
 						role="button"
 						tabindex="0"
 					>
@@ -339,7 +347,7 @@
 			data-id={account.id}
 			class=" account_w d-flex flex-column bg-lightgrey bb-1 b-light type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
 			on:click={(e) => accountClick(e, account)}
-			on:keypress={(e) => accountClick(e, account)}
+			on:keypress={(e) => e.key === 'Enter' && accountClick(e, account)}
 			role="button"
 			tabindex="0"
 		>

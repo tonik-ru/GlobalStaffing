@@ -295,6 +295,7 @@
 		class:round
 		class:hasTitle={title || className.includes('hasTitle')}
 		on:click|self|stopPropagation|preventDefault={handleClick}
+		on:keyup={(e) => e.key === 'Enter' && handleClick(e)}
 		role="button"
 		tabindex="0"
 		style={sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''}
@@ -352,7 +353,13 @@
 							{#if Object.keys(item).length == 0}
 								<hr />
 							{:else}
-								<span class="gs_cm_item px-3 py-2 lh-md {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
+								<span
+									class="gs_cm_item px-3 py-2 lh-md {item.class} {item.disabled ? 'disabled' : ''}"
+									on:click={() => select(item)}
+									on:keyup={(e) => e.key === 'Enter' && select(item)}
+									role="button"
+									tabindex="0"
+								>
 									{item.text}
 									{#if allowItemsIcon && item.icon}
 										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-1" />
@@ -375,7 +382,13 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item px-3 py-3 lh-sm {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
+							<span
+								class="gs_cm_item px-3 py-3 lh-sm {item.class} {item.disabled ? 'disabled' : ''}"
+								on:click={() => select(item)}
+								on:keyup={(e) => e.key === 'Enter' && select(item)}
+								role="button"
+								tabindex="0"
+							>
 								<!-- yangqs -->
 								{#if item.icon}
 									<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />

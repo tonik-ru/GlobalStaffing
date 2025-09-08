@@ -125,7 +125,7 @@
 								}
 							}}
 							on:keypress={(e) => {
-								if (protectGenericClickableElements(e)) {
+								if (e.key === 'Enter' && protectGenericClickableElements(e)) {
 									handleClick(e, wallet);
 									!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 								}
@@ -198,7 +198,13 @@
 										{#each wallet.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, sub)} role="button" tabindex="0">
+												<div
+													class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p"
+													on:keyup={(e) => e.key === 'Enter' && handleClick(e, sub)}
+													on:click={(e) => handleClick(e, sub)}
+													role="button"
+													tabindex="0"
+												>
 													<div class="d-flex jc-start ai-c gap-3">
 														<div class="d-flex flex-row ai-c gap-2">
 															<span>
@@ -233,7 +239,7 @@
 									class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 									role="button"
 									tabindex="0"
-									on:keyup={(e) => handleKeyUp2(e, wallet)}
+									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2(e, wallet)}
 									on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
 								>
 									<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
@@ -253,8 +259,6 @@
 	<Wizard
 		advancedMode
 		reinitAccountsOnDestroy={false}
-		onMountURLParameter={null}
-		onDestroyURLParameter={null}
 		bind:open={$AccountsManagePageInterface.ui.showWizard}
 		on:close={() => {
 			handleClose(false);

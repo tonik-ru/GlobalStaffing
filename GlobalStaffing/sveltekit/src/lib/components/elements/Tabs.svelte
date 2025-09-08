@@ -645,6 +645,8 @@
 			background: var(--bg-white);
 			padding: 18px 18px;
 			font-size: 16px;
+			border-radius: var(--border-radius);
+			margin-bottom: 5px;
 		}
 		:global(.bbTabs.pages :not(.bbTabsGroup) .bbTab) {
 			border-radius: var(--border-radius);

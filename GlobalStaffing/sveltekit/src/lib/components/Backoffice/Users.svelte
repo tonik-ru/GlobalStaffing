@@ -9,7 +9,7 @@
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import Tabs from '$lib/components/elements/Tabs.svelte';
 	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
-	
+
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, SelectedUser, VerifyIdentityUI } from './services';
@@ -69,7 +69,12 @@
 					<div
 						class="g-r c-p"
 						class:bg-danger-light={user['blockLevel'] && user['blockLevel'] > 0}
-						on:keyup
+						on:keyup={(node) => {
+							if (node.key === 'Enter' && protectGenericClickableElements(node)) {
+								$SelectedUser = user;
+								core.userDetails({ user: user });
+							}
+						}}
 						on:click={(node) => {
 							if (protectGenericClickableElements(node)) {
 								$SelectedUser = user;

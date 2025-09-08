@@ -91,7 +91,7 @@
 					<Progress animated progress={prog} />
 				</span>
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
-				<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
+				<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{:else}
 				<CubeLoader size={0.11} height={55} />
 				<h6 class="mt-2 mb-3">
@@ -272,7 +272,7 @@
 					<Progress animated progress={prog} />
 				</span> -->
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Please do not close the browser.</span>
-				<span class="fs80 t-6 c-p text-primary h-danger lh-sm p-1 b-r" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
+				<span class="fs80 t-6 c-p text-primary h-danger lh-sm p-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{/if}
 		</div>
 		<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} /> -->

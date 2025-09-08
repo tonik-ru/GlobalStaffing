@@ -24,7 +24,7 @@
 	let ref: any,
 		open = false;
 
-	$: if ($device.change || expanded ||!expanded) {
+	$: if ($device.change || expanded || !expanded) {
 		open = false;
 
 		if ($device.desktop && expanded) {
@@ -70,7 +70,7 @@
 		role="button"
 		tabindex="0"
 		on:click={() => (open = true)}
-		on:keyup={() => (open = true)}
+		on:keyup={(e) => e.key === 'Enter' && (open = true)}
 	>
 		<Search
 			on:complete

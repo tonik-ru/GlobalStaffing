@@ -92,7 +92,11 @@
 						style="min-width: 100%; max-width: 100%; word-break: break-word;"
 						class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
 						on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
-						on:keyup
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								dashboardGroups.handleCoinsFilter(asset.coinCode);
+							}
+						}}
 						role="button"
 						tabindex="0"
 					>
@@ -132,7 +136,11 @@
 								$DashboardGroupNewStore?.quickFilters?.coins?.length > 0 &&
 								$DashboardGroupNewStore.quickFilters.coins?.includes(asset.coinCode)}
 							on:click={() => handleQuickFilterCoin(asset.coinCode)}
-							on:keyup
+							on:keyup={(e) => {
+								if (e.key === 'Enter') {
+									handleQuickFilterCoin(asset.coinCode);
+								}
+							}}
 							role="button"
 							tabindex="0"
 						>

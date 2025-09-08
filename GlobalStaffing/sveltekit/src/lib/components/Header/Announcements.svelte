@@ -119,7 +119,7 @@
 	on:click={(e) => !e?.target?.closest('.btn') && showMenuFunc(true)}
 	role="menu"
 	tabindex="0"
-	on:keyup={() => showMenuFunc(true)}
+	on:keyup={(e) => e.key === 'Enter' && showMenuFunc(true)}
 >
 	<div id="bbAnnouncements" class=" p-r d-flex ai-c jc-c gap-1">
 		{#if $device.desktop}
@@ -145,7 +145,7 @@
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>
 				{#if list && list.length}
-					<span class="fs90 link pe-3" on:click={() => discardAnnouncements('all')} on:keyup>Clear all</span>
+					<span class="fs90 link pe-3" on:click={() => discardAnnouncements('all')} on:keyup={(e) => e.key === 'Enter' && discardAnnouncements('all')}>Clear all</span>
 				{/if}
 			</div>
 			<hr class="m-0 p-0" />
@@ -182,11 +182,24 @@
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
-								<div class="d-flex flex-column c-p flex-1" on:click={() => gotoAdvanced(`/announcements`, { id: announce.id })} on:keyup role="button" tabindex="0">
+								<div
+									class="d-flex flex-column c-p flex-1"
+									on:click={() => gotoAdvanced(`/announcements`, { id: announce.id })}
+									on:keyup={(e) => e.key === 'Enter' && gotoAdvanced(`/announcements`, { id: announce.id })}
+									role="button"
+									tabindex="0"
+								>
 									<span class="h-link-text">{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>
-								<span class="p-1 c-p mt--1 ms-auto" data-tip="Clear" on:click={() => discardAnnouncements(announce.id)} on:keyup role="button" tabindex="0">
+								<span
+									class="p-1 c-p mt--1 ms-auto"
+									data-tip="Clear"
+									on:click={() => discardAnnouncements(announce.id)}
+									on:keyup={(e) => e.key === 'Enter' && discardAnnouncements(announce.id)}
+									role="button"
+									tabindex="0"
+								>
 									<SvgIcon icon="close" size={12} className="" />
 								</span>
 							</div>

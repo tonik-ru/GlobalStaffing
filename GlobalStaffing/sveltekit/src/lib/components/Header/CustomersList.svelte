@@ -134,7 +134,7 @@
 							style="max-width:200px;"
 							tabindex="0"
 							role="button"
-							on:keyup={handleKeyUp}
+							on:keyup={(e) => e.key === 'Enter' && handleKeyUp()}
 							on:click={() => gotoAdvanced('/settings/personal/user')}
 						>
 							{$accountInformation.firstName}
@@ -143,7 +143,14 @@
 							{:else if !$accountInformation.kycApproved && $accountInformation.kycSubmitted}
 								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC approval pending" />
 							{:else}
-								<span class="c-p" style="height:19px" tabindex="0" role="button" on:keyup={handleKeyUp2} on:click|preventDefault={() => location.replace('/login?getKYC')}>
+								<span
+									class="c-p"
+									style="height:19px"
+									tabindex="0"
+									role="button"
+									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2()}
+									on:click|preventDefault={() => location.replace('/login?getKYC')}
+								>
 									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
 								</span>
 							{/if}
