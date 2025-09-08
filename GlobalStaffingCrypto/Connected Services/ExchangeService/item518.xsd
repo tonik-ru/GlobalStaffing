@@ -984,6 +984,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
       <xs:element minOccurs="0" name="MaxWaitSeconds" type="xs:int" />
+      <xs:element minOccurs="0" name="SignerClientIsOnline" type="xs:boolean" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetExchangeTaskStatusRequest" nillable="true" type="tns:GetExchangeTaskStatusRequest" />

@@ -61,8 +61,8 @@ Namespace Biz.Services.Invest
         End Function
 
 
-        Public Async Function GetRawTransactions(ticketID As Integer) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
-            Dim ets = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(ticketID, False, 20).ConfigureAwait(False)
+        Public Async Function GetRawTransactions(ticketID As Integer, clientIsOnline As Boolean) As Task(Of InvestRawTransactions) Implements IInvestAccessor.GetRawTransactions
+            Dim ets = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(ticketID, False, 20, clientIsOnline).ConfigureAwait(False)
             Dim res = New InvestRawTransactions With {.Transactions = New List(Of ExchangeTaskResult.TransactionInfo)}
             res.Transactions = If(ets.Transactions, New List(Of ExchangeTaskResult.TransactionInfo)())
             res.lastError = ets.LastError

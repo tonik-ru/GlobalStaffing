@@ -59,9 +59,9 @@ Public Class Invest
         Return Await acc.PrepareInvestment(req).ConfigureAwait(False)
     End Function
 
-    Public Async Function GetRawTransactions(providerID As Integer, ticketID As Integer) As Task(Of InvestRawTransactions)
+    Public Async Function GetRawTransactions(providerID As Integer, ticketID As Integer, clientIsOnline As Boolean) As Task(Of InvestRawTransactions)
         Dim acc = ResolveAccessor(providerID)
-        Return Await acc.GetRawTransactions(ticketID).ConfigureAwait(False)
+        Return Await acc.GetRawTransactions(ticketID, clientIsOnline).ConfigureAwait(False)
     End Function
 
     Public Async Function NotifyTransaction(providerID As Integer, ticketID As Integer, groupID As String, txID As String, rawTx As String, lastError As String) As Task

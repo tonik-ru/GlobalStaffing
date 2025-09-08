@@ -468,7 +468,7 @@ Public Class Crypto
         Return -1
     End Function
 
-    Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer, chargeNetworkFee As Boolean, Optional waitTime As Integer = 0) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer, chargeNetworkFee As Boolean, Optional waitTime As Integer = 0, Optional clientIsOnline As Boolean = False) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim req = New ExchangeService.GetExchangeTaskStatusRequest With {.ExchangeTaskId = exchangeTaskID, .MaxWaitSeconds = waitTime}
         Dim status = Await ec.GetExchangeTaskStatusV2Async(req).ConfigureAwait(False)
@@ -1198,3 +1198,34 @@ Public Class NewWallet
     Public Property walletData As String
     Public Property network As String
 End Class
+
+'Public Class Wrap1(Of T1 As System.ServiceModel.ClientBase(Of TChannel), TChannel As Class)
+'    Implements IDisposable
+
+'    Private disposedValue As Boolean
+
+'    Protected Overridable Sub Dispose(disposing As Boolean)
+'        If Not disposedValue Then
+'            If disposing Then
+'                ' TODO: dispose managed state (managed objects)
+'            End If
+
+'            ' TODO: free unmanaged resources (unmanaged objects) and override finalizer
+'            ' TODO: set large fields to null
+'            disposedValue = True
+'        End If
+'    End Sub
+
+'    ' ' TODO: override finalizer only if 'Dispose(disposing As Boolean)' has code to free unmanaged resources
+'    ' Protected Overrides Sub Finalize()
+'    '     ' Do not change this code. Put cleanup code in 'Dispose(disposing As Boolean)' method
+'    '     Dispose(disposing:=False)
+'    '     MyBase.Finalize()
+'    ' End Sub
+
+'    Public Sub Dispose() Implements IDisposable.Dispose
+'        ' Do not change this code. Put cleanup code in 'Dispose(disposing As Boolean)' method
+'        Dispose(disposing:=True)
+'        GC.SuppressFinalize(Me)
+'    End Sub
+'End Class

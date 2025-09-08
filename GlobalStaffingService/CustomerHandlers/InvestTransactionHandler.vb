@@ -251,7 +251,7 @@ Partial Class PendingTransactionHandler
         Dim signingInProgress = sr IsNot Nothing AndAlso sr.ClientStartedSigning AndAlso Not sr.ClientFinishedSigning AndAlso (Now - sr.ClientSigningStartedAt).TotalMinutes < 1 AndAlso T.Details.FirstOrDefault(Function(x) x.Status Is Nothing AndAlso x.SignStatus = 1 AndAlso x.groupID = sr.GroupID) IsNot Nothing
         If T.Details.Count = 0 OrElse (Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) AndAlso Not signingInProgress) Then
 
-            Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID).ConfigureAwait(False)
+            Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID, mrs.IsClientSignerOnline(T.id)).ConfigureAwait(False)
             If Not String.IsNullOrEmpty(rslt.lastError) Then
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID)
                 Return

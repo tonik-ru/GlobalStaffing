@@ -4664,6 +4664,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private MaxWaitSecondsField As Integer
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SignerClientIsOnlineField As Boolean
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -4696,6 +4699,19 @@ Namespace ExchangeService
                 If (Me.MaxWaitSecondsField.Equals(value) <> true) Then
                     Me.MaxWaitSecondsField = value
                     Me.RaisePropertyChanged("MaxWaitSeconds")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SignerClientIsOnline() As Boolean
+            Get
+                Return Me.SignerClientIsOnlineField
+            End Get
+            Set
+                If (Me.SignerClientIsOnlineField.Equals(value) <> true) Then
+                    Me.SignerClientIsOnlineField = value
+                    Me.RaisePropertyChanged("SignerClientIsOnline")
                 End If
             End Set
         End Property
