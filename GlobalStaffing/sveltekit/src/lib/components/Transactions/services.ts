@@ -514,8 +514,8 @@ export class Transactions {
 			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
 			_TransactionsInterface.debitGridHeaders = [
-				{ text: _.GetLabel('Type') },
-				{ text: 'Destination', class: 'w23' },
+				{ text: _.GetLabel('Type'), mobileWidth: '15%' },
+				{ text: 'Destination', width: '23%', mobileWidth: '30%' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
 				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
 				{ text: _.GetLabel('Status'), class: 'w15' },

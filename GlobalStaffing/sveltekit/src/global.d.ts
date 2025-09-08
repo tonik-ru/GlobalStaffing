@@ -2377,6 +2377,7 @@ declare global {
 		width?: number | string;
 		minWidth?: number | string;
 		maxWidth?: number | string;
+		mobileWidth?: number | string;
 		_autoWidth?: number;
 		_sort?: number;
 		_format?: string;

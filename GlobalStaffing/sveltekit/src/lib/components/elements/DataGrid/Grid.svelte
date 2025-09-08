@@ -761,11 +761,16 @@
 	role="button"
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="d-flex w100 gap-2 ai-c mb-2" style="cursor:default !important;">
-			<slot name="toolbar-left" />
+		<div class="d-flex w100 gap-2 ai-c mb-2 flex-column flex-md-row" style="cursor:default !important;">
+			<div class="d-flex flex-row w100 ai-c jc-between">
+				<slot name="toolbar-left" class="" />
+				{#if !$device.desktop}
+					<slot name="toolbar-right" class="ms-auto" />
+				{/if}
+			</div>
 
 			{#if search && id}
-				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto" bind:this={refSearch} style="min-width: 240px;">
+				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
 					<div class="flex-1 p-r z2 d-flex">
 						<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:23px">
 							{#if isSearching}
@@ -787,8 +792,9 @@
 					<slot name="additionalToolbar" {gridWidth} />
 				</div>
 			{/if}
-
-			<slot name="toolbar-right" />
+			{#if $device.desktop}
+				<slot name="toolbar-right" />
+			{/if}
 		</div>
 	{/if}
 	<div
@@ -826,7 +832,11 @@
 								on:keyup={(e) => e.key === 'Enter' && (!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined)}
 								role="button"
 								tabindex="0"
-								style:width={header.width ? `${typeof header.width === 'number' ? header.width + 'px' : header.width}` : ''}
+								style:width={header.mobileWidth && !$device.desktop
+									? `${typeof header.mobileWidth === 'number' ? header.mobileWidth + 'px' : header.mobileWidth}`
+									: header.width
+										? `${typeof header.width === 'number' ? header.width + 'px' : header.width}`
+										: ''}
 								style:min-Width={header.minWidth ? `${typeof header.minWidth === 'number' ? header.minWidth + 'px' : header.minWidth}` : minTHWidth ? `${minTHWidth}px` : ''}
 								style:max-Width={header.maxWidth ? `${typeof header.maxWidth === 'number' ? header.maxWidth + 'px' : header.maxWidth}` : ''}
 							>
@@ -1076,8 +1086,8 @@
 		flex: 1;
 	}
 
-	/* TABLE AND DESKTOP */
-	@media (min-width: 768px) {
+	/* DESKTOP ONLY */
+	@media (min-width: 992px) {
 		:global(.isTable .g-h .g-c:first-child) {
 			padding-left: 10px;
 		}
@@ -1266,9 +1276,9 @@
 		:global(.isTable .g-r .g-c:last-child, .dynamic_h.hdr_stick .g-c:last-child) {
 			padding-right: 10px;
 		}
-		:global(.isTable .g-c) {
+		:global(.bbDG.isTable .g-c) {
 			display: table-cell;
-			padding: 10px 9px;
+			padding: 7px 5px;
 		}
 		:global(.isTable .g-r .g-c) {
 			font-size: 12px;

@@ -174,6 +174,7 @@
 			mobileColumnsIndex="0,1,2,11"
 			allowToggle={false}
 			highlightSameValueOnHover
+			fixColWidths
 		>
 			<div slot="toolbar-left">
 				<div class="d-flex ai-c gap-4">

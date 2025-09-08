@@ -115,15 +115,23 @@
 	}
 
 	let sTmr: NodeJS.Timeout;
+
 	async function handle_scroll() {
 		const scrollY = contents ? -contents.getBoundingClientRect().top : 0;
 		const old_start = start;
 		// console.log('handlescroll');
 		let refresh = false;
-
 		let active_rows_height = 0;
 		for (let v = 0; v < rows.length; v += 1) {
 			let rowHeight = rows[v].offsetHeight;
+			let previousRow = rows && rows[v - 1];
+			if (previousRow && rows[v]) {
+				let gCs = previousRow.querySelectorAll('.g-c');
+				gCs.forEach((gC) => {
+					gC.style.width = gC.offsetWidth + 'px';
+				});
+			}
+
 			if (activeRows && activeRows.length) {
 				refresh = true;
 				if (rows[v].classList.contains(activeTriggerItemClass)) {
@@ -218,12 +226,12 @@
 			if (typeof parentElement.removeEventListener === 'function') {
 				parentElement.removeEventListener('scroll', handle_scroll, false);
 			}
-			
+
 			// Clear timers
 			if (rfrTmr) clearTimeout(rfrTmr);
 			if (sTmr) clearTimeout(sTmr);
 		}
-		
+
 		// Reset state
 		mounted = false;
 	}
@@ -243,7 +251,7 @@
 			if (!parent) return;
 			parentElement = parent;
 		}
-		
+
 		if (parentElement && typeof parentElement.addEventListener === 'function') {
 			parentElement.addEventListener('scroll', handle_scroll, false);
 		}
@@ -263,13 +271,9 @@
 	}
 </script>
 
-<!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->
-
-<!-- <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} /> -->
-
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
-	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
+
 	{#each visible as row (row.index)}
 		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
@@ -280,17 +284,9 @@
 		{/if}
 	{/each}
 	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
-	<!-- </svelte-virtual-list-contents> -->
 {/if}
 
 <style>
-	/* svelte-virtual-list-viewport {
-		position: relative;
-		overflow-y: auto;
-		-webkit-overflow-scrolling: touch;
-		display: block;
-	} */
-
 	svelte-virtual-list-row {
 		overflow: hidden;
 	}
