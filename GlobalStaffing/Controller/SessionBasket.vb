@@ -3483,6 +3483,7 @@ Public Class SessionBasket
                         x.Amount -= gas
                         gas = 0
                     End If
+                    toAddress = ToWalletAddress
                 ElseIf toAddress <> "" Then
                     Dim bbW = AppBB(toAddress, OutputCoin.CoinCode)
                     If bbW IsNot Nothing Then
@@ -3536,6 +3537,8 @@ Public Class SessionBasket
             If RequestRequired = False AndAlso RequestAllNetworks = True AndAlso String.IsNullOrEmpty(fee.Network) = False Then
                 fee.Choosen = False
             End If
+
+            fee.toAddress = toAddress
         Next
 
         If output.Count = 1 Then

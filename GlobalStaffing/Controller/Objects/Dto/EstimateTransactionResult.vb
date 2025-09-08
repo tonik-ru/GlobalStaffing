@@ -37,4 +37,6 @@
     Public Property exchangeProviderAppID As Integer
 
     Public Property estimateID As String
+
+    Public Property destinationWalletAddress As String
 End Class

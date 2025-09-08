@@ -2041,6 +2041,7 @@ Public Class restTransactions
             End If
 
             output.estimateID = Guid.NewGuid.ToString
+            output.destinationWalletAddress = fees.toAddress
 
             Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
             Dim key = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"

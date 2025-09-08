@@ -8,6 +8,7 @@ Public Class FeeInfo
     Public Property ReceivingFee As Decimal
     Public Property Type As eFeeType
     Public Property Network As String
+    Public Property toAddress As String
 
     Public Property FiatSendingFee As Decimal
     Public Property FiatReceivingFee As Decimal

@@ -4385,11 +4385,11 @@ begin
 	THROW 50000,@mes,1
 end
 
-if @id<=0 and @investID is null and (@toWallet like 'invest:' or @fromWallet like 'invest:')
+if @id<=0 and @investID is null and (@toWallet like 'invest:%' or @fromWallet like 'invest:%')
 begin
-	if @toWallet like 'invest:'
+	if @toWallet like 'invest:%'
 		select @investID = id from invest where @toWallet = providerAccountID and status<>3
-	if @fromWallet like 'invest:'
+	if @fromWallet like 'invest:%'
 		select @investID = id from invest where @fromWallet = providerAccountID and status<>3
 end
 
