@@ -14,7 +14,6 @@
 	import { FormatString } from '$services/utilities/format';
 	import { Approvals } from '$lib/components/Header/services';
 	import { verticalCenterAlign } from '$lib/services/misc/window-stores/viewport-height';
-	import { E } from '../../../../build/_app/immutable/chunks/scheduler.DZnYZHjM';
 
 	export let open: boolean = false;
 
