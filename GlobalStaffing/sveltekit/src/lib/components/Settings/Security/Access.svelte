@@ -11,7 +11,7 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { setBiometricsCookie } from '$lib/components/Login/services';
-
+	import { RecurringModals } from '../../modals/recurringModals';
 	let coreSettings = new UserSettings();
 
 	let storage = new Storage();
@@ -55,6 +55,16 @@
 			await coreSettings.getCredentials();
 		}
 	};
+
+	const recurringModals = new RecurringModals();
+
+	const handleRemoveCredential = async (id: string) => {
+		recurringModals.confirmAction({
+			title: 'Remove Passkey?',
+			text: 'Are you sure you want to remove this passkey?\nOnce removed, it cannot be re-linked to your account. You’ll only be able to create a new passkey.',
+			OnSubmitRun: async () => await coreSettings.removeCredential(id)
+		});
+	};
 </script>
 
 {#if isMounted}
@@ -90,7 +100,7 @@
 									</span>
 								</div>
 								<span class="ms-auto">
-									<Context size="xs" kind="white" items={[{ text: 'Remove', value: 1, onClick: () => coreSettings.removeCredential(key.id) }]} />
+									<Context size="xs" kind="white" items={[{ text: 'Remove', value: 1, onClick: () => handleRemoveCredential(key.id) }]} />
 								</span>
 							</div>
 						</Ticket>

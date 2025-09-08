@@ -1118,7 +1118,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-4'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
+				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup={(e) => {
@@ -1184,7 +1184,7 @@
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row ai-c p-r {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
+				class="{elementClass} d-flex flex-row ai-c p-r {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}

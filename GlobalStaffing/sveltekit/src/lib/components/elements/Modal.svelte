@@ -624,8 +624,6 @@
 			close(true);
 		}
 	};
-
-	const handleKeyUp = (e: any) => runA11yKeyup(e, close, true);
 </script>
 
 <Portal target={document.body}>
@@ -652,7 +650,7 @@
 					/>
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
-					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)} on:click={() => close(true)}>
+					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && close(true)} on:click={() => close(true)}>
 						<div>
 							<SvgIcon icon="close.svg" size={14} />
 						</div>
@@ -705,7 +703,7 @@
 						{#if mobileNavBar && !$device.desktop}
 							<div class="mobileNavBar safe-area-top bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
 								{#if mobileBarClose || mobileBarBack}
-									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={handleMobileBarBackClose} role="button" tabindex="0">
+									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={() => handleMobileBarBackClose()} role="button" tabindex="0">
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}

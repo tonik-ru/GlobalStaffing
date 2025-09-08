@@ -486,10 +486,11 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2" class:sticky-container={!mainActionDisabled}>
+					<Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} />
 					<Button
 						disabled={mainActionDisabled}
-						text="Stake"
+						text="Confirm"
 						validate="payWrapSlot"
 						kind="primary round"
 						size="xl"
@@ -527,10 +528,6 @@
 				/> -->
 			</div>
 		{/if}
-	</div>
-
-	<div class="d-flex flex-row gap-1 ai-c jc-between mt-2">
-		<Button text="Cancel" size="sm" kind="default" icon="arrow-left" iconSize={6} className="t-6 fs90 z2 p-r " onClick={() => goto('/earn')} />
 	</div>
 {/if}
 
