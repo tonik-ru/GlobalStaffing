@@ -4393,7 +4393,7 @@ begin
 		select @investID = id from invest where @fromWallet = providerAccountID and status<>3
 end
 
-if @id<=0 and @investID is null and @toWallet like 'invest:aave_%'
+if @id<=0 and @investID is null and (@toWallet like 'invest:aave_%' or @toWallet like 'invest:morpho_%')
 begin
 	declare @tempIid varchar(20), @tempOname nvarchar(255)
 	select @tempIid = i.id, @tempOname = o.name   
@@ -15916,7 +15916,7 @@ begin
 		begin
 			if exists(select 1 From vCustomerApp where groupID = (select fromgroupid from transactions where id = @transationID) and isnull(coldStorageID,'') = '')
 				update transactions 
-				set confirmStatus = 1
+				set confirmStatus = 1, lastError = null, lastErrorDate = null
 				where id = @transationID and confirmStatus = -1
 			else
 			begin
@@ -15924,7 +15924,7 @@ begin
 					THROW 50000,'Signature process already started. Reset not allowed',1
 				else
 					update transactions 
-					set confirmStatus = -2
+					set confirmStatus = -2, lastError = null, lastErrorDate = null
 					where id = @transationID and confirmStatus = -1
 			end
 		end
@@ -17206,11 +17206,11 @@ from invest i
 	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
 	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date))
 where i.customerid = @customerID
-	and p.balance > 0
+	and i.status != 3
 group by i.id, i.appID, app.bankName 
 having 
-	max(b.createDate) > DATEADD(day,-3,getdate()) 
-	and isnull(max(b.createDate),getdate()) >= isnull(max(b2.createDate),'1/1/2000')
+	--max(b.createDate) > DATEADD(day,-3,getdate()) 
+	isnull(max(b.createDate),getdate()) >= isnull(max(b2.createDate),'1/1/2000')
 	and isnull(max(b.createDate),getdate()) >= isnull(max(b3.createDate),'1/1/2000')
 
 select 

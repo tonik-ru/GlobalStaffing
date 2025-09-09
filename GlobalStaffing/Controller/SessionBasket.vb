@@ -5581,7 +5581,7 @@ Public Class SessionBasket
                                Dim c1 = coins.FindCoin(x.coin1.ToUpper)
                                Dim c2 = coins.FindCoin(x.coin2.ToUpper)
 
-                               If c1 IsNot Nothing AndAlso c1.isStableCoin AndAlso c2 IsNot Nothing AndAlso c2.isStableCoin Then
+                               If c1 IsNot Nothing AndAlso c1.isStableCoin AndAlso (c2 Is Nothing OrElse c2.isStableCoin) Then
                                    x.risk = eOfferRisk.Stable
                                Else
                                    x.risk = eOfferRisk.Any

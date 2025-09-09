@@ -29,6 +29,7 @@ Public Class RestInvest
         C = New ReportCriteria With {.id = 1, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Aave"})
+        C.dataValues.Add(New LookupItem() With {.ID = "3", .Value = "Morpho"})
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 2, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
