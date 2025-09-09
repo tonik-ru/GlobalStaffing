@@ -47,6 +47,7 @@ Public Class CommonBalanceTrackingHandler
                                                            message &= ", blockchain amount GREATER than db"
                                                        End If
                                                        _msgService.EnqueueMessage(eTelegramDestination.BbaMonitor, message)
+                                                       lostGoodnessCache.Remove(appID)
                                                    End If
                                                Else
                                                    If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
