@@ -285,6 +285,9 @@ Partial Class PendingTransactionHandler
                 Await DB.SaveInvestBookAsync(book).ConfigureAwait(False)
 
                 Await InvestHandler.UpdateBalances(inv).ConfigureAwait(False)
+                If inv.ProviderID = 2 OrElse inv.ProviderID = 3 Then ' update position using latest totals
+                    Await InvestHandler.UpdateBalances(inv).ConfigureAwait(False)
+                End If
 
                 Dim pList As New List(Of SqlParameter) From {
                     New SqlParameter("@id", T.id),

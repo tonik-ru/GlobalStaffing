@@ -161,11 +161,13 @@ Public Class InvestHandler
                 P.ID = oldP.ID
             End If
             P.InvestID = inv.ID
-            If (inv.ProviderID = 2 Or inv.ProviderID = 3) AndAlso newPos.Count = 1 AndAlso bal IsNot Nothing AndAlso Await CoinRates.CanConvert(coinCode, P.CoinCode).ConfigureAwait(False) Then
+            If (inv.ProviderID = 2 OrElse inv.ProviderID = 3) AndAlso newPos.Count = 1 AndAlso bal IsNot Nothing AndAlso Await CoinRates.CanConvert(coinCode, P.CoinCode).ConfigureAwait(False) Then
                 'может работать неправильно, если несколько коинов. общий баланс это не тоже самое, что баланс отдельного коина
                 Dim b = Await CoinRates.ConvertAmountAsync(coinCode, P.CoinCode, bal.TotalDeposits - bal.TotalWithdrawals).ConfigureAwait(False)
-                P.Earned = P.Balance - b
-                P.Balance = b
+                If P.Balance > b Then
+                    P.Earned = P.Balance - b
+                    P.Balance = b
+                End If
             End If
             Dim DT = Await DB.SaveInvestPositionAsync(P).ConfigureAwait(False)
             'If DT.Rows.Count > 0 Then
