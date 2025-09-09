@@ -9,6 +9,7 @@ Public Class Invest
     Shared Sub New()
         RegisterAccessor(1, Function() New TesInvestAccessor("uni"))
         RegisterAccessor(2, Function() New TesInvestAccessor("aave"))
+        RegisterAccessor(3, Function() New TesInvestAccessor("morpho"))
     End Sub
 
     Private Shared Sub Log(text As String)
