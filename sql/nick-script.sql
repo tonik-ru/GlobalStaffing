@@ -1371,7 +1371,7 @@ BEGIN
 			select
 				@amountCoin = @amountCoin + 
 				 isnull((select sum(isnull(fromAmount,0))
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus =-1 and fromCoinCode = @coinCode),0) 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,-2) and fromCoinCode = @coinCode),0) 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -15924,7 +15924,7 @@ begin
 					THROW 50000,'Signature process already started. Reset not allowed',1
 				else
 					update transactions 
-					set confirmStatus = -2, lastError = null, lastErrorDate = null
+					set confirmStatus = -2
 					where id = @transationID and confirmStatus = -1
 			end
 		end
