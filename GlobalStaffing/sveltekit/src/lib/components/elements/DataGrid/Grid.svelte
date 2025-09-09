@@ -865,7 +865,7 @@
 			{/if}
 			{#if items && items.length}
 				{#each items as item}
-					<Row className={rowClass} onClick={() => handleRowClick(item)} active={item['_rowID'] === selectedItemID}>
+					<Row className={rowClass} onClick={() => handleRowClick(item)} active={rowSelectable && item['_rowID'] === selectedItemID}>
 						{#each dynamicHeaders as header, i}
 							{#if header && header.customCellID}
 								<Cell className={cellClass ?? '' + ' ' + header.cellClass}>
@@ -1484,7 +1484,7 @@
 	}
 
 	.limitsHeight {
-		overflow-y: auto;
+		overflow-y: scroll;
 	}
 
 	:global(div[slot='actions']) {

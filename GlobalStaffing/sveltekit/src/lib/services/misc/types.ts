@@ -543,6 +543,12 @@ export enum eInvestmentType {
 	LP = 1,
 	Lending = 2 & 3
 }
+export const eInvestmentTypeByID = {
+	0: 'None',
+	1: 'LP',
+	2: 'Lending',
+	3: 'Lending'
+};
 
 export enum eOfferRisk {
 	None = 0,

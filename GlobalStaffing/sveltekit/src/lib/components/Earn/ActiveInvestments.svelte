@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { eInvestmentType } from '$services/misc/types';
+	import { eInvestmentType, eInvestmentTypeByID } from '$services/misc/types';
 	import { assets, isProduction } from '$services/utilities/general';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
@@ -279,9 +279,7 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'type'}
-							<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
-								>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
-							>
+							<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px">{eInvestmentTypeByID[item.type] || item.type}</span>
 						{:else if header?.customCellID === 'name'}
 							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
 						{:else if header?.customCellID === '_30d'}
@@ -438,7 +436,7 @@
 						</tr>
 						<tr>
 							<td class="text-neutral">Type</td>
-							<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $InvestmentOptionsStore.withdrawPosition?.type)}</td>
+							<td class="t-6">{eInvestmentTypeByID[$InvestmentOptionsStore.withdrawPosition?.type] || $InvestmentOptionsStore.withdrawPosition?.type}</td>
 						</tr>
 						<tr>
 							<td class="text-neutral">Create Date</td>
@@ -646,7 +644,7 @@
 							</tr>
 							<tr>
 								<td class="text-neutral">Type</td>
-								<td class="t-6">{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === $ActiveInvestmentsStore.viewPosition?.type)}</td>
+								<td class="t-6">{eInvestmentTypeByID[$ActiveInvestmentsStore.viewPosition?.type] || $ActiveInvestmentsStore.viewPosition?.type}</td>
 							</tr>
 							<tr>
 								<td class="text-neutral">Create Date</td>
