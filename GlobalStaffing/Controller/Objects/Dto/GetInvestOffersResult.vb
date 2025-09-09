@@ -49,6 +49,7 @@ Public Enum eOfferProviderType
     None = 0
     Uniswap = 1
     Aave = 2
+    Morpho = 3
 End Enum
 
 Public Enum eOfferRisk
