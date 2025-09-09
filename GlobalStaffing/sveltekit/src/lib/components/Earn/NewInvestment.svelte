@@ -40,6 +40,7 @@
 	onMount(async () => {
 		const type = getParam('type') as eInvestmentsType;
 		await investmentsServices.initNewInvestment(type);
+		handleOffers();
 		isMounted = true;
 	});
 	onDestroy(async () => {
@@ -88,6 +89,24 @@
 		}
 	};
 
+	let filteredOffers: Investments.InvestOfferView[] = [];
+	const handleOffers = () => {
+		console.log('handleOffers');
+		//$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempTypeFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempTypeFilter : true)) ?? []
+		if ($InvestmentsUIMiniStore.tempTypeFilter === 0) {
+			filteredOffers = $InvestmentsUIStore.liquidityPools?.offers ?? [];
+		} else if ($InvestmentsUIMiniStore.tempTypeFilter === 1) {
+			filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempTypeFilter) ?? [];
+		} else if ($InvestmentsUIMiniStore.tempTypeFilter === 2) {
+			if ($InvestmentsUIMiniStore.tempProviderFilter === 0) {
+				filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === 2 || i.provider === 3) ?? [];
+			} else {
+				filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempProviderFilter) ?? [];
+			}
+		}
+		return filteredOffers;
+	};
+
 	// $: maxSource = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
 	// 	? number($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin)
 	// 	: ($PaymentsStore.transaction._fromAccount?.balanceFiat ?? undefined);
@@ -119,8 +138,7 @@
 						<Grid
 							className="w100 mb0"
 							height={480}
-							items={$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempProviderFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempProviderFilter : true)) ??
-								[]}
+							items={filteredOffers}
 							componentClass="tlf"
 							sortable
 							dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders}
@@ -131,18 +149,42 @@
 							rowClass="fs90"
 							rowClick={(item) => investmentsServices.selectOffer(item)}
 						>
-							<div slot="toolbar-left" class="">
-								<Label text="" className="m0 p0" />
+							<div slot="toolbar-left" class="d-flex flex-row gap-2 ai-c">
+								<!-- <Label text="" className="m0 p0" /> -->
 								<Dropdown
 									size="sm"
 									className="t-5"
+									label="Type"
+									labelClass="fs70 mb-1"
+									minWidth="120"
 									items={[
 										{ text: 'Any Type', value: 0 },
 										{ text: 'Liquidity Staking', value: 1 },
 										{ text: 'Lending', value: 2 }
 									]}
-									bind:selectedValue={$InvestmentsUIMiniStore.tempProviderFilter}
+									on:select={() => {
+										handleOffers();
+									}}
+									bind:selectedValue={$InvestmentsUIMiniStore.tempTypeFilter}
 								/>
+								{#if $InvestmentsUIMiniStore.tempTypeFilter === 2}
+									<Dropdown
+										size="sm"
+										className="t-5"
+										label="Provider"
+										labelClass="fs70 mb-1"
+										minWidth="110"
+										on:select={() => {
+											handleOffers();
+										}}
+										items={[
+											{ text: 'Any', value: 0 },
+											{ text: 'Aave', value: 2 },
+											{ text: 'Morpho', value: 3 }
+										]}
+										bind:selectedValue={$InvestmentsUIMiniStore.tempProviderFilter}
+									/>
+								{/if}
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if item && header?.customCellID === 'pool'}

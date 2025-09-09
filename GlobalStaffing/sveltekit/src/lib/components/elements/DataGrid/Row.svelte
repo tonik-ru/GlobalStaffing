@@ -49,7 +49,7 @@
 	{...$$restProps}
 	class:borderless
 	class:singleCell
-	class:active
+	data-active={active}
 	class:row={gridMode === 'col'}
 	on:click={handleClick}
 	role="cell"
@@ -90,7 +90,7 @@
 		border-bottom: 1px solid var(--border-color);
 	}
 
-	.g-r.active {
+	.g-r[data-active='true'] {
 		background-color: var(--table-tr-active);
 	}
 </style>

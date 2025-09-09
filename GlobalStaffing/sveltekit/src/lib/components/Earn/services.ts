@@ -599,7 +599,8 @@ export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUI
 
 export class InvestmentsUIMiniState {
 	estimateLoading: boolean = false;
-	tempProviderFilter: 0 | 1 | 2 = 1;
+	tempTypeFilter: 0 | 1 | 2 = 1;
+	tempProviderFilter: 0 | 2 | 3 = 2;
 }
 export const InvestmentsUIMiniStore = writable<InvestmentsUIMiniState>(new InvestmentsUIMiniState());
 

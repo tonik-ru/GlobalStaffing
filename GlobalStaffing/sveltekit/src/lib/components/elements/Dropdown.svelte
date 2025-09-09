@@ -75,6 +75,7 @@
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		dropdownMinWidth: number | undefined = undefined,
+		minWidth: number | string | undefined = undefined,
 		/* End element options */
 		selectedValue: number | string | null | undefined = undefined,
 		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
@@ -1113,6 +1114,7 @@
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		role="listbox"
+		style={minWidth ? 'min-width:' + minWidth + 'px' : undefined}
 		{...$$restProps}
 	>
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->

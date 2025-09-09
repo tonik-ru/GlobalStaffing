@@ -733,14 +733,18 @@
 			rowClick(item);
 		}
 		selectedItemID = item['_rowID'] ?? undefined;
+		//handleRowActive(item);
 	};
 
-	const handleRowActive = (item: T) => {
-		if (rowSelectable) {
-			return item['_rowID'] === selectedItemID;
-		}
-		return false;
-	};
+	// const handleRowActive = (item: T) => {
+	// 	let active = false;
+	// 	if (rowSelectable) {
+	// 		active = item['_rowID'] === selectedItemID;
+	// 		console.log('handleRowActive', item['_rowID'], selectedItemID);
+	// 		return active;
+	// 	}
+	// 	return active;
+	// };
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
@@ -761,7 +765,7 @@
 	role="button"
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="d-flex w100 gap-2 ai-c mb-2 flex-column flex-md-row" style="cursor:default !important;">
+		<div class="d-flex w100 gap-2 ai-e mb-2 flex-column flex-md-row" style="cursor:default !important;">
 			<div class="d-flex flex-row w100 ai-c jc-between">
 				<slot name="toolbar-left" class="" />
 				{#if !$device.desktop}
@@ -861,20 +865,20 @@
 			{/if}
 			{#if items && items.length}
 				{#each items as item}
-					<Row className={rowClass} onClick={() => handleRowClick(item)} active={handleRowActive(item)}>
+					<Row className={rowClass} onClick={() => handleRowClick(item)} active={item['_rowID'] === selectedItemID}>
 						{#each dynamicHeaders as header, i}
 							{#if header && header.customCellID}
-								<Cell className={cellClass + ' ' + header.cellClass}>
+								<Cell className={cellClass ?? '' + ' ' + header.cellClass}>
 									<slot name="customCell" {item} {header} />
 								</Cell>
 							{:else}
-								<Cell className={cellClass + ' ' + header?.cellClass}>
+								<Cell className={cellClass ?? '' + ' ' + header?.cellClass}>
 									<CellContentProcessor {header} {item} />
 								</Cell>
 							{/if}
 						{/each}
 						{#if $$slots.actions}
-							<Cell className={cellClass}>
+							<Cell className={cellClass ?? ''}>
 								<slot name="actions" {item} />
 							</Cell>
 						{/if}
