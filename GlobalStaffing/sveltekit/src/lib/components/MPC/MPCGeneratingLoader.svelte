@@ -93,32 +93,32 @@
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
 				<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{:else}
-				<CubeLoader size={0.11} height={55} />
-				<h6 class="mt-2 mb-3">
-					{#if type === 'signing'}
-						{$MPCOperationalAdvancedStepsInterface.title}
-					{:else}
-						Creating Your Wallet
-					{/if}
-				</h6>
-
-				{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
-					<div class="d-flex flex-row w100 mb-2">
-						<div class="d-flex flex-column">
-							<span class="fs80 t-6 lh-sm nowrap">Transaction {$MPCOperationalAdvancedStepsInterface.txID}</span>
-							<span class="fs70 lh-sm nowrap text-truncate">Multiple Signatures</span>
-						</div>
-						{#if $MPCOperationalStepsInterface.mpcBulkSigningActiveStep > 0}
-							<div in:fly|global={{ y: 50, duration: 300 }} class="d-flex flex-column ai-c jc-c ms-auto gap-1 fs80 t-6">
-								<span>{$MPCOperationalStepsInterface.mpcBulkSigningActiveStep} of {$MPCOperationalStepsInterface.mpcBulkSigningSteps}</span>
-								<Progress animated progress={Math.round(($MPCOperationalStepsInterface.mpcBulkSigningActiveStep / ($MPCOperationalStepsInterface.mpcBulkSigningSteps + 1)) * 100) ?? 10} />
-							</div>
+				<div class="d-flex flex-column w100 gap-1 ai-c jc-c">
+					<CubeLoader size={0.11} height={55} />
+					<h6 class="mt-2 mb-3">
+						{#if type === 'signing'}
+							{$MPCOperationalAdvancedStepsInterface.title}
+						{:else}
+							Creating Your Wallet
 						{/if}
-					</div>
-				{/if}
+					</h6>
+				</div>
 
-				<div class="d-flex flex-column w100 gap-1 mb-2">
-					<!-- {#key $MPCOperationalAdvancedStepsInterface.eventKey} -->
+				<div class="d-flex flex-column w100 gap-1 mb-2 ai-c jc-c" style:min-height="60px">
+					{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
+						<div class="d-flex flex-row w100 mb-2">
+							<div class="d-flex flex-column">
+								<span class="fs80 t-6 lh-sm nowrap">Transaction {$MPCOperationalAdvancedStepsInterface.txID}</span>
+								<span class="fs70 lh-sm nowrap text-truncate">Multiple Signatures</span>
+							</div>
+							{#if $MPCOperationalStepsInterface.mpcBulkSigningActiveStep > 0}
+								<div in:fly|global={{ y: 50, duration: 300 }} class="d-flex flex-column ai-c jc-c ms-auto gap-1 fs80 t-6">
+									<span>{$MPCOperationalStepsInterface.mpcBulkSigningActiveStep} of {$MPCOperationalStepsInterface.mpcBulkSigningSteps}</span>
+									<Progress animated progress={Math.round(($MPCOperationalStepsInterface.mpcBulkSigningActiveStep / ($MPCOperationalStepsInterface.mpcBulkSigningSteps + 1)) * 100) ?? 10} />
+								</div>
+							{/if}
+						</div>
+					{/if}
 					{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
 						{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
 							<div
@@ -192,48 +192,9 @@
 												</div>
 											</div>
 										{/each}
-
-										<!-- <div class="d-flex flex-column w100 p-1 bg-white b-r p-r overflow-hidden mb-1">
-									<div class="d-flex flex-row gap-1 ai-c">
-										<span class="d-flex fs80 t-4 ai-c jc-c lh-1" style="width:25px; height:25px;">
-											<SvgIcon icon="nopack/animated-fixed-loader" size={16} />
-										</span>
-										<span class="fs80 t-6">Signature broadcast</span>
-									</div>
-								</div>
-
-								<div class="d-flex flex-column w100 p-1 bg-default b-r p-r overflow-hidden mb-1">
-									<div class="d-flex flex-row gap-1 ai-c">
-										<span class="d-flex fs80 t-4 ai-c jc-c lh-1" style="width:25px; height:25px;">3.</span>
-										<span class="fs80 t-4">Signature broadcast</span>
-									</div>
-								</div>
-
-								<div class="d-flex flex-column w100 p-1 bg-default b-r p-r overflow-hidden">
-									<div class="d-flex flex-row gap-1 ai-c">
-										<span class="d-flex fs80 t-4 ai-c jc-c lh-1" style="width:25px; height:25px;">4.</span>
-										<span class="fs80 t-4">Finalizing signature</span>
-									</div>
-								</div> -->
 									</div>
 								{/if}
 							</div>
-
-							<!-- <div>
-							<span class="d-flex fs90 text-center ai-c jc-c mt-1">
-								{signature.details?.TxKey || signature.details?.TxDetails || `Transaction ${signature.details?.TransactionId ?? ''}`}
-							</span>
-							{#each signature.steps as step}
-								<div class="d-flex ai-c jc-c flex-column gap-1" class:active={step.active && !step.completed} class:completed={step.completed}>
-									<span class="d-flex fs90 text-center ai-c jc-c mt-1">
-										{step.title}
-									</span>
-									{#if step.active}
-										<Progress animated />
-									{/if}
-								</div>
-							{/each}
-						</div> -->
 						{/each}
 					{:else}
 						<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r">
@@ -262,15 +223,8 @@
 							</div>
 						</div>
 					{/if}
-					<!-- {/key} -->
 				</div>
 
-				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
-					{$MPCOperationalStepsInterface.mpcSpecificActiveStepText || (type === 'signing' ? 'Preparing Transaction' : 'Preparing Wallet')}
-				</span>
-				<span class="d-flex fs90 text-center ai-c jc-c mt-1 mb-1 flex-column gap-1" style="width:120px !important;min-width:120px !important;">
-					<Progress animated progress={prog} />
-				</span> -->
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Please do not close the browser.</span>
 				<span class="fs80 t-6 c-p text-primary h-danger lh-sm p-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{/if}

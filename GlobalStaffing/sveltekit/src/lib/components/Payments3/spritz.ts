@@ -3,7 +3,8 @@ import { get } from 'svelte/store';
 import fetch from '$services/utilities/fetch';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { windowOpen } from '$lib/services/utilities/general';
-import { PaymentsState, PaymentsStore, NewProfile, getWizardApps, Payments } from './services';
+import { getApps } from '$lib/components/Accounts/services';
+// import { PaymentsState, PaymentsStore, NewProfile, getWizardApps, Payments } from './services';
 
 export enum eSpritzUI {
 	None = 0,
@@ -56,12 +57,9 @@ export class SpritzAppObject {
 		linkExistingCode: ''
 	};
 }
-//loadInvoices = async (config: { state?: Payments; purgeCache?: boolean } = {}) => {
-// let { state = get(PaymentsInterface), purgeCache = false } = config;
 
-export const createSpritzUser = async (config: { state: PaymentsState }) => {
-	const { state } = config;
-	const _SpritzApp = state.spritz;
+export const createSpritzUser = async (config: { spritz: SpritzAppObject }) => {
+	const _SpritzApp = config.spritz;
 	const payload = {
 		Email: _SpritzApp.spritzConstructor.accountEmail,
 		useExisting: undefined as boolean | undefined,
@@ -81,10 +79,11 @@ export const createSpritzUser = async (config: { state: PaymentsState }) => {
 	return spritzRes;
 };
 
-export const getSpritzApps = async (config: { apps?: AddressBook.app[]; forcePull?: boolean } = {}) => {
-	const { apps = config.apps ?? (await getWizardApps(config.forcePull)), forcePull = false } = config;
-
-	const spritzApps = Array.isArray(apps) ? (apps?.filter((i) => i.provider === eNetworkProvider.Spritz) ?? []) : (apps?.apps?.filter((i) => i.provider === eNetworkProvider.Spritz) ?? []);
+export const getSpritzApps = async (apps?: AddressBook.app[]) => {
+	if (!apps) {
+		apps = await getApps();
+	}
+	const spritzApps = apps.filter((i) => i.provider === eNetworkProvider.Spritz);
 	for (let i in spritzApps) {
 		if (spritzApps[i].providerSpritzData?.id) {
 			spritzApps[i]['_providerSpritzDataID'] = spritzApps[i].providerSpritzData.id;
@@ -94,9 +93,8 @@ export const getSpritzApps = async (config: { apps?: AddressBook.app[]; forcePul
 	return spritzApps;
 };
 
-export const refreshSpritzUser = async (config: { AppId?: number; purgeCache?: boolean }) => {
-	const { AppId = 0, purgeCache = false } = config;
-	const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
+export const refreshSpritzUser = async (config: { appID: number; purgeCache: boolean }) => {
+	const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: config.appID }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: config.purgeCache });
 	if (response.ok) {
 		const res = await response.json();
 		return res;
@@ -118,27 +116,18 @@ export const getSpritzBillTypes = async () => {
 	}
 };
 
-export const spritzConstruct = async (state: PaymentsState) => {
-	const $payments = state;
-	const _SpritzApp = $payments.spritz;
-
-	if (!$payments.ui.settings?.apps?.length) {
-		const apps = await getSpritzApps();
-		$payments.ui.settings.apps = apps ?? ([] as AddressBook.app[]);
-	}
-	const spritzApps = await getSpritzApps({ apps: $payments.ui.settings.apps });
+export const spritzConstruct = async (spritz: SpritzAppObject, apps: AddressBook.app[]) => {
+	const _SpritzApp = spritz;
+	const spritzApps = await getSpritzApps(apps);
 	_SpritzApp.userData = spritzApps.find((i) => i.id === _SpritzApp.id)?.providerSpritzData ?? ({} as tSpritzAccountData);
-
 	if (!_SpritzApp.spritzConstructor.billTypes.length) {
 		_SpritzApp.spritzConstructor.billTypes = await getSpritzBillTypes();
 	}
-
 	return _SpritzApp;
 };
 
-export const getSpritzInstitutions = async (searchPhrase: string, billTypeID?: number) => {
-	const $payments = get(PaymentsStore);
-	const _SpritzApp = $payments.spritz;
+export const getSpritzInstitutions = async (spritz: SpritzAppObject, searchPhrase: string, billTypeID?: number) => {
+	const _SpritzApp = spritz;
 	let payload = {
 		Keyword: searchPhrase,
 		BillType: Number(billTypeID) ?? undefined
@@ -149,17 +138,16 @@ export const getSpritzInstitutions = async (searchPhrase: string, billTypeID?: n
 		const res = await response.json();
 		institutions = res;
 	}
-	$payments.spritz.spritzConstructor.institutions = institutions;
-	$payments.spritz.spritzConstructor.searchedPhrase = searchPhrase;
-	await storeUpdate(PaymentsStore, $payments, { replace: true });
+	_SpritzApp.spritzConstructor.institutions = institutions;
+	_SpritzApp.spritzConstructor.searchedPhrase = searchPhrase;
 	return institutions;
 };
 
-export const spritzInstitutionsSearch = async () => {
-	const $payments = get(PaymentsStore);
-	const _SpritzApp = $payments.spritz;
+export const spritzInstitutionsSearch = async (spritz: SpritzAppObject) => {
+	const _SpritzApp = spritz;
 	if (_SpritzApp.spritzConstructor.searchPhrase) {
-		await getSpritzInstitutions(_SpritzApp.spritzConstructor.searchPhrase, _SpritzApp.spritzConstructor.billTypeID);
+		let institutions = await getSpritzInstitutions(_SpritzApp, _SpritzApp.spritzConstructor.searchPhrase, _SpritzApp.spritzConstructor.billTypeID);
+		return institutions;
 	}
 };
 
@@ -169,33 +157,30 @@ export const getSpritzBillAccounts = async (appID) => {
 	if (response.ok) {
 		const res = await response.json();
 		billAccounts = res;
-		await storeUpdate(SpritzApp, { 'spritzConstructor.billAccounts': res }, { replace: false });
 	}
 	return billAccounts;
 };
 
-export const spritzSaveProfile = async (_SpritzApp: SpritzAppObject) => {
-	const _NewProfile = get(NewProfile);
-	_NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
-	_NewProfile.status = eStatus.Updated;
-	let res;
-	const response: Response = await fetch.POSTJSON('saveProfile', {
-		data: _NewProfile
-	});
-	if (response.ok) {
-		res = response.json();
-	}
-	return res;
-};
+// export const spritzSaveProfile = async (_SpritzApp: SpritzAppObject) => {
+// 	const _NewProfile = get(NewProfile);
+// 	_NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
+// 	_NewProfile.status = eStatus.Updated;
+// 	let res;
+// 	const response: Response = await fetch.POSTJSON('saveProfile', {
+// 		data: _NewProfile
+// 	});
+// 	if (response.ok) {
+// 		res = response.json();
+// 	}
+// 	return res;
+// };
 
-export const spritzDestinationName = async () => {
-	const $payments = get(PaymentsStore);
-	const _SpritzApp = $payments.spritz;
+export const spritzDestinationName = async (spritz: SpritzAppObject) => {
+	const _SpritzApp = spritz;
 	const toAddress = _SpritzApp.spritzConstructor.toAddress;
 	const toAddressProcess = toAddress ? toAddress.substring(toAddress.length - 4) : '';
 	const destName = `${_SpritzApp.spritzConstructor.institutionSelected.Value}${toAddressProcess ? ' (' + toAddressProcess + ')' : ''}`;
-	$payments.spritz.spritzConstructor.destinationName = destName;
-	await storeUpdate(PaymentsStore, $payments, { replace: true });
+	_SpritzApp.spritzConstructor.destinationName = destName;
 	return destName;
 };
 
@@ -229,9 +214,9 @@ export const spritzUINewApp = async (type) => {
 	// await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 };
 
-export const spritzBankMode = async () => {
-	const _SpritzApp = get(SpritzApp);
-	const _PaymentsInterface = get(PaymentsInterface);
-	_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
-	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-};
+// export const spritzBankMode = async () => {
+// 	const _SpritzApp = get(SpritzApp);
+// 	const _PaymentsInterface = get(PaymentsInterface);
+// 	_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
+// 	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+// };

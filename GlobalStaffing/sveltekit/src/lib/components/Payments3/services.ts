@@ -30,14 +30,11 @@ import {
 	refreshSpritzUser,
 	createSpritzUser,
 	spritzConstruct,
-	getSpritzInstitutions,
 	spritzInstitutionsSearch,
 	getSpritzBillAccounts,
-	spritzSaveProfile,
 	spritzDestinationName,
 	wizardRemoveSpritzApp,
-	spritzUINewApp,
-	spritzBankMode
+	spritzUINewApp
 } from './spritz';
 import { ErrorModalAdd } from '$components/elements/services';
 
@@ -226,7 +223,7 @@ export class PaymentsState {
 	uiData: UI_Data = new UI_Data();
 	transaction: Transaction = new Transaction();
 	transactionResults: (Transaction & iCreateTransactionResult) | undefined = undefined;
-	spritz: SpritzAppObject = new SpritzAppObject();
+	spritz = new SpritzAppObject();
 	modals: Modals = new Modals();
 	accounts = {
 		available: [] as AddressBook.account[],
@@ -1356,6 +1353,7 @@ export class Payments extends PaymentsBase {
 	};
 	recipientDestinationsNewTypeInit = async (config: { state?: PaymentsState } = {}) => {
 		let { state = this.getState() } = config;
+		let $NewProfile = get(NewProfile);
 		if (
 			state.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ||
 			state.ui.settings.destinations.type === eDestinationTypes.SpritzBank ||
@@ -1363,8 +1361,9 @@ export class Payments extends PaymentsBase {
 			state.ui.settings.destinations.type === eDestinationTypes.SpritzBill
 		) {
 			state.spritz.ui.step = eSpritzUI.SelectApp;
-			const apps = await getSpritzApps({ apps: undefined, forcePull: true });
+			const apps = await getSpritzApps(undefined);
 			state.spritz.spritzApps = apps;
+			$NewProfile.type = eDestinationTypes.SpritzBill;
 		} else if (state.ui.settings.destinations.type === eDestinationTypes.Wallet) {
 			state = await this.availableExchangeProviders({ state: state, forceNewCache: true });
 			const origins = await this.getDestinationWalletOrigins({ state: state });
@@ -1374,6 +1373,7 @@ export class Payments extends PaymentsBase {
 		if (!config.state) {
 			await this.updateState(state);
 		}
+		await storeUpdate(NewProfile, $NewProfile, { replace: true });
 		return state;
 	};
 	recipientDestinationsEdit = async (profileID: number) => {
@@ -1416,7 +1416,8 @@ export class Payments extends PaymentsBase {
 		const save = await profileSave({
 			recipient: recipientObject.recipient,
 			profile: profile,
-			editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false
+			editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false,
+			spritz: $payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ? $payments.spritz : undefined
 		});
 		if (save) {
 			if (save.existingAccount) {
@@ -1653,17 +1654,21 @@ export class Payments extends PaymentsBase {
 	};
 	spritzConstruct = async () => {
 		const $payments = this.getState();
-		const object = await spritzConstruct($payments);
+		const object = await spritzConstruct($payments.spritz, $payments.ui.settings.apps);
 		$payments.spritz = object;
 		await this.updateState($payments);
 		return object;
 	};
 	spritzInstitutionsSearch = async () => {
-		await spritzInstitutionsSearch();
+		const $payments = this.getState();
+		const institutions = await spritzInstitutionsSearch($payments.spritz);
+		$payments.spritz.spritzConstructor.institutions = institutions ?? [];
+		await this.updateState($payments);
+		return institutions;
 	};
 	createSpritzUser = async () => {
 		let state = this.getState();
-		const user = await createSpritzUser({ state: state });
+		const user = await createSpritzUser({ spritz: state.spritz });
 		if (user && (user.errors === null || user.errors?.length === 0)) {
 			await recurringModals.hellobar_success({ open: true, type: 'success', message: 'Your Spritz account is set up, and you can now choose it as your payment destination.' });
 			state = await this.recipientDestinationsNewTypeInit({ state: state });
@@ -1674,9 +1679,9 @@ export class Payments extends PaymentsBase {
 	refreshSpritzUser = async (config: { appID?: number; purgeCache?: boolean } = {}) => {
 		let { appID = 0, purgeCache = false } = config;
 		const $payments = this.getState();
-		const refresh = await refreshSpritzUser({ AppId: appID, purgeCache: purgeCache });
+		const refresh = await refreshSpritzUser({ appID: appID, purgeCache: purgeCache });
 		const res = refresh;
-		const apps = await getSpritzApps({ forcePull: true });
+		const apps = await getSpritzApps(undefined);
 		const timeNow = new Date();
 		const _spritzApp = $payments.spritz;
 		if (res && res.app?.providerSpritzData?.kycComplete) {
@@ -1693,7 +1698,11 @@ export class Payments extends PaymentsBase {
 		return res;
 	};
 	spritzDestinationName = async () => {
-		const ss = await spritzDestinationName();
+		const $payments = this.getState();
+		const ss = await spritzDestinationName($payments.spritz);
+		$payments.spritz.spritzConstructor.destinationName = ss;
+		await this.updateState($payments);
+		return ss;
 	};
 	spritzInstitutionSelected = async () => {
 		const $payments = this.getState();

@@ -4,6 +4,7 @@ import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
 import { eStatus } from '$lib/services/misc/types';
+import { SpritzAppObject } from '$lib/components/Payments3/spritz';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -334,6 +335,7 @@ type tProfileSaveConfig =
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile?: boolean;
 			withdrawAppID?: number;
+			spritz?: SpritzAppObject;
 	  }
 	| {
 			// recipient?: tPaymentMethodsRecipient;
@@ -341,6 +343,7 @@ type tProfileSaveConfig =
 			profile: iProfileViewFull & { _dynamicWallet?: boolean };
 			editProfile: boolean;
 			withdrawAppID?: number;
+			spritz?: SpritzAppObject;
 	  };
 
 export class NewRecipientObject implements iAddress {
@@ -478,8 +481,9 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		// FAILSAFE if segmant is 0 don't save!
 		save = false;
 	}
-
-	if (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill) {
+	debugger;
+	let spritzPayload: any = undefined;
+	if (config.spritz && (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill)) {
 		// TODO: Implement Spritz functionality
 		// spritz = {
 		// 	institutionId: $payments.spritz.spritzConstructor.institutiontID,
@@ -489,10 +493,33 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		// 	routingNumber: _NewProfile.routingNumber,
 		// 	ownedByUser: _NewProfile.ownedByUser
 		// };
+
+		spritzPayload = {
+			institutionId: config.spritz.spritzConstructor.institutiontID,
+			accountNumber: config.spritz.spritzConstructor.bankInformation.accountNumber,
+			holder: config.spritz.spritzConstructor.bankInformation.holder,
+			subType: config.spritz.spritzConstructor.bankInformation.subType,
+			routingNumber: config.spritz.spritzConstructor.bankInformation.routingNumber,
+			ownedByUser: config.spritz.spritzConstructor.bankInformation.ownedByUser
+		};
+		_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
+		_NewProfile.name = config.spritz.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
+		_NewProfile.description = `${config.spritz.spritzConstructor.institutiontID}`;
+
+		// _NewProfile.type = eDestinationTypes.SpritzBank;
+		// _NewProfile.name =
+		// 	config.spritz.spritzConstructor.bankInformation.holder +
+		// 	` (${config.spritz.spritzConstructor.bankInformation.accountNumber?.substring(config.spritz.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
+		// _NewProfile.description = 'Bank Transaction';
+		_NewProfile.withdrawAppID = config.spritz.id;
+		_NewProfile.addressID = config.recipient.id;
+		_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
+		_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER
+		_NewProfile.status = eStatus.NewAdded;
 	}
 	if (save) {
 		const storeType = _NewProfile.type;
-		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
+		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile, spritz: spritzPayload });
 		if (response.ok) {
 			res = await response.json();
 			if (!res) return undefined;
