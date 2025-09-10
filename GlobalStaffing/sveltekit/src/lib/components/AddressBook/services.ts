@@ -496,11 +496,11 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 
 		spritzPayload = {
 			institutionId: config.spritz.spritzConstructor.institutiontID,
-			accountNumber: config.spritz.spritzConstructor.bankInformation.accountNumber,
-			holder: config.spritz.spritzConstructor.bankInformation.holder,
-			subType: config.spritz.spritzConstructor.bankInformation.subType,
-			routingNumber: config.spritz.spritzConstructor.bankInformation.routingNumber,
-			ownedByUser: config.spritz.spritzConstructor.bankInformation.ownedByUser
+			accountNumber: config.spritz.spritzConstructor.toAddress,
+			holder: config.spritz.spritzConstructor.bankInformation.holder ?? undefined,
+			subType: config.spritz.spritzConstructor.bankInformation.subType ?? undefined,
+			routingNumber: config.spritz.spritzConstructor.bankInformation.routingNumber ?? undefined,
+			ownedByUser: config.spritz.spritzConstructor.bankInformation.ownedByUser ?? undefined
 		};
 		_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
 		_NewProfile.name = config.spritz.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT

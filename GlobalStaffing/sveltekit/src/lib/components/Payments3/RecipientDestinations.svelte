@@ -55,7 +55,7 @@
 
 			{#if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Wallet || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Withdraw}
 				<WalletConfig mode="addressbook" />
-			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal}
+			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzBank || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzCard || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzBill}
 				<SpritzConfig />
 			{/if}
 		</div>

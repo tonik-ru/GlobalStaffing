@@ -443,6 +443,7 @@
 				}}
 			/>
 		</div>
+
 		<RecipientDestinations />
 		<div slot="actionButton">
 			{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New}

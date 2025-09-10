@@ -368,6 +368,21 @@ export class Approvals {
 										// 	IsSuccess: false,
 										// 	LastError: null
 										// };
+										//case0a
+										// res = {
+										// 	SessionUuid: null,
+										// 	IsTxDetailsReady: false,
+										// 	MessageToSign: null,
+										// 	MessagesToSign: null,
+										// 	TxDetails: null,
+										// 	TransactionId: 0,
+										// 	ExpectedTransactionsCount: 0,
+										// 	Descriptions: null,
+										// 	TxKey: null,
+										// 	IsFinished: true,
+										// 	IsSuccess: false,
+										// 	LastError: 'asdasdas daskd jaskdjsakdas'
+										// };
 										// case1
 										/* {"SessionUuid":null,"IsTxDetailsReady":false,"MessageToSign":null,"MessagesToSign":null,"TxDetails":null,"TransactionId":0,"ExpectedTransactionsCount":2,"Descriptions":[{"Key":"10001","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.0000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Allowance\"}"},{"Key":"10002","Description":"{\"FromAddress\":\"0x91E64790b7018A995D28Fbf96924301271DdDE9b\",\"ToAddress\":\"0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45\",\"ToAddressDescription\":\"Uniswap V3: Router 2\",\"Amount\":2000.000000000000000000,\"CoinCode\":\"USDC\",\"Action\":\"Invest\"}"}],"TxKey":"10001"} */
 										// res = {
@@ -448,6 +463,9 @@ export class Approvals {
 
 									// END TEST REMOVE LATER
 									if (res.LastError && res.IsSuccess === false) {
+										_ApprovalsListStore[approveID].details['isFinished'] = res.IsFinished;
+										_ApprovalsListStore[approveID].details['IsSuccess'] = res.IsSuccess;
+										await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 										throw Error(`Failed preparing transaction. Error: "${res.LastError}"`);
 									}
 
@@ -612,20 +630,28 @@ export class Approvals {
 						}
 					} catch (error) {
 						_ApprovalsListStore = get(ApprovalsListStore);
+						let allowCancelMPCSignature = true;
 						if (_ApprovalsListStore[approveID]) {
 							if (_ApprovalsListStore[approveID].details?.isCancelled || _ApprovalsListStore[approveID].details?.isFinished) {
-								return;
+								// await MPCSystemInterfaceReset();
+								// await this.getApprovals(true);
+								// return;
+								allowCancelMPCSignature = false;
 							} else {
 								_ApprovalsListStore[approveID].details['isCancelled'] = true;
 								await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 							}
+							_ApprovalsListStore[approveID].details['isCancelled'] = true;
+							await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 						} else {
 							_ApprovalsListStore[approveID] = { id: approveID, details: { isCancelled: true } };
 							await storeUpdate(ApprovalsListStore, _ApprovalsListStore, { replace: true });
 						}
 
 						await MPCSystemInterfaceReset();
-						await cancelMPCSignature(item.transactionID, false);
+						if (allowCancelMPCSignature) {
+							await cancelMPCSignature(item.transactionID, false);
+						}
 						await this.getApprovals(true);
 						// await _HelloBar.open({ open: true, title: `Approval Failed`, message: `${error}`, type: 'error', timeout: 7000 });
 						const errorMessage = error instanceof Error ? error.message : String(error);
