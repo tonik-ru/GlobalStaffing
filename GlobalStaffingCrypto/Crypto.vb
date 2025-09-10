@@ -470,7 +470,7 @@ Public Class Crypto
 
     Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer, chargeNetworkFee As Boolean, Optional waitTime As Integer = 0, Optional clientIsOnline As Boolean = False) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
-        Dim req = New ExchangeService.GetExchangeTaskStatusRequest With {.ExchangeTaskId = exchangeTaskID, .MaxWaitSeconds = waitTime}
+        Dim req = New ExchangeService.GetExchangeTaskStatusRequest With {.ExchangeTaskId = exchangeTaskID, .MaxWaitSeconds = waitTime, .SignerClientIsOnline = clientIsOnline}
         Dim status = Await ec.GetExchangeTaskStatusV2Async(req).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
         ret.OriginalStatus = status
