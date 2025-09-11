@@ -8163,6 +8163,9 @@ begin
 	if exists(select 1 from customerTransferRule where appGroupID = @groupID and deleteDate is null)
 		THROW 50000,'UVE:Cannot remove account while transfer rule exists',1
 
+	if exists(select 1 from invest i where appID = @id and status != 3 )
+		THROW 50000,'UVE:Cannot remove account while open Staking position exists',1
+
 	update customerAccount set deleteDate = getdate() where id = @id 
 end
 else if @id < 0
