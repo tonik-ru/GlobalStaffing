@@ -366,7 +366,7 @@ Public Class restProfiles
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim r = apiClient.ListBillAcconts().GetAwaiter().GetResult()
-        Dim output = r.Select(Function(x) New SpritzBillAccountDto With {.Id = x.Id, .Name = x.Name, .Institution = x.Institution.Name}).ToList()
+        Dim output = r.Select(Function(x) New SpritzBillAccountDto With {.Id = x.Id, .Name = x.Name, .Institution = x.Institution.Name, .BillType = x.BillType}).ToList()
         Return OK(request, output)
     End Function
 
