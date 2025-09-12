@@ -1345,10 +1345,10 @@ export class Payments extends PaymentsBase {
 		await this.updateState($payments);
 	};
 	recipientDestinationsNew = async (recipientID: number) => {
+		await this.recipientDestinationFormClear();
 		let state = this.getState();
 		state.ui.settings.destinations.modalOpen = true;
 		state.ui.settings.destinations.mode = eDestinationsWizard.New;
-		await this.recipientDestinationFormClear();
 		await this.updateState(state);
 	};
 	recipientDestinationsNewTypeInit = async (config: { state?: PaymentsState } = {}) => {
@@ -1386,9 +1386,32 @@ export class Payments extends PaymentsBase {
 			$payments.transaction.toProfileID = profile[0].id;
 			$payments.transaction._profile = profile[0];
 			$NewProfile = { ...$NewProfile, ...profile[0] };
+			console.log('profile[0]', profile[0]);
 			$payments.ui.settings.destinations.modalOpen = true;
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
 			$payments.ui.settings.destinations.type = profile[0].type;
+			if (
+				profile[0].type === eDestinationTypes._SpritzUniversal ||
+				profile[0].type === eDestinationTypes.SpritzBank ||
+				profile[0].type === eDestinationTypes.SpritzCard ||
+				profile[0].type === eDestinationTypes.SpritzBill
+			) {
+				$payments.spritz.spritzApps = await getSpritzApps();
+				$payments.spritz.id = profile[0].withdrawAppID;
+				if (profile[0].type === eDestinationTypes.SpritzBill) {
+					const billAccounts = await getSpritzBillAccounts($payments.spritz.id);
+					const matchBillAccount = billAccounts.find((i) => i.Id === profile[0].toAddress) ?? undefined;
+					if (matchBillAccount) {
+						$payments.spritz.spritzConstructor.billTypeID = Number(matchBillAccount.BillType);
+						$payments.spritz.spritzConstructor.institutionName = matchBillAccount.Institution;
+						$payments.spritz.spritzConstructor.destinationName = profile[0].name;
+					}
+				} else if (profile[0].type === eDestinationTypes.SpritzBank) {
+					$payments.spritz.spritzConstructor.bankInformation.accountNumber = profile[0]?.bankSettings?.AccountNumber ?? '****';
+					$payments.spritz.spritzConstructor.bankInformation.routingNumber = profile[0]?.bankSettings?.RoutingNumber ?? '****';
+					$payments.spritz.spritzConstructor.bankInformation.holder = profile[0].name;
+				}
+			}
 			await storeUpdate(NewProfile, $NewProfile, { replace: true });
 
 			await this.updateState($payments);
@@ -1406,7 +1429,6 @@ export class Payments extends PaymentsBase {
 			recipient: $payments.recipient,
 			data: $payments.recipientDetails as iGetRecipientsResult & { receipt?: any[] }
 		};
-
 		const valid = await this.recipientDestinationsValidate({ profile: profile, recipient: recipientObject });
 
 		if (!valid) {
@@ -1417,7 +1439,13 @@ export class Payments extends PaymentsBase {
 			recipient: recipientObject.recipient,
 			profile: profile,
 			editProfile: $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit ? true : false,
-			spritz: $payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ? $payments.spritz : undefined
+			spritz:
+				$payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ||
+				$payments.ui.settings.destinations.type === eDestinationTypes.SpritzBank ||
+				$payments.ui.settings.destinations.type === eDestinationTypes.SpritzCard ||
+				$payments.ui.settings.destinations.type === eDestinationTypes.SpritzBill
+					? $payments.spritz
+					: undefined
 		});
 		if (save) {
 			if (save.existingAccount) {
@@ -1451,7 +1479,7 @@ export class Payments extends PaymentsBase {
 	recipientDestinationsValidate = async (config: { profile: NewProfileObject; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
 		const $payments = this.getState();
-		debugger;
+
 		if ($payments.ui.settings.destinations.type === eDestinationTypes.Wallet || $payments.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
 			// not really withdrawal but CLASSIFICATION of withdrawal
 			if (profile._dynamicWallet) {
@@ -1463,9 +1491,28 @@ export class Payments extends PaymentsBase {
 					return true;
 				}
 			}
-		} else if ($payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal) {
-			if ($payments.spritz.id && $payments.spritz.spritzConstructor.billTypeID && $payments.spritz.spritzConstructor.institutiontID && $payments.spritz.spritzConstructor.toAddress) {
-				return true;
+		} else if (
+			$payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ||
+			$payments.ui.settings.destinations.type === eDestinationTypes.SpritzBank ||
+			$payments.ui.settings.destinations.type === eDestinationTypes.SpritzCard ||
+			$payments.ui.settings.destinations.type === eDestinationTypes.SpritzBill
+		) {
+			if ($payments.ui.settings.destinations.mode === eDestinationsWizard.Edit) {
+				if ($payments.spritz.spritzConstructor.destinationName) {
+					return true;
+				}
+			} else {
+				if ($payments.spritz.id) {
+					if ($payments.spritz.spritzConstructor.billTypeID && $payments.spritz.spritzConstructor.institutiontID && $payments.spritz.spritzConstructor.toAddress) {
+						return true;
+					} else if (
+						$payments.spritz.spritzConstructor.bankInformation.accountNumber &&
+						$payments.spritz.spritzConstructor.bankInformation.routingNumber &&
+						$payments.spritz.spritzConstructor.bankInformation.holder
+					) {
+						return true;
+					}
+				}
 			}
 		}
 		return false;
@@ -1518,6 +1565,11 @@ export class Payments extends PaymentsBase {
 	};
 	recipientDestinationFormClear = async () => {
 		await storeUpdate(NewProfile, new NewProfileObject(), { replace: true });
+		const _payments = this.getState();
+		_payments.spritz = new SpritzAppObject();
+		const newUI = new UI();
+		_payments.ui.settings.destinations = newUI.settings.destinations;
+		await this.updateState(_payments);
 	};
 	recipientDestinationSafeCheck = async () => {
 		const $NewProfile = get(NewProfile);
@@ -1779,7 +1831,7 @@ export const initWizardType = async (config: { fresh?: boolean; type?: eWizardTy
 	console.log('init wizard type');
 	const InvoicesService = new InvoicePayments();
 	const payments = new Payments();
-	await payments.recipientDestinationFormClear();
+	// await payments.recipientDestinationFormClear();
 	const $payments = get(PaymentsStore);
 	let freshPayments = fresh ? new PaymentsState() : $payments;
 	freshPayments.ui.wizardType = config.type ?? $payments.ui.wizardType;

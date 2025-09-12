@@ -821,16 +821,19 @@
 						{#if header && Object.keys(header).length && header.visible !== false}
 							<div
 								use:getHeaderLeft={i}
-								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast &&
-								i === Object.keys(dynamicHeaders).length - 1
-									? 'p-s l-r'
-									: ''}"
+								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {header.mobile?.class
+									? header.mobile?.class
+									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
+								class:sorting={sortable && header.id && sortingID === header.id}
 								class:pt5={$device.mobile}
 								class:grid_hcell_first={i === 0}
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
+								class:text-end={($device.desktop && header.align === 'end') || ($device.mobile && header.mobile?.align === 'end')}
+								class:text-start={($device.desktop && header.align === 'start') || ($device.mobile && header.mobile?.align === 'start')}
+								class:text-center={($device.desktop && header.align === 'center') || ($device.mobile && header.mobile?.align === 'center')}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
 								on:click={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 								on:keyup={(e) => e.key === 'Enter' && (!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined)}
@@ -868,11 +871,17 @@
 					<Row className={rowClass} onClick={() => handleRowClick(item)} active={rowSelectable && item['_rowID'] === selectedItemID}>
 						{#each dynamicHeaders as header, i}
 							{#if header && header.customCellID}
-								<Cell className={cellClass ?? '' + ' ' + header.cellClass}>
+								<Cell
+									className={cellClass ?? '' + ' ' + header.cellClass}
+									align={$device.desktop && header.align ? header.align : $device.mobile && header.mobile?.align ? header.mobile?.align : undefined}
+								>
 									<slot name="customCell" {item} {header} />
 								</Cell>
 							{:else}
-								<Cell className={cellClass ?? '' + ' ' + header?.cellClass}>
+								<Cell
+									className={cellClass ?? '' + ' ' + header?.cellClass}
+									align={$device.desktop && header?.align ? header?.align : $device.mobile && header?.mobile?.align ? header?.mobile?.align : undefined}
+								>
 									<CellContentProcessor {header} {item} />
 								</Cell>
 							{/if}
@@ -958,7 +967,7 @@
 		border-radius: 8px;
 	}
 
-	:global(.g-c.sortable) {
+	:global(.g-c.sortable.sorting) {
 		cursor: pointer;
 		position: relative;
 		padding-right: 17px !important;

@@ -176,7 +176,7 @@
 						<ToggleButton
 							nav
 							disabled
-							size="sm"
+							size={$device.desktop ? 'sm' : 'xs'}
 							items={[
 								{ text: '7D', value: '7D' },
 								{ text: '30D', value: '30D' },
@@ -187,7 +187,7 @@
 					</div>
 					<div class="ms-auto">
 						<Dropdown
-							size="md"
+							size={$device.desktop ? 'md' : 'sm'}
 							items={investmentsUIData.activeInvestmentsViews}
 							bind:selectedValue={$ActiveInvestmentsStore.timelineView}
 							on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
@@ -253,7 +253,7 @@
 		</div>
 	</div>
 
-	<div class="bg-frame p-4 b-r ss w100 d-flex flex-column gap-2 mb-5">
+	<div class=" b-r ss w100 d-flex flex-column gap-2 mb-5" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
 		{#if isMounted}
 			{#if $ActiveInvestmentsStore.positions.length > 0}
 				<Grid
@@ -262,9 +262,10 @@
 					searchSize="sm"
 					className="mb-0"
 					modeMobile="table"
-					mobileColumnsIndex={['0', '2', '5']}
+					mobileColumnsIndex={['0', '6', '7', '8']}
 					allowToggle={false}
 					items={$ActiveInvestmentsStore.positions}
+					fixColWidths
 					rowClass="fs90"
 					dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}
 					rowClick={(item) => investmentsServices.viewPosition(item)}
@@ -277,7 +278,7 @@
 							>
 						</h6>
 					</div>
-					<div slot="customCell" let:item let:header>
+					<div slot="customCell" let:item let:header class={$device.desktop ? '' : 'nowrap fs90'}>
 						{#if header?.customCellID === 'type'}
 							<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px">{eInvestmentTypeByID[item.type] || item.type}</span>
 						{:else if header?.customCellID === 'name'}

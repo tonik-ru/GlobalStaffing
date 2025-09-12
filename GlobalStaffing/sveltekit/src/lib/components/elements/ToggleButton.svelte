@@ -1083,6 +1083,7 @@
 		.bbTB_w.nav .bbTB_b {
 			height: var(--control-size-lg);
 			padding: 6px 11px;
+			min-width: 40px;
 		}
 		.bbTB_w.nav .bbTB_b.sm {
 			height: var(--control-size-sm);

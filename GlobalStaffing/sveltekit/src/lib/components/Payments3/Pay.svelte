@@ -7,6 +7,7 @@
 
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { PaymentsStore, Payments, initWizardType, NewProfile, walletDetailsListStore } from './services';
+	import { eDestinationTypes } from '$services/misc/types';
 
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Label from '$elements/Label.svelte';
@@ -139,8 +140,10 @@
 								<div class="d-flex flex-column gap-1 ai-s overflow-hidden text-truncate">
 									<div class="d-flex flex-row gap-1 ai-c jc-s">
 										{item.name}
-										{#if item.tag}
-											<span class="bg-default br-100 fs75 lh-1 py-1 px-2 tt-c t-5">{item.tag}</span>
+										{#if item.tag || item.profilesFull.some((i) => i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard || i.type === eDestinationTypes.SpritzBill)}
+											<span class="bg-default br-100 fs75 lh-1 py-1 px-2 tt-c t-5">
+												{item.tag || 'Spritz'}
+											</span>
 										{/if}
 									</div>
 									<div class="fs80 d-flex flex-row gap-1 ai-c jc-s">
@@ -269,11 +272,14 @@
 										<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
 										<div class="d-flex flex-column gap-1">
 											<span class="lh-1">{item?.name || 'Unknown'}</span>
-											<span class="fs80 text-neutral text-truncate lh-1">
+											<span class="fs80 text-neutral text-truncate lh-sm">
 												{#if item?.toAddress}
 													{item.toAddress}
 												{:else}
 													Coin: {item.toCoinCode} - Network: {item.preferredNetwork}
+												{/if}
+												{#if item.type === eDestinationTypes.SpritzBank || item.type === eDestinationTypes.SpritzCard || item.type === eDestinationTypes.SpritzBill}
+													<span class="bg-default br-100 lh-md py-1 px-1 tt-c t-5 fs90 text-default"> Spritz </span>
 												{/if}
 											</span>
 										</div>

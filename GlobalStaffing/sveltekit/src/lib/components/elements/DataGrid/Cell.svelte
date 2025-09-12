@@ -14,6 +14,7 @@
 	export let spread: ColSpreads = 12;
 	export let spreadBySize: SpreadBySize = {} as SpreadBySize;
 	export let className = '';
+	export let align: 'start' | 'end' | 'center' | undefined = undefined;
 
 	let ref: HTMLDivElement;
 	let colSpread: string[] = [];
@@ -82,7 +83,7 @@
 </script>
 
 {#if isMounted && visible}
-	<div bind:this={ref} class="{colSpread.length ? colSpread.join(' ') : ' '} {className} ">
+	<div bind:this={ref} class="{colSpread.length ? colSpread.join(' ') : ' '} {className} " class:text-end={align === 'end'} class:text-start={align === 'start'} class:text-center={align === 'center'}>
 		<slot />
 	</div>
 {/if}

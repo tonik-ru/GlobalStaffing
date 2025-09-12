@@ -2383,6 +2383,11 @@ declare global {
 		_format?: string;
 		customCellID?: string;
 		cellClass?: string;
+		align?: 'start' | 'end' | 'center';
+		mobile?: {
+			class?: string;
+			align?: 'start' | 'end' | 'center';
+		};
 	}
 
 	interface iInvoiceItem {

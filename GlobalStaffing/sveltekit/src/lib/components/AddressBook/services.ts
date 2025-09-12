@@ -40,7 +40,6 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 };
 
 export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false, silent: true } as Fetch.FetchOptions) => {
-	debugger;
 	const response = await fetch.POSTJSONSILENT('recipientsGet', { details: true }, configCache);
 	let r;
 	if (response.ok) {
@@ -481,41 +480,39 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		// FAILSAFE if segmant is 0 don't save!
 		save = false;
 	}
-	debugger;
+
 	let spritzPayload: any = undefined;
 	if (config.spritz && (_NewProfile.type === eDestinationTypes.SpritzBank || _NewProfile.type === eDestinationTypes.SpritzCard || _NewProfile.type === eDestinationTypes.SpritzBill)) {
-		// TODO: Implement Spritz functionality
-		// spritz = {
-		// 	institutionId: $payments.spritz.spritzConstructor.institutiontID,
-		// 	accountNumber: $payments.spritz.spritzConstructor.toAddress,
-		// 	holder: _NewProfile.holder,
-		// 	subType: _NewProfile.subType,
-		// 	routingNumber: _NewProfile.routingNumber,
-		// 	ownedByUser: _NewProfile.ownedByUser
-		// };
+		if (config.editProfile) {
+			_NewProfile.name = config.spritz.spritzConstructor.destinationName;
+		} else {
+			spritzPayload = {
+				institutionId: config.spritz.spritzConstructor.institutiontID,
+				accountNumber: config.spritz.spritzConstructor.toAddress,
+				holder: config.spritz.spritzConstructor.bankInformation.holder ?? undefined,
+				subType: config.spritz.spritzConstructor.bankInformation.subType ?? undefined,
+				routingNumber: config.spritz.spritzConstructor.bankInformation.routingNumber ?? undefined,
+				ownedByUser: config.spritz.spritzConstructor.bankInformation.ownedByUser ?? undefined
+			};
+			_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
+			_NewProfile.name = config.spritz.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
+			_NewProfile.description = `${config.spritz.spritzConstructor.institutiontID}`;
 
-		spritzPayload = {
-			institutionId: config.spritz.spritzConstructor.institutiontID,
-			accountNumber: config.spritz.spritzConstructor.toAddress,
-			holder: config.spritz.spritzConstructor.bankInformation.holder ?? undefined,
-			subType: config.spritz.spritzConstructor.bankInformation.subType ?? undefined,
-			routingNumber: config.spritz.spritzConstructor.bankInformation.routingNumber ?? undefined,
-			ownedByUser: config.spritz.spritzConstructor.bankInformation.ownedByUser ?? undefined
-		};
-		_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
-		_NewProfile.name = config.spritz.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
-		_NewProfile.description = `${config.spritz.spritzConstructor.institutiontID}`;
+			if (config.spritz.spritzConstructor.bankInformation.accountNumber && config.spritz.spritzConstructor.bankInformation.routingNumber && config.spritz.spritzConstructor.bankInformation.holder) {
+				spritzPayload.accountNumber = config.spritz.spritzConstructor.bankInformation.accountNumber;
+				_NewProfile.type = eDestinationTypes.SpritzBank;
+				_NewProfile.name =
+					config.spritz.spritzConstructor.bankInformation.holder +
+					` (${config.spritz.spritzConstructor.bankInformation.accountNumber?.substring(config.spritz.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
+				_NewProfile.description = 'Bank Transaction';
+			}
 
-		// _NewProfile.type = eDestinationTypes.SpritzBank;
-		// _NewProfile.name =
-		// 	config.spritz.spritzConstructor.bankInformation.holder +
-		// 	` (${config.spritz.spritzConstructor.bankInformation.accountNumber?.substring(config.spritz.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
-		// _NewProfile.description = 'Bank Transaction';
-		_NewProfile.withdrawAppID = config.spritz.id;
-		_NewProfile.addressID = config.recipient.id;
-		_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
-		_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER
-		_NewProfile.status = eStatus.NewAdded;
+			_NewProfile.withdrawAppID = config.spritz.id;
+			_NewProfile.addressID = config.recipient.id;
+			_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
+			_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER
+			_NewProfile.status = eStatus.NewAdded;
+		}
 	}
 	if (save) {
 		const storeType = _NewProfile.type;

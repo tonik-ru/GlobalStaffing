@@ -257,26 +257,6 @@
 							{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 								<!-- NEW PROFILE AND EDIT PROFILE-->
 								<div id="profileEdit" class="row g-3">
-									<!-- {#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
-										<div class="col-12">
-											<ToggleButton
-												size="lg"
-												required
-												preselectItem={true}
-												className="mb-2"
-												items={[
-													{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
-													{ text: 'Wire Transfer', value: eDestinationTypes.Wire, disabled: true },
-													{ text: 'Spritz Connector', value: eDestinationTypes._SpritzUniversal, disabled: true }
-													// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
-													// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
-												]}
-												bind:selectedValue={$NewProfile.type}
-												on:select={() => payments.initCreateNewDestination()}
-											/>
-										</div>
-									{/if} -->
-
 									<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
 								</div>
 							{:else if $PaymentsInterface.ui.selectDestination}

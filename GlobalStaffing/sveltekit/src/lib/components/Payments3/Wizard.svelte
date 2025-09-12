@@ -427,6 +427,7 @@
 		footerClass="gap-2"
 		keepOpen
 		on:submit={() => PaymentsService.recipientDestinationsSave()}
+		on:close={() => PaymentsService.recipientDestinationFormClear()}
 	>
 		<div slot="titleAdditional" class="d-flex ms-auto me-2">
 			<Button

@@ -44,6 +44,7 @@ export class SpritzAppObject {
 		institutions: [] as Array<iDataItem>,
 		institutiontID: '',
 		institutionSelected: {} as iDataItem,
+		institutionName: '',
 		toAddress: '',
 		destinationName: '',
 		bankInformation: {
@@ -57,6 +58,13 @@ export class SpritzAppObject {
 		linkExistingCode: ''
 	};
 }
+
+export type getSpritzBillAccountsResult = {
+	BillType: string;
+	Id: string;
+	Institution: string;
+	Name: string;
+}[];
 
 export const createSpritzUser = async (config: { spritz: SpritzAppObject }) => {
 	const _SpritzApp = config.spritz;
@@ -153,9 +161,9 @@ export const spritzInstitutionsSearch = async (spritz: SpritzAppObject) => {
 
 export const getSpritzBillAccounts = async (appID) => {
 	const response = await fetch.POSTJSONSILENT('getSpritzBillAccounts', { AppId: appID }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
-	let billAccounts = [];
+	let billAccounts: getSpritzBillAccountsResult = [];
 	if (response.ok) {
-		const res = await response.json();
+		const res: getSpritzBillAccountsResult = await response.json();
 		billAccounts = res;
 	}
 	return billAccounts;

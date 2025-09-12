@@ -478,6 +478,12 @@
 		} else {
 			valueRegexMatch = false;
 		}
+
+		if (maxLength) {
+			if (value && value.length > maxLength) {
+				value = value.substring(0, maxLength);
+			}
+		}
 	};
 
 	const programUpdate = () => {
@@ -633,34 +639,6 @@
 			} else if (min) {
 				error = vDate < mDate ? true : false;
 			}
-		} else if (minLength) {
-			if (value) {
-				if (value.length < minLength) {
-					error = true;
-					if (minLength == maxLength) {
-						errorMessage = 'Value must be ' + minLength + ' digits long.';
-					} else {
-						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
-					}
-				} else {
-					error = false;
-					errorMessage = '';
-				}
-			}
-		} else if (maxLength) {
-			if (value) {
-				if (value.length > maxLength) {
-					error = true;
-					if (minLength == maxLength) {
-						errorMessage = 'Value must be ' + minLength + ' digits long.';
-					} else {
-						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
-					}
-				} else {
-					error = false;
-					errorMessage = '';
-				}
-			}
 		} else {
 			if (value && rejectPattern) {
 				let re = new RegExp(rejectPattern);
@@ -676,6 +654,41 @@
 				errorMessage = '';
 				if (ref) {
 					ref.setAttribute('maxlength', null);
+				}
+			}
+		}
+		if (minLength) {
+			if (value) {
+				if (value.length < minLength) {
+					error = true;
+					if (minLength == maxLength) {
+						errorMessage = 'Value must be ' + minLength + ' digits long.';
+					} else {
+						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					}
+				} else {
+					error = false;
+					errorMessage = '';
+				}
+			}
+		}
+		if (maxLength) {
+			if (value) {
+				if (value.length > maxLength) {
+					error = true;
+					if (minLength == maxLength) {
+						errorMessage = 'Value must be ' + minLength + ' digits long.';
+					} else {
+						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					}
+				} else {
+					if (minLength && error) {
+						error = error;
+						errorMessage = errorMessage;
+					} else {
+						error = false;
+						errorMessage = '';
+					}
 				}
 			}
 		}

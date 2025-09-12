@@ -37,8 +37,6 @@
 
 	$: profileData = profile as iProfileViewFull;
 	$: recipientData = NewRecipient;
-
-	//eDestinationTypes._SpritzUniversal
 </script>
 
 {#if isMounted}
