@@ -23,7 +23,7 @@
 
 	$: isBankWithdraw =
 		($PaymentsStore.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsStore.transaction._profile?.segment == eProfileSegments.Bank) ||
-		($PaymentsStore.ui.settings.isSpritz && $PaymentsStore.transaction._profile?.type == eDestinationTypes.SpritzBank);
+		$PaymentsStore.transaction._profile?.type == eDestinationTypes.SpritzBank;
 
 	$: hasEstimate =
 		$PaymentsStore.estimate &&
@@ -430,10 +430,10 @@
 				<span class="fs90 lh-sm wb-all">Insufficient Funds</span>
 				<span class="fs70 lh-md">The selected source wallet does not have enough funds to complete the transaction.</span>
 			{/if}
-			{#if $PaymentsStore.ui.settings.isSpritz || $PaymentsStore.recipient?.tag === 'spritz'}
+			<!-- {#if $PaymentsStore.ui.settings.isSpritz || $PaymentsStore.recipient?.tag === 'spritz'}
 				<span class="fs90 lh-sm wb-all">Spritz Currency Not Supported</span>
 				<span class="fs70 lh-md">Please use <Link text="legacy payment" href="/pay" /> for Spritz transactions.</span>
-			{/if}
+			{/if} -->
 		</div>
 	</div>
 </div>

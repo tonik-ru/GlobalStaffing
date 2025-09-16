@@ -264,8 +264,8 @@ class PaymentsBase {
 			state.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
 		} else if (state.ui.wizardType === eWizardType.Pay) {
 			if (state.recipient?.tag == 'spritz') {
-				state.estimate = {} as tEstimateTransactionResult;
-				return { state: state, response: undefined };
+				// state.estimate = {} as tEstimateTransactionResult;
+				// return { state: state, response: undefined };
 			} else if (state.ui.settings.paymentWizard.ignoreRecipient) {
 				state.transaction.toProfileID = -1;
 				const _NewProfile = get(NewProfile);

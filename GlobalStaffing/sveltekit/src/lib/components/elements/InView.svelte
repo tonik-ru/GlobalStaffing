@@ -19,6 +19,7 @@
 	export let promiseLoader = true;
 	export let keepAliveOnOutView = false;
 	export let observerRootMargin: string = '100px 0px 100px 0px'; // 100px before and after element
+	export let disabled: boolean = false;
 
 	let observer: IntersectionObserver | null,
 		element: any,
@@ -57,6 +58,7 @@
 	};
 
 	onMount(() => {
+		if (disabled) return;
 		observer = new IntersectionObserver(onChangeVisibility, { rootMargin: observerRootMargin, threshold: 0 });
 		observer.observe(element);
 
@@ -70,7 +72,9 @@
 </script>
 
 <div class="bbaInView" bind:this={element} {...$$restProps}>
-	{#if promise}
+	{#if disabled}
+		<slot {isInView} />
+	{:else if promise}
 		{#if promiseFinished}
 			<slot {isInView} />
 		{:else if promiseLoader && !promiseFinished}

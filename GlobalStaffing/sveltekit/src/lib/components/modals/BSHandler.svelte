@@ -60,10 +60,12 @@
 	on:select={$BSHandlerStore.onSelect
 		? () => {
 				$BSHandlerStore.onSelect($BSHandlerStore.selectedValue, $BSHandlerStore.selectedItem);
-		  }
+			}
 		: undefined}
 	on:close={handleBSClose}
 	on:open={handleBSOpen}
+	on:click
+	on:keyup
 	bind:selectedValue={$BSHandlerStore.selectedValue}
 	bind:selectedItem={$BSHandlerStore.selectedItem}
 />

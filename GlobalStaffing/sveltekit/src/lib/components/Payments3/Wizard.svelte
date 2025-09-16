@@ -132,7 +132,7 @@
 		}
 	};
 
-	$: destinationInformationTitle = $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Recipient Destinations';
+	$: destinationInformationTitle = $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New ? 'New Destination' : 'Destinations';
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 
 	const handleSubmit = () => {
@@ -270,8 +270,8 @@
 						</div>
 						{#if active && !isSwiping}
 							<div transition:fade={{ duration: 500 }}>
-								<span class="d-block">nbsp;</span>
-								<CanvasBlobBackground blur={8} className="p-a z1" style="top:0; right:0; left:0; width:100%; height:400px;" opacity={0.2} height={400} width={'100%'} fadeOutBottom />
+								<!-- <span class="d-block">nbsp;</span> -->
+								<CanvasBlobBackground alwaysInView blur={8} className="p-a z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
 							</div>
 						{/if}
 						<!-- <RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.2;" height={400} width={'100%'} /> -->

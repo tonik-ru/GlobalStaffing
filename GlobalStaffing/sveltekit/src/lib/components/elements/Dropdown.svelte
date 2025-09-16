@@ -1120,7 +1120,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex word-break gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
+				class="d-flex wb-all gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup={(e) => {
@@ -1155,7 +1155,7 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span class="d-flex" style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
+					<span class="d-flex wb-all overflow-hidden text-truncate" style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
 						{selectedItem[itemTextKey]}
 					</span>
 				{/if}

@@ -3,7 +3,7 @@
 	import { cancelFetch } from '$lib/services/utilities/fetch';
 	import { InvestmentsUIStore, InvestmentsUIData, InvestmentsServices, eInvestmentsType, InvestmentsTransactionStore, InvestmentsUIMiniStore } from './services';
 	import { accounts, storeUpdate } from '$services/utilities/stores';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
 	import Button from '$elements/Button.svelte';
 	import Label from '$components/elements/Label.svelte';
@@ -118,11 +118,11 @@
 	// 		: '';
 </script>
 
-{#if !$device.desktop}
+{#if !$device.desktop && isProduction}
 	<div class="fs150 t-6 w100 h100 d-flex ai-c jc-c text-center">Staking is currently only available on desktop.</div>
 {/if}
 
-{#if $device.desktop}
+{#if $device.desktop || !isProduction}
 	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}">
 		<div
 			id="payWrapContainer"

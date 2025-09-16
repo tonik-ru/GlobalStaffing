@@ -58,6 +58,7 @@
     <TypeScriptCompile Include="src\lib\components\Payments3\spritz.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\payments.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Pool\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\Personal\readColorScheme.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\Security\services.ts" />
@@ -163,6 +164,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\pool\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
@@ -311,6 +313,8 @@
     <Folder Include="src\lib\components\Payments3\Components\" />
     <Folder Include="src\lib\components\Payments\" />
     <Folder Include="src\lib\components\Payments\Components\" />
+    <Folder Include="src\lib\components\Pool\" />
+    <Folder Include="src\lib\components\Pool\elements\" />
     <Folder Include="src\lib\components\Reports\" />
     <Folder Include="src\lib\components\Settings\" />
     <Folder Include="src\lib\components\Settings\CustomerInfo\" />
@@ -367,6 +371,7 @@
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
+    <Folder Include="src\routes\%28dashboard%29\pool\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
@@ -1506,6 +1511,7 @@
     <Content Include="src\assets\content\icons\icons\outline\viewport-wide.svg" />
     <Content Include="src\assets\content\icons\icons\outline\wallet-add.svg" />
     <Content Include="src\assets\content\icons\icons\outline\wallet.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\whale.svg" />
     <Content Include="src\assets\content\icons\icons\paperclip-1.svg" />
     <Content Include="src\assets\content\icons\icons\passport.svg" />
     <Content Include="src\assets\content\icons\icons\payees.svg" />
@@ -1676,6 +1682,7 @@
     <Content Include="src\lib\components\Payments3\Transfer.svelte" />
     <Content Include="src\lib\components\Payments3\Withdraw.svelte" />
     <Content Include="src\lib\components\Payments3\Wizard.svelte" />
+    <Content Include="src\lib\components\Pool\Dashboard.svelte" />
     <Content Include="src\lib\components\Settings\Security\ApprovalRequestNote.svelte" />
     <Content Include="src\lib\components\Settings\TransferRules\TransferRuleVisualizer.svelte" />
     <Content Include="src\lib\components\UserInactivePrompt.svelte" />
@@ -1997,6 +2004,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\pool\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />

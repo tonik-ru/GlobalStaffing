@@ -329,6 +329,10 @@
 		if (selectedValue && prevSelectedValue !== selectedValue) {
 			dispatch('select', { detail: { item, selectedValue } });
 		}
+
+		if (item.onClick) {
+			item.onClick();
+		}
 	};
 
 	const handleItemsConstructor = async () => {

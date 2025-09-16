@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { onMount } from 'svelte';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { hoverClass } from '$lib/services/utilities/general';
+	import { hoverClass, device } from '$lib/services/utilities/general';
 	import { getUserStorage, setUserStorage } from '$services/utilities/storage';
 
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -119,10 +119,10 @@
 
 		{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
-			<div class="d-flex flex-row gap-0">
+			<div class="d-flex flex-row w100">
 				<Dropdown
 					items={recipientsSorted}
-					placeholder="Select recipient"
+					placeholder="Select a recipient"
 					itemsConstructor="text:name,value:id,value2:_addresses,tag:tag"
 					elementClass={$PaymentsStore?.recipient?.id ? 'btr0 bbr0' : ''}
 					size="xl"
@@ -227,19 +227,35 @@
 							onClick={() => PaymentsService.recipientEdit($PaymentsStore.recipient.id)}
 						/>
 					{/if}
-					<Button
-						tip="Add new recipient"
-						text=""
-						kind={$PaymentsStore.recipients?.length ? 'default' : 'primary light'}
-						style="width:55px; min-width: 55px;"
-						className="px-0 ms-2"
-						icon="outline/user-plus"
-						iconSize={14}
-						size="xl"
-						onClick={() => PaymentsService.recipientNew()}
-					/>
+					{#if $device.desktop}
+						<Button
+							tip="Add new recipient"
+							text=""
+							kind={$PaymentsStore.recipients?.length ? 'default' : 'primary light'}
+							style="width:55px; min-width: 55px;"
+							className="px-0 ms-2"
+							icon="outline/user-plus"
+							iconSize={14}
+							size="xl"
+							onClick={() => PaymentsService.recipientNew()}
+						/>
+					{/if}
 				{/if}
 			</div>
+
+			{#if !$device.desktop}
+				<Button
+					tip="Add new recipient"
+					text="Add new recipient"
+					kind={$PaymentsStore.recipients?.length ? 'default' : 'primary light'}
+					className=""
+					icon="outline/user-plus"
+					iconSize={14}
+					size="md"
+					onClick={() => PaymentsService.recipientNew()}
+				/>
+			{/if}
+
 			<div class="d-flex flex-column mt-3">
 				<Label text="Available destinations *" className="m0 p0" />
 				<div class="d-flex flex-row gap-0 mt-2">
@@ -336,20 +352,34 @@
 								onClick={() => PaymentsService.recipientDestinationsEdit($PaymentsStore.transaction.toProfileID)}
 							/>
 						{/if}
-						<Button
-							tip="Manage destinations"
-							text=""
-							kind={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active).length ? 'default' : 'primary light'}
-							style="width:55px; min-width: 55px;"
-							className="px-0 ms-2"
-							icon="outline/wallet-add"
-							iconSize={14}
-							size="xl"
-							onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
-						/>
+						{#if $device.desktop}
+							<Button
+								tip="Manage destinations"
+								text=""
+								kind={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active).length ? 'default' : 'primary light'}
+								style="width:55px; min-width: 55px;"
+								className="px-0 ms-2"
+								icon="outline/wallet-add"
+								iconSize={14}
+								size="xl"
+								onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
+							/>
+						{/if}
 					{/if}
 				</div>
 			</div>
+			{#if !$device.desktop}
+				<Button
+					tip="Manage destinations"
+					text="Manage destinations"
+					kind={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active).length ? 'default' : 'primary light'}
+					className=""
+					icon="outline/wallet-add"
+					iconSize={14}
+					size="md"
+					onClick={() => PaymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
+				/>
+			{/if}
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
 				<div class="flex-1 w100 mt-3">
 					<Label text="Wallet Address *" />

@@ -127,6 +127,13 @@
 		e.preventDefault();
 		isSwiping = true;
 
+		// Hard-stop at edges: block dragging beyond first/last slide
+		if ((activeSlide === 0 && deltaX > 0) || (activeSlide === numSlides - 1 && deltaX < 0)) {
+			const snapPercent = activeSlide * (100 / numSlides);
+			currentOffsetPercent.set(snapPercent, { duration: 0 });
+			return;
+		}
+
 		const screenWidth = window.innerWidth;
 		const initialPosition = activeSlide * (100 / numSlides);
 
@@ -141,6 +148,8 @@
 			const overflow = -targetPercent;
 			targetPercent = -Math.pow(overflow, 0.7);
 		} else if (targetPercent > maxOffsetPercent) {
+			// Change to a hard clamp if you want exact symmetry with first slide:
+			// targetPercent = maxOffsetPercent;
 			const overflow = targetPercent - maxOffsetPercent;
 			targetPercent = maxOffsetPercent + Math.pow(overflow, 0.7);
 		}

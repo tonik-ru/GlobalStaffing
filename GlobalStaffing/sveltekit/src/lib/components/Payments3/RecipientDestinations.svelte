@@ -21,9 +21,13 @@
 </script>
 
 {#if isMounted}
-	<h6 class="d-flex flex-row gap-2 ai-s mb-4 mt-1">
-		<SvgIcon icon="outline/users" size={18} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">{$PaymentsStore.recipient.name}</span>
-	</h6>
+	<div class="d-flex flex-column mb-4">
+		<Label text="Recipient" />
+		<span class="d-flex flex-row gap-2 ai-c fs100 t-6">
+			<span class="bg-default p-1 br-100 d-flex ai-c jc-c" style="width:30px; height:30px;"><SvgIcon icon="outline/users" size={14} /></span>
+			<span class="text-break p-r lh-sm">{$PaymentsStore.recipient.name}</span>
+		</span>
+	</div>
 
 	{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New || $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit}
 		<div class="d-flex flex-row gap-2 ai-c mb-3 mt-2 jc-between">

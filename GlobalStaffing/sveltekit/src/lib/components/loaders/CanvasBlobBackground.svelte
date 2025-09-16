@@ -9,6 +9,7 @@
 	export let opacity: number = 1;
 	export let blur: number = 7;
 	export let fadeOutBottom: boolean = false;
+	export let alwaysInView: boolean = false;
 
 	let canvas: HTMLCanvasElement;
 	let ctx: CanvasRenderingContext2D;
@@ -17,7 +18,7 @@
 	let resizeTimeout: ReturnType<typeof setTimeout>;
 	let mounted = false;
 	let containerDiv: HTMLDivElement;
-	let containerStyle: string;
+	$: containerStyle = '';
 	let currentSpeed = speed;
 	let isAnimating = false;
 	$: initVersion = 0;
@@ -296,6 +297,7 @@
 	}
 
 	onMount(() => {
+		debugger;
 		mounted = true;
 		currentSpeed = speed;
 		if (canvas) {
@@ -352,15 +354,8 @@
 	}
 </script>
 
-<div
-	id="backgroundContainer"
-	bind:this={containerDiv}
-	class="{className} ni"
-	class:fadeOutBottom
-	{...$$restProps}
-	style={containerStyle && $$props.style && $$props.style.length > 0 ? containerStyle + ' ' + $$props.style : containerStyle}
->
-	<InView on:inView={handleInView} on:outView={handleOutView}>
+<div id="backgroundContainer" bind:this={containerDiv} class="{className} ni" class:fadeOutBottom {...$$restProps} style="{$$props.style}; {containerStyle}">
+	<InView on:inView={handleInView} on:outView={handleOutView} disabled={alwaysInView}>
 		<canvas bind:this={canvas} id="background" style="filter: blur(min({blur}vw, {blur}vh));" data-v={initVersion}></canvas>
 	</InView>
 </div>
