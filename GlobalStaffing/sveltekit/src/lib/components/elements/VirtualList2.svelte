@@ -33,11 +33,11 @@
 	// Calculate horizontal scrollbar height
 	function getHorizontalScrollbarHeight() {
 		if (!viewport) return 0;
-		
+
 		// Calculate scrollbar height by comparing offset and client heights
 		const hasHorizontalScrollbar = viewport.scrollWidth > viewport.clientWidth;
 		if (!hasHorizontalScrollbar) return 0;
-		
+
 		// Get the height of the horizontal scrollbar
 		return viewport.offsetHeight - viewport.clientHeight;
 	}
@@ -98,11 +98,11 @@
 
 		const remaining = items.length - end;
 		average_height = (top + content_height) / end;
-		
+
 		// Update horizontal scrollbar height
 		horizontalScrollbarHeight = getHorizontalScrollbarHeight();
 		bottom = remaining * average_height + virtualHeightCombined - horizontalScrollbarHeight;
-		
+
 		height_map.length = items.length;
 
 		if (!scrollToTop) {
@@ -155,7 +155,7 @@
 			}
 
 			while (i < items.length) height_map[i++] = average_height;
-			
+
 			// Update horizontal scrollbar height before calculating bottom padding
 			horizontalScrollbarHeight = getHorizontalScrollbarHeight();
 			const c = remaining * average_height;
@@ -226,6 +226,7 @@
 		-webkit-overflow-scrolling: touch;
 		display: block;
 		scrollbar-width: thin;
+		min-height: 200px;
 	}
 
 	vlc {

@@ -12,6 +12,7 @@
 	import PNLText from '$components/Earn/components/PNLText.svelte';
 	import Button from '$components/elements/Button.svelte';
 	import Tabs from '$components/elements/Tabs.svelte';
+	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 
 	const poolUIData = new PoolUIData();
 	onMount(() => {
@@ -78,6 +79,303 @@
 		}
 	];
 	let testWorkersGridItems: any[] = [
+		{
+			worker: '08d1a09391c7',
+			'10m': '7.25 TH/s',
+			'1h': '7.01 TH/s',
+			'1d': '7.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-18 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c8',
+			'10m': '6.26 TH/s',
+			'1h': '6.01 TH/s',
+			'1d': '6.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-17 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c7',
+			'10m': '7.25 TH/s',
+			'1h': '7.01 TH/s',
+			'1d': '7.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-18 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c8',
+			'10m': '6.26 TH/s',
+			'1h': '6.01 TH/s',
+			'1d': '6.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-17 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c7',
+			'10m': '7.25 TH/s',
+			'1h': '7.01 TH/s',
+			'1d': '7.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-18 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c8',
+			'10m': '6.26 TH/s',
+			'1h': '6.01 TH/s',
+			'1d': '6.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-17 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
+		{
+			worker: '08d1a09391c9',
+			'10m': '5.27 TH/s',
+			'1h': '5.01 TH/s',
+			'1d': '5.15 TH/s',
+			rejection: 0.13,
+			sharetime: '2025-09-16 10:00:00',
+			connections: 0
+		},
 		{
 			worker: '08d1a09391c7',
 			'10m': '7.25 TH/s',
@@ -356,8 +654,8 @@
 		<Button text="Payment History" size="sm" kind="default round" className="fs90 btn-w1" />
 	</div>
 	<!-- <Tabs {tabs} bind:activePath full={false} /> -->
-	<div class="d-flex flex-column flex-1 w100 bg-frame p-3 ss b-r">
-		<Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} dynamicHeaders={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
+	<div class="d-flex flex-column flex-1 w100 bg-frame p-0 ss b-r">
+		<!-- <Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} dynamicHeaders={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
 			<div slot="toolbar-left">
 				<ToggleButton
 					nav
@@ -370,7 +668,8 @@
 					]}
 				/>
 			</div>
-		</Grid>
+		</Grid> -->
+		<GridVirtualUnframed headerItems={poolUIData.workersTableHeaders} enableReordering={false} showActionsColumn={false} showGridLines={false} items={testWorkersGridItems}></GridVirtualUnframed>
 	</div>
 </div>
 

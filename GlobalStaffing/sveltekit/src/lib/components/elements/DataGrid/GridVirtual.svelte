@@ -30,6 +30,7 @@
 	export let showActionsColumn = true;
 	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
+	export let showGridLines = true;
 
 	// Internal state
 	let body: HTMLElement;
@@ -732,7 +733,16 @@
 	}
 </script>
 
-<div bind:this={gridContainer} id="gridVirtual" class="grid-container {tableClassName}" class:reorderable={enableReordering} tabindex="0" role="grid" style="--actions-width: {actionsColumnWidth}px;">
+<div
+	bind:this={gridContainer}
+	id="gridVirtual"
+	class="grid-container {tableClassName}"
+	class:reorderable={enableReordering}
+	class:wgl={showGridLines}
+	tabindex="0"
+	role="grid"
+	style="--actions-width: {actionsColumnWidth}px;"
+>
 	{#if showResizeIndicator}
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
@@ -994,6 +1004,7 @@
 		width: 100%;
 		height: -webkit-fill-available !important;
 		height: 100%;
+		min-height: 200px;
 		border-right: 1px solid var(--border-color);
 		border-bottom: 1px solid var(--border-color);
 		margin-bottom: 0;
@@ -1031,8 +1042,11 @@
 	.grid-header .grid-cell {
 		background: var(--bg-frame);
 		min-width: 100px;
-		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
+		border-right: none;
 		height: 100%;
+	}
+	.wgl .grid-header .grid-cell {
+		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
 
 	.grid-header .grid-cell.data-icon-only {
@@ -1049,6 +1063,9 @@
 		width: 30px !important;
 		min-width: 30px !important;
 		max-width: 30px !important;
+		border-right: none;
+	}
+	.wgl .grid-header .grid-tick {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
 
@@ -1116,6 +1133,8 @@
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;
+	}
+	.wgl .grid-cell {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
 
@@ -1137,6 +1156,9 @@
 		font-size: 11px;
 		line-height: 12px;
 		background: var(--bg-frame);
+		border-right: none;
+	}
+	.wgl .grid-tick {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
 	}
 
