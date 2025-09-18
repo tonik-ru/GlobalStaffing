@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eInvestmentType } from '$lib/services/misc/types';
+	import { eInvestmentTypeByID } from '$lib/services/misc/types';
 	import { InvestmentsServices, ActiveInvestmentsStore, InvestmentsUIData } from './services';
 	import { onMount } from 'svelte';
 	import Button from '$components/elements/Button.svelte';
@@ -81,8 +81,12 @@
 					{#if header?.customCellID === 'name'}
 						<div class="d-flex w100 gap-1 ai-c">
 							<InvestmentPair coin1={item.coin1} coin2={item.coin2} size={16} />
-							<span class="t-5 fs90">{item.name}</span>
+							<div class="d-flex flex-column ai-s jc-s">
+								<span class="t-5 fs90">{item.name}</span>
+								<span class="fs70 text-neutral lh-1">{item.protocol}</span>
+							</div>
 						</div>
+
 						<!-- {:else if header?.customCellID === '_1d'}
 						{#if (item.yesterdayEarnFiat > 0 || item.yesterdayEarnFiat < 0) && calculatePercentDifference(item.yesterdayEarnFiat, item.todayEarnFiat) < 200}
 							<PNLText className="t-5 fs85" showZero previousValue={item.yesterdayEarnFiat} currentValue={item.todayEarnFiat} />
@@ -96,9 +100,7 @@
 							<span class="t-5 fs85">--</span>
 						{/if} -->
 					{:else if header?.customCellID === 'type'}
-						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px"
-							>{Object.keys(eInvestmentType).find((key) => eInvestmentType[key] === item.type) || item.type}</span
-						>
+						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px">{eInvestmentTypeByID[item.type]}</span>
 					{:else if header?.customCellID === 'todayPrincipalFiat'}
 						<span class="t-6 nowrap">
 							{FormatString.Currency(item.todayBalanceFiat)}

@@ -538,11 +538,6 @@ export enum eBalanceOperator {
 	'=' = 3
 }
 
-export enum eInvestmentType {
-	None = 0,
-	LP = 1,
-	Lending = 2 & 3
-}
 export const eInvestmentTypeByID = {
 	0: 'None',
 	1: 'LP',

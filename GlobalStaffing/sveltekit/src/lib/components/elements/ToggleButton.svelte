@@ -983,11 +983,15 @@
 		display: table;
 		width: auto;
 		position: relative;
+		flex-wrap: nowrap !important;
+		-ms-flex-wrap: nowrap !important;
 	}
 	.bbToggleButton.nav .bbTB_w {
 		background: var(--bg-darksmoke);
 		padding: 4px;
 		overflow: hidden;
+		flex-wrap: nowrap !important;
+		-ms-flex-wrap: nowrap !important;
 	}
 	.bbToggleButton.nav.light .bbTB_w {
 		background: var(--bg-frame);

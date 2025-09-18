@@ -350,45 +350,53 @@ interface hcOptions {
 }
 
 interface hoverOptions {
-	enabled?: boolean;
+	enabled: boolean;
 	ignoreElements?: string[];
+	delayIn?: number;
+	delayOut?: number;
 }
 
-export const hover = (node: any, config: hoverOptions = { enabled: true, ignoreElements: [] as string[] }) => {
+export const hover = (node: any, config: hoverOptions = { enabled: true, ignoreElements: [] as string[], delayIn: 80, delayOut: 250 }) => {
 	if (!config.enabled) return;
 	const _DeviceMethods = get(device);
 	if (_DeviceMethods.desktop) {
 		let tmr: string | number | NodeJS.Timeout | undefined;
 		const nodeMouseOver = (event: any) => {
 			clearTimeout(tmr);
-			tmr = setTimeout(() => {
-				if (!node.classList.contains('active')) {
-					node.dispatchEvent(new CustomEvent('in'));
-					node.classList.add('active');
-				}
-			}, 80);
+			tmr = setTimeout(
+				() => {
+					if (!node.classList.contains('active')) {
+						node.dispatchEvent(new CustomEvent('in'));
+						node.classList.add('active');
+					}
+				},
+				config.delayIn !== undefined ? config.delayIn : 80
+			);
 		};
 
 		const nodeMouseLeave = (event: any) => {
 			clearTimeout(tmr);
-			tmr = setTimeout(() => {
-				const t = event.toElement;
-				if (t) {
-					if (!config.ignoreElements) {
-						config.ignoreElements = [];
-					}
-					for (let i = 0; i < config.ignoreElements.length; i++) {
-						const el = config.ignoreElements[i];
-						if (t.closest('.' + el) || t.classList.contains(el) || t.closest('#' + el)) {
-							return;
+			tmr = setTimeout(
+				() => {
+					const t = event.toElement;
+					if (t) {
+						if (!config.ignoreElements) {
+							config.ignoreElements = [];
+						}
+						for (let i = 0; i < config.ignoreElements.length; i++) {
+							const el = config.ignoreElements[i];
+							if (t.closest('.' + el) || t.classList.contains(el) || t.closest('#' + el)) {
+								return;
+							}
 						}
 					}
-				}
-				if (node.classList.contains('active')) {
-					node.dispatchEvent(new CustomEvent('out'));
-					node.classList.remove('active');
-				}
-			}, 250);
+					if (node.classList.contains('active')) {
+						node.dispatchEvent(new CustomEvent('out'));
+						node.classList.remove('active');
+					}
+				},
+				config.delayOut !== undefined ? config.delayOut : 250
+			);
 		};
 
 		node.addEventListener('mouseover', nodeMouseOver);

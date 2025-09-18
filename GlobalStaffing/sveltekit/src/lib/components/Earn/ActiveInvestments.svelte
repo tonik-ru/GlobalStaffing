@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { eInvestmentType, eInvestmentTypeByID } from '$services/misc/types';
+	import { eInvestmentTypeByID } from '$services/misc/types';
 	import { assets, isProduction } from '$services/utilities/general';
 	import { InvestmentsStore, InvestmentsUIStore, InvestmentsServices, eInvestmentsType, InvestmentsUIData, ActiveInvestmentsStore, eInvestChartType, InvestmentOptionsStore } from './services';
 	import { calculatePercentDifference } from '$services/utilities/math';
@@ -264,7 +264,6 @@
 				mobileColumnsIndex={['0', '6', '7', '8']}
 				allowToggle={false}
 				items={$ActiveInvestmentsStore.positions}
-				fixColWidths
 				rowClass="fs90"
 				dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}
 				rowClick={(item) => investmentsServices.viewPosition(item)}
@@ -281,7 +280,10 @@
 					{#if header?.customCellID === 'type'}
 						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px">{eInvestmentTypeByID[item.type] || item.type}</span>
 					{:else if header?.customCellID === 'name'}
-						<span class="t-5 fs90 bbLink t-6">{item.name}</span>
+						<div class="d-flex flex-column ai-s jc-s">
+							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
+							<span class="fs70 text-neutral lh-1">{item.protocol}</span>
+						</div>
 					{:else if header?.customCellID === '_30d'}
 						{FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)}
 						<PNLText className="t-5" showIcon={false} previousValue={item.monthDepositFiat - item.monthWithdrawFiat} currentValue={item.monthBalanceFiat} />

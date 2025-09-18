@@ -599,6 +599,10 @@
 {/if}
 
 <style>
+	#test {
+		width: 100% !important;
+		min-height: 100px !important;
+	}
 	/* canvas.canvas100WidthHeight {
 		height: 100% !important;
 		width: 100% !important;

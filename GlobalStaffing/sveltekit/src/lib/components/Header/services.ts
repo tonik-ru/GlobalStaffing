@@ -835,10 +835,10 @@ export class Navigation {
 			},
 			{
 				title: 'Pool',
-				route: '/backoffice/pool',
+				route: '/pool',
 				routeName: 'pool',
 				icon: 'outline/whale',
-				visibility: this.permissions.tester
+				visibility: this.permissions.NFTView && this.permissions.tester
 			},
 			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.tester },
 			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance },

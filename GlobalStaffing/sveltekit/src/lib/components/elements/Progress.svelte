@@ -11,9 +11,11 @@
 	export let progress = 25,
 		confirmStatus: eTransactionStatus | undefined = undefined,
 		className = '',
-		kind = 'primary',
 		animated = true,
 		speed = 4;
+
+	export let background: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' | 'white' = 'white';
+	export let kind: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' = 'primary';
 
 	if (progress === 100) {
 		animated = false;
@@ -46,7 +48,7 @@
 
 {#if progress}
 	<div
-		class="progress bbProgress w100 b-r {className}"
+		class="progress bg-{background} bbProgress w100 b-r {className}"
 		class:error
 		style="height: {height}px;"
 		class:animated={animated && progress < 100}
@@ -63,8 +65,47 @@
 
 <style>
 	.progress {
-		background-color: var(--bg-white);
 		position: relative;
+	}
+	.progress.bg-default {
+		background: var(--bg-default);
+	}
+	.progress.bg-white {
+		background: var(--bg-white);
+	}
+	.progress.bg-success {
+		background: var(--bg-success);
+	}
+	.progress.bg-warning {
+		background: var(--bg-warning);
+	}
+	.progress.bg-error {
+		background: var(--bg-error);
+	}
+	.progress.bg-frame {
+		background: var(--bg-frame);
+	}
+	.progress.bg-frame-alt {
+		background: var(--bg-frame-alt);
+	}
+	.progress.bg-whitesmoke {
+		background: var(--bg-whitesmoke);
+	}
+	.progress.bg-darksmoke {
+		background: var(--bg-darksmoke);
+	}
+	.progress.bg-primary {
+		background: var(--bg-primary);
+	}
+	.progress.bg-primary-alt {
+		background: var(--bg-primary-alt);
+	}
+	.progress.bg-primary-rgb {
+		background: var(--bg-primary-rgb);
+	}
+
+	.progress-bar.bg-default {
+		background-color: #5e5e5e7a;
 	}
 	.progress-animation {
 		position: absolute;

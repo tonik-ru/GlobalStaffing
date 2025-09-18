@@ -518,7 +518,9 @@
 					if (scrollParentWidth == scrollDivWidth) {
 						allowHorizontalScroll = false;
 					} else {
-						allowHorizontalScroll = true;
+						if ($$props.allowHorizontalScroll) {
+							allowHorizontalScroll = true;
+						}
 					}
 				}
 

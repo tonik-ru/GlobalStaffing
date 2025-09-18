@@ -71,6 +71,7 @@ body > form {
 	--bg-default: #eef1f6;
 	--bg-default-hover: #e1e3e5;
 	--bg-default-hover-text: #1e1f21;
+	--bg-default-dark: #cfd0d1;
 	--bg-navigation-active: #e6eaef;
 	--default-wire-border: #c6cacd;
 	--bg-danger-text: white;
@@ -135,6 +136,7 @@ body > form {
 	--body-bg: #111315;
 	--text-color: #dfe1e3d8;
 	--bg-default: #282a2c; /*1a1c1e*/
+	--bg-default-dark: #434546;
 	--bg-default-hover: #30343a;
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
@@ -2445,6 +2447,9 @@ body .bg-none {
 	background: var(--bg-primary-alt) !important;
 	color: var(--bg-primary-text) !important;
 }
+.bg-default-dark {
+	background: var(--bg-default-dark) !important;
+}
 .bg-white {
 	background: var(--bg-white) !important;
 }
@@ -2459,6 +2464,9 @@ html[data-theme='dark'] .bg-frame-alt {
 }
 .bg-whitesmoke {
 	background: var(--bg-whitesmoke) !important;
+}
+.bg-darksmoke {
+	background: var(--bg-darksmoke) !important;
 }
 .bg-lightgrey {
 	background: #f8f9fa;
