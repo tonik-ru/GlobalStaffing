@@ -935,6 +935,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\apex.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\appc.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\arb.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\arbevm.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ardr.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\arg.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ark.svg" />
