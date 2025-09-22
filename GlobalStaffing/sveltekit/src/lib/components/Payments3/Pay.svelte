@@ -285,12 +285,22 @@
 							{#if item}
 								<div class="ddCustomRecipients d-flex flex-row gap-2 ai-c">
 									<div class="d-flex flex-row gap-2 ai-c py-1">
-										<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} />
-										<div class="d-flex flex-column gap-1">
-											<span class="lh-1">{item?.name || 'Unknown'}</span>
+										<div class="d-flex flex-row gap-1 ai-c p-r">
+											<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
+											{#if item?.toCoinCode !== item?.preferredNetwork}
+												<span class="p-a z2" style="top: -7px; right: -2px;">
+													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={12} />
+												</span>
+											{/if}
+										</div>
+										<div class="d-flex flex-column">
+											<span class="lh-sm">{item?.name || 'Unknown'}</span>
 											<span class="fs80 text-neutral text-truncate lh-sm">
 												{#if item?.toAddress}
-													{item.toAddress}
+													<div class="d-flex flex-column lh-sm">
+														{item.toAddress}
+														<span class="fs80 text-neutral">Coin:{item.toCoinCode} - Network:{item.preferredNetwork}</span>
+													</div>
 												{:else}
 													Coin: {item.toCoinCode} - Network: {item.preferredNetwork}
 												{/if}

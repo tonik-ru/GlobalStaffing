@@ -86,7 +86,7 @@
 			'1d': '7.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-18 10:00:00',
-			connections: 0
+			connections: 1
 		},
 		{
 			worker: '08d1a09391c8',
@@ -95,7 +95,7 @@
 			'1d': '6.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-17 10:00:00',
-			connections: 0
+			connections: 2
 		},
 		{
 			worker: '08d1a09391c9',
@@ -104,7 +104,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 3
 		},
 		{
 			worker: '08d1a09391c9',
@@ -113,7 +113,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 4
 		},
 		{
 			worker: '08d1a09391c9',
@@ -122,7 +122,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 5
 		},
 		{
 			worker: '08d1a09391c9',
@@ -131,7 +131,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 6
 		},
 		{
 			worker: '08d1a09391c9',
@@ -140,7 +140,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 7
 		},
 		{
 			worker: '08d1a09391c9',
@@ -149,7 +149,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 8
 		},
 		{
 			worker: '08d1a09391c9',
@@ -158,7 +158,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 9
 		},
 		{
 			worker: '08d1a09391c9',
@@ -167,7 +167,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 10
 		},
 		{
 			worker: '08d1a09391c9',
@@ -176,7 +176,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 11
 		},
 		{
 			worker: '08d1a09391c7',
@@ -185,7 +185,7 @@
 			'1d': '7.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-18 10:00:00',
-			connections: 0
+			connections: 12
 		},
 		{
 			worker: '08d1a09391c8',
@@ -194,7 +194,7 @@
 			'1d': '6.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-17 10:00:00',
-			connections: 0
+			connections: 13
 		},
 		{
 			worker: '08d1a09391c9',
@@ -203,7 +203,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 14
 		},
 		{
 			worker: '08d1a09391c9',
@@ -212,7 +212,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 15
 		},
 		{
 			worker: '08d1a09391c9',
@@ -221,7 +221,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 16
 		},
 		{
 			worker: '08d1a09391c9',
@@ -230,7 +230,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 17
 		},
 		{
 			worker: '08d1a09391c9',
@@ -239,7 +239,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 18
 		},
 		{
 			worker: '08d1a09391c9',
@@ -248,7 +248,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 19
 		},
 		{
 			worker: '08d1a09391c9',
@@ -257,7 +257,7 @@
 			'1d': '5.15 TH/s',
 			rejection: 0.13,
 			sharetime: '2025-09-16 10:00:00',
-			connections: 0
+			connections: 20
 		},
 		{
 			worker: '08d1a09391c9',

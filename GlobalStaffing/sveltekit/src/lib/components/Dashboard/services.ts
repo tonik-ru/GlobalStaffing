@@ -168,8 +168,8 @@ export class DashboardGroups {
 	initGroups = async () => {
 		const customViews = await this.getCustomViews();
 		const groups = this.makeDefaultGroups();
-		const _DashboardGroupsStore = get(DashboardGroupsStore);
-		const storedUserSelectedGroup = this.device.desktop ? (getUserStorage(`dashboardGroup-${this.accountInformation.cid}`) ?? 1) : 0;
+		let _DashboardGroupsStore = get(DashboardGroupsStore);
+		const storedUserSelectedGroup = getUserStorage(`dashboardGroup-${this.accountInformation.cid}`) ?? 1;
 
 		_DashboardGroupsStore.groups = groups;
 		if (Array.isArray(customViews?.views)) {
@@ -182,7 +182,9 @@ export class DashboardGroups {
 			});
 		}
 
-		_DashboardGroupsStore.groupedAccounts = await this.handleGroupSelect(storedUserSelectedGroup);
+		const reselect = await this.handleGroupSelect(storedUserSelectedGroup);
+		_DashboardGroupsStore = reselect.state;
+		_DashboardGroupsStore.groupedAccounts = reselect.groupedAccounts;
 		_DashboardGroupsStore.groupedAccountsKey = new Date().getTime();
 		console.log(_DashboardGroupsStore.groupedAccountsKey);
 
@@ -248,6 +250,8 @@ export class DashboardGroups {
 
 		let groupTotalFiat = 0;
 		_DashboardGroupsStore.availableAssets = [];
+		_DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat = 0;
+		_DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat = 0;
 		for (const account of groupedAccounts) {
 			groupTotalFiat += account.balanceFiat;
 			groupTotalFiat += account.investBalance;
@@ -285,7 +289,7 @@ export class DashboardGroups {
 			await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 		}
 
-		return groupedAccounts;
+		return { state: _DashboardGroupsStore, groupedAccounts: groupedAccounts };
 	};
 
 	saveCustomGroup = async (id?: number) => {
@@ -555,7 +559,8 @@ export const DashboardGroupsStore: Writable<DashboardGroupsState> = writable(new
 export const dashboardGroupSelect = async (group: number) => {
 	const DashboardGroupsClass = new DashboardGroups();
 	DashboardGroupsClass.resetQuickFilters();
-	const groupedAccounts = await DashboardGroupsClass.handleGroupSelect(group);
+	const reselect = await DashboardGroupsClass.handleGroupSelect(group);
+	const groupedAccounts = reselect.groupedAccounts;
 	DashboardGroupsStore.update((state) => ({ ...state, groupedAccounts }));
 };
 export const dashboardGroupNew = async () => {
