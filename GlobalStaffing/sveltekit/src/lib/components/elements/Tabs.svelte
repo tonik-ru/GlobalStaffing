@@ -642,9 +642,10 @@
 
 		/* PAGES AND SIDE->same-as-pages */
 		:global(.bbTabs.pages .bbTab) {
-			background: var(--bg-white);
+			background: var(--bg-whitesmoke);
+			font-weight: 500;
 			padding: 18px 18px;
-			font-size: 16px;
+			font-size: 15px;
 			border-radius: var(--border-radius);
 			margin-bottom: 5px;
 		}

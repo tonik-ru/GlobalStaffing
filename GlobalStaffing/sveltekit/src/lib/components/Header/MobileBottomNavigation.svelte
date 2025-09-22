@@ -1,0 +1,95 @@
+<script lang="ts">
+	import { page } from '$app/stores';
+	import { SvgIcon } from '$lib/services/elements';
+	import { navigationInterface } from '$lib/components/Header/services';
+	import { goto } from '$app/navigation';
+
+	export let floating = true;
+
+	$: allowMenus = !$page.url.pathname.includes('login') && !$page.url.pathname.includes('register') && !$page.url.pathname.includes('kyc');
+	$: console.log($page.url.pathname, allowMenus);
+	$: isActive = (path: string) => {
+		let active = false;
+		if ($page.url.pathname.split('?')[0] === path && path !== '/') {
+			active = true;
+		} else if ($page.url.pathname === path && path === '/') {
+			active = true;
+		} else if (!active && Array.isArray($page.data.tabs) && $page.data.tabs?.length && $page.url.pathname.split('/').length > 3) {
+			const pagePathCutByOne = $page.url.pathname
+				.split('/')
+				.slice(0, $page.url.pathname.split('/').length - 1)
+				.join('/');
+			// console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
+			if (pagePathCutByOne === path) {
+				active = true;
+			} else if (
+				pagePathCutByOne ===
+				path
+					.split('/')
+					.slice(0, path.split('/').length - 1)
+					.join('/')
+			) {
+				active = true;
+			}
+		}
+
+		return active;
+	};
+</script>
+
+{#if allowMenus}
+	<div class="d-flex w100 mbn_bgblur px-3 pb-3 ns {floating ? 'position-fixed' : 'position-relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
+		{#each $navigationInterface.mobileBottomNavigation.menus as menu, index}
+			{#if menu.visibility === true || menu.visibility === undefined}
+				<span on:touchend={() => goto(menu.route ?? '')} class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1" class:active={isActive(menu.route ?? '')}>
+					<SvgIcon icon={menu.icon} size={20} />
+					<span class="item_title lh-1">
+						{menu.title}
+					</span>
+				</span>
+			{/if}
+		{/each}
+	</div>
+{/if}
+
+<style>
+	.mbn_bgblur {
+		background: rgba(255, 255, 255, 0.7);
+		-webkit-backdrop-filter: blur(9px);
+		backdrop-filter: blur(9px);
+		border-top: 1px solid #60606020;
+		-ms-touch-action: manipulation;
+		touch-action: manipulation;
+	}
+	.mbn_bgblur.floating {
+		box-shadow: 0 -2px 36px 18px rgb(255 255 255 / 65%);
+	}
+
+	:global(html[data-theme='dark'] .mbn_bgblur) {
+		background: rgba(0, 0, 0, 0.747) !important;
+		border-top: 1px solid #00000093 !important;
+	}
+	:global(html[data-theme='dark'] .mbn_bgblur.floating) {
+		box-shadow: 0 -2px 36px 18px rgba(0, 0, 0, 0.4) !important;
+	}
+
+	.mbn_bgblur .item {
+		color: var(--text-muted);
+		font-weight: 500;
+		-ms-touch-action: manipulation;
+		touch-action: manipulation;
+	}
+	:global(.mbn_bgblur .item svg) {
+		display: block !important;
+		height: 30px;
+		margin-bottom: 2px;
+	}
+
+	.mbn_bgblur .item.active {
+		color: var(--bg-primary);
+	}
+
+	.item_title {
+		font-size: 11px;
+	}
+</style>

@@ -1120,7 +1120,9 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex wb-all gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `fs95 ps-25 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-25 ${hideArrow ? 'pe-3' : 'pe-48'}`} c-p {elementClass}"
+				class="d-flex wb-all gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm'
+					? `fs95 dd_ps-25 ${hideArrow ? 'dd_pe-2' : 'dd_pe-42'}`
+					: `dd_ps-25 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				on:click={handleClick}
 				on:keyup={(e) => {
@@ -1447,6 +1449,23 @@
 
 	div[slot='dropdownItem'] {
 		width: 100%;
+	}
+
+	.dd_ps-25 {
+		padding-left: 0.8rem;
+	}
+	.dd_pe-42 {
+		padding-right: 1.7rem;
+	}
+	.dd_pe-2 {
+		padding-right: 0.5rem;
+	}
+
+	.dd_pe-3 {
+		padding-right: 1rem;
+	}
+	.dd_pe-48 {
+		padding-right: 2.5rem;
 	}
 
 	/* ==========================================================================

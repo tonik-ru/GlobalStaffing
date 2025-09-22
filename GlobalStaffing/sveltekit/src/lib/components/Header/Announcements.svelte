@@ -151,12 +151,12 @@
 			<hr class="m-0 p-0" />
 
 			<div class="p-3 pt-0" use:useScrollbar>
-				<div class="d-flex flex-column gap-2 pt-2">
+				<div class="d-flex flex-column gap-1 pt-2">
 					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-						<div class="d-flex flex-row ai-c jc-between">
+						<div class="d-flex flex-row ai-c jc-between mb-1">
 							<span class="t-6 fs85 py-1">Transactions Approval</span>
 							<!-- {#if $page.url.pathname.includes('approvals')} -->
-							<Button text="Approve Multiple" kind="default" size={25} icon="arrow-right" iconAlign="right" iconSize={5} iconSizeH={5} className="fs80 px-2" onClick={handleGoToApprovals} />
+							<Button text="Approve Multiple" kind="white" size={25} icon="arrow-right" iconAlign="right" iconSize={5} iconSizeH={5} className="fs80 px-2" onClick={handleGoToApprovals} />
 							<!-- {/if} -->
 						</div>
 					{/if}

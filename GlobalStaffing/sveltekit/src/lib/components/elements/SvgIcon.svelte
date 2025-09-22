@@ -107,9 +107,14 @@
 				/>
 			{/if}
 			<!-- {/key} -->
-			<span class="ms-1 nowrap lh-normal fs90 mfs80"
-				>{coinAmount != undefined ? FormatString.Currency(number(coinAmount), { forceCrypto: true, currency: coinCode?.toUpperCase() ?? '' }) + ' ' : ''}</span
-			>
+			<span class="ms-1 nowrap lh-normal fs90 mfs80">
+				<span>
+					{coinAmount != undefined ? FormatString.Currency(number(coinAmount), { forceCrypto: true, currency: coinCode?.toUpperCase() ?? '' }) + ' ' : ''}
+				</span>
+				{#if showCoinCode && coinAmount == undefined}
+					<span>{coinCode?.toUpperCase() ?? ''}</span>
+				{/if}
+			</span>
 			<!-- <span class="ms-1 nowrap lh-normal fs90 mfs80"
 				>{coinAmount != undefined ? FormatString.Currency(number(coinAmount), { forceCrypto: true, currency: coinCode?.toUpperCase() ?? '' }) + ' ' : ''}{showCoinCode && !coinAmount
 					? (coinCode?.toUpperCase() ?? '')

@@ -46,7 +46,7 @@
 	};
 </script>
 
-<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r {className}">
+<div class="d-flex flex-column b-r b-r {$device.desktop ? 'p-3 bg-whitesmoke' : ' p-3 bg-whitesmoke'} {className}">
 	{#if approval.action === eApprovalType.Wallet}
 		<span
 			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"

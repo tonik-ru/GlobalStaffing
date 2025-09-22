@@ -297,7 +297,6 @@
 	}
 
 	onMount(() => {
-		debugger;
 		mounted = true;
 		currentSpeed = speed;
 		if (canvas) {

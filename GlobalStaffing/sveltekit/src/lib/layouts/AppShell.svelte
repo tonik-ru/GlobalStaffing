@@ -6,18 +6,19 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { device, contentTheme } from '$lib/services/utilities/general';
+	import { device, contentTheme, isProduction } from '$lib/services/utilities/general';
 	import { themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { goto } from '$app/navigation';
-
-	import Header from '$lib/components/Header/Header.svelte';
-	import Navigation from '$lib/components/Header/Navigation.svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { page } from '$app/stores';
 	import PullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
+
+	import Header from '$lib/components/Header/Header.svelte';
+	import Navigation from '$lib/components/Header/Navigation.svelte';
+	import MobileBottomNavigation from '$lib/components/Header/MobileBottomNavigation.svelte';
 
 	export let allowScroll = true;
 	export let allowHeader = true;
@@ -180,6 +181,9 @@
 				<slot data-sveltekit-noscroll />
 			</div>
 		</app-shell-main>
+		{#if !$device.desktop && !isProduction}
+			<MobileBottomNavigation />
+		{/if}
 	</div>
 </div>
 

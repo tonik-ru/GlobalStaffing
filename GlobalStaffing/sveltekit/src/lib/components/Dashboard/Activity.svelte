@@ -220,6 +220,7 @@
 		{/if}
 	{:else}
 		<ActivityLoader height="160" contentR={25} />
+		<ActivityLoader height="160" contentR={25} />
 	{/if}
 
 	{#if $permissions.payment}

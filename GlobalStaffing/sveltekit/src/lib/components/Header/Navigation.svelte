@@ -87,7 +87,7 @@
 				.split('/')
 				.slice(0, $page.url.pathname.split('/').length - 1)
 				.join('/');
-			console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
+			// console.log('%csrc\lib\components\Header\Navigation.svelte:46 pagePathCutByOne', 'color: #007acc;', pagePathCutByOne);
 			if (pagePathCutByOne === path) {
 				active = true;
 			} else if (

@@ -62,6 +62,8 @@
 					light
 					size="sm"
 					className="w100 mb-1"
+					buttonClass="mfs75"
+					elementClass=""
 					items={$AccountsInterface.ui.filters.walletTypesFilter.security.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.exposure}
 				/>
@@ -71,6 +73,7 @@
 					light
 					size="sm"
 					className="w100 mb-1"
+					buttonClass="mfs75"
 					items={$AccountsInterface.ui.filters.walletTypesFilter.type.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.ownership}
 				/>
@@ -80,6 +83,7 @@
 					light
 					size="sm"
 					className="w100 mb-1"
+					buttonClass="mfs75"
 					items={$AccountsInterface.ui.filters.walletTypesFilter.pinned.items}
 					bind:selectedValue={$DashboardGroupNewStore.filters.pinned}
 				/>
@@ -112,8 +116,8 @@
 
 			<div class="d-flex flex-row w100">
 				<Dropdown
-					className="w30"
-					elementClass="fs90 btr0 bbr0 br-0"
+					className="w30 mw50"
+					elementClass="fs90 btr0 bbr0 br-0 mfs75 ps-2 ps-md-3"
 					items={[
 						{ text: 'Greater Than', value: eBalanceOperator['>'] },
 						{ text: 'Less Than', value: eBalanceOperator['<'] },

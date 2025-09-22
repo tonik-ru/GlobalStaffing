@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { innerHeight } from './../../services/misc/window-stores/viewport/_size.js';
 	import _ from '$lib/services/utilities/languages';
 	import { accountInformation, themeID, themeData } from '$lib/services/utilities/stores';
 	import { Button } from '$lib/services/elements';

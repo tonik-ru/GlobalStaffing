@@ -10,7 +10,8 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route, accountsWithBalance } from '$lib/services/utilities/stores';
-	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
+	import WalletGroupLoader from '../loaders/components/WalletGroupLoader.svelte';
+	import WalletMenuLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import {
 		Accounts,
 		getAccounts,
@@ -198,7 +199,7 @@
 								items={$DashboardGroupsStore.groups}
 								size="xs"
 								className="wfc p0 me-1 "
-								elementClass="bg-transparent  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
+								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
 								elementStyle=" padding-right: 30px !important; height:22px !important; left:-7px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								itemClass="p0"
@@ -366,6 +367,8 @@
 		</div>
 	{/if}
 {:else}
+	<WalletMenuLoader />
+	<WalletGroupLoader />
 	<WalletGroupLoader />
 {/if}
 

@@ -1376,6 +1376,9 @@ body .AlignCenter,
 	padding-right: 0 !important;
 }
 
+.ps-15 {
+	padding-left: 0.35rem !important;
+}
 .ps-25 {
 	padding-left: 0.8rem !important;
 }

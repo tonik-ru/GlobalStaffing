@@ -34,6 +34,7 @@
 			{:else}
 				<WalletMenuLoader />
 				<WalletGroupLoader />
+				<WalletGroupLoader />
 			{/if}
 		</div>
 		<div class="dash_activity">

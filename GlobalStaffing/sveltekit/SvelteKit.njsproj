@@ -1647,6 +1647,7 @@
     <Content Include="src\lib\components\elements\VirtualList2.svelte" />
     <Content Include="src\lib\components\elements\VirtualList2Unframed.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
+    <Content Include="src\lib\components\Header\MobileBottomNavigation.svelte" />
     <Content Include="src\lib\components\Header\Navigation.svelte" />
     <Content Include="src\lib\components\loaders\CanvasBlobBackground.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />

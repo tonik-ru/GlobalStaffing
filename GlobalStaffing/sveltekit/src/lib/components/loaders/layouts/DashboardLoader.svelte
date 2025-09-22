@@ -11,6 +11,7 @@
 			<div class="dash_accounts p-r col col-12 col-sm-12 col-lg-12 col-lg-7 col-xl-7 col-xxl-7 px-0 px-md-0">
 				<WalletMenuLoader desktop={$device.desktop} />
 				<WalletGroupLoader />
+				<WalletGroupLoader />
 			</div>
 			<div class="dash_activity col col-12 col-sm-12 col-lg-12 col-lg-5 col-xl-5 col-xxl-5">
 				<ActivityAndGasLoader />

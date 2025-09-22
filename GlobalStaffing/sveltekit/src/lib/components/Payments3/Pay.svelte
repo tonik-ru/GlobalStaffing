@@ -299,10 +299,19 @@
 												{#if item?.toAddress}
 													<div class="d-flex flex-column lh-sm">
 														{item.toAddress}
-														<span class="fs80 text-neutral">{item.toCoinCode} - Network: {item.preferredNetwork}</span>
+														<span class="fs80 text-neutral">
+															{#if item.preferredNetwork}
+																Coin: {item.toCoinCode} - Network: {item.preferredNetwork}
+															{:else}
+																Coin: {item.toCoinCode}
+															{/if}
+														</span>
 													</div>
 												{:else}
-													{item.toCoinCode} - Network: {item.preferredNetwork}
+													Coin: {item.toCoinCode}
+													{#if item.preferredNetwork}
+														- Network: {item.preferredNetwork}
+													{/if}
 												{/if}
 												{#if item.type === eDestinationTypes.SpritzBank || item.type === eDestinationTypes.SpritzCard || item.type === eDestinationTypes.SpritzBill}
 													<span class="bg-default br-100 lh-md py-1 px-1 tt-c t-5 fs90 text-default"> Spritz </span>
