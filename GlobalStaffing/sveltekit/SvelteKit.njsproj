@@ -954,6 +954,8 @@
     <Content Include="src\assets\content\icons\icons\crypto\bab.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bal.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\band.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\base.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\baseevm.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bat.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bay.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bbbtc.svg" />
@@ -1229,6 +1231,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\ont.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\oot.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\op.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\opevm.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ost.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ox.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\oxt.svg" />
