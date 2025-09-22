@@ -242,7 +242,7 @@ Public Class CommonIncomingTransactionHandler
 
             Dim requestID = (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower
 
-            If dt Is Nothing OrElse dt.Select($"requestID='{requestID}'").Length = 0 Then
+            If dt Is Nothing OrElse dt.Select($"opCode=1 and requestID='{requestID}'").Length = 0 Then
                 Dim cc As CryptoCoin = CoinList.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                 Dim bbC As CryptoCoin = CoinList.FindCoin(cc.bbCoinCode, "BB")
                 bbCoinCode = bbC.CoinCode
