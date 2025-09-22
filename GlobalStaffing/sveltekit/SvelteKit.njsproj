@@ -934,6 +934,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\ape.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\apex.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\appc.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\arb.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ardr.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\arg.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ark.svg" />
@@ -1226,6 +1227,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\ong.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ont.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\oot.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\op.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ost.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\ox.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\oxt.svg" />
@@ -1321,6 +1323,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\strat.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\stx.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\sub.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\sui.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\sumo.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\sushi.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\syn.svg" />

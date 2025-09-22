@@ -53,7 +53,7 @@
 					</div>
 					<span class="d-flex flex-column pt-0">
 						<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._fromAccount?.displayName}</span>
-						<span class="fs70 lh-md">Network: {$PaymentsStore.estimate?.CoinFrom?.network}</span>
+						<span class="fs70 lh-md">{$PaymentsStore.estimate?.CoinFrom?.coinCode} - Network: {$PaymentsStore.estimate?.CoinFrom?.network}</span>
 					</span>
 
 					<div class="d-flex flex-column ms-auto text-end nowrap">
@@ -91,9 +91,9 @@
 							<div class="d-flex flex-row gap-2 ai-s align-self-start">
 								<SvgIcon size={20} showCoinCode={false} coinCode={$PaymentsStore.estimate.CoinTo?.coinCode} />
 							</div>
-							<span class="d-flex flex-column">
+							<span class="d-flex flex-column t-5">
 								<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._toAccount?.displayName}</span>
-								<span class="fs70 lh-md">Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
+								<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
 							</span>
 							<div class="d-flex flex-column ms-auto text-end nowrap">
 								<span class="fs100 t-6 lh-sm">
@@ -149,7 +149,7 @@
 										</div>
 									{/if}
 
-									<span class="d-flex flex-column gap-1">
+									<span class="d-flex flex-column gap-1 t-5">
 										{#if $PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 											<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._profile?.toCoinCode}</span>
 											{#if $PaymentsStore.transaction._profile?.toAddress}
@@ -179,9 +179,21 @@
 														network={$PaymentsStore.estimate.CoinTo?.network}
 													/></span
 												>
+											{:else}
+												<span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"
+													><WalletAddress
+														shorten
+														iconSize={10}
+														className="ms-0"
+														componentClass="lh-1 p-0 fs100 bg-none"
+														address={$PaymentsStore.transaction?._profile?.toAddress}
+														coinCode={$PaymentsStore.estimate.CoinTo?.coinCode ?? ''}
+														network={$PaymentsStore.estimate.CoinTo?.network ?? ''}
+													/></span
+												>
 											{/if}
 										{/if}
-										<span class="fs70 lh-md">Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
+										<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
 									</span>
 								</div>
 							</div>

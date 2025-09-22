@@ -118,11 +118,14 @@
 						</span>
 						{#if accounts[i]?.coins?.[0] && accounts[i]?.coins?.[0]?.balanceFiat != undefined}
 							<div class="d-flex flex-row gap-2 ai-c">
-								<span class="text-muted fs90 t-6">
+								<span class="text-muted fs90 t-6 lh-1">
 									{FormatString.Currency(accounts[i].coins[0].balanceFiat)}
 								</span>
-								<span class="text-muted fs100">
+								<span class="text-muted fs90 lh-1">
 									<SvgIcon fiatAmountHide size={16} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
+								</span>
+								<span class="text-muted fs75 lh-1" style="margin-top:1px;">
+									({accounts[i].coins[0].network})
 								</span>
 							</div>
 						{/if}

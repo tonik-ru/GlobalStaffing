@@ -17,6 +17,7 @@
 	import ApprovalTicket from '$components/Header/elements/ApprovalTicket.svelte';
 	import { goto } from '$app/navigation';
 	import Link from '$components/elements/Link.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 
 	let isMounted = false;
 	const storage = new Storage();
@@ -351,15 +352,15 @@
 
 		{#key $AnnouncementsInterface.approvals.states.key}
 			{#if findMatchApproval()}
-				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3">
-					<span
-						class="fs85 t-6 lh-md bg-primary-alt px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2"
-						style="position: relative; margin-bottom:-4px; padding-top:3px; padding-bottom:5px;"
-					>
+				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
+					<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
 						<SvgIcon icon="outline/user-check" size={12} className="p-r" />
 						New Pending Approval
 					</span>
-					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-primary-alt" approveButtonType="primary alt" />
+					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
+					<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden b b-r">
+						<CanvasBlobBackground width="100%" height={125} fadeOutBottom />
+					</div>
 				</div>
 			{/if}
 		{/key}
