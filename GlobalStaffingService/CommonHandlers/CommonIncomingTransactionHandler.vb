@@ -240,12 +240,13 @@ Public Class CommonIncomingTransactionHandler
                 dt = Nothing
             End If
 
-            If dt Is Nothing OrElse dt.Select("opCode=1").Length = 0 Then
+            Dim requestID = (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower
+
+            If dt Is Nothing OrElse dt.Select($"requestID='{requestID}'").Length = 0 Then
                 Dim cc As CryptoCoin = CoinList.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                 Dim bbC As CryptoCoin = CoinList.FindCoin(cc.bbCoinCode, "BB")
                 bbCoinCode = bbC.CoinCode
                 Try
-                    Dim requestID = (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower
                     bbRow = Await BBCoinProcessor.RequestMintCoin(requestID, C.CustomerID, bbC.CoinCode, toWallet.bbAddress, CoinAmount, T.TxID, newID)
                 Catch ex As Exception
                     Logger.Log("IncomingTransactionHandler.RequestMintCoin", ex)
