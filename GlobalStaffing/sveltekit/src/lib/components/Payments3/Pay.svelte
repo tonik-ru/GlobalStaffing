@@ -289,7 +289,7 @@
 											<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
 											{#if item?.toCoinCode !== item?.preferredNetwork}
 												<span class="p-a z2" style="top: -7px; right: -2px;">
-													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={12} />
+													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={15} />
 												</span>
 											{/if}
 										</div>
