@@ -145,7 +145,7 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="d-flex wide w100 safe-area-top {$device.desktop ? 'bg-blur-gray' : 'bg-blur'}" class:dashboard={$route.isDashboard} bind:this={ref}>
+<div id="bbHeader" class="d-flex wide w100 safe-area-top {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}" class:dashboard={$route.isDashboard} bind:this={ref}>
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1"></div>
@@ -162,18 +162,19 @@
 					</div>
 				</div>
 			</header>
-		{:else}
+		{:else if (!$page.data.isDashboard && $device.pwa_standalone) || !$device.pwa_standalone}
 			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
 				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
 					{#if $route.data?.mobileUI?.headerBackButton && typeof $route.data.mobileUI.headerBackButton === 'function'}
 						<div in:fly={{ y: -20, delay: 50 }} class="d-flex ai-c jc-c">
 							<Button size="xs" kind="transparent" className="" icon="arrow-left" onClick={$route.data.mobileUI.headerBackButton} />
 						</div>
-					{:else}
+					{:else if !$device.pwa_standalone}
 						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 					{/if}
 				</div>
-				{#if $page.data.isDashboard}
+
+				{#if $page.data.isDashboard && !$device.pwa_standalone}
 					<div class="">
 						<img class="bbLogo c-p" height="25" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 					</div>

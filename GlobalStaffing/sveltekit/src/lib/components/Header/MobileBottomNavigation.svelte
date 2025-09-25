@@ -3,14 +3,18 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { navigationInterface } from '$lib/components/Header/services';
 	import { goto } from '$app/navigation';
+	import { device } from '$lib/services/utilities/general';
+	import { route } from '$lib/services/utilities/stores';
+	import Hamburger from './Hamburger.svelte';
 
 	export let floating = true;
 
-	$: allowMenus = !$page.url.pathname.includes('login') && !$page.url.pathname.includes('register') && !$page.url.pathname.includes('kyc');
-	$: console.log($page.url.pathname, allowMenus);
+	$: allowMenus = $device.pwa_standalone && !$page.url.pathname.includes('login') && !$page.url.pathname.includes('register') && !$page.url.pathname.includes('kyc');
 	$: isActive = (path: string) => {
 		let active = false;
-		if ($page.url.pathname.split('?')[0] === path && path !== '/') {
+		if ($route.travelling && $route.navigation?.to?.url.pathname === path) {
+			active = true;
+		} else if ($page.url.pathname.split('?')[0] === path && path !== '/') {
 			active = true;
 		} else if ($page.url.pathname === path && path === '/') {
 			active = true;
@@ -38,10 +42,10 @@
 </script>
 
 {#if allowMenus}
-	<div class="d-flex w100 mbn_bgblur px-3 pb-3 ns {floating ? 'position-fixed' : 'position-relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
+	<div id="bbMobileBottomNavigation" class="d-flex w100 mbn_bgblur px-3 pb-3 ns {floating ? 'position-fixed' : 'position-relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
 		{#each $navigationInterface.mobileBottomNavigation.menus as menu, index}
 			{#if menu.visibility === true || menu.visibility === undefined}
-				<span on:touchend={() => goto(menu.route ?? '')} class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1" class:active={isActive(menu.route ?? '')}>
+				<span on:click={() => goto(menu.route ?? '')} class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1" class:active={isActive(menu.route ?? '')}>
 					<SvgIcon icon={menu.icon} size={20} />
 					<span class="item_title lh-1">
 						{menu.title}
@@ -49,6 +53,10 @@
 				</span>
 			{/if}
 		{/each}
+		<span class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1 p-r" style=" padding-top:28px;">
+			<Hamburger className="flex-shrink-0 align-self-center z5 p-a d-flex ai-s jc-c" style="top:0; background:none; height:55px; padding-top:10px; width:45px;" />
+			<span class="item_title lh-1"> Menu </span>
+		</span>
 	</div>
 {/if}
 

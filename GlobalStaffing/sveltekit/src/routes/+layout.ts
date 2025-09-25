@@ -23,6 +23,7 @@ import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams } from '$lib/services/utilities/urls';
 import { goto } from '$app/navigation';
+import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
 
 export const ssr = false;
 export const prerender = false;
@@ -77,6 +78,7 @@ export const load = (async ({ url, parent }) => {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
 	await updateRouteParams(location.search);
+	initViewportHeight();
 	return {
 		wide: false,
 		permissions: _permissions,

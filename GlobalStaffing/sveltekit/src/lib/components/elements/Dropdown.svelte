@@ -699,11 +699,13 @@
 
 		firstOpen = true;
 		document.body.classList.add('sheetOpen');
+		document.documentElement.classList.add('sheetOpen');
 		if ($device.mobile && mBar) {
 			mBar.style.display = 'none';
 		}
 	} else {
 		document.body.classList.remove('sheetOpen');
+		document.documentElement.classList.remove('sheetOpen');
 		interacted = false;
 		if ($device.mobile && mBar) {
 			mBar.style.display = '';

@@ -1,6 +1,7 @@
 import { writable, derived, type Writable } from 'svelte/store';
 import { eTestingLevel } from '../misc/types';
 import { get } from 'svelte/store';
+import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 
 // GENERAL STORES
 class SessionSettingsInitial implements Session.sessionSettingsResult {
@@ -241,10 +242,12 @@ interface routeObjectModalComponent {
 class routeObject {
 	initialized = false;
 	isDashboard = false;
+	travelling = false;
 	params: Record<string, number | string> = {};
 	isPublic = false;
 	page: null | undefined | string = '';
 	allowScroll = true;
+	navigation: AfterNavigate | BeforeNavigate | undefined = undefined;
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,
 		fullscreenModals: 0

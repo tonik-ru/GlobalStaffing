@@ -26,6 +26,13 @@
 				}
 				document.documentElement.setAttribute('data-theme', colorScheme);
 			}
+
+			function localReload() {
+				if (location.hostname.includes('localhost') || location.hostname.includes('devtunnels')) {
+					document.querySelector('#localReload')?.classList.remove('hidden');
+				}
+			}
+			window.addEventListener('load', localReload);
 		</script>
 
 		%sveltekit.head%
@@ -37,11 +44,16 @@
 			<div></div>
 			<div></div>
 			<span>LOADING APPLICATION</span>
+			<span id="localReload" class="hidden" style="display: block; padding: 30px; position: absolute; top: 110%" onclick="window.location.reload()">LOCAL RELOAD</span>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 
 	<style>
+		.hidden {
+			display: none;
+		}
+
 		:root {
 			--loader-color: rgb(150, 150, 150);
 			--loader-bg: rgba(255, 255, 255, 0.7);

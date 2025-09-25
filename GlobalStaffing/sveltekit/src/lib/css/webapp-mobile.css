@@ -22,7 +22,7 @@
 /* ==========================================================================
    ========================================================================== */
 @media (max-width: 992px) {
-	html {
+	html.pwa {
 		overflow: hidden !important;
 		overscroll-behavior-y: none !important;
 		touch-action: none !important;

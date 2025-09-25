@@ -238,8 +238,9 @@
 
 	onMount(async () => {
 		if (parentElement === window) {
-			// parentElement = document.querySelector('.bba_content');
-			parentElement = document.getElementById('bbAppShellMain');
+			if ($device.desktop || $device.pwa_standalone) {
+				parentElement = document.getElementById('bbAppShellMain');
+			}
 		}
 		await getRows();
 		if (typeof parentElement == 'string') {

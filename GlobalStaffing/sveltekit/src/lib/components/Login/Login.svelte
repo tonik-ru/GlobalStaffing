@@ -287,6 +287,7 @@
 		user-select: none;
 		pointer-events: none;
 	}
+
 	:global(.altBg_w:before) {
 		content: '';
 		position: fixed;
@@ -395,7 +396,10 @@
 		.altBg_w {
 			user-select: none;
 			pointer-events: none;
-			z-index: -1 !important;
+			z-index: -1;
+		}
+		:global(html.non_pwa .altBg_w) {
+			z-index: 0 !important;
 		}
 		:global(.altBg_w:before) {
 			background: rgb(255, 255, 255);

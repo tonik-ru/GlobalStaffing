@@ -9,15 +9,21 @@ export const initViewportHeight = () => {
 	if (browser) {
 		const updateHeight = () => {
 			let headerHeight = 0;
+			let mobileBottomNavigationHeight = 0;
 			let header: HTMLDivElement | null = document.querySelector('#bbHeader');
+			let mobileBottomNavigation: HTMLDivElement | null = document.querySelector('#bbMobileBottomNavigation.floating');
 			if (header) {
 				headerHeight = header.offsetHeight;
 			}
+			if (mobileBottomNavigation) {
+				mobileBottomNavigationHeight = mobileBottomNavigation.offsetHeight;
+			}
 			const vh = window.innerHeight * 0.01;
-			const vhcotent = (window.innerHeight - headerHeight) * 0.01;
+			const vhcotent = (window.innerHeight - headerHeight - mobileBottomNavigationHeight) * 0.01;
 			document.documentElement.style.setProperty('--app-height', `${vh}px`);
 			document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
 			document.documentElement.style.setProperty('--app-header-height', `${headerHeight}px`);
+			document.documentElement.style.setProperty('--app-mobile-bottom-navigation-height', `${mobileBottomNavigationHeight}px`);
 
 			// Get safe area insets
 			const safeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0');

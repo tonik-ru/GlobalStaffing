@@ -149,11 +149,11 @@
 		</div>
 	</div>
 	{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
-		<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
-			<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
+		<span class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			<!-- Requires a private key. -->
 			{#if approval._coldKeyAvailable}
-				Your imported private key will be used to sign this transaction
+				Your private key will be used to sign this transaction
 			{:else}
 				Private key will be required to sign this transaction
 			{/if}

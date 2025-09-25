@@ -3,6 +3,9 @@
 	import { device } from '$lib/services/utilities/general';
 	import { Button, Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
+	import { route } from '$lib/services/utilities/stores';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
+	import DashboardLoader from '$components/loaders/layouts/DashboardLoader.svelte';
 
 	export let title: string = '';
 	export let titleComponent: UI.Layout.TitleComponent | undefined = undefined;
@@ -90,7 +93,21 @@
 					? ''
 					: ''}"
 		>
-			<slot />
+			{#if !$device.desktop && $route.travelling && $route.navigation?.from?.route?.id !== $route.navigation?.to?.route?.id}
+				<div class="travelling d-flex flex-column position-fixed w100 full-height" style=" top:0; left: 0; right: 0; bottom: 0; z-index: 5;">
+					{#if $route.page === '/(dashboard)'}
+						<div class="p-3 w100 h-100">
+							<DashboardLoader />
+						</div>
+					{:else}
+						<div class="p-4 w100 h-100 pt-5">
+							<ActivityLoader width="100%" />
+						</div>
+					{/if}
+				</div>
+			{:else}
+				<slot />
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -132,5 +149,13 @@
 			padding-top: 15px;
 			height: 45px;
 		}
+	}
+
+	/* MOBILE ONLY */
+	@media (max-width: 992px) {
+		/* :global(html.non_pwa .bbContentPanel) {
+			min-height: 100dvh;
+			height: 100dvh;
+		} */
 	}
 </style>

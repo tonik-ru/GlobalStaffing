@@ -45,6 +45,7 @@
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import RainbowLoader from '$components/loaders/RainbowLoader.svelte';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
+	import Announcements from '$lib/components/Header/Announcements.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -247,6 +248,11 @@
 		{:else}
 			<div class="w100 flex-1 position-relative">
 				<div class="d-flex flex-column ai-c jc-s w100 pt-4 z2 position-relative">
+					{#if $device.pwa_standalone}
+						<div class="p-a l-r d-flex ai-c jc-c me-3">
+							<Announcements bellIconSize={20} bellIconClass="text-white" />
+						</div>
+					{/if}
 					<div class="d-flex flex-row ai-c jc-s wfc">
 						{#if $DashboardGroupsStore?.groups?.length}
 							<Dropdown

@@ -18,6 +18,10 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 
+	export let buttonClass = '';
+	export let bellIconSize = 18;
+	export let bellIconClass = '';
+
 	let open = false;
 	let isMounted = false;
 	let list: any = [];
@@ -112,7 +116,7 @@
 </script>
 
 <div
-	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''}"
+	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''} {buttonClass}"
 	use:hover={{ enabled: true, ignoreElements: ['bbModal', 'loadingAnimation'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
@@ -136,8 +140,8 @@
 				>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 			>
 		{/if}
-		<span class="">
-			<SvgIcon icon="bell-o" size={18} className="c-p " />
+		<span class={bellIconClass}>
+			<SvgIcon icon="bell-o" size={bellIconSize} className="c-p " />
 		</span>
 	</div>
 	{#if $device.desktop && showMenu}

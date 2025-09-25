@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { device, contentTheme, isProduction } from '$lib/services/utilities/general';
-	import { themeID, route, themeData } from '$lib/services/utilities/stores';
+	import { themeID, route, themeData, accountInformation } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { goto } from '$app/navigation';
 	import Storage from '$lib/services/utilities/storage';
@@ -35,10 +35,10 @@
 	let appShellMain: HTMLDivElement;
 
 	let lastPullMode = null as null | 'shell';
-	$: if (!$device.desktop && $page.data.customPull === true && lastPullMode !== null) {
+	$: if (!$device.desktop && $page.data.customPull === true && lastPullMode !== null && $device.pwa_standalone) {
 		pullManage(null, null);
 		lastPullMode = null;
-	} else if (!$device.desktop && appShellMain && lastPullMode !== 'shell') {
+	} else if (!$device.desktop && appShellMain && lastPullMode !== 'shell' && $device.pwa_standalone) {
 		pullManage('#bbAppShell', '#bbAppShellMain');
 		lastPullMode = 'shell';
 	}
@@ -117,75 +117,91 @@
 	}
 </script>
 
-<div id="bbAppShell" class="bbAppShell d-flex flex-column">
-	<PullToRefresh />
-	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
-		{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
-			<div
-				id="bbAppShellNav"
-				class="d-flex flex-column hviewport overflow-visible position-relative"
-				class:navFull={$navigationInterface.navigationFull}
-				style="width: {sideWidth}px; min-width: {sideWidth}px;"
-			>
-				<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && goto('/')}>
-					<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
-				</div>
-
-				<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={$navigationInterface.navigationFull} class:jc-c={!$navigationInterface.navigationFull}>
-					<div class="hamWrap d-flex ai-c jc-c" on:click={navToggle} on:keyup={(e) => e.key === 'Enter' && navToggle()} role="button" tabindex="0" style={sideWidth > 51 ? 'margin-left:1px' : ''}>
-						<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={32}>
-							<path
-								class="line top"
-								d="m 30,33 h 40 c 0,0 9.044436,-0.654587 9.044436,-8.508902 0,-7.854315 -8.024349,-11.958003 -14.89975,-10.85914 -6.875401,1.098863 -13.637059,4.171617 -13.637059,16.368042 v 40"
-							/>
-							<path class="line middle" d="m 30,50 h 40" />
-							<path
-								class="line bottom"
-								d="m 30,67 h 40 c 12.796276,0 15.357889,-11.717785 15.357889,-26.851538 0,-15.133752 -4.786586,-27.274118 -16.667516,-27.274118 -11.88093,0 -18.499247,6.994427 -18.435284,17.125656 l 0.252538,40"
-							/>
-						</svg>
+{#if $device.desktop || (!$device.desktop && $device.pwa_standalone)}
+	<div id="bbAppShell" class="bbAppShell d-flex flex-column">
+		{#if !$device.desktop && $device.pwa_standalone}
+			<PullToRefresh />
+		{/if}
+		<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
+			{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
+				<div
+					id="bbAppShellNav"
+					class="d-flex flex-column hviewport overflow-visible position-relative"
+					class:navFull={$navigationInterface.navigationFull}
+					style="width: {sideWidth}px; min-width: {sideWidth}px;"
+				>
+					<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && goto('/')}>
+						<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 					</div>
+
+					<div class="bbAppShellNavHeader bg-blur-gray d-flex ai-c" class:ps-2={$navigationInterface.navigationFull} class:jc-c={!$navigationInterface.navigationFull}>
+						<div class="hamWrap d-flex ai-c jc-c" on:click={navToggle} on:keyup={(e) => e.key === 'Enter' && navToggle()} role="button" tabindex="0" style={sideWidth > 51 ? 'margin-left:1px' : ''}>
+							<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={32}>
+								<path
+									class="line top"
+									d="m 30,33 h 40 c 0,0 9.044436,-0.654587 9.044436,-8.508902 0,-7.854315 -8.024349,-11.958003 -14.89975,-10.85914 -6.875401,1.098863 -13.637059,4.171617 -13.637059,16.368042 v 40"
+								/>
+								<path class="line middle" d="m 30,50 h 40" />
+								<path
+									class="line bottom"
+									d="m 30,67 h 40 c 12.796276,0 15.357889,-11.717785 15.357889,-26.851538 0,-15.133752 -4.786586,-27.274118 -16.667516,-27.274118 -11.88093,0 -18.499247,6.994427 -18.435284,17.125656 l 0.252538,40"
+								/>
+							</svg>
+						</div>
+					</div>
+					{#if $device.desktop}
+						<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
+							<Navigation bind:navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
+						</div>
+					{/if}
 				</div>
-				{#if $device.desktop}
-					<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
-						<Navigation bind:navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
+				{#if $device.desktop && hoverNav}
+					<div class="d-flex navWrapFloat bg-blur b-r flex-1 position-fixed ss">
+						<Navigation bind:navigation bind:hoverNav floatingMode className="fs95" />
 					</div>
 				{/if}
-			</div>
-			{#if $device.desktop && hoverNav}
-				<div class="d-flex navWrapFloat bg-blur b-r flex-1 position-fixed ss">
-					<Navigation bind:navigation bind:hoverNav floatingMode className="fs95" />
-				</div>
 			{/if}
-		{/if}
 
-		<app-shell-main
-			bind:this={appShellMain}
-			id="bbAppShellMain"
-			on:scroll={(e) => (allowScroll ? ($scrollY = e.target.scrollTop) : null)}
-			class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content"
-			class:allowScroll
-			scroll-y
-		>
-			{#if $permissions.isLoggedIn && allowHeader}
-				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'position-relative'} d-flex flex-row">
-					<Header />
-				</div>
-			{/if}
-			<div
-				id="bba"
-				class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
-				class:z2={$route.modalComponent.fullscreenModals === 0}
-				class:pwa_sa={$device.pwa_standalone}
+			<app-shell-main
+				bind:this={appShellMain}
+				id="bbAppShellMain"
+				on:scroll={(e) => (allowScroll ? ($scrollY = e.target.scrollTop) : null)}
+				class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content"
+				class:allowScroll
+				scroll-y
 			>
-				<slot data-sveltekit-noscroll />
-			</div>
-		</app-shell-main>
-		{#if !$device.desktop && !isProduction}
-			<MobileBottomNavigation />
-		{/if}
+				{#if $permissions.isLoggedIn && allowHeader}
+					<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'position-relative'} d-flex flex-row">
+						<Header />
+					</div>
+				{/if}
+				<div
+					id="bba"
+					class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
+					class:z2={$route.modalComponent.fullscreenModals === 0}
+					class:pwa_sa={$device.pwa_standalone}
+				>
+					<slot data-sveltekit-noscroll />
+				</div>
+			</app-shell-main>
+			{#if !$device.desktop && $device.pwa_standalone && (!isProduction || $accountInformation.uid === 37)}
+				<MobileBottomNavigation floating={allowScroll} />
+			{/if}
+		</div>
 	</div>
-</div>
+{:else}
+	<div id="bbAppShellMobileNonPWA" class="d-flex flex-column w100">
+		{#if $permissions.isLoggedIn && allowHeader}
+			<Header />
+		{/if}
+		<slot data-sveltekit-noscroll />
+		<!-- {#if !$device.desktop && $device.pwa_standalone && (!isProduction || $accountInformation.uid === 37)} -->
+		<!-- {#if $permissions.isLoggedIn && allowHeader}
+			<MobileBottomNavigation />
+		{/if} -->
+		<!-- {/if} -->
+	</div>
+{/if}
 
 <style>
 	.bbAppShell {
@@ -314,6 +330,13 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 992px) {
+		#bbAppShellMobileNonPWA {
+			height: 100%;
+			min-height: 100dvh;
+			position: relative;
+			z-index: 1;
+		}
+
 		#bbAppShellMain {
 			overscroll-behavior: auto !important;
 		}

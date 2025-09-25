@@ -20,7 +20,10 @@
 	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import { destroyBrowserHistorySwipeGestures, preventBrowserHistorySwipeGestures } from '$lib/services/utilities/mobileUX';
+	import { device } from '$lib/services/utilities/general';
 	import Portal from 'svelte-portal';
+	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+	// import { initViewportHeight } from '$services/misc/window-stores/viewport-height';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -68,6 +71,7 @@
 
 	let resetTmr: NodeJS.Timeout | null = null;
 	const resetAppShellTransform = () => {
+		if (!$device.pwa_standalone) return;
 		if (resetTmr) clearTimeout(resetTmr);
 		resetTmr = setTimeout(() => {
 			console.log('resetAppShellTransform');
@@ -96,6 +100,7 @@
 
 	// Function to set body background to black
 	const setBodyBackgroundBlack = () => {
+		if (!$device.pwa_standalone) return;
 		try {
 			// Store original background if not already stored
 			if (!originalBodyBackground) {
@@ -110,6 +115,7 @@
 
 	// Function to restore original body background
 	const restoreBodyBackground = () => {
+		if (!$device.pwa_standalone) return;
 		try {
 			document.body.style.background = originalBodyBackground;
 		} catch (err) {
@@ -127,8 +133,8 @@
 		destroyed = false;
 		isInitializing = true;
 
-		// Check if bbAppShell exists before creating pane
-		const appShellExists = !!document.getElementById('bbAppShell');
+		document.documentElement.classList.add('sheetOpen');
+		const appShellExists = !!document.getElementById('bbAppShell') && $device.pwa_standalone;
 
 		// Calculate max height as 96vh
 		const maxPaneHeight = Math.min(window.innerHeight * 0.93, window.innerHeight - 35);
@@ -142,14 +148,16 @@
 
 		// Set body background to black immediately
 		setBodyBackgroundBlack();
+		updateStatusBarColor();
 
-		// Mark document for active bottom sheet to control CSS targeting
 		document.body.classList.add('bbBottomSheet-active');
 
+		document.documentElement.addEventListener('touchstart', preventTouchEvents, { passive: false });
+		document.documentElement.addEventListener('touchmove', preventTouchEvents, { passive: false });
 		// Create pane with optimized settings
 		pane = new CupertinoPane(presentedPaneID, {
 			parentElement: !isHandler ? parentElement : undefined,
-			backdrop: true,
+			backdrop: $device.pwa_standalone,
 			cssClass: `${id}`,
 			buttonDestroy: true,
 			bottomClose: true,
@@ -193,11 +201,15 @@
 			backdropTapTriggered = true;
 			resetAppShellTransform();
 			restoreBodyBackground();
-
+			//document.documentElement preventdefault on touchstart, touchmove
 			// Use the regular destroyPane but with faster animation
 			destroyPane(false, true);
 
 			dispatch('close');
+
+			document.documentElement.removeEventListener('touchstart', preventTouchEvents);
+			document.documentElement.removeEventListener('touchmove', preventTouchEvents);
+			document.documentElement.classList.remove('sheetOpen');
 		});
 
 		pane.on('onDidDismiss', () => {
@@ -205,6 +217,10 @@
 			restoreBodyBackground();
 			destroyPane();
 			dispatch('close');
+
+			document.documentElement.removeEventListener('touchstart', preventTouchEvents);
+			document.documentElement.removeEventListener('touchmove', preventTouchEvents);
+			document.documentElement.classList.remove('sheetOpen');
 		});
 
 		pane.on('onWillDismiss', () => {
@@ -245,6 +261,9 @@
 	$: if (open && !presentedArray.includes(presentedPaneID)) {
 		showPane();
 	} else if (!open) {
+		document.documentElement.removeEventListener('touchstart', preventTouchEvents);
+		document.documentElement.removeEventListener('touchmove', preventTouchEvents);
+		document.documentElement.classList.remove('sheetOpen');
 		dispatch('close');
 		destroyBrowserHistorySwipeGestures();
 		if (presentedArray.includes(presentedPaneID)) {
@@ -358,43 +377,92 @@
 			}
 		}
 	};
+
+	let touchStartY = 0;
+	const getScrollableAncestor = (el: HTMLElement | null): HTMLElement | null => {
+		let node: HTMLElement | null = el;
+		while (node && node !== document.body) {
+			const style = window.getComputedStyle(node);
+			const canScrollY = /(auto|scroll)/.test(style.overflowY);
+			if (canScrollY && node.scrollHeight > node.clientHeight) return node;
+			node = node.parentElement as HTMLElement | null;
+		}
+		return null;
+	};
+
+	const preventTouchEvents = (ev: TouchEvent) => {
+		if ($device.pwa_standalone) return;
+		const t = ev.target as HTMLElement;
+		const paneEl = t.closest('.cupertino-pane') as HTMLElement | null;
+
+		if (ev.type === 'touchstart') {
+			touchStartY = ev.touches[0]?.clientY ?? 0;
+			return;
+		}
+
+		if (ev.type === 'touchmove') {
+			// If gesture starts outside the pane, always block body scroll
+			if (!paneEl) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				return;
+			}
+
+			const currentY = ev.touches[0]?.clientY ?? 0;
+			const deltaY = currentY - touchStartY;
+			const scrollEl = getScrollableAncestor(t) || paneEl;
+
+			const atTop = Math.round(scrollEl.scrollTop) <= 0;
+			const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
+			const pullingDown = deltaY > 0;
+			const pushingUp = deltaY < 0;
+
+			// Prevent scroll chaining to body when pane content cannot scroll further
+			if ((atTop && pullingDown) || (atBottom && pushingUp)) {
+				ev.preventDefault();
+				ev.stopPropagation();
+			}
+		}
+	};
 </script>
 
-<Portal target={document.body}>
-	<div {id} class="bbBottomSheet {className ? className : ''}">
-		{#key requestVersion}
-			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
-				<ion-content scroll-y="true">
-					<ion-drawer style="padding: 0 20px;">
-						{#if title}
-							<h2>{title}</h2>
-						{/if}
-						<div class="content" hide-on-bottom>
-							<slot />
-							{#if items.length}
-								<div class="bbHM_items d-flex flex-column">
-									{#each items as item}
-										{#if item && item[itemTextKey]}
-											<span
-												class="bbHM_item d-flex flex-column ai-s jc-c px-2"
-												on:click={() => handleItemSelect(item)}
-												on:keyup={(e) => e.key === 'Enter' && handleItemSelect(item)}
-												role="button"
-												tabindex="0"
-											>
-												{item[itemTextKey]}
-											</span>
-										{/if}
-									{/each}
-								</div>
+{#if $device.pwa_standalone || (!$device.pwa_standalone && open)}
+	<Portal target={document.body}>
+		<div {id} class="bbBottomSheet {className ? className : ''}">
+			{#key requestVersion}
+				<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}" class:search>
+					<ion-content scroll-y="true">
+						<ion-drawer style="padding: 0 20px;">
+							{#if title}
+								<h2>{title}</h2>
 							{/if}
-						</div>
-					</ion-drawer>
-				</ion-content>
-			</div>
-		{/key}
-	</div>
-</Portal>
+							<div class="content" hide-on-bottom>
+								<slot />
+								{#if items.length}
+									<div class="bbHM_items d-flex flex-column">
+										{#each items as item}
+											{#if item && item[itemTextKey]}
+												<span
+													class="bbHM_item d-flex flex-column ai-s jc-c px-2"
+													on:click={() => handleItemSelect(item)}
+													on:keyup={(e) => e.key === 'Enter' && handleItemSelect(item)}
+													role="button"
+													tabindex="0"
+												>
+													{item[itemTextKey]}
+												</span>
+											{/if}
+										{/each}
+									</div>
+								{/if}
+							</div>
+						</ion-drawer>
+					</ion-content>
+				</div>
+			{/key}
+		</div>
+	</Portal>
+{/if}
 
 <style>
 	.bbBottomSheet {
@@ -406,6 +474,20 @@
 		overscroll-behavior-y: none !important;
 		touch-action: none !important;
 	}
+
+	:global(html.non_pwa .bbBottomSheet) {
+		position: fixed;
+		top: 0;
+		height: 100vh; /* fallback */
+		height: 100dvh; /* modern browsers */
+		height: calc(var(--app-height) * 100); /* js fallback */
+		min-height: -webkit-fill-available;
+		pointer-events: auto;
+	}
+	:global(html.non_pwa .bbBottomSheet .cupertino-pane-wrapper) {
+		bottom: 0;
+	}
+
 	.cupertino-pane {
 		margin: 5px;
 		padding: 10px;
@@ -473,7 +555,7 @@
 
 	:global(.cupertino-pane-wrapper .backdrop) {
 		width: 100vw;
-		height: 100vh;
+		height: 100dvh;
 		position: fixed;
 		top: 0;
 		left: 0;

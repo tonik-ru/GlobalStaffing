@@ -70,14 +70,17 @@
 
 	$: if (open) {
 		body.classList.add('sheetOpen');
+		document.documentElement.classList.add('sheetOpen');
 	} else {
 		body.classList.remove('sheetOpen');
+		document.documentElement.classList.remove('sheetOpen');
 	}
 
 	onDestroy(async () => {
 		open = false;
 		if (body) {
 			body.classList.remove('sheetOpen');
+			document.documentElement.classList.remove('sheetOpen');
 		}
 		if (!$device.desktop) {
 			await handleBSClose();
@@ -239,6 +242,7 @@
 		open = false;
 		if (body) {
 			body.classList.remove('sheetOpen');
+			document.documentElement.classList.remove('sheetOpen');
 		}
 		if (!$device.desktop) {
 			handleBSClose();
@@ -264,6 +268,7 @@
 		await _BSCreate.destroy();
 		if (body) {
 			body.classList.remove('sheetOpen');
+			document.documentElement.classList.remove('sheetOpen');
 		}
 		_BSCreate = undefined;
 	};

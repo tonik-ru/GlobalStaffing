@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy, tick } from 'svelte';
+	import { device } from '$lib/services/utilities/general';
 
 	// props
 	export let items;
@@ -218,7 +219,11 @@
 	// Removed keydown-based automatic scrolling to avoid unexpected jumps
 	// trigger initial refresh
 	onMount(() => {
-		viewport = document.getElementById('bbAppShellMain') as HTMLElement;
+		if ($device.desktop || $device.pwa_standalone) {
+			viewport = document.getElementById('bbAppShellMain') as HTMLElement;
+		} else {
+			viewport = document.body;
+		}
 		rows = contents.children ?? [];
 		mounted = true;
 		viewport.addEventListener('scroll', handle_scroll);

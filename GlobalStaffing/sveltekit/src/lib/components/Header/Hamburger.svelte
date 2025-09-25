@@ -72,6 +72,7 @@
 	on:click|preventDefault|stopPropagation={$device.desktop || $device.browserSupport.touch === false ? handleClick : undefined}
 	on:keydown={(e) => e.key === 'Enter' && handleClick()}
 	on:touchstart|preventDefault|stopPropagation|trusted|nonpassive={$device.mobile ? handleClick : undefined}
+	{...$$restProps}
 >
 	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active>
 		<path

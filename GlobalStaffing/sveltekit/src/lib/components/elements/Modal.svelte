@@ -127,6 +127,56 @@
 	let isDragging = false;
 	let initialTouchDirection: 'horizontal' | 'vertical' | null = null;
 
+	// Scroll-lock state and helpers to prevent body scroll outside modal
+	let scrollLockTouchStartY = 0;
+
+	const getScrollableAncestor = (el: HTMLElement | null, stopAt: HTMLElement | null): HTMLElement | null => {
+		let node: HTMLElement | null = el;
+		while (node && node !== document.body) {
+			if (stopAt && node === stopAt) break;
+			const style = window.getComputedStyle(node);
+			const canScrollY = /(auto|scroll)/.test(style.overflowY);
+			if (canScrollY && node.scrollHeight > node.clientHeight) return node;
+			node = node.parentElement as HTMLElement | null;
+		}
+		return null;
+	};
+
+	const preventOutsideScroll = (ev: TouchEvent) => {
+		if ($device.pwa_standalone) return;
+		const t = ev.target as HTMLElement;
+		const modalRoot = t.closest('.bbModal') as HTMLElement | null;
+
+		if (ev.type === 'touchstart') {
+			scrollLockTouchStartY = ev.touches[0]?.clientY ?? 0;
+			return;
+		}
+
+		if (ev.type === 'touchmove') {
+			// If gesture is outside any modal, block it completely
+			if (!modalRoot) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				return;
+			}
+
+			// Inside modal: allow internal scrolling but prevent scroll chaining to body
+			const currentY = ev.touches[0]?.clientY ?? 0;
+			const deltaY = currentY - scrollLockTouchStartY;
+			const pullingDown = deltaY > 0;
+			const pushingUp = deltaY < 0;
+
+			const scrollEl = getScrollableAncestor(t, modalRoot) || modalRoot;
+			const atTop = Math.round(scrollEl.scrollTop) <= 0;
+			const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
+
+			if ((atTop && pullingDown) || (atBottom && pushingUp)) {
+				ev.preventDefault();
+				ev.stopPropagation();
+			}
+		}
+	};
+
 	// Function to process text and handle both real newlines and \n character sequences
 	function processTextNewlines(inputText: string): string[] {
 		// First replace any literal \n sequences with actual newlines
@@ -283,6 +333,12 @@
 		updateStatusBarColor();
 
 		preventBrowserHistorySwipeGestures();
+
+		// Attach scroll-lock listeners when the first modal opens
+		if (modals === 1) {
+			document.documentElement.addEventListener('touchstart', preventOutsideScroll, { passive: false });
+			document.documentElement.addEventListener('touchmove', preventOutsideScroll, { passive: false });
+		}
 	};
 
 	let isMounted = false;
@@ -336,6 +392,9 @@
 			},
 			true
 		);
+		// Safety cleanup for scroll-lock listeners
+		document.documentElement.removeEventListener('touchstart', preventOutsideScroll);
+		document.documentElement.removeEventListener('touchmove', preventOutsideScroll);
 		if (open) {
 			await close();
 		}
@@ -380,6 +439,12 @@
 		if (fullscreenModals < 0) fullscreenModals = 0;
 		$route.modalComponent.modals = modals;
 		$route.modalComponent.fullscreenModals = fullscreenModals;
+
+		// Remove scroll-lock listeners when the last modal closes
+		if (!modals) {
+			document.documentElement.removeEventListener('touchstart', preventOutsideScroll);
+			document.documentElement.removeEventListener('touchmove', preventOutsideScroll);
+		}
 
 		if (!modals) {
 			// bodyScroller = true;

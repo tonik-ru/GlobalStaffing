@@ -88,6 +88,16 @@
 		await checkDevice();
 		await readColorScheme();
 
+		if (!$device.desktop) {
+			if ($device.pwa_standalone) {
+				document.documentElement.classList.add('pwa');
+				document.documentElement.classList.remove('non_pwa');
+			} else {
+				document.documentElement.classList.add('non_pwa');
+				document.documentElement.classList.remove('pwa');
+			}
+		}
+
 		themeSettings = new Theme($themeID);
 		webName = themeSettings.themeName;
 		if ($page.data.title) {
@@ -138,11 +148,11 @@
 		document.removeEventListener('click', handleActivityExtendByUserClicks);
 	});
 
-	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
-		await updateRouteParams({ params: to?.url.search ?? '', navigation: { to: to, type: type } as AfterNavigate });
+	beforeNavigate(async ({ willUnload, to, from, type, delta, cancel }) => {
+		await updateRouteParams({ params: to?.url.search ?? '', navigation: { to: to, from: from, type: type } as AfterNavigate }, true);
 		if (location?.search) {
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
-			await updateRouteParams({ params: location.search, navigation: { to: to, type: type, delta: delta, cancel: cancel } as BeforeNavigate });
+			await updateRouteParams({ params: location.search, navigation: { to: to, from: from, type: type, delta: delta, cancel: cancel } as BeforeNavigate }, true);
 		}
 		if (isProduction && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
@@ -154,7 +164,7 @@
 		console.log('updateRouteParams', { to, type, from });
 		bodyTag.setAttribute('data-page', to?.url?.pathname ?? '');
 
-		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });
+		await updateRouteParams({ params: '', navigation: { to: to, from: from, type: type } as AfterNavigate }, false);
 		BODY?.scrollTo({ left: 0, top: 0 });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;
@@ -167,10 +177,12 @@
 		updateStatusBarColor();
 	});
 
-	const updateRouteParams = async (config = { params: 'string', navigation: {} as AfterNavigate | BeforeNavigate }) => {
+	const updateRouteParams = async (config = { params: 'string', navigation: {} as AfterNavigate | BeforeNavigate }, travelling = false) => {
 		let p = getAllParams(true, config.params ? config.params : undefined);
 		$route.params = p;
 		$route.page = config.navigation.to?.route?.id;
+		$route.navigation = config.navigation;
+		$route.travelling = travelling;
 		if (!isProduction) {
 			window._BBA_ROUTE = get(route) as any;
 		}
@@ -209,11 +221,7 @@
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={$themeData.statusBarColor} />
 		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
-		<!-- <meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} /> -->
 		<meta name="color-scheme" content={$themeData.darkMode ? 'dark' : 'light'} />
-		<!-- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /> -->
-		<!-- END PWA COLORS AND ICONS -->
 	{/if}
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
