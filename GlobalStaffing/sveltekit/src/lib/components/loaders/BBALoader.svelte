@@ -98,29 +98,23 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { eTestingLevel } from '$lib/services/misc/types';
 	import { page } from '$app/stores';
-
+	import CanvasOrbLoader from './CanvasOrbLoader.svelte';
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 </script>
 
 {#if $bbaLoader.config.open && $fetchPendingCount > 0}
-	<div in:fade|global={{ delay: 80, duration: 500 }} out:fade|global={{ delay: 80, duration: 300 }} class="loadingAnimation bbaLoader_comp">
+	<div in:fade|global={{ delay: 400, duration: 400 }} out:fade|global={{ delay: 80, duration: 200 }} class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns ni">
+		<div class="canvasOrbLoader">
+			<CanvasOrbLoader size={100} />
+		</div>
 		{#if $bbaLoader.config.showMessage}
 			<span class="message" in:fade|global={{ delay: 800, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
 		{/if}
 		{#if !isProduction || ($page.url.hostname.includes('stage') && ($permissions.testingLevel === eTestingLevel.Beta || $permissions.testingLevel === eTestingLevel.Alpha))}
-			<span class="beta-message fs80 db mt-2 position-fixed">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
+			<span class="beta-message fs80 db mt-2 position-fixed top-0 left-0 bg-white p-3">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
 		{/if}
-
-		<!-- {#if $bbaLoader.config.showReload && !$device.desktop}
-			<span class="p-f transform-x--50" style="left:50%; bottom:20%"
-				><button class="btn btn-sm btn-default" on:click={() => window.location.reload()}>
-					<SvgIcon icon="refresh" size={12} />
-					Reload
-				</button></span
-			>
-		{/if} -->
 	</div>
 {/if}
 
@@ -132,11 +126,12 @@
 		top: 0;
 		left: 0;
 		z-index: 9999;
-		background-color: var(--loader-bg);
+		background: rgba(116, 118, 127, 0.1);
 		background-position: center center;
+		backdrop-filter: blur(2px);
 	}
 
-	.loadingAnimation::before {
+	/* .loadingAnimation::before {
 		content: '';
 		font-size: 10px;
 		position: fixed;
@@ -156,14 +151,14 @@
 		perspective: 1000;
 		-webkit-animation: load8 1.1s infinite linear;
 		animation: load8 1.1s infinite linear;
-	}
+	} */
 	.message {
 		content: attr(data-text);
-		font-size: 15px;
-		line-height: 20px;
-		color: #0000007d;
+		font-size: 12px;
+		line-height: 17px;
+		color: #4d4d4dab;
 		position: fixed;
-		top: calc(50% + 52px);
+		top: calc(50% + 60px);
 		left: calc(50% - 75px);
 		width: 150px;
 		text-align: center;

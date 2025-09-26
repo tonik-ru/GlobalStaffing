@@ -44,7 +44,7 @@
 	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
-
+	import CanvasOrbLoader from '$lib/components/loaders/CanvasOrbLoader.svelte';
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import ProvideKeyMPCBulk from '$lib/components/MPC/ProvideKeyMPCBulk.svelte';

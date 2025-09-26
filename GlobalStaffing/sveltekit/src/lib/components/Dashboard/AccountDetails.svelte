@@ -1,22 +1,12 @@
 <script lang="ts">
-	import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
+	import { eAccountType, eNftContractType } from '$lib/services/misc/types';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { device, assets } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import {
-		Accounts,
-		Transactions,
-		NFTs,
-		MachinesData,
-		AccountsInterface as DashboardAccountsInterface,
-		NFTContracts,
-		GasBalancesInterface,
-		GasReplenishWalletModifyInterface,
-		GasReplenishWalletModify
-	} from './services';
+	import { Accounts, Transactions, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts, GasReplenishWalletModifyInterface, GasReplenishWalletModify } from './services';
 	import { TransactionDetailsInterface } from '$lib/components/Transactions/services';
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';

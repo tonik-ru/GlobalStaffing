@@ -6,6 +6,7 @@
 		<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,viewport-fit=cover" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
 		<script defer async>
 			function getCookie(name) {
 				const value = '; ' + document.cookie;
@@ -42,18 +43,23 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div id="lds-ellipsis" class="lds-ellipsis">
+		<div id="lds-ellipsis" class="lds-ellipsis" style="display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw">
+			<div class="orbintro-container" style="width: 150px; height: 150px">
+				<div class="orbintro-container" style="--orbintro-size: 150px; width: 150px; height: 150px; --orbintro-speedmultiplier: 3">
+					<div class="orbintro"></div>
+				</div>
+			</div>
+			<span id="localReload" style="display: none; padding: 30px; position: absolute; top: 80vh; left: 50%; transform: translateX(-50%)" onclick="window.location.reload()">LOCAL RELOAD</span>
+		</div>
+		<!-- <div id="lds-ellipsis" class="lds-ellipsis">
 			<div></div>
 			<div></div>
 			<div></div>
 			<div></div>
 			<span>LOADING APPLICATION</span>
-			<span id="localReload" style="display: none; padding: 30px; position: absolute; top: 110%" onclick="window.location.reload()">LOCAL RELOAD</span>
-		</div>
+		</div> -->
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
-
-	<script></script>
 
 	<style>
 		:root {
@@ -63,6 +69,17 @@
 			--loaderSpinnerC2: rgb(163, 163, 163);
 			--loader-primary: #e6e7e9;
 			--loader-secondary: #f5f6f7;
+
+			--orbintro-bg: oklch(68.949% 0.00008 271.152);
+			--orbintro-bginner: oklch(70.251% 0.00008 271.152);
+			--orbintro-c1: oklch(60.463% 0.28903 318.824 / 0.4);
+			--orbintro-c2: oklch(59.191% 0.23588 286.947 / 0.5);
+			--orbintro-c3: oklch(67.797% 0.15957 242.987 / 0.4);
+			--orbintro-overlay: overlay;
+			--orbintro-contrast: 5;
+			--orbintro-duration: 3s;
+			--orbintro-speedmultiplier: 10;
+			--orbintro-opacity: 0.7;
 		}
 
 		[data-theme='dark'] {
@@ -72,6 +89,19 @@
 			--loaderSpinnerC2: rgb(138, 138, 138);
 			--loader-primary: #292b2d98;
 			--loader-secondary: rgba(28, 29, 31, 0.559);
+
+			--orbintro-bg: #1b1b1e;
+			--orbintro-bginner: #ffffff00;
+			--orbintro-c1: oklch(60.463% 0.28903 318.824 / 0.3) !important;
+			--orbintro-c2: oklch(59.191% 0.23588 286.947 / 0.4) !important;
+			--orbintro-c3: oklch(60.054% 0.13657 241.927 / 0.559) !important;
+			--orbintro-overlay: plus-lighter;
+			--orbintro-contrast: 5 !important;
+			--orbintro-opacity: 0.7 !important;
+		}
+
+		body {
+			margin: 0;
 		}
 
 		html[data-theme='dark'],
@@ -86,7 +116,8 @@
 			background: #fbfbfb;
 			color: #1e1f21;
 		}
-		.lds-ellipsis {
+
+		/* .lds-ellipsis {
 			display: inline-block;
 			position: fixed;
 			width: 80px;
@@ -153,6 +184,76 @@
 			}
 			100% {
 				transform: translate(24px, 0);
+			}
+		} */
+
+		@property --angle {
+			syntax: '<angle>';
+			inherits: false;
+			initial-value: 0deg;
+		}
+
+		@property --orbintro-speedmultiplier {
+			syntax: '<number>';
+			inherits: true;
+			initial-value: 10;
+		}
+
+		.orbintro-container {
+			display: grid;
+			place-items: center;
+		}
+
+		.orbintro {
+			display: grid;
+			grid-template-areas: 'stack';
+			width: 100%;
+			height: 100%;
+			aspect-ratio: 1;
+			overflow: hidden;
+			border-radius: 50%;
+			/* Make 1em scale with the orb size so blur/shadow match the demo ratios */
+			font-size: calc(var(--orbintro-size, 80vmin) / 80);
+		}
+
+		.orbintro::before,
+		.orbintro::after {
+			content: '';
+			display: block;
+			grid-area: stack;
+			width: 100%;
+			height: 100%;
+			border-radius: 50%;
+			transform: translateZ(0);
+		}
+
+		.orbintro::before {
+			background:
+				conic-gradient(from calc(var(--angle) * 2 * var(--orbintro-speedmultiplier)) at 25% 70%, var(--orbintro-c3), transparent 20% 80%, var(--orbintro-c3)),
+				conic-gradient(from calc(var(--angle) * 2 * var(--orbintro-speedmultiplier)) at 45% 75%, var(--orbintro-c2), transparent 30% 60%, var(--orbintro-c2)),
+				conic-gradient(from calc(var(--angle) * -3 * var(--orbintro-speedmultiplier)) at 80% 20%, var(--orbintro-c1), transparent 40% 60%, var(--orbintro-c1)),
+				conic-gradient(from calc(var(--angle) * 2 * var(--orbintro-speedmultiplier)) at 15% 5%, var(--orbintro-c2), transparent 10% 90%, var(--orbintro-c2)),
+				conic-gradient(from calc(var(--angle) * 1 * var(--orbintro-speedmultiplier)) at 20% 80%, var(--orbintro-c1), transparent 10% 90%, var(--orbintro-c1)),
+				conic-gradient(from calc(var(--angle) * -2 * var(--orbintro-speedmultiplier)) at 85% 10%, var(--orbintro-c3), transparent 20% 80%, var(--orbintro-c3));
+			box-shadow: inset var(--orbintro-bginner) 0 0 5em 1em;
+			filter: blur(2em) contrast(6);
+			transition: all 1s ease-in-out;
+			animation: rotate 30s linear infinite;
+			opacity: var(--orbintro-opacity) !important;
+		}
+
+		.orbintro::after {
+			/* --dot: 1.5px;
+			background-image: radial-gradient(circle at center, var(--orbintro-bg) var(--dot), transparent var(--dot));
+			background-size: calc(var(--dot) * 1.5) calc(var(--dot) * 1.5);
+			mask-image: radial-gradient(black 0%, white 100%);
+			backdrop-filter: blur(21em) contrast(var(--orbintro-contrast));
+			mix-blend-mode: lighten; */
+		}
+
+		@keyframes rotate {
+			to {
+				--angle: 360deg;
 			}
 		}
 	</style>
