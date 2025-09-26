@@ -1,6 +1,7 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Button, Link, Search } from '$lib/services/elements';
+	import { device } from '$lib/services/utilities/general';
 	import { forceuserLogoff, LoginInterface } from '../services';
 	import type { Login } from '../services';
 	import { onMount } from 'svelte';
@@ -29,7 +30,7 @@
 
 {#if isMounted}
 	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur-thin b-r">
-		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r z10">
+		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r z10" class:sticky-container={!$device.desktop}>
 			<h6 class="mb0">Choose a Customer</h6>
 			<div class="d-flex gap-2 mt-3 w100">
 				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
@@ -116,9 +117,6 @@
 		max-height: 50vh;
 		overflow-x: hidden;
 		overflow-y: auto;
-		/* -webkit-overflow-scrolling: touch;
-		overscroll-behavior: contain !important;
-		overscroll-behavior-block: contain !important; */
 	}
 	.companyList ul {
 		list-style: none;
@@ -155,5 +153,15 @@
 		width: 32px;
 		height: 32px;
 		margin-left: 18px;
+	}
+
+	/* mobile only and tablet */
+	@media only screen and (max-width: 992px) {
+		.companyList {
+			max-height: none !important;
+			-webkit-overflow-scrolling: touch;
+			overscroll-behavior: contain !important;
+			overscroll-behavior-block: contain !important;
+		}
 	}
 </style>

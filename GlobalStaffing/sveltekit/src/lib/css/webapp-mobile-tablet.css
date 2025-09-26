@@ -61,7 +61,8 @@
 	}
 	html.non_pwa {
 		max-height: none !important;
-		overflow-x: hidden !important;
+		overflow-x: visible !important;
+
 		height: auto !important;
 		min-height: 100vh;
 		min-height: 100dvh;
@@ -69,7 +70,7 @@
 	}
 	html.non_pwa.sheetOpen {
 		pointer-events: none;
-		overflow: hidden !important;
+
 		overscroll-behavior: none !important;
 		touch-action: none !important;
 	}

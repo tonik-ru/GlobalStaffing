@@ -331,7 +331,7 @@
 	/* MOBILE ONLY */
 	@media (max-width: 992px) {
 		#bbAppShellMobileNonPWA {
-			height: 100%;
+			height: -webkit-fill-available;
 			min-height: 100dvh;
 			position: relative;
 			z-index: 1;

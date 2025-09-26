@@ -579,6 +579,9 @@ body .AlignCenter,
 .jc-c {
 	justify-content: center !important;
 }
+.jc-c-safe {
+	justify-content: safe center !important;
+}
 .jc-between {
 	justify-content: space-between !important;
 }
@@ -597,6 +600,9 @@ body .AlignCenter,
 }
 .ai-c {
 	align-items: center !important;
+}
+.ai-c-safe {
+	align-items: safe center !important;
 }
 .ai-baseline {
 	align-items: baseline !important;

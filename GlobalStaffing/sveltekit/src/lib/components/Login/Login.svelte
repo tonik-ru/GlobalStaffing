@@ -112,48 +112,50 @@
 	};
 
 	$: pageAlignment = 'jc-c';
-	$: if ($device.desktop) {
-		pageAlignment = 'jc-c';
-	} else {
-		if (main && main.scrollHeight > $device.height) {
-			pageAlignment = 'jc-s';
-		} else if ($LoginInterface.screens.login) {
-			if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
-				pageAlignment = 'jc-s';
-			}
-		} else if (
-			!$LoginInterface.screens.login &&
-			!$LoginInterface.screens.invite &&
-			!$LoginInterface.screens.kyc &&
-			!$LoginInterface.screens.register &&
-			!$LoginInterface.screens.kyc &&
-			!$LoginInterface.state
-		) {
-			pageAlignment = 'jc-c';
-		} else if ($LoginInterface.screens.register) {
-			if ($RegisterInterface.states.terms) {
-				pageAlignment = 'jc-c';
-			} else {
-				pageAlignment = 'jc-s';
-			}
-		} else if ($LoginInterface.screens.kyc) {
-			pageAlignment = 'jc-s';
-		} else {
-			pageAlignment = 'jc-c';
-		}
-	}
+	// $: if ($device.desktop) {
+	// 	pageAlignment = 'jc-c';
+	// } else {
+	// 	if (main && main.scrollHeight > $device.height) {
+	// 		pageAlignment = 'jc-s';
+	// 	} else if ($LoginInterface.screens.login) {
+	// 		if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
+	// 			pageAlignment = 'jc-s';
+	// 		}
+	// 	} else if (
+	// 		!$LoginInterface.screens.login &&
+	// 		!$LoginInterface.screens.invite &&
+	// 		!$LoginInterface.screens.kyc &&
+	// 		!$LoginInterface.screens.register &&
+	// 		!$LoginInterface.screens.kyc &&
+	// 		!$LoginInterface.state
+	// 	) {
+	// 		pageAlignment = 'jc-c';
+	// 	} else if ($LoginInterface.screens.register) {
+	// 		if ($RegisterInterface.states.terms) {
+	// 			pageAlignment = 'jc-c';
+	// 		} else {
+	// 			pageAlignment = 'jc-s';
+	// 		}
+	// 	} else if ($LoginInterface.screens.kyc) {
+	// 		pageAlignment = 'jc-s';
+	// 	} else {
+	// 		pageAlignment = 'jc-c';
+	// 	}
+	// }
 </script>
 
 {#if isMounted}
 	<main
+		id="loginMain"
 		bind:this={main}
 		data-st={$LoginInterface.state}
 		class:full-height={!$device.desktop}
-		class="d-flex ns {pageAlignment} ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
+		class="d-flex ns ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
 			? 'register'
 			: $LoginInterface.screens.kyc
 				? 'kyc'
 				: 'login'}"
+		style="justify-content: safe center; "
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'pb-1'}">
 			<img class="logo {$device.mobile ? 'mb-2' : 'mb-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
@@ -283,7 +285,7 @@
 		width: 100%;
 		z-index: 1;
 		position: fixed;
-		overflow: hidden !important;
+		overflow: visible !important;
 		user-select: none;
 		pointer-events: none;
 	}
@@ -393,14 +395,27 @@
 
 	/* mobile only and tablet */
 	@media only screen and (max-width: 992px) {
+		:global(html.non_pwa #loginMain) {
+			padding-top: 30px !important;
+			padding-bottom: 30px !important;
+		}
+		:global(html #loginMain) {
+			padding-top: 60px !important;
+			padding-bottom: 60px !important;
+		}
+
 		.altBg_w {
 			user-select: none;
 			pointer-events: none;
 			z-index: -1;
+			min-height: 100dvh !important;
+			height: -webkit-fill-available !important;
 		}
+
 		:global(html.non_pwa .altBg_w) {
 			z-index: 0 !important;
 		}
+
 		:global(.altBg_w:before) {
 			background: rgb(255, 255, 255);
 			background: linear-gradient(169deg, rgba(255, 255, 255, 1) 0%, rgba(229, 237, 255, 0.99) 15%, rgba(255, 255, 255, 0.45) 100%);
@@ -410,19 +425,12 @@
 			background: linear-gradient(169deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.99) 15%, rgba(0, 0, 0, 0.45) 100%);
 		}
 
-		/* main {
-			overflow: hidden;
-		} */
 		.logo {
 			max-width: 140px;
 			max-height: 35px;
 		}
 		._fullpage {
 			width: 100%;
-		}
-
-		._2faTokenB {
-			width: 80vw;
 		}
 	}
 
