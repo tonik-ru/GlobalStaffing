@@ -17237,7 +17237,8 @@ select
 	'monthWithdrawFiat' =  isnull((select withdrawalsFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
 	'todayBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
 	'monthBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
-	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0)
+	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
+	'yestEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0)
 from @ids ids inner join invest i on i.id = ids.id 
 	inner join investOffer o on i.offerID = o.id 
 

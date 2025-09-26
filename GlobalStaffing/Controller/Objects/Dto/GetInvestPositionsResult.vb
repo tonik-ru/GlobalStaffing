@@ -64,7 +64,10 @@ Public Class InvestPositionView1
 
 
         If todayDepositFiat - todayWithdrawFiat > 0 Then
-            avgAPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
+            Dim yestEarnFiat = Common.ConvertDecimal(R("yestEarnFiat"))
+            If yestEarnFiat > 0 Then
+                avgAPY = (todayEarnFiat - yestEarnFiat) * 100 / (todayDepositFiat - todayWithdrawFiat) * 365
+            End If
             avgDPY = todayEarnFiat * 100 / (todayDepositFiat - todayWithdrawFiat)
         End If
 
