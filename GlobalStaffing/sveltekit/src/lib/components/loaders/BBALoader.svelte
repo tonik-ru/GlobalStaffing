@@ -100,19 +100,25 @@
 	import { page } from '$app/stores';
 	import CanvasOrbLoader from './CanvasOrbLoader.svelte';
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
+
+	export let forceVisible = false;
 </script>
 
-{#if $bbaLoader.config.open && $fetchPendingCount > 0}
-	<div in:fade|global={{ delay: 400, duration: 400 }} out:fade|global={{ delay: 80, duration: 200 }} class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns ni">
+{#if ($bbaLoader.config.open && $fetchPendingCount > 0) || forceVisible}
+	<div
+		in:fade|global={{ delay: forceVisible ? 0 : 50, duration: 400 }}
+		out:fade|global={{ delay: forceVisible ? 0 : 80, duration: 200 }}
+		class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns ni"
+	>
 		<div class="canvasOrbLoader">
 			<CanvasOrbLoader size={100} />
 		</div>
-		{#if $bbaLoader.config.showMessage}
+		{#if $bbaLoader.config.showMessage && !forceVisible}
 			<span class="message" in:fade|global={{ delay: 800, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
 		{/if}
-		{#if !isProduction || ($page.url.hostname.includes('stage') && ($permissions.testingLevel === eTestingLevel.Beta || $permissions.testingLevel === eTestingLevel.Alpha))}
+		{#if !isProduction || ($page.url.hostname.includes('stage') && ($permissions.testingLevel === eTestingLevel.Beta || $permissions.testingLevel === eTestingLevel.Alpha) && !forceVisible)}
 			<span class="beta-message fs80 db mt-2 position-fixed top-0 left-0 bg-white p-3">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
 		{/if}
 	</div>
@@ -128,7 +134,7 @@
 		z-index: 9999;
 		background: rgba(116, 118, 127, 0.1);
 		background-position: center center;
-		backdrop-filter: blur(2px);
+		/* backdrop-filter: blur(2px); */
 	}
 
 	/* .loadingAnimation::before {

@@ -699,7 +699,7 @@ export class Login {
 		this.passObj['captcha'] = captcha;
 
 		_LoginInterface.ui.pause2FACountDown = false;
-		const res = await fetch.POSTJSON('usersLogin', this.passObj);
+		const res = await fetch.POSTJSON('usersLogin', this.passObj, { silent: false });
 		if (res.ok) {
 			const response: iUsersLoginResult = await res.json();
 

@@ -28,6 +28,7 @@
 	import Portal from 'svelte-portal';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import { helloBar } from '../elements/services';
+	import BBALoader from '../loaders/BBALoader.svelte';
 
 	export let URL = {} as LoginURLObject;
 	const core = new Login();
@@ -175,7 +176,8 @@
 				{/if}
 
 				{#if $LoginInterface.state === eLoginStates.Waiting}
-					<SpinLoader transparent />
+					<BBALoader forceVisible />
+					<!-- <SpinLoader transparent /> -->
 				{/if}
 
 				<!-- LOGIN FORM -->
