@@ -16,7 +16,7 @@ Public Class RestInvest
     Public Shared Function GetInvestOffers(Request As HttpRequestMessage, req As GetInvestOffersInput) As HttpResponseMessage
         Dim output As New GetInvestOffersResult
 
-        output.offers = SessionBasket.GetInvestOffers(req.providerID, req.riskID, req.coinCodes, req.networks)
+        output.offers = SessionBasket.GetInvestOffers(req.providerID, req.riskID, req.coinCodes, req.networks, req.tvlId)
 
         Dim temp = output.offers.Select(Function(x) x.coin1).ToList
         Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).ToList).Distinct.ToList
@@ -43,6 +43,14 @@ Public Class RestInvest
 
         C = New ReportCriteria With {.id = 4, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}).Distinct)
+        output.filters.Add(C)
+
+        C = New ReportCriteria With {.id = 5, .name = "TVL", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+        C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Less 1m"})
+        C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "1m - 5m"})
+        C.dataValues.Add(New LookupItem() With {.ID = "3", .Value = "5m - 10m"})
+        C.dataValues.Add(New LookupItem() With {.ID = "4", .Value = "Over 10m"})
         output.filters.Add(C)
 
 

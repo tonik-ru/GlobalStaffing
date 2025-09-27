@@ -5549,7 +5549,7 @@ Public Class SessionBasket
                                                           End Function, 1)
     End Function
 
-    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None, Optional riskID As eOfferRisk = 0, Optional coinCodes As List(Of String) = Nothing, Optional networks As List(Of String) = Nothing) As List(Of InvestOfferView)
+    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None, Optional riskID As eOfferRisk = 0, Optional coinCodes As List(Of String) = Nothing, Optional networks As List(Of String) = Nothing, Optional tvlID As Integer = 0) As List(Of InvestOfferView)
         Get
             Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
                                                                     Using cn2 = New SqlConnection(CN.ConnectionString)
@@ -5571,6 +5571,15 @@ Public Class SessionBasket
             If networks IsNot Nothing AndAlso networks.Count > 0 Then
                 If where <> "" Then where &= " and "
                 where &= $"network in ('{Join(networks.ToArray, "','")}')"
+            End If
+            If tvlID > 0 Then
+                If where <> "" Then where &= " and "
+                Select Case tvlID
+                    Case 1 : where &= $"tvl < 1000000"
+                    Case 2 : where &= $"tvl >= 1000000 and tvl < 5000000"
+                    Case 3 : where &= $"tvl >= 5000000 and tvl < 10000000"
+                    Case 4 : where &= $"tvl >= 10000000"
+                End Select
             End If
 
             Dim output = dt.Select(where).Select(Function(x) New InvestOfferView(x)).ToList

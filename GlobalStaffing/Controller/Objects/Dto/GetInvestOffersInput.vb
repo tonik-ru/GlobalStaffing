@@ -3,4 +3,5 @@
     Public Property riskID As eOfferRisk
     Public Property coinCodes As List(Of String)
     Public Property networks As List(Of String)
+    Public Property tvlId As Integer
 End Class
