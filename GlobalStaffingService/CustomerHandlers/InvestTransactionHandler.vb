@@ -227,7 +227,7 @@ Partial Class PendingTransactionHandler
 
     Private Sub MarkMPCDetailsAsFinished(transactionId As Integer, irt As InvestRawTransactions)
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = irt.lastError, .IsFinished = True, .IsSuccess = (irt.Status = ExchangeService.ExchangeTaskState.Completed), .MessagesToSign = New List(Of MsgToSign)()}
+        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = irt?.lastError, .IsFinished = True, .IsSuccess = (irt IsNot Nothing AndAlso irt.Status = ExchangeService.ExchangeTaskState.Completed), .MessagesToSign = New List(Of MsgToSign)()}
         mrs.RegisterTxSigningRequest(sr)
     End Sub
 
@@ -249,27 +249,49 @@ Partial Class PendingTransactionHandler
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr = mrs.GetTxSigningRequest(T.id)
         Dim signingInProgress = sr IsNot Nothing AndAlso sr.ClientStartedSigning AndAlso Not sr.ClientFinishedSigning AndAlso (Now - sr.ClientSigningStartedAt).TotalMinutes < 1 AndAlso T.Details.FirstOrDefault(Function(x) x.Status Is Nothing AndAlso x.SignStatus = 1 AndAlso x.groupID = sr.GroupID) IsNot Nothing
-        If T.Details.Count = 0 OrElse (Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) AndAlso Not signingInProgress) Then
+        Dim isCancelRequested As Boolean = isCancelRequestedAndAvailable(T)
+        If isCancelRequested OrElse T.Details.Count = 0 OrElse (Now - T.ExchangeStateDate >= TimeSpan.FromSeconds(10) AndAlso Not signingInProgress) Then
 
-            Dim rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID, mrs.IsClientSignerOnline(T.id)).ConfigureAwait(False)
-            If Not String.IsNullOrEmpty(rslt.lastError) AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Completed AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Cancelled Then
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID)
-                Return
-            End If
-            If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
-                If inv.ProviderAccountID <> rslt.InvestId Then inv.ProviderAccountID = rslt.InvestId
-                If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
-                If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
-                    inv.Status = 2 ' status: Invested
-                    'ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Closed Then
-                    '    inv.Status = 3 ' status: Closed
-                    If modeWithdrawal AndAlso T.fromAmount = -100 Then
-                        inv.Status = 3 ' status: Closed
-                    End If
+            Dim rslt As InvestRawTransactions = Nothing
+            If Not isCancelRequested Then
+
+                rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID, mrs.IsClientSignerOnline(T.id)).ConfigureAwait(False)
+                If Not String.IsNullOrEmpty(rslt.lastError) AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Completed AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Cancelled Then
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID)
+                    Return
                 End If
-                Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
+                If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+                    If inv.ProviderAccountID <> rslt.InvestId Then inv.ProviderAccountID = rslt.InvestId
+                    If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount Then inv.ExpectedTransactionsCount = rslt.ExpectedTransactionsCount
+                    If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+                        inv.Status = 2 ' status: Invested
+                        'ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Closed Then
+                        '    inv.Status = 3 ' status: Closed
+                        If modeWithdrawal AndAlso T.fromAmount = -100 Then
+                            inv.Status = 3 ' status: Closed
+                        End If
+                    End If
+                    Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
+                End If
             End If
-            If rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
+            If isCancelRequested OrElse rslt?.Status = ExchangeService.ExchangeTaskState.Cancelled Then
+                MarkMPCDetailsAsFinished(T.id, rslt)
+                'TODO добавить рефанды и комиссии, если применимо
+                If rslt?.Fees IsNot Nothing Then
+                    Dim dir = If(modeWithdrawal, eTransferDirection.Receiving, eTransferDirection.Sending)
+                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, 0, 0, eAnonymousType.None, False, 0, 0, T.toCoinCode, dir, False).Amount
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, T.fromAmountFiat, 0, eAnonymousType.None, False, T.id, 0, T.toCoinCode, dir, False).Amount
+                    Dim filedGasAmount = rslt.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
+                    Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                    Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, rslt.Fees).ConfigureAwait(False)
+                End If
+
+                Await CancelPendingTransaction(T, Nothing, wFrom, Nothing, If(T.cancelBy > 0, "canceled by user", "canceled by exchange service"), True).ConfigureAwait(False)
+
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.fromCoinCode)
+                Return
+            ElseIf rslt?.Status = ExchangeService.ExchangeTaskState.Completed Then
                 MarkMPCDetailsAsFinished(T.id, rslt)
                 Dim book As New InvestTransfer() With {
                     .ID = 0,
@@ -327,31 +349,6 @@ Partial Class PendingTransactionHandler
 
                 T.confirmStatus = eTransactionStatus.Complete
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
-                Return
-            ElseIf rslt.Status = ExchangeService.ExchangeTaskState.Cancelled OrElse (rslt.Status = ExchangeService.ExchangeTaskState.AwaitingSignatures AndAlso T.cancelBy > 0 AndAlso T.Details.Exists(Function(x) x.BlockNumber > 0) = False) Then
-                MarkMPCDetailsAsFinished(T.id, rslt)
-                'TODO добавить рефанды и комиссии, если применимо
-                If rslt.Fees IsNot Nothing Then
-                    Dim dir = If(modeWithdrawal, eTransferDirection.Receiving, eTransferDirection.Sending)
-                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, 0, 0, eAnonymousType.None, False, 0, 0, T.toCoinCode, dir, False).Amount
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, rslt.Fees, T.fromAmountFiat, 0, eAnonymousType.None, False, T.id, 0, T.toCoinCode, dir, False).Amount
-                    Dim filedGasAmount = rslt.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                    Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
-                    Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, rslt.Fees).ConfigureAwait(False)
-                End If
-                Await CancelPendingTransaction(T, Nothing, wFrom, Nothing, If(T.cancelBy > 0, "canceled by user", "canceled by exchange service"), True).ConfigureAwait(False)
-                'Dim pList As New List(Of SqlParameter) From {
-                '    New SqlParameter("@id", T.id),
-                '    New SqlParameter("@customerID", T.CustomerID),
-                '    New SqlParameter("@createBy", DBNull.Value),
-                '    New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled),
-                '    New SqlParameter("@confirmDate", Now)
-                '    }
-                'If T.cancelBy > 0 Then pList.Add(New SqlParameter("@lastError", "cancelled by user"))
-                'T.confirmStatus = eTransactionStatus.Cancelled
-                'Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.fromCoinCode)
                 Return
             End If
 
@@ -443,6 +440,12 @@ Partial Class PendingTransactionHandler
             End If
         Next
 
+    End Function
+
+    Private Function isCancelRequestedAndAvailable(T As Transaction) As Boolean
+        If T.cancelBy = 0 Then Return False
+        If T.Details.Exists(Function(x) x.BlockNumber > 0 AndAlso x.isGas = 0) Then Return True
+        Return False
     End Function
 
     Private Async Function SaveTransactionDetail(D As TransactionDetail) As Task(Of DataTable)

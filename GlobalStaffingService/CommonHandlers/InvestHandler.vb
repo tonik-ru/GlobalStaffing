@@ -134,7 +134,7 @@ Public Class InvestHandler
             Try
                 Await UpdateInvestment(inv, pos, bal, False).ConfigureAwait(False)
             Catch ex As Exception
-                Logger.Log("InvestHandler.UpdateInvestment", ex)
+                Logger.Log($"InvestHandler.UpdateInvestment ({inv.ID})", ex)
             End Try
         Next
     End Function
