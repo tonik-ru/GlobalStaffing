@@ -19,6 +19,7 @@ Public Class InvestOfferView
     Public Property vol30 As Decimal
     Public Property createDate As Date
     Public Property risk As eOfferRisk
+    Public Property type As eOfferType
     Public Property poolKey As String
 
     Public Sub New()
@@ -56,4 +57,10 @@ Public Enum eOfferRisk
     None = 0
     Any = 1
     Stable = 2
+End Enum
+
+Public Enum eOfferType
+    None = 0
+    Staking = 1
+    Lending = 2
 End Enum

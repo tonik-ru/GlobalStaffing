@@ -5549,7 +5549,7 @@ Public Class SessionBasket
                                                           End Function, 1)
     End Function
 
-    Public Shared Property GetInvestOffers(Optional providerID As eOfferProviderType = eOfferProviderType.None, Optional riskID As eOfferRisk = 0, Optional coinCodes As List(Of String) = Nothing, Optional networks As List(Of String) = Nothing, Optional tvlID As Integer = 0) As List(Of InvestOfferView)
+    Public Shared Property GetInvestOffers(Optional typeID As eOfferType = eOfferType.None, Optional providerID As eOfferProviderType = eOfferProviderType.None, Optional riskID As eOfferRisk = 0, Optional coinCodes As List(Of String) = Nothing, Optional networks As List(Of String) = Nothing, Optional tvlID As Integer = 0) As List(Of InvestOfferView)
         Get
             Dim dt = _cache.GetOrAddWithPolling("investOffers", Function()
                                                                     Using cn2 = New SqlConnection(CN.ConnectionString)
@@ -5581,6 +5581,13 @@ Public Class SessionBasket
                     Case 4 : where &= $"tvl >= 10000000"
                 End Select
             End If
+            If typeID > 0 Then
+                If where <> "" Then where &= " and "
+                Select Case typeID
+                    Case eOfferType.Staking : where &= $"providerID in (1)"
+                    Case eOfferType.Lending : where &= $"providerID in (2,3)"
+                End Select
+            End If
 
             Dim output = dt.Select(where).Select(Function(x) New InvestOfferView(x)).ToList
 
@@ -5595,6 +5602,13 @@ Public Class SessionBasket
                                Else
                                    x.risk = eOfferRisk.Any
                                End If
+
+                               Select Case x.provider
+                                   Case eOfferProviderType.Uniswap
+                                       x.type = eOfferType.Staking
+                                   Case eOfferProviderType.Aave, eOfferProviderType.Morpho
+                                       x.type = eOfferType.Lending
+                               End Select
                            End Sub)
 
             If riskID = eOfferRisk.None OrElse riskID = eOfferRisk.Any Then
