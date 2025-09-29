@@ -106,7 +106,7 @@
 
 {#if ($bbaLoader.config.open && $fetchPendingCount > 0) || forceVisible}
 	<div
-		in:fade|global={{ delay: forceVisible ? 0 : 50, duration: 400 }}
+		in:fade|global={{ delay: forceVisible ? 0 : 300, duration: 400 }}
 		out:fade|global={{ delay: forceVisible ? 0 : 80, duration: 200 }}
 		class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns ni"
 	>

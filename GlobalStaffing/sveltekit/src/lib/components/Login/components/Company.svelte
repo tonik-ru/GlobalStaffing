@@ -105,7 +105,16 @@
 		</div>
 	</div>
 	<div class="w100 p20">
-		<Button text="Logoff" size="sm" kind="default" className="btn-w1 AlignCenter" onClick={() => forceuserLogoff()} />
+		<Button
+			text="Logoff"
+			size="sm"
+			kind="default"
+			className="btn-w1 AlignCenter"
+			onClick={() => {
+				forceuserLogoff();
+				window.location.reload();
+			}}
+		/>
 	</div>
 {/if}
 
