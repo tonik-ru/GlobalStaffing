@@ -32,6 +32,7 @@
 	import Note from '$components/elements/Note.svelte';
 	import WalletAddress from '$elements/WalletAddress.svelte';
 	import Link from '$components/elements/Link.svelte';
+
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
 
