@@ -35,7 +35,7 @@
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
-
+	//test
 	let isMounted = false;
 	onMount(async () => {
 		await investmentsServices.getActiveInvestments(true);
