@@ -17197,17 +17197,17 @@ select
 	app.bankName,
 	min(b.createDate),
 	max(b.createDate),
-	isnull(case when min(b.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b.createDate) end ,min(b.createDate)),
-	isnull(case when min(b.createDate) < max(b3.createDate) then max(b3.createDate) else  min(b.createDate) end ,min(b.createDate)),
-	isnull(case when min(b.createDate) < max(b4.createDate) then max(b4.createDate) else  min(b.createDate) end ,min(b.createDate))
+	isnull(case when min(b.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b.createDate) end ,max(b.createDate)),
+	isnull(case when min(b.createDate) < max(b3.createDate) then max(b3.createDate) else  max(b.createDate) end ,max(b.createDate)),
+	isnull(case when min(b.createDate) < max(b4.createDate) then max(b4.createDate) else  max(b.createDate) end ,max(b.createDate))
 from invest i
 	inner join investOffer o on i.offerID = o.id 
 	inner join customerApp app on i.appID = app.id 
 	inner join investPosition p on i.id = p.investID 
 	left join investBalance b on i.id = b.investID 
-	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date)
-	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date))
-	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date))
+	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date) and b2.earnBalanceCoin > 0
+	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date)) and b3.earnBalanceCoin > 0
+	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date)) and b4.earnBalanceCoin > 0
 where i.customerid = @customerID
 	and i.status != 3
 group by i.id, i.appID, app.bankName 
@@ -17238,7 +17238,8 @@ select
 	'todayBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
 	'monthBalanceFiat' = isnull((select principalRunningBalanceFiat + isnull(earnBalanceFiat,0) from investBalance where investID = ids.id and createDate = ids.monthDt ),0),
 	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
-	'yestEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0)
+	'yestEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
+	'monthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0)
 from @ids ids inner join invest i on i.id = ids.id 
 	inner join investOffer o on i.offerID = o.id 
 
