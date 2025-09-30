@@ -26,33 +26,33 @@ Public Class RestInvest
 
         output.filters = New List(Of ReportCriteria)()
 
-        C = New ReportCriteria With {.id = 1, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 1, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "0", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Staking"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Lending"})
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 2, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 2, .name = "Provider", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "0", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Uniswap"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Aave"})
         C.dataValues.Add(New LookupItem() With {.ID = "3", .Value = "Morpho"})
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 3, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 3, .name = "Risk", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "0", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Any"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Stable Only"})
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 4, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 4, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False}
         C.dataValues.AddRange(temp2.Select(Function(x) New LookupItem() With {.ID = x, .Value = x}))
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 5, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 5, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False}
         C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}).Distinct)
         output.filters.Add(C)
 
-        C = New ReportCriteria With {.id = 6, .name = "TVL", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = True}
+        C = New ReportCriteria With {.id = 6, .name = "TVL", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "0", .dataValues = New List(Of LookupItem), .required = True}
         C.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
         C.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Less 1m"})
         C.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "1m - 5m"})
