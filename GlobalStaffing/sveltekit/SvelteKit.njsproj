@@ -1628,6 +1628,7 @@
     <Content Include="src\lib\components\Earn\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\elements\Accordion.svelte" />
     <Content Include="src\lib\components\elements\AnimatedDots.svelte" />
+    <Content Include="src\lib\components\elements\ButtonDrawer.svelte" />
     <Content Include="src\lib\components\elements\Clipboard.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\CellContentProcessor.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridEditable.svelte" />
