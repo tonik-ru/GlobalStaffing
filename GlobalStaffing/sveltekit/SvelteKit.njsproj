@@ -115,6 +115,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\converter.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\dates.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\encryptor.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\execute.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\fetch.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\fetchMini.ts" />
@@ -1975,6 +1976,7 @@
     <Content Include="src\lib\services\misc\window-stores\viewport\_screen.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_scroll.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_size.js" />
+    <Content Include="src\lib\services\mpcWallet\web3connectoridea.json" />
     <Content Include="src\lib\services\utilities\fingerprint.js" />
     <Content Include="src\lib\services\utilities\jsonViewer.js" />
     <Content Include="src\lib\services\utilities\submitform.js" />

@@ -1,0 +1,247 @@
+{
+	"name": "BBA MPC Connector (Aligned to current MpcWallet)",
+	"version": "1.0.0",
+	"description": "Practical plan using existing MPC keygen/sign, AES encryption, and LZMA compression as implemented in src/lib/services/mpcWallet/services.ts. Removes 1271/6492, 4337, WalletConnect, Permit2, and EAS to match current capabilities.",
+	"targets": {
+		"frontend": {
+			"framework": "SvelteKit",
+			"entryFiles": [
+				"src/lib/services/mpcWallet/services.ts",
+				"src/lib/services/mpcWallet/index.d.ts",
+				"src/lib/services/mpcWallet/services/signingClient.ts",
+				"src/lib/services/mpcWallet/services/keygenClient.ts",
+				"src/lib/services/mpcWallet/services/aesEncryptor.ts",
+				"src/lib/components/MPC/services.ts",
+				"src/lib/services/utilities/converter.ts",
+				"src/lib/services/utilities/storage.ts",
+				"src/lib/services/utilities/general.ts",
+				"src/lib/services/utilities/stores.ts"
+			]
+		}
+	},
+	"env": {
+		"KEY_STORAGE_PREFIX": "partyKeys-3-"
+	},
+	"services": {
+		"mpc": {
+			"shareCountDefault": 3,
+			"thresholdDefault": 1,
+			"activePartyNum": 3,
+			"encryption": "AES-GCM(key = accountInformation.cid)",
+			"compression": "LZMA (lzma-web)"
+		}
+	},
+	"http": {
+		"prefix": "/api/mpc"
+	},
+	"routes": [
+		{
+			"method": "POST",
+			"path": "/api/mpc/key/create",
+			"purpose": "Create MPC keypair (shareCount=3, threshold=1) and return compressed+encrypted key package(s) to store server-side.",
+			"request": {
+				"uuid": "string (client-generated keyID)",
+				"shareCount": 3,
+				"threshold": 1
+			},
+			"response": {
+				"status": 200,
+				"json": {
+					"keyID": "$req.uuid",
+					"keyPackages": [
+						{
+							"name": "partyKeys-3-$req.uuid",
+							"value": "base64 LZMA-compressed JSON, then AES-encrypted"
+						}
+					]
+				}
+			},
+			"notes": [
+				"Client calls MpcWallet.createMPCWallet({ shareCount:3, threshold:1, uuid }).",
+				"Client receives array from storeKeys(compress=true, encode=true, storeLocal=false) and posts it to backend for storage."
+			]
+		},
+		{
+			"method": "POST",
+			"path": "/api/mpc/key/store",
+			"purpose": "Persist key package as-is on server, indexed by user and keyID.",
+			"request": {
+				"userId": "string",
+				"keyID": "string",
+				"name": "partyKeys-3-<keyID>",
+				"value": "string (exact output from /key/create)",
+				"cid": "string (accountInformation.cid at time of encryption)"
+			},
+			"response": { "status": 200, "json": { "stored": true } }
+		},
+		{
+			"method": "GET",
+			"path": "/api/mpc/key/{keyID}",
+			"purpose": "Fetch key package for signing on device (used to pass as keyPair to signer).",
+			"response": {
+				"status": 200,
+				"json": {
+					"name": "partyKeys-3-{keyID}",
+					"key": "string (value as stored)",
+					"cid": "string (same cid used during encryption)"
+				}
+			}
+		},
+		{
+			"method": "POST",
+			"path": "/api/mpc/sign/message",
+			"purpose": "Sign one hex message using stored key package; returns signature with recid.",
+			"request": {
+				"keyID": "string",
+				"transactionId": "number",
+				"messageHex": "0x-prefixed hex",
+				"keyPair": {
+					"name": "partyKeys-3-<keyID>",
+					"key": "string (value from GET /key/{keyID})",
+					"cid": "string (cid from GET /key/{keyID})"
+				}
+			},
+			"response": {
+				"status": 200,
+				"json": {
+					"signatures": [
+						{
+							"r": "0x..",
+							"s": "0x..",
+							"recoveryParam": "number"
+						}
+					]
+				}
+			},
+			"notes": ["Client builds r: { MessageToSign: <hex>, TransactionId: <number> }", "Client calls MpcWallet.sign(p={shareCount:3,threshold:1,uuid:<keyID>}, r, keyID, null, keyPair)."]
+		},
+		{
+			"method": "POST",
+			"path": "/api/mpc/sign/messages",
+			"purpose": "Sign multiple hex messages; returns signatures in order.",
+			"request": {
+				"keyID": "string",
+				"transactionId": "number",
+				"messages": [{ "uuid": "string", "hex": "0x..." }],
+				"keyPair": {
+					"name": "partyKeys-3-<keyID>",
+					"key": "string",
+					"cid": "string"
+				}
+			},
+			"response": {
+				"status": 200,
+				"json": {
+					"signatures": [
+						{
+							"r": "0x..",
+							"s": "0x..",
+							"recoveryParam": "number"
+						}
+					]
+				}
+			},
+			"notes": ["Client builds r: { MessagesToSign: [{Uuid, Message}], TransactionId }", "MpcWallet.sign extracts bytes and signs each message."]
+		},
+		{
+			"method": "POST",
+			"path": "/api/mpc/sign/recovery",
+			"purpose": "Sign using a serialized recoveryKey (stringified JSON PartyKeyPair).",
+			"request": {
+				"transactionId": "number",
+				"messages": [{ "uuid": "string", "hex": "0x..." }],
+				"recoveryKey": "string (JSON.stringify(PartyKeyPair) OR LZMA+base64 string which client will JSON.parse after decompress)"
+			},
+			"response": {
+				"status": 200,
+				"json": { "signatures": [{ "r": "0x..", "s": "0x..", "recoveryParam": "number" }] }
+			},
+			"notes": ["Client passes recoveryKey to MpcWallet.sign(..., recoveryKey=<string>).", "If base64 LZMA, client must first decompress and JSON.parse inside signMessageWorker."]
+		},
+		{
+			"method": "POST",
+			"path": "/api/mpc/key/revoke",
+			"purpose": "Logical revoke of a keyID mapping on backend.",
+			"request": { "userId": "string", "keyID": "string" },
+			"response": { "status": 200, "json": { "revoked": true } }
+		}
+	],
+	"scenarios": [
+		{
+			"id": "A1_create_and_store_key",
+			"steps": [
+				{ "action": "POST", "endpoint": "/api/mpc/key/create", "body": { "uuid": "k1", "shareCount": 3, "threshold": 1 }, "expect": { "status": 200 } },
+				{
+					"action": "POST",
+					"endpoint": "/api/mpc/key/store",
+					"body": { "userId": "u1", "keyID": "k1", "name": "partyKeys-3-k1", "value": "$ref[0].json.keyPackages[0].value", "cid": "12345" },
+					"expect": { "status": 200 }
+				}
+			],
+			"assert": ["keyPackages[0].name == 'partyKeys-3-k1'", "value is non-empty string"]
+		},
+		{
+			"id": "B1_sign_single_message",
+			"steps": [
+				{ "action": "GET", "endpoint": "/api/mpc/key/k1", "expect": { "status": 200 } },
+				{
+					"action": "POST",
+					"endpoint": "/api/mpc/sign/message",
+					"body": { "keyID": "k1", "transactionId": 1001, "messageHex": "0x68656c6c6f", "keyPair": { "name": "$ref[0].json.name", "key": "$ref[0].json.key", "cid": "$ref[0].json.cid" } },
+					"expect": { "status": 200 }
+				}
+			],
+			"assert": ["signatures.length == 1"]
+		},
+		{
+			"id": "C1_sign_multiple_messages",
+			"steps": [
+				{ "action": "GET", "endpoint": "/api/mpc/key/k1", "expect": { "status": 200 } },
+				{
+					"action": "POST",
+					"endpoint": "/api/mpc/sign/messages",
+					"body": {
+						"keyID": "k1",
+						"transactionId": 1002,
+						"messages": [
+							{ "uuid": "m1", "hex": "0x01" },
+							{ "uuid": "m2", "hex": "0x02" }
+						],
+						"keyPair": { "name": "$ref[0].json.name", "key": "$ref[0].json.key", "cid": "$ref[0].json.cid" }
+					},
+					"expect": { "status": 200 }
+				}
+			],
+			"assert": ["signatures.length == 2"]
+		},
+		{
+			"id": "D1_recovery_sign_path",
+			"steps": [
+				{
+					"action": "POST",
+					"endpoint": "/api/mpc/sign/recovery",
+					"body": { "transactionId": 1003, "messages": [{ "uuid": "m3", "hex": "0x03" }], "recoveryKey": "stringified PartyKeyPair or LZMA base64" },
+					"expect": { "status": 200 }
+				}
+			],
+			"assert": ["signatures.length == 1"]
+		}
+	],
+	"assertions": {
+		"postConditions": [
+			"No plaintext MPC shares are persisted in localStorage or logs.",
+			"Key packages are always LZMA-compressed then AES-encrypted before storage.",
+			"During signing, provided keyPair.name must equal `${env.KEY_STORAGE_PREFIX}${keyID}`."
+		]
+	},
+	"howToRunInCursor": {
+		"openFiles": [
+			"src/lib/services/mpcWallet/services.ts",
+			"src/lib/services/mpcWallet/services/signingClient.ts",
+			"src/lib/services/mpcWallet/services/keygenClient.ts",
+			"src/lib/components/MPC/services.ts"
+		],
+		"terminal": ["pnpm dev"],
+		"notes": ["Client constructs and calls the flows; server endpoints are thin storage/transport shims.", "Effective signing party is fixed to activePartyNum=3 per current implementation."]
+	}
+}
