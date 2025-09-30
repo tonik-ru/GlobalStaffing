@@ -23,6 +23,7 @@ Public Class InvestPositionView1
     Public Property todayBalanceFiat As Decimal
     Public Property monthBalanceFiat As Decimal
     Public Property todayEarnFiat As Decimal
+    Public Property monthEarnFiat As Decimal
 
     Public Property avgAPY As Decimal
     Public Property avgDPY As Decimal
@@ -61,6 +62,7 @@ Public Class InvestPositionView1
         todayBalanceFiat = Common.ConvertDecimal(R("todayBalanceFiat"))
         monthBalanceFiat = Common.ConvertDecimal(R("monthBalanceFiat"))
         todayEarnFiat = Common.ConvertDecimal(R("todayEarnFiat"))
+        monthEarnFiat = Common.ConvertDecimal(R("monthEarnFiat"))
 
 
         If todayDepositFiat - todayWithdrawFiat > 0 Then

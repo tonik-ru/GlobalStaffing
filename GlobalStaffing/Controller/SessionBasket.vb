@@ -5562,11 +5562,11 @@ Public Class SessionBasket
 
             Dim where As String = ""
             If providerID > 0 Then
-                where = $"providerID={providerID}"
+                where = $"providerID={CInt(providerID)}"
             End If
             If coinCodes IsNot Nothing AndAlso coinCodes.Count > 0 Then
                 If where <> "" Then where &= " and "
-                where &= $"( coin1 in ('{Join(coinCodes.ToArray, "','")}') or coin2 in (('{Join(coinCodes.ToArray, "','")}')) )"
+                where &= $"( coinCode1 in ('{Join(coinCodes.ToArray, "','")}') or coinCode2 in ('{Join(coinCodes.ToArray, "','")}') )"
             End If
             If networks IsNot Nothing AndAlso networks.Count > 0 Then
                 If where <> "" Then where &= " and "
