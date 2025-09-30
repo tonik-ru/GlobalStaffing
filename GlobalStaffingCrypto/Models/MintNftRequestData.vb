@@ -24,6 +24,7 @@
         Antpool = 3
         F2Pool = 5
         emcd = 6
+        Miningcore = 7
     End Enum
 
 End Namespace

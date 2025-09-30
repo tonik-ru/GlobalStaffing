@@ -63,6 +63,7 @@
     <Compile Include="Services\IPoolWithdrawal.cs" />
     <Compile Include="Services\PoolWithdrawalAntpool.cs" />
     <Compile Include="Services\PoolWithdrawalBase.cs" />
+    <Compile Include="Services\PoolWithdrawalMiningcore.cs" />
     <Compile Include="Services\PoolWithdrawalEmcd.cs" />
     <Compile Include="Services\PoolWithdrawalF2Pool.cs" />
     <Compile Include="Services\PoolWithdrawalFactory.cs" />
@@ -82,6 +83,10 @@
     <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\MiningcoreClient\MiningcoreClient.csproj">
+      <Project>{2e2ef3ab-56c8-4b5c-a580-24295029e472}</Project>
+      <Name>MiningcoreClient</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

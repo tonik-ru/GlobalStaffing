@@ -33,6 +33,7 @@ namespace SCE.ViaBtc.Common.Interfaces
         Antpool = 1,
         F2Pool = 2,
         Emcd = 3,
+        Miningcore = 4
     }
 
     public class BaseRequest

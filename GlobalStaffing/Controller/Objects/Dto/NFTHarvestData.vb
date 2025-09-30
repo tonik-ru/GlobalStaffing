@@ -61,6 +61,8 @@
                 Return $"https://www.f2pool.com/mining-user/{accessKey}?user_name={userID}"
             ElseIf type = Models.eNftContractType.emcd Then
                 Return $"https://emcd.io/pool/watcher/en/{accessKey}"
+            ElseIf type = Models.eNftContractType.Miningcore Then
+                Return $"http://66.216.18.211:3750/api/Observer/Workers?viewKey={accessKey}&poolId={coinCode}"
             Else
                 Throw New Exception("type is not defined")
             End If
@@ -77,4 +79,5 @@ Public Enum eNFTHarvestDataType
     niceHash = 4
     F2Pool = 5
     emcd = 6
+    Miningcore = 7
 End Enum

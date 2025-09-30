@@ -204,6 +204,7 @@
     <Compile Include="Services\EmailServices\ImapEmailService.cs" />
     <Compile Include="Services\EmailServices\OAuth2HotmailEmailService.cs" />
     <Compile Include="Services\EmailServices\PopEmailService.cs" />
+    <Compile Include="Services\MiningcoreApi.cs" />
     <Compile Include="Services\EmcdApi.cs" />
     <Compile Include="Services\EmcdClient.cs" />
     <Compile Include="Services\F2PoolApi.cs" />
@@ -231,6 +232,10 @@
     <ProjectReference Include="..\..\..\F2Pool\F2Pool.csproj">
       <Project>{8dd36d48-1688-43a8-895e-0bb564355829}</Project>
       <Name>F2Pool</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\MiningcoreClient\MiningcoreClient.csproj">
+      <Project>{2e2ef3ab-56c8-4b5c-a580-24295029e472}</Project>
+      <Name>MiningcoreClient</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

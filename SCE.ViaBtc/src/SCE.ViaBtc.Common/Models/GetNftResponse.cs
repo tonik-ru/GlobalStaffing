@@ -47,6 +47,7 @@ namespace SCE.ViaBtc.Common.Models
         Antpool = 3,
         niceHash = 4,
         F2Pool = 5,
-        emcd = 6
+        emcd = 6,
+        Miningcore = 7
     }
 }

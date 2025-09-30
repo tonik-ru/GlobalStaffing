@@ -64,6 +64,7 @@ Public Class NftHarvestStatsHandler
                     locks.Add(eNFTHarvestDataType.niceHash, New SemaphoreSlim(1, 1))
                     locks.Add(eNFTHarvestDataType.F2Pool, New SemaphoreSlim(1, 1))
                     locks.Add(eNFTHarvestDataType.emcd, New SemaphoreSlim(1, 1))
+                    locks.Add(eNFTHarvestDataType.Miningcore, New SemaphoreSlim(1, 1))
 
                     tasks = harvestList.Select(Function(H)
                                                    Return Task.Run(Async Function()
@@ -88,6 +89,9 @@ Public Class NftHarvestStatsHandler
                                                                                Case eNFTHarvestDataType.emcd
                                                                                    Await CollectEmcdData(rNFT, hfd, H)
                                                                                    Await ProcessEmcdBalance(rNFT, hfd, H)
+                                                                               Case eNFTHarvestDataType.Miningcore
+                                                                                   Await CollectMiningcoreData(rNFT, hfd, H)
+                                                                                   Await ProcessMiningcoreBalance(rNFT, hfd, H)
                                                                            End Select
 
                                                                            If hfd.WorkerData?.Count > 0 Then
@@ -181,6 +185,90 @@ Public Class NftHarvestStatsHandler
         End Try
 
 
+    End Function
+
+    Private Async Function ProcessMiningcoreBalance(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim client = New MiningcoreClient.Client()
+        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        Dim b = Await client.BalancesAsync(New MiningcoreClient.GetBalancesRequest With {.ApiKey = h.apiKey})
+        If b?.Balances?.Any() <> True Then Return
+        For Each coin In coins
+            coin = coin.ToLower()
+            Dim coinB = b.Balances.FirstOrDefault(Function(x) String.Equals(x.Coin, coin, StringComparison.OrdinalIgnoreCase))
+            If coinB Is Nothing Then Continue For
+
+            If hfd.PendingBalances.ContainsKey(coin.ToUpper) = False Then
+                hfd.PendingBalances.Add(coin.ToUpper, 0)
+            End If
+            hfd.PendingBalances(coin.ToUpper) += coinB.Amount
+        Next
+    End Function
+
+    Private Async Function CollectMiningcoreData(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        Dim client = New MiningcoreClient.Client()
+        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        For Each coin In coins
+            Dim workers As New List(Of MiningcoreClient.WorkerDetail)
+            Dim pageNum = 0
+            Dim itemsPerPage = 100
+            Dim totalWorkers = 0
+            While True
+                Dim workersResp As MiningcoreClient.WorkerDetailsResponse = Nothing
+                For tryCount = 1 To 3
+                    Try
+                        workersResp = Await client.WorkersAsync(h.accessKey, coin, pageNum, itemsPerPage)
+                        workers.AddRange(workersResp.Workers)
+                        totalWorkers = workersResp.TotalCount
+
+                        If Not workersResp.HasMore Then Exit While
+                        pageNum += 1
+                        Await Task.Delay(100)
+                        Exit For
+                    Catch ex As TaskCanceledException
+                        'try again
+                    End Try
+
+                    If tryCount = 3 Then
+                        Throw New TaskCanceledException($"Failed to get Miningcore workers nftid {rNFT("id").ToString}")
+                    End If
+                    Await Task.Delay(2000)
+                Next
+            End While
+
+            If totalWorkers = 0 Then
+                Continue For
+            End If
+
+            hfd.TotalUnits += totalWorkers
+            Dim inactiveWorkers = workers.Where(Function(x) x.Status <> "online").ToList()
+            hfd.ActiveUnits += totalWorkers - inactiveWorkers.Count
+
+            hfd.DownUnits.AddRange(inactiveWorkers.Select(Function(x) x.Worker))
+
+            hfd.WorkerData.AddRange(workers.Select(Function(x) New viaBTCWorkerDetailshort With {
+                                                                    .name = x.Worker.ToLower.Replace($"{h.userID.ToLower }.", ""),
+                                                                    .minHashrate = CLng(x.Hashrate10min),
+                                                                    .hourHashrate = CLng(x.Hashrate1hr),
+                                                                    .dayHashrate = CLng(x.Hashrate1d)}))
+
+
+            Dim presentationUnit = "G"
+            Dim multiplier As Decimal = 0.000000001D ' hash to Gh multiplier
+            Dim hrates = Await client.MinerPerformanceAsync(h.accessKey, coin, MiningcoreClient.SampleInterval.Hour)
+
+            For Each hrc In hrates.Data
+                hfd.Datapoints.Add(New dataPoint With {
+                                   .dt = epoch.AddSeconds(hrc.Created).ToLocalTime(),
+                                   .hashrate = hrc.Hashrate * multiplier,
+                                   .rejectrate = hrc.Rejectrate,
+                                   .unitOfMesure = presentationUnit})
+            Next
+        Next
+
+        Await Task.Delay(500).ConfigureAwait(False)
     End Function
 
     Private Async Function ProcessEmcdBalance(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task

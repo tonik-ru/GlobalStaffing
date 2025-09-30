@@ -14,12 +14,15 @@ namespace SCE.ViaBtc.Common.Services
         private readonly AntpoolApi _antpoolAip;
         private readonly F2PoolApi _f2PoolAip;
         private readonly EmcdApi _emcdAip;
+        private readonly MiningcoreApi _miningcoreAip;
+
         public ViaBtcApi()
         {
             _viaBtcAip = new ViaBtcApiImp();
             _antpoolAip = new AntpoolApi();
             _f2PoolAip = new F2PoolApi();
             _emcdAip = new EmcdApi();
+            _miningcoreAip = new MiningcoreApi();
         }
 
         private IViaBtcContractService DefineApi(BaseRequest req)
@@ -33,6 +36,8 @@ namespace SCE.ViaBtc.Common.Services
                 return _f2PoolAip;
             else if (poolType == PoolType.Emcd)
                 return _emcdAip;
+            else if (poolType == PoolType.Miningcore)
+                return _miningcoreAip;
             else
                 throw new ServiceException("Can't define Api Type");
         }

@@ -20,6 +20,7 @@ namespace SCE.ViaBtc.Common.Models
 
         public string Email { get; set; } // for internal understanding 
         public string ApiKey { get; set; } // associated api key for web extension/telegram bot/EDF 
+        public string MiningcoreApiKey { get; set; }
         public EmailConfig AntpoolEmailConfig { get; set; }
         public EmailConfig EmailConfig { get; set; }
         public EmailConfig F2PoolEmailConfig { get; set; }
