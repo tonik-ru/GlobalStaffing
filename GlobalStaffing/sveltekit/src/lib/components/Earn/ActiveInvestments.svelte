@@ -286,7 +286,7 @@
 							<span class="fs70 text-neutral lh-1">{item.protocol}</span>
 						</div>
 					{:else if header?.customCellID === '_30d'}
-						{FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)}
+						{FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)} //todaybalancefiat-todaywithdrawalfiat-monthbalancefiat-monthwithdrawalfiat
 						<PNLText className="t-5" showIcon={false} previousValue={item.monthDepositFiat - item.monthWithdrawFiat} currentValue={item.monthBalanceFiat} />
 					{:else if header?.customCellID === 'balance'}
 						{FormatString.Currency(item.todayBalanceFiat)}
