@@ -55,6 +55,8 @@
 	export let search: boolean = false;
 	export let items: T[] = [];
 	export let config: Config = new DefaultConfig();
+	export let dropdownMinWidth: number | undefined = undefined;
+	export let minWidth: number | string | undefined = undefined;
 
 	config = { ...new DefaultConfig(), ...config };
 
@@ -344,10 +346,11 @@
 			aria-expanded={open}
 			aria-controls=""
 			{...$$restProps}
+			style={minWidth ? 'min-width:' + minWidth + 'px' : ''}
 		>
 			{#if selectedArray.length}
 				<span
-					class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
+					class="d-flex gap-2 flex-row jc-s ai-c ps-25 pe-4 c-p {elementClass}"
 					style={height ? 'height:' + height + 'px' : undefined}
 					on:click={handleClick}
 					on:keyup={(e) => {
@@ -368,13 +371,13 @@
 						<!-- {selectedArray.join(', ')} -->
 					</span>
 
-					<span class="p-a l-r z10 pe-3 text-default ni">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{:else}
 				<span
-					class="{elementClass} d-flex flex-row ai-c p-r ps-3 pe-5 c-p"
+					class="{elementClass} d-flex flex-row ai-c p-r ps-25 pe-4 c-p"
 					class:t-i={placeholder != ''}
 					class:text-muted={placeholder != ''}
 					style={height ? 'height:' + height + 'px' : undefined}
@@ -390,13 +393,13 @@
 				>
 					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`) : placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`}
 
-					<span class="p-a l-r z10 pe-3 text-default ni">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{/if}
 			{#if open && $device.desktop}
-				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 8}>
+				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 8} style={dropdownMinWidth ? 'min-width:' + dropdownMinWidth + 'px' : ''}>
 					{#if loading}
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:else}
@@ -633,7 +636,7 @@
 
 	.gs_cmw {
 		background: var(--input-bg);
-		min-width: 100% !important;
+		min-width: 100%;
 		right: 0;
 		left: 0;
 		top: calc(100% + 2px);

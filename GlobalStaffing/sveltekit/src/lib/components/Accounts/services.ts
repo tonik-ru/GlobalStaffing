@@ -59,7 +59,7 @@ export const getApp = async (appID: number, forcePull = false) => {
 export function paddedBigintToHex(value: bigint): string {
 	// Convert to hex and remove '0x' prefix if present
 	if (!value) {
-		throw Error('Invalid bigint value. Account Services - 54');
+		throw Error('Signature failed because of an unknown issue or unstable internet connection');
 	}
 	let hex = value.toString(16).replace(/^0x/, '');
 

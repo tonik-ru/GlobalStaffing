@@ -2761,7 +2761,7 @@ select[readonly] {
 	-moz-user-select: none !important;
 	-ms-user-select: none !important;
 	white-space: nowrap;
-	min-width: 45px;
+	min-width: fit-content;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	display: inline-flex;

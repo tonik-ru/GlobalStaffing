@@ -2800,7 +2800,7 @@ declare global {
 		interface ReportCriteria {
 			id: number;
 			name: string;
-			value: string;
+			value: string | string[];
 			group: string;
 			dataType: eCriteriaDataType;
 			dataValues: iLookupItem[];

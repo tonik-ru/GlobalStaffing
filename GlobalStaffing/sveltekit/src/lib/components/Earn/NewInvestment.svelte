@@ -21,6 +21,8 @@
 	import Slider from '$components/elements/Slider.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
+	import MultiSelect from '$components/elements/MultiSelect.svelte';
+	import ButtonDrawer from '$components/elements/ButtonDrawer.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -43,7 +45,7 @@
 	onMount(async () => {
 		const type = getParam('type') as eInvestmentsType;
 		await investmentsServices.initNewInvestment(type);
-		handleOffers();
+		// handleOffers();
 		isMounted = true;
 	});
 	onDestroy(async () => {
@@ -92,23 +94,23 @@
 		}
 	};
 
-	let filteredOffers: Investments.InvestOfferView[] = [];
-	const handleOffers = () => {
-		console.log('handleOffers');
-		//$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempTypeFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempTypeFilter : true)) ?? []
-		if ($InvestmentsUIMiniStore.tempTypeFilter === 0) {
-			filteredOffers = $InvestmentsUIStore.liquidityPools?.offers ?? [];
-		} else if ($InvestmentsUIMiniStore.tempTypeFilter === 1) {
-			filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempTypeFilter) ?? [];
-		} else if ($InvestmentsUIMiniStore.tempTypeFilter === 2) {
-			if ($InvestmentsUIMiniStore.tempProviderFilter === 0) {
-				filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === 2 || i.provider === 3) ?? [];
-			} else {
-				filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempProviderFilter) ?? [];
-			}
-		}
-		return filteredOffers;
-	};
+	// let filteredOffers: Investments.InvestOfferView[] = [];
+	// const handleOffers = () => {
+	// 	// console.log('handleOffers');
+	// 	// //$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempTypeFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempTypeFilter : true)) ?? []
+	// 	// if ($InvestmentsUIMiniStore.tempTypeFilter === 0) {
+	// 	// 	filteredOffers = $InvestmentsUIStore.liquidityPools?.offers ?? [];
+	// 	// } else if ($InvestmentsUIMiniStore.tempTypeFilter === 1) {
+	// 	// 	filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempTypeFilter) ?? [];
+	// 	// } else if ($InvestmentsUIMiniStore.tempTypeFilter === 2) {
+	// 	// 	if ($InvestmentsUIMiniStore.tempProviderFilter === 0) {
+	// 	// 		filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === 2 || i.provider === 3) ?? [];
+	// 	// 	} else {
+	// 	// 		filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempProviderFilter) ?? [];
+	// 	// 	}
+	// 	// }
+	// 	// return filteredOffers;
+	// };
 
 	// $: maxSource = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
 	// 	? number($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin)
@@ -140,7 +142,7 @@
 					{#if isMounted}
 						<GridVirtualUnframed
 							tableClassName="w100 mb0"
-							items={filteredOffers}
+							items={$InvestmentsUIStore.liquidityPools?.offers}
 							headerItems={investmentsUIData.liquidityPoolsTableHeaders}
 							enableReordering={false}
 							showActionsColumn={false}
@@ -152,21 +154,93 @@
 							overscanRows={5}
 							search
 						>
-							<div slot="toolbar-left" class="d-flex flex-row gap-15 ai-c w100">
-								{#each $InvestmentsUIStore.getInvestOffersFiltersList as filter}
-									<Dropdown
-										size="sm"
-										className="t-5 flex-1"
-										dropdownMinWidth={250}
-										minWidth="120"
-										label={filter.name}
-										labelClass="fs70 mb-1"
-										search
-										items={filter.dataValues}
-										required={filter.required}
-										itemsConstructor="text:Value, value:ID"
-									/>
+							<div slot="toolbar-left" class="d-flex flex-row gap-15 ai-e jc-s">
+								{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
+									{#if i < 3}
+										{#if filter.dataType === 4}
+											<Dropdown
+												size="sm"
+												className="t-5 "
+												elementClass="fs90"
+												dropdownMinWidth={250}
+												minWidth="140"
+												label={filter.name}
+												labelClass="fs70 mb-1"
+												search
+												items={filter.dataValues}
+												required={filter.required}
+												itemsConstructor="text:Value, value:ID"
+												bind:selectedValue={filter.value}
+												on:select={() => {
+													investmentsServices.getSwapLiquiditiyOffers();
+												}}
+											/>
+										{:else if filter.dataType === 5}
+											<MultiSelect
+												size="sm"
+												className="t-5 "
+												elementClass="fs90"
+												dropdownMinWidth={250}
+												minWidth="160"
+												label={filter.name}
+												labelClass="fs70 mb-1"
+												search
+												items={filter.dataValues}
+												required={filter.required}
+												config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
+												bind:selectedValue={filter.value}
+												on:select={() => {
+													investmentsServices.getSwapLiquiditiyOffers();
+												}}
+											/>
+										{/if}
+									{/if}
 								{/each}
+								<ButtonDrawer buttonClass="fs90" text="More Filters">
+									<div class="d-flex flex-row gap-1">
+										{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
+											{#if i > 2}
+												{#if filter.dataType === 4}
+													<Dropdown
+														size="sm"
+														className="t-5 "
+														elementClass="fs90"
+														dropdownMinWidth={250}
+														minWidth="140"
+														label={filter.name}
+														labelClass="fs70 mb-1"
+														search
+														items={filter.dataValues}
+														required={filter.required}
+														itemsConstructor="text:Value, value:ID"
+														bind:selectedValue={filter.value}
+														on:select={() => {
+															investmentsServices.getSwapLiquiditiyOffers();
+														}}
+													/>
+												{:else if filter.dataType === 5}
+													<MultiSelect
+														size="sm"
+														className="t-5  "
+														elementClass="fs90"
+														dropdownMinWidth={250}
+														minWidth="160"
+														label={filter.name}
+														labelClass="fs70 mb-1"
+														search
+														items={filter.dataValues}
+														required={filter.required}
+														config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
+														bind:selectedArray={filter.value}
+														on:select={() => {
+															investmentsServices.getSwapLiquiditiyOffers();
+														}}
+													/>
+												{/if}
+											{/if}
+										{/each}
+									</div>
+								</ButtonDrawer>
 								<!-- <Label text="" className="m0 p0" /> -->
 								<!-- <Dropdown
 									size="sm"

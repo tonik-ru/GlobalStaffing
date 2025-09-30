@@ -749,7 +749,9 @@
 
 <div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-3">
 	<slot name="toolbar-left" />
-	<slot name="toolbar-right" />
+	<div class="ms-auto">
+		<slot name="toolbar-right" />
+	</div>
 	{#if search}
 		<Search bind:searchString size={searchSize} {items} minWidth={120} />
 	{/if}

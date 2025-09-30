@@ -123,12 +123,21 @@ export class InvestmentsServices {
 
 	async getSwapLiquiditiyOffers() {
 		const state = get(InvestmentsUIStore);
-		const response = await fetch.POSTJSONSILENT('getInvestOffers', { filters: state.investOffersFiltersValues });
+		const filters = {
+			typeID: state.liquidityPools.filters?.find((f) => f.name === 'Type')?.value,
+			providerID: state.liquidityPools.filters?.find((f) => f.name === 'Provider')?.value,
+			riskID: state.liquidityPools.filters?.find((f) => f.name === 'Risk')?.value,
+			coinCodes: state.liquidityPools.filters?.find((f) => f.name === 'Coin')?.value || undefined,
+			networks: state.liquidityPools.filters?.find((f) => f.name === 'Network')?.value || undefined,
+			tvlId: state.liquidityPools.filters?.find((f) => f.name === 'TVL')?.value || undefined
+		};
+		const response = await fetch.POSTJSONSILENT('getInvestOffers', filters);
 		if (response.ok) {
 			const res = await response.json();
 			if (Array.isArray(res.filters)) {
-				state.getInvestOffersFiltersList = res.filters;
+				state.liquidityPools.filters = res.filters;
 			}
+			state.liquidityPools.offers = res.offers;
 			await storeUpdate(InvestmentsUIStore, state, { replace: true });
 			return res;
 		}
@@ -599,15 +608,6 @@ export class InvestmentsUIState {
 	transaction: Transaction = new Transaction();
 	authOpen: boolean = false;
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
-	investOffersFiltersValues: Investments.getInvestOffers = {
-		typeID: eOfferType.None,
-		providerID: eOfferProviderType.None,
-		riskID: eOfferRisk.None,
-		coinCodes: [],
-		networks: [],
-		tvlId: 0
-	};
-	getInvestOffersFiltersList: Reports.ReportCriteria[] = [];
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());
 
