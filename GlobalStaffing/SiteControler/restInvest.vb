@@ -49,7 +49,7 @@ Public Class RestInvest
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 5, .name = "Network", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False}
-        C.dataValues.AddRange(output.offers.Select(Function(x) New LookupItem() With {.ID = x.network, .Value = x.network}).Distinct)
+        C.dataValues.AddRange(output.offers.Select(Function(x) x.network).Distinct.Select(Function(x) New LookupItem() With {.ID = x, .Value = x}))
         output.filters.Add(C)
 
         C = New ReportCriteria With {.id = 6, .name = "TVL", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "0", .dataValues = New List(Of LookupItem), .required = True}
