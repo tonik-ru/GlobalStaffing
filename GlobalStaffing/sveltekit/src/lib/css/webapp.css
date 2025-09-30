@@ -1394,17 +1394,32 @@ body .AlignCenter,
 .pe-41 {
 	padding-right: 1.6rem !important;
 }
+.ps-41 {
+	padding-left: 1.6rem !important;
+}
 .pe-42 {
 	padding-right: 1.7rem !important;
+}
+.ps-42 {
+	padding-left: 1.7rem !important;
 }
 .pe-43 {
 	padding-right: 1.8rem !important;
 }
+.ps-43 {
+	padding-left: 1.8rem !important;
+}
 .pe-44 {
 	padding-right: 2rem !important;
 }
+.ps-44 {
+	padding-left: 2rem !important;
+}
 .pe-45 {
 	padding-right: 2.2rem !important;
+}
+.ps-45 {
+	padding-left: 2.2rem !important;
 }
 .pe-46 {
 	padding-right: 2.3rem !important;

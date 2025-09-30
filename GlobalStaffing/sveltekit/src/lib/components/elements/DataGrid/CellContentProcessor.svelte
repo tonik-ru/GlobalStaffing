@@ -6,7 +6,7 @@
 	export let item: T;
 </script>
 
-{#if header && header?.id}
+{#if header && header?.id && item?.[header.id]}
 	{#if header.dataType === 'number'}
 		{item[header.id] ?? ''}
 	{:else if header.dataType === 'datetime'}

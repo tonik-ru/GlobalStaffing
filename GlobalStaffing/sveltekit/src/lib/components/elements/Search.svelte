@@ -38,7 +38,8 @@
 		apiPayload: any = undefined,
 		apiResponse = undefined,
 		showSearchIcon = true,
-		minWidth: number | undefined = undefined;
+		minWidth: number | undefined = undefined,
+		width: number | undefined = undefined;
 
 	export let filteredItems: any[] = [];
 	export let isSearching: boolean = false;
@@ -175,7 +176,12 @@
 	const handleKeyUp = (e: any) => runA11yKeyup(e, clearSearch);
 </script>
 
-<div bind:this={ref} class="bbSearch d-flex {className}" style="{maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {minWidth ? 'min-width:' + minWidth + 'px' : ''}" {...$$restProps}>
+<div
+	bind:this={ref}
+	class="bbSearch d-flex {className}"
+	style="{maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {minWidth ? 'min-width:' + minWidth + 'px' : ''} {width ? 'width:' + width + 'px' : ''}"
+	{...$$restProps}
+>
 	{#if searchCategories.length > 0}
 		<Dropdown
 			className="wfc"
@@ -192,11 +198,11 @@
 	{/if}
 	<div class="p-r d-flex w100">
 		{#if searchCategories.length == 0 && showSearchIcon}
-			<div class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
+			<div class="searchIcon p-a ms-2 l-t50 ns z3 c-p" style="width:12px; height:12px;">
 				{#if isSearching}
-					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
+					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" size={14} />
 				{:else}
-					<SvgIcon icon="search-find" className="svg-16 align-vt" />
+					<SvgIcon icon="search-find" className="svg-16 align-vt" size={13} />
 				{/if}
 			</div>
 		{/if}
@@ -207,7 +213,7 @@
 			{size}
 			id="recSearchA"
 			className="d-flex w100 flex-column bg-blur b-r"
-			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'pl40' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
+			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'ps-43' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
 			{onFocus}

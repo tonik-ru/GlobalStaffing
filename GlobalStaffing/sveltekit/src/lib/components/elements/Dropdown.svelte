@@ -76,6 +76,7 @@
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		dropdownMinWidth: number | undefined = undefined,
 		minWidth: number | string | undefined = undefined,
+		width: number | undefined = undefined,
 		/* End element options */
 		selectedValue: number | string | null | undefined = undefined,
 		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
@@ -1087,7 +1088,7 @@
 	};
 </script>
 
-<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
+<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 	{#if label != ''}
 		<Label text={label} {tip} className={labelClass} />
 	{/if}
@@ -1116,7 +1117,7 @@
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		role="listbox"
-		style={minWidth ? 'min-width:' + minWidth + 'px' : undefined}
+		style="{minWidth ? 'min-width:' + minWidth + 'px;' : ''} {width ? 'width:' + width + 'px;' : ''}"
 		{...$$restProps}
 	>
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->

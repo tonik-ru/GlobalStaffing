@@ -36,7 +36,7 @@
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
 	export let search = false;
-	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'sm';
+	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'xs';
 	export let rowClick: undefined | ((item: T) => void) = undefined;
 	export let rowSelectable: boolean = false;
 	export let overscanRows = 5;
@@ -745,15 +745,25 @@
 	}
 
 	let searchString = '';
+	let isSearching = false;
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		searchFiltered = searchFiltered;
+	} else if (!searchString) {
+		searchFiltered = items;
+	}
+	// $: if (items) {
+	// 	searchFiltered = items;
+	// }
 </script>
 
-<div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-3">
+<div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-15">
 	<slot name="toolbar-left" />
 	<div class="ms-auto">
 		<slot name="toolbar-right" />
 	</div>
 	{#if search}
-		<Search bind:searchString size={searchSize} {items} minWidth={120} />
+		<Search bind:searchString size={searchSize} {items} width={150} bind:filteredItems={searchFiltered} bind:isSearching />
 	{/if}
 </div>
 
@@ -772,7 +782,7 @@
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
 	{#if isMounted && items.length}
-		<VirtualList2Unframed {items} {itemHeight} {overscanRows}>
+		<VirtualList2Unframed items={searchFiltered} {itemHeight} {overscanRows}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
 				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
 					{#if showCheckboxes}
@@ -782,7 +792,7 @@
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell bg-blur" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -872,7 +882,7 @@
 				{style}
 				class="grid-row {itemRowClassName}"
 				use:hoverElement={{ enabled: true, delay: 0 }}
-				class:rowActive={(items[rowIndex] && items[rowIndex][idField] === activeRowId) || (rowSelectable && items[rowIndex]['_rowID'] === selectedItemID)}
+				class:rowActive={(items?.[rowIndex] && items?.[rowIndex]?.[idField] === activeRowId) || (rowSelectable && items?.[rowIndex]?.['_rowID'] === selectedItemID)}
 				on:mouseenter={() => (hoverIndex = rowIndex)}
 				on:mouseleave={() => (hoverIndex = -1)}
 				on:click={(e) => handleRowClick(e, rowIndex)}
@@ -1088,7 +1098,7 @@
 	}
 
 	.grid-header .grid-cell {
-		background: none !important;
+		background: none;
 		min-width: 100px;
 		border-right: none;
 		height: 100%;
@@ -1139,6 +1149,9 @@
 		left: 0;
 		z-index: 3;
 	}
+	/* .grid-header .pinned-columns .grid-cell {
+		backdrop-filter: blur(10px);
+	} */
 
 	.pinned-columns .grid-cell:last-of-type {
 		border-right: 2px solid var(--border-color);

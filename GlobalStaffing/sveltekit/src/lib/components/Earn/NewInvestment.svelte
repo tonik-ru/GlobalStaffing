@@ -94,6 +94,14 @@
 		}
 	};
 
+	let filterTmr: NodeJS.Timeout;
+	const handleFilters = () => {
+		clearTimeout(filterTmr);
+		filterTmr = setTimeout(() => {
+			investmentsServices.getSwapLiquiditiyOffers();
+		}, 1000);
+	};
+
 	// let filteredOffers: Investments.InvestOfferView[] = [];
 	// const handleOffers = () => {
 	// 	// console.log('handleOffers');
@@ -154,49 +162,48 @@
 							overscanRows={5}
 							search
 						>
-							<div slot="toolbar-left" class="d-flex flex-row gap-15 ai-e jc-s">
+							<div slot="toolbar-left" class="d-flex flex-row flex-wrap gap-15 ai-e jc-s">
 								{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
-									{#if i < 3}
-										{#if filter.dataType === 4}
-											<Dropdown
-												size="sm"
-												className="t-5 "
-												elementClass="fs90"
-												dropdownMinWidth={250}
-												minWidth="140"
-												label={filter.name}
-												labelClass="fs70 mb-1"
-												search
-												items={filter.dataValues}
-												required={filter.required}
-												itemsConstructor="text:Value, value:ID"
-												bind:selectedValue={filter.value}
-												on:select={() => {
-													investmentsServices.getSwapLiquiditiyOffers();
-												}}
-											/>
-										{:else if filter.dataType === 5}
-											<MultiSelect
-												size="sm"
-												className="t-5 "
-												elementClass="fs90"
-												dropdownMinWidth={250}
-												minWidth="160"
-												label={filter.name}
-												labelClass="fs70 mb-1"
-												search
-												items={filter.dataValues}
-												required={filter.required}
-												config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
-												bind:selectedValue={filter.value}
-												on:select={() => {
-													investmentsServices.getSwapLiquiditiyOffers();
-												}}
-											/>
-										{/if}
+									{#if filter.dataType === 4}
+										<Dropdown
+											size="xs"
+											className="t-5 "
+											elementClass="fs90"
+											dropdownMinWidth={250}
+											width={120}
+											label={filter.name}
+											labelClass="fs70 mb-1"
+											search
+											items={filter.dataValues}
+											required={filter.required}
+											itemsConstructor="text:Value, value:ID"
+											bind:selectedValue={filter.value}
+											on:select={() => {
+												handleFilters();
+											}}
+										/>
+									{:else if filter.dataType === 5}
+										<MultiSelect
+											size="xs"
+											className="t-5 "
+											elementClass="fs90"
+											dropdownMinWidth={250}
+											minWidth="100"
+											width={140}
+											label={filter.name}
+											labelClass="fs70 mb-1"
+											search
+											items={filter.dataValues}
+											required={filter.required}
+											config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
+											bind:selectedArray={filter.value}
+											on:select={() => {
+												handleFilters();
+											}}
+										/>
 									{/if}
 								{/each}
-								<ButtonDrawer buttonClass="fs90" text="More Filters">
+								<!-- <ButtonDrawer buttonClass="fs90" text="More Filters">
 									<div class="d-flex flex-row gap-1">
 										{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
 											{#if i > 2}
@@ -240,7 +247,7 @@
 											{/if}
 										{/each}
 									</div>
-								</ButtonDrawer>
+								</ButtonDrawer> -->
 								<!-- <Label text="" className="m0 p0" /> -->
 								<!-- <Dropdown
 									size="sm"
@@ -411,7 +418,7 @@
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-3">
+				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-4">
 					<div class="d-flex flex-column bg-frame ss">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
 							Pool Details
@@ -621,7 +628,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-3" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} />
 					<Button
 						disabled={mainActionDisabled}

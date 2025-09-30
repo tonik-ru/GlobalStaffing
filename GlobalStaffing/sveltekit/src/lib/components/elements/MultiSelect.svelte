@@ -57,6 +57,7 @@
 	export let config: Config = new DefaultConfig();
 	export let dropdownMinWidth: number | undefined = undefined;
 	export let minWidth: number | string | undefined = undefined;
+	export let width: number | undefined = undefined;
 
 	config = { ...new DefaultConfig(), ...config };
 
@@ -317,7 +318,7 @@
 </script>
 
 {#if isMounted}
-	<div class="bbMS d-flex flex-column {className != '' ? ' ' + className : ''}">
+	<div class="bbMS d-flex flex-column {className != '' ? ' ' + className : ''}" style="{width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 		{#if label != ''}
 			<Label text={label} {tip} className={labelClass} />
 		{/if}
@@ -346,7 +347,7 @@
 			aria-expanded={open}
 			aria-controls=""
 			{...$$restProps}
-			style={minWidth ? 'min-width:' + minWidth + 'px' : ''}
+			style="{minWidth ? 'min-width:' + minWidth + 'px;' : ''} {width ? 'width:' + width + 'px;' : ''}"
 		>
 			{#if selectedArray.length}
 				<span
@@ -405,7 +406,7 @@
 					{:else}
 						{#if search && items.length > 8}
 							<div class="px-3 py-2 bg-blur">
-								<Search element={id} autoFocus={$device.desktop} size="md" child="gs_cm_item" className="" />
+								<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 							</div>
 						{/if}
 						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>

@@ -16,6 +16,7 @@
 	export let size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'sm';
 	export let buttonClass: string = '';
 	export let buttonKind: 'default' | 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light' | 'dark' | 'link' | 'default wire' = 'default wire';
+	export let width: number = 600;
 
 	// export let paneWidth: number;
 
@@ -44,7 +45,7 @@
 
 	const recalc = () => {
 		filtersBtn = document.getElementById(id);
-		let calculatedLeft = (filtersBtn?.offsetLeft ?? 0) - filtersWidth + (filtersBtn?.offsetWidth ?? 0);
+		let calculatedLeft = filtersBtn?.offsetLeft ?? 0;
 
 		// Ensure the container doesn't go beyond the left edge
 		position.left = Math.max(0, calculatedLeft);
@@ -79,7 +80,7 @@
 		class="position-absolute z5 d-flex gap-2 mt-0 mb-3 flex-column bg-frame b-r shadow-ticket p-3 b-1"
 		in:fly={{ y: -50, duration: 150, opacity: 0 }}
 		bind:offsetWidth={filtersWidth}
-		style="width: 900px; right:auto; bottom:auto; left:{position.left}px; top:{position.top}px;"
+		style="width: {width}px; right:auto; bottom:auto; left:{position.left}px; top:{position.top}px;"
 	>
 		<div class="d-flex mb-1 jc-between ai-c">
 			<h6 class="t-6 m-0 p-0">Filters</h6>
