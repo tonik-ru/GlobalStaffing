@@ -134,9 +134,9 @@ export class InvestmentsServices {
 		const response = await fetch.POSTJSONSILENT('getInvestOffers', filters);
 		if (response.ok) {
 			const res = await response.json();
-			if (Array.isArray(res.filters)) {
-				state.liquidityPools.filters = res.filters;
-			}
+			// if (Array.isArray(res.filters)) {
+			// 	state.liquidityPools.filters = res.filters;
+			// }
 			state.liquidityPools.offers = res.offers;
 			await storeUpdate(InvestmentsUIStore, state, { replace: true });
 			return res;
