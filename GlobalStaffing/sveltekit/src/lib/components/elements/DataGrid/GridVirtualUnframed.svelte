@@ -9,7 +9,10 @@
 	import Context from '$lib/components/elements/Context.svelte';
 	import Checkbox from '$lib/components/elements/Checkbox.svelte';
 	import GridVirtualCell from './GridVirtualCell.svelte';
+	import CellContentProcessor from './CellContentProcessor.svelte';
 	import VirtualList2Unframed from '../VirtualList2Unframed.svelte';
+	import { viewportContentScroll } from '$lib/services/misc/window-stores/viewport-height';
+	import Search from '$lib/components/elements/Search.svelte';
 
 	type T = $$Generic;
 	// Props
@@ -32,6 +35,11 @@
 	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
+	export let search = false;
+	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'sm';
+	export let rowClick: undefined | ((item: T) => void) = undefined;
+	export let rowSelectable: boolean = false;
+	export let overscanRows = 5;
 
 	// Internal state
 	let body: HTMLElement;
@@ -44,9 +52,18 @@
 	let shiftIsHeld = false;
 	let isSelectingText = false;
 	let initialLayoutComplete = false;
+	let selectedItemID: number | undefined = undefined;
 
 	$: pinnedHeaders = headerItems.filter((header) => header.pin) as iDataGridDynamicHeader[];
 	$: unpinnedHeaders = headerItems.filter((header) => !header.pin) as iDataGridDynamicHeader[];
+
+	$: if (items.length) {
+		items.forEach((item) => {
+			if (typeof item === 'object' && item) {
+				item['_rowID'] = item['_rowID'] ?? Math.floor(Math.random() * 10000);
+			}
+		});
+	}
 
 	const dispatch = createEventDispatcher();
 
@@ -139,7 +156,6 @@
 	let resizeObserver: ResizeObserver | undefined;
 	onMount(() => {
 		body = document.body;
-
 		// Apply original indexes when component mounts
 		applyOriginalIndexes();
 
@@ -332,7 +348,9 @@
 	// Row click handling
 	const handleRowClick = (node: Event, index: number) => {
 		if (!items[index] || items[index]['_loading']) return;
-
+		if (rowSelectable) {
+			selectedItemID = items[index]['_rowID'] ?? undefined;
+		}
 		let s = isSelectingText ?? false;
 		setTimeout(() => {
 			if (window && window.getSelection()?.toString()) {
@@ -341,6 +359,10 @@
 			// ignore if double click or clicking on specific elements like checkboxes
 			if (node.type === 'click' && !s && protectGenericClickableElements(node)) {
 				dispatch('rowClick', { index, item: items[index] });
+			}
+
+			if (rowClick) {
+				rowClick(items[index]);
 			}
 		}, 200);
 	};
@@ -459,17 +481,31 @@
 			dispatch('headerUpdate', { headers: headerItems });
 
 			// Ensure layout is synchronized with new widths
-			setTimeout(() => {
-				// Force all cells with this header to have the exact width
-				const headerCells = document.querySelectorAll(`[data-key="${resizeHeader?.id}"]`);
-				headerCells.forEach((cell) => {
-					(cell as HTMLElement).style.width = `${newWidth}px`;
-				});
+			// Force immediate recalculation to prevent auto-width redistribution issues
+			requestAnimationFrame(() => {
+				// Recalculate widths for all columns since auto-width may have changed
+				handleHeaderResize();
 
-				// Then force a full layout refresh
-				syncGridLayout();
-				ensureInitialWidths();
-			}, 0);
+				// Then force all cells to match their header-computed widths
+				requestAnimationFrame(() => {
+					const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter((h) => h && h.visible !== false);
+
+					allHeaders.forEach((h) => {
+						const computedWidth = getCellWidth(h);
+						const allCells = document.querySelectorAll(`[data-key="${h.id}"]`);
+
+						allCells.forEach((cell) => {
+							const el = cell as HTMLElement;
+							el.style.width = computedWidth;
+							el.style.minWidth = computedWidth;
+							el.style.maxWidth = computedWidth;
+						});
+					});
+
+					syncGridLayout();
+					ensureInitialWidths();
+				});
+			});
 		}
 
 		// Clean up
@@ -707,7 +743,17 @@
 	$: if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
 		applyOriginalIndexes();
 	}
+
+	let searchString = '';
 </script>
+
+<div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-3">
+	<slot name="toolbar-left" />
+	<slot name="toolbar-right" />
+	{#if search}
+		<Search bind:searchString size={searchSize} {items} minWidth={120} />
+	{/if}
+</div>
 
 <div
 	bind:this={gridContainer}
@@ -717,15 +763,16 @@
 	class:wgl={showGridLines}
 	tabindex="0"
 	role="grid"
+	class:haspinnedcolumns={pinnedHeaders.length > 0}
 	style="--actions-width: {actionsColumnWidth}px;"
 >
 	{#if showResizeIndicator}
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
 	{#if isMounted && items.length}
-		<VirtualList2Unframed {items} {itemHeight}>
+		<VirtualList2Unframed {items} {itemHeight} {overscanRows}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
-				<div class="pinned-columns">
+				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
 					{#if showCheckboxes}
 						<div class="grid-tick ns d-flex align-items-center justify-content-center">
 							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
@@ -750,6 +797,7 @@
 									<span class="cursor-pointer t-4">
 										<Context
 											items={headerContextItems(header)}
+											portalToBody
 											size="xxs"
 											icon="arrow-down"
 											iconSize={10}
@@ -784,6 +832,7 @@
 									<span class="cursor-pointer t-4">
 										<Context
 											items={headerContextItems(header)}
+											portalToBody
 											size="xxs"
 											icon="arrow-down"
 											iconSize={10}
@@ -821,7 +870,7 @@
 				{style}
 				class="grid-row {itemRowClassName}"
 				use:hoverElement={{ enabled: true, delay: 0 }}
-				class:rowActive={items[rowIndex] && items[rowIndex][idField] === activeRowId}
+				class:rowActive={(items[rowIndex] && items[rowIndex][idField] === activeRowId) || (rowSelectable && items[rowIndex]['_rowID'] === selectedItemID)}
 				on:mouseenter={() => (hoverIndex = rowIndex)}
 				on:mouseleave={() => (hoverIndex = -1)}
 				on:click={(e) => handleRowClick(e, rowIndex)}
@@ -854,7 +903,7 @@
 						</div>
 					{/if}
 				{:else}
-					<div class="pinned-columns">
+					<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
 						{#if showCheckboxes}
 							<div class="grid-tick ns">
 								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
@@ -884,21 +933,25 @@
 									role="cell"
 									tabindex="0"
 								>
-									<slot name="cell" {header} item={items[rowIndex]}>
-										{#if customCellComponent}
-											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-										{:else if header.component}
-											<!-- Only render component if it's a valid component -->
-											{@const component = header.component}
-											{#if typeof component === 'function' || typeof component === 'object'}
-												<svelte:component this={component} {header} item={items[rowIndex]} />
+									{#if header && header.customCellID}
+										<slot name="customCell" item={items[rowIndex]} {header} />
+									{:else}
+										<slot name="cell" {header} item={items[rowIndex]}>
+											{#if customCellComponent}
+												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+											{:else if header.component}
+												<!-- Only render component if it's a valid component -->
+												{@const component = header.component}
+												{#if typeof component === 'function' || typeof component === 'object'}
+													<svelte:component this={component} {header} item={items[rowIndex]} />
+												{:else}
+													<span class="cell-text">Invalid component</span>
+												{/if}
 											{:else}
-												<span class="cell-text">Invalid component</span>
+												<GridVirtualCell item={items[rowIndex]} {header} />
 											{/if}
-										{:else}
-											<GridVirtualCell item={items[rowIndex]} {header} />
-										{/if}
-									</slot>
+										</slot>
+									{/if}
 								</div>
 							{/if}
 						{/each}
@@ -914,21 +967,33 @@
 									role="cell"
 									tabindex="0"
 								>
-									<slot name="cell" {header} item={items[rowIndex]}>
-										{#if customCellComponent}
-											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-										{:else if header.component}
-											<!-- Only render component if it's a valid component -->
-											{@const component = header.component}
-											{#if typeof component === 'function' || typeof component === 'object'}
-												<svelte:component this={component} {header} item={items[rowIndex]} />
+									{#if header && header.customCellID}
+										<slot name="customCell" item={items[rowIndex]} {header} />
+									{:else if header.dataType}
+										<CellContentProcessor {header} item={items[rowIndex]} />
+									{:else}
+										<!-- <Cell
+									className={cellClass ?? '' + ' ' + header?.cellClass}
+									align={$device.desktop && header?.align ? header?.align : $device.mobile && header?.mobile?.align ? header?.mobile?.align : undefined}
+								>
+									<CellContentProcessor {header} {item} />
+								</Cell> -->
+										<slot name="cell" {header} item={items[rowIndex]}>
+											{#if customCellComponent}
+												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+											{:else if header.component}
+												<!-- Only render component if it's a valid component -->
+												{@const component = header.component}
+												{#if typeof component === 'function' || typeof component === 'object'}
+													<svelte:component this={component} {header} item={items[rowIndex]} />
+												{:else}
+													<span class="cell-text">Invalid component</span>
+												{/if}
 											{:else}
-												<span class="cell-text">Invalid component</span>
+												<GridVirtualCell item={items[rowIndex]} {header} />
 											{/if}
-										{:else}
-											<GridVirtualCell item={items[rowIndex]} {header} />
-										{/if}
-									</slot>
+										</slot>
+									{/if}
 								</div>
 							{/if}
 						{/each}
@@ -977,25 +1042,31 @@
 		overflow: visible;
 		min-width: 0;
 		width: 100%;
-
 		height: auto;
-
+		border-left: 1px solid var(--border-color);
 		border-right: 1px solid var(--border-color);
 		border-bottom: 1px solid var(--border-color);
+		border-top: 1px solid var(--border-color);
+		border-radius: var(--border-radius);
 		margin-bottom: 0;
 		display: flex;
 		flex-direction: column;
+		/* border-width: 0px; */
 	}
 
 	.grid-header {
 		display: flex;
 		position: sticky;
-		top: calc(var(--app-header-height) - 1px);
+		/* Align just below the main app header */
+		/* top: var(--app-header-height, 0px); */
 
 		z-index: 2;
 		min-width: 100%;
 		border-bottom: 1px solid var(--border-color);
-		border-top: 1px solid var(--border-color);
+		/* border-top: 1px solid var(--border-color); */
+		/* border-top-left-radius: var(--border-radius);
+		border-top-right-radius: var(--border-radius); */
+		border-right: 1px solid var(--border-color);
 		width: fit-content;
 		font-size: 0.7rem;
 		font-weight: 600;
@@ -1019,9 +1090,19 @@
 		min-width: 100px;
 		border-right: none;
 		height: 100%;
+		border-right: 1px solid transparent;
+	}
+	.grid-header .grid-cell:last-of-type {
+		border-top-right-radius: var(--border-radius);
+		/* border-right: none; */
+		/* border-right: 1px solid var(--border-color); */
+	}
+	.grid-header .grid-cell:first-of-type {
+		border-top-left-radius: var(--border-radius);
+		/* border-left: 1px solid var(--border-color); */
 	}
 	.wgl .grid-header .grid-cell {
-		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
+		/* border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05)); */
 	}
 
 	.grid-header .grid-cell.data-icon-only {
@@ -1057,9 +1138,22 @@
 		z-index: 3;
 	}
 
+	.pinned-columns .grid-cell:last-of-type {
+		border-right: 2px solid var(--border-color);
+		border-top-right-radius: 0px;
+	}
+
 	.unpinned-columns {
 		overflow-x: visible;
 		flex: 1;
+	}
+
+	.unpinned-columns .grid-cell:last-child {
+		/* border-right: 1px solid var(--border-color); */
+	}
+	.haspinnedcolumns .unpinned-columns .grid-cell:first-child {
+		border-left: none;
+		border-top-left-radius: 0px;
 	}
 
 	.right-pinned-columns {
@@ -1079,12 +1173,13 @@
 		min-width: 100%;
 		width: fit-content;
 		border-bottom: 1px solid var(--border-color);
+		/* border-right: 1px solid var(--border-color); */
 		transform: none !important;
 	}
 
 	.grid-row:last-of-type {
-		border-bottom-right-radius: 8px;
-		border-bottom-left-radius: 8px;
+		border-bottom-right-radius: var(--border-radius);
+		border-bottom-left-radius: var(--border-radius);
 	}
 
 	.grid-row .pinned-columns {
@@ -1109,12 +1204,14 @@
 		position: relative;
 		padding: 0 8px;
 	}
-	.wgl .grid-cell {
-		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
+	.grid-row .grid-cell:last-of-type {
+		/* border-right: 1px solid var(--border-color); */
 	}
-
-	.pinned-columns .grid-cell:last-of-type {
-		border-right: 2px solid var(--border-color);
+	.grid-row .grid-cell:first-of-type {
+		/* border-left: 1px solid var(--border-color); */
+	}
+	.wgl .grid-cell {
+		/* border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05)); */
 	}
 
 	.grid-cell.data-icon-only {
@@ -1131,6 +1228,7 @@
 		font-size: 11px;
 		line-height: 12px;
 		background: var(--bg-frame);
+		border-top-left-radius: var(--border-radius);
 		border-right: none;
 	}
 	.wgl .grid-tick {
@@ -1157,10 +1255,6 @@
 	:global(#gridVirtual .grid-row.rowActive .grid-cell, #gridVirtual .grid-row.rowActive .grid-tick) {
 		border-top: 1px solid var(--primary-light-border);
 		border-bottom: 1px solid var(--primary-light-border);
-	}
-
-	.grid-header:hover .grid-cell {
-		outline: 1px solid var(--border-color);
 	}
 
 	.grid-cell.focused {
@@ -1280,11 +1374,11 @@
 		background-color: var(--primary-light);
 	}
 
-	.grid-header:hover .grid-cell {
-		outline: 1px solid var(--border-color);
-	}
-
-	.unpinned-columns .grid-cell:last-child {
-		border-right: none;
+	/* desktop only */
+	@media (min-width: 992px) {
+		.grid-header:hover .grid-cell {
+			border-right: 1px solid var(--border-color);
+			/* outline: 1px solid var(--border-color); */
+		}
 	}
 </style>

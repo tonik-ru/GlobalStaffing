@@ -47,6 +47,7 @@
 	export let subTitle = '';
 	export let maxPinnedItemsWithLabel = 4;
 	export let allowItemsIcon = false;
+	export let portalToBody = false;
 	/* End element options */
 
 	export let itemsConstructor = {} as ItemsConstructor;
@@ -61,6 +62,7 @@
 
 	let body = document.body;
 	let isMounted = false;
+	let contextRef: HTMLDivElement | null = null;
 
 	$: actualItems = items.filter((i) => i && i !== null && i !== undefined && Object.keys(i).length > 0);
 
@@ -69,9 +71,18 @@
 	});
 
 	$: if (open) {
+		// if portalToBody true then move bind:this={ref} to document body, only for desktop version
+		if ($device.desktop && portalToBody && contextRef) {
+			body.appendChild(contextRef as HTMLDivElement);
+			handleContextRefPosition();
+		}
 		body.classList.add('sheetOpen');
 		document.documentElement.classList.add('sheetOpen');
 	} else {
+		if ($device.desktop && portalToBody && contextRef) {
+			body.removeChild(contextRef as HTMLDivElement);
+			handleContextRefPosition();
+		}
 		body.classList.remove('sheetOpen');
 		document.documentElement.classList.remove('sheetOpen');
 	}
@@ -84,6 +95,9 @@
 		}
 		if (!$device.desktop) {
 			await handleBSClose();
+		}
+		if (body && contextRef) {
+			body.removeChild(contextRef as HTMLDivElement);
 		}
 	});
 
@@ -152,6 +166,14 @@
 					}
 				}
 			}
+		}
+	};
+
+	const handleContextRefPosition = () => {
+		if (contextRef) {
+			contextRef.style.position = 'fixed';
+			contextRef.style.left = ref?.getBoundingClientRect().left + 'px';
+			contextRef.style.top = ref?.getBoundingClientRect().top + 'px';
 		}
 	};
 
@@ -317,7 +339,7 @@
 		{/if}
 
 		{#if open && $device.desktop}
-			<div class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
+			<div bind:this={contextRef} class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
 					<div class="gs_cm_title text-start fs95 w100 d-flex jc-between ai-c lh-1">
 						<span>
@@ -459,6 +481,9 @@
 		box-shadow: 0 5px 36px rgba(7, 17, 51, 0.18);
 		background: var(--input-bg);
 		overflow: visible !important;
+	}
+	:global(.bg-blur .gs_cmw.bg-blur) {
+		background: var(--bg-frame) !important;
 	}
 
 	.bbContext.hasTitle .gs_cmw {

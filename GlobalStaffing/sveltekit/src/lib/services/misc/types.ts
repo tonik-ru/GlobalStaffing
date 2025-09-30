@@ -551,7 +551,15 @@ export enum eOfferRisk {
 	Stable = 2
 }
 
+export enum eOfferType {
+	None = 0,
+	Staking = 1,
+	Lending = 2
+}
+
 export enum eOfferProviderType {
 	None = 0,
-	Uniswap = 1
+	Uniswap = 1,
+	Aave = 2,
+	Morpho = 3
 }

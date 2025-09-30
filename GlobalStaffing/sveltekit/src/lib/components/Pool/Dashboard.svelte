@@ -669,7 +669,8 @@
 				/>
 			</div>
 		</Grid> -->
-		<GridVirtualUnframed headerItems={poolUIData.workersTableHeaders} enableReordering={false} showActionsColumn={false} showGridLines={false} items={testWorkersGridItems}></GridVirtualUnframed>
+		<GridVirtualUnframed headerItems={poolUIData.workersTableHeaders} showCheckboxes={false} enableReordering={false} showActionsColumn={false} showGridLines={false} items={testWorkersGridItems}
+		></GridVirtualUnframed>
 	</div>
 </div>
 

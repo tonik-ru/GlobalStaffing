@@ -36,7 +36,7 @@
 	const createScrollBar = (node: any) => {
 		if (scrollBar) scrollBar.destroy();
 		setTimeout(() => {
-			scrollBar = SmoothScrollbar.init(node, { alwaysShowTracks: true });
+			scrollBar = SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false });
 			scrollBar.addListener(() => {
 				clearTimeout(subTmr);
 			});

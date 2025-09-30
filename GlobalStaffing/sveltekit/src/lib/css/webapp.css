@@ -2168,16 +2168,20 @@ img.img-40 {
 .b-r-0 {
 	border-radius: 0 !important;
 }
-.b-r-b-l {
+.b-r-b-l,
+.bblr {
 	border-bottom-left-radius: var(--border-radius);
 }
-.b-r-b-r {
+.b-r-b-r,
+.bbrr {
 	border-bottom-right-radius: var(--border-radius);
 }
-.b-r-t-l {
+.b-r-t-l,
+.btlr {
 	border-top-left-radius: var(--border-radius);
 }
-.b-r-t-r {
+.b-r-t-r,
+.btrr {
 	border-top-right-radius: var(--border-radius);
 }
 .btl0 {

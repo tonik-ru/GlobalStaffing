@@ -942,7 +942,7 @@
 				if ($device.desktop || $device.deviceSizeID > 1) {
 					import('smooth-scrollbar').then((module) => {
 						module.default.attachStyle();
-						scrollBar = new module.default(node, { alwaysShowTracks: true });
+						scrollBar = new module.default(node, { alwaysShowTracks: true, continuousScrolling: false });
 						if (items.length > 8) {
 							if (selectedValue !== undefined && selectedValue != '') {
 								scrollTo('.active');

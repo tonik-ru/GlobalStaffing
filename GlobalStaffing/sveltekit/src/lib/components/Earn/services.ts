@@ -9,7 +9,7 @@ import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
 import { authenticate } from '$services/utilities/stores';
-import { eStatus } from '$services/misc/types';
+import { eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
 import { isProduction } from '$services/utilities/general';
 
 export enum ActiveInvestmentsView {
@@ -122,9 +122,14 @@ export class InvestmentsServices {
 	}
 
 	async getSwapLiquiditiyOffers() {
-		const response = await fetch.POSTJSONSILENT('getInvestOffers', {});
+		const state = get(InvestmentsUIStore);
+		const response = await fetch.POSTJSONSILENT('getInvestOffers', { filters: state.investOffersFiltersValues });
 		if (response.ok) {
 			const res = await response.json();
+			if (Array.isArray(res.filters)) {
+				state.getInvestOffersFiltersList = res.filters;
+			}
+			await storeUpdate(InvestmentsUIStore, state, { replace: true });
 			return res;
 		}
 		return undefined;
@@ -594,6 +599,15 @@ export class InvestmentsUIState {
 	transaction: Transaction = new Transaction();
 	authOpen: boolean = false;
 	liquidityPools: Investments.GetSwapLiquiditiyOffersResult = {} as Investments.GetSwapLiquiditiyOffersResult;
+	investOffersFiltersValues: Investments.getInvestOffers = {
+		typeID: eOfferType.None,
+		providerID: eOfferProviderType.None,
+		riskID: eOfferRisk.None,
+		coinCodes: [],
+		networks: [],
+		tvlId: 0
+	};
+	getInvestOffersFiltersList: Reports.ReportCriteria[] = [];
 }
 export const InvestmentsUIStore = writable<InvestmentsUIState>(new InvestmentsUIState());
 

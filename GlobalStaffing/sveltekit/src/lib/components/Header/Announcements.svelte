@@ -31,7 +31,7 @@
 	let core = new Approvals();
 	const storage = new Storage();
 	const useScrollbar = (node: any) => {
-		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false });
+		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false, continuousScrolling: false });
 	};
 
 	onMount(async () => {

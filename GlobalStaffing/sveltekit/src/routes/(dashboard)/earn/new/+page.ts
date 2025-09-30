@@ -3,10 +3,10 @@ import { goto } from '$app/navigation';
 
 export const load = (async () => {
 	return {
-		wide: false,
+		wide: true,
 		title: 'Liquid Staking',
 		titleDesktop: false,
-		// contentPadding: 0,
+		contentPadding: 0,
 		background: false,
 		action: [
 			{

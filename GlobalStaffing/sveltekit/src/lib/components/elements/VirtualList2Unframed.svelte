@@ -2,19 +2,20 @@
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { device } from '$lib/services/utilities/general';
 
-	// props
 	export let items;
-
 	export let itemHeight;
-	// read-only, but visible to consumers via bind:start
 	export let start = 0;
 	export let end = 0;
+	export let overscanRows = 5;
+	export let externalHeaderHeight: number = 0;
 	// local state
 	let height_map: any[] = [];
 	let rows;
 	let viewport: HTMLElement = document.getElementById('bbAppShellMain') as HTMLElement;
 	let contents: HTMLElement;
 	let gridContainer: HTMLElement;
+	let scrollContainer: HTMLDivElement;
+	let headerScrollContainer: HTMLDivElement;
 	$: viewport_height = 0;
 	let visible;
 	let mounted;
@@ -23,6 +24,7 @@
 	let bottom = 0;
 	let average_height;
 	let virtualHeaderHeight;
+	let measuredHeaderHeight = 0;
 	let itemsLength = items.length;
 	let previousItemsLength = 0;
 	let horizontalScrollbarHeight = 0;
@@ -68,6 +70,7 @@
 	$: visible = items.slice(start, end).map((data, i) => {
 		return { index: i + start, data };
 	});
+	$: virtualHeaderHeight = externalHeaderHeight || measuredHeaderHeight || 0;
 	$: virtualHeightCombined = viewport_height - virtualHeaderHeight;
 	$: calculatedHeight = virtualHeightCombined + virtualHeaderHeight;
 
@@ -228,6 +231,17 @@
 		mounted = true;
 		viewport.addEventListener('scroll', handle_scroll);
 
+		// Sync header horizontal scroll with body scroll
+		if (scrollContainer && headerScrollContainer) {
+			scrollContainer.addEventListener('scroll', () => {
+				headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
+			});
+			// Also sync the reverse direction (in case user scrolls the header directly)
+			headerScrollContainer.addEventListener('scroll', () => {
+				scrollContainer.scrollLeft = headerScrollContainer.scrollLeft;
+			});
+		}
+
 		// initialize viewport height metrics
 		updateViewportHeight();
 
@@ -249,33 +263,74 @@
 	onDestroy(() => {
 		// Clean up keyboard listener
 		viewport.removeEventListener('scroll', handle_scroll);
+		if (scrollContainer && headerScrollContainer) {
+			scrollContainer.removeEventListener('scroll', () => {
+				headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
+			});
+			headerScrollContainer.removeEventListener('scroll', () => {
+				scrollContainer.scrollLeft = headerScrollContainer.scrollLeft;
+			});
+		}
 		try {
 			const ro: ResizeObserver | undefined = (gridContainer as any)?.__vl_ro;
 			ro?.disconnect();
+			// no-op
 		} catch {}
 	});
+
+	export function getViewportElement(): HTMLElement {
+		return gridContainer as HTMLElement;
+	}
+
+	export function getHorizontalScrollElement(): HTMLElement | undefined {
+		return scrollContainer as HTMLElement;
+	}
 </script>
 
 <svelte-virtual-list-viewport bind:this={gridContainer}>
-	<vlh bind:offsetHeight={virtualHeaderHeight}>
-		<slot name="header" />
-	</vlh>
-	<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%;">
-		{#each visible as row}
-			<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
-			<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>
-			<!-- </vlr> -->
-		{/each}
-	</vlc>
+	<!-- Sticky header container - scrolls horizontally via JS sync -->
+	<div
+		class="vl-header-scroll scrollbar-thin btlr btrr"
+		bind:this={headerScrollContainer}
+		style="overflow-x: auto; overflow-y: hidden; position: sticky; top: var(--app-header-height, 0px); z-index: 2; "
+	>
+		<vlh bind:offsetHeight={measuredHeaderHeight}>
+			<slot name="header" />
+		</vlh>
+	</div>
+	<!-- Body scroll container -->
+	<div class="vl-scroll scrollbar-thin" bind:this={scrollContainer}>
+		<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%;">
+			{#each visible as row}
+				<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
+				<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>
+				<!-- </vlr> -->
+			{/each}
+		</vlc>
+	</div>
 	<!-- <slot name="footer" /> -->
 </svelte-virtual-list-viewport>
 
 <style>
 	svelte-virtual-list-viewport {
 		position: relative;
-		overflow-y: visible;
+		overflow: visible;
 		display: block;
 		scrollbar-width: thin;
+	}
+
+	.vl-scroll,
+	.vl-header-scroll {
+		overflow-x: auto;
+		overflow-y: visible;
+	}
+
+	.vl-header-scroll {
+		scrollbar-width: none; /* Hide scrollbar on header */
+	}
+
+	.vl-header-scroll::-webkit-scrollbar {
+		display: none; /* Hide scrollbar on header for webkit browsers */
 	}
 
 	vlc {

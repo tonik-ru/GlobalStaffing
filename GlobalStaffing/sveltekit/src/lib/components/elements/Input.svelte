@@ -955,7 +955,7 @@
 		if ($device.desktop) {
 			import('smooth-scrollbar').then((module) => {
 				module.default.attachStyle();
-				scrollBar = new module.default(node, { alwaysShowTracks: true });
+				scrollBar = new module.default(node, { alwaysShowTracks: true, continuousScrolling: false });
 				if (acResults.length > 8) {
 					if (value) {
 						let scrollC = ref.querySelector('.scroll-content');

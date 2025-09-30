@@ -20,6 +20,7 @@
 	import { goto } from '$app/navigation';
 	import Slider from '$components/elements/Slider.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -27,6 +28,7 @@
 	let isMounted = false;
 	let wrapEl: HTMLDivElement;
 	let summaryWrapHeight: number;
+	let summaryWrapEl: HTMLDivElement;
 
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 	$: mainActionDisabled = true;
@@ -36,6 +38,7 @@
 	} else {
 		mainActionDisabled = true;
 	}
+	$: summaryWrapElWidth = summaryWrapEl?.offsetWidth;
 
 	onMount(async () => {
 		const type = getParam('type') as eInvestmentsType;
@@ -123,35 +126,49 @@
 {/if}
 
 {#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}">
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-0 ai-s '}">
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
-			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame-alt'} b-r ss w100"
-			style="max-width:100%"
+			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 pe-0'}  "
+			style="max-width:100%; width: calc(100% - {summaryWrapElWidth}px)"
 			bind:clientHeight={summaryWrapHeight}
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s">
+				<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s pe-5">
 					{#if isMounted}
-						<Grid
-							className="w100 mb0"
-							height={480}
+						<GridVirtualUnframed
+							tableClassName="w100 mb0"
 							items={filteredOffers}
-							componentClass="tlf"
-							sortable
-							dynamicHeaders={investmentsUIData.liquidityPoolsTableHeaders}
-							allowToggle={false}
-							search
-							searchSize="sm"
-							rowSelectable
-							rowClass="fs90"
+							headerItems={investmentsUIData.liquidityPoolsTableHeaders}
+							enableReordering={false}
+							showActionsColumn={false}
+							showGridLines={false}
+							showCheckboxes={false}
+							rowSelectable={true}
+							itemRowClassName="fs90"
 							rowClick={(item) => investmentsServices.selectOffer(item)}
+							overscanRows={5}
+							search
 						>
-							<div slot="toolbar-left" class="d-flex flex-row gap-2 ai-c">
+							<div slot="toolbar-left" class="d-flex flex-row gap-15 ai-c w100">
+								{#each $InvestmentsUIStore.getInvestOffersFiltersList as filter}
+									<Dropdown
+										size="sm"
+										className="t-5 flex-1"
+										dropdownMinWidth={250}
+										minWidth="120"
+										label={filter.name}
+										labelClass="fs70 mb-1"
+										search
+										items={filter.dataValues}
+										required={filter.required}
+										itemsConstructor="text:Value, value:ID"
+									/>
+								{/each}
 								<!-- <Label text="" className="m0 p0" /> -->
-								<Dropdown
+								<!-- <Dropdown
 									size="sm"
 									className="t-5"
 									label="Type"
@@ -184,7 +201,7 @@
 										]}
 										bind:selectedValue={$InvestmentsUIMiniStore.tempProviderFilter}
 									/>
-								{/if}
+								{/if} -->
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if item && header?.customCellID === 'pool'}
@@ -231,7 +248,7 @@
 								<Cell>{FormatString.CurrencyShort(offer.vol30)}</Cell>
 							</Row>
 						{/each} -->
-						</Grid>
+						</GridVirtualUnframed>
 					{:else}
 						<ActivityLoader />
 					{/if}
@@ -315,10 +332,12 @@
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
 			<div
 				id="summaryWrap"
-				class="d-flex flex-column gap-4 ai-s mW100 p-r align-self-stretch"
-				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
+				bind:this={summaryWrapEl}
+				class="d-flex flex-column ai-s mW100 align-self-stretch full-content-height sticky-container pb-3"
+				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
+				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1">
+				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-3">
 					<div class="d-flex flex-column bg-frame ss">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
 							Pool Details
@@ -528,7 +547,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-3" class:sticky-container={!mainActionDisabled}>
 					<Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} />
 					<Button
 						disabled={mainActionDisabled}

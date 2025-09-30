@@ -15,21 +15,16 @@
 	export let className = '';
 
 	// Extract formatting information
-	let formatXPosition = header?._format?.includes('~x~') 
-		? (header._format.split(' ')[0] === '~x~' ? 'left' : 'right') 
-		: null;
-		
-	let formatExtract = (header?._format?.includes('~x~') 
-		? header._format.split('~x~')[1]?.split('~')[1]?.split('~')[0] 
-		: '') ?? '';
+	let formatXPosition = header?._format?.includes('~x~') ? (header._format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
+
+	let formatExtract = (header?._format?.includes('~x~') ? header._format.split('~x~')[1]?.split('~')[1]?.split('~')[0] : '') ?? '';
 
 	// Get the value from the item based on header id
 	function getCellValue(item: any, header: HeaderType) {
 		if (!item) return '';
-		
+
 		const id = header.id?.toString() || '';
-		return id.split('.').reduce((obj, key) => 
-			(obj && obj[key] !== undefined ? obj[key] : null), item);
+		return id.split('.').reduce((obj, key) => (obj && obj[key] !== undefined ? obj[key] : null), item);
 	}
 
 	// Get the formatted value

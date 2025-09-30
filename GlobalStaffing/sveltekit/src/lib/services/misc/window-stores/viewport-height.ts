@@ -4,14 +4,17 @@ import { writable } from 'svelte/store';
 
 // Create a writable store for the viewport height
 const viewportHeight = writable('100vh');
+export const viewportContentScroll = writable(0);
 
 export const initViewportHeight = () => {
 	if (browser) {
+		let appShellMain: HTMLDivElement | null = document.querySelector('#bbAppShellMain');
 		const updateHeight = () => {
 			let headerHeight = 0;
 			let mobileBottomNavigationHeight = 0;
 			let header: HTMLDivElement | null = document.querySelector('#bbHeader');
 			let mobileBottomNavigation: HTMLDivElement | null = document.querySelector('#bbMobileBottomNavigation.floating');
+
 			if (header) {
 				headerHeight = header.offsetHeight;
 			}
@@ -19,7 +22,10 @@ export const initViewportHeight = () => {
 				mobileBottomNavigationHeight = mobileBottomNavigation.offsetHeight;
 			}
 			const vh = window.innerHeight * 0.01;
-			const vhcotent = (window.innerHeight - headerHeight - mobileBottomNavigationHeight) * 0.01;
+			const panelContent = document.querySelector('#panel-content');
+			const panelContentPadding = panelContent ? (parseInt(getComputedStyle(panelContent).padding) ?? 0) : 0; // number only
+
+			const vhcotent = (window.innerHeight - headerHeight - mobileBottomNavigationHeight - panelContentPadding) * 0.01;
 			document.documentElement.style.setProperty('--app-height', `${vh}px`);
 			document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
 			document.documentElement.style.setProperty('--app-header-height', `${headerHeight}px`);
@@ -43,6 +49,11 @@ export const initViewportHeight = () => {
 		// Update on resize and orientation change
 		window.addEventListener('resize', updateHeight);
 		window.addEventListener('orientationchange', () => setTimeout(updateHeight, 100));
+		if (appShellMain) {
+			appShellMain?.addEventListener('scroll', () => {
+				viewportContentScroll.set(appShellMain.scrollTop);
+			});
+		}
 	}
 };
 export { viewportHeight };

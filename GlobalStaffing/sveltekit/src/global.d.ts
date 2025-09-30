@@ -2695,6 +2695,15 @@ declare global {
 		// 	createDate: string;
 		// }
 
+		interface getInvestOffers {
+			typeID: eOfferType;
+			providerID: eOfferProviderType;
+			riskID: eOfferRisk;
+			coinCodes: string[];
+			networks: string[];
+			tvlId: number;
+		}
+
 		interface GetInvestPositionsResult {
 			positions: InvestPositionView1[];
 			todayBalanceFiat: number;

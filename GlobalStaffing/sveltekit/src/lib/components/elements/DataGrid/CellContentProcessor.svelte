@@ -10,7 +10,9 @@
 	{#if header.dataType === 'number'}
 		{item[header.id] ?? ''}
 	{:else if header.dataType === 'datetime'}
-		{FormatString.DateWithTime(item[header.id])}
+		<span class="nowrap">
+			{FormatString.DateWithTime(item[header.id])}
+		</span>
 	{:else if header.dataType === 'date'}
 		<span class="nowrap">
 			{FormatString.Date(item[header.id])}
@@ -40,6 +42,8 @@
 			{item[header.id] ? 'Yes' : 'No'}
 		</span>
 	{:else}
-		{item[header.id] ?? ''}
+		<span class="nowrap">
+			{item[header.id] ?? ''}
+		</span>
 	{/if}
 {/if}

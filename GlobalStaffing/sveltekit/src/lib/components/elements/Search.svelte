@@ -37,7 +37,8 @@
 		api = '',
 		apiPayload: any = undefined,
 		apiResponse = undefined,
-		showSearchIcon = true;
+		showSearchIcon = true,
+		minWidth: number | undefined = undefined;
 
 	export let filteredItems: any[] = [];
 	export let isSearching: boolean = false;
@@ -174,7 +175,7 @@
 	const handleKeyUp = (e: any) => runA11yKeyup(e, clearSearch);
 </script>
 
-<div bind:this={ref} class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {...$$restProps}>
+<div bind:this={ref} class="bbSearch d-flex {className}" style="{maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {minWidth ? 'min-width:' + minWidth + 'px' : ''}" {...$$restProps}>
 	{#if searchCategories.length > 0}
 		<Dropdown
 			className="wfc"
