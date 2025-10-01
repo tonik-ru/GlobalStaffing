@@ -5560,36 +5560,32 @@ Public Class SessionBasket
                                                                     End Using
                                                                 End Function, 10)
 
-            Dim where As String = ""
+            Dim where As String = "tvl > 250000 and apy >= 1"
             If providerID > 0 Then
-                where = $"providerID={CInt(providerID)}"
+                where &= $" and providerID={CInt(providerID)}"
             End If
             If coinCodes IsNot Nothing AndAlso coinCodes.Count > 0 Then
-                If where <> "" Then where &= " and "
-                where &= $"( coinCode1 in ('{Join(coinCodes.ToArray, "','")}') or coinCode2 in ('{Join(coinCodes.ToArray, "','")}') )"
+                where &= $" and ( coinCode1 in ('{Join(coinCodes.ToArray, "','")}') or coinCode2 in ('{Join(coinCodes.ToArray, "','")}') )"
             End If
             If networks IsNot Nothing AndAlso networks.Count > 0 Then
-                If where <> "" Then where &= " and "
-                where &= $"network in ('{Join(networks.ToArray, "','")}')"
+                where &= $" and network in ('{Join(networks.ToArray, "','")}')"
             End If
             If tvlID > 0 Then
-                If where <> "" Then where &= " and "
                 Select Case tvlID
-                    Case 1 : where &= $"tvl < 1000000"
-                    Case 2 : where &= $"tvl >= 1000000 and tvl < 5000000"
-                    Case 3 : where &= $"tvl >= 5000000 and tvl < 10000000"
-                    Case 4 : where &= $"tvl >= 10000000"
+                    Case 1 : where &= $" and tvl < 1000000"
+                    Case 2 : where &= $" and tvl >= 1000000 and tvl < 5000000"
+                    Case 3 : where &= $" and tvl >= 5000000 and tvl < 10000000"
+                    Case 4 : where &= $" and tvl >= 10000000"
                 End Select
             End If
             If typeID > 0 Then
-                If where <> "" Then where &= " and "
                 Select Case typeID
-                    Case eOfferType.Staking : where &= $"providerID in (1)"
-                    Case eOfferType.Lending : where &= $"providerID in (2,3)"
+                    Case eOfferType.Staking : where &= $" and providerID in (1)"
+                    Case eOfferType.Lending : where &= $" and providerID in (2,3)"
                 End Select
             End If
 
-            Dim output = dt.Select(where).Select(Function(x) New InvestOfferView(x)).ToList
+            Dim output = dt.Select(where, "tvl desc").Select(Function(x) New InvestOfferView(x)).ToList
 
             Dim coins = AllCoins.GetAwaiter.GetResult
 

@@ -18,8 +18,8 @@ Public Class RestInvest
 
         output.offers = SessionBasket.GetInvestOffers(req.typeID, req.providerID, req.riskID, req.coinCodes, req.networks, req.tvlId)
 
-        Dim temp = output.offers.Select(Function(x) x.coin1).ToList
-        Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).ToList).Distinct.ToList
+        Dim temp = output.offers.Select(Function(x) x.coin1).Where(Function(x) String.IsNullOrWhiteSpace(x) = False).ToList
+        Dim temp2 = temp.Union(output.offers.Select(Function(x) x.coin2).Where(Function(x) String.IsNullOrWhiteSpace(x) = False).ToList).Distinct.ToList
         temp2.Sort()
 
         Dim C As ReportCriteria
