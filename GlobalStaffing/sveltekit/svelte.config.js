@@ -6,16 +6,16 @@ const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof pro
 
 const adapterSetting = cloudflareMode
 	? adapter({
-		routes: {
-			include: ['/*'],
-			exclude: ['/_app/*', '/assets/*', '/ContentTheme/*']
-		}
-	})
+			routes: {
+				include: ['/*'],
+				exclude: ['/_app/*', '/assets/*', '/ContentTheme/*']
+			}
+		})
 	: adapterStatic({
-		fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
-		pages: 'build',
-		assets: 'build'
-	});
+			fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
+			pages: 'build',
+			assets: 'build'
+		});
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -29,9 +29,14 @@ const config = {
 		adapter: adapterSetting,
 		prerender: { entries: [] },
 		alias: {
-			'$components': 'src/lib/components',
-			'$services': 'src/lib/services',
-			'$elements': 'src/lib/components/elements'
+			$components: 'src/lib/components',
+			$services: 'src/lib/services',
+			$elements: 'src/lib/components/elements'
+		}
+	},
+	vitePlugin: {
+		hot: {
+			preserveLocalState: true
 		}
 	},
 	onwarn: (warning, handler) => {

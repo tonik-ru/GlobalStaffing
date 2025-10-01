@@ -763,11 +763,12 @@
 		clearTimeout(recSearchTmr);
 		isSearching = true;
 		recSearchTmr = setTimeout(function () {
+			let unsearchedItems = structuredClone($$props.items) ?? [];
 			if ($$props.items !== undefined) {
 				if (searchString) {
-					searchResultItems = searchItems.filter((item) => deepSearch(item, searchString));
+					searchResultItems = unsearchedItems.filter((item) => deepSearch(item, searchString.toLowerCase().trimLeft().trimRight()));
 				} else {
-					searchResultItems = structuredClone($$props.items) ?? [];
+					searchResultItems = unsearchedItems ?? [];
 				}
 			} else {
 				const filter = searchString.toUpperCase();

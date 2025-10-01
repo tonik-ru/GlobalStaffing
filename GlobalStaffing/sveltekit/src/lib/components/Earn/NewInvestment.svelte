@@ -508,6 +508,7 @@
 							/>
 							<Dropdown
 								placeholder="Select a funding wallet"
+								portalToBody
 								search
 								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && account.coins?.[0]?.coinCode !== 'ETH')}
 								bind:selectedValue={$InvestmentsUIStore.newInvestment.sourceID}

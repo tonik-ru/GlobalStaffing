@@ -27,6 +27,8 @@
 </script>
 
 <script lang="ts">
+	import DownloadMPCKeys from '$components/MPC/DownloadMPCKeys.svelte';
+
 	import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
 	import { onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
@@ -77,6 +79,7 @@
 		dropdownMinWidth: number | undefined = undefined,
 		minWidth: number | string | undefined = undefined,
 		width: number | undefined = undefined,
+		portalToBody = false,
 		/* End element options */
 		selectedValue: number | string | null | undefined = undefined,
 		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
@@ -672,6 +675,11 @@
 	let mBar = document.getElementById('mBar'),
 		posTmr;
 	$: if (open) {
+		if ($device.desktop && portalToBody && dropdown) {
+			body?.appendChild(dropdown as HTMLDivElement);
+			handleDropdownRefPosition();
+		}
+
 		interacted = true;
 		if (!items || (items && !items.length && !accounts.length)) {
 			loading = true;
@@ -717,6 +725,23 @@
 			document.removeEventListener('keydown', documentKeydown, true);
 			document.removeEventListener('mousedown', scrollBarClick, true);
 		}
+		if ($device.desktop && portalToBody && dropdown) {
+			body.removeChild(dropdown as HTMLDivElement);
+			handleDropdownRefPosition();
+		}
+	}
+
+	if (import.meta.hot) {
+		import.meta.hot.accept();
+		import.meta.hot.dispose(() => {
+			console.log('dispose');
+			let portals = body?.querySelectorAll('#' + 'bbDD-*_portal');
+			if (portals) {
+				portals.forEach((portal) => {
+					body.removeChild(portal as HTMLDivElement);
+				});
+			}
+		});
 	}
 
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
@@ -726,6 +751,25 @@
 			setTimeout(() => {
 				dispatch('select');
 			}, 0);
+		}
+	};
+
+	const handleDropdownRefPosition = () => {
+		// console.log('handleDropdownRefPosition');
+		if (dropdown) {
+			dropdown.style.position = 'fixed';
+			dropdown.style.left = ref?.getBoundingClientRect().left + 'px';
+			dropdown.style.top = ref?.getBoundingClientRect().top + ref?.getBoundingClientRect().height + 'px';
+			dropdown.style.width = ref?.getBoundingClientRect().width + 'px';
+
+			// if dropdown goes over the screen, move it to the top of the ref and open it upwards
+			if (dropdown.getBoundingClientRect().bottom > window.innerHeight) {
+				dropdown.style.top = ref?.getBoundingClientRect().top - dropdown.getBoundingClientRect().height + 'px';
+			}
+			// but if now dropdown goes over the window on top, move it back down
+			if (dropdown.getBoundingClientRect().top < 0) {
+				dropdown.style.top = ref?.getBoundingClientRect().top + ref?.getBoundingClientRect().height + 'px';
+			}
 		}
 	};
 
@@ -804,8 +848,10 @@
 	const clickOutsideComponent = (event: any) => {
 		if (!event) return;
 		let t = event.target;
+
 		if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) return;
-		if (t && ref && t != ref && t.id != id && !event.target.closest('#' + id)) {
+		if (event.target.closest('#' + id) || t.closest('[data-id="' + id + '"]')) return;
+		if (t && ref && t != ref && t.id != id) {
 			open = false;
 		}
 	};
@@ -834,6 +880,8 @@
 					!t.closest('.BBdd_itemF_wrap') &&
 					((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen))
 				) {
+					if (portalToBody && t.closest('[data-id="' + id + '"]') && !t.closest('.gs_cm_item')) return;
+					debugger;
 					setTimeout(() => {
 						open = false;
 						destroyScrollBar();
@@ -1224,6 +1272,8 @@
 		{/if}
 		{#if open && $device.desktop}
 			<div
+				id={id + '_portal'}
+				data-id={id}
 				bind:this={dropdown}
 				class="gs_cmw d-flex flex-column"
 				class:search={search && items?.length > 10}
@@ -1235,7 +1285,7 @@
 				{:else}
 					{#if search && items.length > 5}
 						<div class="d-flex flex-row gap-2 ai-c p-3 w100">
-							<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="w100" />
+							<Search element={portalToBody ? id + '_portal' : id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="w100" />
 							<slot name="searchRightSlot" />
 						</div>
 					{/if}
