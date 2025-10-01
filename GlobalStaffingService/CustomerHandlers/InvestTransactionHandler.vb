@@ -444,8 +444,8 @@ Partial Class PendingTransactionHandler
 
     Private Function isCancelRequestedAndAvailable(T As Transaction) As Boolean
         If T.cancelBy = 0 Then Return False
-        If T.Details.Exists(Function(x) x.BlockNumber > 0 AndAlso x.isGas = 0) Then Return True
-        Return False
+        If T.Details.Exists(Function(x) x.BlockNumber > 0 AndAlso x.isGas = 0) Then Return False
+        Return True
     End Function
 
     Private Async Function SaveTransactionDetail(D As TransactionDetail) As Task(Of DataTable)
