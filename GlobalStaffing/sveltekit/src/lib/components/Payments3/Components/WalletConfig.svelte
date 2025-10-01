@@ -38,7 +38,7 @@
 	const getAvailableExchangeProviders = async () => {
 		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
 			console.log($PaymentsStore.transaction.fromCoin.coinCode);
-			await PaymentsService.availableExchangeProviders();
+			await PaymentsService.availableExchangeProviders({ newProfile: true });
 		}
 	};
 
@@ -234,7 +234,10 @@
 			placeholder={$PaymentsStore.uiData.exchange.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
 			placeholderRemoveIfSingleItem
 			disabled={!$PaymentsStore.uiData.exchange.exchangeTypes.length ||
-				($PaymentsStore.transaction.fromCoin.coinCode === $PaymentsStore.transaction.toCoin.coinCode && $PaymentsStore.transaction.fromCoin.network === $PaymentsStore.transaction.toCoin.network)}
+				($PaymentsStore.transaction.fromCoin.coinCode &&
+					$PaymentsStore.transaction.fromCoin.coinCode === $PaymentsStore.transaction.toCoin.coinCode &&
+					$PaymentsStore.transaction.fromCoin.network === $PaymentsStore.transaction.toCoin.network) ||
+				false}
 			items={$PaymentsStore.uiData.exchange.exchangeTypes}
 			itemsConstructor="text:Value,value:ID"
 			bind:selectedValue={$NewProfile.preferredExchangeProviderType}

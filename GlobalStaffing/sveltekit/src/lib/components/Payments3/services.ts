@@ -1119,7 +1119,7 @@ export class Payments extends PaymentsBase {
 		return success;
 	};
 
-	availableExchangeProviders = async (config: { state?: PaymentsState; availableExchangeProvidersInput?: availableExchangeProvidersInput; forceNewCache?: boolean } = {}) => {
+	availableExchangeProviders = async (config: { state?: PaymentsState; availableExchangeProvidersInput?: availableExchangeProvidersInput; forceNewCache?: boolean; newProfile?: boolean } = {}) => {
 		let { state = this.getState(), availableExchangeProvidersInput = {} as availableExchangeProvidersInput, forceNewCache = false } = config;
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [] as Array<iLookupItem>,
@@ -1137,6 +1137,12 @@ export class Payments extends PaymentsBase {
 			profileID: state.transaction.toProfileID ?? undefined,
 			direction: state.transaction.direction
 		};
+
+		if (config.newProfile) {
+			const newProfile = get(NewProfile);
+			availableExchangeProvidersInput.toCoinCode = newProfile.toCoinCode;
+			availableExchangeProvidersInput.toNetwork = newProfile.preferredNetwork;
+		}
 
 		if (state.transaction.fromAccountID) {
 			let accountCoins = state.accounts.available.find((i) => i.id == state.transaction.fromAccountID);
