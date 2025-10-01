@@ -1785,6 +1785,10 @@ Public Class restTransactions
 
             fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 
+            If fees Is Nothing Then
+                Throw New gsException($"{WalletFrom.Network} > {req.transaction.toNetwork} route cannot be resolved ({req.transaction.exchangeProviderType.ToString })")
+            End If
+
             If req.transaction.toNetwork <> "" Then
                 If fees.Network <> req.transaction.toNetwork Then
                     Dim override = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = req.transaction.toNetwork)
