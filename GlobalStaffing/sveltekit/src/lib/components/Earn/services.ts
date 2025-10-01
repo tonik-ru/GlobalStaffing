@@ -106,12 +106,16 @@ export class InvestmentsServices {
 	}
 
 	async initNewInvestment(type: eInvestmentsType) {
-		const state = get(InvestmentsUIStore);
+		let state = get(InvestmentsUIStore);
 		state.newInvestment.type = type ?? eInvestmentsType.LP;
 
 		if (state.newInvestment.type === eInvestmentsType.LP) {
 			const LP = await this.getSwapLiquiditiyOffers();
-			state.liquidityPools = LP;
+			if (LP) {
+				state = LP.state;
+				state.liquidityPools.filters = LP.response.filters;
+				// state.liquidityPools = LP.response;
+			}
 		}
 
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
@@ -134,12 +138,10 @@ export class InvestmentsServices {
 		const response = await fetch.POSTJSONSILENT('getInvestOffers', filters, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const res = await response.json();
-			// if (Array.isArray(res.filters)) {
-			// 	state.liquidityPools.filters = res.filters;
-			// }
 			state.liquidityPools.offers = res.offers;
+			state.liquidityPools.offersVersionKey = new Date().getTime();
 			await storeUpdate(InvestmentsUIStore, state, { replace: true });
-			return res;
+			return { state: state, response: res };
 		}
 		return undefined;
 	}
@@ -577,7 +579,7 @@ export class InvestmentsUIData {
 		{ text: 'Active Time', id: 'createDate', dataType: 'timeSince', sortable: true },
 		{ text: 'Expected APY', id: 'apy', dataType: 'percentage', sortable: true, width: 110 },
 		{ text: 'APY', id: 'avgAPY', dataType: 'percentage', sortable: true, width: 110 },
-		{ text: '30D', id: '_30d', sortable: true, customCellID: '_30d', mobile: { align: 'end' } },
+		{ text: '30D Earnings', id: '_30d', sortable: true, customCellID: '_30d', mobile: { align: 'end' } },
 		// { text: 'All-Time Earn', id: 'todayEarnFiat', sortable: true, customCellID: 'allTimeEarn' },
 		{ text: 'Balance', id: 'todayPrincipalFiat', dataType: 'currency', sortable: true, customCellID: 'balance', mobile: { align: 'end' } }
 	];

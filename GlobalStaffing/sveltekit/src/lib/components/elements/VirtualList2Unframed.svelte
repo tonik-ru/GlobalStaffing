@@ -72,7 +72,6 @@
 	});
 	$: virtualHeaderHeight = externalHeaderHeight || measuredHeaderHeight || 0;
 	$: virtualHeightCombined = viewport_height - virtualHeaderHeight;
-	$: calculatedHeight = virtualHeightCombined + virtualHeaderHeight;
 
 	// Calculate horizontal scrollbar height
 	function getHorizontalScrollbarHeight() {
@@ -227,7 +226,7 @@
 		} else {
 			viewport = document.body;
 		}
-		rows = contents.children ?? [];
+		rows = contents?.children ?? [];
 		mounted = true;
 		viewport.addEventListener('scroll', handle_scroll);
 
@@ -300,13 +299,19 @@
 	</div>
 	<!-- Body scroll container -->
 	<div class="vl-scroll scrollbar-thin" bind:this={scrollContainer}>
-		<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%;">
-			{#each visible as row}
-				<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
-				<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>
-				<!-- </vlr> -->
-			{/each}
-		</vlc>
+		{#if Array.isArray(items) && items.length}
+			<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%;">
+				{#each visible as row}
+					<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
+					<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>
+					<!-- </vlr> -->
+				{/each}
+			</vlc>
+		{:else}
+			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
+				<span class=" t-6">No data found</span>
+			</div>
+		{/if}
 	</div>
 	<!-- <slot name="footer" /> -->
 </svelte-virtual-list-viewport>

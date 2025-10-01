@@ -586,9 +586,9 @@
 </div>
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">
-		<div class="d-flex gap-2 ns">
+		<div class="d-flex gap-2 ns flex-wrap">
 			{#each Object.keys(seriesKeys) as key, index}
-				<Checkbox bgColor={borderColors[index]} text={key} size="xs" componentClass="" bind:checked={seriesKeys[key]} on:change={init} />
+				<Checkbox bgColor={borderColors[index]} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={init} />
 			{/each}
 			<!-- <Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 			{#if !pieSelectedLabel.startsWith('USD') && pieSelectedLabel !== 'total'}

@@ -197,6 +197,7 @@ export const getAllParams = (spread = true, urlSearch?) => {
 };
 
 export const deleteParam = (key: string, spread = false) => {
+	const _route = get(route);
 	const url = window.location;
 	const params = new URLSearchParams(url.search);
 	params.delete(key);
@@ -210,8 +211,9 @@ export const deleteParam = (key: string, spread = false) => {
 	// Update the actual URL
 	const newParams = params.toString();
 	const newPath = `${window.location.pathname}${newParams ? '?' + newParams : ''}`;
-	goto(newPath, { replaceState: true, noScroll: true });
-
+	if (_route.navigation?.to?.url.pathname === newPath) {
+		goto(newPath, { replaceState: true, noScroll: true });
+	}
 	return getEntries(params, spread);
 };
 

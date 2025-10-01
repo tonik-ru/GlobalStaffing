@@ -6,12 +6,18 @@
 	export let size = 150;
 	export let delayIn = 200;
 
-	const speed = tweened(10);
+	const speed = tweened(6);
 
 	onMount(() => {
 		// change --orb-duratio to 30
 		setTimeout(() => {
-			speed.set(1, { duration: 4000, easing: cubicOut });
+			speed.set(5, { duration: 6000, easing: cubicOut });
+			setTimeout(() => {
+				speed.set(4, { duration: 6000, easing: cubicOut });
+				setTimeout(() => {
+					speed.set(3, { duration: 6000, easing: cubicOut });
+				}, 400);
+			}, 400);
 		}, 400);
 	});
 </script>
@@ -36,9 +42,9 @@
 	}
 
 	:root {
-		--orb-bg: oklch(90.06% 0.0001 271.152);
-		--orb-bginner: oklch(90.06% 0.0001 271.152);
-		--orb-c1: oklch(60.463% 0.28903 318.824 / 0.4);
+		--orb-bg: oklch(90.06% 0.0001 271.152 / 0.438);
+		--orb-bginner: oklch(90.06% 0.0001 271.152 / 0.742);
+		--orb-c1: oklch(51.327% 0.27709 294.686 / 0.219);
 		--orb-c2: oklch(59.191% 0.23588 286.947 / 0.5);
 		--orb-c3: oklch(67.797% 0.15957 242.987 / 0.4);
 		--orb-overlay: overlay;
@@ -49,11 +55,11 @@
 	}
 
 	:global([data-theme='dark']) {
-		--orb-bg: #1b1b1e;
+		--orb-bg: #1b1b1e70;
 		--orb-bginner: #ffffff00;
-		--orb-c1: oklch(60.463% 0.28903 318.824 / 0.3);
-		--orb-c2: oklch(59.191% 0.23588 286.947 / 0.4);
-		--orb-c3: oklch(67.797% 0.15957 242.987 / 0.3);
+		--orb-c1: oklch(50.616% 0.27372 295.359 / 0.354);
+		--orb-c2: oklch(49.839% 0.22499 284.629 / 0.438);
+		--orb-c3: oklch(57.307% 0.20871 265.127 / 0.559);
 		--orb-overlay: plus-lighter;
 		--orb-contrast: 5;
 		--orb-opacity: 1;

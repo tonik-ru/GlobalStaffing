@@ -91,7 +91,6 @@ type userLogoffConfig = {
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }, cause?: string) => {
 	let _accountInformation = get(accountInformation);
-
 	if (!_accountInformation.isLoggedIn && _accountInformation.loginStatus !== eLoginStatus.chooseCustomer) {
 		return;
 	}

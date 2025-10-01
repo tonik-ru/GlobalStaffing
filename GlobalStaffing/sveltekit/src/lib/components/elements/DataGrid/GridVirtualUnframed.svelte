@@ -15,7 +15,12 @@
 	import Search from '$lib/components/elements/Search.svelte';
 
 	type T = $$Generic;
-	// Props
+
+	let randomN = Math.floor(Math.random() * 10000);
+	export let id: string = 'dg-' + randomN;
+	/**
+	 * If Search property is true, items must be passed as a NON-REACTIVE, NON-WRITABLE. Recommended to use STRUCTUREDCLONE of the original array.
+	 */
 	export let items: Array<T> = [];
 	export let itemsOrderKey: string = 'id';
 	export let itemsOrder: Array<typeof itemsOrderKey> = [];
@@ -35,7 +40,7 @@
 	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
-	export let search = false;
+	export let search: boolean = false;
 	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'xs';
 	export let rowClick: undefined | ((item: T) => void) = undefined;
 	export let rowSelectable: boolean = false;
@@ -57,12 +62,19 @@
 	$: pinnedHeaders = headerItems.filter((header) => header.pin) as iDataGridDynamicHeader[];
 	$: unpinnedHeaders = headerItems.filter((header) => !header.pin) as iDataGridDynamicHeader[];
 
-	$: if (items.length) {
+	$: if (items) {
 		items.forEach((item) => {
 			if (typeof item === 'object' && item) {
 				item['_rowID'] = item['_rowID'] ?? Math.floor(Math.random() * 10000);
 			}
 		});
+		// Add reactive statement to apply original indexes when items change (not during sort)
+		if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
+			applyOriginalIndexes();
+		}
+		items.sort((a, b) => itemsOrder.indexOf(a[itemsOrderKey]) - itemsOrder.indexOf(b[itemsOrderKey]));
+		searchItems = structuredClone(items);
+		console.log('items', items);
 	}
 
 	const dispatch = createEventDispatcher();
@@ -349,7 +361,7 @@
 	const handleRowClick = (node: Event, index: number) => {
 		if (!items[index] || items[index]['_loading']) return;
 		if (rowSelectable) {
-			selectedItemID = items[index]['_rowID'] ?? undefined;
+			selectedItemID = items[index]?.['id'] ?? undefined;
 		}
 		let s = isSelectingText ?? false;
 		setTimeout(() => {
@@ -739,22 +751,67 @@
 		}
 	}
 
-	// Add reactive statement to apply original indexes when items change (not during sort)
-	$: if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
-		applyOriginalIndexes();
-	}
+	let recSearchTmr: NodeJS.Timeout | undefined;
+	let refSearch: HTMLElement;
+	let searchIsolate: number = 0;
+	let searchString: string = '';
+	let isSearching: boolean = false;
+	let searchResultItems: Array<T> = [];
+	let searchItems: Array<T> = [];
 
-	let searchString = '';
-	let isSearching = false;
-	$: searchFiltered = [] as any[];
-	$: if (searchString && !isSearching) {
-		searchFiltered = searchFiltered;
-	} else if (!searchString) {
-		searchFiltered = items;
-	}
-	// $: if (items) {
-	// 	searchFiltered = items;
-	// }
+	const searchTable = () => {
+		clearTimeout(recSearchTmr);
+		isSearching = true;
+		recSearchTmr = setTimeout(function () {
+			if ($$props.items !== undefined) {
+				if (searchString) {
+					searchResultItems = searchItems.filter((item) => deepSearch(item, searchString));
+				} else {
+					searchResultItems = structuredClone($$props.items) ?? [];
+				}
+			} else {
+				const filter = searchString.toUpperCase();
+				const table = document.getElementById(id);
+				const tr = table?.querySelectorAll('.g-r');
+				if (tr) {
+					// Loop through all table rows, and hide those who don't match the search query
+					for (let i = 0; i < tr.length; i++) {
+						if (filter === '') {
+							tr[i]['style'].display = '';
+							continue;
+						}
+						let td;
+						if (searchIsolate && searchIsolate !== -100) {
+							td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
+						} else {
+							td = tr[i].querySelectorAll('.g-c');
+						}
+						let found = false;
+						tdsearch: for (let a = 0; a < td.length; a++) {
+							if (td[a]) {
+								const txtValue = td[a].textContent || td[a].innerText;
+								if (txtValue.toUpperCase().indexOf(filter) > -1) {
+									found = true;
+									break tdsearch;
+								}
+							}
+						}
+						tr[i]['style'].display = found ? '' : 'none';
+					}
+				}
+			}
+			items = structuredClone(searchResultItems) ?? [];
+			items.sort((a, b) => itemsOrder.indexOf(a[itemsOrderKey]) - itemsOrder.indexOf(b[itemsOrderKey]));
+			setTimeout(function () {
+				isSearching = false;
+			}, 200);
+		}, 250);
+	};
+
+	const clearSearch = () => {
+		searchString = '';
+		searchTable();
+	};
 </script>
 
 <div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-15">
@@ -763,14 +820,33 @@
 		<slot name="toolbar-right" />
 	</div>
 	{#if search}
-		<Search bind:searchString size={searchSize} {items} width={150} bind:filteredItems={searchFiltered} bind:isSearching />
+		<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto flex-shrink-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+			<div class="flex-1 p-r z2 d-flex">
+				<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:22px">
+					{#if isSearching}
+						<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
+					{:else}
+						<SvgIcon icon="search-find" fill="grey" size={14} />
+					{/if}
+				</span>
+				<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pe-45 fs90" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+
+				{#if searchString != ''}
+					<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+						<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+							<SvgIcon icon="close" className="svg-10 p0 m0" />
+						</span>
+					</span>
+				{/if}
+			</div>
+		</div>
 	{/if}
 </div>
 
 <div
 	bind:this={gridContainer}
-	id="gridVirtual"
-	class="grid-container {tableClassName}"
+	{id}
+	class="gridVirtual grid-container {tableClassName}"
 	class:reorderable={enableReordering}
 	class:wgl={showGridLines}
 	tabindex="0"
@@ -781,8 +857,8 @@
 	{#if showResizeIndicator}
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
-	{#if isMounted && items.length}
-		<VirtualList2Unframed items={searchFiltered} {itemHeight} {overscanRows}>
+	{#if isMounted}
+		<VirtualList2Unframed {items} {itemHeight} {overscanRows}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
 				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
 					{#if showCheckboxes}
@@ -878,11 +954,13 @@
 				data-index={rowIndex}
 				slot="item"
 				let:index={rowIndex}
+				let:item={rowData}
 				let:style
 				{style}
 				class="grid-row {itemRowClassName}"
+				class:c-p={rowSelectable}
 				use:hoverElement={{ enabled: true, delay: 0 }}
-				class:rowActive={(items?.[rowIndex] && items?.[rowIndex]?.[idField] === activeRowId) || (rowSelectable && items?.[rowIndex]?.['_rowID'] === selectedItemID)}
+				class:rowActive={rowSelectable && selectedItemID && rowData?.id === selectedItemID}
 				on:mouseenter={() => (hoverIndex = rowIndex)}
 				on:mouseleave={() => (hoverIndex = -1)}
 				on:click={(e) => handleRowClick(e, rowIndex)}
@@ -1028,10 +1106,6 @@
 				{/if}
 			</div>
 		</VirtualList2Unframed>
-	{:else if !items.length && isMounted}
-		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
-			<span class=" t-6">No data found</span>
-		</div>
 	{:else}
 		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
 			<span class="text-muted">Loading...</span>
@@ -1259,15 +1333,15 @@
 
 	/* Grid hover and active states */
 	:global(
-		#gridVirtual .grid-row.hover,
-		#gridVirtual .grid-row.hover .grid-cell,
-		#gridVirtual .grid-row.hover .grid-tick,
-		#gridVirtual .grid-row.rowActive .grid-cell,
-		#gridVirtual .grid-row.rowActive .grid-tick
+		.gridVirtual .grid-row.hover,
+		.gridVirtual .grid-row.hover .grid-cell,
+		.gridVirtual .grid-row.hover .grid-tick,
+		.gridVirtual .grid-row.rowActive .grid-cell,
+		.gridVirtual .grid-row.rowActive .grid-tick
 	) {
 		background-color: var(--primary-light);
 	}
-	:global(#gridVirtual .grid-row.rowActive .grid-cell, #gridVirtual .grid-row.rowActive .grid-tick) {
+	:global(.gridVirtual .grid-row.rowActive .grid-cell, .gridVirtual .grid-row.rowActive .grid-tick) {
 		border-top: 1px solid var(--primary-light-border);
 		border-bottom: 1px solid var(--primary-light-border);
 	}
@@ -1385,7 +1459,7 @@
 		z-index: 3;
 	}
 
-	:global(#gridVirtual .grid-row.hover .right-pinned-columns .grid-cell, #gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell) {
+	:global(.gridVirtual .grid-row.hover .right-pinned-columns .grid-cell, .gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell) {
 		background-color: var(--primary-light);
 	}
 

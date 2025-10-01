@@ -2676,24 +2676,28 @@ declare global {
 	namespace Investments {
 		interface GetSwapLiquiditiyOffersResult {
 			offers: SwapLiquiditiyOffer[];
+			offersVersionKey: number;
 			filters: Reports.ReportCriteria[];
 		}
 
-		// interface SwapLiquiditiyOffer {
-		// 	id: number;
-		// 	providerID: number;
-		// 	coin1: string;
-		// 	coin2: string;
-		// 	protocol: string;
-		// 	feeTier: number;
-		// 	network: string;
-		// 	tvl: number;
-		// 	apy: number;
-		// 	rewardAPY: number;
-		// 	vol1: number;
-		// 	vol30: number;
-		// 	createDate: string;
-		// }
+		interface SwapLiquiditiyOffer {
+			id: number;
+			provider: eOfferProviderType;
+			name: string;
+			coin1: string;
+			coin2: string;
+			protocol: string;
+			feeTier: number;
+			network: string;
+			tvl: number;
+			apy: number;
+			rewardAPY: number;
+			vol1: number;
+			vol30: number;
+			createDate: string;
+			risk: eOfferRisk;
+			poolKey: string;
+		}
 
 		interface getInvestOffers {
 			typeID: eOfferType;
@@ -2731,6 +2735,7 @@ declare global {
 			monthBalanceFiat: number;
 			monthDepositFiat: number;
 			monthWithdrawFiat: number;
+			monthEarnFiat: number;
 			name: string;
 			offerID: number;
 			protocol: string;
@@ -2786,6 +2791,7 @@ declare global {
 			vol30: number;
 			createDate: string;
 			risk: eOfferRisk;
+			poolKey: string;
 		}
 	}
 

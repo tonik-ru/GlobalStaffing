@@ -42,9 +42,11 @@
 	}
 	$: summaryWrapElWidth = summaryWrapEl?.offsetWidth;
 
+	let items = [] as Investments.SwapLiquiditiyOffer[];
 	onMount(async () => {
 		const type = getParam('type') as eInvestmentsType;
 		await investmentsServices.initNewInvestment(type);
+		items = structuredClone($InvestmentsUIStore.liquidityPools?.offers) ?? [];
 		// handleOffers();
 		isMounted = true;
 	});
@@ -95,40 +97,29 @@
 	};
 
 	let filterTmr: NodeJS.Timeout;
-	const handleFilters = () => {
+	const handleFilters = async () => {
 		clearTimeout(filterTmr);
-		filterTmr = setTimeout(() => {
-			investmentsServices.getSwapLiquiditiyOffers();
-		}, 1000);
+		filterTmr = setTimeout(async () => {
+			await investmentsServices.getSwapLiquiditiyOffers();
+			items = structuredClone($InvestmentsUIStore.liquidityPools?.offers) ?? [];
+		}, 500);
 	};
 
-	// let filteredOffers: Investments.InvestOfferView[] = [];
-	// const handleOffers = () => {
-	// 	// console.log('handleOffers');
-	// 	// //$InvestmentsUIStore.liquidityPools?.offers.filter((i) => ($InvestmentsUIMiniStore.tempTypeFilter !== 0 ? i.provider === $InvestmentsUIMiniStore.tempTypeFilter : true)) ?? []
-	// 	// if ($InvestmentsUIMiniStore.tempTypeFilter === 0) {
-	// 	// 	filteredOffers = $InvestmentsUIStore.liquidityPools?.offers ?? [];
-	// 	// } else if ($InvestmentsUIMiniStore.tempTypeFilter === 1) {
-	// 	// 	filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempTypeFilter) ?? [];
-	// 	// } else if ($InvestmentsUIMiniStore.tempTypeFilter === 2) {
-	// 	// 	if ($InvestmentsUIMiniStore.tempProviderFilter === 0) {
-	// 	// 		filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === 2 || i.provider === 3) ?? [];
-	// 	// 	} else {
-	// 	// 		filteredOffers = $InvestmentsUIStore.liquidityPools?.offers.filter((i) => i.provider === $InvestmentsUIMiniStore.tempProviderFilter) ?? [];
-	// 	// 	}
-	// 	// }
-	// 	// return filteredOffers;
-	// };
-
-	// $: maxSource = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
-	// 	? number($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin)
-	// 	: ($PaymentsStore.transaction._fromAccount?.balanceFiat ?? undefined);
-
-	// $: availableBalance = $PaymentsStore.ui.settings.balanceConvertedToWorkingCoin
-	// 	? FormatString.Currency($PaymentsStore.ui.settings.balanceConvertedToWorkingCoin, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })
-	// 	: $PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat
-	// 		? `${FormatString.Currency($PaymentsStore.transaction._fromAccount.coins?.[0]?.balanceFiat, { forceCrypto: true, currency: $PaymentsStore.transaction.coinCurrency.coinCode })}`
-	// 		: '';
+	// let searchString = '';
+	// let isSearching = false;
+	// let items = [] as any[];
+	// $: searchFiltered = [] as any[];
+	// $: if (isSearching) {
+	// 	items = items;
+	// } else if (searchString && !isSearching) {
+	// 	items = searchFiltered;
+	// } else if (searchFiltered?.length === 0 && searchString.length < 2) {
+	// 	items = $InvestmentsUIStore.liquidityPools?.offers;
+	// } else if (searchString.length > 1) {
+	// 	items = searchFiltered;
+	// } else {
+	// 	items = searchString ? searchFiltered : Array.isArray($InvestmentsUIStore.liquidityPools?.offers) ? $InvestmentsUIStore.liquidityPools?.offers : [];
+	// }
 </script>
 
 {#if !$device.desktop && isProduction}
@@ -150,8 +141,9 @@
 					{#if isMounted}
 						<GridVirtualUnframed
 							tableClassName="w100 mb0"
-							items={$InvestmentsUIStore.liquidityPools?.offers}
+							{items}
 							headerItems={investmentsUIData.liquidityPoolsTableHeaders}
+							itemHeight={35}
 							enableReordering={false}
 							showActionsColumn={false}
 							showGridLines={false}
@@ -162,6 +154,7 @@
 							overscanRows={5}
 							search
 						>
+							<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
 							<div slot="toolbar-left" class="d-flex flex-row flex-wrap gap-15 ai-e jc-s">
 								{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
 									{#if filter.dataType === 4}
@@ -170,7 +163,7 @@
 											className="t-5 "
 											elementClass="fs90"
 											dropdownMinWidth={250}
-											width={120}
+											width={125}
 											label={filter.name}
 											labelClass="fs70 mb-1"
 											search
@@ -183,24 +176,26 @@
 											}}
 										/>
 									{:else if filter.dataType === 5}
-										<MultiSelect
-											size="xs"
-											className="t-5 "
-											elementClass="fs90"
-											dropdownMinWidth={250}
-											minWidth="100"
-											width={140}
-											label={filter.name}
-											labelClass="fs70 mb-1"
-											search
-											items={filter.dataValues}
-											required={filter.required}
-											config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
-											bind:selectedArray={filter.value}
-											on:select={() => {
-												handleFilters();
-											}}
-										/>
+										{#if filter.dataValues.length > 1}
+											<MultiSelect
+												size="xs"
+												className="t-5 "
+												elementClass="fs90"
+												dropdownMinWidth={250}
+												minWidth="100"
+												width={145}
+												label={filter.name}
+												labelClass="fs70 mb-1"
+												search
+												items={filter.dataValues}
+												required={filter.required}
+												config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
+												bind:selectedArray={filter.value}
+												on:select={() => {
+													handleFilters();
+												}}
+											/>
+										{/if}
 									{/if}
 								{/each}
 								<!-- <ButtonDrawer buttonClass="fs90" text="More Filters">

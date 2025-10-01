@@ -32,9 +32,11 @@
 	import Note from '$components/elements/Note.svelte';
 	import WalletAddress from '$elements/WalletAddress.svelte';
 	import Link from '$components/elements/Link.svelte';
+	import { Dates } from '$services/utilities/dates';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
+
 	//test
 	let isMounted = false;
 	onMount(async () => {
@@ -286,8 +288,13 @@
 							<span class="fs70 text-neutral lh-1">{item.protocol}</span>
 						</div>
 					{:else if header?.customCellID === '_30d'}
-						{FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)} //todaybalancefiat-todaywithdrawalfiat-monthbalancefiat-monthwithdrawalfiat
-						<PNLText className="t-5" showIcon={false} previousValue={item.monthDepositFiat - item.monthWithdrawFiat} currentValue={item.monthBalanceFiat} />
+						<!-- {FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)} -->
+						{FormatString.Currency(item.monthEarnFiat)}
+						<!-- {#if Dates.DaysAgo(item.createDate) <= 30}
+							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.todayDepositFiat - item.todayWithdrawFiat} currentValue={item.todayBalanceFiat} />
+						{:else}
+							<PNLText className="t-5" showIcon={false} previousValue={item.monthEarnFiat} currentValue={item.todayEarnFiat} />
+						{/if} -->
 					{:else if header?.customCellID === 'balance'}
 						{FormatString.Currency(item.todayBalanceFiat)}
 						<PNLText className="t-5 fs90" showIcon={false} previousValue={item.todayDepositFiat - item.todayWithdrawFiat} currentValue={item.todayBalanceFiat} />
@@ -677,22 +684,23 @@
 							</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">Current APY</td>
-							<td class="t-6">
-								{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.apy ?? 0)}
-								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
-							</td>
-						</tr>
-						<tr>
-							<td class="text-neutral">Projected APY</td>
+							<td class="text-neutral">Expected APY</td>
 							<td class="t-6">
 								{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.avgAPY ?? 0)}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-neutral">30D Balance Change</td>
+							<td class="text-neutral">APY</td>
 							<td class="t-6">
-								{FormatString.Currency(
+								{FormatString.Percentage($ActiveInvestmentsStore.viewPosition?.apy ?? 0)}
+								<!-- <WalletAddress shorten address={txDetails?.fromAddress ?? ''} coinCode={txDetails?.Account?.coins?.[0]?.coinCode ?? ''} network={txDetails?.Account?.coins?.[0]?.network ?? ''} /> -->
+							</td>
+						</tr>
+
+						<tr>
+							<td class="text-neutral">30D Earnings</td>
+							<td class="t-6">
+								<!-- {FormatString.Currency(
 									$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat - $ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat
 								)}
 								<PNLText
@@ -700,7 +708,18 @@
 									showIcon={false}
 									previousValue={$ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat}
 									currentValue={$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat}
-								/>
+								/> -->
+								{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+								<!-- {#if Dates.DaysAgo($ActiveInvestmentsStore.viewPosition?.createDate) < 30}
+									<PNLText
+										className="t-5 fs90"
+										showIcon={false}
+										previousValue={$ActiveInvestmentsStore.viewPosition?.todayDepositFiat - $ActiveInvestmentsStore.viewPosition?.todayWithdrawFiat}
+										currentValue={$ActiveInvestmentsStore.viewPosition?.todayBalanceFiat}
+									/>
+								{:else}
+									<PNLText className="t-5" showIcon={false} previousValue={$ActiveInvestmentsStore.viewPosition?.monthEarnFiat} currentValue={$ActiveInvestmentsStore.viewPosition?.todayEarnFiat} />
+								{/if} -->
 							</td>
 						</tr>
 						{#if $ActiveInvestmentsStore.viewPosition?.url}
