@@ -395,7 +395,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// Check session expiration on each fetch
 		const now = dateNowUTC();
 		const timeSinceLastActivity = now - get(lastActivityTimestamp);
-		console.log('timeSinceLastActivity, now, lastActivityTimestamp, loggedin?', timeSinceLastActivity, now, get(lastActivityTimestamp), _accountInformation?.isLoggedIn);
+		// console.log('timeSinceLastActivity, now, lastActivityTimestamp, loggedin?', timeSinceLastActivity, now, get(lastActivityTimestamp), _accountInformation?.isLoggedIn);
 		// promptUserOfInactivity(true);
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register') && _accountInformation?.isLoggedIn) {
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {

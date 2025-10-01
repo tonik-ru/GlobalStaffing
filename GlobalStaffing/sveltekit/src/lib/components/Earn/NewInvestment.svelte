@@ -23,6 +23,7 @@
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	import MultiSelect from '$components/elements/MultiSelect.svelte';
 	import ButtonDrawer from '$components/elements/ButtonDrawer.svelte';
+	import SpinLoader from '$components/loaders/SpinLoader.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -97,11 +98,14 @@
 	};
 
 	let filterTmr: NodeJS.Timeout;
+	let loadingFilters = false;
 	const handleFilters = async () => {
+		loadingFilters = true;
 		clearTimeout(filterTmr);
 		filterTmr = setTimeout(async () => {
 			await investmentsServices.getSwapLiquiditiyOffers();
 			items = structuredClone($InvestmentsUIStore.liquidityPools?.offers) ?? [];
+			loadingFilters = false;
 		}, 500);
 	};
 
@@ -198,6 +202,11 @@
 										{/if}
 									{/if}
 								{/each}
+								{#if loadingFilters}
+									<div class="d-flex mb-2">
+										<SpinLoader size={18} />
+									</div>
+								{/if}
 								<!-- <ButtonDrawer buttonClass="fs90" text="More Filters">
 									<div class="d-flex flex-row gap-1">
 										{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}

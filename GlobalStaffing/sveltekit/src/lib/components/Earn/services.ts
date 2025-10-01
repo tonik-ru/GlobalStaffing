@@ -135,6 +135,7 @@ export class InvestmentsServices {
 			networks: state.liquidityPools.filters?.find((f) => f.name === 'Network')?.value || undefined,
 			tvlId: state.liquidityPools.filters?.find((f) => f.name === 'TVL')?.value || undefined
 		};
+
 		const response = await fetch.POSTJSONSILENT('getInvestOffers', filters, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const res = await response.json();

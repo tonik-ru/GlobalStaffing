@@ -112,8 +112,13 @@
 	const handleItemClick = (item) => {
 		if (typeof selectedArray !== 'object') {
 			// TRY TO FIX IF VALUE WASN'T SENT AS LIST (FROM THE SERVER)
-			selectedArray = [selectedArray];
+			if (selectedArray !== '') {
+				selectedArray = [selectedArray];
+			} else {
+				selectedArray = [];
+			}
 		}
+
 		if (selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))) {
 			selectedArray = removeItemFromArray(selectedArray, item[config.itemValueKey]);
 			selectedArray = removeItemFromArray(selectedArray, number(item[config.itemValueKey]));
@@ -127,6 +132,7 @@
 		}
 		selectedArray = selectedArray;
 		selectedItems = selectedItems;
+
 		joinSelectedArray();
 		dispatch('select', { selectedArray, selectedItems });
 	};
@@ -157,10 +163,6 @@
 	function handleMouseDown(event: any) {
 		onMouseDown(event.target);
 	}
-	const handleSelect = () => {
-		if (items.length) {
-		}
-	};
 
 	const onOpen = () => {
 		if (!open) {
@@ -260,11 +262,11 @@
 
 	const errorHandler = () => {};
 
-	const scrollBarClick = (event: any) => {
-		if (event.target.classList.contains('scrollbar-thumb')) {
-			scrollBarClicked = true;
-		}
-	};
+	// const scrollBarClick = (event: any) => {
+	// 	if (event.target.classList.contains('scrollbar-thumb')) {
+	// 		scrollBarClicked = true;
+	// 	}
+	// };
 
 	const selectAll = () => {
 		if (selectedArray.length == items.length) {
@@ -291,7 +293,6 @@
 	$: if (selectedArray) {
 		if (selectedArray.length !== selectedItems.length) {
 			console.log(internalID);
-			// selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
 			selectedItems = items.filter(
 				(i) =>
 					selectedArray.includes(i[config.itemValueKey]) ||
