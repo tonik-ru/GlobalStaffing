@@ -110,12 +110,12 @@ namespace SCE.ViaBtc.Common.Services
                     continue;
                 }
 
-                if (!networkConf.is_free_withdraw)
-                {
-                    a.Message = "This coin cannot be withdrawn automatically";
-                    LogTraceWithPrefix($"This coin cannot be withdrawn automatically. Coin: {coin}");
-                    continue;
-                }
+                //if (!networkConf.is_free_withdraw)
+                //{
+                //    a.Message = "This coin cannot be withdrawn automatically";
+                //    LogTraceWithPrefix($"This coin cannot be withdrawn automatically. Coin: {coin}");
+                //    continue;
+                //}
 
                 var minPaymentAmount = Convert.ToDecimal(a.MinimalPaymentAmount);
                 if (minPaymentAmount < networkConf.minpay_mining)
