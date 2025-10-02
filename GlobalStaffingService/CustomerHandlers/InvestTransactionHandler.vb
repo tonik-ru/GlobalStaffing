@@ -290,6 +290,12 @@ Partial Class PendingTransactionHandler
 
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.fromCoinCode)
+
+                If inv.Status <> Investment.eStatus.Closed Then
+                    inv.Status = Investment.eStatus.Closed
+                    Await DB.SaveInvestmentAsync(inv).ConfigureAwait(False)
+                End If
+
                 Return
             ElseIf rslt?.Status = ExchangeService.ExchangeTaskState.Completed Then
                 MarkMPCDetailsAsFinished(T.id, rslt)
