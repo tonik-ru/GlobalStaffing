@@ -160,7 +160,7 @@
 						>
 							<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
 							<div slot="toolbar-left" class="d-flex flex-row flex-wrap gap-15 ai-e jc-s">
-								{#each $InvestmentsUIStore.liquidityPools.filters as filter, i}
+								{#each $InvestmentsUIStore?.liquidityPools?.filters as filter, i}
 									{#if filter.dataType === 4}
 										<Dropdown
 											size="xs"

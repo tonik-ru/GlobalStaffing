@@ -534,7 +534,7 @@
 		justify-content: start;
 		align-items: center;
 		border-right: 1px solid #e8eaed;
-		background: var(--bg-white);
+		background: var(--table-td-bg);
 	}
 	.grid-cell > div {
 		padding: 2px 4px;

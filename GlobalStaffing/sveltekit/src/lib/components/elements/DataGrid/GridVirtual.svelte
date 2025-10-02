@@ -1129,7 +1129,7 @@
 		flex-direction: row;
 		justify-content: start;
 		align-items: center;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;

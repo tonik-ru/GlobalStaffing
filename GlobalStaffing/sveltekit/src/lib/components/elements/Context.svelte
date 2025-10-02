@@ -325,7 +325,7 @@
 		on:keyup={(e) => e.key === 'Enter' && handleClick(e)}
 		role="button"
 		tabindex="0"
-		style={sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''}
+		style="{sizeX ? `width: ${sizeX}px;height: ${sizeY ?? sizeX}px;min-width: ${sizeX}px;min-height: ${sizeY ?? sizeX}px;` : ''} "
 		{...$$restProps}
 	>
 		{#if $$slots.customButton}
@@ -381,7 +381,7 @@
 								<hr />
 							{:else}
 								<span
-									class="gs_cm_item px-3 py-2 lh-md {item.class} {item.disabled ? 'disabled' : ''}"
+									class="gs_cm_item px-3 py-2 lh-md d-flex {item.class} {item.disabled ? 'disabled' : ''}"
 									on:click={() => select(item)}
 									on:keyup={(e) => e.key === 'Enter' && select(item)}
 									role="button"
@@ -389,7 +389,7 @@
 								>
 									{item.text}
 									{#if allowItemsIcon && item.icon}
-										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-1" />
+										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-auto ps-1" />
 									{/if}
 								</span>
 							{/if}
@@ -458,6 +458,7 @@
 		pointer-events: none;
 	}
 	.bbContext.round {
+		aspect-ratio: 1/1;
 		border-radius: 50%;
 	}
 	.bbContext.transparent {

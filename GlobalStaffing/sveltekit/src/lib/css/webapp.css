@@ -92,6 +92,7 @@ body > form {
 	--table-tr-hover: #eef2f7ca;
 	--table-th-border-color: #dfe2ef;
 	--table-th-text-color: #6a7286;
+	--table-td-bg: #fff;
 	--table-zebra-even: #f7f7fa98;
 	--table-tr-active: #cbe4ffca;
 	--menu-button-bg: #eef1f6;
@@ -133,6 +134,7 @@ body > form {
 [data-theme='dark'] {
 	--text-muted: #7c8083;
 	--text-muted-dark: #8e949f;
+	--text-muted-light: #46484b;
 	--body-bg: #111315;
 	--text-color: #dfe1e3d8;
 	--bg-default: #282a2c; /*1a1c1e*/
@@ -156,6 +158,7 @@ body > form {
 	--table-tr-hover: #1f2328;
 	--table-th-border-color: #111112;
 	--table-th-text-color: #757982;
+	--table-td-bg: #111315;
 	--table-zebra-even: #16161a;
 	--table-tr-active: #253c5b93;
 	--icon-fill-primary: #4471dc;

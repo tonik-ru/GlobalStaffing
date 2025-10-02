@@ -38,6 +38,7 @@
 	export let checkedKey: string = 'checked';
 	export let showActionsColumn = true;
 	export let enableReordering = true;
+	// export let enablePinning = true;
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
 	export let search: boolean = false;
@@ -236,6 +237,21 @@
 		header.pin = !header.pin;
 		headerItems = [...headerItems];
 		dispatch('headerUpdate', { headers: headerItems });
+	}
+
+	function handleSort(header: iDataGridDynamicHeader) {
+		if (!header.sortable) return;
+		let direction: 'asc' | 'desc' | 'clear' = 'desc';
+		if (header._sort === 0 || header._sort === undefined) {
+			direction = 'desc';
+		} else if (header._sort === 2) {
+			direction = 'asc';
+		} else if (header._sort === 1) {
+			direction = 'clear';
+		} else {
+			direction = 'clear';
+		}
+		toggleSort(header, direction);
 	}
 
 	function toggleSort(header: iDataGridDynamicHeader, direction?: 'asc' | 'desc' | 'clear') {
@@ -871,26 +887,38 @@
 						{#if header.visible !== false}
 							<div class="grid-cell bg-blur" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
-									class="headerCellText flex-1"
+									class="headerCellText flex-1 text-truncate lh-1"
+									class:sortable={header.sortable}
 									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
 									on:dragend={handleDragEnd}
+									on:click={() => handleSort(header)}
+									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
 								>
 									{header.text}
+									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
+										<SvgIcon
+											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
+											className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
+											size={10}
+										/>
+									</span>
 								</div>
 								<div class="header-actions">
 									<span class="cursor-pointer t-4">
 										<Context
 											items={headerContextItems(header)}
 											portalToBody
-											size="xxs"
+											sizeY={22}
+											sizeX={22}
 											icon="arrow-down"
+											round
 											iconSize={10}
-											itemsIconSize={12}
+											itemsIconSize={14}
 											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
 											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
 										/>
@@ -906,26 +934,39 @@
 						{#if header.visible !== false}
 							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
-									class="headerCellText flex-1"
+									class="headerCellText flex-1 text-truncate lh-1"
+									class:sortable={header.sortable}
 									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
 									on:dragend={handleDragEnd}
+									on:click={() => handleSort(header)}
+									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
 								>
 									{header.text}
+									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
+										<SvgIcon
+											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
+											className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
+											size={10}
+										/>
+									</span>
 								</div>
 								<div class="header-actions">
 									<span class="cursor-pointer t-4">
 										<Context
 											items={headerContextItems(header)}
 											portalToBody
-											size="xxs"
+											sizeY={22}
+											sizeX={22}
+											round
 											icon="arrow-down"
 											iconSize={10}
-											itemsIconSize={12}
+											itemsIconSize={14}
+											allowItemsIcon
 											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
 											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
 										/>
@@ -1178,6 +1219,7 @@
 		border-right: none;
 		height: 100%;
 		border-right: 1px solid transparent;
+		padding: 0px;
 	}
 	.grid-header .grid-cell:last-of-type {
 		border-top-right-radius: var(--border-radius);
@@ -1289,19 +1331,10 @@
 		flex-direction: row;
 		justify-content: start;
 		align-items: center;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;
-	}
-	.grid-row .grid-cell:last-of-type {
-		/* border-right: 1px solid var(--border-color); */
-	}
-	.grid-row .grid-cell:first-of-type {
-		/* border-left: 1px solid var(--border-color); */
-	}
-	.wgl .grid-cell {
-		/* border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05)); */
 	}
 
 	.grid-cell.data-icon-only {
@@ -1405,9 +1438,19 @@
 		border-left: 2px solid #2196f3;
 	}
 
+	.headerCellText {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: start;
+		padding-left: 8px !important;
+	}
 	.headerCellText.dragging {
 		opacity: 0.5;
 		cursor: grabbing !important;
+	}
+	.headerCellText.sortable {
+		cursor: pointer;
 	}
 
 	:global(.resize-indicator) {
@@ -1469,6 +1512,15 @@
 		.grid-header:hover .grid-cell {
 			border-right: 1px solid var(--border-color);
 			/* outline: 1px solid var(--border-color); */
+		}
+		.headerCellText.sortable:hover {
+			background: #0707070a;
+		}
+		:global(html[data-theme='dark'] .headerCellText.sortable:hover) {
+			background: #41414128 !important;
+		}
+		.headerCellText.sortable:hover .grid-hdr-cell-sorticon {
+			visibility: visible !important;
 		}
 	}
 </style>

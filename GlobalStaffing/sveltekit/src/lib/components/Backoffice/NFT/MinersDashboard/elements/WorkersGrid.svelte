@@ -580,7 +580,7 @@
 		justify-content: start;
 		align-items: center;
 		/* border-right: 1px solid var(--border-color); */
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 		min-width: 100px;
 		position: relative;
 	}

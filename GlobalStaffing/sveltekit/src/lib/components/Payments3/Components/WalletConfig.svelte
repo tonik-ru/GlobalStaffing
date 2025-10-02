@@ -25,7 +25,6 @@
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
 		if ($NewProfile.toCoinCode && getNetworks) {
-			$NewProfile.preferredNetwork = '';
 			await PaymentsService.availableNetworks($NewProfile.toCoinCode);
 		}
 		if ($PaymentsStore.uiData.availableNetworks?.length && $NewProfile.preferredNetwork) {
@@ -118,35 +117,41 @@
 </script>
 
 {#if isMounted}
-	<Dropdown
-		label="Coin *"
-		coins
-		disabled={$PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
-		required
-		search
-		preselectItem={0}
-		items={$publicTokensConsolidated}
-		placeholder="Select Coin"
-		itemsConstructor="text:coinCode,value:coinCode,value2:network"
-		bind:selectedValue={$NewProfile.toCoinCode}
-		on:select={() => handleSelectCoin(true)}
-	/>
+	{#if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+		<Input label="Coin *" disabled bind:value={$NewProfile.toCoinCode} />
+	{:else}
+		<Dropdown
+			label="Coin *"
+			coins
+			required
+			search
+			preselectItem={0}
+			items={$publicTokensConsolidated}
+			placeholder="Select Coin"
+			itemsConstructor="text:coinCode,value:coinCode,value2:network"
+			bind:selectedValue={$NewProfile.toCoinCode}
+			on:select={() => handleSelectCoin(true)}
+		/>
+	{/if}
 	{#if $NewProfile.toCoinCode}
 		{#if $PaymentsStore.uiData._availableNetworksLoading}
 			<ContentLoader width="40%" height="14" />
 			<ContentLoader width="100%" height="40" />
 		{:else if $PaymentsStore.uiData.availableNetworks.length}
-			<Dropdown
-				required
-				disabled={$PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
-				label="Preferred Network *"
-				items={$PaymentsStore.uiData.availableNetworks}
-				placeholder="Select Network"
-				itemsConstructor="text:title,value:network"
-				itemSelectedKey="isDefault"
-				on:select={() => handleSelectCoin(false)}
-				bind:selectedValue={$NewProfile.preferredNetwork}
-			/>
+			{#if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+				<Input label="Preferred Network *" disabled bind:value={$NewProfile.preferredNetwork} />
+			{:else}
+				<Dropdown
+					required
+					label="Preferred Network *"
+					items={$PaymentsStore.uiData.availableNetworks}
+					placeholder="Select Network"
+					itemsConstructor="text:title,value:network"
+					itemSelectedKey="isDefault"
+					on:select={() => handleSelectCoin(false)}
+					bind:selectedValue={$NewProfile.preferredNetwork}
+				/>
+			{/if}
 		{/if}
 	{/if}
 
