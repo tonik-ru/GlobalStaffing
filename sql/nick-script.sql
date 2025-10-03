@@ -15738,7 +15738,8 @@ end
 go
 
 create or ALTER proc [dbo].[spGetTransactionForSign]
-@customerID int
+@customerID int,
+@userID int = null
 as
 
 select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
@@ -15789,7 +15790,12 @@ from transactions t
 	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
 	left join transactionsRecovery r on t.id = r.transactionID
 where t.confirmStatus = -2
-and c.id = @customerID 
+and (c.id = @customerID 
+	or (@userID is not null and 
+		(
+		c.masterUserID = @userID 
+		or c.id in (select customerID from userCustomer where userid = @userID and allowTransfer =1)))
+)
 and r.id is null
 GO
 
