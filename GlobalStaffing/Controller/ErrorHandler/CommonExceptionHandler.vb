@@ -31,7 +31,7 @@ Namespace Controller.ErrorHandler
             ElseIf TypeOf ex Is ApplicationException Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
             ElseIf TypeOf ex Is gsExceptionEx Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message, .Value2 = DirectCast(ex, gsExceptionEx).Data1, .Value3 = DirectCast(ex, gsExceptionEx).Data2})
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message, .Value2 = DirectCast(ex, gsExceptionEx).Data1, .Value3 = DirectCast(ex, gsExceptionEx).Data2, .Value4 = DirectCast(ex, gsExceptionEx).info})
             ElseIf TypeOf ex Is EndpointNotFoundException AndAlso ex.ToString.Contains("TokensExchangeService") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Exchange serivce is not available.  Please try again in few minutes"})
             Else
