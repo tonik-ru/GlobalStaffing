@@ -2,7 +2,7 @@ import type { PageLoad } from './$types';
 import { permissions } from '$lib/services/utilities/permissions';
 import { get } from 'svelte/store';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement } from '$lib/components/Backoffice/NFT/MinersDashboard/services';
+import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement } from '$lib/components/Mining/Assets/services';
 import { page } from '$app/stores';
 import { accounts, accountInformation } from '$lib/services/utilities/stores';
 import { getAccounts } from '$lib/components/Dashboard/services';
