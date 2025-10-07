@@ -1223,15 +1223,13 @@
 	}
 	.grid-header .grid-cell:last-of-type {
 		border-top-right-radius: var(--border-radius);
+		border-right: 1px solid transparent !important;
 		/* border-right: none; */
 		/* border-right: 1px solid var(--border-color); */
 	}
 	.grid-header .grid-cell:first-of-type {
 		border-top-left-radius: var(--border-radius);
 		/* border-left: 1px solid var(--border-color); */
-	}
-	.wgl .grid-header .grid-cell {
-		/* border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05)); */
 	}
 
 	.grid-header .grid-cell.data-icon-only {
@@ -1335,6 +1333,10 @@
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;
+	}
+
+	.grid-row:last-child .grid-cell:first-child {
+		border-bottom-left-radius: var(--border-radius);
 	}
 
 	.grid-cell.data-icon-only {

@@ -423,7 +423,7 @@
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
 				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-4">
-					<div class="d-flex flex-column bg-frame ss">
+					<div class="d-flex flex-column bg-frame ss b-r">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
 							Pool Details
 							<SvgIcon icon="outline/blocks" size={16} />

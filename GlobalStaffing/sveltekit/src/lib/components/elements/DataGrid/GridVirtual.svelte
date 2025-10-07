@@ -1210,6 +1210,9 @@
 		justify-content: start;
 		gap: 4px;
 	}
+	.grid-row:last-child .grid-cell:first-child {
+		border-bottom-left-radius: var(--border-radius);
+	}
 
 	.resize-handle {
 		position: absolute;

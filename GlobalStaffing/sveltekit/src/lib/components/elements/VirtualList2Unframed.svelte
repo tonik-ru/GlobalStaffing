@@ -308,7 +308,7 @@
 				{/each}
 			</vlc>
 		{:else}
-			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
+			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1 btl0 btr0">
 				<span class=" t-6">No data found</span>
 			</div>
 		{/if}
