@@ -165,9 +165,9 @@ onDestroyURLParameter={{ m: 'h' }} -->
 						<span class=""> Wallets </span>
 					</span>
 				{/if}
-				{#if $navigationInterface.miningMenus.menus.find((menu) => menu.route === '/mining')?.visibility !== false}
+				{#if $navigationInterface.miningMenus.visibility}
 					<span on:click={() => handleGoTo('/mining')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/mining')}>
-						<SvgIcon icon="outline/wallet" size={26} />
+						<SvgIcon icon="outline/cpu" size={26} />
 						<span class=""> Mining </span>
 					</span>
 				{/if}
