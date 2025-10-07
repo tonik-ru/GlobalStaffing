@@ -803,6 +803,7 @@
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
+							class:flex-1={equalButtonSize}
 							role="button"
 							tabindex="0"
 							in:animate={{

@@ -99,7 +99,7 @@ export const load = (async ({ url, parent }) => {
 
 const handleRedirect = async ({ url }) => {
 	if (url.pathname.toLowerCase() === '/backoffice/mining') {
-		return await goto('/mining');
+		return await goto('/mining/dashboard');
 	} else if (url.pathname.toLowerCase() === '/backoffice/mining/assets') {
 		return await goto('/mining/assets');
 	}

@@ -21,6 +21,7 @@
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
 	import { AccountInterfaceMPCRecoveryWarning } from './services';
 	import Note from '../elements/Note.svelte';
+	import Label from '../elements/Label.svelte';
 	import { DashboardGroups } from '../Dashboard/services';
 
 	const dashboardGroups = new DashboardGroups();
@@ -41,10 +42,13 @@
 		walletAddrPattern: tNetworks | string | null | undefined = null;
 
 	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
+	$: coinsByNetwork = '';
+	$: listOfNetworks = [] as string[];
 
 	onMount(async () => {
 		$AccountsInterface.account.type = startingType;
 		await checkBBWalletAllowed();
+		await getListOfNetworks();
 		isMounted = true;
 		if (startingType !== 1) {
 			await accounts.handleType(true);
@@ -59,6 +63,26 @@
 			await dashboardGroups.initGroups();
 		}
 	});
+
+	let networksV = 0;
+	const getListOfNetworks = async () => {
+		coinsByNetwork = '';
+		listOfNetworks = [];
+		const pt = $publicTokens?.filter(
+			(i) =>
+				($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) ||
+				($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage) ||
+				$AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET ||
+				$AccountsInterface.ui.createType === eWalletType.MONITOR_WALLET
+		);
+
+		pt?.forEach((coin) => {
+			if (coin.network && !listOfNetworks.includes(coin.network)) {
+				listOfNetworks.push(coin.network);
+			}
+		});
+		networksV++;
+	};
 
 	const getWalletAddrPattern = async () => {
 		if ($AccountsInterface.account.coins.length) {
@@ -132,11 +156,12 @@
 					on:select={() => {
 						accounts.resetWizard(1);
 						accounts.handleType(true);
+						getListOfNetworks();
 					}}
 					items={[
 						{ text: 'Wallet', value: eAccountType.IncomeWallet, icon: 'app/wallet2' },
-						{ text: 'API Connector', value: eAccountType.Exchange, icon: 'plug', disabled: true },
-						{ text: 'Bank Connector', value: eAccountType.Bank, icon: 'bank', disabled: true }
+						{ text: 'API Link', value: eAccountType.Exchange, icon: 'plug', disabled: true },
+						{ text: 'Bank Link', value: eAccountType.Bank, icon: 'bank', disabled: true }
 					]}
 				/>
 			</div>
@@ -150,17 +175,21 @@
 					<ToggleButton
 						bind:selectedValue={$AccountsInterface.ui.createType}
 						className="mt-3"
+						label="Create a New"
+						buttonClass="px-2 fs95 t-5"
 						preselectItem
+						equalButtonSize
 						on:select={() => {
 							accounts.handleType(true);
 							revealAdvanced = false;
 							$AccountsInterface.account.coins = [];
+							getListOfNetworks();
 						}}
 						iconPosition="right"
 						iconSize={26}
 						items={[
-							$permissions.settingsData.customer.allowHotWallet ? { text: 'New Wallet', value: eWalletType.DEFAULT_WALLET } : null,
-							{ text: 'New MPC Wallet', icon: 'cold-badge', value: eWalletType.COLD_WALLET },
+							$permissions.settingsData.customer.allowHotWallet ? { text: 'Wallet', value: eWalletType.DEFAULT_WALLET } : null,
+							{ text: 'MPC Wallet', icon: 'cold-badge', value: eWalletType.COLD_WALLET },
 							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
@@ -177,11 +206,25 @@
 				<!-- MONITOR WALLET -->
 				{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
 					<div class="col-12">
+						<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
+							<Label text="Coin *" className="m0 p0" />
+							{#key networksV}
+								<Dropdown
+									search
+									size="xs"
+									className="wfc b-0 ps-0"
+									elementClass="b-0 ps-0"
+									dropdownMinWidth={200}
+									items={listOfNetworks}
+									forceDefault={[{ text: 'All Networks', value: '' }]}
+									bind:selectedValue={coinsByNetwork}
+								/>
+							{/key}
+						</div>
 						<ToggleButton
-							label="Coin *"
 							coins
 							required
-							items={$publicTokens}
+							items={$publicTokens?.filter((i) => i.network === coinsByNetwork || coinsByNetwork === '')}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							valueToArray
 							bind:selectedValueArray={$AccountsInterface.account.coins}
@@ -206,16 +249,32 @@
 							]} />
 					</div> -->
 					<div class="col-12">
+						<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
+							<Label text="Coin *" className="m0 p0" />
+							{#key networksV}
+								<Dropdown
+									search
+									size="xs"
+									className="wfc b-0 ps-0"
+									elementClass="b-0 ps-0"
+									dropdownMinWidth={200}
+									items={listOfNetworks}
+									forceDefault={[{ text: 'All Networks', value: '' }]}
+									bind:selectedValue={coinsByNetwork}
+								/>
+							{/key}
+						</div>
 						<ToggleButton
-							label="Coin *"
 							multiple={isBBWallet && allowMC && $AccountsInterface.ui.createType !== eWalletType.COLD_WALLET}
 							coins
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens?.filter(
-								(i) => ($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) || ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage)
-							)}
+							items={$publicTokens
+								?.filter(
+									(i) => ($AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET && i.walletSupport) || ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET && i.isColdStorage)
+								)
+								.filter((i) => i.network === coinsByNetwork || coinsByNetwork === '')}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {

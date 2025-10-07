@@ -1,9 +1,9 @@
 import type { PageLoad } from './$types';
 
-export const load = (async ({url, parent}) => {
+export const load = (async ({ url, parent }) => {
 	await parent();
 	return {
-		title: 'Assets',
-		wide:true,
+		title: 'Assets Dashboard',
+		wide: true
 	};
 }) satisfies PageLoad;

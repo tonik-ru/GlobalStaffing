@@ -165,6 +165,12 @@ onDestroyURLParameter={{ m: 'h' }} -->
 						<span class=""> Wallets </span>
 					</span>
 				{/if}
+				{#if $navigationInterface.miningMenus.menus.find((menu) => menu.route === '/mining')?.visibility !== false}
+					<span on:click={() => handleGoTo('/mining')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/mining')}>
+						<SvgIcon icon="outline/wallet" size={26} />
+						<span class=""> Mining </span>
+					</span>
+				{/if}
 				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/users')?.visibility !== false}
 					<span on:click={() => handleGoTo('/settings/users')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings/users')}>
 						<SvgIcon icon="outline/users" size={26} />

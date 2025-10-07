@@ -140,7 +140,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\dashboard\+page.ts" />
     <TypeScriptCompile Include="src\archive\Mining\routes\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\prepayment\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\minting.d.ts" />
@@ -373,6 +373,7 @@
     <Folder Include="src\routes\%28dashboard%29\earn\status\" />
     <Folder Include="src\routes\%28dashboard%29\helpdesk\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
+    <Folder Include="src\routes\%28dashboard%29\mining\dashboard\" />
     <Folder Include="src\routes\%28dashboard%29\mining\prepayment\" />
     <Folder Include="src\routes\%28dashboard%29\mining\invoice\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
@@ -1991,7 +1992,7 @@
     <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\approvals\others\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\mining\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\mining\dashboard\+page.svelte" />
     <Content Include="src\archive\Mining\routes\credits\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\assets\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\newcustomer\+page.svelte" />

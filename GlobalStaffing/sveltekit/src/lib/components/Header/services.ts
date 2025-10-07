@@ -859,7 +859,7 @@ export class Navigation {
 		menus: [
 			{
 				title: 'Assets Dashboard',
-				route: '/mining',
+				route: '/mining/dashboard',
 				routeName: 'mining',
 				icon: 'outline/cpu',
 				visibility: this.permissions.backoffice_mining
