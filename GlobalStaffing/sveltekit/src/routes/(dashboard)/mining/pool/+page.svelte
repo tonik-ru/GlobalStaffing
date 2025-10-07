@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 
-	import Dashboard from '$lib/components/Pool/Dashboard.svelte';
+	import Dashboard from '$lib/components/Mining/Pool/Dashboard.svelte';
 
 	export let data: PageData;
 </script>

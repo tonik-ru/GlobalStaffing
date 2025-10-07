@@ -872,6 +872,20 @@ export class Navigation {
 				visibility: this.permissions.backoffice_mining
 			},
 			{
+				title: 'Invoice',
+				route: '/mining/invoice',
+				routeName: 'invoice',
+				icon: 'outline/credit-card-pay',
+				visibility: this.permissions.backoffice_mining && !isProduction
+			},
+			{
+				title: 'Prepayment',
+				route: '/mining/prepayment',
+				routeName: 'prepayment',
+				icon: 'outline/credit-card-pay',
+				visibility: this.permissions.backoffice_mining && !isProduction
+			},
+			{
 				title: 'Pool',
 				route: '/mining/pool',
 				routeName: 'pool',
