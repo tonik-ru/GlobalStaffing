@@ -11,6 +11,7 @@ if not exists(select top 1 1 from sys.tables where name='blockInfo')
 		)  ON [PRIMARY]
 GO
 if not exists(select top 1 1 from sys.tables where name='investOfferTVL')
+begin
 	CREATE TABLE dbo.investOfferTVL
 		(
 		id int NOT NULL IDENTITY (1, 1),
@@ -20,8 +21,10 @@ if not exists(select top 1 1 from sys.tables where name='investOfferTVL')
 		)  ON [PRIMARY]
 
 	ALTER TABLE dbo.investOffer ADD tvl3 decimal(18, 0) NULL, tvl30 decimal(18, 0) NULL
+
+	ALTER TABLE dbo.investOfferTVL ADD CONSTRAINT PK_investOfferTVL PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+end
 GO
-ALTER TABLE dbo.investOfferTVL ADD CONSTRAINT PK_investOfferTVL PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customView') and name = 'customerID')
 	ALTER TABLE dbo.customView add customerID int null
