@@ -43,6 +43,7 @@
 		$navigationInterface.generalMenus.active = storage.getCookie('generalMenus') === 'true' ? true : storage.getCookie('generalMenus') === null ? true : false;
 		$navigationInterface.backofficeMenus.active = storage.getCookie('backofficeMenus') === 'true';
 		$navigationInterface.settingsMenus.active = storage.getCookie('settingsMenus') === 'true';
+		$navigationInterface.miningMenus.active = storage.getCookie('miningMenus') === 'true';
 
 		setTimeout(async () => {
 			if (!$route.params[reservedURLParameters.payment_wizard_key]) {

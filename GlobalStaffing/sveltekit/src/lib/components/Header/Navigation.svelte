@@ -67,6 +67,7 @@
 		$navigationInterface.generalMenus.active = storage.getCookie('generalMenus') === 'true' ? true : storage.getCookie('generalMenus') === null ? true : false;
 		$navigationInterface.backofficeMenus.active = storage.getCookie('backofficeMenus') === 'true';
 		$navigationInterface.settingsMenus.active = storage.getCookie('settingsMenus') === 'true';
+		$navigationInterface.miningMenus.active = storage.getCookie('miningMenus') === 'true';
 
 		isMounted = true;
 		checkGroups();
@@ -256,6 +257,41 @@
 										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
 										class:active={isActive(menu.route ?? '')}
 									>
+										<SvgIcon icon={menu.icon} size={16} />
+										{#if navigationFull || hoverNav}
+											{menu.title}
+										{/if}
+									</a>
+								{/if}
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+
+			{#if $navigationInterface.miningMenus.visibility}
+				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.miningMenus.active} class:groupActive={$navigationInterface.miningMenus._groupactive}>
+					<span
+						class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 c-p text-muted"
+						on:click={() => handleSubMenuToggle('miningMenus')}
+						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('miningMenus')}
+						role="button"
+						tabindex="0"
+					>
+						{#if navigationFull || hoverNav}
+							<div class="d-flex ai-c jc-c gap-2">
+								Mining
+								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.miningMenus.active ? 'r180' : ''} ms-auto" />
+							</div>
+						{:else}
+							<SvgIcon icon="outline/whale" size={16} />
+						{/if}
+					</span>
+					{#if (navigationFull || hoverNav) && $navigationInterface.miningMenus.active}
+						<div class="d-flex flex-column menuGroupSub">
+							{#each $navigationInterface.miningMenus.menus as menu, index}
+								{#if menu.visibility === true || menu.visibility === undefined}
+									<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
 										<SvgIcon icon={menu.icon} size={16} />
 										{#if navigationFull || hoverNav}
 											{menu.title}
