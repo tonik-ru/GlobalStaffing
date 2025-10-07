@@ -9707,7 +9707,7 @@ namespace KaspaClient
         [Newtonsoft.Json.JsonProperty("previous_outpoint_address", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Previous_outpoint_address { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("previous_outpoint_amount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("previous_outpoint_amount", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public long Previous_outpoint_amount { get; set; }
 
         [Newtonsoft.Json.JsonProperty("signature_script", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
