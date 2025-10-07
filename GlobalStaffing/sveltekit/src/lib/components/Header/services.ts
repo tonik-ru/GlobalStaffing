@@ -827,28 +827,6 @@ export class Navigation {
 				icon: 'outline/chart-histogram',
 				visibility: this.permissions.reports
 			},
-			// {
-			// 	title: 'Assets Dashboard',
-			// 	route: '/backoffice/mining',
-			// 	routeName: 'mining',
-			// 	icon: 'outline/cpu',
-			// 	visibility: this.permissions.backoffice_mining
-			// },
-			// {
-			// 	title: 'Assets Management',
-			// 	route: '/backoffice/mining/assets',
-			// 	routeName: 'assets',
-			// 	icon: 'outline/click',
-			// 	visibility: this.permissions.backoffice_mining
-			// },
-			// {
-			// 	title: 'Pool',
-			// 	route: '/pool',
-			// 	routeName: 'pool',
-			// 	icon: 'outline/whale',
-			// 	visibility: this.permissions.NFTView && this.permissions.tester
-			// },
-			// { title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.tester },
 			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance },
 			{
 				title: 'New Customer',
@@ -881,21 +859,21 @@ export class Navigation {
 		menus: [
 			{
 				title: 'Assets Dashboard',
-				route: '/backoffice/mining',
+				route: '/mining',
 				routeName: 'mining',
 				icon: 'outline/cpu',
 				visibility: this.permissions.backoffice_mining
 			},
 			{
 				title: 'Assets Management',
-				route: '/backoffice/mining/assets',
+				route: '/mining/assets',
 				routeName: 'assets',
 				icon: 'outline/click',
 				visibility: this.permissions.backoffice_mining
 			},
 			{
 				title: 'Pool',
-				route: '/pool',
+				route: '/mining/pool',
 				routeName: 'pool',
 				icon: 'outline/whale',
 				visibility: this.permissions.NFTView && this.permissions.tester

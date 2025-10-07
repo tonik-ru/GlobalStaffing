@@ -140,10 +140,10 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\+page.ts" />
     <TypeScriptCompile Include="src\archive\Mining\routes\credits\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\minting.d.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\assets\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\minting.d.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\assets\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\newcustomer\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\playground\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\playground\+page.ts" />
@@ -165,7 +165,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\pool\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\pool\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
@@ -349,9 +349,9 @@
     <Folder Include="src\routes\%28dashboard%29\approvals\" />
     <Folder Include="src\routes\%28dashboard%29\approvals\others\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
-    <Folder Include="src\routes\%28dashboard%29\backoffice\mining\" />
+    <Folder Include="src\routes\%28dashboard%29\mining\" />
     <Folder Include="src\archive\Mining\routes\credits\" />
-    <Folder Include="src\routes\%28dashboard%29\backoffice\mining\assets\" />
+    <Folder Include="src\routes\%28dashboard%29\mining\assets\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\newcustomer\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\playground\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\playground\mpctest\" />
@@ -375,7 +375,7 @@
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
-    <Folder Include="src\routes\%28dashboard%29\pool\" />
+    <Folder Include="src\routes\%28dashboard%29\mining\pool\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
@@ -1990,9 +1990,9 @@
     <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\approvals\others\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\backoffice\mining\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\mining\+page.svelte" />
     <Content Include="src\archive\Mining\routes\credits\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\backoffice\mining\assets\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\mining\assets\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\newcustomer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\playground\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\playground\+page.svelte" />
@@ -2021,7 +2021,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\pool\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\mining\pool\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />

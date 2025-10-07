@@ -46,6 +46,10 @@ type mobileView = 'page' | 'modal';
 let prevUrl: URL;
 let initialized = false;
 export const load = (async ({ url, parent }) => {
+	const r = await handleRedirect({ url });
+	if (r !== undefined) {
+		return;
+	}
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
@@ -92,3 +96,11 @@ export const load = (async ({ url, parent }) => {
 		tabs: [] as UI.tabs[]
 	};
 }) satisfies LayoutLoad;
+
+const handleRedirect = async ({ url }) => {
+	if (url.pathname.toLowerCase() === '/backoffice/mining') {
+		return await goto('/mining');
+	} else if (url.pathname.toLowerCase() === '/backoffice/mining/assets') {
+		return await goto('/mining/assets');
+	}
+};
