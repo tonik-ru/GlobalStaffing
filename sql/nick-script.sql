@@ -10,6 +10,19 @@ if not exists(select top 1 1 from sys.tables where name='blockInfo')
 		blockDate datetime NOT NULL
 		)  ON [PRIMARY]
 GO
+if not exists(select top 1 1 from sys.tables where name='investOfferTVL')
+	CREATE TABLE dbo.investOfferTVL
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		offerID int NULL,
+		tvl decimal(18, 0) NULL,
+		createDate datetime NULL
+		)  ON [PRIMARY]
+
+	ALTER TABLE dbo.investOffer ADD tvl3 decimal(18, 0) NULL, tvl30 decimal(18, 0) NULL
+GO
+ALTER TABLE dbo.investOfferTVL ADD CONSTRAINT PK_investOfferTVL PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customView') and name = 'customerID')
 	ALTER TABLE dbo.customView add customerID int null
 GO
@@ -16959,7 +16972,7 @@ as
 	where i.customerID=@customerID and
 		(@investID is null or i.id=@investID)
 go
-create or alter proc spSaveInvestOffer
+create or ALTER proc [dbo].[spSaveInvestOffer]
 	@id int,
 	@providerID int, -- set this to 0 to mark deleted
 	@poolKey nvarchar(100), -- set this to empty string to mark deleted
@@ -16995,6 +17008,9 @@ begin
 		end
 		else
 		begin
+			insert into investOfferTVL (offerID,tvl,createDate) 
+			select @id, tvl, createDate from investOffer where id = @id and tvl > 0
+
 			update investOffer
 			set name=isnull(@name,name),
 				network=isnull(@network,network),
@@ -17008,8 +17024,13 @@ begin
 				deleteDate = null,
 				createDate=getdate(),
 				coinCode1=isnull(@coinCode1,coinCode1),
-				coinCode2=isnull(@coinCode2,coinCode2)
+				coinCode2=isnull(@coinCode2,coinCode2),
+				tvl3 = (select avg(tvl) from investOfferTVL where offerID = @id and createDate > DATEADD(day,-4,getdate())),
+				tvl30 = (select avg(tvl) from investOfferTVL where offerID = @id and createDate > DATEADD(day,-31,getdate()))
 			where id=@id
+
+
+
 			select * from investOffer where id=@id
 		end
 	end

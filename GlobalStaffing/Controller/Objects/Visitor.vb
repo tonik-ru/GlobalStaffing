@@ -277,7 +277,7 @@ Public Class Visitor
 
     Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String, biometric As AuthenticatorAssertionRawResponse) As DataItem
         If String.IsNullOrEmpty(Fingerprint) Then
-            Throw New gsExceptionEx("We couldn’t verify your device. Please try signing in again.", "browserIdentError", "")
+            Throw New gsExceptionEx("We couldn’t verify your device. Please try signing in again.", "browserIdentError", "", True)
         End If
         If Len(Password) > 20 Then
             Throw New gsException("Password is not valid")

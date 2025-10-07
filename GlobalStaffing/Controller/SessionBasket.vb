@@ -4149,6 +4149,10 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CustomerID))
+                        If Visitor.User IsNot Nothing Then
+                            params.Add(New SqlParameter("@userID", Visitor.User.ID))
+                        End If
+
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             Dim Dt = DB.ExecuteDT(CN, "spGetTransactionForSign", params.ToArray)

@@ -13,6 +13,8 @@ Public Class InvestOfferView
     Public Property feeTier As Decimal
     Public Property network As String
     Public Property tvl As Decimal
+    Public Property tvl3 As Decimal
+    Public Property tvl30 As Decimal
     Public Property apy As Decimal
     Public Property rewardAPY As Decimal
     Public Property vol1 As Decimal
@@ -35,6 +37,8 @@ Public Class InvestOfferView
         protocol = GlobalStaffing.Common.ConvertString(R("protocol"))
         feeTier = GlobalStaffing.Common.ConvertDecimal(R("feeTier"))
         tvl = GlobalStaffing.Common.ConvertDecimal(R("tvl"))
+        tvl3 = GlobalStaffing.Common.ConvertDecimal(R("tvl3"))
+        tvl30 = GlobalStaffing.Common.ConvertDecimal(R("tvl30"))
         apy = GlobalStaffing.Common.ConvertDecimal(R("apy"))
         rewardAPY = GlobalStaffing.Common.ConvertDecimal(R("rewardAPY"))
         vol1 = GlobalStaffing.Common.ConvertDecimal(R("vol1"))
