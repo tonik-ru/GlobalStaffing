@@ -35,7 +35,7 @@
     <TypeScriptCompile Include="src\lib\components\AddressBook\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Approvals\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\backoffice.d.ts" />
-    <TypeScriptCompile Include="src\lib\components\Mining\MinersDashboard\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Mining\Assets\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Dashboard\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Desposit\services.ts" />
@@ -286,8 +286,7 @@
     <Folder Include="src\lib\components\Approvals\" />
     <Folder Include="src\lib\components\Backoffice\" />
     <Folder Include="src\lib\components\Backoffice\components\" />
-    <Folder Include="src\lib\components\Mining\MinersDashboard\" />
-    <Folder Include="src\lib\components\Mining\MinersDashboard\elements\" />
+    <Folder Include="src\lib\components\Mining\Assets\elements\" />
     <Folder Include="src\lib\components\Dashboard\" />
     <Folder Include="src\lib\components\Dashboard\components\" />
     <Folder Include="src\lib\components\Desposit\" />
@@ -308,6 +307,7 @@
     <Folder Include="src\lib\components\loaders\layouts\" />
     <Folder Include="src\lib\components\Login\" />
     <Folder Include="src\lib\components\Login\components\" />
+    <Folder Include="src\lib\components\Mining\Assets\" />
     <Folder Include="src\lib\components\modals\" />
     <Folder Include="src\lib\components\MPC\" />
     <Folder Include="src\lib\components\Mining\" />
@@ -1612,13 +1612,13 @@
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\Approvals\OtherApprovalDetails.svelte" />
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\ActiveStatus.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\AssetDetailsPanel.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\CustomizePanel.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\Filters.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\WorkersGridCellItem.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\MinersDashboard3.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\MinersDashboard2.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\ActiveStatus.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\AssetDetailsPanel.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\CustomizePanel.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\Filters.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\WorkersGridCellItem.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\MinersDashboard3.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\MinersDashboard2.svelte" />
     <Content Include="src\lib\components\Dashboard\components\Filters.svelte" />
     <Content Include="src\lib\components\Dashboard\components\GasBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\StakeBadge.svelte" />
@@ -1636,7 +1636,7 @@
     <Content Include="src\lib\components\elements\Clipboard.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\CellContentProcessor.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridEditable.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\elements\WorkersGrid.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\elements\WorkersGrid.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridVirtual.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridVirtualCell.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridVirtualUnframed.svelte" />
@@ -1720,8 +1720,8 @@
     <Content Include="src\lib\components\Backoffice\components\UserDetailsView.svelte" />
     <Content Include="src\lib\components\Backoffice\components\UserKYCView.svelte" />
     <Content Include="src\archive\Mining\Credits.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\Dashboard.svelte" />
-    <Content Include="src\lib\components\Mining\MinersDashboard\MinersDashboard.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\Dashboard.svelte" />
+    <Content Include="src\lib\components\Mining\Assets\MinersDashboard.svelte" />
     <Content Include="src\lib\components\Backoffice\Users.svelte" />
     <Content Include="src\lib\components\Dashboard\AccountDetails.svelte" />
     <Content Include="src\lib\components\Dashboard\Activity.svelte" />
