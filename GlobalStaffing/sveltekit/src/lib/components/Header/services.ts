@@ -899,8 +899,7 @@ export class Navigation {
 				routeName: 'pool',
 				icon: 'outline/whale',
 				visibility: this.permissions.NFTView && this.permissions.tester
-			},
-			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.tester }
+			}
 		] as UI.tabs[]
 	};
 
