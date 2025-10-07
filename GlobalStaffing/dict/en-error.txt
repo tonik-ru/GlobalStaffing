@@ -104,7 +104,7 @@ loginBlock	For security reasons your access was blocked
 loginBlock1h	Access was blocked for 1 hour
 loginBlock5m	Access was blocked for 5 min
 loginRestrict	Your access was restricted until XXX EST due to excessive login attempts
-loginCaptcha	Captcha didn't match. Please try again.
+loginCaptcha	We couldn’t verify the captcha security check. Please try signing in again.
 loginPass1	Password cannot be blank
 loginPass2	Password don't match
 loginPass3	Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit

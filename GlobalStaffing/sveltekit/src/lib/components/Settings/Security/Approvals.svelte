@@ -387,7 +387,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
 						data-id={rule['id']}
 					>
 						<div class="flex-1 w100 flex-1">
@@ -486,7 +486,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
 						data-id={rule['id']}
 					>
 						<div class="d-flex flex-row flex-1 w100 ai-c">
@@ -562,7 +562,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
 						data-id={rule['id']}
 					>
 						<div class="d-flex flex-row flex-1 w100 ai-c">

@@ -189,7 +189,7 @@
 				</div>
 				<div class="ms-auto">
 					<Dropdown
-						size={$device.desktop ? 'md' : 'sm'}
+						size={$device.desktop ? 'sm' : 'sm'}
 						items={investmentsUIData.activeInvestmentsViews}
 						bind:selectedValue={$ActiveInvestmentsStore.timelineView}
 						on:select={() => investmentsServices.getInvestTimeline({ type: $ActiveInvestmentsStore.timelineView, period: $ActiveInvestmentsStore.timelinePeriod })}
@@ -199,7 +199,7 @@
 			{#if isMounted}
 				{#key $ActiveInvestmentsStore._timelineRefreshKey}
 					<Charts
-						height={250}
+						height={210}
 						width="100%"
 						dataColors="primaryBigMonochromeOther"
 						showXScale={$device.desktop}

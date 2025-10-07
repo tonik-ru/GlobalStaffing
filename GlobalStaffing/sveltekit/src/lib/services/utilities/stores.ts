@@ -95,6 +95,7 @@ export const sessionStore = writable<SessionStore>(new SessionStore());
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
 export const notifications = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
+export const customersList: Writable<customerList | undefined> = writable(undefined);
 export const pendingInvoices = writable(0);
 
 export const tokenDate = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
@@ -233,6 +234,19 @@ class SystemInformationClass {
 	MAINTENANCE = false;
 }
 export const SystemInformation = writable(new SystemInformationClass());
+
+interface customerList {
+	groups: string[];
+	notpinned: customerItem[];
+	pinned: customerItem[];
+}
+interface customerItem {
+	allowEditTag: string;
+	id: number;
+	link: string;
+	name: string;
+	tag: string;
+}
 
 /* ROUTE */
 interface routeObjectModalComponent {

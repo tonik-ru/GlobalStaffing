@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eActiveStatus } from '$lib/services/misc/types';
-	import { accountInformation, userAccounts } from '$lib/services/utilities/stores';
+	import { accountInformation, userAccounts, customersList, storeUpdate } from '$lib/services/utilities/stores';
 	import Data from '$lib/services/utilities/data';
 	import Storage from '$lib/services/utilities/storage';
 	import { SvgIcon, Link } from '$lib/services/elements';
@@ -78,6 +78,7 @@
 			settings = await dt.download('sessionSettings', { customers: true }, { store: false, loader: false });
 			customers = settings['customerList'];
 			$userAccounts = customers;
+			await storeUpdate(customersList, customers, { replace: true });
 		}
 	};
 

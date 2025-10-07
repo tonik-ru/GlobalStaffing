@@ -3,17 +3,20 @@
 
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
+	import fetch from '$lib/services/utilities/fetch';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { transactionDetailsInit } from '$lib/components/Transactions/services';
 	import { device } from '$lib/services/utilities/general';
 	import { Dates } from '$lib/services/utilities/dates';
 	import { Button } from '$lib/services/elements';
-	import { Approvals } from '$lib/components/Header/services';
+	import { Approvals, getCustomers } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import { AnnouncementsInterface, ApprovalMethods } from '$lib/components/Header/services';
 	import { pendingApprovalDetails } from '$lib/components/Approvals/services';
+	import { accountInformation, customersList } from '$services/utilities/stores';
 
+	import { switchCustomer } from '$components/Header/services';
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
 	export let core: Approvals | undefined = undefined;
 	export let size: 'sm' | 'lg' = 'lg';
@@ -43,6 +46,48 @@
 			}
 			dispatch('approve', { item });
 		}, 100);
+	};
+
+	const handleSwitchCustomer = async (customerID: number) => {
+		let customerLink = '';
+		try {
+			if (!$customersList) {
+				const customers = await getCustomers();
+				if (customers) {
+					$customersList = customers;
+				}
+			}
+			if (!$customersList) {
+				return;
+			}
+			const combinePinnedUnpinned = [...$customersList.pinned, ...$customersList.notpinned];
+			const customer = combinePinnedUnpinned.find((customer: any) => customer.id === customerID);
+			if (customer) {
+				customerLink = customer.link;
+			}
+		} catch (error) {
+			console.error(error);
+		}
+		await fetch.POSTJSON('usersLogin', { switchC: customerLink });
+		await switchCustomer(customerLink);
+	};
+
+	const allowActions = (approval: ServerAPI.Transactions.processTransactionSignatureResponse) => {
+		let allow = true;
+		if (approval.action === eApprovalType.Recovery || approval.action === eApprovalType.TransferRule || approval.action === eApprovalType.Wallet) {
+			allow = true;
+		} else {
+			if (approval.action === eApprovalType.MPCSign && approval.customerID === $accountInformation.cid) {
+				allow = true;
+			} else if (approval.action === eApprovalType.Admin && !approval.coldWallet) {
+				allow = true;
+			} else if (approval.action === eApprovalType.Admin && approval.coldWallet && approval.customerID === $accountInformation.cid) {
+				allow = true;
+			} else {
+				allow = false;
+			}
+		}
+		return allow;
 	};
 </script>
 
@@ -125,25 +170,40 @@
 
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
-					<Button
-						text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
-						size="sm"
-						kind={approveButtonType}
-						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
-						onClick={() => approve(true, approval, approval.action)}
-						loadingShowOnClick
-						loadingMinimumShowTime={3000}
-					/>
-					<!-- <Context /> -->
-					<Button
-						text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
-						size="sm"
-						kind="default wire"
-						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
-						onClick={() => approve(false, approval, approval.action)}
-						loadingShowOnClick
-						loadingMinimumShowTime={3000}
-					/>
+					{#if allowActions(approval)}
+						<Button
+							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+							size="sm"
+							kind={approveButtonType}
+							className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
+							onClick={() => approve(true, approval, approval.action)}
+							loadingShowOnClick
+							loadingMinimumShowTime={3000}
+						/>
+						<!-- <Context /> -->
+						<Button
+							text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
+							size="sm"
+							kind="default wire"
+							className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
+							onClick={() => approve(false, approval, approval.action)}
+							loadingShowOnClick
+							loadingMinimumShowTime={3000}
+						/>
+					{:else}
+						<Button
+							text="Switch Customer To Sign"
+							size="sm"
+							kind="default wire"
+							icon="external-link"
+							iconSize={10}
+							iconAlign="right"
+							className="px-1 py-1 fs80 w100 lh-1 cbtnappr t-6"
+							onClick={() => handleSwitchCustomer(approval.customerID)}
+							loadingShowOnClick
+							loadingMinimumShowTime={3000}
+						/>
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -164,30 +224,57 @@
 			Administrators Approval
 		</span>
 	{/if}
+	{#if !allowActions(approval)}
+		<span
+			class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center c-p"
+			on:click={() => handleSwitchCustomer(approval.customerID)}
+			on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
+			role="button"
+			tabindex="0"
+		>
+			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
+			Required: Switch to "{approval.customer}" account to sign this transaction
+		</span>
+	{/if}
 
 	{#if size === 'lg'}
 		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
-			<Button
-				text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
-				icon="check-black"
-				size="sm"
-				className="w100 btr0 bbr0"
-				onClick={() => approve(true, approval, approval.action)}
-				loadingShowOnClick
-				loadingMinimumShowTime={3000}
-			/>
-			<Button
-				text="Reject"
-				iconSize={14}
-				iconClass="text-danger"
-				icon="close"
-				size="sm"
-				kind="default"
-				className="w100 btl0 bbl0"
-				onClick={() => approve(false, approval, approval.action)}
-				loadingShowOnClick
-				loadingMinimumShowTime={3000}
-			/>
+			{#if allowActions(approval)}
+				<Button
+					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+					icon="check-black"
+					size="sm"
+					className="w100 btr0 bbr0"
+					onClick={() => approve(true, approval, approval.action)}
+					loadingShowOnClick
+					loadingMinimumShowTime={3000}
+				/>
+				<Button
+					text="Reject"
+					iconSize={14}
+					iconClass="text-danger"
+					icon="close"
+					size="sm"
+					kind="default"
+					className="w100 btl0 bbl0"
+					onClick={() => approve(false, approval, approval.action)}
+					loadingShowOnClick
+					loadingMinimumShowTime={3000}
+				/>
+			{:else}
+				<Button
+					text="Switch Customer To Sign"
+					size="sm"
+					kind="default wire"
+					icon="external-link"
+					iconSize={10}
+					iconAlign="right"
+					className="px-1 py-1 fs80 w100 lh-1 cbtnappr t-6"
+					onClick={() => handleSwitchCustomer(approval.customerID)}
+					loadingShowOnClick
+					loadingMinimumShowTime={3000}
+				/>
+			{/if}
 		</div>
 	{/if}
 </div>

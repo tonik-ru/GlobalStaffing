@@ -108,19 +108,6 @@
 
 		userClipboard = await userInformation();
 	});
-
-	const handleNavClick = (path: string) => {
-		gotoAdvanced(path);
-		dispatch('closeMenu');
-	};
-
-	const handleKeyUp = (e: any) => {
-		runA11yKeyup(e, gotoAdvanced, '/settings/personal/user');
-	};
-
-	const handleKeyUp2 = (e: any) => {
-		runA11yKeyup(e, location.replace, '/login?getKYC');
-	};
 </script>
 
 {#if $accountInformation}
@@ -128,13 +115,13 @@
 		<div class="d-flex ai-c jc-c w100">
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
-					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)}>
+					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)} tabindex="0" role="button">
 						<span
 							class="d-flex flex-row gap-1 ai-c c-p text-truncate"
 							style="max-width:200px;"
 							tabindex="0"
 							role="button"
-							on:keyup={(e) => e.key === 'Enter' && handleKeyUp()}
+							on:keyup={(e) => e.key === 'Enter' && gotoAdvanced('/settings/personal/user')}
 							on:click={() => gotoAdvanced('/settings/personal/user')}
 						>
 							{$accountInformation.firstName}
@@ -148,7 +135,7 @@
 									style="height:19px"
 									tabindex="0"
 									role="button"
-									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2()}
+									on:keyup={(e) => e.key === 'Enter' && location.replace('/login?getKYC')}
 									on:click|preventDefault={() => location.replace('/login?getKYC')}
 								>
 									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
@@ -157,7 +144,17 @@
 						</span>
 						<!-- {$accountInformation.firstName} -->
 
-						<Button icon="clipboard" size="xs" kind="default" clipboard={userClipboard} className={clipboard ? 'opacity-1' : 'opacity-0'} />
+						<Button
+							icon="clipboard"
+							tip="Copy User Information to clipboard"
+							size={14}
+							width={14}
+							maxWidth={14}
+							iconSize={10}
+							kind="default"
+							clipboard={userClipboard}
+							className="{clipboard ? 'opacity-1' : 'opacity-0'} px-1"
+						/>
 					</span>
 					{#if $accountInformation.customerName}
 						<span class="db t-4 fs80 text-muted lh-1 text-truncate" style="max-width:200px; padding-top:3px;">

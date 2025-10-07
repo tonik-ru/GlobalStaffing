@@ -1,6 +1,6 @@
 import Storage from '$lib/services/utilities/storage';
 import { clearSession } from '../Login/services';
-import { UpdateStore, accountInformation, approvals, storeUpdate } from '$lib/services/utilities/stores';
+import { UpdateStore, accountInformation, approvals, customersList, storeUpdate } from '$lib/services/utilities/stores';
 import fetch from '$lib/services/utilities/fetch';
 import { ModalCreate } from '../modals/modalHandler';
 import { writable, get } from 'svelte/store';
@@ -29,6 +29,7 @@ import { page } from '$app/stores';
 import { PendingApprovals } from '$lib/components/Approvals/services';
 import { ErrorModalAdd } from '$lib/components/elements/services';
 import { TransactionDetailsInterface } from '../Transactions/services';
+import Data from '$services/utilities/data';
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -72,6 +73,13 @@ export const switchCustomer = async (id: string) => {
 	clearSession();
 	storage.set('switchCRecent', JSON.stringify(obj));
 	location.replace('/');
+};
+
+export const getCustomers = async () => {
+	let data = new Data();
+	const settings = await data.download('sessionSettings', { customers: true }, { store: false, loader: false });
+	await storeUpdate(customersList, settings['customerList'], { replace: true });
+	return settings['customerList'];
 };
 
 export const userInformation = async () => {

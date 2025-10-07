@@ -222,10 +222,13 @@
 						labels: {
 							pointStyle: 'circle',
 							usePointStyle: true,
-							padding: 10,
+							padding: 8,
 							font: {
-								size: 10
-							}
+								size: 9
+							},
+							pointStyleWidth: 7,
+							boxWidth: 5,
+							boxHeight: 5
 						}
 					},
 					title: {

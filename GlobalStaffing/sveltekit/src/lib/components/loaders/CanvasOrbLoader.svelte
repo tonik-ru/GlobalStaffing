@@ -42,8 +42,8 @@
 	}
 
 	:root {
-		--orb-bg: oklch(90.06% 0.0001 271.152 / 0.438);
-		--orb-bginner: oklch(90.06% 0.0001 271.152 / 0.742);
+		--orb-bg: oklch(86.378% 0.0001 271.152 / 0.566);
+		--orb-bginner: oklch(83.591% 0.0001 271.152 / 0.801);
 		--orb-c1: oklch(51.327% 0.27709 294.686 / 0.219);
 		--orb-c2: oklch(59.191% 0.23588 286.947 / 0.5);
 		--orb-c3: oklch(67.797% 0.15957 242.987 / 0.4);
@@ -55,14 +55,14 @@
 	}
 
 	:global([data-theme='dark']) {
-		--orb-bg: #1b1b1e70;
-		--orb-bginner: #ffffff00;
-		--orb-c1: oklch(50.616% 0.27372 295.359 / 0.354);
-		--orb-c2: oklch(49.839% 0.22499 284.629 / 0.438);
-		--orb-c3: oklch(57.307% 0.20871 265.127 / 0.559);
-		--orb-overlay: plus-lighter;
+		--orb-bg: #5e5e6899;
+		--orb-bginner: #3a3a4294;
+		--orb-c1: oklch(0.55 0.23 300.66 / 0.78);
+		--orb-c2: oklch(0.42 0.07 292.82 / 0.75);
+		--orb-c3: oklch(0.72 0.13 238.45 / 0.59);
+		/* --orb-overlay: plus-lighter;
 		--orb-contrast: 5;
-		--orb-opacity: 1;
+		--orb-opacity: 1; */
 	}
 
 	.orb-container {

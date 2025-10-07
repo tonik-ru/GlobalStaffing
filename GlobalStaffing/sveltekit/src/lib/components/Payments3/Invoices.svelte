@@ -55,7 +55,7 @@
 	<div class="d-flex flex-column gap-2">
 		<div class="d-flex flex-row gap-2 ai-c jc-between">
 			<Label text="Invoices Awaiting Payment" />
-			<Button text="Manage Invoices" kind="default wire" size="xs" icon="external-link" iconSize={12} iconClass="me-1" onClick={() => goto('invoices')} />
+			<!-- <Button text="Manage Invoices" kind="default wire" size="xs" icon="external-link" iconSize={12} iconClass="me-1" onClick={() => goto('invoices')} /> -->
 		</div>
 		<div class="d-flex flex-column gap-1">
 			{#if $PaymentsStore.invoices.incomingInvoices.length}

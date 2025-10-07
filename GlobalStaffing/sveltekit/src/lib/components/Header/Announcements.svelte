@@ -17,6 +17,7 @@
 	import { Button } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { scale } from 'svelte/transition';
 
 	export let buttonClass = '';
 	export let bellIconSize = 18;
@@ -129,14 +130,14 @@
 		{#if $device.desktop}
 			{#if pendingApprovalsAndSignatures}
 				<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
-					<SvgIcon icon="nopack/animated-loader.svg" size={14} />
+					<SvgIcon icon="nopack/animated-loader.svg" size={16} />
 					<span>Pending Approvals</span>
 				</span>
 			{/if}
 		{/if}
 
 		{#if (list && list.length) || pendingApprovalsAndSignatures}
-			<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
+			<span in:scale={{ start: 0, duration: 400, delay: 200 }} class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
 				>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 			>
 		{/if}
@@ -249,14 +250,18 @@
 		min-height: 32px;
 	}
 	:global(body .bbAnnouncements .dot) {
-		width: 16px;
-		height: 16px;
-		top: -2px;
-		right: -6px;
+		width: 20px;
+		height: 20px;
+		top: -6px;
+		right: -9px;
 		transition: all 0.2s ease;
 		transform: translateZ(0);
-		font-size: 9px;
-		line-height: 9px;
+		font-size: 11px;
+		line-height: 11px;
+		box-shadow: 0 1px 15px 2px rgba(236, 5, 5, 0.35);
+	}
+	:global(html[data-theme='dark'] .bbAnnouncements .dot) {
+		box-shadow: 0 1px 10px 2px rgba(236, 5, 5, 0.55);
 	}
 	span.pending {
 		padding: 4px 5px;

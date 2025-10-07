@@ -920,6 +920,7 @@ declare global {
 				confirmDate: string;
 				createDate: string;
 				customer: string;
+				customerID: number;
 				detail: string;
 				id: number;
 				parentID: number;

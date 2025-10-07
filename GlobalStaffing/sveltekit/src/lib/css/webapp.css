@@ -252,6 +252,9 @@ body.mounted {
 	width: 4px !important;
 	border-radius: 1.5px !important;
 }
+html[data-theme='dark'] .scrollbar-thumb {
+	background: var(--scrollbar-thumb, rgba(255, 255, 255, 0.183)) !important;
+}
 
 button,
 a,

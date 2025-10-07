@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch, { fetchCache, lastActivityTimestamp, userInactivePromptStore } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
-import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation } from '$lib/services/utilities/stores';
+import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation, customersList } from '$lib/services/utilities/stores';
 import { device, isProduction } from '$lib/services/utilities/general';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
@@ -199,7 +199,6 @@ export const runCaptcha = async () => {
 		let token = '';
 
 		token = await recaptcha.execute('login');
-
 		await bbaLoaderComponent({ open: false, identifier: 'runCaptcha' });
 		if (!token) {
 			_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
@@ -654,9 +653,19 @@ export class Login {
 				this.passObj['userid'] = this.user;
 				this.passObj['pass'] = this.pass;
 			}
-			if (!this.passObj['fingerprint'] && (await collectFingerprint())) {
+			if (!this.passObj['fingerprint']) {
+				await new Promise((resolve) => setTimeout(resolve, 300));
 				this.fp = await collectFingerprint();
+				let retry = 5;
+				while (this.fp === '' && retry > 0) {
+					console.log('%csrclibcomponentsLoginservices.ts:909 "waiting for fp"', 'color: #007acc;', 'waiting for fp');
+					await new Promise((resolve) => setTimeout(resolve, 100));
+					this.fp = await collectFingerprint();
+					retry--;
+				}
 				this.passObj['fingerprint'] = this.fp;
+				// this.fp = await collectFingerprint();
+				// this.passObj['fingerprint'] = this.fp;
 			}
 		} else {
 			this.passObj['pass'] = undefined;
@@ -694,7 +703,16 @@ export class Login {
 			this.passObj['lauc'] = this.lauc ? this.lauc : storage.getCookie('lauc');
 		}
 
-		const captcha = await runCaptcha();
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		let captcha = await runCaptcha();
+		let retry = 5;
+		while (captcha === '' && retry > 0) {
+			console.log('%csrclibcomponentsLoginservices.ts:909 "waiting for captcha"', 'color: #007acc;', 'waiting for captcha');
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			captcha = await runCaptcha();
+			retry--;
+		}
+		console.log('%csrclibcomponentsLoginservices.ts:909 "captcha"', 'color: #007acc;', captcha);
 		this.passObj['captcha'] = captcha;
 
 		_LoginInterface.ui.pause2FACountDown = false;
@@ -734,6 +752,7 @@ export class Login {
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.chooseCustomer) {
 				await loginStateSwitch(eLoginStates.Customers);
 				_LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
+				await storeUpdate(customersList, _LoginInterface.objects.companyList, { replace: true });
 			}
 
 			// 2FA
@@ -903,6 +922,13 @@ export class Login {
 			} else if (Array.isArray(err) && err?.[0]?.Value2 == 'browserIdentError' && this.autoLoginRetry === 0) {
 				this.autoLoginRetry++;
 				this.fp = await collectFingerprint();
+				let retry = 5;
+				while (this.fp === '' && retry > 0) {
+					console.log('%csrclibcomponentsLoginservices.ts:909 "waiting for fp"', 'color: #007acc;', 'waiting for fp');
+					await new Promise((resolve) => setTimeout(resolve, 100));
+					this.fp = await collectFingerprint();
+					retry--;
+				}
 				this.passObj['fingerprint'] = this.fp;
 				return await this.userLogin(this.passObj);
 			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
