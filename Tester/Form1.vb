@@ -88,11 +88,22 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
+        Dim dogeCoin = New CryptoCoin With {.CoinCode = "DOGE", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "DOGE"}
         Dim kdaCoin = New CryptoCoin With {.CoinCode = "KDA", .ContractAddress = "", .Decimals = 12, .isBBNetwork = False, .Network = "KDA"}
         Dim ltcCoin = New CryptoCoin With {.CoinCode = "LTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "LTC"}
         Dim belCoin = New CryptoCoin With {.CoinCode = "BEL", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BEL"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Await ReloadKaspaTransactions().ConfigureAwait(False)
+
+        'Dim h = New IncomingHandler
+        'Dim b = New IncomingHandler.BlockchainInfo() With {
+        '    .Network = "DOGE",
+        '    .VariantID = 0
+        '    }
+        'Await h.GetAddressList().ConfigureAwait(False)
+        'Dim n = 5829656
+        'Await h.LookupNewTransactions(b, {dogeCoin}.ToList, n).ConfigureAwait(False)
         '        Dim tList = "a4330951118b948c414b695cfce3288e25d9333904946671ad79664a5e2bf02b
         '6f9039cb95ef3a46855e2ea0ae734e012cf9773775a6a9c2a2276c39ec55ab6b
         '88112347b0ba7b0dd66511ea8232e44b96b1c065cc9bbff2263e7b065734b7fe
@@ -259,7 +270,7 @@ Public Class Form1
         ' 0x300A - d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve
         ' -------------------------
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
         'GasPriceHandler.GasPriceReady = True
         'GlobalStaffing.WalletPoolMgr.Load()
 
@@ -293,7 +304,8 @@ Public Class Form1
 
         'Await ReplenishmentTest().ConfigureAwait(False)
 
-        Await ExecuteSteps(301955).ConfigureAwait(False)
+        'Await ExecuteSteps(301955).ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.LogArchivingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvestHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
@@ -347,6 +359,78 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+    Private Shared Async Function ReloadKaspaTransactions() As Task
+        Dim blkNum = 0L
+        Try
+            Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetAllWallets", {}).ConfigureAwait(False)
+            Dim rows = dt.Select("bankName='KAS' and secretKeyID is not null")
+            Dim restUrl = "http://66.216.18.211:3200"
+            Dim handler As New Net.Http.HttpClientHandler With {
+                .AutomaticDecompression = System.Net.DecompressionMethods.GZip Or System.Net.DecompressionMethods.Deflate
+            }
+            Dim _hc = New Net.Http.HttpClient(handler)
+
+            Dim rc1 = New KaspaClient.CountClient(restUrl, _hc)
+            Dim rc2 = New KaspaClient.TransactionsClient(restUrl, _hc)
+            Dim rc3 = New KaspaClient.Client(restUrl, _hc)
+            Dim output As New List(Of List(Of SqlParameter))
+            For Each R As DataRow In rows
+                Dim W = R("bankID").ToString()
+                If W.StartsWith("kaspa:") = False Then Continue For
+                Dim dt1 = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, $"select txID from transactions where type=1 and toWallet='{W}' and txID is not null", Nothing).ConfigureAwait(False)
+                Dim existingTransactions = dt1.Select().Select(Function(x) x("txID").ToString()).ToList()
+                Dim r1 = Await rc1.GetAsync(W).ConfigureAwait(False)
+                Dim count = r1.Total
+                Dim offset = 0
+                While count > 0
+                    Dim txList = (Await rc2.GetAsync(W, If(count > 500, 500, count), offset, "", PreviousOutpointLookupMode.Light).ConfigureAwait(False)).ToList()
+                    offset += txList.Count
+                    count -= txList.Count
+                    For Each tx In txList
+                        If tx.Outputs.FirstOrDefault(Function(x) x.Script_public_key_address = W) Is Nothing Then Continue For
+                        If existingTransactions.Contains(tx.Hash) Then Continue For
+                        existingTransactions.Add(tx.Hash)
+                        Dim B = Await rc3.GetAsync(tx.Block_hash.First, False, False).ConfigureAwait(False)
+                        blkNum = Math.Max(blkNum, CLng(B.VerboseData.BlueScore))
+                        Dim from = New List(Of String)
+                        If tx.Inputs IsNot Nothing Then
+                            from.AddRange(tx.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                        End If
+                        Dim fromAddress = String.Join(",", from)
+                        For Each O In tx.Outputs
+                            If O.Script_public_key_address <> W Then Continue For
+
+                            Dim pList As List(Of SqlParameter) = {
+                            New SqlParameter("@amount", O.Amount),
+                            New SqlParameter("@blockDate", New DateTime(#1/1/1970#.AddMilliseconds(tx.Block_time).Ticks, DateTimeKind.Utc).ToLocalTime()),
+                            New SqlParameter("@blockNum", B.VerboseData.BlueScore),
+                            New SqlParameter("@blockHash", tx.Block_hash),
+                            New SqlParameter("@coinCode", "KAS"),
+                            New SqlParameter("@network", "KAS"),
+                            New SqlParameter("@fromAddress", fromAddress),
+                            New SqlParameter("@gasLimit", 0L),
+                            New SqlParameter("@gasPrice", 0L),
+                            New SqlParameter("@nonce", 0L),
+                            New SqlParameter("@toAddress", W),
+                            New SqlParameter("@txID", tx.Hash),
+                            New SqlParameter("@logIndex", O.Index),
+                            New SqlParameter("@customerID", R("customerID"))
+                            }.ToList()
+                            output.Add(pList)
+                        Next O
+                    Next tx
+                End While
+            Next R
+            For Each pList In output
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
+            Next
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+        blkNum.ToString()
+
+    End Function
 
     Private Shared Async Function LoadKaspaTransactions(tList As List(Of String), kasCoin As CryptoCoin) As Task
         Dim h As New IncomingHandler()
