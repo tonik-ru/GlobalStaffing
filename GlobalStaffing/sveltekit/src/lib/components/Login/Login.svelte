@@ -26,7 +26,6 @@
 	import PasskeyCreateSuccessful from './components/PasskeyCreateSuccessful.svelte';
 	import PasskeyGet from './components/PasskeyGet.svelte';
 	import Portal from 'svelte-portal';
-	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import { helloBar } from '../elements/services';
 	import BBALoader from '../loaders/BBALoader.svelte';
 
@@ -111,38 +110,6 @@
 			}
 		}
 	};
-
-	$: pageAlignment = 'jc-c';
-	// $: if ($device.desktop) {
-	// 	pageAlignment = 'jc-c';
-	// } else {
-	// 	if (main && main.scrollHeight > $device.height) {
-	// 		pageAlignment = 'jc-s';
-	// 	} else if ($LoginInterface.screens.login) {
-	// 		if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
-	// 			pageAlignment = 'jc-s';
-	// 		}
-	// 	} else if (
-	// 		!$LoginInterface.screens.login &&
-	// 		!$LoginInterface.screens.invite &&
-	// 		!$LoginInterface.screens.kyc &&
-	// 		!$LoginInterface.screens.register &&
-	// 		!$LoginInterface.screens.kyc &&
-	// 		!$LoginInterface.state
-	// 	) {
-	// 		pageAlignment = 'jc-c';
-	// 	} else if ($LoginInterface.screens.register) {
-	// 		if ($RegisterInterface.states.terms) {
-	// 			pageAlignment = 'jc-c';
-	// 		} else {
-	// 			pageAlignment = 'jc-s';
-	// 		}
-	// 	} else if ($LoginInterface.screens.kyc) {
-	// 		pageAlignment = 'jc-s';
-	// 	} else {
-	// 		pageAlignment = 'jc-c';
-	// 	}
-	// }
 </script>
 
 {#if isMounted}

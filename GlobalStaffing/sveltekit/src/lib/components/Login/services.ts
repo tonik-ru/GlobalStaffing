@@ -910,7 +910,7 @@ export class Login {
 					modal.create();
 				}
 			}
-			debugger;
+
 			// BAD CAPTCHA ERROR HANDLER
 			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();

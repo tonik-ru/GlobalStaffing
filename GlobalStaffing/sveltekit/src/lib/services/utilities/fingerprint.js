@@ -121,7 +121,7 @@ function client() {
 		{ s: 'UNIX', r: /UNIX/ },
 		{ s: 'BeOS', r: /BeOS/ },
 		{ s: 'OS/2', r: /OS\/2/ },
-		{ s: 'Search Bot', r: /(nuhk|Googlebot|Yammybot|Openbot|Slurp|MSNBot|Ask Jeeves\/Teoma|ia_archiver)/ },
+		{ s: 'Search Bot', r: /(nuhk|Googlebot|Yammybot|Openbot|Slurp|MSNBot|Ask Jeeves\/Teoma|ia_archiver)/ }
 	];
 	for (var id in clientStrings) {
 		var cs = clientStrings[id];
@@ -168,13 +168,18 @@ function client() {
 		mobile: mobile,
 		os: os,
 		osVersion: osVersion,
-		cookies: cookieEnabled,
+		cookies: cookieEnabled
 	};
 
 	return cl;
 }
 
 export async function collectFingerprint() {
+	// check if cookie exists
+	if (document.cookie.includes('scheckfp')) {
+		return document.cookie.split('scheckfp=')[1];
+	}
+
 	//plugin list
 	var x = navigator.plugins.length;
 	var plugins = '';
@@ -432,7 +437,7 @@ export async function collectFingerprint() {
 			'Vrinda',
 			'Webdings',
 			'Wide Latin',
-			'Wingdings',
+			'Wingdings'
 		];
 		count = fonts.length;
 		template =
@@ -481,7 +486,7 @@ export async function collectFingerprint() {
 			context.font = '18px Arial';
 			context.fillText('Cwm fjordbank glyphs vext quiz, \uD83D\uDE00\uD83D\uDE03', 10, 50);
 		}
-		
+
 		var dataURL = canvas.toDataURL();
 
 		//additional parameters
@@ -509,6 +514,8 @@ export async function collectFingerprint() {
 			'&canvas=' +
 			dataURL;
 
+		// set cookie
+		document.cookie = 'scheckfp=' + text + '; expires=' + new Date(Date.now() + 48 * 60 * 60 * 1000).toUTCString() + '; path=/';
 		return text;
 	} catch (err) {
 		console.log(err);

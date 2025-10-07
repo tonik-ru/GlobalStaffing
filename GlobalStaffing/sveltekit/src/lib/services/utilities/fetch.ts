@@ -13,10 +13,10 @@ import * as Sentry from '@sentry/svelte';
 import { accountInformation } from './stores';
 import { dateConvertToUTC, dateConvertToUTCString, dateNowUTC, dateNowUTCToString } from './dates';
 import { ErrorModalAdd } from '$components/elements/services';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const storage = new Storage();
 const modal = new ModalCreate();
-// const recurringModals = new RecurringModals();
 
 const WINDOW = typeof window !== 'undefined' ? window : undefined;
 let _themeID = 0;
@@ -667,7 +667,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 const sessionErrorsHandler = async (error: any, actionName: string, options?: Fetch.FetchOptions) => {
 	const _route = get(route);
-
+	const recurringModals = new RecurringModals();
 	if (_route?.params?.ignoreErrors !== undefined) return;
 
 	if (!error) return;
@@ -707,6 +707,11 @@ const sessionErrorsHandler = async (error: any, actionName: string, options?: Fe
 		let errorDetails = '';
 		let errorData: Array<iDataItem> | undefined = undefined;
 		let errorOnClose: (() => void | Promise<void>) | undefined = undefined;
+		let infoError = false;
+
+		if (Array.isArray(error) && error[0]?.Value4) {
+			infoError = true;
+		}
 
 		if (processError) {
 			if (error.errors && error.errors.length > 0) {
@@ -720,6 +725,7 @@ const sessionErrorsHandler = async (error: any, actionName: string, options?: Fe
 			} else if (Array.isArray(error)) {
 				// modal.modalData = error;
 				errorDetails = JSON.stringify(error);
+				errorMessage = error[0]?.Value ?? '';
 				errorData = error;
 				errorTitle = 'Error Occurred';
 			} else {
@@ -746,16 +752,20 @@ const sessionErrorsHandler = async (error: any, actionName: string, options?: Fe
 					fetchAPIErrorID.update((n) => '');
 				};
 			}
-			// await modal.create();
 
-			ErrorModalAdd({
-				id: 'error-' + actionName,
-				title: errorTitle,
-				message: errorMessage,
-				errorData: errorData,
-				details: errorDetails,
-				onClose: errorOnClose
-			});
+			// await modal.create();
+			if (!infoError) {
+				ErrorModalAdd({
+					id: 'error-' + actionName,
+					title: errorTitle,
+					message: errorMessage,
+					errorData: errorData,
+					details: errorDetails,
+					onClose: errorOnClose
+				});
+			} else {
+				await recurringModals.hellobar_error({ open: true, type: 'error', title: errorTitle, message: errorMessage });
+			}
 
 			// sentry report error
 			try {
