@@ -17,28 +17,250 @@ export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoice
 
 export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Date', id: 'pool', width: 200, sortable: true },
-		{ text: 'Package', id: 'apy', dataType: 'percentage', sortable: true },
-		{ text: 'Item', id: 'rewardAPY', dataType: 'percentage', sortable: true },
-		{ text: 'ID', id: 'feeTier', dataType: 'percentage', sortable: true },
-		{ text: 'Qty', id: 'vol30', dataType: 'currencyShort', sortable: true },
-		{ text: 'Amount', id: 'vol30', dataType: 'currencyShort', sortable: true }
+		{ text: 'ID', id: 'id', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
+		{ text: 'Date', id: 'date', width: 120, sortable: true },
+		{ text: 'Package', id: 'package', sortable: true, width: 180, minWidth: 180, maxWidth: 180 },
+		{ text: 'Item', id: 'item', sortable: true, width: 220, minWidth: 220, maxWidth: 220 },
+		{ text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
+		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: true }
+	];
+
+	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
+		// { text: 'ID', id: 'id', sortable: false, width: 70, minWidth: 70, maxWidth: 70 },
+		{ text: 'Date', id: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120 },
+		{ text: 'Time', id: 'time', sortable: false, width: 120, minWidth: 120, maxWidth: 120 },
+		{ text: 'Item', id: 'item', sortable: false },
+		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
+		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: false, width: 120, minWidth: 120, maxWidth: 120 }
 	];
 
 	invoiceTableItems = [
 		{
-			pool: '12 3123 123123 ',
-			apy: 10,
-			rewardAPY: 10,
-			tvl: 1000000,
-			feeTier: 10
+			// id: 1,
+			date: '2021-01-01',
+			item: 'Hosting 40kW',
+			qty: 40,
+			amount: 1000
 		},
 		{
-			pool: '12 3123 123123 ',
-			apy: 10,
-			rewardAPY: 10,
-			tvl: 1000000,
-			feeTier: 10
+			// id: 2,
+			date: '2021-01-02',
+			item: 'Management 5 Units',
+			qty: 5,
+			amount: 200
+		},
+		{
+			// id: 3,
+			date: '2021-01-03',
+			item: '31kW',
+			qty: 3,
+			amount: 300
+		},
+		{
+			// id: 4,
+			date: '2021-01-04',
+			item: '10kW',
+			qty: 4,
+			amount: 400
+		},
+		{
+			// id: 5,
+			date: '2021-01-05',
+			item: '10kW',
+			qty: 5,
+			amount: 500
+		},
+		{
+			// id: 6,
+			date: '2021-01-06',
+			item: '50kW',
+			qty: 6,
+			amount: 600
+		},
+		{
+			// id: 7,
+			date: '2021-01-07',
+			item: '11kW',
+			qty: 7,
+			amount: 700
+		},
+		{
+			// id: 8,
+			date: '2021-01-08',
+			item: '15kW',
+			qty: 8,
+			amount: 800
+		},
+		{
+			// id: 9,
+			date: '2021-01-09',
+			item: '17kW',
+			qty: 9,
+			amount: 900
+		},
+		{
+			// id: 10,
+			date: '2021-01-10',
+			item: '17kW',
+			qty: 11,
+			amount: 1000
+		},
+		{
+			// id: 11,
+			date: '2021-01-11',
+			item: '17kW',
+			qty: 11,
+			amount: 1000
+		},
+		{
+			// id: 12,
+			date: '2021-01-12',
+			item: '17kW',
+			qty: 12,
+			amount: 1000
+		},
+		{
+			// 					id: 13,
+			date: '2021-01-13',
+			item: '17kW',
+			qty: 13,
+			amount: 1000
+		},
+		{
+			// id: 14,
+			date: '2021-01-14',
+			item: '17kW',
+			qty: 14,
+			amount: 1000
+		},
+		{
+			// id: 15,
+			date: '2021-01-15',
+			item: '17kW',
+			qty: 15,
+			amount: 1000
+		},
+		{
+			// id: 16,
+			date: '2021-01-16',
+			item: '17kW',
+			qty: 16,
+			amount: 1000
+		},
+		{
+			// id: 17,
+			date: '2021-01-17',
+			item: '17kW',
+			qty: 17,
+			amount: 1000
+		},
+		{
+			// id: 18,
+			date: '2021-01-17',
+			item: '17kW',
+			qty: 17,
+			amount: 1000
+		},
+		{
+			// id: 19,
+			date: '2021-01-17',
+			item: '17kW',
+			qty: 17,
+			amount: 1000
+		},
+		{
+			id: 20,
+			date: '2021-01-17',
+			item: '17kW',
+			qty: 17,
+			amount: 1000
+		}
+	] as any[];
+
+	invoiceTableDetailsItems = [
+		{
+			date: '2021-01-01',
+			time: '06:00 AM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '07:00 AM',
+			item: 'Hosting 40kW',
+			qty: 2,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '08:00 AM',
+			item: 'Hosting 40kW',
+			qty: 6,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '09:00 AM',
+			item: 'Hosting 40kW',
+			qty: 10,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '10:00 AM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '11:00 AM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '12:00 PM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '01:00 PM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '02:00 PM',
+			item: 'Hosting 40kW',
+			qty: 5,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '03:00 PM',
+			item: 'Hosting 40kW',
+			qty: 6,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '04:00 PM',
+			item: 'Hosting 40kW',
+			qty: 8,
+			amount: 1000
+		},
+		{
+			date: '2021-01-01',
+			time: '05:00 PM',
+			item: 'Hosting 40kW',
+			qty: 9,
+			amount: 1000
 		}
 	] as any[];
 }
