@@ -169,7 +169,7 @@
 		<Grid
 			modeMobile="table"
 			mobileColumnsIndex="0,1"
-			dynamicHeaders={[{ text: 'First Name', class: 'pl10' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
+			headerItems={[{ text: 'First Name', class: 'pl10' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
 		>
 			{#if $SettingsInterface && $SettingsInterface.data.users}
 				{#each $SettingsInterface.data.users.invites as user}

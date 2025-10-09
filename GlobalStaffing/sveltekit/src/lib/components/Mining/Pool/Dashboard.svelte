@@ -642,7 +642,7 @@
 				</div>
 			</div>
 
-			<Grid className="mb-0 m0 fs90" height={150} stickyHeader items={testEarningsQuickViewItems} dynamicHeaders={poolUIData.earningsQuickViewTableHeaders} allowHorizontalScroll={false}></Grid>
+			<Grid className="mb-0 m0 fs90" height={150} stickyHeader items={testEarningsQuickViewItems} headerItems={poolUIData.earningsQuickViewTableHeaders} allowHorizontalScroll={false}></Grid>
 			<Button text="View All Earnings" size="xs" kind="default" className="w100" />
 		</div>
 	</div>
@@ -655,7 +655,7 @@
 	</div>
 	<!-- <Tabs {tabs} bind:activePath full={false} /> -->
 	<div class="d-flex flex-column flex-1 w100 bg-frame p-0 ss b-r">
-		<!-- <Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} dynamicHeaders={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
+		<!-- <Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} headerItems={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
 			<div slot="toolbar-left">
 				<ToggleButton
 					nav

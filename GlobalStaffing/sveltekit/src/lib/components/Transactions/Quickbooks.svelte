@@ -72,7 +72,7 @@
 				bind:isSearching
 				sortable
 				kind="minimal"
-				dynamicHeaders={[
+				headerItems={[
 					$TransactionsInterface.quickBooks.requestQboStatus == eApproveStatus.Pending ? { text: '', component: 'CheckboxBasic', class: 'w2' } : null,
 					{ text: _.GetLabel('Date') },
 					{ text: _.GetLabel('Type') },

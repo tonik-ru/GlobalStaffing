@@ -227,7 +227,7 @@
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}
-			<Grid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} minTHWidth={150} componentClass="fs90" headerConstructor="text:Name,type:DataType">
+			<Grid fixColWidths allowHorizontalScroll headerItems={$ReportsInterface.generatedReports.Columns} minTHWidth={150} componentClass="fs90" headerConstructor="text:Name,type:DataType">
 				<VirtualList
 					parentElement={parent ? parent : window}
 					itemClass="g-r-vr"
@@ -287,7 +287,7 @@
 			<Grid
 				fixColWidths
 				allowHorizontalScroll
-				dynamicHeaders={$ReportsInterface.generatedReports.columns}
+				headerItems={$ReportsInterface.generatedReports.columns}
 				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250 : 120, unit: 'px', searchFiltered: null } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}

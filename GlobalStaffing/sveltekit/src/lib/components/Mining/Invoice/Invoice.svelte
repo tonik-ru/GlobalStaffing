@@ -82,6 +82,8 @@
 						>
 							<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
 							<div slot="toolbar-left" class="d-flex flex-row flex-wrap gap-15 ai-e jc-s">
+								<span>Filter: Client, Package, Date Range </span>
+
 								<!-- {#each $InvestmentsUIStore?.liquidityPools?.filters as filter, i}
 									{#if filter.dataType === 4}
 										<Dropdown
@@ -211,12 +213,17 @@
 					</div>
 					<div class="d-flex flex-column gap-3">
 						<div class="d-flex flex-column">
-							<Label
-								text="Funding Wallet"
-								tip="Funding wallet is the wallet you are sending staking funds from. Withdrawals will be returned to the same wallet.\n\nOnly USDC and USDT on Ethereum network are currently supported."
+							<Dropdown
+								label="Receiving wallet"
+								placeholder="Receiving wallet"
+								portalToBody
+								search
+								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && account.coins?.[0]?.coinCode !== 'ETH')}
+								required
 							/>
 							<Dropdown
-								placeholder="Select a funding wallet"
+								label="Client"
+								placeholder="Client"
 								portalToBody
 								search
 								accounts={$accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && account.coins?.[0]?.coinCode !== 'ETH')}

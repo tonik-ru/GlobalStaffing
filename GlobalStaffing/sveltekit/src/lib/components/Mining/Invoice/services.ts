@@ -17,13 +17,12 @@ export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoice
 
 export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Pool', id: 'pool', width: 200, sortable: true },
-		{ text: 'APY', id: 'apy', dataType: 'percentage', sortable: true },
-		{ text: 'Reward', id: 'rewardAPY', dataType: 'percentage', sortable: true },
-		{ text: 'TVL', id: 'tvl', dataType: 'currencyShort', sortable: true },
-		{ text: 'Fee Tier', id: 'feeTier', dataType: 'percentage', sortable: true },
-		{ text: '1D Vol', id: 'vol1', dataType: 'currencyShort', sortable: true },
-		{ text: '30D Vol', id: 'vol30', dataType: 'currencyShort', sortable: true }
+		{ text: 'Date', id: 'pool', width: 200, sortable: true },
+		{ text: 'Package', id: 'apy', dataType: 'percentage', sortable: true },
+		{ text: 'Item', id: 'rewardAPY', dataType: 'percentage', sortable: true },
+		{ text: 'ID', id: 'feeTier', dataType: 'percentage', sortable: true },
+		{ text: 'Qty', id: 'vol30', dataType: 'currencyShort', sortable: true },
+		{ text: 'Amount', id: 'vol30', dataType: 'currencyShort', sortable: true }
 	];
 
 	invoiceTableItems = [

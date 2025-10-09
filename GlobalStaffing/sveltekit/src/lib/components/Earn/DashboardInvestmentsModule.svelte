@@ -72,7 +72,7 @@
 				thClass="fs90"
 				rowClass="fs90"
 				items={$ActiveInvestmentsStore.positions}
-				dynamicHeaders={investmentsUIData.activeInvestmentsDashboardTableHeaders}
+				headerItems={investmentsUIData.activeInvestmentsDashboardTableHeaders}
 				rowClick={(item) => {
 					goto(`/earn`);
 				}}

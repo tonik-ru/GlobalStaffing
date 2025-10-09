@@ -49,7 +49,7 @@
 
 	{#if UserDetailsStore.activityLog && UserDetailsStore.activityLog.length}
 		<div class="mt-4">
-			<Grid search={[]} stickyHeader dynamicHeaders={[{ text: 'Date' }, { text: 'Customer' }, { text: 'User' }, { text: 'Type' }, { text: 'Detail' }, { text: 'Score' }, { text: '', class: 'w1' }]}>
+			<Grid search={[]} stickyHeader headerItems={[{ text: 'Date' }, { text: 'Customer' }, { text: 'User' }, { text: 'Type' }, { text: 'Detail' }, { text: 'Score' }, { text: '', class: 'w1' }]}>
 				<EachBlock scrollObservingElement="OBoxWrapper" items={UserDetailsStore.activityLog} let:item>
 					<div class="g-r">
 						<div class="g-c">

@@ -63,7 +63,7 @@
 
 		<Grid
 			search
-			dynamicHeaders={[
+			headerItems={[
 				{ text: _.GetLabel('Receipient') },
 				{ text: _.GetLabel('Type') },
 				{ text: _.GetLabel('Next Payment') },

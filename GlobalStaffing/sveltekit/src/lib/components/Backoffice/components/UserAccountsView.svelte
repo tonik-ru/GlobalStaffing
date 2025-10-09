@@ -7,7 +7,7 @@
 	import Context from '$lib/components/elements/Context.svelte';
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import EachBlock from '$lib/components/elements/EachBlock.svelte';
-	
+
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { ComponentType, SvelteComponent } from 'svelte';
 	import Format, { FormatString } from '$lib/services/utilities/format';
@@ -95,7 +95,7 @@
 				searchItems={$SelectedUser.customerList}
 				bind:searchResultItems
 				headerConfiguration={{ stickyHeader: true }}
-				dynamicHeaders={[
+				headerItems={[
 					{ text: 'ID' },
 					{ text: 'Master' },
 					{ text: 'Name' },
@@ -182,7 +182,7 @@
 		<Grid
 			search
 			headerConfiguration={{ stickyHeader: true }}
-			dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}
+			headerItems={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}
 		>
 			{#each gasData['transactions'] as item}
 				<div class="g-r">

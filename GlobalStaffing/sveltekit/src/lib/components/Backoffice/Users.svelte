@@ -63,7 +63,7 @@
 		{#if $UsersResult.users?.length}
 			<Grid
 				search={[]}
-				dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '', class: 'w1' }]}
+				headerItems={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '', class: 'w1' }]}
 			>
 				{#each $UsersResult.users as user}
 					<div

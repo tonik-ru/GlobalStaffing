@@ -881,7 +881,7 @@
 					((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen))
 				) {
 					if (portalToBody && t.closest('[data-id="' + id + '"]') && !t.closest('.gs_cm_item')) return;
-					debugger;
+
 					setTimeout(() => {
 						open = false;
 						destroyScrollBar();
@@ -1134,6 +1134,69 @@
 		}
 		open = true;
 	};
+
+	let textRef: HTMLSpanElement;
+	const displaySelectedItemText = (text: string) => {
+		if (Array.isArray(accounts) && accounts.length) {
+			setTimeout(() => {
+				if (!textRef) return text ? text : '';
+				const originalText = text;
+				if (!originalText) return;
+				const computedStyle = window.getComputedStyle(textRef);
+				const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
+				const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
+				const availableWidth = textRef.offsetWidth - paddingLeft - paddingRight - 2; // 2px buffer for safety
+				const measure = (text) => {
+					textRef.textContent = text;
+					const range = document.createRange();
+					range.selectNodeContents(textRef);
+					return range.getBoundingClientRect().width;
+				};
+				const fullTextWidth = measure(originalText);
+				if (fullTextWidth <= availableWidth) {
+					textRef.textContent = originalText;
+					return;
+				}
+				if (originalText.length <= 10) {
+					textRef.textContent = originalText;
+					return;
+				}
+				const ellipsis = '...';
+				const suffix = originalText.slice(-6);
+				const minText = ellipsis + suffix;
+				const minWidth = measure(minText);
+				if (minWidth > availableWidth) {
+					for (let i = 5; i >= 0; i--) {
+						const reducedText = ellipsis + originalText.slice(-i);
+						if (measure(reducedText) <= availableWidth) {
+							textRef.textContent = reducedText;
+							return;
+						}
+					}
+					textRef.textContent = ellipsis;
+					return;
+				}
+				let left = 0;
+				let right = originalText.length - 6;
+				let bestFit = 0;
+				while (left <= right) {
+					const mid = Math.floor((left + right) / 2);
+					const testText = originalText.slice(0, mid) + ellipsis + suffix;
+					const testWidth = measure(testText);
+
+					if (testWidth <= availableWidth) {
+						bestFit = mid;
+						left = mid + 1;
+					} else {
+						right = mid - 1;
+					}
+				}
+				textRef.textContent = bestFit > 0 ? originalText.slice(0, bestFit) + ellipsis + suffix : minText;
+			}, 50);
+		} else {
+			return text;
+		}
+	};
 </script>
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
@@ -1186,7 +1249,7 @@
 				tabindex="0"
 			>
 				{#if accounts.length > 0 && selectedItem && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
-					<SvgIcon size={18} coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
+					<SvgIcon size={16} coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
 				{/if}
 
 				{#if coins}
@@ -1208,8 +1271,12 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span class="d-flex wb-all overflow-hidden text-truncate" style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: normal !important; max-height:1rem;">
-						{selectedItem[itemTextKey]}
+					<span
+						bind:this={textRef}
+						class="d-block wb-all overflow-hidden text-truncate fs90"
+						style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: nowrap !important; max-height:1rem; text-overflow: ellipsis !important;"
+					>
+						{displaySelectedItemText(selectedItem[itemTextKey])}
 					</span>
 				{/if}
 				{#if flags && codes && selectedItem['phoneCode']}
@@ -1217,7 +1284,7 @@
 				{/if}
 
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
-					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
+					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c fs90">
 						<span class="text-muted fs90 t-6 lh-1">
 							<!-- {accounts[selectedIndex].coins[0].balanceCoin}
 							{accounts[selectedIndex].coins[0].coinCode} -->

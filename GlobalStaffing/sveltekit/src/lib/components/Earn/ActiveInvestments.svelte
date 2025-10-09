@@ -268,7 +268,7 @@
 				allowToggle={false}
 				items={$ActiveInvestmentsStore.positions}
 				rowClass="fs90"
-				dynamicHeaders={investmentsUIData.activeInvestmentsTableHeaders}
+				headerItems={investmentsUIData.activeInvestmentsTableHeaders}
 				rowClick={(item) => investmentsServices.viewPosition(item)}
 			>
 				<div slot="toolbar-left">

@@ -1,4 +1,6 @@
 ﻿<script lang="ts">
+	import { validateClickableTargets } from '$services/utilities/validate';
+
 	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
 	import { SvgIcon, Dropdown, CheckboxBasic } from '$lib/services/elements';
 	import { device, src, assets } from '$lib/services/utilities/general';
@@ -162,7 +164,7 @@
 			if (gridContainer && document.body.contains(gridContainer)) {
 				requestAnimationFrame(handleHeaderResize);
 			}
-		}, 1);
+		}, 10);
 	};
 
 	// Add a ResizeObserver to handle container size changes
@@ -389,7 +391,7 @@
 				dispatch('rowClick', { index, item: items[index] });
 			}
 
-			if (rowClick) {
+			if (rowClick && validateClickableTargets(node)) {
 				rowClick(items[index]);
 			}
 		}, 200);
@@ -477,7 +479,7 @@
 		const minWidthFromCSS = parseFloat(window.getComputedStyle(headerElement).minWidth) || 0;
 		const minWidthFromHeader = typeof resizeHeader.minWidth === 'number' ? resizeHeader.minWidth : parseInt(resizeHeader.minWidth as string, 10) || 0;
 
-		const minWidth = Math.max(minWidthFromCSS, minWidthFromHeader, 100);
+		const minWidth = Math.min(minWidthFromCSS, minWidthFromHeader, 100);
 		const headerRect = headerElement.getBoundingClientRect();
 		const headerLeft = headerRect.left - containerRect.left;
 		const minPosition = headerLeft + minWidth;
@@ -493,7 +495,10 @@
 			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
 
 			// Apply the exact width (round to whole pixels for consistency)
-			const newWidth = Math.max(100, Math.round(startWidth + widthDiff));
+			let newWidth = Math.max(100, Math.round(startWidth + widthDiff));
+			if (Math.round(startWidth + widthDiff) < 100) {
+				newWidth = Math.round(startWidth + widthDiff) > 70 ? Math.round(startWidth + widthDiff) : 70;
+			}
 
 			// Set explicit width and clear auto width
 			resizeHeader.width = newWidth;
@@ -703,6 +708,7 @@
 	// Helper function to calculate consistent cell width
 	function getCellWidth(header: iDataGridDynamicHeader): string {
 		let width: number;
+
 		if (header.width) {
 			width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10);
 		} else if (header._autoWidth) {
@@ -711,13 +717,14 @@
 			width = header.minWidth ? (typeof header.minWidth === 'number' ? header.minWidth : parseInt(header.minWidth as string, 10)) : 100;
 		}
 
-		// Ensure we have a valid number
-		return `${Math.max(width || 100, 100)}px`;
+		let r = width ? width : 70;
+
+		return `${r}px`;
 	}
 
 	// Helper function to set minimum width for a cell
 	function getCellMinWidth(header: iDataGridDynamicHeader): string {
-		return `${header.minWidth || 100}px`;
+		return `${header.minWidth || 70}px`;
 	}
 
 	// Add function to ensure initial widths are applied correctly
@@ -868,7 +875,7 @@
 	class:wgl={showGridLines}
 	tabindex="0"
 	role="grid"
-	class:haspinnedcolumns={pinnedHeaders.length > 0}
+	class:haspinnedcolumns={pinnedHeaders.length > 0 || showCheckboxes}
 	style="--actions-width: {actionsColumnWidth}px;"
 >
 	{#if showResizeIndicator}
@@ -877,7 +884,7 @@
 	{#if isMounted}
 		<VirtualList2Unframed {items} {itemHeight} {overscanRows}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
-				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
+				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0 && !showCheckboxes}>
 					{#if showCheckboxes}
 						<div class="grid-tick ns d-flex align-items-center justify-content-center">
 							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
@@ -1035,7 +1042,7 @@
 						</div>
 					{/if}
 				{:else}
-					<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0}>
+					<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0 && !showCheckboxes}>
 						{#if showCheckboxes}
 							<div class="grid-tick ns">
 								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
@@ -1066,7 +1073,7 @@
 									tabindex="0"
 								>
 									{#if header && header.customCellID}
-										<slot name="customCell" item={items[rowIndex]} {header} />
+										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
 									{:else}
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
@@ -1100,7 +1107,7 @@
 									tabindex="0"
 								>
 									{#if header && header.customCellID}
-										<slot name="customCell" item={items[rowIndex]} {header} />
+										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
 									{:else if header.dataType}
 										<CellContentProcessor {header} item={items[rowIndex]} />
 									{:else}

@@ -167,7 +167,7 @@
 			bind:searchResultItems={searchFiltered}
 			bind:searchString
 			bind:isSearching
-			dynamicHeaders={$TransactionsInterface.debitGridHeaders}
+			headerItems={$TransactionsInterface.debitGridHeaders}
 			componentClass={$device.desktop ? 'tlf' : ''}
 			modeMobile="table"
 			tabletColumnsIndex="0,1,2,3,4,5,11"

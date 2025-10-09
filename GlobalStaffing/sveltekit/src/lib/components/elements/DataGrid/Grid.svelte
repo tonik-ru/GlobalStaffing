@@ -49,7 +49,7 @@
 		items: Array<T> = [],
 		rowClick: undefined | ((item: T) => void) = undefined,
 		rowSelectable: boolean = false,
-		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
+		headerItems: (iDataGridDynamicHeader | null)[] = [],
 		minTHWidth: number = 50,
 		headerCheckboxChecked = false,
 		columnConstructor = '',
@@ -104,7 +104,7 @@
 		});
 	}
 
-	// export let dynamicHeaders: Array<header> = [];
+	// export let headerItems: Array<header> = [];
 	// export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
 	const dispatch = createEventDispatcher();
@@ -209,19 +209,19 @@
 				switch (c) {
 					case 'text':
 						headerTextKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerTextKey] == undefined) {
+						if (headerItems.length > 0 && headerItems[0] && headerItems[0][headerTextKey] == undefined) {
 							headerTextKey = 'text';
 						}
 						break;
 					case 'class':
 						headerClassKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerClassKey] == undefined) {
+						if (headerItems.length > 0 && headerItems[0] && headerItems[0][headerClassKey] == undefined) {
 							headerClassKey = 'class';
 						}
 						break;
 					case 'type':
 						headerTypeKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerTypeKey] == undefined) {
+						if (headerItems.length > 0 && headerItems[0] && headerItems[0][headerTypeKey] == undefined) {
 							headerTypeKey = 'type';
 						}
 						break;
@@ -811,7 +811,7 @@
 		style:height={height ? `${typeof height === 'number' ? height + 'px' : height}` : ''}
 	>
 		<div class="dataGrid {componentClass} mode-{mode}" bind:this={gridRows} class:flex={mode === 'flex'} class:layout_columns={mode === 'col'} style:position="relative">
-			{#if dynamicHeaders.length}
+			{#if headerItems.length}
 				<div
 					id="gridHeader{id}"
 					class="g-h sticky-container bg-blur dynamic_h ai-c {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
@@ -819,20 +819,20 @@
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 				>
-					{#each dynamicHeaders as header, i}
+					{#each headerItems as header, i}
 						{#if header && Object.keys(header).length && header.visible !== false}
 							<div
 								use:getHeaderLeft={i}
 								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {header.mobile?.class
 									? header.mobile?.class
-									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
+									: ''} {pinLast && i === Object.keys(headerItems).length - 1 ? 'p-s l-r' : ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
-								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
+								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(headerItems).length - 1)}
 								class:sortable={sortable && header.id}
 								class:sorting={sortable && header.id && sortingID === header.id}
 								class:pt5={$device.mobile}
 								class:grid_hcell_first={i === 0}
-								class:grid_hcell_last={i === dynamicHeaders.length - 1}
+								class:grid_hcell_last={i === headerItems.length - 1}
 								class:text-end={($device.desktop && header.align === 'end') || ($device.mobile && header.mobile?.align === 'end')}
 								class:text-start={($device.desktop && header.align === 'start') || ($device.mobile && header.mobile?.align === 'start')}
 								class:text-center={($device.desktop && header.align === 'center') || ($device.mobile && header.mobile?.align === 'center')}
@@ -871,7 +871,7 @@
 			{#if items && items.length}
 				{#each items as item}
 					<Row className={rowClass} onClick={() => handleRowClick(item)} active={rowSelectable && item['_rowID'] === selectedItemID}>
-						{#each dynamicHeaders as header, i}
+						{#each headerItems as header, i}
 							{#if header && header.customCellID}
 								<Cell
 									className={cellClass ?? '' + ' ' + header.cellClass}

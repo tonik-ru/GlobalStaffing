@@ -19,11 +19,13 @@
 		tip: string = '',
 		className: string = '',
 		componentClass: string = '',
+		labelClass: string = '',
 		startDate: any,
 		endDate: any,
 		maxDate: any = '',
 		maxYear: number = 0,
 		size: string = 'md', // lg, md
+		width: number | undefined = undefined,
 		preset: string | number | null = null;
 
 	let pickerContainerRef: HTMLDivElement,
@@ -466,9 +468,9 @@
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<div tabindex="0" class="bbDaterange d-flex flex-column {className}">
+<div tabindex="0" class="bbDaterange d-flex flex-column {className}" style="width: {width ? width + 'px' : 'auto'};">
 	{#if label}
-		<Label text={label} {tip} />
+		<Label text={label} {tip} className={labelClass} />
 	{/if}
 	<div
 		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2"
@@ -478,7 +480,7 @@
 		role="button"
 		tabindex="0"
 	>
-		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
+		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>
 		<input tabindex="0" id={endPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={ePickerRef} bind:value={eDate} />
