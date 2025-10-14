@@ -185,7 +185,6 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function ConvertAmountAsyncImp(fromCoinCode As String, toCoinCode As String, amount As Decimal, Optional dt As DateTime? = Nothing) As Task(Of Decimal)
-            Dim debugStr = $"{fromCoinCode}->{toCoinCode} {amount} {dt}"
             fromCoinCode = NormalizeCoin(fromCoinCode)
             toCoinCode = NormalizeCoin(toCoinCode)
             If fromCoinCode = toCoinCode Then Return amount
@@ -211,9 +210,8 @@ Namespace Biz.Services.Rates
                     curRate = 1D / curRate
                 End If
                 rate = rate * curRate
-                debugStr = debugStr & $" Prov: {r.Provider}, curRate = {curRate}"
             Next
-            If rate <= 0 Then Throw New gsException($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly. {vbCrLf}{vbTab}{debugStr} {ObjectMapper.Stringify(allRates)}")
+            If rate <= 0 Then Throw New gsException($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly.")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
             'Dim bigAmount = BigDecimal.Normalize(BigDecimal.Round(New BigDecimal(amount) * rate, decimals))
             'Return Decimal.Parse(bigAmount.ToString(), Globalization.CultureInfo.InvariantCulture)
