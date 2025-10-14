@@ -251,7 +251,7 @@ Public Class PendingTransactionHandler
                         End Try
                         If lastException IsNot Nothing Then
                             Dim errText = lastException.Message
-                            If errText.Contains("Persistent error exist") Then
+                            If errText.Contains("Persistent error exist") OrElse errText.Contains("in SendAsync") Then
                                 errText = lastException.InnerException.Message
                             End If
                             Await SaveErrorInTransaction(T, errText)

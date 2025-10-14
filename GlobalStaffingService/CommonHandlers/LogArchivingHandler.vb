@@ -3,6 +3,7 @@ Imports System.IO
 Imports System.IO.Compression
 Imports System.Linq
 Imports System.Text.RegularExpressions
+Imports System.Threading
 
 <DailyStartTime("1am", 60)>
 Public Class LogArchivingHandler
@@ -77,7 +78,15 @@ Public Class LogArchivingHandler
                 Catch ex As System.IO.InvalidDataException
                     Dim renPath As String = Path.Combine(archivePath, "corrupted-" + archiveName)
                     If File.Exists(renPath) Then File.Delete(renPath)
-                    File.Move(archivePath, renPath)
+                    Try
+                        File.Move(archivePath, renPath)
+                    Catch
+                        Thread.Sleep(10000)
+                        Try
+                            File.Move(archivePath, renPath)
+                        Catch
+                        End Try
+                    End Try
                 End Try
                 File.Delete(archivePath)
             End If
