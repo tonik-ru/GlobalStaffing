@@ -213,7 +213,7 @@ Namespace Biz.Services.Rates
                 rate = rate * curRate
                 debugStr = debugStr & $" Prov: {r.Provider}, curRate = {curRate}"
             Next
-            If rate <= 0 Then Throw New gsException($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly. {vbCrLf}{vbTab}{debugStr}")
+            If rate <= 0 Then Throw New gsException($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly. {vbCrLf}{vbTab}{debugStr} {ObjectMapper.Stringify(allRates)}")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
             'Dim bigAmount = BigDecimal.Normalize(BigDecimal.Round(New BigDecimal(amount) * rate, decimals))
             'Return Decimal.Parse(bigAmount.ToString(), Globalization.CultureInfo.InvariantCulture)
