@@ -17011,8 +17011,9 @@ begin
 		end
 		else
 		begin
-			insert into investOfferTVL (offerID,tvl,createDate) 
-			select @id, tvl, createDate from investOffer where id = @id and tvl > 0
+			if not exists(select 1 from investOfferTVL where offerID = @id and createDate > DATEADD(hour,-1,getdate()))
+				insert into investOfferTVL (offerID,tvl,createDate) 
+				select @id, tvl, createDate from investOffer where id = @id and tvl > 0
 
 			update investOffer
 			set name=isnull(@name,name),
@@ -17031,8 +17032,6 @@ begin
 				tvl3 = (select avg(tvl) from investOfferTVL where offerID = @id and createDate > DATEADD(day,-4,getdate())),
 				tvl30 = (select avg(tvl) from investOfferTVL where offerID = @id and createDate > DATEADD(day,-31,getdate()))
 			where id=@id
-
-
 
 			select * from investOffer where id=@id
 		end
@@ -17341,4 +17340,14 @@ begin
 	from transactions 
 	where id = @id
 end
+GO
+
+create or alter proc spGetReportInvestOfferTVL
+as
+select o.protocol, o.name, t.createDate, t.tvl 
+from invest i 
+	inner join investOffer o on i.offerID = o.id
+	inner join investOfferTVL t on o.id = t.offerID 
+where i.status != 3
+order by o.id, t.createDate 
 GO

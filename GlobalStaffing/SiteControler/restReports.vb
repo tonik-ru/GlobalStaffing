@@ -370,6 +370,12 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser OrElse P.AllowTransfer Then
+            Dim R = New Report With {.id = 20, .name = "Stake Offer TVL"}
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -813,6 +819,9 @@ Public Class restReports
                 params.Add(New SqlParameter("@decreseRatio", Offset))
 
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportRentHosting", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 20 'Stake Offer TVL
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportInvestOfferTVL", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 
