@@ -1306,7 +1306,7 @@
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row ai-c p-r {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
+				class="{elementClass} d-flex flex-row ai-c p-r fs95 {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
@@ -1331,8 +1331,8 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="p-a l-r z10 pe-3 text-default ni">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				{/if}
 			</span>

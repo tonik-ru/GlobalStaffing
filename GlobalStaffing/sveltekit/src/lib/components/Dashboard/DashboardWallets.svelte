@@ -391,7 +391,7 @@
 {/if}
 
 {#if $TotalBalanceViewInterface.open}
-	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={900} title="Total Balance Analysis" centerAlign={false}>
+	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={900} title="Total Balance Analysis" centerAlign={false} contentClass={$device.desktop ? '' : 'mt-0 pt-0'}>
 		<TotalBalance />
 	</Modal>
 {/if}

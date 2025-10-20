@@ -10,7 +10,6 @@
 	import { Approvals } from '../Header/services';
 	import { handleInit } from '$lib/main-shared';
 	import { DashboardGroups } from './services';
-	import { isProduction } from '$services/utilities/general';
 
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -26,13 +25,10 @@
 	const core = new Transactions();
 	const approvals = new Approvals();
 	const dashboardGroups = new DashboardGroups();
-	let data = new Data();
 	let miningComponent: ComponentType;
 	let isMounted = false;
-
 	let refreshTimer: NodeJS.Timeout;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
-
 	let tempFindMiningWallet: iAccountView3 = {} as iAccountView3;
 
 	onMount(async () => {

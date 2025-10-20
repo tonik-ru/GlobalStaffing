@@ -196,7 +196,7 @@
 	};
 
 	const handleTouchMove = (e: TouchEvent) => {
-		if (touchStartX > 20 && !mobileBarBack) return; // Only handle edge swipes unless back button is shown
+		if (touchStartX > 20 * 1000 && !mobileBarBack) return; // Only handle edge swipes unless back button is shown
 
 		touchMoveX = e.touches[0].clientX;
 		touchMoveY = e.touches[0].clientY;
@@ -236,7 +236,6 @@
 		currentTranslateX = 0;
 		currentOpacity = 1;
 		isDragging = false;
-
 		// Check if it's a horizontal swipe
 		if (initialTouchDirection === 'horizontal') {
 			// iOS-like behavior:
@@ -332,10 +331,12 @@
 		handleBodyScroller();
 		updateStatusBarColor();
 
-		preventBrowserHistorySwipeGestures();
+		if (!isWizard) {
+			preventBrowserHistorySwipeGestures();
+		}
 
 		// Attach scroll-lock listeners when the first modal opens
-		if (modals === 1) {
+		if (modals === 1 && !isWizard) {
 			document.documentElement.addEventListener('touchstart', preventOutsideScroll, { passive: false });
 			document.documentElement.addEventListener('touchmove', preventOutsideScroll, { passive: false });
 		}
@@ -343,7 +344,7 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await tick();
+		// await tick();
 		closeTriggered = false;
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
@@ -702,9 +703,9 @@
 				data-caller={caller || undefined}
 				data-uniq={uniqueID}
 				data-routify-scroll="lock"
-				on:touchstart={handleTouchStart}
-				on:touchmove={handleTouchMove}
-				on:touchend={handleTouchEnd}
+				on:touchstart={isWizard ? undefined : handleTouchStart}
+				on:touchmove={isWizard ? undefined : handleTouchMove}
+				on:touchend={isWizard ? undefined : handleTouchEnd}
 			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
 					<div

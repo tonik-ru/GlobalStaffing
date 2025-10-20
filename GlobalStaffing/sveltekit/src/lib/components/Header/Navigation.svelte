@@ -284,7 +284,7 @@
 								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.miningMenus.active ? 'r180' : ''} ms-auto" />
 							</div>
 						{:else}
-							<SvgIcon icon="outline/whale" size={16} />
+							<SvgIcon icon="outline/cpu" size={16} />
 						{/if}
 					</span>
 					{#if (navigationFull || hoverNav) && $navigationInterface.miningMenus.active}

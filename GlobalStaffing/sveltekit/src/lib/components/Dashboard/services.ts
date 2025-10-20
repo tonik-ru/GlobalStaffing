@@ -248,11 +248,16 @@ export class DashboardGroups {
 			}
 		}
 
+		const _accountsBalances = await getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true });
 		let groupTotalFiat = 0;
 		_DashboardGroupsStore.availableAssets = [];
 		_DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat = 0;
 		_DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat = 0;
-		for (const account of groupedAccounts) {
+		for (let account of groupedAccounts) {
+			const accountBalance = _accountsBalances?.[account.id];
+			if (accountBalance) {
+				account = accountBalance;
+			}
 			groupTotalFiat += account.balanceFiat;
 			groupTotalFiat += account.investBalance;
 
@@ -272,10 +277,8 @@ export class DashboardGroups {
 		_DashboardGroupsStore.selectedGroup = group;
 		_DashboardGroupsStore.selectedGroupObject = customViews.find((v) => v.id === group);
 		_DashboardGroupsStore.groupTotalFiat = groupTotalFiat;
-		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
+		// await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 		setUserStorage(`dashboardGroup-${this.accountInformation.cid}`, group);
-
-		const _accountsBalances = getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true });
 
 		// sort by selected sort type
 		//Accounts Class sortBy
@@ -682,6 +685,11 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 				_accountsGasMatrix.gasBalancesRequest(as);
 			}
 		}
+
+		if (combinedOptions.forceNewCache || combinedOptions.forceRerender) {
+			const dashboardGroups = new DashboardGroups();
+			await dashboardGroups.initGroups();
+		}
 		return options.returnIncludingSubAccounts ? as : d;
 
 		// if (!payload.includeBalance && !payload.accountIDs) {
@@ -739,6 +747,8 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 		console.log(res);
 		const subAccountsSpread: Record<number, iAccountView3> = {};
 		if (res && Array.isArray(res.accounts)) {
+			const accountsStore = get(accounts);
+			const accountsIncludingSubStore = get(accountsIncludingSub);
 			for (const account of res.accounts) {
 				_accountsWithBalances[account.id] = account;
 				_accountsWithBalances[account.id]._lastPullBalance = new Date().getTime();
@@ -747,10 +757,20 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 						subAccountsSpread[sub.id] = sub;
 					}
 				}
+				const accountsStoreIndex = accountsStore.findIndex((a) => a.id === account.id);
+				if (accountsStoreIndex !== -1) {
+					accountsStore[accountsStoreIndex] = account;
+				}
+				const accountsIncludingSubStoreIndex = accountsIncludingSubStore.findIndex((a) => a.id === account.id);
+				if (accountsIncludingSubStoreIndex !== -1) {
+					accountsIncludingSubStore[accountsIncludingSubStoreIndex] = account;
+				}
 			}
 
 			await storeUpdate(accountsWithBalance, _accountsWithBalances, { replace: true });
 			await storeUpdate(subAccountsWithBalance, subAccountsSpread, { replace: true });
+			await storeUpdate(accounts, accountsStore, { replace: true });
+			await storeUpdate(accountsIncludingSub, accountsIncludingSubStore, { replace: true });
 		}
 		return _accountsWithBalances;
 	}

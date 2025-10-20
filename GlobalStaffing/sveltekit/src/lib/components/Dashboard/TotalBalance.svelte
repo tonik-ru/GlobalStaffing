@@ -108,7 +108,7 @@
 			{/if}
 		</div>
 
-		<div class="d-flex align-items-center justify-content-start align-items-lg-center justify-content-lg-center w100 p-r mb-2">
+		<div class="d-flex ai-c jc-between w100 gap-3 mb-3">
 			<ToggleButton
 				items={[
 					{ text: 'Hourly', value: eBalanceViewType.Hourly },
@@ -116,15 +116,16 @@
 					{ text: 'Monthly', value: eBalanceViewType.Monthly }
 					// { text: '1Y', value: eBalanceViewType.Yearly }
 				]}
-				size="xs"
+				size={$device.desktop ? 'sm' : 'xs'}
 				nav
-				className="mwfc twfc"
+				className={$device.desktop ? '' : 'wfc wa'}
+				buttonClass={$device.desktop ? '' : 'fs85 px-3'}
 				bind:selectedValue={toggleType}
 				on:select={(i) => getData(i.detail, appGroupIDs)}
 			/>
 
 			{#key data.key}
-				<Dropdown className="wfc p-a l-r" size="sm" items={coinDD} bind:selectedValue={pieSelectedLabel} on:select={handlePieClick} />
+				<Dropdown className="wfc " size="sm" items={coinDD} bind:selectedValue={pieSelectedLabel} on:select={handlePieClick} />
 			{/key}
 		</div>
 	</div>
