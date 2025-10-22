@@ -39,8 +39,6 @@
 		storage = new Storage();
 
 	let isMounted = false;
-	let startingSourceID: number = 0;
-	let startingDestinationID: number = 0;
 
 	let summaryWrapHeight = 0;
 	let wrapEl;

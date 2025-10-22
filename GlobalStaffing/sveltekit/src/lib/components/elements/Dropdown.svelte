@@ -731,18 +731,18 @@
 		}
 	}
 
-	if (import.meta.hot) {
-		import.meta.hot.accept();
-		import.meta.hot.dispose(() => {
-			console.log('dispose');
-			let portals = body?.querySelectorAll('#' + 'bbDD-*_portal');
-			if (portals) {
-				portals.forEach((portal) => {
-					body.removeChild(portal as HTMLDivElement);
-				});
-			}
-		});
-	}
+	// if (import.meta.hot) {
+	// 	import.meta.hot.accept();
+	// 	import.meta.hot.dispose(() => {
+	// 		console.log('dispose');
+	// 		let portals = body?.querySelectorAll('#' + 'bbDD-*_portal');
+	// 		if (portals) {
+	// 			portals.forEach((portal) => {
+	// 				body.removeChild(portal as HTMLDivElement);
+	// 			});
+	// 		}
+	// 	});
+	// }
 
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
 	const sendDispatchSelect = async () => {
@@ -1141,7 +1141,7 @@
 			setTimeout(() => {
 				if (!textRef) return text ? text : '';
 				const originalText = text;
-				if (!originalText) return;
+				if (!originalText) return text ? text : '';
 				const computedStyle = window.getComputedStyle(textRef);
 				const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
 				const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
@@ -1192,9 +1192,9 @@
 					}
 				}
 				textRef.textContent = bestFit > 0 ? originalText.slice(0, bestFit) + ellipsis + suffix : minText;
-			}, 50);
+			}, 0);
 		} else {
-			return text;
+			return text ? text : '';
 		}
 	};
 </script>
@@ -1276,7 +1276,9 @@
 						class="d-block wb-all overflow-hidden text-truncate fs90"
 						style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: nowrap !important; max-height:1rem; text-overflow: ellipsis !important;"
 					>
-						{displaySelectedItemText(selectedItem[itemTextKey])}
+						{#if selectedItem[itemTextKey]}
+							{displaySelectedItemText(selectedItem[itemTextKey]) ?? selectedItem[itemTextKey] ?? placeholder ?? ''}
+						{/if}
 					</span>
 				{/if}
 				{#if flags && codes && selectedItem['phoneCode']}

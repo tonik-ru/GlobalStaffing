@@ -182,11 +182,11 @@ export class DashboardGroups {
 			});
 		}
 
-		const reselect = await this.handleGroupSelect(storedUserSelectedGroup);
+		const reselect = await this.handleGroupSelect(storedUserSelectedGroup, false, true);
 		_DashboardGroupsStore = reselect.state;
 		_DashboardGroupsStore.groupedAccounts = reselect.groupedAccounts;
-		_DashboardGroupsStore.groupedAccountsKey = new Date().getTime();
-		console.log(_DashboardGroupsStore.groupedAccountsKey);
+		_DashboardGroupsStore.groupedAccountsKey += 1;
+		console.log('initGroups', _DashboardGroupsStore.groupedAccountsKey, _DashboardGroupsStore);
 
 		await storeUpdate(DashboardGroupsStore, _DashboardGroupsStore, { replace: true });
 	};
@@ -214,7 +214,7 @@ export class DashboardGroups {
 		return groups;
 	};
 
-	handleGroupSelect = async (group?: number, updateStore?: boolean) => {
+	handleGroupSelect = async (group?: number, updateStore?: boolean, forceNewAccountsCache?: boolean) => {
 		let groupedAccounts: iAccountView3[] = [];
 		const _accounts = get(accounts);
 		const _DashboardGroupsStore = get(DashboardGroupsStore);
@@ -231,7 +231,6 @@ export class DashboardGroups {
 				group = 1;
 			}
 		}
-
 		if (_customView) {
 			groupedAccounts = this.filterAccounts({ customView: _customView, accounts: _accounts });
 			_DashboardGroupsStore.selectedGroupName = _customView.name;
@@ -248,7 +247,7 @@ export class DashboardGroups {
 			}
 		}
 
-		const _accountsBalances = await getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true });
+		const _accountsBalances = await getAccountsBalances({ accountIDs: groupedAccounts.map((a) => a.id), cache: true, purgeCache: forceNewAccountsCache });
 		let groupTotalFiat = 0;
 		_DashboardGroupsStore.availableAssets = [];
 		_DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat = 0;
@@ -741,7 +740,7 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 	if (!accountIDs.length) {
 		return _accountsWithBalances;
 	}
-	const request = await fetch.POSTJSONSILENT('getAccounts', { includeBalance: true, accountIDs: accountIDs }, { cache: cache, cacheMaxAgeSeconds: cacheMaxAgeSeconds });
+	const request = await fetch.POSTJSONSILENT('getAccounts', { includeBalance: true, accountIDs: accountIDs }, { cache: cache, cacheMaxAgeSeconds: cacheMaxAgeSeconds, forceNewCache: purgeCache });
 	if (request.ok) {
 		const res = await request.json();
 		console.log(res);
@@ -755,18 +754,27 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 				if (account.subAccounts && account.subAccounts.length) {
 					for (const sub of account.subAccounts) {
 						subAccountsSpread[sub.id] = sub;
+						let index = accountsIncludingSubStore.findIndex((a) => a.id === sub.id) ?? -1;
+						if (index !== -1) {
+							accountsIncludingSubStore[index] = sub;
+						}
 					}
 				}
 				const accountsStoreIndex = accountsStore.findIndex((a) => a.id === account.id);
 				if (accountsStoreIndex !== -1) {
-					accountsStore[accountsStoreIndex] = account;
+					if (accountsStore[accountsStoreIndex]) {
+						accountsStore[accountsStoreIndex] = account;
+					}
 				}
+
 				const accountsIncludingSubStoreIndex = accountsIncludingSubStore.findIndex((a) => a.id === account.id);
 				if (accountsIncludingSubStoreIndex !== -1) {
-					accountsIncludingSubStore[accountsIncludingSubStoreIndex] = account;
+					const acc = accountsIncludingSubStore[accountsIncludingSubStoreIndex];
+					if (acc && !account.multiCoin && !account.nftStore) {
+						accountsIncludingSubStore[accountsIncludingSubStoreIndex] = account;
+					}
 				}
 			}
-
 			await storeUpdate(accountsWithBalance, _accountsWithBalances, { replace: true });
 			await storeUpdate(subAccountsWithBalance, subAccountsSpread, { replace: true });
 			await storeUpdate(accounts, accountsStore, { replace: true });

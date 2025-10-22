@@ -260,7 +260,7 @@ export const deleteParams = (params: any, spread = false) => {
 	return ge;
 };
 
-export const pushParams = (passParams = undefined) => {
+export const pushParams = (passParams: URLSearchParams | undefined = undefined) => {
 	const url = window.location;
 	let urlSearch = url.search;
 	const params = passParams ? passParams : new URLSearchParams(urlSearch);

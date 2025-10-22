@@ -51,6 +51,7 @@ export const eTransactionStatuses = {
 };
 export enum eTransactionStatus {
 	AdminConfirmation = -1,
+	MPCSignature = -2,
 	Unknown = 0,
 	Pending = 1,
 	Complete = 2,

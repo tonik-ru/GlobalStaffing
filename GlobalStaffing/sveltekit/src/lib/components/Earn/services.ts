@@ -148,10 +148,41 @@ export class InvestmentsServices {
 	}
 
 	async selectOffer(offer: Investments.InvestOfferView) {
-		const state = get(InvestmentsUIStore);
+		let state = get(InvestmentsUIStore);
 		state.newInvestment.offerID = offer.id;
 		state.newInvestment.offer = offer;
+		state = await this.handleInitConfig({ state: state });
 		await storeUpdate(InvestmentsUIStore, state, { replace: true });
+	}
+
+	async handleInitConfig(config: { state?: InvestmentsUIState } = {}) {
+		let { state = get(InvestmentsUIStore) } = config;
+		const selectedOffer = state.newInvestment.offer;
+		state.newInvestment.allowedSlippage = 1;
+		state.newInvestment.showSlippageController = true;
+
+		if (selectedOffer) {
+			const isLending = selectedOffer.coin1 && !selectedOffer.coin2;
+			if (isLending) {
+				const offerCoinCode = selectedOffer.coin1?.toLowerCase() ?? '';
+				const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
+				if (fundingAccount) {
+					const fundingAccountCoin = fundingAccount.coins?.[0].coinCode ?? '';
+					if (fundingAccountCoin.toLowerCase() === 'usdc' && offerCoinCode === 'usdc') {
+						state.newInvestment.allowedSlippage = 0.1;
+						state.newInvestment.showSlippageController = false;
+					} else if ((offerCoinCode === 'usdt' && fundingAccountCoin.toLowerCase() === 'usdc') || (offerCoinCode === 'usdc' && fundingAccountCoin.toLowerCase() === 'usdt')) {
+						//one of the two is usdt and the other is usdc
+						state.newInvestment.allowedSlippage = 0.1;
+						state.newInvestment.showSlippageController = true;
+					}
+				}
+			}
+		}
+		if (!config.state) {
+			await storeUpdate(InvestmentsUIStore, state, { replace: true });
+		}
+		return state;
 	}
 
 	async handleRecipient(config: { silent?: boolean } = {}) {
@@ -605,7 +636,8 @@ export class InvestmentsUIState {
 		network: '',
 		availableAssets: [] as string[],
 		maxAvailableAmount: 0,
-		allowedSlippage: 1
+		allowedSlippage: 1,
+		showSlippageController: true
 	};
 	estimate: tEstimateTransactionResult | undefined = undefined;
 	transaction: Transaction = new Transaction();

@@ -228,7 +228,7 @@
 		font-size: 14px;
 		color: var(--bba-primary);
 
-		background: rgba(255, 255, 255, 0.8);
+		background: var(--bg-frame);
 	}
 
 	.dropfilebox {
@@ -272,7 +272,7 @@
 			font-size: 14px;
 			color: var(--bba-primary);
 
-			background: rgba(255, 255, 255, 0.8);
+			background: var(--bg-frame);
 		}
 	}
 </style>

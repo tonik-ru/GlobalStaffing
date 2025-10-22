@@ -161,7 +161,6 @@
 	});
 
 	afterNavigate(async ({ to, type, from }) => {
-		console.log('updateRouteParams', { to, type, from });
 		bodyTag.setAttribute('data-page', to?.url?.pathname ?? '');
 
 		await updateRouteParams({ params: '', navigation: { to: to, from: from, type: type } as AfterNavigate }, false);

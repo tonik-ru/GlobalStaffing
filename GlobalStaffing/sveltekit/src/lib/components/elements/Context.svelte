@@ -356,7 +356,7 @@
 				<!-- {JSON.stringify(actualItems)} -->
 				{#if items.length}
 					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
-						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light mb-1">
+						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light">
 							{#each actualItems.filter((i) => i && i.pin) as item}
 								<div
 									class="gs_cm_pin p-2 h-default ai-c jc-c d-flex gap-1 flex-1"
@@ -375,26 +375,28 @@
 						</div>
 					{/if}
 
-					{#each items as item}
-						{#if item && (!item.pin || actualItems.length < 6)}
-							{#if Object.keys(item).length == 0}
-								<hr />
-							{:else}
-								<span
-									class="gs_cm_item px-3 py-2 lh-md d-flex {item.class} {item.disabled ? 'disabled' : ''}"
-									on:click={() => select(item)}
-									on:keyup={(e) => e.key === 'Enter' && select(item)}
-									role="button"
-									tabindex="0"
-								>
-									{item.text}
-									{#if allowItemsIcon && item.icon}
-										<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-auto ps-1" />
-									{/if}
-								</span>
+					<div class="d-flex flex-column gs_cm_unpinned_wrap w100 p-1">
+						{#each items as item}
+							{#if item && (!item.pin || actualItems.length < 6)}
+								{#if Object.keys(item).length == 0}
+									<hr />
+								{:else}
+									<span
+										class="gs_cm_item px-3 py-2 lh-md d-flex {item.class} {item.disabled ? 'disabled' : ''}"
+										on:click={() => select(item)}
+										on:keyup={(e) => e.key === 'Enter' && select(item)}
+										role="button"
+										tabindex="0"
+									>
+										{item.text}
+										{#if allowItemsIcon && item.icon}
+											<SvgIcon icon={item.icon} size={itemsIconSize ?? 14} className="ms-auto ps-1" />
+										{/if}
+									</span>
+								{/if}
 							{/if}
-						{/if}
-					{/each}
+						{/each}
+					</div>
 				{/if}
 			</div>
 		{/if}
@@ -668,6 +670,7 @@
 		.gs_cm_item {
 			font-weight: 500 !important;
 			font-size: 13px !important;
+			border-radius: var(--border-radius);
 		}
 		.gs_cm_item:hover,
 		.gs_cm_item.hover {

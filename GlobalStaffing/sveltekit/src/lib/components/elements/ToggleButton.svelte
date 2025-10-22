@@ -1083,6 +1083,7 @@
 			padding-left: 7px;
 			padding-right: 7px;
 			flex: 1;
+			min-width: fit-content !important;
 		}
 
 		.bbTB_w.nav .bbTB_b {
@@ -1092,11 +1093,11 @@
 		}
 		.bbTB_w.nav .bbTB_b.sm {
 			height: var(--control-size-sm);
-			padding: 5px 5px;
+			padding: 5px 8px;
 		}
 		.bbTB_w.nav .bbTB_b.xs {
 			height: var(--control-size-xs);
-			padding: 3px 5px;
+			padding: 3px 8px;
 		}
 	}
 </style>

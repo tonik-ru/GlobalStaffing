@@ -312,8 +312,8 @@
 	</div>
 
 	<!-- LIST OF ACCOUNTS-->
-	{#if $DashboardGroupsStore.groupedAccounts.length > 0}
-		{#key $DashboardGroupsStore.groupedAccountsKey}
+	{#key $DashboardGroupsStore.groupedAccountsKey}
+		{#if $DashboardGroupsStore.groupedAccounts.length > 0}
 			<div class="d-flex flex-column bg-frame b-r ss b-1 b-light">
 				<div class="d-flex flex-row ai-c jc-e w00 b-r bb-1 bbl0 bbr0">
 					<Search
@@ -363,15 +363,15 @@
 					{/if}
 				</div>
 			</div>
-		{/key}
-	{:else if !isMounted}
-		<WalletGroupLoader />
-	{:else}
-		<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3 bg-frame b-1 b-light">
-			<span class="fs100 lh-1 t-6">No wallets in this group</span>
-			<Button text="Show All Wallets" size="xs" kind="default" className="btn-w1" onClick={() => dashboardGroupSelect(0)} />
-		</div>
-	{/if}
+		{:else if !isMounted}
+			<WalletGroupLoader />
+		{:else}
+			<div class="d-flex flex-column w100 ai-c jc-c p-4 mt-2 b-r gap-3 bg-frame b-1 b-light">
+				<span class="fs100 lh-1 t-6">No wallets in this group</span>
+				<Button text="Show All Wallets" size="xs" kind="default" className="btn-w1" onClick={() => dashboardGroupSelect(0)} />
+			</div>
+		{/if}
+	{/key}
 {:else}
 	<WalletMenuLoader />
 	<WalletGroupLoader />

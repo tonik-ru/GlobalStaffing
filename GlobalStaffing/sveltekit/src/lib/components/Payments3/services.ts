@@ -9,7 +9,7 @@ import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { getAccounts, getAccountsBalances } from '$lib/components//Dashboard/services';
 import { Invoices } from '$lib/components/Invoices/services';
-import { deleteParam, deleteParams, getParam } from '$lib/services/utilities/urls';
+import { deleteParam, deleteParams, getParam, pushParams } from '$lib/services/utilities/urls';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import {
 	profileSave,
@@ -46,6 +46,7 @@ export enum eWizardType {
 	Pay = 1,
 	Invoices = 2
 }
+
 export enum eDestinationsWizard {
 	None = 0,
 	New = 1,
@@ -346,7 +347,6 @@ class PaymentsBase {
 	accountsInit = async (source?: number, state?: PaymentsState) => {
 		let _state = state ?? this.getState();
 		let _accounts: any = get(accountsIncludingSub);
-
 		setTimeout(async () => {
 			const newState = this.getState();
 			const _accountsBalances = await getAccountsBalances({ accountIDs: _accounts.map((a) => a.id), cache: true });
@@ -362,18 +362,20 @@ class PaymentsBase {
 						av.coins = _accountsBalances[id].coins;
 					}
 					if (fl) {
-						fl.displayName = _accountsBalances[id].displayName;
-						fl.balanceFiat = _accountsBalances[id].balanceFiat;
-						fl.balanceLastCheckDt = _accountsBalances[id].balanceLastCheckDt;
-						fl.balanceLastError = _accountsBalances[id].balanceLastError;
-						fl.coins = _accountsBalances[id].coins;
+						const innerAccount = _accountsBalances[id].multiCoin ? _accountsBalances[id].subAccounts.find((a) => a.id === parseInt(id)) : undefined;
+						fl.displayName = innerAccount ? innerAccount.displayName : _accountsBalances[id].displayName;
+						fl.balanceFiat = innerAccount ? innerAccount.balanceFiat : _accountsBalances[id].balanceFiat;
+						fl.balanceLastCheckDt = innerAccount ? innerAccount.balanceLastCheckDt : _accountsBalances[id].balanceLastCheckDt;
+						fl.balanceLastError = innerAccount ? innerAccount.balanceLastError : _accountsBalances[id].balanceLastError;
+						fl.coins = innerAccount ? innerAccount.coins : _accountsBalances[id].coins;
 					}
 					if (tl) {
-						tl.displayName = _accountsBalances[id].displayName;
-						tl.balanceFiat = _accountsBalances[id].balanceFiat;
-						tl.balanceLastCheckDt = _accountsBalances[id].balanceLastCheckDt;
-						tl.balanceLastError = _accountsBalances[id].balanceLastError;
-						tl.coins = _accountsBalances[id].coins;
+						const innerAccount = _accountsBalances[id].multiCoin ? _accountsBalances[id].subAccounts.find((a) => a.id === parseInt(id)) : undefined;
+						tl.displayName = innerAccount ? innerAccount.displayName : _accountsBalances[id].displayName;
+						tl.balanceFiat = innerAccount ? innerAccount.balanceFiat : _accountsBalances[id].balanceFiat;
+						tl.balanceLastCheckDt = innerAccount ? innerAccount.balanceLastCheckDt : _accountsBalances[id].balanceLastCheckDt;
+						tl.balanceLastError = innerAccount ? innerAccount.balanceLastError : _accountsBalances[id].balanceLastError;
+						tl.coins = innerAccount ? innerAccount.coins : _accountsBalances[id].coins;
 					}
 				}
 				await this.updateState(newState);
@@ -441,8 +443,8 @@ class PaymentsBase {
 		}
 
 		_state.accounts.available = pAccounts;
-
 		_state = await SourceDestinationProcess({ state: _state });
+
 		if (!state) {
 			await this.updateState(_state);
 		}
@@ -1861,6 +1863,9 @@ export const initWizardType = async (config: { fresh?: boolean; type?: eWizardTy
 
 	freshPayments.ui.wizardTypeLoading = false;
 	await storeUpdate(PaymentsStore, freshPayments, { replace: true });
+
+	const typeParam = freshPayments.ui.wizardType === eWizardType.Transfer ? 'transfer' : freshPayments.ui.wizardType === eWizardType.Pay ? 'pay' : 'invoice';
+	pushParams(new URLSearchParams({ type: typeParam.toString() }));
 };
 
 export const PaymentsIntefraceClear = async () => {

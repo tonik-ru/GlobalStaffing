@@ -631,6 +631,8 @@ export class Accounts {
 				await storeUpdate(AccountsManagePageInterface, { ui: { showWizard: false } }, { replace: false });
 
 				await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
+
+				// await getAccounts({ forceRerender: true, forceNewCache: true });
 			}
 		} catch (error) {
 			await bbaLoaderComponent({ open: false, identifier: 'createAccount' });

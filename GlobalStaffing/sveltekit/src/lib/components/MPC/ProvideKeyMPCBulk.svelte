@@ -8,6 +8,7 @@
 	import { PendingApprovals } from '$lib/components/Approvals/services';
 	import Checkbox from '$elements/Checkbox.svelte';
 	import Modal from '$elements/Modal.svelte';
+	import CanvasBlobBackground from '$lib/components/loaders/CanvasBlobBackground.svelte';
 	export let open = false;
 
 	const _MPCKeysImport = new MPCKeysImport();
@@ -114,7 +115,8 @@
 	};
 	const handleProvideKey = async () => {
 		let imported = await handleImport(false);
-		if (imported?.imported && provideKeyItem) {
+		const importedKeyPair = imported?.keyPair;
+		if (provideKeyItem && imported?.keyPair?.name?.includes(provideKeyItem._coldStorage)) {
 			await _MPCBulkClass.updateAvailableKeys(provideKeyItem, imported);
 			provideKeyItem = undefined;
 			provideKeyModal = false;
@@ -141,34 +143,36 @@
 				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
 					<div class="d-flex flex-column gap-1 w100">
 						{#if $MPCBulkInterface.signature.requestsByWalletID}
-							{#each Object.keys($MPCBulkInterface.signature.requestsByWalletID) as key}
-								{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
-									<div class="d-flex bg-blur w100 p-2 b-r fs90 ai-c jc-between gap-2">
-										<div class="d-flex ai-c jc-c gap-1">
-											<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? 'success' : 'danger'}" size={12} />
-											<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._accountName}</span>
+							{#key $MPCBulkInterface.signature.requestsByWalletID}
+								{#each Object.keys($MPCBulkInterface.signature.requestsByWalletID) as key}
+									{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
+										<div class="d-flex bg-blur w100 p-2 b-r fs90 ai-c jc-between gap-2">
+											<div class="d-flex ai-c jc-c gap-1">
+												<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? 'success' : 'danger'}" size={12} />
+												<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountName}</span>
+											</div>
+											<div class="d-flex ai-c jc-c gap-1">
+												{#if $MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable}
+													<span class="t-6 lh-1 fs90 text-success d-flex ai-c jc-c gap-1" style:height="var(--control-size-xs)">
+														<SvgIcon icon="check" size={12} />
+														Key Provided
+													</span>
+												{:else}
+													<Button
+														text="Provide Key"
+														icon="outline/key"
+														iconSize={10}
+														kind="default"
+														size="xs"
+														className="align-self-center"
+														onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])}
+													/>
+												{/if}
+											</div>
 										</div>
-										<div class="d-flex ai-c jc-c gap-1">
-											{#if $MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable}
-												<span class="t-6 lh-1 fs90 text-success d-flex ai-c jc-c gap-1" style:height="var(--control-size-xs)">
-													<SvgIcon icon="check" size={12} />
-													Key Provided
-												</span>
-											{:else}
-												<Button
-													text="Provide Key"
-													icon="outline/key"
-													iconSize={10}
-													kind="default"
-													size="xs"
-													className="align-self-center"
-													onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])}
-												/>
-											{/if}
-										</div>
-									</div>
-								{/if}
-							{/each}
+									{/if}
+								{/each}
+							{/key}
 						{/if}
 					</div>
 				{:else}
@@ -231,12 +235,12 @@
 	</div>
 {/if}
 
-<Modal bind:open={provideKeyModal} title="Provide Key" modalClass="z1000" actionText="Provide Key" width={400} on:submit={() => handleProvideKey()} closeButtonText="Close">
+<Modal bind:open={provideKeyModal} kind="message" singleAction={false} modalClass="z1000" actionText="Provide Key" width={400} on:submit={() => handleProvideKey()} closeButtonText="Close">
 	{#if provideKeyItem}
 		<div class="d-flex flex-column gap-2 text-center ai-c">
-			{#if provideKeyItem._accountID > 0}
-				<span class="t-4 fs80">Required Key Identifier</span>
-				<span class="t-6 fs90 db mb-2" style="max-width:250px; break-word:break-all;">{provideKeyItem._accountID}-{provideKeyItem._accountName}</span>
+			{#if provideKeyItem.accountID > 0}
+				<span class="t-4 fs100 lh-1 t-6">Required Key Identifier</span>
+				<span class="t-6 fs90 db mb-2 lh-sm" style="max-width:250px; break-word:break-all;">{provideKeyItem.accountID}-{provideKeyItem.accountName}</span>
 			{/if}
 			<ToggleButton
 				className="w100"
@@ -283,6 +287,9 @@
 			</div>
 		</div>
 	{/if}
+	<div slot="background">
+		<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.2} />
+	</div>
 </Modal>
 
 <style>
@@ -300,7 +307,7 @@
 		width: 100%;
 		font-size: 12px;
 		padding: 15px;
-		background: rgba(255, 255, 255, 0.8);
+		background: var(--bg-frame);
 
 		color: var(--bba-primary);
 	}
@@ -316,7 +323,7 @@
 		font-size: 14px;
 		color: var(--bba-primary);
 
-		background: rgba(255, 255, 255, 0.8);
+		background: var(--bg-frame);
 	}
 
 	.dropfilebox {
@@ -343,7 +350,7 @@
 			font-size: 14px;
 			color: var(--bba-primary);
 
-			background: rgba(255, 255, 255, 0.8);
+			background: var(--bg-frame);
 		}
 	}
 

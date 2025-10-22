@@ -10,6 +10,7 @@ import { MPCBulkInterface, MPCOperationalStepsInterface, MPCSystemInterfaceReset
 const _RecurringModals = new RecurringModals();
 
 export class PendingApprovals {
+	key = 0;
 	pendingApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & { _checked?: boolean })[];
 	pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & { _checked?: boolean })[];
 	checked_pendingTransactionApprovals = [] as (ServerAPI.Transactions.processTransactionSignatureResponse & { _checked?: boolean })[];
@@ -28,11 +29,18 @@ export class PendingApprovals {
 		this.pendingApprovals = pendingApprovals;
 		this.pendingTransactionApprovals = await this.prepareApprovalItems(pendingApprovals);
 		this.headers = this.constructHeaders();
-		await storeUpdate(pendingApprovalsInterface, this);
+		this.key += 1;
+		await storeUpdate(pendingApprovalsInterface, this, { replace: true });
 	};
 
 	reinit = async () => {
+		const _approvals = new Approvals();
+		const pendingApprovals = await _approvals.getApprovals(true);
 		const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+		_pendingApprovalsInterface.pendingApprovals = pendingApprovals;
+		_pendingApprovalsInterface.pendingTransactionApprovals = await this.prepareApprovalItems(pendingApprovals);
+		_pendingApprovalsInterface.headers = this.constructHeaders();
+		_pendingApprovalsInterface.key += 1;
 		const _itemsOrder = get(itemsOrder);
 		const currentState = structuredClone({
 			headers: JSON.parse(JSON.stringify(_pendingApprovalsInterface.headers)),
@@ -41,16 +49,14 @@ export class PendingApprovals {
 			pendingItemsOrder: [..._itemsOrder]
 		});
 
-		await this.init();
-
-		this.headers = currentState.headers;
+		_pendingApprovalsInterface.headers = currentState.headers;
 		if (currentState.pendingItemsOrder.length > 0) {
 			const idOrderMap = new Map();
 			currentState.pendingItemsOrder.forEach((item, index) => {
 				idOrderMap.set(item, index);
 			});
 
-			this.pendingTransactionApprovals.sort((a, b) => {
+			_pendingApprovalsInterface.pendingTransactionApprovals.sort((a, b) => {
 				const aPos = idOrderMap.has(a.id) ? idOrderMap.get(a.id) : 999999;
 				const bPos = idOrderMap.has(b.id) ? idOrderMap.get(b.id) : 999999;
 				return aPos - bPos;
@@ -60,21 +66,22 @@ export class PendingApprovals {
 		if (currentState.checkedItems.length > 0) {
 			const checkedIds = currentState.checkedItems.map((item) => item.id);
 
-			this.checked_pendingTransactionApprovals = this.pendingTransactionApprovals.filter((item) => checkedIds.includes(item.id));
+			_pendingApprovalsInterface.checked_pendingTransactionApprovals = _pendingApprovalsInterface.pendingTransactionApprovals.filter((item) => checkedIds.includes(item.id));
 
 			const checkedOrderMap = new Map();
 			currentState.checkedItems.forEach((item, index) => {
 				checkedOrderMap.set(item.id, index);
 			});
 
-			this.checked_pendingTransactionApprovals.sort((a, b) => {
+			_pendingApprovalsInterface.checked_pendingTransactionApprovals.sort((a, b) => {
 				const aPos = checkedOrderMap.has(a.id) ? checkedOrderMap.get(a.id) : 999999;
 				const bPos = checkedOrderMap.has(b.id) ? checkedOrderMap.get(b.id) : 999999;
 				return aPos - bPos;
 			});
 		}
+		await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
 
-		await storeUpdate(pendingApprovalsInterface, this);
+		return { state: _pendingApprovalsInterface };
 	};
 
 	approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
@@ -116,23 +123,25 @@ export class PendingApprovals {
 	approveBulk = async (e: boolean, imported?: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
 		const _approvals = new Approvals();
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
-		const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+		let _pendingApprovalsInterface = get(pendingApprovalsInterface);
 		const _MPCBulkInterface = get(MPCBulkInterface);
 		const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
 		if (e) {
 			try {
-				_pendingApprovalsInterface.bulkSigningInProgress = true;
-				await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
 				for (const [index, item] of checkedItems.entries()) {
+					_pendingApprovalsInterface.bulkSigningInProgress = true;
+					await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
 					_MPCOperationalStepsInterface.mpcBulkSigningSteps = checkedItems.length;
 					_MPCOperationalStepsInterface.mpcBulkSigningActiveStepText = `Signing Transaction ${index + 1} of ${checkedItems.length}`;
 					_MPCOperationalStepsInterface.mpcBulkSigningActiveStep++;
 					await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 					let keyPair = imported?.keyPair;
 					let sign = true;
-					if (_MPCBulkInterface.signature.requiresDifferentMPCKeys) {
+					if (_MPCBulkInterface.signature.requiresDifferentMPCKeys && !item._coldKeyAvailable) {
 						keyPair = _MPCBulkInterface.signature.bulkKeys.find((k) => String(k.name.replace(/partyKeys-\d+-/, '')) === item._coldStorage) ?? undefined;
 						sign = keyPair ? true : false;
+					} else if (item._coldKeyAvailable) {
+						sign = true;
 					}
 					if (sign) {
 						let r = await _approvals.approve({
@@ -146,7 +155,8 @@ export class PendingApprovals {
 						});
 					}
 				}
-				await this.reinit();
+				const { state } = await this.reinit();
+				_pendingApprovalsInterface = state;
 				_pendingApprovalsInterface.bulkSigningInProgress = false;
 				await storeUpdate(pendingApprovalsInterface, _pendingApprovalsInterface, { replace: true });
 				await MPCSystemInterfaceReset();

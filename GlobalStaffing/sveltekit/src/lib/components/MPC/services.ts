@@ -186,7 +186,7 @@ export class MPCBulkClass {
 		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id];
 		let newArray: any[] = [];
 		for (let i of array) {
-			newArray.push({ ...i, _coldKeyAvailable: imported.imported ? true : false });
+			newArray.push({ ...i, _coldKeyAvailable: imported.keyPair?.key && imported.keyPair?.name?.includes(i._coldStorage) ? true : false });
 		}
 		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
 		_MPCBulkInterface.signature.requestsByWalletID[item.id] = newArray;
@@ -451,7 +451,7 @@ export class MPCRecoveryAdmin {
 				// TODO: remove hardcode
 				_MPCRecoverAdminInterface.recovery.admin1Key = key;
 				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin1Key);
-				const decrypted = await AES.decrypt(aesKey, new Uint8Array(base64StringToArrayBuffer(dataPair)));
+				const decrypted = await AES.decrypt(aesKey, base64StringToArrayBuffer(dataPair)); //new Uint8Array(base64StringToArrayBuffer(dataPair))
 				const decryptedtext = bigintConversion.bufToText(decrypted.plaintext);
 
 				_MPCRecoverAdminInterface.recovery.admin1CompleteDate = new Date().toISOString();
@@ -466,7 +466,7 @@ export class MPCRecoveryAdmin {
 				const dataKey = data.split('\r\n')[0];
 				const dataPair = data.split('\r\n')[1];
 				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin2Key);
-				const decrypted = await AES.decrypt(aesKey, new Uint8Array(base64StringToArrayBuffer(dataPair)));
+				const decrypted = await AES.decrypt(aesKey, base64StringToArrayBuffer(dataPair)); //new Uint8Array(base64StringToArrayBuffer(dataPair))
 				const sceletonKeyPair: string = bigintConversion.bufToText(decrypted.plaintext);
 				console.log('%csrc\lib\components\MPC\services.ts:305 sceletonKeyPair', 'color: #007acc;', sceletonKeyPair);
 
@@ -622,11 +622,12 @@ export class MPCKeyValidation {
 								const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
 								if (savedApp) {
 									r = true;
-									await getAccounts({ forceRerender: true });
-									await this.DashboardGroups.initGroups();
 									_MPCSystemInterface.signature.signingInProgress = false;
 									_MPCSystemInterface.signature.signingSuccess = true;
 									await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+
+									const dashboardGroups = new DashboardGroups();
+									await dashboardGroups.initGroups();
 								} else {
 									r = false;
 								}

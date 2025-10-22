@@ -196,7 +196,10 @@
 	};
 
 	const handleTouchMove = (e: TouchEvent) => {
+		//prevent certain areas from being swiped
+		const target = e.target as HTMLElement;
 		if (touchStartX > 20 * 1000 && !mobileBarBack) return; // Only handle edge swipes unless back button is shown
+		if (target.closest('.bbCharts')) return;
 
 		touchMoveX = e.touches[0].clientX;
 		touchMoveY = e.touches[0].clientY;

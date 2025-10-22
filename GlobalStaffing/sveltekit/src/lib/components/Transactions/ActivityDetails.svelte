@@ -578,6 +578,18 @@
 											handleApproval($TransactionDetailsInterface.transaction);
 										}}
 									/>
+								{:else if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.MPCSignature}
+									<Button
+										icon="key"
+										text="Sign Transaction"
+										kind="default"
+										size="xs"
+										iconSize={11}
+										className="btn-w1"
+										onClick={() => {
+											handleApproval($TransactionDetailsInterface.transaction);
+										}}
+									/>
 								{/if}
 							</div>
 							{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}

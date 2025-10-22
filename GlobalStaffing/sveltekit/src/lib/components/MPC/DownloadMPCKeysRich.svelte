@@ -15,7 +15,7 @@
 	import { importKey } from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import { RecurringModals } from '../modals/recurringModals';
 	import { themeData } from '$lib/services/utilities/stores';
-	import { getAccounts } from '$components/Dashboard/services';
+	import { DashboardGroups, getAccounts } from '$components/Dashboard/services';
 
 	export let open = false;
 

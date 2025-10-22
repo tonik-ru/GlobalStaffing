@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
 	import { onMount, onDestroy } from 'svelte';
-	import Label from '$elements/Label.svelte';
 	import Button from '$elements/Button.svelte';
-	import { PaymentsStore } from '../services';
+	import { PaymentsStore, eWizardType } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { getTransactionDetails } from '$components/Transactions/services';
@@ -374,7 +373,7 @@
 				kind="primary light round"
 				size={$device.desktop ? 'md' : 'xl'}
 				className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
-				onClick={() => goto('/payments')}
+				onClick={() => gotoAdvanced('/payments', { type: $PaymentsStore.ui.wizardType === eWizardType.Transfer ? 'transfer' : $PaymentsStore.ui.wizardType === eWizardType.Pay ? 'pay' : 'invoice' })}
 			/>
 			<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
 		</div>

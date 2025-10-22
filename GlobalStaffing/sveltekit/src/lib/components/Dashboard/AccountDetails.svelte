@@ -2,7 +2,7 @@
 	import { eAccountType, eNftContractType } from '$lib/services/misc/types';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
-	import { device, assets } from '$lib/services/utilities/general';
+	import { device, assets, isProduction } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -484,8 +484,8 @@
 					</div>
 				{/if}
 
-				{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore && account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0}
-					<div class="p-4">
+				{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore && ((account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0) || !isProduction)}
+					<div class="p-0 p-lg-4">
 						<AppBalance {account} showEmpty={false} />
 					</div>
 				{/if}

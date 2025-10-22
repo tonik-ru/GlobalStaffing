@@ -102,13 +102,14 @@
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 
 	export let forceVisible = false;
+	export let preventUserInteraction = true;
 </script>
 
 {#if ($bbaLoader.config.open && $fetchPendingCount > 0) || forceVisible}
 	<div
 		in:fade|global={{ delay: forceVisible ? 0 : 300, duration: 400 }}
 		out:fade|global={{ delay: forceVisible ? 0 : 80, duration: 200 }}
-		class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns ni"
+		class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns {preventUserInteraction ? '' : 'ni'}"
 	>
 		<div class="canvasOrbLoader">
 			<CanvasOrbLoader size={100} />

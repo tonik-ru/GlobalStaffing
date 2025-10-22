@@ -515,6 +515,7 @@
 								on:select={() => {
 									investmentsServices.resetEstimate();
 									investmentsServices.extractAssets();
+									investmentsServices.handleInitConfig();
 								}}
 								required
 							/>
@@ -565,26 +566,26 @@
 
 						{#if $InvestmentsUIStore.newInvestment.sourceID}
 							<div class="d-flex flex-column gap-1 w100">
-								<!-- <Label text="Transaction Settings" className="" /> -->
-								<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100">
-									<span class="fs75 lh-1 db mb-2 t-6 text-neutral routeSettingItemLabel">Slippage Tolerance</span>
-									<Slider
-										bind:minValue={$InvestmentsUIStore.newInvestment.allowedSlippage}
-										min={0}
-										max={10}
-										inputMax={100}
-										step={0.1}
-										range={false}
-										showInputOnly
-										showInput
-										shortCuts={[0.1, 0.5, 1, 3, 5]}
-										className="w100 "
-										inputSize={$device.desktop ? 'xs' : 'sm'}
-										inputSuffixSymbol="%"
-										on:set={() => estimateHandleInput(0)}
-									/>
-								</div>
-
+								{#if $InvestmentsUIStore.newInvestment.showSlippageController}
+									<div class="routeSettingItem d-flex flex-row ai-c gap-3 w100">
+										<span class="fs75 lh-1 db mb-2 t-6 text-neutral routeSettingItemLabel">Slippage Tolerance</span>
+										<Slider
+											bind:minValue={$InvestmentsUIStore.newInvestment.allowedSlippage}
+											min={0}
+											max={10}
+											inputMax={100}
+											step={0.1}
+											range={false}
+											showInputOnly
+											showInput
+											shortCuts={[0.1, 0.5, 1, 3, 5]}
+											className="w100 "
+											inputSize={$device.desktop ? 'xs' : 'sm'}
+											inputSuffixSymbol="%"
+											on:set={() => estimateHandleInput(0)}
+										/>
+									</div>
+								{/if}
 								{#if $InvestmentsUIMiniStore.estimateLoading}
 									<div class="d-flex flex-column ai-c gap-2 w100 mt-2">
 										<ContentLoader height="24" />
