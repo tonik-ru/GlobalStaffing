@@ -89,23 +89,6 @@
 
 								<Dropdown
 									label="Client *"
-									required
-									size="xs"
-									className="t-5 "
-									elementClass="fs90"
-									items={[
-										{ text: 'Client 1', value: '1' },
-										{ text: 'Client 2', value: '2' }
-									]}
-									dropdownMinWidth={250}
-									width={125}
-									labelClass="fs70 mb-1"
-									search
-									itemsConstructor="text:Value, value:ID"
-								/>
-
-								<Dropdown
-									label="Client"
 									size="xs"
 									className="t-5 "
 									elementClass="fs90"
@@ -120,7 +103,7 @@
 									itemsConstructor="text:Value, value:ID"
 								/>
 								<Dropdown
-									label="Facility"
+									label="Facility *"
 									size="xs"
 									className="t-5 "
 									elementClass="fs90"
@@ -139,8 +122,8 @@
 									size="xs"
 									className="t-5 "
 									elementClass="fs90"
-									placeholder="Select a package"
 									items={[
+										{ text: 'Any', value: '0' },
 										{ text: 'Package 1', value: '1' },
 										{ text: 'Package 2', value: '2' }
 									]}
