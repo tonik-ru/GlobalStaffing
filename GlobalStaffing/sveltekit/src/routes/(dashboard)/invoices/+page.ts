@@ -5,6 +5,7 @@ import { redirect } from '@sveltejs/kit';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { get } from 'svelte/store';
 import { accountInformation } from '$lib/services/utilities/stores';
+import { goto } from '$app/navigation';
 
 export const load = (async ({ url, parent }) => {
 	const parentData = await parent();
@@ -23,7 +24,8 @@ export const load = (async ({ url, parent }) => {
 			{
 				text: 'New Invoice',
 				callback: () => {
-					invoices.loadInvoice();
+					// invoices.loadInvoice();
+					goto('/invoices/new');
 				}
 			}
 		]

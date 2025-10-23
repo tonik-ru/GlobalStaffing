@@ -24,7 +24,7 @@ import {
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
-import { isProduction, sleep } from '$lib/services/utilities/general';
+import { isProduction, isStaging, sleep } from '$lib/services/utilities/general';
 import { page } from '$app/stores';
 import { PendingApprovals } from '$lib/components/Approvals/services';
 import { ErrorModalAdd } from '$lib/components/elements/services';
@@ -876,14 +876,14 @@ export class Navigation {
 				route: '/mining/invoice',
 				routeName: 'invoice',
 				icon: 'outline/credit-card-pay',
-				visibility: this.permissions.backoffice_mining && !isProduction
+				visibility: this.permissions.backoffice_mining && (!isProduction || isStaging)
 			},
 			{
 				title: 'Prepayment',
 				route: '/mining/prepayment',
 				routeName: 'prepayment',
 				icon: 'outline/credit-card-pay',
-				visibility: this.permissions.backoffice_mining && !isProduction
+				visibility: this.permissions.backoffice_mining && (!isProduction || isStaging)
 			},
 			{
 				title: 'Pool',

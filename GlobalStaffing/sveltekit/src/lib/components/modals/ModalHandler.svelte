@@ -93,7 +93,10 @@
 		importModule($modalHandler.modalKind);
 	}
 
-	const handleClose = async (d: any) => {
+	const handleClose = async (d: any, onClose?: any) => {
+		if (onClose) {
+			onClose();
+		}
 		await modalReset();
 		dispatch(d);
 	};
@@ -168,11 +171,12 @@
 			{uniqueID}
 			iframeConfig={$modalHandler.modalIframeConfig ?? undefined}
 			{...$modalHandler.modalProps}
+			differentiateCloseClick={$modalHandler.modalOnClickClose ? true : false}
 			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 			on:close={() => handleClose('close')}
 			on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
 			on:submit={() => handleSubmit(!$modalHandler.modalCloseOnSubmit)}
-			on:clickclose={() => handleClose('clickclose')}
+			on:clickclose={() => handleClose('clickclose', $modalHandler.modalOnClickClose)}
 			on:close={() => dispatch('close')}
 		/>
 	{/key}

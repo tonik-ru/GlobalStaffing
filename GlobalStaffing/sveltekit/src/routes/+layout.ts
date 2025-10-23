@@ -45,7 +45,7 @@ type mobileView = 'page' | 'modal';
 
 let prevUrl: URL;
 let initialized = false;
-export const load = (async ({ url, parent }) => {
+export const load = (async ({ url, parent, route: routeStore }) => {
 	const r = await handleRedirect({ url });
 	if (r !== undefined) {
 		return;
@@ -53,8 +53,9 @@ export const load = (async ({ url, parent }) => {
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
+	const isPublic = routeStore?.id?.includes('/(public)') ?? false;
 	_route.params = await updateRouteParams(location.search, false);
-	_route.isPublic = false;
+	_route.isPublic = isPublic;
 	route.set(_route);
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
 		if (!initialized) {
@@ -73,7 +74,7 @@ export const load = (async ({ url, parent }) => {
 		}
 		_accountsIncludingSub = get(accountsIncludingSub);
 	} else {
-		if (!url.pathname.toLowerCase().startsWith('/login') && !url.pathname.toLowerCase().startsWith('/register')) {
+		if (!url.pathname.toLowerCase().startsWith('/login') && !url.pathname.toLowerCase().startsWith('/register') && !isPublic) {
 			console.log('gotoLogin layout.ts 73');
 			return goto('/login');
 		}

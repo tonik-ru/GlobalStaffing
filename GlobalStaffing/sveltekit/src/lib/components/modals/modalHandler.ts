@@ -12,6 +12,7 @@ class ModalInterface implements UI.ModalInterface {
 	modalHTML?: string = '';
 	modalActionText?: string = '';
 	modalOnClose?: any = undefined;
+	modalOnClickClose?: any = undefined;
 	modalOnSubmit?: any = undefined;
 	modalCloseOnSubmit?: boolean = false;
 	modalVersion?: string;
@@ -66,6 +67,7 @@ export class ModalCreate extends ModalInterface {
 			modalHTML: this.modalHTML ? this.modalHTML : undefined,
 			modalActionText: this.modalActionText ? this.modalActionText : undefined,
 			modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
+			modalOnClickClose: this.modalOnClickClose ? this.modalOnClickClose : undefined,
 			modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
 			modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false,
 			modalIframeConfig: this.modalIframeConfig
@@ -98,6 +100,7 @@ export class ModalCreate extends ModalInterface {
 		this.modalHTML = r.modalHTML;
 		this.modalActionText = r.modalActionText;
 		this.modalOnClose = r.modalOnClose;
+		this.modalOnClickClose = r.modalOnClickClose;
 		this.modalOnSubmit = r.modalOnSubmit;
 		this.modalCloseOnSubmit = r.modalCloseOnSubmit;
 		this.modalIframeConfig = r.modalIframeConfig;

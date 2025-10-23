@@ -5,7 +5,7 @@ import { UpdateStore, MultiUpdateStore } from '$lib/services/utilities/stores';
 import { Unformat, FormatString, number } from '$lib/services/utilities/format';
 import { Regex } from '$lib/services/utilities/regex';
 import { ModalCreate } from '../modals/modalHandler';
-
+import { goto } from '$app/navigation';
 export const itemsTotal: any = writable(FormatString.Currency(0));
 
 const updateStore = new UpdateStore();
@@ -104,19 +104,23 @@ export class Invoices {
 			modal.modalTitle = `Invoice ${_InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`;
 			modal.modalOnClose = async () => {
 				await this.closeInvoice();
-				await this.loadInvoices();
+				goto('/invoices');
+				// await this.loadInvoices();
 			};
 			modal.create();
 		}
 	};
 
-	invoiceInitiatedWarning = async (agreeFunction: any) => {
+	invoiceInitiatedWarning = async (agreeFunction?: any) => {
 		modal.modalTitle = 'Invoice already initiated!';
 		modal.modalText = 'Any unsettled payments of this invoice might not get settled.';
 		modal.modalOpen = true;
 		modal.modalKind = 'warning';
 		modal.modalProps = { actionText: 'Proceed', keepOpen: false };
 		modal.modalOnSubmit = agreeFunction;
+		modal.modalOnClickClose = () => {
+			goto('/invoices');
+		};
 		//proceed or cancel
 		modal.create();
 	};
@@ -239,23 +243,28 @@ export class Invoices {
 		return undefined;
 	};
 
-	loadInvoice = async (invoice?: any, confirmed = false) => {
+	loadInvoice = async (id: number, confirmed = false) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		if (invoice) {
-			_InvoicesInterface.states.invoiceID = invoice.id;
-			if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
-				await this.invoiceInitiatedWarning(() => this.loadInvoice(invoice, true));
-				return;
-			}
-		} else {
-			_InvoicesInterface.states.invoiceID = -1;
+		let invoice: iInvoiceV2 | undefined;
+		const response = await this.loadNewInvoice(id);
+		if (response) {
+			invoice = response.invoices[0];
 		}
+		// if (invoice) {
+		// 	_InvoicesInterface.states.invoiceID = invoice.id;
+		// 	if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
+		// 		await this.invoiceInitiatedWarning(() => this.loadInvoice(id, true));
+		// 	}
+		// } else {
+		// 	_InvoicesInterface.states.invoiceID = -1;
+		// }
 
-		_InvoicesInterface.states.editInvoice = true;
+		// _InvoicesInterface.states.editInvoice = true;
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'states';
 		updateStore.value = _InvoicesInterface.states;
 		await updateStore.update();
+		return invoice;
 	};
 
 	loadInvoiceByPublicID = async (url: string) => {
@@ -332,9 +341,9 @@ export class Invoices {
 		return payObject;
 	};
 
-	loadNewInvoice = async () => {
+	loadNewInvoice = async (id: number = -1) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: _InvoicesInterface.states.invoiceID, details: 1 });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: id, details: 1 });
 		const _RecipientClass = new Recipient();
 
 		if (response.ok) {

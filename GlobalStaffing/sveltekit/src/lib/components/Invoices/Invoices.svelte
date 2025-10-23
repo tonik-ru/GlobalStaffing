@@ -154,13 +154,14 @@
 												<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 												<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 												{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
-													<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => invoices.loadInvoice(invoice)} />
+													<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => goto('/invoices/edit?id=' + invoice['id'])} />
+													<!--invoices.loadInvoice(invoice)-->
 												{/if}
 											</div>
 										{/if}
 										<Context
 											items={[
-												invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice) } : null,
+												invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
 												{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
 												{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
 												{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
@@ -173,7 +174,7 @@
 					</Grid>
 					<br /><br /><br />
 				{:else if $InvoicesInterface.states.missingData}
-					<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => invoices.loadInvoice()} />
+					<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => goto('/invoices/new')} />
 				{/if}
 			{/if}
 		{/key}

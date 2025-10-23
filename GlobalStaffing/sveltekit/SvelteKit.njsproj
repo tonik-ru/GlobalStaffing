@@ -140,6 +140,8 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\edit\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\new\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\dashboard\+page.ts" />
     <TypeScriptCompile Include="src\archive\Mining\routes\credits\+page.ts" />
@@ -352,6 +354,8 @@
     <Folder Include="src\routes\%28dashboard%29\approvals\" />
     <Folder Include="src\routes\%28dashboard%29\approvals\others\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
+    <Folder Include="src\routes\%28dashboard%29\invoices\edit\" />
+    <Folder Include="src\routes\%28dashboard%29\invoices\new\" />
     <Folder Include="src\routes\%28dashboard%29\mining\" />
     <Folder Include="src\archive\Mining\routes\credits\" />
     <Folder Include="src\routes\%28dashboard%29\mining\assets\" />
@@ -1617,6 +1621,7 @@
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\Approvals\OtherApprovalDetails.svelte" />
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
+    <Content Include="src\lib\components\Invoices\new.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\ActiveStatus.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\AssetDetailsPanel.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\CustomizePanel.svelte" />
@@ -1993,6 +1998,8 @@
     <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\approvals\others\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\invoices\edit\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\invoices\new\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\dashboard\+page.svelte" />
     <Content Include="src\archive\Mining\routes\credits\+page.svelte" />
