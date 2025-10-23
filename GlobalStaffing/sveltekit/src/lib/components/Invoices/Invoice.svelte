@@ -30,7 +30,7 @@
 			response = await coreInvoices.loadInvoice(Number(id));
 			invoice = response;
 			if (invoice && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
-				await coreInvoices.invoiceInitiatedWarning();
+				await coreInvoices.invoiceInitiatedWarning(undefined, true);
 			}
 		} else {
 			response = await coreInvoices.loadNewInvoice();

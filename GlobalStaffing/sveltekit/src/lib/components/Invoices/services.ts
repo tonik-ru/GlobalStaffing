@@ -110,16 +110,18 @@ export class Invoices {
 		}
 	};
 
-	invoiceInitiatedWarning = async (agreeFunction?: any) => {
+	invoiceInitiatedWarning = async (agreeFunction?: any, returnOnClose?: boolean) => {
 		modal.modalTitle = 'Invoice already initiated!';
 		modal.modalText = 'Any unsettled payments of this invoice might not get settled.';
 		modal.modalOpen = true;
 		modal.modalKind = 'warning';
 		modal.modalProps = { actionText: 'Proceed', keepOpen: false };
 		modal.modalOnSubmit = agreeFunction;
-		modal.modalOnClickClose = () => {
-			goto('/invoices');
-		};
+		if (returnOnClose) {
+			modal.modalOnClickClose = () => {
+				goto('/invoices');
+			};
+		}
 		//proceed or cancel
 		modal.create();
 	};
@@ -132,7 +134,7 @@ export class Invoices {
 			_InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate &&
 			!_InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate.startsWith('000')
 		) {
-			await this.invoiceInitiatedWarning(() => this.payInvoice(true));
+			await this.invoiceInitiatedWarning(() => this.payInvoice(true), false);
 			return;
 		}
 		debugger;
