@@ -2597,7 +2597,6 @@ declare global {
 		states: {
 			missingData: boolean;
 			invoiceID: number;
-			editInvoice: boolean;
 			isNewInvoice: boolean;
 			warnEditAwaitPayment: boolean;
 			invoicePaid: boolean;

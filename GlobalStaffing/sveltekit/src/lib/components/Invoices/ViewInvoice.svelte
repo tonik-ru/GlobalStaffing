@@ -182,9 +182,15 @@
 								{#if $permissions.isLoggedIn && $permissions.payment}
 									<Button text="Pay Now" size="md" disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6} className="btn-w2" onClick={handleInitPayInvoice} />
 								{/if}
-								<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />
+								<Button
+									text={$permissions.isLoggedIn && $permissions.payment ? 'Pay From External' : 'Pay'}
+									size="md"
+									kind={$permissions.isLoggedIn && $permissions.payment ? 'default' : 'primary'}
+									className="btn-w2"
+									onClick={() => coreInvoices.payInvoice()}
+								/>
 								{#if showClose()}
-									<Button text="Close" size="md" kind="default" className="ms-auto" onClick={() => window.close()} />
+									<Button text="Close" size="md" kind="default" className="ms-auto" onClick={() => gotoAdvanced('/invoices')} />
 								{/if}
 							</div>
 							{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
@@ -202,7 +208,7 @@
 							{/if}
 						{:else if $permissions.isLoggedIn}
 							{#if showClose()}
-								<Button text="Close" size="md" kind="primary btn-w1" onClick={() => window.close()} />
+								<Button text="Close" size="md" kind="primary btn-w1" onClick={() => gotoAdvanced('/invoices')} />
 							{/if}
 						{/if}
 					</div>

@@ -16,7 +16,6 @@ const InvoicesMethods: iInvoicesInterface = {
 	states: {
 		missingData: false,
 		invoiceID: -1,
-		editInvoice: false,
 		isNewInvoice: false,
 		warnEditAwaitPayment: false,
 		invoicePaid: false
@@ -136,7 +135,7 @@ export class Invoices {
 			await this.invoiceInitiatedWarning(() => this.payInvoice(true));
 			return;
 		}
-
+		debugger;
 		if (_InvoicesInterface.objects.loadedInvoice) {
 			const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice, false);
 			if (response) {
@@ -374,7 +373,6 @@ export class Invoices {
 
 	closeInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		_InvoicesInterface.states.editInvoice = false;
 		_InvoicesInterface.states.warnEditAwaitPayment = false;
 		_InvoicesInterface.states.invoiceID = -1;
 		_InvoicesInterface.data.workingData = null;

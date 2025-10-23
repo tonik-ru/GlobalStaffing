@@ -55,7 +55,7 @@
 <div class="">
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}
-			{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}
+			{#if $InvoicesInterface.objects.incomingInvoices.length}
 				<h6 class="mb-0 mb-lg-3">Pending Payment Requests</h6>
 				<div class="mb-4 dt w100">
 					<Grid search sortable>
@@ -122,66 +122,60 @@
 				</div>
 			{/if}
 
-			{#if !$InvoicesInterface.states.editInvoice}
-				{#if $InvoicesInterface.objects.outgoingInvoices.length}
-					<h6 class="mb-0 mb-lg-3">Outgoing Requests</h6>
-					<Grid search sortable modeMobile="table" mobileColumnsIndex="0,1,2,5">
-						<div class="g-h">
-							<div class="g-c">Invoice Date</div>
-							<div class="g-c">ID</div>
-							<div class="g-c">Client</div>
-							<div class="g-c">Amount</div>
-							<div class="g-c">Status</div>
-							<div class="g-c action" />
-						</div>
-						{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
-							<div class="g-r flex-wrap" on:mouseenter={handleMouseEvent(true)} on:mouseleave={handleMouseEvent(false)} role="button" tabindex="0">
-								<div class="g-c mor3 flex-1">
-									{FormatString.Date(invoice['invoiceDate'])}
-								</div>
-								<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-								<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
-								<div class="g-c mor4 flex-1">
-									{FormatString.Currency(invoice['totalValue'])}
-								</div>
-								<div class="g-c mor5 flex-1">
-									<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
-								</div>
-								<div class="g-c action">
-									<div class="d-flex gap-1 jc-e">
-										{#if $device.desktop}
-											<div class="d-flex gap-1 opacity0 ai-c">
-												<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
-												<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
-												{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
-													<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => goto('/invoices/edit?id=' + invoice['id'])} />
-													<!--invoices.loadInvoice(invoice)-->
-												{/if}
-											</div>
-										{/if}
-										<Context
-											items={[
-												invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
-												{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
-												{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
-												{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
-											]}
-										/>
-									</div>
+			{#if $InvoicesInterface.objects.outgoingInvoices.length}
+				<h6 class="mb-0 mb-lg-3">Outgoing Requests</h6>
+				<Grid search sortable modeMobile="table" mobileColumnsIndex="0,1,2,5">
+					<div class="g-h">
+						<div class="g-c">Invoice Date</div>
+						<div class="g-c">ID</div>
+						<div class="g-c">Client</div>
+						<div class="g-c">Amount</div>
+						<div class="g-c">Status</div>
+						<div class="g-c action" />
+					</div>
+					{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
+						<div class="g-r flex-wrap" on:mouseenter={handleMouseEvent(true)} on:mouseleave={handleMouseEvent(false)} role="button" tabindex="0">
+							<div class="g-c mor3 flex-1">
+								{FormatString.Date(invoice['invoiceDate'])}
+							</div>
+							<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+							<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
+							<div class="g-c mor4 flex-1">
+								{FormatString.Currency(invoice['totalValue'])}
+							</div>
+							<div class="g-c mor5 flex-1">
+								<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
+							</div>
+							<div class="g-c action">
+								<div class="d-flex gap-1 jc-e">
+									{#if $device.desktop}
+										<div class="d-flex gap-1 opacity0 ai-c">
+											<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
+											<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
+											{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
+												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => goto('/invoices/edit?id=' + invoice['id'])} />
+												<!--invoices.loadInvoice(invoice)-->
+											{/if}
+										</div>
+									{/if}
+									<Context
+										items={[
+											invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
+											{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
+											{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
+											{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
+										]}
+									/>
 								</div>
 							</div>
-						{/each}
-					</Grid>
-					<br /><br /><br />
-				{:else if $InvoicesInterface.states.missingData}
-					<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => goto('/invoices/new')} />
-				{/if}
+						</div>
+					{/each}
+				</Grid>
+				<br /><br /><br />
+			{:else if $InvoicesInterface.states.missingData}
+				<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => goto('/invoices/new')} />
 			{/if}
 		{/key}
-
-		{#if $InvoicesInterface.states.editInvoice}
-			<svelte:component this={Invoice} />
-		{/if}
 
 		{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}
 			<ModalHandler kind="crystal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}>

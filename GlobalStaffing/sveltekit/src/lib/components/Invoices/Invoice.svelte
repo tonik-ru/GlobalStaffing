@@ -266,7 +266,7 @@
 								{/if}
 							</div>
 
-							{#if $InvoicesInterface?.data?.workingData?.paymentMapping?.length && ($InvoicesInterface.states.isNewInvoice || ($InvoicesInterface.states.editInvoice && $InvoicesInterface.forcePayment))}
+							{#if $InvoicesInterface?.data?.workingData?.paymentMapping?.length && ($InvoicesInterface.states.isNewInvoice || (edit && $InvoicesInterface.forcePayment))}
 								<div class="col-12 d-flex ai-e flex-column gap-1 mt-3" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
 									<ToggleSwitch label="Force Payment" size="sm" on:check={() => ($InvoicesInterface.forcePayment = true)} on:uncheck={() => ($InvoicesInterface.forcePayment = false)} />
 									{#if $InvoicesInterface.forcePayment}
