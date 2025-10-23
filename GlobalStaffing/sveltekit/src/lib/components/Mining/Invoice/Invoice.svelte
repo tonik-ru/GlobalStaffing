@@ -88,7 +88,8 @@
 								<!-- <span>Filter: Client (if manager mode), Package, Facility, Date Range, Type of Invoice, Referral fee</span> -->
 
 								<Dropdown
-									label="Client"
+									label="Client *"
+									required
 									size="xs"
 									className="t-5 "
 									elementClass="fs90"
@@ -104,16 +105,47 @@
 								/>
 
 								<Dropdown
+									label="Client"
+									size="xs"
+									className="t-5 "
+									elementClass="fs90"
+									items={[
+										{ text: 'Client 1', value: '1' },
+										{ text: 'Client 2', value: '2' }
+									]}
+									dropdownMinWidth={250}
+									width={125}
+									labelClass="fs70 mb-1"
+									search
+									itemsConstructor="text:Value, value:ID"
+								/>
+								<Dropdown
+									label="Facility"
+									size="xs"
+									className="t-5 "
+									elementClass="fs90"
+									items={[
+										{ text: 'SkyCore', value: '1' },
+										{ text: '', value: '2' }
+									]}
+									dropdownMinWidth={250}
+									width={125}
+									labelClass="fs70 mb-1"
+									search
+									itemsConstructor="text:Value, value:ID"
+								/>
+								<Dropdown
 									label="Package"
 									size="xs"
 									className="t-5 "
 									elementClass="fs90"
+									placeholder="Select a package"
 									items={[
 										{ text: 'Package 1', value: '1' },
 										{ text: 'Package 2', value: '2' }
 									]}
 									dropdownMinWidth={250}
-									width={125}
+									width={130}
 									labelClass="fs70 mb-1"
 									search
 									itemsConstructor="text:Value, value:ID"

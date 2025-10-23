@@ -19,10 +19,10 @@ export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'ID', id: 'id', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
 		{ text: 'Date', id: 'date', width: 120, sortable: true },
+		{ text: 'Item', id: 'item', sortable: true },
 		{ text: 'Package', id: 'package', sortable: true, width: 180, minWidth: 180, maxWidth: 180 },
-		{ text: 'Item', id: 'item', sortable: true, width: 220, minWidth: 220, maxWidth: 220 },
 		{ text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
-		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: true }
+		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: true, width: 120, minWidth: 120, maxWidth: 120 }
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
