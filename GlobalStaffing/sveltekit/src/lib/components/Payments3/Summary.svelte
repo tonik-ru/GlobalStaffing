@@ -97,7 +97,7 @@
 								<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
 							</span>
 							<div class="d-flex flex-column ms-auto text-end wb-all">
-								<span class="fs100 t-6 lh-sm">
+								<span class="fs100 t-6 lh-sm wb-all">
 									{FormatString.Currency($PaymentsStore.estimate.toAmount, {
 										currency: $PaymentsStore.estimate.CoinTo?.coinCode,
 										forceCrypto: true
@@ -218,7 +218,7 @@
 								</div>
 							</div>
 							<div class="d-flex flex-column ms-auto text-end wb-all">
-								<span class="fs100 t-6 lh-sm">
+								<span class="fs100 t-6 lh-sm wb-all">
 									{FormatString.Currency($PaymentsStore.estimate.toAmount, {
 										currency: $PaymentsStore.estimate.CoinTo?.coinCode,
 										forceCrypto: true
