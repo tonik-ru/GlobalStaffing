@@ -302,7 +302,7 @@
 																{/if}
 																{#if sub.transferRules?.length}
 																	<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
-																		<SvgIcon icon="forward" className="text-success" size={13} />
+																		<SvgIcon icon="forward" className={sub.transferRules.every((i) => i.isPause === true) ? 'text-muted' : 'text-success'} size={13} />
 																	</span>
 																{/if}
 

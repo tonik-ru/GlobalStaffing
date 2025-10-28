@@ -2,6 +2,7 @@
 	import { Ticket, SvgIcon } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { eDestinationTypes } from '$lib/services/misc/types';
+	import Button from '$components/elements/Button.svelte';
 
 	export let profile: iProfileViewFull;
 	export let recipient: iAddress;
@@ -55,7 +56,10 @@
 				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
 				<span class="db fs85 mfs75 lh-1 wrap">
 					{#if profileData.toAddress}
-						{profileData.toAddress}
+						<span class="">
+							{profileData.toAddress}
+							<Button clipboard={profileData.toAddress} kind="transparent" tip="Copy to clipboard" size="xxs" icon="clipboard" className="minH0 p-0 m-0 ha" iconSizeH={8} iconSize={8} />
+						</span>
 						{#if profileData.destinationTransactionNote}
 							<span class="lh-sm db fs95">MEMO: {profileData.destinationTransactionNote}</span>
 						{/if}

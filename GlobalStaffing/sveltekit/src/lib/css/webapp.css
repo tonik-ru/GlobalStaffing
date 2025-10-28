@@ -1254,6 +1254,9 @@ body .AlignCenter,
 .minH_60 {
 	min-height: 60% !important;
 }
+.minH0 {
+	min-height: 0 !important;
+}
 
 .p0 {
 	padding: 0 !important;

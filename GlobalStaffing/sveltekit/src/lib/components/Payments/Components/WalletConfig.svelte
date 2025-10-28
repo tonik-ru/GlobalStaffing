@@ -107,6 +107,7 @@
 			clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
 			disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
 			bind:value={$NewProfile.toAddress}
+			allowClipboard={$PaymentsInterface.ui.editProfile}
 		/>
 	</div>
 

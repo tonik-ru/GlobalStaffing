@@ -645,6 +645,14 @@ export class Payments extends PaymentsBase {
 		if (!config.state) {
 			await this.updateState(state);
 		}
+
+		if (state.transaction._profile) {
+			this.recipientDestinationSafeCheck({
+				toAddress: state.transaction._profile.toAddress,
+				toCoinCode: state.transaction._profile.toCoinCode,
+				preferredNetwork: state.transaction._profile.preferredNetwork
+			});
+		}
 		return state;
 	};
 
@@ -1576,18 +1584,29 @@ export class Payments extends PaymentsBase {
 		const _payments = this.getState();
 		_payments.spritz = new SpritzAppObject();
 		const newUI = new UI();
+		_payments.ui.settings.paymentWizard.offerExistingProfile = undefined;
 		_payments.ui.settings.destinations = newUI.settings.destinations;
 		await this.updateState(_payments);
 	};
-	recipientDestinationSafeCheck = async () => {
+	recipientDestinationSafeCheck = async (config: { toAddress?: string; toCoinCode?: string; preferredNetwork?: string } = {}) => {
 		const $NewProfile = get(NewProfile);
-		if ($NewProfile._toAddressRegexMatch) {
-			const walletDetails = this.getWalletDetails({
+		const $payments = this.getState();
+
+		let walletDetails: any | undefined = undefined;
+		if ($NewProfile._toAddressRegexMatch || $payments.ui.settings.destinations.mode === eDestinationsWizard.Edit) {
+			walletDetails = await this.getWalletDetails({
 				address: $NewProfile.toAddress,
 				network: $NewProfile.preferredNetwork,
 				coinCode: $NewProfile.toCoinCode
 			});
+		} else if (config?.toAddress) {
+			walletDetails = await this.getWalletDetails({
+				address: config.toAddress,
+				network: config.preferredNetwork ?? '',
+				coinCode: config.toCoinCode ?? ''
+			});
 		}
+		return walletDetails;
 	};
 	recipientDestinationGenericInit = async (config: { state?: PaymentsState } = {}) => {
 		let { state = this.getState() } = config;
@@ -1610,6 +1629,7 @@ export class Payments extends PaymentsBase {
 
 		const genericRecipientID = state.recipient.id;
 		const $NewProfile = get(NewProfile);
+		debugger;
 		if ($NewProfile.toAddress && $NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
 			const getProfiles = await profilesGet();
 			const profile = getProfiles.find((i: any) => i.toAddress === $NewProfile.toAddress && i.addressID !== genericRecipientID && i.name?.toLowerCase() !== 'generic');
@@ -1636,6 +1656,19 @@ export class Payments extends PaymentsBase {
 
 		return state;
 	};
+	recipientDestinationCheckExisting = async () => {
+		const $NewProfile = get(NewProfile);
+		let state = this.getState();
+		state.ui.settings.paymentWizard.offerExistingProfile = undefined;
+		if ($NewProfile.toAddress && $NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
+			const getProfiles = await profilesGet();
+			const profile = getProfiles.find((i) => i.toAddress === $NewProfile.toAddress && i.toCoinCode === $NewProfile.toCoinCode && i.preferredNetwork === $NewProfile.preferredNetwork);
+			if (profile) {
+				state.ui.settings.paymentWizard.offerExistingProfile = profile;
+			}
+		}
+		await this.updateState(state);
+	};
 	recipientDestinationGenericSwitchToExisting = async (profile: iProfileViewFull | undefined) => {
 		let state = this.getState();
 		if (profile) {
@@ -1648,6 +1681,8 @@ export class Payments extends PaymentsBase {
 			state.ui.settings.paymentWizard.ignoreRecipient = false;
 			state = await this.payInit({ state: state });
 			await this.updateState(state);
+
+			await this.recipientDestinationFormClear();
 		}
 	};
 
@@ -1947,6 +1982,7 @@ type walletDetailsListState = {
 	open: boolean;
 	details: getWalletDetailsResult;
 	shieldSafe: boolean;
+	_checkAddress?: string;
 };
 export const walletDetailsListStore = writable({ list: {}, loading: false, open: false, details: {} as getWalletDetailsResult, shieldSafe: false } as walletDetailsListState);
 const walletDetailsListClear = () => {
@@ -1961,7 +1997,7 @@ const walletDetailsListRemove = (walletAddress: string) => {
 	walletDetailsListStore.update((prev) => ({ ...prev, list }));
 };
 export const walletDetailsListOpen = (walletAddress: string) => {
-	walletDetailsListStore.update((prev) => ({ ...prev, open: true, details: prev.list[walletAddress] }));
+	walletDetailsListStore.update((prev) => ({ ...prev, open: true, details: prev.list[walletAddress], _checkAddress: walletAddress }));
 };
 export const walletDetailsListClose = () => {
 	walletDetailsListStore.update((prev) => ({ ...prev, open: false }));

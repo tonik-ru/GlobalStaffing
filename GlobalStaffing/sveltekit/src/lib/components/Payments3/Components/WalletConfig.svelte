@@ -14,6 +14,7 @@
 	import SideModal from '$components/elements/SideModal.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
 	import WalletSafeCheck from './WalletSafeCheck.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 
 	export let mode: 'addressbook' | 'quickpay' = 'addressbook';
 
@@ -46,6 +47,9 @@
 		isMounted = true;
 		getNetworksPattern();
 		getAvailableExchangeProviders();
+		if ($PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit) {
+			PaymentsService.recipientDestinationSafeCheck();
+		}
 	});
 
 	let hwaTMR: NodeJS.Timeout | undefined = undefined;
@@ -62,6 +66,7 @@
 				await PaymentsService.recipientDestinationGenericInit();
 				lastPassedValue = structuredClone($NewProfile.toAddress);
 			} else if (mode === 'addressbook' && lastPassedValue !== $NewProfile.toAddress && $NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
+				await PaymentsService.recipientDestinationCheckExisting();
 				PaymentsService.recipientDestinationSafeCheck();
 				lastPassedValue = structuredClone($NewProfile.toAddress);
 			} else if (!$NewProfile.toAddress) {
@@ -75,6 +80,7 @@
 		if ($NewProfile.toAddress && $NewProfile._toAddressRegexMatch) {
 			PaymentsService.recipientDestinationSafeCheck();
 		}
+		await PaymentsService.recipientDestinationCheckExisting();
 	};
 
 	const handleWalletNameInput = () => {
@@ -172,6 +178,7 @@
 		<div class="flex-1 w100 p-r">
 			<Input
 				pattern={walletAddrPattern}
+				componentClass="fs95"
 				required={!$NewProfile._dynamicWallet}
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit || !$NewProfile.toCoinCode || !$NewProfile.preferredNetwork}
@@ -180,21 +187,24 @@
 				on:enterKey={handleWalletAddressInput}
 				onInput={handleWalletAddressInputSafeCheckFast}
 				onBlur={handleWalletAddressInput}
+				allowClipboard={$PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
-			{#if $NewProfile.toAddress && $NewProfile._toAddressRegexMatch && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
+			{#if $NewProfile.toAddress && ($NewProfile._toAddressRegexMatch || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit) && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
 				<WalletSafeCheck />
 			{/if}
 		</div>
 
-		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile}
-			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c">
+		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
+			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c p-r b-r overflow-hidden">
 				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s wb-all">
-					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-c"><SvgIcon icon="outline/users" size={14} /> Destination with this address found. Would you like to use this instead?</span>
-					<span class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c">
-						{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name}
+					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-s">Destination with this address already exists. Use this instead?</span>
+					<span class="fs90 t-4 d-flex flex-column gap-0 jc-c ai-c t-6">
+						<span class="db w100">
+							{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name}
+						</span>
 						{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name !== $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress}
-							{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress}
+							<span class="t-6 db w100">({$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress})</span>
 						{/if}
 					</span>
 					{#if !$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.lastTransaction?.startsWith('000')}
@@ -202,8 +212,9 @@
 					{/if}
 				</div>
 				<div class="d-flex flex-row gap-1 jc-c ai-c">
-					<Button text="Use" kind="primary wire" size="md" onClick={() => PaymentsService.recipientDestinationGenericSwitchToExisting($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile)} />
+					<Button text="Use" kind="default b-1" size="md" onClick={() => PaymentsService.recipientDestinationGenericSwitchToExisting($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile)} />
 				</div>
+				<CanvasBlobBackground width="600" height="200" className="position-absolute top-0 left-0 w-100 h-100" opacity={0.35} />
 			</div>
 		{/if}
 	</div>
@@ -294,8 +305,8 @@
 {/if}
 
 <style>
-	.uedesbg {
+	/* .uedesbg {
 		background: linear-gradient(173deg, var(--bg-primary) -150%, var(--bg-frame) 90%);
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
-	}
+	} */
 </style>

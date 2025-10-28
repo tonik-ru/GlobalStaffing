@@ -2,27 +2,48 @@
 	import { walletDetailsListStore, walletDetailsListOpen, NewProfile } from '../services';
 	import { device } from '$services/utilities/general';
 	import SvgIcon from '$elements/SvgIcon.svelte';
+	import { onMount } from 'svelte';
+
+	export let minimal = false;
+	export let classname: string = '';
+	export let address: string = '';
+
+	let container: HTMLSpanElement | undefined = undefined;
+	const alignToInput = () => {
+		if (container) {
+			const input = container?.parentElement?.querySelector('input');
+			if (input) {
+				container.style.left = input.clientWidth - container.clientWidth + 'px';
+				container.style.right = 'auto';
+			}
+		}
+	};
+
+	onMount(() => {
+		alignToInput();
+	});
 </script>
 
 <span
-	class="fs90 t-4 d-flex flex-row gap-1 jc-c ai-c p-a c-p h-100 px-2 walletShield b-r"
+	bind:this={container}
+	class="fs90 t-4 d-flex flex-row {minimal ? 'flex-row-reverse ai-c jc-s gap-0' : 'jc-c ai-c c-p h-100 px-2 walletShield b-r p-a gap-1'} {classname}"
 	data-tippy="See Wallet Address Details"
 	class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
-	style="position: absolute; right: 0; top: 0; bottom: 0;"
-	on:click={() => walletDetailsListOpen($NewProfile.toAddress)}
+	style=" right: 0; top: 0; bottom: 0;"
+	on:click={() => walletDetailsListOpen(address || $NewProfile.toAddress)}
 	on:keydown={(e) => {
 		if (e.key === 'Enter') {
-			walletDetailsListOpen($NewProfile.toAddress);
+			walletDetailsListOpen(address || $NewProfile.toAddress);
 		}
 	}}
 	role="button"
 	tabindex="0"
 >
 	{#if $device.desktop}
-		<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs fs85 p-a p-1 lh-1" style="right:35px">
+		<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs {minimal ? 'px-1 py-1 lh-md ha fs75' : 'p-a p-1 fs85'}  lh-1" style="right:35px">
 			{#if $walletDetailsListStore?.shieldSafe}
 				Safe
-			{:else if $walletDetailsListStore?.list?.[$NewProfile.toAddress]?.isContract}
+			{:else if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress]?.isContract}
 				Contract
 			{:else}
 				Unknown
@@ -31,7 +52,7 @@
 	{/if}
 	<SvgIcon
 		icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
-		size={16}
+		size={minimal ? 14 : 16}
 		className="{$walletDetailsListStore?.shieldSafe ? 'text-success' : 'text-warning'} me-1"
 	/>
 </span>

@@ -18,6 +18,7 @@
 	import { fade } from 'svelte/transition';
 	import Storage, { getUserStorage, setUserStorage } from '$lib/services/utilities/storage';
 	import SpinLoader from '$components/loaders/SpinLoader.svelte';
+	import Button from './Button.svelte';
 	import { sessionSettings } from '$services/utilities/stores';
 
 	const storage = new Storage();
@@ -72,6 +73,7 @@
 		actionIconFunction: any = undefined,
 		loading = false,
 		inErrorState = false,
+		allowClipboard = false,
 		locked = false;
 
 	export let autoComplete: any = [], // array to search for auto complete
@@ -1209,6 +1211,11 @@
 					<SvgIcon icon="unlock-alt" size={8} />
 					Unlock
 				</span>
+			</div>
+		{/if}
+		{#if allowClipboard && value}
+			<div class="d-flex ms-1">
+				<Button clipboard={value} kind="default" tip="Copy to clipboard" {size} icon="clipboard" iconSize={12} />
 			</div>
 		{/if}
 	</div>
