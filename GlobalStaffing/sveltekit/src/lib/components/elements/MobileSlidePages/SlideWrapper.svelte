@@ -62,6 +62,12 @@
 
 	function animateToSlide(slideIndex: number, duration = transitionDuration) {
 		if (slideIndex < 0 || slideIndex >= numSlides) return;
+
+		let valid = Validate(id, false);
+		if (!valid && slideIndex > activeSlide) {
+			return;
+		}
+
 		isAnimating = true;
 
 		activeSlide = slideIndex;
@@ -89,15 +95,13 @@
 		isDragging = true;
 		touchStartTime = Date.now();
 		gestureDirection = 'undetermined';
-
 		if (wrapperEl) {
 			wrapperEl.style.willChange = 'transform';
 		}
 	}
 
-	function handleTouchMove(e: TouchEvent) {
+	async function handleTouchMove(e: TouchEvent) {
 		if (!isDragging) return;
-
 		const touch = e.touches[0];
 		swipeCurrentX = touch.clientX;
 		swipeCurrentY = touch.clientY;
@@ -115,12 +119,14 @@
 					if (wrapperEl) {
 						wrapperEl.style.willChange = 'auto';
 					}
+					console.log('118');
 					return;
 				}
 			} else {
 				return;
 			}
 		} else if (gestureDirection === 'vertical') {
+			console.log('125');
 			return;
 		}
 
@@ -131,6 +137,7 @@
 		if ((activeSlide === 0 && deltaX > 0) || (activeSlide === numSlides - 1 && deltaX < 0)) {
 			const snapPercent = activeSlide * (100 / numSlides);
 			currentOffsetPercent.set(snapPercent, { duration: 0 });
+			console.log('136');
 			return;
 		}
 
@@ -156,9 +163,8 @@
 
 		if (isSwiping && gestureDirection === 'horizontal') {
 			let valid = true;
-			// Only validate when swiping to next slide (negative deltaX)
 			if (validate && targetPercent > 10 && deltaX < 0) {
-				valid = Validate(id);
+				valid = Validate(id, false);
 				if (!valid) {
 					// cancel swipe
 					resetSwipeState();

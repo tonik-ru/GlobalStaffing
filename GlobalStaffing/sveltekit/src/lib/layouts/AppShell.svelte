@@ -177,7 +177,7 @@
 				{/if}
 				<div
 					id="bba"
-					class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
+					class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll && $device.desktop ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
 					class:z2={$route.modalComponent.fullscreenModals === 0}
 					class:pwa_sa={$device.pwa_standalone}
 				>

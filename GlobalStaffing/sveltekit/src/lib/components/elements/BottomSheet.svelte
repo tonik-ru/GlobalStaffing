@@ -130,6 +130,7 @@
 	const showPane = async () => {
 		requestVersion += 1;
 		presentedPaneID = `#${idBS}`;
+		console.log('showPane', presentedPaneID);
 		destroyed = false;
 		isInitializing = true;
 
@@ -275,29 +276,19 @@
 	const destroyPane = async (immediate = false, fastAnimation = false) => {
 		clearTimeout(destroyTimeout);
 
+		presentedArray = presentedArray.filter(function (item) {
+			return item !== presentedPaneID;
+		});
 		const destroyAction = async () => {
 			if (destroyed) return;
 			destroyed = true;
 			console.log('destroyPane');
-
-			// const bbAppShellMain = document.getElementById('bbAppShellMain');
-			// if (bbAppShellMain) {
-			// 	bbAppShellMain.style.height = '100px';
-			// 	setTimeout(() => {
-			// 		bbAppShellMain.style.height = '';
-			// 	}, 100);
-			// }
-			// Reset transforms first
 			resetAppShellTransform();
-			// Restore body background
 			restoreBodyBackground();
 			document.body.classList.remove('bbBottomSheet-active');
-
 			if (pane) {
 				try {
-					// Use fast animation for backdrop taps, no animation for immediate
 					const animationDuration = immediate ? 0 : fastAnimation ? FAST_ANIMATION_DURATION : 300;
-
 					await pane.destroy({
 						animate: !immediate,
 						destroyButton: true,
@@ -306,7 +297,6 @@
 				} catch (err) {
 					console.error('Error destroying pane:', err);
 				}
-
 				if (!isHandler) {
 					setTimeout(
 						() => {
@@ -328,9 +318,6 @@
 			}
 
 			open = false;
-			presentedArray = presentedArray.filter(function (item) {
-				return item !== presentedPaneID;
-			});
 		};
 
 		if (immediate) {

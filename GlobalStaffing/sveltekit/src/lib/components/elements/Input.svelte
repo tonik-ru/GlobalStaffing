@@ -1157,7 +1157,7 @@
 		{/if}
 
 		{#if loading}
-			<SpinLoader className="position-absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: 10px;" />
+			<SpinLoader className="position-absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: auto; left:{ref?.clientWidth - 28}px;" />
 		{/if}
 
 		<input

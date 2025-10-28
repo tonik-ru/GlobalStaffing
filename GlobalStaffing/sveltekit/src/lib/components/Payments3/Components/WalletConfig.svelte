@@ -120,6 +120,14 @@
 			}
 		}, 300);
 	};
+
+	$: allowWalletSafeCheck =
+		$NewProfile.toAddress &&
+		($NewProfile._toAddressRegexMatch || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit) &&
+		$walletDetailsListStore?.list?.[$NewProfile.toAddress] &&
+		$walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess &&
+		!handleWalletAddressInputLoading &&
+		!$walletDetailsListStore?.loading;
 </script>
 
 {#if isMounted}
@@ -178,7 +186,7 @@
 		<div class="flex-1 w100 p-r">
 			<Input
 				pattern={walletAddrPattern}
-				componentClass="fs95"
+				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-65' : 'pe-4') : ''} "
 				required={!$NewProfile._dynamicWallet}
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit || !$NewProfile.toCoinCode || !$NewProfile.preferredNetwork}
@@ -190,7 +198,7 @@
 				allowClipboard={$PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
-			{#if $NewProfile.toAddress && ($NewProfile._toAddressRegexMatch || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit) && $walletDetailsListStore?.list?.[$NewProfile.toAddress] && $walletDetailsListStore?.list?.[$NewProfile.toAddress].isSuccess && !handleWalletAddressInputLoading && !$walletDetailsListStore?.loading}
+			{#if allowWalletSafeCheck}
 				<WalletSafeCheck />
 			{/if}
 		</div>

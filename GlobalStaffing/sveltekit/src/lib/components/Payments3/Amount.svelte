@@ -126,7 +126,7 @@
 			disabled={!$PaymentsStore.ui.settings.allowEstimate}
 			placeholder="Amount {$PaymentsStore.transaction.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
-			componentClass="t-6 fs120 btr0 bbr0 mob_wiz_amount"
+			componentClass="t-6 fs120 {$device.desktop ? 'btr0 bbr0' : ''} mob_wiz_amount"
 			bind:valueUnmasked={$PaymentsStore.transaction.fromAmount}
 			on:enterKey={() => {
 				PaymentsService.clearPrefill();

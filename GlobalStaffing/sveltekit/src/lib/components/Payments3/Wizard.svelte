@@ -553,9 +553,9 @@
 		}
 
 		/* Keep helper class */
-		.full-content-height {
+		/* .full-content-height {
 			height: 100%;
-		}
+		} */
 
 		:global(.payUISlideWrapper) {
 			background: #1c95ff;

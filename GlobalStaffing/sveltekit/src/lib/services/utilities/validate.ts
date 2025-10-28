@@ -2,7 +2,7 @@ import { Selectors } from './general';
 import { number, Unformat } from './format';
 import { Regex } from './regex';
 
-export function Validate(parent: any) {
+export function Validate(parent: any, scrollToError = true) {
 	let valid = true;
 	let parentWrap;
 
@@ -12,7 +12,6 @@ export function Validate(parent: any) {
 	} else {
 		parentWrap = parent;
 	}
-
 	if (parentWrap) {
 		const s = Selectors;
 		const sObj = Object.values(s);
@@ -229,15 +228,17 @@ export function Validate(parent: any) {
 			const modalScrolling = document.querySelector('.OBoxWrapper.scrolling');
 			if (bodyHideScroll && !modalScrolling) return false;
 
-			if (firstElement[0]) {
-				const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
-				const scrollinSubject = modalScrolling ? modalScrolling : window;
-				scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
-			} else {
-				const y = parentWrap.getBoundingClientRect().top + window.pageYOffset - 100;
-				const scrollinSubject = modalScrolling ? modalScrolling : window;
-				scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
-				//parentWrap.scrollIntoView({behavior: 'smooth'});
+			if (scrollToError) {
+				if (firstElement[0]) {
+					const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
+					const scrollinSubject = modalScrolling ? modalScrolling : window;
+					scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
+				} else {
+					const y = parentWrap.getBoundingClientRect().top + window.pageYOffset - 100;
+					const scrollinSubject = modalScrolling ? modalScrolling : window;
+					scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
+					//parentWrap.scrollIntoView({behavior: 'smooth'});
+				}
 			}
 		}
 	}

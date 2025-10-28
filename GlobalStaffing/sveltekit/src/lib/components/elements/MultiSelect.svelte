@@ -413,7 +413,7 @@
 						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
 							{#if items.length > 1}
 								<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
-									<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
+									<span class="msItemCheckBox d-flex ai-c jc-c checked">
 										{#if selectedArray.length === items.length}
 											<SvgIcon icon="check-black" className="text-primary" size={12} />
 										{/if}
@@ -445,7 +445,7 @@
 									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 								{/if} -->
 									<span
-										class="msItemCheckBox b-r d-flex ai-c jc-c"
+										class="msItemCheckBox d-flex ai-c jc-c"
 										class:checked={selectedArray.includes(item[config.itemValueKey]) ||
 											selectedArray.includes(number(item[config.itemValueKey])) ||
 											selectedArray.includes(String(item[config.itemValueKey]))}
@@ -500,7 +500,7 @@
 		{#if !$device.desktop}
 			<BottomSheet bind:open parentElement="body" bind:isInitializing>
 				<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
-					<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
+					<span class="msItemCheckBox d-flex ai-c jc-c checked">
 						{#if selectedArray.length === items.length}
 							<SvgIcon icon="check-black" className="text-primary" size={12} />
 						{/if}
@@ -529,7 +529,7 @@
 						<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 					{/if} -->
 						<span
-							class="msItemCheckBox b-r d-flex ai-c jc-c"
+							class="msItemCheckBox d-flex ai-c jc-c"
 							class:checked={selectedArray.includes(item[config.itemValueKey]) ||
 								selectedArray.includes(number(item[config.itemValueKey])) ||
 								selectedArray.includes(String(item[config.itemValueKey]))}
@@ -587,6 +587,7 @@
 		width: 20px;
 		height: 20px;
 		border: 1px solid var(--border-color);
+		border-radius: 5px;
 	}
 	.bbMS {
 		width: 100%;

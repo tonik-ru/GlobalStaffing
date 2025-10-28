@@ -130,7 +130,7 @@
 			>
 				<div
 					in:fly|global={{ duration: $openNumber > 1 ? 0 : 200, x: 100, easing: quartInOut }}
-					class="sideModalInner d-flex flex-column ai-s full-height p-3"
+					class="sideModalInner d-flex flex-column ai-s full-height p-2 p-lg-3"
 					on:click={stopPropagation}
 					style="width: {$device.desktop ? width + 'px' : '100%'}"
 				>
