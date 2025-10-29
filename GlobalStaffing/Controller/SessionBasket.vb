@@ -839,9 +839,8 @@ Public Class SessionBasket
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
                             DS = LoadNFTs(ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
+                            cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
                         End If
-
-                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)

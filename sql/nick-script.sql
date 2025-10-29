@@ -17402,12 +17402,13 @@ from nftMining.dbo.nftMininStatsWorkers with (NOLOCK)
 where createdate > dateadd(week,-1,getdate())
 group by nftID
 
-select n.id, n.name, l.name 'location' , ctAll,ctActive, ctPartial  
+select n.id, n.name, l.name 'location', n.harvestData, 
+	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate'    
 from customerNft n 
 	inner join customerNftLocation l on l.id = n.locationID  
 	inner join 
 	(
-		select n.id, count(*)  'ctAll'
+		select n.id, count(*)  'ctAll', max(a.algorithm) 'algorithm'
 		from customerNft n 
 			inner join customerNftAsset a on n.id = a.nftID
 		where n.startDate <= getdate()
@@ -17417,7 +17418,7 @@ from customerNft n
 	) as a1 on n.id = a1.id
 	left join 
 	(
-		select n.id, count(*)  'ctActive'
+		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate'
 		from customerNft n 
 			inner join customerNftAsset a on n.id = a.nftID
 			inner join #workerstats as dts on n.id = dts.nftID 
@@ -17441,6 +17442,14 @@ from customerNft n
 			and w.activeStatus in (2,3)
 		group by n.id
 	) as a3 on n.id = a3.id
+	left join
+	(
+		select nftID, 'hashrate' = avg(hashrate)
+		from nftMining.dbo.nftMiningStats with (NOLOCK)
+		where stamp >= dateadd(DAY,-72,getdate())
+			and hashrate is not null
+		group by nftID
+	) as daily on n.id = daily.nftID 
 where  n.customerID = @managerID 
 and n.startDate <= getdate()
 and n.harvestData is not null
