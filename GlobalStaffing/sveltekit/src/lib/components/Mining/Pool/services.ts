@@ -17,7 +17,7 @@ export class PoolService {
 			return;
 		}
 		const machineStats = await this.getNFTStats(nftID, 2);
-		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 1, apiParameters: { itemPerPage: 100000, nftId: nftID } };
+		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 0, apiParameters: { itemPerPage: 100000, nftId: nftID } };
 		const assets = await assetsManagement.loadAssets({ search: search });
 		await storeUpdate(PoolStore, { assets: assets, nftStats: machineStats }, { replace: true });
 		return assets;
