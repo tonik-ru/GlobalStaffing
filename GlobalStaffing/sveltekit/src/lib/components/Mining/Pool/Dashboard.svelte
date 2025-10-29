@@ -3,6 +3,7 @@
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
 	import { PoolUIData, PoolService, PoolStore } from './services';
+	import { AssetDetailInterface } from '../Assets/services';
 
 	import Label from '$components/elements/Label.svelte';
 	import Progress from '$components/elements/Progress.svelte';
@@ -14,6 +15,9 @@
 	import Tabs from '$components/elements/Tabs.svelte';
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	import Dropdown from '$components/elements/Dropdown.svelte';
+	import WorkersGridCellItem from '../Assets/elements/WorkersGridCellItem.svelte';
+	import AssetDetailsPanel from '../Assets/elements/AssetDetailsPanel.svelte';
+	import SideModal from '$components/elements/SideModal.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -84,6 +88,10 @@
 			'1D': 100
 		}
 	];
+
+	const handleRowClick = (e: any) => {
+		poolService.openAssetDetails(e.item.id ?? 0);
+	};
 </script>
 
 {#if isMounted}
@@ -277,10 +285,19 @@
 					showActionsColumn={false}
 					showGridLines={false}
 					items={$PoolStore.assets.assets}
+					customCellComponent={WorkersGridCellItem}
+					customCellValueKey="id"
+					on:rowClick={(e) => handleRowClick(e.detail)}
 				></GridVirtualUnframed>
 			{/if}
 		</div>
 	</div>
+{/if}
+
+{#if $AssetDetailInterface.open}
+	<SideModal bind:open={$AssetDetailInterface.open} action={false} contentClass="p0" header={false}>
+		<AssetDetailsPanel floatingWindow={false} />
+	</SideModal>
 {/if}
 
 <style>

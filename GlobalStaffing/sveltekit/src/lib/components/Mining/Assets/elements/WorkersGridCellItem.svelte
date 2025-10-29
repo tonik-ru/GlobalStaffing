@@ -5,28 +5,29 @@
 	export let header: Workers.GetTableColumnsWorkers;
 	export let partOfGrid = true;
 	export let renderTags = true;
+	export let valueKey: string = 'bindName';
 
 	let formatXPosition = header?.format?.includes('~x~') ? (header.format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
 	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1].split('~')[1].split('~')[0] : '') ?? '';
 </script>
 
-<div class="wg-c-item {header.format === '~icon~' || header.bindName === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" class:notGrid={!partOfGrid} role="cell" tabindex="0">
-	{#if header.bindName === 'activeStatus'}
+<div class="wg-c-item {header.format === '~icon~' || header[valueKey] === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" class:notGrid={!partOfGrid} role="cell" tabindex="0">
+	{#if header[valueKey] === 'activeStatus'}
 		<ActiveStatus {item} {header} />
 	{:else}
 		<span class="fs95">
-			{#if header.format === 'date' && item[header.bindName].startsWith('000')}
+			{#if header.format === 'date' && item[header[valueKey]].startsWith('000')}
 				{#if !partOfGrid}
 					--
 				{/if}
 			{:else if header.dataType === 'datetime'}
-				{FormatString.DateWithTime(item[header.bindName])}
-			{:else if header.format === 'date' }
-				{FormatString.Date(item[header.bindName])}
+				{FormatString.DateWithTime(item[header[valueKey]])}
+			{:else if header.format === 'date'}
+				{FormatString.Date(item[header[valueKey]])}
 			{:else if header.format === 'currency'}
-				{FormatString.Currency(item[header.bindName])}
+				{FormatString.Currency(item[header[valueKey]])}
 			{:else}
-				{item[header.bindName]}
+				{item[header[valueKey]]}
 			{/if}
 			{#if formatExtract}
 				<span class=" fs80">
@@ -37,7 +38,7 @@
 			{/if}
 		</span>
 	{/if}
-	{#if renderTags && header.bindName === 'name'}
+	{#if renderTags && header[valueKey] === 'name'}
 		{#if Array.isArray(item.tags) && item.tags.length}
 			<div class="cell-tags d-flex flex-row ms-auto">
 				{#each item.tags as tag, index}

@@ -20,6 +20,7 @@
 	export let open = false;
 	export let title = '';
 	export let width = 550;
+	export let header = true;
 	export let action = true;
 	export let actionText = 'Save';
 	export let keepOpen = false;
@@ -30,6 +31,8 @@
 	export let actionSecondaryKind = 'default';
 	export let actionSecondaryValidate = true;
 	export let closeClickOutside = false;
+	export let contentClass = '';
+	export let className = '';
 
 	export let validateElement = 'self';
 	export let footerClass = '';
@@ -119,7 +122,7 @@
 			<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 			<div
 				{id}
-				class="sideModalWrap d-flex ai-s jc-e"
+				class="sideModalWrap d-flex ai-s jc-e {className}"
 				data-multi={$openNumber > 1 ? 'true' : 'false'}
 				on:mousedown={handleBackdropMouseDown}
 				on:mouseup={handleBackdropMouseUp}
@@ -135,16 +138,18 @@
 					style="width: {$device.desktop ? width + 'px' : '100%'}"
 				>
 					<div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
-						<div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-							<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
-								{title}
-								<slot name="titleAdditional" />
+						{#if header}
+							<div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
+									{title}
+									<slot name="titleAdditional" />
+								</div>
+								<div class="sideModalClose">
+									<Button kind="transparent" icon="close" size="sm" style="width:37px; min-width: 37px;" iconOnly iconSize={12} onClick={() => (open = false)} />
+								</div>
 							</div>
-							<div class="sideModalClose">
-								<Button kind="transparent" icon="close" size="sm" style="width:37px; min-width: 37px;" iconOnly iconSize={12} onClick={() => (open = false)} />
-							</div>
-						</div>
-						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100">
+						{/if}
+						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100 {contentClass}">
 							<slot />
 						</div>
 						{#if action}

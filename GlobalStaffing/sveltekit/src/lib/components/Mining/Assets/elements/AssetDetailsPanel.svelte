@@ -23,6 +23,7 @@
 	import ActiveStatus from './ActiveStatus.svelte';
 
 	export let width = 500;
+	export let floatingWindow: boolean = true;
 
 	const core = new AssetDetails();
 	const coreManagement = new AssetsManagement();
@@ -122,7 +123,15 @@
 </script>
 
 {#if $AssetDetailInterface.open}
-	<div class="assetDetailsPanel d-flex flex-column gap-0 jc-s" bind:offsetWidth={width} on:mousedown={handleMouseDown} style="width: {width}px;" role="cell" tabindex="0">
+	<div
+		class="assetDetailsPanel d-flex flex-column gap-0 jc-s"
+		class:floatingWindow
+		bind:offsetWidth={width}
+		on:mousedown={handleMouseDown}
+		style="width: {floatingWindow ? width + 'px' : '100%'};"
+		role="cell"
+		tabindex="0"
+	>
 		<div class="resize-handle"></div>
 
 		{#if $AssetDetailInterface.asset}
@@ -455,7 +464,7 @@
 		overflow-y: auto;
 		min-height: 250px;
 	}
-	.assetDetailsPanel {
+	.assetDetailsPanel.floatingWindow {
 		position: absolute;
 		top: 0;
 		right: 0;
@@ -468,6 +477,11 @@
 		background-color: var(--bg-frame);
 		z-index: 3;
 		border-left: 3px solid var(--border-color);
+	}
+	.assetDetailsPanel:not(.floatingWindow) {
+		position: relative;
+		width: 100%;
+		height: 100%;
 	}
 
 	.resize-handle {

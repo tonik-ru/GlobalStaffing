@@ -36,6 +36,7 @@
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
 	export let customCellComponent: any = null;
+	export let customCellValueKey: string = 'bindName';
 	// export let checkedRows: Array<T> = [];
 	export let checkedKey: string = 'checked';
 	export let showActionsColumn = true;
@@ -1077,7 +1078,7 @@
 									{:else}
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
-												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+												<svelte:component this={customCellComponent} {header} valueKey={customCellValueKey} item={items[rowIndex]} />
 											{:else if header.component}
 												<!-- Only render component if it's a valid component -->
 												{@const component = header.component}
@@ -1119,7 +1120,7 @@
 								</Cell> -->
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
-												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+												<svelte:component this={customCellComponent} valueKey={customCellValueKey} {header} item={items[rowIndex]} />
 											{:else if header.component}
 												<!-- Only render component if it's a valid component -->
 												{@const component = header.component}
