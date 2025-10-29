@@ -162,7 +162,7 @@
 					<Button icon="close" data-tip="Close Details" className="text-muted" kind="transparent" iconSize={14} size="sm" onClick={() => core.clear()} />
 				</div>
 			</div>
-			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative">
+			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative scrollbar-thin">
 				{#if assetLockedByOtherUser || assetLockedByMe}
 					<div class="d-flex flex-row gap-2 bg-default p-2 b-r mb-4 ai-c">
 						<SvgIcon size={20} icon="lock" class="text-warning" />

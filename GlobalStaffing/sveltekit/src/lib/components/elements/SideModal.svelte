@@ -149,7 +149,7 @@
 								</div>
 							</div>
 						{/if}
-						<div bind:this={contentElement} class="sideModalForm scrollable-content p-3 h-100 {contentClass}">
+						<div bind:this={contentElement} class="sideModalForm scrollable-content scrollbar-thin p-3 h-100 {contentClass}">
 							<slot />
 						</div>
 						{#if action}

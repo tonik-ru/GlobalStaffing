@@ -1969,6 +1969,19 @@ declare global {
 		};
 	}
 
+	interface iPoolPackagesResult {
+		packages: iPoolPackage[];
+	}
+
+	interface iPoolPackage {
+		id: number;
+		name: string;
+		location: string;
+		countAll: number;
+		countActive: number;
+		countPartial: number;
+	}
+
 	interface iSaveNFTAssetResult {
 		assets: iAccountNFTAsset[];
 		errors: iDataItem[];

@@ -4,6 +4,8 @@
 	import { device } from '$lib/services/utilities/general';
 	import { PoolUIData, PoolService, PoolStore } from './services';
 	import { AssetDetailInterface } from '../Assets/services';
+	import { accountInformation } from '$services/utilities/stores';
+	import { permissions } from '$services/utilities/permissions';
 
 	import Label from '$components/elements/Label.svelte';
 	import Progress from '$components/elements/Progress.svelte';
@@ -30,17 +32,19 @@
 	});
 
 	const handleTimelineSeries = () => {
-		return [500, 950, 1100, 1050, 1200, 1150, 1300, 1250, 1400, 1350];
+		const nftStats = $PoolStore.nftStats?.hashrateData || [500, 950, 1100, 1050, 1200, 1150, 1300, 1250, 1400, 1350];
+		return nftStats;
 	};
 
 	const handleTimelineCategories = () => {
-		return ['Aug 1', 'Aug 2', 'Aug 3', 'Aug 4', 'Aug 5', 'Aug 6', 'Aug 7', 'Aug 8', 'Aug 9', 'Aug 10'];
+		const nftStats = $PoolStore.nftStats?.categories || ['Aug 1', 'Aug 2', 'Aug 3', 'Aug 4', 'Aug 5', 'Aug 6', 'Aug 7', 'Aug 8', 'Aug 9', 'Aug 10'];
+		return nftStats;
 	};
 
-	$: totalWorkers = 800;
-	$: onlineWorkers = 500;
-	$: offlineWorkers = 200;
-	$: inactiveWorkers = 100;
+	$: totalWorkers = $PoolStore.assets?.assets?.length || 0;
+	$: onlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 1).length || 0;
+	$: offlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus <= 3).length || 0;
+	$: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus < 1 && asset.activeStatus > 3).length || 0;
 	let tabs = [
 		{
 			title: 'Workers',
@@ -90,19 +94,22 @@
 	];
 
 	const handleRowClick = (e: any) => {
-		poolService.openAssetDetails(e.item.id ?? 0);
+		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && e.item?.id) {
+			poolService.openAssetDetails(e.item.id ?? 0);
+		}
 	};
 </script>
 
 {#if isMounted}
-	<div class="d-flex flex-row gap-2 ai-c">
+	<div class="d-flex flex-row gap-2 ai-c mb-4">
 		<Dropdown
 			label="Package"
 			required
+			width={400}
 			items={[
-				{ text: '10-Min', value: '10' },
-				{ text: 'Hourly', value: '1h' },
-				{ text: 'Daily', value: '1d' }
+				{ text: 'Package 1', value: 150 },
+				{ text: 'Package 2', value: 151 },
+				{ text: 'Package 3', value: 152 }
 			]}
 		/>
 	</div>
@@ -280,7 +287,7 @@
 			{#if $PoolStore?.assets?.assets?.length}
 				<GridVirtualUnframed
 					headerItems={poolUIData.workersTableHeaders}
-					showCheckboxes={true}
+					showCheckboxes={false}
 					enableReordering={false}
 					showActionsColumn={false}
 					showGridLines={false}
