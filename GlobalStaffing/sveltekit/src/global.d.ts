@@ -1980,6 +1980,12 @@ declare global {
 		countAll: number;
 		countActive: number;
 		countPartial: number;
+		algorithm: string;
+		currentHashrate: number;
+		hourHashrate: number;
+		dailyHashrate: number;
+		hashrateDividePower: number;
+		hashratePresentation: string;
 	}
 
 	interface iSaveNFTAssetResult {

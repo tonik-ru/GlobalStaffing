@@ -35,7 +35,7 @@ export class PoolService {
 
 	getNFTStats = async (nftID: number, type: 2) => {
 		//type  None = 0 Hourly = 1 Daily = 2
-		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type, includeAssets: false }, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+		const request = await fetch.POSTJSONSILENT('GetNFTStatsByGroup', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (request.ok) {
 			let machineStats: iGetNFTStatsResult = await request.json();
 			// STAGE TEST
