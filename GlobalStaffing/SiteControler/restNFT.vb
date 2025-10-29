@@ -9,6 +9,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports OfficeOpenXml.LoadFunctions
+Imports Org.BouncyCastle.Math.EC
 Imports Twilio.Rest.Preview.TrustedComms.Business
 
 Public Class restNFT
@@ -1007,20 +1008,45 @@ Public Class restNFT
         Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim pList = New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@assetIDs", String.Join(",", req.assetIDs)))
-        pList.Add(New SqlParameter("@type", req.type))
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetNFTMiningStatsByGroup", pList.ToArray)
+        Dim DT As DataTable
 
-        For Each R As DataRow In DT.Rows
+        pList.Add(New SqlParameter("@type", req.type))
+        If req.assetIDs IsNot Nothing AndAlso req.assetIDs.Count > 0 Then
+            pList.Add(New SqlParameter("@assetIDs", String.Join(",", req.assetIDs)))
+            DT = DB.ExecuteDT(CN, "spGetNFTMiningStatsByGroup", pList.ToArray)
+        Else
+            pList.Add(New SqlParameter("@nftid", req.nftID))
+            Dim DS As DataSet = DB.ExecuteDS(CN, "spGetNFTMiningStats", pList.ToArray)
+            DT = DS.Tables(1)
+        End If
+
+        Dim chartRows = DT.Select.ToList
+        Dim multiplier As Decimal
+        If chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000) IsNot Nothing Then
+            'present as Gigahash
+            multiplier = 1
+            output.hashratePresentation = "G"
+        ElseIf chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000000) IsNot Nothing Then
+            'present as Terahash
+            multiplier = 0.001D
+            output.hashratePresentation = "T"
+        Else
+            'present as Petahash
+            multiplier = 0.000001D
+            output.hashratePresentation = "P"
+        End If
+
+        For Each R As DataRow In chartRows
             If req.type = eGetNFTStatsType.Daily Then
-                output.categories.Add(CDate(R("dt")).ToString("MMM dd"))
+                output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
             Else
-                output.categories.Add(CDate(R("dt")).ToString("ddd HH"))
+                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
             End If
 
-            output.hashrateData.Add(R("hashrate"))
-            output.activeMinerData.Add(R("active"))
+            output.hashrateData.Add(R("hashrate") * multiplier)
+            output.activeMinerData.Add(R("activeMiners"))
         Next
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

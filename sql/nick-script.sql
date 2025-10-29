@@ -13779,35 +13779,35 @@ declare @aids table (id int)
 insert into @aids select value from string_split(@assetIDs,',')
 
 if @type=1 --hourly
-	select dt, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(active) 'active'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'active'
 	from (
 		select a.id,
-			'dt' = stamp, 
-			'hashrate' = avg(cast(isnull(hourHashrate,0) as decimal(38,4)) / 1000000000000), 
-			'minHashrate' = min(hourHashrate / 1000000000000),
-			'active' =  min(case when activestatus in (1,2) then 1 else 0 end)
+			'stamp' = stamp, 
+			'hashrate' = avg(isnull(hourHashratedec,0)), 
+			'minHashrate' = min(hourHashratedec),
+			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end)
 		from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 			inner join @aids as ids on a.id = ids.id
 		where stamp >= dateadd(HOUR,-72,getdate())
 		group by a.id,stamp
 		) as data
-	group by dt
-	order by dt
+	group by stamp
+	order by stamp
 else if @type=2 --daily
-	select dt, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(active) 'active'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'active'
 	from (
 		select a.id,
-			'dt' = convert(datetime,convert(date,stamp)), 
-			'hashrate' = avg(cast(isnull(hourHashrate,0) as decimal(38,4)) / 1000000000000), 
-			'minHashrate' = min(hourHashrate / 1000000000000),
-			'active' =  min(case when activestatus in (1,2) then 1 else 0 end)
+			'stamp' = convert(datetime,convert(date,stamp)), 
+			'hashrate' = avg(isnull(hourHashratedec,0)), 
+			'minHashrate' = min(hourHashrateDec),
+			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end)
 		from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 			inner join @aids as ids on a.id = ids.id
 		where stamp >= dateadd(DAY,-72,getdate())
 		group by a.id, convert(datetime,convert(date,stamp))
 		) as data
-	group by dt
-	order by dt
+	group by stamp
+	order by stamp
 GO
 
 ALTER proc [dbo].[spGetNFTMiningStats]
