@@ -1240,6 +1240,14 @@ Public Class SiteController
         Return restNFT.AvailableNftView(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function poolPackages() As HttpResponseMessage
+        Return restNFT.PoolPackages(Request)
+    End Function
+
+
+
 
 #End Region
 

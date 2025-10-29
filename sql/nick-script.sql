@@ -2439,7 +2439,7 @@ as
 	--declare @aIDhash table (id int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint)
 
 	declare @nids table (id int)
-	declare @aids table (id int, nftID int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint, upTimeMinutes int)
+	declare @aids table (id int, nftID int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint, upTimeMinutes int, rejectRate decimal(5,3) null, lastShare datetime null, reconnects int null)
 
 	if @serialNumbers is not null
 		insert into @serials (serial)
@@ -2523,8 +2523,8 @@ as
 		print @msg
 		set @timeStamp=getdate()
 
-	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
-	SELECT a.id, n.id,isnull(w.activeStatus,0), max(w.hourHashrate), max(w.hour3Hashrate),max(w.upTimeMinutes)
+	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes,rejectRate, lastShare, reconnects) 
+	SELECT a.id, n.id,isnull(w.activeStatus,0), max(w.hourHashrate), max(w.hour3Hashrate),max(w.upTimeMinutes), max(rejectRate), max(lastShare), max(reconnects)
 	FROM customerNft n inner join customerNftAsset a on n.id = a.nftID 
 		inner join customerAppNft app on n.id = app.nftID 
 		left join @aIDtags2 as tags on a.id = tags.id 
@@ -2627,6 +2627,9 @@ as
 		ids.currentHashrate,
 		ids.avgHashrate,
 		ids.upTimeMinutes,
+		ids.rejectRate,
+		ids.lastShare,
+		ids.reconnects,
 		l.lockBy,
 		'lockByName' = u.fname + ' ' + u.lname, 
 		l.lockByDate,
@@ -17217,33 +17220,70 @@ create or ALTER proc [dbo].[spGetInvest]
 @customerID int 
 as
 
-declare @ids table (id int, appID int, coinCode nvarchar(10), startDt datetime, lastDt datetime,yestDt datetime,monthDt datetime, prevMonthDt datetime)
+drop table if exists #ids;
 
-insert into @ids 
+create  table #ids(id int, appID int, coinCode nvarchar(10), startDt datetime, lastDt datetime,yestDt datetime,monthDt datetime, prevMonthDt datetime)
+
+insert into #ids 
 select 
 	i.id,
 	i.appID,
 	app.bankName,
-	min(b.createDate),
-	max(b.createDate),
-	isnull(case when min(b.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b.createDate) end ,max(b.createDate)),
-	isnull(case when min(b.createDate) < max(b3.createDate) then max(b3.createDate) else  max(b.createDate) end ,max(b.createDate)),
-	isnull(case when min(b.createDate) < max(b4.createDate) then max(b4.createDate) else  max(b.createDate) end ,max(b.createDate))
+	min(b.createDate) [min_createDate],
+	max(b.createDate) [max_createDate]
+	,isnull(case when min(b.createDate) < max(b2.createDate) then max(b2.createDate) else  min(b.createDate) end ,max(b.createDate))
+	,NULL
+	,NULL
 from invest i
 	inner join investOffer o on i.offerID = o.id 
 	inner join customerApp app on i.appID = app.id 
-	inner join investPosition p on i.id = p.investID 
-	left join investBalance b on i.id = b.investID 
+	inner join investBalance b on i.id =   b.investID 
 	left join investBalance b2 on i.id = b2.investID and b2.createDate < cast(getdate() as date) and b2.earnBalanceCoin > 0
+where i.customerid = @customerID
+	and i.status != 3
+group by i.id, i.appID, app.bankName
+--having --max(b.createDate) > DATEADD(day,-3,getdate()) 
+--	isnull(max(b.createDate),getdate()) >= isnull(max(b2.createDate),'1/1/2000')
+	--and isnull(max(b.createDate),getdate()) >= isnull(max(b3.createDate),'1/1/2000')
+
+; WITH CTE AS
+(
+select 
+	i.id,
+	monthDt=isnull(case when min(b.createDate) < max(b3.createDate) then max(b3.createDate) else  max(b.createDate) end ,max(b.createDate))
+from invest i
+	inner join investOffer o on i.offerID = o.id 
+	inner join customerApp app on i.appID = app.id 
+	left join investBalance b on i.id = b.investID 
 	left join investBalance b3 on i.id = b3.investID and b3.createDate < dateadd(day,-30,cast(getdate() as date)) and b3.earnBalanceCoin > 0
+where i.customerid = @customerID
+	and i.status != 3
+group by i.id, i.appID, app.bankName 
+)
+UPDATE #ids
+SET monthDt = i.monthDt
+FROM  #ids join CTE i on #ids.id = i.id
+
+; WITH CTE AS
+(
+select 
+	i.id,
+	prevMonthDt=isnull(case when min(b.createDate) < max(b4.createDate) then max(b4.createDate) else  max(b.createDate) end ,max(b.createDate))
+from invest i
+	inner join investOffer o on i.offerID = o.id 
+	inner join customerApp app on i.appID = app.id 
+	left join investBalance b on i.id = b.investID 
 	left join investBalance b4 on i.id = b4.investID and b4.createDate < dateadd(day,-60,cast(getdate() as date)) and b4.earnBalanceCoin > 0
 where i.customerid = @customerID
 	and i.status != 3
 group by i.id, i.appID, app.bankName 
-having 
-	--max(b.createDate) > DATEADD(day,-3,getdate()) 
-	isnull(max(b.createDate),getdate()) >= isnull(max(b2.createDate),'1/1/2000')
-	and isnull(max(b.createDate),getdate()) >= isnull(max(b3.createDate),'1/1/2000')
+)
+UPDATE #ids
+SET prevMonthDt = i.prevMonthDt
+FROM  #ids join CTE i on #ids.id = i.id
+
+--SELECT * FROM #ids
+
 
 select 
 	i.id,
@@ -17269,12 +17309,12 @@ select
 	'todayEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.lastDt ),0),
 	'yestEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.yestDt ),0),
 	'monthEarnFiat' = isnull((select earnBalanceFiat from investBalance where investID = ids.id and createDate = ids.monthDt ),0)
-from @ids ids inner join invest i on i.id = ids.id 
+from #ids ids inner join invest i on i.id = ids.id 
 	inner join investOffer o on i.offerID = o.id 
 
 
 select p.* 
-from investPosition p inner join @ids ids on p.investID = ids.id
+from investPosition p inner join #ids ids on p.investID = ids.id
 Go
 
 
@@ -17351,3 +17391,57 @@ from invest i
 where i.status != 3
 order by o.id, t.createDate 
 GO
+
+create or alter proc spGetPoolPackages
+@managerID int
+as
+
+select nftID, max(createDate) 'dt' 
+into #workerstats
+from nftMining.dbo.nftMininStatsWorkers with (NOLOCK)
+where createdate > dateadd(week,-1,getdate())
+group by nftID
+
+select n.id, n.name, l.name 'location' , ctAll,ctActive, ctPartial  
+from customerNft n 
+	inner join customerNftLocation l on l.id = n.locationID  
+	inner join 
+	(
+		select n.id, count(*)  'ctAll'
+		from customerNft n 
+			inner join customerNftAsset a on n.id = a.nftID
+		where n.startDate <= getdate()
+			and n.harvestData is not null
+			and a.deleteDate is null
+		group by n.id
+	) as a1 on n.id = a1.id
+	left join 
+	(
+		select n.id, count(*)  'ctActive'
+		from customerNft n 
+			inner join customerNftAsset a on n.id = a.nftID
+			inner join #workerstats as dts on n.id = dts.nftID 
+			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
+		where n.startDate <= getdate()
+			and n.harvestData is not null
+			and a.deleteDate is null
+			and w.activeStatus = 1
+		group by n.id
+	) as a2 on n.id = a2.id
+	left join 
+	(
+		select n.id, count(*)  'ctPartial'
+		from customerNft n 
+			inner join customerNftAsset a on n.id = a.nftID
+			inner join #workerstats as dts on n.id = dts.nftID 
+			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
+		where n.startDate <= getdate()
+			and n.harvestData is not null
+			and a.deleteDate is null
+			and w.activeStatus in (2,3)
+		group by n.id
+	) as a3 on n.id = a3.id
+where  n.customerID = @managerID 
+and n.startDate <= getdate()
+and n.harvestData is not null
+go

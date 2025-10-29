@@ -2044,4 +2044,17 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function PoolPackages(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New PoolPackagesResult
+
+        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            Dim DT = SessionBasket.GetPoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            output.packages = DT.Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

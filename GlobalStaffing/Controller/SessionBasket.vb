@@ -5679,4 +5679,15 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+
+    Public Shared Function GetPoolPackages(CustomerID As Integer) As DataTable
+        Return _cache.GetOrAddWithPolling($"poolPackages-{CustomerID}", Function()
+                                                                            Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                Dim dt = DB.ExecuteDT(cn2, "spGetPoolPackages", New SqlParameter() {New SqlParameter("@managerID", CustomerID)})
+                                                                                dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                                Return dt
+                                                                            End Using
+                                                                        End Function, 5)
+    End Function
 End Class

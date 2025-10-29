@@ -31,6 +31,9 @@
     Public Property avgHashrate As Decimal
     Public Property upTimeMinutes As Integer
     Public Property upTime As String
+    Public Property rejectRate As Decimal
+    Public Property lastShare As DateTime
+    Public Property reconnects As Integer
     Public Property history As List(Of AccountNFTAssetHistory) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset / 7-nftid / 9-serialNumber
     Public Property historyCount As Integer
     Public Property tasks As List(Of AccountNFTAssetTask)
@@ -56,8 +59,8 @@
     Public Property deliveryDate As DateTime
     Public Property soIDqty As String
 
-    Public Property minHashrate As Decimal
-    Public Property hourHashrate As Decimal
+    'Public Property minHashrate As Decimal
+    'Public Property hourHashrate As Decimal
 
     Public Property hashratePresentation As String
     Public Property hashrateDividePower As Integer
@@ -124,6 +127,9 @@
             .avgHashrate = Common.ConvertDecimal(R("avgHashrate"))
             .upTimeMinutes = upTimeMinutes
             .upTime = upTime
+            .rejectRate = Common.ConvertDecimal(R("rejectRate"))
+            .lastShare = Common.ConvertDate(R("lastShare"))
+            .reconnects = Common.ConvertInteger(R("reconnects"))
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
 
             If .upTimeMinutes <= 0 Then
