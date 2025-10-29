@@ -314,9 +314,6 @@ export class URLParams {
 		if (Array.isArray(existing) && existing.length == 1) {
 			existing = existing[0].split(',');
 		}
-
-		// let valueArray = Array.isArray(value) && value.length ? value : [];
-
 		if (typeof value != 'object' && value) {
 			this.params.set(key, value.toString());
 		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
@@ -324,7 +321,8 @@ export class URLParams {
 
 			this.params.set(key, value.join(','));
 		} else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
-			this.delete(key);
+			// Silently delete without triggering navigation - navigation happens on push()
+			this.params.delete(key);
 		}
 	};
 
@@ -386,16 +384,28 @@ export class URLParams {
 		return getEntries(this.params, spread);
 	};
 
-	push = () => {
+	push = (replaceState = false, invalidateAll = false) => {
 		let locationSearch = window.location.search;
 		const newParams = this.params.toString();
 		if (locationSearch) {
 			locationSearch = locationSearch.startsWith('?') ? locationSearch.substring(1) : locationSearch;
 			if (locationSearch === newParams) return;
 		}
+
+		// Update route store
+		route.update((r) => {
+			r.params = getEntries(this.params, true);
+			return r;
+		});
+
 		// Apply changes to URL
 		const newPath = `${window.location.pathname}${newParams ? '?' + newParams : ''}`;
-		window.history.pushState({}, '', newPath);
+		if (invalidateAll) {
+			goto(newPath, { replaceState, noScroll: true });
+		} else {
+			window.history.pushState({}, '', newPath);
+		}
+		return newPath;
 	};
 }
 

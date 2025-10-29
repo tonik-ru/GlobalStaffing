@@ -97,7 +97,7 @@
 								itemsConstructor="text:tag, value:id"
 								forceDefault={[{ tag: 'Any', id: 0 }]}
 								items={$AssetsManagementInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
-								on:select={() => core.loadAssets(false, 50)}
+								on:select={() => core.loadAssets({ refresh: false, timeout: 50 })}
 							/>
 						{:else}
 							<MutliSelect
@@ -109,7 +109,7 @@
 								items={tag.Tags}
 								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
 								bind:selectedArray={$AssetsManagementInterface.search.apiParameters[tag.Name.toLowerCase()]}
-								on:select={() => core.loadAssets(false, 1000)}
+								on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 							/>
 						{/if}
 					</div>
@@ -129,7 +129,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.activeStatus}
-						on:select={() => core.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -147,7 +147,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedValue={$AssetsManagementInterface.search.apiParameters.lockState}
-						on:select={() => core.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -163,7 +163,7 @@
 							{ text: 'Open Tasks', value: 2 },
 							{ text: 'Closed Tasks', value: 3 }
 						]}
-						on:select={() => core.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 					/>
 				</div>
 			</div>

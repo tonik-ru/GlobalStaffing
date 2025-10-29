@@ -267,21 +267,6 @@
 						/>
 					{/if}
 					<Button text="Save View" kind="default wire" size="sm" iconSize="sm" className="fs90" onClick={() => core.saveCustomView()} />
-					<!-- <Dropdown
-					className="wfc ms-2"
-					size="sm"
-					items={[
-						{ text: 50, value: 50 },
-						{ text: 100, value: 100 },
-						{ text: 300, value: 300 },
-						{ text: 1000, value: 1000 },
-						{ text: 10000, value: 10000 }
-					]}
-					bind:selectedValue={$AssetsManagementInterface.search.apiParameters.itemPerPage}
-					on:select={() => core.loadAssets()}
-				/> -->
-
-					<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 				</div>
 			</div>
 
@@ -562,7 +547,7 @@
 		singleAction
 		on:close={() => {
 			if (editTagsInteracted) {
-				core.loadAssets(true);
+				core.loadAssets({ refresh: true });
 				editTagsInteracted = false;
 			}
 		}}

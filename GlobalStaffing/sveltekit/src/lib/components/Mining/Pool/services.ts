@@ -1,3 +1,24 @@
+import { storeUpdate } from '$services/utilities/stores';
+import { writable } from 'svelte/store';
+import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch } from '../Assets/services';
+
+export class PoolService {
+	init = async () => {
+		const assetsManagement = new AssetsManagement();
+		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 1, apiParameters: { itemPerPage: 100000 } };
+		const assets = await assetsManagement.loadAssets({ search: search });
+
+		await storeUpdate(PoolStore, { assets: assets }, { replace: true });
+
+		return assets;
+	};
+}
+
+export class PoolState {
+	assets: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+}
+export const PoolStore = writable<PoolState>(new PoolState());
+
 export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Coin', id: 'coin' },
@@ -6,8 +27,8 @@ export class PoolUIData {
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Worker', id: 'worker' },
-		{ text: '10-Min Hashrate', id: '10m', align: 'end' },
+		{ text: 'Worker', id: 'macAddress' },
+		{ text: 'ID', id: 'id' },
 		{ text: '1H Hashrate', id: '1h', align: 'end' },
 		{ text: '1D Hashrate', id: '1d', align: 'end' },
 		{ text: 'Rejection Rate', id: 'rejection', dataType: 'percentage', align: 'end' },

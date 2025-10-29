@@ -270,6 +270,47 @@ export class AssetManagementLoadingMethods {
 }
 
 export const AssetManagementLoading: Writable<AssetManagementLoadingMethods> = writable(new AssetManagementLoadingMethods());
+export class AssetsManagementInterfaceApiParameters {
+	searchID?: string = '';
+	searchType?: number = 0;
+	searchPhrase?: string = '';
+	tagIDs?: number[] = [];
+	logicalOperator?: number = 2; // [And] = 1 [Or] = 2 [Not] = 3
+	locations?: number[] = [];
+	nftId?: number = 0;
+	brands?: string[] = [];
+	models?: string[] = [];
+	clients?: string[] = [];
+	activeStatus?: number[] = [];
+	taskState?: number = 0;
+	sortColumn?: number = 0;
+	sortDecending?: boolean = true;
+	itemPerPage: number = 1000;
+	pageNumber?: number | undefined = undefined;
+	lockState?: number[] = []; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
+}
+export class AssetsManagementInterfaceSearch {
+	userTags: [] = [];
+	tags: [] = [];
+	categories = [
+		{ text: 'Name', value: eSearchType.Name },
+		{ text: 'Output', value: eSearchType.OutputTH },
+		{ text: 'Address', value: eSearchType.Address },
+		{ text: 'IP', value: eSearchType.IP },
+		{ text: 'Internal Name', value: eSearchType.InternalName },
+		{ text: 'Serial Number', value: eSearchType.Serial },
+		{ text: 'Current TH', value: eSearchType.CurrentTH },
+		{ text: 'Daily TH', value: eSearchType.DailyTH },
+		{ text: 'Uptime', value: eSearchType.Uptime },
+		{ text: 'PO', value: eSearchType.PO },
+		{ text: 'SO', value: eSearchType.SO }
+	];
+	apiParameters = new AssetsManagementInterfaceApiParameters();
+	mode: 0 | 1 = 0;
+	activeFilters: boolean = false;
+	apiResponse: undefined = undefined;
+}
+
 export class AssetsManagementInterfaceMethods {
 	assets: iAccountNFTAsset[] = [];
 	nfts: iAccountNFT[] = [];
@@ -285,45 +326,7 @@ export class AssetsManagementInterfaceMethods {
 		}
 	};
 
-	search = {
-		userTags: [],
-		tags: [],
-		categories: [
-			{ text: 'Name', value: eSearchType.Name },
-			{ text: 'Output', value: eSearchType.OutputTH },
-			{ text: 'Address', value: eSearchType.Address },
-			{ text: 'IP', value: eSearchType.IP },
-			{ text: 'Internal Name', value: eSearchType.InternalName },
-			{ text: 'Serial Number', value: eSearchType.Serial },
-			{ text: 'Current TH', value: eSearchType.CurrentTH },
-			{ text: 'Daily TH', value: eSearchType.DailyTH },
-			{ text: 'Uptime', value: eSearchType.Uptime },
-			{ text: 'PO', value: eSearchType.PO },
-			{ text: 'SO', value: eSearchType.SO }
-		],
-		apiParameters: {
-			searchID: '',
-			searchType: 0,
-			searchPhrase: '',
-			tagIDs: [],
-			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
-			locations: [],
-			nftId: 0,
-			brands: [],
-			models: [],
-			clients: [],
-			activeStatus: [],
-			taskState: 0,
-			sortColumn: 0,
-			sortDecending: true,
-			itemPerPage: 100000,
-			pageNumber: undefined,
-			lockState: [] // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
-		},
-		mode: 0 as 0 | 1,
-		activeFilters: false,
-		apiResponse: undefined
-	};
+	search = new AssetsManagementInterfaceSearch();
 
 	csv = {
 		files: undefined as FileList | undefined,
@@ -454,17 +457,15 @@ export class AssetsManagement {
 	};
 
 	loadAssetTimeout: NodeJS.Timeout | undefined;
-	loadAssets = async (refresh = false, timeout = 10) => {
+	loadAssets = async (config: { refresh?: boolean; timeout?: number; search?: Partial<AssetsManagementInterfaceSearch> } = {}) => {
+		config = { refresh: false, timeout: 10, ...config };
 		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
-		return new Promise((resolve) => {
+		return new Promise((resolve: (value: iGetNFTAssetResult) => void) => {
 			this.loadAssetTimeout = setTimeout(async () => {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-				const response = await fetch.POSTJSONSILENT(
-					'getNFTAsset',
-					{ ..._AssetsManagementInterface.search.apiParameters, itemPerPage: 1000, mode: _AssetsManagementInterface.search.mode, refresh },
-					{ singleInstance: true }
-				);
+				const search = { ..._AssetsManagementInterface.search, ...(config.search ?? {}) };
+				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ...search.apiParameters, mode: search.mode, refresh: config.refresh }, { singleInstance: true });
 				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
 				if (response.ok) {
@@ -485,7 +486,7 @@ export class AssetsManagement {
 						await this.lazyLoadAdditionalAssets();
 					}
 				}
-			}, timeout);
+			}, config.timeout);
 		});
 	};
 
@@ -600,7 +601,6 @@ export class AssetsManagement {
 		_AssetsManagementInterface.search = assetsManangementMethods.search;
 
 		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, { replace: true });
-		// this.setURL();
 		await this.loadAssets();
 	};
 
@@ -968,7 +968,7 @@ export class AssetsManagement {
 		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, { replace: false });
 		// RELOAD ASSETS
 		if (viewIncludesFilters || this.selectedCustomViewData.find((i) => i.type === eDetailType.Tag)) {
-			nftAssetsResult = await this.loadAssets(true);
+			nftAssetsResult = await this.loadAssets({ refresh: true });
 		}
 
 		this.selectedCustomViewData = new_selectedCustomViewData;
@@ -1117,7 +1117,7 @@ export class AssetsManagement {
 		if (response.ok) {
 			const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
 			await storeUpdate(AssetsManagementInterface, { tags: newAssetsManagementInterface.tags }, { replace: false });
-			await this.loadAssets(true);
+			await this.loadAssets({ refresh: true });
 		}
 	};
 
@@ -1204,7 +1204,7 @@ export class AssetsManagement {
 												await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Error Processing CSV' });
 											} else {
 												await recurringModals.hellobar_success({ open: true, type: 'success', title: 'CSV uploaded partially.' });
-												await assetsManagement.loadAssets(true);
+												await assetsManagement.loadAssets({ refresh: true });
 											}
 										} else {
 											await recurringModals.hellobar_success({ open: true, type: 'success', title: 'CSV uploaded successfully' });
@@ -1212,7 +1212,7 @@ export class AssetsManagement {
 											multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
 											await multiUpdateStore.update();
 
-											await assetsManagement.loadAssets(true);
+											await assetsManagement.loadAssets({ refresh: true });
 										}
 									} catch (error) {
 										throw new Error('Error Processing CSV: ' + error);
@@ -1235,7 +1235,7 @@ export class AssetsManagement {
 														await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Error Processing CSV' });
 													} else {
 														await recurringModals.hellobar_success({ open: true, type: 'success', title: 'CSV uploaded partially.' });
-														await assetsManagement.loadAssets(true);
+														await assetsManagement.loadAssets({ refresh: true });
 													}
 												}
 											} else {
@@ -1325,7 +1325,7 @@ export class AssetsManagement {
 				const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
 				await storeUpdate(AssetsManagementInterface, { owner: newAssetsManagementInterface.owner }, { replace: false });
 				await recurringModals.hellobar_success({ open: true, type: 'success', title: `Asset moved to new customer` });
-				await this.loadAssets(true);
+				await this.loadAssets({ refresh: true });
 			}
 		} else {
 			modal.modalKind = 'warning';
@@ -1343,9 +1343,7 @@ export class AssetsManagement {
 
 	setURL = async () => {
 		const _AssetsManagementInterface: AssetsManagementInterfaceMethods = get(AssetsManagementInterface);
-
 		const _URLParams: URLParams = new URLParams();
-
 		_URLParams.set('brands', _AssetsManagementInterface.search.apiParameters.brands);
 		_URLParams.set('models', _AssetsManagementInterface.search.apiParameters.models);
 		_URLParams.set('locations', _AssetsManagementInterface.search.apiParameters.locations);
@@ -1357,7 +1355,7 @@ export class AssetsManagement {
 		_URLParams.set('searchType', _AssetsManagementInterface.search.apiParameters.searchType);
 		_URLParams.set('taskState', _AssetsManagementInterface.search.apiParameters.taskState);
 		_URLParams.set('nftId', _AssetsManagementInterface.search.apiParameters.nftId);
-		_URLParams.push();
+		_URLParams.push(true);
 		return _URLParams.toString();
 	};
 
@@ -1494,6 +1492,8 @@ export class AssetsManagement {
 		let items = assets ?? _AssetsManagementInterface.assets;
 		let _header = header ? header : headerItems.find((i) => i.sort !== undefined && i.sort !== eSort.None) || headerItems[0];
 
+		if (!_header) return;
+
 		if (!direction && _header.sort !== undefined && _header.sort != eSort.None) {
 			direction = _header.sort === eSort.Asc ? 'asc' : 'desc';
 		} else if (direction && direction !== 'clear') {
@@ -1588,7 +1588,7 @@ export class AssetsManagement {
 				}
 				_BulkOperationsInterface.bulkUpdateReport.errors = mergeErrors;
 				await storeUpdate(BulkOperationsInterface, _BulkOperationsInterface, { replace: true });
-				await this.loadAssets(true, 0);
+				await this.loadAssets({ refresh: true, timeout: 0 });
 			} else {
 				_BulkOperationsInterface = await BulkOperationsReset();
 				_BulkOperationsInterface.bulkUpdateReport.open = true;
