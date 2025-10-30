@@ -32,9 +32,11 @@
 			{#if formatExtract}
 				<span class=" fs80">
 					{#if formatXPosition === 'left'}
-						{item[formatExtract]}
+						{item[formatExtract] + (header.suffix ?? '') || (header.suffix ?? '')}
 					{/if}
 				</span>
+			{:else}
+				{header.suffix ?? ''}
 			{/if}
 		</span>
 	{/if}

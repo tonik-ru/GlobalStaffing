@@ -2390,6 +2390,9 @@ declare global {
 		id?: string | number;
 		col?: number;
 		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
+		format?: string | '~x~ ~key~' | '~icon~';
+		suffix?: string;
+		prefix?: string;
 		sortable?: boolean;
 		component?: string | SvelteComponent;
 		visible?: boolean;
@@ -2400,7 +2403,6 @@ declare global {
 		mobileWidth?: number | string;
 		_autoWidth?: number;
 		_sort?: number;
-		_format?: string;
 		customCellID?: string;
 		cellClass?: string;
 		align?: 'start' | 'end' | 'center';

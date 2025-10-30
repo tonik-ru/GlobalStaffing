@@ -757,7 +757,7 @@
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -791,7 +791,7 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -903,7 +903,7 @@
 								<div
 									data-key={header.id}
 									class="grid-cell"
-									class:data-icon-only={header._format === '~icon~'}
+									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
 									role="cell"
 									tabindex="0"
@@ -933,7 +933,7 @@
 								<div
 									data-key={header.id}
 									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''}"
-									class:data-icon-only={header._format === '~icon~'}
+									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
 									role="cell"
 									tabindex="0"

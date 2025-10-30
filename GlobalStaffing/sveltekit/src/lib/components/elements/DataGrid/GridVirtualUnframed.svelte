@@ -41,6 +41,7 @@
 	export let checkedKey: string = 'checked';
 	export let showActionsColumn = true;
 	export let enableReordering = true;
+	export let enableResizing = true;
 	// export let enablePinning = true;
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
@@ -433,6 +434,7 @@
 	let initialIndicatorPosition = 0;
 
 	function handleResizeStart(e: MouseEvent, header: iDataGridDynamicHeader) {
+		if (!enableResizing) return;
 		e.stopPropagation();
 		body.classList.add('resizing');
 		resizing = true;
@@ -881,7 +883,7 @@
 	class:haspinnedcolumns={pinnedHeaders.length > 0 || showCheckboxes}
 	style="--actions-width: {actionsColumnWidth}px;"
 >
-	{#if showResizeIndicator}
+	{#if showResizeIndicator && enableResizing}
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
 	{#if isMounted}
@@ -895,7 +897,7 @@
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell bg-blur" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1 text-truncate lh-1"
 									class:sortable={header.sortable}
@@ -934,7 +936,9 @@
 										/>
 									</span>
 								</div>
-								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+								{#if enableResizing}
+									<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+								{/if}
 							</div>
 						{/if}
 					{/each}
@@ -942,7 +946,7 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header._format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1 text-truncate lh-1"
 									class:sortable={header.sortable}
@@ -982,7 +986,9 @@
 										/>
 									</span>
 								</div>
-								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+								{#if enableResizing}
+									<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+								{/if}
 							</div>
 						{/if}
 					{/each}
@@ -1069,8 +1075,8 @@
 							{#if header.visible !== false}
 								<div
 									data-key={header.id}
-									class="grid-cell"
-									class:data-icon-only={header._format === '~icon~'}
+									class="grid-cell {header.cellClass ?? ''}"
+									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
 									role="cell"
 									tabindex="0"
@@ -1103,8 +1109,8 @@
 							{#if header.visible !== false}
 								<div
 									data-key={header.id}
-									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''}"
-									class:data-icon-only={header._format === '~icon~'}
+									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''} {header.cellClass ?? ''}"
+									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
 									role="cell"
 									tabindex="0"
@@ -1114,12 +1120,6 @@
 									{:else if header.dataType}
 										<CellContentProcessor {header} item={items[rowIndex]} />
 									{:else}
-										<!-- <Cell
-									className={cellClass ?? '' + ' ' + header?.cellClass}
-									align={$device.desktop && header?.align ? header?.align : $device.mobile && header?.mobile?.align ? header?.mobile?.align : undefined}
-								>
-									<CellContentProcessor {header} {item} />
-								</Cell> -->
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
 												<svelte:component this={customCellComponent} valueKey={customCellValueKey} {header} item={items[rowIndex]} />

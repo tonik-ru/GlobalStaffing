@@ -182,10 +182,10 @@ export class PoolUIData {
 	workersTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Worker', id: 'name', sortable: true },
 		{ text: 'ID', id: 'serialNumber', sortable: true },
-		{ text: '1H Hashrate', id: '1h', align: 'end' },
-		{ text: '1D Hashrate', id: '1d', align: 'end' },
-		{ text: 'Rejection Rate', id: 'rejection', dataType: 'percentage', align: 'end' },
-		{ text: 'Last Share Time', id: 'sharetime', dataType: 'datetime', align: 'end' },
-		{ text: 'Connections/24H', id: 'connections', dataType: 'number', align: 'end' }
+		{ text: 'Current Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
+		{ text: 'Avg Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
+		{ text: 'Rejection Rate', id: 'rejectRate' },
+		{ text: 'Last Share Time', id: 'lastShare', dataType: 'datetime', cellClass: 'fs90' },
+		{ text: 'Connections/24H', id: 'reconnects' }
 	];
 }

@@ -209,7 +209,6 @@ export class PendingApprovals {
 				text: 'Date',
 				id: 'createDate',
 				visible: true,
-				_format: 'date',
 				dataType: 'datetime',
 				pin: false,
 				width: 140
@@ -250,7 +249,7 @@ export class PendingApprovals {
 				text: 'Amount',
 				id: 'amountFiat',
 				visible: true,
-				_format: 'currency'
+				dataType: 'currency'
 			}
 		];
 		return this.headers;

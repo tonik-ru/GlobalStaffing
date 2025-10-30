@@ -15,6 +15,8 @@ declare global {
 			width?: number;
 			_autoWidth?: number;
 			sort?: eSort;
+			suffix?: string;
+			prefix?: string;
 		}
 
 		interface AsanaField {

@@ -360,6 +360,7 @@
 					showCheckboxes={false}
 					enableReordering={false}
 					showActionsColumn={false}
+					enableResizing={false}
 					showGridLines={false}
 					items={$PoolStore.assets.assets}
 					customCellComponent={WorkersGridCellItem}

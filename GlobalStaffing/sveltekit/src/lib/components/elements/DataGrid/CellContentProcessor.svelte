@@ -44,6 +44,7 @@
 	{:else}
 		<span class="nowrap">
 			{item[header.id] ?? ''}
+			{header.suffix ?? ''}
 		</span>
 	{/if}
 {/if}
