@@ -60,7 +60,6 @@
 		// Define gradient generation function first
 		let gradientAbove, gradientBelow;
 		let processedColors = {};
-
 		const generateGradient = (color: string) => {
 			// Use a standardized gradient approach that's consistent regardless of canvas state
 			const ctx = refCanvas.getContext('2d');
@@ -390,9 +389,17 @@
 			},
 			grid: { color: 'rgba(0,0,0,0.05)' },
 			scales: setScales,
-			animation: {
-				duration: 0
-			},
+			animation: false,
+
+			// animations: {
+			// 	tension: {
+			// 		duration: 1000,
+			// 		easing: 'linear',
+			// 		from: 1,
+			// 		to: 0,
+			// 		loop: true
+			// 	}
+			// },
 			layout: {
 				padding: {
 					top: 0,

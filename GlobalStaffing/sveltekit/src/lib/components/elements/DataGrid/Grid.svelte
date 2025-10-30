@@ -765,6 +765,7 @@
 	on:keyup={(e) => e.key === 'Enter' && ($device.mobile && modeMobile !== 'flex' && mobileColumnsClass && allowToggle ? handleTableClick(e) : undefined)}
 	tabindex="0"
 	role="button"
+	{...$$restProps}
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
 		<div class="d-flex w100 gap-2 ai-e mb-2 flex-column flex-md-row" style="cursor:default !important;">
@@ -804,7 +805,7 @@
 		</div>
 	{/if}
 	<div
-		class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''}
+		class="{allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} scrollbar-thin"
 		bind:this={refInner}
 		on:touchmove={handleTouch}
 		class:limitsHeight={height ? true : false}

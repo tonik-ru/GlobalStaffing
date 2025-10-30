@@ -1,5 +1,5 @@
 import { storeUpdate } from '$services/utilities/stores';
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
 import fetch from '$services/utilities/fetch';
 import { isProduction } from '$services/utilities/general';
@@ -7,30 +7,37 @@ import { isProduction } from '$services/utilities/general';
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
 	ASSET_DETAILS: AssetDetails = new AssetDetails();
-	init = async (nftID?: number) => {
+	POOL_PACKAGES: iPoolPackagesResult = {} as iPoolPackagesResult;
+	init = async () => {
 		const assetsManagement = new AssetsManagement();
-		const poolPackages = await this.poolPackages();
-		if (poolPackages?.packages?.length) {
-			nftID = nftID || poolPackages.packages[0].id;
-		}
-		if (!nftID) {
-			return;
-		}
-		const machineStats = await this.getNFTStats(nftID, 2);
-		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 0, apiParameters: { itemPerPage: 100000, nftId: nftID } };
+		const _PoolStore = get(PoolStore);
+		// if (this.POOL_PACKAGES?.packages?.length) {
+		// 	nftID = nftID || this.POOL_PACKAGES.packages[0].id;
+		// }
+		// if (!nftID) {
+		// 	return;
+		// }
+		const machineStats = await this.getNFTStats(_PoolStore.selectedPackage, 2);
+		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 0, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackage } };
+		let r = { nftStats: machineStats } as { assets?: iGetNFTAssetResult; nftStats: iGetNFTStatsResult };
+		// if (loadAssets) {
+		// }
+		await PoolUIStoreUpdate({ loadingAssets: true });
 		const assets = await assetsManagement.loadAssets({ search: search });
-		await storeUpdate(PoolStore, { assets: assets, nftStats: machineStats }, { replace: true });
-		return assets;
+		r.assets = assets;
+		await PoolUIStoreUpdate({ loadingAssets: false });
+		await storeUpdate(PoolStore, r, { replace: false });
+		return r;
 	};
 
 	poolPackages = async () => {
 		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
-		let r: iPoolPackagesResult | undefined = undefined;
 		if (request.ok) {
-			r = await request.json();
-			return r;
+			this.POOL_PACKAGES = await request.json();
+			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
+			return this.POOL_PACKAGES;
 		}
-		return r;
+		return undefined;
 	};
 
 	getNFTStats = async (nftID: number, type: 2) => {
@@ -138,9 +145,20 @@ export class PoolService {
 
 export class PoolState {
 	assets: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+	poolPackages: iPoolPackagesResult = {} as iPoolPackagesResult;
+	selectedPackage: number = 0;
 	nftStats: iGetNFTStatsResult = {} as iGetNFTStatsResult;
 }
 export const PoolStore = writable<PoolState>(new PoolState());
+
+export class PoolUIState {
+	loadingAssets: boolean = false;
+}
+export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
+export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>): Promise<PoolUIState> => {
+	await storeUpdate(PoolUIStore, state, { replace: true });
+	return get(PoolUIStore) as PoolUIState;
+};
 
 export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
