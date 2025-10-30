@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eGetNFTStatsType } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
@@ -33,10 +34,6 @@
 	onMount(async () => {
 		await poolService.poolPackages();
 		isMounted = true;
-		const urlId = getParam('id');
-		if (urlId) {
-			$PoolStore.selectedPackage = parseInt(urlId);
-		}
 		await poolService.init();
 		console.log('Pool Dashboard');
 	});
@@ -124,7 +121,7 @@
 										{#if $PoolUIStore.loadingAssets}
 											<ContentLoader width={90} height={14} />
 										{:else}
-											7.25 TH/s
+											{$PoolStore.selectedPackage?.dailyHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 										{/if}
 									</span>
 									<Label text="Hashrate 1D Avg" className="fs80 m0 nowrap" />
@@ -134,7 +131,7 @@
 										{#if $PoolUIStore.loadingAssets}
 											<ContentLoader width={90} height={14} />
 										{:else}
-											7.01 TH/s
+											{$PoolStore.selectedPackage?.hourHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 										{/if}
 									</span>
 									<Label text="Hashrate 1H Avg" className="fs80 m0 nowrap" />
@@ -145,7 +142,7 @@
 									{#if $PoolUIStore.loadingAssets}
 										<ContentLoader width={90} height={14} />
 									{:else}
-										7.15 TH/s
+										{$PoolStore.selectedPackage?.currentHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 									{/if}
 								</span>
 								<Label text="Current Hashrate" className="fs80 m0 nowrap" />
@@ -157,27 +154,32 @@
 								size="sm"
 								items={[
 									// { text: '10-Min', value: '10' },
-									{ text: 'Hourly', value: '1h' },
-									{ text: 'Daily', value: '1d' }
+									{ text: 'Hourly', value: eGetNFTStatsType.Hourly },
+									{ text: 'Daily', value: eGetNFTStatsType.Daily }
 								]}
+								bind:selectedValue={$PoolStore.nftStatsType}
+								on:select={() => poolService.chartReload()}
 							/>
 						</div>
 					</div>
-					<ChartLoader />
-					<!-- {#if $PoolUIStore.loadingAssets}{:else}
-						<Charts
-							height={300}
-							width="100%"
-							dataColors="primaryBigMonochromeOther"
-							responsive={true}
-							showXScale={false}
-							singleScale
-							showCheckboxes
-							series={handleTimelineSeries()}
-							categories={handleTimelineCategories()}
-							seriesDisplayFormat="currency"
-						/>
-					{/if} -->
+					{#if $PoolUIStore.loadingAssets || $PoolUIStore.loadingNftStats}
+						<ChartLoader />
+					{:else}
+						{#key $PoolUIStore.nftStatsKey}
+							<Charts
+								height={300}
+								width="100%"
+								dataColors="primaryBigMonochromeOther"
+								responsive={true}
+								showXScale={false}
+								singleScale
+								showCheckboxes
+								series={handleTimelineSeries()}
+								categories={handleTimelineCategories()}
+								seriesDisplayFormat="currency"
+							/>
+						{/key}
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -188,7 +190,7 @@
 						required
 						size="sm"
 						items={$PoolStore.poolPackages?.packages ?? []}
-						bind:selectedValue={$PoolStore.selectedPackage}
+						bind:selectedValue={$PoolStore.selectedPackageID}
 						itemsConstructor="text:name, value:id"
 						on:select={() => poolService.init()}
 					/>
@@ -281,7 +283,7 @@
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								$130,456.78
+								$0
 							{/if}
 						</span>
 						<Label text="Total Earnings" className="fs75 m0" />
@@ -292,7 +294,7 @@
 								{#if $PoolUIStore.loadingAssets}
 									<ContentLoader width={90} height={14} />
 								{:else}
-									$1,345.67
+									$0
 									<span class="fs75">
 										<PNLText previousValue={1000} currentValue={1345.67} />
 									</span>
@@ -307,7 +309,7 @@
 								{#if $PoolUIStore.loadingAssets}
 									<ContentLoader width={90} height={14} />
 								{:else}
-									$10,345.67
+									$0
 									<span class="fs75">
 										<PNLText previousValue={10000} currentValue={10345.67} />
 									</span>
@@ -350,7 +352,7 @@
 		</Grid> -->
 
 			{#if $PoolUIStore.loadingAssets}
-				<GridLoader />
+				<GridLoader rows={30} />
 				<!-- <ContentLoader width="100%" height={100} className="my-auto" /> -->
 			{:else if $PoolStore?.assets?.assets?.length}
 				<GridVirtualUnframed

@@ -269,6 +269,11 @@ export enum eNftContractType {
 	Hourly = 1,
 	Daily = 2
 }
+export enum eGetNFTStatsType {
+	None = 0,
+	Hourly = 1,
+	Daily = 2
+}
 
 export enum eNFTHarvestDataType {
 	None = 0,

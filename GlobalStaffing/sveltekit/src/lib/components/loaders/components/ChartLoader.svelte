@@ -27,7 +27,8 @@
 	};
 </script>
 
-<div class="cLoad dt w100 disabled">
+<div class="cLoad dt w100 disabled p-r">
+	<ContentLoader {height} width="100%" className="p-a opacity-1" />
 	{#key tweenedSeries}
 		<Charts {height} width="100%" dataColors="primaryBigMonochromeOther" showXScale={false} singleScale responsive={true} series={tweenedSeries} categories={handleTimelineCategories()} />
 	{/key}
