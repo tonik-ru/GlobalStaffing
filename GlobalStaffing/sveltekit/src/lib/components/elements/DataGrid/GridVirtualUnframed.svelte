@@ -117,21 +117,109 @@
 		// Get headers with explicit width
 		const headerItemsWithWidth = headerItems.filter((header) => header.width);
 
-		// Calculate total width of fixed-width columns
-		const totalWidth =
+		// Calculate total width of fixed-width columns (respecting maxWidth)
+		const fixedWidthTotal =
 			headerItemsWithWidth.reduce((acc, header) => {
-				const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+				let width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+				// Apply maxWidth constraint to fixed-width columns
+				if (header.maxWidth) {
+					const maxW = typeof header.maxWidth === 'number' ? header.maxWidth : parseInt(header.maxWidth as string, 10);
+					width = Math.min(width, maxW);
+				}
 				return acc + width;
 			}, 0) + staticColsWidth;
-		// Calculate remaining width for auto-width columns
-		const remainingWidth = Math.max(0, gridWidth - totalWidth);
-		const remainingHeaders = headerItems.filter((header) => !header.width);
-		const widthPerHeader = remainingHeaders.length ? remainingWidth / remainingHeaders.length : 0;
 
-		// Apply auto width to columns without explicit width
+		// Calculate remaining width for auto-width columns
+		let remainingWidth = Math.max(0, gridWidth - fixedWidthTotal);
+		const remainingHeaders = headerItems.filter((header) => !header.width);
+
+		if (remainingHeaders.length === 0) {
+			// Force reactivity
+			headerItems = [...headerItems];
+			dispatch('headerUpdate', { headers: headerItems });
+			if (isMounted) {
+				ensureGridWidths();
+			}
+			return;
+		}
+
+		// Initialize column widths map
+		const columnWidths = new Map<any, number>();
+		const finalizedColumns = new Set<any>();
+
+		// Helper to get maxWidth value
+		const getMaxWidth = (header: any): number | null => {
+			if (!header.maxWidth) return null;
+			return typeof header.maxWidth === 'number' ? header.maxWidth : parseInt(header.maxWidth as string, 10);
+		};
+
+		// Iteratively distribute width, respecting maxWidth constraints
+		const maxIterations = 100; // Safety limit
+		let iterations = 0;
+
+		while (iterations < maxIterations) {
+			iterations++;
+			const unfinalisedHeaders = remainingHeaders.filter((h) => !finalizedColumns.has(h));
+
+			if (unfinalisedHeaders.length === 0) break;
+
+			const widthPerHeader = remainingWidth / unfinalisedHeaders.length;
+			let excessWidth = 0;
+
+			for (const header of unfinalisedHeaders) {
+				let calculatedWidth = Math.max(100, Math.floor(widthPerHeader));
+				const maxW = getMaxWidth(header);
+
+				if (maxW !== null && calculatedWidth > maxW) {
+					calculatedWidth = maxW;
+					finalizedColumns.add(header);
+					excessWidth += widthPerHeader - maxW;
+				}
+
+				columnWidths.set(header, calculatedWidth);
+			}
+
+			// If no excess width, we're done
+			if (Math.abs(excessWidth) < 0.01) break;
+
+			// Redistribute excess width
+			remainingWidth = Math.floor(excessWidth);
+		}
+
+		// Apply calculated widths to headers
 		remainingHeaders.forEach((header) => {
-			header._autoWidth = Math.max(100, Math.floor(widthPerHeader)); // Floor to ensure pixel precision
+			header._autoWidth = columnWidths.get(header) || 100;
 		});
+
+		// Verify total width matches gridWidth (adjust if needed due to rounding)
+		const totalCalculatedWidth = fixedWidthTotal + remainingHeaders.reduce((sum, header) => sum + (header._autoWidth || 100), 0);
+		const widthDifference = gridWidth - totalCalculatedWidth;
+
+		// Distribute any rounding difference to unfinalized columns
+		if (Math.abs(widthDifference) > 0 && widthDifference !== 0) {
+			const adjustableHeaders = remainingHeaders.filter((h) => {
+				const maxW = getMaxWidth(h);
+				if (maxW === null) return true;
+				return (h._autoWidth || 100) < maxW;
+			});
+
+			if (adjustableHeaders.length > 0) {
+				const adjustment = Math.floor(widthDifference / adjustableHeaders.length);
+				const remainder = widthDifference % adjustableHeaders.length;
+
+				adjustableHeaders.forEach((header, index) => {
+					const maxW = getMaxWidth(header);
+					const currentWidth = header._autoWidth || 100;
+					let newWidth = currentWidth + adjustment + (index === 0 ? remainder : 0);
+
+					if (maxW !== null) {
+						newWidth = Math.min(newWidth, maxW);
+					}
+
+					header._autoWidth = Math.max(100, newWidth);
+				});
+			}
+		}
 
 		// Force reactivity
 		headerItems = [...headerItems];
@@ -897,7 +985,11 @@
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div
+								class="grid-cell bg-blur"
+								class:data-icon-only={header.format === '~icon~'}
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+							>
 								<div
 									class="headerCellText flex-1 text-truncate lh-1"
 									class:sortable={header.sortable}
@@ -946,7 +1038,11 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div
+								class="grid-cell"
+								class:data-icon-only={header.format === '~icon~'}
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+							>
 								<div
 									class="headerCellText flex-1 text-truncate lh-1"
 									class:sortable={header.sortable}
@@ -1077,7 +1173,7 @@
 									data-key={header.id}
 									class="grid-cell {header.cellClass ?? ''}"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
 									role="cell"
 									tabindex="0"
 								>
@@ -1111,7 +1207,7 @@
 									data-key={header.id}
 									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''} {header.cellClass ?? ''}"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
 									role="cell"
 									tabindex="0"
 								>

@@ -180,12 +180,13 @@ export class PoolUIData {
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Worker', id: 'name', sortable: true },
-		{ text: 'ID', id: 'serialNumber', sortable: true },
-		{ text: 'Current Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
-		{ text: 'Avg Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
-		{ text: 'Rejection Rate', id: 'rejectRate' },
-		{ text: 'Last Share Time', id: 'lastShare', dataType: 'datetime', cellClass: 'fs90' },
-		{ text: 'Connections/24H', id: 'reconnects' }
+		{ text: 'Miner', id: 'name', sortable: true, maxWidth: 180 },
+		{ text: 'Worker', id: 'internalName', sortable: true, maxWidth: 250 },
+		{ text: 'Address', id: 'address', maxWidth: 250 },
+		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', maxWidth: 170 },
+		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', maxWidth: 170 },
+		{ text: 'Rejection Rate', id: 'rejectRate', maxWidth: 150 },
+		{ text: 'Last Share Time', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', maxWidth: 150 },
+		{ text: 'Connections/24H', id: 'reconnects', maxWidth: 150 }
 	];
 }
