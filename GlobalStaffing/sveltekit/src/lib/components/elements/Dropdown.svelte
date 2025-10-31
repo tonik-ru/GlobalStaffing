@@ -274,6 +274,8 @@
 	$: if (!isInitializing && !items?.length && !placeholder && !forceDefault.length) {
 		disabled = true;
 		placeholder = 'Not available';
+	} else {
+		disabled = $$props.disabled || false;
 	}
 
 	// $: if (!isInitializing && !interacted && items && selectedItem && selectedValue !== undefined) {
@@ -1550,7 +1552,7 @@
 		padding-top: 0px;
 	}
 	:global(.gs_cm_item.active) {
-		background-color: var(--bg-whitesmoke) !important;
+		background-color: var(--bg-darksmoke) !important;
 		color: var(--bba-primary) !important;
 		font-weight: 600 !important;
 	}

@@ -289,7 +289,7 @@
 						</div>
 					{:else if header?.customCellID === '_30d'}
 						<!-- {FormatString.Currency(item.monthBalanceFiat - item.monthDepositFiat - item.monthWithdrawFiat)} -->
-						{FormatString.Currency(item.monthEarnFiat)}
+						{FormatString.Currency(item.todayEarnFiat - item.monthEarnFiat)}
 						<!-- {#if Dates.DaysAgo(item.createDate) <= 30}
 							<PNLText className="t-5 fs90" showIcon={false} previousValue={item.todayDepositFiat - item.todayWithdrawFiat} currentValue={item.todayBalanceFiat} />
 						{:else}
@@ -709,7 +709,7 @@
 									previousValue={$ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat}
 									currentValue={$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat}
 								/> -->
-								{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+								{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
 								<!-- {#if Dates.DaysAgo($ActiveInvestmentsStore.viewPosition?.createDate) < 30}
 									<PNLText
 										className="t-5 fs90"

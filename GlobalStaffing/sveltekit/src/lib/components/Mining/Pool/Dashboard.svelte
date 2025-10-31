@@ -108,9 +108,10 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex flex-row gap-4 ai-e mb-4 w100 bg-frame ss b-r p-3">
+	<div class="d-flex flex-column flex-md-row gap-4 ai-e mb-4 w100 bg-frame ss b-r p-3">
 		<Dropdown
-			width={250}
+			width={$device.desktop ? 250 : undefined}
+			dropdownMinWidth={530}
 			label="Package"
 			required
 			size="sm"
@@ -118,83 +119,114 @@
 			bind:selectedValue={$PoolStore.selectedPackageID}
 			itemsConstructor="text:name, value:id"
 			on:select={() => poolService.init()}
-		/>
+		>
+			<div slot="dropdownItem" let:item>
+				{#if item}
+					<div class="d-flex flex-row gap-2 w100 ai-c">
+						<div class="flex-1 d-flex flex-column gap-1">
+							<span class="fs100 lh-sm">
+								{item.name}
+							</span>
+							<span class="fs75 t-5">Location: {item.location} | Unknown Pool | {item.algorithm} </span>
+						</div>
+						<div class="d-flex flex-row gap-2 fs90" style="width:200px;">
+							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+								<span class="text-default">{item.countAll}</span>
+								<span class="fs70 text-muted t-4">Workers</span>
+							</div>
+							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+								<span class="text-default">{item.countActive}</span>
+								<span class="fs70 text-muted t-4">Active</span>
+							</div>
+							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+								<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
+								<span class="fs70 text-muted t-4">Partial</span>
+							</div>
+							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+								<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
+								<span class="fs70 text-muted t-4">Down</span>
+							</div>
+						</div>
+					</div>
+				{/if}
+			</div>
+		</Dropdown>
 		{#if $PoolStore.selectedPackageID}
-			<div class="separator-vertical" style="max-height:40px;"></div>
-			<div class="d-flex flex-column">
+			{#if $device.desktop}
+				<div class="separator-vertical" style="max-height:40px;"></div>
+			{/if}
+			<div class="d-flex flex-column w100 align-self-end">
 				<!-- <Label text="Hashrate" className="fs80" /> -->
-				<div class="d-flex flex-row gap-5 w100">
-					<div class="">
-						<span class="fs110 t-6 lh-sm">
+				<div class="d-flex flex-row gap-2 w100">
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{totalWorkers}
 							{/if}
 						</span>
-						<Label text="Total Workers" className="fs80 m0 nowrap" />
+						<Label text="Total Workers" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
-					<div class="">
-						<span class="fs110 t-6 lh-sm">
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{$PoolStore.selectedPackage?.dailyHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
+								{Number($PoolStore.selectedPackage?.dailyHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="Hashrate 1D Avg" className="fs80 m0 nowrap" />
+						<Label text="1D Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
-					<div class="">
-						<span class="fs110 t-6 lh-sm">
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{$PoolStore.selectedPackage?.hourHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
+								{Number($PoolStore.selectedPackage?.hourHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="Hashrate 1H Avg" className="fs80 m0 nowrap" />
+						<Label text="1H Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
 
-					<div class="">
-						<span class="fs110 t-6 lh-sm">
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{$PoolStore.selectedPackage?.currentHashrate} {$PoolStore.selectedPackage?.hashratePresentation}H/s
+								{Number($PoolStore.selectedPackage?.currentHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="Current Hashrate" className="fs80 m0 nowrap" />
+						<Label text="Current Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+					<div class="flex-1 d-none d-xl-block" style="max-width:180px;">
+						<span class="fs90 t-6 lh-sm nowrap">
+							{#if $PoolUIStore.loadingAssets}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								{$PoolStore.selectedPackage?.algorithm}
+							{/if}
+						</span>
+						<Label text="Algorithm" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+					<div class="flex-1" style="max-width:180px;">
+						<span class="fs90 t-6 lh-sm nowrap">
+							{#if $PoolUIStore.loadingAssets}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								Unknown Pool
+							{/if}
+						</span>
+						<Label text="Pool" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
 				</div>
 			</div>
 			<!-- <div class="separator-vertical" style="max-height:40px;"></div> -->
-			<div class="d-flex flex-row gap-5 w100">
-				<div class="">
-					<span class="fs110 t-6 lh-sm">
-						{#if $PoolUIStore.loadingAssets}
-							<ContentLoader width={90} height={14} />
-						{:else}
-							{$PoolStore.selectedPackage?.algorithm}
-						{/if}
-					</span>
-					<Label text="Algorithm" className="fs80 m0 nowrap" />
-				</div>
-				<div class="">
-					<span class="fs110 t-6 lh-sm">
-						{#if $PoolUIStore.loadingAssets}
-							<ContentLoader width={90} height={14} />
-						{:else}
-							Unknown Pool
-						{/if}
-					</span>
-					<Label text="Pool" className="fs80 m0 nowrap" />
-				</div>
-			</div>
 		{/if}
 	</div>
 
 	{#if $PoolStore.selectedPackageID}
-		<div class="d-flex flex-row gap-4 mb-4">
+		<div class="d-flex flex-column-reverse flex-md-row gap-4 mb-4">
 			<div class="d-flex flex-column gap-4 w100">
 				<div class="d-flex flex-column bg-frame ss flex-1 b-r w100">
 					<div class="d-flex flex-column gap-2 p-3 w100">
@@ -238,7 +270,7 @@
 			<div id="poolDash_WE_panel" class="d-flex flex-column w100 ai-s gap-4">
 				<div class="d-flex flex-column bg-frame ss p-3 b-r gap-1 w100">
 					<div class="d-flex flex-row ai-c gap-1 mb-2 mt-2">
-						<span class="fs100 t-6 lh-1">Workers Status</span>
+						<span class="fs90 t-6 lh-1">Workers Status</span>
 						<!-- {#if $PoolUIStore.loadingAssets}
 							<ContentLoader width={40} height={12} />
 						{:else}
@@ -406,6 +438,7 @@
 						items={$PoolStore.assets.assets}
 						customCellComponent={WorkersGridCellItem}
 						customCellValueKey="id"
+						customCellData={{ poolMode: true }}
 						on:rowClick={(e) => handleRowClick(e.detail)}
 					></GridVirtualUnframed>
 				{/if}

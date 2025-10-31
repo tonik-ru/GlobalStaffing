@@ -6,12 +6,18 @@
 	export let partOfGrid = true;
 	export let renderTags = true;
 	export let valueKey: string = 'bindName';
+	export let data: any = null;
 
 	let formatXPosition = header?.format?.includes('~x~') ? (header.format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
 	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1].split('~')[1].split('~')[0] : '') ?? '';
 </script>
 
-<div class="wg-c-item {header.format === '~icon~' || header[valueKey] === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" class:notGrid={!partOfGrid} role="cell" tabindex="0">
+<div
+	class="wg-c-item {header.format === '~icon~' || header[valueKey] === 'name' || header[valueKey] === 'internalName' ? 'd-flex flex-row gap-1 ai-c' : ''}"
+	class:notGrid={!partOfGrid}
+	role="cell"
+	tabindex="0"
+>
 	{#if header[valueKey] === 'activeStatus'}
 		<ActiveStatus {item} {header} />
 	{:else}
@@ -40,7 +46,7 @@
 			{/if}
 		</span>
 	{/if}
-	{#if renderTags && header[valueKey] === 'name'}
+	{#if renderTags && data?.poolMode ? header[valueKey] === 'internalName' : header[valueKey] === 'name'}
 		{#if Array.isArray(item.tags) && item.tags.length}
 			<div class="cell-tags d-flex flex-row ms-auto">
 				{#each item.tags as tag, index}

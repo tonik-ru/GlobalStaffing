@@ -37,6 +37,7 @@
 	export let idField = 'id';
 	export let customCellComponent: any = null;
 	export let customCellValueKey: string = 'bindName';
+	export let customCellData: any = null;
 	// export let checkedRows: Array<T> = [];
 	export let checkedKey: string = 'checked';
 	export let showActionsColumn = true;
@@ -1182,7 +1183,7 @@
 									{:else}
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
-												<svelte:component this={customCellComponent} {header} valueKey={customCellValueKey} item={items[rowIndex]} />
+												<svelte:component this={customCellComponent} {header} valueKey={customCellValueKey} data={customCellData} item={items[rowIndex]} />
 											{:else if header.component}
 												<!-- Only render component if it's a valid component -->
 												{@const component = header.component}
@@ -1218,7 +1219,7 @@
 									{:else}
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
-												<svelte:component this={customCellComponent} valueKey={customCellValueKey} {header} item={items[rowIndex]} />
+												<svelte:component this={customCellComponent} valueKey={customCellValueKey} data={customCellData} {header} item={items[rowIndex]} />
 											{:else if header.component}
 												<!-- Only render component if it's a valid component -->
 												{@const component = header.component}
@@ -1411,6 +1412,7 @@
 		border-bottom: 1px solid var(--border-color);
 		/* border-right: 1px solid var(--border-color); */
 		transform: none !important;
+		overflow: hidden;
 	}
 
 	.grid-row:last-of-type {
