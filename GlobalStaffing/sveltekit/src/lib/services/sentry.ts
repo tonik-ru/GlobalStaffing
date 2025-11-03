@@ -17,9 +17,14 @@ export const sentryInit = async () => {
 			userAccountInformation.customerName?.toLowerCase()?.includes('bcd');
 		Sentry.init({
 			dsn: 'https://bca6a69ac1dd93be43f68b2816721820@o4508008703459328.ingest.us.sentry.io/4508008798945280',
-			integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration({ maskAllInputs: true, maskAllText: true, blockAllMedia: true })],
+			integrations: [
+				Sentry.browserTracingIntegration(),
+				Sentry.replayIntegration({ maskAllInputs: true, maskAllText: true, blockAllMedia: true }),
+				Sentry.consoleLoggingIntegration({ levels: ['error'] })
+			],
 			environment: isProduction ? 'production' : 'development',
 			release: process.env.__AppVersion__,
+
 			enableLogs: true,
 			// Tracing
 			tracesSampleRate: disableReplay ? 0 : 1.0, //  Capture 100% of the transactions
@@ -30,6 +35,8 @@ export const sentryInit = async () => {
 			replaysOnErrorSampleRate: disableReplay ? 0 : 1.0, // If you're not already sampling the entire session, change the sample rate to 100% when sampling sessions where errors occur.
 			ignoreErrors: ['AbortError', 'globaltest', 'localhost', 'service-worker', '.ico', '404 (Not Found)', 'stage.', 'devtunnels.ms']
 		});
+		// Sentry.logger.info('User triggered test log', { log_source: 'sentry_test' });
+
 		return true;
 		//   sentrySetTag("test", "adsadasdasdas");
 	} catch (error) {

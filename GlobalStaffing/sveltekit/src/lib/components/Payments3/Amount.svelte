@@ -29,7 +29,8 @@
 		estimateTmr = setTimeout(async () => {
 			if (!$PaymentsStore.transaction.fromAmount || $PaymentsStore.transaction.fromAmount <= 0) return;
 			if (maxSource && $PaymentsStore.transaction.fromAmount > maxSource) return;
-			if (prevAmount && $PaymentsStore.transaction.fromAmount === prevAmount) return;
+			// if (prevAmount && $PaymentsStore.transaction.fromAmount === prevAmount) return;
+			// console.log('estimateHandleInput 4');
 			await PaymentsService.estimateAmount({ initial: true, allowEmpty: false });
 			prevAmount = structuredClone($PaymentsStore.transaction.fromAmount);
 			setTimeout(async () => {
@@ -134,6 +135,7 @@
 			}}
 			format={$PaymentsStore.ui.settings.amountFormat}
 			onInput={() => {
+				console.log('onInput');
 				PaymentsService.clearPrefill();
 				estimateHandleInput();
 			}}

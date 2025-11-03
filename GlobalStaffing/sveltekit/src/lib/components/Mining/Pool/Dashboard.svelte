@@ -50,8 +50,9 @@
 
 	$: totalWorkers = $PoolStore.assets?.assets?.length || 0;
 	$: onlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 1).length || 0;
-	$: offlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus <= 3).length || 0;
-	$: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus < 1 && asset.activeStatus > 3).length || 0;
+	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
+	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
+	// $: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus > 4).length || 0;
 	let tabs = [
 		{
 			title: 'Workers',
@@ -127,7 +128,7 @@
 							<span class="fs100 lh-sm">
 								{item.name}
 							</span>
-							<span class="fs75 t-5">Location: {item.location} | Unknown Pool | {item.algorithm} </span>
+							<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
 						</div>
 						<div class="d-flex flex-row gap-2 fs90" style="width:200px;">
 							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
@@ -260,7 +261,8 @@
 									showCheckboxes
 									series={handleTimelineSeries()}
 									categories={handleTimelineCategories()}
-									seriesDisplayFormat="currency"
+									seriesDisplayFormat="number"
+									seriesDisplayFormatSuffix="{$PoolStore.nftStats?.hashratePresentation}H/s"
 								/>
 							{/key}
 						{/if}
@@ -293,24 +295,24 @@
 									<div class="bg-success w-100 my-auto" style="height:5px;"></div>
 								</div>
 							{/if}
-							{#if offlineWorkers > 0}
+							{#if partialOnlineWorkers > 0}
 								<div
 									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
-									data-tip="Offline {offlineWorkers}"
-									style="width: {(offlineWorkers / totalWorkers) * 100}%; "
+									data-tip="Offline {downWorkers}"
+									style="width: {(downWorkers / totalWorkers) * 100}%; "
+									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
+								>
+									<div class="bg-success w-100 my-auto" style=" height:5px; opacity: 0.5;"></div>
+								</div>
+							{/if}
+							{#if downWorkers > 0}
+								<div
+									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
+									data-tip="Down {downWorkers}"
+									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
 								>
 									<div class="bg-warning w-100 my-auto" style=" height:5px;"></div>
-								</div>
-							{/if}
-							{#if inactiveWorkers > 0}
-								<div
-									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
-									data-tip="Inactive {inactiveWorkers}"
-									style="width: {(inactiveWorkers / totalWorkers) * 100}%; "
-									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
-								>
-									<div class="bg-default w-100 my-auto" style=" height:5px;"></div>
 								</div>
 							{/if}
 						{/if}
@@ -329,7 +331,7 @@
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-warning br-100" style="width:8px;height:8px;"></span>
-								<span>Offline: {offlineWorkers}</span>
+								<span>Offline: {partialOnlineWorkers}</span>
 							{/if}
 						</span>
 
@@ -338,7 +340,7 @@
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-default-dark br-100" style="width:8px;height:8px;"></span>
-								<span>Inactive: {inactiveWorkers}</span>
+								<span>Inactive: {downWorkers}</span>
 							{/if}
 						</span>
 					</div>
@@ -350,7 +352,7 @@
 						<Button text="All Earnings" size="xs" kind="default" iconSize={11} icon="outline/coins" className="lh-1 py-15 ha fs80 t-6" />
 					</div>
 
-					<div class="d-flex flex-row w100 ai-c jc-c">
+					<!-- <div class="d-flex flex-row w100 ai-c jc-c">
 						<div class="d-flex flex-column flex-1 jc-c ai-c">
 							<span class="fs100 t-6 lh-sm">
 								{#if $PoolUIStore.loadingAssets}
@@ -391,12 +393,12 @@
 							</div>
 							<Label text="30D Earnings" className="fs75 m0" />
 						</div>
-					</div>
+					</div> -->
 
 					{#if $PoolUIStore.loadingAssets}
-						<GridLoader columns={3} rows={3} height="150px" />
+						<GridLoader columns={3} rows={5} height="200px" />
 					{:else}
-						<Grid className="mb-0 m0 fs90" height={150} stickyHeader items={testEarningsQuickViewItems} headerItems={poolUIData.earningsQuickViewTableHeaders} allowHorizontalScroll={false}></Grid>
+						<Grid className="mb-0 m0 fs90" height={200} stickyHeader items={testEarningsQuickViewItems} headerItems={poolUIData.earningsQuickViewTableHeaders} allowHorizontalScroll={false}></Grid>
 					{/if}
 				</div>
 			</div>

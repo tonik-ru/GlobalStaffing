@@ -17,6 +17,7 @@
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
 	export let seriesDisplayFormat: Array<'currency' | 'number' | 'percentage'> | 'currency' | 'number' | 'percentage' = [];
+	export let seriesDisplayFormatSuffix: string | number = '';
 	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
@@ -300,6 +301,9 @@
 					color: (borderColors[0] ?? $device.darkMode) ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 10
+					},
+					callback: function (label, index, labels) {
+						return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
 					}
 				},
 				min: 0,
@@ -321,6 +325,9 @@
 						color: borderColors[1] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
 						font: {
 							size: 10
+						},
+						callback: function (label, index, labels) {
+							return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
 						}
 					},
 					min: 0,
@@ -341,6 +348,9 @@
 						color: borderColors[2] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
 						font: {
 							size: 10
+						},
+						callback: function (label, index, labels) {
+							return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
 						}
 					},
 					max: barMax ? barMax * 3 : undefined,
@@ -363,6 +373,9 @@
 					color: $device.darkMode ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 10
+					},
+					callback: function (label, index, labels) {
+						return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
 					}
 				},
 				min: 0,
@@ -431,14 +444,14 @@
 							if (Array.isArray(seriesDisplayFormat) && seriesDisplayFormat.length) {
 								const dataIndex: any = context.dataset.index;
 								if (seriesDisplayFormat[dataIndex] === 'currency') {
-									return `${label} ${FormatString.Currency(context.parsed.y)}`;
+									return `${label} ${FormatString.Currency(context.parsed.y)} ${seriesDisplayFormatSuffix}`;
 								}
 							} else if (seriesDisplayFormat === 'currency') {
-								return `${label} ${FormatString.Currency(context.parsed.y)}`;
+								return `${label} ${FormatString.Currency(context.parsed.y)} ${seriesDisplayFormatSuffix}`;
 							} else if (seriesDisplayFormat === 'number') {
-								return `${label} ${context.parsed.y}`;
+								return `${label} ${context.parsed.y} ${seriesDisplayFormatSuffix}`;
 							} else if (seriesDisplayFormat === 'percentage') {
-								return `${label} ${context.parsed.y}%`;
+								return `${label} ${context.parsed.y}% ${seriesDisplayFormatSuffix}`;
 							}
 						}
 					}

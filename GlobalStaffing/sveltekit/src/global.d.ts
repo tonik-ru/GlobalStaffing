@@ -1344,7 +1344,7 @@ declare global {
 
 		hashrateLabels: Array<string>;
 		hashrateValues: Array<number>;
-		activeStatus: eActiveStatus;
+		activeStatus: number;
 		currentHashrate: number;
 		avgHashrate: number;
 		upTimeMinutes: number;

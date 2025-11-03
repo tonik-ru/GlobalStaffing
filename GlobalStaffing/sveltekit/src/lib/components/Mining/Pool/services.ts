@@ -175,8 +175,8 @@ export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>): Promise<Po
 export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Coin', id: 'coin' },
-		{ text: 'Balance', id: 'balance', dataType: 'currency', align: 'end' },
-		{ text: '1D Earnings', id: '1D', dataType: 'currency', align: 'end' }
+		{ text: 'Pending Balance', id: 'balance', dataType: 'currency', align: 'end' },
+		{ text: 'Yesterday Earnings', id: '1D', dataType: 'currency', align: 'end' }
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [
