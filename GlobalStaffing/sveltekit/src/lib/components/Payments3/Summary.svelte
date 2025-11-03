@@ -8,7 +8,6 @@
 	import Button from '$elements/Button.svelte';
 	import DeFiBadge from '$components/Dashboard/components/DeFiBadge.svelte';
 	import Note from '$components/elements/Note.svelte';
-	import Link from '$components/elements/Link.svelte';
 	import { scale } from 'svelte/transition';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import WalletAddress from '$components/elements/WalletAddress.svelte';
@@ -57,7 +56,7 @@
 						<span class="fs70 lh-md">{$PaymentsStore.estimate?.CoinFrom?.coinCode} - Network: {$PaymentsStore.estimate?.CoinFrom?.network}</span>
 					</span>
 
-					<div class="d-flex flex-column ms-auto text-end nowrap">
+					<div class="d-flex flex-column ms-auto text-end wb-word" style="min-width:100px;">
 						<span class="fs100 t-6 lh-sm">
 							{FormatString.Currency($PaymentsStore.estimate?.fromAmount, {
 								currency: $PaymentsStore.estimate?.CoinFrom?.coinCode,
@@ -96,8 +95,8 @@
 								<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._toAccount?.displayName}</span>
 								<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
 							</span>
-							<div class="d-flex flex-column ms-auto text-end wb-all">
-								<span class="fs100 t-6 lh-sm wb-all">
+							<div class="d-flex flex-column ms-auto text-end wb-word" style="min-width:100px;">
+								<span class="fs100 t-6 lh-sm wb-word">
 									{FormatString.Currency($PaymentsStore.estimate.toAmount, {
 										currency: $PaymentsStore.estimate.CoinTo?.coinCode,
 										forceCrypto: true

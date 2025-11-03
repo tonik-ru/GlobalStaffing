@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.9.1343",
+	"version": "5.9.1344",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -25,6 +25,7 @@
 		"@sveltejs/kit": "2.9.0",
 		"@sveltejs/vite-plugin-svelte": "3.1.1",
 		"@types/eslint": "9.6.1",
+		"@types/node": "^24.10.0",
 		"bigint-conversion": "2.4.3",
 		"bn.js": "5.2.1",
 		"elliptic": "6.5.5",
@@ -61,7 +62,7 @@
 		"@imask/svelte": "7.6.0",
 		"@ionic/core": "8.1.2",
 		"@operato/pull-to-refresh": "1.17.9",
-		"@sentry/svelte": "8.35.0",
+		"@sentry/svelte": "^10.22.0",
 		"@sentry/vite-plugin": "2.22.4",
 		"@sumsub/websdk": "1.4.1",
 		"@toast-ui/chart": "4.6.1",

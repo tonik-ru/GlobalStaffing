@@ -20,6 +20,7 @@ export const sentryInit = async () => {
 			integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration({ maskAllInputs: true, maskAllText: true, blockAllMedia: true })],
 			environment: isProduction ? 'production' : 'development',
 			release: process.env.__AppVersion__,
+			enableLogs: true,
 			// Tracing
 			tracesSampleRate: disableReplay ? 0 : 1.0, //  Capture 100% of the transactions
 			// Set 'tracePropagationTargets' to control for which URLs distributed tracing should be enabled
@@ -29,7 +30,6 @@ export const sentryInit = async () => {
 			replaysOnErrorSampleRate: disableReplay ? 0 : 1.0, // If you're not already sampling the entire session, change the sample rate to 100% when sampling sessions where errors occur.
 			ignoreErrors: ['AbortError', 'globaltest', 'localhost', 'service-worker', '.ico', '404 (Not Found)', 'stage.', 'devtunnels.ms']
 		});
-
 		return true;
 		//   sentrySetTag("test", "adsadasdasdas");
 	} catch (error) {
