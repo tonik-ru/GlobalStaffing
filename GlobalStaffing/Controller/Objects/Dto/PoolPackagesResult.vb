@@ -20,13 +20,49 @@ Public Class PoolPackagesResult
             hourHashrate = Common.ConvertDecimal(R("hourHashrate"))
             dailyHashrate = Common.ConvertDecimal(R("dailyHashrate"))
 
-            Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
-            Dim harvestList = New List(Of NFTHarvestData)
-            Using temp = New IO.StringReader(R("harvestData").ToString)
-                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
-            End Using
-            hashrateDividePower = harvestList(0).hashrateDividePower
-            hashratePresentation = harvestList(0).hashratePresentation
+
+            'Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+            'Dim harvestList = New List(Of NFTHarvestData)
+            'Using temp = New IO.StringReader(R("harvestData").ToString)
+            '    harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+            'End Using
+            'hashrateDividePower = harvestList(0).hashrateDividePower
+            'hashratePresentation = harvestList(0).hashratePresentation
+
+            Dim multiplier As Decimal
+            If currentHashrate > 0 AndAlso currentHashrate < 1000 Then
+                'present as Gigahash
+                multiplier = 1
+                hashratePresentation = "G"
+            ElseIf currentHashrate > 0 AndAlso currentHashrate < 1000000 Then
+                'present as Terahash
+                multiplier = 0.001D
+                hashratePresentation = "T"
+            Else
+                'present as Petahash
+                multiplier = 0.000001D
+                hashratePresentation = "P"
+            End If
+            currentHashrate = currentHashrate * multiplier
+            hourHashrate = hourHashrate * multiplier
+            dailyHashrate = dailyHashrate * multiplier
+
+
+            currentPool = Models.eNftContractType.TeaPool
+            Select Case algorithm
+                Case "Scrypt"
+                    coinCodes.Add(New earning("LTC"))
+                    coinCodes.Add(New earning("DOGE"))
+                Case "SHA-256"
+                    coinCodes.Add(New earning("BTC"))
+                Case "Etchash"
+                    coinCodes.Add(New earning("ETC"))
+                    coinCodes.Add(New earning("ZIL"))
+                Case "Kadena"
+                    coinCodes.Add(New earning("KDA"))
+                Case "kHeavyHash"
+                    coinCodes.Add(New earning("KAS"))
+            End Select
         End Sub
 
         Public Property id As Integer
@@ -43,5 +79,19 @@ Public Class PoolPackagesResult
 
         Public Property hashrateDividePower As Integer
         Public Property hashratePresentation As String
+        Public Property currentPool As Models.eNftContractType
+        Public Property coinCodes As New List(Of earning)
+    End Class
+
+    Public Class earning
+        Public Sub New()
+        End Sub
+        Public Sub New(coinCode As String)
+            Me.coinCode = coinCode
+        End Sub
+        Public Property coinCode As String
+        Public Property balance As Decimal
+        Public Property earning1 As Decimal
+        Public Property earningAvg As Decimal
     End Class
 End Class
