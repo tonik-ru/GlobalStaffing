@@ -648,6 +648,8 @@
     <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPackagesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\PoolPayoutInput.vb" />
+    <Compile Include="Controller\Objects\Dto\PoolPayoutResult.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionApprovalInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionRecoveryInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionSignatureInput.vb" />

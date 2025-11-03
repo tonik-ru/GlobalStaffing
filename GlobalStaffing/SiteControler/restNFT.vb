@@ -2083,4 +2083,16 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
+        Dim output As New PoolPayoutResult
+
+        Dim DT = SessionBasket.GetPoolPackages(req.nftID)
+        output.payouts = DT.Select.Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 End Class

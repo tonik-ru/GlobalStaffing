@@ -68,7 +68,6 @@
             End If
         End Get
     End Property
-
 End Class
 
 Public Enum eNFTHarvestDataType

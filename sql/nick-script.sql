@@ -17454,3 +17454,12 @@ where  n.customerID = @managerID
 and n.startDate <= getdate()
 and n.harvestData is not null
 go
+
+create or alter proc spGetPoolDepoits
+@nftID int
+as
+select top 200 * 
+from nftMining.dbo.poolDeposits 
+where nftid = @nftID 
+order by createDate desc
+GO
