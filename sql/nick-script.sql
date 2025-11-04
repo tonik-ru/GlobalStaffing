@@ -1172,6 +1172,8 @@ RETURNS @balance TABLE (
 AS
 BEGIN
 	declare @accountID int, @typeID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
+	
+	SET @upToID = ISNULL(@upToID,0);
 
 	if @walletAddress like 'plaid%'
 		select @accountID = a.id, @typeID = typeID, @coinCode = ''
@@ -12222,7 +12224,7 @@ begin
 end
 GO
 
-create or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
+create or alter proc [dbo].[spGetReportNFTIncomeByCoin]
 	@startDate datetime,
 	@endDate datetime,
 	@nftids nvarchar(1000),
@@ -12230,6 +12232,7 @@ create or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
 	@clientCustomerID int,
 	@breakPackages bit = null
 as		
+
 	declare @ids table (id int)
 	insert into @ids 
 	select value from string_split(@nftids,',')
@@ -12282,8 +12285,22 @@ as
 		[poolURLxml] xml,
 		[Online] int,
 		[Offline] int,
-		poolURL varchar(3000)
-
+		poolURL varchar(3000),
+		[Scrypt kW] varchar(50),
+		[SHA-256 kW] varchar(50),
+		[Etchash kW] varchar(50),
+		[Kadena kW] varchar(50),
+		[kHeavyHash kW] varchar(50),
+		[Scrypt Income kW] varchar(50),
+		[SHA-256 Income kW] varchar(50),
+		[Etchash Income kW] varchar(50),
+		[Kadena Income kW] varchar(50),
+		[kHeavyHash Income kW] varchar(50),
+		[Scrypt Expense kW] varchar(50),
+		[SHA-256 Expense kW] varchar(50),
+		[Etchash Expense kW] varchar(50),
+		[Kadena Expense kW] varchar(50),
+		[kHeavyHash Expense kW] varchar(50)
 	)
 
 	if @breakPackages is null
@@ -12371,6 +12388,38 @@ as
 			,null
 			,null
 			,null
+			,'Scrypt kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Scrypt' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'SHA-256 kW' = format(isnull(sum(case 
+								when algo.algorithm = 'SHA-256' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Etchash kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Etchash' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Kadena kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Kadena' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'kHeavyHash Th' = format(isnull(sum(case 
+								when algo.algorithm = 'kHeavyHash' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Scrypt Income kW' = cast ( case when max(algo.algorithm) = 'Scrypt' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'SHA-256 Income kW' = cast ( case when max(algo.algorithm) = 'SHA-256' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Etchash Income kW' = cast ( case when max(algo.algorithm) = 'Etchash' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Kadena Income kW' = cast ( case when max(algo.algorithm) = 'Kadena' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'kHeavyHash Income kW' = cast ( case when max(algo.algorithm) = 'kHeavyHash' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4)) 
+			,'Scrypt Expense kW' = cast ( case when max(algo.algorithm) = 'Scrypt' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'SHA-256 Expense kW' = cast ( case when max(algo.algorithm) = 'SHA-256' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Etchash Expense kW' = cast ( case when max(algo.algorithm) = 'Etchash' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Kadena Expense kW' = cast ( case when max(algo.algorithm) = 'Kadena' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'kHeavyHash Expense kW' = cast ( case when max(algo.algorithm) = 'kHeavyHash' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+
+
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date)
@@ -12406,7 +12455,7 @@ as
 								and cast(dateadd(hour,-8, tInc.createDate) as date) < dateadd(day,1,@endDate)
 							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)
 							) as incoming on incoming.tokenId = n.id
-				inner join (select nftID, max(algorithm) 'algorithm' 
+				inner join (select nftID, max(algorithm) 'algorithm' , sum([power]) 'kW'
 								from customerNftAsset 
 								where deleteDate is null 
 								and (isnull(@nftids,'') = '' or nftID in (select id from @ids) )
@@ -12526,11 +12575,42 @@ as
 			,avgActive
 			,avgOffline 
 			,null
+			,'Scrypt kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Scrypt' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'SHA-256 kW' = format(isnull(sum(case 
+								when algo.algorithm = 'SHA-256' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Etchash kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Etchash' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Kadena kW' = format(isnull(sum(case 
+								when algo.algorithm = 'Kadena' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'kHeavyHash Th' = format(isnull(sum(case 
+								when algo.algorithm = 'kHeavyHash' then algo.kW * 24
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'Scrypt Income kW' = cast ( case when max(algo.algorithm) = 'Scrypt' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'SHA-256 Income kW' = cast ( case when max(algo.algorithm) = 'SHA-256' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Etchash Income kW' = cast ( case when max(algo.algorithm) = 'Etchash' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Kadena Income kW' = cast ( case when max(algo.algorithm) = 'Kadena' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'kHeavyHash Income kW' = cast ( case when max(algo.algorithm) = 'kHeavyHash' then isnull(sum(incoming.toAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4)) 
+			,'Scrypt Expense kW' = cast ( case when max(algo.algorithm) = 'Scrypt' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'SHA-256 Expense kW' = cast ( case when max(algo.algorithm) = 'SHA-256' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Etchash Expense kW' = cast ( case when max(algo.algorithm) = 'Etchash' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'Kadena Expense kW' = cast ( case when max(algo.algorithm) = 'Kadena' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+			,'kHeavyHash Expense kW' = cast ( case when max(algo.algorithm) = 'kHeavyHash' then isnull(sum(fees.fromAmountFiat),0) else 0 end / isnull(sum(algo.kW * 24),0) as decimal(38,4))
+
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerNftLocation loc on loc.id = n.locationID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date)
-								,'toAmountFiat' = sum(tInc.toAmountFiat)
+								,'toAmountFiat' = cast (sum(tInc.toAmountFiat) as decimal(38,4))
 								,'LTC' = sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) 
 								,'DOGE' = sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end)
 								,'ETC' = sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) 
@@ -12562,7 +12642,7 @@ as
 								and cast(dateadd(hour,-8, tInc.createDate) as date)< dateadd(day,1,@endDate)
 							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)
 							) as incoming on incoming.tokenId = n.id
-				inner join (select nftID, max(algorithm) 'algorithm', sum(output) 'output' 
+				inner join (select nftID, max(algorithm) 'algorithm', sum(output) 'output', sum([power]) 'kW'
 								from customerNftAsset 
 								where deleteDate is null 
 								and (isnull(@nftids,'') = '' or nftid in (select id from @ids) )
@@ -12651,11 +12731,11 @@ as
 			'''dt'' = convert(datetime,convert(varchar(20), dt, 101)) ' +
 			case when @breakPackages is null then '' else ',package ' end +
 			case when @breakPackages = 1 then ',[location],[Online],[Offline],[max Output] ' else ' ' end +
-			case when @showScrypt=1 then ',[Scrypt Gh], [Scrypt $/Gh], [Scrypt $] ' else ' ' end +
-			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $] ' else ' ' end +
-			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
-			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $] ' else ' ' end +
-			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $] ' else ' ' end +
+			case when @showScrypt=1 then ',[Scrypt Gh], [Scrypt $/Gh], [Scrypt $], [Scrypt kW], [Scrypt Income kW], [Scrypt Expense kW] ' else ' ' end +
+			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $], [SHA-256 kW], [SHA-256 Income kW], [SHA-256 Expense kW] ' else ' ' end +
+			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $], [Etchash kW], [Etchash Income kW], [Etchash Expense kW] ' else ' ' end +
+			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $], [Kadena kW], [Kadena Income kW], [Kadena Expense kW] ' else ' ' end +
+			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $], [kHeavyHash kW], [kHeavyHash Income kW], [kHeavyHash Expense kW] ' else ' ' end +
 			case when @breakPackages is null then '' else ',poolURL	' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
 			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd], [LTC coin], [DOGE coin] ' else ' ' end +
