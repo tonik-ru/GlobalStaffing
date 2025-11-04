@@ -20,7 +20,7 @@ import {
 	eHostingType,
 	eActiveStatus,
 	eNFTHarvestDataType,
-	eNftContractType,
+	eNftContractTypeResolution,
 	eAccountType,
 	eInvestAccountType,
 	eAppLockType,
@@ -48,7 +48,8 @@ import {
 	eInvestmentsType,
 	eOfferRisk,
 	eOfferProviderType,
-	eActiveStatus
+	eActiveStatus,
+	eNftContractType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -1413,7 +1414,7 @@ declare global {
 	interface iAccountNFT {
 		assets: Array<iAccountNFTAsset>;
 		name: string;
-		nftType: eNftContractType;
+		nftType: eNftContractTypeResolution;
 		owners: Array<iNFTOwner>;
 		id: number;
 		location: iAccountNFTLocationView1;
@@ -1980,12 +1981,19 @@ declare global {
 		countAll: number;
 		countActive: number;
 		countPartial: number;
+		currentPool: eNftContractType;
 		algorithm: string;
 		currentHashrate: number;
 		hourHashrate: number;
 		dailyHashrate: number;
 		hashrateDividePower: number;
 		hashratePresentation: string;
+		coinCodes: {
+			balance: number;
+			coinCode: string;
+			earning1: number;
+			earningAvg: number;
+		}[];
 	}
 
 	interface iSaveNFTAssetResult {
@@ -2389,7 +2397,7 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number';
+		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number' | 'numberFormatted';
 		format?: string | '~x~ ~key~' | '~icon~';
 		suffix?: string;
 		prefix?: string;

@@ -6,9 +6,11 @@
 	export let item: T;
 </script>
 
-{#if header && header?.id && item?.[header.id]}
+{#if header && header?.id && item?.[header.id] !== undefined}
 	{#if header.dataType === 'number'}
 		{item[header.id] ?? ''}
+	{:else if header.dataType === 'numberFormatted'}
+		{FormatString.Number(item[header.id])}
 	{:else if header.dataType === 'datetime'}
 		<span class="nowrap">
 			{FormatString.DateWithTime(item[header.id])}

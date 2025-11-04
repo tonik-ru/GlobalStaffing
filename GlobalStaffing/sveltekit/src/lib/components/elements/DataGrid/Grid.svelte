@@ -30,6 +30,7 @@
 		rowClass: string = '',
 		cellClass: string = '',
 		height: number | undefined | string = undefined,
+		maxHeight: number | undefined | string = undefined,
 		kind = '', // minimal
 		mode: 'flex' | 'col' | 'table' = 'table',
 		modeMobile: 'flex' | 'col' | 'table' = 'flex',
@@ -300,12 +301,19 @@
 	};
 
 	const compareValues = (a: string, b: string) => {
+		if (!isNaN(Number(a)) && !isNaN(Number(b))) {
+			return Number(a) - Number(b);
+		}
 		a = a && a.toLowerCase();
 		b = b && b.toLowerCase();
 		return a < b ? -1 : a > b ? 1 : 0;
 	};
 
 	const compareValuesDesc = (a: string, b: string) => {
+		// if a and b are numbers, return the difference
+		if (!isNaN(Number(a)) && !isNaN(Number(b))) {
+			return Number(a) - Number(b);
+		}
 		a = a && a.toLowerCase();
 		b = b && b.toLowerCase();
 		return a > b ? -1 : a < b ? 1 : 0;
@@ -450,7 +458,6 @@
 			sortDecending = !sortDecending;
 		}
 		prevSortingID = sortingID;
-		debugger;
 		if (items.length && sortingID !== undefined) {
 			const sortedItems = [...items].sort((a, b) => {
 				const aVal = a[sortingID as keyof typeof a];
@@ -458,11 +465,12 @@
 				if (aVal == null && bVal == null) return 0;
 				if (aVal == null) return sortDecending ? 1 : -1;
 				if (bVal == null) return sortDecending ? -1 : 1;
-				const isDate = new Date(String(aVal)).toString() !== 'Invalid Date' && new Date(String(bVal)).toString() !== 'Invalid Date';
+				const isNumber = !isNaN(Number(aVal)) && !isNaN(Number(bVal));
+				const isDate = isNumber ? false : new Date(String(aVal)).toString() !== 'Invalid Date' && new Date(String(bVal)).toString() !== 'Invalid Date';
 				const aNum = isDate ? new Date(String(aVal)).getTime() : parseFloat(String(aVal));
 				const bNum = isDate ? new Date(String(bVal)).getTime() : parseFloat(String(bVal));
 				if (!isNaN(aNum) && !isNaN(bNum)) {
-					return sortDecending ? bNum - aNum : aNum - bNum;
+					return sortDecending ? aNum - bNum : bNum - aNum;
 				}
 
 				const aStr = String(aVal).toLowerCase();
@@ -808,8 +816,9 @@
 		class="{allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} scrollbar-thin"
 		bind:this={refInner}
 		on:touchmove={handleTouch}
-		class:limitsHeight={height ? true : false}
+		class:limitsHeight={height || maxHeight ? true : false}
 		style:height={height ? `${typeof height === 'number' ? height + 'px' : height}` : ''}
+		style:max-height={maxHeight ? `${typeof maxHeight === 'number' ? maxHeight + 'px' : maxHeight}` : ''}
 	>
 		<div class="dataGrid {componentClass} mode-{mode}" bind:this={gridRows} class:flex={mode === 'flex'} class:layout_columns={mode === 'col'} style:position="relative">
 			{#if headerItems.length}

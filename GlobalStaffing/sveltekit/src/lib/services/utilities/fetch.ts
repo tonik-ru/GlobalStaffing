@@ -30,7 +30,7 @@ interface FetchCacheObject {
 	forceNewCache?: boolean;
 }
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
-const activeRequests = new Map<string, AbortController>();
+const activeRequests = new Map<string, AbortController[]>();
 
 export async function purgeCacheByEndpoint(actionNames: string | string[]): Promise<void> {
 	let urlsToPurge: string[];
@@ -51,9 +51,9 @@ export async function purgeCacheByEndpoint(actionNames: string | string[]): Prom
 
 export const cancelFetch = async (actionName: string) => {
 	const normalizedUrl = handleURL(actionName); // Normalize the name first
-	const controller = activeRequests.get(normalizedUrl);
-	if (controller) {
-		controller.abort();
+	const controllers = activeRequests.get(normalizedUrl);
+	if (controllers && controllers.length > 0) {
+		controllers.forEach((controller) => controller.abort());
 		activeRequests.delete(normalizedUrl); // Remove on cancel
 	} else {
 		console.log(`No active request found to cancel for: ${normalizedUrl}`);
@@ -358,15 +358,18 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		// Revised Single Instance Handling
 		if (options?.singleInstance) {
-			const existingController = activeRequests.get(actionName);
-			if (existingController) {
-				existingController.abort();
-				// activeRequests.delete(actionName); // Remove the old one explicitly
+			const existingControllers = activeRequests.get(actionName);
+			console.log('activeRequests', activeRequests);
+			if (existingControllers && existingControllers.length > 0) {
+				existingControllers.forEach((existingController) => existingController.abort());
+				activeRequests.delete(actionName); // Remove all old ones explicitly
 			}
 		}
 
 		// Track *all* requests
-		activeRequests.set(actionName, controller);
+		const existingControllers = activeRequests.get(actionName) || [];
+		existingControllers.push(controller);
+		activeRequests.set(actionName, existingControllers);
 		config = { ...config, signal: controller.signal }; // Ensure signal is in config
 
 		if (lastErrorID === actionName) {
@@ -638,7 +641,17 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		}
 		return run;
 	} catch (error) {
-		activeRequests.delete(actionName); // Final cleanup for the request
+		// Remove this specific controller from the array
+		const controllers = activeRequests.get(actionName);
+		if (controllers) {
+			const index = controllers.indexOf(controller);
+			if (index > -1) {
+				controllers.splice(index, 1);
+			}
+			if (controllers.length === 0) {
+				activeRequests.delete(actionName);
+			}
+		}
 		if (error instanceof Error && error.name === 'AbortError') {
 			return {
 				ok: false,
@@ -649,7 +662,17 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		console.error('Fetch error 693:', JSON.stringify(error));
 		throw error;
 	} finally {
-		activeRequests.delete(actionName); // Final cleanup for the request
+		// Remove this specific controller from the array
+		const controllers = activeRequests.get(actionName);
+		if (controllers) {
+			const index = controllers.indexOf(controller);
+			if (index > -1) {
+				controllers.splice(index, 1);
+			}
+			if (controllers.length === 0) {
+				activeRequests.delete(actionName);
+			}
+		}
 		if (loaderRequested) {
 			fetchCount -= 1;
 			if (fetchCount < 0) fetchCount = 0;

@@ -9,6 +9,7 @@
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import WalletLoader from '../loaders/components/WalletLoader.svelte';
 	import { DashboardGroupsStore } from './services';
+	import { ActiveInvestmentsStore } from '../Earn/services';
 
 	const balanceView = new BalanceView();
 	let isMounted = false;
@@ -25,6 +26,7 @@
 	onMount(async () => {
 		toggleType = eBalanceViewType.Daily;
 		pieSelectedLabel = 'total';
+		appGroupIDs = $DashboardGroupsStore.groupedAccounts.map((i) => i.GroupID.toString()) ?? [];
 		await getData(toggleType, appGroupIDs);
 		isMounted = true;
 	});
@@ -97,15 +99,19 @@
 			<!-- <span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span> -->
 			<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span>
 			<span class="text-muted fs90">
-				<span class="text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets Total Balance</span>{$DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat
-					? ' (excl. monitored)'
-					: ''}</span
+				<span class="text-capitalize"><span class="t-6 text-default">"{$DashboardGroupsStore.selectedGroupName}"</span> Wallets Total Balance</span
+				>{$DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat ? ' (excl. monitored)' : ''}</span
 			>
 			{#if $DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat}
 				<span class="fs90 t-4 text-neutral pt-1 lh-sm"
 					>Monitored Wallets Total Balance: <span class="t-6 text-default">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat)}</span></span
 				>
 			{/if}
+			<!-- {#if $ActiveInvestmentsStore.todayBalanceFiat}
+				<span class="d-flex flex-row fs90 t-4 text-neutral pt-1 lh-sm gap-1">
+					<span class="text-neutral">Excluding</span>{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}<span class="text-neutral"> staked</span></span
+				>
+			{/if} -->
 		</div>
 
 		<div class="d-flex ai-c jc-between w100 gap-3 mb-3">

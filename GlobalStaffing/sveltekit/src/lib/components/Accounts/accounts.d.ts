@@ -436,7 +436,7 @@ interface INFTHarvestData {
 interface iAccountNFT {
 	assets: Array<iAccountNFTAsset>;
 	name: string;
-	nftType: eNftContractType;
+	nftType: eNftContractTypeResolution;
 	owners: Array<iNFTOwner>;
 	id: number;
 	location: iAccountNFTLocationView1;
@@ -617,4 +617,3 @@ interface iAccountsMethods {
 		showEmpty?: boolean;
 	};
 }
-

@@ -30,6 +30,7 @@
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
+	import { ActiveInvestmentsStore } from '$components/Earn/services';
 
 	import Search from '$lib/components/elements/Search.svelte';
 	import EditAccount from '../Accounts/EditAccount.svelte';
@@ -192,8 +193,13 @@
 						data-tip="View Total Balance"
 						role="button"
 						tabindex="0"
-						class="text-default h-primary-text d-inline-block fs130 lh-sm nowrap mt-1 t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
+						class="text-default h-primary-text d-inline-block fs130 lh-1 nowrap mt-1 t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
 					>
+					<!-- {#if $ActiveInvestmentsStore.todayBalanceFiat}
+						<span class="t-6 text-default fs75 lh-1 d-flex flex-row gap-1" style="margin-bottom:4px; margin-top:4px;"
+							><span class="text-neutral t-5">*Excluding</span>{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}<span class="text-neutral t-5"> staked</span></span
+						>
+					{/if} -->
 					<div class="d-flex flex-row ai-c jc-s wfc">
 						{#if $DashboardGroupsStore?.groups?.length}
 							<Dropdown
@@ -201,7 +207,7 @@
 								size="xs"
 								className="wfc p0 me-1 "
 								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
-								elementStyle=" padding-right: 30px !important; height:22px !important; left:-7px !important; min-width: 110px !important;"
+								elementStyle=" padding-right: 30px !important; height:22px !important; left:-5px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								itemClass="p0"
 								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
@@ -324,6 +330,7 @@
 						size="sm"
 						className="w100 b-r"
 						componentClass="bg-transparent b-0 b-r fs95"
+						placeholder="Search Wallets..."
 					/>
 					<DashboardToolBar bind:core {enableSortable} />
 				</div>

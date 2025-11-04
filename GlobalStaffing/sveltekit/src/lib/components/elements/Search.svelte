@@ -39,6 +39,7 @@
 		apiResponse = undefined,
 		showSearchIcon = true,
 		minWidth: number | undefined = undefined,
+		placeholder: string = 'Search...',
 		width: number | undefined = undefined;
 
 	export let filteredItems: any[] = [];
@@ -218,7 +219,7 @@
 			onInput={handleSearch}
 			{onFocus}
 			{onBlur}
-			placeholder="Search..."
+			placeholder={placeholder ?? 'Search...'}
 			autocomplete="off"
 		/>
 

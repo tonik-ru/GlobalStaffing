@@ -34,6 +34,10 @@ export class PoolService {
 		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
+			this.POOL_PACKAGES.packages[0].coinCodes[0].balance = 0.0000041232234;
+			this.POOL_PACKAGES.packages[0].coinCodes[0].earning1 = 1000;
+			this.POOL_PACKAGES.packages[0].coinCodes[0].earningAvg = 3000;
+
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
 			return this.POOL_PACKAGES;
 		}
@@ -174,19 +178,19 @@ export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>): Promise<Po
 
 export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Coin', id: 'coin' },
-		{ text: 'Pending Balance', id: 'balance', dataType: 'currency', align: 'end' },
-		{ text: 'Yesterday Earnings', id: '1D', dataType: 'currency', align: 'end' }
+		{ text: 'Coin', id: 'coinCode' },
+		{ text: 'Pending Balance', id: 'balance', dataType: 'numberFormatted', align: 'end' },
+		{ text: 'Yesterday Earnings', id: 'earning1', dataType: 'numberFormatted', align: 'end' }
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [
 		// { text: 'Miner', id: 'name', sortable: true, maxWidth: 200 },
 		{ text: 'Worker', id: 'internalName', sortable: true },
-		{ text: 'Address', id: 'address' },
-		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
-		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S' },
-		{ text: 'Rejection Rate', id: 'rejectRate' },
-		{ text: 'Last Share Time', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80' },
-		{ text: 'Connections/24H', id: 'reconnects' }
+		{ text: 'Address', id: 'address', sortable: true },
+		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
+		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
+		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
+		{ text: 'Last Share Time', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
+		{ text: 'Connections/24H', id: 'reconnects', sortable: true }
 	];
 }

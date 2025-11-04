@@ -202,7 +202,18 @@
 								{#if account.balanceLastError}
 									<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
 								{/if}
-								{FormatString.Currency($accountsWithBalance[account.id].balanceFiat)}
+								<div class="d-flex flex-column">
+									<span>
+										{FormatString.Currency($accountsWithBalance[account.id].balanceFiat)}
+									</span>
+									<!-- {#if $accountsWithBalance[account.id].investBalance}
+										<span class="fs85 t-4 lh-1">
+											<span class="text-neutral t-4 fs90 fst-italic lh-1">
+												({FormatString.Currency($accountsWithBalance[account.id].investBalance)} staked)
+											</span>
+										</span>
+									{/if} -->
+								</div>
 							{:else}
 								<ContentLoader width={60} height={14} />
 								<!-- {FormatString.Currency(account.balanceFiat)} -->

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eGetNFTStatsType } from '$lib/services/misc/types';
+	import { eGetNFTStatsType, eNftContractType } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
@@ -53,6 +53,7 @@
 	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
 	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
 	// $: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus > 4).length || 0;
+	let activePath = 'dashboard';
 	let tabs = [
 		{
 			title: 'Workers',
@@ -65,39 +66,6 @@
 		{
 			title: 'Payment History',
 			name: 'payments'
-		}
-	];
-	let activePath = '';
-	let testEarningsQuickViewItems: any[] = [
-		{
-			coin: 'LTC',
-			balance: 1000,
-			'1D': 100
-		},
-		{
-			coin: 'DOGE',
-			balance: 1000,
-			'1D': 100
-		},
-		{
-			coin: 'BELLS',
-			balance: 1000,
-			'1D': 100
-		},
-		{
-			coin: 'LKY',
-			balance: 1000,
-			'1D': 100
-		},
-		{
-			coin: 'PEP',
-			balance: 1000,
-			'1D': 100
-		},
-		{
-			coin: 'JKC',
-			balance: 1000,
-			'1D': 100
 		}
 	];
 
@@ -215,7 +183,7 @@
 							{#if $PoolUIStore.loadingAssets}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								Unknown Pool
+								{eNftContractType[$PoolStore.selectedPackage?.currentPool] ?? 'Unknown Pool'}
 							{/if}
 						</span>
 						<Label text="Pool" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
@@ -248,11 +216,11 @@
 							</div>
 						</div>
 						{#if $PoolUIStore.loadingAssets || $PoolUIStore.loadingNftStats}
-							<ChartLoader />
+							<ChartLoader height={262} />
 						{:else}
 							{#key $PoolUIStore.nftStatsKey}
 								<Charts
-									height={325}
+									height={262}
 									width="100%"
 									dataColors="primaryBigMonochromeOther"
 									responsive={true}
@@ -396,21 +364,30 @@
 					</div> -->
 
 					{#if $PoolUIStore.loadingAssets}
-						<GridLoader columns={3} rows={5} height="200px" />
+						<GridLoader columns={3} rows={5} height="130px" />
 					{:else}
-						<Grid className="mb-0 m0 fs90" height={200} stickyHeader items={testEarningsQuickViewItems} headerItems={poolUIData.earningsQuickViewTableHeaders} allowHorizontalScroll={false}></Grid>
+						<Grid
+							className="mb-0 m0 fs90"
+							height={130}
+							stickyHeader
+							items={$PoolStore.selectedPackage?.coinCodes ?? []}
+							headerItems={poolUIData.earningsQuickViewTableHeaders}
+							allowHorizontalScroll={false}
+							zeroValues={false}
+						></Grid>
 					{/if}
 				</div>
 			</div>
 		</div>
-		<div class="d-flex flex-column w100 gap-2 mt-2">
+		<div class="d-flex flex-column w100 gap-0 mt-2">
 			<div class="d-flex flex-row gap-1 ai-s jc-s">
+				<!-- <Tabs {tabs} bind:activePath full={false} /> -->
 				<Button text="Workers" size="sm" kind="primary round" className="fs90 btn-w1" />
 				<Button text="Earnings" size="sm" kind="default round" className="fs90 btn-w1" />
 				<Button text="Payment History" size="sm" kind="default round" className="fs90 btn-w1" />
 			</div>
 			<!-- <Tabs {tabs} bind:activePath full={false} /> -->
-			<div class="d-flex flex-column flex-1 w100 bg-frame p-0 ss b-r">
+			<div class="d-flex flex-column flex-1 w100 p-0">
 				<!-- <Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} headerItems={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
 			<div slot="toolbar-left">
 				<ToggleButton
@@ -431,6 +408,7 @@
 					<!-- <ContentLoader width="100%" height={100} className="my-auto" /> -->
 				{:else if $PoolStore?.assets?.assets?.length}
 					<GridVirtualUnframed
+						search
 						headerItems={poolUIData.workersTableHeaders}
 						showCheckboxes={false}
 						enableReordering={false}
@@ -442,6 +420,7 @@
 						customCellValueKey="id"
 						customCellData={{ poolMode: true }}
 						on:rowClick={(e) => handleRowClick(e.detail)}
+						tableClassName="bg-frame ss b-r"
 					></GridVirtualUnframed>
 				{/if}
 			</div>

@@ -264,11 +264,21 @@ export enum eLoginStates {
 	forceResetPassword = 16
 }
 
-export enum eNftContractType {
+export enum eNftContractTypeResolution {
 	None = 0,
 	Hourly = 1,
 	Daily = 2
 }
+export enum eNftContractType {
+	None = 0,
+	viaBTC = 1,
+	eZil = 2,
+	Antpool = 3,
+	F2Pool = 5,
+	emcd = 6,
+	TeaPool = 7
+}
+
 export enum eGetNFTStatsType {
 	None = 0,
 	Hourly = 1,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eAccountType, eNftContractType } from '$lib/services/misc/types';
+	import { eAccountType, eNftContractTypeResolution } from '$lib/services/misc/types';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { device, assets, isProduction } from '$lib/services/utilities/general';
@@ -586,8 +586,8 @@
 															iconSize={$device.desktop ? 16 : 14}
 															className=" p-r"
 															items={[
-																{ text: 'Hourly', value: eNftContractType.Hourly },
-																{ text: 'Daily', value: eNftContractType.Daily }
+																{ text: 'Hourly', value: eNftContractTypeResolution.Hourly },
+																{ text: 'Daily', value: eNftContractTypeResolution.Daily }
 															]}
 															bind:selectedValue={$MachinesData[nft.id].type}
 															on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[nft.id].type)}

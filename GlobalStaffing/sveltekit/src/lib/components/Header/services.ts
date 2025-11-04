@@ -890,7 +890,7 @@ export class Navigation {
 				route: '/mining/pool',
 				routeName: 'pool',
 				icon: 'outline/whale',
-				visibility: this.permissions.NFTView && this.permissions.tester
+				visibility: this.permissions.backoffice_mining
 			}
 		] as UI.tabs[]
 	};

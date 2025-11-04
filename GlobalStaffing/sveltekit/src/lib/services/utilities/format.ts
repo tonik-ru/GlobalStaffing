@@ -454,6 +454,20 @@ export class FormatString {
 		}
 		return str + '%';
 	}
+
+	static Number(string: number) {
+		const accLocale = get(accountLocale);
+		const locale = accLocale?.locale;
+		const decimalLength = string.toString().split('.')[1]?.length || 2;
+		const minDecimal = 2;
+		let r = string.toLocaleString(locale, { minimumFractionDigits: minDecimal, maximumFractionDigits: decimalLength });
+		//if decimal are all 0, remove them regex
+		r = r.replace(/\.0+$/, '.00');
+		if (r.endsWith('.00')) {
+			r = r.slice(0, -3);
+		}
+		return r;
+	}
 }
 
 export class Unformat {

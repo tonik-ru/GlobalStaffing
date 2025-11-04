@@ -1,6 +1,6 @@
 import {
 	eAccountType,
-	eNftContractType,
+	eNftContractTypeResolution,
 	eNFTHarvestDataType,
 	eBalanceViewType,
 	eTransactionStatus,
@@ -1228,7 +1228,7 @@ export class Accounts {
 		storage.remove(this.filterKey);
 	};
 
-	loadMachineStats = async (nft: iAccountNFT, type: eNftContractType = eNftContractType.Daily) => {
+	loadMachineStats = async (nft: iAccountNFT, type: eNftContractTypeResolution = eNftContractTypeResolution.Daily) => {
 		let _MachinesData = get(MachinesData);
 		const minerData = await this.machineStats(nft.id, type);
 		if (minerData?.hashrateData) {
@@ -1253,7 +1253,7 @@ export class Accounts {
 		return minerData;
 	};
 
-	machineResolution = async (nftID: number, type: eNftContractType) => {
+	machineResolution = async (nftID: number, type: eNftContractTypeResolution) => {
 		const _MachinesData = get(MachinesData);
 		const minerData = await this.machineStats(nftID, type);
 		if (minerData) {
@@ -1269,7 +1269,7 @@ export class Accounts {
 		}
 	};
 
-	machineStats = async (nftID: string | number, type: eNftContractType = eNftContractType.Daily) => {
+	machineStats = async (nftID: string | number, type: eNftContractTypeResolution = eNftContractTypeResolution.Daily) => {
 		//type  None = 0 Hourly = 1 Daily = 2
 		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 3600 });
 		if (request.ok) {
@@ -1281,7 +1281,7 @@ export class Accounts {
 	};
 
 	// tempAssetsFetchedFlag = false;
-	expandMachines = async (id: number, type: eNftContractType = eNftContractType.Daily, listIndex) => {
+	expandMachines = async (id: number, type: eNftContractTypeResolution = eNftContractTypeResolution.Daily, listIndex) => {
 		const _NFTs: iAccountNFT[] = get(NFTs);
 
 		let nftIndex = _NFTs.findIndex((i: iAccountNFT) => i.id === id);

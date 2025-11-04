@@ -24,27 +24,23 @@
 {#if isLoading}
 	<ContentLoader height="160" width="100%" />
 {:else if $ActiveInvestmentsStore.positions.length}
-	<div class="d-flex flex-column gap-2 mb-5 w100">
-		<div class="d-flex flex-row gap-2 jc-between ai-c">
-			<span class="t-6">Staking Positions</span>
-			<Button text="Manage" size="xs" kind="default round" onClick={() => goto('/earn')} />
-		</div>
+	<div class="d-flex flex-column gap-2 mb-4 pb-2 w100">
 		<div class="d-flex flex-column bg-frame b-r ss">
-			<div class="d-flex flex-row w100">
-				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
-					<span class="t-5 text-neutral fs80 lh-1 mb-1">Active</span>
+			<div class="d-flex flex-row w100 py-2">
+				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-2">
+					<span class="t-6 fs120 lh-1">
+						{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
+					</span>
+					<span class="t-6 text-neutral fs80 lh-1">Staking Balance</span>
+				</div>
+				<!-- <div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
 					<span class="t-6 fs100 lh-1">
 						{$ActiveInvestmentsStore.positions.length}
 					</span>
-				</div>
+					<span class="t-5 text-neutral fs80 lh-1">Active</span>
+				</div> -->
+
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs80 lh-1 mb-1">Balance</span>
-					<span class="t-6 fs100 lh-1">
-						{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
-					</span>
-				</div>
-				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 1D</span>
 					<span class="t-6 fs90 lh-1">
 						{#if $ActiveInvestmentsStore.yesterdayBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.yesterdayBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
 							<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
@@ -52,9 +48,9 @@
 							<span class="">--</span>
 						{/if}
 					</span>
+					<span class="t-5 text-neutral fs80 lh-1">PnL 1D</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
-					<span class="t-5 text-neutral fs80 lh-1 mb-1">PnL 30D</span>
 					<span class="t-6 fs90 lh-1">
 						{#if $ActiveInvestmentsStore.monthBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.monthBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
 							<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
@@ -62,6 +58,7 @@
 							<span>--</span>
 						{/if}
 					</span>
+					<span class="t-5 text-neutral fs80 lh-1">PnL 30D</span>
 				</div>
 			</div>
 
@@ -70,6 +67,7 @@
 				modeMobile="table"
 				sortable
 				thClass="fs90"
+				maxHeight={200}
 				rowClass="fs90"
 				items={$ActiveInvestmentsStore.positions}
 				headerItems={investmentsUIData.activeInvestmentsDashboardTableHeaders}
@@ -109,6 +107,10 @@
 					{/if}
 				</div>
 			</Grid>
+			<div class="d-flex flex-row gap-2 jc-between ai-c p-1 bt-1 b-light">
+				<span class="t-4 fs80 ps-2">Active Positions: {$ActiveInvestmentsStore.positions.length}</span>
+				<Button text="Manage Staking Positions" size="xxs" kind="default round" className="fs80 px-3" icon="arrow-right" iconAlign="right" iconSize={4} onClick={() => goto('/earn')} />
+			</div>
 		</div>
 	</div>
 {/if}
