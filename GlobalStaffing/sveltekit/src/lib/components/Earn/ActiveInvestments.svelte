@@ -33,6 +33,7 @@
 	import WalletAddress from '$elements/WalletAddress.svelte';
 	import Link from '$components/elements/Link.svelte';
 	import { Dates } from '$services/utilities/dates';
+	import Slider from '$elements/Slider.svelte';
 
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -618,6 +619,25 @@
 						/>
 					{/if}
 				</div>
+			</div>
+
+			<div class="d-flex flex-row gap-3 ai-c align-self-center">
+				<Label text="Slippage Tolerance" className="nowrap p0 m0 fs75" />
+				<Slider
+					bind:minValue={$InvestmentOptionsStore.topUpSlippage}
+					min={0}
+					max={10}
+					inputMax={100}
+					step={0.1}
+					range={false}
+					showInputOnly
+					showInput
+					shortCuts={[0.1, 0.5, 1, 3, 5]}
+					className="wfc"
+					inputSize={$device.desktop ? 'xs' : 'sm'}
+					inputSuffixSymbol="%"
+					style="min-width:90px;"
+				/>
 			</div>
 		</div>
 	</Modal>

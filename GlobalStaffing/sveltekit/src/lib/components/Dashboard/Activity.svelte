@@ -137,7 +137,9 @@
 
 <div id="rcTr" class="mb-4_5 px-0">
 	{#if isMounted}
-		<DashboardInvestmentsModule />
+		{#if $permissions.activity || $permissions.payment}
+			<DashboardInvestmentsModule />
+		{/if}
 
 		{#if tempFindMiningWallet?._coins?.length > 0}
 			<NFTPerformanceChart className="mb-4" coinCodes={tempFindMiningWallet._coins} />

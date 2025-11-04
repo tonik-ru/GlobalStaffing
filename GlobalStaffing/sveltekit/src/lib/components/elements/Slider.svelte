@@ -260,7 +260,7 @@
 	};
 </script>
 
-<div class="bbSliderComponent d-flex gap-2 ai-s {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly>
+<div class="bbSliderComponent d-flex gap-2 ai-s {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly style={$$restProps.style ?? ''}>
 	{#if !showInputOnly}
 		<!-- Standard view with slider and optional input -->
 		<div class="flex-1 ns">

@@ -460,6 +460,7 @@ export class InvestmentsServices {
 			return await this.recurringModals.hellobar_error({ open: true, type: 'error', title: 'Missing transaction information', message: 'Please contact support.' });
 		}
 		const transaction: Partial<Transaction> = new Transaction();
+		transaction.allowedSlippage = state.topUpSlippage;
 		transaction.fromAccountID = state.topUpSourceID;
 		transaction.fromAmount = state.topUpAmount;
 		transaction.coinCurrency = {
@@ -571,6 +572,7 @@ export class InvestmentOptions {
 	topUpSourceID: number = 0;
 	topUpMaxAvailableAmount: number = 0;
 	topUpAvailableAssets: string[] = [];
+	topUpSlippage: number = 0.1;
 }
 
 export const InvestmentOptionsStore = writable<InvestmentOptions>(new InvestmentOptions());
