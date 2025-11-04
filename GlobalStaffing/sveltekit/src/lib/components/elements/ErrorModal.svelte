@@ -5,6 +5,9 @@
 	import { device } from '$lib/services/utilities/general';
 	import Button from '$elements/Button.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
+	import { accountInformation } from '$services/utilities/stores';
+	import { permissions } from '$services/utilities/permissions';
 
 	const handleErrorDismiss = () => {
 		// remove first item from array
@@ -27,6 +30,13 @@
 			handleErrorDismiss();
 		}
 	};
+
+	const handleSubmit = (modal: ErrorModal) => {
+		if (modal.onSubmit) {
+			modal.onSubmit();
+		}
+		handleErrorDismiss();
+	};
 </script>
 
 {#each $ErrorModal as modal, index (modal.id)}
@@ -34,19 +44,21 @@
 		<div
 			in:fly|global={{ y: -10, duration: 200, opacity: 1 }}
 			out:fly={{ y: 20, duration: 250, opacity: 1 }}
-			class="bbEM p-f bg-frame d-flex flex-column b-r ss"
+			class="bbEM p-f bg-frame d-flex flex-column b-r ss p-r"
 			class:multiple={$ErrorModal.length > 1}
 			data-index={index}
 		>
-			<div class="bbEM_close p-a top-0 right-0">
-				<Button icon="close" kind="white" size="sm" iconSize={12} onClick={() => handleErrorDismiss()} />
+			<div class="bbEM_close p-a top-0 right-0 z3">
+				<Button icon="close" kind="transparent" size="sm" iconSize={12} onClick={() => handleErrorDismiss()} style="width:35px;" />
 			</div>
 			<!-- <div class="bbEM_toolbar d-flex ai-c jc-s w100 bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
 				{modal.id}
 			</div> -->
-			<div class="bbEM_content d-flex flex-column gap-3 w100 h100 p-3 fs95">
-				<span class="t-6 lh-sm fs120 d-flex ai-s jc-s gap-2 mt-2">
-					<SvgIcon icon="warning-red" size={20} />
+			<div class="bbEM_content d-flex flex-column gap-3 w100 h100 p-3 fs95 z2 h100 flex-1">
+				<span class="t-6 lh-sm fs130 d-flex ai-s jc-s gap-2 mt-2">
+					{#if modal.critical}
+						<SvgIcon icon="warning-red" size={20} />
+					{/if}
 					{modal.title}
 				</span>
 
@@ -55,14 +67,14 @@
 				{:else}
 					<span class="bbEM_message wb-word w100 h-100 overflow-y-a">{modal.message}</span>
 				{/if}
-				{#if modal.trace}
-					<span class="bbEM_trace wb-word w100 fs80">{modal.trace}</span>
+				{#if modal.trace && $permissions.tester}
+					<span class="bbEM_trace wb-word w100 fs75 mt-auto text-neutral">{modal.trace}</span>
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
-			<div class="bbEM_footer flex-row d-flex ai-c w100 p-r p-3 mt-auto {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
+			<div class="bbEM_footer flex-row d-flex ai-c w100 bg-blur p-r p-3 mt-auto z3 b-r {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
 				<Button
-					text="Copy {$device.desktop ? 'Error Details' : ''}"
+					text="Clipboard"
 					clipboard={JSON.stringify(modal)}
 					kind="default wire"
 					icon="clipboard"
@@ -71,8 +83,20 @@
 					style="position: absolute !important; left:15px; top:20px;"
 				/>
 				<div class="d-flex ai-c gap-2 {$device.desktop ? 'ms-auto' : ''}">
-					<Button text="Dismiss" kind="danger wire" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'md'} onClick={() => handleErrorDismiss()} />
+					{#if modal.onSubmit}
+						<Button
+							text={modal.submitText || 'Submit'}
+							kind="primary"
+							className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6"
+							size={$device.desktop ? 'md' : 'md'}
+							onClick={() => handleSubmit(modal)}
+						/>
+					{/if}
+					<Button text="Dismiss" kind="default" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'md'} onClick={() => handleErrorDismiss()} />
 				</div>
+			</div>
+			<div class="position-absolute top-0 left-0 w-100 h-100 z1">
+				<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.05} color1="#ff0000" color2="#fff" color3="#fff" />
 			</div>
 		</div>
 	{/if}
@@ -96,8 +120,8 @@
 <style>
 	.bbEM {
 		z-index: 12;
-		width: 600px;
-		min-height: 180px;
+		width: 500px;
+		min-height: 200px;
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -50%);
@@ -123,6 +147,7 @@
 	}
 	.bbEM_message {
 		max-height: 300px;
+		font-size: 15px;
 	}
 	.bbEM_backdrop {
 		background-color: #14141b80;

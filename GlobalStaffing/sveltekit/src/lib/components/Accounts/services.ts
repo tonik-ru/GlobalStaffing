@@ -499,7 +499,8 @@ export class Accounts {
 					ErrorModalAdd({
 						id: 'mpc-wallet-creation-error',
 						title: 'Problem generating MPC wallet. Please try again or contact support.',
-						message: 'Service accounts - L450'
+						message: 'Service accounts - L450',
+						critical: false
 					});
 					await this.resetWizard();
 					await headerInterfaceWizardClose();
@@ -536,7 +537,8 @@ export class Accounts {
 					title: 'Problem generating MPC wallet. Please try again or contact support.',
 					message: `${errorMessage}.`,
 					details: errorDetails,
-					trace: 'Service accounts - L474'
+					trace: 'Service accounts - L474',
+					critical: false
 				});
 				throw Error('Error generating cold wallet');
 			}
@@ -789,7 +791,8 @@ export class Accounts {
 						title: 'Problem generating MPC wallet. Please try again or contact support.',
 						message: `${errorMessage}.`,
 						details: errorDetails,
-						trace: 'Service accounts - L713'
+						trace: 'Service accounts - L713',
+						critical: false
 					});
 				}
 			}

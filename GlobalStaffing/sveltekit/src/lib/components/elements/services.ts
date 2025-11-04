@@ -58,7 +58,10 @@ export interface ErrorModal {
 	details?: string;
 	trace?: string;
 	errorData?: Array<iDataItem>;
+	critical: boolean;
 	onClose?: () => void;
+	onSubmit?: () => void;
+	submitText?: string;
 }
 
 export const ErrorModal = writable<ErrorModal[]>([]);

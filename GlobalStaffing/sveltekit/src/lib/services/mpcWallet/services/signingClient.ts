@@ -221,7 +221,6 @@ export class SigningClient {
 					}
 					j++;
 				}
-
 				const round2_ans_vec: any[] = await bs.pollForP2P(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', this.signupData.PartyUuid, this.signupData.SessionUuid, undefined);
 
 				let round2_ans_vecComb: any = get(signVerifyList);

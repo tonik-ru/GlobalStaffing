@@ -68,6 +68,7 @@
 	import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
 
 	import type { LayoutData } from './$types';
+	import { ErrorModalAdd } from '$components/elements/services';
 	export let data: LayoutData;
 	const storage = new Storage();
 	const DashboardAccountsService = new DashboardAccounts();
@@ -191,6 +192,21 @@
 	const handleActivityExtendByUserClicks = () => {
 		lastActivityTimestamp.set(dateNowUTC());
 	};
+
+	// ErrorModalAdd({
+	// 	id: 'test',
+	// 	title: 'Approval Failed',
+	// 	message: 'Signature failed because of an unknown issue or unstable internet connection.',
+	// 	details: '{asdsdsadasdasdsadsa	}',
+	// 	critical: false,
+	// 	onClose: () => {
+	// 		console.log('close');
+	// 	},
+	// 	onSubmit: () => {
+	// 		alert(1);
+	// 	},
+	// 	submitText: 'Retry'
+	// });
 </script>
 
 <svelte:head>

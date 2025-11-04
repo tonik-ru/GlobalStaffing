@@ -349,7 +349,6 @@ export class Approvals {
 								let refreshSpeed = isProduction ? (firstHit ? 500 : limitRetries < 20 ? 3500 : 5000) : 500;
 								await sleep(refreshSpeed);
 								firstHit = false;
-								debugger;
 								const mpcStartSign = await fetch.POSTJSONSILENT(
 									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
 									{ TransactionId: transactionID },
@@ -459,7 +458,6 @@ export class Approvals {
 										// ];
 										// res.ExpectedTransactionsCount = 2;
 									}
-									debugger;
 									if ((Array.isArray(res.Descriptions) && res.Descriptions.length) || res.ExpectedTransactionsCount > 0) {
 										// for (const description of res.Descriptions) {
 										// 	MPCSignProgressUIInsertSteps(description.Key, res, true);
@@ -572,7 +570,6 @@ export class Approvals {
 									const sign = await MPCTransactionSign(Number(item.transactionID), item._coldStorage, '', keyPair);
 									if (typeof sign === 'object' && sign !== null && 'status' in sign && sign && sign['status'] === 408) {
 										// return sign as Response;
-										debugger;
 										return await this.approve({
 											approve: _MPCSystemInterface.signature.multipleTransactionsApproved,
 											transactionID: item.transactionID,
@@ -680,7 +677,18 @@ export class Approvals {
 							title: 'Approval Failed',
 							message: `${errorMessage}.`,
 							details: errorDetails,
-							trace: 'HDR service - L246'
+							trace: 'HDR service - L246',
+							critical: false,
+							onSubmit: () => {
+								this.approve({
+									approve: true,
+									transactionID: item.transactionID,
+									approveID: item.id,
+									action: eApprovalType.MPCSign,
+									userTriggered: true
+								});
+							},
+							submitText: 'Retry'
 						});
 						throw error;
 					}

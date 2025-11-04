@@ -207,7 +207,8 @@ export class MpcWallet {
 					title: 'Problem Creating Your Wallet',
 					message: `${errorMessage}.`,
 					details: errorDetails,
-					trace: 'Service mpcWallet - L195'
+					trace: 'Service mpcWallet - L195',
+					critical: true
 				});
 				// recurringModals.error({ title: 'Problem Creating Your Wallet', text: 'There was a problem creating your wallet. Please try again.', onCloseRun: () => window.location.reload() });
 				throw error;
@@ -308,7 +309,8 @@ export class MpcWallet {
 								title: 'There was a problem signing your transaction. Please try again or contact support.',
 								message: `${errorMessage}.`,
 								details: errorDetails,
-								trace: 'Service mpcWallet - L259'
+								trace: 'Service mpcWallet - L259',
+								critical: false
 							});
 							throw error;
 						}

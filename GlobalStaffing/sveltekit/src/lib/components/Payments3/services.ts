@@ -1085,7 +1085,8 @@ export class Payments extends PaymentsBase {
 							title: res.errors[0].Value ?? 'Error',
 							message: (res.errors[0].Value2 ?? res.errors[0].Value) ? '' : 'An error occurred while processing the transaction. Please try again.',
 							details: JSON.stringify(res),
-							trace: 'Payments service - L1080'
+							trace: 'Payments service - L1080',
+							critical: false
 						});
 					} else if (Array.isArray(res) && res[0]?.ID) {
 						const errorTextLong = res[0].Value.length > 80 ? true : false;
@@ -1096,7 +1097,8 @@ export class Payments extends PaymentsBase {
 							title: title,
 							message: text,
 							details: JSON.stringify(res),
-							trace: 'Payments service - L1091'
+							trace: 'Payments service - L1091',
+							critical: false
 						});
 					}
 				} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
@@ -1109,7 +1111,8 @@ export class Payments extends PaymentsBase {
 						title: title,
 						message: text,
 						details: JSON.stringify(res),
-						trace: 'Payments service - L1103'
+						trace: 'Payments service - L1103',
+						critical: false
 					});
 				} else {
 					await recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });

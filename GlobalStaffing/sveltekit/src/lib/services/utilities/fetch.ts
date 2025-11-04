@@ -784,7 +784,8 @@ const sessionErrorsHandler = async (error: any, actionName: string, options?: Fe
 					message: errorMessage,
 					errorData: errorData,
 					details: errorDetails,
-					onClose: errorOnClose
+					onClose: errorOnClose,
+					critical: true
 				});
 			} else {
 				await recurringModals.hellobar_error({ open: true, type: 'error', title: errorTitle, message: errorMessage });

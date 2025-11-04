@@ -10,6 +10,9 @@
 	export let blur: number = 7;
 	export let fadeOutBottom: boolean = false;
 	export let alwaysInView: boolean = false;
+	export let color1: string = '#6047f8';
+	export let color2: string = '#1658ff';
+	export let color3: string = '#ffffff';
 
 	let canvas: HTMLCanvasElement;
 	let ctx: CanvasRenderingContext2D;
@@ -233,7 +236,7 @@
 					radiusX: getRandomInt(Math.max(10, canvasWidth / 7), Math.max(20, canvasWidth / 3)),
 					radiusY: getRandomInt(Math.max(10, canvasHeight / 7), Math.max(20, canvasHeight / 3)),
 					rotation: Math.PI * getRandomInt(0, 20) * 0.1,
-					color: '#6047f8',
+					color: color1,
 					speed: currentSpeed
 				})
 			);
@@ -249,7 +252,7 @@
 					radiusX: getRandomInt(Math.max(5, canvasWidth / 8), Math.max(15, canvasWidth / 4)),
 					radiusY: getRandomInt(Math.max(5, canvasHeight / 8), Math.max(15, canvasHeight / 4)),
 					rotation: Math.PI * getRandomInt(0, 20) * 0.1,
-					color: '#1658ff',
+					color: color2,
 					speed: currentSpeed
 				})
 			);
@@ -265,7 +268,7 @@
 					radiusX: getRandomInt(Math.max(3, canvasWidth / 12), Math.max(10, canvasWidth / 8)),
 					radiusY: getRandomInt(Math.max(3, canvasHeight / 12), Math.max(10, canvasHeight / 8)),
 					rotation: Math.PI * getRandomInt(0, 20) * 0.1,
-					color: '#ffffff',
+					color: color3,
 					speed: currentSpeed
 				})
 			);

@@ -764,7 +764,8 @@ export const cancelMPCSignature = async (transactionID: number, reload: boolean 
 				id: transactionID,
 				title: 'Error',
 				message: errorMSG,
-				trace: 'TX Service - 753'
+				trace: 'TX Service - 753',
+				critical: false
 			});
 		}
 		await MPCSystemInterfaceReset();

@@ -163,7 +163,8 @@
 				id: 'tags-remove',
 				title: 'Cannot Remove Tag',
 				message: 'This tag belongs to another owner and cannot be removed from your account.',
-				trace: 'Tags - L165'
+				trace: 'Tags - L165',
+				critical: false
 			});
 			return;
 		}
