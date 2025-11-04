@@ -238,6 +238,16 @@ Namespace Biz.Services
             End Get
         End Property
 
+        Public Async Function FindCustomerPendingTransactions(customerID As Integer, type As eTransactionType) As Task(Of List(Of Transaction))
+            Dim pl = ParametersList.Create("@customerID", customerID) _
+                .Add("@type", type) _
+                .Add("@status", -1) _
+                .Add("@includeRefunds", 1)
+
+            Dim txs = Await FindTransactionsImp(pl).ConfigureAwait(False)
+            Return txs
+        End Function
+
     End Class
     Public Module extIEnumerableOfSqlParameter
         <Extension()>

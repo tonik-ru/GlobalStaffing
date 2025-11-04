@@ -309,9 +309,9 @@ Public MustInherit Class HandlerBase
         Next
 
         SystemFee = GlobalStaffing.Common.ConvertDecimal(R("feeExchangeSpread"))
-        'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-
+        GasWallet = GlobalStaffing.Common.ConvertString(R("gasWallet"))
+        GasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("GasWalletPrivateKeyID"))
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
@@ -413,7 +413,24 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property masterUserID As Integer
-
+    Property GasWallet As String
+    Protected GasWalletPrivateKeyID As String
+    Private _GasWalletPrivateKey As String
+    ReadOnly Property GasWalletPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_GasWalletPrivateKey) Then
+                Try
+                    _GasWalletPrivateKey = GlobalStaffing.Common.GetVaultStringAsync(GasWalletPrivateKeyID).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in GasWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _GasWalletPrivateKey
+        End Get
+    End Property
     Property TempWallet As String
     Property TempWalletAgreementHook As String
     Property TempWalletRightSignatureAPI As String
@@ -692,6 +709,17 @@ Public MustInherit Class HandlerBase
 
         SubTask.Enter("FindWallet")
         Try
+            If Not String.IsNullOrEmpty(GasWalletPrivateKeyID) AndAlso
+                Not String.IsNullOrEmpty(GasWallet) AndAlso
+                String.Equals(address, GasWallet, StringComparison.InvariantCultureIgnoreCase) Then
+                Dim wFrom As New CustomerAccount With {
+                    .App = New CustomerApp() With {.bankID = GasWallet, .secretKeyID = GasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
+                    .CoinCode = coinCode,
+                    .typeID = eAccountType.StorageWallet,
+                    .customerID = CustomerID
+                    }
+                Return wFrom
+            End If
             Dim W = Wallets.FirstOrDefault(Function(x)
                                                If address.StartsWith("accID:") Then
                                                    Return x.ID = address.Replace("accID:", "")

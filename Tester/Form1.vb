@@ -365,7 +365,8 @@ Public Class Form1
             Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetAllWallets", {}).ConfigureAwait(False)
             Dim rows = dt.Select("bankName='KAS' and secretKeyID is not null")
-            Dim restUrl = "http://66.216.18.211:3200"
+            'Dim restUrl = "http://66.216.18.211:3200"
+            Dim restUrl = "http://api.kaspa.org/"
             Dim handler As New Net.Http.HttpClientHandler With {
                 .AutomaticDecompression = System.Net.DecompressionMethods.GZip Or System.Net.DecompressionMethods.Deflate
             }
