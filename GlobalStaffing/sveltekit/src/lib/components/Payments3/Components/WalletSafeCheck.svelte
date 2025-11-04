@@ -3,6 +3,7 @@
 	import { device } from '$services/utilities/general';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import { onMount } from 'svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
 	export let minimal = false;
 	export let classname: string = '';
@@ -24,38 +25,44 @@
 	});
 </script>
 
-<span
-	bind:this={container}
-	class="fs90 t-4 d-flex flex-row {minimal ? 'flex-row-reverse ai-c jc-s gap-0' : 'jc-c ai-c c-p h-100 px-2 walletShield b-r p-a gap-1'} {classname}"
-	data-tippy="See Wallet Address Details"
-	class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
-	style=" right: 0; top: 0; bottom: 0;"
-	on:click={() => walletDetailsListOpen(address || $NewProfile.toAddress)}
-	on:keydown={(e) => {
-		if (e.key === 'Enter') {
-			walletDetailsListOpen(address || $NewProfile.toAddress);
-		}
-	}}
-	role="button"
-	tabindex="0"
->
-	{#if $device.desktop}
-		<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs {minimal ? 'px-1 py-1 lh-md ha fs75' : 'p-a p-1 fs85'}  lh-1" style="right:35px">
-			{#if $walletDetailsListStore?.shieldSafe}
-				Safe
-			{:else if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress]?.isContract}
-				Contract
-			{:else}
-				Unknown
+{#if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress] || $walletDetailsListStore.loading}
+	<span
+		bind:this={container}
+		class="fs90 t-4 d-flex flex-row {minimal ? 'flex-row-reverse ai-c jc-s gap-0' : 'jc-c ai-c c-p h-100 px-2 walletShield b-r p-a gap-1'} {classname}"
+		data-tippy="See Wallet Address Details"
+		class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
+		style=" right: 0; top: 0; bottom: 0;"
+		on:click={() => !$walletDetailsListStore?.loading && walletDetailsListOpen(address || $NewProfile.toAddress)}
+		on:keydown={(e) => {
+			if (e.key === 'Enter') {
+				!$walletDetailsListStore?.loading && walletDetailsListOpen(address || $NewProfile.toAddress);
+			}
+		}}
+		role="button"
+		tabindex="0"
+	>
+		{#if !$walletDetailsListStore?.loading}
+			{#if $device.desktop}
+				<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs {minimal ? 'px-1 py-1 lh-md ha fs75' : 'p-a p-1 fs85'}  lh-1" style="right:35px">
+					{#if $walletDetailsListStore?.shieldSafe}
+						Safe
+					{:else if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress]?.isContract}
+						Contract
+					{:else}
+						Unknown
+					{/if}
+				</div>
 			{/if}
-		</div>
-	{/if}
-	<SvgIcon
-		icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
-		size={minimal ? 14 : 16}
-		className="{$walletDetailsListStore?.shieldSafe ? 'text-success' : 'text-warning'} me-1"
-	/>
-</span>
+			<SvgIcon
+				icon={$walletDetailsListStore?.shieldSafe ? 'outline/shield-checkered' : 'warning-black'}
+				size={minimal ? 14 : 16}
+				className="{$walletDetailsListStore?.shieldSafe ? 'text-success' : 'text-warning'} me-1"
+			/>
+		{:else}
+			<ContentLoader width="30" height="14" />
+		{/if}
+	</span>
+{/if}
 
 <style>
 	.walletShield {

@@ -53,21 +53,6 @@
 	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
 	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
 	// $: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus > 4).length || 0;
-	let activePath = 'dashboard';
-	let tabs = [
-		{
-			title: 'Workers',
-			name: 'dashboard'
-		},
-		{
-			title: 'Earnings',
-			name: 'earnings'
-		},
-		{
-			title: 'Payment History',
-			name: 'payments'
-		}
-	];
 
 	const handleRowClick = (e: any) => {
 		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && e.item?.id) {
@@ -80,9 +65,10 @@
 	<div class="d-flex flex-column flex-md-row gap-4 ai-e mb-4 w100 bg-frame ss b-r p-3">
 		<Dropdown
 			width={$device.desktop ? 250 : undefined}
-			dropdownMinWidth={530}
+			dropdownMinWidth={500}
 			label="Package"
 			required
+			search
 			size="sm"
 			items={$PoolStore.poolPackages?.packages ?? []}
 			bind:selectedValue={$PoolStore.selectedPackageID}
@@ -91,7 +77,7 @@
 		>
 			<div slot="dropdownItem" let:item>
 				{#if item}
-					<div class="d-flex flex-row gap-2 w100 ai-c">
+					<div class="d-flex flex-row gap-2 w100 ai-c py-1">
 						<div class="flex-1 d-flex flex-column gap-1">
 							<span class="fs100 lh-sm">
 								{item.name}
@@ -381,10 +367,31 @@
 		</div>
 		<div class="d-flex flex-column w100 gap-0 mt-2">
 			<div class="d-flex flex-row gap-1 ai-s jc-s">
+				<ToggleButton
+					pill
+					kind="default"
+					size="sm"
+					items={[
+						{
+							text: 'Workers',
+							value: 'workers'
+						},
+						{
+							text: 'Earnings',
+							value: 'earnings'
+						},
+						{
+							text: 'Payment History',
+							value: 'payments'
+						}
+					]}
+					bind:selectedValue={$PoolUIStore.view}
+					on:select={() => poolService.viewInit()}
+				/>
 				<!-- <Tabs {tabs} bind:activePath full={false} /> -->
-				<Button text="Workers" size="sm" kind="primary round" className="fs90 btn-w1" />
-				<Button text="Earnings" size="sm" kind="default round" className="fs90 btn-w1" />
-				<Button text="Payment History" size="sm" kind="default round" className="fs90 btn-w1" />
+				<!-- <Button text="Workers" size="sm" kind="primary round" className=" " />
+				<Button text="Earnings" size="sm" kind="default round" className=" " />
+				<Button text="Payment History" size="sm" kind="default round" className=" " /> -->
 			</div>
 			<!-- <Tabs {tabs} bind:activePath full={false} /> -->
 			<div class="d-flex flex-column flex-1 w100 p-0">
@@ -402,26 +409,39 @@
 				/>
 			</div>
 		</Grid> -->
-
-				{#if $PoolUIStore.loadingAssets}
-					<GridLoader rows={30} />
-					<!-- <ContentLoader width="100%" height={100} className="my-auto" /> -->
-				{:else if $PoolStore?.assets?.assets?.length}
-					<GridVirtualUnframed
-						search
-						headerItems={poolUIData.workersTableHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						items={$PoolStore.assets.assets}
-						customCellComponent={WorkersGridCellItem}
-						customCellValueKey="id"
-						customCellData={{ poolMode: true }}
-						on:rowClick={(e) => handleRowClick(e.detail)}
-						tableClassName="bg-frame ss b-r"
-					></GridVirtualUnframed>
+				{#if $PoolUIStore.view === 'workers'}
+					{#if $PoolUIStore.loadingAssets}
+						<GridLoader rows={30} />
+						<!-- <ContentLoader width="100%" height={100} className="my-auto" /> -->
+					{:else if $PoolStore?.assets?.assets?.length}
+						<GridVirtualUnframed
+							search
+							headerItems={poolUIData.workersTableHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							items={$PoolStore.assets.assets}
+							customCellComponent={WorkersGridCellItem}
+							customCellValueKey="id"
+							customCellData={{ poolMode: true }}
+							on:rowClick={(e) => handleRowClick(e.detail)}
+							tableClassName="bg-frame ss b-r"
+						></GridVirtualUnframed>
+					{/if}
+				{:else if $PoolUIStore.view === 'earnings'}
+					<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
+						<div class="d-flex flex-row gap-2 ai-c jc-between">
+							<h6 class="m0 p0 lh-1">Earnings</h6>
+						</div>
+					</div>
+				{:else if $PoolUIStore.view === 'payments'}
+					<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
+						<div class="d-flex flex-row gap-2 ai-c jc-between">
+							<h6 class="m0 p0 lh-1">Payment History</h6>
+						</div>
+					</div>
 				{/if}
 			</div>
 		</div>

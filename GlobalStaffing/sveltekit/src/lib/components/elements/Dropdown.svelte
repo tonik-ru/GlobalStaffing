@@ -1360,7 +1360,7 @@
 							<slot name="searchRightSlot" />
 						</div>
 					{/if}
-					<div class="gs_cmw_i w100 h100 c-p py-2" class:p0={accounts.length > 0 || search} use:createScrollBar>
+					<div class="gs_cmw_i w100 h100 c-p py-0" class:p0={accounts.length > 0 || search} use:createScrollBar>
 						<DropdownContent
 							{items}
 							{id}

@@ -22,10 +22,10 @@ export class PoolService {
 		_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
 		const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
 		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 0, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID } };
-		await PoolUIStoreUpdate({ loadingAssets: true });
+		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
 		_PoolStore.assets = await assetsManagement.loadAssets({ search: search });
 		_PoolStore.nftStats = machineStats || ({} as iGetNFTStatsResult);
-		await PoolUIStoreUpdate({ loadingAssets: false });
+		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		return _PoolStore;
 	};
@@ -34,9 +34,11 @@ export class PoolService {
 		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
-			this.POOL_PACKAGES.packages[0].coinCodes[0].balance = 0.0000041232234;
-			this.POOL_PACKAGES.packages[0].coinCodes[0].earning1 = 1000;
-			this.POOL_PACKAGES.packages[0].coinCodes[0].earningAvg = 3000;
+			if (!isProduction && this.POOL_PACKAGES.packages.length) {
+				this.POOL_PACKAGES.packages[0].coinCodes[0].balance = 0.0000041232234;
+				this.POOL_PACKAGES.packages[0].coinCodes[0].earning1 = 1000;
+				this.POOL_PACKAGES.packages[0].coinCodes[0].earningAvg = 3000;
+			}
 
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
 			return this.POOL_PACKAGES;
@@ -142,6 +144,26 @@ export class PoolService {
 		}
 	};
 
+	viewInit = async () => {
+		const _PoolUIStore = get(PoolUIStore);
+		if (_PoolUIStore.view === 'workers') {
+			await this.init();
+		} else if (_PoolUIStore.view === 'earnings') {
+			// await this.earningsInit();
+		} else if (_PoolUIStore.view === 'payments') {
+			await this.paymentsInit();
+		}
+	};
+
+	paymentsInit = async () => {
+		const _PoolStore = get(PoolStore);
+		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID });
+		if (response.ok) {
+			const data = await response.json();
+			console.log(data);
+		}
+	};
+
 	chartReload = async () => {
 		const _PoolStore = get(PoolStore);
 		await PoolUIStoreUpdate({ loadingNftStats: true });
@@ -166,13 +188,14 @@ export class PoolState {
 export const PoolStore = writable<PoolState>(new PoolState());
 
 export class PoolUIState {
+	view: 'workers' | 'earnings' | 'payments' = 'workers';
 	loadingAssets: boolean = false;
 	loadingNftStats: boolean = false;
 	nftStatsKey: number = 0;
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
-export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>): Promise<PoolUIState> => {
-	await storeUpdate(PoolUIStore, state, { replace: true });
+export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {
+	await storeUpdate(PoolUIStore, state, suConfig);
 	return get(PoolUIStore) as PoolUIState;
 };
 

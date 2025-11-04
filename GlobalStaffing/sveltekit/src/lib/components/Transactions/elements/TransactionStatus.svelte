@@ -28,28 +28,32 @@
 	}
 </script>
 
-<div class="d-flex flex-row lh-1 ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
-	{#if returnStatusType !== 'error'}
-		{#if returnStatusType === 'cancelled' && mode === 'list'}
-			<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
-		{:else if returnStatusType === 'complete'}
-			<SvgIcon icon="check-circle-green" size={iconSize} />
-		{:else if returnStatusType === 'pending'}
-			<SvgIcon icon="nopack/animated-fixed-loader" size={iconSize} />
+<div class="d-flex flex-row lh-1 p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
+	<div class="p-r z2 d-flex flex-row ai-c w100">
+		{#if returnStatusType !== 'error'}
+			{#if returnStatusType === 'cancelled' && mode === 'list'}
+				<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
+			{:else if returnStatusType === 'complete'}
+				<SvgIcon icon="check-circle-green" size={iconSize} />
+			{:else if returnStatusType === 'pending'}
+				<SvgIcon icon="nopack/animated-fixed-loader" size={iconSize} />
+			{/if}
+		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}
+			<SvgIcon icon="warning-red" size={iconSize} />
+		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
+			<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 		{/if}
-	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}
-		<SvgIcon icon="warning-red" size={iconSize} />
-	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
-		<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
-	{/if}
-	<span class="lh-1 ps-2 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
-		<span>
-			{transaction.processStateText ?? 'Preparing Transaction'}
-		</span>
-		{#if transaction.lastError && mode === 'grid'}
-			<span class="db text-muted fs90 lh-sm w100 text-truncate overflow-hidden nowrap text-capitalize" data-tip={transaction.lastError}>
-				{transaction.lastError}
+		<span class="lh-1 ps-2 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
+			<span>
+				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>
-		{/if}
-	</span>
+			{#if transaction.lastError && mode === 'grid'}
+				<span class="db text-muted fs90 lh-sm w100 text-truncate overflow-hidden nowrap text-capitalize" data-tip={transaction.lastError}>
+					{transaction.lastError}
+				</span>
+			{/if}
+		</span>
+	</div>
+
+	<slot />
 </div>

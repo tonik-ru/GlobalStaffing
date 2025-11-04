@@ -36,6 +36,7 @@
 		nav: boolean | undefined = undefined,
 		light: boolean | undefined = undefined,
 		ticket: boolean | undefined = undefined,
+		kind: 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'primary light' | 'primary wire' | 'white' | 'white wire' | '' = '',
 		preselectItem: boolean | number = nav ? true : false,
 		preserveSelectedValue = false,
 		allowDeselect = false,
@@ -796,10 +797,12 @@
 						<span
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} ai-c justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
-								: ''} {size} {buttonClass}"
+								: ''} {size} {kind} {pill ? `btn-${kind} btn-${size}` : ''} {buttonClass}"
 							class:active={item._active}
 							class:icon={item.icon && !hideIcons}
 							class:pill={pill || undefined}
+							class:btn={pill || undefined}
+							class:round={pill || undefined}
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
@@ -891,7 +894,7 @@
 <svelte:window on:resize={nav ? () => navBGSet(selectedValue) : undefined} />
 
 <style>
-	.bbTB_b {
+	.bbTB_b:not(.btn) {
 		padding: 12px;
 		font-size: 13px;
 		font-weight: 400;
@@ -905,45 +908,45 @@
 		padding-bottom: 2px;
 	}
 
-	.bbTB_w:not(.nav) .bbTB_b {
+	.bbTB_w:not(.nav) .bbTB_b:not(.btn) {
 		border: 1px solid var(--border-color);
 	}
 
-	.bbTB_b.lg {
+	.bbTB_b.lg:not(.btn) {
 		height: 48px;
 		padding: 12px 15px;
 	}
 
-	.bbTB_b.xs {
+	.bbTB_b.xs:not(.btn) {
 		height: var(--control-size-xs);
 		padding: 3px 5px;
 	}
 
-	.bbTB_b.sm {
+	.bbTB_b.sm:not(.btn) {
 		height: var(--control-size-sm);
 		padding: 5px 10px;
 	}
-	.bbTB_b.md {
+	.bbTB_b.md:not(.btn) {
 		height: var(--control-size-md);
 	}
-	.bbTB_b.lg {
+	.bbTB_b.lg:not(.btn) {
 		height: var(--control-size-lg);
 	}
-	.bbTB_b.xl {
+	.bbTB_b.xl:not(.btn) {
 		height: var(--control-size-xl);
 	}
 
 	.bbTB_b.icon {
 		padding: 8px 15px;
 	}
-	.bbTB_b:not(.active):hover {
+	.bbTB_b:not(.active):not(.btn):hover {
 		/* background: rgba(var(--bg-primary-rgb), 0.1); */
 		background: var(--bg-default);
 	}
-	.bbTB_b.active {
+	.bbTB_b.active:not(.btn) {
 		color: var(--bg-primary-text);
 	}
-	.bbTB_w:not(.nav) .bbTB_b.active {
+	.bbTB_w:not(.nav) .bbTB_b:not(.btn).active {
 		background: rgba(var(--bg-primary-rgb), 0.1);
 		border: 1px solid var(--bg-primary);
 		outline: 2px solid var(--bg-primary);
@@ -961,7 +964,7 @@
 	/* PILL MODE */
 	.bbTB_b.pill {
 		border-radius: 25px;
-		height: 30px;
+		/* height: 30px; */
 	}
 
 	/* NAV MODE */
@@ -1063,11 +1066,16 @@
 		right: 0;
 	}
 
+	.bbTB_b.btn-default.active {
+		background: var(--bg-primary);
+		color: var(--bg-primary-text);
+	}
+
 	/* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
 	@media (max-width: 992px) {
-		.bbTB_b {
+		.bbTB_b:not(.btn) {
 			height: var(--control-size-lg);
 			padding: 12px 15px;
 		}

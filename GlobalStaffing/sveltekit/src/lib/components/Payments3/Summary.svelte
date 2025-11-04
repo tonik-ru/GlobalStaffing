@@ -192,12 +192,12 @@
 													{/if}</span
 												>
 											{:else}
-												<span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5"
+												<span class="fs90 lh-md d-flex flex-row gap-1 ai-c t-5" style="min-height:18px;"
 													><WalletAddress
 														shorten
 														iconSize={10}
 														className="ms-0"
-														componentClass="lh-1 p-0 fs100 bg-none t-6"
+														componentClass="lh-md p-0 fs100 bg-none t-6"
 														address={$PaymentsStore.transaction?._profile?.toAddress}
 														coinCode={$PaymentsStore.estimate.CoinTo?.coinCode ?? ''}
 														network={$PaymentsStore.estimate.CoinTo?.network ?? ''}

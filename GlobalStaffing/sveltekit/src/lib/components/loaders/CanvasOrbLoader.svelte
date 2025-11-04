@@ -5,25 +5,33 @@
 	import { scale } from 'svelte/transition';
 	export let size = 150;
 	export let delayIn = 200;
+	export let className = '';
+	export let opacity = 1;
+	export let speed = 30;
 
-	const speed = tweened(6);
+	const speedc = tweened(6);
 
 	onMount(() => {
 		// change --orb-duratio to 30
 		setTimeout(() => {
-			speed.set(5, { duration: 6000, easing: cubicOut });
+			speedc.set(5, { duration: 6000, easing: cubicOut });
 			setTimeout(() => {
-				speed.set(4, { duration: 6000, easing: cubicOut });
+				speedc.set(4, { duration: 6000, easing: cubicOut });
 				setTimeout(() => {
-					speed.set(3, { duration: 6000, easing: cubicOut });
+					speedc.set(3, { duration: 6000, easing: cubicOut });
 				}, 400);
 			}, 400);
 		}, 400);
+		document.documentElement.style.setProperty('--orb-speed', `${speed}s`);
 	});
 </script>
 
-<div in:scale|local={{ start: 0.7, duration: 1200, easing: cubicOut, delay: delayIn }} class="orb-container" style="width: {size}px; height: {size}px;">
-	<div class="orb-container" style="--orb-size: {size}px; width: {size}px; height: {size}px; --orb-speedmultiplier: {$speed};">
+<div
+	in:scale|local={{ start: 0.7, duration: 1200, easing: cubicOut, delay: delayIn }}
+	class="orb-container {className}"
+	style="width: {size}px; height: {size}px; opacity: {opacity}; {$$restProps.style ?? ''}"
+>
+	<div class="orb-container" style="--orb-size: {size}px; width: {size}px; height: {size}px; --orb-speedmultiplier: {$speedc};">
 		<div class="orb"></div>
 	</div>
 </div>
@@ -52,6 +60,7 @@
 		--orb-duration: 3s;
 		--orb-speedmultiplier: 10;
 		--orb-opacity: 0.7;
+		--orb-speed: 30s;
 	}
 
 	:global([data-theme='dark']) {
@@ -104,7 +113,7 @@
 		box-shadow: inset var(--orb-bginner) 0 0 5em 1em;
 		filter: blur(3em) contrast(6);
 		transition: all 1s ease-in-out;
-		animation: rotate 30s linear infinite;
+		animation: rotate var(--orb-speed) linear infinite;
 		opacity: var(--orb-opacity) !important;
 	}
 

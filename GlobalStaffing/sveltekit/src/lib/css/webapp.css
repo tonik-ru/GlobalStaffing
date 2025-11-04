@@ -2354,11 +2354,26 @@ img.img-40 {
 .b-white {
 	border-color: var(--bg-white) !important;
 }
+.b-default {
+	border-color: var(--bg-default) !important;
+}
 .b-primary {
 	border-color: var(--bg-primary) !important;
 }
 .b-primary-alt {
 	border-color: var(--bg-primary-alt) !important;
+}
+.b-success {
+	border-color: var(--color-success) !important;
+}
+.b-danger {
+	border-color: var(--color-danger) !important;
+}
+.b-warning {
+	border-color: var(--color-warning) !important;
+}
+.b-info {
+	border-color: var(--color-info) !important;
 }
 
 .bt-lightgrey {
@@ -2820,8 +2835,8 @@ select[readonly] {
 }
 .btn-sm,
 .btn-group-sm > .btn {
-	padding: 0.4rem 0.5rem;
-	font-size: 0.875rem;
+	padding: 0.4rem 0.55rem;
+	font-size: 0.78rem;
 	border-radius: var(--border-radius);
 }
 .btn-xs,
@@ -2848,8 +2863,8 @@ select[readonly] {
 
 .btn.round {
 	border-radius: 50px;
-	padding-left: 12px;
-	padding-right: 12px;
+	padding-left: 14px;
+	padding-right: 14px;
 }
 .btn.round.btn-lg {
 	font-size: 16px;

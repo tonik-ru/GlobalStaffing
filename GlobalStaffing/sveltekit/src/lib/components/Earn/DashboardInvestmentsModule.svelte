@@ -10,6 +10,8 @@
 	import Grid from '$components/elements/DataGrid/Grid.svelte';
 	import InvestmentPair from './components/InvestmentPair.svelte';
 	import { goto } from '$app/navigation';
+	import { permissions } from '$lib/services/utilities/permissions';
+
 	let isLoading = false;
 	const investmentsServices = new InvestmentsServices();
 	const investmentsUIData = new InvestmentsUIData();
@@ -28,10 +30,10 @@
 		<div class="d-flex flex-column bg-frame b-r ss">
 			<div class="d-flex flex-row w100 py-2">
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-2">
+					<span class="t-6 text-default fs75 lh-1">Staking Balance</span>
 					<span class="t-6 fs120 lh-1">
 						{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
 					</span>
-					<span class="t-6 text-neutral fs80 lh-1">Staking Balance</span>
 				</div>
 				<!-- <div class="d-flex flex-column ai-c jc-c flex-1 gap-2 p-3">
 					<span class="t-6 fs100 lh-1">
@@ -41,6 +43,7 @@
 				</div> -->
 
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
+					<span class="t-5 text-default fs75 lh-1">PnL 1D</span>
 					<span class="t-6 fs90 lh-1">
 						{#if $ActiveInvestmentsStore.yesterdayBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.yesterdayBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
 							<PNLText previousValue={$ActiveInvestmentsStore.yesterdayBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
@@ -48,9 +51,9 @@
 							<span class="">--</span>
 						{/if}
 					</span>
-					<span class="t-5 text-neutral fs80 lh-1">PnL 1D</span>
 				</div>
 				<div class="d-flex flex-column ai-c jc-c flex-1 gap-2">
+					<span class="t-5 text-default fs75 lh-1">PnL 30D</span>
 					<span class="t-6 fs90 lh-1">
 						{#if $ActiveInvestmentsStore.monthBalanceFiat > 0 && calculatePercentDifference($ActiveInvestmentsStore.monthBalanceFiat, $ActiveInvestmentsStore.todayBalanceFiat) < 200}
 							<PNLText previousValue={$ActiveInvestmentsStore.monthBalanceFiat} currentValue={$ActiveInvestmentsStore.todayBalanceFiat} />
@@ -58,7 +61,6 @@
 							<span>--</span>
 						{/if}
 					</span>
-					<span class="t-5 text-neutral fs80 lh-1">PnL 30D</span>
 				</div>
 			</div>
 
@@ -72,7 +74,9 @@
 				items={$ActiveInvestmentsStore.positions}
 				headerItems={investmentsUIData.activeInvestmentsDashboardTableHeaders}
 				rowClick={(item) => {
-					goto(`/earn`);
+					if ($permissions.payment) {
+						goto(`/earn`);
+					}
 				}}
 			>
 				<div slot="customCell" class="text-start fs95" let:header let:item>
@@ -107,10 +111,12 @@
 					{/if}
 				</div>
 			</Grid>
-			<div class="d-flex flex-row gap-2 jc-between ai-c p-1 bt-1 b-light">
-				<span class="t-4 fs80 ps-2">Active Positions: {$ActiveInvestmentsStore.positions.length}</span>
-				<Button text="Manage Staking Positions" size="xxs" kind="default round" className="fs80 px-3" icon="arrow-right" iconAlign="right" iconSize={4} onClick={() => goto('/earn')} />
-			</div>
+			{#if $permissions.payment}
+				<div class="d-flex flex-row gap-2 jc-between ai-c p-1 bt-1 b-light">
+					<span class="t-4 fs80 ps-2">Active Positions: {$ActiveInvestmentsStore.positions.length}</span>
+					<Button text="Manage Staking Positions" size="xxs" kind="default round" className="fs80 px-3" icon="arrow-right" iconAlign="right" iconSize={4} onClick={() => goto('/earn')} />
+				</div>
+			{/if}
 		</div>
 	</div>
 {/if}

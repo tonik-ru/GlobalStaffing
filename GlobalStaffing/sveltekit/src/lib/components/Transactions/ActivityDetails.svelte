@@ -15,6 +15,7 @@
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import LineLoader from '$lib/components/loaders/LineLoader.svelte';
 	import Text from '$components/elements/Text.svelte';
+	import CanvasOrbLoader from '$components/loaders/CanvasOrbLoader.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -26,6 +27,7 @@
 	let returnStatusType: Transactions.returnStatusType;
 	let transactionNoteTitle = 'Transaction Note';
 	$: transactionNoteType = 'info' as 'danger' | 'warning' | 'info' | 'success' | 'primary';
+	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-0';
 
 	let isMounted = false;
 	let refreshTimer: NodeJS.Timeout;
@@ -57,6 +59,7 @@
 	});
 
 	onDestroy(async () => {
+		$TransactionDetailsInterface.open = false;
 		document.removeEventListener('visibilitychange', handleVisibilityChange, false);
 		clearTimeout(refreshTimer);
 	});
@@ -189,11 +192,11 @@
 			dispatch('close');
 		}}
 	>
-		<div slot="subtitle" class="w100">
+		<!-- <div slot="subtitle" class="w100">
 			<div class="w100 d-flex flex-column ai-c jc-c p-r" style="top:-1px">
 				<Progress className="trans_p_prog" animated confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus} progress={$TransactionDetailsInterface.transaction.processState} />
 			</div>
-		</div>
+		</div> -->
 		{#if $TransactionDetailsInterface.loading}
 			<div class="d-flex flex-column gap-3 p-3 w100">
 				<ActivityLoader />
@@ -202,20 +205,24 @@
 			{#key $TransactionDetailsInterfaceUpdater}
 				<div class="d-flex flex-column gap-3">
 					<div class="d-flex flex-column">
-						<div class="d-flex flex-row gap-2 w100 jc-c bb-1 b-light p-3">
+						<div class="d-flex flex-row gap-2 w100 jc-c bb-1 b-light px-3 py-2 ai-c">
 							{#if $TransactionDetailsInterface.transaction.typeName}
 								<span class="fs120 t-6">
 									{$TransactionDetailsInterface.transaction.typeName}
 								</span>
 							{/if}
-							<div class="d-flex flex-column ms-auto">
+							<div class="d-flex flex-column ms-auto ai-c">
 								{#key $TransactionDetailsInterfaceUpdater}
 									{#if $TransactionDetailsInterface.loading}
 										<div class="d-flex flex-column ai-c jc-c w100 mt-4 mb-2 mt-lg-0 pb-2 pb-lg-0 maxW50">
 											<LineLoader />
 										</div>
 									{:else}
-										<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs90" />
+										<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs95 b-r p-2 {statusBorderClass}">
+											{#if returnStatusType === 'pending'}
+												<CanvasOrbLoader className="p-a" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
+											{/if}
+										</TransactionStatus>
 									{/if}
 								{/key}
 							</div>

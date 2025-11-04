@@ -187,27 +187,26 @@
 		{#if $device.desktop}
 			<div class="d-flex flex-row gap-1 ai-c jc-between pb-2 w100">
 				<div class="d-flex flex-column ai-s nowrap w100">
+					{#if $ActiveInvestmentsStore.todayBalanceFiat}
+						<span class="t-6 text-default fs75 lh-1 d-none d-md-flex flex-row gap-1" style="margin-bottom:4px;">Available Balance</span>
+					{/if}
 					<span
 						on:click={() => ($TotalBalanceViewInterface.open = true)}
 						on:keyup={(e) => e.key === 'Enter' && ($TotalBalanceViewInterface.open = true)}
 						data-tip="View Total Balance"
 						role="button"
 						tabindex="0"
-						class="text-default h-primary-text d-inline-block fs130 lh-1 nowrap mt-1 t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
+						class="text-default h-primary-text d-inline-block fs130 lh-1 nowrap t-6 c-p">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span
 					>
-					<!-- {#if $ActiveInvestmentsStore.todayBalanceFiat}
-						<span class="t-6 text-default fs75 lh-1 d-flex flex-row gap-1" style="margin-bottom:4px; margin-top:4px;"
-							><span class="text-neutral t-5">*Excluding</span>{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}<span class="text-neutral t-5"> staked</span></span
-						>
-					{/if} -->
+
 					<div class="d-flex flex-row ai-c jc-s wfc">
 						{#if $DashboardGroupsStore?.groups?.length}
 							<Dropdown
 								items={$DashboardGroupsStore.groups}
 								size="xs"
-								className="wfc p0 me-1 "
-								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-neutral h-primary-light p-r fs90"
-								elementStyle=" padding-right: 30px !important; height:22px !important; left:-5px !important; min-width: 110px !important;"
+								className="wfc p0 me-1 mt-1 "
+								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-default h-primary-light p-r fs90"
+								elementStyle=" padding-right: 30px !important; height:22px !important; left:-6px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								itemClass="p0"
 								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
@@ -218,9 +217,9 @@
 										<div class="d-flex flex-row w100 ai-c jc-between px-2 py-0" style="height: 33px !important;">
 											<span class="fs100 lh-1">{item.text}</span>
 											{#if item.value && item.value > 2}
-												<div class="d-flex flex-row">
-													<Button icon="pencil-square-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroupEdit(item.value)} />
-													<Button icon="trash-o" kind="white" iconSize={14} size="xxs" onClick={() => dashboardGroups.deleteCustomView(item.value)} />
+												<div class="d-flex flex-row ai-c">
+													<Button icon="pencil-square-o" kind="white" iconSize={14} size={22} className="wa px-1 me-1" onClick={() => dashboardGroupEdit(item.value)} />
+													<Button icon="trash-o" kind="white" iconSize={14} size={22} className="wa px-1" onClick={() => dashboardGroups.deleteCustomView(item.value)} />
 												</div>
 											{/if}
 										</div>

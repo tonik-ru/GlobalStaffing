@@ -95,23 +95,29 @@
 
 {#if isMounted}
 	<div class="d-flex ai-c jc-c flex-column">
-		<div class="d-flex flex-column ai-c mb-4">
-			<!-- <span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span> -->
-			<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span>
-			<span class="text-muted fs90">
-				<span class="text-capitalize"><span class="t-6 text-default">"{$DashboardGroupsStore.selectedGroupName}"</span> Wallets Total Balance</span
-				>{$DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat ? ' (excl. monitored)' : ''}</span
-			>
-			{#if $DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat}
-				<span class="fs90 t-4 text-neutral pt-1 lh-sm"
-					>Monitored Wallets Total Balance: <span class="t-6 text-default">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat)}</span></span
+		<div class="d-flex gap-5 mb-4">
+			<div class="d-flex flex-column ai-c">
+				<span class="text-muted fs80 t-6">
+					<span class="text-capitalize"
+						><span class="t-6 text-default">{$DashboardGroupsStore.selectedGroupName} {$DashboardGroupsStore.selectedGroupName.toLowerCase().startsWith('wallets') ? '' : 'Wallets'}</span> Available Balance</span
+					></span
 				>
+				<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedOwnBalanceFiat)}</span>
+			</div>
+			{#if $ActiveInvestmentsStore.todayBalanceFiat}
+				<div class="separator-vertical"></div>
+				<div class="d-flex flex-column ai-c">
+					<span class="text-muted fs80 t-6"> <span class="text-capitalize">Staking Balance</span></span>
+					<span class="fs130 t-6">{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}</span>
+				</div>
 			{/if}
-			<!-- {#if $ActiveInvestmentsStore.todayBalanceFiat}
-				<span class="d-flex flex-row fs90 t-4 text-neutral pt-1 lh-sm gap-1">
-					<span class="text-neutral">Excluding</span>{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}<span class="text-neutral"> staked</span></span
-				>
-			{/if} -->
+			{#if $DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat}
+				<div class="separator-vertical"></div>
+				<div class="d-flex flex-column ai-c">
+					<span class="text-muted fs80 t-6"> <span class="text-capitalize">Monitoring Balance</span></span>
+					<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat)}</span>
+				</div>
+			{/if}
 		</div>
 
 		<div class="d-flex ai-c jc-between w100 gap-3 mb-3">
@@ -127,7 +133,7 @@
 				className={$device.desktop ? '' : 'wfc wa'}
 				buttonClass={$device.desktop ? '' : 'fs85 px-3'}
 				bind:selectedValue={toggleType}
-				on:select={(i) => getData(i.detail, appGroupIDs)}
+				on:select={(i) => getData(toggleType, appGroupIDs)}
 			/>
 
 			{#key data.key}

@@ -179,6 +179,13 @@
 		}
 
 		gridWidthGet();
+
+		if (sortable && headerItems.length) {
+			const sortDefaultHeader = headerItems.find((header) => header?.sortDefault);
+			if (sortDefaultHeader) {
+				handleSorting(sortDefaultHeader.id);
+			}
+		}
 	});
 
 	onDestroy(() => {

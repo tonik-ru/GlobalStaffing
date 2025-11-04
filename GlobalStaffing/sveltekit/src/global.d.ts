@@ -2402,6 +2402,7 @@ declare global {
 		suffix?: string;
 		prefix?: string;
 		sortable?: boolean;
+		sortDefault?: boolean;
 		component?: string | SvelteComponent;
 		visible?: boolean;
 		pin?: boolean;
