@@ -6,7 +6,7 @@
 	import { TransferRulesClass } from './TransferRules.svelte';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { eTransferRulesMode } from './services';
-	import { eTransferRuleType } from '$lib/services/misc/types';
+	import { eFrequency, eTransferRuleType } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
@@ -41,7 +41,6 @@
 
 	const accountDetails = (id, findByGroupID = false) => {
 		let detailedAccount: iAccountView3;
-		debugger;
 		if (findByGroupID) {
 			detailedAccount = $accountsIncludingSub.find((i) => i.GroupID === id) as iAccountView3;
 		} else {
@@ -108,8 +107,8 @@
 						{#if rule.Distributions && rule.Distributions.length}
 							{#each rule.Distributions as distribution, i}
 								<div class="d-flex ai-e jc-e {i > 0 ? 'mt-2' : ''}">
-									<div use:updateLineHeight={i === 0 ? 11 : 70} class="ms-3">
-										<svg width="30" height={i === 0 ? '80' : '120'} xmlns="http://www.w3.org/2000/svg" style={i === 0 ? '' : 'position:relative; margin-top:-146px'}
+									<div use:updateLineHeight={i === 0 ? 19 : 78} class="ms-3">
+										<svg width="30" height={i === 0 ? '80' : '120'} xmlns="http://www.w3.org/2000/svg" style={i === 0 ? '' : 'position:relative; margin-top:-139px'}
 											><defs
 												><style>
 													.cls-1 {
@@ -162,7 +161,7 @@
 							{/each}
 						{/if}
 					{:else}
-						<div class="d-flex ai-e jc-e}">
+						<div class="d-flex ai-e jc-e">
 							<div use:updateLineHeight={11} class="ms-3">
 								<svg width="30" height={'80'} xmlns="http://www.w3.org/2000/svg"
 									><defs
@@ -181,6 +180,29 @@
 									<span class="fs70 text-muted">Destination</span>
 									<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.fundAppGroupID]?.displayNameShort}</span>
 								</div>
+							</div>
+						</div>
+					{/if}
+
+					{#if rule.typeID !== eTransferRuleType.AutoForwardDust}
+						<div class="d-flex ai-e jc-e mt-4">
+							<div class="d-flex flex-row ai-c jc-c gap-2">
+								<div class="bg-white b-1 p-2 fs90 b-r ss d-flex flex-column">
+									<span class="fs70 text-muted">Frequency</span>
+									<span>{String(eFrequency[rule.frequencyID]).replaceAll(/(?=[A-Z])/g, ' ')}</span>
+								</div>
+								{#if rule.maxBalanceFiat > 0}
+									<div class="bg-white b-1 p-2 fs90 b-r ss d-flex flex-column">
+										<span class="fs70 text-muted">Trigger Balance</span>
+										<span>{FormatString.Currency(rule.maxBalanceFiat)}</span>
+									</div>
+								{/if}
+								{#if rule.transferAmountFiat > 0}
+									<div class="bg-white b-1 p-2 fs90 b-r ss d-flex flex-column">
+										<span class="fs70 text-muted">Transfer Amount</span>
+										<span>{FormatString.Currency(rule.transferAmountFiat)}</span>
+									</div>
+								{/if}
 							</div>
 						</div>
 					{/if}
