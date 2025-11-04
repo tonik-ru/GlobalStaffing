@@ -48,9 +48,9 @@ Public Class appTransferRule
             Return True
         ElseIf frequencyID = eFrequency.Monthly AndAlso lastRun.AddMonths(1) < Today Then
             Return True
-        ElseIf frequencyID = eFrequency.SemiMonthly AndAlso lastRun.AddDays(1) < Today AndAlso (lastRun.Month = Today.Month AndAlso (lastRun.Day = 1 OrElse lastRun.Day = 15)) Then
+        ElseIf frequencyID = eFrequency.SemiMonthly AndAlso lastRun.AddDays(1) < Today AndAlso (Today.Day = 1 OrElse Today.Day = 15 OrElse lastRun.AddDays(16) < Today) Then
             Return True
-        ElseIf frequencyID = eFrequency.EndOfMonth AndAlso lastRun.AddDays(1) < Today AndAlso (lastRun.Month <> Today.Month AndAlso Today.AddDays(1).Month <> Today.Month AndAlso Now.Hour > 23) Then
+        ElseIf frequencyID = eFrequency.EndOfMonth AndAlso lastRun.AddDays(1) < Today AndAlso ((Today.AddDays(1).Month <> Today.Month AndAlso Now.Hour > 23) OrElse lastRun.AddDays(31) < Today) Then
             Return True
         Else
             Return False

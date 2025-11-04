@@ -26,7 +26,7 @@ Public Class TransferRuleHandler
             Dim runAgain As Boolean = False
 
             Dim params As New List(Of SqlParameter)
-            'params.Add(New SqlParameter("@ruleid", 84))
+            params.Add(New SqlParameter("@ruleid", 225))
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", params.ToArray)
             DS.Tables(0).TableName = "rule"
@@ -37,6 +37,7 @@ Public Class TransferRuleHandler
 
             For Each rule In rules
                 If rule.isPause OrElse rule.approveDate = DateTime.MinValue Then
+                    Await MarkRuleChecked(rule, True)
                     Continue For
                 End If
                 If rule.isBillPay Then
@@ -45,6 +46,7 @@ Public Class TransferRuleHandler
                     End If
                 End If
                 If rule.isTimeToRun = False Then
+                    Await MarkRuleChecked(rule, True)
                     Continue For
                 End If
 
@@ -61,13 +63,13 @@ Public Class TransferRuleHandler
 
                 Dim monitoredCoin As CryptoCoin
                 Try
-                    monitoredCoin = (Await GetCoinList()).FindCoin(monitoredApp.bankName, monitoredApp.Network)
+                    monitoredCoin = (Await GetCoinList().ConfigureAwait(False)).FindCoin(monitoredApp.bankName, monitoredApp.Network)
                     If monitoredCoin Is Nothing Then
                         Continue For
                     End If
 
                     If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
-                        monitoredCoin = (Await GetCoinList()).FindCoin(monitoredCoin.bbCoinCode, "BB")
+                        monitoredCoin = (Await GetCoinList().ConfigureAwait(False)).FindCoin(monitoredCoin.bbCoinCode, "BB")
                     End If
                 Catch ex As Exception
                     Throw New Exception($"Error getting coin [{monitoredApp.bankName}]:[{monitoredApp.Network}] for appID:{monitoredApp?.ID}", ex)
@@ -107,7 +109,7 @@ Public Class TransferRuleHandler
                 End If
 
                 If inAmountUSD <= 0 AndAlso outAmountUSD <= 5 Then
-                    Await MarkRuleChecked(rule)
+                    Await MarkRuleChecked(rule, False)
                     Continue For
                 End If
 
@@ -146,7 +148,7 @@ Public Class TransferRuleHandler
                             AndAlso (fundApp.bankName.ToUpper & fundApp.Network.ToUpper <> monitoredApp.bankName.ToUpper & monitoredApp.Network.ToUpper) Then
 
                                 amountUSD = restTransactions.largeAmountLimit
-                                amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, amountUSD)
+                                amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, amountUSD).ConfigureAwait(False)
                                 amountOverride = True
                             End If
 
@@ -188,7 +190,7 @@ Public Class TransferRuleHandler
                             params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
                             params.Add(New SqlParameter("@notes", "auto transfer rule: " & rule.id))
 
-                            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+                            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
                             transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
 
                             If rule.invoiceLine <> "" Then
@@ -204,12 +206,12 @@ Public Class TransferRuleHandler
                 If inAmountUSD > 0 Then
                     fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
 
-                    Dim coin = (Await GetCoinList()).FindCoin(fundApp.bankName, fundApp.Network)
+                    Dim coin = (Await GetCoinList().ConfigureAwait(False)).FindCoin(fundApp.bankName, fundApp.Network)
                     If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
-                        coin = (Await GetCoinList()).FindCoin(coin.bbCoinCode, "BB")
+                        coin = (Await GetCoinList().ConfigureAwait(False)).FindCoin(coin.bbCoinCode, "BB")
                     End If
-                    Dim avail As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBBNetwork, fundApp.bbWallet, fundApp.bankID), coin)) / CDec(Math.Pow(10, coin.Decimals))
-                    Dim availUSD As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", avail)
+                    Dim avail As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBBNetwork, fundApp.bbWallet, fundApp.bankID), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    Dim availUSD As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", avail).ConfigureAwait(False)
                     If availUSD < inAmountUSD Then
                         inAmountUSD = 0
                     End If
@@ -244,7 +246,7 @@ Public Class TransferRuleHandler
                     params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
                     params.Add(New SqlParameter("@notes", "auto transfer rule: " & rule.id))
 
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(false)
                     transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
 
                     If rule.invoiceLine <> "" Then
@@ -253,7 +255,7 @@ Public Class TransferRuleHandler
                 End If
 
                 If Not amountOverride Then
-                    Await MarkRuleChecked(rule)
+                    Await MarkRuleChecked(rule, False).ConfigureAwait(False)
                     runAgain = True
                 End If
             Next
@@ -289,11 +291,13 @@ Public Class TransferRuleHandler
         Return True
     End Function
 
-    Private Async Function MarkRuleChecked(rule As appTransferRule) As Task(Of Boolean)
+    Private Async Function MarkRuleChecked(rule As appTransferRule, CheckOnly As Boolean) As Task(Of Boolean)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", rule.id))
         params.Add(New SqlParameter("@lastCheckDate", Now))
-        params.Add(New SqlParameter("@lastRunDate", Now))
+        If Not CheckOnly Then
+            params.Add(New SqlParameter("@lastRunDate", Now))
+        End If
         params.Add(New SqlParameter("@versionStamp", rule.versionStamp))
 
         Try
