@@ -49,19 +49,20 @@ Public Class PoolPackagesResult
 
 
             currentPool = Models.eNftContractType.TeaPool
+            Dim rows = R.GetChildRows("balance")
             Select Case algorithm
                 Case "Scrypt"
-                    coinCodes.Add(New earning("LTC"))
-                    coinCodes.Add(New earning("DOGE"))
+                    coinCodes.Add(New earning("LTC", rows))
+                    coinCodes.Add(New earning("DOGE", rows))
                 Case "SHA-256"
-                    coinCodes.Add(New earning("BTC"))
+                    coinCodes.Add(New earning("BTC", rows))
                 Case "Etchash"
-                    coinCodes.Add(New earning("ETC"))
-                    coinCodes.Add(New earning("ZIL"))
+                    coinCodes.Add(New earning("ETC", rows))
+                    coinCodes.Add(New earning("ZIL", rows))
                 Case "Kadena"
-                    coinCodes.Add(New earning("KDA"))
+                    coinCodes.Add(New earning("KDA", rows))
                 Case "kHeavyHash"
-                    coinCodes.Add(New earning("KAS"))
+                    coinCodes.Add(New earning("KAS", rows))
             End Select
         End Sub
 
@@ -86,8 +87,13 @@ Public Class PoolPackagesResult
     Public Class earning
         Public Sub New()
         End Sub
-        Public Sub New(coinCode As String)
+        Public Sub New(coinCode As String, rows As DataRow())
             Me.coinCode = coinCode
+
+            Dim row = rows.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+            If row IsNot Nothing Then
+                Me.balance = row("balance")
+            End If
         End Sub
         Public Property coinCode As String
         Public Property balance As Decimal

@@ -5679,13 +5679,17 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function GetPoolPackages(CustomerID As Integer) As DataTable
+    Public Shared Function GetPoolPackages(CustomerID As Integer) As DataSet
         Return _cache.GetOrAddWithPolling($"poolPackages-{CustomerID}", Function()
                                                                             Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                Dim dt = DB.ExecuteDT(cn2, "spGetPoolPackages", New SqlParameter() {New SqlParameter("@managerID", CustomerID)})
-                                                                                dt.RemotingFormat = SerializationFormat.Binary
+                                                                                Dim ds = DB.ExecuteDS(cn2, "spGetPoolPackages", New SqlParameter() {New SqlParameter("@managerID", CustomerID)})
+                                                                                ds.RemotingFormat = SerializationFormat.Binary
 
-                                                                                Return dt
+                                                                                ds.Tables(0).TableName = "nft"
+                                                                                ds.Tables(1).TableName = "balance"
+                                                                                ds.Tables("balance").PrimaryKey = New DataColumn() {ds.Tables("balance").Columns("nftid"), ds.Tables("balance").Columns("coinCode")}
+                                                                                ds.Relations.Add(New DataRelation("balance", ds.Tables("nft").Columns("id"), ds.Tables("balance").Columns("nftID")))
+                                                                                Return ds
                                                                             End Using
                                                                         End Function, 5)
     End Function

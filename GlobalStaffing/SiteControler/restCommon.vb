@@ -323,7 +323,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://www.blockchain.com/btc/address/" & address
+                    Return WalletBlockChainURL("BTC", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -333,7 +333,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://dogechain.info/address/" & address
+                    Return WalletBlockChainURL("DOGE", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -343,7 +343,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://blockexplorer.one/litecoin/mainnet/address/" & address
+                    Return WalletBlockChainURL("LTC", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -353,7 +353,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://explorer.kaspa.org/addresses/" & address
+                    Return WalletBlockChainURL("KAS", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -363,7 +363,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://tronscan.org/#/address/" & address
+                    Return WalletBlockChainURL("TRX", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -373,7 +373,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return $"https://explorer.chainweb.com/mainnet/account/{address}?token=coin"
+                    Return WalletBlockChainURL("KDA", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -384,7 +384,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://etherscan.io/address/" & address
+                    Return WalletBlockChainURL("ETH", address)
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.zephyrmining.com:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
@@ -412,6 +412,30 @@ Public Class restCommon
             Return $"https://explorer.chainweb.com/mainnet/txdetail/{txID}"
         Else
             Return $"https://etherscan.io/tx/{txID}"
+        End If
+
+        Return ""
+    End Function
+
+    Friend Shared Function WalletBlockChainURL(Network As String, address As String) As String
+        If address = "" Then
+            Return ""
+        End If
+
+        If Network = "BTC" Then
+            Return $"https://www.blockchain.com/btc/address/{address}"
+        ElseIf Network = "DOGE" Then
+            Return $"https://dogechain.info/address/{address}"
+        ElseIf Network = "LTC" Then
+            Return $"https://blockexplorer.one/litecoin/mainnet/address/{address}"
+        ElseIf Network = "KAS" Then
+            Return $"https://explorer.kaspa.org/addresses/{address}"
+        ElseIf Network = "TRX" Then
+            Return $"https://tronscan.org/#/address/{address}"
+        ElseIf Network = "KDA" Then
+            Return $"https://explorer.chainweb.com/mainnet/account/{address}?token=coin"
+        Else
+            Return $"https://etherscan.io/address/{address}"
         End If
 
         Return ""

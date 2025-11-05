@@ -2075,8 +2075,8 @@ Public Class restNFT
         Dim output As New PoolPackagesResult
 
         If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-            Dim DT = SessionBasket.GetPoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            output.packages = DT.Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
+            Dim DS = SessionBasket.GetPoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            output.packages = DS.Tables("nft").Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2087,7 +2087,7 @@ Public Class restNFT
     Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
         Dim output As New PoolPayoutResult
 
-        Dim DT = SessionBasket.GetPoolPackages(req.nftID)
+        Dim DT = SessionBasket.GetPoolPayouts(req.nftID)
         output.payouts = DT.Select.Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

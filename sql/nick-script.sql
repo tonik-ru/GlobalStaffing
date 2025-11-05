@@ -17472,7 +17472,7 @@ where i.status != 3
 order by o.id, t.createDate 
 GO
 
-create or alter proc spGetPoolPackages
+create or ALTER proc [dbo].[spGetPoolPackages]
 @managerID int
 as
 
@@ -17533,6 +17533,15 @@ from customerNft n
 where  n.customerID = @managerID 
 and n.startDate <= getdate()
 and n.harvestData is not null
+
+
+select b.* 
+From customernft n 
+	inner join customerNftPendingBalance b on n.id = b.nftID 
+where  n.customerID = @managerID 
+and n.startDate <= getdate()
+and n.harvestData is not null
+and balance > 0
 go
 
 create or alter proc spGetPoolDepoits
