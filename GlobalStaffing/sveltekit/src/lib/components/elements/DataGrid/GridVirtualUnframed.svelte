@@ -1193,7 +1193,7 @@
 													<span class="cell-text">Invalid component</span>
 												{/if}
 											{:else}
-												<GridVirtualCell item={items[rowIndex]} {header} />
+												<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
 											{/if}
 										</slot>
 									{/if}
@@ -1215,7 +1215,7 @@
 									{#if header && header.customCellID}
 										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
 									{:else if header.dataType}
-										<CellContentProcessor {header} item={items[rowIndex]} />
+										<CellContentProcessor rowHover={hoverIndex === rowIndex} {header} item={items[rowIndex]} />
 									{:else}
 										<slot name="cell" {header} item={items[rowIndex]}>
 											{#if customCellComponent}
@@ -1229,7 +1229,8 @@
 													<span class="cell-text">Invalid component</span>
 												{/if}
 											{:else}
-												<GridVirtualCell item={items[rowIndex]} {header} />
+												<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
+												<!-- <CellContentProcessor {header} item={items[rowIndex]} /> -->
 											{/if}
 										</slot>
 									{/if}

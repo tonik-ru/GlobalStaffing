@@ -26,12 +26,16 @@
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 	import ChartLoader from '$components/loaders/components/ChartLoader.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
+	import { getParam } from '$services/utilities/urls';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
 
 	let isMounted = false;
+	let URLView: 'workers' | 'earnings' | 'payments' = 'workers';
 	onMount(async () => {
+		URLView = getParam('view') || 'workers';
+		$PoolUIStore.view = URLView;
 		await poolService.poolPackages();
 		isMounted = true;
 		await poolService.init();
@@ -52,7 +56,6 @@
 	$: onlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 1).length || 0;
 	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
 	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
-	// $: inactiveWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus > 4).length || 0;
 
 	const handleRowClick = (e: any) => {
 		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && e.item?.id) {
@@ -115,7 +118,7 @@
 				<div class="d-flex flex-row gap-2 w100">
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{totalWorkers}
@@ -125,7 +128,7 @@
 					</div>
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.dailyHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
@@ -135,7 +138,7 @@
 					</div>
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.hourHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
@@ -146,7 +149,7 @@
 
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.currentHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
@@ -156,7 +159,7 @@
 					</div>
 					<div class="flex-1 d-none d-xl-block" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{$PoolStore.selectedPackage?.algorithm}
@@ -166,7 +169,7 @@
 					</div>
 					<div class="flex-1" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
 								{eNftContractType[$PoolStore.selectedPackage?.currentPool] ?? 'Unknown Pool'}
@@ -201,7 +204,7 @@
 								/>
 							</div>
 						</div>
-						{#if $PoolUIStore.loadingAssets || $PoolUIStore.loadingNftStats}
+						{#if $PoolUIStore.loadingPackages || $PoolUIStore.loadingNftStats}
 							<ChartLoader height={262} />
 						{:else}
 							{#key $PoolUIStore.nftStatsKey}
@@ -227,14 +230,14 @@
 				<div class="d-flex flex-column bg-frame ss p-3 b-r gap-1 w100">
 					<div class="d-flex flex-row ai-c gap-1 mb-2 mt-2">
 						<span class="fs90 t-6 lh-1">Workers Status</span>
-						<!-- {#if $PoolUIStore.loadingAssets}
+						<!-- {#if $PoolUIStore.loadingPackages}
 							<ContentLoader width={40} height={12} />
 						{:else}
 							<span class="fs100 t-6 lh-1">{totalWorkers}</span>
 						{/if} -->
 					</div>
 					<div class="workerStatusBarContainer d-flex w100 br-100 c-p" style="height: 20px;">
-						{#if $PoolUIStore.loadingAssets}
+						{#if $PoolUIStore.loadingPackages}
 							<span class="workerStatusBar d-flex flex-column h-100 ai-c p-r w100">
 								<ContentLoader width="100%" height={8} className="my-auto" />
 							</span>
@@ -273,7 +276,7 @@
 					</div>
 					<div class="d-flex flex-row gap-1 fs90">
 						<span class="d-flex flex-row ai-c fs90 t-5 gap-1 flex-1 jc-c h-default c-p br-100 py-1">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-success br-100" style="width:8px;height:8px;"></span>
@@ -281,7 +284,7 @@
 							{/if}
 						</span>
 						<span class="d-flex flex-row ai-c fs90 t-5 gap-1 flex-1 jc-c h-default c-p br-100 py-1">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-warning br-100" style="width:8px;height:8px;"></span>
@@ -290,7 +293,7 @@
 						</span>
 
 						<span class="d-flex flex-row ai-c fs90 t-5 gap-1 flex-1 jc-c h-default c-p br-100 py-1">
-							{#if $PoolUIStore.loadingAssets}
+							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-default-dark br-100" style="width:8px;height:8px;"></span>
@@ -349,7 +352,7 @@
 						</div>
 					</div> -->
 
-					{#if $PoolUIStore.loadingAssets}
+					{#if $PoolUIStore.loadingPackages}
 						<GridLoader columns={3} rows={5} height="130px" />
 					{:else}
 						<Grid
@@ -366,7 +369,7 @@
 			</div>
 		</div>
 		<div class="d-flex flex-column w100 gap-0 mt-2">
-			<div class="d-flex flex-row gap-1 ai-s jc-s">
+			<div class="d-flex flex-row gap-1 ai-s jc-s p-r z2">
 				<ToggleButton
 					pill
 					kind="default"
@@ -386,50 +389,28 @@
 						}
 					]}
 					bind:selectedValue={$PoolUIStore.view}
-					on:select={() => poolService.viewInit()}
-				/>
-				<!-- <Tabs {tabs} bind:activePath full={false} /> -->
-				<!-- <Button text="Workers" size="sm" kind="primary round" className=" " />
-				<Button text="Earnings" size="sm" kind="default round" className=" " />
-				<Button text="Payment History" size="sm" kind="default round" className=" " /> -->
-			</div>
-			<!-- <Tabs {tabs} bind:activePath full={false} /> -->
-			<div class="d-flex flex-column flex-1 w100 p-0">
-				<!-- <Grid className="mb-0 m0 fs90" stickyHeader items={testWorkersGridItems} headerItems={poolUIData.workersTableHeaders} allowHorizontalScroll={false} sortable search searchSize="sm">
-			<div slot="toolbar-left">
-				<ToggleButton
-					nav
-					size="sm"
-					items={[
-						{ text: 'All', value: 'all' },
-						{ text: 'Online', value: 'online' },
-						{ text: 'Offline', value: 'offline' },
-						{ text: 'Inactive', value: 'inactive' }
-					]}
+					on:select={() => poolService.viewInit(true)}
 				/>
 			</div>
-		</Grid> -->
-				{#if $PoolUIStore.view === 'workers'}
-					{#if $PoolUIStore.loadingAssets}
-						<GridLoader rows={30} />
-						<!-- <ContentLoader width="100%" height={100} className="my-auto" /> -->
-					{:else if $PoolStore?.assets?.assets?.length}
-						<GridVirtualUnframed
-							search
-							headerItems={poolUIData.workersTableHeaders}
-							showCheckboxes={false}
-							enableReordering={false}
-							showActionsColumn={false}
-							enableResizing={false}
-							showGridLines={false}
-							items={$PoolStore.assets.assets}
-							customCellComponent={WorkersGridCellItem}
-							customCellValueKey="id"
-							customCellData={{ poolMode: true }}
-							on:rowClick={(e) => handleRowClick(e.detail)}
-							tableClassName="bg-frame ss b-r"
-						></GridVirtualUnframed>
-					{/if}
+			<div class="d-flex flex-column flex-1 w100 p-0 p-r z1" style={$PoolUIStore.loadingAssets ? 'margin-top:10px;' : 'margin-top:-30px;'}>
+				{#if $PoolUIStore.loadingAssets}
+					<GridLoader rows={30} />
+				{:else if $PoolUIStore.view === 'workers'}
+					<GridVirtualUnframed
+						search
+						headerItems={poolUIData.workersTableHeaders}
+						showCheckboxes={false}
+						enableReordering={false}
+						showActionsColumn={false}
+						enableResizing={false}
+						showGridLines={false}
+						items={$PoolStore.assets.assets}
+						customCellComponent={WorkersGridCellItem}
+						customCellValueKey="id"
+						customCellData={{ poolMode: true }}
+						on:rowClick={(e) => handleRowClick(e.detail)}
+						tableClassName="bg-frame ss b-r"
+					></GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'earnings'}
 					<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
 						<div class="d-flex flex-row gap-2 ai-c jc-between">
@@ -437,11 +418,18 @@
 						</div>
 					</div>
 				{:else if $PoolUIStore.view === 'payments'}
-					<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
-						<div class="d-flex flex-row gap-2 ai-c jc-between">
-							<h6 class="m0 p0 lh-1">Payment History</h6>
-						</div>
-					</div>
+					<GridVirtualUnframed
+						search
+						headerItems={poolUIData.paymentsTableHeaders}
+						showCheckboxes={false}
+						enableReordering={false}
+						showActionsColumn={false}
+						enableResizing={false}
+						showGridLines={false}
+						items={$PoolStore.payouts.payouts}
+						tableClassName="bg-frame ss b-r"
+						itemRowClassName="fs90"
+					></GridVirtualUnframed>
 				{/if}
 			</div>
 		</div>

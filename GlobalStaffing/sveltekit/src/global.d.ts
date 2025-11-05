@@ -1974,6 +1974,22 @@ declare global {
 		packages: iPoolPackage[];
 	}
 
+	interface iPoolPayoutResult {
+		payouts: iPoolPayout[];
+	}
+	interface iPoolPayout {
+		id: number;
+		poolTypeID: number;
+		createDate: string;
+		transactionDate: string;
+		coinCode: string;
+		coinAmount: number;
+		fromWallet: string;
+		toWallet: string;
+		txID: string;
+		confirmations: number;
+	}
+
 	interface iPoolPackage {
 		id: number;
 		name: string;
@@ -2419,6 +2435,9 @@ declare global {
 			class?: string;
 			align?: 'start' | 'end' | 'center';
 		};
+		clipboard?: boolean;
+		maxCharacters?: number;
+		truncate?: 'end' | 'center';
 	}
 
 	interface iInvoiceItem {

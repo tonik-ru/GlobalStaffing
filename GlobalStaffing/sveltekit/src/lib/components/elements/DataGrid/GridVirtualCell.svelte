@@ -1,25 +1,27 @@
 <script lang="ts">
 	import { FormatString } from '$lib/services/utilities/format';
 	import { SvgIcon } from '$lib/services/elements';
+	import CellContentProcessor from './CellContentProcessor.svelte';
 
 	// Define header structure as needed
-	interface HeaderType {
-		id?: string | number;
-		format?: string;
-		dataType?: string;
-		[key: string]: any; // Allow any additional properties
-	}
+	// interface HeaderType {
+	// 	id?: string | number;
+	// 	format?: string;
+	// 	dataType?: string;
+	// 	[key: string]: any; // Allow any additional properties
+	// }
 
 	export let item: any;
-	export let header: HeaderType;
+	export let header: iDataGridDynamicHeader;
 	export let className = '';
+	export let rowHover: boolean = false;
 
 	// Extract formatting information
 	let formatXPosition = header?.format?.includes('~x~') ? (header.format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
 	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1]?.split('~')[1]?.split('~')[0] : '') ?? '';
 
 	// Get the value from the item based on header id
-	function getCellValue(item: any, header: HeaderType) {
+	function getCellValue(item: any, header: iDataGridDynamicHeader) {
 		if (!item) return '';
 		const id = header.id?.toString() || '';
 		return id.split('.').reduce((obj, key) => (obj && obj[key] !== undefined ? obj[key] : null), item);
@@ -53,7 +55,8 @@
 			{:else if header.format === 'currency'}
 				{FormatString.Currency(value)}
 			{:else}
-				{value !== null && value !== undefined ? value : ''}
+				<!-- {value !== null && value !== undefined ? value : ''} -->
+				<CellContentProcessor {rowHover} {header} {item} />
 			{/if}
 
 			{#if formatExtract}

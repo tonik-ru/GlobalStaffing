@@ -170,9 +170,14 @@
 	};
 
 	const handleContextRefPosition = () => {
+		let left = ref?.getBoundingClientRect().left ?? 0;
+		// if context goes over the screen, move it to the right
+		if (left + (contextRef?.getBoundingClientRect().width ?? 0) > window.innerWidth) {
+			left = window.innerWidth - (contextRef?.getBoundingClientRect().width ?? 0);
+		}
 		if (contextRef) {
 			contextRef.style.position = 'fixed';
-			contextRef.style.left = ref?.getBoundingClientRect().left + 'px';
+			contextRef.style.left = left + 'px';
 			contextRef.style.top = ref?.getBoundingClientRect().top + 'px';
 		}
 	};
