@@ -69,7 +69,7 @@ Public Class NftHarvestStatsHandler
                     tasks = harvestList.Select(Function(H)
                                                    Return Task.Run(Async Function()
                                                                        Try
-                                                                           Dim hfd = New HarvesterFullData()
+                                                                           Dim hfd = New HarvesterFullData() With {.PoolTypeId = CInt(H.type)}
                                                                            Select Case H.type
                                                                                Case eNFTHarvestDataType.viaBTC
                                                                                    Await CollectViaBtcData(rNFT, hfd, H)
@@ -130,23 +130,32 @@ Public Class NftHarvestStatsHandler
                 If data.Count > 1 Then
                     Dim newHfd = New HarvesterFullData()
 
-                    Dim datapoints As New List(Of dataPoint)
+                    Dim houredDatapoints As New Dictionary(Of Date, List(Of dataPoint))
                     Dim workerData As New List(Of viaBTCWorkerDetailshort)
 
                     For Each hfd In data
-                        datapoints.AddRange(hfd.Datapoints)
+                        Dim curHouredDatapoints = hfd.Datapoints.GroupBy(Function(g) g.dt.Date.AddHours(g.dt.Hour))
+
+                        For Each curHour In curHouredDatapoints
+                            If Not houredDatapoints.ContainsKey(curHour.Key) Then
+                                houredDatapoints(curHour.Key) = New List(Of dataPoint)
+                            End If
+                            houredDatapoints(curHour.Key).Add(New dataPoint With {
+                                                            .dt = curHour.Key,
+                                                            .hashrate = curHour.Sum(Function(x) x.hashrate),
+                                                            .rejectrate = curHour.Sum(Function(x) x.rejectrate),
+                                                            .unitOfMesure = curHour.First.unitOfMesure,
+                                                            .poolTypeId = hfd.PoolTypeId
+                                                        })
+                        Next
+
                         workerData.AddRange(hfd.WorkerData)
                     Next
                     newHfd.PendingBalances = data.SelectMany(Function(x) x.PendingBalances).GroupBy(Function(x) x.Key, Function(x, y) New KeyValuePair(Of String, Decimal)(x, y.Sum(Function(z) z.Value))).ToList.ToDictionary(Function(x) x.Key, Function(y) y.Value)
 
-                    Dim grp = datapoints.GroupBy(Function(x) x.dt)
-                    For Each g In grp.Where(Function(x) x.Count = data.Count)
-                        newHfd.Datapoints.Add(New dataPoint With {
-                                                            .dt = g.Key,
-                                                            .hashrate = g.Sum(Function(x) x.hashrate),
-                                                            .rejectrate = g.Sum(Function(x) x.rejectrate),
-                                                            .unitOfMesure = g.First.unitOfMesure
-                                                        })
+                    For Each hDp In houredDatapoints
+                        Dim wMaxHr = hDp.Value.OrderByDescending(Function(x) x.hashrate).First()
+                        newHfd.Datapoints.Add(wMaxHr)
                     Next
 
                     Dim grp2 = workerData.GroupBy(Function(x) x.name)
@@ -1454,6 +1463,7 @@ Public Class NftHarvestStatsHandler
         Private _rejectrate As Decimal
 
         Public Property dt As DateTime
+        Public Property poolTypeId As Integer
         Public Property hashrate As Decimal
             Get
                 Return _hashrate
@@ -1591,6 +1601,7 @@ Public Class NftHarvestStatsHandler
 
     Private Class HarvesterFullData
         Implements IComparer(Of HarvesterFullData)
+        Public Property PoolTypeId As Integer
 
         Public Property TotalUnits As Integer
         Public Property ActiveUnits As Integer
