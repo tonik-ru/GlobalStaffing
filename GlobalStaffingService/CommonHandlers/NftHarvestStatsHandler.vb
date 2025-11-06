@@ -198,19 +198,14 @@ Public Class NftHarvestStatsHandler
 
     Private Async Function ProcessMiningcoreBalance(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
         Dim client = New MiningcoreClient.Client()
-        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
 
         Dim b = Await client.BalancesAsync(New MiningcoreClient.GetBalancesRequest With {.ApiKey = h.apiKey})
         If b?.Balances?.Any() <> True Then Return
-        For Each coin In coins
-            coin = coin.ToLower()
-            Dim coinB = b.Balances.FirstOrDefault(Function(x) String.Equals(x.Coin, coin, StringComparison.OrdinalIgnoreCase))
-            If coinB Is Nothing Then Continue For
-
-            If hfd.PendingBalances.ContainsKey(coin.ToUpper) = False Then
-                hfd.PendingBalances.Add(coin.ToUpper, 0)
+        For Each curB In b.Balances
+            If hfd.PendingBalances.ContainsKey(curB.Coin.ToUpper) = False Then
+                hfd.PendingBalances.Add(curB.Coin.ToUpper, 0)
             End If
-            hfd.PendingBalances(coin.ToUpper) += coinB.Amount
+            hfd.PendingBalances(curB.Coin.ToUpper) += curB.Amount
         Next
     End Function
 
