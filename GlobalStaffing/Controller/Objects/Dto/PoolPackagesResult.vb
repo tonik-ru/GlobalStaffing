@@ -94,7 +94,8 @@ Public Class PoolPackagesResult
             If row IsNot Nothing Then
                 Me.balance = row("balance")
 
-                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, Me.balance)).GetAwaiter.GetResult
+                Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
                 Me.balanceFiat = amountFiat
             End If
         End Sub

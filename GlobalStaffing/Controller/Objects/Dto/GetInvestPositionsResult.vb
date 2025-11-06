@@ -111,10 +111,11 @@ Public Class InvestPositionEntry
         earned = Common.ConvertDecimal(R("earned"))
         updateDate = Common.ConvertDate(R("updateDate"))
 
-        Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, balance)).GetAwaiter.GetResult
+        Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+        Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, balance)).GetAwaiter.GetResult
         balanceFiat = amountFiat
 
-        amountFiat = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, earned)).GetAwaiter.GetResult
+        amountFiat = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, earned)).GetAwaiter.GetResult
         earnedFiat = amountFiat
     End Sub
 End Class
