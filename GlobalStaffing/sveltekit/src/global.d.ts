@@ -1988,6 +1988,9 @@ declare global {
 		toWallet: string;
 		txID: string;
 		confirmations: number;
+		txURL: string;
+		fromWalletURL: string;
+		toWalletURL: string;
 	}
 
 	interface iPoolPackage {
