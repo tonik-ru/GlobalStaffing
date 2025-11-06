@@ -8634,8 +8634,20 @@ GO
 
 create or alter proc spGetAllWallets
 as
-	select * from customerApp
+	select id,customerID,bankID,secretKeyID,providerID,providerData,bbWallet,bankName,network from customerApp
 	where deleteDate is null and exchangeID  is null and bankid is not null and apiKey is null and (secretKeyID is not null or bbSecretKeyID is not null) and isnull(investTypeID,0)=0 and isnull(bankname,'')<>''
+	union all
+	select 'id'=-id,
+		'customerID'=id,
+		'bankID'= gasWallet,
+		'secretKeyID'=gasWalletPrivateKeyID,
+		'providerID' = null,
+		'providerData' = null,
+		'bbWallet' = null,
+		'bankName' = 'USDC',
+		'network' = 'ETH'
+	from customer
+	where DATALENGTH(gasWallet)>0 and DATALENGTH(gasWalletPrivateKeyID)>0
 GO
 
 create or alter proc spGetLastAppID
@@ -17482,11 +17494,12 @@ from nftMining.dbo.nftMininStatsWorkers with (NOLOCK)
 where createdate > dateadd(week,-1,getdate())
 group by nftID
 
+
 select n.id, n.name, l.name 'location', n.harvestData, 
 	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate'    
 from customerNft n 
 	inner join customerNftLocation l on l.id = n.locationID  
-	inner join 
+	left join 
 	(
 		select n.id, count(*)  'ctAll', max(a.algorithm) 'algorithm'
 		from customerNft n 
@@ -17533,7 +17546,7 @@ from customerNft n
 where  n.customerID = @managerID 
 and n.startDate <= getdate()
 and n.harvestData is not null
-
+and n.pauseDate is null
 
 select b.* 
 From customernft n 
@@ -17541,6 +17554,7 @@ From customernft n
 where  n.customerID = @managerID 
 and n.startDate <= getdate()
 and n.harvestData is not null
+and n.pauseDate is null
 and balance > 0
 go
 
