@@ -172,7 +172,7 @@ export class PoolService {
 	paymentsInit = async () => {
 		const _PoolStore = get(PoolStore);
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
-		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID });
+		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let data: iPoolPayoutResult = (await response.json()) || { payouts: [] };
 			if (!isProduction) {
@@ -2583,7 +2583,6 @@ export class PoolService {
 			await storeUpdate(PoolStore, { payouts: data }, { replace: false });
 			await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 			console.log(data);
-
 			return data;
 		}
 	};

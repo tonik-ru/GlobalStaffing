@@ -465,7 +465,11 @@ export class AssetsManagement {
 			this.loadAssetTimeout = setTimeout(async () => {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 				const search = { ..._AssetsManagementInterface.search, ...(config.search ?? {}) };
-				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ...search.apiParameters, mode: search.mode, refresh: config.refresh }, { singleInstance: true });
+				const response = await fetch.POSTJSONSILENT(
+					'getNFTAsset',
+					{ ...search.apiParameters, mode: search.mode, refresh: config.refresh },
+					{ singleInstance: true, cache: true, cacheMaxAgeSeconds: 60, forceNewCache: config.refresh }
+				);
 				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
 				if (response.ok) {
