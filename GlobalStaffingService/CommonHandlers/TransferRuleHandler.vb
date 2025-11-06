@@ -26,7 +26,7 @@ Public Class TransferRuleHandler
             Dim runAgain As Boolean = False
 
             Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@ruleid", 225))
+            'params.Add(New SqlParameter("@ruleid", 225))
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", params.ToArray)
             DS.Tables(0).TableName = "rule"
