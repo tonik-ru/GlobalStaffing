@@ -2095,4 +2095,22 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function BlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
+        Dim output As New BlockchainStatsResult
+        Dim DT = SessionBasket.GetBlockchainStats(req.coinCode)
+
+        output.candles = DT.Select.Select(Function(x)
+                                              Return New BlockchainStatsResult.candle With {.dt = Common.ConvertDate(x("dt")),
+                                                                                        .label = x("label").ToString,
+                                                                                        .difficulty = CDec(x("diff")),
+                                                                                        .profit = CDec(x("profit")),
+                                                                                        .rate = CDec(x("rate"))}
+                                          End Function).ToList
+        output.profitMeasure = DT.Rows(0)("profitMeasure").ToString
+        output.difficultyMeassure = DT.Rows(0)("diffMeausre").ToString
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

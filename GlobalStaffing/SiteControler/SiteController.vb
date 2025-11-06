@@ -1252,6 +1252,11 @@ Public Class SiteController
         Return restNFT.PoolPayout(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function blockchainStats(<FromBody> req As BlockchainStatsInput) As HttpResponseMessage
+        Return restNFT.BlockchainStats(Request, req)
+    End Function
 
 
 #End Region

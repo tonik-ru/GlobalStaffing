@@ -17569,3 +17569,51 @@ from nftMining.dbo.poolDeposits
 where nftid = @nftID 
 order by createDate desc
 GO
+
+create or alter proc spGetblockchainStats
+@coinCode nvarchar(20)
+as
+
+declare @data table (code nvarchar(20), dt datetime, diff decimal(38,8), profit decimal(38,8))
+
+insert @data 
+select top 2000 code, cast(createdate as date), avg(difficulty) 'diff', avg(dailyProfit) 'profit' 
+from globalStaffingLookup.dbo.blockchainStats 
+where code = @coinCode 
+and createDate > dateadd(month,-3,getdate())
+group by code, cast(createdate as date)
+order by 1,2 desc
+
+declare @ratioD numeric, @measureD varchar(1), @ratioP numeric, @measureP varchar(1)
+if @coinCode = 'BTC'
+	select @ratioD = 1000000000000, @measureD = 'T',
+		@ratioP = 1000000000000, @measureP = 'T'
+else if @coinCode in ('LTC','DOGE')
+	select @ratioD = 1000000, @measureD = 'M',
+		@ratioP = 1000000, @measureP = 'M'
+else if @coinCode in ('ETC')
+	select @ratioD = 1000000000000000, @measureD = 'P',
+		@ratioP = 1000000, @measureP = 'M'
+else if @coinCode in ('KDA', 'KAS')
+	select @ratioD = 1000000000000000, @measureD = 'P',
+		@ratioP = 1000000000000, @measureP = 'T'
+
+
+
+select code, d.dt,
+		'label' = FORMAT(d.dt, 'ddd MMM dd'),
+		'diff' = diff / @ratioD,
+		'diffMeasure' = @measureD,
+		'profit' = profit / @ratioP, 
+		'profitMeasure' = @measureP,
+		rates.rate
+from @data d
+	left join 
+	(select top 2000 cast(dt as datetime) 'dt', avg(rate) 'rate' 
+	from globalStaffingLookup..coinRateHistoryHourly  
+	where quoteAsset = 'usdc' 
+		and baseAsset = @coinCode
+		and dt > dateadd(month,-3,getdate())
+	group by cast(dt as datetime)) as rates on d.dt = rates.dt
+order by d.dt desc
+go

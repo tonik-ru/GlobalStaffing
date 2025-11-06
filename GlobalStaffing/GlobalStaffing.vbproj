@@ -603,6 +603,8 @@
     <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsResult.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersInput.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersResult.vb" />
+    <Compile Include="Controller\Objects\Dto\BlockchainStatsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\BlockchainStatsResult.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsInput.vb" />

@@ -5704,4 +5704,15 @@ Public Class SessionBasket
                                                                      End Using
                                                                  End Function, 5)
     End Function
+
+    Public Shared Function GetBlockchainStats(coinCode As String) As DataTable
+        Return _cache.GetOrAddWithPolling($"poolPayout-{coinCode}", Function()
+                                                                        Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                            Dim dt = DB.ExecuteDT(cn2, "spGetblockchainStats", New SqlParameter() {New SqlParameter("@coinCode", coinCode)})
+                                                                            dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                            Return dt
+                                                                        End Using
+                                                                    End Function, 5)
+    End Function
 End Class
