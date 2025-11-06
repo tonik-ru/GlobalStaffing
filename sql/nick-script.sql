@@ -1,6 +1,9 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where name = 'gasWallet' and object_id=object_id('customer'))
+	ALTER TABLE customer ADD gasWallet as nvarchar(50) null, gasWalletPrivateKeyID as nvarchar(500) null
+GO
 if not exists(select top 1 1 from sys.tables where name='blockInfo')
 	CREATE TABLE dbo.blockInfo(
 		network nvarchar(20) NOT NULL,
