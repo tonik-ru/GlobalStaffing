@@ -98,7 +98,9 @@ End Enum
 Public Class InvestPositionEntry
     Public Property coinCode As String
     Public Property balance As Decimal
+    Public Property balanceFiat As Decimal
     Public Property earned As Decimal
+    Public Property earnedFiat As Decimal
     Public Property updateDate As DateTime
 
     Public Sub New()
@@ -108,5 +110,11 @@ Public Class InvestPositionEntry
         balance = Common.ConvertDecimal(R("balance"))
         earned = Common.ConvertDecimal(R("earned"))
         updateDate = Common.ConvertDate(R("updateDate"))
+
+        Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, balance)).GetAwaiter.GetResult
+        balanceFiat = amountFiat
+
+        amountFiat = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, earned)).GetAwaiter.GetResult
+        earnedFiat = amountFiat
     End Sub
 End Class

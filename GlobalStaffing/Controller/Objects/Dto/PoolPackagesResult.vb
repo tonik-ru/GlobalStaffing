@@ -93,10 +93,14 @@ Public Class PoolPackagesResult
             Dim row = rows.FirstOrDefault(Function(x) x("coinCode") = coinCode)
             If row IsNot Nothing Then
                 Me.balance = row("balance")
+
+                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, Me.balance)).GetAwaiter.GetResult
+                Me.balanceFiat = amountFiat
             End If
         End Sub
         Public Property coinCode As String
         Public Property balance As Decimal
+        Public Property balanceFiat As Decimal
         Public Property earning1 As Decimal
         Public Property earningAvg As Decimal
     End Class
