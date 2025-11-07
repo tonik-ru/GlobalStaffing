@@ -92,6 +92,7 @@ Public Class NftHarvestStatsHandler
                                                                                Case eNFTHarvestDataType.Miningcore
                                                                                    Await CollectMiningcoreData(rNFT, hfd, H)
                                                                                    Await ProcessMiningcoreBalance(rNFT, hfd, H)
+                                                                                   'Await ProcessMiningcoreEarnings(rNFT, hfd, H)
                                                                            End Select
 
                                                                            If hfd.WorkerData?.Count > 0 Then
@@ -152,6 +153,10 @@ Public Class NftHarvestStatsHandler
                         workerData.AddRange(hfd.WorkerData)
                     Next
                     newHfd.PendingBalances = data.SelectMany(Function(x) x.PendingBalances).GroupBy(Function(x) x.Key, Function(x, y) New KeyValuePair(Of String, Decimal)(x, y.Sum(Function(z) z.Value))).ToList.ToDictionary(Function(x) x.Key, Function(y) y.Value)
+                    newHfd.PoolEarnings = data.SelectMany(Function(x) x.PoolEarnings).GroupBy(Function(kvp) kvp.Key).ToDictionary(
+                                        Function(g) g.Key,
+                                        Function(g) g.SelectMany(Function(kvp) If(kvp.Value, New List(Of Earning)())).Where(Function(i) Not String.IsNullOrEmpty(i.BlockTxId)).ToList()
+                                   )
 
                     For Each hDp In houredDatapoints
                         Dim wMaxHr = hDp.Value.OrderByDescending(Function(x) x.hashrate).First()
@@ -206,6 +211,51 @@ Public Class NftHarvestStatsHandler
                 hfd.PendingBalances.Add(curB.Coin.ToUpper, 0)
             End If
             hfd.PendingBalances(curB.Coin.ToUpper) += curB.Amount
+        Next
+    End Function
+
+    Private Async Function ProcessMiningcoreEarnings(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        Dim client = New MiningcoreClient.Client()
+        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        Dim earnings As New List(Of MiningcoreClient.Earning)
+        For Each coin In coins
+            Dim pageNum = 0
+            Dim itemsPerPage = 100
+            While True
+                Dim earningsResp As MiningcoreClient.GetEarningsResponse = Nothing
+                For tryCount = 1 To 3
+                    Try
+                        earningsResp = Await client.EarningsAsync(h.accessKey, coin, pageNum, itemsPerPage)
+                        earnings.AddRange(earningsResp.Data)
+
+                        If Not earningsResp.HasMore Or earningsResp.Data.LastOrDefault()?.CreatedAt < New DateTimeOffset(Date.Now.AddDays(-7)).ToUnixTimeSeconds() = True Then Exit While
+                        pageNum += 1
+                        Await Task.Delay(100)
+                        Exit For
+                    Catch ex As TaskCanceledException
+                        'try again
+                    End Try
+
+                    If tryCount = 3 Then
+                        Throw New TaskCanceledException($"Failed to get Miningcore earnings nftid {rNFT("id").ToString}")
+                    End If
+                    Await Task.Delay(2000)
+                Next
+            End While
+        Next
+
+        For Each earnItem In earnings
+            If hfd.PoolEarnings.ContainsKey(earnItem.Coin.ToUpper) = False Then
+                hfd.PoolEarnings.Add(earnItem.Coin.ToUpper, New List(Of Earning))
+            End If
+            hfd.PoolEarnings(earnItem.Coin.ToUpper).Add(New Earning With {
+                                        .PoolTypeID = hfd.PoolTypeId,
+                                        .Amount = earnItem.Amount,
+                                        .BlockTxId = earnItem.BlockTxId,
+                                        .CreatedAt = epoch.AddSeconds(earnItem.CreatedAt).ToLocalTime()
+                                    })
         Next
     End Function
 
@@ -404,6 +454,19 @@ Public Class NftHarvestStatsHandler
                 .Add("@balance", amount)
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray, 180).ConfigureAwait(False)
+        Next
+
+        'earning
+        For Each item In hfd.PoolEarnings
+            Dim coinCode As String = item.Key
+            Dim jsonEarnings = Newtonsoft.Json.JsonConvert.SerializeObject(item.Value, formatSettings)
+
+            For Each earning In item.Value
+                Dim pListEarning = ParametersList.Create("@nftID", rNft("id")) _
+                    .Add("@coinCode", coinCode) _
+                    .Add("@earningsJson", jsonEarnings)
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSavePoolEarnings", pListEarning.ToArray, 180).ConfigureAwait(False)
+            Next
         Next
     End Function
 
@@ -1392,7 +1455,7 @@ Public Class NftHarvestStatsHandler
             Try
                 Dim Web = New HtmlWeb
                 Dim htmlDoc = Await Web.LoadFromWebAsync("https://www.coinwarz.com/mining/dogecoin/difficulty-chart").ConfigureAwait(False)
-                diffData = htmlDoc.DocumentNode.SelectSingleNode("//*[contains(text(), ' Difficulty:')]").ChildNodes(0)
+                diffData = htmlDoc.DocumentNode.SelectSingleNode("//div[.//strong[contains(text(), 'Current Dogecoin Difficulty')]]//strong[contains(@class, 'font-48')]")
                 diffText = diffData.InnerText.Replace("DOGE Difficulty:", "")
             Catch ex As Exception
                 diffText = ""
@@ -1605,6 +1668,7 @@ Public Class NftHarvestStatsHandler
         Public Property WorkerData As List(Of viaBTCWorkerDetailshort) = New List(Of viaBTCWorkerDetailshort)
 
         Public Property PendingBalances As New Dictionary(Of String, Decimal)
+        Public Property PoolEarnings As New Dictionary(Of String, List(Of Earning))
 
         Public Function Compare(x As HarvesterFullData, y As HarvesterFullData) As Integer Implements IComparer(Of HarvesterFullData).Compare
             If x.ActiveUnits > 0 AndAlso y.ActiveUnits = 0 Then
@@ -1618,7 +1682,12 @@ Public Class NftHarvestStatsHandler
     End Class
 End Class
 
-
+Public Class Earning
+    Public Property PoolTypeID As Integer
+    Public Property Amount As Decimal
+    Public Property BlockTxId As String
+    Public Property CreatedAt As Date
+End Class
 
 Public Class viaBTCBalances
     Public Property Balances() As Balance
