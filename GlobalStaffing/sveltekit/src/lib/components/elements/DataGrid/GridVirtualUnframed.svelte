@@ -240,7 +240,9 @@
 				const width = gridContainer.offsetWidth;
 				gridContainer.style.width = width + 'px';
 				requestAnimationFrame(() => {
-					gridContainer.style.width = '';
+					if (gridContainer) {
+						gridContainer.style.width = '';
+					}
 					syncGridLayout();
 				});
 			}
@@ -1003,8 +1005,14 @@
 									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
+									data-tip={header.tooltip ?? undefined}
 								>
 									{header.text}
+									{#if header.tooltip}
+										<span class="grid-hdr-cell-sorticon ps-1 p-r" style="margin-top:-1px;">
+											<SvgIcon icon="info" className="text-muted-light" size={10} />
+										</span>
+									{/if}
 									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
 										<SvgIcon
 											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
@@ -1056,8 +1064,14 @@
 									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
+									data-tip={header.tooltip ?? undefined}
 								>
 									{header.text}
+									{#if header.tooltip}
+										<span class="grid-hdr-cell-sorticon ps-1 p-r" style="margin-top:-1px;">
+											<SvgIcon icon="info" className="text-muted-light" size={10} />
+										</span>
+									{/if}
 									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
 										<SvgIcon
 											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
@@ -1113,7 +1127,7 @@
 				let:style
 				{style}
 				class="grid-row {itemRowClassName}"
-				class:c-p={rowSelectable}
+				class:c-p={rowSelectable || rowClick !== undefined}
 				use:hoverElement={{ enabled: true, delay: 0 }}
 				class:rowActive={rowSelectable && selectedItemID && rowData?.id === selectedItemID}
 				on:mouseenter={() => (hoverIndex = rowIndex)}

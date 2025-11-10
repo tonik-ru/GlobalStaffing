@@ -21,12 +21,15 @@
 	import WorkersGridCellItem from '../Assets/elements/WorkersGridCellItem.svelte';
 	import AssetDetailsPanel from '../Assets/elements/AssetDetailsPanel.svelte';
 	import SideModal from '$components/elements/SideModal.svelte';
+	import Modal from '$components/elements/Modal.svelte';
 
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 	import ChartLoader from '$components/loaders/components/ChartLoader.svelte';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import { getParam } from '$services/utilities/urls';
+	import { FormatString } from '$services/utilities/format';
+	import { Dates } from '$services/utilities/dates';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -57,9 +60,12 @@
 	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
 	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
 
-	const handleRowClick = (e: any) => {
-		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && e.item?.id) {
-			poolService.openAssetDetails(e.item.id ?? 0);
+	const handleRowClick = (item: any) => {
+		// return poolService.openAssetViewOnlyDetails(item.id ?? 0);
+		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && item?.id) {
+			poolService.openAssetDetails(item.id ?? 0);
+		} else if (item?.id) {
+			poolService.openAssetViewOnlyDetails(item.id ?? 0);
 		}
 	};
 </script>
@@ -126,15 +132,16 @@
 						</span>
 						<Label text="Total Workers" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
+
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{Number($PoolStore.selectedPackage?.dailyHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
+								{Number($PoolStore.selectedPackage?.currentHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="1D Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Current Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
@@ -152,10 +159,10 @@
 							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{Number($PoolStore.selectedPackage?.currentHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
+								{Number($PoolStore.selectedPackage?.dailyHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="Current Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="1D Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
 					<div class="flex-1 d-none d-xl-block" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
@@ -369,30 +376,29 @@
 			</div>
 		</div>
 		<div class="d-flex flex-column w100 gap-0 mt-2">
-			<div class="d-flex flex-row gap-1 ai-s jc-s p-r z2">
-				<ToggleButton
-					pill
-					kind="default"
-					size="sm"
-					items={[
+			<div class="d-flex flex-column gap-1 ai-s jc-s p-r z2">
+				<Tabs
+					wideLayout={false}
+					full={false}
+					tabs={[
 						{
-							text: 'Workers',
-							value: 'workers'
+							title: 'Workers',
+							name: 'workers'
 						},
 						{
-							text: 'Earnings',
-							value: 'earnings'
+							title: 'Earnings',
+							name: 'earnings'
 						},
 						{
-							text: 'Payment History',
-							value: 'payments'
+							title: 'Payment History',
+							name: 'payments'
 						}
 					]}
-					bind:selectedValue={$PoolUIStore.view}
+					bind:activeComponent={$PoolUIStore.view}
 					on:select={() => poolService.viewInit(true)}
 				/>
 			</div>
-			<div class="d-flex flex-column flex-1 w100 p-0 p-r z1" style={$PoolUIStore.loadingAssets ? 'margin-top:10px;' : 'margin-top:-30px;'}>
+			<div class="d-flex flex-column flex-1 w100 p-0 p-r z1 mt-2" style="min-height:80vh;">
 				{#if $PoolUIStore.loadingAssets}
 					<GridLoader rows={30} />
 				{:else if $PoolUIStore.view === 'workers'}
@@ -408,15 +414,100 @@
 						customCellComponent={WorkersGridCellItem}
 						customCellValueKey="id"
 						customCellData={{ poolMode: true }}
-						on:rowClick={(e) => handleRowClick(e.detail)}
+						rowClick={(item) => handleRowClick(item)}
 						tableClassName="bg-frame ss b-r"
-					></GridVirtualUnframed>
-				{:else if $PoolUIStore.view === 'earnings'}
-					<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
-						<div class="d-flex flex-row gap-2 ai-c jc-between">
-							<h6 class="m0 p0 lh-1">Earnings</h6>
+					>
+						<div slot="customCell" let:item let:header>
+							{#if item}
+								{#if header?.customCellID === 'lastShare'}
+									<div class="d-flex flex-column">
+										<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
+										{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1}
+											<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
+										{/if}
+									</div>
+								{:else if header?.customCellID === 'reconnects'}
+									<div class="d-flex flex-column fs85">
+										<span
+											class="lh-1 {item?.reconnects > 0 && item?.reconnects <= 2
+												? 'bg-warning px-1 py-1 b-r text-center t-6 bg-warning-text'
+												: item?.reconnects > 2
+													? 'bg-danger px-1 py-1 b-r text-center t-6 bg-danger-text'
+													: ''}  "
+											style="min-width:30px;">{item?.reconnects}</span
+										>
+									</div>
+								{/if}
+							{/if}
 						</div>
+					</GridVirtualUnframed>
+				{:else if $PoolUIStore.view === 'earnings'}
+					<div class="d-flex flex-row gap-2 ai-c w100 mb-2">
+						<ToggleButton
+							pill
+							kind="default"
+							coins
+							size="xs"
+							forceInitialRun={false}
+							items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+							bind:selectedValue={$PoolStore.filterCoinCode}
+							on:select={() => poolService.viewInit(true)}
+						/>
 					</div>
+					<div class="d-flex flex-row bg-frame ss p-3 b-r gap-3 w100 mb-2">
+						{#key $PoolUIStore.blockchainStatsKey}
+							<div class="flex-1 d-flex flex-column gap-1">
+								<Label text="Profit" className="fs90 " />
+								<Charts
+									height={180}
+									width="100%"
+									dataColors="primaryBigMonochromeOther"
+									responsive={true}
+									showXScale={false}
+									singleScale
+									showCheckboxes
+									series={$PoolStore.blockchainStats?.candles?.map((candle) => candle.profit)}
+									categories={$PoolStore.blockchainStats?.candles?.map((candle) => candle.label)}
+									seriesDisplayFormat="currency"
+								/>
+							</div>
+							<div class="flex-1 d-flex flex-column gap-1">
+								<div class="d-flex flex-row gap-1 ai-c jc-between">
+									<Label text="Difficulty" className="fs90 " />
+									<span class="fs90 t-5">
+										Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
+										{$PoolStore.blockchainStats?.difficultyMeassure}
+									</span>
+								</div>
+								<Charts
+									height={180}
+									width="100%"
+									dataColors="primaryBigMonochromeOther"
+									responsive={true}
+									showXScale={false}
+									singleScale
+									showCheckboxes
+									series={$PoolStore.blockchainStats?.candles?.map((candle) => candle.difficulty)}
+									categories={$PoolStore.blockchainStats?.candles?.map((candle) => candle.label)}
+									seriesDisplayFormat="number"
+									seriesDisplayFormatSuffix={$PoolStore.blockchainStats?.difficultyMeassure}
+								/>
+							</div>
+						{/key}
+					</div>
+
+					<GridVirtualUnframed
+						search
+						headerItems={poolUIData.earningsTableHeaders}
+						showCheckboxes={false}
+						enableReordering={false}
+						showActionsColumn={false}
+						enableResizing={false}
+						showGridLines={false}
+						items={[]}
+						tableClassName="bg-frame ss b-r"
+						itemRowClassName="fs90"
+					></GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'payments'}
 					<GridVirtualUnframed
 						search
@@ -429,7 +520,20 @@
 						items={$PoolStore.payouts.payouts}
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
-					></GridVirtualUnframed>
+					>
+						<div slot="toolbar-left">
+							<ToggleButton
+								pill
+								kind="default"
+								coins
+								size="xs"
+								forceInitialRun={false}
+								items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+								bind:selectedValue={$PoolStore.filterCoinCode}
+								on:select={() => poolService.viewInit(true)}
+							/>
+						</div>
+					</GridVirtualUnframed>
 				{/if}
 			</div>
 		</div>
@@ -444,6 +548,44 @@
 	<SideModal bind:open={$AssetDetailInterface.open} action={false} contentClass="p0" header={false}>
 		<AssetDetailsPanel floatingWindow={false} />
 	</SideModal>
+{/if}
+
+{#if $PoolUIStore.OpenAssetViewOnlyDetails}
+	<Modal bind:open={$PoolUIStore.OpenAssetViewOnlyDetails} width={800} message kind="crystal">
+		<div class="d-flex flex-column gap-2">
+			<div class="d-flex flex-row gap-2 ai-c jc-between">
+				<div>
+					<span class="fs110 t-6">{$PoolUIStore.assetViewOnlyAsset?.name} - {$PoolUIStore.assetViewOnlyAsset?.address}</span>
+					<Label text="Hashrate" className="fs90 " />
+				</div>
+				<ToggleButton
+					nav
+					size="sm"
+					items={[
+						{ text: 'Hourly', value: eGetNFTStatsType.Hourly },
+						{ text: 'Daily', value: eGetNFTStatsType.Daily }
+					]}
+					bind:selectedValue={$PoolUIStore.assetViewOnlyStatsType}
+					on:select={() => poolService.openAssetViewOnlyDetailsData($PoolUIStore.assetViewOnlyAsset?.id ?? 0, $PoolUIStore.assetViewOnlyStatsType)}
+				/>
+			</div>
+			{#key $PoolUIStore.assetViewOnlyStatsKey}
+				<Charts
+					height={300}
+					width="100%"
+					dataColors="primaryBigMonochromeOther"
+					responsive={true}
+					showXScale={true}
+					singleScale
+					showCheckboxes
+					series={$PoolStore.assetViewOnlyStats?.hashrateData}
+					categories={$PoolStore.assetViewOnlyStats?.categories}
+					seriesDisplayFormat="number"
+					seriesDisplayFormatSuffix="{$PoolStore.assetViewOnlyStats?.hashratePresentation}H/s"
+				/>
+			{/key}
+		</div>
+	</Modal>
 {/if}
 
 <style>

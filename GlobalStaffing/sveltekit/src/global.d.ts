@@ -1355,6 +1355,9 @@ declare global {
 		tasks: Array<iAccountNFTAssetTask>;
 		tasksCount: number;
 		ticketCount: number;
+		lastShare: string;
+		reconnects: number;
+		rejectRate: string;
 
 		uiIcon: string;
 		uiStyle: string;
@@ -1991,6 +1994,7 @@ declare global {
 		txURL: string;
 		fromWalletURL: string;
 		toWalletURL: string;
+		fiatAmount: number;
 	}
 
 	interface iPoolPackage {
@@ -2012,6 +2016,22 @@ declare global {
 			coinCode: string;
 			earning1: number;
 			earningAvg: number;
+		}[];
+	}
+
+	interface iBlockchainStatsInput {
+		coinCode: string;
+	}
+
+	interface iBlockchainStatsResult {
+		difficultyMeassure: string;
+		profitMeasure: string;
+		candles: {
+			dt?: string;
+			difficulty: number;
+			label: string;
+			profit: number;
+			rate: number;
 		}[];
 	}
 
@@ -2416,8 +2436,9 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number' | 'numberFormatted';
+		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number' | 'numberFormatted' | 'link';
 		format?: string | '~x~ ~key~' | '~icon~';
+		linkBindKey?: string;
 		suffix?: string;
 		prefix?: string;
 		sortable?: boolean;
@@ -2441,6 +2462,7 @@ declare global {
 		clipboard?: boolean;
 		maxCharacters?: number;
 		truncate?: 'end' | 'center';
+		tooltip?: string;
 	}
 
 	interface iInvoiceItem {
@@ -2788,6 +2810,7 @@ declare global {
 			monthDepositFiat: number;
 			monthWithdrawFiat: number;
 			monthEarnFiat: number;
+
 			name: string;
 			offerID: number;
 			protocol: string;
@@ -2806,6 +2829,8 @@ declare global {
 			coinCode: string;
 			earned: number;
 			updateDate: string;
+			earnedFiat: number;
+			balanceFiat: number;
 		}
 
 		interface GetInvestTimelineResult {

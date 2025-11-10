@@ -729,7 +729,12 @@
 									previousValue={$ActiveInvestmentsStore.viewPosition?.monthDepositFiat - $ActiveInvestmentsStore.viewPosition?.monthWithdrawFiat}
 									currentValue={$ActiveInvestmentsStore.viewPosition?.monthBalanceFiat}
 								/> -->
-								{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+								{#if $ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat > 0}
+									{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat - $ActiveInvestmentsStore.viewPosition?.monthEarnFiat)}
+								{:else}
+									--
+								{/if}
+
 								<!-- {#if Dates.DaysAgo($ActiveInvestmentsStore.viewPosition?.createDate) < 30}
 									<PNLText
 										className="t-5 fs90"
@@ -766,7 +771,7 @@
 								<span class="d-flex flex-row gap-2 ai-c jc-s">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
 									<span class="t-6 fs100 lh-1">
-										{FormatString.Currency(entry.balance, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
+										{FormatString.Currency(entry.balance || entry.balanceFiat, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
 									</span>
 								</span>
 							{/each}
@@ -782,7 +787,7 @@
 								<span class="d-flex flex-row gap-2 ai-c jc-s">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
 									<span class="t-5 fs100 lh-1">
-										{FormatString.Currency(entry.earned, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
+										{FormatString.Currency(entry.earned || entry.earnedFiat, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
 									</span>
 								</span>
 							{/each}

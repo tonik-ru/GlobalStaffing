@@ -101,6 +101,13 @@ export class Dates {
 		return Math.floor(range / (24 * 60 * 60 * 1000));
 	}
 
+	static HoursAgo(pastDate: string | number | Date) {
+		const now = new Date();
+		const date = parseWithTimezone(pastDate);
+		const range = Math.abs(date.getTime() - now.getTime());
+		return Math.floor(range / (60 * 60 * 1000));
+	}
+
 	static TimeSince(startDate: string | number | Date) {
 		const oneSecond = 1000;
 		const oneMinute = 60 * 1000;

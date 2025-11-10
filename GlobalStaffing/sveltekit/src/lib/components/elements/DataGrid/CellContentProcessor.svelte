@@ -3,6 +3,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Dates } from '$services/utilities/dates';
 	import Clipboard from '../Clipboard.svelte';
+	import Link from '../Link.svelte';
 	export let header: iDataGridDynamicHeader | null = null;
 	export let item: T;
 	export let rowHover: boolean = false;
@@ -12,54 +13,50 @@
 	$: if (header?.maxCharacters) {
 		originalValue = structuredClone(value);
 		if (header.truncate === 'center') {
-			value = value.substring(0, header.maxCharacters / 2) + '...' + value.substring(value.length - header.maxCharacters / 2);
+			value = value ? value.substring(0, header.maxCharacters / 2) + '...' + value.substring(value.length - header.maxCharacters / 2) : '';
 		} else if (header.truncate === 'end') {
-			value = value.substring(0, header.maxCharacters) + '...';
+			value = value ? value.substring(0, header.maxCharacters) + '...' : '';
 		} else {
-			value = value.substring(0, header.maxCharacters);
+			value = value ? value.substring(0, header.maxCharacters) : '';
 		}
 	}
 </script>
 
 {#if header && header?.id && value !== undefined}
-	{#if header.dataType === 'number'}
-		{value}
-	{:else if header.dataType === 'numberFormatted'}
-		{FormatString.Number(value)}
-	{:else if header.dataType === 'datetime'}
+	{#if header.dataType}
 		<span class="nowrap">
-			{FormatString.DateWithTime(value)}
-		</span>
-	{:else if header.dataType === 'date'}
-		<span class="nowrap">
-			{FormatString.Date(value)}
-		</span>
-	{:else if header.dataType === 'timeAgo'}
-		<span class="nowrap">
-			{Dates.TimeAgo(value)}
-		</span>
-	{:else if header.dataType === 'timeSince'}
-		<span class="nowrap">
-			{Dates.TimeSince(value)}
-		</span>
-	{:else if header.dataType === 'currency'}
-		<span class="nowrap">
-			{FormatString.Currency(value)}
-		</span>
-	{:else if header.dataType === 'percentage'}
-		<span class="nowrap">
-			{FormatString.Percentage(value)}
-		</span>
-	{:else if header.dataType === 'currencyShort'}
-		<span class="nowrap">
-			{FormatString.CurrencyShort(value)}
-		</span>
-	{:else if header.dataType === 'boolean'}
-		<span class="nowrap">
-			{value ? 'Yes' : 'No'}
+			{#if header.prefix && header.dataType}
+				{header.prefix}
+			{/if}
+			{#if header.dataType === 'number'}
+				{value}
+			{:else if header.dataType === 'numberFormatted'}
+				{FormatString.Number(value)}
+			{:else if header.dataType === 'datetime'}
+				{FormatString.DateWithTime(value)}
+			{:else if header.dataType === 'date'}
+				{FormatString.Date(value)}
+			{:else if header.dataType === 'timeAgo'}
+				{Dates.TimeAgo(value)}
+			{:else if header.dataType === 'timeSince'}
+				{Dates.TimeSince(value)}
+			{:else if header.dataType === 'currency'}
+				{FormatString.Currency(value)}
+			{:else if header.dataType === 'percentage'}
+				{FormatString.Percentage(value)}
+			{:else if header.dataType === 'currencyShort'}
+				{FormatString.CurrencyShort(value)}
+			{:else if header.dataType === 'boolean'}
+				{value ? 'Yes' : 'No'}
+			{:else if header.dataType === 'link'}
+				<Link href={header.linkBindKey ? (item[header.linkBindKey] ?? originalValue ?? value) : (originalValue ?? value)} text={value} target="_blank" />
+			{/if}
 		</span>
 	{:else}
 		<span class="nowrap" data-tip={originalValue}>
+			{#if header.prefix}
+				{header.prefix}
+			{/if}
 			{value}
 			{header.suffix ?? ''}
 		</span>

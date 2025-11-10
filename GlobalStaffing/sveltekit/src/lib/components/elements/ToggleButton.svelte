@@ -36,7 +36,7 @@
 		nav: boolean | undefined = undefined,
 		light: boolean | undefined = undefined,
 		ticket: boolean | undefined = undefined,
-		kind: 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'primary light' | 'primary wire' | 'white' | 'white wire' | '' = '',
+		kind: 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'primary light' | 'primary wire' | 'white' | 'white wire' | 'default wire' | '' = '',
 		preselectItem: boolean | number = nav ? true : false,
 		preserveSelectedValue = false,
 		allowDeselect = false,
@@ -827,7 +827,7 @@
 							{/if}
 							{#if coins}
 								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
-								<div class="d-flex ms-1 flex-column lh-1">
+								<div class="d-flex flex-column lh-1">
 									<span>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
 										<span class="fs70">{item[itemSubKey]}</span>
@@ -939,10 +939,7 @@
 	.bbTB_b.icon {
 		padding: 8px 15px;
 	}
-	.bbTB_b:not(.active):not(.btn):hover {
-		/* background: rgba(var(--bg-primary-rgb), 0.1); */
-		background: var(--bg-default);
-	}
+
 	.bbTB_b.active:not(.btn) {
 		color: var(--bg-primary-text);
 	}
@@ -1021,9 +1018,7 @@
 		z-index: 2;
 		white-space: nowrap;
 	}
-	.bbToggleButton.nav .bbTB_b:not(.active):hover {
-		color: var(--text-color);
-	}
+
 	.bbToggleButton.nav .bbTB_b.active {
 		color: var(--text-color);
 	}
@@ -1066,9 +1061,26 @@
 		right: 0;
 	}
 
+	.bbTB_b.btn.active {
+		font-weight: 600 !important;
+	}
+	:global(.bbTB_b.btn svg) {
+		margin-right: 0 !important;
+		margin-left: 0 !important;
+	}
+
+	.bbTB_b.btn-default.wire {
+		border-width: 2px;
+	}
 	.bbTB_b.btn-default.active {
 		background: var(--bg-primary);
 		color: var(--bg-primary-text);
+	}
+	.bbTB_b.btn-default.wire.active {
+		background: var(--bg-white);
+		border-color: var(--bg-primary);
+		border-width: 2px;
+		color: var(--bg-primary);
 	}
 
 	/* ==========================================================================
@@ -1106,6 +1118,17 @@
 		.bbTB_w.nav .bbTB_b.xs {
 			height: var(--control-size-xs);
 			padding: 3px 8px;
+		}
+	}
+
+	/* DESKTOP ONLY */
+	@media (min-width: 992px) {
+		.bbToggleButton.nav .bbTB_b:not(.active):hover {
+			color: var(--text-color);
+		}
+		.bbTB_b:not(.active):not(.btn):hover {
+			/* background: rgba(var(--bg-primary-rgb), 0.1); */
+			background: var(--bg-default);
 		}
 	}
 </style>

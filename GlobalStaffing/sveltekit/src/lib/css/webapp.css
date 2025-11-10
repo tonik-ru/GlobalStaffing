@@ -50,7 +50,7 @@ body > form {
 	--text-muted: #6a768b;
 	--text-muted-dark: #566175;
 	--text-muted-light: #a3acbd;
-	--link-color: #214ee2;
+	--link-color: #0833c1; /*#214ee2;*/
 	--link-hover-color: #0056b3;
 	--color-primary: #214ee2;
 	--color-danger: #dc3545;
@@ -151,7 +151,7 @@ body > form {
 	--border-color: #2b2c30;
 	--border-color-light: #26262e;
 	--border-color-active: #4c4d54;
-	--link-color: #3c7eef;
+	--link-color: #2262d1;
 	--menu-button-bg: #464954;
 	--menu-button-bg-hover: #272a30;
 	--table-th-bg: #1a1a1e;
