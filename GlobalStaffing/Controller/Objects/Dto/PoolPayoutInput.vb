@@ -1,3 +1,4 @@
 ﻿Public Class PoolPayoutInput
-    Public nftID As Integer
+    Public Property nftID As Integer
+    Public Property coinCode As String
 End Class

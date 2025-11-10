@@ -2088,7 +2088,11 @@ Public Class restNFT
         Dim output As New PoolPayoutResult
 
         Dim DT = SessionBasket.GetPoolPayouts(req.nftID)
-        output.payouts = DT.Select.Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
+        Dim where As String = ""
+        If req.coinCode <> "" Then
+            where = $"coinCode='{req.coinCode}'"
+        End If
+        output.payouts = DT.Select(where).Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -2102,12 +2106,12 @@ Public Class restNFT
         output.candles = DT.Select.Select(Function(x)
                                               Return New BlockchainStatsResult.candle With {.dt = Common.ConvertDate(x("dt")),
                                                                                         .label = x("label").ToString,
-                                                                                        .difficulty = CDec(x("diff")),
-                                                                                        .profit = CDec(x("profit")),
-                                                                                        .rate = CDec(x("rate"))}
+                                                                                        .difficulty = Common.ConvertDecimal(x("diff")),
+                                                                                        .profit = Common.ConvertDecimal(x("profit")),
+                                                                                        .rate = Common.ConvertDecimal(x("rate"))}
                                           End Function).ToList
         output.profitMeasure = DT.Rows(0)("profitMeasure").ToString
-        output.difficultyMeassure = DT.Rows(0)("diffMeausre").ToString
+        output.difficultyMeassure = DT.Rows(0)("diffMeasure").ToString
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

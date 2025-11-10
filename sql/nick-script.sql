@@ -17617,3 +17617,40 @@ from @data d
 	group by cast(dt as datetime)) as rates on d.dt = rates.dt
 order by d.dt desc
 go
+
+CREATE OR ALTER PROC [dbo].[spSavePoolEarnings]
+    @nftID int,
+    @coinCode nvarchar(10),
+    @earningsJson nvarchar(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @createDate datetime = GETDATE();
+
+    INSERT INTO [nftMining].[dbo].[poolEarnings] 
+        (nftID, poolTypeID, coinCode, coinAmount, blockTxId, createDate)
+    SELECT 
+        @nftID,
+        PoolTypeID,
+        @coinCode,
+        Amount,
+        BlockTxId,
+        ISNULL(CreatedAt, @createDate)
+    FROM OPENJSON(@earningsJson)
+    WITH (
+        PoolTypeID int,
+        Amount decimal(18,8),
+        BlockTxId nvarchar(120),
+        CreatedAt datetime
+    ) AS earnings
+    WHERE NOT EXISTS (
+        SELECT 1 
+        FROM [nftMining].[dbo].[poolEarnings] pe 
+        WHERE pe.nftID = @nftID 
+          AND pe.coinCode = @coinCode 
+          AND pe.blockTxId = earnings.BlockTxId
+          AND pe.poolTypeID = earnings.poolTypeID
+    )
+END
+GO

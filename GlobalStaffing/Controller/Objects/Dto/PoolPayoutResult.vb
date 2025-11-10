@@ -6,12 +6,12 @@
         End Sub
         Public Sub New(R As DataRow)
             id = R("id")
-            poolTypeID = R("poolTypeID")
-            createDate = R("createDate")
-            transactionDate = R("transactionDate")
-            coinCode = R("coinCode")
-            coinAmount = R("coinAmount")
-            fromWallet = R("fromAddress")
+            poolTypeID = Common.ConvertInteger(R("poolTypeID"))
+            createDate = Common.ConvertDate(R("createDate"))
+            transactionDate = Common.ConvertDate(R("transactionDate"))
+            coinCode = R("coinCode").ToString
+            coinAmount = R("coinAmount").ToString
+            fromWallet = R("fromAddress").ToString
             fromWalletURL = restCommon.WalletBlockChainURL(coinCode, fromWallet)
             toWallet = R("toAddress")
             toWalletURL = restCommon.WalletBlockChainURL(coinCode, toWallet)
