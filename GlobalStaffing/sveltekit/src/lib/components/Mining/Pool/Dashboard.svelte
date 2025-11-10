@@ -410,7 +410,7 @@
 						showActionsColumn={false}
 						enableResizing={false}
 						showGridLines={false}
-						items={$PoolStore.assets.assets}
+						items={$PoolStore.assets?.assets ?? []}
 						customCellComponent={WorkersGridCellItem}
 						customCellValueKey="id"
 						customCellData={{ poolMode: true }}
@@ -517,7 +517,7 @@
 						showActionsColumn={false}
 						enableResizing={false}
 						showGridLines={false}
-						items={$PoolStore.payouts.payouts}
+						items={$PoolStore.payouts?.payouts ?? []}
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
 					>
