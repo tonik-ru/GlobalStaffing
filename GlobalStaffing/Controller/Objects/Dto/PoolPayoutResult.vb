@@ -10,7 +10,8 @@
             createDate = Common.ConvertDate(R("createDate"))
             transactionDate = Common.ConvertDate(R("transactionDate"))
             coinCode = R("coinCode").ToString
-            coinAmount = R("coinAmount").ToString
+            coinAmount = Common.ConvertDecimal(R("coinAmount"))
+            fiatAmount = Common.ConvertDecimal(R("fiatAmount"))
             fromWallet = R("fromAddress").ToString
             fromWalletURL = restCommon.WalletBlockChainURL(coinCode, fromWallet)
             toWallet = R("toAddress")
@@ -26,6 +27,7 @@
         Public Property transactionDate As DateTime
         Public Property coinCode As String
         Public Property coinAmount As Decimal
+        Public Property fiatAmount As Decimal
         Public Property fromWallet As String
         Public Property fromWalletURL As String
         Public Property toWallet As String
