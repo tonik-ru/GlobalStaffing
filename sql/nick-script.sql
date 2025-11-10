@@ -17565,7 +17565,7 @@ create or ALTER proc [dbo].[spGetPoolDepoits]
 @nftID int
 as
 select top 200 d.* 
-,'fiatValue' = isnull((select top 1 d.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = d.coinCode and dt < d.transactionDate order by dt desc),0)
+,'fiatAmount' = isnull((select top 1 d.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = d.coinCode and dt < d.transactionDate order by dt desc),0)
 
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
