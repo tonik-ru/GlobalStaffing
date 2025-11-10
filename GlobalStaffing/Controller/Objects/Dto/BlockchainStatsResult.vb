@@ -3,7 +3,6 @@
     Public Property profitMeasure As String
     Public Property candles As New List(Of candle)
     Public Class candle
-        Public Property dt As DateTime
         Public Property label As String
         Public Property difficulty As Decimal
         Public Property profit As Decimal

@@ -2104,8 +2104,7 @@ Public Class restNFT
         Dim DT = SessionBasket.GetBlockchainStats(req.coinCode)
 
         output.candles = DT.Select.Select(Function(x)
-                                              Return New BlockchainStatsResult.candle With {.dt = Common.ConvertDate(x("dt")),
-                                                                                        .label = x("label").ToString,
+                                              Return New BlockchainStatsResult.candle With {.label = x("label").ToString,
                                                                                         .difficulty = Common.ConvertDecimal(x("diff")),
                                                                                         .profit = Common.ConvertDecimal(x("profit")),
                                                                                         .rate = Common.ConvertDecimal(x("rate"))}

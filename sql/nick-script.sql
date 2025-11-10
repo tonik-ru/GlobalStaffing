@@ -7543,20 +7543,29 @@ SET @nftIDPrm = @nftID
 
 		select j.name,
 			j.minHashrate,
-			j.hourHashrate
+			j.hourHashrate,
+			j.rejectRate,
+			j.lastShare,
+			j.reconnects
 		into #json
 		FROM OPENJSON(@workers)
 			WITH
 				(minHashrate bigint
 				,hourHashrate bigint
-				,name nvarchar(50)) j 
+				,name nvarchar(50)
+				,rejectRate decimal(5,3)
+				,lastShare datetime
+				,reconnects int) j 
 
-		insert into nftMining.dbo.nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate)
+		insert into nftMining.dbo.nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate,rejectRate,lastShare,reconnects)
 		select @nftIDPrm nftID, @id statID, @dt createDate,
 					DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0) stamp,
 					a.id assetID,
 					j.minHashrate,
-					j.hourHashrate
+					j.hourHashrate,
+					j.rejectRate,
+					j.lastShare,
+					j.reconnects
 		from #json j right join customerNftAsset a on j.name = a.internalName
 				where a.nftID = @nftIDPrm and a.deleteDate is null
 
@@ -7814,7 +7823,7 @@ DROP TABLE IF EXISTS #Res
 		--declare @allstats table (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
 
 		DROP TABLE IF EXISTS #allstats 
-		CREATE TABLE #allstats (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
+		CREATE TABLE #allstats (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18), poolTypeId int)
 
 		insert into #allstats
 		select *
@@ -7822,12 +7831,14 @@ DROP TABLE IF EXISTS #Res
 			WITH
 				(dt datetime
 				,hashrate DECIMAL(20, 5)
-				,rejectrate DECIMAL(38, 18)) j
+				,rejectrate DECIMAL(38, 18)
+				,poolTypeId int) j
 
 		--update whatever possible
 		update nftMining.dbo.nftMiningStats set 
 			hashrate = case when s.hashrate is null then j.hashrate when isnull(s.hashrate,0) > isnull(j.hashrate,0) then s.hashrate else j.hashrate end ,
-			rejectrate = case when s.rejectrate is null then j.rejectrate when isnull(s.rejectrate,0) > isnull(j.rejectrate,0) then s.rejectrate else j.rejectrate end
+			rejectrate = case when s.rejectrate is null then j.rejectrate when isnull(s.rejectrate,0) > isnull(j.rejectrate,0) then s.rejectrate else j.rejectrate end ,
+			poolTypeID = j.poolTypeId
 		from nftMining.dbo.nftMiningStats s inner join #allstats as j on s.stamp = j.dt
 		where s.nftID = @nftIDPrm
 		and (
