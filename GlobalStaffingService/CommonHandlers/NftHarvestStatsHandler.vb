@@ -92,7 +92,7 @@ Public Class NftHarvestStatsHandler
                                                                                Case eNFTHarvestDataType.Miningcore
                                                                                    Await CollectMiningcoreData(rNFT, hfd, H)
                                                                                    Await ProcessMiningcoreBalance(rNFT, hfd, H)
-                                                                                   'Await ProcessMiningcoreEarnings(rNFT, hfd, H)
+                                                                                   Await ProcessMiningcoreEarnings(rNFT, hfd, H)
                                                                            End Select
 
                                                                            If hfd.WorkerData?.Count > 0 Then
@@ -163,12 +163,20 @@ Public Class NftHarvestStatsHandler
                         newHfd.Datapoints.Add(wMaxHr)
                     Next
 
+                    newHfd.Datapoints = newHfd.Datapoints.OrderBy(Function(x) x.dt).ToList()
+
                     Dim grp2 = workerData.GroupBy(Function(x) x.name)
                     For Each g In grp2
                         newHfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                                                             .name = g.Key,
                                                             .hourHashrate = g.Sum(Function(x) x.hourHashrate),
-                                                            .minHashrate = g.Sum(Function(x) x.minHashrate)
+                                                            .minHashrate = g.Sum(Function(x) x.minHashrate),
+                                                            .lastShare = g.Where(Function(x) x.lastShare IsNot Nothing) _
+                                                                               .Select(Function(x) x.lastShare) _
+                                                                               .DefaultIfEmpty(Nothing) _
+                                                                               .Max(),
+                                                            .reconnects = g.Max(Function(x) x.reconnects),
+                                                            .rejectRate = g.Max(Function(x) x.rejectRate)
                                                         })
                     Next
 
@@ -230,7 +238,7 @@ Public Class NftHarvestStatsHandler
                         earningsResp = Await client.EarningsAsync(h.accessKey, coin, pageNum, itemsPerPage)
                         earnings.AddRange(earningsResp.Data)
 
-                        If Not earningsResp.HasMore Or earningsResp.Data.LastOrDefault()?.CreatedAt < New DateTimeOffset(Date.Now.AddDays(-7)).ToUnixTimeSeconds() = True Then Exit While
+                        If Not earningsResp.HasMore Or earningsResp.Data.LastOrDefault()?.Created < New DateTimeOffset(Date.Now.AddDays(-7)) = True Then Exit While
                         pageNum += 1
                         Await Task.Delay(100)
                         Exit For
@@ -254,7 +262,7 @@ Public Class NftHarvestStatsHandler
                                         .PoolTypeID = hfd.PoolTypeId,
                                         .Amount = earnItem.Amount,
                                         .BlockTxId = earnItem.BlockTxId,
-                                        .CreatedAt = epoch.AddSeconds(earnItem.CreatedAt).ToLocalTime()
+                                        .CreatedAt = earnItem.Created.DateTime.ToLocalTime()
                                     })
         Next
     End Function
@@ -306,7 +314,10 @@ Public Class NftHarvestStatsHandler
                                                                     .name = x.Worker.ToLower.Replace($"{h.userID.ToLower }.", ""),
                                                                     .minHashrate = CLng(x.Hashrate10min),
                                                                     .hourHashrate = CLng(x.Hashrate1hr),
-                                                                    .dayHashrate = CLng(x.Hashrate1d)}))
+                                                                    .dayHashrate = CLng(x.Hashrate1d),
+                                                                    .lastShare = epoch.AddSeconds(x.LastActive).ToLocalTime(),
+                                                                    .reconnects = CInt(x.ConnectionsCount24hrs),
+                                                                    .rejectRate = x.RejectionPercent}))
 
 
             Dim presentationUnit = "G"
@@ -1577,6 +1588,9 @@ Public Class NftHarvestStatsHandler
         Public Property minHashrate As Long
         Public Property hourHashrate As Long
         Public Property name As String
+        Public Property rejectRate As Decimal
+        Public Property lastShare As Date?
+        Public Property reconnects As Integer
 
         Public Overrides Function ToString() As String
             Return $"{name} {minHashrate}"
