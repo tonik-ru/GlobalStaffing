@@ -227,6 +227,10 @@ Public Class NftHarvestStatsHandler
         Dim client = New MiningcoreClient.Client()
         Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
 
+        If coins.Any(Function(x) x.ToLower() = "ltc") And Not coins.Any(Function(x) x.ToLower() = "doge") Then
+            coins.Add("DOGE") 'Miningcore reports LTC earnings for DOGE as well
+        End If
+
         Dim earnings As New List(Of MiningcoreClient.Earning)
         For Each coin In coins
             Dim pageNum = 0
