@@ -5687,8 +5687,12 @@ Public Class SessionBasket
 
                                                                                 ds.Tables(0).TableName = "nft"
                                                                                 ds.Tables(1).TableName = "balance"
+                                                                                ds.Tables(2).TableName = "monthEarn"
+                                                                                ds.Tables(3).TableName = "lifeEarn"
                                                                                 ds.Tables("balance").PrimaryKey = New DataColumn() {ds.Tables("balance").Columns("nftid"), ds.Tables("balance").Columns("coinCode")}
                                                                                 ds.Relations.Add(New DataRelation("balance", ds.Tables("nft").Columns("id"), ds.Tables("balance").Columns("nftID")))
+                                                                                ds.Relations.Add(New DataRelation("monthEarn", ds.Tables("nft").Columns("id"), ds.Tables("monthEarn").Columns("nftID")))
+                                                                                ds.Relations.Add(New DataRelation("lifeEarn", ds.Tables("nft").Columns("id"), ds.Tables("lifeEarn").Columns("nftID")))
                                                                                 Return ds
                                                                             End Using
                                                                         End Function, 5)
@@ -5703,6 +5707,17 @@ Public Class SessionBasket
                                                                          Return dt
                                                                      End Using
                                                                  End Function, 5)
+    End Function
+
+    Public Shared Function GetPoolEarnings(nftID As Integer) As DataTable
+        Return _cache.GetOrAddWithPolling($"poolEarnings-{nftID}", Function()
+                                                                       Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                           Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID)})
+                                                                           dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                           Return dt
+                                                                       End Using
+                                                                   End Function, 5)
     End Function
 
     Public Shared Function GetBlockchainStats(coinCode As String) As DataTable

@@ -15609,7 +15609,8 @@ create or ALTER proc [dbo].[spSavePoolDeposit]
 @fromAddress nvarchar(100) = null,
 @toAddress nvarchar(100) = null,
 @txID nvarchar(300),
-@confirmations int = null
+@confirmations int = null,
+@fiatAmount money = null
 as
 begin
 
@@ -15620,7 +15621,8 @@ begin
 			fromAddress = CASE 
 				WHEN fromAddress IS NULL OR fromAddress = '' THEN @fromAddress 
 				ELSE fromAddress 
-			END
+			END,
+			fiatAmount = isnull(@fiatAmount,fiatAmount)
 		where nftID = @nftID and txId = @txID and isnull(confirmations,-2) < isnull(@confirmations,0)
 
 		return 0
@@ -15638,7 +15640,8 @@ begin
 				   ,[fromAddress]
 				   ,[toAddress]
 				   ,[txID]
-				   ,[confirmations])
+				   ,[confirmations]
+				   ,[fiatAmount])
 		select @nftID,
 			@poolTypeID,
 			getdate(),
@@ -15648,7 +15651,8 @@ begin
 			@fromAddress,
 			@toAddress,
 			@txID,
-			@confirmations 
+			@confirmations,
+			@fiatAmount 
 
 		return 1
 	end
@@ -17570,14 +17574,31 @@ and n.startDate <= getdate()
 and n.harvestData is not null
 and n.pauseDate is null
 and balance > 0
+
+select d.nftID, d.coinCode, 'fiatAmount' = sum(d.fiatAmount), 'coinAmount' = sum(d.coinAmount) 
+From customernft n 
+	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
+where  n.customerID = @managerID 
+and n.startDate <= getdate()
+and n.harvestData is not null
+and n.pauseDate is null
+and d.createDate > dateadd(day,-30,getdate())
+group by d.nftID , d.coinCode 
+
+select d.nftID, d.coinCode, 'fiatAmount' = sum(d.fiatAmount), 'coinAmount' = sum(d.coinAmount) 
+From customernft n 
+	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
+where  n.customerID = @managerID 
+and n.startDate <= getdate()
+and n.harvestData is not null
+and n.pauseDate is null
+group by d.nftID, d.coinCode
 go
 
 create or ALTER proc [dbo].[spGetPoolDepoits]
 @nftID int
 as
 select top 200 d.* 
-,'fiatAmount' = isnull((select top 1 d.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = d.coinCode and dt < d.transactionDate order by dt desc),0)
-
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 order by createDate desc
@@ -17666,4 +17687,15 @@ BEGIN
           AND pe.poolTypeID = earnings.poolTypeID
     )
 END
+GO
+
+create or alter proc spGetPoolEarnings
+@nftID int
+as
+select top 200 e.* 
+,'fiatAmount' = isnull((select top 1 e.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = e.coinCode and dt < e.createDate order by dt desc),0)
+
+from nftMining.dbo.poolEarnings e
+where nftid = @nftID 
+order by createDate desc
 GO

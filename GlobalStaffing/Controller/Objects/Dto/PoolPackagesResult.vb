@@ -49,20 +49,22 @@ Public Class PoolPackagesResult
 
 
             currentPool = Models.eNftContractType.TeaPool
-            Dim rows = R.GetChildRows("balance")
+            Dim rowsB = R.GetChildRows("balance")
+            Dim rowsME = R.GetChildRows("monthEarn")
+            Dim rowsLE = R.GetChildRows("lifeEarn")
             Select Case algorithm
                 Case "Scrypt"
-                    coinCodes.Add(New earning("LTC", rows))
-                    coinCodes.Add(New earning("DOGE", rows))
+                    coinCodes.Add(New earning("LTC", rowsB, rowsME, rowsLE))
+                    coinCodes.Add(New earning("DOGE", rowsB, rowsME, rowsLE))
                 Case "SHA-256"
-                    coinCodes.Add(New earning("BTC", rows))
+                    coinCodes.Add(New earning("BTC", rowsB, rowsME, rowsLE))
                 Case "Etchash"
-                    coinCodes.Add(New earning("ETC", rows))
-                    coinCodes.Add(New earning("ZIL", rows))
+                    coinCodes.Add(New earning("ETC", rowsB, rowsME, rowsLE))
+                    coinCodes.Add(New earning("ZIL", rowsB, rowsME, rowsLE))
                 Case "Kadena"
-                    coinCodes.Add(New earning("KDA", rows))
+                    coinCodes.Add(New earning("KDA", rowsB, rowsME, rowsLE))
                 Case "kHeavyHash"
-                    coinCodes.Add(New earning("KAS", rows))
+                    coinCodes.Add(New earning("KAS", rowsB, rowsME, rowsLE))
             End Select
         End Sub
 
@@ -87,10 +89,10 @@ Public Class PoolPackagesResult
     Public Class earning
         Public Sub New()
         End Sub
-        Public Sub New(coinCode As String, rows As DataRow())
+        Public Sub New(coinCode As String, rowsB As DataRow(), rowsME As DataRow(), rowsLE As DataRow())
             Me.coinCode = coinCode
 
-            Dim row = rows.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+            Dim row = rowsB.FirstOrDefault(Function(x) x("coinCode") = coinCode)
             If row IsNot Nothing Then
                 Me.balance = row("balance")
 
@@ -98,11 +100,25 @@ Public Class PoolPackagesResult
                 Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
                 Me.balanceFiat = amountFiat
             End If
+
+            row = rowsME.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+            If row IsNot Nothing Then
+                Me.earning30coin = Common.ConvertDecimal(row("coinAmount"))
+                Me.earning30fiat = Common.ConvertDecimal(row("fiatAmount"))
+            End If
+            row = rowsLE.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+            If row IsNot Nothing Then
+                Me.earningLifecoin = Common.ConvertDecimal(row("coinAmount"))
+                Me.earningLifefiat = Common.ConvertDecimal(row("fiatAmount"))
+            End If
         End Sub
         Public Property coinCode As String
         Public Property balance As Decimal
         Public Property balanceFiat As Decimal
-        Public Property earning1 As Decimal
-        Public Property earningAvg As Decimal
+        Public Property earning30fiat As Decimal
+        Public Property earning30coin As Decimal
+        Public Property earningLifefiat As Decimal
+        Public Property earningLifecoin As Decimal
+
     End Class
 End Class

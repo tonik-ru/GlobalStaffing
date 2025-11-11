@@ -649,6 +649,8 @@
     <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
+    <Compile Include="Controller\Objects\Dto\PoolEarningsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\PoolEarningsResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPackagesResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPayoutInput.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPayoutResult.vb" />

@@ -2099,6 +2099,21 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function PoolEarnings(Request As HttpRequestMessage, req As PoolEarningsInput) As HttpResponseMessage
+        Dim output As New PoolEarningsResult
+
+        Dim DT = SessionBasket.GetPoolEarnings(req.nftID)
+        Dim where As String = ""
+        If req.coinCode <> "" Then
+            where = $"coinCode='{req.coinCode}'"
+        End If
+        output.earnings = DT.Select(where).Select(Function(x) New PoolEarningsResult.earning(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function BlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
         Dim output As New blockchainStatsBlockchainStatsResult
         Dim DT = SessionBasket.GetBlockchainStats(req.coinCode)

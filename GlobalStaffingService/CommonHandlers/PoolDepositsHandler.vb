@@ -115,13 +115,16 @@ Public Class PoolDepositsHandler
                                                Case "ZIL", "ETC" : W.TxId = "0x" & W.TxId
                                            End Select
 
+                                           Dim amountFiat = Await CoinRates.ConvertAmountAsync(W.Coin, "USD", W.Amount).ConfigureAwait(False)
+
                                            pl = ParametersList.Create("nftID", nftId) _
                                             .Add("poolTypeID", W.PoolType) _
                                             .Add("createDate", W.Date) _
                                             .Add("coinCode", W.Coin) _
                                             .Add("coinAmount", W.Amount) _
                                             .Add("toAddress", W.ToAddress) _
-                                            .Add("txID", W.TxId)
+                                            .Add("txID", W.TxId) _
+                                            .Add("fiatAmount", amountFiat)
                                            If Not String.IsNullOrEmpty(W.FromAddress) Then
                                                pl.Add("fromAddress", W.FromAddress)
                                                pl.Add("confirmations", W.Confirmations)

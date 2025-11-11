@@ -1,5 +1,5 @@
 ﻿Public Class PoolPayoutResult
-    Public payouts As List(Of poolPayout)
+    Public Property payouts As List(Of poolPayout)
 
     Public Class poolPayout
         Public Sub New()
