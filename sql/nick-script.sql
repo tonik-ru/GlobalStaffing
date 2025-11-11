@@ -15630,6 +15630,12 @@ begin
 
 	if @poolTypeID is not null and @createDate is not null and @coinCode is not null and @coinAmount is not null and @toAddress is not null
 	begin
+		declare @dID int
+
+		if @fiatAmount is null
+			select @fiatAmount = isnull((select top 1 @coinCode * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = @coinCode and dt < @createDate order by dt desc),0)
+
+
 		INSERT INTO nftMining.[dbo].[poolDeposits]
 				   ([nftID]
 				   ,[poolTypeID]
@@ -15653,6 +15659,43 @@ begin
 			@txID,
 			@confirmations,
 			@fiatAmount 
+
+		select @dID = SCOPE_IDENTITY()
+
+		declare @dIDprev int
+		declare @dStamp datetime, @dStampPrev datetime, @hours int
+		declare @avgHash decimal(15,5)
+		declare @kW decimal(15,4), @output decimal(15,4)
+
+		select @dIDprev = max(id) from nftMining.dbo.poolDeposits where nftID = @nftID and coinCode = @coinCode and id < @dID
+		
+		select @dStamp = DATETIMEFROMPARTS(year(@createDate),month(@createDate),day(@createDate),DATEPART(HOUR, @createDate),0,0,0)
+		
+		select @dStampPrev = isnull((select DATETIMEFROMPARTS(year(transactionDate),month(transactionDate),day(transactionDate),DATEPART(HOUR, transactionDate),0,0,0)),'1/1/2025')
+		from nftMining.dbo.poolDeposits
+		where id = @dIDprev 
+
+		select @hours = DATEDIFF (hour, @dStampPrev,@dStamp) --hours between deposits
+
+		select @avgHash = cast(avg(hashrate) as decimal(15,5)) --avg hashrate between deposits
+								from nftMining.dbo.nftMiningStats with (nolock)
+								where stamp>= @dStampPrev and stamp < @dStamp 
+								and hashrate is not null
+								and nftID = @nftID 
+
+		select @kW = sum(power), @output = sum(output) --max spec output
+		from customerNftAsset 
+		where nftID = @nftID 
+		and deleteDate is null
+
+		if @hours > 0 and @avgHash > 0
+			update nftMining.dbo.poolDeposits set 
+				avgHashrate = @avgHash,
+				kwUsed = @kW  * @hours,
+				hrInterval = @hours,
+				coinPerG = coinAmount / @avgHash,
+				fiatPerG = fiatAmount / @avgHash
+			where id = @dID
 
 		return 1
 	end
@@ -17650,7 +17693,7 @@ from @data d
 		and baseAsset = @coinCode
 		and dt > dateadd(month,-3,getdate())
 	group by cast(dt as datetime)) as rates on d.dt = rates.dt
-order by d.dt desc
+order by d.dt
 go
 
 CREATE OR ALTER PROC [dbo].[spSavePoolEarnings]

@@ -1038,9 +1038,9 @@ Public Class restNFT
 
         For Each R As DataRow In chartRows
             If req.type = eGetNFTStatsType.Daily Then
-                output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
+                output.categories.Add(CDate(R("stamp")).ToString("ddd MMM dd"))
             Else
-                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
+                output.categories.Add(CDate(R("stamp")).ToString("ddd HH tt"))
             End If
 
             output.hashrateData.Add(R("hashrate") * multiplier)
