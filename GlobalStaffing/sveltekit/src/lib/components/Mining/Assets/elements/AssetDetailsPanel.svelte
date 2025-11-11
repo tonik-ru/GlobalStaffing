@@ -175,7 +175,7 @@
 								{/if}
 							</span>
 							{#if assetLockedByMe}
-								<span class="fs80 lh-1">Only you can edit this asset until it is unlocked.</span>
+								<span class="fs80 lh-1">Only you can edit this asset while it's locked.</span>
 							{:else if $AssetDetailInterface.asset.lock?.LockDate && !$AssetDetailInterface.asset.lock?.LockDate.startsWith('000')}
 								<span class="fs80 lh-1">{FormatString.DateWithTime($AssetDetailInterface.asset.lock?.LockDate)}</span>
 							{/if}

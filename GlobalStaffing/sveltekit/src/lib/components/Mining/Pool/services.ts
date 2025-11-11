@@ -33,11 +33,6 @@ export class PoolService {
 		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
-			if (!isProduction && this.POOL_PACKAGES.packages.length) {
-				this.POOL_PACKAGES.packages[0].coinCodes[0].balance = 0.0000041232234;
-				this.POOL_PACKAGES.packages[0].coinCodes[0].earning1 = 1000;
-				this.POOL_PACKAGES.packages[0].coinCodes[0].earningAvg = 3000;
-			}
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
 			await PoolUIStoreUpdate({ loadingPackages: false }, { replace: false });
 			return this.POOL_PACKAGES;
@@ -179,7 +174,51 @@ export class PoolService {
 				return;
 			}
 		}
-		// await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
+		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
+		const earningsResponse = await fetch.POSTJSON('poolEarnings', { nftID: _PoolStore.selectedPackageID, coinCode: _PoolStore.filterCoinCode } as PoolEarningsInput, {
+			cache: true,
+			cacheMaxAgeSeconds: 60
+		});
+		let earningsRes: PoolEarningsResult | undefined = undefined;
+		if (earningsResponse.ok) {
+			earningsRes = await earningsResponse.json();
+		}
+		if (!isProduction) {
+			earningsRes = {
+				earnings: [
+					{
+						id: 1,
+						poolTypeID: 7,
+						createDate: '2025-11-10T03:00:00',
+						coinCode: 'LTC',
+						coinAmount: 6.1922,
+						fiatAmount: 663.403767,
+						blockTxID: 'eadb085874f48bd1e0f3dff369808d578abfdd567defab827b85b71086dadab0',
+						blockTxURL: 'https://blockexplorer.one/litecoin/mainnet/tx/eadb085874f48bd1e0f3dff369808d578abfdd567defab827b85b71086dadab0'
+					},
+					{
+						id: 2,
+						poolTypeID: 7,
+						createDate: '2025-11-08T02:00:00',
+						coinCode: 'LTC',
+						coinAmount: 6.2533,
+						fiatAmount: 617.294311,
+						blockTxID: '5071db6e94122e9d263a59ae028a4047704000c41f753b3dbe3acd5127785a4a',
+						blockTxURL: 'https://blockexplorer.one/litecoin/mainnet/tx/5071db6e94122e9d263a59ae028a4047704000c41f753b3dbe3acd5127785a4a'
+					},
+					{
+						id: 3,
+						poolTypeID: 7,
+						createDate: '2025-11-07T11:00:00',
+						coinCode: 'LTC',
+						coinAmount: 6.1881,
+						fiatAmount: 562.073204,
+						blockTxID: '8103e9d61a471e022179ade189e72626eed18fc14e44ab4f98e7ac59ec2266f1',
+						blockTxURL: 'https://blockexplorer.one/litecoin/mainnet/tx/8103e9d61a471e022179ade189e72626eed18fc14e44ab4f98e7ac59ec2266f1'
+					}
+				]
+			};
+		}
 		const response = await fetch.POSTJSON('blockchainStats', { coinCode: _PoolStore.filterCoinCode } as iBlockchainStatsInput, { cache: true, cacheMaxAgeSeconds: 60 });
 		let res: iBlockchainStatsResult | undefined = undefined;
 		if (response.ok) {
@@ -845,9 +884,10 @@ export class PoolService {
 			};
 		}
 		_PoolStore.blockchainStats = res || ({} as iBlockchainStatsResult);
+		_PoolStore.earnings = earningsRes || ({} as PoolEarningsResult);
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
-		await PoolUIStoreUpdate({ blockchainStatsKey: new Date().getTime() }, { replace: false });
-		console.log('earningsInit res', res);
+		await PoolUIStoreUpdate({ loadingAssets: false, blockchainStatsKey: new Date().getTime() }, { replace: false });
+		console.log('earningsInit res', earningsRes, res);
 	};
 
 	paymentsInit = async () => {
@@ -1458,7 +1498,7 @@ export class PoolService {
 	};
 
 	openAssetDetails = async (assetID: number) => {
-		this.ASSET_DETAILS.openDetails(assetID);
+		this.ASSET_DETAILS.openDetailsFromThirdParty(assetID);
 	};
 
 	openAssetViewOnlyDetails = async (assetID: number) => {
@@ -1588,7 +1628,7 @@ export class PoolState {
 	nftStats: iGetNFTStatsResult = {} as iGetNFTStatsResult;
 	nftStatsType: eGetNFTStatsType = eGetNFTStatsType.Hourly;
 	payouts: iPoolPayoutResult = {} as iPoolPayoutResult;
-	earnings: iPoolPayoutResult = {} as iPoolPayoutResult;
+	earnings: PoolEarningsResult = {} as PoolEarningsResult;
 	blockchainStats: iBlockchainStatsResult = {} as iBlockchainStatsResult;
 	filterCoinCode: string = '';
 	assetViewOnlyStats: iGetNFTStatsResult = {} as iGetNFTStatsResult;
@@ -1618,8 +1658,8 @@ export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = 
 export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Coin', id: 'coinCode' },
-		{ text: 'Pending Balance', id: 'balance', dataType: 'numberFormatted', align: 'end' },
-		{ text: '30D Earnings', id: 'earning1', dataType: 'numberFormatted', align: 'end' }
+		{ text: 'Pending Balance', id: 'balance', customCellID: 'balance', align: 'end' },
+		{ text: '30D Earnings', id: 'earning1', customCellID: 'earning1', align: 'end' }
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [
@@ -1629,8 +1669,8 @@ export class PoolUIData {
 		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
 		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
 		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
-		{ text: 'Last Share Time', customCellID: 'lastShare', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
-		{ text: 'Connections/24H', customCellID: 'reconnects', id: 'reconnects', sortable: true }
+		{ text: 'Last Submit', customCellID: 'lastShare', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
+		{ text: 'Reconnects', customCellID: 'reconnects', id: 'reconnects', sortable: true }
 	];
 
 	paymentsTableHeaders: iDataGridDynamicHeader[] = [
@@ -1638,17 +1678,18 @@ export class PoolUIData {
 		{ text: 'Coin', id: 'coinCode', maxWidth: 150, sortable: true },
 		{ text: 'Amount', id: 'coinAmount', dataType: 'numberFormatted', sortable: true },
 		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
+		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
 		{ text: 'From', id: 'fromWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'fromWalletURL', dataType: 'link' },
 		{ text: 'To', id: 'toWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'toWalletURL', dataType: 'link' },
 		{ text: 'Transaction ID', id: 'txID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'txURL', dataType: 'link' }
 	];
 
 	earningsTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'Date', id: 'transactionDate', dataType: 'datetime', maxWidth: 180, cellClass: 'fs90', sortable: true },
+		{ text: 'Date', id: 'createDate', dataType: 'datetime', maxWidth: 180, cellClass: 'fs90', sortable: true },
 		{ text: 'Coin', id: 'coinCode', maxWidth: 150, sortable: true },
 		{ text: 'Amount', id: 'coinAmount', dataType: 'numberFormatted', sortable: true },
-		{ text: 'From', id: 'fromWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'fromWalletURL', dataType: 'link' },
-		{ text: 'To', id: 'toWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'toWalletURL', dataType: 'link' },
-		{ text: 'Transaction ID', id: 'txID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'txURL', dataType: 'link' }
+		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
+		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
+		{ text: 'Transaction ID', id: 'blockTxID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'blockTxURL', dataType: 'link' }
 	];
 }

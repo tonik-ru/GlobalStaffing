@@ -1,6 +1,6 @@
 import { eNFTHarvestDataType, eViewType, eSearchType, eDetailType, eSort } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
-import fetch, { cancelFetch } from '$lib/services/utilities/fetch';
+import fetch, { cancelFetch, purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts, storeUpdate } from '$lib/services/utilities/stores';
@@ -392,8 +392,10 @@ export class AssetsManagement {
 		}
 	};
 
-	initialize = async () => {
-		await this.loadUserTags();
+	initialize = async (loadAssets: boolean = true) => {
+		if (loadAssets) {
+			await this.loadUserTags();
+		}
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		this.CUSTOMVIEWS = await this.getCustomViews();
 		const nftAssetsResult = await this.customViewSelect();
@@ -401,11 +403,15 @@ export class AssetsManagement {
 		let init: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (nftAssetsResult === undefined) {
 			await this.getURL();
-			init = await this.initialLoadAssets(nftAssetsResult);
-			let assets = init.assets ?? [];
-			assets = (await this.toggleSort(undefined, undefined, assets, false))?.assets ?? assets;
-			const nfts = init.nfts ?? [];
-			await storeUpdate(AssetsManagementInterface, { assets, nfts, headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
+			if (loadAssets) {
+				init = await this.initialLoadAssets(nftAssetsResult);
+				let assets = init.assets ?? [];
+				assets = (await this.toggleSort(undefined, undefined, assets, false))?.assets ?? assets;
+				const nfts = init.nfts ?? [];
+				await storeUpdate(AssetsManagementInterface, { assets, nfts, headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
+			} else {
+				await storeUpdate(AssetsManagementInterface, { headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
+			}
 		} else {
 			await storeUpdate(AssetsManagementInterface, { headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
 		}
@@ -760,7 +766,7 @@ export class AssetsManagement {
 	/////////////// TABLE ///////////////
 
 	getTableColumns = async (): Promise<Workers.GetTableColumnsWorkers[]> => {
-		const response = await fetch.POSTJSONSILENT('getTableColumns', { type: eViewType.MiningWorkers } as GetCustomViewsInput, { cache: true, cacheMaxAgeSeconds: 5 });
+		const response = await fetch.POSTJSONSILENT('getTableColumns', { type: eViewType.MiningWorkers } as GetCustomViewsInput, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (response.ok) {
 			const res: Workers.GetTableColumnsWorkers[] = (await response.json()) as Workers.GetTableColumnsWorkers[];
 
@@ -778,7 +784,7 @@ export class AssetsManagement {
 
 	getCustomViews = async (selectID?: number) => {
 		const _accountInformation = get(accountInformation);
-		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.MiningWorkers } as GetCustomViewsInput);
+		const response = await fetch.POSTJSONSILENT('getCustomViews', { type: eViewType.MiningWorkers } as GetCustomViewsInput, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		let r;
 		let cvID = -1;
 		let cvName = 'Default';
@@ -836,6 +842,7 @@ export class AssetsManagement {
 
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
+			await purgeCacheByEndpoint('getCustomViews');
 			this.CUSTOMVIEWS = await this.getCustomViews(customView.id !== -1 ? customView.id : undefined);
 			if (customView.id !== -1) {
 				this.selectedCustomViewName = customView.name;
@@ -857,6 +864,7 @@ export class AssetsManagement {
 			customView = _AssetsManagementInterface.customViews[0];
 			const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 			if (response.ok) {
+				await purgeCacheByEndpoint('getCustomViews');
 				this.CUSTOMVIEWS = await this.getCustomViews();
 				return this.newCustomView();
 			}
@@ -868,6 +876,7 @@ export class AssetsManagement {
 		customView.createDate = new Date().toISOString();
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
+			await purgeCacheByEndpoint('getCustomViews');
 			this.CUSTOMVIEWS = await this.getCustomViews();
 			const lastCustomView = this.CUSTOMVIEWS[this.CUSTOMVIEWS.length - 1];
 			await this.customViewSelect(lastCustomView.id);
@@ -993,6 +1002,7 @@ export class AssetsManagement {
 		const customView = { id: id, name: this.selectedCustomViewName, viewType: eViewType.None };
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
+			await purgeCacheByEndpoint('getCustomViews');
 			this.CUSTOMVIEWS = await this.getCustomViews();
 			await this.customViewSelect();
 			return true;
@@ -1648,14 +1658,18 @@ export class AssetDetails {
 		this.id = this.asset?.id ?? 0;
 		this.nft = _AssetsManagementInterface.nfts.find((i: iAccountNFT) => i.id == this.asset?.nftID);
 		this.open = true;
+
 		await storeUpdate(AssetDetailInterface, this, { replace: true });
 		await this.initTabs('Overview', this.asset);
 	};
 
-	// clearAsset = async () => {
-	// 	await storeUpdate(AssetDetailInterface, {asset:undefined, id:undefined}, {replace:false});
-	// };
-
+	openDetailsFromThirdParty = async (id: number) => {
+		const AssetManagementService = new AssetsManagement();
+		await AssetManagementService.initialize(false);
+		// AssetManagementService.WORKERS_TABLE_COLUMNS = await AssetManagementService.getTableColumns();
+		// await storeUpdate(AssetDetailInterface, { headerAllItems: AssetManagementService.WORKERS_TABLE_COLUMNS }, { replace: false });
+		await this.openDetails(id);
+	};
 	refreshAsset = async (id: number) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		this.asset = _AssetsManagementInterface.assets.find((i: iAccountNFTAsset) => i.id == id);

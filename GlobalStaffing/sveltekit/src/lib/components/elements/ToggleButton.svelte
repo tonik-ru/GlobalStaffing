@@ -630,7 +630,7 @@
 	// let lastSelectDispactValue: string | number | boolean | undefined = undefined;
 	const dispatchSelect = (type: string = 'click') => {
 		// console.log(selectedValue,  lastSelectDispactValue);
-		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled)) return;
+		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled) || !ref) return;
 		let sendSelect = true;
 		if ((selectedValue || selectedValue === 0) && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;

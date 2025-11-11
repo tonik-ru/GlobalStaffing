@@ -2013,10 +2013,32 @@ declare global {
 		hashratePresentation: string;
 		coinCodes: {
 			balance: number;
+			balanceFiat: number;
 			coinCode: string;
-			earning1: number;
-			earningAvg: number;
+			earning30coin: number;
+			earning30fiat: number;
+			earningLifecoin: number;
+			earningLifefiat: number;
 		}[];
+	}
+
+	interface PoolEarningsInput {
+		nftID: number;
+		coinCode: string;
+	}
+	interface PoolEarningsResult {
+		earnings: PoolEarnings[];
+	}
+
+	interface PoolEarnings {
+		id: number;
+		poolTypeID: eNftContractType;
+		createDate: string;
+		coinCode: string;
+		coinAmount: number;
+		fiatAmount: number;
+		blockTxID: string;
+		blockTxURL: string;
 	}
 
 	interface iBlockchainStatsInput {
