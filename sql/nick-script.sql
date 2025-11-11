@@ -17514,7 +17514,7 @@ group by nftID
 
 
 select n.id, n.name, l.name 'location', n.harvestData, 
-	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate'    
+	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate', poolTypeId     
 from customerNft n 
 	inner join customerNftLocation l on l.id = n.locationID  
 	left join 
@@ -17529,11 +17529,12 @@ from customerNft n
 	) as a1 on n.id = a1.id
 	left join 
 	(
-		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate'
+		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate', max(s.poolTypeId) 'poolTypeId'
 		from customerNft n 
 			inner join customerNftAsset a on n.id = a.nftID
 			inner join #workerstats as dts on n.id = dts.nftID 
 			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
+			inner join nftMining.dbo.nftMiningStats s with (NOLOCK)  on s.stamp = w.stamp 
 		where n.startDate <= getdate()
 			and n.harvestData is not null
 			and a.deleteDate is null

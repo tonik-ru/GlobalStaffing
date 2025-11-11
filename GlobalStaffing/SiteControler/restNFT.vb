@@ -2115,7 +2115,7 @@ Public Class restNFT
     End Function
 
     Public Shared Function BlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
-        Dim output As New blockchainStatsBlockchainStatsResult
+        Dim output As New BlockchainStatsResult
         Dim DT = SessionBasket.GetBlockchainStats(req.coinCode)
 
         output.candles = DT.Select.Select(Function(x)

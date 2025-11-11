@@ -19,7 +19,7 @@ Public Class PoolPackagesResult
             currentHashrate = Common.ConvertDecimal(R("currentHashrate"))
             hourHashrate = Common.ConvertDecimal(R("hourHashrate"))
             dailyHashrate = Common.ConvertDecimal(R("dailyHashrate"))
-
+            currentPool = Common.ConvertInteger(R("poolTypeId"))
 
             'Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
             'Dim harvestList = New List(Of NFTHarvestData)
@@ -48,7 +48,7 @@ Public Class PoolPackagesResult
             dailyHashrate = dailyHashrate * multiplier
 
 
-            currentPool = Models.eNftContractType.TeaPool
+
             Dim rowsB = R.GetChildRows("balance")
             Dim rowsME = R.GetChildRows("monthEarn")
             Dim rowsLE = R.GetChildRows("lifeEarn")
