@@ -5,13 +5,48 @@ export const dateNowUTCToString = () => {
 	return new Date(Date.now()).toUTCString();
 };
 
-// Helper function to convert EST time string to UTC
+// Helper function to convert EST/EDT time string to UTC
 const convertESTToUTC = (estDateString: string): Date => {
-	// Parse the date string and treat it as EST (UTC-5)
-	const estDate = new Date(estDateString);
-	// Add 5 hours to convert EST to UTC
-	const utcDate = new Date(estDate.getTime() + 5 * 60 * 60 * 1000);
-	return utcDate;
+	// Parse the date string components and interpret them as America/New_York timezone
+	// This properly handles both EST (UTC-5) and EDT (UTC-4) with DST transitions
+
+	// Parse ISO string manually to avoid browser timezone interpretation
+	const match = estDateString.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?/);
+	if (!match) {
+		// Fallback to Date constructor if format doesn't match
+		return new Date(estDateString);
+	}
+
+	const year = parseInt(match[1], 10);
+	const month = parseInt(match[2], 10) - 1; // Months are 0-indexed
+	const day = parseInt(match[3], 10);
+	const hours = parseInt(match[4] || '0', 10);
+	const minutes = parseInt(match[5] || '0', 10);
+	const seconds = parseInt(match[6] || '0', 10);
+	const ms = match[7] ? parseInt(match[7].padEnd(3, '0').slice(0, 3), 10) : 0;
+
+	// Check if date is in DST (second Sunday in March 2:00 AM to first Sunday in November 2:00 AM)
+	const isDST = (): boolean => {
+		// DST starts: second Sunday in March at 2:00 AM
+		const marchFirstDay = new Date(year, 2, 1).getDay();
+		const marchFirstSunday = 1 + ((7 - marchFirstDay) % 7);
+		const dstStartDay = marchFirstSunday + 7; // Second Sunday
+		const dstStartDate = new Date(year, 2, dstStartDay, 2, 0, 0);
+
+		// DST ends: first Sunday in November at 2:00 AM
+		const novFirstDay = new Date(year, 10, 1).getDay();
+		const dstEndDay = 1 + ((7 - novFirstDay) % 7); // First Sunday
+		const dstEndDate = new Date(year, 10, dstEndDay, 2, 0, 0);
+
+		const checkDate = new Date(year, month, day, hours, minutes, seconds, ms);
+		return checkDate >= dstStartDate && checkDate < dstEndDate;
+	};
+
+	// Determine offset: EDT is UTC-4, EST is UTC-5
+	const offset = isDST() ? 4 : 5;
+
+	// Create UTC date by treating input as EST/EDT and adding the offset
+	return new Date(Date.UTC(year, month, day, hours + offset, minutes, seconds, ms));
 };
 
 // Helper function to handle timezone detection and conversion
@@ -97,14 +132,14 @@ export class Dates {
 	static DaysAgo(pastDate: string | number | Date) {
 		const now = new Date();
 		const date = parseWithTimezone(pastDate);
-		const range = Math.abs(date.getTime() - now.getTime());
+		const range = now.getTime() - date.getTime();
 		return Math.floor(range / (24 * 60 * 60 * 1000));
 	}
 
 	static HoursAgo(pastDate: string | number | Date) {
 		const now = new Date();
 		const date = parseWithTimezone(pastDate);
-		const range = Math.abs(date.getTime() - now.getTime());
+		const range = now.getTime() - date.getTime();
 		return Math.floor(range / (60 * 60 * 1000));
 	}
 

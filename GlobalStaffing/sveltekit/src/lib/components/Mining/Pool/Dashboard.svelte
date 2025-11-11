@@ -422,16 +422,16 @@
 								{#if header?.customCellID === 'lastShare'}
 									<div class="d-flex flex-column">
 										<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
-										{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1}
+										{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 0}
 											<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
 										{/if}
 									</div>
 								{:else if header?.customCellID === 'reconnects'}
 									<div class="d-flex flex-column fs85">
 										<span
-											class="lh-1 {item?.reconnects > 0 && item?.reconnects <= 2
+											class="lh-1 {item?.reconnects > 3 && item?.reconnects <= 4
 												? 'bg-warning px-1 py-1 b-r text-center t-6 bg-warning-text'
-												: item?.reconnects > 2
+												: item?.reconnects > 4
 													? 'bg-danger px-1 py-1 b-r text-center t-6 bg-danger-text'
 													: ''}  "
 											style="min-width:30px;">{item?.reconnects}</span
