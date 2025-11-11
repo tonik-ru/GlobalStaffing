@@ -158,7 +158,7 @@ Public Class NftHarvestStatsHandler
                                         Function(g) g.SelectMany(Function(kvp) If(kvp.Value, New List(Of Earning)())).Where(Function(i) Not String.IsNullOrEmpty(i.BlockTxId)).ToList()
                                    )
 
-                    For Each hDp In houredDatapoints
+                    For Each hDp In houredDatapoints.Where(Function(x) x.Value.Count = data.Count)
                         Dim wMaxHr = hDp.Value.OrderByDescending(Function(x) x.hashrate).First()
                         newHfd.Datapoints.Add(wMaxHr)
                     Next
