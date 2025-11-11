@@ -265,7 +265,7 @@ Public Class NftHarvestStatsHandler
             hfd.PoolEarnings(earnItem.Coin.ToUpper).Add(New Earning With {
                                         .PoolTypeID = hfd.PoolTypeId,
                                         .Amount = earnItem.Amount,
-                                        .BlockTxId = earnItem.BlockTxId,
+                                        .BlockTxId = If(String.IsNullOrEmpty(earnItem.BlockTxId), earnItem.Id.ToString(), earnItem.BlockTxId),
                                         .CreatedAt = earnItem.Created.DateTime.ToLocalTime()
                                     })
         Next
