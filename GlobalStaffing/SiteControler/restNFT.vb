@@ -9,6 +9,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports OfficeOpenXml.LoadFunctions
+Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Math.EC
 Imports Twilio.Rest.Preview.TrustedComms.Business
 
@@ -2087,12 +2088,20 @@ Public Class restNFT
     Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
         Dim output As New PoolPayoutResult
 
-        Dim DT = SessionBasket.GetPoolPayouts(req.nftID)
+        Dim DS = SessionBasket.GetPoolPayouts(req.nftID)
         Dim where As String = ""
         If req.coinCode <> "" Then
             where = $"coinCode='{req.coinCode}'"
         End If
-        output.payouts = DT.Select(where).Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
+        output.payouts = DS.Tables("payout").Select(where).Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
+        output.candles = DS.Tables("chart").Select(where).Select(Function(x)
+                                                                     Return New PoolPayoutResult.candle With {.coinCode = x("coinCode").ToString,
+                                                                                        .label = x("label").ToString,
+                                                                                        .fiatPerG = Common.ConvertDecimal(x("fiatPerG")),
+                                                                                        .coinPerG = Common.ConvertDecimal(x("coinPerG")),
+                                                                                        .avghashrate = Common.ConvertDecimal(x("avghashrate")),
+                                                                                        .kwUsed = Common.ConvertDecimal(x("kwUsed"))}
+                                                                 End Function).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

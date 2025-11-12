@@ -1,5 +1,7 @@
 ﻿Public Class PoolPayoutResult
     Public Property payouts As List(Of poolPayout)
+    Public Property candles As New List(Of candle)
+
 
     Public Class poolPayout
         Public Sub New()
@@ -35,6 +37,15 @@
         Public Property txID As String
         Public Property txURL As String
         Public Property confirmations As Integer
+    End Class
+
+    Public Class candle
+        Public Property coinCode
+        Public Property label As String
+        Public Property fiatPerG As Decimal
+        Public Property coinPerG As Decimal
+        Public Property avghashrate As Decimal
+        Public Property kwUsed As Decimal
     End Class
 End Class
 

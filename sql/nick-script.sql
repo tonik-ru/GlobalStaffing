@@ -17642,10 +17642,25 @@ go
 create or ALTER proc [dbo].[spGetPoolDepoits]
 @nftID int
 as
+
 select top 200 d.* 
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 order by createDate desc
+
+
+select 'label' = FORMAT(cast(createDate as date), 'ddd MMM dd'),
+	coinCode,
+	'fiatPerG' = avg(d.fiatPerG),
+	'coinPerG' = avg(d.coinPerG),
+	'avghashrate' = avg(avghashrate),
+	'kwUsed' = sum(kwUsed)
+from nftMining.dbo.poolDeposits d
+where nftid = @nftID 
+	and createDate > dateadd(month,-3,getdate())
+	and avgHashrate > 0
+group by cast(createDate as date), coinCode 
+order by cast(createDate as date)
 GO
 
 create or alter proc spGetblockchainStats

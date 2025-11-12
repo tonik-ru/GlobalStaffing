@@ -75,9 +75,16 @@ Public Class TransferRuleHandler
                     Throw New Exception($"Error getting coin [{monitoredApp.bankName}]:[{monitoredApp.Network}] for appID:{monitoredApp?.ID}", ex)
                 End Try
 
-                Dim availableBalance As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(monitoredCoin.isBBNetwork, monitoredApp.bbWallet, monitoredApp.bankID), monitoredCoin)) / CDec(Math.Pow(10, monitoredCoin.Decimals))
-                Dim availableBalanceFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(monitoredCoin.CoinCode, "USD", availableBalance)
+                Dim availableBalance As Decimal
+                Dim availableBalanceFiat As Decimal
                 Dim amountOverride As Boolean = False
+
+                Try
+                    availableBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(monitoredCoin.isBBNetwork, monitoredApp.bbWallet, monitoredApp.bankID), monitoredCoin)) / CDec(Math.Pow(10, monitoredCoin.Decimals))
+                    availableBalanceFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(monitoredCoin.CoinCode, "USD", availableBalance)
+                Catch ex As Exception
+                    Throw New Exception($"Error getting rates [{monitoredApp.bankName}]:[{monitoredApp.Network}] for appID:{monitoredApp?.ID}  (ruleid: {rule.id })", ex)
+                End Try
 
                 If rule.typeID <> appTransferRule.eRuleType.MaintainBalance AndAlso rule.maxBalanceFiat < availableBalanceFiat Then
                     If rule.transferAmountFiat > 0 Then

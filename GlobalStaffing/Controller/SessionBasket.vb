@@ -5698,13 +5698,15 @@ Public Class SessionBasket
                                                                         End Function, 5)
     End Function
 
-    Public Shared Function GetPoolPayouts(nftID As Integer) As DataTable
+    Public Shared Function GetPoolPayouts(nftID As Integer) As DataSet
         Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}", Function()
                                                                      Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                         Dim dt = DB.ExecuteDT(cn2, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", nftID)})
-                                                                         dt.RemotingFormat = SerializationFormat.Binary
+                                                                         Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", nftID)})
+                                                                         ds.Tables(0).TableName = "payout"
+                                                                         ds.Tables(1).TableName = "chart"
+                                                                         ds.RemotingFormat = SerializationFormat.Binary
 
-                                                                         Return dt
+                                                                         Return ds
                                                                      End Using
                                                                  End Function, 5)
     End Function
