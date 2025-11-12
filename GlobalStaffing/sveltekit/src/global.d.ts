@@ -1979,7 +1979,18 @@ declare global {
 
 	interface iPoolPayoutResult {
 		payouts: iPoolPayout[];
+		candles: iPoolPayoutCandle[];
 	}
+
+	interface iPoolPayoutCandle {
+		avghashrate: number;
+		coinCode: string;
+		coinPerG: number;
+		fiatPerG: number;
+		kwUsed: number;
+		label: string;
+	}
+
 	interface iPoolPayout {
 		id: number;
 		poolTypeID: number;
@@ -2485,6 +2496,7 @@ declare global {
 		maxCharacters?: number;
 		truncate?: 'end' | 'center';
 		tooltip?: string;
+		// alternativeBinds?: iDataGridDynamicHeader[];
 	}
 
 	interface iInvoiceItem {

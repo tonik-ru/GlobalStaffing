@@ -128,19 +128,6 @@ delegate('body', {
 			instance.destroy();
 			return;
 		}
-		// instance.reference.addEventListener('mousemove', (e) => {
-		// 	const popper = instance.popper;
-		// 	if (popper) {
-		// 		const rect = instance.reference.getBoundingClientRect();
-		// 		const elementCenterX = rect.left + (rect.width / 2);
-		// 		const horizontalOffset = e.clientX - elementCenterX;
-
-		// 		instance.setProps({
-		// 			offset: [horizontalOffset, 8],
-		// 		});
-		// 	}
-		// });
-
 		const referenceClass = instance?.reference?.classList[instance?.reference?.classList?.length - 1] ?? '';
 		const popperID = instance?.popper?.id ?? '';
 		if (!referencesSet.has(`${referenceClass}!!!${popperID}`)) {
@@ -171,7 +158,69 @@ delegate('body', {
 		}
 		instance.setContent(instance.reference['dataset'].tippy);
 		if (instance.props.content == '') {
-			instance.hide(); // hide if no text value has in target
+			instance.hide();
+		}
+	},
+	onHidden(instance) {
+		if (!document.body.contains(instance.reference)) {
+			instance.destroy();
+		}
+	},
+	onDestroy(instance) {
+		if (instance.popper && instance.popper.parentNode) {
+			instance.popper.parentNode.removeChild(instance.popper);
+		}
+	}
+});
+
+delegate('body', {
+	target: '[data-tip-html]',
+	animation: false,
+	theme: 'dark',
+	interactive: false,
+	allowHTML: true,
+	appendTo: document.body,
+	placement: 'top',
+	followCursor: 'horizontal',
+	plugins: [followCursor],
+	popperOptions: {
+		modifiers: [
+			{
+				name: 'arrow',
+				options: {
+					element: '.tippy-arrow',
+					padding: 5
+				}
+			},
+			{
+				name: 'computeStyles',
+				options: {
+					adaptive: false,
+					gpuAcceleration: false
+				}
+			}
+		]
+	},
+	content: (reference) => {
+		if (shouldDisableTippy()) return '';
+		return reference.getAttribute('data-tip-html') || '';
+	},
+	onCreate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
+	},
+	onAfterUpdate(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
+		}
+	},
+	onMount(instance) {
+		if (shouldDisableTippy()) {
+			instance.destroy();
+			return;
 		}
 	},
 	onHidden(instance) {

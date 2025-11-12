@@ -17,7 +17,8 @@
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
 	export let seriesDisplayFormat: Array<'currency' | 'number' | 'percentage'> | 'currency' | 'number' | 'percentage' = [];
-	export let seriesDisplayFormatSuffix: string | number = '';
+	export let seriesDisplayFormatSuffix: string | number | Array<string | number> = '';
+	export let seriesDisplayFormatPrefix: string | number | Array<string | number> = '';
 	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
@@ -290,29 +291,26 @@
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }
 			}
 		};
-
 		if (chartDataset.length > 1 && !singleScale) {
 			showLabel = showLabel;
 			setScales.y0 = {
 				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[0])),
+				// max: series[0]?.length > 0 ? Math.max(...series[0]) : undefined,
 				ticks: {
 					precision: 4,
-					stepSize: 0.001,
-					color: (borderColors[0] ?? $device.darkMode) ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+
+					color: borderColors[0] ? borderColors[0] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 10
 					},
 					callback: function (label, index, labels) {
-						return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[0] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[0] : seriesDisplayFormatSuffix;
+						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
 				},
-				min: 0,
-				suggestedMax:
-					Math.max(
-						...Object.values(series)
-							.flat()
-							.filter((n): n is number => typeof n === 'number')
-					) * 1.1,
+				suggestedMin: series[0]?.length > 0 ? Math.min(...series[0]) : undefined,
+				suggestedMax: series[0]?.length > 0 ? Math.max(...series[0].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
 			};
 			if (Object.keys(seriesKeys).length > 1) {
@@ -322,15 +320,19 @@
 					position: 'right',
 					ticks: {
 						precision: 1,
-						color: borderColors[1] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
+						color: borderColors[1] ? borderColors[1] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 						font: {
 							size: 10
 						},
 						callback: function (label, index, labels) {
-							return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
+							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[1] : seriesDisplayFormatPrefix;
+							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[1] : seriesDisplayFormatSuffix;
+							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 						}
 					},
-					min: 0,
+					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
+					suggestedMin: series[1]?.length > 0 ? Math.min(...series[1]) : undefined,
+					suggestedMax: series[1]?.length > 0 ? Math.max(...series[1].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
@@ -344,17 +346,19 @@
 					display: showYScales && Boolean(Object.values(seriesKeys)[2]),
 					position: 'right',
 					ticks: {
-						precision: 1,
-						color: borderColors[2] ?? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'),
+						precision: 4,
+						color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 						font: {
 							size: 10
 						},
 						callback: function (label, index, labels) {
-							return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
+							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
+							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
+							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 						}
 					},
-					max: barMax ? barMax * 3 : undefined,
-					min: 0,
+					suggestedMax: series[2]?.length > 0 ? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
+					suggestedMin: series[2]?.length > 0 ? Math.min(...series[2].flat().filter((n): n is number => typeof n === 'number')) : undefined,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
@@ -375,10 +379,13 @@
 						size: 10
 					},
 					callback: function (label, index, labels) {
-						return `${label}${seriesDisplayFormatSuffix ? seriesDisplayFormatSuffix : ''}`;
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[3] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[3] : seriesDisplayFormatSuffix;
+						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
 				},
-				min: 0,
+				suggestedMin: series[3]?.length > 0 ? Math.min(...series[3].flat().filter((n): n is number => typeof n === 'number')) : undefined,
+				suggestedMax: series[3]?.length > 0 ? Math.max(...series[3].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
 			};
 		}
@@ -441,17 +448,18 @@
 					callbacks: {
 						label: function (context: any) {
 							let label = context.dataset.label || '';
+							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[context.dataset.index] : seriesDisplayFormatSuffix;
 							if (Array.isArray(seriesDisplayFormat) && seriesDisplayFormat.length) {
 								const dataIndex: any = context.dataset.index;
 								if (seriesDisplayFormat[dataIndex] === 'currency') {
-									return `${label} ${FormatString.Currency(context.parsed.y)} ${seriesDisplayFormatSuffix}`;
+									return `${label} ${FormatString.Currency(context.parsed.y)} ${_seriesDisplayFormatSuffix}`;
 								}
 							} else if (seriesDisplayFormat === 'currency') {
-								return `${label} ${FormatString.Currency(context.parsed.y)} ${seriesDisplayFormatSuffix}`;
+								return `${label} ${FormatString.Currency(context.parsed.y)} ${_seriesDisplayFormatSuffix}`;
 							} else if (seriesDisplayFormat === 'number') {
-								return `${label} ${context.parsed.y} ${seriesDisplayFormatSuffix}`;
+								return `${label} ${context.parsed.y} ${_seriesDisplayFormatSuffix}`;
 							} else if (seriesDisplayFormat === 'percentage') {
-								return `${label} ${context.parsed.y}% ${seriesDisplayFormatSuffix}`;
+								return `${label} ${context.parsed.y}% ${_seriesDisplayFormatSuffix}`;
 							}
 						}
 					}

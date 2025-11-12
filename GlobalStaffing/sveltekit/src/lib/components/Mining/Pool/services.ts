@@ -1479,10 +1479,197 @@ export class PoolService {
 						confirmations: 15
 					}
 				];
+
+				data.candles = [
+					{
+						coinCode: 'LTC',
+						label: 'Wed Oct 01',
+						fiatPerG: 0.12898,
+						coinPerG: 0.00122,
+						avghashrate: 2785.73529,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Thu Oct 02',
+						fiatPerG: 0.14,
+						coinPerG: 0.00118,
+						avghashrate: 2793.22158,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Fri Oct 03',
+						fiatPerG: 0.13755,
+						coinPerG: 0.00116,
+						avghashrate: 2790.46842,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sat Oct 04',
+						fiatPerG: 0.13917,
+						coinPerG: 0.00117,
+						avghashrate: 2793.72125,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sun Oct 05',
+						fiatPerG: 0.14174,
+						coinPerG: 0.00117,
+						avghashrate: 2794.96154,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Mon Oct 06',
+						fiatPerG: 0.14186,
+						coinPerG: 0.0012,
+						avghashrate: 2792.71667,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Tue Oct 07',
+						fiatPerG: 0.14119,
+						coinPerG: 0.0012,
+						avghashrate: 2793.83842,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Wed Oct 08',
+						fiatPerG: 0.13995,
+						coinPerG: 0.0012,
+						avghashrate: 2790.51504,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Thu Oct 09',
+						fiatPerG: 0.13846,
+						coinPerG: 0.00117,
+						avghashrate: 2764.72954,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Fri Oct 10',
+						fiatPerG: 0.14963,
+						coinPerG: 0.00118,
+						avghashrate: 2799.15375,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sat Oct 11',
+						fiatPerG: 0.11161,
+						coinPerG: 0.00117,
+						avghashrate: 2794.77842,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sun Oct 12',
+						fiatPerG: 0.10711,
+						coinPerG: 0.00116,
+						avghashrate: 2798.57979,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Mon Oct 13',
+						fiatPerG: 0.11183,
+						coinPerG: 0.00114,
+						avghashrate: 2792.54429,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Tue Oct 14',
+						fiatPerG: 0.11272,
+						coinPerG: 0.00114,
+						avghashrate: 2794.82888,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Wed Oct 15',
+						fiatPerG: 0.10961,
+						coinPerG: 0.00114,
+						avghashrate: 2797.72517,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Thu Oct 16',
+						fiatPerG: 0.103175,
+						coinPerG: 0.0011,
+						avghashrate: 2799.127435,
+						kwUsed: 50470.8
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sat Oct 18',
+						fiatPerG: 0.09949,
+						coinPerG: 0.0011,
+						avghashrate: 2795.02154,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sun Oct 19',
+						fiatPerG: 0.10083,
+						coinPerG: 0.00111,
+						avghashrate: 2798.55333,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Mon Oct 20',
+						fiatPerG: 0.105135,
+						coinPerG: 0.00113,
+						avghashrate: 2802.065625,
+						kwUsed: 50470.8
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Wed Oct 22',
+						fiatPerG: 0.10408,
+						coinPerG: 0.00113,
+						avghashrate: 2092.90222,
+						kwUsed: 25235.4
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Fri Nov 07',
+						fiatPerG: 0.78529,
+						coinPerG: 0.00782,
+						avghashrate: 2729.489965,
+						kwUsed: 419538.525
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Sat Nov 08',
+						fiatPerG: 0.22242,
+						coinPerG: 0.00222,
+						avghashrate: 2818.1651,
+						kwUsed: 29441.3
+					},
+					{
+						coinCode: 'LTC',
+						label: 'Mon Nov 10',
+						fiatPerG: 0.23432,
+						coinPerG: 0.0022,
+						avghashrate: 2820.03062,
+						kwUsed: 36801.625
+					}
+				];
 			}
 			_PoolStore.payouts = data;
 			await storeUpdate(PoolStore, { payouts: data }, { replace: false });
-			await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
+			await PoolUIStoreUpdate({ loadingAssets: false, payoutsKey: new Date().getTime() }, { replace: false });
 			console.log(data);
 			return data;
 		}
@@ -1643,6 +1830,7 @@ export class PoolUIState {
 	loadingNftStats: boolean = false;
 	nftStatsKey: number = 0;
 	blockchainStatsKey: number = 0;
+	payoutsKey: number = 0;
 
 	OpenAssetViewOnlyDetails: boolean = false;
 	assetViewOnlyStatsKey: number = 0;
@@ -1659,7 +1847,12 @@ export class PoolUIData {
 	earningsQuickViewTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Coin', id: 'coinCode' },
 		{ text: 'Pending Balance', id: 'balance', customCellID: 'balance', align: 'end' },
-		{ text: '30D Earnings', id: 'earning1', customCellID: 'earning1', align: 'end' }
+		{
+			text: '30D Earnings',
+			id: 'earning30coin',
+			customCellID: 'earning30coin',
+			align: 'end'
+		}
 	];
 
 	workersTableHeaders: iDataGridDynamicHeader[] = [

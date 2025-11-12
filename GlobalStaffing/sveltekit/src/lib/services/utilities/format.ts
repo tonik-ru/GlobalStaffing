@@ -327,6 +327,7 @@ interface iCurrencyConfig {
 	forceCrypto?: boolean;
 	showCurrency?: boolean;
 	maxDecimals?: number;
+	approximate?: boolean;
 }
 
 export class FormatString {
@@ -380,6 +381,9 @@ export class FormatString {
 		//if decimal are all 0, remove them regex
 		string = string.replace(/\.0+$/, '.00');
 
+		if (config.approximate) {
+			string = '≈' + string;
+		}
 		return string;
 	}
 

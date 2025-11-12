@@ -55,10 +55,10 @@
 		return nftStats;
 	};
 
-	$: totalWorkers = $PoolStore.assets?.assets?.length || 0;
-	$: onlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 1).length || 0;
-	$: partialOnlineWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 2).length || 0;
-	$: downWorkers = $PoolStore.assets?.assets?.filter((asset) => asset.activeStatus === 3 || asset.activeStatus === 4 || asset.activeStatus === 0).length || 0;
+	$: totalWorkers = $PoolStore?.selectedPackage?.countAll || 0;
+	$: onlineWorkers = $PoolStore?.selectedPackage?.countActive || 0;
+	$: partialOnlineWorkers = $PoolStore?.selectedPackage?.countPartial || 0;
+	$: downWorkers = $PoolStore?.selectedPackage?.countAll - $PoolStore?.selectedPackage?.countActive - $PoolStore?.selectedPackage?.countPartial || 0;
 
 	const handleRowClick = (item: any) => {
 		// return poolService.openAssetViewOnlyDetails(item.id ?? 0);
@@ -71,6 +71,23 @@
 
 	const handleEarningsHistoryClick = () => {
 		$PoolUIStore.view = 'earnings';
+	};
+
+	let tabs: HTMLDivElement | null = null;
+	let earningsQuickViewCoinCode: string = '';
+	const earningsQuickViewClick = async (item: any) => {
+		if ($PoolUIStore.view === 'earnings' && earningsQuickViewCoinCode === item.coinCode) {
+			return;
+		}
+
+		if (tabs) {
+			tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+
+		$PoolUIStore.view = 'earnings';
+		$PoolStore.filterCoinCode = item.coinCode;
+		await poolService.viewInit(true);
+		earningsQuickViewCoinCode = item.coinCode;
 	};
 </script>
 
@@ -178,12 +195,13 @@
 						</span>
 						<Label text="Algorithm" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
+
 					<div class="flex-1" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
 							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{eNftContractType[$PoolStore.selectedPackage?.currentPool] ?? 'Unknown Pool'}
+								{$PoolStore.selectedPackage?.currentPool && $PoolStore.selectedPackage?.currentPool > 0 ? eNftContractType[$PoolStore.selectedPackage?.currentPool] : '--'}
 							{/if}
 						</span>
 						<Label text="Pool" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
@@ -316,8 +334,8 @@
 
 				<div class="d-flex flex-column bg-frame ss p-3 b-r gap-3 w100">
 					<div class="d-flex flex-row gap-2 ai-c jc-between">
-						<h6 class="m0 p0 lh-1">Earnings</h6>
-						<Button text="Earnings History" size="xs" kind="default" iconSize={11} icon="outline/coins" className="lh-1 py-15 ha fs80 t-6" onClick={handleEarningsHistoryClick} />
+						<h6 class="m0 p0 lh-1">Balances</h6>
+						<!-- <Button text="Earnings History" size="xs" kind="default" iconSize={11} icon="outline/coins" className="lh-1 py-15 ha fs80 t-6" onClick={handleEarningsHistoryClick} /> -->
 					</div>
 
 					<!-- <div class="d-flex flex-row w100 ai-c jc-c">
@@ -384,7 +402,7 @@
 										{/if}
 									</span>
 								{/if}
-								{#if header?.customCellID === 'earning1'}
+								{#if header?.customCellID === 'earning30coin'}
 									<span class="fs90 db lh-1"
 										>{item.earning30coin}
 										{#if item.earning30fiat > 0}
@@ -398,7 +416,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="d-flex flex-column w100 gap-0 mt-2">
+		<div bind:this={tabs} class="d-flex flex-column w100 gap-0 mt-2">
 			<div class="d-flex flex-column gap-1 ai-s jc-s p-r z2">
 				<Tabs
 					wideLayout={false}
@@ -413,7 +431,7 @@
 							name: 'earnings'
 						},
 						{
-							title: 'Payment History',
+							title: 'Payouts',
 							name: 'payments'
 						}
 					]}
@@ -478,9 +496,9 @@
 							on:select={() => poolService.viewInit(true)}
 						/>
 					</div>
-					<div class="d-flex flex-row bg-frame ss p-3 b-r gap-3 w100 mb-2">
+					<div class="d-flex flex-row bg-frame ss p-3 b-r gap-5 w100 mb-2">
 						{#key $PoolUIStore.blockchainStatsKey}
-							<div class="flex-1 d-flex flex-column gap-1">
+							<div class="flex-1 d-flex flex-column gap-3">
 								<Label text="Daily Profit" className="fs90 " />
 								<Charts
 									height={180}
@@ -540,6 +558,50 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'payments'}
+					<div class="d-flex flex-row gap-2 ai-c w100 mb-2">
+						<ToggleButton
+							pill
+							kind="default"
+							coins
+							size="xs"
+							forceInitialRun={false}
+							items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+							bind:selectedValue={$PoolStore.filterCoinCode}
+							on:select={() => poolService.viewInit(true)}
+						/>
+					</div>
+					<div class="d-flex flex-row bg-frame ss p-3 b-r gap-5 w100 mb-2">
+						{#key $PoolUIStore.payoutsKey}
+							<div class="flex-1 d-flex flex-column gap-1">
+								<Label text="Daily Coin per GHz" className="fs90 " />
+								<Charts
+									height={180}
+									width="100%"
+									responsive={true}
+									showXScale={false}
+									singleScale={false}
+									series={{ 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG), 'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
+									categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+									seriesDisplayFormat={['number', 'currency']}
+									seriesDisplayFormatPrefix={['', '$']}
+								/>
+							</div>
+							<div class="flex-1 d-flex flex-column gap-1">
+								<Label text="Daily Average Hashrate" className="fs90 " />
+
+								<Charts
+									height={180}
+									width="100%"
+									responsive={true}
+									showXScale={false}
+									series={{ 'Avg Hashrate': $PoolStore.payouts?.candles?.map((candle) => candle.avghashrate), 'Kw Used': $PoolStore.payouts?.candles?.map((candle) => candle.kwUsed) }}
+									categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+									seriesDisplayFormat="number"
+									seriesDisplayFormatSuffix={['GH/s', 'Kw']}
+								/>
+							</div>
+						{/key}
+					</div>
 					<GridVirtualUnframed
 						search
 						headerItems={poolUIData.paymentsTableHeaders}
@@ -553,16 +615,30 @@
 						itemRowClassName="fs90"
 					>
 						<div slot="toolbar-left">
-							<ToggleButton
-								pill
-								kind="default"
-								coins
-								size="xs"
-								forceInitialRun={false}
-								items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
-								bind:selectedValue={$PoolStore.filterCoinCode}
-								on:select={() => poolService.viewInit(true)}
-							/>
+							<div class="d-flex flex-row gap-4 ai-c">
+								<div class="d-flex flex-column lh-1 gap-1">
+									<span class="fs90 t-6">
+										{$PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat ?? 0}
+										{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat}
+											<span class="text-neutral t-4">
+												{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat ?? 0, { approximate: true })}
+											</span>
+										{/if}
+									</span>
+									<span class="fs80 t-5 text-neutral">30D Earnings</span>
+								</div>
+								<div class="d-flex flex-column lh-1 gap-1">
+									<span class="fs90 t-6">
+										{$PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifefiat ?? 0}
+										{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifefiat}
+											<span class="text-neutral t-4">
+												{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifefiat ?? 0, { approximate: true })}
+											</span>
+										{/if}
+									</span>
+									<span class="fs80 t-5 text-neutral">Lifetime Earnings</span>
+								</div>
+							</div>
 						</div>
 
 						<div slot="customCell" let:item let:header>
