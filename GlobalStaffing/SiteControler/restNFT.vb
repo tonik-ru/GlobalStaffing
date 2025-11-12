@@ -2140,4 +2140,77 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function ExportPoolPackage(Request As HttpRequestMessage, req As ExportPoolPackageInput) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.nftID)
+
+        Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("ID", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Serial Number", GetType(String)))
+        DT.Columns.Add(New DataColumn("Internal Name", GetType(String)))
+        DT.Columns.Add(New DataColumn("IP Address", GetType(String)))
+        DT.Columns.Add(New DataColumn("Address", GetType(String)))
+        DT.Columns.Add(New DataColumn("Current Hashrate", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Avg Hashrate", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Uptime", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Reject Rate", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Last Share", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Reconnects", GetType(Integer)))
+
+        DT.Columns.Add(New DataColumn("Location", GetType(String)))
+        DT.Columns.Add(New DataColumn("Brand", GetType(String)))
+        DT.Columns.Add(New DataColumn("Name", GetType(String)))
+        DT.Columns.Add(New DataColumn("Power", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("outputTH", GetType(String)))
+        DT.Columns.Add(New DataColumn("algorithm", GetType(String)))
+        DT.Columns.Add(New DataColumn("createDate", GetType(String)))
+
+        For Each sourceR As DataRow In DS.Tables("details").Rows
+            Dim R = DT.NewRow
+            R("id") = sourceR("assetID")
+            R("Serial Number") = sourceR("serialnumber").ToString
+            R("Address") = sourceR("address").ToString
+            R("Internal Name") = sourceR("internalName").ToString
+            R("IP Address") = sourceR("ipAddress").ToString
+            R("Current Hashrate") = Common.ConvertInteger(sourceR("currentHashrate"))
+            R("Avg Hashrate") = Common.ConvertInteger(sourceR("avgHashrate"))
+            R("Uptime") = Common.ConvertInteger(sourceR("Uptimeminutes"))
+            R("Reject Rate") = Common.ConvertDecimal(sourceR("rejectRate"))
+            R("Last Share") = Common.ConvertDate(sourceR("lastShare"))
+            R("Reconnects") = Common.ConvertInteger(sourceR("reconnects"))
+
+            R("Power") = sourceR("minerPower").ToString
+            R("Brand") = sourceR("Brand").ToString
+            R("name") = sourceR("name").ToString
+            R("outputTH") = sourceR("outputTH").ToString
+            R("Location") = sourceR.GetParentRow("details")("LocationName").ToString
+            R("createDate") = sourceR("createDate").ToString
+            R("algorithm") = sourceR("algorithm").ToString
+            DT.Rows.Add(R)
+        Next
+
+
+        Dim breakdown As New List(Of DataRow())
+        breakdown.Add(DT.Select.ToArray)
+        Dim output As String = ""
+        Select Case req.responseType
+            Case RunReportInput.eResponseType.CSV
+                output = restReports.BuildDelimited(breakdown, ",")
+            Case RunReportInput.eResponseType.Pdf
+                output = restReports.BuildPDF(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.RawData
+                output = restReports.ConvertDataset(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.Tab
+                output = restReports.BuildDelimited(breakdown, vbTab)
+            Case RunReportInput.eResponseType.Excel
+                output = restReports.BuildExcel(breakdown, Nothing, Nothing, Nothing, Nothing)
+        End Select
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 End Class

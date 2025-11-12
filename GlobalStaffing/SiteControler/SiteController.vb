@@ -1265,6 +1265,12 @@ Public Class SiteController
         Return restNFT.BlockchainStats(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function exportPoolPackage(<FromBody> req As ExportPoolPackageInput) As HttpResponseMessage
+        Return restNFT.ExportPoolPackage(Request, req)
+    End Function
+
 
 #End Region
 

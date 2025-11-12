@@ -605,6 +605,7 @@
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersResult.vb" />
     <Compile Include="Controller\Objects\Dto\BlockchainStatsInput.vb" />
     <Compile Include="Controller\Objects\Dto\BlockchainStatsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\ExportPoolPackageInput.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsInput.vb" />
