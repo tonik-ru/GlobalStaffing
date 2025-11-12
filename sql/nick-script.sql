@@ -17675,7 +17675,7 @@ group by cast(createDate as date), coinCode
 order by cast(createDate as date)
 GO
 
-create or alter proc spGetblockchainStats
+create or ALTER proc [dbo].[spGetblockchainStats]
 @coinCode nvarchar(20)
 as
 
@@ -17695,7 +17695,7 @@ if @coinCode = 'BTC'
 		@ratioP = 1000000000000, @measureP = 'T'
 else if @coinCode in ('LTC','DOGE')
 	select @ratioD = 1000000, @measureD = 'M',
-		@ratioP = 1000000, @measureP = 'M'
+		@ratioP = 1000000000, @measureP = 'G'
 else if @coinCode in ('ETC')
 	select @ratioD = 1000000000000000, @measureD = 'P',
 		@ratioP = 1000000, @measureP = 'M'
