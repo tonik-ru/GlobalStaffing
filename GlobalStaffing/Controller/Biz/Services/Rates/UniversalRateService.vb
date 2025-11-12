@@ -211,6 +211,7 @@ Namespace Biz.Services.Rates
                 End If
                 rate = rate * curRate
             Next
+            If rate = 0 AndAlso (fromCoinCode = "KDA" OrElse toCoinCode = "KDA") Then Return 0
             If rate <= 0 Then Throw New gsException($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly.")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
             'Dim bigAmount = BigDecimal.Normalize(BigDecimal.Round(New BigDecimal(amount) * rate, decimals))
