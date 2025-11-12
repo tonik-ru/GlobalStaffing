@@ -17549,11 +17549,22 @@ create or ALTER proc [dbo].[spGetPoolPackages]
 @managerID int
 as
 
-select nftID, max(createDate) 'dt' 
+select n.id 'nftID', max(w.createDate) 'dt', stat.poolTypeID  
 into #workerstats
-from nftMining.dbo.nftMininStatsWorkers with (NOLOCK)
-where createdate > dateadd(week,-1,getdate())
-group by nftID
+from customerNft n 
+	inner join nftMining.dbo.nftMininStatsWorkers w  with (NOLOCK) on n.id = w.nftID 
+	inner join 
+	(
+		select n.id 'nftID', max(s.poolTypeID) 'poolTypeID'
+		from customerNft n
+			inner join nftMining.dbo.nftMiningStats s with (NOLOCK) on n.id = s.nftID 
+		where  s.createdate > dateadd(day,-3,getdate()) and s.hashrate is not null and n.startDate <= getdate() and n.harvestData is not null
+			and n.customerID  = @managerID
+		group by n.id
+	) as stat on n.id = stat.nftID 
+where w.createdate > dateadd(day,-3,getdate()) and n.startDate <= getdate() and n.harvestData is not null
+	and n.customerID  = @managerID
+group by n.id, stat.poolTypeID
 
 
 select n.id, n.name, l.name 'location', n.harvestData, 
@@ -17572,12 +17583,11 @@ from customerNft n
 	) as a1 on n.id = a1.id
 	left join 
 	(
-		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate', max(s.poolTypeId) 'poolTypeId'
+		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate', max(dts.poolTypeId) 'poolTypeId'
 		from customerNft n 
 			inner join customerNftAsset a on n.id = a.nftID
 			inner join #workerstats as dts on n.id = dts.nftID 
 			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
-			inner join nftMining.dbo.nftMiningStats s with (NOLOCK)  on s.stamp = w.stamp 
 		where n.startDate <= getdate()
 			and n.harvestData is not null
 			and a.deleteDate is null
@@ -17637,6 +17647,8 @@ and n.startDate <= getdate()
 and n.harvestData is not null
 and n.pauseDate is null
 group by d.nftID, d.coinCode
+
+drop table #workerstats
 go
 
 create or ALTER proc [dbo].[spGetPoolDepoits]

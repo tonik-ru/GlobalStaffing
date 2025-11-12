@@ -94,7 +94,7 @@ Public Class PoolPackagesResult
 
             Dim row = rowsB.FirstOrDefault(Function(x) x("coinCode") = coinCode)
             If row IsNot Nothing Then
-                Me.balance = row("balance")
+                Me.balance = Math.Round(Common.ConvertDecimal(row("balance")), 6)
 
                 Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
                 Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
@@ -103,13 +103,13 @@ Public Class PoolPackagesResult
 
             row = rowsME.FirstOrDefault(Function(x) x("coinCode") = coinCode)
             If row IsNot Nothing Then
-                Me.earning30coin = Common.ConvertDecimal(row("coinAmount"))
-                Me.earning30fiat = Common.ConvertDecimal(row("fiatAmount"))
+                Me.earning30coin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
+                Me.earning30fiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
             End If
             row = rowsLE.FirstOrDefault(Function(x) x("coinCode") = coinCode)
             If row IsNot Nothing Then
-                Me.earningLifecoin = Common.ConvertDecimal(row("coinAmount"))
-                Me.earningLifefiat = Common.ConvertDecimal(row("fiatAmount"))
+                Me.earningLifecoin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
+                Me.earningLifefiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
             End If
         End Sub
         Public Property coinCode As String
