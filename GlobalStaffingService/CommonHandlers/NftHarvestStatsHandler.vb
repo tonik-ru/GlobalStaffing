@@ -461,19 +461,6 @@ Public Class NftHarvestStatsHandler
                                                      End Function))
         End If
 
-
-        'pending balances
-        For Each item In hfd.PendingBalances
-            Dim coinCode As String = item.Key
-            Dim amount As Decimal = item.Value
-
-            pList = ParametersList.Create("@nftID", rNft("id")) _
-                .Add("@coinCode", coinCode) _
-                .Add("@balance", amount)
-
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray, 180).ConfigureAwait(False)
-        Next
-
         'earning
         For Each item In hfd.PoolEarnings
             Dim coinCode As String = item.Key
@@ -485,6 +472,18 @@ Public Class NftHarvestStatsHandler
                     .Add("@earningsJson", jsonEarnings)
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSavePoolEarnings", pListEarning.ToArray, 180).ConfigureAwait(False)
             Next
+        Next
+
+        'pending balances
+        For Each item In hfd.PendingBalances
+            Dim coinCode As String = item.Key
+            Dim amount As Decimal = item.Value
+
+            pList = ParametersList.Create("@nftID", rNft("id")) _
+                .Add("@coinCode", coinCode) _
+                .Add("@balance", amount)
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray, 180).ConfigureAwait(False)
         Next
     End Function
 
