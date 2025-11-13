@@ -166,14 +166,14 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountWithdrawalSettings;
         }
 
-        public async Task<BaseResponse> GenerateApiKey()
+        public async Task<BaseResponse> GenerateApiKey(string userId)
         {
             var httpRequestMessage = new HttpRequestMessage()
             {
                 Method = new HttpMethod("GET"),
             };
 
-            var response = await SendRequest($"/api/v3/apiSettings/gen", httpRequestMessage).ConfigureAwait(false);
+            var response = await SendRequest($"/api/v3/apiSettings/gen?userId={userId}", httpRequestMessage).ConfigureAwait(false);
             var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
             return getAccountWithdrawalSettings;
         }
@@ -190,14 +190,14 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountWithdrawalSettings;
         }
 
-        public async Task<BaseResponse> ActivateApiKey(string apiKey)
+        public async Task<BaseResponse> ActivateApiKey(string apiKey, string userId)
         {
             var httpRequestMessage = new HttpRequestMessage()
             {
                 Method = new HttpMethod("GET"),
             };
 
-            var response = await SendRequest($"/api/v3/apiSettings/activate?key={apiKey}", httpRequestMessage).ConfigureAwait(false);
+            var response = await SendRequest($"/api/v3/apiSettings/activate?key={apiKey}&userId={userId}", httpRequestMessage).ConfigureAwait(false);
             var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
             return getAccountWithdrawalSettings;
         }

@@ -182,12 +182,12 @@ namespace SCE.ViaBtc.Common.Services
                 }
             }
 
-            MakeApiCallWithCheck(user, () => antpool.GenerateApiKey());
+            MakeApiCallWithCheck(user, () => antpool.GenerateApiKey(userId));
             resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
             var createdApi = resp?.data?.items?.OrderByDescending(x => x.id).FirstOrDefault(x => x.userId == userId && x.apiSecret != "Hidden");
             if (createdApi == null)
                 throw new ServiceException($"Can't create api for user: {userId}");
-            MakeApiCallWithCheck(user, () => antpool.ActivateApiKey(createdApi.apiKey));
+            MakeApiCallWithCheck(user, () => antpool.ActivateApiKey(createdApi.apiKey, userId));
             Retry(() => // we are waiting for the changes to be applied on the server
             {
                 resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
