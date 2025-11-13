@@ -187,6 +187,9 @@ Public Class NftHarvestStatsHandler
                     Await SaveUnitData(rNFT, newHfd, alerts)
                 Else
                     If data.Count > 0 AndAlso data(0).TotalUnits > 0 Then
+                        For Each dp In data(0).Datapoints
+                            dp.poolTypeId = data(0).PoolTypeId
+                        Next
                         Await SaveUnitData(rNFT, data(0), alerts)
                     End If
                 End If
