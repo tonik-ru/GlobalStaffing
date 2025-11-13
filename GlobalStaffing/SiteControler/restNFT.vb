@@ -1681,7 +1681,7 @@ Public Class restNFT
     End Function
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, req.includeStats, req.includeFiters, req.includeHistory, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
@@ -2151,8 +2151,8 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("Internal Name", GetType(String)))
         DT.Columns.Add(New DataColumn("IP Address", GetType(String)))
         DT.Columns.Add(New DataColumn("Address", GetType(String)))
-        DT.Columns.Add(New DataColumn("Current Hashrate", GetType(Integer)))
-        DT.Columns.Add(New DataColumn("Avg Hashrate", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Current Hashrate", GetType(Long)))
+        DT.Columns.Add(New DataColumn("Avg Hashrate", GetType(Long)))
         DT.Columns.Add(New DataColumn("Uptime", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Reject Rate", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("Last Share", GetType(DateTime)))
@@ -2173,8 +2173,8 @@ Public Class restNFT
             R("Address") = sourceR("address").ToString
             R("Internal Name") = sourceR("internalName").ToString
             R("IP Address") = sourceR("ipAddress").ToString
-            R("Current Hashrate") = Common.ConvertInteger(sourceR("currentHashrate"))
-            R("Avg Hashrate") = Common.ConvertInteger(sourceR("avgHashrate"))
+            R("Current Hashrate") = Common.ConvertNumeric(sourceR("currentHashrate"))
+            R("Avg Hashrate") = Common.ConvertNumeric(sourceR("avgHashrate"))
             R("Uptime") = Common.ConvertInteger(sourceR("Uptimeminutes"))
             R("Reject Rate") = Common.ConvertDecimal(sourceR("rejectRate"))
             R("Last Share") = Common.ConvertDate(sourceR("lastShare"))
