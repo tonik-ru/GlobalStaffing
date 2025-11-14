@@ -127,7 +127,8 @@ Public Class CommonIncomingTransactionHandler
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray)
-
+                Await RemoveEvent(T).ConfigureAwait(False)
+                Return
             End If
         End If
 
