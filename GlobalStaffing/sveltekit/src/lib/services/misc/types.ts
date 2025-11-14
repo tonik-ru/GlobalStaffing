@@ -141,6 +141,14 @@ export enum eFileTypes {
 	TAB = 4,
 	EXCEL = 5
 }
+export enum eResponseType {
+	None = 0,
+	RawData = 1,
+	Pdf = 2,
+	CSV = 3,
+	Tab = 4,
+	Excel = 5
+}
 
 export enum eStateTypes {
 	SUCCESS = 1,

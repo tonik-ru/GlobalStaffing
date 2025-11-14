@@ -960,6 +960,7 @@
 				</div>
 			</div>
 		{/if}
+		<slot name="toolbar-search-right" />
 	</div>
 {/if}
 

@@ -1,9 +1,9 @@
-import { eGetNFTStatsType } from '$lib/services/misc/types';
+import { eGetNFTStatsType, eResponseType } from '$lib/services/misc/types';
 import { storeUpdate } from '$services/utilities/stores';
 import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
 import fetch from '$services/utilities/fetch';
-import { isProduction } from '$services/utilities/general';
+import { generateCSVFile, generateExcelFile, generatePDFfromBlob, isProduction } from '$services/utilities/general';
 import { getParam, pushParams } from '$services/utilities/urls';
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
@@ -1805,10 +1805,40 @@ export class PoolService {
 			return res;
 		}
 	};
+
+	exportAssets = async () => {
+		const _PoolStore = get(PoolStore);
+		const _PoolUIStore = get(PoolUIStore);
+		const request = await fetch.POSTJSONSILENT('exportPoolPackage', { nftID: _PoolStore.selectedPackageID, responseType: _PoolUIStore.exportResponseType }, { cache: true, cacheMaxAgeSeconds: 10 });
+		if (request.ok) {
+			const res = await request.json();
+			if (_PoolUIStore.exportResponseType === eResponseType.Pdf) {
+				generatePDFfromBlob(res, 'Assets');
+			} else if (_PoolUIStore.exportResponseType === eResponseType.CSV) {
+				generateCSVFile(res);
+			} else if (_PoolUIStore.exportResponseType === eResponseType.Tab) {
+				generateCSVFile(res);
+			} else if (_PoolUIStore.exportResponseType === eResponseType.Excel) {
+				generateExcelFile(res, 'Assets');
+			}
+		}
+	};
 }
 
+type assetsFilters = {
+	activeStatus: 'all' | 'online' | 'partial' | 'inactive';
+	highRejectRate: boolean;
+	highReconnects: boolean;
+};
+
 export class PoolState {
+	assetsFilters: assetsFilters = {
+		activeStatus: 'all',
+		highRejectRate: false,
+		highReconnects: false
+	};
 	assets: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+
 	poolPackages: iPoolPackagesResult = {} as iPoolPackagesResult;
 	selectedPackageID: number = 0;
 	selectedPackage: iPoolPackage = {} as iPoolPackage;
@@ -1836,6 +1866,8 @@ export class PoolUIState {
 	assetViewOnlyStatsKey: number = 0;
 	assetViewOnlyStatsType: eGetNFTStatsType = eGetNFTStatsType.Hourly;
 	assetViewOnlyAsset: iAccountNFTAsset = {} as iAccountNFTAsset;
+
+	exportResponseType: eResponseType = eResponseType.CSV;
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {

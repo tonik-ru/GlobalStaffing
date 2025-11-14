@@ -1357,7 +1357,7 @@ declare global {
 		ticketCount: number;
 		lastShare: string;
 		reconnects: number;
-		rejectRate: string;
+		rejectRate: number;
 
 		uiIcon: string;
 		uiStyle: string;

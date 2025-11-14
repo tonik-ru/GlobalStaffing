@@ -1767,7 +1767,7 @@ export class AssetDetails {
 
 	showHistory = async (asset: iAccountNFTAsset | undefined) => {
 		if (!asset) return;
-		const response = await fetch.POSTJSONSILENT('GetNFTAssetDetails', { assetID: asset.id }, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSONSILENT('GetNFTAssetDetails', { assetID: asset.id, includeHistory: true }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			const res: iAccountNFTAsset = await response.json();
 			await storeUpdate(AssetDetailInterface, { asset: res }, { replace: false });

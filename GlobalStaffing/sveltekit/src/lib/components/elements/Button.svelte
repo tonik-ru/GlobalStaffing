@@ -4,6 +4,7 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let text: string = '',
+		id: string = '',
 		textAlign: 'center' | 'left' | 'right' = 'center', // left, center
 		sub: string = '',
 		disabled: boolean = false,
@@ -230,6 +231,7 @@
 </script>
 
 <button
+	id={id || 'bbBtn-' + Math.random().toString(36).substring(2, 15)}
 	bind:this={ref}
 	class="p-r btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
 		? 'jc-between'

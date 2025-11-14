@@ -36,7 +36,7 @@
 	export let singleScale: boolean = false;
 	export let showGrid: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
-	export let showLegend = false;
+	export let showLegend: boolean | 'top' | 'bottom' = false;
 	export let legendAlign: 'start' | 'center' | 'end' = 'center';
 	export let showXScale = true;
 	export let showYScales = true;
@@ -432,6 +432,7 @@
 				legend: {
 					display: showLegend,
 					align: !$device.desktop || $device.deviceSize === 'lg' || $device.deviceSize === 'md' ? 'start' : legendAlign,
+					position: showLegend === 'top' ? 'top' : showLegend === 'bottom' ? 'bottom' : undefined,
 					labels: {
 						usePointStyle: true,
 						boxWidth: 6,

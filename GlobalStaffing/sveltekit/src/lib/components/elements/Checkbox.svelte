@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { colors } from '$lib/services/misc/tagsColors';
+	import { onMount } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbCB-' + randomN,
@@ -24,13 +25,12 @@
 		textColor = '',
 		name = '',
 		group: string[] | undefined = undefined,
-		value: string = '';
+		value: string | number | boolean = '';
 
 	const dispatch = createEventDispatcher();
 	if (disabled) required = false;
 
 	let ref: HTMLDivElement;
-
 	const handleClick = (event: UI.mouseEventH) => {
 		let t;
 		if (event && event.target) {
@@ -40,8 +40,14 @@
 				return false;
 			}
 		}
-
 		checked = !checked;
+		if (typeof value === 'boolean') {
+			if (checked) {
+				value = true;
+			} else {
+				value = false;
+			}
+		}
 		if (ref && checked) ref.classList.remove('error');
 		dispatch('checked', { checked });
 		if (checked) {
@@ -55,17 +61,29 @@
 	$: updateChekbox(group);
 	$: updateGroup(checked);
 
+	let isMounted = false;
+	onMount(() => {
+		if (typeof value === 'boolean') {
+			if (value === true) {
+				checked = true;
+			} else {
+				checked = false;
+			}
+		}
+		isMounted = true;
+	});
+
 	function updateChekbox(group: string[] | undefined) {
 		if (group === undefined) return;
-		checked = group.indexOf(value) >= 0;
+		checked = group.indexOf(value.toString()) >= 0;
 	}
 
 	function updateGroup(checked: boolean) {
 		if (group === undefined) return;
-		const index = group.indexOf(value);
+		const index = group.indexOf(value.toString());
 		if (checked) {
 			if (index < 0) {
-				group.push(value);
+				group.push(value.toString());
 				group = group;
 			}
 		} else {
@@ -85,41 +103,43 @@
 	};
 </script>
 
-<div
-	bind:this={ref}
-	class="bbCB {className} {disabled ? 'disabled' : ''} {size} {pill ? 'pill btn round' : ''} {pill && checked ? 'btn-primary active' : pill ? 'btn-default' : ''} {pill && size
-		? 'btn-' + size + ''
-		: ''}"
-	aria-checked={checked || undefined}
-	data-required={required || undefined}
-	aria-disabled={disabled || undefined}
-	on:click={handleClick}
-	{...$$restProps}
-	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}
-	role="button"
-	tabindex="0"
->
-	{#if group?.length}
-		<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
-	{:else}
-		<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
-	{/if}
-	<div class="d-flex flow-column align-items-{align} gap-15 {componentClass}">
-		{#if !pill}
-			<div class="cb db p-r">
-				<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
-			</div>
-
-			{#if text || $$slots.default}
-				<div class="cb_c {labelClass}">
-					{text}<slot />
-				</div>
-			{/if}
+{#if isMounted}
+	<div
+		bind:this={ref}
+		class="bbCB {className} {disabled ? 'disabled' : ''} {size} {pill ? 'pill btn round' : ''} {pill && checked ? 'btn-primary active' : pill ? 'btn-default' : ''} {pill && size
+			? 'btn-' + size + ''
+			: ''}"
+		aria-checked={checked || undefined}
+		data-required={required || undefined}
+		aria-disabled={disabled || undefined}
+		on:click={handleClick}
+		{...$$restProps}
+		style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}
+		role="button"
+		tabindex="0"
+	>
+		{#if group?.length}
+			<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
 		{:else}
-			{text}<slot />
+			<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
 		{/if}
+		<div class="d-flex flow-column align-items-{align} gap-15 {componentClass}">
+			{#if !pill}
+				<div class="cb db p-r">
+					<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
+				</div>
+
+				{#if text || $$slots.default}
+					<div class="cb_c {labelClass}">
+						{text}<slot />
+					</div>
+				{/if}
+			{:else}
+				{text}<slot />
+			{/if}
+		</div>
 	</div>
-</div>
+{/if}
 
 <style>
 	.bbCB input {
