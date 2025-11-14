@@ -102,10 +102,39 @@ Public Class CommonIncomingTransactionHandler
             Return
         End If
 
+        Dim dt As DataTable = (Await SessionBasket.ProfilesForCustomerAsync(C.CustomerID)).Tables(0)
+        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+        Dim IncomingProfile = New DestinationProfile(rows(0))
+
+        If T.To.ToLower = C.GasWallet.ToLower Then
+            Dim txList = Await ServiceFactory.GetTransactionsService().FindCustomerPendingTransactions(C.CustomerID, eTransactionType.ServiceReplenish).ConfigureAwait(False)
+            If txList.Where(Function(x) x.fromAddress.ToLower = C.GasWallet.ToLower).Count = 0 Then
+                Dim coin As CryptoCoin = Coins.FindCoin(C.CheckingWallet.CoinCode, C.CheckingWallet.network)
+                pList.Add(New SqlParameter("@id", -1))
+                pList.Add(New SqlParameter("@customerID", C.CustomerID))
+                pList.Add(New SqlParameter("@type", eTransactionType.ServiceReplenish))
+                pList.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
+                pList.Add(New SqlParameter("@fromWallet", C.GasWallet))
+                pList.Add(New SqlParameter("@toWallet", C.FeeServiceWallet))
+                pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+                pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                pList.Add(New SqlParameter("@network", coin.Network))
+                pList.Add(New SqlParameter("@fromAmount", T.Amount))
+                pList.Add(New SqlParameter("@fromAmountFixed", 1))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+
+            End If
+        End If
+
         If ((Not String.IsNullOrEmpty(ReplAddr) AndAlso T.From.ToLower = ReplAddr) _
-                    OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2) _
-                    OrElse (Not String.IsNullOrEmpty(ReplAddr3) AndAlso T.From.ToLower = ReplAddr3)) _
-                 AndAlso T.Coin.IsNative Then
+                OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2) _
+                OrElse (Not String.IsNullOrEmpty(ReplAddr3) AndAlso T.From.ToLower = ReplAddr3)) _
+             AndAlso T.Coin.IsNative Then
             Await RemoveEvent(T).ConfigureAwait(False)
             Return
         Else
@@ -221,7 +250,7 @@ Public Class CommonIncomingTransactionHandler
         pList.Add(New SqlParameter("@createDate", T.BlockDate))
         pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
-        Dim dt As DataTable = DS.Tables(0)
+        dt = DS.Tables(0)
         Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
         Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
         Dim bbRow = 0
@@ -254,12 +283,6 @@ Public Class CommonIncomingTransactionHandler
                 End Try
             End If
         End If
-
-
-        dt = (Await SessionBasket.ProfilesForCustomerAsync(C.CustomerID)).Tables(0)
-        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-        Dim IncomingProfile = New DestinationProfile(rows(0))
-
 
         If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = C.CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
             Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
@@ -862,7 +885,7 @@ Public Class CommonIncomingTransactionHandler
         End Try
     End Function
 
-    Private Async Function CreateTaxFeeTransactionAsync(c As CustomerHandler, ev As TransferEvent, parentTx As Integer) As Task(Of Task)
+    Private Async Function CreateTaxFeeTransactionAsync(c As CustomerHandler, ev As TransferEvent, parentTx As Integer) As Task
         SubTask.Enter("CreateTaxFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
@@ -1099,7 +1122,7 @@ Public Class CommonIncomingTransactionHandler
 
     End Function
 
-    Private Async Function LoadEvents() As Task(Of Task)
+    Private Async Function LoadEvents() As Task
         Await EventsSync.WaitAsync().ConfigureAwait(False)
         Try
             If Events Is Nothing Then

@@ -174,7 +174,7 @@ Public Class InvestHandler
             '    P.ID = CInt(DT.Rows(0)("id"))
             'End If
         Next
-        If forceBalances OrElse bal Is Nothing OrElse (bal.CreateDate.Date < Today AndAlso Now.TimeOfDay > TimeSpan.FromHours(1)) Then
+        If forceBalances OrElse bal Is Nothing OrElse (bal.CreateDate.Date.AddHours((bal.CreateDate.Hour / 6 + 1) * 6) < Now) Then
             If bal Is Nothing Then
                 bal = New InvestBalance With {
                     .ID = 0,
