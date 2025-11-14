@@ -109,7 +109,7 @@ Public Class CommonIncomingTransactionHandler
         If T.To.ToLower = C.GasWallet.ToLower Then
             Dim txList = Await ServiceFactory.GetTransactionsService().FindCustomerPendingTransactions(C.CustomerID, eTransactionType.ServiceReplenish).ConfigureAwait(False)
             If txList.Where(Function(x) x.fromAddress.ToLower = C.GasWallet.ToLower).Count = 0 Then
-                Dim coin As CryptoCoin = Coins.FindCoin(C.CheckingWallet.CoinCode, C.CheckingWallet.network)
+                Dim coin As CryptoCoin = CoinList.FindCoin(C.CheckingWallet.CoinCode, C.CheckingWallet.network)
                 pList.Add(New SqlParameter("@id", -1))
                 pList.Add(New SqlParameter("@customerID", C.CustomerID))
                 pList.Add(New SqlParameter("@type", eTransactionType.ServiceReplenish))
@@ -126,7 +126,7 @@ Public Class CommonIncomingTransactionHandler
                 pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray)
 
             End If
         End If
