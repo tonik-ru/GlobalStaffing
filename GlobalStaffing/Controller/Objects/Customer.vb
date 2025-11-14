@@ -254,7 +254,7 @@ Public Class Customer
             .MerchantApiSecret = Common.ConvertString(R("MerchantApiSecret"))
             .RunBatch = Common.ConvertBoolean(R("runBatch"))
             .gasWallet = R("gasWallet").ToString
-            .gasWelletPrivateKeyID = R("gasWelletPrivateKeyID").ToString
+            .gasWelletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
 
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
