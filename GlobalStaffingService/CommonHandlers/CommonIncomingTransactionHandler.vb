@@ -120,7 +120,7 @@ Public Class CommonIncomingTransactionHandler
                 pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
                 pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
                 pList.Add(New SqlParameter("@network", coin.Network))
-                pList.Add(New SqlParameter("@fromAmount", T.Amount))
+                pList.Add(New SqlParameter("@fromAmount", T.Amount / CDec(Math.Pow(10, coin.Decimals))))
                 pList.Add(New SqlParameter("@fromAmountFixed", 1))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
