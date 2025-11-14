@@ -41,7 +41,7 @@ Public Class Customer
     Public Property RefundWalletPrivateKeyID As String
 
     Public Property gasWallet As String
-    Public Property gasWelletPrivateKeyID As String
+    Public Property gasWalletPrivateKeyID As String
     'Public Property ExchangeApiKey As String
     'Public Property ExchangeSecretKeyID As String
     'Public Property ExchangeProxy As String
@@ -254,7 +254,7 @@ Public Class Customer
             .MerchantApiSecret = Common.ConvertString(R("MerchantApiSecret"))
             .RunBatch = Common.ConvertBoolean(R("runBatch"))
             .gasWallet = R("gasWallet").ToString
-            .gasWelletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
+            .gasWalletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
 
 
             If R.Table.Columns.Contains("PreferedCustomer") Then

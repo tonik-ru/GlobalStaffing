@@ -687,6 +687,17 @@ Public MustInherit Class HandlerBase
             Return Nothing
         End If
 
+        If Not String.IsNullOrEmpty(C.gasWalletPrivateKeyID) AndAlso
+                Not String.IsNullOrEmpty(C.gasWallet) AndAlso
+                String.Equals(A, C.gasWallet, StringComparison.InvariantCultureIgnoreCase) Then
+            Dim wFrom As New CustomerAccount With {
+                    .App = New CustomerApp() With {.bankID = C.gasWallet, .secretKeyID = C.gasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
+                    .CoinCode = coinCode,
+                    .typeID = eAccountType.StorageWallet,
+                    .customerID = C.ID
+                    }
+            Return wFrom
+        End If
         Dim W = C.Wallets.FirstOrDefault(Function(x)
                                              If A.StartsWith("accID:") Then
                                                  Return x.ID = A.Replace("accID:", "")
