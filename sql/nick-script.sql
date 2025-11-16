@@ -29,6 +29,53 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name = 'locHostingCost')
+begin
+	ALTER TABLE dbo.customerNft drop column locationCost
+	ALTER TABLE dbo.customerNft add locHostingCost decimal(10, 5) NULL, locOnsiteCost decimal(10, 5) NULL, locRemoteCost decimal(10, 5) NULL, locAdminCost decimal(10, 5) NULL
+	ALTER TABLE dbo.customerNft add locationCost AS isnull(locHostingCost,0) + isnull(locOnsiteCost,0) + isnull(locRemoteCost,0) + isnull(locAdminCost,0)
+
+	CREATE TABLE dbo.customerNftInvoice
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		clientID int NULL,
+		managerID int NULL,
+		locationID int NULL,
+		nftID int NULL,
+		typeID int NULL,
+		memo nvarchar(MAX) NULL,
+		deleteDate datetime NULL,
+		createDate datetime NULL,
+		approveDate datetime NULL,
+		approveBy int NULL,
+		payoutInvoiceID int NULL,
+		startDate datetime NULL,
+		endDate datetime NULL,
+		distributionIDs varchar(max) null
+		)  ON [PRIMARY]
+		 TEXTIMAGE_ON [PRIMARY]
+	ALTER TABLE dbo.customerNftInvoice ADD CONSTRAINT PK_Table_1 PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+
+	CREATE TABLE dbo.customerNftInvoiceItem
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		nftInvoiceID int NULL,
+		description nvarchar(500) NULL,
+		qty int NULL,
+		note nvarchar(500) NULL,
+		amountFiat money NULL,
+		groupName nvarchar(100) NULL,
+		startDate datetime NULL,
+		endDate datetime NULL,
+		indexValue decimal(12, 2) NULL,
+		indexValue2 decimal(20, 4) NULL,
+		indexValue3 decimal(20, 4) NULL,
+		indexValue4 decimal(20, 4) NULL
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.customerNftInvoiceItem ADD CONSTRAINT PK_Table_1_1 PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+
+end
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customView') and name = 'customerID')
 	ALTER TABLE dbo.customView add customerID int null
 GO
@@ -3635,6 +3682,10 @@ as
 			c.fiatCode,
 			minter.company,minter.address1,minter.address2,minter.city,minter.state,minter.zip,minter.country,
 			locationCost,
+			'locHostingCost' = isnull(locHostingCost,0),
+			'locOnsiteCost' = isnull(locOnsiteCost,0),
+			'locRemoteCost' = isnull(locRemoteCost,0),
+			'locAdminCost' = isnull(locAdminCost,0),
 			prefFromAccounID,
 			prefFromWallet,
 			prefFromWalletBB,
@@ -3651,6 +3702,7 @@ as
 																					where pairID = loc.basePriceMarketPairID 
 																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
 																				),-1) end,
+			'locationID' = loc.id,
 			nfts.bb
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
@@ -17769,4 +17821,110 @@ select top 200 e.*
 from nftMining.dbo.poolEarnings e
 where nftid = @nftID 
 order by createDate desc
+GO
+
+create or ALTER proc [dbo].[spSaveCustomerNftInvoice]
+	@id int,
+	@clientID int = null,
+	@managerID int = NULL,
+	@locationID int = NULL,
+	@nftID int = NULL,
+	@typeID int = NULL,
+	@memo nvarchar(MAX) = NULL,
+	@approveDate datetime = NULL,
+	@approveBy int = NULL,
+	@payoutInvoiceID int = NULL,
+	@startDate datetime = NULL,
+	@endDate datetime = NULL,
+	@distributionIDs varchar(max) = null
+as
+
+if @nftID <= 0
+	update customerNftInvoice set deleteDate = getdate() where id = @id 
+else if @id <= 0
+begin
+	insert into customerNftInvoice 
+		(clientID,
+		managerID,
+		locationID,
+		nftID,
+		typeID,
+		memo,
+		startDate,
+		endDate,
+		createDate,
+		distributionIDs)
+	select @clientID,
+		@managerID,
+		@locationID,
+		@nftID,
+		@typeID,
+		@memo,
+		@startDate,
+		@endDate,
+		GETDATE(),
+		@distributionIDs
+
+	select @id = SCOPE_IDENTITY()
+end
+else
+	update customerNftInvoice  set
+		approveBy = isnull(@approveBy,approveBy),
+		approveDate = isnull(@approveDate,approveDate),
+		payoutInvoiceID = isnull(@payoutInvoiceID,payoutInvoiceID)
+	where id = @id 
+
+select 'id' = @id
+GO
+
+create or ALTER proc [dbo].[spSaveCustomerNftInvoiceItem]
+	@id int,
+	@nftInvoiceID int = NULL,
+	@description nvarchar(500) = NULL,
+	@qty int = NULL,
+	@note nvarchar(500) = NULL,
+	@amountFiat money = NULL,
+	@groupName nvarchar(100) =NULL,
+	@startDate datetime = NULL,
+	@endDate datetime = NULL,
+	@indexValue decimal(12, 2) =NULL,
+	@indexValue2 decimal(20, 4) =NULL,
+	@indexValue3 decimal(20, 4) =NULL,
+	@indexValue4 decimal(20, 4) =NULL
+as
+
+if @nftInvoiceID <= 0
+	delete from customerNftInvoiceItem where id = @id 
+else if @id <= 0
+begin
+	insert into customerNftInvoiceItem (
+		nftInvoiceID,
+		description,
+		qty,
+		note,
+		amountFiat,
+		groupName,
+		startDate,
+		endDate,
+		indexValue,
+		indexValue2,
+		indexValue3,
+		indexValue4)
+	select @nftInvoiceID,
+		@description,
+		@qty,
+		@note,
+		@amountFiat,
+		@groupName,
+		@startDate,
+		@endDate,
+		@indexValue,
+		@indexValue2,
+		@indexValue3,
+		@indexValue4
+
+	select @id = SCOPE_IDENTITY()
+end
+
+select 'id' = @id 
 GO

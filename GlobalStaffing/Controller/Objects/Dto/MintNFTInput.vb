@@ -76,6 +76,7 @@ Public Class NFTFeeDetail
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property indexValue2 As String  'nftFeeHandler
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property indexValue3 As String  'nftFeeHandler
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property indexValue4 As String  'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property typeID As Integer   'nftFeeHandler
 
 
     Public Overrides Function ToString() As String
@@ -105,3 +106,11 @@ Public Class NFTBalance
     Public Property balanceFiat As Decimal
     Public Property updateDate As DateTime
 End Class
+
+Public Enum eNFTInvoiceCostType
+    None = 0
+    Hosting = 1
+    Onsite = 2
+    Remote = 3
+    Admin = 4
+End Enum
