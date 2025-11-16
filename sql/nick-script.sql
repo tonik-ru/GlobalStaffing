@@ -3608,12 +3608,13 @@ as
 			inner join transactions tD on d.transactionId = tD.id
 			left join transactions tC_bb on tD.txIDBB = tC_bb.txIDBB and tC_bb.type=1 and tC_bb.confirmStatus != 3
 			left join transactions tC_nonbb on d.transactionId = tC_nonbb.id and tC_nonbb.type=1 and tC_nonbb.confirmStatus != 3
+			left join (select nftid, 'dt'=cast(max(createDate) as date) from customerNftInvoice inv where createDate > dateadd(day,-7,getdate()) group by nftID) inv on n.id = inv.nftID 
 			inner join (select distinct nftid from customerNftAsset where deleteDate is null) as a on n.id = a.nftID 
 		where feeIssued  is  null
 		and d.status = 100
 		and harvestData is not null
 		and isnull(pauseDate,getdate()) > dateadd(day,-1,getdate())
-
+		and (inv.dt is null or cast(d.createDate as date) > inv.dt)
 
 	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID,bb)
 	select 'nftID' = dist.nftID, dist.customerID, dist.ownerCustomerID,
@@ -17927,4 +17928,67 @@ begin
 end
 
 select 'id' = @id 
+GO
+
+create or alter proc spGetCustomerNftInvoiceFilters
+@managerID int
+as
+
+select distinct type=1,l.id 'id', l.name 'value','parent'='','tag2'='' 
+from customerNftInvoice inv
+	inner join customerNftLocation l on l.id = inv.locationID 
+where inv.managerID = @managerID 
+and inv.approveBy is null
+
+UNION
+
+select distinct type=2,c.id 'id', c.name 'value','parent'='','tag2'='' 
+from customerNftInvoice inv
+	inner join customer c on c.id = inv.clientID  
+where inv.managerID = @managerID 
+and inv.approveBy is null
+
+UNION
+
+select distinct type=3,n.id 'id', n.name 'value','parent'='','tag2'='' 
+from customerNftInvoice inv
+	inner join customernft n on n.id = inv.nftID 
+where inv.managerID = @managerID 
+and inv.approveBy is null
+GO
+
+create or alter proc spGetCustomerNftInvoice
+@managerID int,
+@typeID int = null,
+@locationID int = null,
+@clientID int = null,
+@nftID int = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@approved bit = null
+as
+
+declare @ids table (id int)
+
+insert @ids
+select id
+from customernftinvoice
+where managerID = @managerID 
+and deleteDate is null
+and payoutInvoiceID is null
+and (@typeID is null or typeID = @typeID)
+and (@locationID is null or locationID = @locationID)
+and (@clientID is null or clientID = @clientID)
+and (@nftID is null or nftID = @nftID)
+and (@fromDt is null or startDate >= @fromDt)
+and (@toDt is null or startDate < @toDt)
+and (@approved is null or (@approved = 0 and approveDate is null) or (@approved = 1 and approveDate is not null))
+
+select i.*
+from customernftinvoice i
+	inner join @ids ids on i.id = ids.id 
+
+select i.* 
+from customernftinvoiceitem i
+	inner join @ids ids on i.nftInvoiceID = ids.id 
 GO

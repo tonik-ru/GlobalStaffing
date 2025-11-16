@@ -633,6 +633,7 @@
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetWalletDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\HandshakeValue.vb" />
+    <Compile Include="Controller\Objects\Dto\InvoiceFiltersResult.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
@@ -650,6 +651,8 @@
     <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
+    <Compile Include="Controller\Objects\Dto\NftInvoicesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\NftInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolEarningsInput.vb" />
     <Compile Include="Controller\Objects\Dto\PoolEarningsResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPackagesResult.vb" />
@@ -718,6 +721,7 @@
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestOffersResult.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
+    <Compile Include="Controller\Objects\NftInvoice.vb" />
     <Compile Include="Controller\Objects\ObjectMapper.vb" />
     <Compile Include="Controller\Objects\SpritzAccountData.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />

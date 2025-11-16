@@ -770,20 +770,19 @@ Public Class NftFeeHandler
         Dim coin = Coins.FindCoin(origCoinCode, origNetwork)
         Dim lastDistributionID As Integer = rNFT.GetChildRows("dists").Max(Function(x) CInt(x("id")))
 
-        If Val(rNFT("vendorAppID")) > 0 Then
-            If rNFT("vendorFees").ToString <> "" AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) = 0 Then
-                Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
-                Dim temp = New IO.StringReader(rNFT("vendorFees"))
-                Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
+        If Val(rNFT("vendorAppID")) > 0 AndAlso rNFT("vendorFees").ToString <> "" Then
+            Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+            Dim temp = New IO.StringReader(rNFT("vendorFees"))
+            Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
 
-                If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
-                    If rNFT("baseCost") < 0 Then
-                        Throw New Exception("NFT " & rNFT("id") & " - base market cost is not available")
-                    End If
+            If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
+                If rNFT("baseCost") < 0 Then
+                    Throw New Exception("NFT " & rNFT("id") & " - base market cost is not available")
+                End If
 
-                    Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
-                    previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
-                    Dim units = rNFT.GetChildRows("stats").Select(Function(x) New unit() With {
+                Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
+                previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
+                Dim units = rNFT.GetChildRows("stats").Select(Function(x) New unit() With {
                                                                                             .dt = x("dt"),
                                                                                             .active = x("active"),
                                                                                             .total = x("total"),
@@ -792,121 +791,121 @@ Public Class NftFeeHandler
                                                                                             .rejectRate = x("rejectRate"),
                                                                                             .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList),
                                                                                             .registredWorkers = GlobalStaffing.Common.ConvertInteger(x("registredWorkers"))}).ToList
-                    units.Sort()
+                units.Sort()
 
-                    If assets.FirstOrDefault(Function(x) x.OutputTH = 0) IsNot Nothing Then
-                        Throw New Exception("NFT " & rNFT("id") & " - asset output is not defined")
+                If assets.FirstOrDefault(Function(x) x.OutputTH = 0) IsNot Nothing Then
+                    Throw New Exception("NFT " & rNFT("id") & " - asset output is not defined")
+                End If
+
+                Dim prevHourActiveUnits As Long
+                Dim prevHourHashrate As Decimal
+
+                Dim fees As New List(Of NFTFeeDetail)
+
+                Dim locationCostBreakdown As Dictionary(Of eNFTInvoiceCostType, Decimal) = New Dictionary(Of eNFTInvoiceCostType, Decimal)
+                locationCostBreakdown.Add(eNFTInvoiceCostType.None, rNFT("locationCost"))  'client bill
+                If rNFT("locHostingCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Hosting, rNFT("locHostingCost"))
+                If rNFT("locOnsiteCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Onsite, rNFT("locOnsiteCost"))
+                If rNFT("locRemoteCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Remote, rNFT("locRemoteCost"))
+                If rNFT("locAdminCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Admin, rNFT("locAdminCost"))
+
+                If previousDistribution < Today Then
+                    Dim extras = feesDetails.Where(Function(x) x.valueP > 0)
+                    If extras IsNot Nothing AndAlso extras.Count > 0 Then
+                        fees.AddRange(extras) 'bill to client
                     End If
 
-                    Dim prevHourActiveUnits As Long
-                    Dim prevHourHashrate As Decimal
+                    Dim dayMultiplier = DateDiff(DateInterval.Day, previousDistribution, Today)
 
-                    Dim fees As New List(Of NFTFeeDetail)
+                    For countD As Integer = 0 To dayMultiplier - 1
+                        Dim newdt = previousDistribution.AddDays(countD)
 
-                    Dim locationCostBreakdown As Dictionary(Of eNFTInvoiceCostType, Decimal) = New Dictionary(Of eNFTInvoiceCostType, Decimal)
-                    locationCostBreakdown.Add(eNFTInvoiceCostType.None, rNFT("locationCost"))  'client bill
-                    If rNFT("locHostingCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Hosting, rNFT("locHostingCost"))
-                    If rNFT("locOnsiteCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Onsite, rNFT("locOnsiteCost"))
-                    If rNFT("locRemoteCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Remote, rNFT("locRemoteCost"))
-                    If rNFT("locAdminCost") > 0 Then locationCostBreakdown.Add(eNFTInvoiceCostType.Admin, rNFT("locAdminCost"))
+                        For countH As Integer = 0 To 23
+                            Dim hour As Integer = countH
 
-                    If previousDistribution < Today Then
-                        Dim extras = feesDetails.Where(Function(x) x.valueP > 0)
-                        If extras IsNot Nothing AndAlso extras.Count > 0 Then
-                            fees.AddRange(extras) 'bill to client
-                        End If
+                            Dim latestUnits As unit
 
-                        Dim dayMultiplier = DateDiff(DateInterval.Day, previousDistribution, Today)
+                            latestUnits = units.FirstOrDefault(Function(x) x.dt = newdt AndAlso x.hr = hour)
+                            If latestUnits?.total > 0 Then
+                                'do nothing . found correct record
+                            Else
+                                'try take something for earlier hour
+                                latestUnits = units.LastOrDefault(Function(x) x.dt = newdt AndAlso x.hr < hour)
 
-                        For countD As Integer = 0 To dayMultiplier - 1
-                            Dim newdt = previousDistribution.AddDays(countD)
-
-                            For countH As Integer = 0 To 23
-                                Dim hour As Integer = countH
-
-                                Dim latestUnits As unit
-
-                                latestUnits = units.FirstOrDefault(Function(x) x.dt = newdt AndAlso x.hr = hour)
                                 If latestUnits?.total > 0 Then
                                     'do nothing . found correct record
                                 Else
-                                    'try take something for earlier hour
-                                    latestUnits = units.LastOrDefault(Function(x) x.dt = newdt AndAlso x.hr < hour)
+                                    'try to take something for earlier day
+                                    latestUnits = units.LastOrDefault(Function(x) x.dt < newdt)
 
                                     If latestUnits?.total > 0 Then
                                         'do nothing . found correct record
                                     Else
-                                        'try to take something for earlier day
-                                        latestUnits = units.LastOrDefault(Function(x) x.dt < newdt)
+                                        Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
+                                        startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
 
-                                        If latestUnits?.total > 0 Then
-                                            'do nothing . found correct record
-                                        Else
-                                            Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
-                                            startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
-
-                                            If startDate.AddDays(3) >= newdt Then
-                                                'very first distribution. and units turned on later in a day
-                                                Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
-                                                Dim liveU = units.Where(Function(x) x.hashrate > 0)
-                                                If u Is Nothing AndAlso (liveU.Count = 0 OrElse liveU.Min(Function(X) X.dt) > newdt) Then
-                                                    'units didn't turned on on this date yet
-                                                    Continue For
-                                                ElseIf u.hr > hour OrElse u.hashrate = -1 Then
-                                                    'units didn't turned on on this hour yet
-                                                    Continue For
-                                                Else
-                                                    Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
-                                                End If
+                                        If startDate.AddDays(3) >= newdt Then
+                                            'very first distribution. and units turned on later in a day
+                                            Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
+                                            Dim liveU = units.Where(Function(x) x.hashrate > 0)
+                                            If u Is Nothing AndAlso (liveU.Count = 0 OrElse liveU.Min(Function(X) X.dt) > newdt) Then
+                                                'units didn't turned on on this date yet
+                                                Continue For
+                                            ElseIf u.hr > hour OrElse u.hashrate = -1 Then
+                                                'units didn't turned on on this hour yet
+                                                Continue For
                                             Else
-                                                If units.FirstOrDefault(Function(x) x.dt = newdt) IsNot Nothing AndAlso units.FirstOrDefault(Function(x) x.dt = newdt.AddDays(-1)) IsNot Nothing Then
-                                                    'data is there . but units were turned off during this day
-                                                    Continue For
-                                                Else
-                                                    Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
-                                                End If
+                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                            End If
+                                        Else
+                                            If units.FirstOrDefault(Function(x) x.dt = newdt) IsNot Nothing AndAlso units.FirstOrDefault(Function(x) x.dt = newdt.AddDays(-1)) IsNot Nothing Then
+                                                'data is there . but units were turned off during this day
+                                                Continue For
+                                            Else
+                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
                                             End If
                                         End If
                                     End If
                                 End If
+                            End If
 
-                                If latestUnits.hashrate < 0 Then
-                                    'hashrate for the hour wasn't collected yet.  skip, and try it in an hour
-                                    Continue For
-                                End If
+                            If latestUnits.hashrate < 0 Then
+                                'hashrate for the hour wasn't collected yet.  skip, and try it in an hour
+                                Continue For
+                            End If
 
-                                For Each X In feesDetails.Where(Function(z) z.valueF > 0 AndAlso (latestUnits?.active > 0 OrElse z.flatHarvestDriven = False))
-                                    Dim D As NFTFeeDetail
-                                    Dim output As New List(Of NFTFeeDetail)
+                            For Each X In feesDetails.Where(Function(z) z.valueF > 0 AndAlso (latestUnits?.active > 0 OrElse z.flatHarvestDriven = False))
+                                Dim D As NFTFeeDetail
+                                Dim output As New List(Of NFTFeeDetail)
 
-                                    If X.Description = "hosting" Then
-                                        Dim valueF As Decimal = 0
-                                        Dim count As Int16 = 0
+                                If X.Description = "hosting" Then
+                                    Dim valueF As Decimal = 0
+                                    Dim count As Int16 = 0
 
-                                        Dim allWatts = assets.Sum(Function(z) z.MinerPower) * 1000
-                                        Dim allTH = assets.Sum(Function(z) z.OutputTH)
+                                    Dim allWatts = assets.Sum(Function(z) z.MinerPower) * 1000
+                                    Dim allTH = assets.Sum(Function(z) z.OutputTH)
 
-                                        Dim adjustedBase = allWatts / allTH
-                                        Dim cooling = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "cooling")?.value))
-                                        Dim power = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "power")?.value))
+                                    Dim adjustedBase = allWatts / allTH
+                                    Dim cooling = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "cooling")?.value))
+                                    Dim power = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "power")?.value))
 
-                                        Dim hashrateTH = (latestUnits.hashrate + 0.001) / 1000 + 'convert GH to TH
+                                    Dim hashrateTH = (latestUnits.hashrate + 0.001) / 1000 + 'convert GH to TH
                                                                        ((latestUnits.hashrate + 0.001) / 1000 * latestUnits.rejectRate / 100) '(latestUnits.rejectRate / 100 * allTH)
 
-                                        Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
+                                    Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
 
-                                        For Each costKey In locationCostBreakdown.Keys
-                                            Dim locCost = locationCostBreakdown.Item(costKey)
+                                    For Each costKey In locationCostBreakdown.Keys
+                                        Dim locCost = locationCostBreakdown.Item(costKey)
 
-                                            Dim cost = CDec(locCost + rNFT("baseCost"))
-                                            Dim groupName As String
-                                            If costKey > eNFTInvoiceCostType.None Then
-                                                groupName = $"{costKey.ToString} {newdt.ToShortDateString}"
-                                            Else
-                                                groupName = $"Hosting {newdt.ToShortDateString}"
-                                            End If
+                                        Dim cost = CDec(locCost + rNFT("baseCost"))
+                                        Dim groupName As String
+                                        If costKey > eNFTInvoiceCostType.None Then
+                                            groupName = $"{costKey.ToString} {newdt.ToShortDateString}"
+                                        Else
+                                            groupName = $"Hosting {newdt.ToShortDateString}"
+                                        End If
 
-                                            D = New NFTFeeDetail With {
+                                        D = New NFTFeeDetail With {
                                                .groupName = groupName,
                                                .dt = newdt,
                                                .hr = hour,
@@ -920,28 +919,28 @@ Public Class NftFeeHandler
                                                .indexValue4 = Math.Ceiling(allTH * 10000D) / 10000D,
                                                .typeID = costKey}
 
-                                            output.Add(D)
-                                        Next
+                                        output.Add(D)
+                                    Next
 
-                                        If prevHourHashrate > 0 Then
-                                            If latestUnits.active > 0 Then
-                                                If prevHourActiveUnits > 0 Then
-                                                    If latestUnits.hashrate > prevHourHashrate * 1000 Then
-                                                        'units might of been down prev hour, and ramping up
-                                                        Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("stamp")))
-                                                        If avgR = 0 OrElse latestUnits.hashrate > avgR * 3 Then
-                                                            Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}] avg: {Math.Floor(avgR)} reported: {Math.Floor(latestUnits.hashrate)}")
-                                                        End If
+                                    If prevHourHashrate > 0 Then
+                                        If latestUnits.active > 0 Then
+                                            If prevHourActiveUnits > 0 Then
+                                                If latestUnits.hashrate > prevHourHashrate * 1000 Then
+                                                    'units might of been down prev hour, and ramping up
+                                                    Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("stamp")))
+                                                    If avgR = 0 OrElse latestUnits.hashrate > avgR * 3 Then
+                                                        Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}] avg: {Math.Floor(avgR)} reported: {Math.Floor(latestUnits.hashrate)}")
                                                     End If
                                                 End If
                                             End If
                                         End If
-                                        prevHourActiveUnits = latestUnits.active
-                                        prevHourHashrate = latestUnits.hashrate
+                                    End If
+                                    prevHourActiveUnits = latestUnits.active
+                                    prevHourHashrate = latestUnits.hashrate
 
-                                        If cooling > 0 Then
-                                            Dim kwUsed2 = Math.Round(kwUsed * cooling, 3)
-                                            D = New NFTFeeDetail With {
+                                    If cooling > 0 Then
+                                        Dim kwUsed2 = Math.Round(kwUsed * cooling, 3)
+                                        D = New NFTFeeDetail With {
                                                        .groupName = "Hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
@@ -951,12 +950,12 @@ Public Class NftFeeHandler
                                                        .valueF = Math.Ceiling(locationCostBreakdown(eNFTInvoiceCostType.Hosting) * kwUsed2 * 10000D) / 10000D,
                                                        .indexValue = kwUsed2,
                                                        .typeID = eNFTInvoiceCostType.Hosting}
-                                            output.Add(D)
-                                        End If
+                                        output.Add(D)
+                                    End If
 
-                                        If power > 0 Then
-                                            Dim kwUsed2 = Math.Round(kwUsed * power, 3)
-                                            D = New NFTFeeDetail With {
+                                    If power > 0 Then
+                                        Dim kwUsed2 = Math.Round(kwUsed * power, 3)
+                                        D = New NFTFeeDetail With {
                                                        .groupName = "Hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
@@ -966,11 +965,11 @@ Public Class NftFeeHandler
                                                        .valueF = Math.Ceiling(locationCostBreakdown(eNFTInvoiceCostType.Hosting) * kwUsed2 * 10000D) / 10000D,
                                                        .indexValue = kwUsed2,
                                                        .typeID = eNFTInvoiceCostType.Hosting}
-                                            output.Add(D)
-                                        End If
+                                        output.Add(D)
+                                    End If
 
-                                    Else '"service"
-                                        D = New NFTFeeDetail With {
+                                Else '"service"
+                                    D = New NFTFeeDetail With {
                                                    .groupName = $"Management {newdt.ToShortDateString} {If(X.flatHarvestDriven, latestUnits.active, latestUnits.total)} units",
                                                    .dt = newdt,
                                                    .hr = hour,
@@ -979,99 +978,98 @@ Public Class NftFeeHandler
                                                    .units = If(X.flatHarvestDriven, latestUnits.active, latestUnits.total),
                                                    .valueF = Math.Ceiling((X.valueF / 24) * 10000D) / 10000D,
                                                    .typeID = eNFTInvoiceCostType.None}
-                                        output.Add(D)
-                                    End If
+                                    output.Add(D)
+                                End If
 
-                                    If output.Count > 0 Then
-                                        For Each z In output
-                                            z.totalFiat = Math.Ceiling(z.valueF * z.units * 10000D) / 10000D
-                                        Next
-                                        fees.AddRange(output)
-                                    End If
-                                Next
-
+                                If output.Count > 0 Then
+                                    For Each z In output
+                                        z.totalFiat = Math.Ceiling(z.valueF * z.units * 10000D) / 10000D
+                                    Next
+                                    fees.AddRange(output)
+                                End If
                             Next
+
                         Next
-                    End If
-
-                    If fees.Count = 0 Then
-                        Return False
-                    End If
-
-                    'For Each f In fees
-                    '    Await f.PopulateAmount(amountCoin, coin, fiatCode).ConfigureAwait(False)
-                    'Next
-
-                    Dim distributionIDs = Join(rNFT.GetChildRows("dists").Select(Function(x) x("id").ToString).ToArray, ",")
-                    For Each breakdown In locationCostBreakdown.Keys
-                        Dim items As List(Of NFTFeeDetail) = fees.Where(Function(x) x.typeID = breakdown).ToList
-
-                        If items.Count = 0 Then
-                            Continue For
-                        End If
-
-                        Dim minDt = items.First.dt.AddHours(items.First.hr)
-                        Dim maxDt = items.Last.dt.AddHours(items.Last.hr + 1).AddSeconds(-1)
-
-                        Dim memo As String = If(breakdown = eNFTInvoiceCostType.None, "Hosting", breakdown.ToString)
-                        If minDt.ToShortDateString = maxDt.ToShortDateString Then
-                            memo &= $" {minDt.ToShortDateString}"
-                        Else
-                            memo &= $" {minDt.ToShortDateString}-{maxDt.ToShortDateString }"
-                        End If
-                        memo &= $" {items.Sum(Function(x) CDec(x.indexValue))}kW @{FormatCurrency(items(0).valueF, 3)}"
-
-                        Dim params As List(Of SqlParameter)
-                        Dim DT As DataTable
-
-                        params = New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", -1))
-                        params.Add(New SqlParameter("@clientID", customerID))
-                        params.Add(New SqlParameter("@managerID", rNFT("vendorCustomerID")))
-                        params.Add(New SqlParameter("@locationID", rNFT("locationID")))
-                        params.Add(New SqlParameter("@nftID", rNFT("id")))
-                        params.Add(New SqlParameter("@typeID", breakdown))
-                        params.Add(New SqlParameter("@memo", memo))
-                        params.Add(New SqlParameter("@startDate", minDt))
-                        params.Add(New SqlParameter("@endDate", maxDt))
-                        params.Add(New SqlParameter("@distributionIDs", distributionIDs))
-                        DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerNftInvoice", params.ToArray).ConfigureAwait(False)
-                        Dim invID As Integer = DT.Rows(0).Item("id")
-
-                        For Each item In items
-                            params = New List(Of SqlParameter)
-                            params.Add(New SqlParameter("@id", -1))
-                            params.Add(New SqlParameter("@nftInvoiceID", invID))
-                            params.Add(New SqlParameter("@description", item.Description & " " & item.dt.ToShortDateString & " " & item.hr & "hr"))
-                            params.Add(New SqlParameter("@qty", Math.Max(item.units, 1)))
-                            params.Add(New SqlParameter("@note", ""))
-                            If item.valueP > 0 Then
-                                params.Add(New SqlParameter("@amountFiat", item.totalFiat))
-                            Else
-                                params.Add(New SqlParameter("@amountFiat", item.valueF))
-                            End If
-                            params.Add(New SqlParameter("@groupName", item.groupName))
-                            params.Add(New SqlParameter("@startDate", CDate(item.dt.ToShortDateString).AddHours(item.hr)))
-                            params.Add(New SqlParameter("@endDate", CDate(item.dt.ToShortDateString).AddHours(item.hr + 1).AddSeconds(-1)))
-                            params.Add(New SqlParameter("@indexValue", item.indexValue))
-                            params.Add(New SqlParameter("@indexValue2", item.indexValue2))
-                            params.Add(New SqlParameter("@indexValue3", item.indexValue3))
-                            params.Add(New SqlParameter("@indexValue4", item.indexValue4))
-
-                            DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerNftInvoiceItem", params.ToArray).ConfigureAwait(False)
-                        Next
-                    Next
-
-                    For Each r As DataRow In rNFT.GetChildRows("dists")
-                        Dim params As New List(Of SqlParameter)
-                        params.Clear()
-                        params.Add(New SqlParameter("@id", r("id")))
-                        params.Add(New SqlParameter("@feeIssued", 1))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", params.ToArray()).ConfigureAwait(False)
                     Next
                 End If
 
+                If fees.Count = 0 Then
+                    Return False
+                End If
+
+                'For Each f In fees
+                '    Await f.PopulateAmount(amountCoin, coin, fiatCode).ConfigureAwait(False)
+                'Next
+
+                Dim distributionIDs = Join(rNFT.GetChildRows("dists").Select(Function(x) x("id").ToString).ToArray, ",")
+                For Each breakdown In locationCostBreakdown.Keys
+                    Dim items As List(Of NFTFeeDetail) = fees.Where(Function(x) x.typeID = breakdown).ToList
+
+                    If items.Count = 0 Then
+                        Continue For
+                    End If
+
+                    Dim minDt = items.First.dt.AddHours(items.First.hr)
+                    Dim maxDt = items.Last.dt.AddHours(items.Last.hr + 1).AddSeconds(-1)
+
+                    Dim memo As String = If(breakdown = eNFTInvoiceCostType.None, "Hosting", breakdown.ToString)
+                    If minDt.ToShortDateString = maxDt.ToShortDateString Then
+                        memo &= $" {minDt.ToShortDateString}"
+                    Else
+                        memo &= $" {minDt.ToShortDateString}-{maxDt.ToShortDateString }"
+                    End If
+                    memo &= $" {items.Sum(Function(x) CDec(x.indexValue))}kW @{FormatCurrency(items(0).valueF, 3)}"
+
+                    Dim params As List(Of SqlParameter)
+                    Dim DT As DataTable
+
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", -1))
+                    params.Add(New SqlParameter("@clientID", customerID))
+                    params.Add(New SqlParameter("@managerID", rNFT("vendorCustomerID")))
+                    params.Add(New SqlParameter("@locationID", rNFT("locationID")))
+                    params.Add(New SqlParameter("@nftID", rNFT("id")))
+                    params.Add(New SqlParameter("@typeID", breakdown))
+                    params.Add(New SqlParameter("@memo", memo))
+                    params.Add(New SqlParameter("@startDate", minDt))
+                    params.Add(New SqlParameter("@endDate", maxDt))
+                    params.Add(New SqlParameter("@distributionIDs", distributionIDs))
+                    DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerNftInvoice", params.ToArray).ConfigureAwait(False)
+                    Dim invID As Integer = DT.Rows(0).Item("id")
+
+                    For Each item In items
+                        params = New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@nftInvoiceID", invID))
+                        params.Add(New SqlParameter("@description", item.Description & " " & item.dt.ToShortDateString & " " & item.hr & "hr"))
+                        params.Add(New SqlParameter("@qty", Math.Max(item.units, 1)))
+                        params.Add(New SqlParameter("@note", ""))
+                        If item.valueP > 0 Then
+                            params.Add(New SqlParameter("@amountFiat", item.totalFiat))
+                        Else
+                            params.Add(New SqlParameter("@amountFiat", item.valueF))
+                        End If
+                        params.Add(New SqlParameter("@groupName", item.groupName))
+                        params.Add(New SqlParameter("@startDate", CDate(item.dt.ToShortDateString).AddHours(item.hr)))
+                        params.Add(New SqlParameter("@endDate", CDate(item.dt.ToShortDateString).AddHours(item.hr + 1).AddSeconds(-1)))
+                        params.Add(New SqlParameter("@indexValue", item.indexValue))
+                        params.Add(New SqlParameter("@indexValue2", item.indexValue2))
+                        params.Add(New SqlParameter("@indexValue3", item.indexValue3))
+                        params.Add(New SqlParameter("@indexValue4", item.indexValue4))
+
+                        DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerNftInvoiceItem", params.ToArray).ConfigureAwait(False)
+                    Next
+                Next
+
+                For Each r As DataRow In rNFT.GetChildRows("dists")
+                    Dim params As New List(Of SqlParameter)
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", r("id")))
+                    params.Add(New SqlParameter("@feeIssued", 1))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", params.ToArray()).ConfigureAwait(False)
+                Next
             End If
+
         End If
 
         Return True

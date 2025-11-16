@@ -1271,6 +1271,17 @@ Public Class SiteController
         Return restNFT.ExportPoolPackage(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function nftInvoiceFilters() As HttpResponseMessage
+        Return restNFT.NftInvoiceFilters(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function NftInvoices(<FromBody> req As NftInvoicesInput) As HttpResponseMessage
+        Return restNFT.NftInvoices(Request, req)
+    End Function
 
 #End Region
 

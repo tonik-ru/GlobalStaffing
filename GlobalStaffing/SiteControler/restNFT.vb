@@ -2213,4 +2213,62 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function NftInvoiceFilters(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New InvoiceFiltersResult
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim DT = SessionBasket.NftInvoiceFilters(ActiveCustomer.ID)
+
+
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Location", .MultiSelect = True,
+                                              .Tags = DT.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Client", .MultiSelect = True,
+                                              .Tags = DT.Select("type=2", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Package", .MultiSelect = True,
+                                              .Tags = DT.Select("type=3", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function NftInvoices(Request As HttpRequestMessage, req As NftInvoicesInput) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New NftInvoicesResult
+
+        Dim params As List(Of SqlParameter)
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@managerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@typeID", req.typeID))
+        If req.locationID > 0 Then params.Add(New SqlParameter("@locationID", req.locationID))
+        If req.clientID > 0 Then params.Add(New SqlParameter("@clientID", req.clientID))
+        If req.nftID > 0 Then params.Add(New SqlParameter("@nftID", req.nftID))
+        If req.fromDt > #1/1/2020# Then params.Add(New SqlParameter("@fromDt", req.fromDt))
+        If req.toDt > #1/1/2020# Then params.Add(New SqlParameter("@toDt", req.toDt))
+        If req.approved = eChoice.Yes Then
+            params.Add(New SqlParameter("@approved", 1))
+        ElseIf req.approved = eChoice.No Then
+            params.Add(New SqlParameter("@approved", 0))
+        End If
+
+        Dim DS = DB.ExecuteDS(CN, "spGetCustomerNftInvoice", params.ToArray, True)
+        DS.Tables(0).TableName = "Invoice"
+        DS.Tables(1).TableName = "Item"
+        DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("nftInvoiceID")))
+
+        output.invoices = DS.Tables("Invoice").Select.Select(Function(x) New NftInvoice(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class
