@@ -1279,7 +1279,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function NftInvoices(<FromBody> req As NftInvoicesInput) As HttpResponseMessage
+    Public Function nftInvoices(<FromBody> req As NftInvoicesInput) As HttpResponseMessage
         Return restNFT.NftInvoices(Request, req)
     End Function
 
