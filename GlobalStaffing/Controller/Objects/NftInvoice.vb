@@ -60,7 +60,7 @@ Public Class NftInvoice
         Public Sub New(R As DataRow)
             Me.id = R("id")
             Me.description = R("description").ToString
-            Me.note = R("notes").ToString
+            Me.note = R("note").ToString
             Me.qty = R("qty")
             Me.amountFiat = R("amountFiat")
             Me.startDate = R("startDate")
