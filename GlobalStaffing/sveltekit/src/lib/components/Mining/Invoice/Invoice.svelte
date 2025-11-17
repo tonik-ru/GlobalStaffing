@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { cancelFetch } from '$lib/services/utilities/fetch';
-	import { MiningInvoiceStore, MiningInvoiceUIStore, MiningInvoiceUIData } from './services';
+	import { MiningInvoiceServices, MiningInvoiceUIData, MiningInvoiceStore, MiningInvoiceUIStore } from './services';
 	import { accounts, storeUpdate } from '$services/utilities/stores';
 	import { device, isProduction } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
@@ -25,7 +25,9 @@
 	import Modal from '$components/elements/Modal.svelte';
 
 	import Daterange from '$components/elements/Daterange.svelte';
+	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 	const miningInvoiceUIData = new MiningInvoiceUIData();
+	const miningInvoiceServices = new MiningInvoiceServices();
 
 	let isMounted = false;
 	let wrapEl: HTMLDivElement;
@@ -41,15 +43,11 @@
 	}
 	$: summaryWrapElWidth = summaryWrapEl?.offsetWidth;
 
-	let items = [] as any[];
 	onMount(async () => {
-		// items = structuredClone($InvestmentsUIStore.liquidityPools?.offers) ?? [];
-		items = miningInvoiceUIData.invoiceTableItems;
+		await miningInvoiceServices.init();
 		isMounted = true;
 	});
 	onDestroy(async () => {});
-
-	$: showDummyPopup = false;
 </script>
 
 {#if !$device.desktop && isProduction}
@@ -67,132 +65,89 @@
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="d-flex flex-column gap-1 w100 ai-s pe-5">
-					{#if isMounted}
-						<GridVirtualUnframed
-							tableClassName="w100 mb0"
-							{items}
-							headerItems={miningInvoiceUIData.invoiceTableHeaders}
-							itemHeight={35}
-							enableReordering={false}
-							showActionsColumn={false}
-							showGridLines={false}
-							showCheckboxes={true}
-							rowSelectable={false}
-							itemRowClassName="fs90"
-							overscanRows={5}
-							search={false}
-						>
-							<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
-							<div slot="toolbar-left" class="d-flex flex-row flex-wrap gap-15 ai-e jc-s">
-								<!-- <span>Filter: Client (if manager mode), Package, Facility, Date Range, Type of Invoice, Referral fee</span> -->
-
+				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
+					<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
+						<!-- <span>Filter: Client (if manager mode), Package, Facility, Date Range, Type of Invoice, Referral fee</span> -->
+						<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-2 ai-e jc-s w100">
+							{#each $MiningInvoiceStore.filters as filter}
 								<Dropdown
-									label="Client *"
-									size="xs"
+									label={filter.Name}
+									size="sm"
 									className="t-5 "
-									elementClass="fs90"
-									items={[
-										{ text: 'Client 1', value: '1' },
-										{ text: 'Client 2', value: '2' }
-									]}
-									dropdownMinWidth={250}
-									width={125}
-									labelClass="fs70 mb-1"
-									search
-									itemsConstructor="text:Value, value:ID"
-								/>
-								<Dropdown
-									label="Facility *"
-									size="xs"
-									className="t-5 "
-									elementClass="fs90"
-									items={[
-										{ text: 'SkyCore', value: '1' },
-										{ text: '', value: '2' }
-									]}
-									dropdownMinWidth={250}
-									width={125}
-									labelClass="fs70 mb-1"
-									search
-									itemsConstructor="text:Value, value:ID"
-								/>
-								<Dropdown
-									label="Package"
-									size="xs"
-									className="t-5 "
-									elementClass="fs90"
-									items={[
-										{ text: 'Any', value: '0' },
-										{ text: 'Package 1', value: '1' },
-										{ text: 'Package 2', value: '2' }
-									]}
-									dropdownMinWidth={250}
 									width={130}
-									labelClass="fs70 mb-1"
-									search
-									itemsConstructor="text:Value, value:ID"
+									dropdownMinWidth={250}
+									elementClass="fs90"
+									placeholder="Select {filter.Name}"
+									items={filter.Tags}
+									itemsConstructor="text:tag, value:id"
+									required={filter.Name === 'Location' || filter.Name === 'Client'}
+									bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
 								/>
+							{/each}
+							<Daterange
+								label="Date Range"
+								size="sm"
+								width={180}
+								componentClass="fs80"
+								labelClass="fs80 mb-1"
+								bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
+								bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
+							/>
+						</div>
 
-								<Daterange label="Date Range" size="xs" width={180} componentClass="fs80" labelClass="fs70 mb-1" />
+						<div class="">
+							<Button text="Search" size="xs" kind="primary" className="fs90 px-3" validate="payWrapContainerS1Filters" on:submit={() => miningInvoiceServices.getInvoices()} />
+						</div>
+					</div>
 
-								<!-- {#each $InvestmentsUIStore?.liquidityPools?.filters as filter, i}
-									{#if filter.dataType === 4}
-										<Dropdown
-											size="xs"
-											className="t-5 "
-											elementClass="fs90"
-											dropdownMinWidth={250}
-											width={125}
-											label={filter.name}
-											labelClass="fs70 mb-1"
-											search
-											items={filter.dataValues}
-											required={filter.required}
-											itemsConstructor="text:Value, value:ID"
-											bind:selectedValue={filter.value}
-											on:select={() => {
-												handleFilters();
-											}}
-										/>
-									{:else if filter.dataType === 5}
-										{#if filter.dataValues.length > 1}
-											<MultiSelect
-												size="xs"
-												className="t-5 "
-												elementClass="fs90"
-												dropdownMinWidth={250}
-												minWidth="100"
-												width={145}
-												label={filter.name}
-												labelClass="fs70 mb-1"
-												search
-												items={filter.dataValues}
-												required={filter.required}
-												config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
-												bind:selectedArray={filter.value}
-												on:select={() => {
-													handleFilters();
-												}}
-											/>
-										{/if}
+					{#if isMounted}
+						{#if $MiningInvoiceUIStore.loadingInvoices}
+							<GridLoader />
+						{:else}
+							<GridVirtualUnframed
+								tableClassName="w100 mb0"
+								items={$MiningInvoiceStore.invoices ?? []}
+								headerItems={miningInvoiceUIData.invoiceTableHeaders}
+								itemHeight={35}
+								enableReordering={false}
+								showActionsColumn={false}
+								showGridLines={false}
+								showCheckboxes={true}
+								rowSelectable={false}
+								itemRowClassName="fs90"
+								overscanRows={5}
+								search={false}
+							>
+								<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
+
+								<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
+									{#if header.id === 'memo'}
+										<div class="d-flex jc-between ai-c w100">
+											<span class="fs90 t-5">{item.memo}</span>
+											{#if hoverIndex === index}
+												<Button
+													text="Details"
+													size={14}
+													kind="primary light wire round"
+													icon="eye"
+													iconSize={11}
+													className="fs80 ps-2 t-6"
+													onClick={() => miningInvoiceServices.showInvoiceDetails(item)}
+												/>
+											{/if}
+										</div>
 									{/if}
-								{/each} -->
-							</div>
-
-							<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
-								{#if header.id === 'item'}
-									<div class="d-flex jc-between ai-c w100">
-										<span class="fs90 t-5">{item.item}</span>
-										{#if hoverIndex === index}
-											<Button text="Details" size={14} kind="primary light wire round" icon="eye" iconSize={11} className="fs80 ps-2 t-6" onClick={() => (showDummyPopup = true)} />
-										{/if}
-									</div>
-								{/if}
-							</div>
-						</GridVirtualUnframed>
+									{#if header.id === 'nftID'}
+										<span class="fs90 t-5">{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
+									{/if}
+									{#if header.id === 'amount'}
+										<span class="fs90 t-5">{FormatString.Currency(item?.items?.[0]?.totalFiat ?? 0)}</span>
+									{/if}
+								</div>
+							</GridVirtualUnframed>
+						{/if}
 					{:else}
-						<ActivityLoader />
+						<GridLoader />
 					{/if}
 				</div>
 			{/if}
@@ -211,27 +166,7 @@
 						<SvgIcon icon="outline/invoice" size={16} />
 						Invoice Details
 					</span>
-					<!-- <div class="d-flex flex-column bg-frame ss b-r">
-						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
-							Invoice
-							<SvgIcon icon="outline/blocks" size={16} />
-						</span>
-						<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select items from the list</span>
-							</span>
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select source wallet</span>
-							</span>
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-								<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
 
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination wallet</span>
-							</span>
-						</div>
-					</div> -->
 					<div class="d-flex flex-column gap-3">
 						<div class="d-flex flex-column gap-1">
 							<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
@@ -255,7 +190,7 @@
 				</div>
 
 				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
-					<Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} />
+					<!-- <Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} /> -->
 					<Button
 						disabled={mainActionDisabled}
 						text="Confirm"
@@ -298,14 +233,16 @@
 	</div>
 {/if}
 
-{#if showDummyPopup}
-	<Modal bind:open={showDummyPopup} kind="crystal" message width={900}>
+{#if $MiningInvoiceUIStore.showInvoiceDetails}
+	<Modal bind:open={$MiningInvoiceUIStore.showInvoiceDetails} kind="crystal" message width={900}>
 		<div class="d-flex flex-column gap-3">
-			<div class="d-flex flex-row gap-2">
-				<span class="fs90 t-6"> Hosting 40kW</span>
-				<span class="fs90 t-6"> Date: 2021-01-01</span>
+			<div class="d-flex flex-column gap-1">
+				<span class="fs90 t-6 lh-sm"> {$MiningInvoiceUIStore.invoiceDetails.memo}</span>
+				<span class="fs90 t-6 lh-sm"
+					>{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningInvoiceUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
+				>
 			</div>
-			<Grid items={miningInvoiceUIData.invoiceTableDetailsItems} headerItems={miningInvoiceUIData.invoiceTableDetailsHeaders} height={400}></Grid>
+			<Grid items={$MiningInvoiceUIStore.invoiceDetails.items?.[0]?.items ?? []} headerItems={miningInvoiceUIData.invoiceTableDetailsHeaders} cellClass="fs90" height={400}></Grid>
 		</div>
 	</Modal>
 {/if}

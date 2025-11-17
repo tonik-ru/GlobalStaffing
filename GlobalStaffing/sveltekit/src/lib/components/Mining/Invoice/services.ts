@@ -9,32 +9,82 @@ import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
 import { authenticate } from '$services/utilities/stores';
-import { eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
+import { eChoice, eNFTInvoiceCostType, eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
 import { isProduction } from '$services/utilities/general';
 
-export class MiningInvoiceState {}
+export class MiningInvoiceServices {
+	init = async () => {
+		await this.nftInvoiceFilters();
+	};
+
+	nftInvoiceFilters = async () => {
+		const response = await fetch.POSTJSONSILENT('nftInvoiceFilters', {}, { cache: true, cacheMaxAgeSeconds: 60 });
+		if (response.ok) {
+			const _response: iInvoiceFiltersResult = await response.json();
+			console.log(_response);
+			await storeUpdate(MiningInvoiceStore, { filters: _response?.filters ?? [] }, { replace: false });
+		}
+	};
+
+	getInvoices = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const _selectedFilters = _MiningInvoiceStore.selectedFilters;
+		const payload: NftInvoicesInput = {
+			typeID: 0,
+			locationID: _selectedFilters['Location'] ?? undefined,
+			clientID: _selectedFilters['Client'] ?? undefined,
+			nftID: _selectedFilters['Package'] ?? undefined,
+			fromDt: _selectedFilters.fromDt,
+			toDt: _selectedFilters.toDt,
+			approved: _selectedFilters.approved ?? undefined
+		};
+		await storeUpdate(MiningInvoiceUIStore, { loadingInvoices: true }, { replace: false });
+		const response = await fetch.POSTJSONSILENT('nftInvoices', payload, { cache: true, cacheMaxAgeSeconds: 5 });
+		if (response.ok) {
+			const _response: iNftInvoicesResult = await response.json();
+			await storeUpdate(MiningInvoiceStore, { invoices: _response.invoices }, { replace: false });
+			await storeUpdate(MiningInvoiceUIStore, { loadingInvoices: false }, { replace: false });
+		}
+	};
+
+	showInvoiceDetails = async (item: iNftInvoice) => {
+		await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: item }, { replace: false });
+	};
+}
+
+export class MiningInvoiceState {
+	filters: iAccountNFTAssetTagCategory[] = [];
+	selectedFilters: { [key: string]: any } = {};
+	invoices: iNftInvoice[] = [];
+}
 export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoiceState());
+
+export class MiningInvoiceUIState {
+	loadingInvoices = false;
+	showInvoiceDetails = false;
+	invoiceDetails: iNftInvoice = {} as iNftInvoice;
+}
+export const MiningInvoiceUIStore = writable<MiningInvoiceUIState>(new MiningInvoiceUIState());
 
 export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'ID', id: 'id', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
-		{ text: 'Date', id: 'date', width: 120, sortable: true },
-		{ text: 'Item', id: 'item', sortable: true },
-		{ text: 'Package', id: 'package', sortable: true, width: 180, minWidth: 180, maxWidth: 180 },
-		{ text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
-		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: true, width: 120, minWidth: 120, maxWidth: 120 }
+		{ text: 'ID', id: 'id', sortable: true, width: 60, minWidth: 60, maxWidth: 60, cellClass: 'fs85' },
+		{ text: 'Date', id: 'createDate', maxWidth: 130, sortable: true, dataType: 'datetime', cellClass: 'fs90' },
+		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 250 },
+		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, width: 140 },
+		// { text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
+		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 130 }
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
-		// { text: 'ID', id: 'id', sortable: false, width: 70, minWidth: 70, maxWidth: 70 },
-		{ text: 'Date', id: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120 },
-		{ text: 'Time', id: 'time', sortable: false, width: 120, minWidth: 120, maxWidth: 120 },
-		{ text: 'Item', id: 'item', sortable: false },
+		{ text: 'ID', id: 'id', sortable: false, width: 55, minWidth: 55, maxWidth: 55, cellClass: 'fs80' },
+		{ text: 'Date', id: 'startDate', dataType: 'datetime', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
+		{ text: 'Description', id: 'description', sortable: false },
 		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
-		{ text: 'Amount', id: 'amount', dataType: 'currency', sortable: false, width: 120, minWidth: 120, maxWidth: 120 }
+		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
 	];
 
-	invoiceTableItems = [
+	asdinvoiceTableItems = [
 		{
 			// id: 1,
 			date: '2021-01-01',
@@ -177,7 +227,7 @@ export class MiningInvoiceUIData {
 		}
 	] as any[];
 
-	invoiceTableDetailsItems = [
+	asdinvoiceTableDetailsItems = [
 		{
 			date: '2021-01-01',
 			time: '06:00 AM',
@@ -264,6 +314,3 @@ export class MiningInvoiceUIData {
 		}
 	] as any[];
 }
-
-export class MiningInvoiceUIState {}
-export const MiningInvoiceUIStore = writable<MiningInvoiceUIState>(new MiningInvoiceUIState());

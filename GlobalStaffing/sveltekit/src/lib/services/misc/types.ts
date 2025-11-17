@@ -587,3 +587,11 @@ export enum eOfferProviderType {
 	Aave = 2,
 	Morpho = 3
 }
+
+export enum eNFTInvoiceCostType {
+	None = 0,
+	Hosting = 1,
+	Onsite = 2,
+	Remote = 3,
+	Admin = 4
+}

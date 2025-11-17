@@ -519,6 +519,9 @@
 								}}
 								required
 							/>
+							{#if $accounts.filter((account) => account.balanceFiat > 0 && account.coldStorageID && account.coins?.[0]?.network === 'ETH' && account.coins?.[0]?.coinCode !== 'ETH').length <= 0}
+								<span class="fs80 t-4 text-neutral">Investments feature requires MPC wallets with USDC or USDT on Ethereum network.</span>
+							{/if}
 						</div>
 
 						<div class="d-flex flex-column gap-1">

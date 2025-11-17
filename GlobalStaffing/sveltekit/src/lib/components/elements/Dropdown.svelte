@@ -168,21 +168,6 @@
 
 	if (disabled) required = false;
 
-	/* code specific for DropdownGroup parent wrapper */
-	// sharedItems = getContext('DDGroup-sharedItems');
-	// if (sharedItems?.ID !== groupID) {
-	// 	sharedItems = undefined
-	// }
-	// // if (sharedItems?.ID === groupID && items.length === 0) {
-	// 	debugger
-	// 	items = sharedItems.sharedItems;
-	// } else {
-	// 	sharedItems = undefined;
-	// }
-	// parentItemsConstructor = getContext('DDGroup-itemsConstructor') || undefined;
-
-	// sequential = getContext('DDGroup-sequential') || '';
-
 	/* ///////// START ADDITIONAL GOOGLE PLACES LOGIC ///////// */
 	export let addressAutocomplete = {
 		addressInputID: '',
@@ -216,77 +201,17 @@
 
 	const setSelectedValue = (value: string | number | null | undefined) => {
 		selectedValue = value;
-
-		// if (group) {
-		// 	if (group.indexOf(id) < 0) {
-		// 		group = group + '***' + id;
-		// 	}
-		// 	if (value !== undefined && !groupSelectedItems[group]) {
-		// 		$groupSelectedItems[group] = value;
-		// 	} else if (value !== undefined && groupSelectedItems[group]) {
-		// 		$groupSelectedItems[group] = value;
-		// 	} else {
-		// 		delete $groupSelectedItems[group];
-		// 	}
-		// }
 	};
-	// const removeGroupFromSelectedItems = async () => {
-	// 	if (group && $groupSelectedItems[group]) {
-	// 		delete $groupSelectedItems[group];
-
-	// 		cleanupGroupHiddenItems();
-	// 	}
-	// };
-
-	// const cleanupGroupHiddenItems = () => {
-	// 	if (accounts.length) {
-	// 		let accountItems = accounts.filter((a) => a['_group_hidden']);
-	// 		for (let account of accountItems) {
-	// 			delete account['_group_hidden'];
-	// 		}
-	// 	}
-	// };
-
-	// const groupSelectChanged = async () => {
-	// 	const _groupSelectedItems = $groupSelectedItems;
-	// 	if (group) {
-	// 		if (group.indexOf(id) < 0) {
-	// 			group = group + '***' + id;
-	// 		}
-	// 		let groupSelectedItemsArray = Object.keys(_groupSelectedItems);
-	// 		cleanupGroupHiddenItems();
-	// 		for (let key of groupSelectedItemsArray) {
-	// 			if (accounts.length) {
-	// 				let accountItem = accounts.find((a) => a[itemValueKey] === _groupSelectedItems[key]);
-
-	// 				if (accountItem) {
-	// 					accountItem['_group_hidden'] = true;
-	// 				}
-	// 			}
-	// 		}
-	// 	}
-	// };
-
-	// $: group && $groupSelectedItems, groupSelectChanged();
 
 	$: if (placeholder && placeholderRemoveIfSingleItem && items.length === 1) {
 		placeholder = '';
 	}
-
 	$: if (!isInitializing && !items?.length && !placeholder && !forceDefault.length) {
 		disabled = true;
 		placeholder = 'Not available';
 	} else {
 		disabled = $$props.disabled || false;
 	}
-
-	// $: if (!isInitializing && !interacted && items && selectedItem && selectedValue !== undefined) {
-	// 	const rescanItem = items.find((i) => i[itemValueKey] === selectedItem[itemValueKey]);
-	// 	console.log('rescan items');
-	// 	if (!rescanItem) {
-	// 		setSelectedItem(undefined);
-	// 	}
-	// }
 
 	const setSelectedItem = (item) => {
 		selectedItem = item;
@@ -315,7 +240,6 @@
 		let change = new Event('input');
 		if (address_input) address_input.value = placesData.address.address1;
 		if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
-		// if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
 
 		if (stateSelectID) {
 			updateProgrammaticValue(addressAutocomplete.stateSelectID + '_i', placesData.address.state);
@@ -378,7 +302,6 @@
 				itemValuesArray.push(i[itemValueKey]);
 			}
 		}
-		// console.log('itemValuesArray', itemValuesArray);
 		return itemValuesArray;
 	};
 
@@ -423,11 +346,6 @@
 			setSelectedValue(undefined);
 			setSelectedItem(undefined);
 		}
-
-		// if (sharedItems != undefined && sharedItems?.sharedItems !== items && sharedItems?.ID === groupID) {
-		// 	// console.log('dd-261');
-		// 	items = sharedItems.sharedItems;
-		// }
 
 		// console.log(`dd-init`);
 		if (selectedValue !== undefined) {
@@ -556,16 +474,6 @@
 				ref.classList.remove('error');
 			}
 		}
-
-		// if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
-		// 	delete sharedItemsObj[deselectedItem[itemValueKey]];
-		// }
-
-		// if (pass && groupID === sharedItems?.ID && selectedValue !== undefined && selectedValue !== null && sharedItemsObj[selectedValue] == undefined) {
-		// 	if (sharedItems != undefined && selectedValue !== undefined) {
-		// 		sharedItemsObj[selectedValue] = selectedValue;
-		// 	}
-		// }
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 		if (!dispatchSelect && selectedValue !== undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
@@ -577,20 +485,11 @@
 		}
 
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
-		// console.log('dd', selectedValue, prevSelectedValue, dispatchSelect);
-		// if (ddReset) dispatchSelect = true;
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
-			// console.log(selectedValue, selectedItem);
-			// CONFIRM A SELECTION
-
 			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
-				// console.log('dd_select');
-				// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
 				mountRun = false;
 				await sendDispatchSelect();
 			}
-
-			// reinit google places logic
 			if (addressAutocomplete.addressInputID && initPlaces) {
 				handleAutocomplete(null);
 				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
@@ -640,23 +539,19 @@
 			setSelectedItem(undefined);
 		}
 
-		/* Save previous items to compare if different to reset selected value */
 		prevItems = items;
 		interacted = false;
 		previousDispatchedSelectedValue = selectedValue;
 	};
 
 	$: if (selectedValue !== undefined && selectedValue !== prevSelectedValue) {
-		// console.log('run selectedValue update');
 		handleSelection();
 	}
 
 	$: if (!interacted && accounts && accounts.length && !items.length) {
-		// console.log('run account to items');
 		handleSelection();
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
-		// console.log('run items update');
 		if (selectedItem && selectedItem[itemValueKey] !== selectedValue) {
 			// console.log(selectedItem, selectedValue, prevSelectedValue);
 			setSelectedValue(undefined);
@@ -696,20 +591,6 @@
 		document.addEventListener('keydown', documentKeydown, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
 
-		// if (dd && dd != null) {
-		// 	clearTimeout(posTmr);
-		// 	posTmr = setTimeout(() => {
-		// 		let contextPosition = dd && dd.getBoundingClientRect();
-		// 		if (dd && contextPosition) {
-		// 			if (window.innerHeight < contextPosition.bottom) {
-		// 				let topPosition = contextPosition.bottom - window.innerHeight;
-		// 				topPosition -= 45; // this placed the list to bottom
-		// 				dd.style.top = -topPosition + 'px';
-		// 			}
-		// 		}
-		// 	}, 50);
-		// }
-
 		firstOpen = true;
 		document.body.classList.add('sheetOpen');
 		document.documentElement.classList.add('sheetOpen');
@@ -735,19 +616,6 @@
 		}
 	}
 
-	// if (import.meta.hot) {
-	// 	import.meta.hot.accept();
-	// 	import.meta.hot.dispose(() => {
-	// 		console.log('dispose');
-	// 		let portals = body?.querySelectorAll('#' + 'bbDD-*_portal');
-	// 		if (portals) {
-	// 			portals.forEach((portal) => {
-	// 				body.removeChild(portal as HTMLDivElement);
-	// 			});
-	// 		}
-	// 	});
-	// }
-
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
 	const sendDispatchSelect = async () => {
 		if (selectedValue !== undefined && (selectedValue !== previousDispatchedSelectedValue || (mountRun && allowInitialRun))) {
@@ -759,29 +627,27 @@
 	};
 
 	const handleDropdownRefPosition = () => {
-		// console.log('handleDropdownRefPosition');
 		if (dropdown) {
 			dropdown.style.position = 'fixed';
 			dropdown.style.left = ref?.getBoundingClientRect().left + 'px';
 			dropdown.style.top = ref?.getBoundingClientRect().top + ref?.getBoundingClientRect().height + 'px';
 			dropdown.style.width = ref?.getBoundingClientRect().width + 'px';
-
-			// if dropdown goes over the screen, move it to the top of the ref and open it upwards
 			if (dropdown.getBoundingClientRect().bottom > window.innerHeight) {
 				dropdown.style.top = ref?.getBoundingClientRect().top - dropdown.getBoundingClientRect().height + 'px';
 			}
-			// but if now dropdown goes over the window on top, move it back down
 			if (dropdown.getBoundingClientRect().top < 0) {
 				dropdown.style.top = ref?.getBoundingClientRect().top + ref?.getBoundingClientRect().height + 'px';
+			}
+			if (dropdown.getBoundingClientRect().right > window.innerWidth) {
+				dropdown.style.left = window.innerWidth - dropdown.getBoundingClientRect().width + 'px';
+			}
+			if (dropdown.getBoundingClientRect().left < 0) {
+				dropdown.style.left = 0 + 'px';
 			}
 		}
 	};
 
 	const itemsConstructorPrepare = () => {
-		// if (parentItemsConstructor && itemsConstructor === '' && parentItemsConstructor.ID === groupID) {
-		// 	itemsConstructor = parentItemsConstructor.itemsConstructor;
-		// }
-		/* Read custom items contructor string and change variable/keys to match the items object */
 		if (itemsConstructor != '') {
 			let icArr = itemsConstructor.split(',');
 			for (let c of icArr) {
@@ -860,7 +726,6 @@
 		}
 	};
 
-	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event: any) => {
 		if (!event) return;
 		let t = event.target;
@@ -1008,7 +873,6 @@
 	};
 	const destroyScrollBar = () => {
 		if (scrollBar != undefined) {
-			// scrollBar.constructor.detachStyle();
 			scrollBar.destroy();
 			scrollBar = undefined;
 		}
@@ -1025,17 +889,9 @@
 		}
 		itemsValuesToArray();
 		await handleSelection();
-
-		// if (group) {
-		// 	ref.addEventListener('groupSelectChanged', async () => {
-		// 		await groupSelectChanged();
-		// 	});
-		// }
 	});
 
 	onDestroy(async () => {
-		// RESEARCH IF THIS SHOULD EXIST OR NOT?
-		// sharedItemsObj = [];
 		if (destroyCleanupValue !== -999) {
 			setSelectedValue(destroyCleanupValue);
 			selectedValue2 = destroyCleanupValue;
@@ -1043,20 +899,14 @@
 			selectedValue4 = destroyCleanupValue;
 			selectedValueArray = [];
 		}
-
 		if (initPlaces && window['google']) {
 			let el_pc: any = document.querySelectorAll('.pac-container');
 			el_pc.forEach((el: any) => {
 				el.remove();
 			});
 		}
-
-		// if (group) {
-		// 	await removeGroupFromSelectedItems();
-		// }
 	});
 
-	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
 	let hadErrorState = false;
 	beforeUpdate(async () => {
 		if (ref && ref.classList.contains('error')) {
@@ -1326,8 +1176,6 @@
 				role="button"
 				tabindex="0"
 			>
-				<!-- {items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''} -->
-
 				{#if items && items?.length}
 					{#if placeholder}
 						{placeholder}

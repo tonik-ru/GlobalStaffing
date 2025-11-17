@@ -49,7 +49,8 @@ import {
 	eOfferRisk,
 	eOfferProviderType,
 	eActiveStatus,
-	eNftContractType
+	eNftContractType,
+	eNFTInvoiceCostType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -1798,6 +1799,7 @@ declare global {
 
 	interface iAccountNFTAssetTagCategory {
 		Name: string;
+		MultiSelect: boolean;
 		Tags: iAccountNFTAssetTag[];
 	}
 
@@ -1810,6 +1812,46 @@ declare global {
 		currentPage: number;
 		totalPages: number;
 		totalItems: number;
+	}
+
+	interface iNftInvoicesResult {
+		invoices: iNftInvoice[];
+	}
+
+	interface iNftInvoice {
+		id: number;
+		clientID: number;
+		managerID: number;
+		locationID: number;
+		nftID: number;
+		typeID: number;
+		memo: string;
+		createDate: string;
+		approveDate: string;
+		startDate: string;
+		endDate: string;
+		items: iNftInvoiceGroup[];
+	}
+
+	interface iNftInvoiceGroup {
+		name: string;
+		totalQty: number;
+		totalFiat: number;
+		items: iNftInvoiceItem[];
+	}
+
+	interface iNftInvoiceItem {
+		id: number;
+		description: string;
+		note: string;
+		qty: number;
+		amountFiat: number;
+		startDate: string;
+		endDate: string;
+		kWused: number;
+		hashrateUsed: number;
+		kwSpec: number;
+		hashrateSpec: number;
 	}
 
 	interface iWorker {
@@ -1972,6 +2014,20 @@ declare global {
 			departmentUsers: iUser[];
 			dataReady: boolean;
 		};
+	}
+
+	interface iInvoiceFiltersResult {
+		filters: iAccountNFTAssetTagCategory[];
+	}
+
+	interface NftInvoicesInput {
+		typeID: eNFTInvoiceCostType;
+		locationID?: number;
+		clientID?: number;
+		nftID?: number;
+		fromDt?: string;
+		toDt?: string;
+		approved?: eChoice;
 	}
 
 	interface iPoolPackagesResult {
