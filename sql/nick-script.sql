@@ -17529,19 +17529,27 @@ create or ALTER proc [dbo].[spGetInvestTimeline]
 @type int
 as
 
-if @type=1
+declare @ids table (id int)
+
+insert into @ids
+select max(b.id) 
+from invest i inner join investBalance b on i.id = b.investID 
+where i.customerID = @customerID 
+and b.createDate > DATEADD(DAY,-90,getdate())
+group by i.id, cast(b.createDate as date)
+
+
+if @type=1  --total
 	select 'label' = FORMAT(b.createDate, 'ddd MMM dd')
 		, 'dt' = convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 		, 'principal' = sum(principalRunningBalanceFiat)
 		, 'earn' = sum(earnBalanceFiat)
 		, 'name' = 'Total'
 		, 'id' = 0
-	from invest i inner join investBalance b on i.id = b.investID 
-	where customerid = @customerID 
-	and b.createDate > DATEADD(month,-3,getdate())
+	from @ids i inner join investBalance b on i.id = b.id 
 	group by FORMAT(b.createDate, 'ddd MMM dd'), convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 	order by convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
-else if @type = 2
+else if @type = 2  --specific
 	select 'label' = FORMAT(b.createDate, 'ddd MMM dd')
 		, 'dt' = convert(datetime,FORMAT(b.createDate, 'MM/dd/yyyy'))
 		, 'principal' = sum(principalRunningBalanceFiat)
@@ -17550,6 +17558,7 @@ else if @type = 2
 		, 'id' = b.investID 
 	from invest i 
 		inner join investBalance b on i.id = b.investID 
+		inner join @ids ids on ids.id = b.id 
 		left join investOffer o on o.id = i.offerID 
 	where customerid = @customerID 
 	and b.createDate > DATEADD(month,-3,getdate())

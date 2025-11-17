@@ -5736,7 +5736,7 @@ Public Class SessionBasket
     Public Shared Function NftInvoiceFilters(managerID As Integer) As DataTable
         Return _cache.GetOrAddWithPolling($"nftInvoiceFilters-{managerID}", Function()
                                                                                 Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                    Dim dt = DB.ExecuteDT(cn2, "spGetCustomerNftInvoiceFilters", New SqlParameter() {New SqlParameter("@coinCode", coinCode)})
+                                                                                    Dim dt = DB.ExecuteDT(cn2, "spGetCustomerNftInvoiceFilters", New SqlParameter() {New SqlParameter("@managerID", managerID)})
                                                                                     dt.RemotingFormat = SerializationFormat.Binary
 
                                                                                     Return dt
