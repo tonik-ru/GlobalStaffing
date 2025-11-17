@@ -222,6 +222,7 @@
 						iconAlign="right"
 						iconSize={6}
 						iconClass="ms-4"
+						on:submit={() => miningInvoiceServices.createInvoice()}
 					/>
 				</div>
 			</div>

@@ -445,6 +445,7 @@
 		// Update checkedRows
 		// checkedRows = items.filter(item => item[checkedKey]);
 		// dispatch('selectionChange', { selectedItems: checkedRows });
+		dispatch('checkUpdate', { items: items });
 	};
 
 	const handleCheckboxClick = (index: number, checked: boolean) => {

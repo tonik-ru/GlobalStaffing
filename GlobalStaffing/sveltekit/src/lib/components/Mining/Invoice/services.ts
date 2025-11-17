@@ -68,6 +68,24 @@ export class MiningInvoiceServices {
 
 	createInvoice = async () => {
 		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const checkedItems = _MiningInvoiceStore.invoices.filter((invoice) => invoice['_checked'] === true);
+		const recreateItems: Partial<iInvoiceV2Item>[] = [];
+		for (const invoice of checkedItems) {
+			for (const groupItem of invoice.items) {
+				const items = groupItem.items;
+				for (const childItem of items) {
+					recreateItems.push({
+						status: eStatus.Existing,
+						id: childItem.id,
+						item: childItem.description,
+						price: childItem.amountFiat.toString(),
+						qty: childItem.qty,
+						description: childItem.description,
+						groupName: groupItem.name
+					});
+				}
+			}
+		}
 		const payload: transactionsSaveInvoiceV2Input = {
 			invoice: {
 				status: eStatus.NewAdded,
@@ -75,10 +93,17 @@ export class MiningInvoiceServices {
 				invoiceDate: _MiningInvoiceStore.invoiceDate,
 				dueDate: _MiningInvoiceStore.dueDate,
 				expirationDate: _MiningInvoiceStore.expirationDate,
-				toAccountID: _MiningInvoiceStore.receivingWallet
+				toAccountID: _MiningInvoiceStore.receivingWallet,
+				items: recreateItems as iInvoiceV2Item[]
 			}
 		};
-		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', {}, { cache: true, cacheMaxAgeSeconds: 1 });
+		debugger;
+		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', payload, { cache: true, cacheMaxAgeSeconds: 1 });
+		if (response.ok) {
+			const _response: iInvoiceV2 = await response.json();
+			console.log(_response);
+			// await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: _response }, { replace: false });
+		}
 	};
 }
 
