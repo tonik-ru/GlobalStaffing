@@ -48,6 +48,10 @@
 		isMounted = true;
 	});
 	onDestroy(async () => {});
+
+	const handleCheckUpdate = async () => {
+		await miningInvoiceServices.handleInvoiceAmount();
+	};
 </script>
 
 {#if !$device.desktop && isProduction}
@@ -74,7 +78,7 @@
 									label={filter.Name}
 									size="sm"
 									className="t-5 "
-									width={130}
+									width={140}
 									dropdownMinWidth={250}
 									elementClass="fs90"
 									placeholder="Select {filter.Name}"
@@ -117,6 +121,9 @@
 								itemRowClassName="fs90"
 								overscanRows={5}
 								search={false}
+								checkedKey="_checked"
+								on:checkUpdate={handleCheckUpdate}
+								noDataMessage={$MiningInvoiceUIStore.invoicesKey === 0 ? 'Please apply filters to search for invoices' : 'No invoices found'}
 							>
 								<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
 
@@ -171,21 +178,34 @@
 						<div class="d-flex flex-column gap-1">
 							<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
 								<Label text="Client" className="m0 p0" />
-								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-25" />
+								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-25" onClick={() => goto('/addressbook')} />
 							</div>
-							<Dropdown placeholder="Select a recipient of the invoice" portalToBody search accounts={$accounts} required dropdownMinWidth={400} />
+							{#if $MiningInvoiceUIStore.loadingRecipients}
+								<ContentLoader width="100%" height={45} />
+							{:else}
+								<Dropdown
+									placeholder="Select a recipient of the invoice"
+									portalToBody
+									search
+									items={$MiningInvoiceStore.recipients}
+									itemsConstructor="text:company, value:id"
+									required
+									dropdownMinWidth={400}
+									bind:selectedValue={$MiningInvoiceStore.invoiceRecipientID}
+								/>
+							{/if}
 						</div>
 
 						<div class="d-flex flex-row gap-1 fs90">
-							<Input label="Invoice Date" size="xs" type="date" placeholder="Invoice Date..." componentClass="fs90" />
-							<Input label="Due Date" size="xs" type="date" placeholder="Due Date..." componentClass="fs90" />
-							<Input label="Expiration Date" size="xs" type="date" placeholder="Expiration Date..." componentClass="fs90" />
+							<Input label="Invoice Date" size="xs" type="date" placeholder="Invoice Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.invoiceDate} />
+							<Input label="Due Date" size="xs" type="date" placeholder="Due Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.dueDate} />
+							<Input label="Expiration Date" size="xs" type="date" placeholder="Expiration Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.expirationDate} />
 						</div>
-						<Input label="Invoice Amount" format="currency" value={1700} readonly />
+						<Input label="Invoice Amount" format="currency" bind:valueUnmasked={$MiningInvoiceStore.invoiceAmount} readonly />
 
 						<hr class="w100 my-1" />
 
-						<Dropdown label="Receiving Wallet" portalToBody search accounts={$accounts} placeholder="Select a receiving wallet" required />
+						<Dropdown label="Receiving Wallet" portalToBody search accounts={$accounts} placeholder="Select a receiving wallet" required bind:selectedValue={$MiningInvoiceStore.receivingWallet} />
 					</div>
 				</div>
 

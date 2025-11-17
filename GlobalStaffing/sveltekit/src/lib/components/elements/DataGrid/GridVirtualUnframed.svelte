@@ -51,6 +51,7 @@
 	export let rowClick: undefined | ((item: T) => void) = undefined;
 	export let rowSelectable: boolean = false;
 	export let overscanRows = 5;
+	export let noDataMessage: string = 'No data found';
 
 	// Internal state
 	let body: HTMLElement;
@@ -466,6 +467,7 @@
 			itemsOrder = items.map((item) => item[itemsOrderKey]);
 		}
 		lastClickedCheckbox = index;
+		dispatch('checkUpdate', { index, checked });
 	};
 
 	// Row click handling
@@ -979,7 +981,7 @@
 		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
 	{/if}
 	{#if isMounted}
-		<VirtualList2Unframed {items} {itemHeight} {overscanRows}>
+		<VirtualList2Unframed {items} {itemHeight} {overscanRows} {noDataMessage}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
 				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0 && !showCheckboxes}>
 					{#if showCheckboxes}

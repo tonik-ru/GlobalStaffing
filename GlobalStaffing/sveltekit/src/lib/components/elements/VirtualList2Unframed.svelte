@@ -8,6 +8,7 @@
 	export let end = 0;
 	export let overscanRows = 5;
 	export let externalHeaderHeight: number = 0;
+	export let noDataMessage: string = 'No data found';
 	// local state
 	let height_map: any[] = [];
 	let rows;
@@ -309,7 +310,7 @@
 			</vlc>
 		{:else}
 			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1 btl0 btr0">
-				<span class=" t-6">No data found</span>
+				<span class=" t-6">{noDataMessage}</span>
 			</div>
 		{/if}
 	</div>

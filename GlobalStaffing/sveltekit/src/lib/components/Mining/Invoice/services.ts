@@ -15,6 +15,7 @@ import { isProduction } from '$services/utilities/general';
 export class MiningInvoiceServices {
 	init = async () => {
 		await this.nftInvoiceFilters();
+		await this.loadRecipients();
 	};
 
 	nftInvoiceFilters = async () => {
@@ -43,12 +44,26 @@ export class MiningInvoiceServices {
 		if (response.ok) {
 			const _response: iNftInvoicesResult = await response.json();
 			await storeUpdate(MiningInvoiceStore, { invoices: _response.invoices }, { replace: false });
-			await storeUpdate(MiningInvoiceUIStore, { loadingInvoices: false }, { replace: false });
+			await storeUpdate(MiningInvoiceUIStore, { loadingInvoices: false, invoicesKey: new Date().getTime() }, { replace: false });
 		}
 	};
 
 	showInvoiceDetails = async (item: iNftInvoice) => {
 		await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: item }, { replace: false });
+	};
+
+	loadRecipients = async () => {
+		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: true }, { replace: false });
+		const recipients = await recipientsGet();
+		await storeUpdate(MiningInvoiceStore, { recipients: recipients.recipients }, { replace: false });
+		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: false }, { replace: false });
+	};
+
+	handleInvoiceAmount = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const _invoices = _MiningInvoiceStore.invoices.filter((invoice) => invoice['_checked'] === true);
+		const amount = _invoices.reduce((acc, invoice) => acc + invoice.items[0].totalFiat, 0);
+		await storeUpdate(MiningInvoiceStore, { invoiceAmount: amount }, { replace: false });
 	};
 }
 
@@ -56,11 +71,21 @@ export class MiningInvoiceState {
 	filters: iAccountNFTAssetTagCategory[] = [];
 	selectedFilters: { [key: string]: any } = {};
 	invoices: iNftInvoice[] = [];
+	recipients: iAddress[] = [];
+
+	invoiceRecipientID: number = 0;
+	invoiceDate: string = '';
+	dueDate: string = '';
+	expirationDate: string = '';
+	invoiceAmount: number = 0;
+	receivingWallet: string = '';
 }
 export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoiceState());
 
 export class MiningInvoiceUIState {
 	loadingInvoices = false;
+	loadingRecipients = false;
+	invoicesKey = 0;
 	showInvoiceDetails = false;
 	invoiceDetails: iNftInvoice = {} as iNftInvoice;
 }

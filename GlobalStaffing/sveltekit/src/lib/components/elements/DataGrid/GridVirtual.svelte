@@ -31,6 +31,7 @@
 	export let enableReordering = true;
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
+	export let noDataMessage: string = 'No data found';
 
 	// Internal state
 	let body: HTMLElement;
@@ -977,7 +978,7 @@
 		</VirtualList2>
 	{:else if !items.length && isMounted}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
-			<span class=" t-6">No data found</span>
+			<span class=" t-6">{noDataMessage}</span>
 		</div>
 	{:else}
 		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
