@@ -4529,6 +4529,72 @@ ContinueWhile:
                         pList.Add(New SqlParameter("@lastError", result.LastError))
                     End If
                 End If
+                If result.Transactions.Any(Function(x) x.AwaitingSignature) Then
+
+                    For Each tx As ExchangeTaskResult.TransactionInfo In result.Transactions.Where(Function(x) x.AwaitingSignature)
+                        Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
+                        If D Is Nothing Then
+                            Dim fc = Coins.FindCoin(tx.FromCoinCode, tx.Network)
+                            D = New TransactionDetail With {
+                                .id = If(D IsNot Nothing AndAlso tx.RawTx <> D.rawTx, D.id, 0),
+                                .transactionID = T.id,
+                                .rawTx = tx.RawTx,
+                                .fromWallet = tx.FromAddress,
+                                .toWallet = tx.ToAddress,
+                                .fromCoinCode = tx.FromCoinCode,
+                                .fromAmount = tx.Amount * Math.Pow(10, fc.Decimals),
+                                .gasLimit = tx.GasLimit,
+                                .gasPrice = tx.GasPrice,
+                                .nonce = tx.Nonce,
+                                .isGas = 0,
+                                .groupID = tx.GroupID,
+                                .privateKeyID = Wfrom.PrivateKeyID,
+                                .signerKeyID = Wfrom.SignerKeyID,
+                                .lastError = tx.Description,
+                                .Network = tx.Network,
+                                .SignStatus = eSignTransactionStatus.NotSigned,
+                                .FiatCode = FiatCode
+                            }
+                            Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
+                            D.id = CInt(DT.Rows(0)("id"))
+                            T.Details.Add(D)
+                        End If
+                    Next
+                    PopulateMPCDetailsForSigningDefi(T, result)
+                    T.ExchangeStateDate = Now
+
+                    For Each N In T.Details.Select(Function(x) x.nonce).Distinct.OrderBy(Function(y) y)
+                        Dim D = T.Details.Where(Function(x) x.nonce = N AndAlso Not x.isGas AndAlso Val(x.groupID) > 0).OrderByDescending(Function(y) CInt(y.groupID)).FirstOrDefault()
+                        If D IsNot Nothing AndAlso String.IsNullOrEmpty(D.txID) AndAlso D.Status Is Nothing Then
+                            Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
+                            Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
+                            Dim SK = Nothing
+                            If Not String.IsNullOrEmpty(D.signerKeyID) Then
+                                SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                            End If
+                            If Customer.allowGasReplenish AndAlso coin.IsNative = False Then
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
+                            End If
+
+                            Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
+                            Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDetails(T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
+                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                                Dim bal = CDec(Await GetBalanceAsync(Wfrom, coin).ConfigureAwait(False))
+                                If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
+                                    T.LastError = $"Not enough balance to complete transaction. Required: {D.fromAmount / CDec(Math.Pow(10, coin.Decimals))}, Awailable: {CDec(bal) / CDec(Math.Pow(10, coin.Decimals))}"
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
+                                    Return
+                                End If
+                                If te?.LastError IsNot Nothing AndAlso te.LastError.Message.IndexOf("toAddress") >= 0 Then
+                                    T.LastError = te.LastError.Message
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
+                                    Return
+                                End If
+                                Throw New Exception("Error on process MPC transaction in SendAsync", te?.LastError)
+                            End If
+                        End If
+                    Next
+                End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
 
                     If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
@@ -6385,6 +6451,17 @@ ContinueWhile:
         Dim ctd = mrs.GetTxSigningRequestChildDetails(t.id)
         te.MpcSignatureData = sr
         te.ChildDetails = ctd
+    End Sub
+    Private Shared Sub PopulateMPCDetailsForSigningDefi(T As Transaction, R As ExchangeTaskResult)
+        Dim ctd = New ChildTxDetails With {.ExpectedTransactionsCount = R.ExpectedActions.Count}
+        Dim dDescr = New Dictionary(Of String, String)()
+        If R.ExpectedActions?.Count > 0 Then
+            ctd.Descriptions = R.ExpectedActions.Select(Function(x) New SignTxInfo With {.Key = x.TxKey, .Description = x.InfoDataStr}).ToList()
+
+            Dim mrs = ServiceFactory.GetMpcRequestsService()
+            mrs.RegisterTxSigningRequestChildDetails(transactionId, ctd)
+        End If
+
     End Sub
 End Class
 

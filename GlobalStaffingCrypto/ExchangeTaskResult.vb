@@ -60,6 +60,7 @@ Public Class ExchangeTaskResult
     Public Property OutputAmount As Decimal
     Public Property OutputCoin As String
     Public Property InvestTaskResult As InvestTaskInfo
+    Public Property ExpectedActions As List(Of TxKeyDataInfo)
 
     Public Class WithdrawalInfo
         Public Property AddressTag As String
@@ -100,6 +101,7 @@ Public Class ExchangeTaskResult
         Public Property Description As String
         Public Property Nonce As Integer
         Public Property SentAmount As Decimal
+        Public Property AwaitingSignature As Boolean
     End Class
 
     Public Class InvestTaskInfo
@@ -108,5 +110,10 @@ Public Class ExchangeTaskResult
         Public Property ExpectedActions As List(Of TxKeyDataInfoDto)
         Public Property FromAmount As Decimal
         Public Property ToAmount As Decimal
+    End Class
+
+    Public Class TxKeyDataInfo
+        Public Property TxKey As String
+        Public Property InfoDataStr As String
     End Class
 End Class

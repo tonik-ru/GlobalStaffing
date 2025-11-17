@@ -173,6 +173,13 @@ Public Class Service1
             Dim nextMaintenance As Date = Now.AddHours(1)
             Dim handlersToRun As New Queue(Of HandlerInfo)
             Dim runningHandlers As New List(Of HandlerInfo)
+            Try
+                Dim dummy1 = New ReplenishmentHandler ' must create shared members of HandlerBase
+                Dim dummy2 = New CommonIncomingTransactionHandler ' must create shared members of CommonHandlerBase
+            Catch ex As Exception
+
+            End Try
+
             While Not ExitRequested
                 If ServicePaused Then
                     Thread.Sleep(100)

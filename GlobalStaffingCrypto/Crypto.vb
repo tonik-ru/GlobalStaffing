@@ -9,7 +9,9 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingCrypto.ExchangeService
 Imports GlobalStaffingCrypto.Models
 Imports GlobalStaffingCrypto.Services
+Imports NBitcoin
 Imports Nethereum.Hex.HexTypes
+Imports PactSharp.Types
 
 Public Class Crypto
     Public Const DefaultKDAChain = 2
@@ -540,11 +542,18 @@ Public Class Crypto
                     .Network = T.Network,
                     .Description = T.InfoData,
                     .Nonce = T.Nonce,
-                    .SentAmount = T.SentAmount
+                    .SentAmount = T.SentAmount,
+                    .AwaitingSignature = T.AwaitingSignature
                     }
                 ret.Transactions.Add(tt)
             Next
         End If
+        If status.ExpectedActions?.Any Then
+            ret.ExpectedActions = status.ExpectedActions.Select(Function(x) New ExchangeTaskResult.TxKeyDataInfo With {.TxKey = x.TxKey, .InfoDataStr = x.InfoDataStr}).ToList()
+        Else
+            ret.ExpectedActions = New List(Of ExchangeTaskResult.TxKeyDataInfo)()
+        End If
+
         ret.LastError = status.LastError
         ret.ResumeWaitFor = status.ResumeWaitFor
         ret.State = status.State
@@ -560,6 +569,13 @@ Public Class Crypto
         End Select
         Return ret
     End Function
+
+    Public Shared Async Function SetExchangeTaskDetails(ticketID As Integer, groupID As String, txID As String, rawTx As String, lastError As String) As Task
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim req = New ExchangeService.SetExchangeTaskDetailsRequest With {.ExchangeTaskId = ticketID, .Transactions = {New ExchangeService.WalletTxInfo With {.Id = Integer.Parse(groupID), .TxId = txID, .RawTx = rawTx, .LastError = lastError}}}
+        Await ec.SetExchangeTaskDetailsAsync(req).ConfigureAwait(False)
+    End Function
+
 
     Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of ULong)
         Dim accessor = ResolveChainAccessor(coin, extData)
