@@ -25,6 +25,8 @@ Public Class NftInvoice
             g.items = gr.ToList.Select(Function(x)
                                            Return New NftInvoiceItem(x)
                                        End Function).ToList
+            g.totalQty = g.items.Sum(Function(x) x.qty)
+            g.totalFiat = g.items.Sum(Function(x) x.amountFiat)
 
             Me.items.Add(g)
         Next
@@ -47,6 +49,9 @@ Public Class NftInvoice
 
     Public Class NftInvoiceGroup
         Public Property name As String
+        Public Property totalQty As Integer
+        Public Property totalFiat As Decimal
+
         Public Property items As New List(Of NftInvoiceItem)
     End Class
     Public Class NftInvoiceItem
