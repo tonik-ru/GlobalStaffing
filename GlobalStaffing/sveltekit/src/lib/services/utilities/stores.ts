@@ -29,6 +29,7 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	customerList = null;
 	pendingInvoices = 0;
 	gasPrices = [];
+	gasWallet = '';
 	announcements = [];
 	customerState = 1;
 	publicInvoice = false;
@@ -72,7 +73,8 @@ export const accountInformationObject = (sessionSettings: Session.sessionSetting
 		publicInvoice: sessionSettings.publicInvoice,
 		accountingToken: sessionSettings.accountingToken,
 		reserveID: sessionSettings.reserveID,
-		testingLevel: sessionSettings.testingLevel
+		testingLevel: sessionSettings.testingLevel,
+		gasWallet: sessionSettings.gasWallet
 	};
 };
 export const accountInformation = writable(accountInformationObject(get(sessionSettings)));

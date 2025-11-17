@@ -108,8 +108,8 @@
 					<SvgIcon icon="gas" size={12} className="bba-primary" />
 				</span>
 				<span class="d-flex flex-column">
-					<span class="t-6 fs110 lh-1">{FormatString.Currency($escrow)}</span>
-					<span class="t-4 text-muted-light fs80 lh-sm">Fees Account Balance</span>
+					<span class="t-6 fs110 lh-sm">{FormatString.Currency($escrow)}</span>
+					<span class="t-4 text-neutral fs75 lh-sm t-5">Fees Wallet Balance</span>
 				</span>
 				<span class="d-flex ms-auto gap-1">
 					<Button onClick={() => getGas('ETH')} text="Gas Prices" kind="default" size="xs" className="round " />

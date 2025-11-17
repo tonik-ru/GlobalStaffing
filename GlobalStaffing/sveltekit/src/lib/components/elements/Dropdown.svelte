@@ -64,7 +64,9 @@
 		label = '',
 		labelClass = '',
 		tip = '',
+		tipClass = '',
 		className: string = '',
+		tipSize: number = 16,
 		height: number | undefined = undefined,
 		componentClass: string = '',
 		elementClass: string = '',
@@ -1203,7 +1205,7 @@
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 	{#if label != ''}
-		<Label text={label} {tip} className={labelClass} />
+		<Label text={label} {tip} {tipClass} {tipSize} className={labelClass} />
 	{/if}
 	<div
 		{id}

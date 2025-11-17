@@ -14,6 +14,8 @@
 	export let className: string = '';
 	export let labelFor: string = '';
 	export let tip = '';
+	export let tipClass: string = '';
+	export let tipSize: number = 16;
 
 	let includesAsterisk = false;
 	onMount(() => {
@@ -37,7 +39,7 @@
 			{/if}
 
 			{#if tip}
-				<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} />
+				<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} className={tipClass} size={tipSize} />
 			{/if}
 		</div>
 		{#if subText}

@@ -16,6 +16,7 @@ export const load = (async ({ parent }) => {
 	return {
 		mobileView: 'modal',
 		title: title,
+		background: false,
 		autoScale: true,
 		wide: false,
 		tabs: [

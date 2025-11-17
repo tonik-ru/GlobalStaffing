@@ -129,6 +129,7 @@ declare global {
 			customerList: null;
 			pendingInvoices: number;
 			gasPrices: iLookupItem[];
+			gasWallet: string;
 			announcements: iAnnouncement[];
 			customerState: number;
 			publicInvoice: boolean;

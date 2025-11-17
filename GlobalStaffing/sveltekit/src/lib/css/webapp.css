@@ -3522,6 +3522,25 @@ table.pr0 th:last-of-type {
 	width: 1px;
 	height: -webkit-fill-available;
 	background: var(--border-color-light);
+	position: relative;
+}
+.separator-vertical span {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	background: var(--bg-default);
+	padding: 0px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-neutral);
+	font-size: 8px;
+	font-weight: 600;
+	line-height: 1;
 }
 
 /* SVELTE COMPONENTS GLOBALS */

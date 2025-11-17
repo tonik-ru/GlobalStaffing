@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button, SvgIcon } from '$lib/services/elements';
+	import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button, SvgIcon, WalletAddress } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString, number } from '$lib/services/utilities/format';
-	import { escrow, accounts } from '$lib/services/utilities/stores';
+	import { escrow, accounts, accountInformation } from '$lib/services/utilities/stores';
 	import { reportsGasExternalDownload } from '$lib/components/Reports/services';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { Accounts } from '../Dashboard/services';
@@ -79,28 +79,65 @@
 	const handleClickWeb = (e: any) => {
 		coreSettings.getTransactionFeeDetails(e);
 	};
+
+	$: warningAutoReplenish = primaryAccount && $SettingsInterface.data.customer.feeReplenishAmount && primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount;
 </script>
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
-		<div class="AlignCenter w100 mb-3" style="max-width: 400px;">
-			<div class="billing_acc_info my-4">
-				<div class="w100" style="z-index: 2;">
-					<span class="h2 t-6 db mb-0 text-center">
+		<div class="w100 d-flex flex-column gap-1 mb-3">
+			<div class="d-flex w100 jc-e mb-2 p-r" style={$device.desktop ? 'margin-top:-15px;' : ''}>
+				<Button
+					text="What is fee wallet?"
+					tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+					size="xs"
+					kind="default"
+					className="round px-2 py-1 ha lh-lg"
+					iconSize={12}
+					icon="info"
+				/>
+			</div>
+			<div class="d-flex flex-column flex-md-row gap-4 gap-md-0 jc-between bg-frame b-1 b-light ss p-3 b-r mb-4">
+				<div class="w100 d-flex flex-column ai-s" style="z-index: 2;">
+					<span class="h4 t-6 mb-0 t-5">
 						<span>{FormatString.Currency($escrow)}</span>
 					</span>
-					<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
+					<span class="d-flex flex-row gap-2 ai-c fs80 t-6">Fee Wallet Balance </span>
+					<!-- {#if $accountInformation.gasWallet}
+						<div class="d-flex flex-column ai-s p-r jc-s mt-1">
+							<WalletAddress address={$accountInformation.gasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
+							<span class="fs70 t-4 lh-sm"
+								>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
+							>
+						</div>
+					{/if} -->
+
+					<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
+						In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.
+					</p> -->
 				</div>
 
-				{#if $permissions.settingsData.customer.allowGasReplenish}
-					<div class="mt-0 b-r shadow-normal p-4 mb-4 bg-lightgrey w100">
-						<div class="form-row ai-c jc-c">
-							<div class="col-auto">
-								<Label text="Auto Replenish" />
-							</div>
-							<div class="col-auto">
+				<div class="d-flex ai-s jc-e gap-2 flex-column">
+					{#if warningAutoReplenish}
+						<div class="d-flex flex-row ai-s gap-1 bg-default b-r ss p-2 c-p h-default-hover p-r" on:click={() => handleFundPrimaryAccount(primaryAccount.id)}>
+							<SvgIcon icon="warning-black" size={14} className="text-warning" />
+							<span class="fs80 t-4 lh-sm t-4"
+								><span class="text-default t-6 text-decoration-underline c-p h-primary-text" on:click={() => handleFundPrimaryAccount(primaryAccount.id)}>Fund Primary Wallet</span> to enable Auto Replenishment.</span
+							>
+							<div class="arrow10W-down p-a z1" style="top:calc(100%); left:30px; border-top-color: var(--bg-default);"></div>
+						</div>
+					{/if}
+					<div class="d-flex flex-row gap-3 ai-e p-r">
+						{#if $permissions.settingsData.customer.allowGasReplenish}
+							<div class="d-flex flex-column gap-2 w100">
 								{#if $SettingsInterface.data.customer}
 									<Dropdown
+										label="Auto Replenish"
+										labelClass="fs75 t-6 mb-1"
+										tip="Auto Replenish will replenish your fee account with the amount you specify. This will help you avoid delays in settlement of transactions."
+										tipSize={14}
+										minWidth={180}
+										size="sm"
 										items={[
 											{ text: 'Off', value: 0 },
 											{ text: '$20.00', value: 20 },
@@ -114,26 +151,17 @@
 									/>
 								{/if}
 							</div>
-						</div>
+						{/if}
+						<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
+						<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs85 t-6 px-3" kind="default" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
 					</div>
-				{/if}
-
-				<div class="w100 dt AlignCenter text-center mt-3" style="max-width:340px;">
-					{#if primaryAccount && $SettingsInterface.data.customer.feeReplenishAmount && primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount}
-						<span class="d-flex flex-column ai-c lh-sm t-6 mb-4">
-							<SvgIcon icon="warning-black" size={26} className="text-warning mb-2" />
-							Auto Replenishment will not activate due to lack of funds in your primary wallet!
-							<Button text="Fund Primary Account" size="xs" kind="default" className="round mt-3" icon="exchange" onClick={() => handleFundPrimaryAccount(primaryAccount.id)} />
-						</span>
-					{/if}
-					<p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.</p>
-					<Button text="Fund Manually" icon="outline/wallet" className="round btn-w2" size="md" onClick={() => coreSettings.openModal('fundManual')} />
 				</div>
 			</div>
 		</div>
 	{/if}
 
-	<div class=" pb-3">
+	<div class="mb-2 d-flex flex-row w100 jc-between gap-1">
+		<h6 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h6>
 		<div class="float-end">
 			<button
 				type="button"
@@ -146,10 +174,9 @@
 				Download
 			</button>
 		</div>
-		<h6 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h6>
 	</div>
 
-	<Table id="transactionHistory" clickable onClickWeb={handleClickWeb} clearStoreWeb={() => coreSettings.clearTransactionID()} mobileColumnsIndex="0,1,2,3">
+	<Table id="transactionHistory" className="bg-white b-r p-3 ss" clickable onClickWeb={handleClickWeb} clearStoreWeb={() => coreSettings.clearTransactionID()} mobileColumnsIndex="0,1,2,3">
 		<thead>
 			<tr>
 				<th>Fee Date</th>
@@ -311,8 +338,8 @@
 				<!-- <Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = 0)}>
 				</Ticket> -->
 			</div>
-			<p>Above amount will be deducted from your account right away. It will appear in your Fees Account within few min</p>
-			<p>Fees Account is used to pay for future transactions and doesn't expire</p>
+			<p>Above amount will be deducted from your account right away. It will appear in your fees wallet within few minutes.</p>
+			<p>Fees wallet is used to pay for future transactions and doesn't expire.</p>
 			{#if amount}
 				<span class="d-flex jc-between">
 					<p>
@@ -322,6 +349,14 @@
 						After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + number(amount))}</span>
 					</p>
 				</span>
+			{/if}
+			{#if $accountInformation.gasWallet}
+				<hr class="my-4" />
+				<span> Alternatively, you can deposit funds directly to your fees wallet address: </span>
+				<WalletAddress address={$accountInformation.gasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
+				<span class="fs80 t-4 lh-sm mt-2"
+					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
+				>
 			{/if}
 		</div>
 	</ModalHandler>
