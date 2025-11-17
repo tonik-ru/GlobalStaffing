@@ -629,7 +629,10 @@ Public Class restNFT
                 params.Add(New SqlParameter("@bbWallets", bbwallets))
                 params.Add(New SqlParameter("@startDate", req.startDate))
                 params.Add(New SqlParameter("@locationName", req.locationName))
-                params.Add(New SqlParameter("@locationCost", req.locationCost))
+                params.Add(New SqlParameter("@locHostingCost", req.locHostingCost))
+                params.Add(New SqlParameter("@locRemoteCost", req.locRemoteCost))
+                params.Add(New SqlParameter("@locOnsiteCost", req.locOnsiteCost))
+                params.Add(New SqlParameter("@locAdminCost", req.locAdminCost))
                 params.Add(New SqlParameter("@customerID", CreatorCustomerID))
                 If harvestXml <> "" Then params.Add(New SqlParameter("@harvestData", harvestXml))
 

@@ -6,8 +6,12 @@
     Public Property nftType As Models.eNftContractType
     Public Property vendorFee As List(Of NFTFeeDetail)
     Public Property startDate As DateTime
+
     Public Property locationName As String
-    Public Property locationCost As Decimal
+    Public Property locHostingCost As Decimal
+    Public Property locRemoteCost As Decimal
+    Public Property locOnsiteCost As Decimal
+    Public Property locAdminCost As Decimal
 End Class
 
 Public Class AddNFTAssetsInput

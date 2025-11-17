@@ -4116,7 +4116,10 @@ ALTER proc [dbo].[spSaveNFT]
 @startDate datetime = null,
 @locationName nvarchar(150) = null,
 @locationID int = null,
-@locationCost decimal(38,12)=null,
+@locHostingCost decimal(38,12)=null,
+@locRemoteCost decimal(38,12)=null,
+@locOnsiteCost decimal(38,12)=null,
+@locAdminCost decimal(38,12)=null,
 @customerID int = null
 as
 
@@ -4169,8 +4172,8 @@ begin
 	end
 	else
 	begin
-		insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID, harvestData )
-		select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID, @harvestData
+		insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locHostingCost,locRemoteCost,locOnsiteCost,locAdminCost, customerID, harvestData )
+		select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locHostingCost,@locRemoteCost,@locOnsiteCost,@locAdminCost, @customerID, @harvestData
 	
 		select @id = SCOPE_IDENTITY()  
 	end
@@ -4244,7 +4247,10 @@ begin
 		harvestData = isnull(@harvestData,harvestData),
 		startDate = isnull(@startDate,startDate),
 		locationID = isnull(@locationID,locationID),
-		locationCost = isnull(@locationCost,locationCost)
+		locHostingCost = isnull(@locHostingCost,locHostingCost),
+		locRemoteCost = isnull(@locRemoteCost,locRemoteCost),
+		locOnsiteCost = isnull(@locOnsiteCost,locOnsiteCost),
+		locAdminCost = isnull(@locAdminCost,locAdminCost)
 	where id = @id 
 
 	if isnull(@depostAppIDs,'') != ''
