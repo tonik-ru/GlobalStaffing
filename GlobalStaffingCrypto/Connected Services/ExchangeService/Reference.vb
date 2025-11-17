@@ -12720,469 +12720,483 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldings", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldingsResponse")>  _
         Function GetInvestmentHoldingsAsync(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetInvestmentHoldingsResult)
+
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetailsResponse")>
+        Sub SetExchangeTaskDetails(ByVal req As ExchangeService.SetExchangeTaskDetailsRequest)
+
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetailsResponse")>
+        Function SetExchangeTaskDetailsAsync(ByVal req As ExchangeService.SetExchangeTaskDetailsRequest) As System.Threading.Tasks.Task
     End Interface
-    
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
+
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>
     Public Interface ITokensExchangeServiceChannel
         Inherits ExchangeService.ITokensExchangeService, System.ServiceModel.IClientChannel
     End Interface
-    
-    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
+
+    <System.Diagnostics.DebuggerStepThroughAttribute(),
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>
     Partial Public Class TokensExchangeServiceClient
         Inherits System.ServiceModel.ClientBase(Of ExchangeService.ITokensExchangeService)
         Implements ExchangeService.ITokensExchangeService
-        
+
         Public Sub New()
             MyBase.New
         End Sub
-        
+
         Public Sub New(ByVal endpointConfigurationName As String)
             MyBase.New(endpointConfigurationName)
         End Sub
-        
+
         Public Sub New(ByVal endpointConfigurationName As String, ByVal remoteAddress As String)
             MyBase.New(endpointConfigurationName, remoteAddress)
         End Sub
-        
+
         Public Sub New(ByVal endpointConfigurationName As String, ByVal remoteAddress As System.ServiceModel.EndpointAddress)
             MyBase.New(endpointConfigurationName, remoteAddress)
         End Sub
-        
+
         Public Sub New(ByVal binding As System.ServiceModel.Channels.Binding, ByVal remoteAddress As System.ServiceModel.EndpointAddress)
             MyBase.New(binding, remoteAddress)
         End Sub
-        
+
         Public Function CreateExchangeTask(ByVal req As ExchangeService.CreateExchangeTaskRequest) As ExchangeService.CreateExchangeTaskResult Implements ExchangeService.ITokensExchangeService.CreateExchangeTask
             Return MyBase.Channel.CreateExchangeTask(req)
         End Function
-        
+
         Public Function CreateExchangeTaskAsync(ByVal req As ExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskAsync
             Return MyBase.Channel.CreateExchangeTaskAsync(req)
         End Function
-        
+
         Public Function CreateExchangeTaskV2(ByVal req As ExchangeService.CreateExchangeTaskRequestV2) As ExchangeService.CreateExchangeTaskResult Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskV2
             Return MyBase.Channel.CreateExchangeTaskV2(req)
         End Function
-        
+
         Public Function CreateExchangeTaskV2Async(ByVal req As ExchangeService.CreateExchangeTaskRequestV2) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskV2Async
             Return MyBase.Channel.CreateExchangeTaskV2Async(req)
         End Function
-        
+
         Public Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As ExchangeService.ExchangeTaskStatus Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatus
             Return MyBase.Channel.GetExchangeTaskStatus(exchangeTaskId)
         End Function
-        
+
         Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
             Return MyBase.Channel.GetExchangeTaskStatusAsync(exchangeTaskId)
         End Function
-        
+
         Public Function GetExchangeTaskStatusV2(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As ExchangeService.ExchangeTaskStatus Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusV2
             Return MyBase.Channel.GetExchangeTaskStatusV2(req)
         End Function
-        
+
         Public Function GetExchangeTaskStatusV2Async(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusV2Async
             Return MyBase.Channel.GetExchangeTaskStatusV2Async(req)
         End Function
-        
+
         Public Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDate
             Return MyBase.Channel.GetEstimatedFinishDate(amount, urgency)
         End Function
-        
+
         Public Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date) Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDateAsync
             Return MyBase.Channel.GetEstimatedFinishDateAsync(amount, urgency)
         End Function
-        
+
         Public Function ListBankAccounts(ByVal req As ExchangeService.ListBankAccountsRequest) As ExchangeService.ListBankAccountsResult Implements ExchangeService.ITokensExchangeService.ListBankAccounts
             Return MyBase.Channel.ListBankAccounts(req)
         End Function
-        
+
         Public Function ListBankAccountsAsync(ByVal req As ExchangeService.ListBankAccountsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBankAccountsResult) Implements ExchangeService.ITokensExchangeService.ListBankAccountsAsync
             Return MyBase.Channel.ListBankAccountsAsync(req)
         End Function
-        
+
         Public Function GetBalances(ByVal req As ExchangeService.GetBalancesRequest) As ExchangeService.GetBalancesResult Implements ExchangeService.ITokensExchangeService.GetBalances
             Return MyBase.Channel.GetBalances(req)
         End Function
-        
+
         Public Function GetBalancesAsync(ByVal req As ExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetBalancesResult) Implements ExchangeService.ITokensExchangeService.GetBalancesAsync
             Return MyBase.Channel.GetBalancesAsync(req)
         End Function
-        
+
         Public Function ListBinanceBalances(ByVal resolveDepositAddress As Boolean) As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalances
             Return MyBase.Channel.ListBinanceBalances(resolveDepositAddress)
         End Function
-        
+
         Public Function ListBinanceBalancesAsync(ByVal resolveDepositAddress As Boolean) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
             Return MyBase.Channel.ListBinanceBalancesAsync(resolveDepositAddress)
         End Function
-        
+
         Public Function ListBinanceBalancesV2(ByVal req As ExchangeService.ListBalancesRequest) As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesV2
             Return MyBase.Channel.ListBinanceBalancesV2(req)
         End Function
-        
+
         Public Function ListBinanceBalancesV2Async(ByVal req As ExchangeService.ListBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesV2Async
             Return MyBase.Channel.ListBinanceBalancesV2Async(req)
         End Function
-        
+
         Public Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod
             Return MyBase.Channel.CreateSendWyrePaymentMethod(req)
         End Function
-        
+
         Public Function CreateSendWyrePaymentMethodAsync(ByVal req As ExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of ExchangeService.BankAccount) Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethodAsync
             Return MyBase.Channel.CreateSendWyrePaymentMethodAsync(req)
         End Function
-        
+
         Public Function ListCarouselAccounts() As ExchangeService.ListCarouselAccountsResult Implements ExchangeService.ITokensExchangeService.ListCarouselAccounts
             Return MyBase.Channel.ListCarouselAccounts
         End Function
-        
+
         Public Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListCarouselAccountsResult) Implements ExchangeService.ITokensExchangeService.ListCarouselAccountsAsync
             Return MyBase.Channel.ListCarouselAccountsAsync
         End Function
-        
+
         Public Sub UpdateCarouselAccounts(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) Implements ExchangeService.ITokensExchangeService.UpdateCarouselAccounts
             MyBase.Channel.UpdateCarouselAccounts(req)
         End Sub
-        
+
         Public Function UpdateCarouselAccountsAsync(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.UpdateCarouselAccountsAsync
             Return MyBase.Channel.UpdateCarouselAccountsAsync(req)
         End Function
-        
+
         Public Sub ResumeExchangeTask(ByVal req As ExchangeService.ResumeTaskRequest) Implements ExchangeService.ITokensExchangeService.ResumeExchangeTask
             MyBase.Channel.ResumeExchangeTask(req)
         End Sub
-        
+
         Public Function ResumeExchangeTaskAsync(ByVal req As ExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.ResumeExchangeTaskAsync
             Return MyBase.Channel.ResumeExchangeTaskAsync(req)
         End Function
-        
+
         Public Function WithdrawFunds(ByVal req As ExchangeService.WithdrawFundsRequest) As ExchangeService.WithdrawFundsResult() Implements ExchangeService.ITokensExchangeService.WithdrawFunds
             Return MyBase.Channel.WithdrawFunds(req)
         End Function
-        
+
         Public Function WithdrawFundsAsync(ByVal req As ExchangeService.WithdrawFundsRequest) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsResult()) Implements ExchangeService.ITokensExchangeService.WithdrawFundsAsync
             Return MyBase.Channel.WithdrawFundsAsync(req)
         End Function
-        
+
         Public Function FindTaskByRefundTransactionId(ByVal transactionId As String) As System.Nullable(Of Integer) Implements ExchangeService.ITokensExchangeService.FindTaskByRefundTransactionId
             Return MyBase.Channel.FindTaskByRefundTransactionId(transactionId)
         End Function
-        
+
         Public Function FindTaskByRefundTransactionIdAsync(ByVal transactionId As String) As System.Threading.Tasks.Task(Of System.Nullable(Of Integer)) Implements ExchangeService.ITokensExchangeService.FindTaskByRefundTransactionIdAsync
             Return MyBase.Channel.FindTaskByRefundTransactionIdAsync(transactionId)
         End Function
-        
+
         Public Function GetChangeBalances() As ExchangeService.ChangeBalance() Implements ExchangeService.ITokensExchangeService.GetChangeBalances
             Return MyBase.Channel.GetChangeBalances
         End Function
-        
+
         Public Function GetChangeBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ChangeBalance()) Implements ExchangeService.ITokensExchangeService.GetChangeBalancesAsync
             Return MyBase.Channel.GetChangeBalancesAsync
         End Function
-        
+
         Public Function ForceWithdrawChange(ByVal changeAddress As String) As ExchangeService.ForceWithdrawChangeResult Implements ExchangeService.ITokensExchangeService.ForceWithdrawChange
             Return MyBase.Channel.ForceWithdrawChange(changeAddress)
         End Function
-        
+
         Public Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of ExchangeService.ForceWithdrawChangeResult) Implements ExchangeService.ITokensExchangeService.ForceWithdrawChangeAsync
             Return MyBase.Channel.ForceWithdrawChangeAsync(changeAddress)
         End Function
-        
+
         Public Sub CancelTask(ByVal exchangeTaskId As Integer) Implements ExchangeService.ITokensExchangeService.CancelTask
             MyBase.Channel.CancelTask(exchangeTaskId)
         End Sub
-        
+
         Public Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.CancelTaskAsync
             Return MyBase.Channel.CancelTaskAsync(exchangeTaskId)
         End Function
-        
+
         Public Function EstimateTransfer(ByVal req As ExchangeService.EstimateTransferRequest) As ExchangeService.EstimateTransferResponse Implements ExchangeService.ITokensExchangeService.EstimateTransfer
             Return MyBase.Channel.EstimateTransfer(req)
         End Function
-        
+
         Public Function EstimateTransferAsync(ByVal req As ExchangeService.EstimateTransferRequest) As System.Threading.Tasks.Task(Of ExchangeService.EstimateTransferResponse) Implements ExchangeService.ITokensExchangeService.EstimateTransferAsync
             Return MyBase.Channel.EstimateTransferAsync(req)
         End Function
-        
+
         Public Function EstimateTransferV2(ByVal req As ExchangeService.EstimateTransferRequest) As ExchangeService.EstimateTransferResponseV2 Implements ExchangeService.ITokensExchangeService.EstimateTransferV2
             Return MyBase.Channel.EstimateTransferV2(req)
         End Function
-        
+
         Public Function EstimateTransferV2Async(ByVal req As ExchangeService.EstimateTransferRequest) As System.Threading.Tasks.Task(Of ExchangeService.EstimateTransferResponseV2) Implements ExchangeService.ITokensExchangeService.EstimateTransferV2Async
             Return MyBase.Channel.EstimateTransferV2Async(req)
         End Function
-        
+
         Public Function LinkBitpayCard(ByVal secret As String) As ExchangeService.LinkBitPayCardResponse Implements ExchangeService.ITokensExchangeService.LinkBitpayCard
             Return MyBase.Channel.LinkBitpayCard(secret)
         End Function
-        
+
         Public Function LinkBitpayCardAsync(ByVal secret As String) As System.Threading.Tasks.Task(Of ExchangeService.LinkBitPayCardResponse) Implements ExchangeService.ITokensExchangeService.LinkBitpayCardAsync
             Return MyBase.Channel.LinkBitpayCardAsync(secret)
         End Function
-        
+
         Public Function ListBitpayCards(ByVal rawData As String) As ExchangeService.ListBitPayCardsResponse Implements ExchangeService.ITokensExchangeService.ListBitpayCards
             Return MyBase.Channel.ListBitpayCards(rawData)
         End Function
-        
+
         Public Function ListBitpayCardsAsync(ByVal rawData As String) As System.Threading.Tasks.Task(Of ExchangeService.ListBitPayCardsResponse) Implements ExchangeService.ITokensExchangeService.ListBitpayCardsAsync
             Return MyBase.Channel.ListBitpayCardsAsync(rawData)
         End Function
-        
+
         Public Function GetBitPayCardTransactionHistory(ByVal req As ExchangeService.GetBitPayCardTransactionHistoryRequest) As ExchangeService.GetTransactionHistoryResponse Implements ExchangeService.ITokensExchangeService.GetBitPayCardTransactionHistory
             Return MyBase.Channel.GetBitPayCardTransactionHistory(req)
         End Function
-        
+
         Public Function GetBitPayCardTransactionHistoryAsync(ByVal req As ExchangeService.GetBitPayCardTransactionHistoryRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetTransactionHistoryResponse) Implements ExchangeService.ITokensExchangeService.GetBitPayCardTransactionHistoryAsync
             Return MyBase.Channel.GetBitPayCardTransactionHistoryAsync(req)
         End Function
-        
+
         Public Function GetBitPayInvoiceInfo(ByVal invoiceId As String, ByVal asset As String) As ExchangeService.BitPayInvoiceInfo Implements ExchangeService.ITokensExchangeService.GetBitPayInvoiceInfo
             Return MyBase.Channel.GetBitPayInvoiceInfo(invoiceId, asset)
         End Function
-        
+
         Public Function GetBitPayInvoiceInfoAsync(ByVal invoiceId As String, ByVal asset As String) As System.Threading.Tasks.Task(Of ExchangeService.BitPayInvoiceInfo) Implements ExchangeService.ITokensExchangeService.GetBitPayInvoiceInfoAsync
             Return MyBase.Channel.GetBitPayInvoiceInfoAsync(invoiceId, asset)
         End Function
-        
+
         Public Sub SetServiceState(ByVal state As ExchangeService.ServiceState) Implements ExchangeService.ITokensExchangeService.SetServiceState
             MyBase.Channel.SetServiceState(state)
         End Sub
-        
+
         Public Function SetServiceStateAsync(ByVal state As ExchangeService.ServiceState) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetServiceStateAsync
             Return MyBase.Channel.SetServiceStateAsync(state)
         End Function
-        
+
         Public Function GetServiceState() As ExchangeService.ServiceState Implements ExchangeService.ITokensExchangeService.GetServiceState
             Return MyBase.Channel.GetServiceState
         End Function
-        
+
         Public Function GetServiceStateAsync() As System.Threading.Tasks.Task(Of ExchangeService.ServiceState) Implements ExchangeService.ITokensExchangeService.GetServiceStateAsync
             Return MyBase.Channel.GetServiceStateAsync
         End Function
-        
+
         Public Sub SetExchangeTaskDepositDetails(ByVal req As ExchangeService.ExchangeTaskDepositDetails) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDepositDetails
             MyBase.Channel.SetExchangeTaskDepositDetails(req)
         End Sub
-        
+
         Public Function SetExchangeTaskDepositDetailsAsync(ByVal req As ExchangeService.ExchangeTaskDepositDetails) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDepositDetailsAsync
             Return MyBase.Channel.SetExchangeTaskDepositDetailsAsync(req)
         End Function
-        
+
         Public Function BurnTokens(ByVal req As ExchangeService.BurnTokensRequest) As ExchangeService.CreateBurnTokensTaskResult Implements ExchangeService.ITokensExchangeService.BurnTokens
             Return MyBase.Channel.BurnTokens(req)
         End Function
-        
+
         Public Function BurnTokensAsync(ByVal req As ExchangeService.BurnTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateBurnTokensTaskResult) Implements ExchangeService.ITokensExchangeService.BurnTokensAsync
             Return MyBase.Channel.BurnTokensAsync(req)
         End Function
-        
+
         Public Function MintTokens(ByVal req As ExchangeService.MintTokensRequest) As ExchangeService.CreateMintTokensTaskResult Implements ExchangeService.ITokensExchangeService.MintTokens
             Return MyBase.Channel.MintTokens(req)
         End Function
-        
+
         Public Function MintTokensAsync(ByVal req As ExchangeService.MintTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateMintTokensTaskResult) Implements ExchangeService.ITokensExchangeService.MintTokensAsync
             Return MyBase.Channel.MintTokensAsync(req)
         End Function
-        
+
         Public Function GetMintTokensTaskResult(ByVal mintTaskId As Integer) As ExchangeService.MintTokensResult Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResult
             Return MyBase.Channel.GetMintTokensTaskResult(mintTaskId)
         End Function
-        
+
         Public Function GetMintTokensTaskResultAsync(ByVal mintTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult) Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultAsync
             Return MyBase.Channel.GetMintTokensTaskResultAsync(mintTaskId)
         End Function
-        
+
         Public Function GetMintTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.MintTokensResult Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultByTxId
             Return MyBase.Channel.GetMintTokensTaskResultByTxId(txId)
         End Function
-        
+
         Public Function GetMintTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult) Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultByTxIdAsync
             Return MyBase.Channel.GetMintTokensTaskResultByTxIdAsync(txId)
         End Function
-        
+
         Public Function GetBurnTokensTaskResult(ByVal burnTaskId As Integer) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResult
             Return MyBase.Channel.GetBurnTokensTaskResult(burnTaskId)
         End Function
-        
+
         Public Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultAsync
             Return MyBase.Channel.GetBurnTokensTaskResultAsync(burnTaskId)
         End Function
-        
+
         Public Function GetBurnTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultByTxId
             Return MyBase.Channel.GetBurnTokensTaskResultByTxId(txId)
         End Function
-        
+
         Public Function GetBurnTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultByTxIdAsync
             Return MyBase.Channel.GetBurnTokensTaskResultByTxIdAsync(txId)
         End Function
-        
+
         Public Function GetAssetDetails(ByVal req As ExchangeService.GetAssetDetailsRequest) As ExchangeService.GetAssetDetailsResponse Implements ExchangeService.ITokensExchangeService.GetAssetDetails
             Return MyBase.Channel.GetAssetDetails(req)
         End Function
-        
+
         Public Function GetAssetDetailsAsync(ByVal req As ExchangeService.GetAssetDetailsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetAssetDetailsResponse) Implements ExchangeService.ITokensExchangeService.GetAssetDetailsAsync
             Return MyBase.Channel.GetAssetDetailsAsync(req)
         End Function
-        
+
         Public Function CreateSendWyreDeposit(ByVal req As ExchangeService.CreateDepositRequest) As ExchangeService.ExchangeDepositDto Implements ExchangeService.ITokensExchangeService.CreateSendWyreDeposit
             Return MyBase.Channel.CreateSendWyreDeposit(req)
         End Function
-        
+
         Public Function CreateSendWyreDepositAsync(ByVal req As ExchangeService.CreateDepositRequest) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeDepositDto) Implements ExchangeService.ITokensExchangeService.CreateSendWyreDepositAsync
             Return MyBase.Channel.CreateSendWyreDepositAsync(req)
         End Function
-        
+
         Public Function ListDeposits(ByVal req As ExchangeService.ListDepositsRequest) As ExchangeService.ListDepositsResponse Implements ExchangeService.ITokensExchangeService.ListDeposits
             Return MyBase.Channel.ListDeposits(req)
         End Function
-        
+
         Public Function ListDepositsAsync(ByVal req As ExchangeService.ListDepositsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListDepositsResponse) Implements ExchangeService.ITokensExchangeService.ListDepositsAsync
             Return MyBase.Channel.ListDepositsAsync(req)
         End Function
-        
+
         Public Sub SetExchangeTaskUrgency(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskUrgency
             MyBase.Channel.SetExchangeTaskUrgency(exchangeTaskId, urgency)
         End Sub
-        
+
         Public Function SetExchangeTaskUrgencyAsync(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskUrgencyAsync
             Return MyBase.Channel.SetExchangeTaskUrgencyAsync(exchangeTaskId, urgency)
         End Function
-        
+
         Public Function CreateExchangeTaskForInvoice(ByVal req As ExchangeService.CreateExchangeTaskForInvoiceRequest) As ExchangeService.CreateExchangeTaskForInvoiceResult Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskForInvoice
             Return MyBase.Channel.CreateExchangeTaskForInvoice(req)
         End Function
-        
+
         Public Function CreateExchangeTaskForInvoiceAsync(ByVal req As ExchangeService.CreateExchangeTaskForInvoiceRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskForInvoiceResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskForInvoiceAsync
             Return MyBase.Channel.CreateExchangeTaskForInvoiceAsync(req)
         End Function
-        
+
         Public Function GetExchangeTaskStatuses(ByVal req As ExchangeService.GetTaskStatusListRequest) As ExchangeService.TaskStatusListResult Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatuses
             Return MyBase.Channel.GetExchangeTaskStatuses(req)
         End Function
-        
+
         Public Function GetExchangeTaskStatusesAsync(ByVal req As ExchangeService.GetTaskStatusListRequest) As System.Threading.Tasks.Task(Of ExchangeService.TaskStatusListResult) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusesAsync
             Return MyBase.Channel.GetExchangeTaskStatusesAsync(req)
         End Function
-        
+
         Public Function FindUnclaimedTransactions(ByVal req As ExchangeService.FindTransactionsRequest) As ExchangeService.FindUnclaimedTransactionsResult Implements ExchangeService.ITokensExchangeService.FindUnclaimedTransactions
             Return MyBase.Channel.FindUnclaimedTransactions(req)
         End Function
-        
+
         Public Function FindUnclaimedTransactionsAsync(ByVal req As ExchangeService.FindTransactionsRequest) As System.Threading.Tasks.Task(Of ExchangeService.FindUnclaimedTransactionsResult) Implements ExchangeService.ITokensExchangeService.FindUnclaimedTransactionsAsync
             Return MyBase.Channel.FindUnclaimedTransactionsAsync(req)
         End Function
-        
+
         Public Sub MapTransactionToInvoice(ByVal req As ExchangeService.MapTransactionToInvoiceRequest) Implements ExchangeService.ITokensExchangeService.MapTransactionToInvoice
             MyBase.Channel.MapTransactionToInvoice(req)
         End Sub
-        
+
         Public Function MapTransactionToInvoiceAsync(ByVal req As ExchangeService.MapTransactionToInvoiceRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.MapTransactionToInvoiceAsync
             Return MyBase.Channel.MapTransactionToInvoiceAsync(req)
         End Function
-        
+
         Public Function WithdrawFundsV2(ByVal req As ExchangeService.WithdrawFundsV2Request) As ExchangeService.WithdrawFundsV2Result Implements ExchangeService.ITokensExchangeService.WithdrawFundsV2
             Return MyBase.Channel.WithdrawFundsV2(req)
         End Function
-        
+
         Public Function WithdrawFundsV2Async(ByVal req As ExchangeService.WithdrawFundsV2Request) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsV2Result) Implements ExchangeService.ITokensExchangeService.WithdrawFundsV2Async
             Return MyBase.Channel.WithdrawFundsV2Async(req)
         End Function
-        
+
         Public Sub SetExchangeTaskStatus(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskStatus
             MyBase.Channel.SetExchangeTaskStatus(req)
         End Sub
-        
+
         Public Function SetExchangeTaskStatusAsync(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskStatusAsync
             Return MyBase.Channel.SetExchangeTaskStatusAsync(req)
         End Function
-        
+
         Public Sub SetExchangeTaskSlippage(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskSlippage
             MyBase.Channel.SetExchangeTaskSlippage(req)
         End Sub
-        
+
         Public Function SetExchangeTaskSlippageAsync(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskSlippageAsync
             Return MyBase.Channel.SetExchangeTaskSlippageAsync(req)
         End Function
-        
+
         Public Function GetTokenAllowance(ByVal req As ExchangeService.GetTokenAllowanceRequest) As ExchangeService.TokenAllowanceResponse Implements ExchangeService.ITokensExchangeService.GetTokenAllowance
             Return MyBase.Channel.GetTokenAllowance(req)
         End Function
-        
+
         Public Function GetTokenAllowanceAsync(ByVal req As ExchangeService.GetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.TokenAllowanceResponse) Implements ExchangeService.ITokensExchangeService.GetTokenAllowanceAsync
             Return MyBase.Channel.GetTokenAllowanceAsync(req)
         End Function
-        
+
         Public Function CreateAllowanceTask(ByVal req As ExchangeService.SetTokenAllowanceRequest) As ExchangeService.SetTokenAllowanceResult Implements ExchangeService.ITokensExchangeService.CreateAllowanceTask
             Return MyBase.Channel.CreateAllowanceTask(req)
         End Function
-        
+
         Public Function CreateAllowanceTaskAsync(ByVal req As ExchangeService.SetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.SetTokenAllowanceResult) Implements ExchangeService.ITokensExchangeService.CreateAllowanceTaskAsync
             Return MyBase.Channel.CreateAllowanceTaskAsync(req)
         End Function
-        
+
         Public Function GetRates(ByVal req As ExchangeService.GetRatesRequest) As ExchangeService.GetRatesResult Implements ExchangeService.ITokensExchangeService.GetRates
             Return MyBase.Channel.GetRates(req)
         End Function
-        
+
         Public Function GetRatesAsync(ByVal req As ExchangeService.GetRatesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetRatesResult) Implements ExchangeService.ITokensExchangeService.GetRatesAsync
             Return MyBase.Channel.GetRatesAsync(req)
         End Function
-        
+
         Public Function GetPairs(ByVal req As ExchangeService.GetPairsRequest) As ExchangeService.GetPairsResult Implements ExchangeService.ITokensExchangeService.GetPairs
             Return MyBase.Channel.GetPairs(req)
         End Function
-        
+
         Public Function GetPairsAsync(ByVal req As ExchangeService.GetPairsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetPairsResult) Implements ExchangeService.ITokensExchangeService.GetPairsAsync
             Return MyBase.Channel.GetPairsAsync(req)
         End Function
-        
+
         Public Sub TestCall() Implements ExchangeService.ITokensExchangeService.TestCall
-            MyBase.Channel.TestCall
+            MyBase.Channel.TestCall()
         End Sub
-        
+
         Public Function TestCallAsync() As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.TestCallAsync
             Return MyBase.Channel.TestCallAsync
         End Function
-        
+
         Public Function GetMaximumExchangeAmount(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As ExchangeService.GetMaximumExchangeAmountResult Implements ExchangeService.ITokensExchangeService.GetMaximumExchangeAmount
             Return MyBase.Channel.GetMaximumExchangeAmount(req)
         End Function
-        
+
         Public Function GetMaximumExchangeAmountAsync(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetMaximumExchangeAmountResult) Implements ExchangeService.ITokensExchangeService.GetMaximumExchangeAmountAsync
             Return MyBase.Channel.GetMaximumExchangeAmountAsync(req)
         End Function
-        
+
         Public Function GetInvestOffers(ByVal req As ExchangeService.GetInvestOffersRequest) As ExchangeService.InvestOffersResult Implements ExchangeService.ITokensExchangeService.GetInvestOffers
             Return MyBase.Channel.GetInvestOffers(req)
         End Function
-        
+
         Public Function GetInvestOffersAsync(ByVal req As ExchangeService.GetInvestOffersRequest) As System.Threading.Tasks.Task(Of ExchangeService.InvestOffersResult) Implements ExchangeService.ITokensExchangeService.GetInvestOffersAsync
             Return MyBase.Channel.GetInvestOffersAsync(req)
         End Function
-        
+
         Public Function CreateInvestment(ByVal req As ExchangeService.CreateInvestmentRequest) As ExchangeService.CreateInvestmentResult Implements ExchangeService.ITokensExchangeService.CreateInvestment
             Return MyBase.Channel.CreateInvestment(req)
         End Function
-        
+
         Public Function CreateInvestmentAsync(ByVal req As ExchangeService.CreateInvestmentRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateInvestmentResult) Implements ExchangeService.ITokensExchangeService.CreateInvestmentAsync
             Return MyBase.Channel.CreateInvestmentAsync(req)
         End Function
-        
+
         Public Sub SetInvestDetails(ByVal req As ExchangeService.SetInvestDetailsRequest) Implements ExchangeService.ITokensExchangeService.SetInvestDetails
             MyBase.Channel.SetInvestDetails(req)
         End Sub
-        
+
         Public Function SetInvestDetailsAsync(ByVal req As ExchangeService.SetInvestDetailsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetInvestDetailsAsync
             Return MyBase.Channel.SetInvestDetailsAsync(req)
         End Function
-        
+
         Public Function GetInvestmentHoldings(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As ExchangeService.GetInvestmentHoldingsResult Implements ExchangeService.ITokensExchangeService.GetInvestmentHoldings
             Return MyBase.Channel.GetInvestmentHoldings(req)
         End Function
-        
+
         Public Function GetInvestmentHoldingsAsync(ByVal req As ExchangeService.GetInvestmentHoldingsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetInvestmentHoldingsResult) Implements ExchangeService.ITokensExchangeService.GetInvestmentHoldingsAsync
             Return MyBase.Channel.GetInvestmentHoldingsAsync(req)
+        End Function
+
+        Public Sub SetExchangeTaskDetails(ByVal req As ExchangeService.SetExchangeTaskDetailsRequest) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDetails
+            MyBase.Channel.SetExchangeTaskDetails(req)
+        End Sub
+
+        Public Function SetExchangeTaskDetailsAsync(ByVal req As ExchangeService.SetExchangeTaskDetailsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDetailsAsync
+            Return MyBase.Channel.SetExchangeTaskDetailsAsync(req)
         End Function
     End Class
 End Namespace

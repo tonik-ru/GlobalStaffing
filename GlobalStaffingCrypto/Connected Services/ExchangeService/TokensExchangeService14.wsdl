@@ -358,6 +358,12 @@
   <wsdl:message name="ITokensExchangeService_GetInvestmentHoldings_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetInvestmentHoldingsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskDetails_InputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskDetails" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskDetails_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskDetailsResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -574,6 +580,10 @@
     <wsdl:operation name="GetInvestmentHoldings">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldings" message="tns:ITokensExchangeService_GetInvestmentHoldings_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldingsResponse" message="tns:ITokensExchangeService_GetInvestmentHoldings_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskDetails">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails" message="tns:ITokensExchangeService_SetExchangeTaskDetails_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetailsResponse" message="tns:ITokensExchangeService_SetExchangeTaskDetails_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -1058,6 +1068,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetInvestmentHoldings">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetInvestmentHoldings" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskDetails">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
