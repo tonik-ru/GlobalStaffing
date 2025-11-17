@@ -3149,6 +3149,9 @@ Namespace ExchangeService
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExpectedActionsField() As ExchangeService.TxKeyDataInfoDto
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FeesField() As ExchangeService.Fee
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -3293,6 +3296,19 @@ Namespace ExchangeService
                 If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
                     Me.ExchangeTaskIdField = value
                     Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExpectedActions() As ExchangeService.TxKeyDataInfoDto()
+            Get
+                Return Me.ExpectedActionsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExpectedActionsField, value) <> true) Then
+                    Me.ExpectedActionsField = value
+                    Me.RaisePropertyChanged("ExpectedActions")
                 End If
             End Set
         End Property
@@ -3914,6 +3930,85 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TxKeyDataInfoDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class TxKeyDataInfoDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InfoDataStrField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsFinishedField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TxKeyField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InfoDataStr() As String
+            Get
+                Return Me.InfoDataStrField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InfoDataStrField, value) <> true) Then
+                    Me.InfoDataStrField = value
+                    Me.RaisePropertyChanged("InfoDataStr")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsFinished() As Boolean
+            Get
+                Return Me.IsFinishedField
+            End Get
+            Set
+                If (Me.IsFinishedField.Equals(value) <> true) Then
+                    Me.IsFinishedField = value
+                    Me.RaisePropertyChanged("IsFinished")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TxKey() As String
+            Get
+                Return Me.TxKeyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TxKeyField, value) <> true) Then
+                    Me.TxKeyField = value
+                    Me.RaisePropertyChanged("TxKey")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="Fee", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
     Partial Public Class Fee
@@ -4518,85 +4613,6 @@ Namespace ExchangeService
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         TESSystem = 6
     End Enum
-    
-    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="TxKeyDataInfoDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
-     System.SerializableAttribute()>  _
-    Partial Public Class TxKeyDataInfoDto
-        Inherits Object
-        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
-        
-        <System.NonSerializedAttribute()>  _
-        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private InfoDataStrField As String
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private IsFinishedField As Boolean
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private TxKeyField As String
-        
-        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
-        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
-            Get
-                Return Me.extensionDataField
-            End Get
-            Set
-                Me.extensionDataField = value
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property InfoDataStr() As String
-            Get
-                Return Me.InfoDataStrField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.InfoDataStrField, value) <> true) Then
-                    Me.InfoDataStrField = value
-                    Me.RaisePropertyChanged("InfoDataStr")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property IsFinished() As Boolean
-            Get
-                Return Me.IsFinishedField
-            End Get
-            Set
-                If (Me.IsFinishedField.Equals(value) <> true) Then
-                    Me.IsFinishedField = value
-                    Me.RaisePropertyChanged("IsFinished")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property TxKey() As String
-            Get
-                Return Me.TxKeyField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.TxKeyField, value) <> true) Then
-                    Me.TxKeyField = value
-                    Me.RaisePropertyChanged("TxKey")
-                End If
-            End Set
-        End Property
-        
-        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
-        
-        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
-            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
-            If (Not (propertyChanged) Is Nothing) Then
-                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
-            End If
-        End Sub
-    End Class
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawStatus", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
@@ -12005,9 +12021,10 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="SetInvestDetailsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
-     System.SerializableAttribute()>  _
-    Partial Public Class SetInvestDetailsRequest
+     System.Runtime.Serialization.DataContractAttribute(Name:="SetExchangeTaskDetailsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute(),  _
+     System.Runtime.Serialization.KnownTypeAttribute(GetType(ExchangeService.SetInvestDetailsRequest))>  _
+    Partial Public Class SetExchangeTaskDetailsRequest
         Inherits Object
         Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
         
@@ -12064,6 +12081,14 @@ Namespace ExchangeService
                 propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
             End If
         End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="SetInvestDetailsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class SetInvestDetailsRequest
+        Inherits ExchangeService.SetExchangeTaskDetailsRequest
     End Class
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _

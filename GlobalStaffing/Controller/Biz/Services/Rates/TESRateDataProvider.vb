@@ -15,6 +15,7 @@ Namespace Biz.Services.Rates
 
         Private _cs As CoinService
         Private _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
+        Private pairsCachePeriod As TimeSpan = TimeSpan.FromMinutes(5)
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
@@ -23,7 +24,7 @@ Namespace Biz.Services.Rates
         End Sub
 
         Public Async Function GetAllPairs() As Task(Of SymbolsList) Implements IRateDataProvider.GetAllPairs
-            Dim symbols = Await cache.GetOrAddWithPollingAsync("AllTESSymbols_RDP", Function() GetAllPairsImp(), 60 * 24 * 30).ConfigureAwait(False)
+            Dim symbols = Await cache.GetOrAddWithPollingAsync("AllTESSymbols_RDP", Function() GetAllPairsImp(), CInt(pairsCachePeriod.TotalMinutes)).ConfigureAwait(False)
             Return symbols
         End Function
 
