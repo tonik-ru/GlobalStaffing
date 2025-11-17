@@ -2720,6 +2720,11 @@ declare global {
 		currencies: iInvoiceCurrency[];
 	}
 
+	interface transactionsSaveInvoiceV2Input {
+		invoice?: Partial<iInvoiceV2>;
+		forcePayment?: Partial<iInvoicePaymentMapping>;
+	}
+
 	interface iCustomerView1 {
 		// GlobalStaffing/Controller/Objects/Customer.vb
 		id: number;

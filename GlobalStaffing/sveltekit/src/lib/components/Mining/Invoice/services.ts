@@ -65,6 +65,21 @@ export class MiningInvoiceServices {
 		const amount = _invoices.reduce((acc, invoice) => acc + invoice.items[0].totalFiat, 0);
 		await storeUpdate(MiningInvoiceStore, { invoiceAmount: amount }, { replace: false });
 	};
+
+	createInvoice = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const payload: transactionsSaveInvoiceV2Input = {
+			invoice: {
+				status: eStatus.NewAdded,
+				toCustomerID: _MiningInvoiceStore.invoiceRecipientID,
+				invoiceDate: _MiningInvoiceStore.invoiceDate,
+				dueDate: _MiningInvoiceStore.dueDate,
+				expirationDate: _MiningInvoiceStore.expirationDate,
+				toAccountID: _MiningInvoiceStore.receivingWallet
+			}
+		};
+		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', {}, { cache: true, cacheMaxAgeSeconds: 1 });
+	};
 }
 
 export class MiningInvoiceState {
@@ -78,7 +93,7 @@ export class MiningInvoiceState {
 	dueDate: string = '';
 	expirationDate: string = '';
 	invoiceAmount: number = 0;
-	receivingWallet: string = '';
+	receivingWallet: number = 0;
 }
 export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoiceState());
 
