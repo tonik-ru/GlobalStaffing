@@ -4555,8 +4555,8 @@ ContinueWhile:
                                 .SignStatus = eSignTransactionStatus.NotSigned,
                                 .FiatCode = FiatCode
                             }
-                            Dim DT = Await SaveTransactionDetail(D).ConfigureAwait(False)
-                            D.id = CInt(DT.Rows(0)("id"))
+                            Dim DTl = Await SaveTransactionDetail(D).ConfigureAwait(False)
+                            D.id = CInt(DTl.Rows(0)("id"))
                             T.Details.Add(D)
                         End If
                     Next
@@ -4566,22 +4566,22 @@ ContinueWhile:
                     For Each N In T.Details.Select(Function(x) x.nonce).Distinct.OrderBy(Function(y) y)
                         Dim D = T.Details.Where(Function(x) x.nonce = N AndAlso Not x.isGas AndAlso Val(x.groupID) > 0).OrderByDescending(Function(y) CInt(y.groupID)).FirstOrDefault()
                         If D IsNot Nothing AndAlso String.IsNullOrEmpty(D.txID) AndAlso D.Status Is Nothing Then
-                            Dim coin = Coins.FindCoin(D.fromCoinCode, D.Network)
+                            Dim coinl = Coins.FindCoin(D.fromCoinCode, D.Network)
                             Dim PK = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                             Dim SK = Nothing
                             If Not String.IsNullOrEmpty(D.signerKeyID) Then
                                 SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                             End If
-                            If Customer.allowGasReplenish AndAlso coin.IsNative = False Then
+                            If Customer.allowGasReplenish AndAlso coinl.IsNative = False Then
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
                             End If
 
                             Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
                             Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDetails(T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                Dim bal = CDec(Await GetBalanceAsync(Wfrom, coin).ConfigureAwait(False))
+                                Dim bal = CDec(Await GetBalanceAsync(Wfrom, coinl).ConfigureAwait(False))
                                 If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
-                                    T.LastError = $"Not enough balance to complete transaction. Required: {D.fromAmount / CDec(Math.Pow(10, coin.Decimals))}, Awailable: {CDec(bal) / CDec(Math.Pow(10, coin.Decimals))}"
+                                    T.LastError = $"Not enough balance to complete transaction. Required: {D.fromAmount / CDec(Math.Pow(10, coinl.Decimals))}, Awailable: {CDec(bal) / CDec(Math.Pow(10, coinl.Decimals))}"
                                     Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, exchangeTicketId:=T.exchangeTicketID).ConfigureAwait(False)
                                     Return
                                 End If
@@ -6459,7 +6459,7 @@ ContinueWhile:
             ctd.Descriptions = R.ExpectedActions.Select(Function(x) New SignTxInfo With {.Key = x.TxKey, .Description = x.InfoDataStr}).ToList()
 
             Dim mrs = ServiceFactory.GetMpcRequestsService()
-            mrs.RegisterTxSigningRequestChildDetails(transactionId, ctd)
+            mrs.RegisterTxSigningRequestChildDetails(T.id, ctd)
         End If
 
     End Sub
