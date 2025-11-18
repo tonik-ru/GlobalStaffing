@@ -96,17 +96,26 @@ export class MiningInvoiceServices {
 				}
 			}
 		}
+		const blankInvoiceResponse = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: -1, details: 1 }, { cache: true, cacheMaxAgeSeconds: 5 });
+		let blankInvoice: iInvoiceV2 = {} as iInvoiceV2;
+		if (blankInvoiceResponse.ok) {
+			const _response: iGetInvoicesResult = await blankInvoiceResponse.json();
+			blankInvoice = _response.invoices[0] ?? ({} as iInvoiceV2);
+		}
 		const payload: transactionsSaveInvoiceV2Input = {
 			nftInvoiceIDs: checkedItems.map((invoice) => invoice.id),
 			invoice: {
+				...blankInvoice,
 				status: eStatus.NewAdded,
 				toCustomerID: this.accountInformation.cid,
+				fromCustomerID: _MiningInvoiceStore.selectedFilters['Client'] ?? 0,
 				addressID: _MiningInvoiceStore.invoiceRecipientID,
 				invoiceDate: _MiningInvoiceStore.invoiceDate,
 				dueDate: _MiningInvoiceStore.dueDate,
 				expirationDate: _MiningInvoiceStore.expirationDate,
 				toAccountID: _MiningInvoiceStore.receivingWalletID,
-				items: recreateItems as iInvoiceV2Item[]
+				items: recreateItems as iInvoiceV2Item[],
+				totalValue: _MiningInvoiceStore.invoiceAmount
 			}
 		};
 		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', payload, { cache: true, cacheMaxAgeSeconds: 1 });
@@ -123,7 +132,7 @@ export class MiningInvoiceServices {
 		const _MiningInvoiceStore = get(MiningInvoiceStore);
 		_MiningInvoiceStore.invoiceDate = new Date().toISOString().split('T')[0];
 		_MiningInvoiceStore.dueDate = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
-		_MiningInvoiceStore.expirationDate = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
+		_MiningInvoiceStore.expirationDate = new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0];
 		await storeUpdate(
 			MiningInvoiceStore,
 			{ invoiceDate: _MiningInvoiceStore.invoiceDate, dueDate: _MiningInvoiceStore.dueDate, expirationDate: _MiningInvoiceStore.expirationDate },
@@ -148,7 +157,7 @@ export class MiningInvoiceServices {
 			expirationDateStr = dueYMD;
 		} else {
 			const expirationDate = new Date(dueDate);
-			expirationDate.setDate(dueDate.getDate() + 1);
+			expirationDate.setDate(dueDate.getDate() + 20);
 			expirationDateStr = expirationDate.toISOString().split('T')[0];
 		}
 		_MiningInvoiceStore.expirationDate = expirationDateStr;
