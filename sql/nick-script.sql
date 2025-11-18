@@ -10099,6 +10099,7 @@ begin
 	update transactions set externalPublicInvoiceID = null where externalPublicInvoiceID = @id
 	update transactions set internalInvoiceID = null where internalInvoiceID = @id
 	update transactions set externalSalesInvoiceID = null where externalSalesInvoiceID = @id
+	update customerNftInvoice set payoutInvoiceID = null where payoutInvoiceID = @id 
 end
 
 if @id <= 0
