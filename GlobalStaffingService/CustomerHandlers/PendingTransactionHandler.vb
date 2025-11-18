@@ -4529,7 +4529,7 @@ ContinueWhile:
                         pList.Add(New SqlParameter("@lastError", result.LastError))
                     End If
                 End If
-                If result.Transactions.Any(Function(x) x.AwaitingSignature) Then
+                If result.Transactions?.Any(Function(x) x.AwaitingSignature) Then
 
                     For Each tx As ExchangeTaskResult.TransactionInfo In result.Transactions.Where(Function(x) x.AwaitingSignature)
                         Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
