@@ -17945,7 +17945,7 @@ end
 select 'id' = @id 
 GO
 
-create or alter proc spGetCustomerNftInvoiceFilters
+create or ALTER proc [dbo].[spGetCustomerNftInvoiceFilters]
 @managerID int
 as
 
@@ -17957,9 +17957,11 @@ and inv.approveBy is null
 
 UNION
 
-select distinct type=2,c.id 'id', c.name 'value','parent'='','tag2'='' 
+select distinct type=2,c.id 'id', c.name 'value','parent'='','tag2'=i.toAccountID  
 from customerNftInvoice inv
 	inner join customer c on c.id = inv.clientID  
+	left join (select fromCustomerID, max(id) id from payoutInvoice where createDate > dateadd(month,-3,getdate()) and fromcustomerID > 0 and toAccountID > 0 group by fromCustomerID) as cc on c.id = cc.fromCustomerID
+	left join payoutInvoice i on i.id = cc.id 
 where inv.managerID = @managerID 
 and inv.approveBy is null
 
