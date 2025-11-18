@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { cancelFetch } from '$lib/services/utilities/fetch';
-	import { MiningInvoiceServices, MiningInvoiceUIData, MiningInvoiceStore, MiningInvoiceUIStore } from './services';
+	import { MiningInvoiceServices, MiningInvoiceUIData, MiningInvoiceStore, MiningInvoiceUIStore, InvoiceCreatedModalStore } from './services';
 	import { accounts, storeUpdate } from '$services/utilities/stores';
 	import { device, isProduction } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
@@ -26,6 +26,7 @@
 
 	import Daterange from '$components/elements/Daterange.svelte';
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
+	import Link from '$components/elements/Link.svelte';
 	const miningInvoiceUIData = new MiningInvoiceUIData();
 	const miningInvoiceServices = new MiningInvoiceServices();
 
@@ -71,7 +72,6 @@
 				<!-- ====== DESKTOP VIEW ====== -->
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
 					<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
-						<!-- <span>Filter: Client (if manager mode), Package, Facility, Date Range, Type of Invoice, Referral fee</span> -->
 						<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-2 ai-e jc-s w100">
 							{#each $MiningInvoiceStore.filters as filter}
 								<Dropdown
@@ -84,7 +84,7 @@
 									placeholder="Select {filter.Name}"
 									items={filter.Tags}
 									itemsConstructor="text:tag, value:id"
-									required={filter.Name === 'Location' || filter.Name === 'Client'}
+									required={filter.Name === 'Client'}
 									bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
 								/>
 							{/each}
@@ -273,6 +273,53 @@
 				>
 			</div>
 			<Grid items={$MiningInvoiceUIStore.invoiceDetails.items?.[0]?.items ?? []} headerItems={miningInvoiceUIData.invoiceTableDetailsHeaders} cellClass="fs90" height={400}></Grid>
+		</div>
+	</Modal>
+{/if}
+
+{#if $InvoiceCreatedModalStore.open}
+	<Modal bind:open={$InvoiceCreatedModalStore.open} kind="message" message actionKind="default round" width={450}>
+		<div class="d-flex flex-column gap-3">
+			<span class="d-flex flex-column gap-3 ai-c jc-c t-6 lh-sm fs130">
+				<SvgIcon icon="nopack/animated-success" size={50} className="svg-success" />
+				Invoice Created</span
+			>
+			<table class="w100 styled">
+				<tr>
+					<td>Invoice {$InvoiceCreatedModalStore.invoice.id}</td>
+					<td class="d-flex jc-e"><Link text="View Invoice" href={`/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} target="_blank" /></td>
+				</tr>
+				<tr>
+					<td>Invoice Date</td>
+					<td class="fs90 text-end">{FormatString.Date($InvoiceCreatedModalStore.invoice.invoiceDate)}</td>
+				</tr>
+				<tr>
+					<td>Recipient</td>
+					<td class="fs90 text-end">{$InvoiceCreatedModalStore?.invoice?.recipient?.name ?? '--'}</td>
+				</tr>
+				<tr>
+					<td>Amount</td>
+					<td class="fs90 text-end">{FormatString.Currency($InvoiceCreatedModalStore.invoice.totalValue)}</td>
+				</tr>
+				<tr>
+					<td>Receiving Wallet</td>
+					<td class="fs80 text-end">{$accounts.find((account) => account.id === $InvoiceCreatedModalStore.invoice.toAccountID)?.displayName ?? '--'}</td>
+				</tr>
+				<tr>
+					<td>Receipt</td>
+					<td class="fs90 text-end"
+						><span
+							class="bbLink c-p"
+							on:click={() => miningInvoiceServices.downloadReceipt($InvoiceCreatedModalStore?.invoice)}
+							on:keyup={(e) => e.key === 'Enter' && miningInvoiceServices.downloadReceipt($InvoiceCreatedModalStore?.invoice)}
+							role="button"
+							tabindex="0"
+						>
+							Download Receipt
+						</span>
+					</td>
+				</tr>
+			</table>
 		</div>
 	</Modal>
 {/if}

@@ -98,7 +98,7 @@
 					search
 					disabled={$TransferRulesInterface.ui.editRule}
 					group="rules"
-					accounts={$accountsIncludingSub.filter((i) => !i.coldStorageID)}
+					accounts={$accountsIncludingSub}
 					placeholder="Select Source Wallet"
 					className="mb-4"
 					label="Source *"

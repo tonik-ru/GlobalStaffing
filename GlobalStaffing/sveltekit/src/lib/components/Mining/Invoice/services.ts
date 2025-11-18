@@ -11,6 +11,7 @@ import { RecurringModals } from '$components/modals/recurringModals';
 import { authenticate } from '$services/utilities/stores';
 import { eChoice, eNFTInvoiceCostType, eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
 import { isProduction } from '$services/utilities/general';
+import { Transactions } from '$components/Dashboard/services';
 
 export class MiningInvoiceServices {
 	accountInformation = get(accountInformation);
@@ -28,14 +29,16 @@ export class MiningInvoiceServices {
 			const _response: iInvoiceFiltersResult = await response.json();
 			console.log(_response);
 			await storeUpdate(MiningInvoiceStore, { filters: _response?.filters ?? [] }, { replace: false });
+			return _response;
 		}
 	};
 
-	getInvoices = async () => {
+	getInvoices = async (config?: { filters?: { [key: string]: any }; state?: MiningInvoiceState }) => {
 		const _MiningInvoiceStore = get(MiningInvoiceStore);
-		const _selectedFilters = _MiningInvoiceStore.selectedFilters;
+		let { filters = _MiningInvoiceStore.selectedFilters, state = _MiningInvoiceStore } = config ?? {};
+		const _selectedFilters = filters;
 		const payload: NftInvoicesInput = {
-			typeID: 0,
+			typeID: _selectedFilters.typeID ?? 0,
 			locationID: _selectedFilters['Location'] ?? undefined,
 			clientID: _selectedFilters['Client'] ?? undefined,
 			nftID: _selectedFilters['Package'] ?? undefined,
@@ -47,8 +50,11 @@ export class MiningInvoiceServices {
 		const response = await fetch.POSTJSONSILENT('nftInvoices', payload, { cache: true, cacheMaxAgeSeconds: 5 });
 		if (response.ok) {
 			const _response: iNftInvoicesResult = await response.json();
-			await storeUpdate(MiningInvoiceStore, { invoices: _response.invoices }, { replace: false });
+			if (!config?.state) {
+				await storeUpdate(MiningInvoiceStore, { invoices: _response.invoices }, { replace: false });
+			}
 			await storeUpdate(MiningInvoiceUIStore, { loadingInvoices: false, invoicesKey: new Date().getTime() }, { replace: false });
+			return _response;
 		}
 	};
 
@@ -80,7 +86,7 @@ export class MiningInvoiceServices {
 				for (const childItem of items) {
 					recreateItems.push({
 						status: eStatus.NewAdded,
-						id: childItem.id,
+						id: -1,
 						item: childItem.description,
 						price: childItem.amountFiat.toString(),
 						qty: childItem.qty,
@@ -91,6 +97,7 @@ export class MiningInvoiceServices {
 			}
 		}
 		const payload: transactionsSaveInvoiceV2Input = {
+			nftInvoiceIDs: checkedItems.map((invoice) => invoice.id),
 			invoice: {
 				status: eStatus.NewAdded,
 				toCustomerID: this.accountInformation.cid,
@@ -104,8 +111,9 @@ export class MiningInvoiceServices {
 		};
 		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', payload, { cache: true, cacheMaxAgeSeconds: 1 });
 		if (response.ok) {
-			const _response: iInvoiceV2 = await response.json();
-			await this.recurringModals.hellobar_success({ open: true, message: 'Invoice has been created successfully.', type: 'success' });
+			const _response: transactionsSaveInvoiceV2Result = await response.json();
+			await storeUpdate(InvoiceCreatedModalStore, { open: true, invoice: _response.invoice ?? undefined }, { replace: false });
+			// await this.recurringModals.hellobar_success({ open: true, message: 'Invoice has been created successfully.', type: 'success' });
 			await this.clearInvoice();
 			// await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: _response }, { replace: false });
 		}
@@ -157,6 +165,11 @@ export class MiningInvoiceServices {
 		await this.getInvoices();
 		await this.presetInvoiceDates();
 	};
+
+	downloadReceipt = async (invoice: iInvoiceV2) => {
+		const transactions = new Transactions();
+		await transactions.getReceipt(invoice.id, true);
+	};
 }
 
 export class MiningInvoiceState {
@@ -186,18 +199,25 @@ export const MiningInvoiceUIStore = writable<MiningInvoiceUIState>(new MiningInv
 export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'ID', id: 'id', sortable: true, width: 60, minWidth: 60, maxWidth: 60, cellClass: 'fs85' },
-		{ text: 'Date', id: 'createDate', maxWidth: 130, sortable: true, dataType: 'datetime', cellClass: 'fs90' },
+		{ text: 'Date', id: 'createDate', maxWidth: 130, sortable: true, dataType: 'date', cellClass: 'fs90' },
 		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 250 },
 		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, width: 140 },
+		{ text: 'Location', id: 'locationID', customCellID: 'locationID', sortable: true, width: 140 },
 		// { text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
 		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 130 }
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'ID', id: 'id', sortable: false, width: 55, minWidth: 55, maxWidth: 55, cellClass: 'fs80' },
-		{ text: 'Date', id: 'startDate', dataType: 'datetime', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
+		{ text: 'Date', id: 'startDate', dataType: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
 		{ text: 'Description', id: 'description', sortable: false },
 		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
 		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
 	];
 }
+
+export class InvoiceCreatedModal {
+	open: boolean = false;
+	invoice: iInvoiceV2 = {} as iInvoiceV2;
+}
+export const InvoiceCreatedModalStore = writable<InvoiceCreatedModal>(new InvoiceCreatedModal());

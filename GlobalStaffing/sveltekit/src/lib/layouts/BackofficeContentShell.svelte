@@ -146,7 +146,7 @@
 			height: 60px;
 		}
 		.panel_title.tabs {
-			padding-top: 15px;
+			padding-top: 10px;
 			height: 45px;
 		}
 	}

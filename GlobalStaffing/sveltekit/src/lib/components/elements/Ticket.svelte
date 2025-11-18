@@ -110,7 +110,6 @@
 	});
 
 	const handleTicketCommunication = async (event: any) => {
-		debugger;
 		if (event) {
 			let groupValue = event['detail'];
 			if (value === groupValue) {

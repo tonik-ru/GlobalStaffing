@@ -345,39 +345,45 @@
 											</td>
 										</tr>
 									{/if}
-									{#if !account.coldStorageID}
-										<tr>
-											<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
-											{#if account.transferRules?.length}
-												<td class="">
-													<span class="t-6 lh-1 bbLink d-flex ai-c jc-s" on:click={() => _TransferRules.viewRules(account)}>
-														<SvgIcon
-															icon="forward"
-															className="{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
-																? 'text-muted'
-																: 'text-success'} me-1"
-															size={12}
-														/>{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''}
-														{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
-													>
-												</td>
-											{/if}
-											{#if !account.transferRules || !account.transferRules?.length}
-												<td>
-													<span
-														class="d-flex ai-c c-p"
-														on:click={() => _TransferRules.newTransferRule(account)}
-														role="button"
-														tabindex="0"
-														on:keyup={(e) => e.key === 'Enter' && _TransferRules.newTransferRule(account)}
-													>
-														<SvgIcon icon="forward" className="text-success me-1" size={14} />
-														Add Auto Transfer Rule
-													</span>
-												</td>
-											{/if}
-										</tr>
-									{/if}
+
+									<tr>
+										<td class="text-uppercase t-6 fs85">Auto Transfer:</td>
+										{#if account.transferRules?.length}
+											<td class="">
+												<span
+													class="t-6 lh-1 bbLink d-flex ai-c jc-s"
+													on:click={() => _TransferRules.viewRules(account)}
+													on:keyup={(e) => e.key === 'Enter' && _TransferRules.viewRules(account)}
+													role="button"
+													tabindex="0"
+												>
+													<SvgIcon
+														icon="forward"
+														className="{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
+															? 'text-muted'
+															: 'text-success'} me-1"
+														size={12}
+													/>{account.transferRules.length} Rule{account.transferRules.length > 1 ? 's' : ''}
+													{account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length ? '(Paused)' : ''}</span
+												>
+											</td>
+										{/if}
+										{#if !account.transferRules || !account.transferRules?.length}
+											<td>
+												<span
+													class="d-flex ai-c c-p"
+													on:click={() => _TransferRules.newTransferRule(account)}
+													role="button"
+													tabindex="0"
+													on:keyup={(e) => e.key === 'Enter' && _TransferRules.newTransferRule(account)}
+												>
+													<SvgIcon icon="forward" className="text-success me-1" size={14} />
+													Add Auto Transfer Rule
+												</span>
+											</td>
+										{/if}
+									</tr>
+
 									{#if account.gasReplenishPossible}
 										<tr>
 											<td class="text-uppercase t-6 fs85 pt-3">Gas Balance:</td>
@@ -503,7 +509,13 @@
 								{#if account.transferRules?.length}
 									<span class="d-flex gap-2 ai-c c-p">
 										<span class="fs90 text-muted jc-c">Auto Transfer:</span>
-										<span class="t-6 lh-1 bbLink" on:click={() => _TransferRules.viewRules(account)}>
+										<span
+											class="t-6 lh-1 bbLink"
+											on:click={() => _TransferRules.viewRules(account)}
+											on:keyup={(e) => e.key === 'Enter' && _TransferRules.viewRules(account)}
+											role="button"
+											tabindex="0"
+										>
 											<SvgIcon icon="forward" className="text-success me-1" size={18} />{account.transferRules.length} Active Rule{account.transferRules.length > 1 ? 's' : ''}</span
 										>
 									</span>

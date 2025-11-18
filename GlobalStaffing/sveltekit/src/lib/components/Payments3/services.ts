@@ -238,7 +238,7 @@ export class PaymentsState {
 	invoices = new InvoicesState();
 }
 
-class PaymentsBase {
+export class PaymentsBase {
 	getState() {
 		return get(PaymentsStore);
 	}

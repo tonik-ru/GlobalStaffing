@@ -1801,6 +1801,7 @@ declare global {
 		Name: string;
 		MultiSelect: boolean;
 		Tags: iAccountNFTAssetTag[];
+		Required: boolean;
 	}
 
 	interface iGetNFTAssetResult {
@@ -2723,6 +2724,13 @@ declare global {
 	interface transactionsSaveInvoiceV2Input {
 		invoice?: Partial<iInvoiceV2>;
 		forcePayment?: Partial<iInvoicePaymentMapping>;
+		nftInvoiceIDs?: number[];
+	}
+
+	interface transactionsSaveInvoiceV2Result {
+		errors: iDataItem[];
+		invoice: iInvoiceV2;
+		paymentTransactionID: number;
 	}
 
 	interface iCustomerView1 {

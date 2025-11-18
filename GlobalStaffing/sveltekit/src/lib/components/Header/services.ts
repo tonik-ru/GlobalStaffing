@@ -884,14 +884,14 @@ export class Navigation {
 				route: '/mining/invoice',
 				routeName: 'invoice',
 				icon: 'outline/credit-card-pay',
-				visibility: this.permissions.backoffice_mining && this.permissions.invoices && (!isProduction || isStaging)
+				visibility: (this.permissions.invoices || this.permissions.payment) && (!isProduction || isStaging)
 			},
 			{
 				title: 'Prepayment',
 				route: '/mining/prepayment',
 				routeName: 'prepayment',
 				icon: 'outline/credit-card-pay',
-				visibility: this.permissions.backoffice_mining && this.permissions.payment && (!isProduction || isStaging)
+				visibility: this.permissions.payment && (!isProduction || isStaging)
 			},
 			{
 				title: 'Pool',

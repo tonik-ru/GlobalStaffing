@@ -14,6 +14,7 @@
 	import { getParam } from '$lib/services/utilities/urls';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import { goto } from '$app/navigation';
+	import { Transactions } from '$components/Dashboard/services';
 	let coreInvoices = new Invoices();
 
 	let isMounted = false;
@@ -42,6 +43,14 @@
 	const handleResetInvoice = async () => {
 		await coreInvoices.payInvoicePayment($InvoicesInterface.objects.loadedInvoice, true);
 		window.location.reload();
+	};
+
+	const handleDownloadReceipt = async () => {
+		if (!$InvoicesInterface.objects.loadedInvoice?.invoices?.[0]?.id) {
+			return;
+		}
+		const transactions = new Transactions();
+		await transactions.getReceipt($InvoicesInterface.objects.loadedInvoice?.invoices?.[0]?.id ?? 0, true);
 	};
 </script>
 
@@ -87,33 +96,44 @@
 							{/if}
 						</div>
 						<div class="d-flex ai-e flex-column">
-							<span class="db fr cb wa mfs90">
+							<span class="db fr cb wa fs90">
 								<span class="muted">Due Date:</span>
 								{FormatString.Date($InvoicesInterface.objects.loadedInvoice.invoices[0].dueDate)}
 							</span>
-							<span class="db fr cb wa mb-0 mb-lg-2 mfs90">
+							<span class="db fr cb wa mb-0 mb-lg-2 fs90">
 								<span class="muted">Expiration Date:</span>
 								{FormatString.Date($InvoicesInterface.objects.loadedInvoice.invoices[0].expirationDate)}
 							</span>
 							{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus == 4}
-								<span class="db fr cb wa text-success fs110 mfs90">
+								<span class="db fr cb wa text-success fs90">
 									<span class="muted">Paid Amount:</span>
 									<b>{FormatString.Currency($InvoicesInterface.objects.loadedInvoice.invoices[0].totalPaid)}</b>
 								</span>
 							{/if}
-							<span class="db fr cb wa fs110 mfs100 mfs90">
+							<span class="db fr cb wa fs90">
 								<span class="muted">Due Amount:</span>
 								<b>{FormatString.Currency(Number($InvoicesInterface.objects.loadedInvoice.invoices[0].totalValue) - $InvoicesInterface.objects.loadedInvoice.invoices[0].totalPaid)}</b>
 							</span>
+							{#if $accountInformation.isLoggedIn}
+								<span
+									class="bbLink c-p d-flex ai-c gap-1 align-self-end t-6 fs85 mt-2"
+									on:click={handleDownloadReceipt}
+									on:keyup={(e) => e.key === 'Enter' && handleDownloadReceipt()}
+									role="button"
+									tabindex="0"
+								>
+									<SvgIcon icon="outline/file-download" className="text-primary" size={16} /> Download Receipt
+								</span>
+							{/if}
 						</div>
 					</div>
 
 					<Label text="Items" />
 
-					<div class="row mb-2">
+					<div class="row mb-2 ss b-1 b-light b-r fs90 mx-0">
 						{#each $InvoicesInterface.objects.loadedInvoice.invoices[0].items as item, i}
-							<div class="col-12 col-6">
-								<div class="bg-white shadow_m mb-3 b-r p20">
+							<div class="col-12 col-6 bb-light" class:bb-1={i < $InvoicesInterface.objects.loadedInvoice.invoices[0].items.length - 1}>
+								<div class="p-2">
 									<div class="row">
 										<div class="col-12 col-md-6">
 											<span class="muted fs80">ID: {item['id']}</span>
@@ -132,7 +152,7 @@
 												</div>
 												<div class="text-end minw15">
 													<Label text="Total" />
-													<span><b>{FormatString.Currency(Number(Number(item['price']) * item['qty']))}</b></span>
+													<span class="t-6">{FormatString.Currency(Number(Number(item['price']) * item['qty']))}</span>
 												</div>
 											</div>
 										</div>
@@ -151,7 +171,7 @@
 						{/if}
 						<div class="col-12 {$InvoicesInterface.objects.loadedInvoice.invoices[0]['memo'] ? 'col-md-6' : ''}">
 							<span class="fr cr fs110 mfs120 mb-1 mfn mAlignCenter">
-								<span class="muted">Total:</span>
+								<span class="muted fs90 t-6">Total:</span>
 								<b class="ms-1">{FormatString.Currency($InvoicesInterface.objects.loadedInvoice.invoices[0].totalValue)}</b>
 							</span>
 							{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].exchangeFee > 0}

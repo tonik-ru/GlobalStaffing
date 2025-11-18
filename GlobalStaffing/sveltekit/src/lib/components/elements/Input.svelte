@@ -339,7 +339,6 @@
 				const pickerValueDate = new Date(picker.getDate()?.dateInstance ?? '') ?? undefined;
 				const valueDate = new Date(value) ?? undefined;
 				const isDateValid = valueDate && !isNaN(valueDate.getTime());
-				debugger;
 				if (isDateValid) {
 					if (!pickerValueDate || pickerValueDate.getTime() !== valueDate.getTime()) {
 						// parsedValue format must be  `${MM}/${DD}/${YYYY}`
