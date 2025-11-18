@@ -4718,6 +4718,10 @@ ContinueWhile:
                     newConfirmStatus = eTransactionStatus.Step7
                 End If
                 If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination Then
+                    If String.IsNullOrEmpty(Wfrom.App.ColdStorageID) = False AndAlso T.exchangeProviderType = eExchangeProviderType.Defi Then
+                        MarkMPCDetailsAsFinished(T.id, result)
+                    End If
+
                     newConfirmStatus = eTransactionStatus.SentToDestination
                     If Not String.IsNullOrEmpty(T.txIDBB) AndAlso info?.it Is Nothing Then
                         Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode)
@@ -6468,6 +6472,11 @@ ContinueWhile:
             mrs.RegisterTxSigningRequestChildDetails(T.id, ctd)
         End If
 
+    End Sub
+    Private Sub MarkMPCDetailsAsFinished(transactionId As Integer, rslt As ExchangeTaskResult)
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = rslt?.LastError, .IsFinished = True, .IsSuccess = (rslt IsNot Nothing AndAlso rslt.Status = ExchangeService.ExchangeTaskState.Completed), .MessagesToSign = New List(Of MsgToSign)()}
+        mrs.RegisterTxSigningRequest(sr)
     End Sub
 End Class
 
