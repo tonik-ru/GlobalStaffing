@@ -2222,17 +2222,18 @@ Public Class restNFT
         Dim DT = SessionBasket.NftInvoiceFilters(ActiveCustomer.ID)
 
 
-        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Location", .MultiSelect = False,
-                                              .Tags = DT.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
-                                                                                                                                   .tag = x("value").ToString,
-                                                                                                                                   .tag2 = x("tag2").ToString,
-                                                                                                                                   .parent = x("parent").ToString}).ToList})
-        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Client", .MultiSelect = False,
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Client", .MultiSelect = False, .Required = False,
                                               .Tags = DT.Select("type=2", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
-        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Package", .MultiSelect = False,
+
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Facility", .MultiSelect = False, .Required = False,
+                                              .Tags = DT.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Package", .MultiSelect = False, .Required = False,
                                               .Tags = DT.Select("type=3", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
