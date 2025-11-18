@@ -1597,7 +1597,7 @@ ContinueWhile:
                             T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                             st = ExecutionTimeLogger.Start()
                             'Dim customer = Await customerService.GetById(Wfrom.customerID)
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.LoadCustomer({T.id})", st).ConfigureAwait(False)
+                            'Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.LoadCustomer({T.id})", st).ConfigureAwait(False)
                             Dim enough = eReserveAvailability.NotAvailable
                             If Me.Customer.allowReserve AndAlso rCoin IsNot Nothing Then
                                 st = ExecutionTimeLogger.Start()
