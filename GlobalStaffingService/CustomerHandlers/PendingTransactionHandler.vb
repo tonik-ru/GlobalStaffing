@@ -3935,6 +3935,12 @@ ContinueWhile:
                             toCoin.CoinCode.ToLower = "xrp" OrElse
                             info?.wallet IsNot Nothing Then
                             wa = fromWallet
+                            If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto AndAlso String.IsNullOrEmpty(wFrom.App.ColdStorageID) = False Then
+                                wa.privateKey = String.Empty
+                                wa.privateKeyID = String.Empty
+                                wa.signerKey = String.Empty
+                                wa.signerKeyID = String.Empty
+                            End If
                             If toCoin.CoinCode.ToLower = "xrp" Then
                                 wa = New WalletAccount With
                                 {
