@@ -177,7 +177,7 @@
 					<div class="d-flex flex-column gap-3">
 						<div class="d-flex flex-column gap-1">
 							<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
-								<Label text="Client" className="m0 p0" />
+								<Label text="Client *" className="m0 p0" />
 								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-25" onClick={() => goto('/addressbook')} />
 							</div>
 							{#if $MiningInvoiceUIStore.loadingRecipients}
@@ -197,15 +197,24 @@
 						</div>
 
 						<div class="d-flex flex-row gap-1 fs90">
-							<Input label="Invoice Date" size="xs" type="date" placeholder="Invoice Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.invoiceDate} />
-							<Input label="Due Date" size="xs" type="date" placeholder="Due Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.dueDate} />
-							<Input label="Expiration Date" size="xs" type="date" placeholder="Expiration Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.expirationDate} />
+							<Input label="Invoice Date" required size="xs" type="date" placeholder="Invoice Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.invoiceDate} />
+							<Input
+								label="Due Date"
+								required
+								size="xs"
+								type="date"
+								placeholder="Due Date..."
+								componentClass="fs90"
+								bind:value={$MiningInvoiceStore.dueDate}
+								onInput={miningInvoiceServices.presetInvoiceExpirationDate}
+							/>
+							<Input label="Expiration Date" required size="xs" type="date" placeholder="Expiration Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.expirationDate} />
 						</div>
-						<Input label="Invoice Amount" format="currency" bind:valueUnmasked={$MiningInvoiceStore.invoiceAmount} readonly />
+						<Input label="Invoice Amount" format="currency" bind:valueUnmasked={$MiningInvoiceStore.invoiceAmount} required readonly />
 
 						<hr class="w100 my-1" />
 
-						<Dropdown label="Receiving Wallet" portalToBody search accounts={$accounts} placeholder="Select a receiving wallet" required bind:selectedValue={$MiningInvoiceStore.receivingWallet} />
+						<Dropdown label="Receiving Wallet" portalToBody search accounts={$accounts} placeholder="Select a receiving wallet" required bind:selectedValue={$MiningInvoiceStore.receivingWalletID} />
 					</div>
 				</div>
 

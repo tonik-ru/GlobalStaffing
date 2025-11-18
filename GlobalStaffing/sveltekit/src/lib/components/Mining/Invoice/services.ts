@@ -13,9 +13,13 @@ import { eChoice, eNFTInvoiceCostType, eOfferProviderType, eOfferRisk, eOfferTyp
 import { isProduction } from '$services/utilities/general';
 
 export class MiningInvoiceServices {
+	accountInformation = get(accountInformation);
+	recurringModals = new RecurringModals();
 	init = async () => {
+		this.accountInformation = get(accountInformation);
 		await this.nftInvoiceFilters();
 		await this.loadRecipients();
+		await this.presetInvoiceDates();
 	};
 
 	nftInvoiceFilters = async () => {
@@ -75,7 +79,7 @@ export class MiningInvoiceServices {
 				const items = groupItem.items;
 				for (const childItem of items) {
 					recreateItems.push({
-						status: eStatus.Existing,
+						status: eStatus.NewAdded,
 						id: childItem.id,
 						item: childItem.description,
 						price: childItem.amountFiat.toString(),
@@ -89,21 +93,69 @@ export class MiningInvoiceServices {
 		const payload: transactionsSaveInvoiceV2Input = {
 			invoice: {
 				status: eStatus.NewAdded,
-				toCustomerID: _MiningInvoiceStore.invoiceRecipientID,
+				toCustomerID: this.accountInformation.cid,
+				addressID: _MiningInvoiceStore.invoiceRecipientID,
 				invoiceDate: _MiningInvoiceStore.invoiceDate,
 				dueDate: _MiningInvoiceStore.dueDate,
 				expirationDate: _MiningInvoiceStore.expirationDate,
-				toAccountID: _MiningInvoiceStore.receivingWallet,
+				toAccountID: _MiningInvoiceStore.receivingWalletID,
 				items: recreateItems as iInvoiceV2Item[]
 			}
 		};
-		debugger;
 		const response = await fetch.POSTJSONSILENT('transactionsSaveInvoiceV2', payload, { cache: true, cacheMaxAgeSeconds: 1 });
 		if (response.ok) {
 			const _response: iInvoiceV2 = await response.json();
-			console.log(_response);
+			await this.recurringModals.hellobar_success({ open: true, message: 'Invoice has been created successfully.', type: 'success' });
+			await this.clearInvoice();
 			// await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: _response }, { replace: false });
 		}
+	};
+
+	presetInvoiceDates = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		_MiningInvoiceStore.invoiceDate = new Date().toISOString().split('T')[0];
+		_MiningInvoiceStore.dueDate = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
+		_MiningInvoiceStore.expirationDate = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
+		await storeUpdate(
+			MiningInvoiceStore,
+			{ invoiceDate: _MiningInvoiceStore.invoiceDate, dueDate: _MiningInvoiceStore.dueDate, expirationDate: _MiningInvoiceStore.expirationDate },
+			{ replace: false }
+		);
+	};
+
+	presetInvoiceExpirationDate = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const dueDate = _MiningInvoiceStore.dueDate ? new Date(_MiningInvoiceStore.dueDate) : null;
+		const now = new Date();
+
+		if (!dueDate || isNaN(dueDate.getTime())) {
+			return;
+		}
+
+		let expirationDateStr: string;
+		const nowYMD = now.toISOString().split('T')[0];
+		const dueYMD = dueDate.toISOString().split('T')[0];
+
+		if (new Date(dueYMD).getTime() < new Date(nowYMD).getTime()) {
+			expirationDateStr = dueYMD;
+		} else {
+			const expirationDate = new Date(dueDate);
+			expirationDate.setDate(dueDate.getDate() + 1);
+			expirationDateStr = expirationDate.toISOString().split('T')[0];
+		}
+		_MiningInvoiceStore.expirationDate = expirationDateStr;
+		await storeUpdate(MiningInvoiceStore, { expirationDate: _MiningInvoiceStore.expirationDate }, { replace: false });
+	};
+
+	clearInvoice = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const _MiningInvoiceState = new MiningInvoiceState();
+		_MiningInvoiceState.filters = _MiningInvoiceStore.filters;
+		_MiningInvoiceState.selectedFilters = _MiningInvoiceStore.selectedFilters;
+		_MiningInvoiceState.recipients = _MiningInvoiceStore.recipients;
+		await storeUpdate(MiningInvoiceStore, _MiningInvoiceState, { replace: true });
+		await this.getInvoices();
+		await this.presetInvoiceDates();
 	};
 }
 
@@ -118,7 +170,7 @@ export class MiningInvoiceState {
 	dueDate: string = '';
 	expirationDate: string = '';
 	invoiceAmount: number = 0;
-	receivingWallet: number = 0;
+	receivingWalletID: number = 0;
 }
 export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoiceState());
 
@@ -148,234 +200,4 @@ export class MiningInvoiceUIData {
 		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
 		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
 	];
-
-	asdinvoiceTableItems = [
-		{
-			// id: 1,
-			date: '2021-01-01',
-			item: 'Hosting 40kW',
-			qty: 40,
-			amount: 1000
-		},
-		{
-			// id: 2,
-			date: '2021-01-02',
-			item: 'Management 5 Units',
-			qty: 5,
-			amount: 200
-		},
-		{
-			// id: 3,
-			date: '2021-01-03',
-			item: '31kW',
-			qty: 3,
-			amount: 300
-		},
-		{
-			// id: 4,
-			date: '2021-01-04',
-			item: '10kW',
-			qty: 4,
-			amount: 400
-		},
-		{
-			// id: 5,
-			date: '2021-01-05',
-			item: '10kW',
-			qty: 5,
-			amount: 500
-		},
-		{
-			// id: 6,
-			date: '2021-01-06',
-			item: '50kW',
-			qty: 6,
-			amount: 600
-		},
-		{
-			// id: 7,
-			date: '2021-01-07',
-			item: '11kW',
-			qty: 7,
-			amount: 700
-		},
-		{
-			// id: 8,
-			date: '2021-01-08',
-			item: '15kW',
-			qty: 8,
-			amount: 800
-		},
-		{
-			// id: 9,
-			date: '2021-01-09',
-			item: '17kW',
-			qty: 9,
-			amount: 900
-		},
-		{
-			// id: 10,
-			date: '2021-01-10',
-			item: '17kW',
-			qty: 11,
-			amount: 1000
-		},
-		{
-			// id: 11,
-			date: '2021-01-11',
-			item: '17kW',
-			qty: 11,
-			amount: 1000
-		},
-		{
-			// id: 12,
-			date: '2021-01-12',
-			item: '17kW',
-			qty: 12,
-			amount: 1000
-		},
-		{
-			// 					id: 13,
-			date: '2021-01-13',
-			item: '17kW',
-			qty: 13,
-			amount: 1000
-		},
-		{
-			// id: 14,
-			date: '2021-01-14',
-			item: '17kW',
-			qty: 14,
-			amount: 1000
-		},
-		{
-			// id: 15,
-			date: '2021-01-15',
-			item: '17kW',
-			qty: 15,
-			amount: 1000
-		},
-		{
-			// id: 16,
-			date: '2021-01-16',
-			item: '17kW',
-			qty: 16,
-			amount: 1000
-		},
-		{
-			// id: 17,
-			date: '2021-01-17',
-			item: '17kW',
-			qty: 17,
-			amount: 1000
-		},
-		{
-			// id: 18,
-			date: '2021-01-17',
-			item: '17kW',
-			qty: 17,
-			amount: 1000
-		},
-		{
-			// id: 19,
-			date: '2021-01-17',
-			item: '17kW',
-			qty: 17,
-			amount: 1000
-		},
-		{
-			id: 20,
-			date: '2021-01-17',
-			item: '17kW',
-			qty: 17,
-			amount: 1000
-		}
-	] as any[];
-
-	asdinvoiceTableDetailsItems = [
-		{
-			date: '2021-01-01',
-			time: '06:00 AM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '07:00 AM',
-			item: 'Hosting 40kW',
-			qty: 2,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '08:00 AM',
-			item: 'Hosting 40kW',
-			qty: 6,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '09:00 AM',
-			item: 'Hosting 40kW',
-			qty: 10,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '10:00 AM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '11:00 AM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '12:00 PM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '01:00 PM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '02:00 PM',
-			item: 'Hosting 40kW',
-			qty: 5,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '03:00 PM',
-			item: 'Hosting 40kW',
-			qty: 6,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '04:00 PM',
-			item: 'Hosting 40kW',
-			qty: 8,
-			amount: 1000
-		},
-		{
-			date: '2021-01-01',
-			time: '05:00 PM',
-			item: 'Hosting 40kW',
-			qty: 9,
-			amount: 1000
-		}
-	] as any[];
 }

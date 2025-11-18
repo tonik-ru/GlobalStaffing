@@ -263,7 +263,6 @@
 			valueUnmasked = destroyCleanupValue;
 		}
 	});
-
 	beforeUpdate(() => {
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
@@ -272,16 +271,15 @@
 			hadErrorState = true;
 		}
 	});
-
 	afterUpdate(async () => {
-		// if ($$props.value === undefined && $$props.valueUnmasked !== undefined) {
-		// 	valueUnmasked = $$props.valueUnmasked;
-		// }
 		if ($$props.value === undefined && $$props.valueUnmasked !== undefined && format === '') {
 			valueUnmasked = value;
 		}
-
+		console.log('afterUpdate-input');
 		handleMultiSpace();
+		if (prevValue !== $$props.value && $$props.value) {
+			checkFormatDate(false);
+		}
 
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
@@ -294,7 +292,7 @@
 		if (hadErrorState) {
 			hadErrorState = errorHandler();
 		}
-		checkFormatDate(false);
+
 		handleMax();
 	});
 
@@ -319,8 +317,7 @@
 
 	const checkFormatDate = (importing: boolean) => {
 		/* DATE TYPE - IMPORT CALENDAR */
-
-		if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate || format == 'date') {
+		if ($$props.type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate || format == 'date') {
 			isDate = true;
 			if (!value && valueUnmasked) {
 				value = valueUnmasked;
@@ -337,6 +334,24 @@
 			}
 
 			valueUnmasked = value;
+
+			if (picker) {
+				const pickerValueDate = new Date(picker.getDate()?.dateInstance ?? '') ?? undefined;
+				const valueDate = new Date(value) ?? undefined;
+				const isDateValid = valueDate && !isNaN(valueDate.getTime());
+				debugger;
+				if (isDateValid) {
+					if (!pickerValueDate || pickerValueDate.getTime() !== valueDate.getTime()) {
+						// parsedValue format must be  `${MM}/${DD}/${YYYY}`
+						const MM = ('0' + (valueDate.getMonth() + 1)).slice(-2);
+						const DD = ('0' + valueDate.getDate()).slice(-2);
+						const YYYY = valueDate.getFullYear();
+						const parsedValue = `${MM}/${DD}/${YYYY}`;
+						console.log('parsedValue', label, parsedValue);
+						picker.setDate(parsedValue.toString());
+					}
+				}
+			}
 
 			if (importing) {
 				import('litepicker').then((res) => {
@@ -1126,7 +1141,7 @@
 
 <div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 p-r {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
-		<Label text={label} {tip} />
+		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} />
 	{/if}
 
 	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 p-r {elementClass}" class:isACMobile={acMobileModalComponent}>
@@ -1205,6 +1220,7 @@
 			maxlength={maxLength}
 			class:loading
 		/>
+
 		{#if locked && !unlocked}
 			<div class="d-flex ms-1">
 				<span class="btn btn-default wire btn-{size} fs80 t-6 c-p" on:click={() => (unlocked = true)}>

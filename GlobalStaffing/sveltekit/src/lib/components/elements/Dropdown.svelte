@@ -1055,7 +1055,7 @@
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 	{#if label != ''}
-		<Label text={label} {tip} {tipClass} {tipSize} className={labelClass} />
+		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} {tipClass} {tipSize} className={labelClass} />
 	{/if}
 	<div
 		{id}
