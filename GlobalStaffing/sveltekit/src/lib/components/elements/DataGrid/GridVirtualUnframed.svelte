@@ -271,7 +271,7 @@
 		// Initial load with a short timeout for basic layout
 		setTimeout(() => {
 			handleHeaderResize();
-		}, 50);
+		}, 0);
 
 		// Secondary load with longer timeout to ensure DOM is fully rendered
 		setTimeout(() => {

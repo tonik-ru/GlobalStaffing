@@ -915,7 +915,7 @@ export class Navigation {
 				route: '/mining/invoice',
 				routeName: 'invoice',
 				icon: 'outline/credit-card-pay',
-				visibility: (this.permissions.invoices || this.permissions.payment) && (!isProduction || isStaging)
+				visibility: this.permissions.invoices || this.permissions.payment
 			},
 			{
 				title: 'Prepayment',

@@ -1,0 +1,129 @@
+import { get, writable } from 'svelte/store';
+import { eNFTInvoiceCostType } from '$services/misc/types';
+import fetch from '$services/utilities/fetch';
+import { accountInformation, accountsIncludingSub, authenticateInit, authenticateReset, authenticateRead, storeUpdate } from '$services/utilities/stores';
+import { permissions } from '$services/utilities/permissions';
+import { goto } from '$app/navigation';
+import { getParam, gotoAdvanced } from '$services/utilities/urls';
+import { calculatePercentDifference } from '$services/utilities/math';
+import { PaymentsStore, Transaction } from '$lib/components/Payments3/services';
+import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
+import { RecurringModals } from '$components/modals/recurringModals';
+import { authenticate } from '$services/utilities/stores';
+import { eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
+import { isProduction } from '$services/utilities/general';
+import { MiningInvoiceServices } from '../Invoice/services';
+import { PaymentsBase } from '$components/Payments3/services';
+
+export class MiningPrepaymentServices {
+	invoiceServices = new MiningInvoiceServices();
+	paymentsBase = new PaymentsBase();
+	init = async () => {
+		await storeUpdate(MiningPrepaymentUIStore, { loadingWallets: true }, { replace: false });
+		await this.paymentsBase.accountsInit();
+		await storeUpdate(MiningPrepaymentUIStore, { loadingWallets: false }, { replace: false });
+		await this.nftInvoiceFilters();
+	};
+
+	nftInvoiceFilters = async () => {
+		await storeUpdate(MiningPrepaymentUIStore, { loadingFilters: true }, { replace: false });
+		let filters = await this.invoiceServices.nftInvoiceFilters();
+		if (filters?.filters) {
+			filters.filters = filters.filters.sort((a, b) => {
+				if (a.Name === 'Facility') {
+					return -1;
+				} else if (a.Name === 'Client') {
+					return 1;
+				}
+				return 0;
+			});
+		}
+		await storeUpdate(MiningPrepaymentUIStore, { loadingFilters: false }, { replace: false });
+		await storeUpdate(MiningPrepaymentStore, { filters: filters?.filters ?? [] }, { replace: false });
+		return filters;
+	};
+
+	getInvoices = async () => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const _MiningPrepaymentUIData = new MiningPrepaymentUIData();
+		const _selectedFilters = _MiningPrepaymentStore.selectedFilters;
+		const invoices = await this.invoiceServices.getInvoices({ filters: _selectedFilters });
+		if (_selectedFilters.typeID === eNFTInvoiceCostType.Hosting) {
+			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders.filter((header) => header.id !== 'typeID');
+		} else {
+			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders;
+		}
+		await storeUpdate(MiningPrepaymentStore, { invoices: invoices?.invoices ?? [], dynamicInvoiceTableHeaders: _MiningPrepaymentStore.dynamicInvoiceTableHeaders }, { replace: false });
+
+		return invoices;
+	};
+
+	showInvoiceDetails = async (item: iNftInvoice) => {
+		await storeUpdate(MiningPrepaymentUIStore, { showInvoiceDetails: true, invoiceDetails: item }, { replace: false });
+	};
+
+	handleInvoiceAmount = async () => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const _invoices = _MiningPrepaymentStore.invoices.filter((invoice) => invoice['_checked'] === true);
+		const amount = _invoices.reduce((acc, invoice) => acc + invoice.items[0].totalFiat, 0);
+		await storeUpdate(MiningPrepaymentStore, { invoiceAmount: amount }, { replace: false });
+	};
+
+	estimateAmount = async () => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const _PaymentsStore = get(PaymentsStore);
+	};
+
+	createTransaction = async () => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const _PaymentsStore = get(PaymentsStore);
+	};
+}
+
+export class MiningPrepaymentState {
+	filters: iAccountNFTAssetTagCategory[] = [];
+	selectedFilters: { [key: string]: any } = {};
+	invoices: iNftInvoice[] = [];
+	recipients: iAddress[] = [];
+
+	sourceWalletID: number = 0;
+	destinationWalletID: number = 0;
+	invoiceAmount: number = 0;
+
+	dynamicInvoiceTableHeaders: iDataGridDynamicHeader[] = [];
+}
+export const MiningPrepaymentStore = writable<MiningPrepaymentState>(new MiningPrepaymentState());
+
+export class MiningPrepaymentUIData {
+	typeOptions = Object.values(eNFTInvoiceCostType)
+		.filter((type) => type !== eNFTInvoiceCostType.None && typeof type !== 'string')
+		.map((type) => ({ text: eNFTInvoiceCostType[type], value: type }));
+
+	invoiceTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'ID', id: 'id', sortable: true, width: 60, minWidth: 60, maxWidth: 60, cellClass: 'fs85' },
+		{ text: 'Date', id: 'createDate', maxWidth: 90, sortable: true, dataType: 'date', cellClass: 'fs90' },
+		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true, maxWidth: 100 },
+		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 280 },
+		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
+		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },
+		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true },
+		// { text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
+		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 }
+	];
+
+	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'ID', id: 'id', sortable: false, width: 55, minWidth: 55, maxWidth: 55, cellClass: 'fs80' },
+		{ text: 'Date', id: 'startDate', dataType: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
+		{ text: 'Description', id: 'description', sortable: false },
+		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
+		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
+	];
+}
+
+export class MiningPrepaymentUIState {
+	loadingFilters = false;
+	loadingWallets = false;
+	showInvoiceDetails = false;
+	invoiceDetails: iNftInvoice = {} as iNftInvoice;
+}
+export const MiningPrepaymentUIStore = writable<MiningPrepaymentUIState>(new MiningPrepaymentUIState());

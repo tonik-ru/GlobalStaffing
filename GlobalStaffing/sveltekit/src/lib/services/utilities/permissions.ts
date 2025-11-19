@@ -73,7 +73,7 @@ export class GetPermissions {
 		this.accounts = _permissions.wallets;
 		this.recipients = _permissions.recipient;
 		this.giftCards = true;
-		this.invoices = _permissions.payment;
+		this.invoices = _permissions.activity;
 		this.deposit = true;
 		this.recurringDeposits = true;
 		this.reports = _permissions.reports;

@@ -23,6 +23,9 @@
 			includesAsterisk = true;
 		}
 	});
+	$: if (text) {
+		includesAsterisk = text.includes('*');
+	}
 </script>
 
 <label class="form-label ns {className}" for={labelFor}>

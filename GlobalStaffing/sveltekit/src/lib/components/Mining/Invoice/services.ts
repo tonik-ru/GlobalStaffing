@@ -240,7 +240,7 @@ export const MiningInvoiceUIStore = writable<MiningInvoiceUIState>(new MiningInv
 export class MiningInvoiceUIData {
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'ID', id: 'id', sortable: true, width: 60, minWidth: 60, maxWidth: 60, cellClass: 'fs85' },
-		{ text: 'Date', id: 'createDate', maxWidth: 130, sortable: true, dataType: 'date', cellClass: 'fs90' },
+		{ text: 'Date', id: 'createDate', maxWidth: 90, sortable: true, dataType: 'date', cellClass: 'fs90' },
 		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 250 },
 		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, width: 140 },
 		{ text: 'Location', id: 'locationID', customCellID: 'locationID', sortable: true, width: 140 },
