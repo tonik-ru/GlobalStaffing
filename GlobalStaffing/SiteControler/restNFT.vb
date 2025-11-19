@@ -2283,7 +2283,7 @@ Public Class restNFT
 
         Dim Dt = SessionBasket.GetNftInvoiceRules(ActiveCustomer.ID)
 
-        output.rules = Dt.Select.Select(Function(x) New NftInvoiceRule(x))
+        output.rules = Dt.Select.Select(Function(x) New NftInvoiceRule(x)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
