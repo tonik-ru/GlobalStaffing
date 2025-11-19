@@ -27,6 +27,7 @@
 	import Daterange from '$components/elements/Daterange.svelte';
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 	import Link from '$components/elements/Link.svelte';
+	import Clipboard from '$components/elements/Clipboard.svelte';
 	const miningInvoiceUIData = new MiningInvoiceUIData();
 	const miningInvoiceServices = new MiningInvoiceServices();
 
@@ -79,28 +80,34 @@
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
 					<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
 						<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-2 ai-e jc-s w100">
-							{#each $MiningInvoiceStore.filters as filter}
-								<Dropdown
-									label={filter.Name}
-									size="sm"
-									className="t-5 "
-									width={140}
-									dropdownMinWidth={250}
-									elementClass="fs90"
-									placeholder="Select {filter.Name}"
-									items={filter.Tags}
-									itemsConstructor="text:tag, value:id"
-									required={filter.Name === 'Client'}
-									bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
-									on:select={(e) => handleFilterSelect(filter)}
-								/>
-							{/each}
+							{#if $MiningInvoiceUIStore.loadingFilters}
+								<ContentLoader width={140} height={30} />
+								<ContentLoader width={140} height={30} />
+								<ContentLoader width={140} height={30} />
+							{:else}
+								{#each $MiningInvoiceStore.filters as filter}
+									<Dropdown
+										label={filter.Name}
+										size="sm"
+										className="t-5 "
+										width={140}
+										dropdownMinWidth={250}
+										elementClass="fs90"
+										placeholder="Select {filter.Name}"
+										items={filter.Tags}
+										itemsConstructor="text:tag, value:id"
+										required={filter.Name === 'Client'}
+										bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
+										on:select={(e) => handleFilterSelect(filter)}
+									/>
+								{/each}
+							{/if}
 							<Daterange
 								label="Date Range"
 								size="sm"
-								width={180}
+								width={155}
 								componentClass="fs80"
-								labelClass="fs80 mb-1"
+								labelClass="fs80"
 								bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
 								bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
 							/>
@@ -294,7 +301,12 @@
 			<table class="w100 styled">
 				<tr>
 					<td>Invoice {$InvoiceCreatedModalStore.invoice.id}</td>
-					<td class="d-flex jc-e"><Link text="View Invoice" href={`/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} target="_blank" /></td>
+					<td class="d-flex jc-e">
+						<div class="d-flex gap-2 ai-c jc-e">
+							<Link text="View Invoice" href={`/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} target="_blank" />
+							<Clipboard clipboard={`${window.location.origin}/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} size={16} iconSize={10} />
+						</div>
+					</td>
 				</tr>
 				<tr>
 					<td>Invoice Date</td>

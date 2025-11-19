@@ -13,8 +13,8 @@
 		end = 'end'
 	}
 
+	let ref: HTMLDivElement;
 	const randomN = Math.floor(Math.random() * 10000);
-
 	export let label: string = '',
 		tip: string = '',
 		className: string = '',
@@ -120,11 +120,11 @@
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
 					litePickerType = LitePickerType.start;
-					startPickerRef.click();
+					startPickerRef?.click();
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
 					litePickerType = LitePickerType.end;
 					litePicker.hide();
-					endPickerRef.click();
+					endPickerRef?.click();
 				}
 			}
 		});
@@ -170,8 +170,8 @@
 				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
 			}
 			litePickerType = LitePickerType.start;
-			litePicker.hide();
-			startPickerRef.click();
+			litePicker?.hide();
+			startPickerRef?.click();
 		});
 
 		ePickerRef.addEventListener('click', function (e) {
@@ -179,8 +179,8 @@
 				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
 			}
 			litePickerType = LitePickerType.end;
-			litePicker.hide();
-			endPickerRef.click();
+			litePicker?.hide();
+			endPickerRef?.click();
 		});
 	};
 
@@ -328,20 +328,11 @@
 		}
 	}
 
-	onMount(() => {
+	onMount(async () => {
 		addLitePickerClass();
 		addInputsCallbacks();
 		addMasks();
-
-		// if (!startDate) {
-		// 	startDate = new Date();
-		// }
-		// if (!endDate) {
-		// 	endDate = new Date();
-		// }
-
 		const ranges = $device.mobile ? '' : 'ranges';
-
 		litePicker = new Litepicker({
 			element: startPickerRef,
 			elementEnd: endPickerRef,
@@ -437,7 +428,13 @@
 	});
 
 	onDestroy(() => {
+		const picker = litePicker ? litePicker['ui'] : null;
 		removeLitePickerClass();
+		litePicker?.destroy();
+		console.log('picker', picker);
+		if (picker) {
+			picker.remove();
+		}
 	});
 
 	$: {
@@ -458,22 +455,14 @@
 	$: {
 		if (startDate || endDate) setSEDates();
 	}
-
-	// $: {
-	// 	if (sDate || eDate) {
-	// 		if (sMask) sMask.updateValue();
-	// 		if (eMask) eMask.updateValue();
-	// 	}
-	// }
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<div tabindex="0" class="bbDaterange d-flex flex-column {className}" style="width: {width ? width + 'px' : 'auto'};">
+<div bind:this={ref} tabindex="0" role="button" class="bbDaterange d-flex flex-column {className}" style="width: {width ? width + 'px' : 'auto'};">
 	{#if label}
 		<Label text={label} {tip} className={labelClass} />
 	{/if}
 	<div
-		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2"
+		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-1"
 		bind:this={pickerContainerRef}
 		on:click={() => (interacted = true)}
 		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}
@@ -483,7 +472,7 @@
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>
-		<input tabindex="0" id={endPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={ePickerRef} bind:value={eDate} />
+		<input tabindex="0" id={endPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={ePickerRef} bind:value={eDate} />
 		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} />
 	</div>
 </div>

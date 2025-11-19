@@ -262,6 +262,12 @@
 			value = destroyCleanupValue;
 			valueUnmasked = destroyCleanupValue;
 		}
+
+		const _picker = picker ? picker['ui'] : null;
+		if (picker) {
+			picker?.destroy();
+			_picker?.remove();
+		}
 	});
 	beforeUpdate(() => {
 		if (ref && ref.classList.contains('error')) {

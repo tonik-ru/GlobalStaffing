@@ -360,6 +360,37 @@ export class Approvals {
 
 									// TEST REMOVE LATER
 									if (location.hostname.startsWith('localhost')) {
+										//case-no-txKey match
+										// res = {
+										// 	SessionUuid: 'e71a85b1-4a81-40bc-9679-92baf3832b3a',
+										// 	IsTxDetailsReady: true,
+										// 	MessageToSign: '093a388577ddef6263431b3ec46e24217953f19311735ad8f5d9b82074546af0',
+										// 	MessagesToSign: [
+										// 		{
+										// 			Uuid: 'e71a85b1-4a81-40bc-9679-92baf3832b3a',
+										// 			Message: '093a388577ddef6263431b3ec46e24217953f19311735ad8f5d9b82074546af0'
+										// 		}
+										// 	],
+										// 	TxDetails:
+										// 		'{"From":"0x1dEf3DF296F853D6Fcbf8Fa231dD089c1Ee22E62","To":"0xe592427a0aece92de3edee1f18e0157c05861564","Amount":50.949011,"Coin":"USDC","RawTx":"{\\"nonce\\":\\"0x6\\",\\"accessList\\":null,\\"from\\":\\"0x1dEf3DF296F853D6Fcbf8Fa231dD089c1Ee22E62\\",\\"to\\":\\"0xe592427a0aece92de3edee1f18e0157c05861564\\",\\"gas\\":\\"0x30d40\\",\\"gasPrice\\":null,\\"value\\":\\"0x0\\",\\"data\\":\\"0xac9650d80000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000104414bf389000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000611a1db6ddbb39031313bb2a02838c9eb126272000000000000000000000000000000000000000000000000000000000691d91790000000000000000000000000000000000000000000000000000000003096b930000000000000000000000000000000000000000000000000000000003088510000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\",\\"maxFeePerGas\\":\\"0x58eb45e3\\",\\"maxPriorityFeePerGas\\":\\"0xec75604\\",\\"type\\":\\"0x2\\",\\"chainId\\":null}"}',
+										// 	TransactionId: 345381,
+										// 	ExpectedTransactionsCount: 2,
+										// 	Descriptions: [
+										// 		{
+										// 			Key: 'allowance_USDC_0xe59242',
+										// 			Description:
+										// 				'{"FromAddress":"0x1dEf3DF296F853D6Fcbf8Fa231dD089c1Ee22E62","ToAddress":"0xe592427a0aece92de3edee1f18e0157c05861564","ToAddressDescription":"Uniswap V3: Router","Amount":50.949011000000000000,"CoinCode":"USDC","Action":"Allowance","TxKey":"allowance_USDC_0xe59242"}'
+										// 		},
+										// 		{
+										// 			Key: 'swap',
+										// 			Description: '{"FromAddress":null,"ToAddress":null,"ToAddressDescription":null,"Amount":50.949011000000000000,"CoinCode":"USDC","Action":"Swap","TxKey":null}'
+										// 		}
+										// 	],
+										// 	TxKey: '6',
+										// 	IsFinished: false,
+										// 	IsSuccess: false,
+										// 	LastError: null
+										// };
 										//case0
 										// res = {
 										// 	SessionUuid: null,

@@ -188,6 +188,21 @@
 										<span class="fs85 lh-1 mt-1">Fees: ≈{FormatString.Currency($PaymentsStore.estimate.fromFeesFiat)}</span>
 									</td>
 								</tr>
+								{#if txDetails?.lastError}
+									<tr>
+										<td class="text-neutral">
+											<span class="d-flex flex-row ai-c gap-1">
+												{txDetails?.lastErrorSeverity <= 1 ? 'Transaction Note' : 'Transaction Error'}
+												{#if txDetails?.lastErrorSeverity > 1}
+													<SvgIcon icon="warning-red" size="xxxs" />
+												{/if}
+											</span>
+										</td>
+										<td class="fs90">
+											<span class="wrap">{txDetails?.lastError ?? ''}</span>
+										</td>
+									</tr>
+								{/if}
 							{/if}
 						</table>
 					{/if}
@@ -305,6 +320,22 @@
 								<tr>
 									<td class="text-neutral">Blockhain Explorer</td>
 									<td class="t-6"><Link icon="external-link" iconAlign="right" iconSize={12} target="_blank" text="Go to Explorer" href={$PaymentsStore.transactionResults?.blockchain} /></td>
+								</tr>
+							{/if}
+
+							{#if txDetails?.lastError}
+								<tr>
+									<td class="text-neutral">
+										<span class="d-flex flex-row ai-c gap-1">
+											{txDetails?.lastErrorSeverity <= 1 ? 'Transaction Note' : 'Transaction Error'}
+											{#if txDetails?.lastErrorSeverity > 1}
+												<SvgIcon icon="warning-red" size="xxxs" />
+											{/if}
+										</span>
+									</td>
+									<td class="fs90">
+										<span class="wrap">{txDetails?.lastError ?? ''}</span>
+									</td>
 								</tr>
 							{/if}
 						{/if}

@@ -66,8 +66,25 @@
 			if (signature.details?.Descriptions.some((d: any) => d.Key === signature.details?.TxKey) && !signature.details?.IsFinished) {
 				expand = true;
 			} else {
-				expand = false;
+				if (
+					signature.details?.ExpectedTransactionsCount > 0 &&
+					!signature.details?.IsFinished &&
+					signature.details?.IsTxDetailsReady &&
+					!signature.details?.Descriptions.some((d: any) => d.Key === signature.details?.TxKey)
+				) {
+					expand = true;
+				} else {
+					expand = false;
+				}
 			}
+		} else if (
+			signature.details?.ExpectedTransactionsCount > 0 &&
+			!signature.details?.IsFinished &&
+			signature.details?.IsTxDetailsReady &&
+			!signature.details?.Descriptions.some((d: any) => d.Key === signature.details?.TxKey)
+		) {
+			// bad txKey, no match, but signing "something"
+			expand = true;
 		} else {
 			if (signature.steps.length && !signature.details?.IsFinished && signature.details?.IsTxDetailsReady) {
 				expand = true;

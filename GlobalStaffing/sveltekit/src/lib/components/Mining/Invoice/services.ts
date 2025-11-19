@@ -19,12 +19,14 @@ export class MiningInvoiceServices {
 	init = async () => {
 		this.accountInformation = get(accountInformation);
 		await this.nftInvoiceFilters();
-		await this.loadRecipients();
+		await this.loadRecipients(true);
 		await this.presetInvoiceDates();
 	};
 
 	nftInvoiceFilters = async () => {
+		await storeUpdate(MiningInvoiceUIStore, { loadingFilters: true }, { replace: false });
 		const response = await fetch.POSTJSONSILENT('nftInvoiceFilters', {}, { cache: true, cacheMaxAgeSeconds: 60 });
+		await storeUpdate(MiningInvoiceUIStore, { loadingFilters: false }, { replace: false });
 		if (response.ok) {
 			const _response: iInvoiceFiltersResult = await response.json();
 			console.log(_response);
@@ -62,9 +64,9 @@ export class MiningInvoiceServices {
 		await storeUpdate(MiningInvoiceUIStore, { showInvoiceDetails: true, invoiceDetails: item }, { replace: false });
 	};
 
-	loadRecipients = async () => {
+	loadRecipients = async (purgeCache = false) => {
 		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: true }, { replace: false });
-		const recipients = await recipientsGet();
+		const recipients = await recipientsGet({ forceNewCache: purgeCache });
 		await storeUpdate(MiningInvoiceStore, { recipients: recipients.recipients }, { replace: false });
 		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: false }, { replace: false });
 	};
@@ -226,6 +228,7 @@ export class MiningInvoiceState {
 export const MiningInvoiceStore = writable<MiningInvoiceState>(new MiningInvoiceState());
 
 export class MiningInvoiceUIState {
+	loadingFilters = false;
 	loadingInvoices = false;
 	loadingRecipients = false;
 	invoicesKey = 0;
