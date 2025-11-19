@@ -5733,7 +5733,11 @@ Public Class SessionBasket
                                                                     End Function, 5)
     End Function
 
-    Public Shared Function NftInvoiceFilters(managerID As Integer) As DataTable
+    Public Shared Function NftInvoiceFilters(managerID As Integer, refresh As Boolean) As DataTable
+        If refresh Then
+            _cache.Remove($"nftInvoiceFilters-{managerID}")
+        End If
+
         Return _cache.GetOrAddWithPolling($"nftInvoiceFilters-{managerID}", Function()
                                                                                 Using cn2 = New SqlConnection(CN.ConnectionString)
                                                                                     Dim dt = DB.ExecuteDT(cn2, "spGetCustomerNftInvoiceFilters", New SqlParameter() {New SqlParameter("@managerID", managerID)})
@@ -5743,4 +5747,37 @@ Public Class SessionBasket
                                                                                 End Using
                                                                             End Function, 5)
     End Function
+
+    Public Shared Function NftInvoiceRules(customerID As Integer) As DataTable
+        Return _cache.GetOrAddWithPolling($"nftInvoiceRules-{customerID}", Function()
+                                                                               Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                   Dim dt = DB.ExecuteDT(cn2, "spGetCustomerNftInvoiceRule", New SqlParameter() {New SqlParameter("@customerID", customerID)})
+                                                                                   dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                                   Return dt
+                                                                               End Using
+                                                                           End Function, 5)
+    End Function
+
+    Public Shared Property GetNftInvoiceRules(CustomerID As Integer) As DataTable
+        Get
+            Return _cache.GetOrAddWithPolling($"nftInvoiceRules-{CustomerID}", Function()
+                                                                                   Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                       Dim dt = DB.ExecuteDT(cn2, "spGetCustomerNftInvoiceRule", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                                                                                       dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                                       Return dt
+                                                                                   End Using
+                                                                               End Function, 5)
+        End Get
+        Set(value As DataTable)
+            Dim key As String = $"nftInvoiceRules-{CustomerID}"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
 End Class

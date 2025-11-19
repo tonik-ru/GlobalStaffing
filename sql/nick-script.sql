@@ -29,6 +29,26 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.tables where name='customerNftInvoiceRule')
+begin
+	CREATE TABLE dbo.customerNftInvoiceRule
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		customerID int,
+		typeID int,
+		locationID int NULL,
+		sourceAccountID int,
+		destinationAccountID int
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.customerNftInvoiceRule ADD CONSTRAINT PK_customerNftInvoiceRule PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customerNftInvoiceRule ADD CONSTRAINT FK_customerNftInvoiceRule_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerNftInvoiceRule ADD CONSTRAINT FK_customerNftInvoiceRule_customerAccount FOREIGN KEY (sourceAccountID) REFERENCES dbo.customerAccount (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerNftInvoiceRule ADD CONSTRAINT FK_customerNftInvoiceRule_customerAccount1 FOREIGN KEY (destinationAccountID) REFERENCES dbo.customerAccount (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+
+	CREATE UNIQUE NONCLUSTERED INDEX IX_customerNftInvoiceRule ON dbo.customerNftInvoiceRule (customerID,typeID,locationID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+end
+GO
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name = 'locHostingCost')
 begin
 	ALTER TABLE dbo.customerNft drop column locationCost
@@ -17946,33 +17966,41 @@ end
 select 'id' = @id 
 GO
 
-create or ALTER proc [dbo].[spGetCustomerNftInvoiceFilters]
-@managerID int
+create or ALTER proc [dbo].[spGetCustomerNftInvoice]
+@managerID int,
+@typeID int = null,
+@locationID int = null,
+@clientID int = null,
+@nftID int = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@approved bit = null
 as
 
-select distinct type=1,l.id 'id', l.name 'value','parent'='','tag2'='' 
-from customerNftInvoice inv
-	inner join customerNftLocation l on l.id = inv.locationID 
-where inv.managerID = @managerID 
-and inv.approveBy is null
+declare @ids table (id int)
 
-UNION
+insert @ids
+select id
+from customernftinvoice
+where managerID = @managerID 
+and deleteDate is null
+and payoutInvoiceID is null
+and (@typeID is null or typeID = @typeID)
+and (@locationID is null or locationID = @locationID)
+and (@clientID is null or clientID = @clientID)
+and (@nftID is null or nftID = @nftID)
+and (@fromDt is null or startDate >= @fromDt)
+and (@toDt is null or startDate < @toDt)
+and (@approved is null or (@approved = 0 and approveDate is null) or (@approved = 1 and approveDate is not null))
 
-select distinct type=2,c.id 'id', c.name 'value','parent'='','tag2'=i.toAccountID  
-from customerNftInvoice inv
-	inner join customer c on c.id = inv.clientID  
-	left join (select fromCustomerID, max(id) id from payoutInvoice where createDate > dateadd(month,-3,getdate()) and fromcustomerID > 0 and toAccountID > 0 group by fromCustomerID) as cc on c.id = cc.fromCustomerID
-	left join payoutInvoice i on i.id = cc.id 
-where inv.managerID = @managerID 
-and inv.approveBy is null
+select i.*, r.id 'ruleID'
+from customernftinvoice i
+	inner join @ids ids on i.id = ids.id 
+	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 
 
-UNION
-
-select distinct type=3,n.id 'id', n.name 'value','parent'='','tag2'='' 
-from customerNftInvoice inv
-	inner join customernft n on n.id = inv.nftID 
-where inv.managerID = @managerID 
-and inv.approveBy is null
+select i.* 
+from customernftinvoiceitem i
+	inner join @ids ids on i.nftInvoiceID = ids.id 
 GO
 
 create or alter proc spGetCustomerNftInvoice
@@ -18009,4 +18037,43 @@ from customernftinvoice i
 select i.* 
 from customernftinvoiceitem i
 	inner join @ids ids on i.nftInvoiceID = ids.id 
+GO
+
+create or alter proc spGetCustomerNftInvoiceRule
+@customerID int
+as
+
+select * from customerNftInvoiceRule
+where customerID = @customerID 
+GO
+
+create or alter proc spSaveCustomerNftInvoiceRule
+@id int,
+@customerID int,
+@typeID int,
+@locationID int,
+@sourceAccountID int,
+@destinationAccountID int
+as
+
+if @customerID = 0
+	delete from customerNftInvoiceRule where id = @id 
+else if @id <=0 
+begin
+	insert into customerNftInvoiceRule (customerID,typeID,locationID,sourceAccountID,destinationAccountID)
+	select @customerID,
+		@typeID,
+		@locationID,
+		@sourceAccountID,
+		@destinationAccountID 
+	
+	select @id = SCOPE_IDENTITY()
+end
+else
+	update customerNftInvoiceRule set
+		sourceAccountID = @sourceAccountID,
+		destinationAccountID = @destinationAccountID 
+	where id = @id
+
+select 'id' = @id
 GO

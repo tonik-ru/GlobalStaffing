@@ -16,6 +16,7 @@ Public Class NftInvoice
         Me.approveDate = Common.ConvertDate(R("approveDate"))
         Me.startDate = Common.ConvertDate(R("startDate"))
         Me.endDate = Common.ConvertDate(R("endDate"))
+        Me.ruleID = Common.ConvertInteger(R("ruleID"))
 
         Dim allitems = R.GetChildRows("Items").Select(Function(x) New NftInvoiceItem(x)).ToList
 
@@ -43,6 +44,7 @@ Public Class NftInvoice
     Public Property approveDate As DateTime
     Public Property startDate As DateTime
     Public Property endDate As DateTime
+    Public Property ruleID As Integer
 
     Public Property items As New List(Of NftInvoiceGroup)
 

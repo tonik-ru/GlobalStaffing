@@ -651,6 +651,8 @@
     <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
+    <Compile Include="Controller\Objects\Dto\NftInvoiceFiltersInput.vb" />
+    <Compile Include="Controller\Objects\Dto\NftInvoiceRulesResult.vb" />
     <Compile Include="Controller\Objects\Dto\NftInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\NftInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolEarningsInput.vb" />
@@ -701,6 +703,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNftInvoiceRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveTransactionApprovalInput.vb" />

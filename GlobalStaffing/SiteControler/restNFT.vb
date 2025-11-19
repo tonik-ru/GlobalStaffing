@@ -11,6 +11,7 @@ Imports GlobalStaffingCrypto.ExchangeService
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Math.EC
+Imports Org.BouncyCastle.Ocsp
 Imports Twilio.Rest.Preview.TrustedComms.Business
 
 Public Class restNFT
@@ -2216,10 +2217,10 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function NftInvoiceFilters(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function NftInvoiceFilters(Request As HttpRequestMessage, req As NftInvoiceFiltersInput) As HttpResponseMessage
         Dim output As New InvoiceFiltersResult
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DT = SessionBasket.NftInvoiceFilters(ActiveCustomer.ID)
+        Dim DT = SessionBasket.NftInvoiceFilters(ActiveCustomer.ID, req.refresh)
 
 
         output.filters.Add(New AccountNFTAssetTagCategory With {.Name = "Client", .MultiSelect = False, .Required = False,
@@ -2273,6 +2274,53 @@ Public Class restNFT
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetNftInvoiceRules(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New NftInvoiceRulesResult
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim Dt = SessionBasket.GetNftInvoiceRules(ActiveCustomer.ID)
+
+        output.rules = Dt.Select.Select(Function(x) New NftInvoiceRule(x))
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveNftInvoiceRules(Request As HttpRequestMessage, req As SaveNftInvoiceRuleInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        For Each R In req.rules
+
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            If R.status = eStatus.NewAdded Then
+                params.Add(New SqlParameter("@id", -1))
+            Else
+                params.Add(New SqlParameter("@id", R.id))
+            End If
+            If R.status = eStatus.Deleted Then
+                params.Add(New SqlParameter("@customerID", 0))
+            Else
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            End If
+            params.Add(New SqlParameter("@typeID", R.typeID))
+            If R.locationID > 0 Then params.Add(New SqlParameter("@locationID", R.locationID))
+            params.Add(New SqlParameter("@sourceAccountID", R.sourceAccountID))
+            params.Add(New SqlParameter("@destinationAccountID", R.destinationAccountID))
+
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftInvoiceRule", params.ToArray, True)
+            R.id = DT.Rows(0)("id")
+        Next
+        SessionBasket.GetNftInvoiceRules(ActiveCustomer.ID) = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json")
         Return res
     End Function
 End Class

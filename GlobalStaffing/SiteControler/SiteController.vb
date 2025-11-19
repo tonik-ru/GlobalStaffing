@@ -1273,14 +1273,25 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function nftInvoiceFilters() As HttpResponseMessage
-        Return restNFT.NftInvoiceFilters(Request)
+    Public Function nftInvoiceFilters(<FromBody> req As NftInvoiceFiltersInput) As HttpResponseMessage
+        Return restNFT.NftInvoiceFilters(Request, req)
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function nftInvoices(<FromBody> req As NftInvoicesInput) As HttpResponseMessage
         Return restNFT.NftInvoices(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNftInvoiceRules() As HttpResponseMessage
+        Return restNFT.GetNftInvoiceRules(Request)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNftInvoiceRules(<FromBody> req As SaveNftInvoiceRuleInput) As HttpResponseMessage
+        Return restNFT.SaveNftInvoiceRules(Request, req)
     End Function
 
 #End Region
