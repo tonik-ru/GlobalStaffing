@@ -179,6 +179,35 @@ export class MiningInvoiceServices {
 		const transactions = new Transactions();
 		await transactions.getReceipt(invoice.id, true);
 	};
+
+	clientSelection = async () => {
+		const _MiningInvoiceStore = get(MiningInvoiceStore);
+		const clientID = _MiningInvoiceStore.selectedFilters['Client'] ?? 0;
+		if (clientID) {
+			// filters -> Client -> Tags, get tag and tag2
+			const clientTags = _MiningInvoiceStore.filters.find((filter) => filter.Name === 'Client')?.Tags ?? [];
+			const clientTagID = Number(clientTags?.[0]?.id ?? '') ?? 0;
+			const clientTag2 = Number(clientTags?.[0]?.tag2 ?? '') ?? 0;
+
+			// tag -> recipipents -> find recipient where linkedCustomerID is the tagID
+			if (clientTagID) {
+				const recipient = _MiningInvoiceStore.recipients.find((recipient) => recipient.linkedCustomerID === clientTagID);
+				if (recipient) {
+					_MiningInvoiceStore.invoiceRecipientID = recipient.id;
+				}
+			}
+			if (clientTag2) {
+				const _accounts = get(accountsIncludingSub);
+				// find accounts by tag2
+				const account = _accounts.find((account) => account.id === clientTag2);
+				if (account) {
+					_MiningInvoiceStore.receivingWalletID = account.id;
+				}
+			}
+
+			await storeUpdate(MiningInvoiceStore, _MiningInvoiceStore, { replace: true });
+		}
+	};
 }
 
 export class MiningInvoiceState {

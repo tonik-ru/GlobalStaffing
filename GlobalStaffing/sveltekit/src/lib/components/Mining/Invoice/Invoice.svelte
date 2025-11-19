@@ -53,6 +53,12 @@
 	const handleCheckUpdate = async () => {
 		await miningInvoiceServices.handleInvoiceAmount();
 	};
+
+	const handleFilterSelect = async (filter: iAccountNFTAssetTagCategory) => {
+		if (filter.Name === 'Client') {
+			await miningInvoiceServices.clientSelection();
+		}
+	};
 </script>
 
 {#if !$device.desktop && isProduction}
@@ -86,6 +92,7 @@
 									itemsConstructor="text:tag, value:id"
 									required={filter.Name === 'Client'}
 									bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
+									on:select={(e) => handleFilterSelect(filter)}
 								/>
 							{/each}
 							<Daterange
