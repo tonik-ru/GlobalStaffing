@@ -25,9 +25,9 @@
 
 	const storage = new Storage();
 	let deviceName = 'd';
-	// let pull: any = undefined;
+	let breakPointNavNumber = 1300;
 	$: sideWidth = 250;
-	$navigationInterface.navigationFull = $device.widthDebounced >= 1200 && storage.getCookie('navexp') ? true : false;
+	$navigationInterface.navigationFull = $device.widthDebounced >= breakPointNavNumber && storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
 	let navWrap: HTMLDivElement;
 	let navigation: HTMLDivElement;
@@ -57,22 +57,13 @@
 			deviceName = 't';
 		}
 
-		if ($device.widthDebounced < 1200) {
+		if ($device.widthDebounced < breakPointNavNumber) {
 			$navigationInterface.navigationFull = false;
 		}
 	});
 
-	// onBSClose(() => {
-	// 	pullManage(null);
-	// });
-	// onBSOpen(() => {
-	// 	if (pull) {
-	// 		pull();
-	// 	}
-	// });
-
 	const navToggle = () => {
-		if ($device.widthDebounced >= 1200) {
+		if ($device.widthDebounced >= breakPointNavNumber) {
 			$navigationInterface.navigationFull = !$navigationInterface.navigationFull;
 			storage.setCookie('navexp', `${$navigationInterface.navigationFull ? '1' : ''}`, 60 * 60 * 24 * 30);
 		} else {
@@ -90,14 +81,6 @@
 			}
 		};
 	};
-
-	const resetScrollBar = () => {
-		if (scrollBar) {
-			scrollBar.scrollTop = 0;
-			scrollBar.update();
-		}
-	};
-
 	// let hoverTmr: NodeJS.Timeout;
 	$: if (navWrap) {
 		createScrollBar(navWrap);
@@ -108,7 +91,7 @@
 	$: if ($navigationInterface.navigationFull) {
 		hoverNav = false;
 	}
-	$: if ($device.widthDebounced < 1200) {
+	$: if ($device.widthDebounced < breakPointNavNumber) {
 		$navigationInterface.navigationFull = false;
 	} else {
 		if (storage.getCookie('navexp') == true) {
@@ -195,11 +178,6 @@
 			<Header />
 		{/if}
 		<slot data-sveltekit-noscroll />
-		<!-- {#if !$device.desktop && $device.pwa_standalone && (!isProduction || $accountInformation.uid === 37)} -->
-		<!-- {#if $permissions.isLoggedIn && allowHeader}
-			<MobileBottomNavigation />
-		{/if} -->
-		<!-- {/if} -->
 	</div>
 {/if}
 

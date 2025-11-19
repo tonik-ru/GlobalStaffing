@@ -46,15 +46,11 @@
 		if (isPolling) return;
 		try {
 			isPolling = true;
-			// if (!$PaymentsStore.transactionResults?.transactionID && storage.get('$PaymentsStore')) {
-			// 	$PaymentsStore = JSON.parse(storage.get('$PaymentsStore') ?? '{}');
-			// }
 			if (txID) {
 				const _txDetails = await getTransactionDetails(txID, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails?.transactions?.[0] ?? undefined;
 				console.log(txDetails);
 				if (!txDetails) {
-					// gotoAdvanced('/payments');
 					return;
 				}
 				if (txDetails?.confirmStatus !== eTransactionStatus.Complete && txDetails?.confirmStatus !== eTransactionStatus.Cancelled) {

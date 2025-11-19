@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fly, fade, scale } from 'svelte/transition';
 	import { onMount, onDestroy } from 'svelte';
-	import { isProduction } from '$services/utilities/general';
+	import { device } from '$services/utilities/general';
 	import { Progress } from '$lib/services/elements';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { MPCOperationalStepsInterface, MPCSystemInterface, MPCOperationalAdvancedStepsInterface } from './services';
@@ -25,23 +25,8 @@
 		}
 	};
 
-	// let resetTimer: NodeJS.Timeout | undefined = undefined;
-	onMount(async () => {
-		// clearTimeout(resetTimer);
-	});
-
-	onDestroy(async () => {
-		// if (resetTimer) {
-		// 	clearTimeout(resetTimer);
-		// }
-		// resetTimer = setTimeout(
-		// 	async () => {
-		// 		await MPCSystemInterfaceReset();
-		// 	},
-		// 	10 * 60 * 1000
-		// );
-		// await MPCSystemInterfaceReset();
-	});
+	onMount(async () => {});
+	onDestroy(async () => {});
 
 	const autoScroll = (node?: any) => {
 		if (!node) {
@@ -157,7 +142,10 @@
 													Transaction {$MPCOperationalAdvancedStepsInterface.txID}
 												{/if}
 											</span>
-											<span class="fs70 lh-sm nowrap text-truncate text-capitalize" data-tip={signature.details?.LastError ?? $MPCOperationalAdvancedStepsInterface.txLastError}>
+											<span
+												class="fs70 lh-sm {$device.desktop ? 'text-truncate nowrap' : 'wrap'} text-capitalize"
+												data-tip={signature.details?.LastError ?? $MPCOperationalAdvancedStepsInterface.txLastError}
+											>
 												{#if $MPCOperationalAdvancedStepsInterface.txLastError && !signature.details?.IsFinished}
 													{$MPCOperationalAdvancedStepsInterface.txLastError}
 												{:else if signature.details?.LastError && !signature.details?.IsFinished}
@@ -221,7 +209,7 @@
 										<span class="fs85 t-6 lh-sm text-capitalize">
 											Transaction {$MPCOperationalAdvancedStepsInterface.txID}
 										</span>
-										<span class="fs70 lh-sm nowrap text-truncate">
+										<span class="fs70 lh-sm {$device.desktop ? 'text-truncate nowrap' : 'wrap'}" data-tip={$MPCOperationalAdvancedStepsInterface.txLastError ?? undefined}>
 											{#if $MPCOperationalAdvancedStepsInterface.txLastError}
 												{$MPCOperationalAdvancedStepsInterface.txLastError}
 											{:else}
@@ -246,14 +234,9 @@
 				<span class="fs80 t-6 c-p text-primary h-danger lh-sm p-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{/if}
 		</div>
-		<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} /> -->
 		<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={1} />
 	</div>
 </div>
-
-<!-- {#if $MPCSystemInterface?.signature?.signingInProgress && $MPCSystemInterface?.signature?.expectedTransactionsCountAtStart > 0 && $MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
-	<MPCBulkSigningLoader combined />
-{/if} -->
 
 <style>
 	:global(.mpcgenloader.floating) {

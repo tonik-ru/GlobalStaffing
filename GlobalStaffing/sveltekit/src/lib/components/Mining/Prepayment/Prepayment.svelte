@@ -124,7 +124,7 @@
 							</div>
 
 							<div class="d-flex flex-row gap-15 ai-c">
-								<Button text="Rules" size="xs" kind="default" icon="pencil-square-o" iconSize={12} className="fs90 px-2" />
+								<Button text="Rules" size="xs" kind="default" icon="pencil-square-o" iconSize={12} className="fs90 px-2" onClick={() => miningPrepaymentServices.showPaymentRules()} />
 								<Button text="Search" size="xs" kind="primary" className="fs90 px-3" validate="payWrapContainerS1Filters" on:submit={() => miningPrepaymentServices.getInvoices()} />
 							</div>
 						</div>

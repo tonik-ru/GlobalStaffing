@@ -8,10 +8,6 @@
 
 	export let combined = false;
 
-	// $MPCOperationalStepsInterface.prepareStepsTotal = 10;
-	// $MPCOperationalStepsInterface.prepareStepsActive = 1;
-	// $MPCOperationalStepsInterface.activeStepText = 'Signing Transaction 1 of 10';
-
 	$: totalSteps = $MPCOperationalStepsInterface.mpcBulkSigningSteps;
 	$: currentStep = $MPCOperationalStepsInterface.mpcBulkSigningActiveStep;
 	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
@@ -36,15 +32,9 @@
 				<Progress animated progress={prog} />
 			</span>
 			<div class="d-flex ai-c jc-c flex-column gap-1">
-				<!-- <CubeLoader /> -->
 				<h6 class="m0 p0 fs90">
 					{$MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
 				</h6>
-				<!-- <span class="d-flex fs90 text-center ai-c jc-c mt-1">
-					{$MPCOperationalStepsInterface.activeStepText}
-				</span> -->
-
-				<!-- <span class="t-6 fs80 lh-sm text-center">This may take a while.</span> -->
 			</div>
 			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 		</div>

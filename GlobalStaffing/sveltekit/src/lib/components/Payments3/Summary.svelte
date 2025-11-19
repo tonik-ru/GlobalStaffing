@@ -37,7 +37,7 @@
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
 	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r p-r {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
 		{#if hasEstimate}
-			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-4' : 'p-4'}">
+			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-35' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					{#if $PaymentsStore.transaction._fromAccount?.autoReplenish}
@@ -47,9 +47,9 @@
 					{/if}
 				</div>
 
-				<div class="d-flex flex-row gap-2 ai-s">
-					<div class="d-flex flex-row gap-2 ai-s align-self-start">
-						<SvgIcon size={20} showCoinCode={false} coinCode={$PaymentsStore.estimate?.CoinFrom?.coinCode} />
+				<div class="d-flex flex-row gap-15 ai-s">
+					<div class="d-flex flex-row gap-15 ai-s align-self-start">
+						<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate?.CoinFrom?.coinCode} />
 					</div>
 					<span class="d-flex flex-column pt-0">
 						<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._fromAccount?.displayName}</span>
@@ -74,9 +74,9 @@
 				</div>
 			</div>
 
-			<hr class="mb-2 mt-2 p-0" />
+			<hr class="mb-1 mt-1 p-0" />
 
-			<div class="d-flex flex-column gap-2 pt-2 {device == 'desktop' ? 'p-4' : 'p-4'}">
+			<div class="d-flex flex-column gap-2 pt-2 {device == 'desktop' ? 'p-35' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					{#if $PaymentsStore.transaction._fromAccount?.autoReplenish}
@@ -86,10 +86,10 @@
 					{/if}
 				</div>
 				{#if $PaymentsStore.estimate}
-					<div class="d-flex flex-row gap-2 ai-s">
+					<div class="d-flex flex-row gap-15 ai-s">
 						{#if $PaymentsStore.ui.wizardType == 0}
-							<div class="d-flex flex-row gap-2 ai-s align-self-start">
-								<SvgIcon size={20} showCoinCode={false} coinCode={$PaymentsStore.estimate.CoinTo?.coinCode} />
+							<div class="d-flex flex-row gap-15 ai-s align-self-start">
+								<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate.CoinTo?.coinCode} />
 							</div>
 							<span class="d-flex flex-column t-5">
 								<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._toAccount?.displayName}</span>
@@ -125,8 +125,8 @@
 							</div>
 						{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay || $PaymentsStore.ui.wizardType == eWizardType.Invoices}
 							<div class="d-flex flex-column gap-2 ai-s flex-1">
-								<span class="fs90 lh-md t-5 d-flex flex-row gap-2 ai-s"
-									><SvgIcon icon="outline/users" size={14} /><span class="text-break p-r lh-sm" style="margin-left:2px; ">
+								<span class="fs90 lh-md t-5 d-flex flex-row gap-15 ai-s"
+									><SvgIcon icon="outline/users" size={12} /><span class="text-break p-r lh-sm" style="margin-left:2px; margin-top:-1px; ">
 										{#if $PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 											{$PaymentsStore.transaction._profile?.name ?? 'Quick Pay'}
 										{:else}
@@ -134,7 +134,7 @@
 										{/if}
 									</span></span
 								>
-								<div class="d-flex flex-row gap-2 ai-s">
+								<div class="d-flex flex-row gap-15 ai-s">
 									{#if isBankWithdraw}
 										<div class="d-flex flex-row gap-21 ai-s align-self-start">
 											<SvgIcon size={16} icon="bank" />
@@ -216,8 +216,8 @@
 									</span>
 								</div>
 							</div>
-							<div class="d-flex flex-column ms-auto text-end wb-all">
-								<span class="fs100 t-6 lh-sm wb-all">
+							<div class="d-flex flex-column ms-auto text-end wb-word">
+								<span class="fs100 t-6 lh-sm wb-word">
 									{FormatString.Currency($PaymentsStore.estimate.toAmount, {
 										currency: $PaymentsStore.estimate.CoinTo?.coinCode,
 										forceCrypto: true
@@ -256,13 +256,13 @@
 				</div>
 			{/if}
 			<div id="paymentsSummaryLoading" class="d-flex flex-column gap-1 ai-s w100 ns">
-				<div class="d-flex flex-column gap-2 ai-s p-4">
+				<div class="d-flex flex-column gap-2 ai-s {device == 'desktop' ? 'p-35' : 'p-4'}">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					<ContentLoader height="15" width="150" />
 					<ContentLoader height="15" width="80" />
 				</div>
-				<hr class="mb-2 mt-2 p-0 w100" />
-				<div class="d-flex flex-column gap-2 ai-s p-4">
+				<hr class="mb-1 mt-1 p-0 w100" />
+				<div class="d-flex flex-column gap-2 ai-s {device == 'desktop' ? 'p-35' : 'p-4'}">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					<ContentLoader height="15" width="150" />
 					<ContentLoader height="15" width="80" />
@@ -271,11 +271,11 @@
 		{:else if device === 'desktop'}
 			<div in:scale={{ start: 0.99 }} class="d-flex flex-column gap-1 ai-s w100 ns">
 				{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
-					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
+					<span class="t-6 lh-sm mb-0 fs110 d-flex jc-between ai-c gap-1 w100 {device == 'desktop' ? 'p-35' : 'p-4'} pb-2">
 						Transfer from Wallet to Wallet
 						<SvgIcon icon="exchange" size={16} />
 					</span>
-					<div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
+					<div class="d-flex flex-column gap-1 {device == 'desktop' ? 'p-35' : 'p-4'} pt-3 fs95 t-4">
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 							{#if $PaymentsStore.transaction._fromAccount?.id}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
@@ -300,7 +300,7 @@
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 						</span>
-						<hr class="mb-1 mt-3 p-0 w100" />
+						<hr class="mb-1 mt-2 p-0 w100" />
 						<Note
 							kind="info"
 							showBackground={false}
@@ -311,11 +311,11 @@
 						/>
 					</div>
 				{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
-					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
+					<span class="t-6 lh-sm mb-0 fs110 d-flex jc-between ai-c gap-1 w100 {device == 'desktop' ? 'p-35' : 'p-4'} pb-2">
 						Pay to Recipient
 						<SvgIcon icon="bolt" size={16} />
 					</span>
-					<div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
+					<div class="d-flex flex-column gap-1 {device == 'desktop' ? 'p-35' : 'p-4'} pt-3 fs95 t-4">
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 							{#if $PaymentsStore.transaction.fromAccountID}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
@@ -403,7 +403,7 @@
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 							</span>
 						{/if}
-						<hr class="mb-1 mt-3 p-0 w100" />
+						<hr class="mb-1 mt-2 p-0 w100" />
 						<Note
 							kind="info"
 							showBackground={false}
@@ -414,11 +414,11 @@
 						/>
 					</div>
 				{:else if $PaymentsStore.ui.wizardType === eWizardType.Invoices}
-					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 pb-2">
+					<span class="t-6 lh-sm mb-0 fs110 d-flex jc-between ai-c gap-1 w100 {device == 'desktop' ? 'p-35' : 'p-4'} pb-2">
 						Pay an Invoice
 						<SvgIcon icon="outline/invoice" size={16} />
 					</span>
-					<div class="d-flex flex-column gap-1 p-4 pt-3 fs95 t-4">
+					<div class="d-flex flex-column gap-1 {device == 'desktop' ? 'p-35' : 'p-4'} pt-3 fs95 t-4">
 						<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
 							{#if $PaymentsStore.transaction.fromAccountID}
 								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
@@ -436,7 +436,7 @@
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select an Invoice</span>
 						</span>
-						<hr class="mb-1 mt-3 p-0 w100" />
+						<hr class="mb-1 mt-2 p-0 w100" />
 						<Note
 							kind="info"
 							showBackground={false}

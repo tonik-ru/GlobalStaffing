@@ -48,7 +48,6 @@
 		const type = getParam('type') as eInvestmentsType;
 		await investmentsServices.initNewInvestment(type);
 		items = structuredClone($InvestmentsUIStore.liquidityPools?.offers) ?? [];
-		// handleOffers();
 		isMounted = true;
 	});
 	onDestroy(async () => {
@@ -82,16 +81,7 @@
 	const handleAuthSubmit = async () => {
 		const success = await investmentsServices.createTransaction(true);
 		if (success) {
-			// await sleep(1000);
-			// await approvals.getApprovals(true);
-			// destroyStore = false;
-			// if (!isProduction) {
-			// 	storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
-			// }
-			// mobileStep = 0;
-			// goto('/payments/status');
 			if ($InvestmentsTransactionStore.txID) {
-				//await approvals.getApprovals(true);
 				await gotoAdvanced('/earn/status', { id: $InvestmentsTransactionStore.txID });
 			}
 		}
@@ -108,22 +98,6 @@
 			loadingFilters = false;
 		}, 500);
 	};
-
-	// let searchString = '';
-	// let isSearching = false;
-	// let items = [] as any[];
-	// $: searchFiltered = [] as any[];
-	// $: if (isSearching) {
-	// 	items = items;
-	// } else if (searchString && !isSearching) {
-	// 	items = searchFiltered;
-	// } else if (searchFiltered?.length === 0 && searchString.length < 2) {
-	// 	items = $InvestmentsUIStore.liquidityPools?.offers;
-	// } else if (searchString.length > 1) {
-	// 	items = searchFiltered;
-	// } else {
-	// 	items = searchString ? searchFiltered : Array.isArray($InvestmentsUIStore.liquidityPools?.offers) ? $InvestmentsUIStore.liquidityPools?.offers : [];
-	// }
 </script>
 
 {#if !$device.desktop && isProduction}

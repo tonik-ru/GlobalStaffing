@@ -41,8 +41,6 @@
 </script>
 
 <div class="d-flex gap-1 mb-4">
-	<!-- <Button text="Generate Key" onClick={() => handleMPCGenerate(0)} disabled={mpcGenerating} />
-	<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} /> -->
 	<Button text="Grab Key Test" onClick={grabKeyTest} disabled={mpcGenerating} />
 </div>
 
@@ -59,23 +57,3 @@
 		<textarea class="db d-flex w100" style="height:300px; font-size:12px; line-height:1.2" bind:value={decodedTestKey}></textarea>
 	</div>
 </div>
-
-<!-- compressed:
-<input class="db w100" bind:value={compressed} /> -->
-<!-- <textarea class="db d-flex w50 mb-4" style="height:300px; font-size:12px; line-height:1.2">{compressed}</textarea> -->
-<!-- <Swiper navigation={true} pagination={true} config={{centeredSlides:true, slidesPerView:1}} >
-	{#each compressed.match(/.{1,1200}/g) ?? [] as line, i}
-	<div class="swiper-slide">
-		<span>Key Part {i+1}/{(compressed.match(/.{1,1200}/g) ?? []).length}</span>
-		
-		</div>
-	{/each}
-</Swiper> -->
-<!-- decompressed:
-<textarea class="db d-flex w50" style="height:200px; font-size:12px; line-height:1.2">{decompressed}</textarea>
-
-encrypted:
-<textarea class="db d-flex w50" style="height:200px; font-size:12px; line-height:1.2">{encrypted}</textarea>
-
-decrypted:
-<textarea class="db d-flex w50" style="height:200px; font-size:12px; line-height:1.2">{decrypted}</textarea> -->

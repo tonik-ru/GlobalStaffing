@@ -1431,7 +1431,7 @@
 		border-bottom: 1px solid var(--border-color);
 		/* border-right: 1px solid var(--border-color); */
 		transform: none !important;
-		overflow: hidden;
+		overflow: visible;
 	}
 
 	.grid-row:last-of-type {

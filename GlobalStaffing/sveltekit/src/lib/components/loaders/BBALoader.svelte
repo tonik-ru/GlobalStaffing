@@ -14,13 +14,10 @@
 		identifier?: string;
 	};
 
-	let loaderTimer: NodeJS.Timeout;
-
 	export const bbaLoaderComponent = async (config: tLoaderConfig) => {
 		config = await handleOpen(config);
 		storeUpdate(bbaLoader, { config });
 	};
-
 	let messageTmr: NodeJS.Timeout;
 	let reloadTmr: NodeJS.Timeout;
 	const handleOpen = async (config: tLoaderConfig) => {
@@ -61,33 +58,12 @@
 			message: '',
 			timeout: 6000
 		};
-
-		// tmr: NodeJS.Timeout | undefined;
-		// preventResetRequested = false;
-
 		open = async (config: tLoaderConfig) => {
 			config.open = true;
 			config = await handleOpen(config);
 			// if (!config.timeout) config.timeout = 6000;
 			await storeUpdate(bbaLoader, { config });
-			// if (!this.preventResetRequested) {
-			// 	await this.reset(config.timeout);
-			// }
 		};
-
-		// preventReset = async () => {
-		// 	clearTimeout(loaderTimer);
-		// 	this.preventResetRequested = true;
-		// };
-
-		// reset = async (timeout: number) => {
-		// 	clearTimeout(loaderTimer);
-		// 	loaderTimer = setTimeout(async () => {
-		// 		console.log(timeout);
-		// 		storeUpdate(bbaLoader, new BBALoader());
-		// 		this.preventResetRequested = false;
-		// 	}, timeout);
-		// };
 	}
 	export const bbaLoader = writable(new BBALoader());
 </script>
@@ -135,30 +111,7 @@
 		z-index: 9999;
 		background: rgba(116, 118, 127, 0.1);
 		background-position: center center;
-		/* backdrop-filter: blur(2px); */
 	}
-
-	/* .loadingAnimation::before {
-		content: '';
-		font-size: 10px;
-		position: fixed;
-		top: 50%;
-		left: 50%;
-		margin: -40px 0 0 -40px;
-		text-indent: -9999em;
-		width: 80px;
-		height: 80px;
-		display: block;
-		border-top: 2px solid var(--loaderSpinnerC2);
-		border-right: 2px solid var(--loaderSpinnerC2);
-		border-bottom: 2px solid var(--loaderSpinnerC2);
-		border-left: 2px solid var(--loaderSpinnerC1);
-		border-radius: 100%;
-		backface-visibility: hidden;
-		perspective: 1000;
-		-webkit-animation: load8 1.1s infinite linear;
-		animation: load8 1.1s infinite linear;
-	} */
 	.message {
 		content: attr(data-text);
 		font-size: 12px;

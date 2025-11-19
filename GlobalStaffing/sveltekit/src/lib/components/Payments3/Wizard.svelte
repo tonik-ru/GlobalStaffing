@@ -122,9 +122,7 @@
 		console.log('$PaymentsStore before redirect', $PaymentsStore);
 		if (success) {
 			destroyStore = false;
-			if (!isProduction) {
-				storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
-			}
+			storage.set('$PaymentsStore', JSON.stringify($PaymentsStore));
 			mobileStep = 0;
 			goto('/payments/status');
 		}
@@ -268,11 +266,9 @@
 						</div>
 						{#if active && !isSwiping}
 							<div transition:fade={{ duration: 500 }}>
-								<!-- <span class="d-block">nbsp;</span> -->
-								<CanvasBlobBackground alwaysInView blur={8} className="p-a z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
+								<CanvasBlobBackground alwaysInView blur={8} speed={0.3} className="p-a z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
 							</div>
 						{/if}
-						<!-- <RainbowLoader className="p-a z1" style="top:0; right:0; opacity:0.2;" height={400} width={'100%'} /> -->
 					</Slide>
 				</SlideWrapper>
 			{/if}
@@ -329,13 +325,13 @@
 			</div>
 		{/if}
 	</div>
-	{#if $device.desktop}
+	<!-- {#if $device.desktop}
 		<span
 			data-tip="Use legacy payment mode in case of issues with the new payment system. Legacy mode will be available until 2025-06-01"
 			class="fs75 lh-sm text-muted mt-2 c-p bbLink d-inline-block wfc"
 			on:click={() => goto('/transfer')}>Legacy Payment Mode</span
 		>
-	{/if}
+	{/if} -->
 {/if}
 
 {#if $AppSettingsInterface.ui.open}

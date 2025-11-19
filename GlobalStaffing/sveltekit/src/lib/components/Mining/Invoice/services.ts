@@ -23,9 +23,10 @@ export class MiningInvoiceServices {
 		await this.presetInvoiceDates();
 	};
 
-	nftInvoiceFilters = async () => {
+	nftInvoiceFilters = async (config?: { refresh?: boolean }) => {
+		const { refresh = false } = config ?? {};
 		await storeUpdate(MiningInvoiceUIStore, { loadingFilters: true }, { replace: false });
-		const response = await fetch.POSTJSONSILENT('nftInvoiceFilters', {}, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSONSILENT('nftInvoiceFilters', { refresh } as NftInvoiceFiltersInput, { cache: true, cacheMaxAgeSeconds: 60 });
 		await storeUpdate(MiningInvoiceUIStore, { loadingFilters: false }, { replace: false });
 		if (response.ok) {
 			const _response: iInvoiceFiltersResult = await response.json();

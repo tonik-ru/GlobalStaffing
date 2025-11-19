@@ -27,7 +27,7 @@ export class MiningPrepaymentServices {
 
 	nftInvoiceFilters = async () => {
 		await storeUpdate(MiningPrepaymentUIStore, { loadingFilters: true }, { replace: false });
-		let filters = await this.invoiceServices.nftInvoiceFilters();
+		let filters = await this.invoiceServices.nftInvoiceFilters({ refresh: true });
 		if (filters?.filters) {
 			filters.filters = filters.filters.sort((a, b) => {
 				if (a.Name === 'Facility') {
@@ -77,6 +77,25 @@ export class MiningPrepaymentServices {
 	createTransaction = async () => {
 		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
 		const _PaymentsStore = get(PaymentsStore);
+	};
+
+	showPaymentRules = async () => {
+		const response = await fetch.POSTJSONSILENT('GetNftInvoiceRules', {});
+		if (response.ok) {
+			const _response = await response.json();
+			return _response;
+		}
+	};
+
+	savePaymentRules = async () => {
+		const payload: SaveNftInvoiceRuleInput = {
+			rules: [] as iNftInvoiceRule[]
+		};
+		const response = await fetch.POSTJSONSILENT('SaveNftInvoiceRules', payload);
+		if (response.ok) {
+			const _response = await response.json();
+			return _response;
+		}
 	};
 }
 

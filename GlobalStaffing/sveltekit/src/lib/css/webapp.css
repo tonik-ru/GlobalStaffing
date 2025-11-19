@@ -703,6 +703,10 @@ body .AlignCenter,
 	-webkit-flex-basis: 100% !important;
 	height: 0;
 }
+.flex-1-0-fitcontent {
+	flex: 1 0 fit-content !important;
+	-webkit-flex: 1 0 fit-content !important;
+}
 
 .justify-self-start {
 	justify-self: flex-start;
@@ -1389,6 +1393,10 @@ body .AlignCenter,
 }
 .pr0 {
 	padding-right: 0 !important;
+}
+
+.p-35 {
+	padding: 1.3rem;
 }
 
 .ps-15 {

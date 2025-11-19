@@ -2021,6 +2021,10 @@ declare global {
 		filters: iAccountNFTAssetTagCategory[];
 	}
 
+	interface NftInvoiceFiltersInput {
+		refresh?: boolean;
+	}
+
 	interface NftInvoicesInput {
 		typeID: eNFTInvoiceCostType;
 		locationID?: number;
@@ -2029,6 +2033,19 @@ declare global {
 		fromDt?: string;
 		toDt?: string;
 		approved?: eChoice;
+	}
+
+	interface SaveNftInvoiceRuleInput {
+		rules: iNftInvoiceRule[];
+	}
+
+	interface iNftInvoiceRule {
+		id: number;
+		typeID: number;
+		locationID: number;
+		sourceAccountID: number;
+		destinationAccountID: number;
+		status: eStatus;
 	}
 
 	interface iPoolPackagesResult {
