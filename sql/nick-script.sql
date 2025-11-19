@@ -18003,7 +18003,7 @@ from customernftinvoiceitem i
 	inner join @ids ids on i.nftInvoiceID = ids.id 
 GO
 
-create or alter proc spGetCustomerNftInvoice
+create or ALTER proc [dbo].[spGetCustomerNftInvoice]
 @managerID int,
 @typeID int = null,
 @locationID int = null,
@@ -18030,9 +18030,10 @@ and (@fromDt is null or startDate >= @fromDt)
 and (@toDt is null or startDate < @toDt)
 and (@approved is null or (@approved = 0 and approveDate is null) or (@approved = 1 and approveDate is not null))
 
-select i.*
+select i.*, r.id 'ruleID'
 from customernftinvoice i
 	inner join @ids ids on i.id = ids.id 
+	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 
 
 select i.* 
 from customernftinvoiceitem i
