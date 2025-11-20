@@ -178,9 +178,9 @@ Public Class Account
             If WalletName.Length > allowedLength Then
                 Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
                 WalletName = DisplayName.Substring(0, allowedLength - 4 - WalletNum.Length) & "... " & WalletNum.Value
+            Else
+                Return WalletName & detail
             End If
-
-            Return WalletName & detail
         End Get
     End Property
     Public ReadOnly Property DisplayNameDashboard As String
