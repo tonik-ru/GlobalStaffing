@@ -178,6 +178,8 @@ Public Class Account
             If WalletName.Length > allowedLength Then
                 Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
                 WalletName = DisplayName.Substring(0, allowedLength - 4 - WalletNum.Length) & "... " & WalletNum.Value
+
+                Return WalletName
             Else
                 Return WalletName & detail
             End If
