@@ -881,7 +881,7 @@ Public Class restTransactions
 
         Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
         Dim estimateKey = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
-        If Not req.startRecovery AndAlso req.toInvestOffer Is Nothing AndAlso req.toInvestPos Is Nothing AndAlso req.fromInvestPos Is Nothing Then
+        If Not req.startRecovery AndAlso req.toInvestOffer Is Nothing AndAlso req.toInvestPos Is Nothing AndAlso req.fromInvestPos Is Nothing AndAlso req.rule Is Nothing Then
             Dim estimateID As String = CType(cache.Retrieve(estimateKey, False), String)
             If String.IsNullOrEmpty(estimateID) Then
                 Throw New gsException("Estimate for this request already expired or missing")
