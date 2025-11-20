@@ -349,7 +349,7 @@
 						</span>
 					{/if}
 					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-2 b-1 b-light mb-3">
-						<div class="flex-1 d-flex flex-row gap-1 w100 ai-e">
+						<div class="flex-1 d-flex flex-row gap-1 w100 ai-e flex-grow-0">
 							<div class="fs90 t-6 lh-sm wa flex-grow-0 d-flex">
 								<Dropdown
 									label="Type"
@@ -368,8 +368,8 @@
 							</div>
 							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
 								<Dropdown
-									label="Location"
-									placeholder="Select a location"
+									label="Facility"
+									placeholder="Select a facility"
 									className=""
 									size="xs"
 									disabled={$MiningPrepaymentStore.paymentNewRule.id > 0}
@@ -411,7 +411,7 @@
 								/>
 							</div>
 						</div>
-						<div class="ms-auto">
+						<div class="ms-auto nowrap d-flex flex-row gap-1">
 							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.savePaymentRules()} />
 							<Button icon="close" size="xs" iconSize={10} kind="default" className="fs90 text-default" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
 						</div>

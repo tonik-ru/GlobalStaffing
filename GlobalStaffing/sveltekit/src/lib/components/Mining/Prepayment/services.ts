@@ -80,11 +80,49 @@ export class MiningPrepaymentServices {
 
 		if (!_MiningPrepaymentStore.invoiceAmount) return;
 
-		// const response = await fetch.POSTJSONSILENT('CreateTransaction', {
-		// 	amount: _MiningPrepaymentStore.invoiceAmount,
+		const selectedInvoices = _MiningPrepaymentStore.invoices.filter((invoice) => invoice['_checked'] === true);
+		const groupInvoicesByTypeAndLocation = selectedInvoices.reduce(
+			(acc: Record<number, Record<number, iNftInvoice[]>>, invoice: iNftInvoice) => {
+				const type = invoice.typeID;
+				const location = invoice.locationID;
+				if (!acc[`${type}-${location}`]) {
+					acc[`${type}-${location}`] = [];
+				}
+				acc[`${type}-${location}`].push(invoice);
+				return acc;
+			},
+			{} as Record<number, Record<number, iNftInvoice[]>>
+		);
+
+		for (const group of Object.values(groupInvoicesByTypeAndLocation)) {
+			// group is of type iNftInvoice[]
+			const combinedItems = (group as unknown as iNftInvoice[]).flatMap((invoice) => invoice.items).flatMap((item) => item.items) ?? [];
+			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', {
+				// fromAmount: combinedItems.reduce((acc, item) => acc + item.totalFiat, 0),
+				// sourceAccountID: _MiningPrepaymentStore.sourceWalletID,
+				// destinationAccountID: _MiningPrepaymentStore.destinationWalletID
+			});
+		}
+		// const payload: iCreateTransactionPayload = {
+		// 	fromAmount: _MiningPrepaymentStore.invoiceAmount,
 		// 	sourceAccountID: _MiningPrepaymentStore.sourceWalletID,
 		// 	destinationAccountID: _MiningPrepaymentStore.destinationWalletID
-		// });
+		// };
+
+		// const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
+		// state.transaction.fromAccountID = state.newInvestment.sourceID;
+		// state.transaction.fromAmount = state.newInvestment.amount;
+		// state.transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
+		// state.transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
+		// state.transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
+		// state.transaction.allowedSlippage = state.newInvestment.allowedSlippage;
+		// state.transaction.estimateID = state.estimate.estimateID;
+		// if (!authed) {
+		// 	state.transaction.authentication = {};
+		// }
+
+		// const response = await fetch.POSTJSON('CreateTransaction', payload, { cache: false, errorHandler: { customErrorHandler: true } });
+		let success = false;
 	};
 
 	showPaymentRules = async () => {
