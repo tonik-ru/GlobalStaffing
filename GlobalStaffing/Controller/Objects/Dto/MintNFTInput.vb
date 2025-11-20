@@ -117,4 +117,5 @@ Public Enum eNFTInvoiceCostType
     Onsite = 2
     Remote = 3
     Admin = 4
+    Any = 5
 End Enum

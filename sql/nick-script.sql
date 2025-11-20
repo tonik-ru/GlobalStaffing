@@ -6079,10 +6079,14 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 	
 	if @ids is not null
 		insert @idTable 
-		select convert(int, value) from string_split(@ids,',')
+		select id from transactions t WITH(NOLOCK)
+		where id in (select convert(int, value) from string_split(@ids,','))
+		and (@P_customerID = -1 or t.customerid = @P_customerID) 
 	else if @P_id is not null
 		insert @idTable 
-		select @P_id
+		select id from transactions t WITH(NOLOCK)
+		where id = @P_id
+		and (@P_customerID = -1 or t.customerid = @P_customerID) 
 	else if @recentOnly = 1
 	begin
 		declare @errorLevel table (txt nvarchar(100), lvl tinyint)
