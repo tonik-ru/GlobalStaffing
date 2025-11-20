@@ -2417,9 +2417,17 @@ declare global {
 		largeAmountDirective: eLargeAmountDirective;
 		startRecovery: boolean;
 
+		rule: invoiceRule;
+
 		_convertedSlippageToAmount: number;
 		_fromAccount: iAccountView3;
 		_toAccount: iAccountView3;
+	}
+
+	interface invoiceRule {
+		ruleID: number;
+		fromAmountFiat: number;
+		nftInvoiceIDs: number[];
 	}
 
 	interface iSaveAppResult {

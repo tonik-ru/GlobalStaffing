@@ -94,14 +94,45 @@ export class MiningPrepaymentServices {
 			{} as Record<number, Record<number, iNftInvoice[]>>
 		);
 
-		for (const group of Object.values(groupInvoicesByTypeAndLocation)) {
+		const array = Object.values(groupInvoicesByTypeAndLocation);
+		const paymentRules = await this.getPaymentRules();
+		for (const group of array as unknown as iNftInvoice[][]) {
 			// group is of type iNftInvoice[]
 			const combinedItems = (group as unknown as iNftInvoice[]).flatMap((invoice) => invoice.items).flatMap((item) => item.items) ?? [];
-			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', {
-				// fromAmount: combinedItems.reduce((acc, item) => acc + item.totalFiat, 0),
-				// sourceAccountID: _MiningPrepaymentStore.sourceWalletID,
-				// destinationAccountID: _MiningPrepaymentStore.destinationWalletID
-			});
+			const rule = paymentRules.find((rule) => rule.typeID === group[0].typeID && rule.locationID === group[0].locationID);
+			const sourceAccount = _PaymentsStore.accounts.fromList.find((account) => account.id === rule?.sourceAccountID);
+			const destinationAccount = _PaymentsStore.accounts.toList.find((account) => account.id === rule?.destinationAccountID);
+			if (!sourceAccount || !destinationAccount) {
+				continue;
+			}
+			const payload: Partial<iCreateTransactionPayload> = {
+				rule: {
+					ruleID: group[0].ruleID,
+					fromAmountFiat: combinedItems.reduce((acc, item) => acc + item.amountFiat * item.qty, 0),
+					nftInvoiceIDs: group.map((item) => item.id)
+				},
+				fromAccountID: sourceAccount.id,
+				toAccountID: destinationAccount.id,
+				coinCurrency: {
+					coinCode: sourceAccount.coins?.[0]?.coinCode ?? '',
+					network: sourceAccount.coins?.[0]?.network ?? ''
+				},
+				fromCoin: {
+					coinCode: sourceAccount.coins?.[0]?.coinCode ?? '',
+					network: sourceAccount.coins?.[0]?.network ?? ''
+				},
+				toCoin: {
+					coinCode: destinationAccount.coins?.[0]?.coinCode ?? '',
+					network: destinationAccount.coins?.[0]?.network ?? ''
+				}
+			};
+
+			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', payload);
+			if (transaction.ok) {
+				const response = await transaction.json();
+				debugger;
+				console.log(response);
+			}
 		}
 		// const payload: iCreateTransactionPayload = {
 		// 	fromAmount: _MiningPrepaymentStore.invoiceAmount,
@@ -125,14 +156,21 @@ export class MiningPrepaymentServices {
 		let success = false;
 	};
 
-	showPaymentRules = async () => {
-		const response = await fetch.POSTJSONSILENT('GetNftInvoiceRules', {});
+	getPaymentRules = async () => {
+		const response: Response = await fetch.POSTJSONSILENT('GetNftInvoiceRules', {});
+		let res;
 		if (response.ok) {
-			const _response = await response.json();
-			await storeUpdate(MiningPrepaymentStore, { paymentRules: _response.rules ?? [] }, { replace: false });
-			await storeUpdate(MiningPrepaymentUIStore, { showPaymentRules: true }, { replace: false });
-			return _response;
+			res = await response.json();
+			res = res?.rules ?? [];
 		}
+		return res ?? [];
+	};
+
+	showPaymentRules = async () => {
+		const rules = await this.getPaymentRules();
+		await storeUpdate(MiningPrepaymentStore, { paymentRules: rules }, { replace: false });
+		await storeUpdate(MiningPrepaymentUIStore, { showPaymentRules: true }, { replace: false });
+		return rules;
 	};
 
 	addPaymentRule = async () => {
