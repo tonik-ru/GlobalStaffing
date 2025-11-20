@@ -18026,7 +18026,7 @@ from customernftinvoice
 where managerID = @managerID 
 and deleteDate is null
 and payoutInvoiceID is null
-and (@typeID is null or typeID = @typeID)
+and (@typeID is null or typeID = @typeID or (@typeID = 5 and typeID !=0))
 and (@locationID is null or locationID = @locationID)
 and (@clientID is null or clientID = @clientID)
 and (@nftID is null or nftID = @nftID)

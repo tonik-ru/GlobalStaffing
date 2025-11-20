@@ -42,6 +42,8 @@
     Public Property estimateID As String
 
     Public Property defiOptimize As Boolean
+
+    Public Property invoiceRuleID As Integer 'nftInvoiceRule
 End Class
 
 Public Enum eScheduleFrequency
