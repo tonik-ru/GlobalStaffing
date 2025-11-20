@@ -29,6 +29,8 @@
 		thClass: string = '',
 		rowClass: string = '',
 		cellClass: string = '',
+		actionCellClass: string = '',
+		searchClass: string = '',
 		height: number | undefined | string = undefined,
 		maxHeight: number | undefined | string = undefined,
 		kind = '', // minimal
@@ -784,15 +786,17 @@
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
 		<div class="d-flex w100 gap-2 ai-e mb-2 flex-column flex-md-row" style="cursor:default !important;">
-			<div class="d-flex flex-row w100 ai-c jc-between">
-				<slot name="toolbar-left" class="" />
-				{#if !$device.desktop}
-					<slot name="toolbar-right" class="ms-auto" />
-				{/if}
-			</div>
+			{#if $$slots['toolbar-left'] || $$slots['toolbar-right']}
+				<div class="d-flex flex-row w100 ai-c jc-between">
+					<slot name="toolbar-left" class="" />
+					{#if !$device.desktop}
+						<slot name="toolbar-right" class="ms-auto" />
+					{/if}
+				</div>
+			{/if}
 
 			{#if search && id}
-				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
+				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
 					<div class="flex-1 p-r z2 d-flex">
 						<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:23px">
 							{#if isSearching}
@@ -811,11 +815,15 @@
 							</span>
 						{/if}
 					</div>
-					<slot name="additionalToolbar" {gridWidth} />
+					{#if $$slots['additionalToolbar']}
+						<slot name="additionalToolbar" {gridWidth} />
+					{/if}
 				</div>
 			{/if}
 			{#if $device.desktop}
-				<slot name="toolbar-right" />
+				{#if $$slots['toolbar-right']}
+					<slot name="toolbar-right" />
+				{/if}
 			{/if}
 		</div>
 	{/if}
@@ -881,7 +889,7 @@
 						{/if}
 					{/each}
 					{#if $$slots.actions}
-						<div class="g-c action"></div>
+						<div class="g-c action {actionCellClass}"></div>
 					{/if}
 				</div>
 			{/if}
@@ -906,7 +914,7 @@
 							{/if}
 						{/each}
 						{#if $$slots.actions}
-							<Cell className={cellClass ?? ''}>
+							<Cell className={(cellClass ?? '') + ' ' + actionCellClass}>
 								<slot name="actions" {item} />
 							</Cell>
 						{/if}

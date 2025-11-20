@@ -242,7 +242,7 @@
 	on:click|preventDefault={!validate ? onClickHandler : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
 	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
-	style="{typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''} {$$restProps.style ?? ''}"
+	style="{typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px;' : ''} {$$restProps.style ?? ''}"
 >
 	{#if loading}
 		<span class="btnloadspinner d-flex ai-c jc-c p-a">

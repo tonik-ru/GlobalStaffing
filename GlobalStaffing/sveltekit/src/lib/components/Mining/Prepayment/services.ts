@@ -48,7 +48,7 @@ export class MiningPrepaymentServices {
 		const _MiningPrepaymentUIData = new MiningPrepaymentUIData();
 		const _selectedFilters = _MiningPrepaymentStore.selectedFilters;
 		const invoices = await this.invoiceServices.getInvoices({ filters: _selectedFilters });
-		if (_selectedFilters.typeID === eNFTInvoiceCostType.Any) {
+		if (_selectedFilters.typeID !== eNFTInvoiceCostType.Any) {
 			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders.filter((header) => header.id !== 'typeID');
 		} else {
 			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders;
@@ -103,22 +103,55 @@ export class MiningPrepaymentServices {
 		await storeUpdate(MiningPrepaymentStore, { paymentNewRule: newRule }, { replace: false });
 	};
 
-	deletePaymentRule = async (id: number) => {
-		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
-		if (_MiningPrepaymentStore.paymentNewRule.id === 0) {
-			await storeUpdate(MiningPrepaymentStore, { paymentNewRule: {} as iNftInvoiceRule }, { replace: false });
-		}
-		// await storeUpdate(MiningPrepaymentStore, { paymentRules: newRules }, { replace: false });
-	};
-
 	savePaymentRules = async () => {
+		let _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		_MiningPrepaymentStore.paymentNewRule.status = _MiningPrepaymentStore.paymentNewRule.id > 0 ? eStatus.Updated : eStatus.NewAdded;
 		const payload: SaveNftInvoiceRuleInput = {
-			rules: [] as iNftInvoiceRule[]
+			rules: [_MiningPrepaymentStore.paymentNewRule]
 		};
 		const response = await fetch.POSTJSONSILENT('SaveNftInvoiceRules', payload);
 		if (response.ok) {
 			const _response = await response.json();
-			return _response;
+
+			await this.showPaymentRules();
+			_MiningPrepaymentStore = get(MiningPrepaymentStore);
+			await storeUpdate(MiningPrepaymentStore, { paymentRules: _MiningPrepaymentStore.paymentRules ?? [], paymentNewRule: {} as iNftInvoiceRule }, { replace: false });
+			await storeUpdate(MiningPrepaymentUIStore, { rulesKey: new Date().getTime() }, { replace: false });
+
+			return _MiningPrepaymentStore;
+		}
+	};
+
+	cancelNewPaymentRule = async () => {
+		await storeUpdate(MiningPrepaymentStore, { paymentNewRule: {} as iNftInvoiceRule }, { replace: false });
+	};
+
+	editPaymentRule = async (id: number) => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const rule = _MiningPrepaymentStore.paymentRules.find((rule) => rule.id === id);
+		if (rule) {
+			await storeUpdate(MiningPrepaymentStore, { paymentNewRule: rule }, { replace: false });
+		}
+	};
+
+	deletePaymentRule = async (id: number) => {
+		// call SaveNftInvoiceRules with rule status set to eStatus.Deleted
+		let _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const rule = _MiningPrepaymentStore.paymentRules.find((rule) => rule.id === id);
+		if (!rule) {
+			return;
+		}
+		rule.status = eStatus.Deleted;
+		const payload: SaveNftInvoiceRuleInput = {
+			rules: [rule]
+		};
+		const response = await fetch.POSTJSONSILENT('SaveNftInvoiceRules', payload);
+		if (response.ok) {
+			const _response = await response.json();
+			await this.showPaymentRules();
+			_MiningPrepaymentStore = get(MiningPrepaymentStore);
+			await storeUpdate(MiningPrepaymentStore, { paymentRules: _MiningPrepaymentStore.paymentRules ?? [] }, { replace: false });
+			await storeUpdate(MiningPrepaymentUIStore, { rulesKey: new Date().getTime() }, { replace: false });
 		}
 	};
 
@@ -163,11 +196,19 @@ export class MiningPrepaymentUIData {
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'ID', id: 'id', sortable: false, width: 55, minWidth: 55, maxWidth: 55, cellClass: 'fs80' },
+		{ text: 'ID', id: 'id', sortable: false, width: 45, minWidth: 45, maxWidth: 45, cellClass: 'fs80' },
 		{ text: 'Date', id: 'startDate', dataType: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
 		{ text: 'Description', id: 'description', sortable: false },
 		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
 		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
+	];
+
+	paymentRulesTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'ID', id: 'id', sortable: true, width: 45, minWidth: 45, maxWidth: 45, cellClass: 'fs85' },
+		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true },
+		{ text: 'Location', id: 'locationID', customCellID: 'locationID', sortable: true },
+		{ text: 'Source Wallet', id: 'sourceAccountID', customCellID: 'sourceAccountID', sortable: true },
+		{ text: 'Destination Wallet', id: 'destinationAccountID', customCellID: 'destinationAccountID', sortable: true }
 	];
 }
 
@@ -177,5 +218,7 @@ export class MiningPrepaymentUIState {
 	showInvoiceDetails = false;
 	invoiceDetails: iNftInvoice = {} as iNftInvoice;
 	showPaymentRules = false;
+
+	rulesKey = 0;
 }
 export const MiningPrepaymentUIStore = writable<MiningPrepaymentUIState>(new MiningPrepaymentUIState());

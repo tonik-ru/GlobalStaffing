@@ -361,10 +361,10 @@
 				<!-- {JSON.stringify(actualItems)} -->
 				{#if items.length}
 					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
-						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light p-1 gap-1 btlr btrr {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
+						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light p-2 gap-1 btlr btrr {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
 							{#each actualItems.filter((i) => i && i.pin) as item}
 								<div
-									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover p-2 ai-c jc-c d-flex gap-1 flex-1 b-r ss"
+									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover p-2 ai-c jc-c d-flex gap-1 flex-1 b-r ss b-1"
 									data-tip={item?.text}
 									on:click={() => item && select(item)}
 									on:keyup={(e) => e.key === 'Enter' && item && select(item)}
@@ -486,7 +486,7 @@
 		top: 0;
 		width: 300px;
 		border-radius: 5px;
-		box-shadow: 0 5px 36px rgba(7, 17, 51, 0.18);
+		box-shadow: 0 5px 36px rgba(7, 17, 51, 0.28);
 		background: var(--input-bg);
 		overflow: visible !important;
 	}
@@ -524,13 +524,6 @@
 		height: 17px;
 		position: relative;
 		top: -1px;
-	}
-
-	.gs_cm_pin {
-		/* border-right: 1px solid var(--border-color); */
-	}
-	.gs_cm_pin:last-child {
-		border-right: none;
 	}
 
 	.gs_cm_ni {

@@ -1,7 +1,7 @@
 {
 	"name": "App",
 	"theme_color": "#ffffff",
-	"background_color": "#fbfbfb",
+	"background_color": "#FCFCFC",
 	"display": "standalone",
 	"start_url": "/",
 	"id": "/",

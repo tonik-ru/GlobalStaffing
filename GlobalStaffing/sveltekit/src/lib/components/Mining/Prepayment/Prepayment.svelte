@@ -84,7 +84,6 @@
 									size="sm"
 									className="t-5 "
 									elementClass="fs90"
-									forceDefault={[{ text: 'Any', value: eNFTInvoiceCostType.Any }]}
 									items={miningPrepaymentUIData.typeOptions}
 									dropdownMinWidth={250}
 									width={125}
@@ -108,7 +107,7 @@
 											placeholder="Select {filter.Name}"
 											items={filter.Tags}
 											itemsConstructor="text:tag, value:id"
-											forceDefault={[{ text: 'Any', value: 0 }]}
+											forceDefault={[{ tag: 'Any', id: 0 }]}
 											bind:selectedValue={$MiningPrepaymentStore.selectedFilters[filter.Name]}
 											required={filter.Name === 'Facility' && $MiningPrepaymentStore.selectedFilters.typeID === eNFTInvoiceCostType.Hosting}
 										/>
@@ -323,16 +322,21 @@
 {/if}
 
 {#if $MiningPrepaymentUIStore.showPaymentRules}
-	<Modal bind:open={$MiningPrepaymentUIStore.showPaymentRules} kind="crystal" message width={800} on:close={() => miningPrepaymentServices.clearPaymentRules()}>
+	<Modal bind:open={$MiningPrepaymentUIStore.showPaymentRules} kind="crystal" message width={800} on:close={() => miningPrepaymentServices.clearPaymentRules()} contentClass="p-0">
 		<div class="d-flex flex-column gap-3">
-			<div class="d-flex flex-row jc-between ai-c gap-1">
-				<span class="fs110 t-6 lh-sm">Payment Rules</span>
+			<div class="d-flex flex-row jc-between ai-c gap-1 bb-1 b-light p-3">
+				<span class="fs110 t-6 lh-1">Payment Rules</span>
 				<Button text="Add Rule" size="xs" kind="primary" icon="add-plus" iconSize={12} className="fs90 " onClick={() => miningPrepaymentServices.addPaymentRule()} />
 			</div>
 
-			<div class="d-flex flex-column gap-1">
+			<div class="d-flex flex-column gap-1 p-3 pt-0">
 				{#if $MiningPrepaymentStore.paymentNewRule && $MiningPrepaymentStore.paymentNewRule.id !== undefined}
-					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-2 b-1 b-light">
+					{#if $MiningPrepaymentStore.paymentNewRule.id > 1}
+						<span class="fs90 t-6 lh-sm">
+							Editing Rule ID: {$MiningPrepaymentStore.paymentNewRule.id}
+						</span>
+					{/if}
+					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-2 b-1 b-light mb-3">
 						<div class="flex-1 d-flex flex-row gap-1 w100 ai-e">
 							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
 								<Dropdown
@@ -341,7 +345,8 @@
 									size="xs"
 									className=""
 									elementClass="fs90"
-									items={miningPrepaymentUIData.typeOptions}
+									disabled={$MiningPrepaymentStore.paymentNewRule.id > 0}
+									items={miningPrepaymentUIData.typeOptions.filter((option) => option.value !== eNFTInvoiceCostType.Any)}
 									dropdownMinWidth={250}
 									search
 									itemsConstructor="text:Value, value:ID"
@@ -354,6 +359,7 @@
 									placeholder="Select a location"
 									className=""
 									size="xs"
+									disabled={$MiningPrepaymentStore.paymentNewRule.id > 0}
 									search
 									dropdownMinWidth={250}
 									items={$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags ?? []}
@@ -393,76 +399,131 @@
 							</div>
 						</div>
 						<div class="ms-auto">
-							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.deletePaymentRule($MiningPrepaymentStore.paymentNewRule.id)} />
-							<Button icon="trash-o" size="xs" kind="default" className="fs90 text-danger" onClick={() => miningPrepaymentServices.deletePaymentRule($MiningPrepaymentStore.paymentNewRule.id)} />
+							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.savePaymentRules()} />
+							<Button icon="trash-o" size="xs" kind="default" className="fs90 text-danger" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
 						</div>
 					</div>
 				{/if}
 
-				{#each $MiningPrepaymentStore.paymentRules as rule}
-					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0">
-						<div class="flex-1 d-flex flex-row gap-2 w100 ai-e">
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
-								<Dropdown
-									label="Type"
-									required
-									size="xs"
-									className="t-5 flex-grow-0"
-									elementClass="fs90"
-									items={miningPrepaymentUIData.typeOptions}
-									dropdownMinWidth={250}
-									search
-									itemsConstructor="text:Value, value:ID"
-									bind:selectedValue={rule.typeID}
+				{#key $MiningPrepaymentUIStore.rulesKey}
+					{#if $MiningPrepaymentStore.paymentRules.length > 0}
+						<Grid
+							headerItems={miningPrepaymentUIData.paymentRulesTableHeaders}
+							sortable
+							items={$MiningPrepaymentStore.paymentRules}
+							actionCellClass="p0 m0"
+							itemHeight={40}
+							search
+							searchSize="xs"
+							className="mb-0"
+							searchClass="w100 dw100"
+						>
+							<div slot="customCell" class="w100 fs85" let:item let:header>
+								{#if header?.id === 'typeID'}
+									<span class="fs90 t-5">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
+								{:else if header?.id === 'locationID'}
+									<span class="fs90 t-5">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}</span>
+								{:else if header?.id === 'sourceAccountID'}
+									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayName ?? '--'}
+										>{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayNameShort ?? '--'}</span
+									>
+								{:else if header?.id === 'destinationAccountID'}
+									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayName ?? '--'}
+										>{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayNameShort ?? '--'}</span
+									>
+								{/if}
+							</div>
+							<div slot="actions" class="w100 fs85 p0 m0" style="height: 40px;" let:item>
+								<Button
+									icon="pencil-square-o"
+									iconSize={12}
+									size={22}
+									kind="transparent"
+									className="fs90 p-2 wa "
+									style="height: 40px; max-height:40px !important;"
+									onClick={() => miningPrepaymentServices.editPaymentRule(item.id)}
+								/>
+								<Button
+									icon="trash-o"
+									iconSize={12}
+									size={22}
+									kind="transparent"
+									className="fs90 p-2 wa "
+									style="height: 40px; max-height:40px !important;"
+									onClick={() => miningPrepaymentServices.deletePaymentRule(item.id)}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
-								<Dropdown
-									label="Location"
-									placeholder="Select a location"
-									className="flex-grow-0"
-									size="xs"
-									search
-									dropdownMinWidth={400}
-									items={$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags ?? []}
-									itemsConstructor="text:tag, value:id"
-									bind:selectedValue={rule.locationID}
-								/>
+						</Grid>
+						<!-- {#each $MiningPrepaymentStore.paymentRules as rule}
+						<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0">
+							<div class="flex-1 d-flex flex-row gap-2 w100 ai-e">
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+									<Dropdown
+										label="Type"
+										required
+										size="xs"
+										className="t-5 flex-grow-0"
+										elementClass="fs90"
+										items={miningPrepaymentUIData.typeOptions}
+										dropdownMinWidth={250}
+										search
+										itemsConstructor="text:Value, value:ID"
+										bind:selectedValue={rule.typeID}
+									/>
+								</div>
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+									<Dropdown
+										label="Location"
+										placeholder="Select a location"
+										className="flex-grow-0"
+										size="xs"
+										search
+										dropdownMinWidth={400}
+										items={$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags ?? []}
+										itemsConstructor="text:tag, value:id"
+										bind:selectedValue={rule.locationID}
+									/>
+								</div>
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+									<Dropdown
+										label="Source Wallet"
+										placeholder="Source Wallet"
+										className="flex-grow-0"
+										size="xs"
+										minimal
+										search
+										accounts={$PaymentsStore.accounts.fromList}
+										required
+										dropdownMinWidth={400}
+										bind:selectedValue={rule.sourceAccountID}
+										on:select={() => paymentsService.accountsInit(1)}
+									/>
+								</div>
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+									<Dropdown
+										label="Destination Wallet"
+										className="flex-grow-0"
+										size="xs"
+										search
+										minimal
+										accounts={$PaymentsStore.accounts.toList}
+										placeholder="Destination Wallet"
+										dropdownMinWidth={400}
+										required
+										bind:selectedValue={rule.destinationAccountID}
+										on:select={() => paymentsService.accountsInit(2)}
+									/>
+								</div>
 							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
-								<Dropdown
-									label="Source Wallet"
-									placeholder="Source Wallet"
-									className="flex-grow-0"
-									size="xs"
-									search
-									accounts={$PaymentsStore.accounts.fromList}
-									required
-									dropdownMinWidth={400}
-									bind:selectedValue={rule.sourceAccountID}
-									on:select={() => paymentsService.accountsInit(1)}
-								/>
-							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
-								<Dropdown
-									label="Destination Wallet"
-									className="flex-grow-0"
-									size="xs"
-									search
-									accounts={$PaymentsStore.accounts.toList}
-									placeholder="Destination Wallet"
-									dropdownMinWidth={400}
-									required
-									bind:selectedValue={rule.destinationAccountID}
-									on:select={() => paymentsService.accountsInit(2)}
-								/>
+							<div class="ms-auto">
+								<Button icon="trash-o" size="xs" kind="default" className="fs90" onClick={() => miningPrepaymentServices.deletePaymentRule(rule.id)} />
 							</div>
 						</div>
-						<div class="ms-auto">
-							<Button icon="trash-o" size="xs" kind="default" className="fs90" onClick={() => miningPrepaymentServices.deletePaymentRule(rule.id)} />
-						</div>
-					</div>
-				{/each}
+					{/each} -->
+					{:else if $MiningPrepaymentStore.paymentNewRule && $MiningPrepaymentStore.paymentNewRule.id === undefined}
+						<span class="fs90 t-6 lh-sm bg-frame ss b-r p-3 b-1 b-light text-center">No payment rules found</span>
+					{/if}
+				{/key}
 			</div>
 		</div>
 	</Modal>
