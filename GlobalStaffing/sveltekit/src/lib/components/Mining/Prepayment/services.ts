@@ -48,7 +48,7 @@ export class MiningPrepaymentServices {
 		const _MiningPrepaymentUIData = new MiningPrepaymentUIData();
 		const _selectedFilters = _MiningPrepaymentStore.selectedFilters;
 		const invoices = await this.invoiceServices.getInvoices({ filters: _selectedFilters });
-		if (_selectedFilters.typeID === eNFTInvoiceCostType.Hosting) {
+		if (_selectedFilters.typeID === eNFTInvoiceCostType.Any) {
 			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders.filter((header) => header.id !== 'typeID');
 		} else {
 			_MiningPrepaymentStore.dynamicInvoiceTableHeaders = _MiningPrepaymentUIData.invoiceTableHeaders;
@@ -129,7 +129,9 @@ export class MiningPrepaymentServices {
 
 export class MiningPrepaymentState {
 	filters: iAccountNFTAssetTagCategory[] = [];
-	selectedFilters: { [key: string]: any } = {};
+	selectedFilters: { [key: string]: any } = {
+		typeID: eNFTInvoiceCostType.Any
+	};
 	invoices: iNftInvoice[] = [];
 	recipients: iAddress[] = [];
 
