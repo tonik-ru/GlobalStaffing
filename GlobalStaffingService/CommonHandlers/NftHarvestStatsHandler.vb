@@ -429,8 +429,9 @@ Public Class NftHarvestStatsHandler
 
     Private Async Function SaveUnitData(rNft As DataRow, hfd As HarvesterFullData, alerts As List(Of alert)) As Task
         Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
+        Dim formatAccurateTimeSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:mm:ss"}
         Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.Datapoints, formatSettings)
-        Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.WorkerData, formatSettings)
+        Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.WorkerData, formatAccurateTimeSettings)
         Dim pList = ParametersList.Create("@nftID", rNft("id")) _
                                 .Add("@total", hfd.TotalUnits) _
                                 .Add("@active", hfd.ActiveUnits) _
