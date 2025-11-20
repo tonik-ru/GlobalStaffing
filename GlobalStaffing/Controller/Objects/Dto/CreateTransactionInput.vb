@@ -48,6 +48,7 @@
     Public Class invoiceRule 'nftInvoiceRule
         Public Property ruleID As Integer
         Public Property fromAmountFiat As Decimal
+        Public Property nftInvoiceIDs As List(Of Integer)
     End Class
 End Class
 

@@ -1518,6 +1518,22 @@ Public Class restTransactions
                 If req.invoceDate > DateTime.MinValue Then PrivateInvoice.invoiceDate = req.invoceDate
 
                 PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
+
+                If req.rule IsNot Nothing Then
+                    'map nftInvoices to invoice
+                    If req.rule.nftInvoiceIDs IsNot Nothing Then
+                        Dim userid = SessionBasket.CurrentVisitor.User.ID
+
+                        For Each id In req.rule.nftInvoiceIDs
+                            params = New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@id", id))
+                            params.Add(New SqlParameter("@payoutInvoiceID", PrivateInvoice.id))
+                            params.Add(New SqlParameter("@approveBy", userid))
+                            params.Add(New SqlParameter("@approveDate", Now))
+                            DT = DB.ExecuteDT(CN, "spSaveCustomerNftInvoice", params.ToArray)
+                        Next
+                    End If
+                End If
             End If
             If req.invoicePublicURL <> "" Then
                 'Dim inv = LoadInvoices(0, req.invoicePublicURL, Nothing)(0)
