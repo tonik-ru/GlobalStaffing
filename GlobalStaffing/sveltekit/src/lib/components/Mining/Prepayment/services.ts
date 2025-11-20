@@ -77,6 +77,14 @@ export class MiningPrepaymentServices {
 	createTransaction = async () => {
 		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
 		const _PaymentsStore = get(PaymentsStore);
+
+		if (!_MiningPrepaymentStore.invoiceAmount) return;
+
+		// const response = await fetch.POSTJSONSILENT('CreateTransaction', {
+		// 	amount: _MiningPrepaymentStore.invoiceAmount,
+		// 	sourceAccountID: _MiningPrepaymentStore.sourceWalletID,
+		// 	destinationAccountID: _MiningPrepaymentStore.destinationWalletID
+		// });
 	};
 
 	showPaymentRules = async () => {
@@ -181,16 +189,24 @@ export const MiningPrepaymentStore = writable<MiningPrepaymentState>(new MiningP
 export class MiningPrepaymentUIData {
 	typeOptions = Object.values(eNFTInvoiceCostType)
 		.filter((type) => type !== eNFTInvoiceCostType.None && typeof type !== 'string')
-		.map((type) => ({ text: eNFTInvoiceCostType[type], value: type }));
+		.map((type) => ({ text: eNFTInvoiceCostType[type], value: type }))
+		.sort((a, b) => {
+			if (a.value === eNFTInvoiceCostType.Any) {
+				return -1;
+			} else if (b.value === eNFTInvoiceCostType.Any) {
+				return 1;
+			}
+			return 0;
+		});
 
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'ID', id: 'id', sortable: true, width: 60, minWidth: 60, maxWidth: 60, cellClass: 'fs85' },
-		{ text: 'Date', id: 'createDate', maxWidth: 90, sortable: true, dataType: 'date', cellClass: 'fs90' },
-		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true, maxWidth: 100 },
-		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 280 },
-		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
-		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },
+		{ text: 'ID', id: 'id', sortable: true, width: 50, minWidth: 50, maxWidth: 50, cellClass: 'fs85' },
+		{ text: 'Date', id: 'createDate', maxWidth: 80, sortable: true, dataType: 'date', cellClass: 'fs90' },
+		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true, maxWidth: 80 },
 		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true },
+		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
+		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 220 },
+		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },
 		// { text: 'Qty', id: 'qty', sortable: true, width: 70, minWidth: 70, maxWidth: 70 },
 		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 }
 	];

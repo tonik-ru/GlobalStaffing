@@ -895,7 +895,7 @@
 			{/if}
 			{#if items && items.length}
 				{#each items as item}
-					<Row className={rowClass} onClick={() => handleRowClick(item)} active={rowSelectable && item['_rowID'] === selectedItemID}>
+					<Row className="{rowClass} {rowClick ? 'c-p' : ''}" onClick={() => handleRowClick(item)} active={rowSelectable && item['_rowID'] === selectedItemID}>
 						{#each headerItems as header, i}
 							{#if header && header.customCellID}
 								<Cell
@@ -994,7 +994,7 @@
 		border-radius: 8px;
 	}
 
-	:global(.g-c.sortable.sorting) {
+	:global(.g-h .g-c.sortable.sorting) {
 		cursor: pointer;
 		position: relative;
 		padding-right: 17px !important;
@@ -1069,6 +1069,7 @@
 	:global(.isTable .g-r) {
 		width: 100%;
 		display: table-row;
+		cursor: auto;
 	}
 
 	/* :global(.isTable .g-r:nth-child(2n + 1)) {

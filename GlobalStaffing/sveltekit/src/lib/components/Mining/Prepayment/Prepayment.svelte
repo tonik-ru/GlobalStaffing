@@ -40,7 +40,11 @@
 
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 	$: mainActionDisabled = true;
-	$: if (true) {
+	$: if (
+		$MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).length > 0 &&
+		$MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).every((invoice) => invoice.ruleID > 0) &&
+		$MiningPrepaymentStore.invoiceAmount > 0
+	) {
 		mainActionDisabled = false;
 	} else {
 		mainActionDisabled = true;
@@ -77,7 +81,7 @@
 				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
 					{#if isMounted}
 						<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
-							<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-2 ai-e jc-s w100">
+							<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-1 ai-e jc-s w100">
 								<Dropdown
 									label="Type *"
 									required
@@ -86,8 +90,7 @@
 									elementClass="fs90"
 									items={miningPrepaymentUIData.typeOptions}
 									dropdownMinWidth={250}
-									width={125}
-									search
+									width={90}
 									itemsConstructor="text:Value, value:ID"
 									bind:selectedValue={$MiningPrepaymentStore.selectedFilters.typeID}
 								/>
@@ -102,6 +105,7 @@
 											size="sm"
 											className="t-5 "
 											width={140}
+											search
 											dropdownMinWidth={250}
 											elementClass="fs90"
 											placeholder="Select {filter.Name}"
@@ -137,7 +141,7 @@
 								tableClassName="w100 mb0"
 								items={$MiningPrepaymentStore.invoices ?? []}
 								headerItems={$MiningPrepaymentStore.dynamicInvoiceTableHeaders}
-								itemHeight={35}
+								itemHeight={40}
 								enableReordering={false}
 								showActionsColumn={false}
 								showGridLines={false}
@@ -149,33 +153,39 @@
 								checkedKey="_checked"
 								on:checkUpdate={handleCheckUpdate}
 								noDataMessage={$MiningInvoiceUIStore.invoicesKey === 0 ? 'Please apply filters to search for invoices' : 'No invoices found'}
+								rowClick={(item) => miningPrepaymentServices.showInvoiceDetails(item)}
 							>
 								<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
 									{#if header.id === 'memo'}
 										<div class="d-flex jc-between ai-c w100">
-											<span class="fs90 t-5">{item.memo}</span>
+											<span class="fs90 lh-sm">{item.memo}</span>
 											{#if hoverIndex === index}
 												<Button
-													text="Details"
+													text=""
 													size={14}
-													kind="primary light wire round"
+													kind="primary light wire "
 													icon="eye"
 													iconSize={11}
-													className="fs80 ps-2 t-6"
+													className="fs80 ps-1 t-6 pe-1"
 													onClick={() => miningPrepaymentServices.showInvoiceDetails(item)}
 												/>
 											{/if}
 										</div>
 									{:else if header.id === 'nftID'}
-										<span class="fs90 t-5">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
+										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
 									{:else if header.id === 'typeID'}
-										<span class="fs90 t-5">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
+										<span class="fs90">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
 									{:else if header.id === 'amount'}
-										<span class="fs90 t-5">{FormatString.Currency(item?.items?.[0]?.totalFiat ?? 0)}</span>
+										<span class="fs90">{FormatString.Currency(item?.items?.[0]?.totalFiat ?? 0)}</span>
 									{:else if header.id === 'clientID'}
 										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
 									{:else if header.id === 'locationID'}
-										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}</span>
+										<span class="d-flex ai-c jc-s gap-1 fs90">
+											{#if !item.ruleID}
+												<SvgIcon icon="warning-black" size={12} className="fs90 text-warning" data-tip="No payment rule applied" />
+											{/if}
+											{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}
+										</span>
 									{/if}
 								</div>
 							</GridVirtualUnframed>
@@ -211,20 +221,22 @@
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select items from the list</span>
 							</span>
 							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-								{#if $MiningPrepaymentStore.sourceWalletID > 0}
+								{#if $MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).length > 0 && $MiningPrepaymentStore.invoices
+										?.filter((invoice) => invoice['_checked'] === true)
+										.every((invoice) => invoice.ruleID > 0)}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
 									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
 								{/if}
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select source wallet</span>
+								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Mapped to payment rules</span>
 							</span>
 							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
-								{#if $MiningPrepaymentStore.destinationWalletID > 0}
+								{#if $MiningPrepaymentStore.invoiceAmount > 0}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
 									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
 								{/if}
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select destination wallet</span>
+								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount automatically calculated</span>
 							</span>
 						</div>
 					</div>
@@ -338,11 +350,12 @@
 					{/if}
 					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-2 b-1 b-light mb-3">
 						<div class="flex-1 d-flex flex-row gap-1 w100 ai-e">
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm wa flex-grow-0 d-flex">
 								<Dropdown
 									label="Type"
 									required
 									size="xs"
+									width={90}
 									className=""
 									elementClass="fs90"
 									disabled={$MiningPrepaymentStore.paymentNewRule.id > 0}
@@ -353,7 +366,7 @@
 									bind:selectedValue={$MiningPrepaymentStore.paymentNewRule.typeID}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
 								<Dropdown
 									label="Location"
 									placeholder="Select a location"
@@ -367,7 +380,7 @@
 									bind:selectedValue={$MiningPrepaymentStore.paymentNewRule.locationID}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
 								<Dropdown
 									label="Source Wallet"
 									placeholder="Source Wallet"
@@ -382,7 +395,7 @@
 									on:select={() => paymentsService.accountsInit(1)}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
 								<Dropdown
 									label="Destination Wallet"
 									className=""
@@ -400,7 +413,7 @@
 						</div>
 						<div class="ms-auto">
 							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.savePaymentRules()} />
-							<Button icon="trash-o" size="xs" kind="default" className="fs90 text-danger" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
+							<Button icon="close" size="xs" iconSize={10} kind="default" className="fs90 text-default" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
 						</div>
 					</div>
 				{/if}
@@ -427,10 +440,18 @@
 									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayName ?? '--'}
 										>{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayNameShort ?? '--'}</span
 									>
+									<div class="d-none overflow-hidden">
+										{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.name ?? ''}
+										{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.address ?? ''}
+									</div>
 								{:else if header?.id === 'destinationAccountID'}
 									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayName ?? '--'}
 										>{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayNameShort ?? '--'}</span
 									>
+									<div class="d-none overflow-hidden">
+										{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.name ?? ''}
+										{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.address ?? ''}
+									</div>
 								{/if}
 							</div>
 							<div slot="actions" class="w100 fs85 p0 m0" style="height: 40px;" let:item>

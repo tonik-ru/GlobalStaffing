@@ -1832,6 +1832,7 @@ declare global {
 		startDate: string;
 		endDate: string;
 		items: iNftInvoiceGroup[];
+		ruleID: number;
 	}
 
 	interface iNftInvoiceGroup {
