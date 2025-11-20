@@ -2253,7 +2253,7 @@ Public Class restNFT
         Dim params As List(Of SqlParameter)
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@managerID", ActiveCustomer.ID))
-        If req.typeID <> eNFTInvoiceCostType.Any Then params.Add(New SqlParameter("@typeID", req.typeID))
+        params.Add(New SqlParameter("@typeID", req.typeID))
         If req.locationID > 0 Then params.Add(New SqlParameter("@locationID", req.locationID))
         If req.clientID > 0 Then params.Add(New SqlParameter("@clientID", req.clientID))
         If req.nftID > 0 Then params.Add(New SqlParameter("@nftID", req.nftID))
