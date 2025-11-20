@@ -43,7 +43,12 @@
 
     Public Property defiOptimize As Boolean
 
-    Public Property invoiceRuleID As Integer 'nftInvoiceRule
+    Public Property rule As invoiceRule
+
+    Public Class invoiceRule 'nftInvoiceRule
+        Public Property ruleID As Integer
+        Public Property fromAmountFiat As Decimal
+    End Class
 End Class
 
 Public Enum eScheduleFrequency
