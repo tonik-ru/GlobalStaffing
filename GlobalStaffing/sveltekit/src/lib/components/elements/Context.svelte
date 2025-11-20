@@ -361,17 +361,17 @@
 				<!-- {JSON.stringify(actualItems)} -->
 				{#if items.length}
 					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
-						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light">
+						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light p-1 gap-1 btlr btrr {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
 							{#each actualItems.filter((i) => i && i.pin) as item}
 								<div
-									class="gs_cm_pin p-2 h-default ai-c jc-c d-flex gap-1 flex-1"
+									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover p-2 ai-c jc-c d-flex gap-1 flex-1 b-r ss"
 									data-tip={item?.text}
 									on:click={() => item && select(item)}
 									on:keyup={(e) => e.key === 'Enter' && item && select(item)}
 									role="button"
 									tabindex="0"
 								>
-									<SvgIcon icon={item?.icon ?? 'external-link'} className="text-muted" size={14} />
+									<SvgIcon icon={item?.icon ?? 'external-link'} className="text-default" size={14} />
 									{#if actualItems.filter((i) => i && i.pin).length <= maxPinnedItemsWithLabel}
 										<span class="text-default fs80 t-5 text-truncate">{item?.text}</span>
 									{/if}
@@ -527,7 +527,7 @@
 	}
 
 	.gs_cm_pin {
-		border-right: 1px solid var(--border-color);
+		/* border-right: 1px solid var(--border-color); */
 	}
 	.gs_cm_pin:last-child {
 		border-right: none;

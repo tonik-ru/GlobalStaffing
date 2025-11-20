@@ -593,5 +593,6 @@ export enum eNFTInvoiceCostType {
 	Hosting = 1,
 	Onsite = 2,
 	Remote = 3,
-	Admin = 4
+	Admin = 4,
+	Any = 5
 }

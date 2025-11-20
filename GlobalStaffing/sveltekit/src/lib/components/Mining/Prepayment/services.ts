@@ -83,8 +83,32 @@ export class MiningPrepaymentServices {
 		const response = await fetch.POSTJSONSILENT('GetNftInvoiceRules', {});
 		if (response.ok) {
 			const _response = await response.json();
+			await storeUpdate(MiningPrepaymentStore, { paymentRules: _response.rules ?? [] }, { replace: false });
+			await storeUpdate(MiningPrepaymentUIStore, { showPaymentRules: true }, { replace: false });
 			return _response;
 		}
+	};
+
+	addPaymentRule = async () => {
+		// create a blank new rule object
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		const newRule: iNftInvoiceRule = {
+			id: 0,
+			typeID: 0,
+			locationID: 0,
+			sourceAccountID: 0,
+			destinationAccountID: 0,
+			status: eStatus.NewAdded
+		};
+		await storeUpdate(MiningPrepaymentStore, { paymentNewRule: newRule }, { replace: false });
+	};
+
+	deletePaymentRule = async (id: number) => {
+		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
+		if (_MiningPrepaymentStore.paymentNewRule.id === 0) {
+			await storeUpdate(MiningPrepaymentStore, { paymentNewRule: {} as iNftInvoiceRule }, { replace: false });
+		}
+		// await storeUpdate(MiningPrepaymentStore, { paymentRules: newRules }, { replace: false });
 	};
 
 	savePaymentRules = async () => {
@@ -96,6 +120,10 @@ export class MiningPrepaymentServices {
 			const _response = await response.json();
 			return _response;
 		}
+	};
+
+	clearPaymentRules = async () => {
+		await storeUpdate(MiningPrepaymentStore, { paymentNewRule: {} as iNftInvoiceRule }, { replace: false });
 	};
 }
 
@@ -110,6 +138,8 @@ export class MiningPrepaymentState {
 	invoiceAmount: number = 0;
 
 	dynamicInvoiceTableHeaders: iDataGridDynamicHeader[] = [];
+	paymentRules: iNftInvoiceRule[] = [];
+	paymentNewRule: iNftInvoiceRule = {} as iNftInvoiceRule;
 }
 export const MiningPrepaymentStore = writable<MiningPrepaymentState>(new MiningPrepaymentState());
 
@@ -144,5 +174,6 @@ export class MiningPrepaymentUIState {
 	loadingWallets = false;
 	showInvoiceDetails = false;
 	invoiceDetails: iNftInvoice = {} as iNftInvoice;
+	showPaymentRules = false;
 }
 export const MiningPrepaymentUIStore = writable<MiningPrepaymentUIState>(new MiningPrepaymentUIState());

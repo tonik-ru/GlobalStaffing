@@ -81,6 +81,7 @@
 		dropdownMinWidth: number | undefined = undefined,
 		minWidth: number | string | undefined = undefined,
 		width: number | undefined = undefined,
+		truncate: boolean = false,
 		portalToBody = false,
 		/* End element options */
 		selectedValue: number | string | null | undefined = undefined,
@@ -989,67 +990,100 @@
 		open = true;
 	};
 
-	let textRef: HTMLSpanElement;
-	const displaySelectedItemText = (text: string) => {
-		if (Array.isArray(accounts) && accounts.length) {
-			setTimeout(() => {
-				if (!textRef) return text ? text : '';
-				const originalText = text;
-				if (!originalText) return text ? text : '';
-				const computedStyle = window.getComputedStyle(textRef);
-				const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
-				const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
-				const availableWidth = textRef.offsetWidth - paddingLeft - paddingRight - 2; // 2px buffer for safety
-				const measure = (text) => {
-					textRef.textContent = text;
-					const range = document.createRange();
-					range.selectNodeContents(textRef);
-					return range.getBoundingClientRect().width;
-				};
-				const fullTextWidth = measure(originalText);
-				if (fullTextWidth <= availableWidth) {
-					textRef.textContent = originalText;
-					return;
-				}
-				if (originalText.length <= 10) {
-					textRef.textContent = originalText;
-					return;
-				}
-				const ellipsis = '...';
-				const suffix = originalText.slice(-6);
-				const minText = ellipsis + suffix;
-				const minWidth = measure(minText);
-				if (minWidth > availableWidth) {
-					for (let i = 5; i >= 0; i--) {
-						const reducedText = ellipsis + originalText.slice(-i);
-						if (measure(reducedText) <= availableWidth) {
-							textRef.textContent = reducedText;
-							return;
-						}
-					}
-					textRef.textContent = ellipsis;
-					return;
-				}
-				let left = 0;
-				let right = originalText.length - 6;
-				let bestFit = 0;
-				while (left <= right) {
-					const mid = Math.floor((left + right) / 2);
-					const testText = originalText.slice(0, mid) + ellipsis + suffix;
-					const testWidth = measure(testText);
-
-					if (testWidth <= availableWidth) {
-						bestFit = mid;
-						left = mid + 1;
-					} else {
-						right = mid - 1;
-					}
-				}
-				textRef.textContent = bestFit > 0 ? originalText.slice(0, bestFit) + ellipsis + suffix : minText;
-			}, 0);
-		} else {
-			return text ? text : '';
+	const truncateMiddle = (node: HTMLElement, text: string) => {
+		if (typeof text !== 'string') return;
+		// if (!truncate) return text;
+		if (!truncate && !accounts.length) {
+			node.textContent = text;
+			return;
 		}
+
+		let canvas: HTMLCanvasElement | null = null;
+
+		const getCtx = () => {
+			if (!canvas) {
+				canvas = document.createElement('canvas');
+			}
+			return canvas.getContext('2d');
+		};
+
+		const update = () => {
+			const width = node.offsetWidth;
+			if (!width) return;
+
+			const style = window.getComputedStyle(node);
+			const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+			const availWidth = width - padding;
+
+			const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const ctx = getCtx();
+			if (!ctx) return;
+			ctx.font = font;
+
+			const fullWidth = ctx.measureText(text).width;
+			if (fullWidth <= availWidth) {
+				node.textContent = text;
+				node.title = '';
+				return;
+			}
+
+			node.title = text;
+
+			const suffixLen = 6;
+			if (text.length <= suffixLen) {
+				node.textContent = text;
+				return;
+			}
+
+			const ellipsis = '...';
+			const suffix = text.slice(-suffixLen);
+
+			const suffixW = ctx.measureText(suffix).width;
+			const ellipsisW = ctx.measureText(ellipsis).width;
+			const remainingW = availWidth - suffixW - ellipsisW;
+
+			if (remainingW <= 0) {
+				node.textContent = ellipsis + suffix;
+				return;
+			}
+
+			const avgCharW = fullWidth / text.length;
+			let fitLen = Math.floor(remainingW / avgCharW);
+
+			if (fitLen >= text.length - suffixLen) fitLen = text.length - suffixLen - 1;
+
+			let currentW = ctx.measureText(text.slice(0, fitLen)).width;
+
+			if (currentW > remainingW) {
+				for (let i = 0; i < 20; i++) {
+					if (currentW <= remainingW) break;
+					fitLen--;
+					currentW = ctx.measureText(text.slice(0, fitLen)).width;
+				}
+			} else {
+				for (let i = 0; i < 20; i++) {
+					const nextW = ctx.measureText(text.slice(0, fitLen + 1)).width;
+					if (nextW > remainingW) break;
+					fitLen++;
+				}
+			}
+
+			node.textContent = text.slice(0, Math.max(0, fitLen)) + ellipsis + suffix;
+		};
+
+		const observer = new ResizeObserver(update);
+		observer.observe(node);
+		update();
+
+		return {
+			update(newText: string) {
+				text = newText;
+				update();
+			},
+			destroy() {
+				observer.disconnect();
+			}
+		};
 	};
 </script>
 
@@ -1125,33 +1159,43 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span
-						bind:this={textRef}
-						class="d-block wb-all overflow-hidden text-truncate fs90"
-						style="overflow: hidden;flex: 1;line-height: 1.2; min-width: 0; white-space: nowrap !important; max-height:1rem; text-overflow: ellipsis !important;"
-					>
-						{#if selectedItem[itemTextKey]}
-							{displaySelectedItemText(selectedItem[itemTextKey]) ?? selectedItem[itemTextKey] ?? placeholder ?? ''}
-						{/if}
-					</span>
+					{#if truncate}
+						<span
+							class="d-block wb-all overflow-hidden fs90 w100"
+							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
+							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
+						/>
+					{:else}
+						<span class="d-block wb-all text-truncate fs90 w100" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
+							{selectedItem[itemTextKey] ?? placeholder ?? ''}
+						</span>
+					{/if}
 				{/if}
 				{#if flags && codes && selectedItem['phoneCode']}
 					<span class="muted-light">+{selectedItem['phoneCode']}</span>
 				{/if}
 
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
-					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c fs90">
-						<span class="text-muted fs90 t-6 lh-1">
-							<!-- {accounts[selectedIndex].coins[0].balanceCoin}
-							{accounts[selectedIndex].coins[0].coinCode} -->
-							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceCoin, { forceCrypto: true, currency: accounts[selectedIndex].coins[0].coinCode })}
-						</span>
-						<span class="text-muted fs80 lh-1 mt-1">
-							<span>
-								≈{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+					{#if minimal}
+						<span
+							class="d-block wb-all overflow-hidden fs90 w100"
+							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
+							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
+						/>
+					{:else}
+						<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c fs90">
+							<span class="text-muted fs90 t-6 lh-1">
+								<!-- {accounts[selectedIndex].coins[0].balanceCoin}
+								{accounts[selectedIndex].coins[0].coinCode} -->
+								{FormatString.Currency(accounts[selectedIndex].coins[0].balanceCoin, { forceCrypto: true, currency: accounts[selectedIndex].coins[0].coinCode })}
 							</span>
-						</span>
-					</div>
+							<span class="text-muted fs80 lh-1 mt-1">
+								<span>
+									≈{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+								</span>
+							</span>
+						</div>
+					{/if}
 				{/if}
 
 				{#if !hideArrow}
