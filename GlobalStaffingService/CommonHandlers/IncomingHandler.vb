@@ -357,29 +357,30 @@ Public Class IncomingHandler
             Case "BTC"
                 Return 0
             Case "ETH"
-                Return 6
+                Return 0
             Case "BB"
                 Return 0
             Case "TRX"
-                Return 20
+                Return 0
             Case "LTC"
-                Return 1
+                Return 0
             Case CryptoCoin.NetworkZil
-                Return 4
+                Return 0
             Case CryptoCoin.NetworkEtc
-                Return 6
+                Return 0
             Case CryptoCoin.NetworkLtc
-                Return 2
+                Return 0
             Case CryptoCoin.NetworkDoge
-                Return 6
+                Return 0
             Case CryptoCoin.NetworkKda
-                Return 6
+                Return 0
             Case CryptoCoin.NetworkKas
                 Return 60
             Case CryptoCoin.NetworkBel
-                Return 6
+                Return 0
             Case Else
-                Return GlobalStaffingCrypto.Crypto.GetReliablleConfirmationCount(New CryptoCoin With {.Network = blockchain.Network})
+                Return 0
+                'Return GlobalStaffingCrypto.Crypto.GetReliablleConfirmationCount(New CryptoCoin With {.Network = blockchain.Network})
         End Select
     End Function
 
