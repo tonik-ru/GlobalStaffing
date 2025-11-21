@@ -2097,6 +2097,7 @@ ContinueWhile:
                     New SqlParameter("defi", 1)
                     })
                 Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+                ReservePoolMgr.ClearPoolCache(reserveID)
                 pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
                 w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
                 If w Is Nothing Then Throw New Exception("Reserve wallet not found")

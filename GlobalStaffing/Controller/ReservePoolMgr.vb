@@ -131,6 +131,11 @@ Public Class ReservePoolMgr
         Return output.FirstOrDefault()
     End Function
 
+    Public Shared Async Function ClearPoolCache(id As Integer, Optional readLevel As Integer = 0) As Task
+        Dim key = $"ReservePool_{id}_{readLevel}"
+        cache.Remove(key)
+    End Function
+
     Public Shared Async Function LoadReservePoolByIdNoCacheAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of ReservePool)
         Dim r = Await LoadReservePoolAsync(id, readLevel).ConfigureAwait(False)
         Return r.FirstOrDefault()
