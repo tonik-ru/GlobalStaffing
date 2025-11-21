@@ -34,7 +34,7 @@ Public Class CommandHandler
         If Not parts.Any Then Return
         Select Case parts(0).ToLower
             Case "pause", "p"
-                If Not parts.Count < 2 Then Return
+                If parts.Count < 2 Then Return
                 Select Case parts(1).ToLower
                     Case "service", "s"
                         Await Service1.ServiceSetPause(True).ConfigureAwait(False)
@@ -51,7 +51,7 @@ Public Class CommandHandler
                         End If
                 End Select
             Case "unpause", "u"
-                If Not parts.Count < 2 Then Return
+                If parts.Count < 2 Then Return
                 Select Case parts(1).ToLower
                     Case "service", "s"
                         Await Service1.ServiceSetPause(False).ConfigureAwait(False)
@@ -67,13 +67,13 @@ Public Class CommandHandler
                         End If
                 End Select
             Case "clear", "c"
-                If Not parts.Count < 2 Then Return
+                If parts.Count < 2 Then Return
                 Select Case parts(1).ToLower
                     Case "cache", "c"
-                        If Not parts.Count < 3 Then Return
+                        If parts.Count < 3 Then Return
                         Select Case parts(2).ToLower
                             Case "applications", "apps", "ca"
-                                If Not parts.Count < 4 Then Return
+                                If parts.Count < 4 Then Return
                                 SessionBasket.Apps(CInt(parts(3))) = Nothing
                         End Select
                 End Select
