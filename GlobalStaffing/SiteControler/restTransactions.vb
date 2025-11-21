@@ -1512,7 +1512,8 @@ Public Class restTransactions
                 PrivateInvoice.items = req.receipt.Select(Function(x) New InvoiceItem With {.Description = x.description,
                                                                                             .Item = x.item,
                                                                                             .Price = x.price,
-                                                                                            .Qty = x.qty}).ToList
+                                                                                            .Qty = x.qty,
+                                                                                            .GroupName = x.groupName}).ToList
 
                 PrivateInvoice.addressID = Profile.addressID
                 If req.invoceDate > DateTime.MinValue Then PrivateInvoice.invoiceDate = req.invoceDate
