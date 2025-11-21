@@ -1151,7 +1151,7 @@ Public Class restTransactions
                 End If
             End If
             If output.authentication Is Nothing Then
-                If type = eTransactionType.Transfer AndAlso WalletFrom.isColdStorage Then
+                If type = eTransactionType.Transfer AndAlso (WalletFrom.isColdStorage OrElse req.rule IsNot Nothing) Then
                     'skip authontication if transfering within account from MPC wallet
                     Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "transactions", 0, "Authentication Needed", restUsers.eAuthenticateRequest.Skip, restUsers.eAuthenticateRequest.Skip, restUsers.eAuthenticateRequest.Skip, restUsers.eAuthenticateRequest.Skip, restUsers.eAuthenticateRequest.Skip, restUsers.eAuthenticateRequest.Skip)
                     output.authentication = auth
