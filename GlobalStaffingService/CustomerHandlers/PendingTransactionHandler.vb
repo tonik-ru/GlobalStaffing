@@ -4537,6 +4537,11 @@ ContinueWhile:
                 End If
                 If result.Transactions?.Any(Function(x) x.AwaitingSignature) Then
 
+                    If Not String.IsNullOrEmpty(result.LastError) AndAlso result.State <> ExchangeTaskState.Complete AndAlso result.State <> ExchangeTaskState.Cancelled Then
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, result.LastError, result.Status, T.exchangeTicketID).ConfigureAwait(False)
+                        'Return
+                    End If
+
                     For Each tx As ExchangeTaskResult.TransactionInfo In result.Transactions.Where(Function(x) x.AwaitingSignature)
                         Dim D = T.Details.FirstOrDefault(Function(x) x.groupID = tx.GroupID)
                         If D Is Nothing Then
@@ -4600,6 +4605,7 @@ ContinueWhile:
                             End If
                         End If
                     Next
+
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
 

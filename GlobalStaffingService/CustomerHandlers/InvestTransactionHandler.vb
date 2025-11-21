@@ -257,7 +257,7 @@ Partial Class PendingTransactionHandler
 
                 rslt = Await Svc.GetRawTransactions(inv.ProviderID, T.exchangeTicketID, mrs.IsClientSignerOnline(T.id)).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(rslt.lastError) AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Completed AndAlso rslt.Status <> ExchangeService.ExchangeTaskState.Cancelled Then
-                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, rslt.lastError, rslt.Status, T.exchangeTicketID).ConfigureAwait(False)
                     Return
                 End If
                 If inv.ExpectedTransactionsCount <> rslt.ExpectedTransactionsCount OrElse inv.ProviderAccountID <> rslt.InvestId OrElse rslt.Status = ExchangeService.ExchangeTaskState.Completed Then
