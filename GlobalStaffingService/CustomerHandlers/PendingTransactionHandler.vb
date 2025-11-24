@@ -1992,7 +1992,7 @@ ContinueWhile:
     End Function
 
     Private Async Function CheckAllowances(T As Transaction, tPath As TransactionPath, Wfrom As CustomerAccount, Wto As CustomerAccount, P As DestinationProfile) As Task(Of Boolean)
-        If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) Then
+        If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) AndAlso Customer.gasWallet.ToLower <> Wfrom.address.ToLower Then
             Await CancelPendingTransaction(T, P, Wfrom, Wto, "Hot wallets not allowed", True).ConfigureAwait(False)
             Return False
         End If
