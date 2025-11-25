@@ -170,7 +170,7 @@ Public Class RestMPC
         Dim wSvc = ServiceFactory.GetCustomerAppService()
         Dim tx = txsSvc.GetTransactionById(req.TransactionId, -1).GetAwaiter().GetResult()
 
-        Dim apps = GlobalStaffing.SessionBasket.Apps.Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim apps = GlobalStaffing.SessionBasket.Apps(req.customerID).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = tx.fromAddress).First()
 
         Task.Run(Async Function()
@@ -201,7 +201,7 @@ Public Class RestMPC
         sr.ClientStartedSigning = True
         mrs.RegisterTxSigningRequest(sr, True)
 
-        Dim apps = GlobalStaffing.SessionBasket.Apps().Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim apps = GlobalStaffing.SessionBasket.Apps(req.customerID).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = sr.FromAddress).First()
 
         Task.Run(Async Function()
@@ -288,7 +288,7 @@ Public Class RestMPC
         Dim hashBytes = HashTools.GetHash(Encoding.Default.GetBytes(strToSign))
         Dim mpcSd = New MpcSignatureData With {.FromAddress = req.Address, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(hashBytes), .Details = strToSign, .SessionUuid = Guid.NewGuid().ToString(), .CreateDate = DateTime.Now}
 
-        Dim apps = SessionBasket.Apps().Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim apps = SessionBasket.Apps(req.customerId).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = req.Address).FirstOrDefault()
         If a1 Is Nothing Then
             Throw New ApplicationException($"Wallet not found. {req.Address}")
@@ -315,7 +315,7 @@ Public Class RestMPC
             Throw New ApplicationException("Invalid SessionUuid")
         End If
 
-        Dim apps = GlobalStaffing.SessionBasket.Apps().Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim apps = GlobalStaffing.SessionBasket.Apps(req.customerID).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = sr.FromAddress).First()
         Dim secretKey = a1.SecretKey
 

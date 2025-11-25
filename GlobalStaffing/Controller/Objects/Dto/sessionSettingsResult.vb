@@ -44,6 +44,7 @@
     Public Property kycRejectReasons As List(Of String)
     Public Property loginStatus As eLoginStatus
     Public Property captchaNeeded As Boolean
-    Public Property gasWallet As String
+    Public Property incomingGasWallet As String
+    Public Property replenishGasWallet As String
     Public Property advancedSettings As Boolean 'anonymous, split payments, delays , etc
 End Class

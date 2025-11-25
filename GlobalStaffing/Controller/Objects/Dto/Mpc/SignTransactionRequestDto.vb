@@ -36,5 +36,6 @@
     Public Class SignTransactionRequestDto
         Public Property TransactionId As Integer
         Public Property SessionUuid As String
+        Public Property customerID As Integer
     End Class
 End Namespace
