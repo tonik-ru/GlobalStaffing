@@ -314,7 +314,7 @@ Public MustInherit Class HandlerBase
         GasWallet = GlobalStaffing.Common.ConvertString(R("gasWallet"))
         GasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("GasWalletPrivateKeyID"))
         IncomingGasWallet = GlobalStaffing.Common.ConvertString(R("incomingGasWallet"))
-        IncomingGasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("incomingGasWalletPrivateKeyID"))
+        IncomingGasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("incomingGasWalletPKID"))
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
