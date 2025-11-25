@@ -259,8 +259,7 @@
 						<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
 							<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-1 ai-e jc-s w100">
 								<Dropdown
-									label="Type *"
-									required
+									label="Type"
 									size="sm"
 									className="t-5 "
 									elementClass="fs90"
@@ -289,7 +288,6 @@
 											itemsConstructor="text:tag, value:id"
 											forceDefault={[{ tag: 'Any', id: 0 }]}
 											bind:selectedValue={$MiningPrepaymentStore.selectedFilters[filter.Name]}
-											required={filter.Name === 'Facility' && $MiningPrepaymentStore.selectedFilters.typeID === eNFTInvoiceCostType.Hosting}
 										/>
 									{/each}
 								{/if}
