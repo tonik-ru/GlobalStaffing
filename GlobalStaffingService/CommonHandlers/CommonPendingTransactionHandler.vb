@@ -210,6 +210,10 @@ Public Class CommonPendingTransactionHandler
                                                     Transactions.TryGetValue(id, x)
                                                 End Sub)
                             If Not HangedTransactions.Contains(id) Then Continue For
+                            If x IsNot Nothing AndAlso isTransactionPaused(id) Then
+                                x.Hanged = False
+                                HangedTransactions.Remove(id)
+                            End If
                             If x IsNot Nothing AndAlso isTransactionPaused(id) = False Then
                                 Dim st1 = ExecutionTimeLogger.Start()
                                 Dim instance As PendingTransactionHandler = Nothing
@@ -417,5 +421,13 @@ Public Class CommonPendingTransactionHandler
             pausedTransactionIDs.Remove(id)
             ExecutionTimeLogger.Log($"Transaction {id} set unpaused", TimeSpan.Zero)
         End If
+    End Sub
+    Friend Shared Sub OnStop()
+        HangedTransactions.Clear()
+        Transactions.Clear()
+        pausedTransactionIDs.Clear()
+        taskScheduled.Clear()
+        Handlers.Clear()
+        HandlerTasks.Clear()
     End Sub
 End Class

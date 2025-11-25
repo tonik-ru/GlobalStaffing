@@ -39,9 +39,11 @@ Public Class Customer
     Public Property TempWalletRightSignatureAPI As String
     Public Property RefundWallet As String
     Public Property RefundWalletPrivateKeyID As String
+    Public Property GasWallet As String
+    Public Property GasWalletPrivateKeyID As String
 
-    Public Property gasWallet As String
-    Public Property gasWalletPrivateKeyID As String
+    Public Property IncomingGasWallet As String
+    Public Property IncomingGasWalletPrivateKeyID As String
     'Public Property ExchangeApiKey As String
     'Public Property ExchangeSecretKeyID As String
     'Public Property ExchangeProxy As String
@@ -117,7 +119,7 @@ Public Class Customer
     Public Property allowSystemExchange As Boolean
     Public Property allowGasReplenish As Boolean
     Public Property allowHotWallet As Boolean
-    Public Property allowReserve As Boolean
+    Public Property allowLevel2 As Boolean
     Public Property notificationChatID As String
 
     Public Property kycBlockReason As String
@@ -246,15 +248,17 @@ Public Class Customer
             .allowSystemExchange = Common.ConvertBoolean(R("allowSystemExchange"))
             .allowGasReplenish = Common.ConvertBoolean(R("allowGasReplenish"))
             .allowHotWallet = Common.ConvertBoolean(R("allowHotWallet"))
-            .allowReserve = Common.ConvertBoolean(R("allowReserve"))
+            .allowLevel2 = Common.ConvertBoolean(R("allowReserve"))
             .notificationChatID = R("notificationChatID").ToString
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
             .MerchantApiKey = Common.ConvertString(R("MerchantApiKey"))
             .MerchantApiSecret = Common.ConvertString(R("MerchantApiSecret"))
             .RunBatch = Common.ConvertBoolean(R("runBatch"))
-            .gasWallet = R("gasWallet").ToString
-            .gasWalletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
+            .incomingGasWallet = R("incomingGasWallet").ToString
+            .IncomingGasWalletPrivateKeyID = R("incomingGasWalletPrivateKeyID").ToString
+            .GasWallet = R("gasWallet").ToString
+            .GasWalletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
 
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
@@ -336,7 +340,7 @@ Public Class Customer
 
             If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
                 Continue For
-            ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowReserve = False Then 'hide primary bbWallet if reserve not allowed
+            ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowLevel2 = False Then 'hide primary bbWallet if L2 not allowed
                 Continue For
             End If
 
@@ -457,7 +461,7 @@ Public Class Customer
 
     Public ReadOnly Property EntryWallet As Account
         Get
-            If Me.allowReserve = False Then 'entry bbWallet not allowed 
+            If Me.allowLevel2 = False Then 'entry bbWallet not allowed 
                 Return New Account
             Else
                 Return Accounts.FirstOrDefault(Function(x) x.Type = 1)
@@ -496,7 +500,7 @@ Public Class Customer
                 Dim output = Coin(CoinCode, Network)
                 If output Is Nothing Then
                     output = AllCoins.Select(Function(x) x.Value).ToList.FindCoin(CoinCode).Clone
-                    output.Network = Network 
+                    output.Network = Network
                 End If
                 Return output
             End If
@@ -895,7 +899,7 @@ Public Class Customer
             Me.allowSystemExchange = C.allowSystemExchange
             Me.allowGasReplenish = C.allowGasReplenish
             Me.allowHotWallet = C.allowHotWallet
-            Me.allowReserve = C.allowReserve
+            Me.allowReserve = C.allowLevel2
             Me.notificationChatID = C.notificationChatID
         End Sub
     End Class

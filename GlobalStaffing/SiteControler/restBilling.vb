@@ -135,7 +135,7 @@ Public Class restBilling
 
         If req.fromAccountID > 0 Then
             Account = Customer.Accounts.FindAccount(req.fromAccountID)
-        ElseIf Customer.allowReserve Then
+        ElseIf Customer.allowLevel2 Then
             Account = Customer.EntryWallet
         Else
             errors.Add(New DataItem With {.ID = "chkFund", .Value = "Source Account is required"})

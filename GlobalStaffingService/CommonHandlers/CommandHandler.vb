@@ -77,6 +77,8 @@ Public Class CommandHandler
                                 SessionBasket.Apps(CInt(parts(3))) = Nothing
                         End Select
                 End Select
+            Case "restart"
+                Await Service1.RestartService().ConfigureAwait(False)
         End Select
     End Function
 

@@ -442,7 +442,7 @@ Public Class ReservePoolMgr
     'for example, we don't care how much of total USDT we minted for TRX network reserves
     Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, sourceCoin As CryptoCoin, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
         If IsWyrePool(poolId) Then Return eReserveAvailability.NotAvailable
-        If customer IsNot Nothing AndAlso customer.allowReserve = False Then Return eReserveAvailability.NotAvailable
+        If customer IsNot Nothing AndAlso customer.allowLevel2 = False Then Return eReserveAvailability.NotAvailable
 
         If coin.isEthBlockchain() AndAlso coin.CoinCode = "USDC" AndAlso amountCoin <= 500 Then Return eReserveAvailability.AvailableInSingleWallet
         Dim coinSpendsAll = SingleTxSpendsAllBalance(coin)

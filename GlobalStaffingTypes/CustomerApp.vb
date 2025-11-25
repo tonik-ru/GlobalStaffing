@@ -63,6 +63,9 @@ Public Class CustomerApp
         If R.Table.Columns.Contains("gasReplenishAppGroupID") Then ReplenishAppGroupID = Common.ConvertInteger(R("gasReplenishAppGroupID"))
         If R.Table.Columns.Contains("gasReplenishAppID") Then ReplenishAppID = Common.ConvertInteger(R("gasReplenishAppID"))
 
+        If R.Table.Columns.Contains("intermediatePKID") Then IntermediatePKID = Common.ConvertString(R("intermediatePKID"))
+        If R.Table.Columns.Contains("intermediateWallet") Then IntermediateWallet = Common.ConvertString(R("intermediateWallet"))
+
         If R.Table.TableName <> "Archives" Then
             For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
                 Archives.Add(New CustomerApp(aR, Proxy))
@@ -150,10 +153,14 @@ Public Class CustomerApp
 
     Public Property ReplenishAppID As Integer
     Public Property ReplenishAppGroupID As Integer
+    Public Property IntermediatePKID As String
+    Public Property IntermediateWallet As String
+
 
     Private _SecretKey As String
     Private _SignerKey As String
     Private _SignerKeyID As String
+    Private _IntermediatePK As String
 
     Public Function Clone() As CustomerApp
         Return Clone(Nothing)
@@ -186,6 +193,23 @@ Public Class CustomerApp
             Return _InvestSecretKey
         End Get
     End Property
+
+    Public ReadOnly Property IntermediatePK As String
+        Get
+            If String.IsNullOrEmpty(_IntermediatePK) Then
+                Try
+                    _IntermediatePK = Common.GetVaultStringAsync(IntermediatePKID).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception($"Wrong data in IntermediatePKID column of customerApp table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _IntermediatePK
+        End Get
+    End Property
+
 
     Public ReadOnly Property SecretKey As String
         Get

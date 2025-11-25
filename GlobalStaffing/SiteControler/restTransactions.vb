@@ -825,7 +825,7 @@ Public Class restTransactions
 
         If req.fromAccountID > 0 Then
             WalletFrom = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
-        ElseIf ActiveCustomer.allowReserve Then
+        ElseIf ActiveCustomer.allowLevel2 Then
             WalletFrom = ActiveCustomer.EntryWallet
         End If
         appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
@@ -1087,7 +1087,7 @@ Public Class restTransactions
                         If WalletFrom.CoinCode.ToLower <> "btc" Then
                             Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
                             If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
-                                If ActiveCustomer.allowReserve Then
+                                If ActiveCustomer.allowLevel2 Then
                                     avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
                                 End If
                                 If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
@@ -1743,7 +1743,7 @@ Public Class restTransactions
                     allReceivingFee = True
                 End If
             End If
-        ElseIf ActiveCustomer.allowReserve Then
+        ElseIf ActiveCustomer.allowLevel2 Then
             WalletFrom = ActiveCustomer.EntryWallet
         End If
 

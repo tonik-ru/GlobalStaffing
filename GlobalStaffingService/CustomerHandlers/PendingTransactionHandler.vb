@@ -1599,7 +1599,7 @@ ContinueWhile:
                             'Dim customer = Await customerService.GetById(Wfrom.customerID)
                             'Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.LoadCustomer({T.id})", st).ConfigureAwait(False)
                             Dim enough = eReserveAvailability.NotAvailable
-                            If Me.Customer.allowReserve AndAlso rCoin IsNot Nothing Then
+                            If Me.Customer.allowLevel2 AndAlso rCoin IsNot Nothing Then
                                 st = ExecutionTimeLogger.Start()
                                 enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, sourceCoin, Me.Customer).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.ReserveAvailable({T.id})", st).ConfigureAwait(False)
@@ -1726,7 +1726,7 @@ ContinueWhile:
                                     Dim feeAmount = Await ApplySystemFee(T, fromCoin, toCoin, False).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ApplySystemFee({T.id})", st).ConfigureAwait(False)
                                     st = ExecutionTimeLogger.Start()
-                                    info = Await PrepareDeFi(T, iCoin, amount - feeAmount).ConfigureAwait(False)
+                                    info = Await PrepareDeFi(T, iCoin, amount - feeAmount, Wfrom).ConfigureAwait(False)
                                     'T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareDeFi({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
@@ -1992,13 +1992,20 @@ ContinueWhile:
     End Function
 
     Private Async Function CheckAllowances(T As Transaction, tPath As TransactionPath, Wfrom As CustomerAccount, Wto As CustomerAccount, P As DestinationProfile) As Task(Of Boolean)
-        If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) AndAlso Customer.gasWallet.ToLower <> Wfrom.address.ToLower Then
+        If Customer.allowHotWallet = False AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID) AndAlso Wfrom.address.ToLower <> Customer.IncomingGasWallet.ToLower Then
             Await CancelPendingTransaction(T, P, Wfrom, Wto, "Hot wallets not allowed", True).ConfigureAwait(False)
             Return False
         End If
-        If Customer.allowReserve = False Then
+        If Customer.allowHotWallet = False AndAlso tPath.Path = eTransactionPath.Intermediate Then
+            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but hot wallets not allowed", True).ConfigureAwait(False)
+            Return False
+        End If
+        If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
+            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but the wallet not set", True).ConfigureAwait(False)
+        End If
+        If Customer.allowLevel2 = False Then
             If String.IsNullOrEmpty(T.fromWalletBB) = False OrElse
-                    {eTransactionPath.Intermediate,
+                    {
                     eTransactionPath.BBBurn,
                     eTransactionPath.BBExchangedOnReserve,
                     eTransactionPath.BBSameBaseCoin}.Contains(tPath.Path) Then
@@ -2072,22 +2079,34 @@ ContinueWhile:
         Return coinAmount
     End Function
 
-    Private Async Function PrepareDeFi(T As Transaction, iCoin As CryptoCoin, outputAmount As Decimal) As Task(Of IntermediateInfo)
+    Private Async Function PrepareDeFi(T As Transaction, iCoin As CryptoCoin, outputAmount As Decimal, wFrom As CustomerAccount) As Task(Of IntermediateInfo)
         SubTask.Enter("PrepareDeFi")
         Try
             Dim pl As New List(Of SqlParameter)
-            Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-            Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
-            If w Is Nothing Then
-                pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
-                w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.Preferred > 0)
-            End If
-            If w Is Nothing Then
-                Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(iCoin).ConfigureAwait(False)
-                If wInfo Is Nothing Then Throw New Exception("No wallet for DeFi")
-                Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey).ConfigureAwait(False)
+            Dim w As ReserveWallet
+            If wFrom IsNot Nothing AndAlso wFrom.App IsNot Nothing AndAlso String.IsNullOrEmpty(wFrom.App.IntermediatePKID) = False Then
+                w = New ReserveWallet With {
+                    .address = wFrom.App.IntermediateWallet,
+                    .coinCode = wFrom.CoinCode,
+                    .DeFi = True,
+                    .ID = 0,
+                    .network = wFrom.network,
+                    .privateKeyID = wFrom.App.IntermediatePKID,
+                    .reserveID = 0
+                }
+            Else
+                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
+                If w Is Nothing Then
+                    pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
+                    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.Preferred > 0)
+                End If
+                If w Is Nothing Then
+                    Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(iCoin).ConfigureAwait(False)
+                    If wInfo Is Nothing Then Throw New Exception("No wallet for DeFi")
+                    Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey).ConfigureAwait(False)
 
-                pl.AddRange({
+                    pl.AddRange({
                     New SqlParameter("id", -1),
                     New SqlParameter("reserveID", reserveID),
                     New SqlParameter("address", wInfo.address),
@@ -2096,11 +2115,12 @@ ContinueWhile:
                     New SqlParameter("network", iCoin.Network),
                     New SqlParameter("defi", 1)
                     })
-                Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
-                ReservePoolMgr.ClearPoolCache(reserveID)
-                pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
-                w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
-                If w Is Nothing Then Throw New Exception("Reserve wallet not found")
+                    Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+                    ReservePoolMgr.ClearPoolCache(reserveID)
+                    pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
+                    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
+                    If w Is Nothing Then Throw New Exception("Reserve wallet not found")
+                End If
             End If
             pl.Clear()
             pl.AddRange({
@@ -3993,15 +4013,15 @@ ContinueWhile:
 
                                 If wa.Tag <> "exchange" AndAlso (wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX") Then
                                     st = ExecutionTimeLogger.Start()
-                                    Dim rCfg As New ReplenishmentConfig With {
-                                    .AllowNativeCoinReplenishment = False,
-                                    .ReplenishmentType = eReplenishmentType.Reserve,
-                                    .Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(themeURL, wa.coin, eReplenishmentType.Reserve)) With {
-                                        .AmountFiat = Await CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 201000D / CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False),
-                                        .LowLimit = .AmountFiat
-                                        }
-                                    }
                                     If Customer.allowGasReplenish Then
+                                        Dim rCfg As New ReplenishmentConfig With {
+                                            .AllowNativeCoinReplenishment = False,
+                                            .ReplenishmentType = eReplenishmentType.Reserve,
+                                            .Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(themeURL, wa.coin, eReplenishmentType.Reserve)) With {
+                                                .AmountFiat = Await CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 201000D / CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False),
+                                                .LowLimit = .AmountFiat
+                                            }
+                                        }
                                         Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True, Apps).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.ReplenishGas({T.id})", st).ConfigureAwait(False)
                                     End If

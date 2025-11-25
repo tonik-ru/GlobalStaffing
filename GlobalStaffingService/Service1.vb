@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Runtime.InteropServices
+Imports System.ServiceProcess
 Imports System.Threading
 Imports System.Web
 Imports GlobalStaffing
@@ -19,13 +20,15 @@ Public Class Service1
     Const SIMULTANEOUSLY_RUNNING_TASKS As Integer = 500
 
     Public Property MaintenaceTask As Task
+    Protected args() As String
+    Private Shared Instance As Service1
 
     Shared Sub New()
 
     End Sub
 
     Sub New()
-
+        Instance = Me
         ' This call is required by the designer.
         InitializeComponent()
 
@@ -43,6 +46,7 @@ Public Class Service1
     End Sub
 
     Protected Overrides Sub OnStart(ByVal args() As String)
+        Me.args = args
         AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
         ExitRequested = False
         HandlerBase.ExitRequested = False
@@ -322,4 +326,17 @@ Public Class Service1
     Friend Shared Async Function ServiceSetPause(isPaused As Boolean) As Task
         ServicePaused = isPaused
     End Function
+
+    Friend Shared Async Function RestartService() As Task
+        Try
+            Await ExecutionTimeLogger.Log("Restarting...", TimeSpan.Zero).ConfigureAwait(False)
+            Instance.OnStop()
+            Await Task.Delay(10000).ConfigureAwait(False)
+            CommonPendingTransactionHandler.OnStop()
+            Instance.OnStart(Instance.args)
+            Await ExecutionTimeLogger.Log("Restart done", TimeSpan.Zero).ConfigureAwait(False)
+        Catch
+        End Try
+    End Function
+
 End Class

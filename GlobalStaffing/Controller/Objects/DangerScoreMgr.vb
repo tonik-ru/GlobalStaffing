@@ -138,7 +138,7 @@ Public Class DangerScoreMgr
             End If
 
             If TransferAmount >= 1000 Then
-                If V.isActiveCustomerReady AndAlso V.ActiveCustomer.allowReserve Then
+                If V.isActiveCustomerReady AndAlso V.ActiveCustomer.allowLevel2 Then
                     Dim avail As Decimal = SessionBasket.AvailableFunds(V.ActiveCustomer.EntryWallet.Address, V.ActiveCustomer.EntryWallet.CoinCode)
                     If TransferAmount >= avail * 0.9 Then
                         output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer90))

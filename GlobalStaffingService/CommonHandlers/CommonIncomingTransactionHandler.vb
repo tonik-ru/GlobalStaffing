@@ -76,21 +76,21 @@ Public Class CommonIncomingTransactionHandler
 
         Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(C.Customer.themeURL, T.Coin.Network, eReplenishmentType.Regular)
         If ReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-            ReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            ReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, T.Coin).ToLower
         End If
         repl = ReplenishmentHandler.GetReplenishmentForNetwork(C.Customer.themeURL, T.Coin.Network, eReplenishmentType.Intermediate)
         If ReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-            ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, T.Coin).ToLower
         End If
         repl = ReplenishmentHandler.GetReplenishmentForNetwork(C.Customer.themeURL, T.Coin.Network, eReplenishmentType.Reserve)
         If ReplAddr3 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-            ReplAddr3 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            ReplAddr3 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, T.Coin).ToLower
         End If
         If bbCoin IsNot Nothing AndAlso refAddr Is Nothing Then
             refAddr = HandlerBase.bbWalletAddress.ToLower
         End If
         If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(C.RefundWalletPrivateKey)) Then
-            refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(C.RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(C.RefundWalletPrivateKey, T.Coin).ToLower
         End If
 
         Dim pList As New List(Of SqlParameter)
@@ -106,21 +106,34 @@ Public Class CommonIncomingTransactionHandler
         Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
         Dim IncomingProfile = New DestinationProfile(rows(0))
 
-        If T.To.ToLower = C.GasWallet.ToLower Then
+        Dim repList As New List(Of String) From {"0xc4b43133d0c8c2d068e0002c16affba0bf4cc301", "0xd62897abcbc39d0d90c8cd400396365d67166004"} 'old gas wallets
+        If Not String.IsNullOrEmpty(ReplAddr) Then repList.Add(ReplAddr)
+        If Not String.IsNullOrEmpty(ReplAddr2) Then repList.Add(ReplAddr2)
+        If Not String.IsNullOrEmpty(ReplAddr3) Then repList.Add(ReplAddr3)
+        If Not String.IsNullOrEmpty(C.GasWallet) Then repList.Add(C.GasWallet.ToLower)
+
+        If repList.Contains(T.From.ToLower) AndAlso T.Coin.IsNative Then
+            Await RemoveEvent(T).ConfigureAwait(False)
+            Return
+        End If
+
+        Dim CoinAmount As Decimal = T.Amount / CDec(Math.Pow(10, T.Coin.Decimals))
+
+        If T.To.ToLower = C.IncomingGasWallet.ToLower Then
             Dim txList = Await ServiceFactory.GetTransactionsService().FindCustomerPendingTransactions(C.CustomerID, eTransactionType.ServiceReplenish).ConfigureAwait(False)
-            If txList.Where(Function(x) x.fromAddress.ToLower = C.GasWallet.ToLower).Count = 0 Then
+            If txList.Where(Function(x) x.fromAddress.ToLower = C.IncomingGasWallet.ToLower).Count = 0 Then
                 Dim coin As CryptoCoin = CoinList.FindCoin(C.CheckingWallet.CoinCode, C.CheckingWallet.network)
                 pList.Add(New SqlParameter("@id", -1))
                 pList.Add(New SqlParameter("@customerID", C.CustomerID))
                 pList.Add(New SqlParameter("@type", eTransactionType.ServiceReplenish))
                 pList.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
-                pList.Add(New SqlParameter("@fromWallet", C.GasWallet))
+                pList.Add(New SqlParameter("@fromWallet", C.IncomingGasWallet))
                 pList.Add(New SqlParameter("@toWallet", C.FeeServiceWallet))
                 pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
                 pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
                 pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
                 pList.Add(New SqlParameter("@network", coin.Network))
-                pList.Add(New SqlParameter("@fromAmount", T.Amount / CDec(Math.Pow(10, coin.Decimals))))
+                pList.Add(New SqlParameter("@fromAmount", CoinAmount))
                 pList.Add(New SqlParameter("@fromAmountFixed", 1))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
@@ -132,21 +145,7 @@ Public Class CommonIncomingTransactionHandler
             End If
         End If
 
-        If ((Not String.IsNullOrEmpty(ReplAddr) AndAlso T.From.ToLower = ReplAddr) _
-                OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2) _
-                OrElse (Not String.IsNullOrEmpty(ReplAddr3) AndAlso T.From.ToLower = ReplAddr3)) _
-             AndAlso T.Coin.IsNative Then
-            Await RemoveEvent(T).ConfigureAwait(False)
-            Return
-        Else
-            Select Case T.From.ToLower
-                Case "0xc4b43133d0c8c2d068e0002c16affba0bf4cc301", "0xd62897abcbc39d0d90c8cd400396365d67166004"  'old gas wallets
-                    Await RemoveEvent(T).ConfigureAwait(False)
-                    Return
-            End Select
-        End If
 
-        Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
         Dim eCoin As CryptoCoin = T.Coin
         If bbCoin IsNot Nothing AndAlso Not T.Coin.isCredit Then
             Dim wl = C.Wallets.Where(Function(x) x.bbAddress.ToLower = T.To.ToLower)

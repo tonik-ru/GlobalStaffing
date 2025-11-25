@@ -237,7 +237,7 @@ Public Class restCommon
             output.uid = U.ID
             If ActiveCustomer IsNot Nothing Then
                 output.cid = ActiveCustomer.ID
-                output.gasWallet = ActiveCustomer.gasWallet
+                output.gasWallet = ActiveCustomer.incomingGasWallet
             End If
 
             output.isSuperUser = U.SuperUser

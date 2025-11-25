@@ -27,6 +27,7 @@ Public MustInherit Class HandlerBase
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
     Public Shared Logger As New Logger
     Public Shared DebugLogContainer As New ConcurrentBag(Of KeyValuePair(Of Long, String))
+
     Public Shared Function ReadyToRun(hi As HandlerInfo) As Boolean
         Return False
     End Function
@@ -312,6 +313,8 @@ Public MustInherit Class HandlerBase
 
         GasWallet = GlobalStaffing.Common.ConvertString(R("gasWallet"))
         GasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("GasWalletPrivateKeyID"))
+        IncomingGasWallet = GlobalStaffing.Common.ConvertString(R("incomingGasWallet"))
+        IncomingGasWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("incomingGasWalletPrivateKeyID"))
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
@@ -413,6 +416,24 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property masterUserID As Integer
+    Property IncomingGasWallet As String
+    Protected IncomingGasWalletPrivateKeyID As String
+    Private _IncomingGasWalletPrivateKey As String
+    ReadOnly Property IncomingGasWalletPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_IncomingGasWalletPrivateKey) Then
+                Try
+                    _IncomingGasWalletPrivateKey = GlobalStaffing.Common.GetVaultStringAsync(IncomingGasWalletPrivateKeyID).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in IncomingGasWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _IncomingGasWalletPrivateKey
+        End Get
+    End Property
     Property GasWallet As String
     Protected GasWalletPrivateKeyID As String
     Private _GasWalletPrivateKey As String
@@ -687,11 +708,11 @@ Public MustInherit Class HandlerBase
             Return Nothing
         End If
 
-        If Not String.IsNullOrEmpty(C.gasWalletPrivateKeyID) AndAlso
-                Not String.IsNullOrEmpty(C.gasWallet) AndAlso
-                String.Equals(A, C.gasWallet, StringComparison.InvariantCultureIgnoreCase) Then
+        If Not String.IsNullOrEmpty(C.IncomingGasWalletPrivateKeyID) AndAlso
+                Not String.IsNullOrEmpty(C.incomingGasWallet) AndAlso
+                String.Equals(A, C.incomingGasWallet, StringComparison.InvariantCultureIgnoreCase) Then
             Dim wFrom As New CustomerAccount With {
-                    .App = New CustomerApp() With {.bankID = C.gasWallet, .secretKeyID = C.gasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
+                    .App = New CustomerApp() With {.bankID = C.incomingGasWallet, .secretKeyID = C.IncomingGasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
                     .CoinCode = coinCode,
                     .typeID = eAccountType.StorageWallet,
                     .customerID = C.ID
@@ -720,11 +741,11 @@ Public MustInherit Class HandlerBase
 
         SubTask.Enter("FindWallet")
         Try
-            If Not String.IsNullOrEmpty(GasWalletPrivateKeyID) AndAlso
-                Not String.IsNullOrEmpty(GasWallet) AndAlso
-                String.Equals(address, GasWallet, StringComparison.InvariantCultureIgnoreCase) Then
+            If Not String.IsNullOrEmpty(IncomingGasWalletPrivateKeyID) AndAlso
+                Not String.IsNullOrEmpty(IncomingGasWallet) AndAlso
+                String.Equals(address, IncomingGasWallet, StringComparison.InvariantCultureIgnoreCase) Then
                 Dim wFrom As New CustomerAccount With {
-                    .App = New CustomerApp() With {.bankID = GasWallet, .secretKeyID = GasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
+                    .App = New CustomerApp() With {.bankID = IncomingGasWallet, .secretKeyID = IncomingGasWalletPrivateKeyID, .Network = network, .useIntermediate = eChoice.No},
                     .CoinCode = coinCode,
                     .typeID = eAccountType.StorageWallet,
                     .customerID = CustomerID
@@ -1035,6 +1056,7 @@ Public MustInherit Class HandlerBase
                     Not String.IsNullOrEmpty(Wfrom.App.ColdStorageID)
                 )
                 ) AndAlso
+                    (T.exchangeProviderType <> eExchangeProviderType.Defi OrElse Wfrom.App.autoReplinish) AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzCard AndAlso
