@@ -49,6 +49,13 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='intermediateWallet')
+	ALTER TABLE customerApp ADD intermediateWallet nvarchar(100) null, intermediatePKID nvarchar(500) null
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name = 'incomingGasWallet')
+	ALTER TABLE customer ADD incomingGasWallet nvarchar(100) null, incomingGasWalletPKID nvarchar(500) null
+GO
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name = 'locHostingCost')
 begin
 	ALTER TABLE dbo.customerNft drop column locationCost
@@ -1830,13 +1837,13 @@ END
 GO
 
 
-ALTER VIEW [dbo].[vCustomerApp]
+CREATE OR ALTER VIEW [dbo].[vCustomerApp]
   WITH SCHEMABINDING
 AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.coldStorageApproveBy, a.approveDate, a.gasReplenishAppGroupID
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.coldStorageApproveBy, a.approveDate, a.gasReplenishAppGroupID, a.intermediateWallet, a.intermediatePKID
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -4075,7 +4082,9 @@ SET NOCOUNT ON;
 		,app.coldStorageData
 		,app.coldStorageApproveBy
 		,app.approveDate 
-		,app.gasReplenishAppGroupID 
+		,app.gasReplenishAppGroupID
+		,app.intermediateWallet
+		,app.intermediatePKID
 		,'gasReplenishAppID' = gas.id 
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
@@ -12015,6 +12024,8 @@ as
 			,a.approveDate 
 			,a.gasReplenishAppGroupID 
 			,'gasReplenishAppID' = gas.id
+			,a.intermediateWallet
+			,a.intermediatePKID
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
 			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
