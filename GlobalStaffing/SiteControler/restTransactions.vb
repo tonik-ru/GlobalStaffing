@@ -605,9 +605,9 @@ Public Class restTransactions
         If req.customerID > 0 Then
             Dim a = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.customerID)
             If a IsNot Nothing Then
-                If a.Permission.AllowInvoices = False Then
-                    Throw New gsException("Not allowed")
-                End If
+                'If a.Permission.AllowInvoices = False Then
+                '    Throw New gsException("Not allowed")
+                'End If
                 If req.accountID > 0 Then
                     Throw New gsException("Not allowed")
                 End If
