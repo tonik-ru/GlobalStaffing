@@ -90,7 +90,7 @@ Public Class CommonIncomingTransactionHandler
             refAddr = HandlerBase.bbWalletAddress.ToLower
         End If
         If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(C.RefundWalletPrivateKey)) Then
-            refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(C.RefundWalletPrivateKey, T.Coin).ToLower
+            refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(C.RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
         End If
 
         Dim pList As New List(Of SqlParameter)
