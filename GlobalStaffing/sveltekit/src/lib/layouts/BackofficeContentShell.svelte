@@ -46,13 +46,13 @@
 {#if isMounted}
 	<div
 		class="bbContentShell position-relative d-flex flex-1 flex-column fullWidth"
-		class:bg-frame={title && background !== false}
+		class:bg-frame-alt={title && background !== false}
 		class:overflow-visible={!allowScroll}
 		class:h-100={!allowScroll}
 		{...$$restProps}
 	>
 		{#if titleBar}
-			<div class="d-flex flex-grow-0 fs110 t-6 jc-between ai-c bg-frame panel_title {$device.desktop ? (tabs.length ? 'px-4 tabs' : 'bb-1 px-4 py-3') : ''}">
+			<div class="d-flex flex-grow-0 fs110 t-6 jc-between ai-c bg-frame-alt panel_title {$device.desktop ? (tabs.length ? 'px-4 tabs' : 'bb-1 px-4 py-3') : ''}">
 				{#if $device.desktop}
 					<div class="d-flex gap-3">
 						<span class="py-2">
@@ -77,7 +77,7 @@
 		{/if}
 		{#if tabs.length}
 			{#key tabs.length}
-				<div id="panel-tabs" class="d-flex bg-frame panel_tabs fs90 p-r flex-grow-0">
+				<div id="panel-tabs" class="d-flex bg-frame-alt panel_tabs fs90 p-r flex-grow-0">
 					<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 				</div>
 			{/key}
@@ -85,7 +85,7 @@
 
 		<div
 			id="panel-content"
-			class="bbContentPanel {background ? 'bg-frame' : ''} {allowScroll ? 'allowScroll' : ''} b-r d-flex flex-column {allowScroll
+			class="bbContentPanel {background ? 'bg-frame-alt' : ''} {allowScroll ? 'allowScroll' : ''} b-r d-flex flex-column {allowScroll
 				? ''
 				: 'flex-1 flex-grow-1'} h-100 position-relative p-{$device.desktop ? contentPadding : contentPaddingMobile} {fullWidth || (autoScale && $device.width < 1250)
 				? 'fullWidth'

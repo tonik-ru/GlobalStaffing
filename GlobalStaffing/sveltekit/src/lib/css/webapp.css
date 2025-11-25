@@ -132,6 +132,7 @@ body > form {
 }
 
 [data-theme='dark'] {
+	--text-neutral: #656776;
 	--text-muted: #7c8083;
 	--text-muted-dark: #8e949f;
 	--text-muted-light: #46484b;
@@ -143,8 +144,8 @@ body > form {
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
 	--bg-navigation-active: #2b2b2f;
-	--bg-frame: #1a1c1e;
-	--bg-frame-alt: #111315;
+	--bg-frame: #171719 /*#1a1c1e*/;
+	--bg-frame-alt: #0a0b0b /*#111315*/;
 	--bg-white: #272a30;
 	--bg-whitesmoke: #212428;
 	--bg-darksmoke: #151518;
@@ -235,7 +236,7 @@ body.mounted {
 	--loaderSpinnerC1: #fff;
 	--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
 
-	--input-bg: #111315;
+	--input-bg: #0c0c0d /*#111315*/;
 }
 
 .scrollbar-track {
@@ -2618,7 +2619,7 @@ body .bg-blur-nobg {
 
 [data-theme='dark'] body .bg-blur,
 [data-theme='dark'] body .bg-blur-light {
-	background: rgba(23, 23, 24, 0.82) !important;
+	background: rgba(15, 15, 15, 0.788) !important;
 }
 [data-theme='dark'] body .bg-blur-lighter {
 	background: rgba(23, 23, 24, 0.7) !important;

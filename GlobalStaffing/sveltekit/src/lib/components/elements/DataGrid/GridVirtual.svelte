@@ -752,13 +752,13 @@
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
 					{#if showCheckboxes}
-						<div class="grid-tick ns d-flex align-items-center justify-content-center">
+						<div class="grid-tick ns d-flex align-items-center justify-content-center bg-blur">
 							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
 						</div>
 					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -792,7 +792,7 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -826,7 +826,7 @@
 				{#if showActionsColumn}
 					<div class="right-pinned-columns">
 						<div
-							class="grid-cell actions-cell"
+							class="grid-cell actions-cell bg-blur"
 							style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
 							data-key="actions-column"
 						>
@@ -1017,7 +1017,7 @@
 		display: flex;
 		position: sticky;
 		top: 0;
-		background: var(--bg-frame);
+		/* background: var(--bg-frame); */
 		z-index: 2;
 		min-width: 100%;
 		border-bottom: 1px solid var(--border-color);
@@ -1034,14 +1034,14 @@
 		position: sticky;
 		right: 0;
 		z-index: 3;
-		background: var(--bg-frame);
+		/* background: var(--bg-frame); */
 		border-left: 1px solid var(--border-color);
 		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
 		height: 100%;
 	}
 
 	.grid-header .grid-cell {
-		background: var(--bg-frame);
+		/* background: var(--bg-frame); */
 		min-width: 100px;
 		border-right: none;
 		height: 100%;
@@ -1129,7 +1129,7 @@
 		overflow-x: visible;
 		flex-direction: row;
 		justify-content: start;
-		align-items: center;
+		align-items: safe center !important;
 		background: var(--table-td-bg);
 		min-width: 100px;
 		position: relative;
@@ -1156,7 +1156,7 @@
 		max-width: 30px !important;
 		font-size: 11px;
 		line-height: 12px;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 		border-right: none;
 	}
 	.wgl .grid-tick {

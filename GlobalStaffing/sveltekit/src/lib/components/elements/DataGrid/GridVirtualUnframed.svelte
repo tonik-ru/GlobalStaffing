@@ -1455,7 +1455,7 @@
 		overflow-x: visible;
 		flex-direction: row;
 		justify-content: start;
-		align-items: center;
+		align-items: safe center !important;
 		background: var(--table-td-bg);
 		min-width: 100px;
 		position: relative;
@@ -1470,7 +1470,7 @@
 		min-width: 65px;
 	}
 
-	.grid-tick {
+	:not(.grid-header) .grid-tick {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1479,7 +1479,7 @@
 		max-width: 30px !important;
 		font-size: 11px;
 		line-height: 12px;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 		border-top-left-radius: var(--border-radius);
 		border-right: none;
 	}

@@ -157,7 +157,9 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.debitTransactions.length === 0}
 		{#if $TransactionsInterface.debit.searched}
-			<h6 class="w100 db text-center mt-3 fs110">{_.GetLabel('No records were found')}</h6>
+			<div class="d-flex flex-column gap-1 ai-c p-4 bg-frame b-r ss b-1 b-light">
+				<h6 class="w100 db text-center fs110 m0 p0">{_.GetLabel('No records were found')}</h6>
+			</div>
 		{/if}
 	{:else}
 		<Grid

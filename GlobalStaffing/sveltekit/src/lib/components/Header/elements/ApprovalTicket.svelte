@@ -208,7 +208,18 @@
 			{/if}
 		</div>
 	</div>
-	{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
+	{#if !allowActions(approval)}
+		<span
+			class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center c-p"
+			on:click={() => handleSwitchCustomer(approval.customerID)}
+			on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
+			role="button"
+			tabindex="0"
+		>
+			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
+			Required: Switch to "{approval.customer}" account to sign this transaction
+		</span>
+	{:else if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
 		<span class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
 			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			<!-- Requires a private key. -->
@@ -222,18 +233,6 @@
 		<span class="">
 			<SvgIcon icon="key" size={11} className="text-warning" />
 			Administrators Approval
-		</span>
-	{/if}
-	{#if !allowActions(approval)}
-		<span
-			class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center c-p"
-			on:click={() => handleSwitchCustomer(approval.customerID)}
-			on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
-			role="button"
-			tabindex="0"
-		>
-			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
-			Required: Switch to "{approval.customer}" account to sign this transaction
 		</span>
 	{/if}
 

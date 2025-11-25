@@ -4,7 +4,7 @@
 	import Button from '$elements/Button.svelte';
 	import { PaymentsStore, eWizardType } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { deleteParam, getParam, gotoAdvanced } from '$lib/services/utilities/urls';
 	import { getTransactionDetails } from '$components/Transactions/services';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import WalletAddress from '$elements/WalletAddress.svelte';
@@ -23,7 +23,13 @@
 	let pollingTimeout: ReturnType<typeof setTimeout> | null = null;
 	let isPolling = false;
 
+	let urlTXID = 0;
 	onMount(() => {
+		urlTXID = getParam('id');
+		deleteParam('id', true);
+		if (urlTXID) {
+			urlTXID = Number(urlTXID) || 0;
+		}
 		isMounted = true;
 		transactionDetails();
 	});
@@ -41,11 +47,13 @@
 		if (isPolling) return;
 		try {
 			isPolling = true;
-			if (!$PaymentsStore.transactionResults?.transactionID && storage.get('$PaymentsStore')) {
-				$PaymentsStore = JSON.parse(storage.get('$PaymentsStore') ?? '{}');
+			if (!urlTXID) {
+				if (!$PaymentsStore.transactionResults?.transactionID && storage.get('$PaymentsStore')) {
+					$PaymentsStore = JSON.parse(storage.get('$PaymentsStore') ?? '{}');
+				}
 			}
-			if ($PaymentsStore.transactionResults?.transactionID) {
-				const _txDetails = await getTransactionDetails($PaymentsStore.transactionResults.transactionID, { cache: true, cacheMaxAgeSeconds: 8 });
+			if (urlTXID || $PaymentsStore.transactionResults?.transactionID) {
+				const _txDetails = await getTransactionDetails(urlTXID || $PaymentsStore?.transactionResults?.transactionID || 0, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails?.transactions?.[0] ?? undefined;
 				console.log(txDetails);
 				if (!txDetails) {
@@ -82,9 +90,9 @@
 	$: findMatchApproval = () => {
 		let approvalAvailable = false;
 		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
-		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == $PaymentsStore.transactionResults?.transactionID)) {
+		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == urlTXID || $PaymentsStore.transactionResults?.transactionID)) {
 			approvalAvailable = true;
-			approval = combineApprovals.find((i) => i.transactionID == $PaymentsStore.transactionResults?.transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+			approval = combineApprovals.find((i) => i.transactionID == urlTXID || $PaymentsStore.transactionResults?.transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 		}
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;

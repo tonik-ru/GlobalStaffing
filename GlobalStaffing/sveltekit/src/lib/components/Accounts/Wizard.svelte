@@ -7,11 +7,11 @@
 	import Modal from '$lib/components/elements/Modal.svelte';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 	import Input from '$lib/components/elements/Input.svelte';
-	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import SectionReveal from '$lib/components/elements/SectionReveal.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
+	import Dropdown from '$components/elements/Dropdown.svelte';
 
 	import { accountInformation, publicTokens } from '$lib/services/utilities/stores';
 	import { Accounts, AccountsInterface } from './services';
@@ -213,6 +213,7 @@
 									search
 									size="xs"
 									className="wfc b-0 ps-0"
+									kind="transparent"
 									elementClass="b-0 ps-0"
 									dropdownMinWidth={200}
 									items={listOfNetworks}
@@ -259,6 +260,7 @@
 									elementClass="b-0 ps-0"
 									dropdownMinWidth={200}
 									items={listOfNetworks}
+									kind="transparent"
 									forceDefault={[{ text: 'All Networks', value: '' }]}
 									bind:selectedValue={coinsByNetwork}
 								/>

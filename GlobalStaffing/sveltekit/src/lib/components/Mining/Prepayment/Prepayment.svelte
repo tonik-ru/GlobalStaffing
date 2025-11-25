@@ -3,7 +3,7 @@
 	import { eNFTInvoiceCostType, eTransactionStatus } from '$lib/services/misc/types';
 	import { cancelFetch } from '$lib/services/utilities/fetch';
 	import { MiningPrepaymentStore, MiningPrepaymentUIStore, MiningPrepaymentUIData, MiningPrepaymentServices, MiningPaymentTransactionProgressUIStore } from './services';
-	import { accounts, storeUpdate } from '$services/utilities/stores';
+	import { accounts, accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
 	import { device, isProduction } from '$lib/services/utilities/general';
 	import { navigationInterface } from '$components/Header/services';
 	import Button from '$elements/Button.svelte';
@@ -30,6 +30,7 @@
 
 	import Daterange from '$components/elements/Daterange.svelte';
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	const miningPrepaymentUIData = new MiningPrepaymentUIData();
 	const miningPrepaymentServices = new MiningPrepaymentServices();
 	const paymentsService = new Payments();
@@ -56,180 +57,180 @@
 	onMount(async () => {
 		await miningPrepaymentServices.init();
 		isMounted = true;
-		$MiningPaymentTransactionProgressUIStore.transactions = [
-			{
-				transaction: {
-					authentication: {
-						twoFA: false,
-						pin: false,
-						sms: false,
-						email: false,
-						question: false,
-						pass: false,
-						questionList: null,
-						agreementContent: null,
-						eventID: 105712,
-						success: true,
-						errors: [],
-						twoFAResult: true,
-						pinResult: true,
-						smsResult: true,
-						emailResult: true,
-						questionResult: true,
-						passResult: true,
-						attempts: 0
-					},
-					errors: [],
-					transactionID: 345409,
-					profile: null,
-					sourcewallet: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-					blockchain: 'https://explorer.zephyrmining.com:4000//transactions',
-					neededApprovals: [
-						{
-							id: 5781,
-							transactionID: 345409,
-							customer: 'Skycore - Hwy 64 MDI',
-							triggerBy: 'Nick Soshkin',
-							amountFiat: 1776.1,
-							amountCoin: 0.02012421,
-							coinCode: 'WBTC',
-							type: 'Transfer',
-							detail: 'TransferIN to WBTC > Expense - MDI - Primary Gas Fee',
-							createDate: '2025-11-24T18:59:35',
-							confirmDate: '2025-11-24T18:59:34',
-							userNote: null,
-							customerID: 419,
-							accountID: 5781,
-							accountName: 'IN to WBTC',
-							coldWallet: true,
-							action: 2,
-							thirdParty: false,
-							recovery: null,
-							parentID: 0
-						}
-					]
-				},
-				details: {
-					transactions: [
-						{
-							scheduleID: 0,
-							profileID: 7096,
-							fromAddress: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-							toAddress: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
-							fromAmountCoinPrice: 88256.88,
-							txID: '',
-							createByName: 'Nick',
-							typeName: 'Transfer',
-							notes: '',
-							externalPrivateInvoiceID: 163120487,
-							externalPrivateInvoiceDetails: true,
-							invoice: '',
-							po: '',
-							transactionSpeed: 0,
-							allowedSlippage: 0,
-							allowedFiatLoss: 0,
-							allowedRetries: 0,
-							maxAmountOverride: false,
-							profileType: 1,
-							estimateCoinAmount: 1776.1,
-							exchangeProviderType: 2,
-							exchangeTicketID: 0,
-							WithdrawInvoiceID: '',
-							exchangePauseReason: 0,
-							estimateFee: 2.45,
-							network: 'ETH',
-							reserveCount: 0,
-							reserveWallet: '',
-							reserveTx: '',
-							cancelBy: 0,
-							fromWalletBB: '',
-							toWalletBB: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
-							txIDBB: '',
-							confirmStatusBB: 0,
-							detailError: '',
-							withdrawBankName: '',
-							exchangeData: '',
-							timeToComplete: -17707157279,
-							withdrawExchangeID: 0,
-							agreement: '',
-							subTotal: 1776.1,
-							runningBalance: 300,
-							toGroupID: 5769,
-							fromGroupID: 5928,
-							feeStatus: 0,
-							gasStatus: 2,
-							Account: {
-								id: 5781,
-								name: 'IN to WBTC',
-								address: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-								coins: [
-									{
-										coinCode: 'WBTC',
-										network: 'ETH',
-										bbCoinCode: 'BBWBTC',
-										balanceCoin: 0,
-										balanceFiat: 0,
-										investedFiat: 0,
-										investedEarnedFiat: 0,
-										investedUnpaidFiat: 0,
-										displayName: 'WBTC',
-										coinCodeDisplay: 'WBTC'
-									}
-								],
-								balanceFiat: 0,
-								type: 2,
-								nftStore: false,
-								subAccount: false,
-								parentAccountID: 0,
-								multiCoin: false
-							},
-							etaText: null,
-							allowCancel: true,
-							allowExpedite: false,
-							allowChangeSource: false,
-							allowSlippage: false,
-							inputNeeded: false,
-							inputResetNeeded: false,
-							blockchainURL: 'https://etherscan.io/tx/',
-							sourceBlockchainURL: 'https://etherscan.io/address/0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-							destinationBlockchainURL: 'https://explorer.zephyrmining.com:4000/0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1/transactions',
-							txBlockchainURL: null,
-							approvals: null,
-							id: 345409,
-							type: 9,
-							createDate: '2025-11-24T18:59:35.43',
-							name: 'To',
-							fromAccountID: 5781,
-							fromAccountName: 'IN to WBTC',
-							toAccountName: 'Expense - MDI - Primary Gas Fee',
-							toAccountID: 5624,
-							description: 'Expense - MDI - Primary Gas Fee',
-							outgoing: false,
-							confirmStatus: -2,
-							confirmDate: '2025-11-24T18:59:34.99',
-							lastError: null,
-							fromAmountFiat: 1776.1,
-							toAmountFiat: 1776.1,
-							fromCoinCode: 'WBTC',
-							toCoinCode: 'USDC',
-							toAmount: 1776.1,
-							fromAmount: 0.02012421,
-							lastErrorSeverity: 0,
-							processState: 0,
-							processStateText: 'Waiting Signature',
-							displayName: 'To Expense - MDI - Primary Gas Fee',
-							displayAmountFiat: 1776.1,
-							cancelling: false,
-							completting: false
-						}
-					],
-					pendingRefund: 0
-				}
-			},
-			null
-		];
-		console.log($MiningPaymentTransactionProgressUIStore.transactions);
-		$MiningPaymentTransactionProgressUIStore.open = true;
+		// $MiningPaymentTransactionProgressUIStore.transactions = [
+		// 	{
+		// 		transaction: {
+		// 			authentication: {
+		// 				twoFA: false,
+		// 				pin: false,
+		// 				sms: false,
+		// 				email: false,
+		// 				question: false,
+		// 				pass: false,
+		// 				questionList: null,
+		// 				agreementContent: null,
+		// 				eventID: 105712,
+		// 				success: true,
+		// 				errors: [],
+		// 				twoFAResult: true,
+		// 				pinResult: true,
+		// 				smsResult: true,
+		// 				emailResult: true,
+		// 				questionResult: true,
+		// 				passResult: true,
+		// 				attempts: 0
+		// 			},
+		// 			errors: [],
+		// 			transactionID: 345409,
+		// 			profile: null,
+		// 			sourcewallet: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
+		// 			blockchain: 'https://explorer.zephyrmining.com:4000//transactions',
+		// 			neededApprovals: [
+		// 				{
+		// 					id: 5781,
+		// 					transactionID: 345409,
+		// 					customer: 'Skycore - Hwy 64 MDI',
+		// 					triggerBy: 'Nick Soshkin',
+		// 					amountFiat: 1776.1,
+		// 					amountCoin: 0.02012421,
+		// 					coinCode: 'WBTC',
+		// 					type: 'Transfer',
+		// 					detail: 'TransferIN to WBTC > Expense - MDI - Primary Gas Fee',
+		// 					createDate: '2025-11-24T18:59:35',
+		// 					confirmDate: '2025-11-24T18:59:34',
+		// 					userNote: null,
+		// 					customerID: 419,
+		// 					accountID: 5781,
+		// 					accountName: 'IN to WBTC',
+		// 					coldWallet: true,
+		// 					action: 2,
+		// 					thirdParty: false,
+		// 					recovery: null,
+		// 					parentID: 0
+		// 				}
+		// 			]
+		// 		},
+		// 		details: {
+		// 			transactions: [
+		// 				{
+		// 					scheduleID: 0,
+		// 					profileID: 7096,
+		// 					fromAddress: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
+		// 					toAddress: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
+		// 					fromAmountCoinPrice: 88256.88,
+		// 					txID: '',
+		// 					createByName: 'Nick',
+		// 					typeName: 'Transfer',
+		// 					notes: '',
+		// 					externalPrivateInvoiceID: 163120487,
+		// 					externalPrivateInvoiceDetails: true,
+		// 					invoice: '',
+		// 					po: '',
+		// 					transactionSpeed: 0,
+		// 					allowedSlippage: 0,
+		// 					allowedFiatLoss: 0,
+		// 					allowedRetries: 0,
+		// 					maxAmountOverride: false,
+		// 					profileType: 1,
+		// 					estimateCoinAmount: 1776.1,
+		// 					exchangeProviderType: 2,
+		// 					exchangeTicketID: 0,
+		// 					WithdrawInvoiceID: '',
+		// 					exchangePauseReason: 0,
+		// 					estimateFee: 2.45,
+		// 					network: 'ETH',
+		// 					reserveCount: 0,
+		// 					reserveWallet: '',
+		// 					reserveTx: '',
+		// 					cancelBy: 0,
+		// 					fromWalletBB: '',
+		// 					toWalletBB: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
+		// 					txIDBB: '',
+		// 					confirmStatusBB: 0,
+		// 					detailError: '',
+		// 					withdrawBankName: '',
+		// 					exchangeData: '',
+		// 					timeToComplete: -17707157279,
+		// 					withdrawExchangeID: 0,
+		// 					agreement: '',
+		// 					subTotal: 1776.1,
+		// 					runningBalance: 300,
+		// 					toGroupID: 5769,
+		// 					fromGroupID: 5928,
+		// 					feeStatus: 0,
+		// 					gasStatus: 2,
+		// 					Account: {
+		// 						id: 5781,
+		// 						name: 'IN to WBTC',
+		// 						address: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
+		// 						coins: [
+		// 							{
+		// 								coinCode: 'WBTC',
+		// 								network: 'ETH',
+		// 								bbCoinCode: 'BBWBTC',
+		// 								balanceCoin: 0,
+		// 								balanceFiat: 0,
+		// 								investedFiat: 0,
+		// 								investedEarnedFiat: 0,
+		// 								investedUnpaidFiat: 0,
+		// 								displayName: 'WBTC',
+		// 								coinCodeDisplay: 'WBTC'
+		// 							}
+		// 						],
+		// 						balanceFiat: 0,
+		// 						type: 2,
+		// 						nftStore: false,
+		// 						subAccount: false,
+		// 						parentAccountID: 0,
+		// 						multiCoin: false
+		// 					},
+		// 					etaText: null,
+		// 					allowCancel: true,
+		// 					allowExpedite: false,
+		// 					allowChangeSource: false,
+		// 					allowSlippage: false,
+		// 					inputNeeded: false,
+		// 					inputResetNeeded: false,
+		// 					blockchainURL: 'https://etherscan.io/tx/',
+		// 					sourceBlockchainURL: 'https://etherscan.io/address/0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
+		// 					destinationBlockchainURL: 'https://explorer.zephyrmining.com:4000/0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1/transactions',
+		// 					txBlockchainURL: null,
+		// 					approvals: null,
+		// 					id: 345409,
+		// 					type: 9,
+		// 					createDate: '2025-11-24T18:59:35.43',
+		// 					name: 'To',
+		// 					fromAccountID: 5781,
+		// 					fromAccountName: 'IN to WBTC',
+		// 					toAccountName: 'Expense - MDI - Primary Gas Fee',
+		// 					toAccountID: 5624,
+		// 					description: 'Expense - MDI - Primary Gas Fee',
+		// 					outgoing: false,
+		// 					confirmStatus: -2,
+		// 					confirmDate: '2025-11-24T18:59:34.99',
+		// 					lastError: null,
+		// 					fromAmountFiat: 1776.1,
+		// 					toAmountFiat: 1776.1,
+		// 					fromCoinCode: 'WBTC',
+		// 					toCoinCode: 'USDC',
+		// 					toAmount: 1776.1,
+		// 					fromAmount: 0.02012421,
+		// 					lastErrorSeverity: 0,
+		// 					processState: 0,
+		// 					processStateText: 'Waiting Signature',
+		// 					displayName: 'To Expense - MDI - Primary Gas Fee',
+		// 					displayAmountFiat: 1776.1,
+		// 					cancelling: false,
+		// 					completting: false
+		// 				}
+		// 			],
+		// 			pendingRefund: 0
+		// 		}
+		// 	},
+		// 	null
+		// ];
+		// console.log($MiningPaymentTransactionProgressUIStore.transactions);
+		// $MiningPaymentTransactionProgressUIStore.open = true;
 	});
 	onDestroy(async () => {});
 
@@ -509,7 +510,17 @@
 {/if}
 
 {#if $MiningPrepaymentUIStore.showPaymentRules}
-	<Modal bind:open={$MiningPrepaymentUIStore.showPaymentRules} kind="crystal" message width={800} on:close={() => miningPrepaymentServices.clearPaymentRules()} contentClass="p-0">
+	<Modal
+		bind:open={$MiningPrepaymentUIStore.showPaymentRules}
+		kind="crystal"
+		message
+		width={800}
+		on:close={() => {
+			miningPrepaymentServices.clearPaymentRules();
+			miningPrepaymentServices.getInvoices();
+		}}
+		contentClass="p-0"
+	>
 		<div class="d-flex flex-column gap-3">
 			<div class="d-flex flex-row jc-between ai-c gap-1 bb-1 b-light p-3">
 				<span class="fs110 t-6 lh-1">Payment Rules</span>
@@ -562,7 +573,7 @@
 									className=" "
 									size="xs"
 									search
-									accounts={$PaymentsStore.accounts.fromList}
+									accounts={$accountsIncludingSub}
 									minimal
 									required
 									dropdownMinWidth={400}
@@ -576,7 +587,7 @@
 									className=""
 									size="xs"
 									search
-									accounts={$PaymentsStore.accounts.toList}
+									accounts={$accountsIncludingSub}
 									minimal
 									placeholder="Destination Wallet"
 									dropdownMinWidth={400}
@@ -612,20 +623,20 @@
 								{:else if header?.id === 'locationID'}
 									<span class="fs90 t-5">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}</span>
 								{:else if header?.id === 'sourceAccountID'}
-									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayName ?? '--'}
-										>{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.displayNameShort ?? '--'}</span
+									<span class="fs90 t-5" data-tip={$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.displayName ?? undefined}
+										>{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.displayNameShort ?? `Missing Wallet ID ${item.sourceAccountID}`}</span
 									>
 									<div class="d-none overflow-hidden">
-										{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.name ?? ''}
-										{$PaymentsStore.accounts.fromList.find((account) => account.id === item.sourceAccountID)?.address ?? ''}
+										{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.name ?? ''}
+										{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.address ?? ''}
 									</div>
 								{:else if header?.id === 'destinationAccountID'}
-									<span class="fs90 t-5" data-tip={$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayName ?? '--'}
-										>{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.displayNameShort ?? '--'}</span
+									<span class="fs90 t-5" data-tip={$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.displayName ?? undefined}
+										>{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.displayNameShort ?? `Missing Wallet ID ${item.destinationAccountID}`}</span
 									>
 									<div class="d-none overflow-hidden">
-										{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.name ?? ''}
-										{$PaymentsStore.accounts.toList.find((account) => account.id === item.destinationAccountID)?.address ?? ''}
+										{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.name ?? ''}
+										{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.address ?? ''}
 									</div>
 								{/if}
 							</div>
@@ -726,8 +737,24 @@
 {/if}
 
 {#if $MiningPaymentTransactionProgressUIStore.open}
-	<Modal bind:open={$MiningPaymentTransactionProgressUIStore.open} kind="crystal-clear" message width={600}>
-		<div class="d-flex flex-column gap-3">
+	<Modal
+		bind:open={$MiningPaymentTransactionProgressUIStore.open}
+		kind="crystal"
+		actionKind="primary"
+		singleAction={false}
+		actionText="Bulk Approve & Sign"
+		contentClass="b-r"
+		hidePrimaryButton={$MiningPaymentTransactionProgressUIStore.transactions.filter(
+			(item) => item?.details?.transactions?.[0]?.confirmStatus === eTransactionStatus.AdminConfirmation || item?.details?.transactions?.[0]?.confirmStatus === eTransactionStatus.MPCSignature
+		).length <= 1}
+		on:submit={() => goto('/approvals')}
+		on:close={() => miningPrepaymentServices.getInvoices()}
+		width={600}
+	>
+		<slot name="background" class="b-r">
+			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100 b-r z1" width="100%" height="100%" opacity={0.3} />
+		</slot>
+		<div class="d-flex flex-column gap-3 p-r z2">
 			<div class="d-flex flex-row gap-1 jc-between ai-c">
 				<span class="fs120 t-6 lh-sm">Processing Transactions</span>
 				<span class="fs85 t-4 lh-1 bg-default b-r p-2 t-6">Total: {$MiningPaymentTransactionProgressUIStore.transactions.length}</span>
@@ -736,28 +763,30 @@
 				{#if Array.isArray($MiningPaymentTransactionProgressUIStore?.transactions) && $MiningPaymentTransactionProgressUIStore?.transactions?.length > 0}
 					{#each $MiningPaymentTransactionProgressUIStore.transactions as item, index}
 						<div
-							class="d-flex flex-row jc-between ai-c gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-3 b-1 b-light p-r c-p h-default"
-							on:click={() => miningPrepaymentServices.showTransactionDetails(item)}
-							on:keyup={(e) => e.key === 'Enter' && miningPrepaymentServices.showTransactionDetails(item)}
+							class="d-flex flex-row jc-between ai-c gap-2 w100 maxW100 flex-grow-0 bg-blur ss b-r p-3 p-r c-p h-default"
+							on:click={() => item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
+							on:keyup={(e) => e.key === 'Enter' && item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							role="button"
 							tabindex="0"
 						>
 							<div class="d-flex flex-row jc-c ai-c gap-2">
 								<div class="d-flex flex-row jc-c ai-c gap-2">
-									<span class="fs75 t-6 lh-1 br-100 ai-c jc-c d-flex b-2" style="width: 26px; height: 26px;">{index + 1}</span>
-									<!-- {#if item && item.transaction?.transactionID}
-										<span class="fs80 t-6 lh-1 bg-success bg-success-text br-100 ai-c jc-c d-flex" style="width: 26px; height: 26px;">{index + 1}</span>
-									{:else}
-										
-									{/if} -->
+									<span class="fs75 t-6 lh-1 br-100 ai-c jc-c d-flex bg-white ss" style="width: 26px; height: 26px;">{index + 1}</span>
 								</div>
 								<div class="d-flex flex-column gap-1">
 									{#if item}
-										<span class="fs90 t-6 lh-1">{item.details?.transactions?.[0]?.description || ''}</span>
-										<span class="fs80 t-4 lh-1">
-											Transaction ID:
-											{item.details?.transactions?.[0]?.id || 0}
-										</span>
+										<span class="fs90 t-6 lh-1">{item.group?.[0]?.memo || item.details?.transactions?.[0]?.description || ''}</span>
+										{#if item.details?.transactions?.[0]?.id}
+											<span class="fs80 t-4 lh-1">
+												Transaction ID:
+												{item.details?.transactions?.[0]?.id}
+											</span>
+										{:else if Array.isArray(item.transaction?.errors) && item.transaction?.errors.length}
+											<span class="fs80 t-4 lh-1 d-flex flex-row gap-1 ai-c">
+												<SvgIcon icon="warning-red" size={12} />
+												{item.transaction?.errors?.[0]?.Value}
+											</span>
+										{/if}
 									{:else}
 										<span class="fs90 t-6 lh-1">Preparing Transaction #{index + 1}</span>
 									{/if}
@@ -765,10 +794,17 @@
 							</div>
 							<div class="d-flex flex-column jc-e ai-e gap-1">
 								<div class="d-flex flex-row jc-e ai-c gap-2 fs80 t-6 lh-1">
-									{#if item?.details?.transactions?.[0]}
-										<TransactionStatus transaction={item.details?.transactions?.[0] ?? {}} loaderPosition="right" />
+									{#if item && item.transaction?.transactionID}
+										{#if item.details?.transactions?.[0]}
+											<TransactionStatus transaction={item.details?.transactions?.[0] ?? {}} loaderPosition="right" />
+										{:else}
+											<span class="">In Progress</span>
+											<SpinLoader size={20} />
+										{/if}
+									{:else if Array.isArray(item?.transaction?.errors) && item?.transaction?.errors?.length > 0}
+										<span></span>
 									{:else}
-										<span class="">In Progress</span>
+										<span class="fs80 t-6 lh-1">Preparing</span>
 										<SpinLoader size={20} />
 									{/if}
 									<!-- {#if item}
@@ -789,6 +825,10 @@
 					{/each}
 				{/if}
 			</div>
+
+			<!-- <div class="d-flex flex-row jc-c ai-c gap-2">
+				<Button text="Bulk Approve & Sign" kind="primary" size="lg round" className="" onClick={() => goto('/approvals')} />
+			</div> -->
 		</div>
 	</Modal>
 {/if}

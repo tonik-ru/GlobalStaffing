@@ -1,5 +1,5 @@
 import { get, writable } from 'svelte/store';
-import { eNFTInvoiceCostType } from '$services/misc/types';
+import { eNFTInvoiceCostType, eTransactionStatus } from '$services/misc/types';
 import fetch from '$services/utilities/fetch';
 import { accountInformation, accountsIncludingSub, authenticateInit, authenticateReset, authenticateRead, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
@@ -112,14 +112,25 @@ export class MiningPrepaymentServices {
 				const currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
 				const errorRes: iCreateTransactionResult = {
 					authentication: {} as iUserAuthenticationResult,
-					errors: [{ ID: 'error', Value: !sourceAccount ? 'Source account not found' : 'Destination account not found', Value2: '', Value3: '', Value4: '', Value5: '' }],
+					errors: [
+						{
+							ID: 'error',
+							Value: !sourceAccount
+								? `Source account not found or lack sufficient funds. Rule ID: ${rule?.id ?? ''}`
+								: `Destination account ${destinationAccount?.name ?? ''} not found. Rule ID: ${rule?.id ?? ''}`,
+							Value2: '',
+							Value3: '',
+							Value4: '',
+							Value5: ''
+						}
+					],
 					transactionID: 0,
 					profile: {} as iProfileViewFull,
 					sourcewallet: '',
 					blockchain: '',
 					neededApprovals: []
 				};
-				currentTransactions[index] = { transaction: errorRes, details: undefined };
+				currentTransactions[index] = { transaction: errorRes, details: undefined, group: group };
 				await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
 				continue;
 			}
@@ -133,6 +144,10 @@ export class MiningPrepaymentServices {
 				status: eStatus.Existing
 				// groupName: item._groupName
 			}));
+
+			let currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
+			currentTransactions[index] = { transaction: {} as iCreateTransactionResult, details: undefined, group: group };
+			await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
 
 			const payload: Partial<iCreateTransactionPayload> = {
 				rule: {
@@ -187,7 +202,7 @@ export class MiningPrepaymentServices {
 			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', payload);
 			let res: iCreateTransactionResult;
 			let txDetails: Transactions.iGetTransactionsResult | undefined;
-			const currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
+			currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
 			if (transaction.ok) {
 				res = await transaction.json();
 				txDetails = await getTransactionDetails(res.transactionID, { cache: true, cacheMaxAgeSeconds: 10 });
@@ -196,14 +211,46 @@ export class MiningPrepaymentServices {
 				res = (await transaction.json()) as iCreateTransactionResult;
 			}
 
-			currentTransactions[index] = { transaction: res, details: txDetails ?? undefined };
+			currentTransactions[index] = { transaction: res, details: txDetails ?? undefined, group: group };
 			await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
 			console.log(res);
 			debugger;
+			if (array.length === 1 && res.transactionID) {
+				goto('/payments/status?id=' + res.transactionID);
+			}
 		}
 
-		if (successIndex === array.length) {
-			alert('Transactions created successfully');
+		if (successIndex > 0) {
+			let maxTries = 20;
+			while (true && get(MiningPaymentTransactionProgressUIStore).open && maxTries > 0) {
+				maxTries--;
+				await new Promise((resolve) => setTimeout(resolve, 1000 * 10));
+				debugger;
+				const _MiningPaymentTransactionProgressUIStore = get(MiningPaymentTransactionProgressUIStore);
+				const mapNonCompletedTransactions =
+					_MiningPaymentTransactionProgressUIStore?.transactions?.filter(
+						(tx) => tx && tx.details && tx.details.transactions?.[0]?.confirmStatus !== eTransactionStatus.Complete && tx.details.transactions?.[0]?.confirmStatus !== eTransactionStatus.Cancelled
+					) ?? [];
+				if (mapNonCompletedTransactions.length > 0) {
+					// for each transaction,get new tx details and replace in store
+					for (const tx of mapNonCompletedTransactions) {
+						if (!tx || !tx.transaction || !tx.transaction.transactionID) continue;
+						await new Promise((resolve) => setTimeout(resolve, 1000));
+						const txDetails = await getTransactionDetails(tx?.transaction?.transactionID, { cache: true, cacheMaxAgeSeconds: 5 });
+						if (txDetails && txDetails.transactions && txDetails.transactions.length > 0) {
+							const __tx: { transaction: iCreateTransactionResult; details?: Transactions.iGetTransactionsResult } | undefined =
+								_MiningPaymentTransactionProgressUIStore.transactions.find((t) => t?.transaction?.transactionID === tx?.transaction?.transactionID) ?? undefined;
+							if (__tx) {
+								tx.details = txDetails;
+							}
+						}
+					}
+					await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: _MiningPaymentTransactionProgressUIStore.transactions }, { replace: false });
+				}
+				if (!mapNonCompletedTransactions?.length) {
+					break;
+				}
+			}
 		}
 	};
 
@@ -374,6 +421,7 @@ export const MiningPrepaymentUIStore = writable<MiningPrepaymentUIState>(new Min
 
 class MiningPaymentTransactionProgressUIState {
 	open = false;
-	transactions: ({ transaction: iCreateTransactionResult; details?: Transactions.iGetTransactionsResult } | null)[] = [];
+	transactions: ({ transaction: iCreateTransactionResult; details?: Transactions.iGetTransactionsResult; group?: iNftInvoice[] } | null)[] = [];
+	allowTxStatusChecks = false;
 }
 export const MiningPaymentTransactionProgressUIStore = writable<MiningPaymentTransactionProgressUIState>(new MiningPaymentTransactionProgressUIState());

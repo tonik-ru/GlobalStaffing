@@ -136,8 +136,8 @@
 
 {#if open}
 	<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r bg-blur floating" class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}>
-		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket">
-			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 bg-blur overflow-hidden position-relative p-4 w100">
+		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden overflow-hidden position-relative shadow-ticket">
+			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden position-relative p-4 w100">
 				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>
 
 				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
@@ -230,7 +230,8 @@
 					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 				</div>
 			</div>
-			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
+			<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" /> -->
+			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.3} />
 		</div>
 	</div>
 {/if}

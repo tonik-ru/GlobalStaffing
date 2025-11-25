@@ -62,24 +62,12 @@
 				bind:selectedValue={toggleType}
 				on:select={(i) => getData()}
 			/>
-
 			<span class="flex-1"></span>
-			<!-- <ToggleButton
-				items={[
-					{ text: 'Fiat', value: eBalanceViewCoinType.USD },
-					{ text: 'Coin', value: eBalanceViewCoinType.COIN }
-				]}
-				size="xs"
-				nav
-				className="d-flex ms-auto wa  flex-1 justify-self-end jc-e"
-				bind:selectedValue={coinType}
-				on:select={(i) => getData()}
-			/> -->
 		</div>
 	</div>
 
 	{#key data?.key || series}
-		<div class="bg-white p-3 p-lg-0 b-r shadow-ticket">
+		<div class="bg-frame p-3 p-lg-0 b-r shadow-ticket">
 			<Charts
 				categories={data.labels}
 				{series}

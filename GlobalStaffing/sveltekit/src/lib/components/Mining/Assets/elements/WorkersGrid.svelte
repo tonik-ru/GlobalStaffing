@@ -578,7 +578,7 @@
 		overflow-x: visible;
 		flex-direction: row;
 		justify-content: start;
-		align-items: center;
+		align-items: safe center !important;
 		/* border-right: 1px solid var(--border-color); */
 		background: var(--table-td-bg);
 		min-width: 100px;
@@ -598,7 +598,7 @@
 		width: 30px;
 		font-size: 11px;
 		line-height: 12px;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 	}
 
 	.grid-lock {
@@ -608,7 +608,7 @@
 		width: 20px;
 		font-size: 11px;
 		line-height: 12px;
-		background: var(--bg-frame);
+		background: var(--table-td-bg);
 	}
 
 	.editCellInput {

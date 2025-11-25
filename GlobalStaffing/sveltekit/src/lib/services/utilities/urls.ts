@@ -220,7 +220,7 @@ export const deleteParam = (key: string, spread = false) => {
 type ParamsObject = {
 	[key: string]: string | number | Array<any> | object | null; // can be string|number value or array
 };
-export const deleteParams = (params: any, spread = false) => {
+export const deleteParams = (params: Dictionary<any>, spread = false) => {
 	const url = window.location;
 	const urlParams = new URLSearchParams(url.search);
 	const paramsKeysArray = Object.keys(params);

@@ -944,6 +944,9 @@
 		background-color: var(--table-th-bg);
 		border-right: 2px solid var(--border-color);
 	}
+	:global(.g-h .g-c) {
+		background-color: var(--table-th-bg);
+	}
 	:global(.g-h .g-c:last-child:is(.pinnedHeader)) {
 		border-right: none;
 		border-left: 2px solid var(--border-color);
@@ -1087,6 +1090,9 @@
 	:global(.isTable .g-r .g-c:last-child) {
 		border-top-right-radius: var(--border-radius);
 		border-bottom-right-radius: var(--border-radius);
+	}
+	:global(.isTable .g-r:not(.active):nth-child(odd) .g-c) {
+		background: var(--table-td-bg);
 	}
 	:global(.isTable .g-r:not(.active):nth-child(even) .g-c) {
 		background: var(--table-zebra-even);

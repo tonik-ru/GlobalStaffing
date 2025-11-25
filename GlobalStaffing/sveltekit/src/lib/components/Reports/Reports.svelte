@@ -44,7 +44,7 @@
 	</div>
 
 	{#if $ReportsInterface.reports.buildUI}
-		<div id="bbReport" class="d-flex {$device.desktop ? 'flex-row gap-3' : 'flex-column gap-2'}  bg-lightgrey p-3 b-r mt-3">
+		<div id="bbReport" class="d-flex {$device.desktop ? 'flex-row gap-3' : 'flex-column gap-2'}  bg-frame p-3 b-r mt-3">
 			<div class={$device.deviceSize === 'xxl' && $ReportsInterface.reports.buildUI.creterias.length < 6 ? 'w-75' : 'flex-1'}>
 				<div class="g-2 {!$device.desktop ? 'd-flex flex-column gap-2' : ''}" class:row={$device.desktop}>
 					{#each $ReportsInterface.reports.buildUI.creterias as criteria, i}

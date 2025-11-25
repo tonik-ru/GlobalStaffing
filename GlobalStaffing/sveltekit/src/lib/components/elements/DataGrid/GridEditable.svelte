@@ -532,7 +532,7 @@
 		overflow-x: visible;
 		flex-direction: row;
 		justify-content: start;
-		align-items: center;
+		align-items: safe center;
 		border-right: 1px solid #e8eaed;
 		background: var(--table-td-bg);
 	}

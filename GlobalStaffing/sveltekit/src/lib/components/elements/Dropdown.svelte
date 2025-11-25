@@ -75,6 +75,7 @@
 		disabled: boolean | undefined = undefined,
 		hideSelectedFromList = false,
 		hideArrow = false,
+		kind: 'default' | 'transparent' = 'default',
 		// sequential = '',
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
@@ -1128,6 +1129,7 @@
 					? `fs95 dd_ps-25 ${hideArrow ? 'dd_pe-2' : 'dd_pe-42'}`
 					: `dd_ps-25 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
+				class:bg-transparent={kind === 'transparent'}
 				on:click={handleClick}
 				on:keyup={(e) => {
 					if (e.key === 'Enter') {
