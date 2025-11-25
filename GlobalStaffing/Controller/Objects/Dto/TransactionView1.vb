@@ -270,7 +270,7 @@ Public Class TransactionView1
                 If U IsNot Nothing Then
                     approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy1Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy1Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = rApr("uID").ToString, .Value = rApr("uName").ToString, .Value2 = rApr("approveBy1Date").ToString})
                 End If
             End If
             If rApr("approveBy2Date").ToString <> "" Then

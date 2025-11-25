@@ -6545,7 +6545,10 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		order by d.id 
 
 	if @webCall = 1 and @P_id > 0
-		select * from transactionsApproval where transactionID = @id
+		select a.*, 'uName' = u.fname + ' ' + u.lname , 'uID' = u.id  
+		from transactionsApproval a 
+			left join users u on u.id = isnull(a.approveBy1aID,isnull(a.approveBy1bID,a.approveBy1cID))
+		where transactionID = @id
 	else
 		select 'id'=null where 1=0
 GO
