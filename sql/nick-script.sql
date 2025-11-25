@@ -3625,16 +3625,17 @@ as
 	from nftIncomeDistribution d 
 			inner join nftIncome i on i.id = d.nftIncomeId 
 			inner join customerNft n on n.id = i.tokenId 
+			inner join (select distinct nftid from customerNftAsset where deleteDate is null) as a on n.id = a.nftID 
 			inner join transactions tD on d.transactionId = tD.id
 			left join transactions tC_bb on tD.txIDBB = tC_bb.txIDBB and tC_bb.type=1 and tC_bb.confirmStatus != 3
 			left join transactions tC_nonbb on d.transactionId = tC_nonbb.id and tC_nonbb.type=1 and tC_nonbb.confirmStatus != 3
 			left join (select nftid, 'dt'=cast(max(createDate) as date) from customerNftInvoice inv where createDate > dateadd(day,-7,getdate()) group by nftID) inv on n.id = inv.nftID 
-			inner join (select distinct nftid from customerNftAsset where deleteDate is null) as a on n.id = a.nftID 
 		where feeIssued  is  null
 		and d.status = 100
 		and harvestData is not null
 		and isnull(pauseDate,getdate()) > dateadd(day,-1,getdate())
 		and (inv.dt is null or cast(d.createDate as date) > inv.dt)
+		and td.fromCoinCode in ('ltc','doge','btc','etc','kas','kda') --ignore all alt-coin deposits
 
 	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID,bb)
 	select 'nftID' = dist.nftID, dist.customerID, dist.ownerCustomerID,
@@ -14794,6 +14795,7 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
 						else 0 end
+	,'coldStorageID' = ''
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
@@ -16036,6 +16038,9 @@ select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
 	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
 						else 0 end
+	,'coldStorageID' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != '' then w1.coldStorageID
+						when t.fromWallet like 'invest:%' and w2.coldStorageID != '' then w2.coldStorageID
+						else '' end
 from transactions t
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy

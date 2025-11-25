@@ -23,6 +23,7 @@ Public Class TransactionApproval
     Public Property accountID As Integer
     Public Property accountName As String
     Public Property coldWallet As Boolean
+    Public Property coldStorageID As String
     Public Property action As Integer
     Public Property thirdParty As Boolean
     Public Property recovery As mpcRecoveryDetails
@@ -53,6 +54,7 @@ Public Class TransactionApproval
                 Me.accountID = Common.ConvertInteger(R("accountID"))
                 Me.accountName = R("accountName").ToString
                 Me.coldWallet = Common.ConvertBoolean(R("coldWallet"))
+                Me.coldStorageID = R("coldStorageID").ToString
             Case eAction.TransferRule, eAction.Wallet
                 Me.userNote = R("userNote").ToString
                 Me.parentID = Common.ConvertInteger(R("parentID"))

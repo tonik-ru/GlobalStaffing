@@ -603,10 +603,18 @@ Public Class restTransactions
         Dim ActiveCustomer As Customer
 
         If req.customerID > 0 Then
-            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
+            Dim a = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.customerID)
+            If a IsNot Nothing Then
+                If a.Permission.AllowInvoices = False Then
+                    Throw New gsException("Not allowed")
+                End If
+                If req.accountID > 0 Then
+                    Throw New gsException("Not allowed")
+                End If
+            ElseIf Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
                 Throw New gsException("Not allowed")
-            ElseIf req.accountID > 0 Then
-                Throw New gsException("Not allowed")
+                'ElseIf req.accountID > 0 Then
+                '    Throw New gsException("Not allowed")
             End If
 
             ActiveCustomer = New Customer(req.customerID)
@@ -691,7 +699,7 @@ Public Class restTransactions
                     DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
                     SessionBasket.ServiceTransactionRefresh(req.ID) = True
                 Catch ex As Exception
-                    Throw New gsException("Transaction cannot be cancelled at this time")
+                    Throw New gsException("Transaction cannot be cancelled at this time - " & ex.Message)
                 End Try
             ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation Then 'future payment schedule
                 DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
@@ -724,7 +732,7 @@ Public Class restTransactions
                             Throw New gsException("cannot cancel")
                         End If
                     Catch ex As Exception
-                        Throw New gsException("Transaction cannot be cancelled at this time")
+                        Throw New gsException("Transaction cannot be cancelled at this time - " & ex.Message)
                     End Try
                 End If
                 SessionBasket.ServiceTransactionRefresh(req.ID) = True

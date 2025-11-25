@@ -793,7 +793,7 @@ Public Class siteTransactions
 
                 DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
             Catch ex As Exception
-                Throw New gsException("Transaction cannot be cancelled at this time")
+                Throw New gsException("Transaction cannot be cancelled at this time - " & ex.Message)
             End Try
         ElseIf ticketID = -1 Then 'future payment schedule
             DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", ID)})
@@ -821,7 +821,7 @@ Public Class siteTransactions
 
                     DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
                 Catch ex As Exception
-                    Throw New gsException("Transaction cannot be cancelled at this time")
+                    Throw New gsException("Transaction cannot be cancelled at this time - " & ex.Message)
                 End Try
             End If
         End If

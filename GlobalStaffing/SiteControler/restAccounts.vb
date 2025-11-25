@@ -840,9 +840,9 @@ Public Class restAccounts
                 Throw New gsException("Saving App is restricted")
             End If
 
-            If app.autoReplenish AndAlso app.coldStorageID <> "" Then
-                Throw New gsException("Cold storage wallt cannot be optimized for DeFi")
-            End If
+            'If app.autoReplenish AndAlso app.coldStorageID <> "" Then
+            '    Throw New gsException("Cold storage wallt cannot be optimized for DeFi")
+            'End If
 
             If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))

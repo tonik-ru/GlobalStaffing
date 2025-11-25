@@ -507,7 +507,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheNameApps)
             DS = CType(cache.Retrieve(key, False), DataSet)
 
-            If DS Is Nothing Then
+            If DS Is Nothing OrElse DS.Tables.Count = 0 Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
