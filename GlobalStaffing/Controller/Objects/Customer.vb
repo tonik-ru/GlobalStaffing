@@ -255,8 +255,8 @@ Public Class Customer
             .MerchantApiKey = Common.ConvertString(R("MerchantApiKey"))
             .MerchantApiSecret = Common.ConvertString(R("MerchantApiSecret"))
             .RunBatch = Common.ConvertBoolean(R("runBatch"))
-            .incomingGasWallet = R("incomingGasWallet").ToString
-            .IncomingGasWalletPrivateKeyID = R("incomingGasWalletPrivateKeyID").ToString
+            .IncomingGasWallet = R("incomingGasWallet").ToString
+            .IncomingGasWalletPrivateKeyID = R("incomingGasWalletPKID").ToString
             .GasWallet = R("gasWallet").ToString
             .GasWalletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
 
