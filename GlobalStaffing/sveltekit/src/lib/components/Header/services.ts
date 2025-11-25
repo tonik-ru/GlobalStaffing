@@ -922,7 +922,7 @@ export class Navigation {
 				route: '/mining/prepayment',
 				routeName: 'prepayment',
 				icon: 'outline/credit-card-pay',
-				visibility: this.permissions.payment && (!isProduction || isStaging)
+				visibility: this.permissions.payment
 			},
 			{
 				title: 'Pool',

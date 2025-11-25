@@ -84,7 +84,8 @@
 			} else if (approval.action === eApprovalType.Admin && approval.coldWallet && approval.customerID === $accountInformation.cid) {
 				allow = true;
 			} else {
-				allow = false;
+				// allow = false;
+				allow = true; // enhanced to support cross customer mpc signatures
 			}
 		}
 		return allow;
@@ -132,8 +133,8 @@
 				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 					<span
 						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
-						on:click={() => transactionDetailsInit(Number(approval.transactionID))}
-						on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(Number(approval.transactionID))}
+						on:click={() => transactionDetailsInit(Number(approval.transactionID), { approval })}
+						on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(Number(approval.transactionID), { approval })}
 						role="button"
 						tabindex="0"
 					>
@@ -149,7 +150,14 @@
 						<span>By: {approval.triggerBy}</span>
 						<span class="text-muted">&nbsp;|&nbsp;</span>
 					{/if}
-					<span>{approval.customer}</span>
+					<span
+						class=" c-p text-underline"
+						data-tip="Switch to {approval.customer} account"
+						on:click={() => handleSwitchCustomer(approval.customerID)}
+						on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
+						role="button"
+						tabindex="0">{approval.customer}</span
+					>
 				</div>
 			</div>
 		</div>

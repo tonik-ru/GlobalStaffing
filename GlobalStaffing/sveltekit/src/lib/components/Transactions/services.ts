@@ -1,7 +1,7 @@
 import { eAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
-import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate, route } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate, route, accountInformation } from '$lib/services/utilities/stores';
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
@@ -23,11 +23,26 @@ const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
 
-export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult | undefined> => {
+export const getTransactionDetails = async (
+	id: number,
+	config: Fetch.Cache & { approval?: ServerAPI.Transactions.processTransactionSignatureResponse }
+): Promise<Transactions.iGetTransactionsResult | undefined> => {
 	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config, errorHandler: { customErrorHandler: true } };
+	const { approval } = config;
+	const _accountInformation = get(accountInformation);
 	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
 	if (id) {
-		const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id, qboSyncStatus: -1 } as Transactions.GetTransactionsInput, _config);
+		let crossCustomer = false;
+		let approvalCustomerID: number | undefined = undefined;
+		if (approval) {
+			approvalCustomerID = approval.customerID;
+			crossCustomer = approvalCustomerID && approvalCustomerID !== _accountInformation.cid ? true : false;
+		}
+		const request = await fetch.POSTJSONSILENT(
+			'GetTransactions',
+			{ id: id, qboSyncStatus: -1, customerID: crossCustomer ? approvalCustomerID : undefined } as Transactions.GetTransactionsInput,
+			_config
+		);
 		if (request?.ok) {
 			r = await request.json();
 			if (Array.isArray(r.transactions) && r.transactions.length) {
@@ -790,10 +805,11 @@ class TransactionDetails {
 		toAmountWithoutSlippage: 0
 	};
 }
-export const transactionDetailsInit = async (id: number) => {
+export const transactionDetailsInit = async (id: number, config: { cache?: boolean; cacheMaxAgeSeconds?: number; approval?: ServerAPI.Transactions.processTransactionSignatureResponse } = {}) => {
+	const { cache = true, cacheMaxAgeSeconds = 8, approval } = config;
 	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id } });
 
-	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
+	const getTransaction = await getTransactionDetails(id, { cache, cacheMaxAgeSeconds, approval });
 	if (!getTransaction) {
 		await storeUpdate(TransactionDetailsInterface, new TransactionDetails(), { replace: true });
 		return;
