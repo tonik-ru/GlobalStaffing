@@ -239,6 +239,13 @@ Public Class restCommon
                 output.cid = ActiveCustomer.ID
                 output.incomingGasWallet = ActiveCustomer.IncomingGasWallet
                 output.replenishGasWallet = ActiveCustomer.GasWallet
+
+                Dim coin = ActiveCustomer.Coin("ETH", "ETH")
+                Dim amount = Threading.Tasks.Task.Run(Async Function() CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ActiveCustomer.GasWallet, coin))).GetAwaiter.GetResult() / CDec(Math.Pow(10, coin.Decimals))
+                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount)).GetAwaiter.GetResult
+
+                output.replenishGasWalletBalanceCoin = amount
+                output.replenishGasWalletBalanceFiat = amountFiat
             End If
 
             output.isSuperUser = U.SuperUser

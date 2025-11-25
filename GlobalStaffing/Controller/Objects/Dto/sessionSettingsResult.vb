@@ -46,5 +46,7 @@
     Public Property captchaNeeded As Boolean
     Public Property incomingGasWallet As String
     Public Property replenishGasWallet As String
+    Public Property replenishGasWalletBalanceCoin As String
+    Public Property replenishGasWalletBalanceFiat As String
     Public Property advancedSettings As Boolean 'anonymous, split payments, delays , etc
 End Class
