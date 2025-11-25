@@ -137,13 +137,6 @@ export default class Storage {
 		});
 		return items;
 	};
-
-	// setIndexedDB = async (dbName: string, store:{key:string, value:string}) => {
-	// 	// const db = new Dexie(dbName);
-	// 	// db.version(1).stores({
-	// 	// 	[store.key]: store.value
-	// 	// });
-	// }
 }
 
 export const setUserStorage = (key: string, value: any) => {
@@ -160,4 +153,13 @@ export const setUserStorage = (key: string, value: any) => {
 export const getUserStorage = (key: string) => {
 	const userStorage = localStorage.getItem('userStorage');
 	return userStorage ? JSON.parse(userStorage)[key] : null;
+};
+
+export const removeUserStorage = (key: string) => {
+	const userStorage = localStorage.getItem('userStorage') ?? '{}';
+	const userStorageObj = JSON.parse(userStorage);
+	if (userStorageObj[key]) {
+		delete userStorageObj[key];
+		localStorage.setItem('userStorage', JSON.stringify(userStorageObj));
+	}
 };

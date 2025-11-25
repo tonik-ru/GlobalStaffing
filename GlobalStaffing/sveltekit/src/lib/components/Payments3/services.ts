@@ -3,7 +3,7 @@ import { writable, get } from 'svelte/store';
 import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import { accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accounts } from '$lib/services/utilities/stores';
 import { windowOpen } from '$services/utilities/general';
-import { round, number } from '$lib/services/utilities/format';
+import { round, number, isStableCoin } from '$lib/services/utilities/format';
 import { Accounts, deleteApp, getApps } from '$lib/components/Accounts/services';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
@@ -37,9 +37,12 @@ import {
 	spritzUINewApp
 } from './spritz';
 import { ErrorModalAdd } from '$components/elements/services';
+import Storage, { getUserStorage, removeUserStorage, setUserStorage } from '$lib/services/utilities/storage';
+import { goto } from '$app/navigation';
 
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
+const storage = new Storage();
 
 export enum eWizardType {
 	Transfer = 0,
@@ -254,12 +257,18 @@ export class PaymentsBase {
 	}
 
 	eaMsgTmr;
-	estimateAmount = async (config: { state?: PaymentsState; initial?: boolean; allowEmpty?: boolean } = {}) => {
-		let { state = this.getState(), initial = false, allowEmpty = false } = config;
+	estimateAmount = async (config: { state?: PaymentsState; initial?: boolean; allowEmpty?: boolean; userChangedSlippage?: boolean } = {}) => {
+		let { state = this.getState(), initial = false, allowEmpty = false, userChangedSlippage = false } = config;
 		if (!state.transaction.fromAmount && !allowEmpty) {
 			return { state: state, response: undefined };
 		}
 		let passProfile: iProfileViewFull | undefined = undefined;
+		if (userChangedSlippage) {
+			setUserStorage('allowedSlippage', state.transaction.allowedSlippage.toString());
+		}
+		const user_preferences = {
+			allowedSlippage: number(getUserStorage('allowedSlippage') ?? undefined)
+		};
 
 		if (state.ui.wizardType === eWizardType.Invoices) {
 			state.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
@@ -276,6 +285,33 @@ export class PaymentsBase {
 					return { state: state, response: undefined };
 				}
 			}
+		}
+		const _accountsIncludingSub = get(accountsIncludingSub);
+		const fromAccount = _accountsIncludingSub.find((i) => i.id === state.transaction.fromAccountID);
+		const stableToStable = isStableCoin(state.transaction?.fromCoin.coinCode ?? '') && isStableCoin(state.transaction?.toCoin.coinCode ?? '');
+		const isFromAutoReplenish = fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices && state.transaction.exchangeProviderType === eExchangeProviderType.Defi;
+		if (isFromAutoReplenish) {
+			// DEFI optimized
+			state.transaction.speed = 10;
+		} else {
+			state.transaction.speed = 3;
+		}
+		if (!userChangedSlippage) {
+			if (isFromAutoReplenish) {
+				state.transaction.allowedSlippage = 0.5;
+				state.transaction.speed = 10;
+				state.transaction.exchangeProviderType = eExchangeProviderType.Defi;
+			} else if (state.transaction.exchangeProviderType === eExchangeProviderType.Defi && !user_preferences.allowedSlippage && !stableToStable) {
+				state.transaction.allowedSlippage = 0.5;
+			} else if (user_preferences.allowedSlippage && !stableToStable) {
+				state.transaction.allowedSlippage = number(user_preferences.allowedSlippage);
+			} else if (stableToStable) {
+				state.transaction.allowedSlippage = 0.1;
+			} else {
+				state.transaction.allowedSlippage = 0.1;
+			}
+		} else {
+			state.transaction.allowedSlippage = user_preferences.allowedSlippage;
 		}
 
 		state.estimate = {} as tEstimateTransactionResult;
@@ -306,15 +342,6 @@ export class PaymentsBase {
 			state.transaction.estimateID = res.estimateID;
 			state.estimate._key = new Date();
 
-			const _accountsIncludingSub = get(accountsIncludingSub);
-			const fromAccount = _accountsIncludingSub.find((i) => i.id === state.transaction.fromAccountID);
-			if (fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices && state.transaction.exchangeProviderType === eExchangeProviderType.Defi) {
-				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
-				state.transaction.allowedSlippage = 0.5;
-				state.transaction.speed = 10;
-				state.transaction.exchangeProviderType = eExchangeProviderType.Defi;
-			}
-
 			if (state.transaction.fromAmount && res.newFromAmount && res.newFromAmount > state.transaction.fromAmount) {
 				state.transaction.fromAmount = res.newFromAmount;
 			}
@@ -339,8 +366,9 @@ export class PaymentsBase {
 		return { state: state, response: res };
 	};
 
-	estimateAmountWithLoader = async (updateStore = false, initial = false) => {
-		const res = await this.estimateAmount({ initial: initial });
+	estimateAmountWithLoader = async (config: { updateStore?: boolean; initial?: boolean; userChangedSlippage?: boolean } = {}) => {
+		let { updateStore = false, initial = false, userChangedSlippage = false } = config;
+		const res = await this.estimateAmount({ initial: initial, userChangedSlippage: userChangedSlippage });
 		return res;
 	};
 
@@ -1010,7 +1038,7 @@ export class Payments extends PaymentsBase {
 							await this.prefillAmount(0);
 							$payments.transaction.fromAmount = suggestDeFiAmount;
 							await this.updateState($payments);
-							await this.estimateAmountWithLoader(true);
+							await this.estimateAmountWithLoader({ updateStore: true, initial: false });
 							await this.createTransaction(false);
 						};
 					} else {
@@ -1055,6 +1083,12 @@ export class Payments extends PaymentsBase {
 							walletAddress: $payments.transaction.toAddress
 						});
 						$payments = await this.InvoicePaymentsService.loadInvoices({ state: $payments, purgeCache: true });
+					}
+
+					if (!authed) {
+						// authentication not required if internal transaction
+						storage.set('$PaymentsStore', JSON.stringify($payments));
+						await goto('/payments/status');
 					}
 				} else {
 					success = false;

@@ -814,7 +814,7 @@ declare global {
 
 		type mouseEventW = MouseEvent & { currentTarget: EventTarget & Window };
 
-		type ModalKind = '' | 'success' | 'form' | 'iframe' | 'warning' | 'error' | 'crystal' | 'full' | 'page' | 'message' | 'noaction' | 'empty' | undefined;
+		type ModalKind = '' | 'success' | 'form' | 'iframe' | 'warning' | 'error' | 'crystal' | 'crystal-clear' | 'full' | 'page' | 'message' | 'noaction' | 'empty' | undefined;
 
 		interface ModalInterface<TData = any> {
 			modalKind: ModalKind;
@@ -2417,7 +2417,7 @@ declare global {
 		largeAmountDirective: eLargeAmountDirective;
 		startRecovery: boolean;
 
-		rule: invoiceRule;
+		rule?: invoiceRule;
 
 		_convertedSlippageToAmount: number;
 		_fromAccount: iAccountView3;
@@ -2651,7 +2651,7 @@ declare global {
 		groupName: string;
 		status: eStatus;
 
-		_total: number;
+		_total?: number;
 	}
 
 	interface iAddressView1 {

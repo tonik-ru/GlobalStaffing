@@ -16,6 +16,7 @@
 	import LineLoader from '$lib/components/loaders/LineLoader.svelte';
 	import Text from '$components/elements/Text.svelte';
 	import CanvasOrbLoader from '$components/loaders/CanvasOrbLoader.svelte';
+	import Clipboard from '$components/elements/Clipboard.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -365,6 +366,7 @@
 									<td class="text-muted">Transaction ID:</td>
 									<td>
 										{$TransactionDetailsInterface.transaction.id}
+										<Clipboard clipboard={String($TransactionDetailsInterface.transaction.id)} />
 									</td>
 								</tr>
 								<tr>

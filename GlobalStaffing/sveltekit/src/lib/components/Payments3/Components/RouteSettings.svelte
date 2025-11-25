@@ -35,13 +35,18 @@
 		clearTimeout(hscTmr);
 		hscTmr = setTimeout(
 			async () => {
-				await PaymentsService.estimateAmountWithLoader(true);
+				await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false, userChangedSlippage: true });
 				convertSlippageToAmount($PaymentsStore.transaction.allowedSlippage, $PaymentsStore.estimate?.fromAmountFiat);
 				hscValue = $PaymentsStore.transaction.allowedSlippage;
 			},
 			instant ? 1 : 800
 		);
 	};
+
+	let previousEstimate: tEstimateTransactionResult | undefined = undefined;
+	$: if ($PaymentsStore.estimate && $PaymentsStore.estimate.estimateID) {
+		previousEstimate = structuredClone($PaymentsStore.estimate);
+	}
 
 	$: isBankWithdraw =
 		($PaymentsStore.transaction._profile?.type == eDestinationTypes.Exchange && $PaymentsStore.transaction._profile?.segment == eProfileSegments.Bank) ||
@@ -50,8 +55,8 @@
 	$: dexImpact = $PaymentsStore.estimate ? (($PaymentsStore.estimate.lossAmountFiat + $PaymentsStore.estimate.fromFeesFiat) * 100) / $PaymentsStore.estimate.fromAmountFiatTotal : 0;
 </script>
 
-{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices && $PaymentsStore.estimate && $PaymentsStore.estimate.estimateID}
-	{#if $PaymentsStore.estimate.CoinTo?.coinCode === 'XRP' && $PaymentsStore.estimate.CoinFrom.coinCode === 'XRP'}
+{#if ($PaymentsStore.ui.wizardType !== eWizardType.Invoices && $PaymentsStore.estimate && $PaymentsStore.estimate.estimateID) || previousEstimate}
+	{#if $PaymentsStore.estimate?.CoinTo?.coinCode === 'XRP' && $PaymentsStore.estimate?.CoinFrom?.coinCode === 'XRP'}
 		<div class="wiz_transfer_estimate_ft_nb">
 			<Note
 				title="Incompatible Route"
@@ -76,7 +81,7 @@
 							required
 							bind:selectedValue={$PaymentsStore.transaction.exchangeProviderType}
 							on:select={async () => {
-								await PaymentsService.estimateAmountWithLoader(true, false);
+								await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false });
 								convertSlippageToAmount;
 							}}
 						/>
@@ -111,7 +116,7 @@
 									className=""
 									bind:selectedValue={$PaymentsStore.transaction.allowedRetries}
 									on:select={async () => {
-										await PaymentsService.estimateAmountWithLoader(true);
+										await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false });
 										convertSlippageToAmount;
 									}}
 								/>
@@ -140,12 +145,12 @@
 								elementClass="fs90"
 								required
 								bind:selectedValue={$PaymentsStore.transaction.exchangeProviderAppID}
-								on:select={() => PaymentsService.estimateAmountWithLoader(true)}
+								on:select={() => PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false })}
 							/>
 						</div>
 					{/if}
 
-					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsStore.estimate.lossAmountFiat}
+					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsStore.estimate?.lossAmountFiat}
 						<div class="routeSettingItem d-flex flex-row">
 							<span class="fs75 lh-1t-6 text-default routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
 								<span class="t-6"> DEX Loss </span>
@@ -158,14 +163,14 @@
 
 							<div class="d-flex flex-row gap-3 pt-1 w100 ai-c jc-s">
 								<span class="fs90 t-6">
-									≈{FormatString.Currency($PaymentsStore.estimate.lossAmountFiat)}
+									≈{FormatString.Currency($PaymentsStore.estimate?.lossAmountFiat)}
 								</span>
 
 								<span
-									class="fs90 d-flex ms-auto p-r gap-1 b-r lh-1 t-5"
-									style="margin-top:-1px; padding:3px 4px; border:1px solid {dexImpact > 4 ? '#e01c1ca3' : dexImpact > 1 && dexImpact <= 4 ? '#ff9600b8' : 'transparent'};"
+									class="fs85 d-flex ms-auto p-r gap-1 b-r lh-1 t-5"
+									style="margin-top:-1px; padding:3px 4px; border:2px solid {dexImpact > 4 ? '#e01c1ca3' : dexImpact > 1 && dexImpact <= 4 ? '#ff9600b8' : 'transparent'};"
 								>
-									<span class="d-flex ai-c jc-e gap-1 fs90">Impact:</span>
+									<span class="d-flex ai-c jc-e gap-1 fs90 t-6">Impact:</span>
 
 									<span>≈{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
@@ -187,7 +192,7 @@
 										{ text: 'Immediate', value: 10 }
 									]}
 									bind:selectedValue={$PaymentsStore.transaction.speed}
-									on:select={() => PaymentsService.estimateAmountWithLoader(true)}
+									on:select={() => PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false })}
 								/>
 							{/if}
 						</div>
@@ -207,7 +212,7 @@
 								required
 								bind:selectedValue={$PaymentsStore.transaction.exchangeProviderType}
 								on:select={async () => {
-									await PaymentsService.estimateAmountWithLoader(true, false);
+									await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false });
 									convertSlippageToAmount;
 								}}
 							/>

@@ -275,6 +275,9 @@ class routeObject {
 		};
 		customData?: Record<string, any>;
 	} = { mobileUI: {} };
+	mobile = {
+		header: true
+	};
 }
 export const route: Writable<routeObject> = writable(new routeObject());
 

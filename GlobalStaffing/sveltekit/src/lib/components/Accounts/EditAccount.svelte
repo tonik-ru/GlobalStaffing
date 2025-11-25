@@ -9,7 +9,7 @@
 	import Input from '$lib/components/elements/Input.svelte';
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
-	
+
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts, getApps, AccountsManagePageInterface, getForwardToAccounts } from './services';
 	import { device } from '$lib/services/utilities/general';
@@ -18,6 +18,7 @@
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
 	import DefiTradingWalletInfoModal from '$lib/components/Payments/Components/DefiTradingWalletInfoModal.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import Note from '$lib/components/elements/Note.svelte';
 
 	export let open = false,
 		dashboard = false,
@@ -114,7 +115,7 @@
 						</div>
 					{/if}
 
-					{#if $permissions.settingsData.customer.allowReserve && !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet && $AccountsManagePageInterface.accountEditInterface.data.coldStorageID == ''}
+					{#if $permissions.settingsData.customer.allowReserve && !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
 						<div class="col-12">
 							<div class="d-flex gap-1">
 								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />
@@ -143,6 +144,14 @@
 									</span>
 								</div>
 							</div>
+							{#if $AccountsManagePageInterface.accountEditInterface.data.autoReplenish}
+								<Note
+									className="mt-2"
+									kind="info"
+									title="DeFi Wallet Requires a Small Fee"
+									text="A small amount of ≤$1.00 will be deduced from your fees account, in order to activate your DeFi wallet and approve smart contract interactions."
+								/>
+							{/if}
 						</div>
 					{/if}
 				</div>

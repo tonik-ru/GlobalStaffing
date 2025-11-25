@@ -146,7 +146,13 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="d-flex wide w100 safe-area-top {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}" class:dashboard={$route.isDashboard} bind:this={ref}>
+<div
+	id="bbHeader"
+	class="d-flex wide w100 {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}"
+	class:d-none={!$device.desktop && ($route.isDashboard || !$route.mobile.header)}
+	class:dashboard={$route.isDashboard}
+	bind:this={ref}
+>
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1"></div>
@@ -193,6 +199,9 @@
 		{/if}
 	{/if}
 </div>
+{#if !$device.desktop && ($route.isDashboard || !$route.mobile.header)}
+	<div class="safe-area-top w100 d-flex ai-c jc-c"></div>
+{/if}
 
 {#if isMounted && $tempStore.openWizard}
 	<Wizard bind:open={$tempStore.openWizard} bind:startingType={$tempStore.startingType} bind:openParams={$route.params} />

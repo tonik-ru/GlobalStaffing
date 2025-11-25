@@ -13,11 +13,13 @@ import { authenticate } from '$services/utilities/stores';
 import { eOfferProviderType, eOfferRisk, eOfferType, eStatus } from '$services/misc/types';
 import { isProduction } from '$services/utilities/general';
 import { MiningInvoiceServices } from '../Invoice/services';
-import { PaymentsBase } from '$components/Payments3/services';
+import { PaymentsBase, Payments } from '$components/Payments3/services';
+import { getTransactionDetails, transactionDetailsInit } from '$components/Transactions/services';
 
 export class MiningPrepaymentServices {
 	invoiceServices = new MiningInvoiceServices();
 	paymentsBase = new PaymentsBase();
+	paymentsService = new Payments();
 	init = async () => {
 		await storeUpdate(MiningPrepaymentUIStore, { loadingWallets: true }, { replace: false });
 		await this.paymentsBase.accountsInit();
@@ -96,15 +98,42 @@ export class MiningPrepaymentServices {
 
 		const array = Object.values(groupInvoicesByTypeAndLocation);
 		const paymentRules = await this.getPaymentRules();
-		for (const group of array as unknown as iNftInvoice[][]) {
-			// group is of type iNftInvoice[]
-			const combinedItems = (group as unknown as iNftInvoice[]).flatMap((invoice) => invoice.items).flatMap((item) => item.items) ?? [];
+
+		await storeUpdate(MiningPaymentTransactionProgressUIStore, { open: true, transactions: new Array(array.length).fill(null) }, { replace: false });
+
+		let successIndex = 0;
+		for (let index = 0; index < array.length; index++) {
+			const group = array[index] as unknown as iNftInvoice[];
+			const combinedItems = group.flatMap((invoice) => invoice.items).flatMap((item) => item.items.map((i) => ({ ...i, _groupName: item.name }))) ?? [];
 			const rule = paymentRules.find((rule) => rule.typeID === group[0].typeID && rule.locationID === group[0].locationID);
 			const sourceAccount = _PaymentsStore.accounts.fromList.find((account) => account.id === rule?.sourceAccountID);
 			const destinationAccount = _PaymentsStore.accounts.toList.find((account) => account.id === rule?.destinationAccountID);
 			if (!sourceAccount || !destinationAccount) {
+				const currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
+				const errorRes: iCreateTransactionResult = {
+					authentication: {} as iUserAuthenticationResult,
+					errors: [{ ID: 'error', Value: !sourceAccount ? 'Source account not found' : 'Destination account not found', Value2: '', Value3: '', Value4: '', Value5: '' }],
+					transactionID: 0,
+					profile: {} as iProfileViewFull,
+					sourcewallet: '',
+					blockchain: '',
+					neededApprovals: []
+				};
+				currentTransactions[index] = { transaction: errorRes, details: undefined };
+				await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
 				continue;
 			}
+			const _receipts: iInvoiceV2Item[] = combinedItems.map((item) => ({
+				item: item.description,
+				id: item.id,
+				qty: item.qty,
+				price: item.amountFiat.toString(),
+				description: item.description,
+				groupName: item['_groupName'] ?? '',
+				status: eStatus.Existing
+				// groupName: item._groupName
+			}));
+
 			const payload: Partial<iCreateTransactionPayload> = {
 				rule: {
 					ruleID: group[0].ruleID,
@@ -124,36 +153,64 @@ export class MiningPrepaymentServices {
 				toCoin: {
 					coinCode: destinationAccount.coins?.[0]?.coinCode ?? '',
 					network: destinationAccount.coins?.[0]?.network ?? ''
-				}
+				},
+				authentication: {},
+				direction: 1,
+				receipt: _receipts
 			};
 
-			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', payload);
-			if (transaction.ok) {
-				const response = await transaction.json();
-				debugger;
-				console.log(response);
+			// availableNetworks
+			const _availableExchangeProvidersInput: availableExchangeProvidersInput = {
+				fromCoinCode: payload.fromCoin?.coinCode ?? '',
+				fromNetwork: payload.fromCoin?.network ?? '',
+				toCoinCode: payload.toCoin?.coinCode ?? '',
+				toNetwork: payload.toCoin?.network ?? '',
+				direction: payload.direction
+			};
+			const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', _availableExchangeProvidersInput, {
+				cache: true,
+				forceNewCache: false,
+				cacheMaxAgeSeconds: 60,
+				singleInstance: true
+			});
+			let availableProviders = {} as tAvailableExchangeProvidersResult;
+			if (response.ok) {
+				availableProviders = await response.json();
 			}
+			if (availableProviders && Array.isArray(availableProviders.exchangeTypes)) {
+				const selectedExchangeType = availableProviders.exchangeTypes.find((type) => type.Selected) ?? availableProviders.exchangeTypes[0];
+				if (selectedExchangeType) {
+					payload.exchangeProviderType = selectedExchangeType.ID as number;
+				}
+			}
+
+			const transaction = await fetch.POSTJSONSILENT('CreateTransaction', payload);
+			let res: iCreateTransactionResult;
+			let txDetails: Transactions.iGetTransactionsResult | undefined;
+			const currentTransactions = [...get(MiningPaymentTransactionProgressUIStore).transactions];
+			if (transaction.ok) {
+				res = await transaction.json();
+				txDetails = await getTransactionDetails(res.transactionID, { cache: true, cacheMaxAgeSeconds: 10 });
+				successIndex++;
+			} else {
+				res = (await transaction.json()) as iCreateTransactionResult;
+			}
+
+			currentTransactions[index] = { transaction: res, details: txDetails ?? undefined };
+			await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
+			console.log(res);
+			debugger;
 		}
-		// const payload: iCreateTransactionPayload = {
-		// 	fromAmount: _MiningPrepaymentStore.invoiceAmount,
-		// 	sourceAccountID: _MiningPrepaymentStore.sourceWalletID,
-		// 	destinationAccountID: _MiningPrepaymentStore.destinationWalletID
-		// };
 
-		// const fundingAccount = get(accountsIncludingSub).find((a) => a.id === state.newInvestment.sourceID);
-		// state.transaction.fromAccountID = state.newInvestment.sourceID;
-		// state.transaction.fromAmount = state.newInvestment.amount;
-		// state.transaction.coinCurrency.coinCode = state.newInvestment.coinCode;
-		// state.transaction.coinCurrency.network = fundingAccount?.coins?.[0]?.network ?? '';
-		// state.transaction.toInvestOffer = state.newInvestment.offer ?? undefined;
-		// state.transaction.allowedSlippage = state.newInvestment.allowedSlippage;
-		// state.transaction.estimateID = state.estimate.estimateID;
-		// if (!authed) {
-		// 	state.transaction.authentication = {};
-		// }
+		if (successIndex === array.length) {
+			alert('Transactions created successfully');
+		}
+	};
 
-		// const response = await fetch.POSTJSON('CreateTransaction', payload, { cache: false, errorHandler: { customErrorHandler: true } });
-		let success = false;
+	showTransactionDetails = async (item: { transaction: iCreateTransactionResult; details?: Transactions.iGetTransactionsResult } | null) => {
+		if (!item) return;
+		await transactionDetailsInit(item.transaction.transactionID);
+		// await storeUpdate(MiningPaymentTransactionProgressUIStore, { showTransactionDetails: true, transactionDetails: item }, { replace: false });
 	};
 
 	getPaymentRules = async () => {
@@ -314,3 +371,9 @@ export class MiningPrepaymentUIState {
 	rulesKey = 0;
 }
 export const MiningPrepaymentUIStore = writable<MiningPrepaymentUIState>(new MiningPrepaymentUIState());
+
+class MiningPaymentTransactionProgressUIState {
+	open = false;
+	transactions: ({ transaction: iCreateTransactionResult; details?: Transactions.iGetTransactionsResult } | null)[] = [];
+}
+export const MiningPaymentTransactionProgressUIStore = writable<MiningPaymentTransactionProgressUIState>(new MiningPaymentTransactionProgressUIState());

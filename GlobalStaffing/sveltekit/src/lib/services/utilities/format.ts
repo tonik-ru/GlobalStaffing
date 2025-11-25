@@ -42,14 +42,14 @@ export const capitalize = (word) => {
 };
 
 export const isStableCoin = (currency: string) => {
-	let isStableCoin = false;
+	let _isStableCoin = false;
 	if (currency.indexOf('-') > -1) {
 		currency = currency.split('-')[1];
 	}
-	if (currency.toLowerCase().startsWith('usd')) {
-		isStableCoin = true;
+	if (currency.toLowerCase().startsWith('usd') || currency.toLowerCase().startsWith('eur') || currency.toLowerCase().endsWith('usd') || currency.toLowerCase().endsWith('eur')) {
+		_isStableCoin = true;
 	}
-	return isStableCoin;
+	return _isStableCoin;
 };
 
 const handleForceCurrency = (currency: string, forceCrypto: boolean) => {

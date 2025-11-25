@@ -116,7 +116,7 @@
 											className="p-0 mt--1"
 											style="height:15px;"
 											onClick={async () => {
-												await PaymentsService.estimateAmountWithLoader(true);
+												await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false });
 												convertSlippageToAmount;
 											}}
 										/>
@@ -237,7 +237,7 @@
 											className="p-0 mt--1"
 											style="height:15px;"
 											onClick={async () => {
-												await PaymentsService.estimateAmountWithLoader(true);
+												await PaymentsService.estimateAmountWithLoader({ updateStore: true, initial: false });
 												convertSlippageToAmount;
 											}}
 										/>
@@ -261,7 +261,7 @@
 					<ContentLoader height="15" width="150" />
 					<ContentLoader height="15" width="80" />
 				</div>
-				<hr class="mb-1 mt-1 p-0 w100" />
+				<hr class="mb-1 mt-2 p-0 w100" />
 				<div class="d-flex flex-column gap-2 ai-s {device == 'desktop' ? 'p-35' : 'p-4'}">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					<ContentLoader height="15" width="150" />
@@ -475,7 +475,7 @@
 		width: 88%;
 		left: 6%;
 		top: 50%;
-		transform: translate(0, -57%);
+		transform: translate(0, -77%);
 		z-index: 3;
 	}
 	@media (min-width: 992px) {

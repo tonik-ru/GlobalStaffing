@@ -17,7 +17,7 @@
 	import { goto } from '$app/navigation';
 	import Link from '$components/elements/Link.svelte';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
-
+	import Clipboard from '$components/elements/Clipboard.svelte';
 	let isMounted = false;
 	const storage = new Storage();
 	let pollingTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -135,6 +135,13 @@
 									/>
 								</td>
 							</tr>
+							<tr>
+								<td class="text-muted">Transaction ID:</td>
+								<td>
+									{txDetails?.id}
+									<Clipboard clipboard={String(txDetails?.id)} />
+								</td>
+							</tr>
 							{#if $PaymentsStore.estimate}
 								<tr>
 									<td class="text-neutral"> Amount</td>
@@ -187,6 +194,7 @@
 							<td class="text-neutral">Recipient</td>
 							<td class="t-6">{$PaymentsStore.recipient?.name === 'Generic' ? `Quick Pay - ${$PaymentsStore.transactionResults._profile?.name}` : $PaymentsStore.recipient?.name}</td>
 						</tr>
+
 						{#if $PaymentsStore.ui.settings.isSpritz}
 							<tr>
 								<td class="text-neutral">Destination</td>
@@ -220,6 +228,13 @@
 								</td>
 							</tr>
 						{/if}
+						<tr>
+							<td class="text-muted">Transaction ID:</td>
+							<td>
+								{txDetails?.id}
+								<Clipboard clipboard={String(txDetails?.id)} />
+							</td>
+						</tr>
 
 						{#if $PaymentsStore.estimate}
 							{#if $PaymentsStore.transactionResults?.profile}

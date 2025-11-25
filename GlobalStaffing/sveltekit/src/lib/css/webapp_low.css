@@ -276,7 +276,7 @@ html.no_flexgap .gap-y-5 > * + * {
 	border-radius: 50%;
 	width: 24px;
 	height: 24px;
-	background: var(--bg-white);
+	background: none; /*var(--bg-white);*/
 	animation-delay: 0.6s;
 	-webkit-animation-delay: 0.6s;
 }

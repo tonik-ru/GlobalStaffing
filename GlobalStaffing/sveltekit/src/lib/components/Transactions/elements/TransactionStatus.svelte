@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SvgIcon } from '$lib/services/elements';
 	import { eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
+	import SpinLoader from '$components/loaders/SpinLoader.svelte';
 
 	export let transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
 	export let returnStatusType: Transactions.returnStatusType = 'pending';
@@ -8,6 +9,7 @@
 	export let iconSize = 20;
 	export let textClass = '';
 	export let mode: 'list' | 'grid' = 'list';
+	export let loaderPosition: 'left' | 'right' = 'left';
 
 	$: if (transaction) {
 		if (!transaction.lastError) {
@@ -29,21 +31,22 @@
 </script>
 
 <div class="d-flex flex-row lh-1 p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
-	<div class="p-r z2 d-flex flex-row ai-c w100">
+	<div class="p-r z2 d-flex flex-row ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}
 				<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
 			{:else if returnStatusType === 'complete'}
 				<SvgIcon icon="check-circle-green" size={iconSize} />
 			{:else if returnStatusType === 'pending'}
-				<SvgIcon icon="nopack/animated-fixed-loader" size={iconSize} />
+				<!-- <SvgIcon icon="nopack/animated-fixed-loader" size={iconSize} /> -->
+				<SpinLoader size={iconSize} />
 			{/if}
 		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}
 			<SvgIcon icon="warning-red" size={iconSize} />
 		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 			<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 		{/if}
-		<span class="lh-1 ps-2 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
+		<span class="lh-1 {loaderPosition === 'right' ? 'pe-2' : 'ps-2'} {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
 			<span>
 				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>

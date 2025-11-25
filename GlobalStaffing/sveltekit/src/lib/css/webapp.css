@@ -2590,6 +2590,11 @@ body .bg-blur {
 	-webkit-backdrop-filter: blur(10px);
 	backdrop-filter: blur(10px);
 }
+body .bg-blur-lighter {
+	background: rgba(255, 255, 255, 0.6) !important;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(4px);
+}
 body .bg-blur-gray {
 	background-color: rgba(248, 247, 251, 0.75) !important;
 	-webkit-backdrop-filter: blur(10px);
@@ -2614,6 +2619,9 @@ body .bg-blur-nobg {
 [data-theme='dark'] body .bg-blur,
 [data-theme='dark'] body .bg-blur-light {
 	background: rgba(23, 23, 24, 0.82) !important;
+}
+[data-theme='dark'] body .bg-blur-lighter {
+	background: rgba(23, 23, 24, 0.7) !important;
 }
 
 [data-theme='dark'] body .bg-blur-gray {

@@ -18,6 +18,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { scale } from 'svelte/transition';
+	import { route } from '$lib/services/utilities/stores';
 
 	export let buttonClass = '';
 	export let bellIconSize = 18;
@@ -32,7 +33,7 @@
 	let core = new Approvals();
 	const storage = new Storage();
 	const useScrollbar = (node: any) => {
-		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false, continuousScrolling: false });
+		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false });
 	};
 
 	onMount(async () => {
@@ -102,8 +103,14 @@
 	const documentClick = (event: any) => {
 		if (!event) return;
 		let t = event.target;
-		if (t.closest('.bbAnnouncements') || t.classList.contains('bbAnnouncements') || t.closest('.bbModal')) {
-			return;
+		if (t.closest('.bbAnnouncements') || t.classList.contains('bbAnnouncements') || t.closest('.bbModal') || t.closest('.cupertino-pane')) {
+			if (t.closest('.btn') || t.classList.contains('btn') || t.getAttribute('role') === 'button' || t.getAttribute('on:click') || t.getAttribute('onClick')) {
+				setTimeout(() => {
+					showMenuFunc(false);
+				}, 300);
+			} else {
+				return;
+			}
 		} else {
 			return showMenuFunc(false);
 		}
@@ -114,6 +121,10 @@
 
 		goto('/approvals');
 	};
+
+	if ($route.travelling) {
+		showMenuFunc(false);
+	}
 </script>
 
 <div

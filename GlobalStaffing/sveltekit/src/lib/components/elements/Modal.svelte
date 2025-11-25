@@ -288,7 +288,7 @@
 
 	afterUpdate(async () => {
 		if (!open) {
-			if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
+			if (fullSize || kind == 'full' || kind == 'crystal' || kind == 'crystal-clear' || (kind == 'page' && !$device.desktop)) {
 				fullscreenModals -= 1;
 				if (fullscreenModals < 0) fullscreenModals = 0;
 			}
@@ -309,7 +309,7 @@
 	const onOpen = () => {
 		closeTriggered = false;
 		modals += 1;
-		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
+		if (fullSize || kind == 'full' || kind == 'crystal' || kind == 'crystal-clear' || (kind == 'page' && !$device.desktop)) {
 			fullscreenModals += 1;
 			// if (!onMountURLParameter && !onDestroyURLParameter) {
 			// 	gotoAdvanced($page.url.pathname, { view: 'mdv' }, { replaceParams: false });
@@ -439,7 +439,7 @@
 		closeTriggered = true;
 		modals -= 1;
 		if (modals < 0) modals = 0;
-		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || kind == 'crystal-clear' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
 		if (fullscreenModals < 0) fullscreenModals = 0;
 		$route.modalComponent.modals = modals;
 		$route.modalComponent.fullscreenModals = fullscreenModals;
@@ -574,8 +574,14 @@
 			hidePrimaryButton = true;
 		} else {
 			actionKind = actionKind + ' round';
-			// if (actionKind == 'primary') {
-			// }
+		}
+	} else if (kind == 'crystal-clear') {
+		fullSize = true;
+		look = 'crystal-clear';
+		if (message) {
+			hidePrimaryButton = true;
+		} else {
+			actionKind = actionKind + ' round';
 		}
 	} else if (kind == 'iframe') {
 		fullSize = true;
@@ -712,7 +718,7 @@
 			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
 					<div
-						class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}"
+						class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''} {look == 'crystal-clear' ? 'bg-blur-lighter' : ''}"
 						in:animateBG|global
 						style:opacity={isDragging ? currentOpacity : undefined}
 						style:transition={!isDragging ? 'opacity 0.2s ease-out' : undefined}
@@ -752,7 +758,7 @@
 					<div
 						in:animate|global
 						bind:this={refBox}
-						class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' && $device.desktop
+						class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' || (look == 'crystal-clear' && $device.desktop)
 							? 'bg-transparent'
 							: ''} w100 {componentClass}"
 						class:ai-c={$device.desktop && fullSize && centerAlign}
@@ -856,6 +862,7 @@
 								class:pt0={(title || icon) && !fullSize}
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 								class:bg-frame={look == 'crystal'}
+								class:bg-transparent={look == 'crystal-clear'}
 								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
@@ -1152,7 +1159,7 @@
 		.OBClose:hover {
 			opacity: 0.6;
 		}
-		.OBoxWrapper.full .OBContent {
+		.bbModal:not(.kind-crystal-clear) .OBoxWrapper.full .OBContent {
 			box-shadow: var(--shadow-l);
 			border-radius: var(--border-radius);
 		}

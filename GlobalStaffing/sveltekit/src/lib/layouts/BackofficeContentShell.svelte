@@ -153,9 +153,8 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 992px) {
-		/* :global(html.non_pwa .bbContentPanel) {
-			min-height: 100dvh;
-			height: 100dvh;
-		} */
+		:global(html.pwa .bbContentPanel) {
+			padding-bottom: 100px !important;
+		}
 	}
 </style>

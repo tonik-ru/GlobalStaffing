@@ -306,7 +306,7 @@
 					on:blur={handleInputBlur}
 					on:change={() => handleInputInput()}
 				/>
-				<span class="me-2">
+				<span class="fs90" style="margin-right:1px;">
 					{inputSuffixSymbol}
 				</span>
 			</span>

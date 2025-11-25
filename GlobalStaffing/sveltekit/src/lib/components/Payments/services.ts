@@ -183,6 +183,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		allowedRetries: 1,
 		largeAmountDirective: eLargeAmountDirective.None,
 		startRecovery: false,
+		fromInvestPos: undefined,
+		toInvestPos: undefined,
 
 		_convertedSlippageToAmount: 0,
 		_fromAccount: {} as iAccountView3,

@@ -374,12 +374,12 @@
 						</div>
 					{/if}
 
-					{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
+					{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 						<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
 						<div class="col-12 mt-3 d-flex flex-column gap-1">
 							{#if $permissions.settingsData.customer.allowReserve}
 								<ToggleSwitch
-									disabled={isBBWallet}
+									disabled={isBBWallet && $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
 									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
 									label="DeFi Optimize"
 									bind:checked={$AccountsInterface.account.autoReplenish}

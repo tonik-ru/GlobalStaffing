@@ -275,7 +275,6 @@
 	let destroyTimeout: any;
 	const destroyPane = async (immediate = false, fastAnimation = false) => {
 		clearTimeout(destroyTimeout);
-
 		presentedArray = presentedArray.filter(function (item) {
 			return item !== presentedPaneID;
 		});
