@@ -76,6 +76,12 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		_MPCSystemInterface.signature.transactionID = TransactionId;
 		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
 
+		let crossCustomerSigning = false;
+		if (_MPCSystemInterface.signature.approvalObject) {
+			const _accountInformation = get(accountInformation);
+			const _accountInformationCID = _accountInformation.cid;
+			crossCustomerSigning = _MPCSystemInterface.signature.approvalObject?.customerID && _MPCSystemInterface.signature.approvalObject?.customerID !== _accountInformationCID ? true : false;
+		}
 		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 		_MPCOperationalStepsInterface.prepareStepsActive = 1;
@@ -106,7 +112,8 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning',
 				{
 					TransactionId: TransactionId,
-					SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid
+					SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid,
+					customerID: crossCustomerSigning ? _MPCSystemInterface.signature.approvalObject?.customerID : undefined
 				},
 				{ errorHandler: { customErrorHandler: true } }
 			);

@@ -28,7 +28,7 @@ import { isProduction, isStaging, sleep } from '$lib/services/utilities/general'
 import { page } from '$app/stores';
 import { PendingApprovals } from '$lib/components/Approvals/services';
 import { ErrorModalAdd } from '$lib/components/elements/services';
-import { TransactionDetailsInterface } from '../Transactions/services';
+import { TransactionDetailsInterface, getTransactionDetails } from '../Transactions/services';
 import Data from '$services/utilities/data';
 
 const storage = new Storage();
@@ -158,7 +158,6 @@ export class Approvals {
 
 					let _MPCSystemInterface = get(MPCSystemInterface);
 					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map((i) => i.split(/partyKeys-\d+-/)[1]);
-
 					if (a?.length) {
 						for (let approval of a) {
 							let mID: Transactions.TransactionViewDash | undefined = _AccountsInterface.objects.transactions.pending.find((i) => i.id === number(approval.transactionID));
@@ -172,18 +171,18 @@ export class Approvals {
 									recentTransactionsPull = false;
 								}, 2000);
 							}
-							if (mID) {
-								// const aID = mID.fromAccountID;
-								const aID = approval.accountID;
-								const acc = _AccountsInterface.objects.accounts.find((i) => i.id === aID);
-								const coldID = acc ? acc.coldStorageID : '';
-								approval._coldStorage = coldID;
-								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID) : false;
-								approval._accountID = acc ? acc.id : 0;
-								approval._accountName = acc ? acc.name : '';
-								approval._accountDisplayName = acc ? acc.displayName : '';
-								continue;
-							}
+							// if (mID) {
+							// }
+							// const aID = mID.fromAccountID;
+							const aID = approval.accountID;
+							const acc = _AccountsInterface.objects.accounts.find((i) => i.id === aID);
+							const coldID = approval.coldStorageID || (acc ? acc.coldStorageID : '');
+							approval._coldStorage = coldID;
+							approval._coldKeyAvailable = coldID ? mpcAvailableKeys.includes(coldID) : false;
+							approval._accountID = approval.accountID || (acc ? acc.id : 0); //acc ? acc.id : 0;
+							approval._accountName = approval.accountName || (acc ? acc.name : '');
+							approval._accountDisplayName = acc ? acc.displayName : approval.accountName || '';
+							continue;
 						}
 						res = a;
 						_AnnouncementsInterface.approvals.data = a.filter((i) => i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
@@ -209,7 +208,6 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	// approve = async (e: boolean, transactionID: number, approveID: number, action: eApprovalType, trustDevice: boolean = false, keyPair?: { name: string; key: string }) => {
 	approve = async (config: {
 		approve: boolean;
 		transactionID: number;
@@ -220,9 +218,16 @@ export class Approvals {
 		keyPair?: { name: string; key: string };
 		continuation?: boolean;
 		continuationOfSignature?: boolean;
+		approveObject?: ServerAPI.Transactions.processTransactionSignatureResponse;
 	}) => {
-		const { approve, transactionID, approveID, action, userTriggered, trustDevice, keyPair, continuation, continuationOfSignature } = config;
+		const { approve, transactionID, approveID, action, userTriggered, trustDevice, keyPair, continuation, continuationOfSignature, approveObject } = config;
 		let _ApprovalsListStore = get(ApprovalsListStore);
+		let crossCustomerSigning = false;
+		if (approveObject) {
+			const _accountInformation = get(accountInformation);
+			const _accountInformationCID = _accountInformation.cid;
+			crossCustomerSigning = approveObject?.customerID && approveObject?.customerID !== _accountInformationCID ? true : false;
+		}
 
 		if (!continuationOfSignature) {
 			if (userTriggered || (!_ApprovalsListStore[approveID] && approveID)) {
@@ -282,6 +287,7 @@ export class Approvals {
 					_MPCSystemInterface.signature.signingRequestedByUser = true;
 					_MPCSystemInterface.signature.transactionID = item.transactionID;
 				}
+				_MPCSystemInterface.signature.approvalObject = approveObject || undefined;
 
 				if (continuationOfSignature || (approve && (responseApprove?.ok || action === eApprovalType.MPCSign))) {
 					try {
@@ -321,7 +327,6 @@ export class Approvals {
 							_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
 							await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
-							// TODO: remove basic steps and use advanced steps
 							const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 							_MPCOperationalStepsInterface.mpcSpecificActiveStepText = '';
 							_MPCOperationalStepsInterface.mpcLoaderTitle = 'Preparing Signing Details';
@@ -330,19 +335,11 @@ export class Approvals {
 							await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 
 							MPCSignProgressUI({ txID: transactionID });
-							// MPCSignProgressUIInsertSteps(undefined, _MPCSystemInterface.signature.txDetails);
-
-							// const _MPCOperationalAdvancedStepsInterface = get(MPCOperationalAdvancedStepsInterface);
-							// _MPCOperationalAdvancedStepsInterface.txID = transactionID;
-							// _MPCOperationalAdvancedStepsInterface.transactions.push({ id: _MPCSystemInterface.signature.signingItem.id , details: undefined, steps: [] });
 
 							let mpcTransactionDetailsReady = false;
 							let mpcMultipleTransactionsSuccess = false;
 							let limitRetries = 1000;
 							let isMultipleTransactions = false;
-							// if (_MPCSystemInterface.signature.txDetails) {
-							// 	mpcTransactionDetailsReady = true;
-							// }
 							let firstHit = true;
 							let TxKey = '';
 							while (limitRetries > 0) {
@@ -531,14 +528,21 @@ export class Approvals {
 
 								const _AccountsInterfaceDashboard = get(AccountsInterfaceDashboard);
 								let txDetails = { id: -1, lastError: '', lastErrorSeverity: 0 };
-								const _TransactionDetailsInterface = get(TransactionDetailsInterface);
-								let tx2 = _TransactionDetailsInterface.transaction.id === transactionID ? _TransactionDetailsInterface.transaction : undefined;
-								if (tx2) {
-									txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+								if (crossCustomerSigning) {
+									let tx = await getTransactionDetails(transactionID, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: false, approval: _MPCSystemInterface.signature.approvalObject });
+									if (tx) {
+										txDetails = { id: tx.transactions[0].id, lastError: tx.transactions[0].lastError, lastErrorSeverity: tx.transactions[0].lastErrorSeverity };
+									}
 								} else {
-									let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === transactionID);
-									if (tx1) {
-										txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+									const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+									let tx2 = _TransactionDetailsInterface.transaction.id === transactionID ? _TransactionDetailsInterface.transaction : undefined;
+									if (tx2) {
+										txDetails = { id: tx2.id, lastError: tx2.lastError, lastErrorSeverity: tx2.lastErrorSeverity };
+									} else {
+										let tx1 = _AccountsInterfaceDashboard.objects.transactions.transactions.find((i) => i.id === transactionID);
+										if (tx1) {
+											txDetails = { id: tx1.id, lastError: tx1.lastError, lastErrorSeverity: tx1.lastErrorSeverity };
+										}
 									}
 								}
 

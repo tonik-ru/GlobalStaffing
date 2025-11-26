@@ -32,7 +32,7 @@
 			if (!core) {
 				core = new Approvals();
 			}
-			await core.approve({ approve: e, transactionID: item.transactionID ?? 0, approveID: item.id, action, userTriggered: true });
+			await core.approve({ approve: e, transactionID: item.transactionID ?? 0, approveID: item.id, action, userTriggered: true, approveObject: item });
 			await core.getApprovals(true);
 			const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
 			let transactionID_isolated = false;

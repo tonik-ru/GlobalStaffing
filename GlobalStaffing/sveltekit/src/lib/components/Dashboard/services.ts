@@ -1767,8 +1767,6 @@ export class Transactions {
 	dashboardRecentTransactions = async (config?: tTransactionsPayload) => {
 		if (this.permissions.activity || this.permissions.payment) {
 			const transactions = await this.getTransactions(config);
-			// updateAccounts.objects('transactions', transactions);
-
 			if (transactions) {
 				await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 			}
@@ -1802,7 +1800,6 @@ export class Transactions {
 	accountDetailsGetTransactions = async (wallet: string, days: number, coinCode?: string) => {
 		if (this.permissions.activity || this.permissions.payment) {
 			const transactions = await this.getTransactions({ walletAddress: wallet, days: days, coinCode: coinCode });
-			// updateAccounts.objects('detailsTransactions', { ...transactions });
 			await storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
 			return transactions;
 		} else {
@@ -1844,7 +1841,6 @@ export class Transactions {
 	};
 
 	helpClick = async (a: iAccountNFTAsset | Transactions.iTransactionView1, reason: string, type: string) => {
-		// console.log(a);
 		const isITransactionView1 = (a: iAccountNFTAsset | Transactions.iTransactionView1): a is Transactions.iTransactionView1 => {
 			return 'fromAddress' in a;
 		};

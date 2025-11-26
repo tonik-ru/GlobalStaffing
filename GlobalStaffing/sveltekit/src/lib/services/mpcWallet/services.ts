@@ -10,6 +10,7 @@ import { AesEncryptor } from './services/aesEncryptor';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { cancelMPCSignature } from '$lib/components/Transactions/services';
 import { ErrorModalAdd } from '$lib/components/elements/services';
+import { MPCSystemInterface } from '$lib/components/MPC/services';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -362,7 +363,9 @@ export class MpcWallet {
 		}
 		let partyKey: MpcWallet.Model.PartyKeyPair | string = '';
 		if (storedKey) {
-			storedKey = await this.decryptKeyLocal(storedKey, keyPair?.cid);
+			const _mpcSystemInterface = get(MPCSystemInterface);
+			const useCID = _mpcSystemInterface.signature.approvalObject?.customerID || keyPair?.cid;
+			storedKey = await this.decryptKeyLocal(storedKey, useCID ? String(useCID) : undefined);
 			storedKey = await this.decompressKey_LZMA(storedKey);
 			partyKey = parse ? (JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair) : (storedKey as string);
 			return partyKey;

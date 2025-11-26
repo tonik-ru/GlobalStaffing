@@ -157,7 +157,8 @@ export class MPCInterface {
 		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
 		multipleTransactionsApproved: false, // used for staking - will show a modal to approve multiple transactions first
 		txDetails: undefined as ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined,
-		expectedTransactionsCountAtStart: 0
+		expectedTransactionsCountAtStart: 0,
+		approvalObject: undefined as ServerAPI.Transactions.processTransactionSignatureResponse | undefined
 	};
 
 	precofig = async (sync: boolean = false) => {

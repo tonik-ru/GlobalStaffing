@@ -103,9 +103,9 @@
 						<span>{FormatString.Currency($escrow)}</span>
 					</span>
 					<span class="d-flex flex-row gap-2 ai-c fs80 t-6">Fee Wallet Balance </span>
-					<!-- {#if $accountInformation.gasWallet}
+					<!-- {#if $accountInformation.incomingGasWallet}
 						<div class="d-flex flex-column ai-s p-r jc-s mt-1">
-							<WalletAddress address={$accountInformation.gasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
+							<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
 							<span class="fs70 t-4 lh-sm"
 								>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
 							>
@@ -350,10 +350,10 @@
 					</p>
 				</span>
 			{/if}
-			{#if $accountInformation.gasWallet}
+			{#if $accountInformation.incomingGasWallet}
 				<hr class="my-4" />
 				<span> Alternatively, you can deposit funds directly to your fees wallet address: </span>
-				<WalletAddress address={$accountInformation.gasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
+				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
 				<span class="fs80 t-4 lh-sm mt-2"
 					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
 				>

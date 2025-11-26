@@ -130,7 +130,7 @@ declare global {
 			customerList: null;
 			pendingInvoices: number;
 			gasPrices: iLookupItem[];
-			gasWallet: string;
+			incomingGasWallet: string;
 			announcements: iAnnouncement[];
 			customerState: number;
 			publicInvoice: boolean;
@@ -936,6 +936,7 @@ declare global {
 				accountName: string;
 				accountID: number;
 				coldWallet: boolean;
+				coldStorageID: string;
 
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;
