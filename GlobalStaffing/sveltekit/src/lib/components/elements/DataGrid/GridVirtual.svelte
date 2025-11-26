@@ -37,7 +37,7 @@
 	export let search: boolean = false;
 	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'xs';
 	export let searchString: string = '';
-
+	export let toolbarClassName: string = '';
 	// Internal state
 	let body: HTMLElement;
 	let gridContainer: HTMLElement;
@@ -834,7 +834,7 @@
 </script>
 
 {#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
-	<div class="grid-header-toolbar d-flex w100 ai-e gap-15">
+	<div class="grid-header-toolbar d-flex w100 ai-c gap-15 {toolbarClassName}">
 		<slot name="toolbar-left" />
 		<div class="ms-auto">
 			<slot name="toolbar-right" />

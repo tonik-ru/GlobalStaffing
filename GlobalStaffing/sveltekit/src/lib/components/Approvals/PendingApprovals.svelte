@@ -50,6 +50,7 @@
 				checkedKey="_checked"
 				headerItems={$pendingApprovalsInterface.headers.transactions}
 				itemRowClassName="fs90"
+				toolbarClassName="px-3 py-2"
 			>
 				<div slot="toolbar-left" class="w100">
 					<div class="titleBar d-flex flex-row jc-between ai-c gap-2 w100">
