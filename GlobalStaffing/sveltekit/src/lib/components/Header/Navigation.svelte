@@ -406,8 +406,11 @@
 			padding-top: 15px;
 			padding-left: 9px;
 			padding-right: 9px;
-			padding-bottom: 120px;
+
 			height: 100%;
+		}
+		#navigation .navInner {
+			padding-bottom: 80px;
 		}
 
 		#navigation:not(.navFull) .menuGroup.groupActive {

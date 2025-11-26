@@ -50,7 +50,7 @@
     <TypeScriptCompile Include="src\lib\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\lib\components\Login\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Invoice\services.ts" />
-    <TypeScriptCompile Include="src\lib\components\Mining\Prepayment\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Mining\Allocator\services.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\modalHandler.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\lib\components\MPC\services.ts" />
@@ -146,7 +146,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\dashboard\+page.ts" />
     <TypeScriptCompile Include="src\archive\Mining\routes\credits\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\prepayment\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\allocator\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\minting.d.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\assets\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\newcustomer\+page.ts" />
@@ -314,7 +314,7 @@
     <Folder Include="src\lib\components\Login\components\" />
     <Folder Include="src\lib\components\Mining\Assets\" />
     <Folder Include="src\lib\components\Mining\Invoice\" />
-    <Folder Include="src\lib\components\Mining\Prepayment\" />
+    <Folder Include="src\lib\components\Mining\Allocator\" />
     <Folder Include="src\lib\components\modals\" />
     <Folder Include="src\lib\components\MPC\" />
     <Folder Include="src\lib\components\Mining\" />
@@ -380,7 +380,7 @@
     <Folder Include="src\routes\%28dashboard%29\helpdesk\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
     <Folder Include="src\routes\%28dashboard%29\mining\dashboard\" />
-    <Folder Include="src\routes\%28dashboard%29\mining\prepayment\" />
+    <Folder Include="src\routes\%28dashboard%29\mining\allocator\" />
     <Folder Include="src\routes\%28dashboard%29\mining\invoice\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
@@ -1674,7 +1674,7 @@
     <Content Include="src\lib\components\loaders\RainbowLoader.svelte" />
     <Content Include="src\lib\components\loaders\Wires.svelte" />
     <Content Include="src\lib\components\Mining\Invoice\Invoice.svelte" />
-    <Content Include="src\lib\components\Mining\Prepayment\Prepayment.svelte" />
+    <Content Include="src\lib\components\Mining\Allocator\Allocator.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />
@@ -2031,7 +2031,7 @@
     <Content Include="src\routes\%28dashboard%29\earn\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\helpdesk\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\mining\prepayment\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\mining\allocator\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\invoice\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />

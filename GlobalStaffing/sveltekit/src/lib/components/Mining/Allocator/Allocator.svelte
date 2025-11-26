@@ -382,7 +382,7 @@
 				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-4">
 					<div class="d-flex flex-column bg-frame ss b-r">
 						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
-							Prepayment
+							Allocator
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
 						<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">

@@ -487,7 +487,7 @@
 		const minWidthFromCSS = parseFloat(window.getComputedStyle(headerElement).minWidth) || 0;
 		const minWidthFromHeader = typeof resizeHeader.minWidth === 'number' ? resizeHeader.minWidth : parseInt(resizeHeader.minWidth as string, 10) || 0;
 
-		const minWidth = Math.max(minWidthFromCSS, minWidthFromHeader, 100);
+		const minWidth = Math.min(minWidthFromCSS, minWidthFromHeader, 100);
 		const headerRect = headerElement.getBoundingClientRect();
 		const headerLeft = headerRect.left - containerRect.left;
 		const minPosition = headerLeft + minWidth;
@@ -503,7 +503,10 @@
 			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
 
 			// Apply the exact width (round to whole pixels for consistency)
-			const newWidth = Math.max(100, Math.round(startWidth + widthDiff));
+			let newWidth = Math.max(100, Math.round(startWidth + widthDiff));
+			if (Math.round(startWidth + widthDiff) < 100) {
+				newWidth = Math.round(startWidth + widthDiff) > 70 ? Math.round(startWidth + widthDiff) : 70;
+			}
 
 			// Set explicit width and clear auto width
 			resizeHeader.width = newWidth;
@@ -519,17 +522,31 @@
 			dispatch('headerUpdate', { headers: headerItems });
 
 			// Ensure layout is synchronized with new widths
-			setTimeout(() => {
-				// Force all cells with this header to have the exact width
-				const headerCells = document.querySelectorAll(`[data-key="${resizeHeader?.id}"]`);
-				headerCells.forEach((cell) => {
-					(cell as HTMLElement).style.width = `${newWidth}px`;
-				});
+			// Force immediate recalculation to prevent auto-width redistribution issues
+			requestAnimationFrame(() => {
+				// Recalculate widths for all columns since auto-width may have changed
+				handleHeaderResize();
 
-				// Then force a full layout refresh
-				syncGridLayout();
-				ensureInitialWidths();
-			}, 0);
+				// Then force all cells to match their header-computed widths
+				requestAnimationFrame(() => {
+					const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter((h) => h && h.visible !== false);
+
+					allHeaders.forEach((h) => {
+						const computedWidth = getCellWidth(h);
+						const allCells = document.querySelectorAll(`[data-key="${h.id}"]`);
+
+						allCells.forEach((cell) => {
+							const el = cell as HTMLElement;
+							el.style.width = computedWidth;
+							el.style.minWidth = computedWidth;
+							el.style.maxWidth = computedWidth;
+						});
+					});
+
+					syncGridLayout();
+					ensureInitialWidths();
+				});
+			});
 		}
 
 		// Clean up

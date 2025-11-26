@@ -923,9 +923,9 @@ export class Navigation {
 				visibility: this.permissions.invoices || this.permissions.payment
 			},
 			{
-				title: 'Prepayment',
-				route: '/mining/prepayment',
-				routeName: 'prepayment',
+				title: 'Allocator',
+				route: '/mining/allocator',
+				routeName: 'allocator',
 				icon: 'outline/credit-card-pay',
 				visibility: this.permissions.payment
 			},

@@ -91,6 +91,7 @@
 	{#if $permissions.payment}
 		<div class="w100 d-flex flex-column gap-1 mb-3">
 			{#if $permissions.settingsData.customer.allowGasReplenish}
+				<h6>Fees</h6>
 				{#if warningAutoReplenish}
 					<div
 						class="d-flex flex-row ai-c jc-c gap-1 text-center bg-default b-r p-2 c-p h-default-hover p-r b-1 b-light"
@@ -173,6 +174,8 @@
 					</div>
 				</div>
 			{/if}
+
+			<h6>Gas</h6>
 		</div>
 	{/if}
 
@@ -275,6 +278,15 @@
 		}}
 		actionText="Replenish"
 	>
+		{#if $accountInformation.incomingGasWallet}
+			<div class="mb-4 bg-default p-3 b-r">
+				<span> Deposit funds to your fees wallet address </span>
+				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
+				<span class="fs80 t-4 lh-sm mt-2"
+					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
+				>
+			</div>
+		{/if}
 		<div class="col-12" id="replenishModal">
 			<span class="db mb-2 t-6">Source Wallet:</span>
 			<Dropdown
@@ -365,14 +377,6 @@
 						After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + number(amount))}</span>
 					</p>
 				</span>
-			{/if}
-			{#if $accountInformation.incomingGasWallet}
-				<hr class="my-4" />
-				<span> Alternatively, you can deposit funds directly to your fees wallet address: </span>
-				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
-				<span class="fs80 t-4 lh-sm mt-2"
-					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
-				>
 			{/if}
 		</div>
 	</ModalHandler>
