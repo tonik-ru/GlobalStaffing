@@ -327,6 +327,7 @@ interface iCurrencyConfig {
 	forceCrypto?: boolean;
 	showCurrency?: boolean;
 	maxDecimals?: number;
+	minDecimals?: number;
 	approximate?: boolean;
 }
 
@@ -336,8 +337,7 @@ export class FormatString {
 		if (config.isInput === undefined) config.isInput = false;
 		if (config.forceCrypto === undefined) config.forceCrypto = false;
 		if (config.showCurrency === undefined) config.showCurrency = true;
-
-		const minDecimal = config.isInput ? 8 : 2;
+		const minDecimal = config.isInput ? 8 : (config.minDecimals ?? 2);
 		if (string == undefined || string == null) return '';
 		const accLocale = get(accountLocale);
 		let forcedCurrency = '';
@@ -358,6 +358,9 @@ export class FormatString {
 		let getCoinDecimals = getCoinDecimalLength(config.currency);
 		if (config.maxDecimals && getCoinDecimals > config.maxDecimals) {
 			getCoinDecimals = config.maxDecimals;
+		}
+		if (minDecimal > getCoinDecimals) {
+			getCoinDecimals = minDecimal;
 		}
 		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimals });
 		let negative = false;

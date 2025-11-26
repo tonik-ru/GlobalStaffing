@@ -84,6 +84,7 @@ export class MiningInvoiceServices {
 		const checkedItems = _MiningInvoiceStore.invoices.filter((invoice) => invoice['_checked'] === true);
 		const recreateItems: Partial<iInvoiceV2Item>[] = [];
 		for (const invoice of checkedItems) {
+			debugger;
 			for (const groupItem of invoice.items) {
 				const items = groupItem.items;
 				for (const childItem of items) {

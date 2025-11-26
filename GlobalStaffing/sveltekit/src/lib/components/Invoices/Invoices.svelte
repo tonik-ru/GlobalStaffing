@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eInvoiceStatus } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Dates } from '$lib/services/utilities/dates';
@@ -144,7 +145,9 @@
 								{FormatString.Currency(invoice['totalValue'])}
 							</div>
 							<div class="g-c mor5 flex-1">
-								<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
+								<Link kind="default" className="d-flex ai-c fs80 fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}>
+									<InvoiceStatus status={invoice['invoiceStatus']} />{eInvoiceStatus[invoice['invoiceStatus']]}</Link
+								>
 							</div>
 							<div class="g-c action">
 								<div class="d-flex gap-1 jc-e">

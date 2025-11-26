@@ -10,6 +10,7 @@
 	import { Regex } from '$lib/services/utilities/regex';
 	import { goto } from '$app/navigation';
 	import { getParam } from '$lib/services/utilities/urls';
+	import { device } from '$lib/services/utilities/general';
 
 	export let edit = false;
 
@@ -82,11 +83,25 @@
 		recipient = {} as iAddress;
 		await coreInvoices.closeInvoice();
 	});
+
+	const handleResetInvoice = async () => {
+		await coreInvoices.payInvoicePayment($InvoicesInterface.data.workingData as iGetInvoicesResult, true);
+		window.location.reload();
+	};
 </script>
 
 {#if isMounted}
 	<div id="invoice" class="container">
 		{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0]}
+			{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus === 6}
+				<div class="d-flex flex-column flex-lg-row ai-c jc-s gap-3 gap-md-1 b-1 b-light p-3 b-r justify-self-start w100 bg-default mb-4">
+					<div class="d-flex ai-s gap-1">
+						<SvgIcon icon="warning-black" className="text-warning" size={22} />
+						<span class="t-6 db lh-sm">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
+					</div>
+					<Button text="Reset Invoice" size={$device.desktop ? 'xs' : 'md'} kind="primary wire mw100" className="ms-auto " onClick={handleResetInvoice} />
+				</div>
+			{/if}
 			{#if $InvoicesInterface.states.invoiceID > -1}
 				<div class="row jc-e ai-e flex-column mb-5">
 					<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus} /></span>

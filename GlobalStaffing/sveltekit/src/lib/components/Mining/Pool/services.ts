@@ -1800,7 +1800,7 @@ export class PoolService {
 					poolURLs: [],
 					workers: [],
 					assetsCount: 0
-				};
+				} as any;
 			}
 			return res;
 		}
