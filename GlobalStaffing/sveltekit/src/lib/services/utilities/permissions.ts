@@ -86,7 +86,7 @@ export class GetPermissions {
 		// this.backoffice_accounting = Boolean(_m['Reports']);
 		this.backoffice_compliance = _permissions.globalKYC || _permissions.globalTransactions || _permissions.globalUsers ? true : false;
 		this.backoffice_mining = _permissions.nftAssets || _permissions.nftAssetsEdit ? true : false;
-		this.backoffice_accounts = this.isSuperUser || this.settingsData?.user?.id === 14 || this.settingsData?.user?.id === 15 || this.settingsData?.user?.id === 37 ? true : false;
+		this.backoffice_accounts = _permissions.globalKYC || _permissions.globalTransactions || _permissions.globalUsers ? true : false;
 
 		// SUPERUSER
 		this.clients = _permissions.globalUsers;

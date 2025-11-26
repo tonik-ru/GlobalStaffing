@@ -33,11 +33,9 @@
 	// Calculate horizontal scrollbar height
 	function getHorizontalScrollbarHeight() {
 		if (!viewport) return 0;
-
 		// Calculate scrollbar height by comparing offset and client heights
 		const hasHorizontalScrollbar = viewport.scrollWidth > viewport.clientWidth;
 		if (!hasHorizontalScrollbar) return 0;
-
 		// Get the height of the horizontal scrollbar
 		return viewport.offsetHeight - viewport.clientHeight;
 	}

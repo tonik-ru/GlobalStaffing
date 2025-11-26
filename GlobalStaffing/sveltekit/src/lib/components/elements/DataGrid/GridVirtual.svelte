@@ -12,6 +12,8 @@
 
 	type T = $$Generic;
 	// Props
+	let randomN = Math.floor(Math.random() * 10000);
+	export let id: string = 'dg-' + randomN;
 	export let items: Array<T> = [];
 	export let itemsOrderKey: string = 'id';
 	export let itemsOrder: Array<typeof itemsOrderKey> = [];
@@ -32,6 +34,9 @@
 	export let actionsColumnWidth = 65;
 	export let showGridLines = true;
 	export let noDataMessage: string = 'No data found';
+	export let search: boolean = false;
+	export let searchSize: 'xs' | 'sm' | 'md' | 'lg' = 'xs';
+	export let searchString: string = '';
 
 	// Internal state
 	let body: HTMLElement;
@@ -160,6 +165,21 @@
 		}, 1);
 	};
 
+	$: if (items) {
+		items.forEach((item) => {
+			if (typeof item === 'object' && item) {
+				item['_rowID'] = item['_rowID'] ?? Math.floor(Math.random() * 10000);
+			}
+		});
+		// Add reactive statement to apply original indexes when items change (not during sort)
+		if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
+			applyOriginalIndexes();
+		}
+		items.sort((a, b) => itemsOrder.indexOf(a[itemsOrderKey]) - itemsOrder.indexOf(b[itemsOrderKey]));
+		searchItems = structuredClone(items);
+		console.log('items', items);
+	}
+
 	// Add a ResizeObserver to handle container size changes
 	let resizeObserver: ResizeObserver | undefined;
 	onMount(() => {
@@ -233,6 +253,21 @@
 		header.pin = !header.pin;
 		headerItems = [...headerItems];
 		dispatch('headerUpdate', { headers: headerItems });
+	}
+
+	function handleSort(header: iDataGridDynamicHeader) {
+		if (!header.sortable) return;
+		let direction: 'asc' | 'desc' | 'clear' = 'desc';
+		if (header._sort === 0 || header._sort === undefined) {
+			direction = 'desc';
+		} else if (header._sort === 2) {
+			direction = 'asc';
+		} else if (header._sort === 1) {
+			direction = 'clear';
+		} else {
+			direction = 'clear';
+		}
+		toggleSort(header, direction);
 	}
 
 	function toggleSort(header: iDataGridDynamicHeader, direction?: 'asc' | 'desc' | 'clear') {
@@ -732,12 +767,108 @@
 	$: if (items && items.length > 0 && (items[0] as any)['_originalIndex'] === undefined) {
 		applyOriginalIndexes();
 	}
+
+	let recSearchTmr: NodeJS.Timeout | undefined;
+	let refSearch: HTMLElement;
+	let searchIsolate: number = 0;
+
+	let isSearching: boolean = false;
+	let searchResultItems: Array<T> = [];
+	let searchItems: Array<T> = [];
+
+	const searchTable = () => {
+		clearTimeout(recSearchTmr);
+		isSearching = true;
+		recSearchTmr = setTimeout(function () {
+			let unsearchedItems = structuredClone($$props.items) ?? [];
+			if ($$props.items !== undefined) {
+				if (searchString) {
+					searchResultItems = unsearchedItems.filter((item) => deepSearch(item, searchString.toLowerCase().trimLeft().trimRight()));
+				} else {
+					searchResultItems = unsearchedItems ?? [];
+				}
+			} else {
+				const filter = searchString.toUpperCase();
+				const table = document.getElementById(id);
+				const tr = table?.querySelectorAll('.g-r');
+				if (tr) {
+					// Loop through all table rows, and hide those who don't match the search query
+					for (let i = 0; i < tr.length; i++) {
+						if (filter === '') {
+							tr[i]['style'].display = '';
+							continue;
+						}
+						let td;
+						if (searchIsolate && searchIsolate !== -100) {
+							td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
+						} else {
+							td = tr[i].querySelectorAll('.g-c');
+						}
+						let found = false;
+						tdsearch: for (let a = 0; a < td.length; a++) {
+							if (td[a]) {
+								const txtValue = td[a].textContent || td[a].innerText;
+								if (txtValue.toUpperCase().indexOf(filter) > -1) {
+									found = true;
+									break tdsearch;
+								}
+							}
+						}
+						tr[i]['style'].display = found ? '' : 'none';
+					}
+				}
+			}
+			items = structuredClone(searchResultItems) ?? [];
+			items.sort((a, b) => itemsOrder.indexOf(a[itemsOrderKey]) - itemsOrder.indexOf(b[itemsOrderKey]));
+			console.log('items', items);
+			setTimeout(function () {
+				isSearching = false;
+			}, 200);
+		}, 250);
+	};
+
+	const clearSearch = () => {
+		searchString = '';
+		searchTable();
+	};
 </script>
+
+{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
+	<div class="grid-header-toolbar d-flex w100 ai-e gap-15">
+		<slot name="toolbar-left" />
+		<div class="ms-auto">
+			<slot name="toolbar-right" />
+		</div>
+		{#if search}
+			<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto flex-shrink-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+				<div class="flex-1 p-r z2 d-flex">
+					<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:22px">
+						{#if isSearching}
+							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
+						{:else}
+							<SvgIcon icon="search-find" fill="grey" size={14} />
+						{/if}
+					</span>
+					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pe-45 fs90" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+
+					{#if searchString != ''}
+						<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+								<SvgIcon icon="close" className="svg-10 p0 m0" />
+							</span>
+						</span>
+					{/if}
+				</div>
+			</div>
+		{/if}
+		<slot name="toolbar-search-right" />
+	</div>
+{/if}
 
 <div
 	bind:this={gridContainer}
-	id="gridVirtual"
-	class="grid-container {tableClassName}"
+	{id}
+	class="gridVirtual grid-container {tableClassName}"
 	class:reorderable={enableReordering}
 	class:wgl={showGridLines}
 	tabindex="0"
@@ -751,21 +882,19 @@
 		<VirtualList2 {items} {itemHeight}>
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
-					{#if showCheckboxes}
-						<div class="grid-tick ns d-flex align-items-center justify-content-center bg-blur">
-							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
-						</div>
-					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
 							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
-									class="headerCellText flex-1"
+									class="headerCellText flex-1 text-truncate lh-1"
 									draggable={enableReordering ? 'true' : 'false'}
+									class:sortable={header.sortable}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
 									on:dragend={handleDragEnd}
+									on:click={() => handleSort(header)}
+									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
 								>
@@ -795,11 +924,14 @@
 							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
 									class="headerCellText flex-1"
+									class:sortable={header.sortable}
 									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
 									on:dragover={(e) => handleDragOver(e, header)}
 									on:dragleave={(e) => handleDragLeave(e, header)}
 									on:dragend={handleDragEnd}
+									on:click={() => handleSort(header)}
+									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
 									role="cell"
 									tabindex="0"
 								>
@@ -1041,10 +1173,12 @@
 	}
 
 	.grid-header .grid-cell {
-		/* background: var(--bg-frame); */
+		background: none;
 		min-width: 100px;
 		border-right: none;
 		height: 100%;
+		border-right: 1px solid transparent;
+		padding: 0px;
 	}
 	.wgl .grid-header .grid-cell {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
@@ -1172,15 +1306,15 @@
 
 	/* Grid hover and active states */
 	:global(
-		#gridVirtual .grid-row.hover,
-		#gridVirtual .grid-row.hover .grid-cell,
-		#gridVirtual .grid-row.hover .grid-tick,
-		#gridVirtual .grid-row.rowActive .grid-cell,
-		#gridVirtual .grid-row.rowActive .grid-tick
+		.gridVirtual .grid-row.hover,
+		.gridVirtual .grid-row.hover .grid-cell,
+		.gridVirtual .grid-row.hover .grid-tick,
+		.gridVirtual .grid-row.rowActive .grid-cell,
+		.gridVirtual .grid-row.rowActive .grid-tick
 	) {
 		background-color: var(--primary-light);
 	}
-	:global(#gridVirtual .grid-row.rowActive .grid-cell, #gridVirtual .grid-row.rowActive .grid-tick) {
+	:global(.gridVirtual .grid-row.rowActive .grid-cell, .gridVirtual .grid-row.rowActive .grid-tick) {
 		border-top: 1px solid var(--primary-light-border);
 		border-bottom: 1px solid var(--primary-light-border);
 	}
@@ -1250,9 +1384,20 @@
 		border-left: 2px solid #2196f3;
 	}
 
+	.headerCellText {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: start;
+		padding-left: 8px !important;
+	}
+
 	.headerCellText.dragging {
 		opacity: 0.5;
 		cursor: grabbing !important;
+	}
+	.headerCellText.sortable {
+		cursor: pointer;
 	}
 
 	:global(.resize-indicator) {
@@ -1305,7 +1450,7 @@
 		z-index: 3;
 	}
 
-	:global(#gridVirtual .grid-row.hover .right-pinned-columns .grid-cell, #gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell) {
+	:global(.gridVirtual .grid-row.hover .right-pinned-columns .grid-cell, .gridVirtual .grid-row.rowActive .right-pinned-columns .grid-cell) {
 		background-color: var(--primary-light);
 	}
 
@@ -1315,5 +1460,22 @@
 
 	.unpinned-columns .grid-cell:last-child {
 		border-right: none;
+	}
+
+	/* desktop only */
+	@media (min-width: 992px) {
+		.grid-header:hover .grid-cell {
+			border-right: 1px solid var(--border-color);
+			/* outline: 1px solid var(--border-color); */
+		}
+		.headerCellText.sortable:hover {
+			background: #0707070a;
+		}
+		:global(html[data-theme='dark'] .headerCellText.sortable:hover) {
+			background: #41414128 !important;
+		}
+		.headerCellText.sortable:hover .grid-hdr-cell-sorticon {
+			visibility: visible !important;
+		}
 	}
 </style>

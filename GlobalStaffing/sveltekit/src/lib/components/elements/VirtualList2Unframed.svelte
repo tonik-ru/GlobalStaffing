@@ -288,7 +288,6 @@
 </script>
 
 <svelte-virtual-list-viewport bind:this={gridContainer}>
-	<!-- Sticky header container - scrolls horizontally via JS sync -->
 	<div
 		class="vl-header-scroll scrollbar-thin btlr btrr"
 		bind:this={headerScrollContainer}
@@ -314,7 +313,6 @@
 			</div>
 		{/if}
 	</div>
-	<!-- <slot name="footer" /> -->
 </svelte-virtual-list-viewport>
 
 <style>

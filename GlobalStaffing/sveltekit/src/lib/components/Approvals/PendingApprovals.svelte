@@ -20,8 +20,8 @@
 
 	const core = new PendingApprovals();
 	let isMounted = false;
-
 	let items: any[] = [];
+	let searchString: string = '';
 	onMount(async () => {
 		await core.init();
 		items = $pendingApprovalsInterface.pendingTransactionApprovals;
@@ -32,7 +32,7 @@
 
 	$: {
 		$pendingApprovalsInterface.checked_pendingTransactionApprovals = items?.filter((i: any) => i._checked) ?? [];
-		if ($pendingApprovalsInterface.key) {
+		if ($pendingApprovalsInterface.key && !searchString) {
 			items = $pendingApprovalsInterface.pendingTransactionApprovals;
 		}
 	}
@@ -41,51 +41,55 @@
 {#if isMounted}
 	{#key $pendingApprovalsInterface.key}
 		{#if $pendingApprovalsInterface.pendingTransactionApprovals.length}
-			<div class="titleBar d-flex flex-row jc-between ai-c gap-2 px-4 py-2">
-				<div class="d-flex flex-column p-r">
-					<h7 class="m0 p0 d-flex flex-row jc-sb ai-c gap-2">
-						<span>
-							Transactions
-							<!-- {#if $device.desktop}
-                            Pending Transaction Approvals
-                        {:else}
-                            Transactions
-                        {/if} -->
-						</span>
-						{#if $pendingApprovalsInterface.pendingTransactionApprovals.length}
-							<span class="notificationDot">
-								{$pendingApprovalsInterface.pendingTransactionApprovals.length}
-							</span>
-						{/if}
-					</h7>
-					{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
-						<span class="fs80 lh-1">Selected: {$pendingApprovalsInterface.checked_pendingTransactionApprovals.length}</span>
-					{/if}
-				</div>
-				<div class="d-flex flex-row ai-c gap-2">
-					{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
-						<div class="d-flex ai-c jc-c ms-auto gap-1">
-							<!-- <Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
-								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
-							> -->
-							<Button text="Approve" kind="primary" size="xs" className="" onClick={() => core.approveBulkInit()} />
-							<Button text="Reject" kind="default wire" size="xs" className="" onClick={() => core.approveBulk(false)} />
+			<GridVirtual
+				search
+				bind:items
+				bind:searchString
+				bind:itemsOrder={$itemsOrder}
+				enableReordering={false}
+				checkedKey="_checked"
+				headerItems={$pendingApprovalsInterface.headers.transactions}
+				itemRowClassName="fs90"
+			>
+				<div slot="toolbar-left" class="w100">
+					<div class="titleBar d-flex flex-row jc-between ai-c gap-2 w100">
+						<div class="d-flex flex-column p-r">
+							<h7 class="m0 p0 d-flex flex-row jc-sb ai-c gap-2">
+								<span> Transactions </span>
+								{#if $pendingApprovalsInterface.pendingTransactionApprovals.length}
+									<span class="notificationDot">
+										{$pendingApprovalsInterface.pendingTransactionApprovals.length}
+									</span>
+								{/if}
+							</h7>
+							{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
+								<span class="fs80 lh-1">Selected: {$pendingApprovalsInterface.checked_pendingTransactionApprovals.length}</span>
+							{/if}
 						</div>
-					{/if}
-					<Search
-						size="sm"
-						items={$pendingApprovalsInterface.pendingTransactionApprovals}
-						on:clear={() => {
-							items = $pendingApprovalsInterface.pendingTransactionApprovals;
-						}}
-						on:filtered={(e) => {
-							items = e.detail.items;
-						}}
-					/>
+						<div class="d-flex flex-row ai-c gap-2">
+							{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
+								<div class="d-flex ai-c jc-c ms-auto gap-1">
+									<!-- <Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
+									><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
+								> -->
+									<Button text="Approve" kind="primary" size="xs" className="" onClick={() => core.approveBulkInit()} />
+									<Button text="Reject" kind="default wire" size="xs" className="" onClick={() => core.approveBulk(false)} />
+								</div>
+							{/if}
+							<!-- <Search
+							size="sm"
+							items={$pendingApprovalsInterface.pendingTransactionApprovals}
+							on:clear={() => {
+								items = $pendingApprovalsInterface.pendingTransactionApprovals;
+							}}
+							on:filtered={(e) => {
+								items = e.detail.items;
+							}}
+						/> -->
+						</div>
+					</div>
 				</div>
-			</div>
 
-			<GridVirtual bind:items bind:itemsOrder={$itemsOrder} enableReordering={false} checkedKey="_checked" headerItems={$pendingApprovalsInterface.headers.transactions} itemRowClassName="fs90">
 				<svelte:fragment slot="cell" let:header let:item>
 					{#if header.id === 'id'}
 						<div class="d-flex flex-row ai-c gap-1 text-truncate">
