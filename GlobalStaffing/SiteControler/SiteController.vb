@@ -1603,13 +1603,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function GetCustomers(<FromBody> req As GetCustomersInput) As HttpResponseMessage
         Return restUsers.GetCustomers(Request, req)
     End Function
 
     <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function SaveCustomers(<FromBody> req As SaveCustomersInput) As HttpResponseMessage
         Return restUsers.SaveCustomers(Request, req)
     End Function
