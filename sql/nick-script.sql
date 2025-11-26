@@ -18101,3 +18101,76 @@ else
 
 select 'id' = @id
 GO
+
+create or alter proc spGetCustomerForCompliance 
+@name nvarchar(50) = null,
+@tag nvarchar(50) = null
+as
+
+select c.id
+	,c.name
+	,c.startdate
+	,c.feeReplenishMin
+	,c.feeExchangeSpread
+	,c.activeStatus
+	,c.tag
+	,c.tierID
+	,c.allowSystemExchange 
+	,c.allowGasReplenish
+	,c.allowHotWallet 
+	,c.allowReserve 
+	,c.themeID
+	,c.versionStamp 
+	,'themeName' = th.name 
+	,'reserveName' = r.name 
+	,'masterUsername' = uc.fname + ' ' + uc.lname 
+from customer c
+	inner join theme th on th.id = c.themeID 
+	left join customerReserve r on r.id = c.reserveID 
+	left join users uC on uC.id = c.masterUserID 
+where c.deleteDate is null
+and (@name is null or c.name like @name +'%')
+and (@tag is null or c.tag like @tag +'%')
+go
+
+create or alter proc spSaveCustomerForCompliance 
+@id int,
+@name nvarchar(50),
+@feeReplenishMin decimal(38,8),
+@feeExchangeSpread decimal(38,8),
+@activeStatus int,
+@tag nvarchar(50),
+@tierID int,
+@allowSystemExchange bit,
+@allowGasReplenish bit,
+@allowHotWallet bit,
+@allowReserve bit,
+@versionStamp bigint
+as
+
+	declare @errMes varchar(200)
+
+	update customer set
+		name = @name,
+		feeReplenishMin = @feeReplenishMin,
+		feeExchangeSpread = @feeExchangeSpread,
+		activeStatus = @activeStatus,
+		tag = @tag,
+		tierID = @tierID,
+		allowSystemExchange = @allowSystemExchange,
+		allowGasReplenish = @allowGasReplenish,
+		allowHotWallet = @allowHotWallet,
+		allowReserve = @allowReserve
+	WHERE id = @id
+	 and (@versionStamp is null or versionStamp = @versionStamp)
+
+	if @@ROWCOUNT = 0
+	begin
+		set @errMes = N'Customer information is outdated. ID:' + convert(varchar(20),@id)
+		RAISERROR (@errMes, 16, 1)
+		return -1
+	end
+
+	select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
+	from [customer] where id = @id 
+GO

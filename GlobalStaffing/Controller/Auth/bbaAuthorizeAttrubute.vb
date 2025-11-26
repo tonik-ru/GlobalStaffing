@@ -209,7 +209,8 @@ Namespace Controller.Auth
                     Case "usersclosecustomer"
                         If p.IsInRole("Master") Then Return True
                     Case "unblockuser", "backofficegetusers", "backofficegetuserdetails", "themes", "verifyidentity", "savecustomertier", "savecustomerstatus", "createnewcustomer", "savekycstaus",
-                         "getmonitorrules", "getmonitoralerts", "getkycrejectreasons", "savekycrule", "getkycs"
+                         "getmonitorrules", "getmonitoralerts", "getkycrejectreasons", "savekycrule", "getkycs",
+                         "getcustomers", "savecustomers"
                         'kyc new
                         If p.IsInRole("master") AndAlso p.IsInRole("AllowMasterUsers") Then
                             Return True

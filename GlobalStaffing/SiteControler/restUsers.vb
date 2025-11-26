@@ -1,20 +1,21 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Web.Http.Results
 Imports System.Xml
 Imports System.Xml.Serialization
-Imports GlobalStaffing.Nft
-Imports GlobalStaffing.SessionBasket
-Imports Soss.Client
-Imports VaultClient
-Imports WyreApi.Model
+Imports Antlr.Runtime
 Imports Fido2NetLib
 Imports Fido2NetLib.Objects
-Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 Imports GlobalStaffing.Auth
+Imports GlobalStaffing.Core.CacheManager.CacheExtensions
+Imports GlobalStaffing.Nft
+Imports GlobalStaffing.SessionBasket
 Imports Org.BouncyCastle.Asn1.X509.Qualified
-Imports Antlr.Runtime
+Imports Org.BouncyCastle.Ocsp
+Imports Soss.Client
 Imports Spritz.GraphQL
-Imports System.Web.Http.Results
+Imports VaultClient
+Imports WyreApi.Model
 
 Public Class restUsers
     Public Const captchaAttempts As Integer = 1
@@ -2164,6 +2165,48 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function GetCustomers(Request As HttpRequestMessage, req As GetCustomersInput) As HttpResponseMessage
+        Dim output As New GetCustomersResult
+
+        Dim params As New List(Of SqlParameter)
+        If req.Name <> "" Then params.Add(New SqlParameter("@name", req.Name))
+        If req.Tag <> "" Then params.Add(New SqlParameter("@tag", req.Tag))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT = DB.ExecuteDT(CN, "spGetCustomerForCompliance", params.ToArray)
+
+        output.customers = DT.Select.Select(Function(x) New CustomerViewCompliance(x)).ToList
+
+        Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveCustomers(Request As HttpRequestMessage, req As SaveCustomersInput) As HttpResponseMessage
+        Dim output As New SaveCustomersInput
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.customer.id))
+        params.Add(New SqlParameter("@name", req.customer.name))
+        params.Add(New SqlParameter("@feeReplenishMin", req.customer.feeReplenishMin))
+        params.Add(New SqlParameter("@feeExchangeSpread", req.customer.feeExchangeSpread))
+        params.Add(New SqlParameter("@activeStatus", req.customer.activeStatus))
+        params.Add(New SqlParameter("@tag", req.customer.tag))
+        params.Add(New SqlParameter("@tierID", req.customer.tierID))
+        params.Add(New SqlParameter("@allowSystemExchange", req.customer.allowSystemExchange))
+        params.Add(New SqlParameter("@allowGasReplenish", req.customer.allowGasReplenish))
+        params.Add(New SqlParameter("@allowHotWallet", req.customer.allowHotWallet))
+        params.Add(New SqlParameter("@allowReserve", req.customer.allowReserve))
+        params.Add(New SqlParameter("@versionStamp", req.customer.versionStamp))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveCustomerForCompliance", params.ToArray)
+        output.customer = req.customer
+        output.customer.versionStamp = DT.Rows(0)("timeStamp")
+
+        Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '------------------------------------
 

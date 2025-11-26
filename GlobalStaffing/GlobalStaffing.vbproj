@@ -608,6 +608,8 @@
     <Compile Include="Controller\Objects\Dto\ExportPoolPackageInput.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetCustomersInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetCustomersResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceInput.vb" />
@@ -663,6 +665,7 @@
     <Compile Include="Controller\Objects\Dto\ProcessTransactionApprovalInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionRecoveryInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionSignatureInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveCustomersInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomViewResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKYCRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKycStausInput.vb" />
