@@ -1,8 +1,8 @@
 import type { PageLoad } from './$types';
 
-export const load = (async ({url, parent}) => {
+export const load = (async ({ url, parent }) => {
 	await parent();
 	return {
-		title: 'New Customer'
+		title: 'New Customer Account'
 	};
 }) satisfies PageLoad;

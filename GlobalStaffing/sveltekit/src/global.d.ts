@@ -131,6 +131,9 @@ declare global {
 			pendingInvoices: number;
 			gasPrices: iLookupItem[];
 			incomingGasWallet: string;
+			replenishGasWallet: string;
+			replenishGasWalletBalanceCoin: string;
+			replenishGasWalletBalanceFiat: string;
 			announcements: iAnnouncement[];
 			customerState: number;
 			publicInvoice: boolean;

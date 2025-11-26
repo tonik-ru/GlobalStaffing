@@ -21,7 +21,7 @@
 		phoneCountry: any = '',
 		phoneNumber = '',
 		fullNumber = '',
-		size = 'lg',
+		size: 'lg' | 'xs' | 'sm' | 'md' | 'xl' | 'xxl' = 'lg',
 		codePlaceholder = 'Code',
 		placeholder = 'Phone Number',
 		disabled = false,
@@ -110,7 +110,6 @@
 		<Input
 			{disabled}
 			ID="codeDDIn"
-			type="tel"
 			inputmode="tel"
 			pattern={Regex.Phone()}
 			className="flex-1"

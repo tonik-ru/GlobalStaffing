@@ -1411,6 +1411,9 @@
 	:global(.bbDropDown.md > span) {
 		height: var(--control-size-md) !important;
 	}
+	:global(.bbDropDown.lg > span) {
+		height: var(--control-size-lg) !important;
+	}
 	:global(.bbDropDown.sm > span) {
 		height: var(--control-size-sm) !important;
 		padding-top: 5px;

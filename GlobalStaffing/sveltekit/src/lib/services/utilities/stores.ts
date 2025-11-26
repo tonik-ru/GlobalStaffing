@@ -30,6 +30,9 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	pendingInvoices = 0;
 	gasPrices = [];
 	incomingGasWallet = '';
+	replenishGasWallet = '';
+	replenishGasWalletBalanceCoin = '';
+	replenishGasWalletBalanceFiat = '';
 	announcements = [];
 	customerState = 1;
 	publicInvoice = false;
@@ -74,13 +77,23 @@ export const accountInformationObject = (sessionSettings: Session.sessionSetting
 		accountingToken: sessionSettings.accountingToken,
 		reserveID: sessionSettings.reserveID,
 		testingLevel: sessionSettings.testingLevel,
-		incomingGasWallet: sessionSettings.incomingGasWallet
+		incomingGasWallet: sessionSettings.incomingGasWallet,
+		replenishGasWallet: sessionSettings.replenishGasWallet,
+		replenishGasWalletBalanceCoin: sessionSettings.replenishGasWalletBalanceCoin,
+		replenishGasWalletBalanceFiat: sessionSettings.replenishGasWalletBalanceFiat,
+		settingsData: {} as Settings.getSettingsDataResult
 	};
 };
 export const accountInformation = writable(accountInformationObject(get(sessionSettings)));
 export const updateAccountInformation = async () => {
 	const _sessionSettings: Session.sessionSettingsResult = get(sessionSettings);
 	const r = accountInformationObject(_sessionSettings);
+	let permissionsImport = (await import('$lib/services/utilities/permissions').then((module) => module.permissions)) ?? undefined;
+	if (permissionsImport) {
+		const _permissions = get(permissionsImport);
+		const settingsData = _permissions?.settingsData ?? ({} as Settings.getSettingsDataResult);
+		r.settingsData = settingsData;
+	}
 	await storeUpdate(accountInformation, r);
 	return r ? r : undefined;
 };

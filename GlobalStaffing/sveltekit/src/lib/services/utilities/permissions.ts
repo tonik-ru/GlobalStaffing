@@ -35,6 +35,7 @@ export class GetPermissions {
 	backoffice = false;
 	backoffice_accounting = false;
 	backoffice_compliance = false;
+	backoffice_accounts = false;
 	backoffice_mining = false;
 
 	// SUPERUSER
@@ -85,6 +86,7 @@ export class GetPermissions {
 		// this.backoffice_accounting = Boolean(_m['Reports']);
 		this.backoffice_compliance = _permissions.globalKYC || _permissions.globalTransactions || _permissions.globalUsers ? true : false;
 		this.backoffice_mining = _permissions.nftAssets || _permissions.nftAssetsEdit ? true : false;
+		this.backoffice_accounts = this.isSuperUser || this.settingsData?.user?.id === 14 || this.settingsData?.user?.id === 15 || this.settingsData?.user?.id === 37 ? true : false;
 
 		// SUPERUSER
 		this.clients = _permissions.globalUsers;
@@ -96,14 +98,30 @@ export class GetPermissions {
 		this.newCustomer = this.isMasterUser && (this.isSuperUser || this.users) ? true : false; //Boolean(_m['New Customer']);
 		this.proxies = this.isMasterUser ? true : false; //Boolean(_m['Proxies']);
 		this.reserves = this.isMasterUser && this.isSuperUser ? true : false; //Boolean(_m['Reserves']);
-		this.backoffice_superuser = this.clients || this.compliance || this.adhoc || this.blockedIPs || this.cashflow || this.exchanges || this.newCustomer || this.proxies || this.reserves ? true : false;
+		this.backoffice_superuser =
+			this.isSuperUser ||
+			this.backoffice_accounts ||
+			this.clients ||
+			this.compliance ||
+			this.adhoc ||
+			this.blockedIPs ||
+			this.cashflow ||
+			this.exchanges ||
+			this.newCustomer ||
+			this.proxies ||
+			this.reserves
+				? true
+				: false;
 
 		// NFTS ADMIN / MINING
 		this.NFTView = _permissions.nftAssets; //Boolean(_m['NFT Assets']);
 		this.NFTEdit = _permissions.nftAssetsEdit; //Boolean(_m['NFT Assets Edit']);
 
 		// BACKOFFICE
-		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha || this.tester ? true : false;
+		this.backoffice =
+			this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.backoffice_accounts || this.testingLevel === eTestingLevel.Alpha || this.tester
+				? true
+				: false;
 	}
 }
 

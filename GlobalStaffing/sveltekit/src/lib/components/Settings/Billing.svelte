@@ -5,11 +5,11 @@
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString, number } from '$lib/services/utilities/format';
 	import { escrow, accounts, accountInformation } from '$lib/services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { reportsGasExternalDownload } from '$lib/components/Reports/services';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { Accounts } from '../Dashboard/services';
 	import { Payments, PaymentsInterface } from '../Payments/services';
-	import { permissions } from '$lib/services/utilities/permissions';
 	import { device } from '$lib/services/utilities/general';
 	const coreSettings = new Billing();
 	const payments = new Payments();
@@ -80,30 +80,56 @@
 		coreSettings.getTransactionFeeDetails(e);
 	};
 
-	$: warningAutoReplenish = primaryAccount && $SettingsInterface.data.customer.feeReplenishAmount && primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount;
+	$: warningAutoReplenish =
+		$accountInformation.settingsData.customer.allowGasReplenish &&
+		primaryAccount &&
+		$SettingsInterface.data.customer.feeReplenishAmount &&
+		primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount;
 </script>
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
 		<div class="w100 d-flex flex-column gap-1 mb-3">
-			<div class="d-flex w100 jc-e mb-2 p-r" style={$device.desktop ? 'margin-top:-15px;' : ''}>
-				<Button
-					text="What is fee wallet?"
-					tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
-					size="xs"
-					kind="default"
-					className="round px-2 py-1 ha lh-lg"
-					iconSize={12}
-					icon="info"
-				/>
-			</div>
-			<div class="d-flex flex-column flex-md-row gap-4 gap-md-0 jc-between bg-frame b-1 b-light ss p-3 b-r mb-4">
-				<div class="w100 d-flex flex-column ai-s" style="z-index: 2;">
-					<span class="h4 t-6 mb-0 t-5">
-						<span>{FormatString.Currency($escrow)}</span>
-					</span>
-					<span class="d-flex flex-row gap-2 ai-c fs80 t-6">Fee Wallet Balance </span>
-					<!-- {#if $accountInformation.incomingGasWallet}
+			{#if $permissions.settingsData.customer.allowGasReplenish}
+				{#if warningAutoReplenish}
+					<div
+						class="d-flex flex-row ai-c jc-c gap-1 text-center bg-default b-r p-2 c-p h-default-hover p-r b-1 b-light"
+						on:click={() => handleFundPrimaryAccount(primaryAccount.id)}
+						on:keydown={(e) => {
+							if (e.key === 'Enter') {
+								handleFundPrimaryAccount(primaryAccount.id);
+							}
+						}}
+						role="button"
+						tabindex={0}
+					>
+						<SvgIcon icon="warning-black" size={16} className="text-warning" />
+						<span class="fs85 t-4 lh-sm t-4"
+							><span class="text-default t-6 text-decoration-underline c-p h-primary-text" on:click={() => handleFundPrimaryAccount(primaryAccount.id)}>Fund Primary Wallet</span> to enable auto replenishment
+							feature.</span
+						>
+					</div>
+				{/if}
+				<div class="d-flex flex-column flex-md-row gap-4 gap-md-0 jc-between bg-frame b-1 b-light ss p-3 b-r mb-4">
+					<div class="w100 d-flex flex-column ai-s" style="z-index: 2;">
+						<div class="d-flex flex-column ai-s gap-1">
+							<span class="h4 t-6 mb-0 t-5 lh-1">
+								<span>{FormatString.Currency($escrow)}</span>
+							</span>
+							<span class="d-flex flex-row gap-2 ai-c fs80 t-5 lh-1">Fee Wallet Balance </span>
+							<div class="d-flex">
+								<Button
+									text="What is fee wallet?"
+									tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+									size={20}
+									kind="default"
+									className="round px-2 py-1 ha lh-lg fs70"
+									iconSize={10}
+									icon="info"
+								/>
+							</div>
+						</div>
+						<!-- {#if $accountInformation.incomingGasWallet}
 						<div class="d-flex flex-column ai-s p-r jc-s mt-1">
 							<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
 							<span class="fs70 t-4 lh-sm"
@@ -112,28 +138,18 @@
 						</div>
 					{/if} -->
 
-					<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
+						<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
 						In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.
 					</p> -->
-				</div>
+					</div>
 
-				<div class="d-flex ai-s jc-e gap-2 flex-column">
-					{#if warningAutoReplenish}
-						<div class="d-flex flex-row ai-s gap-1 bg-default b-r ss p-2 c-p h-default-hover p-r" on:click={() => handleFundPrimaryAccount(primaryAccount.id)}>
-							<SvgIcon icon="warning-black" size={14} className="text-warning" />
-							<span class="fs80 t-4 lh-sm t-4"
-								><span class="text-default t-6 text-decoration-underline c-p h-primary-text" on:click={() => handleFundPrimaryAccount(primaryAccount.id)}>Fund Primary Wallet</span> to enable Auto Replenishment.</span
-							>
-							<div class="arrow10W-down p-a z1" style="top:calc(100%); left:30px; border-top-color: var(--bg-default);"></div>
-						</div>
-					{/if}
-					<div class="d-flex flex-row gap-3 ai-e p-r">
-						{#if $permissions.settingsData.customer.allowGasReplenish}
+					<div class="d-flex ai-s jc-e gap-2 flex-column">
+						<div class="d-flex flex-row gap-3 ai-e p-r">
 							<div class="d-flex flex-column gap-2 w100">
 								{#if $SettingsInterface.data.customer}
 									<Dropdown
 										label="Auto Replenish"
-										labelClass="fs75 t-6 mb-1"
+										labelClass="fs70 t-6 mb-1"
 										tip="Auto Replenish will replenish your fee account with the amount you specify. This will help you avoid delays in settlement of transactions."
 										tipSize={14}
 										minWidth={180}
@@ -151,12 +167,12 @@
 									/>
 								{/if}
 							</div>
-						{/if}
-						<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
-						<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs85 t-6 px-3" kind="default" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+							<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
+							<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="default" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+						</div>
 					</div>
 				</div>
-			</div>
+			{/if}
 		</div>
 	{/if}
 

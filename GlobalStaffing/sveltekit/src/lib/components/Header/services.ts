@@ -871,12 +871,13 @@ export class Navigation {
 				visibility: this.permissions.reports
 			},
 			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance },
+			{ title: 'Accounts', route: '/backoffice/accounts', routeName: 'accounts', icon: 'outline/users', visibility: this.permissions.backoffice_accounts },
 			{
-				title: 'New Customer',
+				title: 'New Account',
 				route: '/backoffice/newcustomer',
 				routeName: 'newcustomer',
 				icon: 'outline/user-plus',
-				visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37
+				visibility: this.permissions.backoffice_accounts
 			},
 			{
 				title: 'RSA Generate',

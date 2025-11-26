@@ -129,9 +129,9 @@
 					{/if}
 				</svelte:fragment>
 				<svelte:fragment slot="actions" let:item>
-					{#if item.thirdParty && item.coldWallet}
+					<!-- {#if item.thirdParty && item.coldWallet}
 						<SvgIcon icon="warning-black" className="svg-warning" data-tippy="MPC signature of this transaction is possible only from {item.customer} customer account." size={14} />
-					{/if}
+					{/if} -->
 					<Context
 						sizeX={30}
 						sizeY={20}
