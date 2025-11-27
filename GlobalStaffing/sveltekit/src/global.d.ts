@@ -400,6 +400,7 @@ declare global {
 			confirmDate: string;
 			type: eTransactionType;
 			createDate: string;
+			customerID: number;
 			notes: string;
 			externalPrivateInvoiceID: number;
 			externalPrivateInvoiceDetails: boolean;

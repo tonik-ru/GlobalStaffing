@@ -82,26 +82,26 @@
 		}
 	};
 
-	const handleGetTransactionDetailsRefresh = async (id: number) => {
+	const handleGetTransactionDetailsRefresh = async (id: number, transaction: Transactions.iTransactionView1) => {
 		console.log('request transaction details');
-		await activityDetailsRefresh(id);
-		await startTimer(id);
+		await activityDetailsRefresh(id, transaction);
+		await startTimer(id, transaction);
 		handleWarnings();
 		await handleApprovalsCheck();
 	};
 
-	const startTimer = async (id) => {
+	const startTimer = async (id, transaction: Transactions.iTransactionView1) => {
 		clearTimeout(refreshTimer);
 		if ($TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Complete && $TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Cancelled) {
 			refreshTimer = setTimeout(async () => {
-				await handleGetTransactionDetailsRefresh(id);
+				await handleGetTransactionDetailsRefresh(id, transaction);
 			}, 1000 * 10);
 		}
 	};
 
 	function handleVisibilityChange() {
 		if ($TransactionDetailsInterface.open && document.visibilityState == 'visible') {
-			handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
+			handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id, $TransactionDetailsInterface.transaction);
 		} else {
 			clearTimeout(refreshTimer);
 		}
@@ -186,7 +186,7 @@
 		on:open={async () => {
 			dispatch('open');
 			await handleOpen();
-			await startTimer($TransactionDetailsInterface.transaction.id);
+			await startTimer($TransactionDetailsInterface.transaction.id, $TransactionDetailsInterface.transaction);
 		}}
 		on:submit={() => cancelTransaction($TransactionDetailsInterface.transaction.id)}
 		on:close={() => {
@@ -640,7 +640,7 @@
 		width={450}
 		actionText="Confirm"
 		on:submit={() => _Transactions.changeSlippage()}
-		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id)}
+		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id, $TransactionDetailsInterface.transaction)}
 	>
 		<div class="d-flex flex-column">
 			<span class="t-6 mb-2">Allowed Slippage</span>

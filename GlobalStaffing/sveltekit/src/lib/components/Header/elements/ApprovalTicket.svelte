@@ -162,7 +162,7 @@
 			</div>
 		</div>
 
-		<div class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
+		<div class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval.coldStorageID ? 'mb-2' : ''}">
 			{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 				<span class="db fs80 lh-1">
 					{#if approval.amountCoin < -99}
@@ -180,7 +180,7 @@
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
 					{#if allowActions(approval)}
 						<Button
-							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 							size="sm"
 							kind={approveButtonType}
 							className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
@@ -190,7 +190,7 @@
 						/>
 						<!-- <Context /> -->
 						<Button
-							text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
+							text={approval.action === eApprovalType.MPCSign || approval.coldStorageID ? 'Cancel' : 'Reject'}
 							size="sm"
 							kind="default wire"
 							className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
@@ -227,7 +227,7 @@
 			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			Required: Switch to "{approval.customer}" account to sign this transaction
 		</span>
-	{:else if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
+	{:else if approval.action === eApprovalType.MPCSign || (approval.coldStorageID && approval.action !== eApprovalType.Recovery)}
 		<span class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
 			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			<!-- Requires a private key. -->
@@ -248,7 +248,7 @@
 		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
 			{#if allowActions(approval)}
 				<Button
-					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 					icon="check-black"
 					size="sm"
 					className="w100 btr0 bbr0"

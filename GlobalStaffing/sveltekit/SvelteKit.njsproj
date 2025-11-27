@@ -35,6 +35,7 @@
     <TypeScriptCompile Include="src\lib\components\AddressBook\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Approvals\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\backoffice.d.ts" />
+    <TypeScriptCompile Include="src\lib\components\CustomerBackoffice\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Assets\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Dashboard\services.ts" />
@@ -141,6 +142,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\approvals\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\edit\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\new\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\+page.ts" />
@@ -291,6 +293,7 @@
     <Folder Include="src\lib\components\Approvals\" />
     <Folder Include="src\lib\components\Backoffice\" />
     <Folder Include="src\lib\components\Backoffice\components\" />
+    <Folder Include="src\lib\components\CustomerBackoffice\" />
     <Folder Include="src\lib\components\Mining\Assets\elements\" />
     <Folder Include="src\lib\components\Dashboard\" />
     <Folder Include="src\lib\components\Dashboard\components\" />
@@ -355,6 +358,7 @@
     <Folder Include="src\routes\%28dashboard%29\approvals\" />
     <Folder Include="src\routes\%28dashboard%29\approvals\others\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
+    <Folder Include="src\routes\%28dashboard%29\backoffice\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\edit\" />
     <Folder Include="src\routes\%28dashboard%29\invoices\new\" />
     <Folder Include="src\routes\%28dashboard%29\mining\" />
@@ -1622,6 +1626,7 @@
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\Approvals\OtherApprovalDetails.svelte" />
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
+    <Content Include="src\lib\components\CustomerBackoffice\CustomerBackoffice.svelte" />
     <Content Include="src\lib\components\Invoices\new.svelte" />
     <Content Include="src\lib\components\loaders\components\ChartLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\GridLoader.svelte" />
@@ -2002,6 +2007,7 @@
     <Content Include="src\routes\%28dashboard%29\approvals\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\approvals\others\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\backoffice\accounts\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\edit\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\invoices\new\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\+page.svelte" />

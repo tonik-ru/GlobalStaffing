@@ -185,8 +185,8 @@ export class Approvals {
 							continue;
 						}
 						res = a;
-						_AnnouncementsInterface.approvals.data = a.filter((i) => i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
-						_AnnouncementsInterface.mpcSignatures.data = a.filter((i) => i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
+						_AnnouncementsInterface.approvals.data = a.filter((i) => i.action === eApprovalType.Admin && (!i.coldStorageID || (i.coldStorageID && !i._coldKeyAvailable)));
+						_AnnouncementsInterface.mpcSignatures.data = a.filter((i) => i.action === eApprovalType.MPCSign || (i.coldStorageID && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
 						_AnnouncementsInterface.otherApprovals.data = a.filter((i) => i.action !== eApprovalType.Admin && i.action !== eApprovalType.MPCSign && i.action !== eApprovalType.Recovery);
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 					} else {
@@ -265,7 +265,7 @@ export class Approvals {
 				return false;
 			}
 			const postData = { transactionID: item.transactionID, approved: approve, approveID: approveID ?? undefined };
-			if (action === eApprovalType.Admin && !item._coldStorage) {
+			if (action === eApprovalType.Admin && !item.coldStorageID) {
 				const response = await fetch.POSTJSONSILENT('processTransactionApproval', postData);
 				if (response.ok) {
 					await _HelloBar.open({ open: true, title: `Transaction ${approve ? 'Approved' : 'Rejected'}`, message: '', type: 'success' });
@@ -602,7 +602,7 @@ export class Approvals {
 									await getSessionSettings();
 									await tx.dashboardRecentTransactions({ clearCache: true });
 									await this.getApprovals(true);
-									const sign = await MPCTransactionSign(Number(item.transactionID), item._coldStorage, '', keyPair);
+									const sign = await MPCTransactionSign(Number(item.transactionID), item.coldStorageID, '', keyPair);
 									if (typeof sign === 'object' && sign !== null && 'status' in sign && sign && sign['status'] === 408) {
 										// return sign as Response;
 										return await this.approve({
@@ -647,7 +647,7 @@ export class Approvals {
 									}
 								} else {
 									_MPCSystemInterface.signature.importKeyNeeded = true;
-									_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
+									_MPCSystemInterface.signature.importSeekKey = item.coldStorageID;
 									_MPCSystemInterface.signature.signingInProgress = false;
 									_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 									_MPCSystemInterface.signature.signingItem = item;

@@ -25,17 +25,18 @@ const recurringModals = new RecurringModals();
 
 export const getTransactionDetails = async (
 	id: number,
-	config: Fetch.Cache & { approval?: ServerAPI.Transactions.processTransactionSignatureResponse }
+	config: Fetch.Cache & { approval?: ServerAPI.Transactions.processTransactionSignatureResponse; transaction?: Transactions.iTransactionView1 }
 ): Promise<Transactions.iGetTransactionsResult | undefined> => {
 	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config, errorHandler: { customErrorHandler: true } };
-	const { approval } = config;
+	const { approval, transaction } = config;
 	const _accountInformation = get(accountInformation);
 	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
 	if (id) {
 		let crossCustomer = false;
 		let approvalCustomerID: number | undefined = undefined;
-		if (approval) {
-			approvalCustomerID = approval.customerID;
+		debugger;
+		if (approval || transaction?.customerID) {
+			approvalCustomerID = approval?.customerID || transaction?.customerID;
 			crossCustomer = approvalCustomerID && approvalCustomerID !== _accountInformation.cid ? true : false;
 		}
 		const request = await fetch.POSTJSONSILENT(
@@ -48,7 +49,6 @@ export const getTransactionDetails = async (
 			if (Array.isArray(r.transactions) && r.transactions.length) {
 				const tx = r.transactions[0];
 				await storeUpdate(TransactionDetailsInterface, { transaction: tx }, { replace: false });
-
 				// if (tx.id) {
 				// 	const _AccountsInterface = get(AccountsInterface);
 				// 	if (Array.isArray(_AccountsInterface?.objects?.transactions?.transactions)) {
@@ -79,8 +79,8 @@ export const getTransactionDetails = async (
 	return r;
 };
 
-export const activityDetailsRefresh = async (id: number) => {
-	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+export const activityDetailsRefresh = async (id: number, transaction: Transactions.iTransactionView1) => {
+	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true, transaction: transaction });
 	if (!transactions) {
 		return;
 	}
@@ -579,10 +579,18 @@ export class Transactions {
 		await bbaLoaderComponent({ open: true, identifier: 'saveTransaction' });
 		const _TransactionsInterface = get(TransactionsInterface);
 		const { transactionID, notes } = _TransactionsInterface.modal;
+		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+		const transaction = _TransactionDetailsInterface.transaction;
+		const _accountInformation = get(accountInformation);
+		let crossCustomer = false;
+		if (transaction?.customerID) {
+			crossCustomer = transaction.customerID !== _accountInformation.cid ? true : false;
+		}
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: transactionID,
 			Note: notes,
-			ChangeNote: true
+			ChangeNote: true,
+			customerID: crossCustomer ? transaction.customerID : undefined
 		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
 			modal.modalKind = 'success';
@@ -646,10 +654,18 @@ export class Transactions {
 
 	cancelTransaction = async (id: number, search = true) => {
 		// fullPageLoader();
+		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+		const transaction = _TransactionDetailsInterface.transaction;
+		const _accountInformation = get(accountInformation);
+		let crossCustomer = false;
+		if (transaction?.customerID) {
+			crossCustomer = transaction.customerID !== _accountInformation.cid ? true : false;
+		}
 		await bbaLoaderComponent({ open: true, identifier: 'cancelTransaction' });
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,
-			Cancel: true
+			Cancel: true,
+			customerID: crossCustomer ? transaction.customerID : undefined
 		} as Transactions.SaveTransactionInput);
 		let removedSuccessfully = false;
 		if (response.ok) {
@@ -728,12 +744,17 @@ export class Transactions {
 
 	changeSlippage = async () => {
 		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
-
+		const _accountInformation = get(accountInformation);
+		let crossCustomer = false;
+		if (_TransactionDetailsInterface?.transaction?.customerID) {
+			crossCustomer = _TransactionDetailsInterface.transaction.customerID !== _accountInformation.cid ? true : false;
+		}
 		const response = await fetch.POSTJSON('SaveTransaction', {
 			ID: _TransactionDetailsInterface.transaction.id,
 			ChangeSlippage: true,
 			NewSlippage: _TransactionDetailsInterface.changeSlippage.newSlippage,
-			NewSlippageMinAmount: _TransactionDetailsInterface.changeSlippage.newSlippageMinAmount
+			NewSlippageMinAmount: _TransactionDetailsInterface.changeSlippage.newSlippageMinAmount,
+			customerID: crossCustomer ? _TransactionDetailsInterface?.transaction?.customerID : undefined
 		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
 			_TransactionDetailsInterface.changeSlippage = new TransactionDetails().changeSlippage;
@@ -807,8 +828,7 @@ class TransactionDetails {
 }
 export const transactionDetailsInit = async (id: number, config: { cache?: boolean; cacheMaxAgeSeconds?: number; approval?: ServerAPI.Transactions.processTransactionSignatureResponse } = {}) => {
 	const { cache = true, cacheMaxAgeSeconds = 8, approval } = config;
-	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id } });
-
+	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true, transaction: { id: id, customerID: approval?.customerID ?? undefined } });
 	const getTransaction = await getTransactionDetails(id, { cache, cacheMaxAgeSeconds, approval });
 	if (!getTransaction) {
 		await storeUpdate(TransactionDetailsInterface, new TransactionDetails(), { replace: true });

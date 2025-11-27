@@ -205,7 +205,7 @@
 										{/if}
 
 										{#if singleAssetWallet}
-											{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												<div class="d-flex jc-s ai-c gap-2">
 													<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
 													{#if account.autoReplenish || account.isBB || account.coldStorageID}

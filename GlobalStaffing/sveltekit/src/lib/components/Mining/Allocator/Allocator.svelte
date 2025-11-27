@@ -502,7 +502,14 @@
 					>{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningPrepaymentUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
 				>
 			</div>
-			<Grid items={$MiningPrepaymentUIStore.invoiceDetails.items?.[0]?.items ?? []} headerItems={miningPrepaymentUIData.invoiceTableDetailsHeaders} cellClass="fs90" height={400}>
+			<Grid
+				items={$MiningPrepaymentUIStore.invoiceDetails.items.every((item) => item.items.length > 0)
+					? $MiningPrepaymentUIStore.invoiceDetails.items.flatMap((item) => item.items)
+					: ($MiningPrepaymentUIStore.invoiceDetails.items?.[0]?.items ?? [])}
+				headerItems={miningPrepaymentUIData.invoiceTableDetailsHeaders}
+				cellClass="fs90"
+				height={400}
+			>
 				<div slot="customCell" class="w100" let:item let:header>
 					{#if header?.id === 'amountFiat'}
 						<span class="fs90">{FormatString.Currency(item.amountFiat ?? 0, { minDecimals: 4 })}</span>

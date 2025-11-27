@@ -286,7 +286,22 @@
 					>{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningInvoiceUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
 				>
 			</div>
-			<Grid items={$MiningInvoiceUIStore.invoiceDetails.items?.[0]?.items ?? []} headerItems={miningInvoiceUIData.invoiceTableDetailsHeaders} cellClass="fs90" height={400}></Grid>
+			<Grid
+				items={$MiningInvoiceUIStore.invoiceDetails.items.every((item) => item.items.length > 0)
+					? $MiningInvoiceUIStore.invoiceDetails.items.flatMap((item) => item.items)
+					: ($MiningInvoiceUIStore.invoiceDetails.items?.[0]?.items ?? [])}
+				headerItems={miningInvoiceUIData.invoiceTableDetailsHeaders}
+				cellClass="fs90"
+				height={400}
+			>
+				<div slot="customCell" class="w100" let:item let:header>
+					{#if header?.id === 'amountFiat'}
+						<span class="fs90">{FormatString.Currency(item.amountFiat ?? 0, { minDecimals: 4 })}</span>
+					{:else if header?.id === 'subTotal'}
+						<span class="fs90">{FormatString.Currency(item.amountFiat * (item.qty ?? 1))}</span>
+					{/if}
+				</div>
+			</Grid>
 		</div>
 	</Modal>
 {/if}

@@ -11,6 +11,7 @@
 	import { Accounts } from '../Dashboard/services';
 	import { Payments, PaymentsInterface } from '../Payments/services';
 	import { device } from '$lib/services/utilities/general';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	const coreSettings = new Billing();
 	const payments = new Payments();
 
@@ -89,12 +90,11 @@
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
-		<div class="w100 d-flex flex-column gap-1 mb-3">
+		<div class="w100 d-flex flex-column flex-md-row gap-4 mb-3 p-r">
 			{#if $permissions.settingsData.customer.allowGasReplenish}
-				<h6>Fees</h6>
 				{#if warningAutoReplenish}
 					<div
-						class="d-flex flex-row ai-c jc-c gap-1 text-center bg-default b-r p-2 c-p h-default-hover p-r b-1 b-light"
+						class="d-flex flex-row ai-c jc-c gap-1 text-center bg-default b-r p-2 c-p h-default-hover p-r"
 						on:click={() => handleFundPrimaryAccount(primaryAccount.id)}
 						on:keydown={(e) => {
 							if (e.key === 'Enter') {
@@ -111,40 +111,35 @@
 						>
 					</div>
 				{/if}
-				<div class="d-flex flex-column flex-md-row gap-4 gap-md-0 jc-between bg-frame b-1 b-light ss p-3 b-r mb-4">
-					<div class="w100 d-flex flex-column ai-s" style="z-index: 2;">
+
+				<div class="d-flex flex-column ss b-r flex-1 w100 bg-frame p-r overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+					<div
+						class="d-flex ai-c gap-1 w100 p-3 bb-1 b-light jc-between ai-c p-r z2 bg-blur-thin ss
+					"
+					>
+						<span class="fs110 t-6">Fees</span>
+						<div class="d-flex">
+							<Button
+								text="What is fee wallet?"
+								tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+								size={20}
+								kind="default"
+								className="round px-2 py-1 ha lh-lg fs70"
+								iconSize={10}
+								icon="info"
+							/>
+						</div>
+					</div>
+					<div class="w100 d-flex flex-column ai-s p-3 p-r z2" style="z-index: 2;">
 						<div class="d-flex flex-column ai-s gap-1">
 							<span class="h4 t-6 mb-0 t-5 lh-1">
 								<span>{FormatString.Currency($escrow)}</span>
 							</span>
 							<span class="d-flex flex-row gap-2 ai-c fs80 t-5 lh-1">Fee Wallet Balance </span>
-							<div class="d-flex">
-								<Button
-									text="What is fee wallet?"
-									tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
-									size={20}
-									kind="default"
-									className="round px-2 py-1 ha lh-lg fs70"
-									iconSize={10}
-									icon="info"
-								/>
-							</div>
 						</div>
-						<!-- {#if $accountInformation.incomingGasWallet}
-						<div class="d-flex flex-column ai-s p-r jc-s mt-1">
-							<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
-							<span class="fs70 t-4 lh-sm"
-								>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
-							>
-						</div>
-					{/if} -->
-
-						<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
-						In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.
-					</p> -->
 					</div>
 
-					<div class="d-flex ai-s jc-e gap-2 flex-column">
+					<div class="d-flex ai-s jc-e gap-2 flex-column p-3 pt-0 w100 p-r z2">
 						<div class="d-flex flex-row gap-3 ai-e p-r">
 							<div class="d-flex flex-column gap-2 w100">
 								{#if $SettingsInterface.data.customer}
@@ -172,10 +167,48 @@
 							<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="default" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
 						</div>
 					</div>
+					<CanvasBlobBackground blur={3} speed={0.5} className="w-100 h-100 p-a z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 				</div>
 			{/if}
 
-			<h6>Gas</h6>
+			{#if $accountInformation.replenishGasWallet}
+				<div class="d-flex flex-column ss b-r flex-1 w100 bg-frame p-r z2" style={$device.desktop ? 'max-width:50%' : ''}>
+					<div class="d-flex ai-c gap-1 w100 p-3 bb-1 b-light jc-between ai-c">
+						<span class="fs110 t-6">Gas</span>
+						<div class="d-flex">
+							<Button
+								text="What is fee wallet?"
+								tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+								size={20}
+								kind="default"
+								className="round px-2 py-1 ha lh-lg fs70"
+								iconSize={10}
+								icon="info"
+							/>
+						</div>
+					</div>
+					<div class="w100 d-flex flex-column ai-s p-3" style="z-index: 2;">
+						<div class="d-flex flex-column ai-s gap-1">
+							<span class="h4 t-6 mb-0 t-5 lh-1">
+								<span>{FormatString.Currency($escrow)}</span>
+							</span>
+							<span class="d-flex flex-row gap-2 ai-c fs80 t-5 lh-1">Fee Wallet Balance </span>
+						</div>
+						<!-- {#if $accountInformation.incomingGasWallet}
+					<div class="d-flex flex-column ai-s p-r jc-s mt-1">
+						<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
+						<span class="fs70 t-4 lh-sm"
+							>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
+						>
+					</div>
+				{/if} -->
+
+						<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
+					In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.
+				</p> -->
+					</div>
+				</div>
+			{/if}
 		</div>
 	{/if}
 

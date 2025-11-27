@@ -255,7 +255,8 @@ export class MiningInvoiceUIData {
 		{ text: 'Date', id: 'startDate', dataType: 'date', sortable: false, width: 120, minWidth: 120, maxWidth: 120, cellClass: 'fs85' },
 		{ text: 'Description', id: 'description', sortable: false },
 		{ text: 'Qty', id: 'qty', sortable: false, width: 80, minWidth: 80, maxWidth: 80 },
-		{ text: 'Amount', id: 'amountFiat', dataType: 'currency', sortable: false }
+		{ text: 'Amount', id: 'amountFiat', customCellID: 'amountFiat', sortable: false },
+		{ text: 'Sub Total', id: 'subTotal', customCellID: 'subTotal', sortable: false }
 	];
 }
 
