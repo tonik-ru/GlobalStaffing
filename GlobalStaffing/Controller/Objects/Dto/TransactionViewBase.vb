@@ -3,6 +3,7 @@
     Implements IComparable(Of TransactionViewBase)
 
     Public Property id As Integer
+    Public Property customerID As Integer 'filled separately
     Public Property type As eTransactionType
     Public Property createDate As DateTime
     Public Property name As String

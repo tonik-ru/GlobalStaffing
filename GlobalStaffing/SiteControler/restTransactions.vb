@@ -661,7 +661,7 @@ Public Class restTransactions
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@customerID", -1))
         params.Add(New SqlParameter("@type", -1))
         params.Add(New SqlParameter("@id", req.ID))
         params.Add(New SqlParameter("@webcall", 1))
@@ -2597,13 +2597,17 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionViewBase(r)).Where(Function(x)
-                                                                                                                                                     If x.fromAccountName = "" AndAlso x.toAccountName = "" Then
-                                                                                                                                                         Return False
-                                                                                                                                                     Else
-                                                                                                                                                         Return True
-                                                                                                                                                     End If
-                                                                                                                                                 End Function).ToList
+                                                                              End Function).Select(Function(r)
+                                                                                                       Dim out = New TransactionViewBase(r)
+                                                                                                       out.customerID = req.customerID   'will be blank if searched by transaction ID only
+                                                                                                       Return out
+                                                                                                   End Function).Where(Function(x)
+                                                                                                                           If x.fromAccountName = "" AndAlso x.toAccountName = "" Then
+                                                                                                                               Return False
+                                                                                                                           Else
+                                                                                                                               Return True
+                                                                                                                           End If
+                                                                                                                       End Function).ToList
 
         If output.transactions.Any(Function(x)
                                        Select Case x.confirmStatus

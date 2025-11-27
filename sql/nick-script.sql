@@ -3610,7 +3610,7 @@ as
 						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
 						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int, prefFromAccountColdStorage nvarchar(50),bb bit )
 
-	declare @distributions table (nftID int,  customerID int, ownerCustomerID int, transactionID int, distributionID int, bb bit)
+	declare @distributions table (nftID int,  customerID int, ownerCustomerID int, transactionID int, distributionID int, bb bit, lastInvoiceDt datetime)
 
 	insert into @distributions 
 	select 
@@ -3628,7 +3628,8 @@ as
 		case	
 			when i.transactionId != d.transactionId then 1
 			else 0
-		end
+		end,
+		inv.dt 
 	from nftIncomeDistribution d 
 			inner join nftIncome i on i.id = d.nftIncomeId 
 			inner join customerNft n on n.id = i.tokenId 
@@ -3651,9 +3652,11 @@ as
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = dist.customerID where f.nftID =dist.nftID and f.feeTypeID=1), --new way
 								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service% ' + cast(dist.nftID as varchar(100)) and customerid = dist.customerID) --old way
 								),
-		'lastVendorBillDate' =  isnull(
+		'lastVendorBillDate' =  isnull(max(dist.lastInvoiceDt), --invoice way
+								isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = dist.customerID where f.nftID =dist.nftID and f.feeTypeID=2), --new way
 								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting% ' + cast(dist.nftID as varchar(100)) and customerid = dist.customerID) --old way
+								) 
 								),
 		'lastDepositID' = max(dist.transactionID),
 		'extServiceFeeID' = case when max(dist.transactionID) > max(tService.id) then null else max(tService.id) end,
@@ -18102,7 +18105,7 @@ else
 select 'id' = @id
 GO
 
-create or alter proc spGetCustomerForCompliance 
+create or ALTER proc [dbo].[spGetCustomerForCompliance] 
 @name nvarchar(50) = null,
 @tag nvarchar(50) = null
 as
@@ -18120,7 +18123,7 @@ select c.id
 	,c.allowHotWallet 
 	,c.allowReserve 
 	,c.themeID
-	,c.versionStamp 
+	,'versionStamp' = isnull(convert(bigInt,c.versionStamp),-1)
 	,'themeName' = th.name 
 	,'reserveName' = r.name 
 	,'masterUsername' = uc.fname + ' ' + uc.lname 

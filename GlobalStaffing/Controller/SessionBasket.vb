@@ -4159,7 +4159,7 @@ Public Class SessionBasket
                             output = Dt
                         End Using
 
-                        cache.Insert(key, output, New CreatePolicy(10, True), True, False)
+                        cache.Insert(key, output, New CreatePolicy(5, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
