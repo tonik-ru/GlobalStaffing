@@ -241,8 +241,18 @@ Public Class restCommon
                 output.replenishGasWallet = ActiveCustomer.GasWallet
 
                 Dim coin = ActiveCustomer.Coin("ETH", "ETH")
-                Dim amount = Threading.Tasks.Task.Run(Async Function() CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ActiveCustomer.GasWallet, coin))).GetAwaiter.GetResult() / CDec(Math.Pow(10, coin.Decimals))
-                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount)).GetAwaiter.GetResult
+                Dim amount As Decimal
+                Dim amountFiat As Decimal
+                If ActiveCustomer.GasWallet <> "" Then
+                    amount = Threading.Tasks.Task.Run(Async Function()
+                                                          Try
+                                                              Return CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ActiveCustomer.GasWallet, coin))
+                                                          Catch ex As Exception
+                                                              Throw New Exception($"Error Getting balance [{ActiveCustomer.GasWallet}] [{coin.CoinCode}] cid:{ActiveCustomer.ID}", ex)
+                                                          End Try
+                                                      End Function).GetAwaiter.GetResult() / CDec(Math.Pow(10, coin.Decimals))
+                    amountFiat = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, amount)).GetAwaiter.GetResult
+                End If
 
                 output.replenishGasWalletBalanceCoin = amount
                 output.replenishGasWalletBalanceFiat = amountFiat

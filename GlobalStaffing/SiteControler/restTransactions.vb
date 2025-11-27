@@ -2701,13 +2701,18 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, reqAcc)).Where(Function(x)
-                                                                                                                                                                          If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                                                              Return False
-                                                                                                                                                                          Else
-                                                                                                                                                                              Return True
-                                                                                                                                                                          End If
-                                                                                                                                                                      End Function).ToList
+                                                                              End Function).Select(Function(r)
+                                                                                                       Dim out = New TransactionView1(ActiveCustomer, r, reqAcc)
+                                                                                                       out.customerID = req.customerID   'will be blank if searched by transaction ID only
+                                                                                                       Return out
+                                                                                                   End Function).Where(Function(x)
+                                                                                                                           If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                               Return False
+                                                                                                                           Else
+                                                                                                                               Return True
+                                                                                                                           End If
+                                                                                                                       End Function).ToList
+
         If req.includePendingRefund Then
             Try
                 output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
