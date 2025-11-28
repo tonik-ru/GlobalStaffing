@@ -862,7 +862,6 @@
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 								class:bg-frame={look == 'crystal'}
 								class:bg-transparent={look == 'crystal-clear'}
-								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
 								<div class="w100" class:d-flex={!$device.desktop} class:flex-column={!$device.desktop}>
@@ -893,6 +892,7 @@
 								class:flex-dc={widget || fullSize}
 								class:mt-3={fullSize && $device.desktop && !hideContent}
 								class:bg-blur={fullSize && !$device.desktop}
+								class:sticky-container={fullSize && !$device.desktop}
 							>
 								{#if allowFootSlot}
 									<slot name="footSlot" />
@@ -1114,45 +1114,6 @@
 		position: fixed;
 	}
 
-	/* steps */
-	/* .bbmodal_steps {
-		line-height: 1.4;
-		font-size: 12px;
-		letter-spacing: 0.1px;
-		font-weight: 600;
-		color: var(--text-muted-light);
-	}
-	:global(.bbmodal_steps span) {
-		padding-left: 25px;
-		position: relative;
-	}
-	:global(.bbmodal_steps span:before) {
-		background: none;
-		border: 2px solid var(--border-color);
-		border-radius: 25px;
-		width: 21px;
-		height: 21px;
-		position: absolute;
-		top: calc(50% - 11px);
-		left: 0;
-		content: '';
-	}
-	:global(.bbmodal_steps .active) {
-		color: var(--color-primary);
-	}
-	:global(.bbmodal_steps span.active:before) {
-		border-color: var(--color-primary);
-	}
-	:global(.bbmodal_steps span.done:before) {
-		border-color: var(--color-success);
-		background-color: var(--color-success);
-		background-image: url(/assets/content/icons/icons/check-white.svg);
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 11px;
-	} */
-	/* end steps */
-
 	/* DESKTOP */
 	@media (min-width: 992px) {
 		.OBClose:hover {
@@ -1187,6 +1148,9 @@
 			min-height: calc(4rem + var(--sat));
 			max-height: calc(4rem + var(--sat));
 			z-index: 3;
+			background: none !important;
+			backdrop-filter: blur(10px);
+			-webkit-backdrop-filter: blur(10px);
 		}
 		.m_n_b_bb {
 			width: 4rem;
@@ -1225,8 +1189,8 @@
 		}
 
 		.OBoxWrapper.full .OBFoot {
-			position: sticky;
-			z-index: 1000;
+			/* position: sticky;
+			z-index: 1000; */
 			bottom: 0;
 		}
 	}

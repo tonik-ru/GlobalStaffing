@@ -21,6 +21,7 @@
 	import DashboardInvestmentsModule from '$lib/components/Earn/DashboardInvestmentsModule.svelte';
 	import money from '$lib/money.mp3';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -219,6 +220,7 @@
 			<svelte:component this={miningComponent} />
 		{/if}
 	{:else}
+		<GridLoader columns={4} rows={4} className="mb-4" />
 		<ActivityLoader height="160" contentR={25} />
 		<ActivityLoader height="160" contentR={25} />
 	{/if}

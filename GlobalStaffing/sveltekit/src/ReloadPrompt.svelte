@@ -4,17 +4,40 @@
 		console.log('getReg: Fetching service worker registrations');
 		const registrations = await navigator.serviceWorker.getRegistrations();
 		const _registration: ServiceWorkerRegistration = registrations.length ? registrations[registrations.length - 1] : ({} as ServiceWorkerRegistration);
-
-		// Send a message to the active service worker with app version
-		if (_registration.active) {
-			_registration.active.postMessage({
-				type: 'STORE_VERSION',
-				version: process.env.__AppVersion__
-			});
-		}
-
 		console.log('getReg: Retrieved registration:', _registration);
 		return _registration;
+	};
+
+	// Get version from a service worker via message passing
+	export const getSwVersion = (sw: ServiceWorker): Promise<string | null> => {
+		return new Promise((resolve) => {
+			const timeout = setTimeout(() => resolve(null), 2000);
+			const handler = (event: MessageEvent) => {
+				if (event.data.type === 'VERSION_INFO') {
+					clearTimeout(timeout);
+					navigator.serviceWorker.removeEventListener('message', handler);
+					resolve(event.data.version);
+				}
+			};
+			navigator.serviceWorker.addEventListener('message', handler);
+			sw.postMessage({ type: 'GET_VERSION' });
+		});
+	};
+
+	// Check if there's a genuine version mismatch between active and waiting SW
+	export const hasGenuineUpdate = async (registration: ServiceWorkerRegistration): Promise<boolean> => {
+		if (!registration.waiting) return false;
+
+		const waitingVersion = await getSwVersion(registration.waiting);
+		const activeVersion = registration.active ? await getSwVersion(registration.active) : null;
+
+		console.log('hasGenuineUpdate: active =', activeVersion, ', waiting =', waitingVersion);
+
+		// If we can get the waiting version and it differs from active, it's a genuine update
+		if (waitingVersion && waitingVersion !== activeVersion) {
+			return true;
+		}
+		return false;
 	};
 
 	// Trigger a manual update of the Service Worker if one is waiting
@@ -24,12 +47,17 @@
 		let latest = true;
 
 		if (registration && registration.waiting) {
-			console.log('externalUpdatePWA: Update available, triggering refresh');
-			latest = false;
-			registration.waiting.postMessage('SKIP_WAITING');
-			setTimeout(() => {
-				window.location.href = window.location.href;
-			}, 500);
+			const isGenuine = await hasGenuineUpdate(registration);
+			if (isGenuine) {
+				console.log('externalUpdatePWA: Genuine update available, triggering refresh');
+				latest = false;
+				registration.waiting.postMessage('SKIP_WAITING');
+				setTimeout(() => {
+					window.location.href = window.location.href;
+				}, 500);
+			} else {
+				console.log('externalUpdatePWA: Waiting SW exists but no version mismatch');
+			}
 		}
 
 		console.log('externalUpdatePWA: Completed with latest =', latest);
@@ -119,32 +147,36 @@
 		console.log('checkUpdate: Starting update check');
 		if ('serviceWorker' in navigator) {
 			appUpdated = storage.getCookie('pwaUpdated') === '1';
+			if (appUpdated) {
+				console.log('checkUpdate: App was just updated, skipping notification');
+				return;
+			}
 			const _registration = await getReg();
 			if (_registration && typeof _registration.update === 'function') {
 				try {
 					await _registration.update();
 
 					if (_registration.waiting) {
-						_registration.waiting.postMessage({ type: 'GET_VERSION' });
-
-						navigator.serviceWorker.addEventListener('message', (event) => {
-							if (event.data.type === 'VERSION_INFO') {
-								const swVersion = event.data.version;
-								if (swVersion !== process.env.__AppVersion__) {
-									console.log('checkUpdate: Update ready and waiting');
-									showNotification = true;
-									updateColor = '#f13939';
-								}
-							}
-						});
+						// Compare versions from active vs waiting service workers
+						const isGenuine = await hasGenuineUpdate(_registration);
+						if (isGenuine) {
+							console.log('checkUpdate: Genuine update ready and waiting');
+							showNotification = true;
+							updateColor = '#f13939';
+						} else {
+							console.log('checkUpdate: Waiting worker exists but no version mismatch');
+						}
 					}
 
 					if (_registration.installing) {
-						_registration.installing.addEventListener('statechange', (event) => {
-							if (_registration.waiting) {
-								console.log('checkUpdate: Update now ready and waiting');
-								showNotification = true;
-								updateColor = '#f13939';
+						_registration.installing.addEventListener('statechange', async () => {
+							if (_registration.waiting && !appUpdated) {
+								const isGenuine = await hasGenuineUpdate(_registration);
+								if (isGenuine) {
+									console.log('checkUpdate: Update now ready and waiting');
+									showNotification = true;
+									updateColor = '#f13939';
+								}
 							}
 						});
 					}
@@ -166,19 +198,30 @@
 			if (_registration) {
 				console.log('check: Registration found, checking for updates');
 
-				if (_registration.installing || _registration.waiting) {
-					showNotification = true;
-					updateColor = '#21da50';
+				// Only show notification if there's a genuine version mismatch
+				if ((_registration.installing || _registration.waiting) && !appUpdated) {
+					const isGenuine = await hasGenuineUpdate(_registration);
+					if (isGenuine) {
+						console.log('check: Genuine update available');
+						showNotification = true;
+						updateColor = '#21da50';
+					}
 				}
 
 				if (typeof _registration.addEventListener === 'function') {
 					_registration.addEventListener('updatefound', () => {
 						const newWorker = _registration.installing;
 						if (newWorker) {
-							newWorker.addEventListener('statechange', () => {
-								if (newWorker.state === 'installed') {
-									showNotification = true;
-									updateColor = '#f13939';
+							newWorker.addEventListener('statechange', async () => {
+								// Re-check conditions when state changes
+								const updatedAppUpdated = storage.getCookie('pwaUpdated') === '1';
+								if (newWorker.state === 'installed' && !updatedAppUpdated) {
+									const isGenuine = await hasGenuineUpdate(_registration);
+									if (isGenuine) {
+										console.log('check: New worker installed, showing notification');
+										showNotification = true;
+										updateColor = '#f13939';
+									}
 								}
 							});
 						}

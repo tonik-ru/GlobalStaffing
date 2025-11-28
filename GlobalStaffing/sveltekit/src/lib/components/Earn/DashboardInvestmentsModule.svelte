@@ -11,6 +11,7 @@
 	import InvestmentPair from './components/InvestmentPair.svelte';
 	import { goto } from '$app/navigation';
 	import { permissions } from '$lib/services/utilities/permissions';
+	import GridLoader from '$components/loaders/components/GridLoader.svelte';
 
 	let isLoading = false;
 	const investmentsServices = new InvestmentsServices();
@@ -24,7 +25,7 @@
 </script>
 
 {#if isLoading}
-	<ContentLoader height="160" width="100%" />
+	<GridLoader columns={4} rows={4} className="mb-4" />
 {:else if $ActiveInvestmentsStore.positions.length}
 	<div class="d-flex flex-column gap-2 mb-4 pb-2 w100">
 		<div class="d-flex flex-column bg-frame b-r ss">

@@ -112,7 +112,7 @@
 						{#if $MPCKeyValidationStore.keyValidationSuccess}
 							<div class="d-flex h-100 ai-c jc-c flex-column gap-4 align-self-center justify-self-center">
 								<div class="bg-success rounded-circle">
-									<SvgIcon icon="nopack/animated-success.svg" size={100} />
+									<SvgIcon icon="nopack/animated-success.svg" size={80} />
 								</div>
 								<div class="d-flex flex-column gap-1 lh-sm">
 									<span class="fs90 t-5 text-center">{$MPCKeyValidationStore.account.name}</span>
@@ -255,10 +255,10 @@
 		transition: background 1s ease-in-out;
 	}
 	.mpcKeyTestEl.finished {
-		background: rgba(255, 255, 255, 0.85);
+		/* background: rgba(255, 255, 255, 0.85); */
 	}
 	.mpcKeyTestEl.success {
-		background: rgba(255, 255, 255, 0.75);
+		/* background: rgba(255, 255, 255, 0.75); */
 	}
 	@media (max-width: 992px) {
 		.dropfilebox,

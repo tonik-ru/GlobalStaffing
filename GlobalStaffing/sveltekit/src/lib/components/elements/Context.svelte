@@ -73,31 +73,31 @@
 	$: if (open) {
 		// if portalToBody true then move bind:this={ref} to document body, only for desktop version
 		if ($device.desktop && portalToBody && contextRef) {
-			body.appendChild(contextRef as HTMLDivElement);
+			body?.appendChild(contextRef as HTMLDivElement);
 			handleContextRefPosition();
 		}
-		body.classList.add('sheetOpen');
+		body?.classList.add('sheetOpen');
 		document.documentElement.classList.add('sheetOpen');
 	} else {
 		if ($device.desktop && portalToBody && contextRef) {
-			body.removeChild(contextRef as HTMLDivElement);
+			body?.removeChild(contextRef as HTMLDivElement);
 			handleContextRefPosition();
 		}
-		body.classList.remove('sheetOpen');
+		body?.classList.remove('sheetOpen');
 		document.documentElement.classList.remove('sheetOpen');
 	}
 
 	onDestroy(async () => {
 		open = false;
 		if (body) {
-			body.classList.remove('sheetOpen');
+			body?.classList.remove('sheetOpen');
 			document.documentElement.classList.remove('sheetOpen');
 		}
 		if (!$device.desktop) {
 			await handleBSClose();
 		}
 		if (body && contextRef) {
-			body.removeChild(contextRef as HTMLDivElement);
+			body?.removeChild(contextRef as HTMLDivElement);
 		}
 	});
 

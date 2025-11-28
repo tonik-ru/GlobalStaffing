@@ -174,7 +174,7 @@
 		hideCloseButton
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
-		componentClass="bg-white b-r shadow-ticket"
+		componentClass="b-r shadow-ticket"
 		contentClass="m0 shadow_n p-0 p-lg-3"
 		allowFootSlot={true}
 		actionText={singleAssetWallet && !$device.desktop ? 'Transfer / Pay' : undefined}

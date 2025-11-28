@@ -19,7 +19,8 @@ const ASSETS = [
 // 	return true;
 // });
 
-let storedVersion: string | null = null;
+// The build version hash - this is unique per deployment and baked into the SW at build time
+const SW_BUILD_VERSION = version;
 
 self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
@@ -47,12 +48,12 @@ self.addEventListener('error', function (e) {
 self.addEventListener('message', (event) => {
 	if (event.data === 'SKIP_WAITING') {
 		self.skipWaiting();
-	} else if (event.data.type === 'STORE_VERSION') {
-		storedVersion = event.data.version;
 	} else if (event.data.type === 'GET_VERSION') {
+		// Always respond with the actual build version this SW was compiled with
+		// This works for both active and waiting workers
 		event.source?.postMessage({
 			type: 'VERSION_INFO',
-			version: storedVersion
+			version: SW_BUILD_VERSION
 		});
 	}
 });

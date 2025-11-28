@@ -670,13 +670,14 @@ export class MPCKeyValidationService {
 	init = async (account: iAccountView3, keys?: any[], trustDevice: boolean = false) => {
 		this.open = true;
 		this.account = account;
+		let success = false;
 		if (keys) {
 			this.keys = keys;
 			const importedByFile = Array.isArray(keys) && keys.length > 0 && keys[0]?.blob ? true : false;
 			const _MPCKeysImport = new MPCKeysImport();
 			const seekKey = account.coldStorageID;
 			const r = await _MPCKeysImport.processKey(keys, seekKey, importedByFile, trustDevice);
-			let success = false;
+
 			if (r.keyMatch) {
 				try {
 					const MPCKeyValidationService = new MPCKeyValidation();
@@ -708,17 +709,27 @@ export class MPCKeyValidationService {
 			this.keyValidationFinished = true;
 			if (success) {
 				this.keyValidationSuccess = true;
-				// await this.reset();
-				// await recurringModals.hellobar_success({ open: true, type: 'success', title: 'MPC Key Validated Successfully', message: `` });
-				// await recurringModals.success({ title: 'MPC Key Validated', text: `Your MPC Key ${r.keyPair.name} matched successfully with wallet ${account.name}` });
 			} else {
 				this.keyValidationSuccess = false;
-				// await recurringModals.hellobar_success({ open: true, type: 'warning', title: 'Key Mismatch', message: `Provided key does not match the MPC wallet` });
-				// await recurringModals.warning({ title: 'MPC Key Validation Failed', text: `Provided key does not match the MPC wallet` });
 			}
 			await storeUpdate(MPCKeyValidationStore, this, { replace: true });
 		} else {
 			await storeUpdate(MPCKeyValidationStore, this, { replace: true });
+		}
+
+		if (success) {
+			// if account.coldStorageID is empty, saveApp
+			if (!account.coldStorageApproveBy) {
+				const _accountInformation = get(accountInformation);
+				const app = await getApp(account.appID, true);
+				if (app) {
+					const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
+					if (savedApp) {
+						const dashboardGroups = new DashboardGroups();
+						await dashboardGroups.initGroups();
+					}
+				}
+			}
 		}
 	};
 

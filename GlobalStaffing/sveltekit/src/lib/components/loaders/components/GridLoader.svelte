@@ -7,37 +7,26 @@
 	export let columns = 5;
 	export let rows = 10;
 	export let cellHeight = '27px';
+	export let className = '';
 </script>
 
-<div class="cLoad dt w100">
+<div class="cLoad dt w100 {className}">
 	<Grid style="width: {width}; height: {height};" rowSelectable={false} className="m0 p0">
-		<div class="g-h">
+		<div class="g-h d-flex ai-c b-r gap-1 w100">
 			{#each Array.from({ length: columns }) as _, index}
-				<div class="g-c"><ContentLoader width={100} height={10} /></div>
+				<div class="g-c flex-1 b-r"><ContentLoader width={100} height={10} /></div>
 			{/each}
 		</div>
 
-		{#each Array.from({ length: rows }) as _, index}
-			<div class="g-r ai-c" role="row" tabindex="0">
-				<div class="g-c" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">&nbsp;</div>
-				<div class="g-c" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">
-					&nbsp;
-					<!-- <ContentLoader width={100} height={10} /> -->
+		<div class="d-flex flex-column gap-1 w100">
+			{#each Array.from({ length: rows }) as _, index}
+				<div class="g-r ai-c d-flex ai-c w100" role="row" tabindex="0">
+					{#each Array.from({ length: columns }) as _, index}
+						<div class="g-c flex-1" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">&nbsp;</div>
+					{/each}
 				</div>
-				<div class="g-c" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">
-					&nbsp;
-					<!-- <ContentLoader width={100} height={10} /> -->
-				</div>
-				<div class="g-c" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">
-					&nbsp;
-					<!-- <ContentLoader width={100} height={10} /> -->
-				</div>
-				<div class="g-c" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">
-					&nbsp;
-					<!-- <ContentLoader width={100} height={10} /> -->
-				</div>
-			</div>
-		{/each}
+			{/each}
+		</div>
 	</Grid>
 	<!-- <ContentLoader {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 		<circle cx="35" cy="30" r="25" />

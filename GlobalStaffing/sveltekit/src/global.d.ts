@@ -380,6 +380,13 @@ declare global {
 			| 'Refilling Escrow Account';
 
 		interface iTransactionView1 extends iTransactionViewBank {
+			allowCancel: boolean;
+			allowChangeSource: boolean;
+			allowExpedite: boolean;
+			allowSlippage: boolean;
+			allowedFiatLoss: number;
+			allowedRetries: number;
+			allowedSlippage: number;
 			id: number;
 			typeName: string;
 			scheduleID: number;

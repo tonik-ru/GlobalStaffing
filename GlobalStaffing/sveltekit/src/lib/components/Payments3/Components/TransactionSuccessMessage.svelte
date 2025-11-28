@@ -5,7 +5,7 @@
 	import { PaymentsStore, eWizardType } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { deleteParam, getParam, gotoAdvanced } from '$lib/services/utilities/urls';
-	import { getTransactionDetails } from '$components/Transactions/services';
+	import { cancelTransaction, getTransactionDetails } from '$components/Transactions/services';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import WalletAddress from '$elements/WalletAddress.svelte';
 	import TransactionStatus from '$components/Transactions/elements/TransactionStatus.svelte';
@@ -18,12 +18,17 @@
 	import Link from '$components/elements/Link.svelte';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	import Clipboard from '$components/elements/Clipboard.svelte';
+	import { Transactions as DashboardTransactions } from '$components/Dashboard/services';
+	import { Transactions as TransactionsService } from '$components/Transactions/services';
+
 	let isMounted = false;
 	const storage = new Storage();
+	const dashboardTransactions = new DashboardTransactions();
+	const transactionsService = new TransactionsService();
 	let pollingTimeout: ReturnType<typeof setTimeout> | null = null;
 	let isPolling = false;
-
 	let urlTXID = 0;
+
 	onMount(() => {
 		urlTXID = getParam('id');
 		deleteParam('id', true);
@@ -97,10 +102,24 @@
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;
 	};
+
+	const handleCancelTransaction = async () => {
+		await cancelTransaction(urlTXID);
+		await transactionDetails();
+	};
+
+	const handleExpediteTransaction = async () => {
+		await dashboardTransactions.expediteTransaction(urlTXID);
+		await transactionDetails();
+	};
+
+	const handleChangeSlippage = async () => {
+		await transactionsService.initChangeSlippage();
+	};
 </script>
 
 {#if isMounted}
-	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
+	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0 pt-3 pt-md-0">
 		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
 			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
 				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
@@ -340,12 +359,26 @@
 					</table>
 				{/if}
 			</div>
+
+			{#if txDetails?.id}
+				<div class="d-flex flex-row gap-2 ai-c jc-s w100">
+					{#if txDetails?.allowCancel && txDetails?.confirmStatus !== eTransactionStatus.Cancelled}
+						<Button text="Cancel Transaction" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleCancelTransaction} />
+					{/if}
+					{#if txDetails?.allowExpedite}
+						<Button text="Expedite Transaction" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleExpediteTransaction} />
+					{/if}
+					{#if txDetails?.allowSlippage}
+						<Button text="Change Slippage" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleChangeSlippage} />
+					{/if}
+				</div>
+			{/if}
 		{/if}
 
 		{#key $AnnouncementsInterface.approvals.states.key}
 			{#if findMatchApproval()}
 				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
-					<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
+					<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2 ss" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
 						<SvgIcon icon="outline/user-check" size={12} className="p-r" />
 						New Pending Approval
 					</span>
