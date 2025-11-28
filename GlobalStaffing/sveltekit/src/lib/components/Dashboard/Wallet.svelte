@@ -469,7 +469,8 @@
 	}
 
 	.account_wrp:last-of-type .account_w {
-		border-bottom: none;
+		border-bottom-right-radius: var(--border-radius) !important;
+		border-bottom-left-radius: var(--border-radius) !important;
 	}
 
 	.minimal .account_i {

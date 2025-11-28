@@ -321,6 +321,10 @@
 		$route.modalComponent.modals = modals;
 		$route.modalComponent.fullscreenModals = fullscreenModals;
 
+		if (htmlTag && $route.modalComponent.modals > 0) {
+			htmlTag.classList.add('modal_open');
+		}
+
 		dispatch('open');
 		document.addEventListener('keydown', escKeyClose, true);
 		document.addEventListener('externalClose', (event: any) => {
@@ -450,13 +454,8 @@
 			document.documentElement.removeEventListener('touchmove', preventOutsideScroll);
 		}
 
-		if (!modals) {
-			// bodyScroller = true;
-			// body.classList.remove('noScroll');
-			// htmlTag.classList.remove('noScroll');
-			// if (rememberPositionTop != undefined) {
-			// 	jumpTo(rememberPositionTop, { smooth: false });
-			// }
+		if (htmlTag && $route.modalComponent.modals <= 0) {
+			htmlTag.classList.remove('modal_open');
 		}
 		open = typeof $$props.open === 'number' ? 0 : false;
 		prevShowState = false;
@@ -776,7 +775,7 @@
 					>
 						<!-- OB TITLE AND ICON -->
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar safe-area-top bg-blur d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
+							<div class="mobileNavBar safe-area-top d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
 								{#if mobileBarClose || mobileBarBack}
 									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={() => handleMobileBarBackClose()} role="button" tabindex="0">
 										{#if mobileBarBack}

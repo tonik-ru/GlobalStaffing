@@ -31,7 +31,7 @@
 </script>
 
 <div class="d-flex flex-row lh-1 p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
-	<div class="p-r z2 d-flex flex-row ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
+	<div class="p-r z2 d-flex flex-row gap-15 ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}
 				<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
@@ -46,7 +46,7 @@
 		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 			<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 		{/if}
-		<span class="lh-1 {loaderPosition === 'right' ? 'pe-2' : 'ps-2'} {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
+		<span class="lh-1 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
 			<span>
 				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>

@@ -44,6 +44,7 @@
 	import GasBadge from './components/GasBadge.svelte';
 	import StakeBadge from './components/StakeBadge.svelte';
 	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -188,7 +189,7 @@
 		}}
 	>
 		<div slot="subtitle">
-			<div class="p-r z2 p-3 p-md-0 {$device.desktop ? '' : ''}">
+			<div class="p-r z3 p-3 p-md-0 {$device.desktop ? '' : ''}">
 				<div class="d-flex flex-column">
 					{#if $device.desktop || singleAssetWallet}
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
@@ -748,9 +749,10 @@
 				{/if}
 			</div>
 			{#if !$device.desktop}
-				<div class="p-f mobileCoinBG ni ns" style="filter: blur(30px);-webkit-filter: blur(30px);">
+				<div class="p-f mobileCoinBG ni ns z2" style="filter: blur(50px);-webkit-filter: blur(50px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
+				<CanvasBlobBackground blur={10} className="w-100 h-100 p-f z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
 			{/if}
 		</div>
 
@@ -1000,7 +1002,7 @@
 			z-index: 1;
 			top: -40%;
 			right: -70px;
-			opacity: 0.25;
+			opacity: 0.2;
 		}
 		:global(.mobileCoinBG svg) {
 			height: 600px !important;

@@ -215,7 +215,7 @@
 </script>
 
 {#if showNotification && !appUpdated}
-	<div class="pwa-toast" role="alert">
+	<div class="pwa-toast bg-blur" role="alert">
 		<div class="message fs100 d-flex flex-row gap-1 ai-c lh-1 p-2 p-md-0">
 			<span class="ps-2 ps-md-3 flex-1 d-flex ai-c"
 				><span class="d-block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
@@ -248,8 +248,8 @@
 		padding: 0px;
 		border-radius: 4px;
 		text-align: left;
-		box-shadow: 3px 4px 5px 0 #8885;
-		background-color: #404040;
+		box-shadow: 2px 3px 5px 0 rgba(11, 11, 30, 0.411);
+		background-color: rgba(58, 57, 70, 0.827) !important;
 	}
 
 	@media (max-width: 992px) {
@@ -260,6 +260,9 @@
 			margin: 0;
 			top: auto;
 			bottom: 15px;
+		}
+		:global(html.pwa .pwa-toast) {
+			bottom: 100px;
 		}
 	}
 </style>

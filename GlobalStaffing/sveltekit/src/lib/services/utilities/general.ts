@@ -55,7 +55,7 @@ class DeviceMethods {
 	width = 0;
 	widthDebounced = 0;
 	height = 0;
-	pwa_standalone = false;
+	pwa_standalone = true;
 	UAParse = {} as IResult;
 	darkMode = false;
 	browserSupport = {

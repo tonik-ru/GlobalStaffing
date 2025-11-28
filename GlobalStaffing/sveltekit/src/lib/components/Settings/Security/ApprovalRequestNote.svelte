@@ -9,19 +9,10 @@
 	onDestroy(async () => {
 		await core.clear();
 	});
-
 </script>
 
 {#if $ApprovalRequestInterface.open}
-	<Modal
-		title="Request Details"
-		bind:open={$ApprovalRequestInterface.open}
-		actionText="Submit Note"
-		closeButtonText="Skip"
-		on:submit={() => core.saveTransactionApproval()}
-		kind="crystal"
-		width={450}
-	>
+	<Modal title="Request Details" bind:open={$ApprovalRequestInterface.open} actionText="Submit Note" closeButtonText="Skip" on:submit={() => core.saveTransactionApproval()} kind="crystal" width={450}>
 		<div class="d-flex w100 ai-c">
 			<span class="flex-1 w100 fs100 mb-3">This action requires administrator approval. Optionally you can provide a note for the approver to help identify your request.</span>
 		</div>
