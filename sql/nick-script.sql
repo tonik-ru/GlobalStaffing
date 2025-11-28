@@ -17767,12 +17767,16 @@ drop table #workerstats
 go
 
 create or ALTER proc [dbo].[spGetPoolDepoits]
-@nftID int
+@nftID int,
+@fromDt datetime = null,
+@toDt datetime = null
 as
 
 select top 200 d.* 
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
+and (@fromDt is null or createDate > @fromDt)
+and (@toDt is null or createDate < dateadd(day,1,@toDt))
 order by createDate desc
 
 
@@ -17786,6 +17790,7 @@ from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 	and createDate > dateadd(month,-3,getdate())
 	and avgHashrate > 0
+	and @fromDt is null and @toDt is null
 group by cast(createDate as date), coinCode 
 order by cast(createDate as date)
 GO
@@ -17875,14 +17880,19 @@ BEGIN
 END
 GO
 
-create or alter proc spGetPoolEarnings
-@nftID int
+create or ALTER proc [dbo].[spGetPoolEarnings]
+@nftID int,
+@fromDt datetime = null,
+@toDt datetime = null
 as
 select top 200 e.* 
+,'coinRate' = isnull((select top 1 rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = e.coinCode and dt < e.createDate order by dt desc),0)
 ,'fiatAmount' = isnull((select top 1 e.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = e.coinCode and dt < e.createDate order by dt desc),0)
 
 from nftMining.dbo.poolEarnings e
 where nftid = @nftID 
+and (@fromDt is null or e.createDate > @fromDt)
+and (@toDt is null or e.createDate < dateadd(day,1,@toDt))
 order by createDate desc
 GO
 

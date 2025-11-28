@@ -10,7 +10,8 @@
             createDate = Common.ConvertDate(R("createDate"))
             coinCode = R("coinCode").ToString
             coinAmount = Common.ConvertDecimal(R("coinAmount"))
-            fiatAmount = Common.ConvertDecimal(R("fiatAmount"))
+            coinPrice = Common.ConvertDecimal(R("coinRate"))
+            fiatAmount = coinAmount * coinPrice
             blockTxID = R("blocktxID").ToString
             blockTxURL = restCommon.TxBlockChainURL(coinCode, blocktxID)
         End Sub
@@ -19,6 +20,7 @@
         Public Property poolTypeID As Models.eNftContractType
         Public Property createDate As DateTime
         Public Property coinCode As String
+        Public Property coinPrice As Decimal
         Public Property coinAmount As Decimal
         Public Property fiatAmount As Decimal
         Public Property blockTxID As String
