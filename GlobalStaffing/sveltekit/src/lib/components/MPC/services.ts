@@ -531,7 +531,9 @@ export const MPCWalletCreateInterfaceReset = async () => {
 export class MPCKeyValidation {
 	DashboardGroups = new DashboardGroups();
 	mpcKeyValidationGetMessage = async (address: string) => {
-		const request = await fetch.POSTJSONSILENT('mpcKeyValidationGetMessage', { Address: address } satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
+		const _accountInformation = get(accountInformation);
+		const customerID = _accountInformation.cid;
+		const request = await fetch.POSTJSONSILENT('mpcKeyValidationGetMessage', { Address: address, CustomerID: customerID } satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
 		let r: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
 		if (request.ok) {
 			r = request.json();
@@ -540,6 +542,11 @@ export class MPCKeyValidation {
 	};
 
 	mpcKeyValidationStartSigning = async (message: ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
+		const _accountInformation = get(accountInformation);
+		const customerID = _accountInformation.cid;
+		if (message) {
+			message.CustomerID = customerID;
+		}
 		const request = await fetch.POSTJSONSILENT('mpcKeyValidationStartSigning', message);
 
 		const _MPCSystemInterface = get(MPCSystemInterface);
@@ -723,26 +730,6 @@ export class MPCKeyValidationService {
 		}
 		await storeUpdate(MPCKeyValidationStore, _MPCKeyValidationStore, { replace: true });
 	};
-
-	// mpcKeyValidationWorkFlow = async (account: iAccountView3, key?: { name: string; key: string; cid?: string }) => {
-	// if (!key) {
-	// 	// await MPCRUseRequestSignature(account);
-	// 	return;
-	// }
-	// const message = await this.mpcKeyValidationGetMessage(account.address ?? '');
-	// const start = await this.mpcKeyValidationStartSigning(message, key);
-	// if (!start || !message) return await signFailedMessage();
-	// if (Array.isArray(start) && !start[0]?.r) {
-	// 	return await signFailedMessage();
-	// }
-	// const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
-	// if (finish) {
-	// 	await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Signature verified. Your new MPC wallet has been added to your account.' });
-	// 	handleClose();
-	// } else {
-	// 	await signFailedMessage();
-	// }
-	// return finish;
 }
 
 export const MPCKeyValidationStore = writable(new MPCKeyValidationService());

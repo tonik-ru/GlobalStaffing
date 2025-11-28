@@ -12,6 +12,7 @@
 	import { fly, fade } from 'svelte/transition';
 	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
+	import CanvasBlobBackground from '$lib/components/loaders/CanvasBlobBackground.svelte';
 	import { helloBar } from '../elements/services';
 
 	export let open = false;
@@ -197,7 +198,8 @@
 					</div>
 				{/if}
 			</div>
-			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
+			<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" /> -->
+			<CanvasBlobBackground blur={5} speed={0.5} className="position-absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.25} />
 		</div>
 	</div>
 {/if}
@@ -248,7 +250,7 @@
 	}
 
 	.mpcKeyTestEl {
-		background: rgba(255, 255, 255, 0.75);
+		/* background: rgba(255, 255, 255, 0.75); */
 		backdrop-filter: blur(20px);
 		transition: background 1s ease-in-out;
 	}

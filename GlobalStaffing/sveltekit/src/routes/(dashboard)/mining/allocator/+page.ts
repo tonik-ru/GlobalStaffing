@@ -10,12 +10,12 @@ export const load = (async ({ parent }) => {
 	const _permissions = get(permissions);
 	if (!_permissions.payment) {
 		const recurringModals = new RecurringModals();
-		recurringModals.hellobar_error({ open: true, type: 'error', message: `You do not have permission to access the prepayment page. Please contact support.`, timeout: 2500 });
+		recurringModals.hellobar_error({ open: true, type: 'error', message: `You do not have permission to access the allocator page. Please contact support.`, timeout: 2500 });
 		throw redirect(302, '/');
 	}
 	return {
 		wide: true,
-		title: 'Prepayment',
+		title: 'Allocator',
 		titleDesktop: false,
 		contentPadding: 0,
 		background: false

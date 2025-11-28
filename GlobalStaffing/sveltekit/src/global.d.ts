@@ -892,6 +892,7 @@ declare global {
 				IsFinished: boolean;
 				IsSuccess: boolean;
 				LastError: string;
+				CustomerID?: number;
 			}
 
 			interface SignTxInfo {
@@ -915,6 +916,7 @@ declare global {
 
 			interface KeyValidationGetMessageRequestDto {
 				Address: string;
+				CustomerID: number;
 			}
 		}
 
