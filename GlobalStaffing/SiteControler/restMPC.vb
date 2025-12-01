@@ -234,6 +234,11 @@ Public Class RestMPC
         sr.ErrorMessage = req.ErrorMessage
         sr.ExtSignatures = req.ExtSignatures
         mrs.RegisterTxSigningRequest(sr)
+
+        If req.customerID > 0 Then
+            SessionBasket.GetTransactionForSign(req.customerID) = Nothing
+        End If
+
         Return OK(request)
     End Function
 

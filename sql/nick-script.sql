@@ -16012,6 +16012,10 @@ begin
 	update transactionDetails set status=1 where transactionID = @transactionID and status is null and signStatus = 1 and dt < dateadd(minute,-5,getdate())
 	update transactions set confirmStatus = 1, exchangeState = 202, confirmDate = getdate() where id = @transactionID 
 end
+
+select id,customerID 
+from transactions
+where id = @transactionID 
 go
 
 create or ALTER proc [dbo].[spGetTransactionForSign]

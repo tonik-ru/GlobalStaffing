@@ -671,9 +671,11 @@ Public Class restTransactions
         If DS.Tables(0).Rows.Count = 0 Then
             Throw New gsException($"Transaction ID {req.ID} does not exist.")
         End If
-        If DS.Tables(0).Rows(0)("customerID") <> ActiveCustomer.ID Then
-            Throw New gsException("Forbidden. Transaction does not belong to current account.")
-        End If
+
+        'for cross customer approval, let user change transaction
+        'If DS.Tables(0).Rows(0)("customerID") <> ActiveCustomer.ID Then
+        '    Throw New gsException("Forbidden. Transaction does not belong to current account.")
+        'End If
 
         Dim Tr = New TransactionView1(ActiveCustomer, DS.Tables(0)(0), Nothing)
 
@@ -764,34 +766,34 @@ Public Class restTransactions
             SessionBasket.ServiceTransactionRefresh(req.ID) = True
         End If
 
-        If req.ChangeInvoice Then
-            params.Clear()
-            params.Add(New SqlParameter("@id", req.ID))
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@withdrawInvoiceID", req.ChangeInvoiceID))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+        'If req.ChangeInvoice Then
+        '    params.Clear()
+        '    params.Add(New SqlParameter("@id", req.ID))
+        '    params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        '    params.Add(New SqlParameter("@withdrawInvoiceID", req.ChangeInvoiceID))
+        '    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        '    params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        '    params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
-        End If
+        '    Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+        'End If
 
-        If req.ChangeSource Then
-            Dim walletFrom = ActiveCustomer.Accounts.FindAccount(req.NewSourceAccountID)
-            params.Clear()
-            params.Add(New SqlParameter("@id", req.ID))
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@fromWallet", walletFrom.Address))
-            params.Add(New SqlParameter("@fromCoinCode", walletFrom.CoinCode))
-            params.Add(New SqlParameter("@fromNetwork", walletFrom.Network))
-            params.Add(New SqlParameter("@fromWalletBB", walletFrom.bbWallet))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+        'If req.ChangeSource Then
+        '    Dim walletFrom = ActiveCustomer.Accounts.FindAccount(req.NewSourceAccountID)
+        '    params.Clear()
+        '    params.Add(New SqlParameter("@id", req.ID))
+        '    params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        '    params.Add(New SqlParameter("@fromWallet", walletFrom.Address))
+        '    params.Add(New SqlParameter("@fromCoinCode", walletFrom.CoinCode))
+        '    params.Add(New SqlParameter("@fromNetwork", walletFrom.Network))
+        '    params.Add(New SqlParameter("@fromWalletBB", walletFrom.bbWallet))
+        '    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        '    params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        '    params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
-            SessionBasket.ServiceTransactionRefresh(req.ID) = True
-        End If
+        '    Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+        '    SessionBasket.ServiceTransactionRefresh(req.ID) = True
+        'End If
 
         If req.ChangeSlippage Then
             params.Clear()
@@ -2517,12 +2519,11 @@ Public Class restTransactions
         Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transactionID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
         SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
-        SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        SessionBasket.GetTransactionForSign(DT.Rows(0)("customerID")) = Nothing
         SessionBasket.IsNewTransactionWaiting = True
         If req.approved = False Then
             Dim mrs = Biz.Services.ServiceFactory.GetMpcRequestsService()
             mrs.RemoveTxSigningRequest(req.transactionID)
-            SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
