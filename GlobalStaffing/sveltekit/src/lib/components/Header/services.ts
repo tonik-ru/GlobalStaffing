@@ -228,6 +228,7 @@ export class Approvals {
 		const { approve, transactionID, approveID, action, userTriggered, trustDevice, keyPair, continuation, continuationOfSignature, approveObject } = config;
 		let _ApprovalsListStore = get(ApprovalsListStore);
 		let crossCustomerSigning = false;
+		let _accountInformation = get(accountInformation);
 		if (approveObject) {
 			const _accountInformation = get(accountInformation);
 			const _accountInformationCID = _accountInformation.cid;
@@ -354,7 +355,7 @@ export class Approvals {
 								firstHit = false;
 								const mpcStartSign = await fetch.POSTJSONSILENT(
 									isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', //mpcTestGetTransactionSigningDetails
-									{ TransactionId: transactionID },
+									{ TransactionId: transactionID, customerID: _MPCSystemInterface.signature.approvalObject?.customerID ?? _accountInformation.cid },
 									{ cache: true, cacheMaxAgeSeconds: 0.2 }
 								);
 								limitRetries--;

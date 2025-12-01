@@ -70,6 +70,7 @@ export function paddedBigintToHex(value: bigint): string {
 export const MPCTransactionSign = async (TransactionId: number, keyID: string, recoveryKey?: string, keyPair?: { name: string; key: string }) => {
 	try {
 		const _MPCSystemInterface = get(MPCSystemInterface);
+		const _accountInformation = get(accountInformation);
 		_MPCSystemInterface.signature.signingInProgress = true;
 		_MPCSystemInterface.signature.signingSuccess = false;
 		_MPCSystemInterface.signature.signingRequestedByUser = true;
@@ -99,7 +100,10 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 		if (!_MPCSystemInterface.signature.txDetails) {
 			MPCSignProgressUI({ txID: TransactionId });
 			MPCSignProgressUIInsertSteps(undefined, undefined);
-			const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
+			const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', {
+				TransactionId: TransactionId,
+				customerID: crossCustomerSigning ? _MPCSystemInterface.signature.approvalObject?.customerID : undefined
+			});
 			if (mpcStartSign.ok) {
 				const res: ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
 				_MPCSystemInterface.signature.txDetails = res;
@@ -113,7 +117,7 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 				{
 					TransactionId: TransactionId,
 					SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid,
-					customerID: crossCustomerSigning ? _MPCSystemInterface.signature.approvalObject?.customerID : undefined
+					customerID: _MPCSystemInterface.signature.approvalObject?.customerID ?? _accountInformation.cid
 				},
 				{ errorHandler: { customErrorHandler: true } }
 			);
@@ -162,7 +166,8 @@ export const MPCTransactionSign = async (TransactionId: number, keyID: string, r
 							{
 								TransactionId: TransactionId,
 								SessionUuid: _MPCSystemInterface.signature.txDetails?.SessionUuid ?? '',
-								ExtSignatures: extSignatures
+								ExtSignatures: extSignatures,
+								customerID: _MPCSystemInterface.signature.approvalObject?.customerID ?? _accountInformation.cid
 							},
 							{ errorHandler: { customErrorHandler: true } }
 						);
