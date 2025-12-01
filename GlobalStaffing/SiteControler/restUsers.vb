@@ -2169,6 +2169,7 @@ Public Class restUsers
         Dim output As New GetCustomersResult
 
         Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
         If req.Name <> "" Then params.Add(New SqlParameter("@name", req.Name))
         If req.Tag <> "" Then params.Add(New SqlParameter("@tag", req.Tag))
 

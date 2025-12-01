@@ -18122,6 +18122,7 @@ select 'id' = @id
 GO
 
 create or ALTER proc [dbo].[spGetCustomerForCompliance] 
+@userID int,
 @name nvarchar(50) = null,
 @tag nvarchar(50) = null
 as
@@ -18148,6 +18149,11 @@ from customer c
 	left join customerReserve r on r.id = c.reserveID 
 	left join users uC on uC.id = c.masterUserID 
 where c.deleteDate is null
+and (
+	exists(select 1 from users where id = @userID and superUser = 1)
+	or 
+	th.masterCustomerID in (select customerID from userCustomer where userid = @userID)
+	)
 and (@name is null or c.name like @name +'%')
 and (@tag is null or c.tag like @tag +'%')
 go
