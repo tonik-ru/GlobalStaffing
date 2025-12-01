@@ -3048,6 +3048,18 @@ select[readonly] {
 	background: var(--bg-default-hover);
 }
 
+.btn-blur {
+	background: rgba(255, 255, 255, 0.6);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	color: var(--text-color);
+}
+
+[data-theme='dark'] .btn-blur {
+	background: rgba(15, 15, 15, 0.788);
+	color: var(--text-color);
+}
+
 .btn-info {
 	background: var(--bg-white);
 	border-color: white;

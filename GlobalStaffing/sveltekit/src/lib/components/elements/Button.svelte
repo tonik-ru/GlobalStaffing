@@ -14,7 +14,7 @@
 		postData: any = undefined,
 		postJSON: string = '',
 		response: any = undefined,
-		kind: string = 'primary',
+		kind: string | 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'light' | 'dark' | 'link' | 'default wire' | 'blur' = 'primary',
 		size: string | number = '',
 		className: string = '',
 		successMessage: string = '',

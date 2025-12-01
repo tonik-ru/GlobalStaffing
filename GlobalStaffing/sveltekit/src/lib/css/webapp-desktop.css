@@ -475,6 +475,12 @@
 		background: var(--bg-default-hover);
 	}
 
+	.btn-blur:hover {
+		background: var(--bg-default-hover);
+		-webkit-backdrop-filter: blur(0);
+		backdrop-filter: blur(0);
+	}
+
 	.h-primary:hover,
 	.h-primary.active {
 		background: var(--bg-primary) !important;

@@ -253,7 +253,7 @@
 							<Context className="ms-auto transparent" size="xs" iconSize={14} items={core.generateAccountContextItems(account)} />
 						{/if}
 						{#if account.nftStore && !$AccountsInterface.ui.dashSettings}
-							<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle" icon="asic" iconSize={22} onClick={() => core.details(account)} />
+							<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle text-default" icon="outline/cpu" iconSize={22} onClick={() => core.details(account)} />
 						{/if}
 					</div>
 				</div>
@@ -497,7 +497,7 @@
 		transition: all 0.3s ease;
 	}
 	:global(html[data-theme='dark']) .mw_wrp {
-		background: #161617c5;
+		background: rgba(14, 14, 15, 0.941);
 	}
 	.mw_wrp.active {
 		padding: 10px 10px 5px;
@@ -517,7 +517,7 @@
 		width: 80px;
 		height: 3px;
 		border-radius: 10px;
-		background: #d2d6e3;
+		background: var(--border-color);
 		position: absolute;
 		bottom: -2px;
 		left: calc(50% - 40px);

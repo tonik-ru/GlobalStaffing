@@ -33,7 +33,7 @@
 	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-2 b-transparent';
 </script>
 
-<div class="d-flex flex-row lh-sm p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className} {statusBorderClass} {strongVisuals ? 'p-2 b-r' : ''}">
+<div class="d-flex flex-row lh-sm p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className} {strongVisuals ? statusBorderClass : ''} {strongVisuals ? 'p-2 b-r' : ''}">
 	<div class="p-r z2 d-flex flex-row gap-15 ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}

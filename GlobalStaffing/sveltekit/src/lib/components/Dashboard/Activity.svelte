@@ -86,7 +86,6 @@
 
 				// let lastTXTransactionActivityID =  `${transactions.firstItem?.id}-${transactions.firstItem?.confirmStatus}-${transactions.firstItem?.lastErrorSeverity}`;
 				let activityIDs = transactions.transactions.map((i) => `${i.id}-${i.confirmStatus}-${i.lastErrorSeverity}`);
-				debugger;
 				if (previousActivityIDs.length) {
 					// compare previousActivityIDs with activityIDs
 					let newActivityIDs = activityIDs.filter((i) => !previousActivityIDs.includes(i));

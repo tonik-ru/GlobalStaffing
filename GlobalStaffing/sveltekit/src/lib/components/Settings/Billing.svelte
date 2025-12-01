@@ -130,83 +130,88 @@
 							/>
 						</div>
 					</div>
-					<div class="w100 d-flex flex-column ai-s p-3 p-r z2" style="z-index: 2;">
-						<div class="d-flex flex-column ai-s gap-1">
-							<span class="h4 t-6 mb-0 t-5 lh-1">
-								<span>{FormatString.Currency($escrow)}</span>
-							</span>
-							<span class="d-flex flex-row gap-2 ai-c fs80 t-5 lh-1">Fee Wallet Balance </span>
-						</div>
-					</div>
 
-					<div class="d-flex ai-s jc-e gap-2 flex-column p-3 pt-0 w100 p-r z2">
-						<div class="d-flex flex-row gap-3 ai-e p-r">
-							<div class="d-flex flex-column gap-2 w100">
-								{#if $SettingsInterface.data.customer}
-									<Dropdown
-										label="Auto Replenish"
-										labelClass="fs70 t-6 mb-1"
-										tip="Auto Replenish will replenish your fee account with the amount you specify. This will help you avoid delays in settlement of transactions."
-										tipSize={14}
-										minWidth={180}
-										size="sm"
-										items={[
-											{ text: 'Off', value: 0 },
-											{ text: '$20.00', value: 20 },
-											{ text: '$30.00', value: 30 },
-											{ text: '$40.00', value: 40 },
-											{ text: '$50.00', value: 50 },
-											{ text: '$100.00', value: 100 }
-										]}
-										on:select={() => coreSettings.saveReplenishAmount()}
-										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount}
-									/>
-								{/if}
+					<div class="d-flex w100 flex-column flex-md-row ai-c jc-between p-3 gap-3 gap-md-1">
+						<div class="w100 d-flex flex-column ai-s p-r z2" style="z-index: 2;">
+							<div class="d-flex flex-column ai-s gap-1">
+								<span class="h5 t-6 mb-0 t-5 lh-1">
+									<span>{FormatString.Currency($escrow)}</span>
+								</span>
+								<span class="d-flex flex-row gap-2 ai-c fs75 t-5 lh-1">Fee Wallet Balance </span>
 							</div>
-							<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
-							<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="default" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+						</div>
+
+						<div class="d-flex gap-2 flex-column w100 p-r z2">
+							<div class="d-flex flex-row gap-3 ai-e p-r">
+								<div class="d-flex flex-column gap-2 w100">
+									{#if $SettingsInterface.data.customer}
+										<Dropdown
+											portalToBody
+											label="Auto Replenish"
+											labelClass="fs70 t-6 mb-1"
+											tip="Auto Replenish will replenish your fee account with the amount you specify. This will help you avoid delays in settlement of transactions."
+											tipSize={14}
+											minWidth={140}
+											size="sm"
+											items={[
+												{ text: 'Off', value: 0 },
+												{ text: '$20.00', value: 20 },
+												{ text: '$30.00', value: 30 },
+												{ text: '$40.00', value: 40 },
+												{ text: '$50.00', value: 50 },
+												{ text: '$100.00', value: 100 }
+											]}
+											on:select={() => coreSettings.saveReplenishAmount()}
+											bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount}
+										/>
+									{/if}
+								</div>
+								<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
+								<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+							</div>
 						</div>
 					</div>
-					<CanvasBlobBackground blur={3} speed={0.5} className="w-100 h-100 p-a z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
+					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 p-a z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 				</div>
 			{/if}
 
 			{#if $accountInformation.replenishGasWallet}
-				<div class="d-flex flex-column ss b-r flex-1 w100 bg-frame p-r z2" style={$device.desktop ? 'max-width:50%' : ''}>
-					<div class="d-flex ai-c gap-1 w100 p-3 bb-1 b-light jc-between ai-c">
+				<div class="d-flex flex-column ss b-r flex-1 w100 bg-frame p-r overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+					<div
+						class="d-flex ai-c gap-1 w100 p-3 bb-1 b-light jc-between ai-c p-r z2 bg-blur-thin ss
+				"
+					>
 						<span class="fs110 t-6">Gas</span>
 						<div class="d-flex">
-							<Button
-								text="What is fee wallet?"
-								tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+							<!-- <Button
+								text="What is gas wallet?"
+								tip="In order not to delay settlement of transactions, system needs to have available funds in Gas Wallet. Otherwise your transaction will take longer to complete."
 								size={20}
 								kind="default"
 								className="round px-2 py-1 ha lh-lg fs70"
 								iconSize={10}
 								icon="info"
-							/>
+							/> -->
 						</div>
 					</div>
-					<div class="w100 d-flex flex-column ai-s p-3" style="z-index: 2;">
-						<div class="d-flex flex-column ai-s gap-1">
-							<span class="h4 t-6 mb-0 t-5 lh-1">
-								<span>{FormatString.Currency($escrow)}</span>
-							</span>
-							<span class="d-flex flex-row gap-2 ai-c fs80 t-5 lh-1">Fee Wallet Balance </span>
-						</div>
-						<!-- {#if $accountInformation.incomingGasWallet}
-					<div class="d-flex flex-column ai-s p-r jc-s mt-1">
-						<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" shorten className=" fs90 t-6" iconSize={12} />
-						<span class="fs70 t-4 lh-sm"
-							>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
-						>
-					</div>
-				{/if} -->
 
-						<!-- <p class="fs80 text-center AlignCenter" style="max-width: 430px;">
-					In order not to delay settlement of transactions, system needs to have available funds in Fees Account. Otherwise your transaction will take longer to complete.
-				</p> -->
+					<div class="d-flex w100 flex-row ai-c jc-e p-3">
+						<div class="w100 d-flex flex-column ai-s p-r z2" style="z-index: 2;">
+							<div class="d-flex flex-column ai-s gap-1">
+								<span class="h5 t-6 mb-0 t-5 lh-1">
+									<span>{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
+								</span>
+								<span class="d-flex flex-row gap-2 ai-c fs75 t-5 lh-1">Gas Wallet Balance </span>
+							</div>
+						</div>
+
+						<div class="d-flex gap-2 flex-column w100 p-r z2 jc-e">
+							<div class="d-flex flex-row gap-3 jc-e ai-c">
+								<Button text="Fund" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 btn-w2" kind="blur" size="sm" />
+							</div>
+						</div>
 					</div>
+					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 p-a z1" width="100%" height="100%" opacity={0.2} color1="#5831b8" color2="#fff" color3="#5831b8" />
 				</div>
 			{/if}
 		</div>

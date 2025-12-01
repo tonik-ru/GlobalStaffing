@@ -511,7 +511,9 @@
 
 	const removeError = () => {
 		error = false;
-		ref.classList.remove('error');
+		if (ref) {
+			ref.classList.remove('error');
+		}
 	};
 </script>
 
