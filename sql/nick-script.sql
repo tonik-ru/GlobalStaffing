@@ -14812,7 +14812,9 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
 						else 0 end
-	,'coldStorageID' = ''
+	,'coldStorageID' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != '' then w1.coldStorageID
+						when t.fromWallet like 'invest:%' and w2.coldStorageID != '' then w2.coldStorageID
+						else '' end
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
