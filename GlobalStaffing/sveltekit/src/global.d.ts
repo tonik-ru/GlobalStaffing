@@ -951,7 +951,7 @@ declare global {
 				coldWallet: boolean;
 				coldStorageID: string;
 
-				_coldStorage: string;
+				// _coldStorage: string;
 				_coldKeyAvailable: boolean;
 				_accountID: number;
 				_accountName: string;

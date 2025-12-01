@@ -1892,7 +1892,7 @@ export class PoolUIData {
 		{ text: 'Status', id: 'activeStatus', sortable: true, maxWidth: 100 },
 		{ text: 'Address', id: 'address', sortable: true },
 		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
-		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true },
+		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, tooltip: 'Rolling 24 hours/EST timezone' },
 		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
 		{ text: 'Last Submit', customCellID: 'lastShare', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
 		{ text: 'Reconnects', customCellID: 'reconnects', id: 'reconnects', sortable: true }
@@ -1912,7 +1912,8 @@ export class PoolUIData {
 	earningsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Date', id: 'createDate', dataType: 'datetime', maxWidth: 180, cellClass: 'fs90', sortable: true },
 		{ text: 'Coin', id: 'coinCode', maxWidth: 150, sortable: true },
-		{ text: 'Amount', id: 'coinAmount', dataType: 'numberFormatted', sortable: true },
+		{ text: 'Coin Amount', id: 'coinAmount', dataType: 'numberFormatted', sortable: true },
+		{ text: 'Coin Price', id: 'coinPrice', dataType: 'number', sortable: true },
 		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
 		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
 		{ text: 'Transaction ID', id: 'blockTxID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'blockTxURL', dataType: 'link' }

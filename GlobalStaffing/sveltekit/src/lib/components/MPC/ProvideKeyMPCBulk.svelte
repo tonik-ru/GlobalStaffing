@@ -62,7 +62,7 @@
 		const imported = await _MPCKeysImport.importKeys(
 			keys,
 			false,
-			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?._coldStorage ?? '',
+			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?.coldStorageID ?? '',
 			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
 			$MPCKeysImportMethodInterface.trustDevice
 		);
@@ -116,7 +116,7 @@
 	const handleProvideKey = async () => {
 		let imported = await handleImport(false);
 		const importedKeyPair = imported?.keyPair;
-		if (provideKeyItem && imported?.keyPair?.name?.includes(provideKeyItem._coldStorage)) {
+		if (provideKeyItem && imported?.keyPair?.name?.includes(provideKeyItem.coldStorageID)) {
 			await _MPCBulkClass.updateAvailableKeys(provideKeyItem, imported);
 			provideKeyItem = undefined;
 			provideKeyModal = false;

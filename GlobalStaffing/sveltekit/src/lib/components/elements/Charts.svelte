@@ -41,6 +41,7 @@
 	export let showXScale = true;
 	export let showYScales = true;
 	export let fillLines = true;
+	export let suggestedMin: number | undefined = undefined;
 	// export let canvas100WidthHeight = false;
 	export let onChartClick: ((evt: any, activeElements: any) => void) | undefined = undefined;
 
@@ -309,7 +310,7 @@
 						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
 				},
-				suggestedMin: series[0]?.length > 0 ? Math.min(...series[0]) : undefined,
+				suggestedMin: (suggestedMin !== undefined ? suggestedMin : series[0]?.length > 0) ? Math.min(...series[0]) : undefined,
 				suggestedMax: series[0]?.length > 0 ? Math.max(...series[0].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
 			};
@@ -331,7 +332,7 @@
 						}
 					},
 					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
-					suggestedMin: series[1]?.length > 0 ? Math.min(...series[1]) : undefined,
+					suggestedMin: (suggestedMin !== undefined ? suggestedMin : series[1]?.length > 0) ? Math.min(...series[1]) : undefined,
 					suggestedMax: series[1]?.length > 0 ? Math.max(...series[1].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 					grid: {
 						display: showGrid,
@@ -358,7 +359,7 @@
 						}
 					},
 					suggestedMax: series[2]?.length > 0 ? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
-					suggestedMin: series[2]?.length > 0 ? Math.min(...series[2].flat().filter((n): n is number => typeof n === 'number')) : undefined,
+					suggestedMin: (suggestedMin !== undefined ? suggestedMin : series[2]?.length > 0) ? Math.min(...series[2].flat().filter((n): n is number => typeof n === 'number')) : undefined,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
@@ -384,7 +385,7 @@
 						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
 				},
-				suggestedMin: series[3]?.length > 0 ? Math.min(...series[3].flat().filter((n): n is number => typeof n === 'number')) : undefined,
+				suggestedMin: (suggestedMin !== undefined ? suggestedMin : series[3]?.length > 0) ? Math.min(...series[3].flat().filter((n): n is number => typeof n === 'number')) : undefined,
 				suggestedMax: series[3]?.length > 0 ? Math.max(...series[3].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
 			};

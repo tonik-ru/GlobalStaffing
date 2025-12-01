@@ -187,7 +187,7 @@ export class MPCBulkClass {
 		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id];
 		let newArray: any[] = [];
 		for (let i of array) {
-			newArray.push({ ...i, _coldKeyAvailable: imported.keyPair?.key && imported.keyPair?.name?.includes(i._coldStorage) ? true : false });
+			newArray.push({ ...i, _coldKeyAvailable: imported.keyPair?.key && imported.keyPair?.name?.includes(i.coldStorageID) ? true : false });
 		}
 		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
 		_MPCBulkInterface.signature.requestsByWalletID[item.id] = newArray;

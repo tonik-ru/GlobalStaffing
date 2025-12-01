@@ -785,6 +785,15 @@ export const cancelMPCSignature = async (transactionID: number, reload: boolean 
 			let res = await response.json();
 			if (Array.isArray(res) && res.length && res[0].ID.toLowerCase() === 'critical') {
 				errorMSG = res[0].Value;
+				if (errorMSG.toLowerCase().includes('cannot change the status')) {
+					await MPCSystemInterfaceReset();
+					if (get(route).isDashboard) {
+						await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+						const dashboardTransactions = new DashboardTransactions();
+						await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+					}
+					return;
+				}
 			} else {
 				errorMSG = 'An error occurred while cancelling the transaction. Please try again later.';
 			}

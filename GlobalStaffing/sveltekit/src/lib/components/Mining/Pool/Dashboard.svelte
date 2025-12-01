@@ -268,6 +268,7 @@
 									series={handleTimelineSeries()}
 									categories={handleTimelineCategories()}
 									seriesDisplayFormat="number"
+									suggestedMin={0}
 									seriesDisplayFormatSuffix="{$PoolStore.nftStats?.hashratePresentation}H/s"
 								/>
 							{/key}
@@ -337,7 +338,7 @@
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
 								<span class="bg-warning br-100" style="width:8px;height:8px;"></span>
-								<span>Offline: {partialOnlineWorkers}</span>
+								<span>Partial: {partialOnlineWorkers}</span>
 							{/if}
 						</span>
 

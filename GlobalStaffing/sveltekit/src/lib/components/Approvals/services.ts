@@ -109,7 +109,7 @@ export class PendingApprovals {
 			const _MPCBulkInterface = get(MPCBulkInterface);
 			_MPCBulkInterface.signature.transactionID = itemsRequiringMPC[0].transactionID;
 			_MPCBulkInterface.signature.signingItem = itemsRequiringMPC.length === 1 ? itemsRequiringMPC[0] : undefined;
-			_MPCBulkInterface.signature.importSeekKey = itemsRequiringMPC.length === 1 ? itemsRequiringMPC[0]._coldStorage : '';
+			_MPCBulkInterface.signature.importSeekKey = itemsRequiringMPC.length === 1 ? itemsRequiringMPC[0].coldStorageID : '';
 			_MPCBulkInterface.signature.signingItems = itemsRequiringMPC;
 			_MPCBulkInterface.signature.requiresDifferentMPCKeys = requiresDifferentMPCKeys;
 			_MPCBulkInterface.signature.requestsByWalletID = requestsByWalletID;
@@ -138,7 +138,7 @@ export class PendingApprovals {
 					let keyPair = imported?.keyPair;
 					let sign = true;
 					if (_MPCBulkInterface.signature.requiresDifferentMPCKeys && !item._coldKeyAvailable) {
-						keyPair = _MPCBulkInterface.signature.bulkKeys.find((k) => String(k.name.replace(/partyKeys-\d+-/, '')) === item._coldStorage) ?? undefined;
+						keyPair = _MPCBulkInterface.signature.bulkKeys.find((k) => String(k.name.replace(/partyKeys-\d+-/, '')) === item.coldStorageID) ?? undefined;
 						sign = keyPair ? true : false;
 					} else if (item._coldKeyAvailable) {
 						sign = true;

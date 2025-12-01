@@ -106,7 +106,7 @@
 					<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
 						<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
 						{#if txDetails?.id}
-							<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
+							<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
 						{:else}
 							<span class="fs85 lh-1 t-5">Preparing Transaction</span>
 						{/if}

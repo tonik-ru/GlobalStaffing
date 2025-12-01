@@ -177,11 +177,16 @@ export class Approvals {
 							const aID = approval.accountID;
 							const acc = _AccountsInterface.objects.accounts.find((i) => i.id === aID);
 							const coldID = approval.coldStorageID || (acc ? acc.coldStorageID : '');
-							approval._coldStorage = coldID;
-							approval._coldKeyAvailable = coldID ? mpcAvailableKeys.includes(coldID) : false;
-							approval._accountID = approval.accountID || (acc ? acc.id : 0); //acc ? acc.id : 0;
-							approval._accountName = approval.accountName || (acc ? acc.name : '');
-							approval._accountDisplayName = acc ? acc.displayName : approval.accountName || '';
+							if (coldID) {
+								if (!approval.coldStorageID) {
+									approval.coldStorageID = coldID;
+								}
+								// approval._coldStorage = coldID;
+								approval._coldKeyAvailable = coldID ? mpcAvailableKeys.includes(coldID) : false;
+								approval._accountID = approval.accountID || (acc ? acc.id : 0); //acc ? acc.id : 0;
+								approval._accountName = approval.accountName || (acc ? acc.name : '');
+								approval._accountDisplayName = acc ? acc.displayName : approval.accountName || '';
+							}
 							continue;
 						}
 						res = a;
@@ -229,6 +234,7 @@ export class Approvals {
 			crossCustomerSigning = approveObject?.customerID && approveObject?.customerID !== _accountInformationCID ? true : false;
 		}
 
+		debugger;
 		if (!continuationOfSignature) {
 			if (userTriggered || (!_ApprovalsListStore[approveID] && approveID)) {
 				_ApprovalsListStore[approveID] = { id: approveID, details: {} };

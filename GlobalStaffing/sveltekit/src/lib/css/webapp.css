@@ -2366,6 +2366,10 @@ img.img-40 {
 .b-default {
 	border-color: var(--bg-default) !important;
 }
+.b-none,
+.b-transparent {
+	border-color: transparent !important;
+}
 .b-primary {
 	border-color: var(--bg-primary) !important;
 }

@@ -2,6 +2,7 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 	import SpinLoader from '$components/loaders/SpinLoader.svelte';
+	import CanvasOrbLoader from '$components/loaders/CanvasOrbLoader.svelte';
 
 	export let transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
 	export let returnStatusType: Transactions.returnStatusType = 'pending';
@@ -10,6 +11,7 @@
 	export let textClass = '';
 	export let mode: 'list' | 'grid' = 'list';
 	export let loaderPosition: 'left' | 'right' = 'left';
+	export let strongVisuals: boolean = false;
 
 	$: if (transaction) {
 		if (!transaction.lastError) {
@@ -28,9 +30,10 @@
 			}
 		}
 	}
+	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-2 b-transparent';
 </script>
 
-<div class="d-flex flex-row lh-1 p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className}">
+<div class="d-flex flex-row lh-sm p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className} {statusBorderClass} {strongVisuals ? 'p-2 b-r' : ''}">
 	<div class="p-r z2 d-flex flex-row gap-15 ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}
@@ -46,7 +49,7 @@
 		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 			<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 		{/if}
-		<span class="lh-1 {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
+		<span class="lh-sm {textClass} d-flex flex-column w100" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
 			<span>
 				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>
@@ -59,4 +62,10 @@
 	</div>
 
 	<slot />
+
+	{#if strongVisuals}
+		{#if returnStatusType === 'pending'}
+			<CanvasOrbLoader className="p-a" style="top: -50px; left:-30px; z-index: 0;" opacity={0.2} size={250} speed={50} />
+		{/if}
+	{/if}
 </div>

@@ -29,7 +29,7 @@
 	let returnStatusType: Transactions.returnStatusType;
 	let transactionNoteTitle = 'Transaction Note';
 	$: transactionNoteType = 'info' as 'danger' | 'warning' | 'info' | 'success' | 'primary';
-	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-0';
+	// $: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-0';
 
 	let isMounted = false;
 	let refreshTimer: NodeJS.Timeout;
@@ -221,10 +221,10 @@
 												<LineLoader />
 											</div>
 										{:else}
-											<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs95 b-r p-2 {statusBorderClass}">
-												{#if returnStatusType === 'pending'}
+											<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs95" strongVisuals>
+												<!-- {#if returnStatusType === 'pending'}
 													<CanvasOrbLoader className="p-a" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
-												{/if}
+												{/if} -->
 											</TransactionStatus>
 										{/if}
 									{/key}

@@ -125,18 +125,18 @@
 				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
 					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
 					{#if txDetails?.id}
-						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id}</span>
+						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
 					{:else}
 						<span class="fs85 lh-1 t-5">Preparing Transaction</span>
 					{/if}
 				</div>
 
 				<span class="fs80 t-6 mt-3 mt-md-0">
-					<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+					<span class="fs85 t-4 lh-md db text-center text-md-end">Transaction Status</span>
 					{#if txDetails?.id}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" strongVisuals />
 					{:else}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" strongVisuals />
 					{/if}
 				</span>
 			</div>
