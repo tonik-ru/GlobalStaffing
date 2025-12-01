@@ -199,7 +199,7 @@
 				{/if}
 				<div class="bbHM_i overflow-y-a flex-1" use:useScrollbar>
 					{#if $$slots.menu}
-						<div class="px-3 mb-3">
+						<div class="p-3">
 							<slot name="menu" />
 						</div>
 					{/if}

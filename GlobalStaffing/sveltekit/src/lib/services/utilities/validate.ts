@@ -218,6 +218,13 @@ export function Validate(parent: any, scrollToError = true) {
 							valid = false;
 							continue;
 						}
+					} else if (el.classList.contains('bbDaterange')) {
+						// DATERANGE
+						if (!el.getAttribute('data-filled') || el.getAttribute('data-filled') == 'false') {
+							el.classList.add('error');
+							valid = false;
+							continue;
+						}
 					}
 				}
 			}
@@ -249,7 +256,7 @@ export const validateClickableTargets = (node: Event) => {
 	let target: Element = node.target as Element;
 	let allowClick = true;
 	if (target) {
-		const classesToCheck = ['bbContext', 'btn', 'bbDD', 'bbInput', 'bbToggleSwitch', 'bbClip', 'litepicker', 'bbCB']; // Add more classes to this array as needed
+		const classesToCheck = ['bbContext', 'btn', 'bbDD', 'bbInput', 'bbToggleSwitch', 'bbClip', 'litepicker', 'bbCB', 'bbDaterange']; // Add more classes to this array as needed
 		const isClassPresent = classesToCheck.some((cls) => target && (target.classList.contains(cls) || target.closest(`.${cls}`)));
 		if (isClassPresent) {
 			allowClick = false;

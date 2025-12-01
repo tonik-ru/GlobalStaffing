@@ -5,6 +5,7 @@ import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceS
 import fetch from '$services/utilities/fetch';
 import { generateCSVFile, generateExcelFile, generatePDFfromBlob, isProduction } from '$services/utilities/general';
 import { getParam, pushParams } from '$services/utilities/urls';
+
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
 	ASSET_DETAILS: AssetDetails = new AssetDetails();
@@ -1806,10 +1807,27 @@ export class PoolService {
 		}
 	};
 
-	exportAssets = async () => {
+	exportAssets = async (type: 'workers' | 'earnings' | 'payments') => {
 		const _PoolStore = get(PoolStore);
 		const _PoolUIStore = get(PoolUIStore);
-		const request = await fetch.POSTJSONSILENT('exportPoolPackage', { nftID: _PoolStore.selectedPackageID, responseType: _PoolUIStore.exportResponseType }, { cache: true, cacheMaxAgeSeconds: 10 });
+		let apiEndpoint = 'exportPoolPackage';
+		if (type === 'earnings') {
+			apiEndpoint = 'exportpoolearnings';
+		} else if (type === 'payments') {
+			apiEndpoint = 'exportpoolpayout';
+		}
+
+		if (type !== 'workers') {
+			if (!_PoolUIStore.exportDateFrom || !_PoolUIStore.exportDateTo) {
+				return;
+			}
+		}
+
+		const request = await fetch.POSTJSONSILENT(
+			apiEndpoint,
+			{ nftID: _PoolStore.selectedPackageID, responseType: _PoolUIStore.exportResponseType, fromDt: _PoolUIStore.exportDateFrom || undefined, toDt: _PoolUIStore.exportDateTo || undefined },
+			{ cache: true, cacheMaxAgeSeconds: 10 }
+		);
 		if (request.ok) {
 			const res = await request.json();
 			if (_PoolUIStore.exportResponseType === eResponseType.Pdf) {
@@ -1822,6 +1840,24 @@ export class PoolService {
 				generateExcelFile(res, 'Assets');
 			}
 		}
+	};
+
+	exportAssetsAssistant = async (type: 'workers' | 'earnings' | 'payments') => {
+		const _PoolUIStore = get(PoolUIStore);
+		_PoolUIStore.exportAssetsAssistant = true;
+		_PoolUIStore.exportAssetsAssistantType = type;
+		if (type === 'earnings') {
+			_PoolUIStore.exportAssetsAssistantTitle = 'Export Earnings';
+		} else if (type === 'payments') {
+			_PoolUIStore.exportAssetsAssistantTitle = 'Export Payments';
+		} else {
+			_PoolUIStore.exportAssetsAssistantTitle = 'Export Workers';
+		}
+		await PoolUIStoreUpdate({ exportAssetsAssistant: true, exportAssetsAssistantType: type }, { replace: false });
+	};
+
+	closeExportAssetsAssistant = async () => {
+		await PoolUIStoreUpdate({ exportAssetsAssistant: false, exportDateFrom: '', exportDateTo: '' }, { replace: false });
 	};
 }
 
@@ -1868,6 +1904,11 @@ export class PoolUIState {
 	assetViewOnlyAsset: iAccountNFTAsset = {} as iAccountNFTAsset;
 
 	exportResponseType: eResponseType = eResponseType.CSV;
+	exportAssetsAssistant: boolean = false;
+	exportAssetsAssistantTitle: string = 'Export Workers';
+	exportAssetsAssistantType: 'workers' | 'earnings' | 'payments' = 'workers';
+	exportDateFrom: string = '';
+	exportDateTo: string = '';
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {

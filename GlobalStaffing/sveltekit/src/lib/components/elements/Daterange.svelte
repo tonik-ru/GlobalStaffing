@@ -17,6 +17,7 @@
 	const randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
 		tip: string = '',
+		required: boolean = false,
 		className: string = '',
 		componentClass: string = '',
 		labelClass: string = '',
@@ -26,7 +27,7 @@
 		maxYear: number = 0,
 		size: string = 'md', // lg, md
 		width: number | undefined = undefined,
-		preset: string | number | null = null;
+		preset: 'today' | 'yesterday' | 'last 7 days' | 'last 30 days' | 'this month' | 'last month' | 'this year' | 'last year' | string | number | null = null;
 
 	let pickerContainerRef: HTMLDivElement,
 		startPickerRef: HTMLInputElement,
@@ -49,7 +50,9 @@
 		litePickerType = LitePickerType.start,
 		selectedMonthIndex = 0,
 		showed = false,
-		interacted = false;
+		interacted = false,
+		startCleared = false,
+		endCleared = false;
 
 	const dateFormat = 'MM`/DD`/YYYY';
 	const options: any = {
@@ -132,6 +135,28 @@
 		document.addEventListener('mouseup', function (e: MouseEvent) {
 			const target = e.target as HTMLElement;
 
+			// Handle cleared inputs - check if user intentionally cleared start or end date
+			if (startCleared || endCleared) {
+				if (!hLitePicker?.contains(target) && sPickerRef != target && ePickerRef != target) {
+					if (startCleared) {
+						startDate = undefined;
+						if (sMask) sMask.value = '';
+						startCleared = false;
+					}
+					if (endCleared) {
+						endDate = undefined;
+						if (eMask) eMask.value = '';
+						endCleared = false;
+					}
+					// Only clear selection if BOTH dates are cleared
+					// Otherwise keep the remaining date in picker state
+					if (!startDate && !endDate) {
+						litePicker?.clearSelection();
+					}
+				}
+				return;
+			}
+
 			if (startDate && endDate) {
 				if (!interacted) return false;
 				if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
@@ -182,6 +207,17 @@
 			litePicker?.hide();
 			endPickerRef?.click();
 		});
+
+		// Track when user clears the input fields
+		sPickerRef.addEventListener('input', function (e) {
+			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
+			startCleared = value === '';
+		});
+
+		ePickerRef.addEventListener('input', function (e) {
+			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
+			endCleared = value === '';
+		});
 	};
 
 	const handleCells = (immediate = false) => {
@@ -224,6 +260,9 @@
 	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
 		startDate = date1;
 		endDate = date2;
+		// Reset cleared flags when dates are set
+		startCleared = false;
+		endCleared = false;
 		let handled = handleCells(true);
 
 		// if (!handled) return;
@@ -244,12 +283,16 @@
 		}
 	};
 
+	let error = false;
 	const setSEDates = (hide = false) => {
 		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
 			[startDate, endDate] = [endDate, startDate];
 		}
 		if (sMask) sMask.value = String(startDate ?? '');
 		if (eMask) eMask.value = String(endDate ?? '');
+
+		interacted = true;
+		removeError();
 	};
 
 	const changeYearMonthSelect = () => {
@@ -384,7 +427,11 @@
 				});
 
 				picker.on('preselect', (date1, date2) => {
-					setStartEndDates(date1, date2, true);
+					// When one date is cleared and user selects a new one,
+					// preserve the existing date if the picker only provides one
+					const newStart = date1 ?? startDate;
+					const newEnd = date2 ?? endDate;
+					setStartEndDates(newStart, newEnd, true);
 				});
 
 				picker.on('show', (ui) => {
@@ -450,17 +497,37 @@
 			}
 			endDate = getFormattedString(endDate);
 		}
+		if (startDate && endDate) {
+			removeError();
+		}
 	}
 
 	$: {
 		if (startDate || endDate) setSEDates();
+		if (startDate && endDate) {
+			removeError();
+		}
 	}
+
+	const removeError = () => {
+		error = false;
+		ref.classList.remove('error');
+	};
 </script>
 
-<div bind:this={ref} tabindex="0" role="button" class="bbDaterange d-flex flex-column {className}" style="width: {width ? width + 'px' : 'auto'};">
+<div
+	bind:this={ref}
+	tabindex="0"
+	role="button"
+	class="bbDaterange d-flex flex-column {className} {error ? 'error' : ''}"
+	style="width: {width ? width + 'px' : 'auto'};"
+	data-required={required}
+	data-filled={startDate && endDate ? 'true' : 'false'}
+>
 	{#if label}
 		<Label text={label} {tip} className={labelClass} />
 	{/if}
+
 	<div
 		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-1"
 		bind:this={pickerContainerRef}
@@ -470,10 +537,10 @@
 		tabindex="0"
 	>
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
-		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
+		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} on:input={() => (interacted = true)} />
 		<span class="bg-input">-</span>
 		<input tabindex="0" id={endPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={ePickerRef} bind:value={eDate} />
-		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} />
+		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} on:input={() => (interacted = true)} />
 	</div>
 </div>
 
@@ -500,6 +567,15 @@
 
 	.bbDaterange {
 		position: relative;
+	}
+	.bbDaterange.error > div {
+		border-color: var(--bs-danger) !important;
+		outline-color: var(--bs-danger) !important;
+		outline-width: 2px !important;
+		outline-offset: 2px !important;
+		outline-style: solid !important;
+		border-radius: var(--border-radius) !important;
+		transition: none !important;
 	}
 
 	input {

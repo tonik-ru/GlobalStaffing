@@ -17,7 +17,8 @@ export const Selectors = {
 	bbTicket: '.bbTicket',
 	bbTG: '.bbTG',
 	bbClip: '.bbClip',
-	bbProgress: '.bbProgress'
+	bbProgress: '.bbProgress',
+	bbDaterange: '.bbDaterange'
 };
 
 export const genericClickableElements = {
@@ -29,7 +30,8 @@ export const genericClickableElements = {
 	bbButton: 'btn',
 	bbCheckbox: 'bbCB',
 	bbClip: 'bbClip',
-	bbContext: 'bbContext'
+	bbContext: 'bbContext',
+	bbDaterange: 'bbDaterange'
 };
 
 export const protectGenericClickableElements = (node: Event) => {

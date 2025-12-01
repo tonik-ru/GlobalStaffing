@@ -31,6 +31,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import { Dates } from '$services/utilities/dates';
 	import Checkbox from '$components/elements/Checkbox.svelte';
+	import Daterange from '$components/elements/Daterange.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -264,11 +265,11 @@
 									responsive={true}
 									showXScale={false}
 									singleScale
+									suggestedMin={0}
 									showCheckboxes
 									series={handleTimelineSeries()}
 									categories={handleTimelineCategories()}
 									seriesDisplayFormat="number"
-									suggestedMin={0}
 									seriesDisplayFormatSuffix="{$PoolStore.nftStats?.hashratePresentation}H/s"
 								/>
 							{/key}
@@ -501,7 +502,7 @@
 							</div>
 						</div>
 						<div slot="toolbar-search-right">
-							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets()} />
+							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
 						</div>
 						<div slot="customCell" let:item let:header>
 							{#if item}
@@ -595,6 +596,9 @@
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
 					>
+						<div slot="toolbar-search-right">
+							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssetsAssistant('earnings')} />
+						</div>
 						<div slot="customCell" let:item let:header>
 							{#if header?.customCellID === 'poolTypeID'}
 								<span class="">{eNftContractType[item.poolTypeID] ?? 'Unknown Pool'}</span>
@@ -690,9 +694,9 @@
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
 					>
-						<!-- <div slot="toolbar-left">
-							
-						</div> -->
+						<div slot="toolbar-search-right">
+							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssetsAssistant('payments')} />
+						</div>
 
 						<div slot="customCell" let:item let:header>
 							{#if header?.customCellID === 'poolTypeID'}
@@ -750,6 +754,23 @@
 					seriesDisplayFormatSuffix="{$PoolStore.assetViewOnlyStats?.hashratePresentation}H/s"
 				/>
 			{/key}
+		</div>
+	</Modal>
+{/if}
+
+{#if $PoolUIStore.exportAssetsAssistant}
+	<Modal
+		bind:open={$PoolUIStore.exportAssetsAssistant}
+		width={450}
+		kind="crystal"
+		title={$PoolUIStore.exportAssetsAssistantTitle}
+		actionText="Export"
+		validate
+		on:submit={() => poolService.exportAssets($PoolUIStore.exportAssetsAssistantType)}
+		on:close={() => poolService.closeExportAssetsAssistant()}
+	>
+		<div class="d-flex flex-column gap-2">
+			<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
 		</div>
 	</Modal>
 {/if}

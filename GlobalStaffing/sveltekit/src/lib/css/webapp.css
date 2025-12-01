@@ -2675,10 +2675,10 @@ body .bg-blur-nobg {
 }
 
 .c-p {
-	cursor: pointer;
+	cursor: pointer !important;
 }
 .c-h {
-	cursor: grab;
+	cursor: grab !important;
 }
 
 /* DARK MODE */

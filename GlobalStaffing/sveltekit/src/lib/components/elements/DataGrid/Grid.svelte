@@ -899,14 +899,14 @@
 						{#each headerItems as header, i}
 							{#if header && header.customCellID}
 								<Cell
-									className={(cellClass ?? '') + ' ' + header.cellClass}
+									className={(cellClass ?? '') + ' ' + (header.cellClass ?? '')}
 									align={$device.desktop && header.align ? header.align : $device.mobile && header.mobile?.align ? header.mobile?.align : undefined}
 								>
 									<slot name="customCell" {item} {header} />
 								</Cell>
 							{:else}
 								<Cell
-									className={(cellClass ?? '') + ' ' + header?.cellClass}
+									className={(cellClass ?? '') + ' ' + (header?.cellClass ?? '')}
 									align={$device.desktop && header?.align ? header?.align : $device.mobile && header?.mobile?.align ? header?.mobile?.align : undefined}
 								>
 									<CellContentProcessor {header} {item} />
@@ -914,7 +914,7 @@
 							{/if}
 						{/each}
 						{#if $$slots.actions}
-							<Cell className={(cellClass ?? '') + ' ' + actionCellClass}>
+							<Cell className={(cellClass ?? '') + ' ' + (actionCellClass ?? '')}>
 								<slot name="actions" {item} />
 							</Cell>
 						{/if}
