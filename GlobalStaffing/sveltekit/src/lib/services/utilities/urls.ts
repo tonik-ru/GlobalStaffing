@@ -1,5 +1,5 @@
 import { isProduction, isServerMode } from '$lib/services/utilities/general';
-import { goto } from '$app/navigation';
+import { goto, pushState } from '$app/navigation';
 import { themeData, themeID, domains, route } from './stores';
 import Theme from '../misc/themes';
 import { updateStatusBarColor } from '../misc/statusBarColor';
@@ -247,7 +247,8 @@ export const deleteParams = (params: Dictionary<any>, spread = false) => {
 	if (window.history) {
 		const queryString = urlParams.toString();
 		const newPath = `${window.location.pathname}${queryString ? '?' + queryString : ''}`;
-		history.pushState({}, '', newPath);
+		// history.pushState({}, '', newPath);
+		goto(newPath, { replaceState: false, noScroll: true });
 	}
 
 	// Update route store
@@ -269,7 +270,8 @@ export const pushParams = (passParams: URLSearchParams | undefined = undefined) 
 		urlSearch = urlSearch.startsWith('?') ? urlSearch.substring(1) : urlSearch;
 		if (urlSearch === newParams) return;
 	}
-	return history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${params}`));
+	// return history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${params}`));
+	return pushState(decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${params}`), { replaceState: false, noScroll: true });
 };
 
 export const removeURLQuery = (query: string) => {
@@ -288,7 +290,8 @@ export const removeURLQuery = (query: string) => {
 	}
 	const newURL = url.substring(0, url.length - 1);
 	if (window.history) {
-		history.pushState({}, '', newURL);
+		// history.pushState({}, '', newURL);
+		pushState(newURL, { replaceState: false, noScroll: true });
 	}
 	return newURL;
 };
@@ -403,7 +406,8 @@ export class URLParams {
 		if (invalidateAll) {
 			goto(newPath, { replaceState, noScroll: true });
 		} else {
-			window.history.pushState({}, '', newPath);
+			// window.history.pushState({}, '', newPath);
+			pushState(newPath, { replaceState: false, noScroll: true });
 		}
 		return newPath;
 	};

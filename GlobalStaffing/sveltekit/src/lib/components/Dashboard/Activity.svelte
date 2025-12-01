@@ -22,6 +22,8 @@
 	import money from '$lib/money.mp3';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import GridLoader from '$components/loaders/components/GridLoader.svelte';
+	import { beforeNavigate } from '$app/navigation';
+	import { route } from '$lib/services/utilities/stores';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -60,6 +62,7 @@
 		}
 	});
 
+	let previousActivityIDs: string[] = [];
 	const updateDashboardTransactions = async () => {
 		clearTimeout(refreshTimer);
 		if (!$permissions.isLoggedIn) {
@@ -81,6 +84,17 @@
 						? true
 						: updateAccounts;
 
+				// let lastTXTransactionActivityID =  `${transactions.firstItem?.id}-${transactions.firstItem?.confirmStatus}-${transactions.firstItem?.lastErrorSeverity}`;
+				let activityIDs = transactions.transactions.map((i) => `${i.id}-${i.confirmStatus}-${i.lastErrorSeverity}`);
+				debugger;
+				if (previousActivityIDs.length) {
+					// compare previousActivityIDs with activityIDs
+					let newActivityIDs = activityIDs.filter((i) => !previousActivityIDs.includes(i));
+					if (!newActivityIDs.length) {
+						updateAccounts = false;
+					}
+				}
+
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (updateAccounts || new Date(transactions.lastIncomingDate) > new Date(previousTransactions.lastIncomingDate)) {
 					console.log('updateAccounts');
@@ -88,11 +102,12 @@
 					await approvals.getApprovals(true);
 					await dashboardGroups.initGroups();
 				}
-				if (new Date(transactions.lastIncomingDate) > new Date(previousTransactions.lastIncomingDate)) {
+				if (new Date(transactions.lastIncomingDate) > new Date(previousTransactions.lastIncomingDate) && transactions.lastIncomingAccountID !== previousTransactions.lastIncomingAccountID) {
 					playNotificationSound();
 				}
 			}
 			previousTransactions = transactions;
+			previousActivityIDs = previousTransactions.transactions.map((i) => `${i.id}-${i.confirmStatus}-${i.lastErrorSeverity}`);
 
 			startTransactionsTimer(transactions.nextUpdate);
 		}
@@ -101,6 +116,7 @@
 	const startTransactionsTimer = async (timer?) => {
 		const t = timer || 30;
 		refreshTimer = setTimeout(async () => {
+			console.log('dashboard activity timer');
 			await updateDashboardTransactions();
 		}, 1000 * t);
 	};
@@ -115,6 +131,13 @@
 	onDestroy(() => {
 		document.removeEventListener('visibilitychange', handleVisibilityChange, false);
 		clearTimeout(refreshTimer);
+	});
+
+	beforeNavigate(async () => {
+		if ($route.navigation?.to?.url.pathname !== $route.navigation?.from?.url.pathname) {
+			console.log('beforeNavigate dashboard activity');
+			clearTimeout(refreshTimer);
+		}
 	});
 
 	let showMoreTransactions = false;

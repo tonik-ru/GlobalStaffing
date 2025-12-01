@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, afterUpdate } from 'svelte';
 	import Button from '$elements/Button.svelte';
 	import { PaymentsStore, eWizardType } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
@@ -14,12 +14,13 @@
 	import { device } from '$lib/services/utilities/general';
 	import { fly } from 'svelte/transition';
 	import ApprovalTicket from '$components/Header/elements/ApprovalTicket.svelte';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import Link from '$components/elements/Link.svelte';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	import Clipboard from '$components/elements/Clipboard.svelte';
 	import { Transactions as DashboardTransactions } from '$components/Dashboard/services';
 	import { Transactions as TransactionsService } from '$components/Transactions/services';
+	import { onNavigate } from '$app/navigation';
 
 	let isMounted = false;
 	const storage = new Storage();
@@ -39,11 +40,20 @@
 		transactionDetails();
 	});
 
-	onDestroy(() => {
+	onDestroy(async () => {
+		destroy();
+	});
+	const destroy = () => {
+		isPolling = false;
+		isMounted = false;
 		if (pollingTimeout) {
 			clearTimeout(pollingTimeout);
-			pollingTimeout = null;
 		}
+		pollingTimeout = null;
+	};
+
+	beforeNavigate(async () => {
+		destroy();
 	});
 
 	let txDetails = undefined as Transactions.iTransactionView1 | undefined;
@@ -70,8 +80,10 @@
 						clearTimeout(pollingTimeout);
 					}
 					pollingTimeout = setTimeout(() => {
-						isPolling = false;
-						transactionDetails();
+						if (isPolling) {
+							isPolling = false;
+							transactionDetails();
+						}
 					}, 10000);
 				} else {
 					isPolling = false;
@@ -165,8 +177,10 @@
 							<tr>
 								<td class="text-muted">Transaction ID:</td>
 								<td>
-									{txDetails?.id}
-									<Clipboard clipboard={String(txDetails?.id)} />
+									{txDetails?.id ?? ''}
+									{#if txDetails?.id}
+										<Clipboard clipboard={String(txDetails?.id)} />
+									{/if}
 								</td>
 							</tr>
 							{#if $PaymentsStore.estimate}
@@ -258,8 +272,10 @@
 						<tr>
 							<td class="text-muted">Transaction ID:</td>
 							<td>
-								{txDetails?.id}
-								<Clipboard clipboard={String(txDetails?.id)} />
+								{txDetails?.id ?? ''}
+								{#if txDetails?.id}
+									<Clipboard clipboard={String(txDetails?.id)} />
+								{/if}
 							</td>
 						</tr>
 

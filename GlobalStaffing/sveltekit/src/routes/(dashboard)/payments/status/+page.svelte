@@ -12,6 +12,8 @@
 	import Storage from '$services/utilities/storage';
 	import { storeUpdate } from '$services/utilities/stores';
 	import { device } from '$lib/services/utilities/general';
+	import { beforeNavigate } from '$app/navigation';
+
 	export let data: PageData;
 
 	let isMounted = false;
@@ -30,6 +32,7 @@
 	});
 
 	onDestroy(async () => {
+		isMounted = false;
 		await PaymentsIntefraceClear();
 	});
 </script>

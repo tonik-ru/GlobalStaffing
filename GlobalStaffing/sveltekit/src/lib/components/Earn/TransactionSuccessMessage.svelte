@@ -14,12 +14,11 @@
 	import { device } from '$lib/services/utilities/general';
 	import { fly } from 'svelte/transition';
 	import ApprovalTicket from '$components/Header/elements/ApprovalTicket.svelte';
-	import { goto } from '$app/navigation';
+	import { goto, beforeNavigate } from '$app/navigation';
 	import Link from '$components/elements/Link.svelte';
 	import { InvestmentsTransactionStore } from './services';
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
-
 	export let txID: number = 0;
 
 	let isMounted = false;
@@ -36,12 +35,21 @@
 	});
 
 	onDestroy(() => {
+		destroy();
+	});
+
+	beforeNavigate(async () => {
+		destroy();
+	});
+
+	const destroy = () => {
+		isPolling = false;
+		isMounted = false;
 		if (pollingTimeout) {
 			clearTimeout(pollingTimeout);
 			pollingTimeout = null;
 		}
-	});
-
+	};
 	const transactionDetails = async () => {
 		if (isPolling) return;
 		try {
