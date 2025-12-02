@@ -63,13 +63,13 @@ export class CustomerAccountsState {
 
 export class CustomerAccountsData {
 	customersGridHeaders: iDataGridDynamicHeader[] = [
-		{ text: 'ID', id: 'id', maxWidth: 45 },
+		{ text: 'ID', id: 'id' },
 		{ text: 'Name', id: 'name' },
 		{ text: 'Tag', id: 'tag' },
-		{ text: 'Tier', id: 'tierID', maxWidth: 40 },
-		{ text: 'System Gas', id: 'allowGasReplenish', dataType: 'boolean-graphic', maxWidth: 100 }, //allowed keys -> checkmarks
-		{ text: 'Hot Wallet', id: 'allowHotWallet', dataType: 'boolean-graphic', maxWidth: 95 }, //allowed keys -> checkmarks
-		{ text: 'Reserve', id: 'allowReserve', dataType: 'boolean-graphic', maxWidth: 85 }, //allowed keys -> checkmarks
+		{ text: 'Tier', id: 'tierID' },
+		{ text: 'System Gas', id: 'allowGasReplenish', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
+		{ text: 'Hot Wallet', id: 'allowHotWallet', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
+		{ text: 'Reserve', id: 'allowReserve', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
 		{ text: 'Exchange Fee', id: 'feeExchangeSpread', dataType: 'percentage' }, //percentage
 		{ text: 'Min Fee Balance', id: 'feeReplenishMin', dataType: 'currency' },
 		{ text: 'Status', id: 'activeStatus', customCellID: 'activeStatus' },

@@ -109,11 +109,11 @@
 						<div
 							class="fs80 text-primary text-decoration-underline"
 							on:click={() => {
-								transactionDetailsInit(item.transactionID);
+								transactionDetailsInit(item.transactionID, { approval: item });
 							}}
 							on:keyup={(e) => {
 								if (e.key === 'Enter') {
-									transactionDetailsInit(item.transactionID);
+									transactionDetailsInit(item.transactionID, { approval: item });
 								}
 							}}
 							role="button"
