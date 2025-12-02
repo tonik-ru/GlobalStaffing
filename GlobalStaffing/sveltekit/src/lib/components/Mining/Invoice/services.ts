@@ -68,7 +68,7 @@ export class MiningInvoiceServices {
 	loadRecipients = async (purgeCache = false) => {
 		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: true }, { replace: false });
 		const recipients = await recipientsGet({ forceNewCache: purgeCache });
-		await storeUpdate(MiningInvoiceStore, { recipients: recipients.recipients }, { replace: false });
+		await storeUpdate(MiningInvoiceStore, { recipients: recipients?.recipients ?? [] }, { replace: false });
 		await storeUpdate(MiningInvoiceUIStore, { loadingRecipients: false }, { replace: false });
 	};
 
