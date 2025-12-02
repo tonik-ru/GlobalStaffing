@@ -4,6 +4,7 @@
 	import { Dates } from '$services/utilities/dates';
 	import Clipboard from '../Clipboard.svelte';
 	import Link from '../Link.svelte';
+	import SvgIcon from '../SvgIcon.svelte';
 	export let header: iDataGridDynamicHeader | null = null;
 	export let item: T;
 	export let rowHover: boolean = false;
@@ -48,6 +49,14 @@
 				{FormatString.CurrencyShort(value)}
 			{:else if header.dataType === 'boolean'}
 				{value ? 'Yes' : 'No'}
+			{:else if header.dataType === 'boolean-graphic'}
+				<div class="d-flex ai-c jc-c" style="width:20px;">
+					{#if value}
+						<SvgIcon icon="check-black" className="text-success" size={14} />
+					{:else}
+						<SvgIcon icon="close" className="text-danger" size={10} />
+					{/if}
+				</div>
 			{:else if header.dataType === 'link'}
 				<Link href={header.linkBindKey ? (item[header.linkBindKey] ?? originalValue ?? value) : (originalValue ?? value)} text={value} target="_blank" />
 			{/if}

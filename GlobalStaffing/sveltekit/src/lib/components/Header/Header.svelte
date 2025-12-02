@@ -149,7 +149,7 @@
 <div
 	id="bbHeader"
 	class="d-flex wide w100 {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}"
-	class:d-none={!$device.desktop && ($route.isDashboard || !$route.mobile.header)}
+	class:d-none={!$device.desktop && (($route.isDashboard && $device.pwa_standalone) || !$route.mobile.header)}
 	class:dashboard={$route.isDashboard}
 	bind:this={ref}
 >

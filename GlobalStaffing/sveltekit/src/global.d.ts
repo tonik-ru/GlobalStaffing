@@ -163,6 +163,36 @@ declare global {
 		}
 	}
 
+	namespace Customers {
+		interface GetCustomersInput {
+			name: string;
+			tag: string;
+		}
+		interface GetCustomersResult {
+			customers: CustomerViewCompliance[];
+		}
+
+		interface CustomerViewCompliance {
+			id: number;
+			name: string;
+			startDate: string;
+			feeReplenishMin: number;
+			feeExchangeSpread: number;
+			activeStatus: eActiveStatus;
+			allowSystemExchange: boolean;
+			allowGasReplenish: boolean;
+			allowHotWallet: boolean;
+			allowReserve: boolean;
+			tag: string;
+			tierID: number;
+			themeName: string;
+			reserveName: string;
+			masterUsername: string;
+			versionStamp: number;
+			status: eStatus;
+		}
+	}
+
 	namespace Balance {
 		interface getAppBalanceTimelineInput {
 			accountId: number;
@@ -2567,7 +2597,7 @@ declare global {
 		class?: string;
 		id?: string | number;
 		col?: number;
-		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'icon' | 'text' | 'number' | 'numberFormatted' | 'link';
+		dataType?: 'datetime' | 'date' | 'timeAgo' | 'timeSince' | 'currency' | 'percentage' | 'currencyShort' | 'boolean' | 'boolean-graphic' | 'icon' | 'text' | 'number' | 'numberFormatted' | 'link';
 		format?: string | '~x~ ~key~' | '~icon~';
 		linkBindKey?: string;
 		suffix?: string;

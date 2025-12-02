@@ -454,8 +454,11 @@ export class FormatString {
 		return string;
 	}
 
-	static Percentage(string: number, decimals = 2) {
-		let str = string.toFixed(decimals);
+	static Percentage(value: number, decimals = 2) {
+		if (typeof value !== 'number') {
+			value = number(value) || 0;
+		}
+		let str = value ? value.toFixed(decimals) : '0.00';
 		if (str.endsWith('.00')) {
 			str = str.slice(0, -3);
 		}
