@@ -240,7 +240,8 @@ Public Class PendingTransactionHandler
                                 Return
                             ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
                                 Logger.Log("PendingTransactionHandler.RunTransactionAsync", ex)
-                            ElseIf ex.ToString.Contains("UVE:Cancelled Transaction cannot be changed") Then
+                            ElseIf ex.ToString.Contains("UVE:Cancelled Transaction cannot be changed") OrElse
+                                ex.ToString.Contains("UVE:Completed Transaction cannot be changed") Then
                                 CommonPendingTransactionHandler.NeedRefresh(T.id) = True
                             Else
                                 If Not isDisposed Then
