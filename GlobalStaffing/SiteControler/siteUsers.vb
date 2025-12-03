@@ -1559,6 +1559,13 @@ Public Class siteUsers
             params.Add(New SqlParameter("@miningHostingPrivateKeyID", basket.EncodedKey))
         End If
 
+        Dim igw = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+        params.Add(New SqlParameter("@incomingGasWallet", igw.Address))
+        params.Add(New SqlParameter("@incomingGasPKID", igw.EncodedKey))
+        Dim gw = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+        params.Add(New SqlParameter("@gasWallet", gw.Address))
+        params.Add(New SqlParameter("@gasWalletPKID", gw.EncodedKey))
+
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         output.CustomerID = DT.Rows(0).Item("id")
 

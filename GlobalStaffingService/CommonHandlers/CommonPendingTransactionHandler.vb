@@ -206,6 +206,18 @@ Public Class CommonPendingTransactionHandler
                         Dim ids = HangedTransactions.ToArray
                         For Each id In ids
                             Dim x As Transaction = Nothing
+                            For Each id1 In ids
+                                tLock.ExecuteLocked(Sub()
+                                                        Transactions.TryGetValue(id1, x)
+                                                    End Sub)
+                                If x IsNot Nothing AndAlso x.Outdated OrElse NeedRefresh(id1) Then
+                                    HangedTransactions.Remove(id1)
+                                    Transactions.Remove(id1)
+                                    SessionBasket.IsNewTransactionWaiting = True
+                                    ExecutionTimeLogger.Log($"Transaction data was outdated ({id1}). Handler restarted.", TimeSpan.Zero)
+                                End If
+
+                            Next
                             tLock.ExecuteLocked(Sub()
                                                     Transactions.TryGetValue(id, x)
                                                 End Sub)
@@ -361,9 +373,9 @@ Public Class CommonPendingTransactionHandler
                                                    Dim id = GlobalStaffing.Common.ConvertInteger(R("id"))
                                                    If Transactions.ContainsKey(id) = False Then
                                                        Dim T = New GlobalStaffing.Transaction(cn, R)
-                                                       If T.createDate.AddDays(2) < Now Then
-                                                           T.Hanged = True
-                                                       End If
+                                                       'If T.createDate.AddDays(2) < Now Then
+                                                       '    T.Hanged = True
+                                                       'End If
                                                        Transactions.Add(id, T)
                                                        output.Add($"{id.ToString} added{If(T.Hanged, " hanged", "")}")
                                                    Else

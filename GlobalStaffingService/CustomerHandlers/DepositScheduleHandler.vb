@@ -136,13 +136,13 @@ Public Class DepositScheduleHandler
 
                         End If
                     Else
-                        If Customer.allowGasReplenish AndAlso fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, fromCoin) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, fromCoin) Then
                             Dim reserve As Decimal = 0
                             If fromCoin.CoinCode.ToLower = "eth" Then
                                 reserve = amount
                             End If
-                            Dim replConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, replConfig, S.fromApp.bankID, FiatCode, reserve, fromCoin, "", False, Apps).ConfigureAwait(False)
+                            Dim replConfig = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Regular, Customer, S.fromApp)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, replConfig, S.fromApp.bankID, FiatCode, reserve, fromCoin, "", False).ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If

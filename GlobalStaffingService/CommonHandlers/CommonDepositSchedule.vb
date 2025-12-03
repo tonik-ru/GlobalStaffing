@@ -150,6 +150,15 @@ Public Class CommonDepositSchedule
                     'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                     Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, GlobalStaffing.Common.ConvertString(C("fiatCode")), T.transferAmount).ConfigureAwait(False)
                     Dim regularRepl = ReplenishmentHandler.GetReplenishment(GlobalStaffing.Common.ConvertString(C("themeURL")), fromCoin)
+                    If C("allowGasReplenishment") = 0 Then
+                        regularRepl.FromAddress = Nothing
+                        regularRepl.PrivateKeyId = Nothing
+                    End If
+                    If Not String.IsNullOrEmpty(C("gasWallet")) Then
+                        regularRepl.FromAddress = C("gasWallet")
+                        regularRepl.PrivateKeyId = C("gasWalletPrivateKeyID")
+                        regularRepl.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(regularRepl.PrivateKeyId).ConfigureAwait(False)
+                    End If
                     If fromCoin IsNot toCoin Then
                         Dim res = Await GlobalStaffingCrypto.Crypto.Exchange(fromApp.bankID, fromApp.SecretKey, toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, regularRepl.FromAddress, regularRepl.PrivateKey, "", 0, GlobalStaffing.Common.ConvertString(C("exchangeApiKey")), Await GlobalStaffing.Common.GetVaultStringAsync(GlobalStaffing.Common.ConvertString(C("exchangeSecretKeyID"))).ConfigureAwait(False), GlobalStaffing.Common.ConvertString(C("exchangeProxy")), 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
                         If res IsNot Nothing Then
@@ -161,13 +170,13 @@ Public Class CommonDepositSchedule
 
                         End If
                     Else
-                        If GlobalStaffing.Common.ConvertBoolean(C("allowGasReplenish")) AndAlso fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(GlobalStaffing.Common.ConvertString(C("themeURL")), fromCoin) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(GlobalStaffing.Common.ConvertString(C("themeURL")), fromCoin) Then
                             Dim reserve As Decimal = 0
                             If fromCoin.CoinCode.ToLower = "eth" Then
                                 reserve = amount
                             End If
-                            Dim replConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(GlobalStaffing.Common.ConvertString(C("themeURL")), Nothing, 0, 0, 0, replConfig, fromApp.bankID, GlobalStaffing.Common.ConvertString(C("fiatCode")), reserve, fromCoin, "", False, Apps).ConfigureAwait(False)
+                            Dim replConfig = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Regular, C, fromApp)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(GlobalStaffing.Common.ConvertString(C("themeURL")), Nothing, 0, 0, 0, replConfig, fromApp.bankID, GlobalStaffing.Common.ConvertString(C("fiatCode")), reserve, fromCoin, "", False).ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If

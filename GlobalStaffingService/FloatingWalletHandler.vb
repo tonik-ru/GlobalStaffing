@@ -189,12 +189,12 @@ Public Class FloatingWalletHandler
                                     balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest") * GasMgr.GetGasMultiplier(coin))
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GetGasMultiplier(coin)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                    If allowGasReplenish Then
-                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
-                                        If String.IsNullOrEmpty(id) Then
-                                            Continue For
-                                        End If
+
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Regular, R, W.App), W.address, FiatCode, 0, coin, "", False).ConfigureAwait(False)
+                                    If String.IsNullOrEmpty(id) Then
+                                        Continue For
                                     End If
+
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GetGasMultiplier(coin)
                                 Else
                                     gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * GasMgr.GetGasMultiplier(coin)

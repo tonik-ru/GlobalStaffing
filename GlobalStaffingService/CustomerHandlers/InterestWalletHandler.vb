@@ -315,7 +315,7 @@ Public Class InterestWalletHandler
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True, Apps).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, GetReplenishmentConfig(eReplenishmentType.Regular, W), W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Return
                     End If
@@ -1019,7 +1019,7 @@ Public Class InterestWalletHandler
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True, Apps).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, GetReplenishmentConfig(eReplenishmentType.Regular, W), W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Await SaveTransactionError(T, "Waiting gas replenishment available").ConfigureAwait(False)
                         Return

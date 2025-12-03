@@ -381,9 +381,9 @@ Public Class RefundWalletHandler
         Try
             If Not GasMgr.IsGasPriceReady(tx.fromNetwork) Then Return
             Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
-            If Customer.allowGasReplenish AndAlso ReplenishmentHandler.IsReplenishmentAvailable(Me.Customer.themeURL, Coin) Then
+            If ReplenishmentHandler.IsReplenishmentAvailable(Me.Customer.themeURL, Coin) Then
                 'If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable Then
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "", False, Apps).ConfigureAwait(False)
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, tx, 0, 0, 0, GetReplenishmentConfig(eReplenishmentType.Refund, C:=Nothing), RefundWallet, FiatCode, 0, Coin, "", False).ConfigureAwait(False)
                 If String.IsNullOrEmpty(id) Then
                     Return
                 End If

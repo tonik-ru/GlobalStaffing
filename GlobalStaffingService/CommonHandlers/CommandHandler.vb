@@ -77,6 +77,15 @@ Public Class CommandHandler
                                 SessionBasket.Apps(CInt(parts(3))) = Nothing
                         End Select
                 End Select
+            Case "refresh", "r"
+                If parts.Count < 2 Then Return
+                Select Case parts(1).ToLower
+                    Case "transaction", "t"
+                        If parts.Count < 3 Then Return
+                        If Integer.TryParse(parts(2), ID) Then
+                            CommonPendingTransactionHandler.NeedRefresh(ID) = True
+                        End If
+                End Select
             Case "restart"
                 Await Service1.RestartService().ConfigureAwait(False)
         End Select

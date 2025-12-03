@@ -240,6 +240,8 @@ Public Class PendingTransactionHandler
                                 Return
                             ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
                                 Logger.Log("PendingTransactionHandler.RunTransactionAsync", ex)
+                            ElseIf ex.Message.Contains("UVE:Cancelled Transaction cannot be changed") Then
+                                CommonPendingTransactionHandler.NeedRefresh(T.id) = True
                             Else
                                 If Not isDisposed Then
                                     Logger.Log("PendingTransactionHandler.RunTransactionAsync", New Exception("error on processing transaction " & T.id, ex))
@@ -1510,7 +1512,7 @@ ContinueWhile:
                                 Dim te As TransferEvent
                                 If fromCoin.isbbEthBlockchain AndAlso fromCoin.isCredit = False Then
                                     st = ExecutionTimeLogger.Start()
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, EthReplenishment, T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True, Nothing).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Regular, C:=Nothing), T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.GasReplenishment({T.id})", st).ConfigureAwait(False)
                                     st = ExecutionTimeLogger.Start()
                                     te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, originalFromAmount = -100).ConfigureAwait(False)
@@ -1524,9 +1526,9 @@ ContinueWhile:
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.EstimateFee({T.id})", st).ConfigureAwait(False)
                                         sendAmount -= Math.Round(gas * 1.2D)
                                     End If
-                                    If Customer.allowGasReplenish AndAlso fromCoin.IsNative = False Then
+                                    If fromCoin.IsNative = False Then
                                         st = ExecutionTimeLogger.Start()
-                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True, Apps).ConfigureAwait(False)
+                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, GetReplenishmentConfig(eReplenishmentType.Regular, Wfrom), HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing)), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.GasReplenishment2({T.id})", st).ConfigureAwait(False)
                                     End If
                                     st = ExecutionTimeLogger.Start()
@@ -1816,9 +1818,14 @@ ContinueWhile:
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.EstimateFee({T.id})", st).ConfigureAwait(False)
                                     sendAmount -= gas * 1.2D
                                 End If
-                                If Customer.allowGasReplenish AndAlso fromCoin.IsNative = False Then
+                                If fromCoin.IsNative = False Then
                                     st = ExecutionTimeLogger.Start()
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True, Apps).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0,
+                                                                                             If(Not String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso
+                                                                                             T.type <> eTransactionType.Consolidation,
+                                                                                             GetReplenishmentConfig(eReplenishmentType.Regular, Wfrom),
+                                                                                             HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing)),
+                                                                                             T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ReplenishGas({T.id})", st).ConfigureAwait(False)
                                 End If
                                 st = ExecutionTimeLogger.Start()
@@ -2084,7 +2091,8 @@ ContinueWhile:
         Try
             Dim pl As New List(Of SqlParameter)
             Dim w As ReserveWallet
-            If wFrom IsNot Nothing AndAlso wFrom.App IsNot Nothing AndAlso String.IsNullOrEmpty(wFrom.App.IntermediatePKID) = False Then
+            If wFrom Is Nothing OrElse wFrom.App Is Nothing Then Throw New ArgumentException("wFrom should be populated")
+            If String.IsNullOrEmpty(wFrom.App.IntermediatePKID) = False Then
                 w = New ReserveWallet With {
                     .address = wFrom.App.IntermediateWallet,
                     .coinCode = wFrom.CoinCode,
@@ -2095,32 +2103,55 @@ ContinueWhile:
                     .reserveID = 0
                 }
             Else
-                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
-                If w Is Nothing Then
-                    pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
-                    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.Preferred > 0)
-                End If
-                If w Is Nothing Then
-                    Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(iCoin).ConfigureAwait(False)
-                    If wInfo Is Nothing Then Throw New Exception("No wallet for DeFi")
-                    Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey).ConfigureAwait(False)
+                'Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                'w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
+                'If w Is Nothing Then
+                '    pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
+                '    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.Preferred > 0)
+                'End If
+                'If w Is Nothing Then
+                '    Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(iCoin).ConfigureAwait(False)
+                '    If wInfo Is Nothing Then Throw New Exception("No wallet for DeFi")
+                '    Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey).ConfigureAwait(False)
 
-                    pl.AddRange({
-                    New SqlParameter("id", -1),
-                    New SqlParameter("reserveID", reserveID),
-                    New SqlParameter("address", wInfo.address),
-                    New SqlParameter("privateKeyID", key.EncodedKey),
-                    New SqlParameter("coinCode", iCoin.CoinCode),
-                    New SqlParameter("network", iCoin.Network),
-                    New SqlParameter("defi", 1)
-                    })
-                    Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
-                    ReservePoolMgr.ClearPoolCache(reserveID)
-                    pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
-                    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
-                    If w Is Nothing Then Throw New Exception("Reserve wallet not found")
-                End If
+                '    pl.AddRange({
+                '    New SqlParameter("id", -1),
+                '    New SqlParameter("reserveID", reserveID),
+                '    New SqlParameter("address", wInfo.address),
+                '    New SqlParameter("privateKeyID", key.EncodedKey),
+                '    New SqlParameter("coinCode", iCoin.CoinCode),
+                '    New SqlParameter("network", iCoin.Network),
+                '    New SqlParameter("defi", 1)
+                '    })
+                '    Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+                '    ReservePoolMgr.ClearPoolCache(reserveID)
+                '    pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(reserveID).ConfigureAwait(False)
+                '    w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = iCoin.CoinCode.ToLower AndAlso x.network.ToLower = iCoin.Network.ToLower AndAlso x.DeFi)
+                '    If w Is Nothing Then Throw New Exception("Reserve wallet not found")
+                'End If
+                Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(iCoin).ConfigureAwait(False)
+                If wInfo Is Nothing Then Throw New Exception("No wallet for DeFi")
+                Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey).ConfigureAwait(False)
+                pl.AddRange({
+                New SqlParameter("id", wFrom.App.ID),
+                New SqlParameter("customerID", wFrom.App.customerID),
+                New SqlParameter("groupID", wFrom.App.groupID),
+                New SqlParameter("intermediateWallet", wInfo.address),
+                New SqlParameter("intermediatePKID", key.EncodedKey)
+                })
+                Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray()).ConfigureAwait(False)
+                SessionBasket.Apps(wFrom.customerID) = Nothing
+                wFrom.App.IntermediateWallet = wInfo.address
+                wFrom.App.IntermediatePKID = key.EncodedKey
+                w = New ReserveWallet With {
+                    .address = wFrom.App.IntermediateWallet,
+                    .coinCode = wFrom.CoinCode,
+                    .DeFi = True,
+                    .ID = 0,
+                    .network = wFrom.network,
+                    .privateKeyID = wFrom.App.IntermediatePKID,
+                    .reserveID = 0
+                }
             End If
             pl.Clear()
             pl.AddRange({
@@ -2223,7 +2254,7 @@ ContinueWhile:
             If W Is Nothing Then Throw New Exception($"No OKX wallet for {toCoin.CoinCode}({toCoin.Network})")
             interWallets.Add(New WalletAccount() With {.privateKey = W.PrivateKey, .Tag = "OKX" & W.ID.ToString, .coin = toCoin})
             If Customer.allowGasReplenish AndAlso toCoin.IsNative = False Then
-                Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, W.address, FiatCode, 0, toCoin, T.toAddress, False, Apps).ConfigureAwait(False)
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), W.address, FiatCode, 0, toCoin, T.toAddress, False).ConfigureAwait(False)
             End If
         Finally
             SubTask.Exit()
@@ -3248,7 +3279,6 @@ ContinueWhile:
     '    Return Nothing
     'End Function
 
-    'TODO find and replace code 
     Private Async Function FindIntermediateProfile(T As Transaction) As Task(Of IntermediateInfo)
         SubTask.Enter("FindIntermediateProfile")
         Try
@@ -3283,11 +3313,25 @@ ContinueWhile:
                             wallet = det.toWallet.ToLower
                         End If
                     End If
-                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                    ret.wallet = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.network.ToLower = T.fromNetwork.ToLower AndAlso If(Not String.IsNullOrEmpty(wallet), x.address.ToLower = wallet, x.DeFi))
+                    Dim Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
+                    If Wfrom IsNot Nothing AndAlso Not String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
+                        ret.wallet = New ReserveWallet With {
+                            .address = Wfrom.App.IntermediateWallet,
+                            .DeFi = True,
+                            .coinCode = T.fromCoinCode,
+                            .ID = 0,
+                            .network = T.fromNetwork,
+                            .privateKeyID = Wfrom.App.IntermediatePKID,
+                            .reserveID = 0
+                        }
+                    End If
                     If ret.wallet Is Nothing Then
-                        pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
-                        ret.wallet = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.network.ToLower = T.fromNetwork.ToLower AndAlso If(Not String.IsNullOrEmpty(wallet), x.address.ToLower = wallet, True))
+                        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                        ret.wallet = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.network.ToLower = T.fromNetwork.ToLower AndAlso If(Not String.IsNullOrEmpty(wallet), x.address.ToLower = wallet, x.DeFi))
+                        If ret.wallet Is Nothing Then
+                            pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
+                            ret.wallet = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.network.ToLower = T.fromNetwork.ToLower AndAlso If(Not String.IsNullOrEmpty(wallet), x.address.ToLower = wallet, True))
+                        End If
                     End If
                 End If
             End If
@@ -3614,9 +3658,9 @@ ContinueWhile:
                         If Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                             reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                         End If
-                        If Customer.allowGasReplenish AndAlso bbFromCoin Is Nothing Then
+                        If bbFromCoin Is Nothing Then
                             st = ExecutionTimeLogger.Start()
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(wFrom.PrivateKeyBB) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, False, Apps).ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(wFrom.PrivateKeyBB) AndAlso T.type <> eTransactionType.Consolidation, GetReplenishmentConfig(eReplenishmentType.Regular, wFrom), HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing)), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, False).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.ReplenishGas({T.id})", st).ConfigureAwait(False)
                             If Not fromCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                 Return False
@@ -3644,12 +3688,11 @@ ContinueWhile:
                             reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                         End If
                         st = ExecutionTimeLogger.Start()
-                        If Customer.allowGasReplenish Then
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress, False, Apps).ConfigureAwait(False)
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.ReplenishGas2({T.id})", st).ConfigureAwait(False)
-                            If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
-                                Return False
-                            End If
+                        Dim replConfig = If(info.wallet IsNot Nothing, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), GetReplenishmentConfig(eReplenishmentType.Regular, wFrom))
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress, False).ConfigureAwait(False)
+                        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.ReplenishGas2({T.id})", st).ConfigureAwait(False)
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+                            Return False
                         End If
 
                         bbFromCoin = Nothing
@@ -4013,18 +4056,14 @@ ContinueWhile:
 
                                 If wa.Tag <> "exchange" AndAlso (wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX") Then
                                     st = ExecutionTimeLogger.Start()
-                                    If Customer.allowGasReplenish Then
-                                        Dim rCfg As New ReplenishmentConfig With {
-                                            .AllowNativeCoinReplenishment = False,
-                                            .ReplenishmentType = eReplenishmentType.Reserve,
-                                            .Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(themeURL, wa.coin, eReplenishmentType.Reserve)) With {
-                                                .AmountFiat = Await CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 201000D / CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False),
-                                                .LowLimit = .AmountFiat
-                                            }
+
+                                    Dim rCfg = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing)
+                                    rCfg.Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(themeURL, wa.coin, eReplenishmentType.Reserve)) With {
+                                            .AmountFiat = Await CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 201000D / CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False),
+                                            .LowLimit = .AmountFiat
                                         }
-                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True, Apps).ConfigureAwait(False)
-                                        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.ReplenishGas({T.id})", st).ConfigureAwait(False)
-                                    End If
+                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
+                                    Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.ReplenishGas({T.id})", st).ConfigureAwait(False)
                                 End If
                             End If
                             If P.Type = eDestinationProfileType.BitRefill OrElse
@@ -4361,7 +4400,7 @@ ContinueWhile:
             If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
 
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
-                Wfrom = Await FindFromWalletAsync(T)
+                Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
                 If Wfrom.customerID <> CustomerID Then
                     themeURL = (Await ServiceFactory.GetCustomerService().GetById(Wfrom.customerID).ConfigureAwait(False)).themeURL
                 End If
@@ -4482,7 +4521,7 @@ ContinueWhile:
                         ' check if Anton really didn't get coins
                         If info.ip IsNot Nothing Then
                             If Customer.allowGasReplenish Then
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, info?.it?.ID, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False).ConfigureAwait(False)
                                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
@@ -4498,12 +4537,12 @@ ContinueWhile:
                             If dtip.Rows.Count > 0 Then
                                 info.ip = New IntermediateProfile(dtip.Rows(0))
                                 Dim reserveCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                                If Customer.allowGasReplenish Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
-                                    If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
-                                        Return
-                                    End If
+
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False).ConfigureAwait(False)
+                                If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+                                    Return
                                 End If
+
                                 Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
                             End If
                         End If
@@ -4537,19 +4576,20 @@ ContinueWhile:
                     If (result.LastError = "Not enough gas" OrElse result.LastError = "Insufficient funds to create allowance") AndAlso fromCoin.Network.ToLower = "eth" Then
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim fromAddress As String = T.fromAddress
-                        Dim replCfg = EthReplenishment
-                        If info?.wallet IsNot Nothing AndAlso (T.exchangeProviderType = eExchangeProviderType.Defi OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard) Then
+                        Dim replCfg = GetReplenishmentConfig(eReplenishmentType.Regular, Wfrom)
+                        If T.type = eTransactionType.Consolidation Then replCfg = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing) ' for consolidation use system replenishment source only
+                        If Customer.allowGasReplenish AndAlso info?.wallet IsNot Nothing AndAlso (T.exchangeProviderType = eExchangeProviderType.Defi OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard) Then
                             fromAddress = info.wallet.address
-                            replCfg = IntermediateReplenishment
+                            replCfg = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, Customer) ' take gas from app, then from customer, then from system intermediate
                         ElseIf Not String.IsNullOrEmpty(T.fromWalletBB) Then
                             Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
                             If list.Count = 1 Then
                                 fromAddress = list.First.fromWallet
-                                replCfg = ReserveReplenishment
+                                replCfg = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C:=Nothing) ' for BB reserves use system replenishment source only
                             End If
                         End If
-                        If Customer.allowGasReplenish AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet.ToLower = fromAddress.ToLower AndAlso x.isGas = 1 AndAlso x.Status.HasValue = False) Is Nothing Then
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, replCfg, ReserveReplenishment), fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress, False, Apps).ConfigureAwait(False)
+                        If T.Details.FirstOrDefault(Function(x) x.toWallet.ToLower = fromAddress.ToLower AndAlso x.isGas = 1 AndAlso x.Status.HasValue = False) Is Nothing Then
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, replCfg, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress, False).ConfigureAwait(False)
                         End If
                         pList.Add(New SqlParameter("@lastError", $"Requesting more gas"))
                     ElseIf result.LastError <> "" Then
@@ -4604,8 +4644,8 @@ ContinueWhile:
                             If Not String.IsNullOrEmpty(D.signerKeyID) Then
                                 SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                             End If
-                            If Customer.allowGasReplenish AndAlso coinl.IsNative = False Then
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
+                            If coinl.IsNative = False Then
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, GetReplenishmentConfig(eReplenishmentType.Regular, Wfrom), D.fromWallet, FiatCode, 0, coin, T.toAddress, True).ConfigureAwait(False)
                             End If
 
                             Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
@@ -4681,7 +4721,7 @@ ContinueWhile:
                         If String.IsNullOrEmpty(result.txID) OrElse T.exchangeProviderType = eExchangeProviderType.Defi Then
                             If info.ip IsNot Nothing Then
                                 If Customer.allowGasReplenish Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, info?.it?.ID, 0, 0, GetReplenishmentConfig(eReplenishmentType.Intermediate, wallet:=Nothing), If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False).ConfigureAwait(False)
                                     If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                         Return
                                     End If
@@ -4726,7 +4766,7 @@ ContinueWhile:
                                     info.ip = New IntermediateProfile(dtip.Rows(0))
                                     Dim reserveCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                                     If Customer.allowGasReplenish Then
-                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False, Apps).ConfigureAwait(False)
+                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, GetReplenishmentConfig(eReplenishmentType.Intermediate, wallet:=Nothing), If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "", False).ConfigureAwait(False)
                                         If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                             Return
                                         End If
@@ -4825,7 +4865,7 @@ ContinueWhile:
             If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
 
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
-                Wfrom = Await FindFromWalletAsync(T)
+                Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
                 Wfrom = FindWalletFromInvoice(T)
@@ -5441,7 +5481,7 @@ ContinueWhile:
             balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GetGasMultiplier(coin)
         ElseIf Customer.allowGasReplenish AndAlso coin.CoinCode.ToLower <> "btc" AndAlso balance > 0 Then
             Try
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin, "", True, Apps).ConfigureAwait(False)
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin, "", True).ConfigureAwait(False)
                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                     Return
                 End If
@@ -5599,11 +5639,10 @@ ContinueWhile:
                             sk = W.SignerKey
                             skID = W.SignerKeyID
                         End If
-                        If Customer.allowGasReplenish Then
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, 0, coin, toAddress, False, Apps).ConfigureAwait(False)
-                            If coin.CoinCode.ToLower <> "btc" AndAlso coin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
-                                Return False
-                            End If
+
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, GetReplenishmentConfig(eReplenishmentType.Regular, W), fromAddress, FiatCode, 0, coin, toAddress, False).ConfigureAwait(False)
+                        If coin.CoinCode.ToLower <> "btc" AndAlso coin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                            Return False
                         End If
 
                         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Waiting to refill Escrow Account").ConfigureAwait(False)

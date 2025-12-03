@@ -295,6 +295,8 @@ Public MustInherit Class HandlerBase
             Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
             Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         End If
+        Customer.Apps = Apps
+        Customer.Wallets = Wallets
         Dim lbRows = R.GetChildRows("LastBlocks")
         LastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
         LastBlockBB = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BBETH")?("storageLastBlock"))
@@ -1094,6 +1096,61 @@ Public MustInherit Class HandlerBase
 
     End Sub
 
+    Public Shared Function GetReplenishmentConfig(replType As eReplenishmentType, Optional C As Customer = Nothing, Optional W As CustomerApp = Nothing) As ReplenishmentConfig
+        Dim cfg = New ReplenishmentConfig With {
+            .ReplenishmentType = replType,
+            .AllowNativeCoinReplenishment = replType = eReplenishmentType.Intermediate,
+            .AllowSystemReplenishmentSource = If(C Is Nothing, True, C.allowGasReplenish),
+            .PrioritySources = New List(Of ReplenishmentSource)
+        }
+        If W IsNot Nothing AndAlso W.ReplenishAppID > 0 Then
+            Dim A = C.Apps.FirstOrDefault(Function(x) x.ID = W.ReplenishAppID)
+            If A IsNot Nothing Then
+                cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = A.bankID, .PrivateKeyID = A.secretKeyID, .Network = A.Network})
+            End If
+        End If
+        If C IsNot Nothing AndAlso Not String.IsNullOrEmpty(C.GasWalletPrivateKeyID) Then
+            cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = C.GasWallet, .PrivateKeyID = C.GasWalletPrivateKeyID, .Network = "ETH"})
+        End If
+        Return cfg
+    End Function
+    Public Shared Function GetReplenishmentConfig(replType As eReplenishmentType, Optional cRow As DataRow = Nothing, Optional W As CustomerApp = Nothing) As ReplenishmentConfig
+        Dim cfg = New ReplenishmentConfig With {
+            .ReplenishmentType = replType,
+            .AllowNativeCoinReplenishment = replType = eReplenishmentType.Intermediate,
+            .AllowSystemReplenishmentSource = If(cRow Is Nothing, True, cRow("allowGasReplenish")),
+            .PrioritySources = New List(Of ReplenishmentSource)
+        }
+        If W IsNot Nothing AndAlso W.ReplenishAppID > 0 Then
+            Dim aRow = SessionBasket.Apps(cRow("ID")).Select($"id={W.ReplenishAppID}").FirstOrDefault()
+            If aRow IsNot Nothing Then
+                cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = aRow("bankID"), .PrivateKeyID = aRow("secretKeyID"), .Network = aRow("Network")})
+            End If
+        End If
+        If cRow IsNot Nothing AndAlso Not String.IsNullOrEmpty(cRow("GasWalletPrivateKeyID")) Then
+            cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = cRow("GasWallet"), .PrivateKeyID = cRow("GasWalletPrivateKeyID"), .Network = "ETH"})
+        End If
+        Return cfg
+    End Function
+
+    Public Function GetReplenishmentConfig(replType As eReplenishmentType, wallet As CustomerAccount) As ReplenishmentConfig
+        Dim cfg = New ReplenishmentConfig With {
+            .ReplenishmentType = replType,
+            .AllowNativeCoinReplenishment = replType = eReplenishmentType.Intermediate,
+            .AllowSystemReplenishmentSource = Customer.allowGasReplenish,
+            .PrioritySources = New List(Of ReplenishmentSource)
+        }
+        If wallet IsNot Nothing AndAlso wallet.App IsNot Nothing AndAlso wallet.App.ReplenishAppID > 0 Then
+            Dim A = Apps.FirstOrDefault(Function(x) x.ID = wallet.App.ReplenishAppID)
+            If A IsNot Nothing Then
+                cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = A.bankID, .PrivateKeyID = A.secretKeyID, .Network = A.Network})
+            End If
+        End If
+        If Not String.IsNullOrEmpty(GasWalletPrivateKeyID) Then
+            cfg.PrioritySources.Add(New ReplenishmentSource With {.Address = GasWallet, .PrivateKeyID = GasWalletPrivateKeyID, .Network = "ETH"})
+        End If
+        Return cfg
+    End Function
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls
 

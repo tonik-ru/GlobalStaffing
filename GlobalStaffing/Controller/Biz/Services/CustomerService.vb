@@ -45,12 +45,19 @@ Namespace Biz.Services
             Return customers
         End Function
 
+        Public Async Function GetAllDSAsync() As Task(Of DataSet)
+            Dim key = "AllCustomers"
+            Dim ds = Await cache.GetOrAddWithPollingAsync(key, Async Function() Await GetAllImpAsync().ConfigureAwait(False), cacheTimeoutMinutes).ConfigureAwait(False)
+            AddRelations(ds)
+            Return ds
+        End Function
+
         Public Function GetAll() As List(Of Customer)
             Dim key = "AllCustomers"
             Dim ds = cache.GetOrAddWithPolling(key, Function() GetAllImp(), cacheTimeoutMinutes)
             AddRelations(ds)
-
-            Dim customers = ds.Tables(0).Select().Select(Function(r) CreateCustomer(r)) _
+            Dim filter As String = ""
+            Dim customers = ds.Tables(0).Select(filter).Select(Function(r) CreateCustomer(r)) _
                 .ToList()
             Return customers
         End Function

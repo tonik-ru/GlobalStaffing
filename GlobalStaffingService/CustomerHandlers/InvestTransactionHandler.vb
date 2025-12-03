@@ -423,8 +423,8 @@ Partial Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(D.signerKeyID) Then
                     SK = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                 End If
-                If Customer.allowGasReplenish AndAlso coin.IsNative = False Then
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, D.fromWallet, FiatCode, 0, coin, T.toAddress, True, Nothing).ConfigureAwait(False)
+                If coin.IsNative = False Then
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, GetReplenishmentConfig(eReplenishmentType.Regular, wFrom), D.fromWallet, FiatCode, 0, coin, T.toAddress, True).ConfigureAwait(False)
                 End If
 
                 Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
