@@ -581,8 +581,8 @@ Public Class Account
                         gasReplenishPossible = False
                     End If
 
-                    If App IsNot Nothing Then
-                        Dim DT = SessionBasket.GetInvest(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("invest")
+                    If App IsNot Nothing AndAlso ActiveCustomer IsNot Nothing Then
+                        Dim DT = SessionBasket.GetInvest(ActiveCustomer.ID).Tables("invest")
                         investBalance = DT.Select($"appID = {App.id.ToString}").Sum(Function(x) Common.ConvertDecimal(x("todayDepositFiat")) + Common.ConvertDecimal(x("todayWithdrawFiat")))
                     End If
                 End If

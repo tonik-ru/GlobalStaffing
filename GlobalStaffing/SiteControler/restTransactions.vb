@@ -2506,6 +2506,9 @@ Public Class restTransactions
 
         If req.transactionID > 0 Then
             SessionBasket.GetTransactionForSign(Common.ConvertInteger(row("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
+            If Common.ConvertInteger(row("customerID")) <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+                SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+            End If
             SessionBasket.IsNewTransactionWaiting = True
         End If
 
@@ -2521,6 +2524,9 @@ Public Class restTransactions
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         SessionBasket.GetTransactionForSign(DT.Rows(0)("customerID")) = Nothing
         SessionBasket.IsNewTransactionWaiting = True
+        If Common.ConvertInteger(DT.Rows(0)("customerID")) <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+            SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        End If
         If req.approved = False Then
             Dim mrs = Biz.Services.ServiceFactory.GetMpcRequestsService()
             mrs.RemoveTxSigningRequest(req.transactionID)
@@ -2556,6 +2562,9 @@ Public Class restTransactions
         If req.details.admin2CompleteDate > #1/1/2000# Then
             SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
             SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
+            If Common.ConvertInteger(DT.Rows(0)("customerID")) <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+                SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+            End If
             SessionBasket.IsNewTransactionWaiting = True
         End If
 
