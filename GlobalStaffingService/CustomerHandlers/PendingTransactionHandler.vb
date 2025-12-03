@@ -2008,9 +2008,9 @@ ContinueWhile:
             Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but hot wallets not allowed", True).ConfigureAwait(False)
             Return False
         End If
-        If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
-            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but the wallet not set", True).ConfigureAwait(False)
-        End If
+        'If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
+        '    Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but the wallet not set", True).ConfigureAwait(False)
+        'End If
         If Customer.allowLevel2 = False Then
             If String.IsNullOrEmpty(T.fromWalletBB) = False OrElse
                     {
