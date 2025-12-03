@@ -1371,6 +1371,7 @@ ContinueWhile:
                                 pList.Add(New SqlParameter("@toAmountFiat", 0))
 
                                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                                T.confirmStatus = eTransactionStatus.Complete
                                 Return True
                                 'newConfirmStatus = eTransactionStatus.Cancelled
                             End If
