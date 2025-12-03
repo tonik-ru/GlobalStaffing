@@ -117,6 +117,11 @@ export class RecurringModals {
 		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type, timeout: config.timeout });
 	};
 
+	hellobar_info = async (config: tHBConfig = { open: true, type: 'info', title: '', message: '', timeout: 6000 }) => {
+		const { title = '', message = '', type = 'info', timeout = 6000 } = config;
+		await _HelloBar.open({ open: true, title: title, message: message, type: type, timeout: timeout });
+	};
+
 	hellobar_error_modal = async (modal: ErrorModal) => {
 		ErrorModalAdd(modal);
 	};

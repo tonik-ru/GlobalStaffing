@@ -1,44 +1,49 @@
 <script context="module" lang="ts">
+	import { writable } from 'svelte/store';
 	import Storage from '$lib/services/utilities/storage';
+	import { RecurringModals } from '$components/modals/recurringModals';
 	const _Storage = new Storage();
+	const recurringModals = new RecurringModals();
 
-	export const changeColorMode = (mode: 'system' | 'light' | 'dark') => {
+	export const schemeMode = writable('system');
+
+	export const changeColorMode = async (mode: 'system' | 'light' | 'dark') => {
 		let html = document.getElementsByTagName('html')[0];
 		let m = _Storage.setCookie('dark', mode, 60 * 60 * 24 * 365);
-		readColorScheme();
+		schemeMode.set(mode);
+		await readColorScheme();
+		recurringModals.hellobar_info({ open: true, message: 'The theme has been changed to <b>' + mode + '</b> mode', title: 'Theme Changed', timeout: 3000 });
 	};
 </script>
 
 <script lang="ts">
 	import { ToggleButton, ToggleSwitch } from '$lib/services/elements';
-
 	import { readColorScheme } from './readColorScheme';
-
 	import { onMount } from 'svelte';
+	import { storage } from '$components/Login/services';
 
 	let isMounted = false;
-	let schemeMode = 'system';
 	let displayBalances = true;
 
 	onMount(async () => {
-		schemeMode = _Storage.getCookie('dark');
+		schemeMode.set(_Storage.getCookie('dark'));
 		displayBalances = _Storage.getCookie('displayBalances') === '0' ? false : true;
 		isMounted = true;
 	});
 
+	$: console.log($schemeMode);
+
 	const toggleDarkMode = () => {
 		let html = document.getElementsByTagName('html')[0];
-		let mode = _Storage.setCookie('dark', schemeMode, 60 * 60 * 24 * 365);
+		let mode = _Storage.setCookie('dark', $schemeMode, 60 * 60 * 24 * 365);
 		readColorScheme();
 	};
-
 	const handleDisplayBalances = () => {
 		if (displayBalances) {
 			_Storage.deleteCookie('displayBalances');
 		} else {
 			_Storage.setCookie('displayBalances', '0', 60 * 60 * 24 * 365);
 		}
-
 		setTimeout(() => {
 			location.reload();
 		}, 300);
@@ -54,17 +59,19 @@
 				label="Dark Mode"
 				nav
 				items={[
-					{ text: 'System Default', value: 'system' },
 					{ text: 'Light Mode', value: 'light' },
-					{ text: 'Dark Mode', value: 'dark' }
+					{ text: 'Dark Mode', value: 'dark' },
+					{ text: 'System Default', value: 'system' }
 				]}
-				bind:selectedValue={schemeMode}
+				bind:selectedValue={$schemeMode}
 				on:select={toggleDarkMode}
 			/>
 		</div>
-
+		<span class="d-flex flex-row gap-1 ai-c fs85">
+			<span class="shortcut">Shortcut</span>
+			Press ESC key twice to cycle through themes
+		</span>
 		<h6 class="mt-5">Other Settings</h6>
-
 		<div class="col-12">
 			<ToggleSwitch label="Display Balances" bind:checked={displayBalances} on:change={handleDisplayBalances} />
 		</div>

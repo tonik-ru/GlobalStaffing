@@ -123,6 +123,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\fetchMini.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\format.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\general.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\global.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\languages.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\log.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\math.ts" />

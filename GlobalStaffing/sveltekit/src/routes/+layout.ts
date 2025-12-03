@@ -1,5 +1,6 @@
 import type { LayoutLoad } from './$types';
 import { getSessionSettings, handleInit } from '$lib/main-shared';
+import { writable } from 'svelte/store';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
 import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains, updateAccountInformation } from '$lib/services/utilities/stores';
@@ -44,7 +45,8 @@ let _permissions = get(permissions);
 type mobileView = 'page' | 'modal';
 
 let prevUrl: URL;
-let initialized = false;
+let initialized = writable(0);
+
 export const load = (async ({ url, parent, route: routeStore }) => {
 	const r = await handleRedirect({ url });
 	if (r !== undefined) {
@@ -58,12 +60,14 @@ export const load = (async ({ url, parent, route: routeStore }) => {
 	_route.isPublic = isPublic;
 	route.set(_route);
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
-		if (!initialized) {
+		const _initialized = get(initialized);
+		if (_initialized <= 0) {
 			await handleInit({ url });
-			initialized = true;
+			initialized.set(_initialized + 1);
 		} else {
-			await getSessionSettings();
+			// await getSessionSettings();
 		}
+		initialized.set(_initialized + 1);
 	}
 	_permissions = get(permissions);
 	prevUrl = url;

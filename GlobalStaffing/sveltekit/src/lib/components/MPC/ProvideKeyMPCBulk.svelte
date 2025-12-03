@@ -56,16 +56,18 @@
 		allowProceed = false;
 		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
-	const handleImport = async (approveRun = true) => {
+	const handleImport = async (approveRun = true, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
 		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? ($MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
-		const imported = await _MPCKeysImport.importKeys(
-			keys,
-			false,
-			$MPCBulkInterface.signature.importSeekKey ?? provideKeyItem?.coldStorageID ?? '',
-			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
-			$MPCKeysImportMethodInterface.trustDevice
-		);
+		debugger;
+		const imported = await _MPCKeysImport.importKeys({
+			keys: keys,
+			announceResult: false,
+			seekKey: $MPCBulkInterface.signature.importSeekKey || item?.coldStorageID || provideKeyItem?.coldStorageID || '',
+			importedByFile: $MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
+			storeKey: $MPCKeysImportMethodInterface.trustDevice,
+			customerID: item?.customerID
+		});
 		if (imported?.imported && approveRun) {
 			open = false;
 			const _PendingApprovals = new PendingApprovals();
@@ -114,7 +116,8 @@
 		provideKeyModal = true;
 	};
 	const handleProvideKey = async () => {
-		let imported = await handleImport(false);
+		if (!provideKeyItem) return;
+		let imported = await handleImport(false, provideKeyItem);
 		const importedKeyPair = imported?.keyPair;
 		if (provideKeyItem && imported?.keyPair?.name?.includes(provideKeyItem.coldStorageID)) {
 			await _MPCBulkClass.updateAvailableKeys(provideKeyItem, imported);
@@ -125,7 +128,11 @@
 
 	const action = async () => {
 		if (!$MPCBulkInterface.signature.requiresDifferentMPCKeys) {
-			await handleImport();
+			console.log('provideKeyItem', provideKeyItem);
+			if (!provideKeyItem) {
+				provideKeyItem = $MPCBulkInterface.signature.signingItems[0];
+			}
+			await handleImport(true, provideKeyItem);
 		} else {
 			open = false;
 			const _PendingApprovals = new PendingApprovals();
@@ -176,10 +183,10 @@
 						{/if}
 					</div>
 				{:else}
-					{#if $MPCBulkInterface.signature.signingItem && $MPCBulkInterface.signature.signingItem._accountID > 0}
+					{#if $MPCBulkInterface.signature.signingItems[0] && $MPCBulkInterface.signature.signingItems[0]._accountID > 0}
 						<span class="t-4 fs80">Required Key Identifier</span>
 						<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;"
-							>{$MPCBulkInterface.signature.signingItem._accountID}-{$MPCBulkInterface.signature.signingItem._accountName}</span
+							>{$MPCBulkInterface.signature.signingItems[0]._accountID}-{$MPCBulkInterface.signature.signingItems[0]._accountName}</span
 						>
 					{/if}
 					<ToggleButton

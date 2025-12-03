@@ -26,7 +26,8 @@
 			transactionID: $MPCSystemInterface.signature.transactionID,
 			approveID: $MPCSystemInterface.signature.signingItem.id,
 			action: eApprovalType.MPCSign,
-			userTriggered: true
+			userTriggered: true,
+			approveObject: $MPCSystemInterface.signature.signingItem
 		});
 	};
 

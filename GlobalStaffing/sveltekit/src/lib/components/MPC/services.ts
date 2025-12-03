@@ -183,14 +183,13 @@ export class MPCBulkClass {
 
 	updateAvailableKeys = async (item: ServerAPI.Transactions.processTransactionSignatureResponse, imported: { imported: boolean; keyPair: { name: string; key: string; cid?: string } }) => {
 		const _MPCBulkInterface = get(MPCBulkInterface);
-		// item._coldKeyAvailable = imported.imported ? true : false;
-		let array = _MPCBulkInterface.signature.requestsByWalletID[item.id];
+		let array = _MPCBulkInterface.signature.requestsByWalletID[item.coldStorageID];
 		let newArray: any[] = [];
 		for (let i of array) {
 			newArray.push({ ...i, _coldKeyAvailable: imported.keyPair?.key && imported.keyPair?.name?.includes(i.coldStorageID) ? true : false });
 		}
 		_MPCBulkInterface.signature.bulkKeys.push(imported.keyPair);
-		_MPCBulkInterface.signature.requestsByWalletID[item.id] = newArray;
+		_MPCBulkInterface.signature.requestsByWalletID[item.coldStorageID] = newArray;
 		await storeUpdate(MPCBulkInterface, _MPCBulkInterface, { replace: true });
 	};
 }
@@ -239,9 +238,12 @@ export class MPCKeysImport {
 	open: boolean = false;
 	bbkPass: string = '';
 
-	processKey = async (keys: any[], seekKey: string = '', importedByFile = true, storeKey = false) => {
+	//keys: any[], seekKey: string = '', importedByFile = true, storeKey = false
+	processKey = async (config: { keys: any[]; seekKey?: string; importedByFile?: boolean; storeKey?: boolean; customerID?: number }) => {
+		const { keys, seekKey = '', importedByFile = true, storeKey = false, customerID = undefined } = config;
 		const storage = new Storage();
 		const _accountInformation = get(accountInformation);
+		const useCID = customerID || _accountInformation.cid;
 		// const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
@@ -275,7 +277,7 @@ export class MPCKeysImport {
 				}
 				keyPairName = keyPair[0].split('~~!ii!~~')[0];
 				const keyCMatch = Number(keyPair[0].split('~~!ii!~~')[1]) ?? -1;
-				if (_accountInformation.cid !== keyCMatch) {
+				if (useCID !== keyCMatch) {
 					incorrectCustomer += 1;
 					continue;
 				}
@@ -306,9 +308,10 @@ export class MPCKeysImport {
 			keyPair: { name: keyPairName, key: keyPair[1] }
 		};
 	};
-
-	importKeys = async (keys: any[], announceResult = true, seekKey: string = '', importedByFile = true, storeKey = false) => {
-		const r = await this.processKey(keys, seekKey, importedByFile, storeKey);
+	//keys: any[], announceResult = true, seekKey: string = '', importedByFile = true, storeKey = false
+	importKeys = async (config: { keys: any[]; announceResult?: boolean; seekKey?: string; importedByFile?: boolean; storeKey?: boolean; customerID?: number }) => {
+		const { keys, announceResult = true, seekKey = '', importedByFile = true, storeKey = false, customerID = undefined } = config;
+		const r = await this.processKey({ keys: keys, seekKey: seekKey, importedByFile: importedByFile, storeKey: storeKey, customerID: customerID });
 		if (r.imported) {
 			if (announceResult) {
 				await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Keys Imported', message: 'Keys have been successfully imported.' });
@@ -501,14 +504,14 @@ export const MPCOperationalAdvancedStepsInterface = writable(new MPCGenerateAdva
 export const MPCRecoverInterface = writable(new MPCRecovery());
 export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin());
 
-export const MPCImportPrivateKeyModal = async (account: iAccountView3) => {
-	const _MPCSystemInterface = get(MPCSystemInterface);
-	_MPCSystemInterface.signature.importKeyNeeded = true;
-	_MPCSystemInterface.signature.signingRequestedByUser = false;
-	_MPCSystemInterface.signature.signingItem._accountID = account.id;
-	_MPCSystemInterface.signature.signingItem._accountName = account.name;
-	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-};
+// export const MPCImportPrivateKeyModal = async (account: iAccountView3) => {
+// 	const _MPCSystemInterface = get(MPCSystemInterface);
+// 	_MPCSystemInterface.signature.importKeyNeeded = true;
+// 	_MPCSystemInterface.signature.signingRequestedByUser = false;
+// 	_MPCSystemInterface.signature.signingItem._accountID = account.id;
+// 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
+// 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+// };
 
 export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), { replace: true });
@@ -676,7 +679,7 @@ export class MPCKeyValidationService {
 			const importedByFile = Array.isArray(keys) && keys.length > 0 && keys[0]?.blob ? true : false;
 			const _MPCKeysImport = new MPCKeysImport();
 			const seekKey = account.coldStorageID;
-			const r = await _MPCKeysImport.processKey(keys, seekKey, importedByFile, trustDevice);
+			const r = await _MPCKeysImport.processKey({ keys: keys, seekKey: seekKey, importedByFile: importedByFile, storeKey: trustDevice });
 
 			if (r.keyMatch) {
 				try {
@@ -745,14 +748,14 @@ export class MPCKeyValidationService {
 
 export const MPCKeyValidationStore = writable(new MPCKeyValidationService());
 
-export const MPCRUseRequestSignature = async (account: iAccountView3) => {
-	const _MPCSystemInterface = get(MPCSystemInterface);
-	_MPCSystemInterface.signature.importKeyNeeded = true;
-	_MPCSystemInterface.signature.signingRequestedByUser = true;
-	_MPCSystemInterface.signature.signingItem._accountID = account.id;
-	_MPCSystemInterface.signature.signingItem._accountName = account.name;
-	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-};
+// export const MPCRUseRequestSignature = async (account: iAccountView3) => {
+// 	const _MPCSystemInterface = get(MPCSystemInterface);
+// 	_MPCSystemInterface.signature.importKeyNeeded = true;
+// 	_MPCSystemInterface.signature.signingRequestedByUser = true;
+// 	_MPCSystemInterface.signature.signingItem._accountID = account.id;
+// 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
+// 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+// };
 
 export class MPCKeyTransferState {
 	open: boolean = false;

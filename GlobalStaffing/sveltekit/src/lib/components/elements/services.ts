@@ -6,7 +6,7 @@ export type tHBConfig = {
 	title?: string;
 	message?: string;
 	sub?: string;
-	type: 'info' | 'warning' | 'error' | 'success';
+	type?: 'info' | 'warning' | 'error' | 'success';
 	timeout?: number;
 };
 

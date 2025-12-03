@@ -64,7 +64,7 @@
 				uuid: response.SessionUuid
 			};
 			const core = new MPCKeysImport();
-			const imported = await core.importKeys([keyPair], false, '', false, false);
+			const imported = await core.importKeys({ keys: [keyPair], announceResult: false, seekKey: '', importedByFile: false, storeKey: false });
 
 			imported.keyPair['cid'] = keyPair.split('~~!ii!~~')[1].split('~~!!!!~~')[0];
 			debugger;

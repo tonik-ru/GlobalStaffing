@@ -40,8 +40,9 @@ import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInter
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
-import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCKeyTransferState, MPCKeyTransferStore, MPCWalletRecoverInit, MPCKeyValidationStore } from '$lib/components/MPC/services';
+import { MPCKeysDelete, MPCKeysStorageSync, MPCKeyTransferState, MPCKeyTransferStore, MPCWalletRecoverInit, MPCKeyValidationStore, MPCSystemInterface } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
+import { route } from '$lib/services/utilities/stores';
 import { permissions } from '$lib/services/utilities/permissions';
 import { updateAppFromAccount } from '../Accounts/services';
 import { nativeNotificationTrigger } from '$services/utilities/notifications';
@@ -1685,9 +1686,14 @@ export class Transactions {
 	permissions = get(permissions);
 	getTransactions = async (config?: tTransactionsPayload) => {
 		const _AccountsInterface = get(AccountsInterface);
+		const _route = get(route);
+		const _MPCSystemInterface = get(MPCSystemInterface);
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
+		if (!_route.isDashboard && !_MPCSystemInterface?.signature?.signingInProgress && !config.walletAddress) {
+			return undefined;
+		}
 		const tObject: iDashboardTransactions = {
 			recent: [],
 			pending: [],

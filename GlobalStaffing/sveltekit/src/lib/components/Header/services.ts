@@ -621,7 +621,8 @@ export class Approvals {
 											continuation: true,
 											keyPair: keyPair,
 											trustDevice: trustDevice,
-											continuationOfSignature: true
+											continuationOfSignature: true,
+											approveObject: item
 										});
 									}
 									if (sign === true) {
@@ -638,7 +639,8 @@ export class Approvals {
 												userTriggered: false,
 												continuation: true,
 												keyPair: keyPair,
-												trustDevice: trustDevice
+												trustDevice: trustDevice,
+												approveObject: item
 											});
 										} else {
 											await _HelloBar.open({ open: true, title: `Transaction Signed`, message: 'Transaction has been signed successfully.', type: 'success' });
@@ -727,7 +729,8 @@ export class Approvals {
 									transactionID: item.transactionID,
 									approveID: item.id,
 									action: eApprovalType.MPCSign,
-									userTriggered: true
+									userTriggered: true,
+									approveObject: item
 								});
 							},
 							submitText: 'Retry'

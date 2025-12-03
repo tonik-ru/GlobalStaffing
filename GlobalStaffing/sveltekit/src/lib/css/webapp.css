@@ -3794,6 +3794,14 @@ input.form-control.match_context_dd {
 	user-select: none;
 }
 
+.shortcut {
+	background: var(--bg-whitesmoke);
+	border: 1px solid var(--border-color);
+	padding: 2px 4px;
+	border-radius: var(--border-radius);
+	color: var(--text-color);
+}
+
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */

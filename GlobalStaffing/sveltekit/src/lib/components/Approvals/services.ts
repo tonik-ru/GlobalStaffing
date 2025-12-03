@@ -86,7 +86,7 @@ export class PendingApprovals {
 
 	approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse) => {
 		const _approvals = new Approvals();
-		await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true });
+		await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true, approveObject: item });
 		await this.reinit();
 	};
 
@@ -96,11 +96,12 @@ export class PendingApprovals {
 		const checkedItems = _pendingApprovalsInterface.checked_pendingTransactionApprovals;
 		const itemsRequiringMPC = checkedItems.filter((item) => item.coldWallet);
 		const allKeysAvailable = itemsRequiringMPC.every((item) => item._coldKeyAvailable);
-		const requiresDifferentMPCKeys = new Set(itemsRequiringMPC.map((i) => i.id)).size > 1;
+		const requiresDifferentMPCKeys = new Set(itemsRequiringMPC.map((i) => i.coldStorageID)).size > 1;
+		debugger;
 		const requestsByWalletID = itemsRequiringMPC.reduce(
 			(acc, item) => {
-				acc[item.id] = acc[item.id] ?? [];
-				acc[item.id].push(item);
+				acc[item.coldStorageID] = acc[item.coldStorageID] ?? [];
+				acc[item.coldStorageID].push(item);
 				return acc;
 			},
 			{} as Record<string, ServerAPI.Transactions.processTransactionSignatureResponse[]>
@@ -151,7 +152,8 @@ export class PendingApprovals {
 							action: item.action,
 							userTriggered: true,
 							trustDevice: false,
-							keyPair: keyPair ?? undefined
+							keyPair: keyPair ?? undefined,
+							approveObject: item
 						});
 					}
 				}
@@ -167,7 +169,7 @@ export class PendingApprovals {
 			}
 		} else {
 			for (const [index, item] of checkedItems.entries()) {
-				await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true });
+				await _approvals.approve({ approve: e, transactionID: item.transactionID, approveID: item.id, action: item.action, userTriggered: true, approveObject: item });
 			}
 			await this.reinit();
 		}

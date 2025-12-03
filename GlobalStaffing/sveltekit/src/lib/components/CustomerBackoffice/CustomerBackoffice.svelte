@@ -59,8 +59,8 @@
 	<SideModal bind:open={$CustomerAccountsStore.openCustomer} title="Customer Details" on:close={() => services.clearCustomerDetails()} on:submit={() => services.saveCustomers()}>
 		{#if $CustomerAccountsStore.customer}
 			<div class="d-flex flex-column gap-2">
-				<Input label="Name" size="sm" disabled bind:value={$CustomerAccountsStore.customer.name} />
-				<Input label="Fee Replenish Min" size="sm" bind:valueUnmasked={$CustomerAccountsStore.customer.feeReplenishMin} />
+				<Input label="Name" size="sm" bind:value={$CustomerAccountsStore.customer.name} />
+				<Input label="Fee Replenish Min" format="currency" size="sm" bind:valueUnmasked={$CustomerAccountsStore.customer.feeReplenishMin} />
 				<Input label="Fee Exchange Spread" size="sm" bind:valueUnmasked={$CustomerAccountsStore.customer.feeExchangeSpread} format="%" />
 				<!-- <Input label="Active Status" size="sm" bind:value={$CustomerAccountsStore.customer.activeStatus} /> -->
 				<ToggleButton
@@ -85,11 +85,11 @@
 					size="sm"
 					bind:selectedValue={$CustomerAccountsStore.customer.tierID}
 					items={[
-						{ text: 'Tier 1', value: 1 },
-						{ text: 'Tier 2', value: 2 },
-						{ text: 'Tier 3', value: 3 },
-						{ text: 'Tier 4', value: 4 },
-						{ text: 'Tier 5', value: 5 }
+						{ text: 'Tier 1 - Single:100 / Daily:100 / Annual:500', value: 1 },
+						{ text: 'Tier 2 - Single:1.000 / Daily:1.000 / Annual:10.000', value: 2 },
+						{ text: 'Tier 3 - Single:10.000 / Daily:10.000 / Annual:500.000', value: 3 },
+						{ text: 'Tier 4 - Daily:100.000 / Annual:5.000.000', value: 4 },
+						{ text: 'Tier 5 - Annual:10.000.000', value: 5 }
 					]}
 				/>
 				<Input label="Theme Name" disabled size="sm" bind:value={$CustomerAccountsStore.customer.themeName} />

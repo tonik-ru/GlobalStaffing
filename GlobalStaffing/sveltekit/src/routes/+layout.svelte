@@ -66,12 +66,14 @@
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 	import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
+	import { GlobalCommands } from '$lib/services/utilities/global';
 
 	import type { LayoutData } from './$types';
 	import { ErrorModalAdd } from '$components/elements/services';
 	export let data: LayoutData;
 	const storage = new Storage();
 	const DashboardAccountsService = new DashboardAccounts();
+	const globalCommands = new GlobalCommands();
 
 	let modalOpen = false,
 		appStarted = false,
@@ -141,8 +143,10 @@
 		}
 
 		document.addEventListener('click', handleActivityExtendByUserClicks);
-
 		await notificationSupportCheck();
+		await globalCommands.initialize();
+
+		console.log('globalCommands initialized');
 	});
 
 	onDestroy(() => {

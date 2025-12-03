@@ -12,7 +12,6 @@
 	import ColdBadge from './components/ColdBadge.svelte';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import StakeBadge from './components/StakeBadge.svelte';
-	import { MPCRUseRequestSignature } from '$lib/components/MPC/services';
 	import GasBadge from './components/GasBadge.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import { searchFeaturedKey } from '$lib/components/elements/Search.svelte';
@@ -55,7 +54,6 @@
 			// }
 			// $accounts = $accounts;
 		} else if (!walletSigned) {
-			// MPCRUseRequestSignature(account);
 		} else {
 			core.details(account);
 		}

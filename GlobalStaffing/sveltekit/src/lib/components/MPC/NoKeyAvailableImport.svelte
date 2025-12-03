@@ -6,7 +6,13 @@
 		const _MPCKeysImport = new MPCKeysImport();
 		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? (_MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
-		const imported = await _MPCKeysImport.importKeys(keys, false, '', _MPCKeysImportMethodInterface.droppedFileEvent ? true : false, _MPCKeysImportMethodInterface.trustDevice);
+		const imported = await _MPCKeysImport.importKeys({
+			keys,
+			announceResult: false,
+			seekKey: '',
+			importedByFile: _MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
+			storeKey: _MPCKeysImportMethodInterface.trustDevice
+		});
 		return imported;
 	};
 </script>
@@ -67,16 +73,17 @@
 		allowProceed = false;
 		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
-	const handleImport = async () => {
+	const handleImport = async (signingItem: ServerAPI.Transactions.processTransactionSignatureResponse) => {
 		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? ($MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
-		const imported = await _MPCKeysImport.importKeys(
-			keys,
-			false,
-			$MPCSystemInterface.signature.importSeekKey,
-			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
-			$MPCKeysImportMethodInterface.trustDevice
-		);
+		const imported = await _MPCKeysImport.importKeys({
+			keys: keys,
+			announceResult: false,
+			seekKey: $MPCSystemInterface.signature.importSeekKey,
+			importedByFile: $MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
+			storeKey: $MPCKeysImportMethodInterface.trustDevice,
+			customerID: signingItem.customerID || $MPCSystemInterface.signature.signingItem?.customerID || undefined
+		});
 		if (imported?.imported) {
 			if ($MPCSystemInterface.signature.signingRequestedByUser) {
 				const _Approvals = new Approvals();
@@ -89,7 +96,8 @@
 					action: eApprovalType.MPCSign,
 					userTriggered: true,
 					trustDevice: $MPCKeysImportMethodInterface.trustDevice,
-					keyPair: imported.keyPair
+					keyPair: imported.keyPair,
+					approveObject: $MPCSystemInterface.signature.signingItem
 				});
 			} else {
 				open = false;
@@ -188,14 +196,16 @@
 							<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
 							<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
 						{/if}
-						<Button
-							kind="primary"
-							disabled={!allowProceed}
-							text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Sign'}
-							size="lg"
-							className="w100"
-							onClick={() => handleImport()}
-						/>
+						{#if $MPCSystemInterface.signature.signingItem}
+							<Button
+								kind="primary"
+								disabled={!allowProceed}
+								text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Sign'}
+								size="lg"
+								className="w100"
+								onClick={() => handleImport($MPCSystemInterface.signature.signingItem)}
+							/>
+						{/if}
 						<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 					</div>
 				{/if}

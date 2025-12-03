@@ -4,15 +4,15 @@
 	import { fly } from 'svelte/transition';
 	import { device } from '$lib/services/utilities/general';
 	import { SvgIcon } from '$lib/services/elements';
-	import { helloBar } from './services';
+	import { helloBar, HelloBar } from './services';
 
 	let ref;
-
+	const _HelloBar = new HelloBar();
 	const keepOpen = (open) => {
 		if (open) {
-			$helloBar.preventReset();
+			_HelloBar.preventReset();
 		} else {
-			$helloBar.reset(0);
+			_HelloBar.reset(0);
 		}
 	};
 </script>
@@ -28,47 +28,63 @@
 		class:bg-warning-text={$helloBar.config.type === 'warning'}
 		class:bg-danger={$helloBar.config.type === 'error'}
 		class:bg-danger-text={$helloBar.config.type === 'error'}
-		class:bg-info={$helloBar.config.type === 'info'}
-		class:bg-info-text={$helloBar.config.type === 'info'}
+		class:bg-blur={$helloBar.config.type === 'info'}
+		class:text-default={$helloBar.config.type === 'info'}
 	>
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		<!-- {#key $helloBar.config.timeout}{/key} -->
 
-		<div id="bbHBContent" class="d-flex w100 ai-c jc-c p-2 mfs85 fs100 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
+		<div id="bbHBContent" class="d-flex w100 ai-c jc-c p-2 mfs85 fs90 t-5 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
 			{#if $helloBar.config.title}
-				<span class="bb_hb_title t-6 nowrap lh-sm">{$helloBar.config.title}</span>
+				<span class="bb_hb_title nowrap lh-sm t-6">{$helloBar.config.title}</span>
 			{/if}
 			{#if $helloBar.config.message}
-				<span class="bb_hb_message t-4 lh-sm word-break text-start">
+				<span class="bb_hb_message lh-sm word-break text-start">
 					{#if $helloBar.config.title && $device.desktop}
 						–
 					{/if}
-					{$helloBar.config.message}
+					{@html $helloBar.config.message}
 				</span>
 			{/if}
 		</div>
 
-		<span class="p-a p-3 l-r c-p" on:click={() => keepOpen(false)}>
-			<SvgIcon icon="close" className="bg-success-text" size={18} />
+		<span
+			class="p-a p-3 l-r c-p p-r"
+			style="margin-top: -5px;"
+			on:click={() => keepOpen(false)}
+			on:keyup={(e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					keepOpen(false);
+				}
+			}}
+			role="button"
+			tabindex="0"
+		>
+			<SvgIcon icon="close" className={$helloBar.config.type === 'info' ? 'text-default' : 'bg-success-text'} size={14} />
 		</span>
 	</div>
 {/if}
 
 <style>
 	.bb_hb {
-		height: 45px;
+		height: 40px;
 		bottom: 0;
 		left: 0;
 		z-index: 10001;
+		box-shadow: 0 0 10px 0 rgba(12, 12, 24, 0.05);
 	}
 	.flow {
 		width: 100%;
-		height: 5px;
-		background: rgba(255, 255, 255, 0.5);
+		height: 3px;
+		background: rgba(122, 122, 122, 0.447);
 		position: absolute;
 		top: 0;
 		left: 0;
 		z-index: 2;
+		border-radius: 100px;
+	}
+	.bg-blur .flow {
+		background: rgba(114, 114, 114, 0.523);
 	}
 	/* 
 	.bb_hb_title {
