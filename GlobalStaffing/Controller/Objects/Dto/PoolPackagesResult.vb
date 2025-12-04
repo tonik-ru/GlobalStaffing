@@ -125,6 +125,9 @@ Public Class PoolPackagesResult
                 accountID = Common.ConvertInteger(R("accountID"))
                 address = R("bankID").ToString
                 coinCode = R("bankName").ToString
+                createDate = Common.ConvertDate(R("createDate"))
+                lastTransaction = Common.ConvertDate(R("transactionDate"))
+                lastAmount = Common.ConvertDecimal(R("transactionAmount"))
 
                 url = restCommon.WalletBlockChainURL(coinCode, address)
             End Sub
@@ -134,6 +137,9 @@ Public Class PoolPackagesResult
             Public Property address As String
             Public Property coinCode As String
             Public Property url As String
+            Public Property createDate As DateTime
+            Public Property lastTransaction As DateTime
+            Public Property lastAmount As Decimal
         End Class
 
         Public Class earning

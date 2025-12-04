@@ -1070,6 +1070,12 @@ GO
 IF EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('customerNft') AND c.name='depositAppId') and exists(select 1 from customerNftDepositApps)
 	alter table customerNft drop column depositAppId
 GO
+if not exists(select top 1 1 from sys.columns where name = 'createDate' and object_id=object_id('customerNftDepositApps'))
+begin
+	ALTER TABLE dbo.customerNftDepositApps ADD createDate datetime NULL
+	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT DF_customerNftDepositApps_createDate DEFAULT getdate() FOR createDate
+end
+
 
 CREATE OR ALTER VIEW [dbo].[v_ReserveSettlementV2_Rest]
 WITH SCHEMABINDING 
@@ -17698,9 +17704,6 @@ where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is 
 and (n.customerID = @customerID or app.customerID = @customerID)
 group by n.id,n.customerID 
 
-
-
-
 select n.id 'nftID', max(w.createDate) 'dt', stat.poolTypeID  
 into #workerstats
 from @ids n 
@@ -17780,12 +17783,23 @@ From @ids n
 	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
 group by d.nftID, d.coinCode
 
-select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName
+select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName, 
+	isnull(appD.createDate,app.createDate) 'createDate',
+	t.createDate 'transactionDate',
+	t.toAmount 'transactionAmount'
 from @ids n
 	inner join customerNftDepositApps appD on n.id = appD.nftID 
 	inner join vCustomerApp app on app.id = appD.depositAppID 
 	inner join customerAccount a on app.groupID = a.appGroupID 
-
+	left join 
+		(
+			select t.toGroupID, max(t.createDate) 'createDate', max(toAmount) 'toAmount'
+			from transactions t with (nolock) 
+				inner join @ids ids on t.customerID = ids.clientID 
+			where t.createDate > DATEADD(month,-3,getdate()) and t.type = 1
+			group by t.toGroupID 
+		) as t on app.groupID = t.toGroupID 
+order by isnull(appD.createDate,app.createDate) desc
 
 drop table #workerstats
 go
