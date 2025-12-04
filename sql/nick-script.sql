@@ -17686,12 +17686,14 @@ create or ALTER proc [dbo].[spGetPoolPackages]
 @customerID int
 as
 
-declare @ids table (id int, managerID int, clientID int)
+declare @ids table (id int, managerID int, clientID int, managerName nvarchar(50), clientName nvarchar(50))
 
-insert @ids (id, managerID,clientID)
-select n.id, n.customerID, max(app.customerID) 
+insert @ids (id, managerID,clientID,managerName,clientName)
+select n.id, n.customerID, max(app.customerID), max(cM.name), max(cC.name) 
 from customerNft n
 	inner join customerAppNft app on n.id = app.nftID 
+	inner join customer cC on app.customerID = cC.id
+	inner join customer cM on n.customerID = cM.id
 where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
 and (n.customerID = @customerID or app.customerID = @customerID)
 group by n.id,n.customerID 
@@ -17715,7 +17717,8 @@ where w.createdate > dateadd(day,-3,getdate())
 group by n.id, stat.poolTypeID
 
 
-select n.id, n.name, ids.managerID,ids.clientID, l.name 'location', l.state, l.country, n.vendorFees, n.locationCost,  
+select n.id, n.name, ids.managerID,ids.clientID,ids.managerName,ids.clientName, 
+	l.name 'location', l.state, l.country, n.vendorFees, n.locationCost,  
 	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate', poolTypeId     
 from customerNft n 
 	inner join @ids ids on n.id = ids.id 

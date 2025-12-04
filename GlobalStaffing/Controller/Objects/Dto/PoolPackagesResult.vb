@@ -16,6 +16,8 @@ Public Class PoolPackagesResult
                 managerID = Common.ConvertInteger(R("managerID"))
             End If
             clientID = Common.ConvertInteger(R("clientID"))
+            managerName = R("managerName").ToString
+            clientNamte = R("clientName").ToString
             name = R("name").ToString
             location = R("location").ToString
             locationState = R("state").ToString
@@ -92,6 +94,8 @@ Public Class PoolPackagesResult
         Public Property name As String
         Public Property managerID As Integer
         Public Property clientID As Integer
+        Public Property managerName As String
+        Public Property clientNamte As String
         Public Property location As String
         Public Property locationState As String
         Public Property locationCountry As String
