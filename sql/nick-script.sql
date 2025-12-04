@@ -17785,21 +17785,23 @@ group by d.nftID, d.coinCode
 
 select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName, 
 	isnull(appD.createDate,app.createDate) 'createDate',
-	t.createDate 'transactionDate',
-	t.toAmount 'transactionAmount'
+	tt.createDate 'transactionDate',
+	tt.toAmount 'transactionAmount',
+	t.toAmountTotal 'transactionAmount3m',
+	t.ct 'transactionCount'
 from @ids n
 	inner join customerNftDepositApps appD on n.id = appD.nftID 
 	inner join vCustomerApp app on app.id = appD.depositAppID 
 	inner join customerAccount a on app.groupID = a.appGroupID 
 	left join 
 		(
-			select t.toGroupID, max(t.createDate) 'createDate', max(toAmount) 'toAmount'
+			select t.toGroupID, max(t.id) 'id' , sum(toAmount) 'toAmountTotal', count(1) 'ct'
 			from transactions t with (nolock) 
 				inner join @ids ids on t.customerID = ids.clientID 
 			where t.createDate > DATEADD(month,-3,getdate()) and t.type = 1
 			group by t.toGroupID 
 		) as t on app.groupID = t.toGroupID 
-order by isnull(appD.createDate,app.createDate) desc
+	left join transactions tt on tt.id = t.id 
 
 drop table #workerstats
 go

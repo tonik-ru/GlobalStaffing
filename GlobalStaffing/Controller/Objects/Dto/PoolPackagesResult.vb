@@ -129,6 +129,8 @@ Public Class PoolPackagesResult
                 lastTransaction = Common.ConvertDate(R("transactionDate"))
                 lastAmount = Common.ConvertDecimal(R("transactionAmount"))
 
+                totalAmount3m = Common.ConvertDecimal(R("transactionAmount3m"))
+                totalTransactions3m = Common.ConvertDecimal(R("transactionCount"))
                 url = restCommon.WalletBlockChainURL(coinCode, address)
             End Sub
 
@@ -140,6 +142,8 @@ Public Class PoolPackagesResult
             Public Property createDate As DateTime
             Public Property lastTransaction As DateTime
             Public Property lastAmount As Decimal
+            Public Property totalAmount3m As Decimal
+            Public Property totalTransactions3m As Integer
         End Class
 
         Public Class earning
