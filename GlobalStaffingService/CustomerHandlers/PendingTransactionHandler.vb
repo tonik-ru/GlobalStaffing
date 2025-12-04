@@ -3691,7 +3691,7 @@ ContinueWhile:
                         End If
                         st = ExecutionTimeLogger.Start()
                         Dim replConfig = If(info.wallet IsNot Nothing, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), GetReplenishmentConfig(eReplenishmentType.Regular, wFrom))
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress, False).ConfigureAwait(False)
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, replConfig, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress, False).ConfigureAwait(False)
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.ReplenishGas2({T.id})", st).ConfigureAwait(False)
                         If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
