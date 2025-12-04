@@ -1,5 +1,6 @@
 ﻿Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
+Imports MaxMind.Db
 Imports MaxMind.GeoIP2.Model
 Imports Org.BouncyCastle.Bcpg.OpenPgp
 
@@ -114,7 +115,7 @@ Public Class PoolPackagesResult
         Public Property hashratePresentation As String
         Public Property currentPool As Models.eNftContractType
         Public Property coinCodes As New List(Of earning)
-        Public Property wallets As New List(Of Wallet)
+        Public Property wallets As New List(Of wallet)
 
 
         Public Class wallet
@@ -125,6 +126,7 @@ Public Class PoolPackagesResult
                 accountID = Common.ConvertInteger(R("accountID"))
                 address = R("bankID").ToString
                 coinCode = R("bankName").ToString
+                network = R("Network").ToString
                 createDate = Common.ConvertDate(R("createDate"))
                 lastTransaction = Common.ConvertDate(R("transactionDate"))
                 lastAmount = Common.ConvertDecimal(R("transactionAmount"))
@@ -138,6 +140,7 @@ Public Class PoolPackagesResult
             Public Property accountID As Integer
             Public Property address As String
             Public Property coinCode As String
+            Public Property network As String
             Public Property url As String
             Public Property createDate As DateTime
             Public Property lastTransaction As DateTime

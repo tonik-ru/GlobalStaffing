@@ -17783,7 +17783,7 @@ From @ids n
 	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
 group by d.nftID, d.coinCode
 
-select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName, 
+select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName, app.network, 
 	isnull(appD.createDate,app.createDate) 'createDate',
 	tt.createDate 'transactionDate',
 	tt.toAmount 'transactionAmount',
