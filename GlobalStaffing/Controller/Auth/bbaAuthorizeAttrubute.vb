@@ -103,7 +103,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "saveaccount", "saveaccountbulk", "wyrebankpaymentmethod", "saveaccountsortorder"
+                    Case "saveaccount", "saveaccountbulk", "wyrebankpaymentmethod", "saveaccountsortorder", "mapappnftdeposit"
                         'accounts new
                         If p.IsInRole("AllowAccounts") OrElse p.IsInRole("AllowTransfer") Then
                             Return True

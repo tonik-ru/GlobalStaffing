@@ -18231,3 +18231,11 @@ as
 	select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
 	from [customer] where id = @id 
 GO
+
+create proc spSaveCustomerAppNftDeposit
+@nftID int,
+@appID int
+as
+insert into customerNftDepositApps (nftID,depositAppID)
+select @nftID,@appID 
+GO

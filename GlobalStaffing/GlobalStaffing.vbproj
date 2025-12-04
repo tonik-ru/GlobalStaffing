@@ -636,6 +636,7 @@
     <Compile Include="Controller\Objects\Dto\GetWalletDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\HandshakeValue.vb" />
     <Compile Include="Controller\Objects\Dto\InvoiceFiltersResult.vb" />
+    <Compile Include="Controller\Objects\Dto\MapAppNftDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />

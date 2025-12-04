@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports Microsoft.Ajax.Utilities
 
 <Serializable()>
 Public Class Customer
@@ -418,6 +419,16 @@ Public Class Customer
             A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID AndAlso x.CoinCode = "")?.ID)
         Next
 
+        'link all nft deposit wallets together. nonBB route will treat deposit wallets as storage wallets
+        Dim parentID As Integer = Common.ConvertInteger(Accounts.FirstOrDefault(Function(x) x.lockType = eAppLockType.NftStorage)?.ID)
+        If parentID > 0 Then
+            Accounts.Where(Function(x) x.lockType = eAppLockType.NftDeposit).ForEach(Sub(x)
+                                                                                         x.parentAccountID = parentID
+                                                                                         x.nftStorage = True
+                                                                                         x.subAccount = True
+                                                                                     End Sub)
+        End If
+
         Return True
     End Function
     Public Sub GroupAccounts()
@@ -432,7 +443,8 @@ Public Class Customer
         'group similar coins
         Dim removeSubjects As New List(Of Account)
         'Dim groups = Accounts.Where(Function(x) If(x.IsBB, x.bbWallet, x.Address) <> "").GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
-        Dim groups = Accounts.Where(Function(x) x.bbWallet <> "").GroupBy(Function(k) New With {Key .bankID = k.bbWallet})
+        Dim groups = Accounts.Where(Function(x) x.bbWallet <> "").GroupBy(Function(k) New With {Key .bankID = k.bbWallet}).ToList
+
         For Each g In groups.Where(Function(x) x.Count > 1)
 
             Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList

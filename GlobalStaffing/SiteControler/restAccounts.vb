@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Runtime.InteropServices
+Imports System.Runtime.InteropServices.ComTypes
 Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Web.Mvc
@@ -1680,5 +1681,32 @@ Public Class restAccounts
         Return True
     End Function
 
+    Public Shared Function MapAppNftDeposit(Request As HttpRequestMessage, req As MapAppNftDepositInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+        params.Add(New SqlParameter("@nftid", req.nftID))
+        params.Add(New SqlParameter("@appid", req.appID))
+        DT = DB.ExecuteDT(CN, "spSaveCustomerAppNftDeposit", params.ToArray)
 
+        Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim parentAcc = activeCustomer.Accounts.FirstOrDefault(Function(x) x.lockType = eAppLockType.NftStorage)
+        If parentAcc IsNot Nothing Then
+            Dim acc = activeCustomer.Accounts.FirstOrDefault(Function(x) x.AppID = req.appID)
+
+            acc.parentAccountID = parentAcc.ID
+            acc.nftStorage = True
+            acc.subAccount = True
+
+            parentAcc.subAccounts.Add(acc)
+            activeCustomer.Accounts.Remove(acc)
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

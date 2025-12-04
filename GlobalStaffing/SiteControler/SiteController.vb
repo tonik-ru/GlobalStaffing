@@ -497,6 +497,12 @@ Public Class SiteController
     Public Function requestSpritzUserKey(<FromBody> req As RequestSpritzUserKeyInput) As HttpResponseMessage
         Return restAccounts.RequestSpritzUserKey(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mapAppNftDeposit(<FromBody> req As MapAppNftDepositInput) As HttpResponseMessage
+        Return restAccounts.MapAppNftDeposit(Request, req)
+    End Function
+
 #End Region
 
 #Region "Deposits"
