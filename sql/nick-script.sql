@@ -1075,7 +1075,7 @@ begin
 	ALTER TABLE dbo.customerNftDepositApps ADD createDate datetime NULL
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT DF_customerNftDepositApps_createDate DEFAULT getdate() FOR createDate
 end
-
+GO
 
 CREATE OR ALTER VIEW [dbo].[v_ReserveSettlementV2_Rest]
 WITH SCHEMABINDING 
