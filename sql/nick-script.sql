@@ -18234,7 +18234,7 @@ as
 	from [customer] where id = @id 
 GO
 
-create proc spSaveCustomerAppNftDeposit
+create or alter proc spSaveCustomerAppNftDeposit
 @nftID int,
 @appID int
 as
