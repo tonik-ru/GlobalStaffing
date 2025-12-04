@@ -91,9 +91,10 @@
 	$: findMatchApproval = () => {
 		let approvalAvailable = false;
 		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
-		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == txID)) {
+		const matched = combineApprovals.find((i) => i.transactionID == txID);
+		if (combineApprovals.length && matched) {
 			approvalAvailable = true;
-			approval = combineApprovals.find((i) => i.transactionID == txID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+			approval = matched;
 		}
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;

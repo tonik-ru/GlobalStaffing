@@ -67,9 +67,9 @@
 				on:select={toggleDarkMode}
 			/>
 		</div>
-		<span class="d-flex flex-row gap-1 ai-c fs85">
+		<span class="d-flex flex-row gap-1 ai-c fs80">
 			<span class="shortcut">Shortcut</span>
-			Press ESC key twice to cycle through themes
+			Press <span class="shortcut-key">[SHIFT]</span> key twice to cycle through themes
 		</span>
 		<h6 class="mt-5">Other Settings</h6>
 		<div class="col-12">

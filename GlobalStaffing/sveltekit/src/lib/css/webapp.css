@@ -3802,6 +3802,13 @@ input.form-control.match_context_dd {
 	color: var(--text-color);
 }
 
+.shortcut-key {
+	color: var(--color-text);
+	font-weight: 600;
+	font-size: 11px;
+	line-height: 1.1;
+	padding: 2px 1px;
+}
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */

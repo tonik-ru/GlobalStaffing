@@ -67,6 +67,9 @@
 					$PaymentsStore = JSON.parse(storage.get('$PaymentsStore') ?? '{}');
 				}
 			}
+			if (urlTXID && $PaymentsStore.transactionResults?.transactionID !== urlTXID) {
+				return goto('/');
+			}
 			if (urlTXID || $PaymentsStore.transactionResults?.transactionID) {
 				const _txDetails = await getTransactionDetails(urlTXID || $PaymentsStore?.transactionResults?.transactionID || 0, { cache: true, cacheMaxAgeSeconds: 8 });
 				txDetails = _txDetails?.transactions?.[0] ?? undefined;
@@ -107,9 +110,10 @@
 	$: findMatchApproval = () => {
 		let approvalAvailable = false;
 		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
-		if (combineApprovals.length && combineApprovals.find((i) => i.transactionID == urlTXID || $PaymentsStore.transactionResults?.transactionID)) {
+		const matched = combineApprovals.find((i) => i.transactionID === $PaymentsStore.transactionResults?.transactionID || i.transactionID === urlTXID);
+		if (combineApprovals.length && matched) {
 			approvalAvailable = true;
-			approval = combineApprovals.find((i) => i.transactionID == urlTXID || $PaymentsStore.transactionResults?.transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+			approval = matched;
 		}
 		console.log('%csrclibcomponentsPaymentsWizard.svelte:147 approvalAvailable', 'color: #007acc;', approvalAvailable);
 		return approvalAvailable;

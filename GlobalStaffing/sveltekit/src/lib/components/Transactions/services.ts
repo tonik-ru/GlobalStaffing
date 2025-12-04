@@ -34,7 +34,6 @@ export const getTransactionDetails = async (
 	if (id) {
 		let crossCustomer = false;
 		let approvalCustomerID: number | undefined = undefined;
-		debugger;
 		if (approval || transaction?.customerID) {
 			approvalCustomerID = approval?.customerID || transaction?.customerID;
 			crossCustomer = approvalCustomerID && approvalCustomerID !== _accountInformation.cid ? true : false;

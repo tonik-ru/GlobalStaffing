@@ -19,7 +19,7 @@ export class GlobalCommands {
 
 		let lastPress = 0;
 		const handler = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
+			if (e.key === 'Shift') {
 				const now = Date.now();
 				if (lastPress && now - lastPress < 500) {
 					lastPress = 0;
