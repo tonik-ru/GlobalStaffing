@@ -15,7 +15,7 @@
 
 	export let forceInitialRun = false,
 		forceInitialRunIfDisabled = false,
-		items: any = [], // text, value, onClick
+		items: (any & { text: string; value: string; icon?: string; iconSize?: number; iconClass?: string })[] = [], // text, value, onClick
 		required = false,
 		disabled = false,
 		selectedValue: string | number | boolean | undefined = undefined,
@@ -67,7 +67,7 @@
 		itemValue2Key = 'value2',
 		itemVisibilityKey = 'visibility',
 		itemSubKey = 'sub',
-		itemsWPreselectData = [],
+		itemsWPreselectData: any[] = [],
 		checked = false,
 		ref: HTMLElement,
 		isMounted = false,
@@ -823,7 +823,11 @@
 							}}
 						>
 							{#if item.icon && !coins && !hideIcons && iconPosition != 'right'}
-								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className={iconPosition == 'left' ? '' : 'mb-2'} />
+								<SvgIcon
+									icon={item.icon}
+									size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
+									className="{iconPosition == 'left' ? '' : 'mb-2'} {item.iconClass ?? ''}"
+								/>
 							{/if}
 							{#if coins}
 								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
@@ -842,7 +846,7 @@
 								</span>
 							{/if}
 							{#if item.icon && !coins && !hideIcons && iconPosition == 'right'}
-								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className="ms-1" />
+								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className="ms-1 {item.iconClass ?? ''}" />
 							{/if}
 
 							<!-- ADDON -->

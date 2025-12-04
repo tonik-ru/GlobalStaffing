@@ -31,6 +31,10 @@
 		allowColdWallet?: boolean;
 		allowMonitorWallet?: boolean;
 		allowCoinSelection?: boolean;
+		allowAPIConnector?: boolean;
+		allowBankConnector?: boolean;
+		allowAppTypeToggle?: boolean;
+		allowBBWallet?: boolean;
 	}
 
 	export let config: Partial<Config> = {};
@@ -118,6 +122,10 @@
 			isBBWallet = false;
 			allowMC = false;
 		}
+		if (config.allowBBWallet === false) {
+			isBBWallet = false;
+			allowMC = false;
+		}
 	};
 </script>
 
@@ -153,27 +161,29 @@
 
 		<div id="nw_wiz" class="row g-4 g-md-3">
 			<!-- {#if !advancedMode} -->
-			<div class="col-12">
-				<ToggleButton
-					nav
-					iconPosition="left"
-					iconSize={18}
-					spread
-					hideIcons={!$device.desktop}
-					bind:selectedValue={$AccountsInterface.account.type}
-					className="w100"
-					on:select={() => {
-						accounts.resetWizard(1);
-						accounts.handleType(true);
-						getListOfNetworks();
-					}}
-					items={[
-						{ text: 'Wallet', value: eAccountType.IncomeWallet, icon: 'app/wallet2' },
-						{ text: 'API Link', value: eAccountType.Exchange, icon: 'plug', disabled: true },
-						{ text: 'Bank Link', value: eAccountType.Bank, icon: 'bank', disabled: true }
-					]}
-				/>
-			</div>
+			{#if config.allowAppTypeToggle !== false}
+				<div class="col-12">
+					<ToggleButton
+						nav
+						iconPosition="left"
+						iconSize={18}
+						spread
+						hideIcons={!$device.desktop}
+						bind:selectedValue={$AccountsInterface.account.type}
+						className="w100"
+						on:select={() => {
+							accounts.resetWizard(1);
+							accounts.handleType(true);
+							getListOfNetworks();
+						}}
+						items={[
+							{ text: 'Wallet', value: eAccountType.IncomeWallet, icon: 'app/wallet2' },
+							config.allowAPIConnector !== false ? { text: 'API Link', value: eAccountType.Exchange, icon: 'plug', disabled: true } : null,
+							config.allowBankConnector !== false ? { text: 'Bank Link', value: eAccountType.Bank, icon: 'bank', disabled: true } : null
+						]}
+					/>
+				</div>
+			{/if}
 			<!-- {/if} -->
 
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
@@ -356,7 +366,6 @@
 							/>
 						</div>
 					{/if}
-
 					{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
 						<div class="col-12 mt-3">
 							<ToggleSwitch

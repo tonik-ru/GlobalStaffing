@@ -15,6 +15,7 @@
 	import GasBadge from './components/GasBadge.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import { searchFeaturedKey } from '$lib/components/elements/Search.svelte';
+	import { goto } from '$app/navigation';
 	export let account: iAccountView3;
 
 	let cAnim = 0;
@@ -58,6 +59,12 @@
 			return '>999';
 		}
 		return r >= 0 ? '+' + r : r;
+	};
+
+	const handleGoToPool = (e: UI.mouseEventH, account: iAccountView3) => {
+		e.preventDefault();
+		e.stopPropagation();
+		goto(`/mining/pool`);
 	};
 
 	$: approvalDate = account.approveDate && !String(account.approveDate).startsWith('000');
@@ -243,7 +250,7 @@
 							<Context className="ms-auto transparent" size="xs" iconSize={14} items={core.generateAccountContextItems(account)} />
 						{/if}
 						{#if account.nftStore && !$AccountsInterface.ui.dashSettings}
-							<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle text-default" icon="outline/cpu" iconSize={22} onClick={() => core.details(account)} />
+							<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle text-default" icon="outline/cpu" iconSize={22} onClick={(e) => handleGoToPool(e, account)} />
 						{/if}
 					</div>
 				</div>

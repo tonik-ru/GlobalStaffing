@@ -8,6 +8,7 @@
 	import { accountInformation } from '$services/utilities/stores';
 	import { permissions } from '$services/utilities/permissions';
 	import Label from '$components/elements/Label.svelte';
+	import { calculatePercentDifference } from '$services/utilities/math';
 
 	import Progress from '$components/elements/Progress.svelte';
 	import Charts from '$lib/components/elements/Charts.svelte';
@@ -323,7 +324,7 @@
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
 								>
-									<div class="bg-success w-100 my-auto" style=" height:5px; opacity: 0.5;"></div>
+									<div class="bg-warning w-100 my-auto" style=" height:5px; opacity: 0.5;"></div>
 								</div>
 							{/if}
 							{#if downWorkers > 0}
@@ -333,7 +334,7 @@
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
 								>
-									<div class="bg-warning w-100 my-auto" style=" height:5px;"></div>
+									<div class="bg-danger w-100 my-auto" style=" height:5px;"></div>
 								</div>
 							{/if}
 						{/if}
@@ -360,7 +361,7 @@
 							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={60} height={17} className="my-auto" />
 							{:else}
-								<span class="bg-default-dark br-100" style="width:8px;height:8px;"></span>
+								<span class="bg-danger br-100" style="width:8px;height:8px;"></span>
 								<span>Inactive: {downWorkers}</span>
 							{/if}
 						</span>
@@ -508,11 +509,12 @@
 									size="sm"
 									buttonClass="fs85"
 									forceInitialRun={false}
+									iconSize={6}
 									items={[
 										{ text: `All (${totalWorkers})`, value: 'all' },
-										{ text: `Active (${onlineWorkers})`, value: 'online' },
-										{ text: `Partial (${partialOnlineWorkers})`, value: 'partial' },
-										{ text: `Down (${downWorkers})`, value: 'inactive' }
+										{ text: `Active (${onlineWorkers})`, value: 'online', icon: 'dot', iconClass: 'text-success' },
+										{ text: `Partial (${partialOnlineWorkers})`, value: 'partial', icon: 'dot', iconClass: 'text-warning' },
+										{ text: `Down (${downWorkers})`, value: 'inactive', icon: 'dot', iconClass: 'text-danger' }
 									]}
 									bind:selectedValue={$PoolStore.assetsFilters.activeStatus}
 									on:select={() => handleAssets()}
@@ -531,6 +533,22 @@
 										<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
 										{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
 											<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
+										{/if}
+									</div>
+								{:else if header?.customCellID === 'currentHashrate'}
+									<div class="d-flex flex-row gap-1 ai-c fs85">
+										<span>
+											{item?.currentHashrate}
+											<span class="fs85">
+												{item?.hashratePresentation}H/s
+											</span>
+										</span>
+										{#if Math.abs(calculatePercentDifference(item?.avgHashrate, item?.currentHashrate)) > 15}
+											{#if calculatePercentDifference(item?.avgHashrate, item?.currentHashrate) > 0}
+												<SvgIcon icon="outline/trending-up" className="text-success" size={12} />
+											{:else}
+												<SvgIcon icon="outline/trending-down" className="text-danger" size={12} />
+											{/if}
 										{/if}
 									</div>
 								{:else if header?.customCellID === 'reconnects'}
@@ -904,7 +922,15 @@
 
 {#if $PoolUIStore.openAddDepositWalletWizard}
 	<Wizard
-		config={{ allowMonitorWallet: false, allowCoinSelection: false, coinCode: $PoolUIStore.addDepositWalletCoinCode }}
+		config={{
+			allowMonitorWallet: false,
+			allowCoinSelection: false,
+			coinCode: $PoolUIStore.addDepositWalletCoinCode,
+			allowAPIConnector: false,
+			allowBankConnector: false,
+			allowAppTypeToggle: false,
+			allowBBWallet: false
+		}}
 		advancedMode
 		reinitAccountsOnDestroy={false}
 		bind:open={$PoolUIStore.openAddDepositWalletWizard}

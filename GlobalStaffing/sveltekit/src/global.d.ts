@@ -1394,6 +1394,7 @@ declare global {
 		hashrateValues: Array<number>;
 		activeStatus: number;
 		currentHashrate: number;
+		hashratePresentation: string;
 		avgHashrate: number;
 		upTimeMinutes: number;
 		upTime: string;
