@@ -26,6 +26,7 @@
     Public Property pageNumber As Integer
 
     Public Property mode As eMode
+    Public Property clientID As Integer
 
     Public Function CompareCode() As String
         Return searchType & "~" &

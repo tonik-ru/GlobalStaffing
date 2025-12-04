@@ -8439,7 +8439,9 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @providerData NVARCHAR(512) = NULL,
 @providerId INT = NULL,
 @approveRuleId int = null,
-@gasReplenishAppGroupID int = null
+@gasReplenishAppGroupID int = null,
+@intermediateWallet nvarchar(100) = null,
+@intermediatePKID nvarchar(500) = null
 as
 
 DECLARE @reserveId INT
@@ -8531,7 +8533,9 @@ begin
 		providerId,
 		providerData,
 		approveDate,
-		gasReplenishAppGroupID
+		gasReplenishAppGroupID,
+		intermediateWallet,
+		intermediatePKID
 )
 	select
 		@customerID,
@@ -8577,7 +8581,9 @@ begin
 		@providerId,
 		@providerData,
 		case when @approveRuleId is null then getdate() else null end,
-		@gasReplenishAppGroupID
+		@gasReplenishAppGroupID,
+		@intermediateWallet,
+		@intermediatePKID
 
 	select @id = SCOPE_IDENTITY()
 
@@ -8676,6 +8682,8 @@ begin
 		providerData = isnull(@providerData,providerData),  
 		coldStorageApproveBy = isnull(@coldStorageApproveBy,coldStorageApproveBy),
 		gasReplenishAppGroupID = isnull(@gasReplenishAppGroupID,gasReplenishAppGroupID),
+		intermediateWallet = isnull(@intermediateWallet,intermediateWallet),
+		intermediatePKID = isnull(@intermediatePKID,intermediatePKID),
 		updateDate = getdate(),
 		updateBy = @updateBy
 	where id = @id
@@ -9423,13 +9431,15 @@ ALTER proc [dbo].[spSaveCustomer]
 @allowGasReplenish bit = null,
 @allowHotWallet bit = NULL,
 @allowReserve bit = NULL,
-
 @miningHostingWallet nvarchar(50) = null, --new mining facility
-@miningHostingPrivateKeyID nvarchar(500) = null
+@miningHostingPrivateKeyID nvarchar(500) = null,
+@incomingGasWallet nvarchar(100) = null,
+@incomingGasPKID nvarchar(500) = null,
+@gasWallet nvarchar(100) = null,
+@gasWalletPKID nvarchar(500) = null
 as
 
 declare @errMes varchar(200)
-
 
 if isnull(@name,'') != '' and exists(select 1 from customer where name = @name and id != @id)
 begin
@@ -9467,6 +9477,7 @@ begin
 				,feeWithdrawSWoth,feeWithdrawSWothType,feeWithdrawSWothMin,feeWithdrawSWothMax,feeExchangeSpread
 				,maxEthGasPrice,[language],allowSystemExchange,allowGasReplenish,allowHotWallet,allowReserve 
 				,company,address1,address2,city,state,zip,country,phone,merchantApiKey,merchantApiSecret
+				,incomingGasWallet,incomingGasWalletPKID,gasWallet,gasWalletPrivateKeyID
 )
 	select @name,
 		@serviceFee,
@@ -9521,6 +9532,7 @@ begin
 		@allowHotWallet,
 		@allowReserve 
 		,@company,@address1,@address2,@city,@state,@zip,@country,@phone,@merchantApiKey,@merchantApiSecret
+		,@incomingGasWallet,@incomingGasPKID,@gasWallet,@gasWalletPKID
 
 	select @id = SCOPE_IDENTITY()
 
@@ -9803,6 +9815,10 @@ begin
 		  ,allowReserve = isnull(@allowReserve,allowReserve)
 		  ,merchantApiKey =isnull(@MerchantApiKey,MerchantApiKey)
 		  ,merchantApiSecret = isnull(@merchantApiSecret,merchantApiSecret)
+		  ,incomingGasWallet = isnull(@incomingGasWallet,incomingGasWallet)
+		  ,incomingGasWalletPKID = isnull(@incomingGasPKID,incomingGasWalletPKID)
+		  ,gasWallet = isnull(@gasWallet,gasWallet)
+		  ,gasWalletPrivateKeyID = isnull(@gasWalletPKID,gasWalletPrivateKeyID)
 	 WHERE id = @id
 	 and (@versionStamp is null or versionStamp = @versionStamp)
 
@@ -17667,30 +17683,42 @@ order by o.id, t.createDate
 GO
 
 create or ALTER proc [dbo].[spGetPoolPackages]
-@managerID int
+@customerID int
 as
+
+declare @ids table (id int, managerID int, clientID int)
+
+insert @ids (id, managerID,clientID)
+select n.id, n.customerID, max(app.customerID) 
+from customerNft n
+	inner join customerAppNft app on n.id = app.nftID 
+where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
+and (n.customerID = @customerID or app.customerID = @customerID)
+group by n.id,n.customerID 
+
+
+
 
 select n.id 'nftID', max(w.createDate) 'dt', stat.poolTypeID  
 into #workerstats
-from customerNft n 
+from @ids n 
 	inner join nftMining.dbo.nftMininStatsWorkers w  with (NOLOCK) on n.id = w.nftID 
 	inner join 
 	(
 		select n.id 'nftID', max(s.poolTypeID) 'poolTypeID'
-		from customerNft n
+		from @ids n
 			inner join nftMining.dbo.nftMiningStats s with (NOLOCK) on n.id = s.nftID 
-		where  s.createdate > dateadd(day,-3,getdate()) and s.hashrate is not null and n.startDate <= getdate() and n.harvestData is not null
-			and n.customerID  = @managerID
+		where  s.createdate > dateadd(day,-3,getdate()) and s.hashrate is not null
 		group by n.id
 	) as stat on n.id = stat.nftID 
-where w.createdate > dateadd(day,-3,getdate()) and n.startDate <= getdate() and n.harvestData is not null
-	and n.customerID  = @managerID
+where w.createdate > dateadd(day,-3,getdate()) 
 group by n.id, stat.poolTypeID
 
 
-select n.id, n.name, l.name 'location', n.harvestData, 
+select n.id, n.name, ids.managerID,ids.clientID, l.name 'location', l.state, l.country, n.vendorFees, n.locationCost,  
 	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate', poolTypeId     
 from customerNft n 
+	inner join @ids ids on n.id = ids.id 
 	inner join customerNftLocation l on l.id = n.locationID  
 	left join 
 	(
@@ -17705,26 +17733,22 @@ from customerNft n
 	left join 
 	(
 		select n.id, count(*)  'ctActive', sum(w.minHashrateDec) 'currentHashrate', sum(w.hourHashrateDec) 'hourHashrate', max(dts.poolTypeId) 'poolTypeId'
-		from customerNft n 
+		from @ids n 
 			inner join customerNftAsset a on n.id = a.nftID
 			inner join #workerstats as dts on n.id = dts.nftID 
 			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
-		where n.startDate <= getdate()
-			and n.harvestData is not null
-			and a.deleteDate is null
+		where a.deleteDate is null
 			and w.activeStatus = 1
 		group by n.id
 	) as a2 on n.id = a2.id
 	left join 
 	(
 		select n.id, count(*)  'ctPartial'
-		from customerNft n 
+		from @ids n 
 			inner join customerNftAsset a on n.id = a.nftID
 			inner join #workerstats as dts on n.id = dts.nftID 
 			inner join nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
-		where n.startDate <= getdate()
-			and n.harvestData is not null
-			and a.deleteDate is null
+		where a.deleteDate is null
 			and w.activeStatus in (2,3)
 		group by n.id
 	) as a3 on n.id = a3.id
@@ -17736,38 +17760,29 @@ from customerNft n
 			and hashrate is not null
 		group by nftID
 	) as daily on n.id = daily.nftID 
-where  n.customerID = @managerID 
-and n.startDate <= getdate()
-and n.harvestData is not null
-and n.pauseDate is null
 
 select b.* 
-From customernft n 
+From @ids n 
 	inner join customerNftPendingBalance b on n.id = b.nftID 
-where  n.customerID = @managerID 
-and n.startDate <= getdate()
-and n.harvestData is not null
-and n.pauseDate is null
-and balance > 0
+where balance > 0
 
 select d.nftID, d.coinCode, 'fiatAmount' = sum(d.fiatAmount), 'coinAmount' = sum(d.coinAmount) 
-From customernft n 
+From @ids n 
 	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
-where  n.customerID = @managerID 
-and n.startDate <= getdate()
-and n.harvestData is not null
-and n.pauseDate is null
-and d.createDate > dateadd(day,-30,getdate())
+where d.createDate > dateadd(day,-30,getdate())
 group by d.nftID , d.coinCode 
 
 select d.nftID, d.coinCode, 'fiatAmount' = sum(d.fiatAmount), 'coinAmount' = sum(d.coinAmount) 
-From customernft n 
+From @ids n 
 	inner join nftMining.dbo.poolDeposits d on n.id = d.nftID 
-where  n.customerID = @managerID 
-and n.startDate <= getdate()
-and n.harvestData is not null
-and n.pauseDate is null
 group by d.nftID, d.coinCode
+
+select app.id,app.groupID,a.id 'accountID', app.customerID, appD.nftID, app.bankID, app.bankName
+from @ids n
+	inner join customerNftDepositApps appD on n.id = appD.nftID 
+	inner join vCustomerApp app on app.id = appD.depositAppID 
+	inner join customerAccount a on app.groupID = a.appGroupID 
+
 
 drop table #workerstats
 go

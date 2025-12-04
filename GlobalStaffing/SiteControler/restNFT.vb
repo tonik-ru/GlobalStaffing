@@ -1695,9 +1695,13 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
+        Dim customerID As Integer = req.clientID
+        If customerID = 0 Then
+            customerID = SessionBasket.Visitor.ActiveCustomer.ID
+        End If
         'Threading.Thread.Sleep(3000)
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, SessionBasket.Visitor.ActiveCustomer.ID)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, customerID)), Encoding.UTF8, "application/json")
 
         Return res
     End Function
