@@ -2695,6 +2695,8 @@ ContinueWhile:
         Dim TE = New TransferEvent(coin, txID) With {.RawTx = detail?.rawTx, .[To] = detail?.toWallet}
         Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, confNeeded, extData).ConfigureAwait(False)
         If status.Status <> eTransactionStatus.Cancelled Then Return status
+        Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, extData).ConfigureAwait(False)
+        If det.blockNum > 0 AndAlso det.ConfirmStatus = eTransactionStatus.Cancelled Then Return status
         Return New GlobalStaffingCrypto.Crypto.TransactionStatusResult(eTransactionStatus.Unknown, confNeeded)
         'For Each D In T.Details.Where(Function(x) x.txID.ToLower <> txID.ToLower AndAlso x.Network.ToLower = detail.Network.ToLower AndAlso x.fromWallet.ToLower = detail.fromWallet.ToLower AndAlso x.toWallet.ToLower = detail.toWallet.ToLower AndAlso x.fromCoinCode = detail.fromCoinCode).ToList
         '    TE = New TransferEvent(coin, D.txID) With {.RawTx = D.rawTx, .[To] = D.toWallet}
@@ -4001,7 +4003,9 @@ ContinueWhile:
                             toCoin.CoinCode.ToLower = "xrp" OrElse
                             info?.wallet IsNot Nothing Then
                             wa = fromWallet
-                            If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto AndAlso String.IsNullOrEmpty(wFrom.App.ColdStorageID) = False Then
+                            If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto AndAlso
+                                String.IsNullOrEmpty(wFrom.App.ColdStorageID) = False AndAlso
+                                info?.wallet?.address.ToLower <> wa.address.ToLower Then
                                 wa.privateKey = Nothing
                                 wa.privateKeyID = Nothing
                                 wa.signerKey = Nothing
