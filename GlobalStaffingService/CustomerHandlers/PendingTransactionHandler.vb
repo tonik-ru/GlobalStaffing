@@ -2167,7 +2167,7 @@ ContinueWhile:
                 New SqlParameter("@confirmStatus", eTransactionStatus.Pending)
                 })
             Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
-
+            T.IntermediateInfo.wallet = w
             Return New IntermediateInfo() With {.wallet = w, .it = New IntermediateTransaction With {.ID = dtit.Rows(0)("id")}}
         Finally
             SubTask.Exit()
@@ -3284,7 +3284,7 @@ ContinueWhile:
     Private Async Function FindIntermediateProfile(T As Transaction) As Task(Of IntermediateInfo)
         SubTask.Enter("FindIntermediateProfile")
         Try
-            If (T.IntermediateInfo?.it IsNot Nothing) Then ' we believe that intermediate transaction has already be filled in
+            If (T.IntermediateInfo?.it IsNot Nothing AndAlso T.IntermediateInfo?.wallet IsNot Nothing AndAlso Not String.IsNullOrEmpty(T.IntermediateInfo?.wallet.privateKeyID)) Then ' we believe that intermediate transaction has already be filled in
                 Return T.IntermediateInfo
             End If
             Dim ret As New IntermediateInfo
@@ -3316,7 +3316,7 @@ ContinueWhile:
                         End If
                     End If
                     Dim Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
-                    If Wfrom IsNot Nothing AndAlso Not String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
+                    If Wfrom IsNot Nothing AndAlso Not String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) AndAlso wallet = Wfrom.App.IntermediateWallet.ToLower Then
                         ret.wallet = New ReserveWallet With {
                             .address = Wfrom.App.IntermediateWallet,
                             .DeFi = True,
