@@ -845,6 +845,7 @@ declare global {
 			iconSize?: number;
 			iconAlign?: string;
 			disabled?: boolean;
+			classNames?: string;
 		};
 
 		type keyboardEventH = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
@@ -1562,6 +1563,7 @@ declare global {
 		isRemoveAllowed: boolean;
 		isPassThrough: boolean;
 		lastTransactionDate: Date;
+		lockType: eAppLockType;
 
 		gasReplenishAppID: number;
 		gasReplenishPossible: boolean;
@@ -2135,6 +2137,8 @@ declare global {
 		countAll: number;
 		countActive: number;
 		countPartial: number;
+		clientID: number;
+		clientNamte: string;
 		currentPool: eNftContractType;
 		algorithm: string;
 		currentHashrate: number;
@@ -2151,6 +2155,24 @@ declare global {
 			earningLifecoin: number;
 			earningLifefiat: number;
 		}[];
+		location: string;
+		locationCost: string;
+		locationCostExtra: iDataItem[];
+		locationCountry: string;
+		locationState: string;
+		managerID: number;
+		managerName: string;
+		wallets: PoolWallet[];
+	}
+
+	interface PoolWallet {
+		accountID: number;
+		address: string;
+		coinCode: string;
+		groupID: number;
+		url: string;
+		totalAmount3m: string;
+		totalTransactions3m: string;
 	}
 
 	interface PoolEarningsInput {

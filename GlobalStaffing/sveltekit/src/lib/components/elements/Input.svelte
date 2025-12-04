@@ -281,24 +281,18 @@
 		if ($$props.value === undefined && $$props.valueUnmasked !== undefined && format === '') {
 			valueUnmasked = value;
 		}
-		console.log('afterUpdate-input');
 		handleMultiSpace();
 		if (prevValue !== $$props.value && $$props.value) {
 			checkFormatDate(false);
 		}
-
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
-
-		// Synchronize valueUnmasked with value when no formatting is applied
 		if (isMounted && format === '' && value !== valueUnmasked && $$props.value !== undefined) {
 			valueUnmasked = value;
 		}
-
 		if (hadErrorState) {
 			hadErrorState = errorHandler();
 		}
-
 		handleMax();
 	});
 
@@ -1399,7 +1393,7 @@
 		background-color: var(--bg-primary) !important;
 		color: var(--bg-primary-text) !important;
 		padding: 3px 7px 4px;
-		border-radius: 3px;
+		border-radius: var(--border-radius);
 		margin-right: 10px;
 	}
 

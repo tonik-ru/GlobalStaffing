@@ -134,7 +134,7 @@
 	}
 	.companyList ul li > div {
 		background: var(--bg-white);
-		border-radius: 5px;
+		border-radius: var(--border-radius);
 		box-shadow: 0 5px 13px -10px rgb(23 50 109 / 19%);
 		cursor: pointer;
 		display: block;

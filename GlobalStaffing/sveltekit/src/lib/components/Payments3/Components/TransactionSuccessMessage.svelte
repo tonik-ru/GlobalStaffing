@@ -120,16 +120,22 @@
 	};
 
 	const handleCancelTransaction = async () => {
-		await cancelTransaction(urlTXID);
+		const id = urlTXID || $PaymentsStore.transactionResults?.transactionID;
+		if (!id) return;
+		await cancelTransaction(id);
 		await transactionDetails();
 	};
 
 	const handleExpediteTransaction = async () => {
-		await dashboardTransactions.expediteTransaction(urlTXID);
+		const id = urlTXID || $PaymentsStore.transactionResults?.transactionID;
+		if (!id) return;
+		await dashboardTransactions.expediteTransaction(id);
 		await transactionDetails();
 	};
 
 	const handleChangeSlippage = async () => {
+		const id = urlTXID || $PaymentsStore.transactionResults?.transactionID;
+		if (!id) return;
 		await transactionsService.initChangeSlippage();
 	};
 </script>
@@ -193,7 +199,7 @@
 									<td class="t-6">
 										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
 											{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode, showCurrency: false })}
-											<SvgIcon coinCode={$PaymentsStore.transactionResults.toCoin.coinCode} size={16} />
+											<SvgIcon coinCode={$PaymentsStore.transactionResults.toCoin.coinCode} size={14} />
 										</span>
 									</td>
 								</tr>
@@ -289,7 +295,11 @@
 									<td class="text-neutral">Amount</td>
 									<td class="t-6">
 										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
-											{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode, showCurrency: false })}
+											{FormatString.Currency($PaymentsStore.estimate.toAmount, {
+												forceCrypto: true,
+												currency: $PaymentsStore.transactionResults.profile.toCoinCode,
+												showCurrency: false
+											})}
 											<SvgIcon coinCode={$PaymentsStore.transactionResults.profile.toCoinCode} size={16} />
 										</span>
 									</td>

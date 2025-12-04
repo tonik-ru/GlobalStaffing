@@ -485,7 +485,7 @@
 		right: 100%;
 		top: 0;
 		width: 300px;
-		border-radius: 5px;
+		border-radius: var(--border-radius);
 		box-shadow: 0 5px 36px rgba(7, 17, 51, 0.28);
 		background: var(--input-bg);
 		overflow: visible !important;

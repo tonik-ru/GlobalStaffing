@@ -25,7 +25,15 @@
 	import { DashboardGroups } from '../Dashboard/services';
 
 	const dashboardGroups = new DashboardGroups();
+	class Config {
+		coinCode: string = '';
+		allowHotWallet?: boolean;
+		allowColdWallet?: boolean;
+		allowMonitorWallet?: boolean;
+		allowCoinSelection?: boolean;
+	}
 
+	export let config: Partial<Config> = {};
 	export let open = false,
 		// data: any = {},
 		reinitAccountsOnDestroy = true,
@@ -127,6 +135,7 @@
 		hideSubTitle={!$device.desktop}
 		forceCloseOtherModals
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
+		configuration={config}
 		on:submit={() => accounts.create(advancedMode)}
 		on:open={() => accounts.init()}
 		on:close={async () => await accounts.resetWizard()}
@@ -188,9 +197,9 @@
 						iconPosition="right"
 						iconSize={26}
 						items={[
-							$permissions.settingsData.customer.allowHotWallet ? { text: 'Wallet', value: eWalletType.DEFAULT_WALLET } : null,
-							{ text: 'MPC Wallet', icon: 'cold-badge', value: eWalletType.COLD_WALLET },
-							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
+							$permissions.settingsData.customer.allowHotWallet && config.allowHotWallet !== false ? { text: 'Hot Wallet', value: eWalletType.DEFAULT_WALLET } : null,
+							config.allowColdWallet !== false ? { text: 'Cold Wallet', icon: 'mpc-badge', value: eWalletType.COLD_WALLET } : null,
+							config.allowMonitorWallet !== false ? { text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET } : null
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
 					/>
@@ -237,18 +246,7 @@
 					</div>
 				{/if}
 				<!-- ONLY IF NEW WALLET -->
-				{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
-					<!-- <div class="col-12">
-						<ToggleButton
-							label="Wallet Type"
-							bind:selectedValue={$AccountsInterface.ui.newMultiCoinWallet}
-							className="mt-1"
-							preselectItem
-							items={[
-								{ text: 'Single Coin', value: false },
-								{ text: 'Multi Coin', value: true },
-							]} />
-					</div> -->
+				{#if ($AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET) && config.allowCoinSelection !== false}
 					<div class="col-12">
 						<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
 							<Label text="Coin *" className="m0 p0" />
@@ -300,6 +298,15 @@
 								bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
 						</div>
 					{/if} -->
+				{:else if config.coinCode}
+					<div class="col-12">
+						<Label text="Coin *" className="" />
+						<SvgIcon coinCode={config.coinCode} size={24} />
+					</div>
+					<div class="col-12">
+						<Label text="Network *" className="" />
+						{config.coinCode}
+					</div>
 				{/if}
 
 				<div class="col-12">

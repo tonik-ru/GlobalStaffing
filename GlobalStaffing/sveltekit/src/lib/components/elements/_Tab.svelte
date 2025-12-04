@@ -5,6 +5,7 @@
 	export let side = false;
 	export let minimal = false;
 	export let mobileKind = 'normal';
+	export let className: string = '';
 
 	const keyup = (e: UI.keyboardEventH) => {
 		runA11yKeyup(e, handleActiveTab, tab);
@@ -12,8 +13,7 @@
 </script>
 
 <div
-	class="bbTab p-r d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''}"
-	class:minimal
+	class="bbTab p-r d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''} {className}"
 	class:side
 	role="button"
 	tabindex="0"
@@ -21,7 +21,7 @@
 	on:keyup={(e) => e.key === 'Enter' && keyup(e)}
 >
 	{#if tab.icon}
-		<span class="d-flex ai-c jc-c {minimal ? 'ps-1' : 'bg-default br-100 p-2 '}" style={!minimal ? 'width:33px; height:33px' : 'height:25px'}>
+		<span class="d-flex ai-c jc-c">
 			<SvgIcon icon={tab.icon} size={tab.iconSize ? tab.iconSize : 14} />
 		</span>
 	{/if}

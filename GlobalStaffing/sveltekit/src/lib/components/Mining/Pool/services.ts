@@ -5,11 +5,14 @@ import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceS
 import fetch from '$services/utilities/fetch';
 import { generateCSVFile, generateExcelFile, generatePDFfromBlob, isProduction } from '$services/utilities/general';
 import { getParam, pushParams } from '$services/utilities/urls';
+import { permissions } from '$services/utilities/permissions';
+import { RecurringModals } from '$components/modals/recurringModals';
 
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
 	ASSET_DETAILS: AssetDetails = new AssetDetails();
 	POOL_PACKAGES: iPoolPackagesResult = {} as iPoolPackagesResult;
+	RECURRING_MODALS = new RecurringModals();
 	init = async () => {
 		const urlId = getParam('id');
 		const urlView: 'workers' | 'earnings' | 'payments' = getParam('view') || 'workers';
@@ -22,11 +25,13 @@ export class PoolService {
 		}
 		await PoolUIStoreUpdate({ loadingPackages: true, view: urlView }, { replace: false });
 		_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
+		_PoolStore.mode = _PoolStore.selectedPackage.managerID ? 0 : 1;
 		const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
 		_PoolStore.nftStats = machineStats || ({} as iGetNFTStatsResult);
 		await PoolUIStoreUpdate({ loadingPackages: false, loadingAssets: true, nftStatsKey: new Date().getTime() }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		await this.viewInit();
+		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 	};
 
 	poolPackages = async () => {
@@ -159,7 +164,9 @@ export class PoolService {
 		const _PoolStore = get(PoolStore);
 		const assetsManagement = new AssetsManagement();
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
-		const search: Partial<AssetsManagementInterfaceSearch> = { mode: 0, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID } };
+		const isManager = _PoolStore.selectedPackage.managerID;
+		const mode = isManager ? 0 : 1;
+		const search: Partial<AssetsManagementInterfaceSearch> = { mode: mode, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID } };
 		_PoolStore.assets = await assetsManagement.loadAssets({ search: search });
 		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
@@ -170,7 +177,6 @@ export class PoolService {
 		if (!_PoolStore.filterCoinCode) {
 			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
-
 			if (!_PoolStore.filterCoinCode) {
 				return;
 			}
@@ -1859,6 +1865,22 @@ export class PoolService {
 	closeExportAssetsAssistant = async () => {
 		await PoolUIStoreUpdate({ exportAssetsAssistant: false, exportDateFrom: '', exportDateTo: '' }, { replace: false });
 	};
+
+	openPackageDetails = async () => {
+		await PoolUIStoreUpdate({ openPackageDetails: true }, { replace: false });
+	};
+	closePackageDetails = async () => {
+		await PoolUIStoreUpdate({ openPackageDetails: false }, { replace: false });
+	};
+
+	addDepositWallet = async (coinCode: string) => {
+		const _permissions = get(permissions);
+		if (_permissions.wallets) {
+			await PoolUIStoreUpdate({ openAddDepositWalletWizard: true, addDepositWalletCoinCode: coinCode }, { replace: false });
+		} else {
+			this.RECURRING_MODALS.noPermissions();
+		}
+	};
 }
 
 type assetsFilters = {
@@ -1868,6 +1890,7 @@ type assetsFilters = {
 };
 
 export class PoolState {
+	mode: 0 | 1 = 0; // Manager = 0 / Owner = 1
 	assetsFilters: assetsFilters = {
 		activeStatus: 'all',
 		highRejectRate: false,
@@ -1909,6 +1932,12 @@ export class PoolUIState {
 	exportAssetsAssistantType: 'workers' | 'earnings' | 'payments' = 'workers';
 	exportDateFrom: string = '';
 	exportDateTo: string = '';
+
+	openPackageDetails: boolean = false;
+	packageDetailsTab: string = 'Overview';
+
+	openAddDepositWalletWizard: boolean = false;
+	addDepositWalletCoinCode: string = '';
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {
@@ -1958,5 +1987,15 @@ export class PoolUIData {
 		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
 		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
 		{ text: 'Transaction ID', id: 'blockTxID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'blockTxURL', dataType: 'link' }
+	];
+
+	depositWalletsTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Coin', id: 'coinCode', maxWidth: 150, sortable: true, width: 100 },
+		{ text: 'Address', id: 'address', sortable: true, width: 350, linkBindKey: 'url', dataType: 'link', clipboard: true },
+		{ text: 'Create Date', id: 'createDate', dataType: 'date', sortable: true },
+		{ text: 'Last Amount', id: 'lastAmount', dataType: 'numberFormatted', sortable: true },
+		{ text: 'Last Transaction', id: 'lastTransaction', dataType: 'date', sortable: true },
+		{ text: '3M Total', id: 'totalAmount3m', dataType: 'numberFormatted', sortable: true },
+		{ text: '3M Transactions', id: 'totalTransactions3m', dataType: 'numberFormatted', sortable: true }
 	];
 }

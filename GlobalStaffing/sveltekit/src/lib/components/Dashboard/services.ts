@@ -1030,7 +1030,7 @@ export class Accounts {
 	details = async (account: iAccountView3 | undefined) => {
 		const _accounts: iAccountView3[] = get(accounts);
 		if (account) {
-			if (account.multiCoin) {
+			if (account.multiCoin || (account.nftStore && !account.subAccount)) {
 				const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === account.id);
 				if (accountIndex > -1) {
 					_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
@@ -1041,18 +1041,16 @@ export class Accounts {
 			} else {
 				const _AccountsInterface = get(AccountsInterface);
 				const obj: iAccountView3 = clone(account);
-				if (obj.nfts && obj.nfts.length > 0) {
-					// let _NFTs: iAccountNFT[] = get(NFTs); WHY IS THIS HERE?
-					const _NFTs = obj.nfts;
-
-					// expand nft's assets if only 1 nft exists (for easier beginner UI)
-					if (_NFTs.length == 1) {
-						_NFTs[0]['expand'] = true;
-					}
-					updateStore.store = NFTs;
-					updateStore.value = _NFTs;
-					await updateStore.update();
-				}
+				// if (obj.nfts && obj.nfts.length > 0) {
+				// 	// let _NFTs: iAccountNFT[] = get(NFTs); WHY IS THIS HERE?
+				// 	const _NFTs = obj.nfts;
+				// 	if (_NFTs.length == 1) {
+				// 		_NFTs[0]['expand'] = true;
+				// 	}
+				// 	updateStore.store = NFTs;
+				// 	updateStore.value = _NFTs;
+				// 	await updateStore.update();
+				// }
 
 				_AccountsInterface.objects.detailsData = obj;
 				_AccountsInterface.objects.details = true;
@@ -1484,14 +1482,14 @@ export class Accounts {
 				: null;
 
 		let pinToDashboard: iContextItem =
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet && !a.subAccount
 				? { pin: true, text: 'Pin', icon: 'pin', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null;
 		let unpinFromDashboard: iContextItem =
-			a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+			a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet && !a.subAccount
 				? { pin: true, text: 'Unpin', icon: 'pin-unset', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null;
-		let editWallet: iContextItem = !a.isCreditAccount ? { pin: true, text: 'Edit', icon: 'pencil-square-o', value: a.id, onClick: () => accountEdit(a) } : null;
+		let editWallet: iContextItem = !a.isCreditAccount && !a.subAccount ? { pin: true, text: 'Edit', icon: 'pencil-square-o', value: a.id, onClick: () => accountEdit(a) } : null;
 		let setAutoTransfer: iContextItem =
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length && !a.coldStorageID
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }

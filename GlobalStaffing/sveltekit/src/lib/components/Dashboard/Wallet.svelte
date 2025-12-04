@@ -46,15 +46,7 @@
 		} else if (account.typeAccount == 'apiconnector') {
 			return;
 		}
-		if (account.multiCoin) {
-			// if (account.showSubAccounts) {
-			// 	account.showSubAccounts = false;
-			// } else {
-			// 	account.showSubAccounts = true;
-			// }
-			// $accounts = $accounts;
-		} else if (!walletSigned) {
-		} else {
+		if (!account.multiCoin && walletSigned) {
 			core.details(account);
 		}
 	};
@@ -328,7 +320,13 @@
 														</span>
 														<span class="fs75 mfs70 lh-1 mfs80"><Currency amount={sub.coins[0].balanceCoin} coinCode={sub.coins[0].coinCodeDisplay} /></span>
 													</div>
-													<Context className="text-start" size="xs" iconSize={14} kind="white" items={core.generateSubAccountContextItems(sub)} />
+													<Context
+														className="text-start"
+														size="xs"
+														iconSize={14}
+														kind="white"
+														items={sub.bbWallet ? core.generateSubAccountContextItems(sub) : core.generateAccountContextItems(sub)}
+													/>
 												</div>
 											</div>
 										</div>

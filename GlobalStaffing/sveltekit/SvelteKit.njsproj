@@ -1476,6 +1476,7 @@
     <Content Include="src\assets\content\icons\icons\menu-dots.svg" />
     <Content Include="src\assets\content\icons\icons\minimize.svg" />
     <Content Include="src\assets\content\icons\icons\minus.svg" />
+    <Content Include="src\assets\content\icons\icons\mpc-badge.svg" />
     <Content Include="src\assets\content\icons\icons\network.svg" />
     <Content Include="src\assets\content\icons\icons\nftstore.svg" />
     <Content Include="src\assets\content\icons\icons\outline\activity-heartbeat.svg" />
@@ -1538,6 +1539,7 @@
     <Content Include="src\assets\content\icons\icons\outline\viewport-wide.svg" />
     <Content Include="src\assets\content\icons\icons\outline\wallet-add.svg" />
     <Content Include="src\assets\content\icons\icons\outline\wallet.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\wand.svg" />
     <Content Include="src\assets\content\icons\icons\outline\whale.svg" />
     <Content Include="src\assets\content\icons\icons\paperclip-1.svg" />
     <Content Include="src\assets\content\icons\icons\passport.svg" />

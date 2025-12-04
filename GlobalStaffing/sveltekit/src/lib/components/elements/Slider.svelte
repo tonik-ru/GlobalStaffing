@@ -371,7 +371,7 @@
 		left: auto;
 		z-index: 100;
 		background: var(--bg-frame);
-		border-radius: 4px;
+		border-radius: var(--border-radius);
 		margin-top: 2px;
 		width: 300px;
 	}

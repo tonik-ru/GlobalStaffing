@@ -1118,7 +1118,7 @@
 		width: 40px;
 		height: 40px;
 		background: none;
-		border-radius: 5px;
+		border-radius: var(--border-radius);
 		margin-left: 5px;
 	}
 	:global(.grid_regular > div:not(.dgSearch) .bbContext:hover, .grid_regular > div:not(.dgSearch) .bbContext.active) {

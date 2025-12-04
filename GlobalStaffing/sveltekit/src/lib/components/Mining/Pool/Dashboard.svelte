@@ -32,6 +32,16 @@
 	import { Dates } from '$services/utilities/dates';
 	import Checkbox from '$components/elements/Checkbox.svelte';
 	import Daterange from '$components/elements/Daterange.svelte';
+	import Data from '$services/utilities/data';
+	import Ticket from '$components/elements/Ticket.svelte';
+	import SvgIcon from '$components/elements/SvgIcon.svelte';
+	import WalletAddress from '$components/elements/WalletAddress.svelte';
+	import Input from '$components/elements/Input.svelte';
+	import Context from '$components/elements/Context.svelte';
+	import Row from '$components/elements/DataGrid/Row.svelte';
+	import Cell from '$components/elements/DataGrid/Cell.svelte';
+	import HoverMenu from '$components/elements/HoverMenu.svelte';
+	import Wizard from '$components/Accounts/Wizard.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -114,54 +124,57 @@
 
 {#if isMounted}
 	<div class="d-flex flex-column flex-md-row gap-4 ai-e mb-4 w100 bg-frame ss b-r p-3">
-		<Dropdown
-			width={$device.desktop ? 250 : undefined}
-			dropdownMinWidth={500}
-			label="Package"
-			required
-			search
-			size="sm"
-			items={$PoolStore.poolPackages?.packages ?? []}
-			bind:selectedValue={$PoolStore.selectedPackageID}
-			itemsConstructor="text:name, value:id"
-			on:select={() => poolService.init()}
-		>
-			<div slot="dropdownItem" let:item>
-				{#if item}
-					<div class="d-flex flex-row gap-2 w100 ai-c py-1">
-						<div class="flex-1 d-flex flex-column gap-1">
-							<span class="fs100 lh-sm">
-								{item.name}
-							</span>
-							<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
+		<div class="d-flex flex-row gap-1 ai-e">
+			<Dropdown
+				width={$device.desktop ? 200 : undefined}
+				dropdownMinWidth={500}
+				label="Package"
+				required
+				search
+				size="sm"
+				items={$PoolStore.poolPackages?.packages ?? []}
+				bind:selectedValue={$PoolStore.selectedPackageID}
+				itemsConstructor="text:name, value:id"
+				on:select={() => poolService.init()}
+			>
+				<div slot="dropdownItem" let:item>
+					{#if item}
+						<div class="d-flex flex-row gap-2 w100 ai-c py-1">
+							<div class="flex-1 d-flex flex-column gap-1">
+								<span class="fs100 lh-sm">
+									{item.name}
+								</span>
+								<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
+							</div>
+							<div class="d-flex flex-row gap-2 fs90" style="width:200px;">
+								<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+									<span class="text-default">{item.countAll}</span>
+									<span class="fs70 text-muted t-4">Workers</span>
+								</div>
+								<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+									<span class="text-default">{item.countActive}</span>
+									<span class="fs70 text-muted t-4">Active</span>
+								</div>
+								<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+									<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
+									<span class="fs70 text-muted t-4">Partial</span>
+								</div>
+								<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
+									<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
+									<span class="fs70 text-muted t-4">Down</span>
+								</div>
+							</div>
 						</div>
-						<div class="d-flex flex-row gap-2 fs90" style="width:200px;">
-							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
-								<span class="text-default">{item.countAll}</span>
-								<span class="fs70 text-muted t-4">Workers</span>
-							</div>
-							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
-								<span class="text-default">{item.countActive}</span>
-								<span class="fs70 text-muted t-4">Active</span>
-							</div>
-							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
-								<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
-								<span class="fs70 text-muted t-4">Partial</span>
-							</div>
-							<div class="d-flex flex-column lh-sm ai-c flex-1 gap-1">
-								<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
-								<span class="fs70 text-muted t-4">Down</span>
-							</div>
-						</div>
-					</div>
-				{/if}
-			</div>
-		</Dropdown>
-		{#if $PoolStore.selectedPackageID}
-			{#if $device.desktop}
-				<div class="separator-vertical" style="max-height:40px;"></div>
+					{/if}
+				</div>
+			</Dropdown>
+			{#if $PoolStore.selectedPackageID}
+				<Button text="Details" size="sm" kind="default" className="fs80 px-3" onClick={() => poolService.openPackageDetails()} />
 			{/if}
-			<div class="d-flex flex-column w100 align-self-end">
+		</div>
+		{#if $PoolStore.selectedPackageID}
+			<div class="separator-vertical d-none d-md-block" style="height:38px;"></div>
+			<div class="d-flex flex-column w100 align-self-end ms-auto">
 				<!-- <Label text="Hashrate" className="fs80" /> -->
 				<div class="d-flex flex-row gap-2 w100">
 					<div class="flex-1" style="max-width:180px;">
@@ -455,6 +468,13 @@
 						{
 							title: 'Payouts',
 							name: 'payments'
+						},
+						{
+							title: 'Manage',
+							icon: 'outline/wand',
+							iconSize: 12,
+							name: 'manage',
+							classNames: 'ms-auto '
 						}
 					]}
 					bind:activeComponent={$PoolUIStore.view}
@@ -704,6 +724,113 @@
 							{/if}
 						</div>
 					</GridVirtualUnframed>
+				{:else if $PoolUIStore.view === 'manage'}
+					<div class="d-flex flex-column gap-4 mt-2">
+						<div class="d-flex flex-column gap-2">
+							<h7>Information</h7>
+
+							<Grid className="ss bg-frame b-r b-1 b-light fs90 w100 m0 p0" style="max-width:450px;">
+								{#if $PoolStore.mode === 0}
+									<Row>
+										<Cell className="w25">Client</Cell>
+										<Cell>
+											{$PoolStore.selectedPackage.clientNamte}
+										</Cell>
+									</Row>
+								{:else}
+									<Row>
+										<Cell className="w25">Manager</Cell>
+										<Cell>
+											{$PoolStore.selectedPackage.managerName}
+										</Cell>
+									</Row>
+								{/if}
+								<Row>
+									<Cell className="w20">Facility</Cell>
+									<Cell>
+										{$PoolStore.selectedPackage.location}
+									</Cell>
+								</Row>
+								<Row>
+									<Cell className="">Location</Cell>
+									<Cell>
+										{$PoolStore.selectedPackage.locationCountry} -
+										{$PoolStore.selectedPackage.locationState}
+									</Cell>
+								</Row>
+								<Row>
+									<Cell className="">Cost</Cell>
+									<Cell>
+										{Number($PoolStore.selectedPackage.locationCost) * 100}<span class="fs95 t-5 text-neutral">¢ /kw</span>
+									</Cell>
+								</Row>
+								{#if Array.isArray($PoolStore?.selectedPackage?.locationCostExtra) && $PoolStore?.selectedPackage?.locationCostExtra?.length > 0}
+									{#each $PoolStore?.selectedPackage?.locationCostExtra as costExtra}
+										{#if costExtra.Value && costExtra.Value !== '0'}
+											<Row>
+												<Cell className=" text-capitalize">{costExtra.ID}</Cell>
+												<Cell>
+													{Number(costExtra.Value) * 100}<span class="fs95 t-5 text-neutral">¢</span>
+												</Cell>
+											</Row>
+										{/if}
+									{/each}
+								{/if}
+							</Grid>
+						</div>
+						<div class="d-flex flex-column gap-2">
+							<GridVirtualUnframed
+								search
+								itemRowClassName="fs90"
+								items={$PoolStore.selectedPackage.wallets ?? []}
+								headerItems={poolUIData.depositWalletsTableHeaders}
+								showCheckboxes={false}
+								enableReordering={false}
+								showActionsColumn={false}
+								enableResizing={true}
+								showGridLines={false}
+							>
+								<div slot="toolbar-left">
+									<h7>Deposit Wallets</h7>
+								</div>
+								<div slot="toolbar-search-right">
+									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0}
+										<HoverMenu
+											itemClass="fs90 t-6"
+											items={$PoolStore.selectedPackage.coinCodes.map((coin) => ({ text: coin.coinCode, value: coin.coinCode, onClick: () => poolService.addDepositWallet(coin.coinCode) }))}
+										>
+											<div slot="trigger">
+												<Button text="Add Wallet" icon="outline/wallet" iconSize={12} size="xs" kind="primary" className="px-3 t-6" />
+											</div>
+										</HoverMenu>
+									{/if}
+								</div>
+							</GridVirtualUnframed>
+
+							<!-- <Grid className="ss bg-frame b-r b-1 b-light fs90">
+									{#each $PoolStore.selectedPackage.wallets as wallet}
+										<Row>
+											<Cell className="fs90"><SvgIcon coinCode={wallet.coinCode} size={20} showCoinCode={false} /> {wallet.coinCode}</Cell>
+											<Cell>
+												{wallet.address}
+											</Cell>
+											<Cell className="action">
+												<Context
+													items={[
+														{ text: 'Copy Address', value: 'copy', onClick: () => navigator.clipboard.writeText(wallet.address) },
+														{ text: 'Open Explorer', value: 'explorer', onClick: () => window.open(wallet.url, '_blank') }
+													]}
+													size="xs"
+													iconSize={14}
+													kind="default"
+													className="fs85 px-2"
+												/>
+											</Cell>
+										</Row>
+									{/each}
+								</Grid> -->
+						</div>
+					</div>
 				{/if}
 			</div>
 		</div>
@@ -775,6 +902,18 @@
 	</Modal>
 {/if}
 
+{#if $PoolUIStore.openAddDepositWalletWizard}
+	<Wizard
+		config={{ allowMonitorWallet: false, allowCoinSelection: false, coinCode: $PoolUIStore.addDepositWalletCoinCode }}
+		advancedMode
+		reinitAccountsOnDestroy={false}
+		bind:open={$PoolUIStore.openAddDepositWalletWizard}
+		on:close={() => {
+			// handleClose(false);
+		}}
+	/>
+{/if}
+
 <style>
 	.workerStatusBarContainer .workerStatusBar:first-child div {
 		border-top-left-radius: 100px;
@@ -786,6 +925,11 @@
 	}
 	.workerStatusBar {
 		min-width: 10px;
+	}
+
+	#scrollablePane {
+		overflow-y: auto;
+		min-height: 250px;
 	}
 
 	/* desktop only */

@@ -232,7 +232,7 @@ class AccountsMethods {
 	permissions = get(permissions);
 	ui = {
 		createType: this.permissions?.settingsData?.customer?.allowHotWallet ? eWalletType.DEFAULT_WALLET : eWalletType.COLD_WALLET, // used on UI to determine what account type is being created
-		wizardTitle: 'New Wallet',
+		wizardTitle: 'New Hot Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
 			{ text: 'Binance', value: eExchangeTypes.Binance },

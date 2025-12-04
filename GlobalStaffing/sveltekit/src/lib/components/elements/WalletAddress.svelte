@@ -8,7 +8,7 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { truncate } from '$lib/services/utilities/format';
-	import { helloBar } from '$lib/components/elements/services';
+	import { helloBar, HelloBar } from '$lib/components/elements/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { onMount } from 'svelte';
 
@@ -49,7 +49,8 @@
 	let hbsTmr;
 	let copyInProgress = false;
 	const handleCopy = async () => {
-		if (!$helloBar) return;
+		const _helloBar = new HelloBar();
+		if (!_helloBar) return;
 		const randomms = Math.floor(Math.random() * 100);
 		if (copyInProgress) return;
 		navigator.clipboard.writeText(address).then(async function () {
@@ -57,7 +58,7 @@
 			minW = ref.clientWidth;
 			minH = ref.clientHeight;
 			copied = true;
-			$helloBar.open({
+			_helloBar.open({
 				open: true,
 				title: 'Address Copied',
 				message: browserClipboardReadSupport ? 'Running validation checks...' : 'Make sure to double check the address before sending funds.',
@@ -75,7 +76,7 @@
 					if (browserClipboardReadSupport) {
 						const text = await navigator.clipboard.readText();
 						if (text === address) {
-							$helloBar.open({
+							_helloBar.open({
 								open: true,
 								title: 'Address Valid',
 								message: `Make sure to double check the address before sending funds.`,
@@ -83,8 +84,8 @@
 								type: 'success',
 								timeout: 6000
 							});
-						} else {
-							$helloBar.open({
+						} else if (text && address) {
+							_helloBar.open({
 								open: true,
 								title: 'Clipboard has detected suspicious activity',
 								message: `Double-check the address before sending funds and run antivirus on your computer.`,
@@ -95,7 +96,7 @@
 					}
 				} catch (e) {
 					console.log(e);
-					$helloBar.open({
+					_helloBar.open({
 						open: true,
 						title: 'Validation Failed',
 						message: `Allow clipboard access in your browser settings to validate the address.`,
@@ -121,7 +122,7 @@
 		data-tip={shorten && $device.desktop ? address : undefined}
 	>
 		<div class="d-flex flex-row jc-c ai-c {componentClass}">
-			<div class="fs90 d-flex flex-row ai-c gap-2">
+			<div class="fs90 d-flex flex-row ai-c gap-2 w100 maxW100 wb-all wrap">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
 				<!-- {#if !copied}

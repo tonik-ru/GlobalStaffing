@@ -72,7 +72,7 @@
 	let isMounted = false;
 
 	$: allAccountsCombined = [] as iAccountView3[];
-	$: singleAssetWallet = account?.nftStore || account?.multiCoin ? false : true;
+	$: singleAssetWallet = account?.multiCoin ? false : true;
 	$: if ($accountsIncludingSub && isMounted) {
 		handleAccounts();
 	}
@@ -119,7 +119,7 @@
 				account.address = cryptoAddressValidator(account.address, account.coins[0]?.coinCode, account.coins[0]?.network);
 			}
 
-			singleAssetWallet = account.nftStore || account.multiCoin ? false : true;
+			singleAssetWallet = account.multiCoin ? false : true;
 
 			if (open) {
 				await activity(walletAddress, activityDays, filterByCoin);
@@ -145,7 +145,9 @@
 	};
 
 	const getItems = () => {
-		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
+		return $accountsIncludingSub.filter(
+			(a: iAccountView3) => a.isTransferAllowed && (!a.nftStore || (a.nftStore && !a.bbWallet)) && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet
+		);
 	};
 
 	const handleActivityCoinFilter = () => {
@@ -182,7 +184,7 @@
 		mobileBarActionCallback={singleAssetWallet && !$device.desktop ? () => accountEdit(account) : undefined}
 		on:submit={singleAssetWallet && !$device.desktop ? handleTransfer : undefined}
 		{...$$restProps}
-		mobileBarTitle={account.nftStore ? account.displayName : account.displayName}
+		mobileBarTitle={account.displayName}
 		on:close={() => {
 			dispatch('close');
 			open = false;
@@ -201,9 +203,7 @@
 										</span>
 									{/if}
 									<div class="d-flex flex-column align-items-center align-items-lg-start gap-1 gap-lg-0">
-										{#if !account.nftStore || $device.desktop}
-											<h5 class="m0 p0 mfs110">{account.displayName}</h5>
-										{/if}
+										<h5 class="m0 p0 mfs110">{account.displayName}</h5>
 
 										{#if singleAssetWallet}
 											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
@@ -491,7 +491,7 @@
 					</div>
 				{/if}
 
-				{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore && ((account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0) || !isProduction)}
+				{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && (!account.nftStore || (account.nftStore && !account.bbWallet)) && ((account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0) || !isProduction)}
 					<div class="p-0 p-lg-4">
 						<AppBalance {account} showEmpty={false} />
 					</div>
@@ -744,7 +744,7 @@
 							{/each}
 						</Grid>
 					</div>
-				{:else if !$NFTs.length && account.nftStore}
+				{:else if !$NFTs.length && account.nftStore && account.bbWallet}
 					<span class="AlignCenter p-4"> No Machines Data Available </span>
 				{/if}
 			</div>
@@ -756,7 +756,7 @@
 			{/if}
 		</div>
 
-		{#if !account.nftStore}
+		{#if !account.nftStore || (account.nftStore && !account.bbWallet)}
 			{#await promise}
 				<ActivityLoader height="160" />
 			{:then activities}

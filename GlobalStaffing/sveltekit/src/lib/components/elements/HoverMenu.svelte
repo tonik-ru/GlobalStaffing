@@ -1,34 +1,32 @@
 <script lang="ts">
-	import { onMount, createEventDispatcher } from 'svelte';
+	import { onMount, onDestroy, createEventDispatcher } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { quadIn } from 'svelte/easing';
-	import { device, hover } from '$lib/services/utilities/general';
+	import { device } from '$lib/services/utilities/general';
 	import { BSCreate } from '../modals/modalHandler';
-	import { latestFetchStatus } from '$lib/services/utilities/stores';
 	import { BottomSheet } from '$lib/services/elements';
 	import SmoothScrollbar from 'smooth-scrollbar';
 
-	export let items: any = [];
+	export let items: (any | { text: string; value: string | number; onClick: () => void })[] = [];
 	export let selectedValue: any = undefined;
+	export let selectOnClick = false;
 	export let triggerClass = '';
 	export let menuClass = '';
+	export let itemClass = '';
 	export let title = '';
 	export let itemsConstructor = '';
 	export let beforeOpen: any = undefined;
 	export let allowReselect = true; // will to select item with same value, same item
 	export let click = false; // can replace hover with click
-	export let closeOnClick = true; // will close menu on click
+	export let closeOnClick = true; // will close menu on item click
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
 
 	let prevSelectedValue: any = undefined;
-	let preventReopenTimeout: any = null;
 
 	let ref: any;
 	let showMenu = false;
-	let mouseDown = false;
-	let mouseOver = false;
 	let innerWidth: number, innerHeight: number;
 	let refOffset;
 	let refOffsetTop = 0;
@@ -37,11 +35,20 @@
 
 	let clientPosition = 'right';
 
+	// Hover state tracking
+	let isHovering = false;
+	let hoverTimeout: ReturnType<typeof setTimeout> | null = null;
+
 	const dispatch = createEventDispatcher();
 	const _BSCreate = new BSCreate();
 
 	onMount(async () => {
 		handleItemsConstructor();
+	});
+
+	onDestroy(() => {
+		document.removeEventListener('click', documentClick, true);
+		if (hoverTimeout) clearTimeout(hoverTimeout);
 	});
 
 	const setSize = () => {
@@ -63,33 +70,63 @@
 		SmoothScrollbar.init(node, {});
 	};
 
-	const showMenuFunc = async (show: boolean, ignoreLatestStatus = false) => {
-		if (show && preventReopenTimeout) {
-			return;
-		}
+	const openMenu = async () => {
+		if (showMenu) return;
 
-		if (show) {
-			document.addEventListener('click', documentClick, true);
-			if (beforeOpen) {
-				await beforeOpen();
-			}
+		document.addEventListener('click', documentClick, true);
+		if (beforeOpen) {
+			await beforeOpen();
 		}
-		if (!show && $latestFetchStatus !== 200 && !ignoreLatestStatus) {
-			// can prevent potential flood of triggeres if open is binded to endpoint fetch and fetch returns error, hovering error popup will close the menu
-			return;
-		}
-		showMenu = show;
+		showMenu = true;
 		if (!$device.desktop) {
 			handleBSHandler();
 		}
 		setSize();
-		if (showMenu) {
-			dispatch('open');
-		}
+		dispatch('open');
+	};
 
-		if (!show) {
-			document.removeEventListener('click', documentClick, true);
+	const closeMenu = () => {
+		if (!showMenu) return;
+
+		showMenu = false;
+		document.removeEventListener('click', documentClick, true);
+		if (!$device.desktop) {
+			handleBSHandler();
 		}
+	};
+
+	const handleTriggerClick = async (e: MouseEvent) => {
+		if (!click) return;
+
+		e.stopPropagation();
+
+		if (showMenu) {
+			closeMenu();
+		} else {
+			await openMenu();
+		}
+	};
+
+	const handleMouseEnter = () => {
+		if (click) return;
+		isHovering = true;
+		if (hoverTimeout) clearTimeout(hoverTimeout);
+		hoverTimeout = setTimeout(() => {
+			if (isHovering) {
+				openMenu();
+			}
+		}, 80);
+	};
+
+	const handleMouseLeave = () => {
+		if (click) return;
+		isHovering = false;
+		if (hoverTimeout) clearTimeout(hoverTimeout);
+		hoverTimeout = setTimeout(() => {
+			if (!isHovering) {
+				closeMenu();
+			}
+		}, 500);
 	};
 
 	const handleItemSelect = (item: any) => {
@@ -101,16 +138,12 @@
 			dispatch('select', { selectedValue });
 
 			if (closeOnClick) {
-				// Force close with slight delay to ensure event processing completes
-				showMenu = false;
-				document.removeEventListener('click', documentClick, true);
-
-				// Prevent immediate reopening
-				clearTimeout(preventReopenTimeout);
-				preventReopenTimeout = setTimeout(() => {
-					preventReopenTimeout = null;
-				}, 300);
+				isHovering = false; // Reset hover state so next hover-in works
+				closeMenu();
 			}
+		}
+		if (item.onClick) {
+			item.onClick();
 		}
 	};
 
@@ -155,40 +188,39 @@
 		}
 	};
 
-	const documentClick = (event: any) => {
-		let target = event.target;
-		if (target && ref && !ref.contains(target) && !target.closest('#bbHM')) {
-			if (closeOnClick) {
-				showMenuFunc(false, true);
-			}
+	const documentClick = (event: MouseEvent) => {
+		const target = event.target as HTMLElement;
+		if (!target || !ref) return;
+
+		// Check if click is on trigger - let handleTriggerClick handle it
+		const triggerEl = ref.querySelector('.bbHM_slot');
+		if (triggerEl && triggerEl.contains(target)) {
+			return;
 		}
-		if (target.closest('.bbHM_slot') || target.classList.contains('bbHM_slot')) {
-			if (closeOnClick) {
-				setTimeout(() => {
-					showMenuFunc(false, true);
-				}, 100);
-			}
+
+		// Check if click is inside the menu - let item clicks handle themselves
+		const menuEl = ref.querySelector('.bbHM_menu');
+		if (menuEl && menuEl.contains(target)) {
+			return;
 		}
+
+		// Click is outside - close menu
+		closeMenu();
 	};
 </script>
 
-<div
-	id="bbHM"
-	class="bbHM p-r pos_{clientPosition}"
-	bind:this={ref}
-	use:hover={{ enabled: !click }}
-	on:in={() => showMenuFunc(true)}
-	on:out={() => showMenuFunc(false)}
-	on:click={click ? () => showMenuFunc(true) : undefined}
-	on:keyup={(e) => {
-		if (e.key === 'Enter' && click) {
-			showMenuFunc(true);
-		}
-	}}
-	role="button"
-	tabindex="0"
->
-	<div class="bbHM_slot c-p {triggerClass}">
+<div id="bbHM" class="bbHM p-r pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
+	<div
+		class="bbHM_slot c-p {triggerClass}"
+		on:click={handleTriggerClick}
+		on:keyup={(e) => {
+			if (e.key === 'Enter' && click) {
+				handleTriggerClick(e);
+			}
+		}}
+		role="button"
+		tabindex="0"
+	>
 		<slot name="trigger" />
 	</div>
 	{#if showMenu}
@@ -207,7 +239,7 @@
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}
 								<span
-									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue ? 't-6 text-primary' : ''}"
+									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue && selectOnClick ? 't-6 text-primary' : ''} {itemClass}"
 									on:click={(e) => {
 										e.stopPropagation();
 										handleItemSelect(item);

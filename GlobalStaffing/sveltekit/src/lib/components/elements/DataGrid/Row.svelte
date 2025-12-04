@@ -71,7 +71,7 @@
 		padding-left: 15px !important;
 	}
 	:global(.bbgp_indnt_2 .g-c:first-child) {
-		padding-left: 5px !important;
+		padding-left: 25px !important;
 	}
 	:global(.bbgp_indnt_3 .g-c:first-child) {
 		padding-left: 45px !important;

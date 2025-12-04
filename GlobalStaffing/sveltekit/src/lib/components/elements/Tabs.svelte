@@ -402,12 +402,12 @@
 							<div class="bbTabsGroup d-flex">
 								{#each tab.group.tabs as groupTab}
 									{#if groupTab.visibility == undefined || groupTab.visibility == true}
-										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} className={tab.classNames} />
 									{/if}
 								{/each}
 							</div>
 						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} className={tab.classNames} />
 						{/if}
 					{:else if mobileKind == 'pages' || side}
 						{#if tab.group && side && tab.group.visibility !== false}
@@ -415,16 +415,16 @@
 							<div class="bbTabsGroup">
 								{#each tab.group.tabs as groupTab}
 									{#if groupTab.visibility == undefined || groupTab.visibility == true}
-										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} className={tab.classNames} />
 									{/if}
 								{/each}
 							</div>
 						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} className={tab.classNames} />
 						{/if}
 					{:else}
 						{#if tab.visibility == undefined || tab.visibility == true}
-							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} className={tab.classNames} />
 						{/if}
 
 						{#if mobileKind == 'nav'}
@@ -554,7 +554,7 @@
 			clear: both;
 			border: none;
 			font-size: 13px;
-			border-radius: 5px;
+			border-radius: var(--border-radius);
 			background: var(--bg-white);
 			box-shadow: var(--shadow-ticket);
 		}

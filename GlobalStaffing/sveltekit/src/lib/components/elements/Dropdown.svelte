@@ -1389,7 +1389,7 @@
 		border: 1px solid var(--border-color);
 		width: 100%;
 		background: var(--input-bg);
-		border-radius: 5px;
+		border-radius: var(--border-radius);
 		transition: all 0.2s ease;
 		box-shadow: none;
 		white-space: nowrap;
@@ -1443,7 +1443,7 @@
 		user-select: none;
 		overflow: hidden !important;
 		z-index: 4;
-		border-radius: 5px;
+		border-radius: var(--border-radius);
 	}
 	:global(html[data-theme='dark'] .gs_cmw) {
 		border: 1px solid var(--border-color);
