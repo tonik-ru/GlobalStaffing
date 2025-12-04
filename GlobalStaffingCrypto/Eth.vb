@@ -2339,7 +2339,7 @@ Public Class EthBase
     Protected _lastDecreaseTime As Date = Date.MinValue
     Protected _lastIncreaseTime As Date = Date.MinValue
     Protected _batchSizeSemaphore As New SemaphoreSlim(1, 1)
-    Public ReadOnly Property BatchSize As String
+    Public ReadOnly Property BatchSize As Integer
         Get
             Using _batchSizeSemaphore.UseWait()
                 If _batchSize < _maxBatchSize AndAlso _lastIncreaseTime.AddMinutes(10) < Date.Now AndAlso _lastDecreaseTime.AddMinutes(10) < Date.Now Then
@@ -2364,9 +2364,14 @@ Public Class EthBase
         End If
     End Sub
 
-    Private Function GenerateBlockNumberRange(blockNum As BigInteger) As List(Of BigInteger)
+    Private Async Function GenerateBlockNumberRange(blockNum As BigInteger) As Task(Of List(Of BigInteger))
         Dim blockNumbers As New List(Of BigInteger)
-        For i As BigInteger = blockNum To CULng(blockNum + BatchSize - 1)
+
+        Dim toNlockNum = CULng(blockNum + BatchSize - 1)
+        If toNlockNum > lastBlockValue Then
+            toNlockNum = Math.Min(toNlockNum, Await GetNodeLastBlockAsync())
+        End If
+        For i As BigInteger = blockNum To toNlockNum
             blockNumbers.Add(i)
         Next
 
@@ -2394,7 +2399,10 @@ Public Class EthBase
         End If
 
         Dim resultTask As Task(Of T) = Nothing
-        Dim blocksRange = GenerateBlockNumberRange(blockNum)
+        Dim blocksRange = Await GenerateBlockNumberRange(blockNum)
+        If blocksRange.Count = 0 Then ' that means blockNum > lastBlock
+            Return Nothing
+        End If
         Using Await processingLock.UseWaitAsync().ConfigureAwait(False)
             For i As Integer = blocksRange.Count - 1 To 0 Step -1
                 If _cache.TryGetValue(GenerateCacheKey(blocksRange(i), cacheKeyPrefix), cachedValue) Then
