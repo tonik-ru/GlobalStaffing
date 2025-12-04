@@ -20,6 +20,7 @@ Public Class Account
     'Public Property Network As String
     Public Property Type As eAccountType
     Public Property InvestType As eInvestAccountType
+    Public Property lockType As eAppLockType
     Public Property InvestAPR As Decimal
     Public Property AutoInvest As Boolean
     Public Property AppID As Integer

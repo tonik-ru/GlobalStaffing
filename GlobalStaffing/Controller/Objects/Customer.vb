@@ -372,6 +372,7 @@ Public Class Customer
                 .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
                 .bbWallet = rr("bbWallet").ToString,
                 .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
+                .lockType = Common.ConvertInteger(rr("lockedType")),
                 .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
                 .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp),
                 .isCreditAccount = Common.ConvertBoolean(rr("isCredit")),
