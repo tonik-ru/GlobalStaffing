@@ -25,7 +25,7 @@
 		} else {
 			if (transaction.lastErrorSeverity === eTransactionErrorSeverity.Error && mode === 'list') {
 				returnStatusType = 'pending';
-			} else {
+			} else if (transaction.lastErrorSeverity > 1) {
 				returnStatusType = 'error';
 			}
 		}

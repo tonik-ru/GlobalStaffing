@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eGetNFTStatsType, eNftContractType } from '$lib/services/misc/types';
+	import { eGetNFTStatsType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
@@ -44,6 +44,7 @@
 	import HoverMenu from '$components/elements/HoverMenu.svelte';
 	import Wizard from '$components/Accounts/Wizard.svelte';
 	import Note from '$components/elements/Note.svelte';
+	import Link from '$components/elements/Link.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -122,6 +123,11 @@
 		}
 		viewingAssets = assets;
 	};
+
+	const handleManageTabJump = () => {
+		$PoolUIStore.view = 'manage';
+		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
 </script>
 
 {#if isMounted}
@@ -171,7 +177,7 @@
 				</div>
 			</Dropdown>
 			{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
-				<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={() => poolService.openPackageDetails()} />
+				<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
 			{/if}
 		</div>
 		{#if $PoolStore.selectedPackageID}
@@ -746,57 +752,85 @@
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
 					<div class="d-flex flex-column gap-4 mt-2">
-						<div class="d-flex flex-column gap-2">
-							<h7>Information</h7>
+						<div class="row">
+							<div class="col-12 col-lg-5 col-xl-4 d-flex flex-column gap-2">
+								<h7>Information</h7>
 
-							<Grid className="ss bg-frame b-r b-1 b-light fs90 w100 m0 p0" style="max-width:450px;">
-								{#if $PoolStore.mode === 0}
+								<Grid className="ss bg-frame b-r b-1 b-light fs90 w100 m0 p0">
+									{#if $PoolStore.mode === 0}
+										<Row>
+											<Cell className="w25">Client</Cell>
+											<Cell>
+												{$PoolStore.selectedPackage.clientNamte}
+											</Cell>
+										</Row>
+									{:else}
+										<Row>
+											<Cell className="w25">Manager</Cell>
+											<Cell>
+												{$PoolStore.selectedPackage.managerName}
+											</Cell>
+										</Row>
+									{/if}
 									<Row>
-										<Cell className="w25">Client</Cell>
+										<Cell className="w20">Facility</Cell>
 										<Cell>
-											{$PoolStore.selectedPackage.clientNamte}
+											{$PoolStore.selectedPackage.location}
 										</Cell>
 									</Row>
-								{:else}
 									<Row>
-										<Cell className="w25">Manager</Cell>
+										<Cell className="">Location</Cell>
 										<Cell>
-											{$PoolStore.selectedPackage.managerName}
+											{$PoolStore.selectedPackage.locationCountry} -
+											{$PoolStore.selectedPackage.locationState}
 										</Cell>
 									</Row>
-								{/if}
-								<Row>
-									<Cell className="w20">Facility</Cell>
-									<Cell>
-										{$PoolStore.selectedPackage.location}
-									</Cell>
-								</Row>
-								<Row>
-									<Cell className="">Location</Cell>
-									<Cell>
-										{$PoolStore.selectedPackage.locationCountry} -
-										{$PoolStore.selectedPackage.locationState}
-									</Cell>
-								</Row>
-								<Row>
-									<Cell className="">Cost</Cell>
-									<Cell>
-										{Number($PoolStore.selectedPackage.locationCost) * 100}<span class="fs95 t-5 text-neutral">¢ /kw</span>
-									</Cell>
-								</Row>
-								{#if Array.isArray($PoolStore?.selectedPackage?.locationCostExtra) && $PoolStore?.selectedPackage?.locationCostExtra?.length > 0}
-									{#each $PoolStore?.selectedPackage?.locationCostExtra as costExtra}
-										{#if costExtra.Value && costExtra.Value !== '0'}
+									<Row>
+										<Cell className="">Cost</Cell>
+										<Cell>
+											{Number($PoolStore.selectedPackage.locationCost) * 100}<span class="fs95 t-5 text-neutral">¢ /kw</span>
+										</Cell>
+									</Row>
+									{#if Array.isArray($PoolStore?.selectedPackage?.locationCostExtra) && $PoolStore?.selectedPackage?.locationCostExtra?.length > 0}
+										{#each $PoolStore?.selectedPackage?.locationCostExtra as costExtra}
+											{#if costExtra.Value && costExtra.Value !== '0'}
+												<Row>
+													<Cell className=" text-capitalize">{costExtra.ID}</Cell>
+													<Cell>
+														{Number(costExtra.Value) * 100}<span class="fs95 t-5 text-neutral">¢</span>
+													</Cell>
+												</Row>
+											{/if}
+										{/each}
+									{/if}
+								</Grid>
+							</div>
+							{#if Array.isArray($PoolStore.selectedPackage.pools) && $PoolStore.selectedPackage.pools.length > 0}
+								<div class="col-12 col-lg-5 col-xl-4 d-flex flex-column gap-2">
+									<h7>Pools</h7>
+
+									<Grid className="ss bg-frame b-r b-1 b-light fs90 w100 m0 p0">
+										<Row isHeader>
+											<Cell className="w20">Type</Cell>
+											<Cell className="w20">Coin</Cell>
+											<Cell className="">Minimal Payment</Cell>
+											<!-- <Cell className="">Explorer</Cell> -->
+										</Row>
+										{#each $PoolStore.selectedPackage.pools as pool}
 											<Row>
-												<Cell className=" text-capitalize">{costExtra.ID}</Cell>
+												<Cell className="w20">{eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'}</Cell>
+												<Cell className="w20">{pool.coinCode}</Cell>
 												<Cell>
-													{Number(costExtra.Value) * 100}<span class="fs95 t-5 text-neutral">¢</span>
+													{pool.minimalPaymentAmount}
 												</Cell>
+												<!-- <Cell>
+													<Link text="View" href={pool.poolURL} target="_blank" />
+												</Cell> -->
 											</Row>
-										{/if}
-									{/each}
-								{/if}
-							</Grid>
+										{/each}
+									</Grid>
+								</div>
+							{/if}
 						</div>
 						<div class="d-flex flex-column gap-2">
 							<GridVirtualUnframed
@@ -814,7 +848,7 @@
 									<h7>Deposit Wallets</h7>
 								</div>
 								<div slot="toolbar-search-right">
-									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0}
+									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0 && $PoolStore.mode === 1}
 										<Button text="Add Wallet" icon="outline/wallet" iconSize={12} size="xs" kind="primary" className="px-3 t-6" onClick={() => poolService.addDepositWallet()} />
 									{/if}
 								</div>
@@ -891,7 +925,7 @@
 	</Modal>
 {/if}
 
-{#if $PoolUIStore.openAddDepositWalletWizard}
+{#if $PoolUIStore.openAddDepositWalletWizard && $PoolStore.mode === 1}
 	<Modal
 		bind:open={$PoolUIStore.openAddDepositWalletWizard}
 		width={500}

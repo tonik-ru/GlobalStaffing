@@ -294,12 +294,15 @@ export enum eGetNFTStatsType {
 }
 
 export enum eNFTHarvestDataType {
+	/* */
 	None = 0,
 	viaBTC = 1,
 	eZil = 2,
 	Antpool = 3,
-	niceHash = 4,
-	f2Pool = 5
+	NiceHash = 4,
+	F2Pool = 5,
+	EMCD = 6,
+	Miningcore = 7
 }
 
 export enum eStatus {

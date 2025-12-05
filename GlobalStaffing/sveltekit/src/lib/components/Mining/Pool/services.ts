@@ -1891,8 +1891,8 @@ export class PoolService {
 		const _PoolUIStore = get(PoolUIStore);
 		const _accounts = get(accountsIncludingSub);
 		const matchedAccount = _accounts.find((account) => account.id === _PoolUIStore.addDepositWalletAccountID);
-		if (matchedAccount && matchedAccount.appID && _PoolStore.selectedPackageID) {
-			const responsed = await fetch.POSTJSONSILENT('mapAppNftDeposit', { nftID: _PoolStore.selectedPackageID, appID: matchedAccount?.appID }, { cache: false });
+		if (matchedAccount && matchedAccount.appID && _PoolStore.selectedPackageID && _PoolStore.selectedPackage) {
+			const responsed = await fetch.POSTJSONSILENT('mapAppNftDeposit', { package: _PoolStore.selectedPackage, appID: matchedAccount?.appID }, { cache: false });
 			if (responsed.ok) {
 				this.RECURRING_MODALS.hellobar_success({ open: true, title: 'Deposit wallet mapped successfully' });
 				await this.closeAddDepositWalletWizard();
@@ -1938,7 +1938,7 @@ export class PoolState {
 export const PoolStore = writable<PoolState>(new PoolState());
 
 export class PoolUIState {
-	view: 'workers' | 'earnings' | 'payments' = 'workers';
+	view: 'workers' | 'earnings' | 'payments' | 'manage' = 'workers';
 	loadingPackages: boolean = false;
 	loadingAssets: boolean = false;
 	gridHeightPreserve: number = 0;

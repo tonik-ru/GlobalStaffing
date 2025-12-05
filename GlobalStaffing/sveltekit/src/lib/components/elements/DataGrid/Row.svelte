@@ -10,6 +10,7 @@
 	export let singleCell: boolean = false;
 	export let singleCellWidth: number = 0;
 	export let active: boolean = false;
+	export let isHeader: boolean = false;
 
 	let gridMode: 'flex' | 'col' | 'table' = 'table';
 
@@ -45,7 +46,7 @@
 
 <div
 	bind:this={ref}
-	class=" g-r {className} {indentLevel ? `pog bbgp_indnt_${indentLevel}` : ''} mode-{gridMode}"
+	class=" g-r {isHeader ? 'g-h' : ''} {className} {indentLevel ? `pog bbgp_indnt_${indentLevel}` : ''} mode-{gridMode} "
 	{...$$restProps}
 	class:borderless
 	class:singleCell

@@ -2165,6 +2165,20 @@ declare global {
 		managerID: number;
 		managerName: string;
 		wallets: PoolWallet[];
+		pools: Pools[];
+	}
+
+	interface Pools {
+		accessKey: string | null;
+		accountName: string | null;
+		apiKey: string | null;
+		coinCode: string;
+		hashrateDividePower: number;
+		hashratePresentation: string;
+		minimalPaymentAmount: string;
+		poolURL: string;
+		type: number;
+		userID: number | null;
 	}
 
 	interface PoolWallet {
