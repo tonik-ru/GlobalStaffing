@@ -133,7 +133,10 @@ Public Class PendingTransactionHandler
             Dim lastException As Exception = Nothing
             Dim DeferTask As Task = Nothing
             'If Not GasPriceHandler.GasPriceReady Then Return
-            If T.type = eTransactionType.Refund Then Return
+            If T.type = eTransactionType.Refund Then
+                CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                Return
+            End If
             If T.SystemFee = 0 Then T.SystemFee = Await GetSystemFee(T).ConfigureAwait(False)
             Dim skipDelay As Boolean = True
             Try
