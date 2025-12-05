@@ -1019,16 +1019,12 @@ Public Class restNFT
     End Function
 
     Public Shared Function SaveNFTWithdrawAddress(Request As HttpRequestMessage, req As SaveNFTWithdrawAddressInput) As HttpResponseMessage
-        Dim NFT = SessionBasket.NFTs(False, req.nftID).FirstOrDefault
-        Dim viaBtcServiceApiKey = If(NFT?.harvestList?.FirstOrDefault(Function(x) x.type = eNFTHarvestDataType.viaBTC)?.apiKey, "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==")
-
         Using client = New HttpClient
             Dim url = $"{GetViaBtcServiceUrl()}/ViaBtcService/rest/UpdateWithdrawAddress"
 
             Dim fullPayloadObject = New With {
                 .request = New With {
-                    .HarvestPoolType = req.poolType,
-                    .ApiKey = viaBtcServiceApiKey,
+                    .ApiKey = "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==",
                     .NftId = req.nftID,
                     .WithdrawAddresses = req.addresses
                 }

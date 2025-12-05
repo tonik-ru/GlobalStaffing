@@ -28,12 +28,6 @@ namespace SCE.ViaBtc.Common.Services
         {
             var poolType = req.PoolType;
 
-            if (req.HarvestPoolType != eNFTHarvestDataType.None
-                && Enum.TryParse<PoolType>(req.HarvestPoolType.ToString(), true, out var parsedType))
-            {
-                poolType = parsedType;
-            }
-
             if (_poolApis.TryGetValue(poolType, out var api))
             {
                 return api;

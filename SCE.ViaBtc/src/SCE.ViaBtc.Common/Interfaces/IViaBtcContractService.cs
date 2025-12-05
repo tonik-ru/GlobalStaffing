@@ -45,7 +45,6 @@ namespace SCE.ViaBtc.Common.Interfaces
     {
         public string ApiKey { get; set; }
         public PoolType PoolType { get; set; }
-        public eNFTHarvestDataType HarvestPoolType { get; set; }
     }
 
     public class UpdateTokenRequest : BaseRequest
