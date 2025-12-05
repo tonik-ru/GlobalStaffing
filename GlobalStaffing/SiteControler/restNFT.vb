@@ -967,7 +967,7 @@ Public Class restNFT
         Dim NFT = SessionBasket.NFTs(False, req.nftID).FirstOrDefault
         NFT.harvestList(0).minimalPaymentAmount = req.amount
         Using client = New HttpClient
-            Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/UpdateMinimalPayment"
+            Dim url = $"{GetViaBtcServiceUrl()}/ViaBtcService/rest/UpdateMinimalPayment"
             Dim payload = "{""request"": {""ApiKey"": """ & NFT.harvestList(0).apiKey & """,""SubAccountId"": " & NFT.harvestList(0).userID & ",""MinimalPaymentAmount"": """ & req.amount & """}}"
 
             Dim reqH = New HttpRequestMessage(HttpMethod.Post, url) With {
@@ -1009,12 +1009,21 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function GetViaBtcServiceUrl() As String
+        Dim url As String = Nothing
+        Try
+            url = ConfigurationManager.AppSettings.Item("viaBtcUrl")
+        Catch ex As Exception
+        End Try
+        Return If(url, "http://10.50.100.81:8002").TrimEnd("/")
+    End Function
+
     Public Shared Function SaveNFTWithdrawAddress(Request As HttpRequestMessage, req As SaveNFTWithdrawAddressInput) As HttpResponseMessage
         Dim NFT = SessionBasket.NFTs(False, req.nftID).FirstOrDefault
         Dim viaBtcServiceApiKey = If(NFT?.harvestList?.FirstOrDefault(Function(x) x.type = eNFTHarvestDataType.viaBTC)?.apiKey, "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==")
 
         Using client = New HttpClient
-            Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/UpdateWithdrawAddress"
+            Dim url = $"{GetViaBtcServiceUrl()}/ViaBtcService/rest/UpdateWithdrawAddress"
 
             Dim fullPayloadObject = New With {
                 .request = New With {
