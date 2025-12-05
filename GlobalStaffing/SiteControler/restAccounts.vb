@@ -1693,7 +1693,7 @@ Public Class restAccounts
 
         Dim parentAcc = activeCustomer.Accounts.FirstOrDefault(Function(x) x.lockType = eAppLockType.NftStorage)
         If parentAcc IsNot Nothing Then
-            Dim acc = activeCustomer.Accounts.FirstOrDefault(Function(x) x.AppID = req.appID)
+            Dim acc = activeCustomer.Accounts.FindtAccountByAppID(req.appID)
 
             acc.parentAccountID = parentAcc.ID
             acc.nftStorage = True
