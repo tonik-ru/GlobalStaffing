@@ -17721,7 +17721,7 @@ group by n.id, stat.poolTypeID
 
 
 select n.id, n.name, ids.managerID,ids.clientID,ids.managerName,ids.clientName, 
-	l.name 'location', l.state, l.country, n.vendorFees, n.locationCost,  
+	l.name 'location', l.state, l.country, n.vendorFees, n.harvestData, n.locationCost,  
 	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate', poolTypeId     
 from customerNft n 
 	inner join @ids ids on n.id = ids.id 

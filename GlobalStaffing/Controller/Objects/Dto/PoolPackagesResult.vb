@@ -33,24 +33,26 @@ Public Class PoolPackagesResult
             dailyHashrate = Common.ConvertDecimal(R("dailyHashrate"))
             currentPool = Common.ConvertInteger(R("poolTypeId"))
 
-            'Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
-            'Dim harvestList = New List(Of NFTHarvestData)
-            'Using temp = New IO.StringReader(R("harvestData").ToString)
-            '    harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
-            'End Using
-            'hashrateDividePower = harvestList(0).hashrateDividePower
-            'hashratePresentation = harvestList(0).hashratePresentation
 
-            Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
-            Dim temp = New IO.StringReader(R("vendorFees"))
-            Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
-            For Each f In feesDetails
-                If f.Description = "hosting" Then
-                    locationCostExtra = f.extras.Select(Function(x) New DataItem() With {.ID = x.name, .Value = x.value}).ToList
-                Else
-                    locationCostExtra.Add(New DataItem() With {.ID = f.Description, .Value = f.valueF, .Value2 = f.valueP})
-                End If
-            Next
+            Using temp = New IO.StringReader(R("harvestData").ToString)
+                Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+                'hashrateDividePower = harvestList(0).hashrateDividePower
+                'hashratePresentation = harvestList(0).hashratePresentation
+            End Using
+            pools = harvestList.Select(Function(x) New NFTHarvestData With {.type = x.type, .minimalPaymentAmount = x.minimalPaymentAmount, .coinCode = x.coinCode, .hashrateDividePower = x.hashrateDividePower, .hashratePresentation = x.hashratePresentation}).ToList
+
+            Using temp = New IO.StringReader(R("vendorFees"))
+                Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+                Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
+                For Each f In feesDetails
+                    If f.Description = "hosting" Then
+                        locationCostExtra = f.extras.Select(Function(x) New DataItem() With {.ID = x.name, .Value = x.value}).ToList
+                    Else
+                        locationCostExtra.Add(New DataItem() With {.ID = f.Description, .Value = f.valueF, .Value2 = f.valueP})
+                    End If
+                Next
+            End Using
 
             Dim multiplier As Decimal
             If currentHashrate > 0 AndAlso currentHashrate < 1000 Then
@@ -113,7 +115,9 @@ Public Class PoolPackagesResult
 
         Public Property hashrateDividePower As Integer
         Public Property hashratePresentation As String
-        Public Property currentPool As Models.eNftContractType
+        Public Property currentPool As eNFTHarvestDataType
+        Public Property pools = New List(Of NFTHarvestData)
+        <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property harvestList As New List(Of NFTHarvestData)
         Public Property coinCodes As New List(Of earning)
         Public Property wallets As New List(Of wallet)
 

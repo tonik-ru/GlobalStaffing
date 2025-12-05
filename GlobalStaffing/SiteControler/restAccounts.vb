@@ -1685,7 +1685,7 @@ Public Class restAccounts
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable
-        params.Add(New SqlParameter("@nftid", req.nftID))
+        params.Add(New SqlParameter("@nftid", req.package.id))
         params.Add(New SqlParameter("@appid", req.appID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAppNftDeposit", params.ToArray)
 
