@@ -152,7 +152,7 @@ namespace SCE.ViaBtc.Common.Services
 
         protected override ViaBtcTokenInfo TokenInfo(ViaBtcUser user) => new ViaBtcTokenInfo { ViaBtcTokenIsActive = true, ViaBtcToken = "miningcore" };
 
-        protected override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        public override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
         {
             var minincore = new MiningcoreClient.Client();
             foreach (var a in withdrawAddresses)

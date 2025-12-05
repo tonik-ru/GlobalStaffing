@@ -484,14 +484,19 @@ namespace SCE.ViaBtc.Common.Services
             return;
         }
 
-        protected virtual string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        public virtual string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
         {
             throw new NotImplementedException();
         }
 
         public virtual string UpdateWithdrawAddress(UpdateWithdrawAddressRequest request)
         {
-            LogTraceWithPrefix("Started Withdrawal updates");
+            throw new NotImplementedException();
+        }
+
+        public string UpdateWithdrawAddressBase(UpdateWithdrawAddressRequest request, Func<ViaBtcUser, List<NFTHarvestData>, string> func)
+        {
+            LogTraceWithPrefix("Started");
             ViaBtcUser user = null;
             try
             {
@@ -501,10 +506,9 @@ namespace SCE.ViaBtc.Common.Services
                 user = CheckUser(setting, request.ApiKey);
                 var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
                 var nftData = GetNftData(bbaClient, request.NftId)?.GetNFTsResult?.nfts?.FirstOrDefault();
-                var harvest = FindHarvestForCurrentPool(nftData?.harvestList);
-                if (harvest == null)
-                    throw new ServiceException($"Can't find harvet data for [{request.HarvestPoolType}] pool type!");
-                return UpdateWithdrawalAddress(user, harvest, request.WithdrawAddresses);
+                if (nftData?.harvestList == null || !nftData.harvestList.Any())
+                    throw new ServiceException($"No harvest data found for NftId - [{request.NftId}]");
+                return func?.Invoke(user, nftData.harvestList);
             }
             catch (ServiceException exc)
             {

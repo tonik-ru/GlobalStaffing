@@ -10,38 +10,36 @@ namespace SCE.ViaBtc.Common.Services
 {
     public class ViaBtcApi : IViaBtcContractService
     {
-        private readonly ViaBtcApiImp _viaBtcAip;
-        private readonly AntpoolApi _antpoolAip;
-        private readonly F2PoolApi _f2PoolAip;
-        private readonly EmcdApi _emcdAip;
-        private readonly MiningcoreApi _miningcoreAip;
+        private readonly Dictionary<PoolType, IViaBtcContractService> _poolApis;
 
         public ViaBtcApi()
         {
-            _viaBtcAip = new ViaBtcApiImp();
-            _antpoolAip = new AntpoolApi();
-            _f2PoolAip = new F2PoolApi();
-            _emcdAip = new EmcdApi();
-            _miningcoreAip = new MiningcoreApi();
+            _poolApis = new Dictionary<PoolType, IViaBtcContractService>
+            {
+                { PoolType.ViaBtc, new ViaBtcApiImp() },
+                { PoolType.Antpool, new AntpoolApi() },
+                { PoolType.F2Pool, new F2PoolApi() },
+                { PoolType.Emcd, new EmcdApi() },
+                { PoolType.Miningcore, new MiningcoreApi() }
+            };
         }
 
         private IViaBtcContractService DefineApi(BaseRequest req)
         {
             var poolType = req.PoolType;
-            if (req.HarvestPoolType != eNFTHarvestDataType.None)
-                poolType = (PoolType)Enum.Parse(typeof(PoolType), req.HarvestPoolType.ToString());
-            if (poolType == PoolType.ViaBtc)
-                return _viaBtcAip;
-            else if (poolType == PoolType.Antpool)
-                return _antpoolAip;
-            else if (poolType == PoolType.F2Pool)
-                return _f2PoolAip;
-            else if (poolType == PoolType.Emcd)
-                return _emcdAip;
-            else if (poolType == PoolType.Miningcore)
-                return _miningcoreAip;
-            else
-                throw new ServiceException("Can't define Api Type");
+
+            if (req.HarvestPoolType != eNFTHarvestDataType.None
+                && Enum.TryParse<PoolType>(req.HarvestPoolType.ToString(), true, out var parsedType))
+            {
+                poolType = parsedType;
+            }
+
+            if (_poolApis.TryGetValue(poolType, out var api))
+            {
+                return api;
+            }
+
+            throw new ServiceException($"Can't define Api Type: {poolType}");
         }
 
         public SubAccountResponse CreateSubAccount(SubAccountRequest request)
@@ -76,8 +74,33 @@ namespace SCE.ViaBtc.Common.Services
 
         public string UpdateWithdrawAddress(UpdateWithdrawAddressRequest request)
         {
-            var api = DefineApi(request);
-            return api.UpdateWithdrawAddress(request);
+            var api = (BaseApi)DefineApi(request);
+            return api.UpdateWithdrawAddressBase(request, (user, harvestList) =>
+            {
+                var res = "";
+                foreach (var item in _poolApis)
+                {
+                    var harvest = harvestList.FirstOrDefault(x =>
+                        Enum.TryParse<PoolType>(x.type.ToString(), true, out var parsedType)
+                        && parsedType == item.Key);
+                    if (harvest == null)
+                        continue;
+                    try
+                    {
+                        var poolRes = ((BaseApi)item.Value).UpdateWithdrawalAddress(user, harvest, request.WithdrawAddresses);
+                        res += $"{item.Key} API update withdraw address result: {poolRes}\n";
+                    }
+                    catch (NotImplementedException)
+                    {
+                        res += $"{item.Key} API does not support updating withdraw address.\n";
+                    }
+                    catch (Exception ex) 
+                    {
+                        res += $"{item.Key} API update withdraw address failed: {ex.Message}\n";
+                    }
+                }
+                return res;
+            });
         }
     }
 }
