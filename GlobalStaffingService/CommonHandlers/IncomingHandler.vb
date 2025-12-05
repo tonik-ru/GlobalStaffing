@@ -134,7 +134,8 @@ Public Class IncomingHandler
             End If
             Blockchains.ForEach(Sub(x)
                                     'If x.Network = "KAS" Then Return
-                                    If x.Network = "KDA" AndAlso x.VariantID <> 0 AndAlso x.VariantID <> 2 Then Return
+                                    'If x.Network = "KDA" AndAlso x.VariantID <> 0 AndAlso x.VariantID <> 2 Then Return
+                                    If x.Network = "KDA" Then Return
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
                                         Interlocked.Increment(x.RanCount)
                                         Logger.Info($"IncomingHandler.RunAsync", $"Task started Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}, RanCount: {x.RanCount}")
