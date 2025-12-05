@@ -154,6 +154,7 @@ Public Class PoolPackagesResult
             End Sub
             Public Sub New(coinCode As String, rowsB As DataRow(), rowsME As DataRow(), rowsLE As DataRow())
                 Me.coinCode = coinCode
+                Me.network = coinCode
 
                 Dim row = rowsB.FirstOrDefault(Function(x) x("coinCode") = coinCode)
                 If row IsNot Nothing Then
@@ -176,6 +177,7 @@ Public Class PoolPackagesResult
                 End If
             End Sub
             Public Property coinCode As String
+            Public Property network As String
             Public Property balance As Decimal
             Public Property balanceFiat As Decimal
             Public Property earning30fiat As Decimal

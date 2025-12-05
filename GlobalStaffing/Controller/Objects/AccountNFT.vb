@@ -78,8 +78,8 @@ Public Class AccountNFT
 
         If includeAssets Then
             assets.ForEach(Sub(a)
-                               a.currentHashrate = Math.Round(a.currentHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower <= 9, 4, 2))
-                               a.avgHashrate = Math.Round(a.avgHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower <= 9, 4, 2))
+                               a.currentHashrate = Math.Round(a.currentHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower < 9, 4, 2))
+                               a.avgHashrate = Math.Round(a.avgHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower < 9, 4, 2))
 
                                a.hashratePresentation = HashratePresentation
                                a.hashrateDividePower = HashrateDividePower
