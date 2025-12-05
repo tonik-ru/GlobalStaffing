@@ -32,13 +32,13 @@
 	}
 </script>
 
-<div class="bb_note d-flex flex-row gap-2 ai-{title && text ? 't' : 'c'} {showBackground ? 'bg-lightgrey p-3 b-r' : ''} {className}" role="alert">
-	<SvgIcon icon={kindIcon} className={kindClass} size={iconSize ?? (title && text ? 18 : 24)} />
+<div class="bb_note d-flex flex-row gap-2 ai-{title && text ? 's' : 's'} {showBackground ? 'bg-lightgrey p-3 b-r' : ''} {className}" role="alert">
+	<SvgIcon icon={kindIcon} className={kindClass} size={iconSize ?? (title && text ? 18 : 18)} style="margin-top:{title && text ? '-1px' : '2px'};" />
 	<div class="d-flex flex-column">
 		{#if title}
 			<span class="t-6 lh-1 {titleClassName}" class:lh-sm={text}>{title}</span>
 		{/if}
-		<span class="lh-sm fs90 mt-1 text-neutral wb-all {textClassName}" class:fs90={title}>
+		<span class="lh-sm fs90 mt-1 text-neutral wb-word {textClassName}" class:fs90={title}>
 			{#if !shortenMessage || showAllText}
 				{text}
 			{:else}

@@ -23,10 +23,12 @@
 	import Note from '../elements/Note.svelte';
 	import Label from '../elements/Label.svelte';
 	import { DashboardGroups } from '../Dashboard/services';
+	import { RecurringModals } from '$components/modals/recurringModals';
 
 	const dashboardGroups = new DashboardGroups();
 	class Config {
 		coinCode: string = '';
+		network: string = '';
 		allowHotWallet?: boolean;
 		allowColdWallet?: boolean;
 		allowMonitorWallet?: boolean;
@@ -46,6 +48,7 @@
 
 	const dispatch = createEventDispatcher(),
 		accounts = new Accounts();
+	const recurringModals = new RecurringModals();
 
 	let revealAdvanced = false,
 		isBBWallet = false,
@@ -62,8 +65,26 @@
 		await checkBBWalletAllowed();
 		await getListOfNetworks();
 		isMounted = true;
+
+		// config.network = 'ETH';
+		if (config.coinCode && config.network) {
+			$AccountsInterface.account.coins = [{ coinCode: config.coinCode, network: config.network }];
+		}
 		if (startingType !== 1) {
-			await accounts.handleType(true);
+			await accounts?.handleType(true);
+		}
+
+		if (config.coinCode && !config.network) {
+			dispatch('close');
+			await accounts.resetWizard();
+			open = false;
+			return recurringModals.hellobar_error({ open: true, type: 'error', title: 'Network is required' });
+		}
+		if (!config.coinCode && config.network) {
+			dispatch('close');
+			await accounts.resetWizard();
+			open = false;
+			return recurringModals.hellobar_error({ open: true, type: 'error', title: 'Coin code is required' });
 		}
 	});
 
@@ -308,14 +329,16 @@
 								bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
 						</div>
 					{/if} -->
-				{:else if config.coinCode}
+				{:else if config.coinCode && config.network}
 					<div class="col-12">
 						<Label text="Coin *" className="" />
-						<SvgIcon coinCode={config.coinCode} size={24} />
+						<SvgIcon coinCode={config.coinCode} size={24} showCoinCode={false} />
+						{config.coinCode}
 					</div>
 					<div class="col-12">
 						<Label text="Network *" className="" />
-						{config.coinCode}
+						<SvgIcon coinCode={config.network} size={24} showCoinCode={false} />
+						{config.network}
 					</div>
 				{/if}
 

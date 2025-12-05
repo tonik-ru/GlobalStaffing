@@ -2151,6 +2151,7 @@ declare global {
 			balance: number;
 			balanceFiat: number;
 			coinCode: string;
+			network: string;
 			earning30coin: number;
 			earning30fiat: number;
 			earningLifecoin: number;
@@ -2174,6 +2175,7 @@ declare global {
 		url: string;
 		totalAmount3m: string;
 		totalTransactions3m: string;
+		network: string;
 	}
 
 	interface PoolEarningsInput {

@@ -1,5 +1,5 @@
-import { eGetNFTStatsType, eResponseType } from '$lib/services/misc/types';
-import { storeUpdate } from '$services/utilities/stores';
+import { eAppLockType, eGetNFTStatsType, eResponseType } from '$lib/services/misc/types';
+import { accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
 import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
 import fetch from '$services/utilities/fetch';
@@ -1873,13 +1873,36 @@ export class PoolService {
 		await PoolUIStoreUpdate({ openPackageDetails: false }, { replace: false });
 	};
 
-	addDepositWallet = async (coinCode: string) => {
+	addDepositWallet = async () => {
 		const _permissions = get(permissions);
 		if (_permissions.wallets) {
-			await PoolUIStoreUpdate({ openAddDepositWalletWizard: true, addDepositWalletCoinCode: coinCode }, { replace: false });
+			const _accounts = get(accountsIncludingSub);
+			const _PoolStore = get(PoolStore);
+			const listOfAlreadyMappedWallets = _PoolStore.selectedPackage?.wallets?.map((wallet) => wallet.address);
+			const _accountsList = _accounts.filter((account) => !listOfAlreadyMappedWallets.includes(account.address) && account.approveDate && !String(account.approveDate).startsWith('000'));
+			await PoolUIStoreUpdate({ openAddDepositWalletWizard: true, addDepositWalletsList: _accountsList }, { replace: false });
 		} else {
 			this.RECURRING_MODALS.noPermissions();
 		}
+	};
+	submitDepositWallet = async () => {
+		const _PoolStore = get(PoolStore);
+		const _PoolUIStore = get(PoolUIStore);
+		const _accounts = get(accountsIncludingSub);
+		const matchedAccount = _accounts.find((account) => account.id === _PoolUIStore.addDepositWalletAccountID);
+		if (matchedAccount && matchedAccount.appID && _PoolStore.selectedPackageID) {
+			const responsed = await fetch.POSTJSONSILENT('mapAppNftDeposit', { nftID: _PoolStore.selectedPackageID, appID: matchedAccount?.appID }, { cache: false });
+			if (responsed.ok) {
+				this.RECURRING_MODALS.hellobar_success({ open: true, title: 'Deposit wallet mapped successfully' });
+				await this.closeAddDepositWalletWizard();
+				await this.init();
+			} else {
+				this.RECURRING_MODALS.hellobar_error({ open: true, title: 'Failed to map deposit wallet' });
+			}
+		}
+	};
+	closeAddDepositWalletWizard = async () => {
+		await PoolUIStoreUpdate({ openAddDepositWalletWizard: false, addDepositWalletCoinCode: '', addDepositWalletAccountID: 0, addDepositWalletsList: [] }, { replace: false });
 	};
 }
 
@@ -1937,7 +1960,10 @@ export class PoolUIState {
 	packageDetailsTab: string = 'Overview';
 
 	openAddDepositWalletWizard: boolean = false;
+	addDepositWalletsList: AddressBook.account[] = [];
 	addDepositWalletCoinCode: string = '';
+	addDepositWalletNetwork: string = '';
+	addDepositWalletAccountID: number = 0;
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {

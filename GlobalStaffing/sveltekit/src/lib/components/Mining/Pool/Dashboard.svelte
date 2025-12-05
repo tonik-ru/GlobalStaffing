@@ -5,7 +5,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { PoolUIData, PoolService, PoolStore, PoolUIStore } from './services';
 	import { AssetDetailInterface } from '../Assets/services';
-	import { accountInformation } from '$services/utilities/stores';
+	import { accountInformation, accountsIncludingSub } from '$services/utilities/stores';
 	import { permissions } from '$services/utilities/permissions';
 	import Label from '$components/elements/Label.svelte';
 	import { calculatePercentDifference } from '$services/utilities/math';
@@ -43,6 +43,7 @@
 	import Cell from '$components/elements/DataGrid/Cell.svelte';
 	import HoverMenu from '$components/elements/HoverMenu.svelte';
 	import Wizard from '$components/Accounts/Wizard.svelte';
+	import Note from '$components/elements/Note.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -169,8 +170,8 @@
 					{/if}
 				</div>
 			</Dropdown>
-			{#if $PoolStore.selectedPackageID}
-				<Button text="Details" size="sm" kind="default" className="fs80 px-3" onClick={() => poolService.openPackageDetails()} />
+			{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
+				<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={() => poolService.openPackageDetails()} />
 			{/if}
 		</div>
 		{#if $PoolStore.selectedPackageID}
@@ -475,7 +476,8 @@
 							icon: 'outline/wand',
 							iconSize: 12,
 							name: 'manage',
-							classNames: 'ms-auto '
+							classNames: 'ms-auto ',
+							visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)
 						}
 					]}
 					bind:activeComponent={$PoolUIStore.view}
@@ -742,7 +744,7 @@
 							{/if}
 						</div>
 					</GridVirtualUnframed>
-				{:else if $PoolUIStore.view === 'manage'}
+				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
 					<div class="d-flex flex-column gap-4 mt-2">
 						<div class="d-flex flex-column gap-2">
 							<h7>Information</h7>
@@ -813,40 +815,10 @@
 								</div>
 								<div slot="toolbar-search-right">
 									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0}
-										<HoverMenu
-											itemClass="fs90 t-6"
-											items={$PoolStore.selectedPackage.coinCodes.map((coin) => ({ text: coin.coinCode, value: coin.coinCode, onClick: () => poolService.addDepositWallet(coin.coinCode) }))}
-										>
-											<div slot="trigger">
-												<Button text="Add Wallet" icon="outline/wallet" iconSize={12} size="xs" kind="primary" className="px-3 t-6" />
-											</div>
-										</HoverMenu>
+										<Button text="Add Wallet" icon="outline/wallet" iconSize={12} size="xs" kind="primary" className="px-3 t-6" onClick={() => poolService.addDepositWallet()} />
 									{/if}
 								</div>
 							</GridVirtualUnframed>
-
-							<!-- <Grid className="ss bg-frame b-r b-1 b-light fs90">
-									{#each $PoolStore.selectedPackage.wallets as wallet}
-										<Row>
-											<Cell className="fs90"><SvgIcon coinCode={wallet.coinCode} size={20} showCoinCode={false} /> {wallet.coinCode}</Cell>
-											<Cell>
-												{wallet.address}
-											</Cell>
-											<Cell className="action">
-												<Context
-													items={[
-														{ text: 'Copy Address', value: 'copy', onClick: () => navigator.clipboard.writeText(wallet.address) },
-														{ text: 'Open Explorer', value: 'explorer', onClick: () => window.open(wallet.url, '_blank') }
-													]}
-													size="xs"
-													iconSize={14}
-													kind="default"
-													className="fs85 px-2"
-												/>
-											</Cell>
-										</Row>
-									{/each}
-								</Grid> -->
 						</div>
 					</div>
 				{/if}
@@ -855,7 +827,6 @@
 	{/if}
 {:else}
 	<ActivityLoader />
-
 	<GridLoader />
 {/if}
 
@@ -921,23 +892,45 @@
 {/if}
 
 {#if $PoolUIStore.openAddDepositWalletWizard}
-	<Wizard
-		config={{
-			allowMonitorWallet: false,
-			allowCoinSelection: false,
-			coinCode: $PoolUIStore.addDepositWalletCoinCode,
-			allowAPIConnector: false,
-			allowBankConnector: false,
-			allowAppTypeToggle: false,
-			allowBBWallet: false
-		}}
-		advancedMode
-		reinitAccountsOnDestroy={false}
+	<Modal
 		bind:open={$PoolUIStore.openAddDepositWalletWizard}
-		on:close={() => {
-			// handleClose(false);
-		}}
-	/>
+		width={500}
+		kind="crystal"
+		title="Add Deposit Wallet"
+		validate
+		actionText="Confirm"
+		on:submit={() => poolService.submitDepositWallet()}
+		on:close={() => poolService.closeAddDepositWalletWizard()}
+	>
+		<div class="d-flex flex-column gap-3">
+			<ToggleButton
+				label="Coin"
+				preselectItem
+				required
+				items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+				coins
+				bind:selectedValue={$PoolUIStore.addDepositWalletCoinCode}
+			/>
+
+			<Dropdown
+				disabled={!$PoolUIStore.addDepositWalletCoinCode}
+				label="Deposit {$PoolUIStore.addDepositWalletCoinCode} Wallet"
+				required
+				search
+				placeholder="Select Deposit Wallet"
+				accounts={$PoolUIStore.addDepositWalletsList.filter((account) => account.coins.length && account.coins?.[0]?.coinCode === $PoolUIStore.addDepositWalletCoinCode)}
+				itemsConstructor="text:displayNameShort,value:id"
+				bind:selectedValue={$PoolUIStore.addDepositWalletAccountID}
+			/>
+			<div class="d-flex flex-column gap-2">
+				<Note kind="info" text="Mapped wallets will moved into the Mining Assets section on the dashboard." className="fs90" />
+				<Note kind="warning" text="This action cannot be undone." className="fs90" />
+				{#if $PoolUIStore.addDepositWalletAccountID && $PoolUIStore.addDepositWalletsList.find((account) => account.id === $PoolUIStore.addDepositWalletAccountID)?.isPrivateKeyExists === false}
+					<Note kind="warning" text="Selected monitored wallet is outside our system. Please ensure you can access and fully control this wallet." className="fs90" />
+				{/if}
+			</div>
+		</div>
+	</Modal>
 {/if}
 
 <style>

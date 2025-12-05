@@ -605,20 +605,10 @@ export class Accounts {
 							}
 							_AccountsInterface = await this.resetWizard();
 							await storeUpdate(headerInterface, { ui: { openWizard: false } });
-						} else {
-							// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-							// _AccountsInterface.objects.modal.open = true;
-							// _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 						}
 					}
-				} else {
-					// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-					// _AccountsInterface.objects.modal.open = true;
-					// _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 				}
 
-				// check for $headerInterface.ui.openWizard OR $AccountsManagePageInterface.ui.showWizard
-				// then close whichever is open
 				if (_AccountsInterface.ui.createType !== eWalletType.COLD_WALLET) {
 					await recurringModals.hellobar_success({ open: true, type: 'success', title: `Wallet "${_AccountsInterface.ui.wizardTitle}" Created Successfully` });
 				} else {
@@ -645,8 +635,6 @@ export class Accounts {
 				await storeUpdate(AccountsManagePageInterface, { ui: { showWizard: false } }, { replace: false });
 
 				await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
-
-				// await getAccounts({ forceRerender: true, forceNewCache: true });
 			}
 		} catch (error) {
 			await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
@@ -665,18 +653,7 @@ export class Accounts {
 		if (_AccountsInterface.account.type == eAccountType.IncomeWallet) {
 			// IF WALLET
 			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
-				_AccountsInterface.ui.wizardTitle = 'New Wallet';
-				// if (_AccountsInterface.account?.name == '' || (_AccountsInterface.account?.name?.startsWith('My') && _AccountsInterface.account?.name?.endsWith('Wallet'))) {
-				// 	// _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
-				// 	if (_AccountsInterface.account.coins.length) {
-				// 		if (_AccountsInterface.account.coins.length == 1) {
-				// 			_AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
-				// 		} else if (_AccountsInterface.account.coins.length > 1) {
-				// 			_AccountsInterface.account.name = `My Multicoin Wallet`;
-				// 			_AccountsInterface.account.forceOriginalBlockchain = false;
-				// 		}
-				// 	}
-				// }
+				_AccountsInterface.ui.wizardTitle = 'New Hot Wallet';
 				if (_AccountsInterface.account.coins.length > 1) {
 					_AccountsInterface.account.forceOriginalBlockchain = false;
 				}

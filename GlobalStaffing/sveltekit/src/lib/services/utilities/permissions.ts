@@ -71,7 +71,8 @@ export class GetPermissions {
 		this.dashboard = true;
 		this.activity = _permissions.activity;
 		this.payment = _permissions.payment;
-		this.accounts = _permissions.wallets;
+		this.accounts = _permissions.wallets; // TODO: change to wallets and remove
+		this.wallets = _permissions.wallets;
 		this.recipients = _permissions.recipient;
 		this.giftCards = true;
 		this.invoices = _permissions.activity;
@@ -79,7 +80,6 @@ export class GetPermissions {
 		this.recurringDeposits = true;
 		this.reports = _permissions.reports;
 		this.users = _permissions.users;
-		this.wallets = _permissions.wallets;
 		this.transferRules = _permissions.transferRules;
 
 		//BACKOFFICE ITEMS
