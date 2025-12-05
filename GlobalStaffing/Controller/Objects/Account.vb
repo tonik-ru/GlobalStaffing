@@ -191,7 +191,7 @@ Public Class Account
             If subAccount AndAlso parentAccountID > 0 AndAlso bbWallet <> "" Then 'nft bb route
                 Return Coins(0).coinCodeDisplayName
             ElseIf subAccount AndAlso parentAccountID > 0 Then 'nft nonBB route
-                Return Coins(0).coinCodeDisplayName & " (" & Right(DisplayAddress, 4) & ")"
+                Return DisplayNameShort
             ElseIf subAccount AndAlso Not isCreditAccount Then 'multi-coin
                 Return Coins(0).coinCodeDisplayName & " (" & Right(DisplayAddress, 4) & ")"
             ElseIf isCreditAccount Then
