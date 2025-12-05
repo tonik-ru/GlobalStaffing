@@ -418,7 +418,7 @@ namespace SCE.ViaBtc.Common.Services
 
         protected abstract eNFTHarvestDataType CurrentPoolType();
 
-        protected NFTHarvestData FindHarvestForCurrentPool(List<NFTHarvestData> harvestList, ViaBtcUser user)
+        protected NFTHarvestData FindHarvestForCurrentPool(List<NFTHarvestData> harvestList)
         {
             return harvestList?.FirstOrDefault(x => x.type == CurrentPoolType());
         }
@@ -426,7 +426,7 @@ namespace SCE.ViaBtc.Common.Services
         protected void SaveHarvestData(BBAClient bbaClient, SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, List<NFTHarvestData> harvestList)
         {
             var newHarvest = false;
-            var harvest = FindHarvestForCurrentPool(harvestList, user);
+            var harvest = FindHarvestForCurrentPool(harvestList);
             if (harvest == null)
             {
                 harvest = new NFTHarvestData();
@@ -482,6 +482,46 @@ namespace SCE.ViaBtc.Common.Services
         public virtual void RefreshToken(string apiKey)
         {
             return;
+        }
+
+        protected virtual string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual string UpdateWithdrawAddress(UpdateWithdrawAddressRequest request)
+        {
+            LogTraceWithPrefix("Started Withdrawal updates");
+            ViaBtcUser user = null;
+            try
+            {
+                if (request?.WithdrawAddresses == null || !request.WithdrawAddresses.Any())
+                    throw new ServiceException($"No addresses in the request!");
+                var setting = LocalConfig.Instance.GetSettings();
+                user = CheckUser(setting, request.ApiKey);
+                var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
+                var nftData = GetNftData(bbaClient, request.NftId)?.GetNFTsResult?.nfts?.FirstOrDefault();
+                var harvest = FindHarvestForCurrentPool(nftData?.harvestList);
+                if (harvest == null)
+                    throw new ServiceException($"Can't find harvet data for [{request.HarvestPoolType}] pool type!");
+                return UpdateWithdrawalAddress(user, harvest, request.WithdrawAddresses);
+            }
+            catch (ServiceException exc)
+            {
+                LogErrorWithPrefix($"- {exc.Message}. NftId - [{request.NftId}]", exc);
+                return exc.Message;
+            }
+            catch (Exception exc)
+            {
+                var id = Guid.NewGuid().ToString();
+                LogErrorWithPrefix($"Error[{id}] - {exc.Message}. NftId - [{request.NftId}]", exc);
+                return $"Internal Server Error. Error ID - {id}";
+            }
+            finally
+            {
+                if (user != null) user.IsBusy = false;
+                LogTraceWithPrefix("End Withdrawal updates");
+            }
         }
     }
 }

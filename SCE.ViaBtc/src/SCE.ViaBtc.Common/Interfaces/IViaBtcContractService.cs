@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SCE.ViaBtc.Common.Models;
+using System.Collections.Generic;
 using System.ServiceModel;
 using System.ServiceModel.Web;
 
@@ -23,6 +24,10 @@ namespace SCE.ViaBtc.Common.Interfaces
         string UpdateMinimalPayment(UpdateMinimalPaymentRequest request);
 
         [OperationContract]
+        [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "UpdateWithdrawAddress")]
+        string UpdateWithdrawAddress(UpdateWithdrawAddressRequest request);
+
+        [OperationContract]
         [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest)]
         AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request);
     }
@@ -40,6 +45,7 @@ namespace SCE.ViaBtc.Common.Interfaces
     {
         public string ApiKey { get; set; }
         public PoolType PoolType { get; set; }
+        public eNFTHarvestDataType HarvestPoolType { get; set; }
     }
 
     public class UpdateTokenRequest : BaseRequest
@@ -61,6 +67,12 @@ namespace SCE.ViaBtc.Common.Interfaces
         public string MinimalPaymentAmount { get; set; }
         public string UserId { get; set; }
         public string Coin { get; set; }
+    }
+
+    public class UpdateWithdrawAddressRequest : BaseRequest
+    {
+        public int NftId { get; set; }
+        public List<WithdrawAddress> WithdrawAddresses { get; set; }
     }
 
     public class SubAccountRequest : BaseRequest

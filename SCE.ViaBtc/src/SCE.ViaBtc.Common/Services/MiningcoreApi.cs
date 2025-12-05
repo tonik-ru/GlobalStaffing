@@ -151,5 +151,22 @@ namespace SCE.ViaBtc.Common.Services
         protected override RequestTimes RequestTimes(ViaBtcUser user) => user.EmcdRequestTimes;
 
         protected override ViaBtcTokenInfo TokenInfo(ViaBtcUser user) => new ViaBtcTokenInfo { ViaBtcTokenIsActive = true, ViaBtcToken = "miningcore" };
+
+        protected override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        {
+            var minincore = new MiningcoreClient.Client();
+            foreach (var a in withdrawAddresses)
+            {
+                var reqBody = new SetWithdrawalSettingsRequest
+                {
+                    ApiKey = harvest.apiKey,
+                    Address = a.Address,
+                    Coin = a.Coin,
+                    MinAmount = Convert.ToDecimal(harvest.minimalPaymentAmount)
+                };
+                var res = MakeApiCallWithCheck(user, () => minincore.SetWithdrawalSettingsAsync(reqBody));
+            }
+            return "ok";
+        }
     }
 }

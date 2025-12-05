@@ -86,7 +86,7 @@ namespace SCE.ViaBtc.Common.Services
 
                 SetAllWithdrawAddresses(user, request, antpool);
 
-                ApiSettings apiSettings = SetApiKey(user, antpool, newAcc.userId, FindHarvestForCurrentPool(nftData?.harvestList, user));
+                ApiSettings apiSettings = SetApiKey(user, antpool, newAcc.userId, FindHarvestForCurrentPool(nftData?.harvestList));
 
                 SaveHarvestApiKeys(user, antpool, apiSettings);
 

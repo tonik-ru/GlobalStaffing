@@ -28,6 +28,8 @@ namespace SCE.ViaBtc.Common.Services
         private IViaBtcContractService DefineApi(BaseRequest req)
         {
             var poolType = req.PoolType;
+            if (req.HarvestPoolType != eNFTHarvestDataType.None)
+                poolType = (PoolType)Enum.Parse(typeof(PoolType), req.HarvestPoolType.ToString());
             if (poolType == PoolType.ViaBtc)
                 return _viaBtcAip;
             else if (poolType == PoolType.Antpool)
@@ -70,6 +72,12 @@ namespace SCE.ViaBtc.Common.Services
         {
             var api = DefineApi(request);
             return api.UpdateToken(request);
+        }
+
+        public string UpdateWithdrawAddress(UpdateWithdrawAddressRequest request)
+        {
+            var api = DefineApi(request);
+            return api.UpdateWithdrawAddress(request);
         }
     }
 }
