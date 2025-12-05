@@ -2084,7 +2084,7 @@ Public Class restNFT
         Dim output As New PoolPackagesResult
 
         If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-            Dim DS = SessionBasket.GetPoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             output.packages = DS.Tables("nft").Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
         End If
 

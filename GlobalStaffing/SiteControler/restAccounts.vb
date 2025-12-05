@@ -1704,6 +1704,8 @@ Public Class restAccounts
 
             SessionBasket.Visitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.CurrentVisitor
+
+            SessionBasket.PoolPackages(activeCustomer.ID) = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

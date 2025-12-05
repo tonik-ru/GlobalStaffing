@@ -5679,26 +5679,38 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function GetPoolPackages(CustomerID As Integer) As DataSet
-        Return _cache.GetOrAddWithPolling($"poolPackages-{CustomerID}", Function()
-                                                                            Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                Dim ds = DB.ExecuteDS(cn2, "spGetPoolPackages", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
-                                                                                ds.RemotingFormat = SerializationFormat.Binary
+    Public Shared Property PoolPackages(CustomerID As Integer) As DataSet
+        Get
+            Return _cache.GetOrAddWithPolling($"poolPackages-{CustomerID}", Function()
+                                                                                Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                    Dim ds = DB.ExecuteDS(cn2, "spGetPoolPackages", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                                                                                    ds.RemotingFormat = SerializationFormat.Binary
 
-                                                                                ds.Tables(0).TableName = "nft"
-                                                                                ds.Tables(1).TableName = "balance"
-                                                                                ds.Tables(2).TableName = "monthEarn"
-                                                                                ds.Tables(3).TableName = "lifeEarn"
-                                                                                ds.Tables(4).TableName = "wallet"
-                                                                                ds.Tables("balance").PrimaryKey = New DataColumn() {ds.Tables("balance").Columns("nftid"), ds.Tables("balance").Columns("coinCode")}
-                                                                                ds.Relations.Add(New DataRelation("balance", ds.Tables("nft").Columns("id"), ds.Tables("balance").Columns("nftID")))
-                                                                                ds.Relations.Add(New DataRelation("monthEarn", ds.Tables("nft").Columns("id"), ds.Tables("monthEarn").Columns("nftID")))
-                                                                                ds.Relations.Add(New DataRelation("lifeEarn", ds.Tables("nft").Columns("id"), ds.Tables("lifeEarn").Columns("nftID")))
-                                                                                ds.Relations.Add(New DataRelation("wallet", ds.Tables("nft").Columns("id"), ds.Tables("wallet").Columns("nftID")))
-                                                                                Return ds
-                                                                            End Using
-                                                                        End Function, 5)
-    End Function
+                                                                                    ds.Tables(0).TableName = "nft"
+                                                                                    ds.Tables(1).TableName = "balance"
+                                                                                    ds.Tables(2).TableName = "monthEarn"
+                                                                                    ds.Tables(3).TableName = "lifeEarn"
+                                                                                    ds.Tables(4).TableName = "wallet"
+                                                                                    ds.Tables("balance").PrimaryKey = New DataColumn() {ds.Tables("balance").Columns("nftid"), ds.Tables("balance").Columns("coinCode")}
+                                                                                    ds.Relations.Add(New DataRelation("balance", ds.Tables("nft").Columns("id"), ds.Tables("balance").Columns("nftID")))
+                                                                                    ds.Relations.Add(New DataRelation("monthEarn", ds.Tables("nft").Columns("id"), ds.Tables("monthEarn").Columns("nftID")))
+                                                                                    ds.Relations.Add(New DataRelation("lifeEarn", ds.Tables("nft").Columns("id"), ds.Tables("lifeEarn").Columns("nftID")))
+                                                                                    ds.Relations.Add(New DataRelation("wallet", ds.Tables("nft").Columns("id"), ds.Tables("wallet").Columns("nftID")))
+                                                                                    Return ds
+                                                                                End Using
+                                                                            End Function, 5)
+
+        End Get
+        Set(value As DataSet)
+            Dim key As String = $"poolPackages-{CustomerID}"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
 
     Public Shared Function GetPoolPayouts(nftID As Integer) As DataSet
         Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}", Function()
