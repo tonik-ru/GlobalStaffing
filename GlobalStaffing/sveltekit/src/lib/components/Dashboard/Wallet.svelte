@@ -275,15 +275,20 @@
 											<div class="col-5">
 												<div class="d-flex flex-row ai-c gap-2">
 													<span on:click={() => core.details(sub)} on:keypress={(e) => e.key === 'Enter' && core.details(sub)} role="button" tabindex="0">
-														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
+														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={22} />
 													</span>
 													<div class="d-flex flex-row ai-c gap-1">
-														<span class="fs110 mfs90 lh-1 t-6">
-															{sub.displayNameDashboard}
+														<span class="fs90 mfs90 lh-1 t-6 d-flex flex-column ai-s gap-1">
+															{#if !sub.isPrivateKeyExists}
+																<span class="text-muted fs80 t-4 lh-1">Monitored</span>
+															{/if}
+															<span>
+																{sub.displayNameDashboard}
+																{#if $device.desktop}
+																	<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
+																{/if}
+															</span>
 														</span>
-														{#if $device.desktop}
-															<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
-														{/if}
 													</div>
 												</div>
 											</div>

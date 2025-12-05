@@ -110,16 +110,16 @@ export class RecurringModals {
 
 	// HELLO BAR CASES
 	hellobar_success = async (config: tHBConfig = { open: true, type: 'success', title: 'Success', message: '', timeout: 6000 }) => {
-		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type, timeout: config.timeout });
+		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type ?? 'success', timeout: config.timeout ?? 6000 });
 	};
 
 	hellobar_error = async (config: tHBConfig = { open: true, type: 'error', title: 'Error', message: '', timeout: 6000 }) => {
-		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type, timeout: config.timeout });
+		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type ?? 'error', timeout: config.timeout ?? 6000 });
 	};
 
 	hellobar_info = async (config: tHBConfig = { open: true, type: 'info', title: '', message: '', timeout: 6000 }) => {
 		const { title = '', message = '', type = 'info', timeout = 6000 } = config;
-		await _HelloBar.open({ open: true, title: title, message: message, type: type, timeout: timeout });
+		await _HelloBar.open({ open: true, title: title, message: message, type: type ?? 'info', timeout: timeout ?? 6000 });
 	};
 
 	hellobar_error_modal = async (modal: ErrorModal) => {

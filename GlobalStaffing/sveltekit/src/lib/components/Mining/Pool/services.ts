@@ -7,6 +7,7 @@ import { generateCSVFile, generateExcelFile, generatePDFfromBlob, isProduction }
 import { getParam, pushParams } from '$services/utilities/urls';
 import { permissions } from '$services/utilities/permissions';
 import { RecurringModals } from '$components/modals/recurringModals';
+import { getAccounts } from '$components/Dashboard/services';
 
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
@@ -34,9 +35,9 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 	};
 
-	poolPackages = async () => {
+	poolPackages = async (purgeCache: boolean = false) => {
 		await PoolUIStoreUpdate({ loadingPackages: true }, { replace: false });
-		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10, forceNewCache: purgeCache });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
@@ -1895,7 +1896,9 @@ export class PoolService {
 			if (responsed.ok) {
 				this.RECURRING_MODALS.hellobar_success({ open: true, title: 'Deposit wallet mapped successfully' });
 				await this.closeAddDepositWalletWizard();
+				await this.poolPackages(true);
 				await this.init();
+				await getAccounts({ forceNewCache: true });
 			} else {
 				this.RECURRING_MODALS.hellobar_error({ open: true, title: 'Failed to map deposit wallet' });
 			}
