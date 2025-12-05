@@ -442,7 +442,7 @@ Public Class CommonIncomingTransactionHandler
 
     Private Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)
         If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = t.From.ToLower Then Return False
-        If t.From <> "0x0000000000000000000000000000000000000000" Then Return True
+        If t.From <> "0x0000000000000000000000000000000000000000" OrElse Not t.Coin.isbbEthBlockchain Then Return True
 
         'this is mint
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
@@ -498,7 +498,7 @@ Public Class CommonIncomingTransactionHandler
     End Function
 
     Private Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task
-        If t.From <> "0x0000000000000000000000000000000000000000" Then Return
+        If t.From <> "0x0000000000000000000000000000000000000000" OrElse Not t.Coin.isbbEthBlockchain Then Return
 
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
         If bbBook Is Nothing Then
