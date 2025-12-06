@@ -197,6 +197,8 @@
 		lastActivityTimestamp.set(dateNowUTC());
 	};
 
+	// $userInactivePromptStore = true;
+
 	// ErrorModalAdd({
 	// 	id: 'test',
 	// 	title: 'Approval Failed',

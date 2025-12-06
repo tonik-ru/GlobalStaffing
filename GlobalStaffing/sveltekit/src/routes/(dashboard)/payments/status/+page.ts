@@ -8,5 +8,7 @@ export const load = (async () => {
 	// if (!paymentsStore.transactionResults?.transactionID && isProduction) {
 	// 	return redirect(302, '/payments');
 	// }
-	return {};
+	return {
+		allowScroll: true
+	};
 }) satisfies PageLoad;

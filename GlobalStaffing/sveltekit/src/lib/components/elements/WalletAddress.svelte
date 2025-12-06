@@ -1,10 +1,4 @@
-﻿<!--
-    BBA Link
-    Developer: Nejc 
-    Example of use:
-        
--->
-<script lang="ts">
+﻿<script lang="ts">
 	import { SvgIcon } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { truncate } from '$lib/services/utilities/format';
@@ -88,7 +82,7 @@
 							_helloBar.open({
 								open: true,
 								title: 'Clipboard has detected suspicious activity',
-								message: `Double-check the address before sending funds and run antivirus on your computer.`,
+								message: `Double check the address before sending funds and run antivirus on your device.`,
 								type: 'error',
 								timeout: 8000
 							});
@@ -99,7 +93,7 @@
 					_helloBar.open({
 						open: true,
 						title: 'Validation Failed',
-						message: `Allow clipboard access in your browser settings to validate the address.`,
+						message: `${(e as Error)?.message ?? 'Clipboard read access not allowed. Make sure to double check the address before sending funds.'}`,
 						type: 'error',
 						timeout: 8000
 					});
@@ -125,25 +119,7 @@
 			<div class="fs90 d-flex flex-row ai-c gap-2 w100 maxW100 wb-all wrap">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
-				<!-- {#if !copied}
-			{:else}
-				<span class="fs80 t-6 d-flex flex-row gap-2 ai-c jc-c"><SvgIcon icon="clipboard" size={10} /> Address Copied</span>
-			{/if} -->
 			</div>
-			<!-- {#if !showFull} 
-    {:else}
-      {#if !tiny}
-        <input value={walletAddress} readonly class="form-control fs85 small-text" use:showEnd/>
-      {:else}
-        <span class="fs90 lh-1">{walletAddress}</span>
-      {/if}
-    {/if} -->
-			<!-- <div class="d-flex nowrap ns {!tiny ? "gap-1" : "wa_btn_g"}"> -->
-			<!-- {#if (shorten || (shortenMobile && $device.mobile) )&& !showFull}
-        <Button kind="default" icon="apart" iconSize={tiny ? 12 : "sm"} size={tiny ? "xxs": "sm"} onClick={showFulladdress} />
-      {/if} -->
-			<!-- <Button kind="default" icon="clipboard" iconSize={tiny ? 12 : "sm"} size={tiny ? "xxs": "sm"} data-tip="Copy to Clipboard" clipboard={address} /> -->
-			<!-- </div> -->
 		</div>
 	</div>
 {/if}

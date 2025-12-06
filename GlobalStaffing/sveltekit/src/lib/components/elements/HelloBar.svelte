@@ -15,13 +15,18 @@
 			_HelloBar.reset(0);
 		}
 	};
+
+	// $helloBar.config.open = true;
+	// $helloBar.config.type = 'success';
+	// $helloBar.config.title = 'Test Title';
+	// $helloBar.config.message = 'This is a success message';
 </script>
 
 {#if $helloBar.config.open}
 	<div
 		bind:this={ref}
 		transition:fly={{ y: 55, duration: 200 }}
-		class="bb_hb w100 p-f d-flex"
+		class="bb_hb w100 p-f d-flex justify-content-center"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-success-text={$helloBar.config.type === 'success'}
 		class:bg-warning={$helloBar.config.type === 'warning'}
@@ -34,7 +39,12 @@
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		<!-- {#key $helloBar.config.timeout}{/key} -->
 
-		<div id="bbHBContent" class="d-flex w100 ai-c jc-c p-2 mfs85 fs90 t-5 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
+		<div
+			id="bbHBContent"
+			class="d-flex w100 ai-c jc-c p-2 mfs85 fs90 t-5 text-start {!$device.desktop ? 'gap-1 flex-column pe-3 ps-3' : 'gap-2 '}"
+			in:fly={{ y: -50, duration: 300 }}
+			style={$device.desktop ? '' : 'max-width:95%;'}
+		>
 			{#if $helloBar.config.title}
 				<span class="bb_hb_title nowrap lh-sm t-6">{$helloBar.config.title}</span>
 			{/if}
@@ -49,7 +59,7 @@
 		</div>
 
 		<span
-			class="p-a p-3 l-r c-p p-r"
+			class="p-a p-3 l-r c-p"
 			style="margin-top: -5px;"
 			on:click={() => keepOpen(false)}
 			on:keyup={(e) => {

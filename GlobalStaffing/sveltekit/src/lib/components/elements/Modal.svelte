@@ -89,7 +89,7 @@
 		onMountURLParameter: tObject2 = undefined, // {key:value}
 		onDestroyURLParameter: tObject2 = undefined, // {key:null}
 		isWizard = false,
-		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
+		mobileNavBar = kind == 'full' || kind == 'page' || ((kind == 'crystal' || kind == 'crystal-clear') && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
@@ -774,8 +774,9 @@
 						bind:offsetHeight={modalHeight}
 					>
 						<!-- OB TITLE AND ICON -->
+
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar safe-area-top d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container w100">
+							<div class="mobileNavBar safe-area-top d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container bg-blur w100 top-0 left-0">
 								{#if mobileBarClose || mobileBarBack}
 									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={() => handleMobileBarBackClose()} role="button" tabindex="0">
 										{#if mobileBarBack}
@@ -891,7 +892,7 @@
 								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-4 py-lg-3' : ''} {footClass}"
 								class:flex-dc={widget || fullSize}
 								class:mt-3={fullSize && $device.desktop && !hideContent}
-								class:bg-blur={fullSize && !$device.desktop}
+								class:bg-blur-nobg={fullSize && !$device.desktop}
 								class:sticky-container={fullSize && !$device.desktop}
 							>
 								{#if allowFootSlot}
@@ -1052,6 +1053,17 @@
 	}
 	:global(.OBox > div[slot='background']) {
 		z-index: 0;
+		border-radius: var(--border-radius);
+		overflow: hidden;
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		user-select: none;
 	}
 
 	/* full page modal version */
@@ -1147,7 +1159,7 @@
 			height: calc(4rem + var(--sat));
 			min-height: calc(4rem + var(--sat));
 			max-height: calc(4rem + var(--sat));
-			z-index: 3;
+			z-index: 10;
 			background: none !important;
 			backdrop-filter: blur(10px);
 			-webkit-backdrop-filter: blur(10px);

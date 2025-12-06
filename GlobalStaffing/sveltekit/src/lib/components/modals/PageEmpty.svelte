@@ -41,6 +41,9 @@
 		{#if $$slots.footSlot}
 			<slot name="footSlot" />
 		{/if}
+		{#if $$slots.background}
+			<slot name="background" />
+		{/if}
 	</svelte:component>
 {/if}
 
