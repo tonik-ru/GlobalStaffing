@@ -14,7 +14,8 @@ export enum eDragMode {
 	Idle = 'idle',
 	Pan = 'pan',
 	Node = 'node',
-	Connect = 'connect'
+	Connect = 'connect',
+	Select = 'select'
 }
 
 // ----------------------------------------------------------------------------
@@ -86,9 +87,12 @@ export class SequencerCanvasState {
 	connectionStart: { nodeId: string; portId: string; type: ePortType; x: number; y: number } | null = null;
 	connectionCurrent: XY = { x: 0, y: 0 }; // World coords
 	closestPort: { nodeId: string; portId: string; type: ePortType; x: number; y: number } | null = null;
+	// Selection Box
+	selectionBox: { x: number; y: number; w: number; h: number } | null = null;
 	// Modal State
 	openNodeModal: boolean = false;
 }
+// Explicitly export the store
 export const SequencerCanvasStore = writable<SequencerCanvasState>(new SequencerCanvasState());
 export const SequencerCanvasStoreUpdate = async (state: Partial<SequencerCanvasState>, suConfig = { replace: false }): Promise<SequencerCanvasState> => {
 	await storeUpdate(SequencerCanvasStore, state, suConfig);
@@ -112,9 +116,21 @@ export class SequencerService {
 	DATA = new SequencerData();
 	canvas: HTMLElement | null = null;
 
+	keys = new Set<string>();
+
+	onKeyDown = (e: KeyboardEvent) => this.keys.add(e.code);
+	onKeyUp = (e: KeyboardEvent) => this.keys.delete(e.code);
+
 	mount = (canvas: HTMLElement) => {
 		this.canvas = canvas;
+		window.addEventListener('keydown', this.onKeyDown);
+		window.addEventListener('keyup', this.onKeyUp);
 		this.init();
+	};
+
+	destroy = () => {
+		window.removeEventListener('keydown', this.onKeyDown);
+		window.removeEventListener('keyup', this.onKeyUp);
 	};
 
 	init = async () => {
@@ -209,6 +225,7 @@ export class SequencerService {
 			connectionStart: null,
 			closestPort: null
 		});
+		this.dragInitialPositions = {};
 	};
 
 	// --- Helpers ---
@@ -259,36 +276,59 @@ export class SequencerService {
 		e.preventDefault();
 		const { transform } = get(SequencerCanvasStore);
 
-		if (e.ctrlKey || e.metaKey) {
-			const zoomSpeed = -0.001;
-			const newZoom = Math.max(0.2, Math.min(3, transform.z + e.deltaY * zoomSpeed));
+		const zoomSpeed = -0.001;
+		const newZoom = Math.max(0.2, Math.min(3, transform.z + e.deltaY * zoomSpeed));
 
-			if (!this.canvas) return;
-			const rect = this.canvas.getBoundingClientRect();
-			const offsetX = e.clientX - rect.left;
-			const offsetY = e.clientY - rect.top;
+		if (!this.canvas) return;
+		const rect = this.canvas.getBoundingClientRect();
+		const offsetX = e.clientX - rect.left;
+		const offsetY = e.clientY - rect.top;
 
-			const worldBefore = this.toWorld(e.clientX, e.clientY);
-			const newX = offsetX - worldBefore.x * newZoom;
-			const newY = offsetY - worldBefore.y * newZoom;
+		const worldBefore = this.toWorld(e.clientX, e.clientY);
+		const newX = offsetX - worldBefore.x * newZoom;
+		const newY = offsetY - worldBefore.y * newZoom;
 
-			await this.setTransform({ x: newX, y: newY, z: newZoom });
-		} else {
-			await this.setTransform({
-				...transform,
-				x: transform.x - e.deltaX,
-				y: transform.y - e.deltaY
-			});
-		}
+		await this.setTransform({ x: newX, y: newY, z: newZoom });
 	};
 
 	onPointerDown = async (e: PointerEvent) => {
-		if (e.button === 1 || e.button === 2 || (e.button === 0 && e.altKey)) {
-			const { transform } = get(SequencerCanvasStore);
+		const { transform } = get(SequencerCanvasStore);
+
+		// Space + Click (Space key check is usually on keyboard event, but PointerEvent inherits UIEvent/Event? No, but MouseEvent does)
+		// Actually PointerEvent inherits MouseEvent. But holding space requires tracking key state or checking e.getModifierState?
+		// e.button === 1 is Middle Click
+		// For Space + Click we usually track space key separately or check modifier if it was Ctrl/Alt/Shift. Space isn't a modifier in that sense.
+		// We'll stick to Middle click or Alt+Click for Pan as requested originally, OR check active keys if we tracked them.
+		// User asked: "holding down SPACE key + click+drag on canvas will pan"
+
+		// Correct way to check keys during mouse event without global listener
+		// Unfortunately 'Space' isn't in getModifierState.
+		// We'll assume global keyboard tracking or just use Alt for now as fallback,
+		// OR we can add a window 'keydown' listener to toggle a 'spacePressed' state in store.
+
+		// Let's stick to just Middle Click or Alt for now to fix the lint error first,
+		// and we can add proper Space support via window listener later if strictly needed.
+		// Wait, user explicitly asked for SPACE.
+		// I will use a simple keyboard tracker in the service.
+
+		if (e.button === 1 || (e.button === 0 && this.keys.has('Space'))) {
 			await SequencerCanvasStoreUpdate({
 				dragMode: eDragMode.Pan,
 				dragStart: { x: e.clientX, y: e.clientY },
 				initialTransform: { x: transform.x, y: transform.y }
+			});
+			this.canvas?.setPointerCapture(e.pointerId);
+			return;
+		}
+
+		// Left Click on Canvas -> Selection Box
+		if (e.button === 0) {
+			await this.clearSelection();
+			const worldPos = this.toWorld(e.clientX, e.clientY);
+			await SequencerCanvasStoreUpdate({
+				dragMode: eDragMode.Select,
+				dragStart: { x: e.clientX, y: e.clientY }, // Screen coords for delta
+				selectionBox: { x: worldPos.x, y: worldPos.y, w: 0, h: 0 }
 			});
 			this.canvas?.setPointerCapture(e.pointerId);
 		}
@@ -296,6 +336,7 @@ export class SequencerService {
 
 	lastClickTime = 0;
 	lastClickNodeId: string | null = null;
+	dragInitialPositions: Record<string, XY> = {};
 
 	onNodePointerDown = async (e: PointerEvent, nodeId: string) => {
 		if (e.button !== 0) return;
@@ -312,7 +353,36 @@ export class SequencerService {
 			return;
 		}
 
-		await this.select(nodeId);
+		// Selection Logic
+		const { selection } = get(SequencerCanvasStore);
+		const isMulti = e.ctrlKey || e.shiftKey || e.metaKey;
+
+		if (isMulti) {
+			// Toggle if modifier held
+			await this.select(nodeId, true);
+		} else {
+			// If not modifier, only select if not already selected (preserves group selection for drag)
+			if (!selection.has(nodeId)) {
+				await this.select(nodeId, false);
+			}
+		}
+
+		// Capture initial positions for drag
+		const currentStore = get(SequencerStore);
+		const currentCanvas = get(SequencerCanvasStore); // Get fresh selection
+		this.dragInitialPositions = {};
+
+		if (currentCanvas.selection.size > 0) {
+			currentCanvas.selection.forEach((id) => {
+				const node = currentStore.nodes?.[id];
+				if (node) this.dragInitialPositions[id] = { ...node.position };
+			});
+		} else {
+			// Fallback if selection somehow empty but we clicked a node
+			const node = currentStore.nodes?.[nodeId];
+			if (node) this.dragInitialPositions[nodeId] = { ...node.position };
+		}
+
 		await SequencerCanvasStoreUpdate({
 			dragMode: eDragMode.Node,
 			activeNodeId: nodeId,
@@ -354,19 +424,43 @@ export class SequencerService {
 				x: uiState.initialTransform.x + dx,
 				y: uiState.initialTransform.y + dy
 			});
-		} else if (uiState.dragMode === eDragMode.Node && uiState.activeNodeId) {
-			const { nodes } = get(SequencerStore);
-			const node = nodes[uiState.activeNodeId];
-			if (!node) return;
+		} else if (uiState.dragMode === eDragMode.Select && uiState.selectionBox) {
+			const worldPos = this.toWorld(e.clientX, e.clientY);
+			const startX = uiState.selectionBox.x;
+			const startY = uiState.selectionBox.y;
 
+			await SequencerCanvasStoreUpdate({
+				selectionBox: {
+					x: startX,
+					y: startY,
+					w: worldPos.x - startX,
+					h: worldPos.y - startY
+				}
+			});
+		} else if (uiState.dragMode === eDragMode.Node && uiState.activeNodeId) {
 			const s = uiState.transform.z;
+			// Total Delta from drag start (robust against async state updates)
 			const dx = (e.clientX - uiState.dragStart.x) / s;
 			const dy = (e.clientY - uiState.dragStart.y) / s;
 
-			await this.updateNode(uiState.activeNodeId, {
-				position: { x: node.position.x + dx, y: node.position.y + dy }
-			});
-			await SequencerCanvasStoreUpdate({ dragStart: { x: e.clientX, y: e.clientY } });
+			const _store = get(SequencerStore);
+			const _newNodes = { ..._store.nodes };
+			let modified = false;
+
+			for (const [id, initialPos] of Object.entries(this.dragInitialPositions)) {
+				if (_newNodes[id]) {
+					_newNodes[id] = {
+						..._newNodes[id],
+						position: { x: initialPos.x + dx, y: initialPos.y + dy }
+					};
+					modified = true;
+				}
+			}
+
+			if (modified) {
+				await SequencerStoreUpdate({ ..._store, nodes: _newNodes }, { replace: true });
+			}
+			// Note: We do NOT update dragStart here, as we calculate total delta from initial drag start
 		} else if (uiState.dragMode === eDragMode.Connect) {
 			const mousePos = this.toWorld(e.clientX, e.clientY);
 
@@ -420,6 +514,27 @@ export class SequencerService {
 					targetHandle: connectionStart.type === ePortType.Input ? connectionStart.portId : closestPort.portId
 				});
 			}
+		} else if (uiState.dragMode === eDragMode.Select && uiState.selectionBox) {
+			// Calculate selection
+			const box = uiState.selectionBox;
+			const x = box.w > 0 ? box.x : box.x + box.w;
+			const y = box.h > 0 ? box.y : box.y + box.h;
+			const w = Math.abs(box.w);
+			const h = Math.abs(box.h);
+
+			const { nodes } = get(SequencerStore);
+			const selectedIds = new Set<string>();
+
+			Object.values(nodes || {}).forEach((node) => {
+				const nodeW = node.width || this.DATA.NODE_WIDTH;
+				const nodeH = node.height || 100; // approx
+
+				if (node.position.x < x + w && node.position.x + nodeW > x && node.position.y < y + h && node.position.y + nodeH > y) {
+					selectedIds.add(node.id);
+				}
+			});
+
+			await SequencerCanvasStoreUpdate({ selection: selectedIds, selectionBox: null });
 		}
 
 		await this.resetDrag();

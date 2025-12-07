@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { SequencerStore, SequencerCanvasStore, SequencerService, SequencerData, ePortType, SequencerUIStore } from './services';
+	import { onMount, onDestroy } from 'svelte';
+	import { SequencerStore, SequencerCanvasStore, SequencerUIStore, SequencerService, SequencerData, ePortType } from './services';
 	import SideModal from '$components/elements/SideModal.svelte';
 	import Input from '$components/elements/Input.svelte';
 
@@ -9,10 +9,14 @@
 	const DATA = new SequencerData();
 
 	// Canvas ref
-	let canvas: HTMLDivElement;
+	let canvas: HTMLDivElement; // Canvas container
 
 	onMount(() => {
 		SERVICE.mount(canvas);
+	});
+
+	onDestroy(() => {
+		SERVICE.destroy();
 	});
 </script>
 
@@ -32,7 +36,7 @@
 		>
 			+ Add Node
 		</button>
-		<div class="hint fs85">Use Middle Mouse or Alt+Click to Pan • Wheel to Zoom</div>
+		<div class="hint fs85">Space+Drag to Pan • Wheel to Zoom</div>
 	</div>
 
 	<!-- Canvas -->
@@ -131,12 +135,23 @@
 					</div>
 				{/each}
 			</div>
+
+			<!-- Selection Box -->
+			{#if $SequencerCanvasStore.selectionBox}
+				<div
+					class="selection-box"
+					style:left="{$SequencerCanvasStore.selectionBox.w > 0 ? $SequencerCanvasStore.selectionBox.x : $SequencerCanvasStore.selectionBox.x + $SequencerCanvasStore.selectionBox.w}px"
+					style:top="{$SequencerCanvasStore.selectionBox.h > 0 ? $SequencerCanvasStore.selectionBox.y : $SequencerCanvasStore.selectionBox.y + $SequencerCanvasStore.selectionBox.h}px"
+					style:width="{Math.abs($SequencerCanvasStore.selectionBox.w)}px"
+					style:height="{Math.abs($SequencerCanvasStore.selectionBox.h)}px"
+				></div>
+			{/if}
 		</div>
 	</div>
 </div>
 
 {#if $SequencerUIStore.openNodeModal}
-	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" on:close={SERVICE.closeNodeModal} overlay={false} closeClickOutside>
+	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" overlay={false} closeClickOutside on:close={SERVICE.closeNodeModal}>
 		<div class="d-flex">
 			<Input label="Node Name" />
 		</div>
@@ -341,5 +356,14 @@
 		background: #3b82f6;
 		border-color: white;
 		box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+	}
+
+	/* --- Selection Box --- */
+	.selection-box {
+		position: absolute;
+		border: 1px solid rgba(59, 130, 246, 0.8);
+		background: rgba(59, 130, 246, 0.1);
+		pointer-events: none;
+		z-index: 100;
 	}
 </style>
