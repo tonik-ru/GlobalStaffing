@@ -62,6 +62,7 @@
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Pool\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Sequencer\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\Personal\readColorScheme.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\Security\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\services.ts" />
@@ -175,6 +176,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\pool\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\sequencer\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
@@ -329,6 +331,7 @@
     <Folder Include="src\lib\components\Mining\Pool\" />
     <Folder Include="src\lib\components\Mining\Pool\elements\" />
     <Folder Include="src\lib\components\Reports\" />
+    <Folder Include="src\lib\components\Sequencer\" />
     <Folder Include="src\lib\components\Settings\" />
     <Folder Include="src\lib\components\Settings\CustomerInfo\" />
     <Folder Include="src\lib\components\Settings\Gateway\" />
@@ -392,6 +395,7 @@
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
     <Folder Include="src\routes\%28dashboard%29\mining\pool\" />
+    <Folder Include="src\routes\%28dashboard%29\sequencer\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
@@ -1721,6 +1725,7 @@
     <Content Include="src\lib\components\Payments3\Withdraw.svelte" />
     <Content Include="src\lib\components\Payments3\Wizard.svelte" />
     <Content Include="src\lib\components\Mining\Pool\Dashboard.svelte" />
+    <Content Include="src\lib\components\Sequencer\Editor.svelte" />
     <Content Include="src\lib\components\Settings\Security\ApprovalRequestNote.svelte" />
     <Content Include="src\lib\components\Settings\TransferRules\TransferRuleVisualizer.svelte" />
     <Content Include="src\lib\components\UserInactivePrompt.svelte" />
@@ -2048,6 +2053,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\mining\pool\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\sequencer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />

@@ -73,11 +73,6 @@ enum eLoginStatus {
 	needKYC = 42
 }
 
-enum eNFTHarvestDataType {
-	None = 0,
-	viaBTC = 1
-}
-
 enum EETicketPlatform {
 	None = 0,
 	Asana = 1,
