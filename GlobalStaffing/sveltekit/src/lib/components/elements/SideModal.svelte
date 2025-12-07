@@ -24,6 +24,7 @@
 	export let action = true;
 	export let actionText = 'Save';
 	export let keepOpen = false;
+	export let overlay = true;
 	export let actionButtonClass = '';
 	export let actionSecondary = false;
 	export let actionSecondaryText = 'Close';
@@ -123,6 +124,7 @@
 			<div
 				{id}
 				class="sideModalWrap d-flex ai-s jc-e {className}"
+				class:overlay
 				data-multi={$openNumber > 1 ? 'true' : 'false'}
 				on:mousedown={handleBackdropMouseDown}
 				on:mouseup={handleBackdropMouseUp}
@@ -181,9 +183,12 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
+
+		z-index: 3;
+	}
+	.sideModalWrap.overlay {
 		backdrop-filter: blur(1px);
 		background-color: rgba(0, 0, 0, 0.1);
-		z-index: 3;
 	}
 
 	:global(.sideModalWrap[data-multi='true']) {
@@ -193,6 +198,9 @@
 	.sideModalContent {
 		width: 100%;
 		height: 100%;
+	}
+	:global(html[data-theme='dark'] .sideModalWrap:not(.overlay) .sideModalContent) {
+		box-shadow: 0px 2px 49px -5px rgba(1, 4, 11, 0.372) !important;
 	}
 
 	.scrollable-content {

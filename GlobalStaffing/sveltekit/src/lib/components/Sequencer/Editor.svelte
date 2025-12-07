@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { sequencer, ui, controller, CONSTANTS, PortType } from './services';
+	import { SequencerStore, SequencerCanvasStore, SequencerService, SequencerData, ePortType, SequencerUIStore } from './services';
 	import SideModal from '$components/elements/SideModal.svelte';
 	import Input from '$components/elements/Input.svelte';
-	import Button from '$components/elements/Button.svelte';
-	import Dropdown from '$components/elements/Dropdown.svelte';
-	import TextArea from '$components/elements/TextArea.svelte';
+
+	// Constants
+	const SERVICE = new SequencerService();
+	const DATA = new SequencerData();
 
 	// Canvas ref
 	let canvas: HTMLDivElement;
 
 	onMount(() => {
-		controller.mount(canvas);
+		SERVICE.mount(canvas);
 	});
 </script>
 
@@ -20,11 +21,11 @@
 		<button
 			class="btn btn-primary light btn-sm t-6"
 			on:click={() =>
-				sequencer.addNode({
-					id: controller.uuid(),
+				SERVICE.addNode({
+					id: SERVICE.uuid(),
 					type: 'default',
 					label: 'New Node',
-					position: { x: -($ui.transform.x - 200) / $ui.transform.z, y: -($ui.transform.y - 200) / $ui.transform.z },
+					position: { x: -($SequencerCanvasStore.transform.x - 200) / $SequencerCanvasStore.transform.z, y: -($SequencerCanvasStore.transform.y - 200) / $SequencerCanvasStore.transform.z },
 					inputs: [{ id: 'in', label: 'In' }],
 					outputs: [{ id: 'out', label: 'Out' }]
 				})}
@@ -38,20 +39,20 @@
 	<div
 		class="canvas"
 		bind:this={canvas}
-		on:wheel={controller.onWheel}
-		on:pointerdown={controller.onPointerDown}
-		on:pointermove={controller.onPointerMove}
-		on:pointerup={controller.onPointerUp}
-		on:pointerleave={controller.onPointerUp}
+		on:wheel={SERVICE.onWheel}
+		on:pointerdown={SERVICE.onPointerDown}
+		on:pointermove={SERVICE.onPointerMove}
+		on:pointerup={SERVICE.onPointerUp}
+		on:pointerleave={SERVICE.onPointerUp}
 		on:contextmenu|preventDefault
 		role="presentation"
 	>
 		<!-- Transform Layer -->
-		<div class="transform-layer" style:transform={`translate(${$ui.transform.x}px, ${$ui.transform.y}px) scale(${$ui.transform.z})`}>
+		<div class="transform-layer" style:transform={`translate(${$SequencerCanvasStore.transform.x}px, ${$SequencerCanvasStore.transform.y}px) scale(${$SequencerCanvasStore.transform.z})`}>
 			<!-- Grid Background -->
 			<svg class="background-grid" width="100%" height="100%">
 				<defs>
-					<pattern id="grid" width={CONSTANTS.GRID_SIZE} height={CONSTANTS.GRID_SIZE} patternUnits="userSpaceOnUse">
+					<pattern id="grid" width={DATA.GRID_SIZE} height={DATA.GRID_SIZE} patternUnits="userSpaceOnUse">
 						<circle cx="1" cy="1" r="1" />
 					</pattern>
 				</defs>
@@ -61,26 +62,34 @@
 			<!-- Connections Layer -->
 			<svg class="connections-layer">
 				<!-- Existing Connections -->
-				{#each Object.values($sequencer.connections) as conn (conn.id)}
-					{@const start = controller.getPortPosition(conn.source, conn.sourceHandle, PortType.Output)}
-					{@const end = controller.getPortPosition(conn.target, conn.targetHandle, PortType.Input)}
-					<path d={controller.getBezierPath(start.x, start.y, end.x, end.y)} class="connection" />
+				{#each Object.values($SequencerStore.connections || {}) as conn (conn.id)}
+					{@const start = SERVICE.getPortPosition(conn.source, conn.sourceHandle, ePortType.Output)}
+					{@const end = SERVICE.getPortPosition(conn.target, conn.targetHandle, ePortType.Input)}
+					<path d={SERVICE.getBezierPath(start.x, start.y, end.x, end.y)} class="connection" />
 				{/each}
 
 				<!-- Active Creation Line -->
-				{#if $ui.connectionStart}
-					<path d={controller.getBezierPath($ui.connectionStart.x, $ui.connectionStart.y, $ui.connectionCurrent.x, $ui.connectionCurrent.y)} class="connection active" />
+				{#if $SequencerCanvasStore.connectionStart}
+					<path
+						d={SERVICE.getBezierPath(
+							$SequencerCanvasStore.connectionStart.x,
+							$SequencerCanvasStore.connectionStart.y,
+							$SequencerCanvasStore.connectionCurrent.x,
+							$SequencerCanvasStore.connectionCurrent.y
+						)}
+						class="connection active"
+					/>
 				{/if}
 			</svg>
 
 			<!-- Nodes Layer -->
 			<div class="nodes-layer">
-				{#each Object.values($sequencer.nodes) as node (node.id)}
+				{#each Object.values($SequencerStore.nodes || {}) as node (node.id)}
 					<div
-						class="node {$ui.selection.has(node.id) ? 'selected' : ''}"
+						class="node {$SequencerCanvasStore.selection.has(node.id) ? 'selected' : ''}"
 						style:transform={`translate(${node.position.x}px, ${node.position.y}px)`}
-						style:width="{node.width || CONSTANTS.NODE_WIDTH}px"
-						on:pointerdown={(e) => controller.onNodePointerDown(e, node.id)}
+						style:width="{node.width || DATA.NODE_WIDTH}px"
+						on:pointerdown={(e) => SERVICE.onNodePointerDown(e, node.id)}
 						role="button"
 						tabindex="0"
 					>
@@ -94,8 +103,8 @@
 								{#each node.inputs as port (port.id)}
 									<div class="port-row input">
 										<div
-											class="port-handle {$ui.closestPort?.nodeId === node.id && $ui.closestPort?.portId === port.id ? 'highlight' : ''}"
-											on:pointerdown={(e) => controller.onPortPointerDown(e, node.id, port.id, PortType.Input)}
+											class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
+											on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Input)}
 											role="button"
 											tabindex="0"
 										></div>
@@ -110,8 +119,8 @@
 									<div class="port-row output">
 										<span class="port-label">{port.label}</span>
 										<div
-											class="port-handle {$ui.closestPort?.nodeId === node.id && $ui.closestPort?.portId === port.id ? 'highlight' : ''}"
-											on:pointerdown={(e) => controller.onPortPointerDown(e, node.id, port.id, PortType.Output)}
+											class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
+											on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Output)}
 											role="button"
 											tabindex="0"
 										></div>
@@ -126,11 +135,13 @@
 	</div>
 </div>
 
-<SideModal id="sequencer-node-modal" open={true} title="Node Properties">
-	<div class="d-flex">
-		<Input label="Node Name" />
-	</div>
-</SideModal>
+{#if $SequencerUIStore.openNodeModal}
+	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" on:close={SERVICE.closeNodeModal} overlay={false} closeClickOutside>
+		<div class="d-flex">
+			<Input label="Node Name" />
+		</div>
+	</SideModal>
+{/if}
 
 <style>
 	/* --- Shell --- */
@@ -171,7 +182,6 @@
 
 	.hint {
 		color: rgba(255, 255, 255, 0.4);
-		font-size: 0.85rem;
 		background: rgba(0, 0, 0, 0.4);
 		padding: 4px 8px;
 		border-radius: 4px;
