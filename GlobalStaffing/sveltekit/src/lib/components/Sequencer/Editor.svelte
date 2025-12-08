@@ -21,7 +21,7 @@
 </script>
 
 <div class="editor-shell">
-	<div class="toolbar">
+	<div class="toolbar ns">
 		<button
 			class="btn btn-primary light btn-sm t-6"
 			on:click={() =>
@@ -103,34 +103,38 @@
 
 						<div class="node-body">
 							<!-- Inputs -->
-							<div class="ports inputs">
-								{#each node.inputs as port (port.id)}
-									<div class="port-row input">
-										<div
-											class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
-											on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Input)}
-											role="button"
-											tabindex="0"
-										></div>
-										<span class="port-label">{port.label}</span>
-									</div>
-								{/each}
-							</div>
+							{#if node.inputs.length > 0}
+								<div class="ports inputs">
+									{#each node.inputs as port (port.id)}
+										<div class="port-row input">
+											<div
+												class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
+												on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Input)}
+												role="button"
+												tabindex="0"
+											></div>
+											<span class="port-label">{port.label}</span>
+										</div>
+									{/each}
+								</div>
+							{/if}
 
 							<!-- Outputs -->
-							<div class="ports outputs">
-								{#each node.outputs as port (port.id)}
-									<div class="port-row output">
-										<span class="port-label">{port.label}</span>
-										<div
-											class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
-											on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Output)}
-											role="button"
-											tabindex="0"
-										></div>
-									</div>
-								{/each}
-							</div>
+							{#if node.outputs.length > 0}
+								<div class="ports outputs">
+									{#each node.outputs as port (port.id)}
+										<div class="port-row output">
+											<span class="port-label">{port.label}</span>
+											<div
+												class="port-handle {$SequencerCanvasStore.closestPort?.nodeId === node.id && $SequencerCanvasStore.closestPort?.portId === port.id ? 'highlight' : ''}"
+												on:pointerdown={(e) => SERVICE.onPortPointerDown(e, node.id, port.id, ePortType.Output)}
+												role="button"
+												tabindex="0"
+											></div>
+										</div>
+									{/each}
+								</div>
+							{/if}
 						</div>
 					</div>
 				{/each}
@@ -151,7 +155,7 @@
 </div>
 
 {#if $SequencerUIStore.openNodeModal}
-	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" overlay={false} closeClickOutside on:close={SERVICE.closeNodeModal}>
+	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" overlay={false} closeClickOutside on:close={SERVICE.closeNodeModal} action={false}>
 		<div class="d-flex">
 			<Input label="Node Name" />
 		</div>
@@ -292,14 +296,22 @@
 		flex-direction: column;
 		user-select: none;
 	}
-
+	.node:focus,
+	.node:focus-visible {
+		outline: none !important;
+	}
 	.node.selected {
 		border-color: #3b82f6;
 		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+		z-index: 1000;
 	}
 
 	.node-header {
-		padding: 10px 12px;
+		height: 40px;
+		box-sizing: border-box;
+		padding: 0 12px;
+		display: flex;
+		align-items: center;
 		background: rgba(255, 255, 255, 0.03);
 		border-bottom: 1px solid #7d828a41;
 		border-radius: 8px 8px 0 0;
@@ -312,6 +324,12 @@
 
 	.node-body {
 		padding: 12px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.ports {
 		display: flex;
 		flex-direction: column;
 		gap: 8px;

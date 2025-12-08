@@ -256,7 +256,13 @@ export class SequencerService {
 		const rowHeight = this.DATA.PORT_HEIGHT;
 		const gap = this.DATA.PORT_GAP;
 
-		const relativeY = bodyStartY + padding + portIndex * (rowHeight + gap) + rowHeight / 2;
+		let yOffset = bodyStartY + padding;
+
+		if (type === ePortType.Output && node.inputs && node.inputs.length > 0) {
+			yOffset += node.inputs.length * (rowHeight + gap);
+		}
+
+		const relativeY = yOffset + portIndex * (rowHeight + gap) + rowHeight / 2;
 		const xOffset = 17; // Handle radius + padding
 		const x = type === ePortType.Input ? node.position.x + xOffset : node.position.x + (node.width || this.DATA.NODE_WIDTH) - xOffset;
 		const y = node.position.y + relativeY;
@@ -339,7 +345,8 @@ export class SequencerService {
 	dragInitialPositions: Record<string, XY> = {};
 
 	onNodePointerDown = async (e: PointerEvent, nodeId: string) => {
-		if (e.button !== 0) return;
+		const isSpacePressed = this.keys.has('Space');
+		if (e.button !== 0 || isSpacePressed) return;
 		e.stopPropagation();
 
 		// Manual Double Click Detection
@@ -357,13 +364,15 @@ export class SequencerService {
 		const { selection } = get(SequencerCanvasStore);
 		const isMulti = e.ctrlKey || e.shiftKey || e.metaKey;
 
-		if (isMulti) {
-			// Toggle if modifier held
-			await this.select(nodeId, true);
-		} else {
-			// If not modifier, only select if not already selected (preserves group selection for drag)
-			if (!selection.has(nodeId)) {
-				await this.select(nodeId, false);
+		if (!isSpacePressed) {
+			if (isMulti) {
+				// Toggle if modifier held
+				await this.select(nodeId, true);
+			} else {
+				// If not modifier, only select if not already selected (preserves group selection for drag)
+				if (!selection.has(nodeId)) {
+					await this.select(nodeId, false);
+				}
 			}
 		}
 
@@ -414,6 +423,7 @@ export class SequencerService {
 
 	onPointerMove = async (e: PointerEvent) => {
 		const uiState = get(SequencerCanvasStore);
+		const isSpacePressed = this.keys.has('Space');
 		if (uiState.dragMode === eDragMode.Idle) return;
 
 		if (uiState.dragMode === eDragMode.Pan) {
@@ -424,7 +434,7 @@ export class SequencerService {
 				x: uiState.initialTransform.x + dx,
 				y: uiState.initialTransform.y + dy
 			});
-		} else if (uiState.dragMode === eDragMode.Select && uiState.selectionBox) {
+		} else if (uiState.dragMode === eDragMode.Select && uiState.selectionBox && !isSpacePressed) {
 			const worldPos = this.toWorld(e.clientX, e.clientY);
 			const startX = uiState.selectionBox.x;
 			const startY = uiState.selectionBox.y;
@@ -437,7 +447,7 @@ export class SequencerService {
 					h: worldPos.y - startY
 				}
 			});
-		} else if (uiState.dragMode === eDragMode.Node && uiState.activeNodeId) {
+		} else if (uiState.dragMode === eDragMode.Node && uiState.activeNodeId && !isSpacePressed) {
 			const s = uiState.transform.z;
 			// Total Delta from drag start (robust against async state updates)
 			const dx = (e.clientX - uiState.dragStart.x) / s;

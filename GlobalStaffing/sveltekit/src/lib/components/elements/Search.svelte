@@ -68,7 +68,7 @@
 	};
 
 	const handleSearch = () => {
-		if (searchString.length === 0) {
+		if (searchString?.length === 0 || searchString === undefined || searchString === null) {
 			dispatch('clear');
 			searchFeaturedKey.set('');
 		} else if (searchString === '') {
