@@ -20,8 +20,8 @@
 	});
 </script>
 
-<div class="editor-shell">
-	<div class="toolbar ns">
+<div id="sequencerEditor" class="editor-shell">
+	<div class="toolbar ns bg-blur p-2 b-r">
 		<button
 			class="btn btn-primary light btn-sm t-6"
 			on:click={() =>
@@ -36,7 +36,7 @@
 		>
 			+ Add Node
 		</button>
-		<div class="hint fs85">Space+Drag to Pan • Wheel to Zoom</div>
+		<div class="hint fs80 t-5">Space+Drag to Pan • Wheel to Zoom</div>
 	</div>
 
 	<!-- Canvas -->
@@ -69,7 +69,7 @@
 				{#each Object.values($SequencerStore.connections || {}) as conn (conn.id)}
 					{@const start = SERVICE.getPortPosition(conn.source, conn.sourceHandle, ePortType.Output)}
 					{@const end = SERVICE.getPortPosition(conn.target, conn.targetHandle, ePortType.Input)}
-					<path d={SERVICE.getBezierPath(start.x, start.y, end.x, end.y)} class="connection" />
+					<path d={SERVICE.getBezierPath(start.x, start.y, end.x, end.y)} class="connection" style="z-index: 1;" />
 				{/each}
 
 				<!-- Active Creation Line -->
@@ -186,8 +186,8 @@
 
 	.toolbar {
 		position: absolute;
-		top: 16px;
-		left: 16px;
+		top: 10px;
+		left: 10px;
 		z-index: 100;
 		display: flex;
 		align-items: center;
@@ -200,9 +200,9 @@
 	}
 
 	.hint {
-		color: rgba(255, 255, 255, 0.4);
-		background: rgba(0, 0, 0, 0.4);
-		padding: 4px 8px;
+		color: var(--text-muted);
+		/* background: var(--bg-frame-alt);
+		padding: 4px 8px; */
 		border-radius: 4px;
 	}
 
@@ -296,12 +296,19 @@
 		flex-direction: column;
 		user-select: none;
 	}
+	:global(html[data-theme='light']) #sequencerEditor .node {
+		background: rgba(255, 255, 255, 0.035);
+		border: 1px solid #7d828a41;
+		box-shadow:
+			0 4px 6px 0px rgba(5, 6, 25, 0.045),
+			0 2px 4px -1px rgba(31, 41, 64, 0.025);
+	}
 	.node:focus,
 	.node:focus-visible {
 		outline: none !important;
 	}
 	.node.selected {
-		border-color: #3b82f6;
+		border-color: #3b82f6 !important;
 		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
 		z-index: 1000;
 	}
