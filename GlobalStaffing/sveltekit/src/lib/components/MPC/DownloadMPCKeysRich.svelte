@@ -111,7 +111,7 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 p-r ns bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 position-relative ns bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
 		class:jc-c={!useTopAlignment}
 		class:jc-s={useTopAlignment}
 	>

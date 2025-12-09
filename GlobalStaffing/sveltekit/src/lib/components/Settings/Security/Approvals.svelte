@@ -387,7 +387,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
 						data-id={rule['id']}
 					>
 						<div class="flex-1 w100 flex-1">
@@ -419,7 +419,7 @@
 						{/if}
 
 						{#if $accountInformation.isMasterUser}
-							<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+							<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
 								<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 							</div>
 						{/if}
@@ -486,7 +486,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
 						data-id={rule['id']}
 					>
 						<div class="d-flex flex-row flex-1 w100 ai-c">
@@ -545,7 +545,7 @@
 								</div>
 							</div>
 							{#if $accountInformation.isMasterUser}
-								<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+								<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
 									<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 								</div>
 							{/if}
@@ -562,7 +562,7 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 p-r"
+						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
 						data-id={rule['id']}
 					>
 						<div class="d-flex flex-row flex-1 w100 ai-c">
@@ -621,7 +621,7 @@
 								</div>
 							</div>
 							{#if $accountInformation.isMasterUser}
-								<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+								<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
 									<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 								</div>
 							{/if}

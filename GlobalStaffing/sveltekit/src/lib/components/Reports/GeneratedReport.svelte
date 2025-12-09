@@ -315,7 +315,7 @@
 										}}
 									>
 										{#each innerRow.Values as column, index}
-											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 												{#if column.DataType}
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
@@ -343,7 +343,7 @@
 									<svelte:fragment slot="cells">
 										{#each row.Values as column, index}
 											{#if index > 0}
-												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 													{#if column.DataType}
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
@@ -378,7 +378,7 @@
 												}}
 											>
 												{#each subRow.Values as column, index}
-													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 														{#if column.DataType}
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
@@ -415,7 +415,7 @@
 								}}
 							>
 								{#each row.Values as column, index}
-									<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+									<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 										{#if column.DataType}
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
@@ -450,7 +450,7 @@
 						}}
 					>
 						{#each reportPNL_income[reportPNL_income.length - 1].Values as column, index}
-							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_income[reportPNL_income.length - 1].Values.length ? 'p-s l-r text-end t-6' : ''}">
+							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_income[reportPNL_income.length - 1].Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -485,7 +485,7 @@
 										}}
 									>
 										{#each innerRow.Values as column, index}
-											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 												{#if column.DataType}
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
@@ -513,7 +513,7 @@
 									<svelte:fragment slot="cells">
 										{#each row.Values as column, index}
 											{#if index > 0}
-												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 													{#if column.DataType}
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
@@ -548,7 +548,7 @@
 												}}
 											>
 												{#each subRow.Values as column, index}
-													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 														{#if column.DataType}
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
@@ -585,7 +585,7 @@
 								}}
 							>
 								{#each row.Values as column, index}
-									<div class="g-c {index === 0 ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+									<div class="g-c {index === 0 ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 										{#if column.DataType}
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
@@ -620,7 +620,7 @@
 						}}
 					>
 						{#each reportPNL_expenses[reportPNL_expenses.length - 1].Values as column, index}
-							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_expenses[reportPNL_expenses.length - 1].Values.length ? 'p-s l-r text-end t-6' : ''}">
+							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_expenses[reportPNL_expenses.length - 1].Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -651,7 +651,7 @@
 						}}
 					>
 						{#each row.Values as column, index}
-							<div class="g-c {row.Type == '2' ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+							<div class="g-c {row.Type == '2' ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}

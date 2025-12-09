@@ -101,19 +101,19 @@
 </script>
 
 {#if $device.desktop || (!$device.desktop && $device.pwa_standalone)}
-	<div id="bbAppShell" class="bbAppShell d-flex flex-column">
+	<div id="bbAppShell" class="bbAppShell flex flex-col">
 		{#if !$device.desktop && $device.pwa_standalone}
 			<PullToRefresh />
 		{/if}
-		<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop} class:full-height={!$device.desktop}>
+		<div id="bbAppShellI" class="bbAppShellI flex" class:flex-row={$device.desktop} class:flex-col={!$device.desktop} class:full-height={!$device.desktop}>
 			{#if $permissions.isLoggedIn && $device.desktop && allowHeader}
 				<div
 					id="bbAppShellNav"
-					class="d-flex flex-column hviewport overflow-visible position-relative"
+					class="d-flex flex-column hviewport position-relative overflow-visible"
 					class:navFull={$navigationInterface.navigationFull}
 					style="width: {sideWidth}px; min-width: {sideWidth}px;"
 				>
-					<div class="bbLogoCont flex-1 ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && goto('/')}>
+					<div class="bbLogoCont ai-c jc-s d-flex flex-1" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && goto('/')}>
 						<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 					</div>
 
@@ -133,13 +133,13 @@
 						</div>
 					</div>
 					{#if $device.desktop}
-						<div bind:this={navWrap} class="d-flex navWrap flex-1 position-relative">
+						<div bind:this={navWrap} class="d-flex navWrap position-relative flex-1">
 							<Navigation bind:navigation bind:navigationFull={$navigationInterface.navigationFull} hoverNav={false} />
 						</div>
 					{/if}
 				</div>
 				{#if $device.desktop && hoverNav}
-					<div class="d-flex navWrapFloat bg-blur b-r flex-1 position-fixed ss">
+					<div class="d-flex navWrapFloat bg-blur b-r position-fixed ss flex-1">
 						<Navigation bind:navigation bind:hoverNav floatingMode className="fs95" />
 					</div>
 				{/if}
@@ -160,7 +160,7 @@
 				{/if}
 				<div
 					id="bba"
-					class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r {!allowScroll && $device.desktop ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
+					class="device_{deviceName} d-flex flex-column pull-to-refresh-ios position-relative opacity-0 {!allowScroll && $device.desktop ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
 					class:z2={$route.modalComponent.fullscreenModals === 0}
 					class:pwa_sa={$device.pwa_standalone}
 				>

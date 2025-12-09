@@ -373,13 +373,13 @@
 						<!-- {selectedArray.join(', ')} -->
 					</span>
 
-					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{:else}
 				<span
-					class="{elementClass} d-flex flex-row ai-c p-r ps-25 pe-4 c-p"
+					class="{elementClass} d-flex flex-row ai-c position-relative ps-25 pe-4 c-p"
 					class:t-i={placeholder != ''}
 					class:text-muted={placeholder != ''}
 					style={height ? 'height:' + height + 'px' : undefined}
@@ -395,7 +395,7 @@
 				>
 					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`) : placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`}
 
-					<span class="p-a l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>

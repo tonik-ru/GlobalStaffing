@@ -48,7 +48,7 @@
 
 {#if isMounted}
 	<div class="d-flex ai-c jc-c flex-column">
-		<div class="d-flex ai-c justify-content-between w100 p-r mb-2 {$device.desktop ? '' : 'flex-column gap-2'}">
+		<div class="d-flex ai-c justify-content-between w100 position-relative mb-2 {$device.desktop ? '' : 'flex-column gap-2'}">
 			<span class="t-6 fs90 flex-1 {$device.desktop ? '' : ''}">Balance Analysis</span>
 			<ToggleButton
 				items={[

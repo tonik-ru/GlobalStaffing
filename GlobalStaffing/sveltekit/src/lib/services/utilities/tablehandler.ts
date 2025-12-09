@@ -106,7 +106,7 @@ export class filterTable {
 				'beforeend',
 				`
             <div id="filter_popup" class="bg-white shadow-ticket gap-3 flex-column p-3" style="width: 310px; position: absolute; display: block;">
-                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="p-a c-p" src='${assets}/content/icons/icons/close.svg' alt='close' /></span>
+                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="position-absolute c-p" src='${assets}/content/icons/icons/close.svg' alt='close' /></span>
                 <div class="d-flex flex-row gap-2">
 			        <div class="flex-1">
 			            <select class="form-control">

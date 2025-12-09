@@ -152,7 +152,7 @@
 
 					{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsStore.estimate?.lossAmountFiat}
 						<div class="routeSettingItem d-flex flex-row">
-							<span class="fs75 lh-1t-6 text-default routeSettingItemLabel d-flex ai-c jc-s gap-1 p-r" style="margin-top:-7px;">
+							<span class="fs75 lh-1t-6 text-default routeSettingItemLabel d-flex ai-c jc-s gap-1 position-relative" style="margin-top:-7px;">
 								<span class="t-6"> DEX Loss </span>
 								<Tip
 									size={12}
@@ -167,7 +167,7 @@
 								</span>
 
 								<span
-									class="fs85 d-flex ms-auto p-r gap-1 b-r lh-1 t-5"
+									class="fs85 d-flex ms-auto position-relative gap-1 b-r lh-1 t-5"
 									style="margin-top:-1px; padding:3px 4px; border:2px solid {dexImpact > 4 ? '#e01c1ca3' : dexImpact > 1 && dexImpact <= 4 ? '#ff9600b8' : 'transparent'};"
 								>
 									<span class="d-flex ai-c jc-e gap-1 fs90 t-6">Impact:</span>

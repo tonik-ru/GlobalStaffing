@@ -209,7 +209,7 @@
 	};
 </script>
 
-<div id="bbHM" class="bbHM p-r pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
+<div id="bbHM" class="bbHM position-relative pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
 	<div
 		class="bbHM_slot c-p {triggerClass}"
 		on:click={handleTriggerClick}
@@ -225,7 +225,7 @@
 	</div>
 	{#if showMenu}
 		{#if $device.desktop}
-			<div class="bbHM_menu b-r bg-white shadow-menu wfc p0 p-a z5 d-flex flex-column {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} style="max-height:{maxMenuHeight}px">
+			<div class="bbHM_menu b-r bg-white shadow-menu wfc p0 position-absolute z5 d-flex flex-column {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} style="max-height:{maxMenuHeight}px">
 				{#if title}
 					<span class="px-3 pt-3 pb-3 fs110 t-6 nowrap">{title}</span>
 				{/if}

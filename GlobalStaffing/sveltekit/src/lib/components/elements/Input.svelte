@@ -1,13 +1,5 @@
 <svelte:options accessors />
 
-<!--
-    BBA Input
-    Developer: Nejc , 
-    Example of use:
-        <Input bind:value={propName} label="Phone" />
-        <Input bind:value={propName} type="email" required label="Email Address" />
-
--->
 <script lang="ts">
 	import { device, hoverClass, runA11yKeyup } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -1128,29 +1120,21 @@
 	const handleAcItemDetailsShow = () => {
 		setUserStorage('acItemDetailsShowToggle', acItemDetailsShowToggle);
 	};
-
-	// const handlePaste = (e: any) => {
-	// 	// value = handlePasteDecimal(e.clipboardData.getData('text'));
-	// 	// ref.value = value;
-	// 	if (onInput) {
-	// 		onInput(e);
-	// 	}
-	// };
 </script>
 
-<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 p-r {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 position-relative {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} />
 	{/if}
 
-	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 p-r {elementClass}" class:isACMobile={acMobileModalComponent}>
+	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 position-relative {elementClass}" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
-			<div class="bbInput_icon d-flex p-a {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
+			<div class="bbInput_icon d-flex position-absolute {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
 			</div>
 		{/if}
 		{#if actionIcon && actionIconFunction}
-			<div class="bbInput_iconAction d-flex p-a {actionIconClass} transform-y--50" role="button" tabindex="0" on:keyup={handleDivKeyUp} on:click={actionIconFunction} style="top:50%;">
+			<div class="bbInput_iconAction d-flex position-absolute {actionIconClass} transform-y--50" role="button" tabindex="0" on:keyup={handleDivKeyUp} on:click={actionIconFunction} style="top:50%;">
 				<SvgIcon data-tip={actionIconTip} icon={actionIcon} size={iconSize || undefined} />
 			</div>
 		{/if}
@@ -1158,7 +1142,7 @@
 		{#if autoComplete.length}
 			<span
 				class:disabled
-				class="bbInput_ac_reset d-flex ai-c jc-c h100-b p-a c-p h-default b-r"
+				class="bbInput_ac_reset d-flex ai-c jc-c h100-b position-absolute c-p h-default b-r"
 				style="right:1px; top:1px; width:50px"
 				role="button"
 				tabindex="0"
@@ -1222,7 +1206,7 @@
 
 		{#if locked && !unlocked}
 			<div class="d-flex ms-1">
-				<span class="btn btn-default wire btn-{size} fs80 t-6 c-p" on:click={() => (unlocked = true)}>
+				<span class="btn btn-default wire btn-{size} fs80 t-6 c-p" on:click={() => (unlocked = true)} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && (unlocked = true)}>
 					<SvgIcon icon="unlock-alt" size={8} />
 					Unlock
 				</span>
@@ -1243,7 +1227,7 @@
 					<slot name="acTop" />
 				</div>
 				{#if acResults.length}
-					<div class="flex-1 bbInput_ac_i" use:createScrollBar>
+					<div class="bbInput_ac_i flex-1" use:createScrollBar>
 						<div class="scroll-content">
 							{#if (acItemsLabel || acItemDetailsShow) && acResults.length}
 								<div class="d-flex jc-between ai-c">
@@ -1256,16 +1240,11 @@
 											<Checkbox text={acItemDetailsToggleLabel} size="sm" bind:checked={acItemDetailsShowToggle} on:change={handleAcItemDetailsShow} />
 										</div>
 									{/if}
-									<!-- {#if $$slots.acItemsLabelRight}
-										<div class="me-3 d-flex">
-											<slot name="acItemsLabelRight" />
-										</div>
-									{/if} -->
 								</div>
 							{/if}
 							{#each acResults as acItem}
 								<span
-									class="gs_cm_item px-3 py-3 py-lg-2 lh-sm c-p flex-column wfc minW100 d-flex gap-1 jc-c ai-s"
+									class="gs_cm_item py-lg-2 lh-sm c-p flex-column wfc minW100 d-flex jc-c ai-s gap-1 px-3 py-3"
 									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
 									on:keypress={() => handleAutoCompleteSelect(acItem)}
@@ -1273,20 +1252,20 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="d-flex w100 wfc minW100 d-flex gap-2 flex-row jc-s ai-c">
+									<div class="d-flex w100 wfc minW100 d-flex jc-s ai-c flex-row gap-2">
 										{#if acConstructor}
 											{acItem[acTextKey]}
 											{#if acItem[acValue2Key]}
 												<span class="dn-i">{acItem[acValue2Key]}</span>
 											{/if}
 											{#if acItem[acTagKey]}
-												<span class="bg-default br-100 t-6 fs75 px-2 py-1 tt-c">{acItem[acTagKey]}</span>
+												<span class="bg-default br-100 t-6 fs75 tt-c px-2 py-1">{acItem[acTagKey]}</span>
 											{/if}
 										{:else}
 											{acItem}
 										{/if}
 
-										<span class="c-p ms-auto hc-listener d-flex flex-row gap-2">
+										<span class="c-p hc-listener d-flex ms-auto flex-row gap-2">
 											{#if acItem1OptionIcon || acItem1OptionText}
 												{#if acItem1OptionIcon}
 													{#if $device.desktop}
@@ -1330,7 +1309,7 @@
 									</div>
 
 									{#if acItemDetailsShowToggle}
-										<div class="d-flex gap-1 maxW100 wrap flex-wrap">
+										<div class="d-flex maxW100 wrap flex-wrap gap-1">
 											{#if acItemDetailsArrayKey && Array.isArray(acItem[acItemDetailsArrayKey])}
 												{#each acItem[acItemDetailsArrayKey].filter((detail) => {
 													if (!acItemDetailsFilter) return true;
@@ -1364,7 +1343,6 @@
 
 	{#if errorMessage && error}
 		<span class="bbInputErr db w100 text-danger fs80 or2 lh-sm">{errorMessage}</span>
-		<!-- FORCES or2 order 2 // mobile app AC modal appends input back on acMobileModalComponent close, this keeps displayed elements in correct order-->
 	{/if}
 </div>
 

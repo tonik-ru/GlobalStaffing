@@ -46,7 +46,7 @@
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
 								<div
-									class="br mb-2 p-r company_btn"
+									class="br mb-2 position-relative company_btn"
 									on:click|preventDefault={async () => await core.selectCustomer(company['id'])}
 									on:keyup={(e) => e.key === 'Enter' && core.selectCustomer(company['id'])}
 									role="button"
@@ -55,7 +55,7 @@
 									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 										<Link
 											icon="pin-unset"
-											className="text-muted p-a l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
+											className="text-muted position-absolute l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
 											iconSize="xs"
 											onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)}
 										/>
@@ -81,14 +81,14 @@
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
 								<div
-									class="br mb-2 p-r company_btn"
+									class="br mb-2 position-relative company_btn"
 									on:click|preventDefault={async () => await core.selectCustomer(company['id'])}
 									on:keyup={(e) => e.key === 'Enter' && core.selectCustomer(company['id'])}
 									role="button"
 									tabindex="0"
 								>
 									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-										<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
+										<Link icon="pin-set" className="text-muted position-absolute l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
 										{#if !pinprocess}
 											<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 											<span class="name db t-6 w100 text-muted">{company['name']}</span>

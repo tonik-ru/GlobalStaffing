@@ -139,7 +139,7 @@
 						tabindex="0"
 					>
 						{#if approval.action === eApprovalType.Recovery}
-							<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
+							<SvgIcon icon="support" size={10} className="mt--1 position-relative text-danger" />
 						{/if}
 						{approval.detail || 'Transaction'}
 					</span>
@@ -162,7 +162,12 @@
 			</div>
 		</div>
 
-		<div class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval.coldStorageID ? 'mb-2' : ''}">
+		<div
+			class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 position-relative mt--1'} ms-auto text-end position-relative {approval.action === eApprovalType.MPCSign ||
+			approval.coldStorageID
+				? 'mb-2'
+				: ''}"
+		>
 			{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 				<span class="db fs80 lh-1">
 					{#if approval.amountCoin < -99}

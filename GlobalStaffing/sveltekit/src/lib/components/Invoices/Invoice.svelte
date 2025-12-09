@@ -192,7 +192,7 @@
 											<div class="flex-1">
 												<div class="row g-0">
 													<div class="col-md-8">
-														<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item.item} />
+														<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 position-relative focus-z3" bind:value={item.item} />
 													</div>
 													<div class="col-md-2">
 														<Input
@@ -200,7 +200,7 @@
 															required
 															label={_.GetLabel('Quantity') + '*'}
 															className="w100"
-															componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3"
+															componentClass="btr0 bbr0 btl0 bbl0 position-relative focus-z3"
 															type="number"
 															preventPattern={Regex.digitsOnly()}
 															bind:value={item.qty}
@@ -214,7 +214,7 @@
 															format="currency"
 															label={_.GetLabel('Amount') + '*'}
 															className="w100"
-															componentClass="btl0 bbl0 bbr0 p-r focus-z3"
+															componentClass="btl0 bbl0 bbr0 position-relative focus-z3"
 															bind:valueUnmasked={item.price}
 															on:maskUpdated={async () => {
 																// await coreInvoices.calcItemTotal(item.qty, item.price);
@@ -224,7 +224,7 @@
 													</div>
 												</div>
 												<div class="d-flex flex-row">
-													<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item.description} />
+													<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 position-relative focus-z3" bind:value={item.description} />
 												</div>
 											</div>
 

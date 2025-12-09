@@ -111,7 +111,7 @@
 </script>
 
 {#if $accountInformation}
-	<div class="p-a top-0 bg-blur w100 z10 shadow-menu ns p15 pb-4">
+	<div class="position-absolute top-0 bg-blur w100 z10 shadow-menu ns p15 pb-4">
 		<div class="d-flex ai-c jc-c w100">
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
@@ -206,14 +206,14 @@
 									{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 										<li>
 											<Action
-												className="br mb-2 p-r company_btn"
+												className="br mb-2 position-relative company_btn"
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
 												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-													<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
+													<Link icon="pin-unset" className="text-muted position-absolute l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>
@@ -232,14 +232,14 @@
 									{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 										<li>
 											<Action
-												className="br mb-2 p-r company_btn"
+												className="br mb-2 position-relative company_btn"
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
 												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
+													<Link icon="pin-set" className="text-muted position-absolute l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>

@@ -54,7 +54,7 @@
 			>
 				<div slot="toolbar-left" class="w100">
 					<div class="titleBar d-flex flex-row jc-between ai-c gap-2 w100">
-						<div class="d-flex flex-column p-r">
+						<div class="d-flex flex-column position-relative">
 							<h7 class="m0 p0 d-flex flex-row jc-sb ai-c gap-2">
 								<span> Transactions </span>
 								{#if $pendingApprovalsInterface.pendingTransactionApprovals.length}

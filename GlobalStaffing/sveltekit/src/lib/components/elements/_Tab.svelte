@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="bbTab p-r d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''} {className}"
+	class="bbTab position-relative d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''} {className}"
 	class:side
 	role="button"
 	tabindex="0"
@@ -29,7 +29,7 @@
 		{tab.title}
 	</span>
 	{#if !$device.desktop && mobileKind == 'pages'}
-		<div class="p-a l-r l-t50 me-3 ni">
+		<div class="position-absolute l-r l-t50 me-3 ni">
 			<SvgIcon icon="arrow-right" size={16} />
 		</div>
 	{/if}

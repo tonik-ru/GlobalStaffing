@@ -42,7 +42,7 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating">
+	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating">
 		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 overflow-hidden shadow-ticket">
 			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 p-4">
 				<h6 class="mt-2 mb-2 fs130">Lost Your MPC Wallet Keys?</h6>

@@ -44,7 +44,7 @@
 			</div>
 
 			<div class="mb-2 input-group">
-				<div class="p-r">
+				<div class="position-relative">
 					<Phone phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
 				</div>
 			</div>

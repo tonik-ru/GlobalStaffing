@@ -53,8 +53,8 @@
 				</span>
 			{/if}
 		{/each}
-		<span class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1 p-r" style=" padding-top:28px;">
-			<Hamburger className="flex-shrink-0 align-self-center z5 p-a d-flex ai-s jc-c" style="top:0; background:none; height:55px; padding-top:10px; width:45px;" />
+		<span class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1 position-relative" style=" padding-top:28px;">
+			<Hamburger className="flex-shrink-0 align-self-center z5 position-absolute d-flex ai-s jc-c" style="top:0; background:none; height:55px; padding-top:10px; width:45px;" />
 			<span class="item_title lh-1"> Menu </span>
 		</span>
 	</div>

@@ -31,7 +31,7 @@
 	<div class="mb-4 dt w100 grid_regular">
 		<div class="AlignCenter w100" style="max-width: 500px;">
 			<div class=" my-4">
-				<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
+				<div class="mb-0 b-r shadow-normal position-relative p-4 w100" style="z-index: 2;">
 					<span class="db text-center t-6 mb-3">Select Account</span>
 					{#if $accounts.length}
 						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" bind:selectedValue={accountId} on:select={() => selectAccount()} />

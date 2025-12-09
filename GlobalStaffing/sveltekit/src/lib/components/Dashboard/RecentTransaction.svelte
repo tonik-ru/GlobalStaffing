@@ -22,7 +22,7 @@
 	<div
 		bind:this={ref}
 		id={'trans_' + data.id}
-		class="trans_p recent {expand ? 'inDetails b-r' : 'br-15'} bg-default ps-3 pe-4 py-2 p-r flex-column {className} c-p"
+		class="trans_p recent {expand ? 'inDetails b-r' : 'br-15'} bg-default ps-3 pe-4 py-2 position-relative flex-column {className} c-p"
 		use:hoverClass={{ delay: 0 }}
 		on:click={() => transactionDetailsInit(data.id)}
 		on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(data.id)}
@@ -115,7 +115,7 @@
 				</Context>
 			{/if} -->
 			</div>
-			<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
+			<span class="position-absolute l-t50 l-r pe-2 activity_side_arrow">
 				<SvgIcon icon="arrow-right" className="" size={16} />
 			</span>
 			<!-- {#if !expand}

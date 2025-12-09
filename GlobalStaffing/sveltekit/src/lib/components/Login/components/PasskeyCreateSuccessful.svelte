@@ -23,8 +23,8 @@
 
 		<hr class="w100 m0 p0" />
 		<div class="w100 p30 d-flex ai-c jc-c flex-column">
-			<div class="p-r">
-				<span class="biometricIcon p-a z2">
+			<div class="position-relative">
+				<span class="biometricIcon position-absolute z2">
 					<SvgIcon icon="biometric" size={40} className="text-white" />
 				</span>
 				<span class="passkeyCircle" />

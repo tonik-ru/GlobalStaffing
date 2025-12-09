@@ -65,7 +65,7 @@
 						<h5 class="m0 p0">Welcome back</h5>
 						<span class="fs100 lh-sm t-5">Enter your username and password.</span>
 					</div>
-					<div class="login_passFieldW p-r d-flex flex-row">
+					<div class="login_passFieldW position-relative d-flex flex-row">
 						<Input
 							required="silent"
 							rejectPattern={Regex.Email()}

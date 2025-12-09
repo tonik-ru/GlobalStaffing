@@ -81,7 +81,7 @@
 {#if open}
 	<div
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating"
+		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating"
 		class:desktop={$device.desktop}
 		class:mobile={!$device.desktop}
 		style="z-index:9 !important;"

@@ -268,7 +268,7 @@
 				{#if findMatchApproval()}
 					<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
 						<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
-							<SvgIcon icon="outline/user-check" size={12} className="p-r" />
+							<SvgIcon icon="outline/user-check" size={12} className="position-relative" />
 							New Pending Approval
 						</span>
 						<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />

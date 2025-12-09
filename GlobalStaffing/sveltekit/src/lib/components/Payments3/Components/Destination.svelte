@@ -25,11 +25,12 @@
 			: false;
 </script>
 
-<Ticket value={profileData.id} {selectable} {disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
+<Ticket value={profileData.id} {selectable} {disabled} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="position-relative">
 	{#if !profileData.active}
-		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
+		<span class="t-6 fs70 position-absolute d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block position-relative br-100" style="width:5px; height:5px;" />ARCHIVED</span
+		>
 	{/if}
-	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive p-r opacity-75' : ''}">
+	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive position-relative opacity-75' : ''}">
 		{#if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw}
 			<!-- CRYPTO WALLET-->
 			<SvgIcon coinCode={profileData.toCoinCode} showCoinCode={false} size={31} />

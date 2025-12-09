@@ -127,7 +127,7 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating' : 'd-flex flex-column h100 pt-3'}>
+	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating' : 'd-flex flex-column h100 pt-3'}>
 		{#if signingInProgress}
 			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
 				<CubeLoader />

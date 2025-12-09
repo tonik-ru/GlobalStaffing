@@ -25,7 +25,7 @@
 			</h6>
 		</div>
 	{/if}
-	<div class="w100 p-r">
+	<div class="w100 position-relative">
 		<Input
 			id="wiz_amount"
 			type="text"
@@ -50,7 +50,7 @@
 				coins
 				minimal={$device.mobile}
 				disabled={$PaymentsInterface.ui.isInvoice}
-				className="p-a wa wiz_cc_dd"
+				className="position-absolute wa wiz_cc_dd"
 				height={52}
 				items={$PaymentsInterface.objects.availableAssets}
 				bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}

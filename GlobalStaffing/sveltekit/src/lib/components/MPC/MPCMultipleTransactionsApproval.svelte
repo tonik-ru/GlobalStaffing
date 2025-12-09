@@ -43,7 +43,7 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 p-r bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 position-relative bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
 		use:verticalCenterAlign={'mpcVerifyPrivateKeyInner'}
 	>
 		<div

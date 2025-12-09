@@ -310,13 +310,13 @@
 					</div>
 					<div class="workerStatusBarContainer d-flex w100 br-100 c-p" style="height: 20px;">
 						{#if $PoolUIStore.loadingPackages}
-							<span class="workerStatusBar d-flex flex-column h-100 ai-c p-r w100">
+							<span class="workerStatusBar d-flex flex-column h-100 ai-c position-relative w100">
 								<ContentLoader width="100%" height={8} className="my-auto" />
 							</span>
 						{:else}
 							{#if onlineWorkers > 0}
 								<div
-									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
+									class="workerStatusBar d-flex flex-column h-100 ai-c position-relative"
 									data-tip="Online {onlineWorkers}"
 									style="width: {(onlineWorkers / totalWorkers) * 100}%;"
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -326,7 +326,7 @@
 							{/if}
 							{#if partialOnlineWorkers > 0}
 								<div
-									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
+									class="workerStatusBar d-flex flex-column h-100 ai-c position-relative"
 									data-tip="Offline {downWorkers}"
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -336,7 +336,7 @@
 							{/if}
 							{#if downWorkers > 0}
 								<div
-									class="workerStatusBar d-flex flex-column h-100 ai-c p-r"
+									class="workerStatusBar d-flex flex-column h-100 ai-c position-relative"
 									data-tip="Down {downWorkers}"
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -460,7 +460,7 @@
 			</div>
 		</div>
 		<div bind:this={tabs} class="d-flex flex-column w100 gap-0 mt-2">
-			<div class="d-flex flex-column gap-1 ai-s jc-s p-r z2">
+			<div class="d-flex flex-column gap-1 ai-s jc-s position-relative z2">
 				<Tabs
 					wideLayout={false}
 					full={false}
@@ -491,7 +491,7 @@
 					on:select={() => poolService.viewInit(true)}
 				/>
 			</div>
-			<div class="d-flex flex-column flex-1 w100 p-0 p-r z1 mt-2" style="min-height:80vh;">
+			<div class="d-flex flex-column flex-1 w100 p-0 position-relative z1 mt-2" style="min-height:80vh;">
 				{#if $PoolUIStore.loadingAssets}
 					<GridLoader rows={30} />
 				{:else if $PoolUIStore.view === 'workers'}

@@ -69,9 +69,6 @@
 		--orb-c1: oklch(0.55 0.23 300.66 / 0.78);
 		--orb-c2: oklch(0.42 0.07 292.82 / 0.75);
 		--orb-c3: oklch(0.72 0.13 238.45 / 0.59);
-		/* --orb-overlay: plus-lighter;
-		--orb-contrast: 5;
-		--orb-opacity: 1; */
 	}
 
 	.orb-container {

@@ -557,7 +557,7 @@
 	>
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
-			<div class="w15 p-r">
+			<div class="w15 position-relative">
 				<Input
 					data-tip={navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Key Shortcut: Ctrl + Cmd + Space' : 'Key Shortcut: WIN + .'}
 					placeholder="Emoji..."
@@ -565,7 +565,7 @@
 					nativeAutocomplete={false}
 					bind:value={newEmoji}
 				/>
-				<span class="fs70 p-a text-center AlignCenter" style="left:0; bottom:-20px;"> </span>
+				<span class="fs70 position-absolute text-center AlignCenter" style="left:0; bottom:-20px;"> </span>
 			</div>
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
 			<Input placeholder="Expire date..." type="date" min={new Date(Date.now() - 86400000)} maxYear={2} className="w20" style="min-width:130px" bind:value={newDate} />

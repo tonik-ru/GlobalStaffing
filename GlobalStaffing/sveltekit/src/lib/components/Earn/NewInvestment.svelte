@@ -370,7 +370,7 @@
 					</Slide>
 
 					<Slide index={2} slideWidthPercent={100 / numSlides} className="">
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3 p-r z3">
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3 position-relative z3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />

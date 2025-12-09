@@ -64,7 +64,7 @@
 <div style="width: 100%; display:inline-block;">
 	<div
 		bind:this={ref}
-		class="bbSearchMini p-r d-flex jc-c ai-c {className} {side == 'right' ? 'float-end' : ''}"
+		class="bbSearchMini position-relative d-flex jc-c ai-c {className} {side == 'right' ? 'float-end' : ''}"
 		class:active={open}
 		style="width:{width}px; height:{width}px;"
 		role="button"
@@ -81,7 +81,7 @@
 			{maxWidth}
 			{items}
 			bind:searchString
-			className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
+			className="position-absolute bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
 			{...$$restProps}
 		/>
 	</div>

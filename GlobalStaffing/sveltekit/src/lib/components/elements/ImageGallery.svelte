@@ -126,9 +126,9 @@
 	{:else if imgArray.length > 0 && imgArray[0].src}
 		{#each imgArray as image}
 			{#if !removedImages.includes(image.name)}
-				<a href={image.src} class="p-r db">
+				<a href={image.src} class="position-relative db">
 					{#if allowRemove && (!disallowFirstImageRemoval || (disallowFirstImageRemoval && imgArray.length - removedImages.length > 1))}
-						<span class="p-a bg-white br-100 d-flex ai-c jc-c" style="width:22px; height:22px; bottom:0; right:0; z-index:5;" on:click|preventDefault={(e) => handleDelete(image.name, e)}
+						<span class="position-absolute bg-white br-100 d-flex ai-c jc-c" style="width:22px; height:22px; bottom:0; right:0; z-index:5;" on:click|preventDefault={(e) => handleDelete(image.name, e)}
 							><SvgIcon icon="trash-o" className="text-danger" size={15} /></span
 						>
 					{/if}

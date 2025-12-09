@@ -145,7 +145,7 @@
 {#if isMounted}
 	<div
 		bind:this={refOrigin}
-		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c c-p {className}"
+		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} position-relative d-flex ai-c jc-c c-p {className}"
 		class:disabled={loadFailed}
 		class:ni={loadFailed}
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
@@ -154,7 +154,7 @@
 		on:out={() => toggleHover('out')}
 	>
 		{#if loadFailed}
-			<div class="d-flex w-100 jc-c align-self-center p-a">
+			<div class="d-flex w-100 jc-c align-self-center position-absolute">
 				<SvgIcon icon="warning-black" size={18} />
 			</div>
 		{:else}

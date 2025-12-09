@@ -79,7 +79,7 @@
 	};
 </script>
 
-<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
+<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns" class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
 		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 mpcgenloaderinr w100">
 			{#if type !== 'signing'}
@@ -124,7 +124,7 @@
 					{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
 						{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
 							<div
-								class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r"
+								class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h position-relative"
 								class:activated={signature.steps.length && !signature.details?.IsFinished && signature.details?.IsTxDetailsReady}
 								use:autoScroll
 							>
@@ -175,7 +175,7 @@
 										{#each signature.steps as step, index}
 											<div
 												in:scale|global={{ start: 0.9, duration: 200, delay: index * 50 }}
-												class="stepItem d-flex flex-column w100 p-1 b-r p-r overflow-hidden mb-1"
+												class="stepItem d-flex flex-column w100 p-1 b-r position-relative overflow-hidden mb-1"
 												class:bg-white={step.active}
 												class:bg-default={!step.active && !step.completed}
 												class:opacity-75={!step.active && !step.completed}
@@ -202,7 +202,7 @@
 							</div>
 						{/each}
 					{:else}
-						<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h p-r">
+						<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h position-relative">
 							<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
 								{#key $MPCOperationalAdvancedStepsInterface.eventKey}
 									<div class="d-flex flex-column" style="max-width:90%;">

@@ -59,7 +59,7 @@
 					{/if}
 				</span>
 
-				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
+				<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
 						{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount, {
@@ -74,7 +74,7 @@
 			</div>
 		</div>
 
-		<div class="p-r">
+		<div class="position-relative">
 			<hr class="p0 m0" />
 		</div>
 		<div class="d-flex flex-column gap-2 p-4 mfs90">
@@ -90,7 +90,7 @@
 							<DeFiBadge style="align-self:start" className="mt-1" />
 						{/if}
 					</span>
-					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
+					<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
@@ -175,7 +175,7 @@
 						{/if}
 						<!-- {/if} -->
 					</div>
-					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
+					<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
@@ -237,7 +237,7 @@
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Slippage:</td>
 						<td class="ps-2">
-							<div class="d-flex p-r">
+							<div class="d-flex position-relative">
 								<!-- <Input
 									size="sm"
 									className="flex-2"

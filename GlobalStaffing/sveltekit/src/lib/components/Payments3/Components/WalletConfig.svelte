@@ -183,7 +183,7 @@
 			{/if}
 		</div>
 
-		<div class="flex-1 w100 p-r">
+		<div class="flex-1 w100 position-relative">
 			<Input
 				pattern={walletAddrPattern}
 				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-65' : 'pe-4') : ''} "
@@ -204,7 +204,7 @@
 		</div>
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c p-r b-r overflow-hidden">
+			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c position-relative b-r overflow-hidden">
 				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s wb-all">
 					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-s">Destination with this address already exists. Use this instead?</span>
 					<span class="fs90 t-4 d-flex flex-column gap-0 jc-c ai-c t-6">

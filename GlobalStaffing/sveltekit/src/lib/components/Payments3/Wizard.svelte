@@ -251,8 +251,8 @@
 						</div>
 					</Slide>
 
-					<Slide index={2} slideWidthPercent={100 / numSlides} className="p-r" let:active>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3 p-r z3">
+					<Slide index={2} slideWidthPercent={100 / numSlides} className="position-relative" let:active>
+						<div class="d-flex flex-column gap-4 ai-s h100 p-3 position-relative z3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
 								<div class="d-flex flex-column gap-2 w100">
 									<ContentLoader height="20" />
@@ -266,7 +266,7 @@
 						</div>
 						{#if active && !isSwiping}
 							<div transition:fade={{ duration: 500 }}>
-								<CanvasBlobBackground alwaysInView blur={8} speed={0.3} className="p-a z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
+								<CanvasBlobBackground alwaysInView blur={8} speed={0.3} className="position-absolute z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
 							</div>
 						{/if}
 					</Slide>
@@ -278,10 +278,10 @@
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
 			<div
 				id="summaryWrap"
-				class="d-flex flex-column gap-4 ai-s mW100 p-r align-self-stretch"
+				class="d-flex flex-column gap-4 ai-s mW100 position-relative align-self-stretch"
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
 			>
-				<Summary device="desktop" className="summaryContent p-r " />
+				<Summary device="desktop" className="summaryContent position-relative " />
 				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}

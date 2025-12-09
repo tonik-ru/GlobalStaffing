@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-	import ReloadPrompt, { externalUpdatePWA } from '../../../../src/ReloadPrompt.svelte';
+	import { externalUpdatePWA } from '../../../ReloadPrompt.svelte';
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import { device } from '$lib/services/utilities/general';
@@ -52,14 +52,6 @@
 			}
 		}, 300);
 	};
-</script>
-
-<script lang="ts">
-	//     import { onMount } from "svelte";
-
-	//     onMount(() => {
-	//         console.log('PullToRefresh mounted');
-	//     });
 </script>
 
 <div class="pull-spinner pull-to-refresh-ios__spinner">

@@ -33,8 +33,10 @@
 	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-2 b-transparent';
 </script>
 
-<div class="d-flex flex-row lh-sm p-r overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className} {strongVisuals ? statusBorderClass : ''} {strongVisuals ? 'p-2 b-r' : ''}">
-	<div class="p-r z2 d-flex flex-row gap-15 ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
+<div
+	class="d-flex flex-row lh-sm position-relative overflow-hidden ai-c ns {mode === 'grid' ? 'w100 maxW100' : ''} {className} {strongVisuals ? statusBorderClass : ''} {strongVisuals ? 'p-2 b-r' : ''}"
+>
+	<div class="position-relative z2 d-flex flex-row gap-15 ai-c w100 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}
 				<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
@@ -65,7 +67,7 @@
 
 	{#if strongVisuals}
 		{#if returnStatusType === 'pending'}
-			<CanvasOrbLoader className="p-a" style="top: -50px; left:-30px; z-index: 0;" opacity={0.2} size={250} speed={50} />
+			<CanvasOrbLoader className="position-absolute" style="top: -50px; left:-30px; z-index: 0;" opacity={0.2} size={250} speed={50} />
 		{/if}
 	{/if}
 </div>

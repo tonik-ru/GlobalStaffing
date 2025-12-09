@@ -74,7 +74,6 @@
 		if (!$device.pwa_standalone) return;
 		if (resetTmr) clearTimeout(resetTmr);
 		resetTmr = setTimeout(() => {
-			console.log('resetAppShellTransform');
 			try {
 				const appShell = document.getElementById('bbAppShell');
 				if (appShell) {
@@ -130,7 +129,6 @@
 	const showPane = async () => {
 		requestVersion += 1;
 		presentedPaneID = `#${idBS}`;
-		console.log('showPane', presentedPaneID);
 		destroyed = false;
 		isInitializing = true;
 
@@ -198,7 +196,6 @@
 		backdropTapTriggered = false;
 
 		pane.on('onBackdropTap', () => {
-			console.log('Backdrop tapped, closing pane');
 			backdropTapTriggered = true;
 			resetAppShellTransform();
 			restoreBodyBackground();
@@ -281,7 +278,6 @@
 		const destroyAction = async () => {
 			if (destroyed) return;
 			destroyed = true;
-			console.log('destroyPane');
 			resetAppShellTransform();
 			restoreBodyBackground();
 			document.body.classList.remove('bbBottomSheet-active');

@@ -708,7 +708,7 @@
 				});
 
 				const w = parentTR?.offsetWidth - 40;
-				let _table = `<div class="w0"><div class="p-r overflow-h" style="width: ${w}px">`;
+				let _table = `<div class="w0"><div class="position-relative overflow-h" style="width: ${w}px">`;
 				tData.forEach((element: Element, i: number) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
 						if (!tHeads[i].classList.contains('action')) {
@@ -797,8 +797,8 @@
 
 			{#if search && id}
 				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
-					<div class="flex-1 p-r z2 d-flex">
-						<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:23px">
+					<div class="flex-1 position-relative z2 d-flex">
+						<span class="position-absolute z3 top-50 translate-middle-y ms-2" style="height:23px">
 							{#if isSearching}
 								<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
 							{:else}
@@ -808,7 +808,7 @@
 						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pr30" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 						{#if searchString != ''}
-							<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span class="position-absolute z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 								<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 									<SvgIcon icon="close" className="svg-10 p0 m0" />
 								</span>
@@ -850,7 +850,7 @@
 								use:getHeaderLeft={i}
 								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {header.mobile?.class
 									? header.mobile?.class
-									: ''} {pinLast && i === Object.keys(headerItems).length - 1 ? 'p-s l-r' : ''}"
+									: ''} {pinLast && i === Object.keys(headerItems).length - 1 ? 'position-sticky l-r' : ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(headerItems).length - 1)}
 								class:sortable={sortable && header.id}
@@ -952,10 +952,10 @@
 		border-left: 2px solid var(--border-color);
 	}
 
-	:global(.g-r .g-c.p-s) {
+	:global(.g-r .g-c.position-sticky) {
 		border-right: 2px solid var(--border-color);
 	}
-	:global(.g-r .g-c:last-child:is(.p-s)) {
+	:global(.g-r .g-c:last-child:is(.position-sticky)) {
 		border-right: none;
 		border-left: 2px solid var(--border-color);
 	}

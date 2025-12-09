@@ -21,14 +21,14 @@
 </script>
 
 <div
-	class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 p-r ns floating ni ns"
+	class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 position-relative ns floating ni ns"
 	class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress && !combined}
 	class:additional={$MPCSystemInterface?.signature?.signingInProgress}
 	class:combined
 >
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-5" style="pointer-events:all !important;">
-		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 p-r">
-			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 p-a" style="width:100% !important; top:0;">
+		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 position-relative">
+			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 position-absolute" style="width:100% !important; top:0;">
 				<Progress animated progress={prog} />
 			</span>
 			<div class="d-flex ai-c jc-c flex-column gap-1">

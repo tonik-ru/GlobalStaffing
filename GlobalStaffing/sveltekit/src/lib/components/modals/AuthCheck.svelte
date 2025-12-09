@@ -278,7 +278,7 @@
 
 			{#if data.twoFA}
 				<div class="mx-auto mb-2 w100 maxW70 d-flex ai-c">
-					<div class="p-r w100">
+					<div class="position-relative w100">
 						<Input
 							minLength="6"
 							maxLength="6"
@@ -294,7 +294,7 @@
 							className="w100 mx-auto"
 							componentClass=" s__2 mx-auto w100 text-center border-round"
 						/>
-						<div class="p-a l-r" style="top:5px;">
+						<div class="position-absolute l-r" style="top:5px;">
 							<Countdown
 								isClock
 								restartOnReachEnd
@@ -310,7 +310,7 @@
 							/>
 						</div>
 						{#if browserClipboardReadSupport}
-							<div class="p-a l-r" style="top:10px; right:-40px;">
+							<div class="position-absolute l-r" style="top:10px; right:-40px;">
 								<Button size="sm" className="" icon="clipboard" kind="white" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
 							</div>
 						{/if}

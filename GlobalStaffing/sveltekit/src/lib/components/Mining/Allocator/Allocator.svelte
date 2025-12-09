@@ -767,7 +767,7 @@
 		<slot name="background" class="b-r">
 			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100 b-r z1" width="100%" height="100%" opacity={0.3} />
 		</slot>
-		<div class="d-flex flex-column gap-3 p-r z2">
+		<div class="d-flex flex-column gap-3 position-relative z2">
 			<div class="d-flex flex-row gap-1 jc-between ai-c">
 				<span class="fs120 t-6 lh-sm">Processing Transactions</span>
 				<span class="fs85 t-4 lh-1 bg-default b-r p-2 t-6">Total: {$MiningPaymentTransactionProgressUIStore.transactions.length}</span>
@@ -776,7 +776,7 @@
 				{#if Array.isArray($MiningPaymentTransactionProgressUIStore?.transactions) && $MiningPaymentTransactionProgressUIStore?.transactions?.length > 0}
 					{#each $MiningPaymentTransactionProgressUIStore.transactions as item, index}
 						<div
-							class="d-flex flex-row jc-between ai-c gap-2 w100 maxW100 flex-grow-0 bg-blur ss b-r p-3 p-r c-p h-default"
+							class="d-flex flex-row jc-between ai-c gap-2 w100 maxW100 flex-grow-0 bg-blur ss b-r p-3 position-relative c-p h-default"
 							on:click={() => item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							on:keyup={(e) => e.key === 'Enter' && item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							role="button"

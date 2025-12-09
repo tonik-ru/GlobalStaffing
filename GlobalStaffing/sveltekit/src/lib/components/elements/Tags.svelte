@@ -198,7 +198,7 @@
 </script>
 
 {#if mounted}
-	<div class="bbTags p-r {className}">
+	<div class="bbTags position-relative {className}">
 		<div class="d-flex flex-column gap-2">
 			{#if showSelectedTags && selectedTags.length}
 				<div class="d-flex flex-column gap-1">

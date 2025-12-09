@@ -43,13 +43,13 @@
 		on:clickclose={() => handleLogOut(false)}
 		width={460}
 	>
-		<div class="d-flex flex-column gap-3 lh-sm ai-c jc-c p-r z2">
+		<div class="d-flex flex-column gap-3 lh-sm ai-c jc-c position-relative z2">
 			<div class="d-flex flex-column gap-1 ai-c jc-c">
 				<span class="fs110 t-6 text-center">You have been inactive for 15+ minutes.</span>
 				<span class="text-center">For security reasons we will log you out automatically if you don't respond to this prompt in the next 4 minutes.</span>
 			</div>
-			<div class="d-flex flex-column bg-blur-thin ss b-r p-4 p-r overflow-hidden w100 ai-c jc-c mt-3">
-				<Countdown className="p-r z2" countdown={60} circle={false} timerClass="mb-0" on:done={() => handleLogOut(true)} />
+			<div class="d-flex flex-column bg-blur-thin ss b-r p-4 position-relative overflow-hidden w100 ai-c jc-c mt-3">
+				<Countdown className="position-relative z2" countdown={60} circle={false} timerClass="mb-0" on:done={() => handleLogOut(true)} />
 			</div>
 		</div>
 		<div slot="background">

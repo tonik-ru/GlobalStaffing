@@ -285,10 +285,10 @@
 							{#if item}
 								<div class="ddCustomRecipients d-flex flex-row gap-2 ai-c">
 									<div class="d-flex flex-row gap-2 ai-c py-1">
-										<div class="d-flex flex-row gap-1 ai-c p-r">
+										<div class="d-flex flex-row gap-1 ai-c position-relative">
 											<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
 											{#if item?.toCoinCode !== item?.preferredNetwork}
-												<span class="p-a z2" style="top: -7px; right: -2px;">
+												<span class="position-absolute z2" style="top: -7px; right: -2px;">
 													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={15} />
 												</span>
 											{/if}
@@ -402,7 +402,7 @@
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
 				<div class="flex-1 w100 mt-3">
 					<Label text="Wallet Address *" />
-					<div class="d-flex flex-row p-r">
+					<div class="d-flex flex-row position-relative">
 						<Input
 							pattern={walletAddrPattern}
 							bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}

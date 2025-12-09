@@ -786,7 +786,6 @@ export const getAccountsBalances = async (config: { accountIDs: number[]; cache?
 };
 
 export const AccountsBalancesClearCache = async () => {
-	console.log('AccountsBalancesClearCache');
 	await purgeCacheByEndpoint('getAccounts');
 	await storeUpdate(accountsWithBalance, {}, { replace: true });
 	await storeUpdate(subAccountsWithBalance, {}, { replace: true });

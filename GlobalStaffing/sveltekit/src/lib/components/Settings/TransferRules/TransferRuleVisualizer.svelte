@@ -85,7 +85,7 @@
 					{/if}
 				</div>
 
-				<div class="d-flex mt-3 b-r flex-column ai-s p-r ns">
+				<div class="d-flex mt-3 b-r flex-column ai-s position-relative ns">
 					<div class="d-flex flex-row ai-c jc-between w100 mb-2 text-neutral lh-1">
 						<span class="fs90 t-6">Transfer Rule Visualizer</span>
 						<span class="fs80 userselect-text t-5">Rule ID: <span class="userselect-text">{rule.id}</span></span>

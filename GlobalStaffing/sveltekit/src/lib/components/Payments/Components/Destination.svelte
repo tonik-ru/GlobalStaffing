@@ -16,11 +16,12 @@
 	$: profileData = profile;
 </script>
 
-<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
+<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="position-relative">
 	{#if !profileData.active}
-		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
+		<span class="t-6 fs70 position-absolute d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block position-relative br-100" style="width:5px; height:5px;" />ARCHIVED</span
+		>
 	{/if}
-	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive p-r opacity-75' : ''}">
+	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive position-relative opacity-75' : ''}">
 		<!-- BANK ACCOUNT PROFILE-->
 		<!-- {#if profileData.type == eDestinationTypes.Wire}
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">

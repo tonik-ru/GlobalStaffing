@@ -77,7 +77,7 @@
 		{/if}
 		{#if tabs.length}
 			{#key tabs.length}
-				<div id="panel-tabs" class="d-flex bg-frame-alt panel_tabs fs90 p-r flex-grow-0">
+				<div id="panel-tabs" class="d-flex bg-frame-alt panel_tabs fs90 position-relative flex-grow-0">
 					<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 				</div>
 			{/key}

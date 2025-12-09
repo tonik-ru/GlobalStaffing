@@ -21,14 +21,14 @@
 			pinCellIndexes.forEach((cellIndex) => {
 				const cell = ref.querySelector(`.g-c:nth-child(${cellIndex + 1})`);
 				if (cell) {
-					cell.classList.add('p-s');
+					cell.classList.add('position-sticky');
 					cell.classList.add('l-l');
 				}
 			});
 			if (pinLastCell) {
 				const cell = ref.querySelector(`.g-c:last-child`);
 				if (cell) {
-					cell.classList.add('p-s');
+					cell.classList.add('position-sticky');
 					cell.classList.add('l-r');
 				}
 			}

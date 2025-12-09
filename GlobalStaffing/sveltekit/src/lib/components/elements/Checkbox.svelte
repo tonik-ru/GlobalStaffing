@@ -125,7 +125,7 @@
 		{/if}
 		<div class="d-flex flow-column align-items-{align} gap-15 {componentClass}">
 			{#if !pill}
-				<div class="cb db p-r">
+				<div class="cb db position-relative">
 					<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
 				</div>
 

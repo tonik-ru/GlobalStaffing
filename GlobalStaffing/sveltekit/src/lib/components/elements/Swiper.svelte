@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Swiper } from 'swiper';
 	import { Navigation, Pagination, Scrollbar, Mousewheel } from 'swiper/modules';
-	import type { SwiperModule, SwiperOptions  } from 'swiper/types';
+	import type { SwiperModule, SwiperOptions } from 'swiper/types';
 	import 'swiper/css';
 	import 'swiper/css/navigation';
 	import 'swiper/css/pagination';
@@ -35,7 +35,7 @@
 
 	const mountSwiper = async () => {
 		if (!config) {
-			config = {}
+			config = {};
 		}
 		// if (disabled) return;
 		// Swiper = (await import('swiper')).default;
@@ -72,7 +72,7 @@
 </script>
 
 {#if !disabled}
-	<div class="bbSwiperWrap p-r {id}">
+	<div class="bbSwiperWrap position-relative {id}">
 		{#if navigation}
 			<div class="bbSwiper-nav-btn swiper-button-prev {id} jc-e" />
 			<div class="bbSwiper-nav-btn swiper-button-next {id} jc-e" />

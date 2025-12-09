@@ -39,7 +39,7 @@
 			<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 			<div class="_2faTokenB AlignCenter dt">
 				<div class="d-flex jc-c mb-3 ai-stretch">
-					<div class="p-r d-flex w60 flex-1">
+					<div class="position-relative d-flex w60 flex-1">
 						<Input
 							type="search"
 							inputmode="numeric"
@@ -68,7 +68,7 @@
 							tiny
 							reverse
 							style="width:25px;"
-							className="p-a l-r p-2 m-0 text-muted-light ctd"
+							className="position-absolute l-r p-2 m-0 text-muted-light ctd"
 							on:done={() => (core.user2FACode = '')}
 						/>
 					</div>

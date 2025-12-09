@@ -128,7 +128,7 @@
 </script>
 
 <div
-	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''} {buttonClass}"
+	class="bbAnnouncements position-relative d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''} {buttonClass}"
 	use:hover={{ enabled: true, ignoreElements: ['bbModal', 'loadingAnimation'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
@@ -137,7 +137,7 @@
 	tabindex="0"
 	on:keyup={(e) => e.key === 'Enter' && showMenuFunc(true)}
 >
-	<div id="bbAnnouncements" class=" p-r d-flex ai-c jc-c gap-1">
+	<div id="bbAnnouncements" class=" position-relative d-flex ai-c jc-c gap-1">
 		{#if $device.desktop}
 			{#if pendingApprovalsAndSignatures}
 				<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
@@ -148,7 +148,7 @@
 		{/if}
 
 		{#if (list && list.length) || pendingApprovalsAndSignatures}
-			<span in:scale={{ start: 0, duration: 400, delay: 200 }} class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 p-a c-p"
+			<span in:scale={{ start: 0, duration: 400, delay: 200 }} class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 position-absolute c-p"
 				>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 			>
 		{/if}
@@ -157,7 +157,7 @@
 		</span>
 	</div>
 	{#if $device.desktop && showMenu}
-		<div class="bbAnn_w b-r bg-frame shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
+		<div class="bbAnn_w b-r bg-frame shadow-menu p0 position-absolute z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>
 				{#if list && list.length}

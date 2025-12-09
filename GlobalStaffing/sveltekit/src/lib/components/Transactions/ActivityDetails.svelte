@@ -195,7 +195,7 @@
 		}}
 	>
 		<!-- <div slot="subtitle" class="w100">
-			<div class="w100 d-flex flex-column ai-c jc-c p-r" style="top:-1px">
+			<div class="w100 d-flex flex-column ai-c jc-c position-relative" style="top:-1px">
 				<Progress className="trans_p_prog" animated confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus} progress={$TransactionDetailsInterface.transaction.processState} />
 			</div>
 		</div> -->
@@ -223,7 +223,7 @@
 										{:else}
 											<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs95" strongVisuals>
 												<!-- {#if returnStatusType === 'pending'}
-													<CanvasOrbLoader className="p-a" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
+													<CanvasOrbLoader className="position-absolute" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
 												{/if} -->
 											</TransactionStatus>
 										{/if}

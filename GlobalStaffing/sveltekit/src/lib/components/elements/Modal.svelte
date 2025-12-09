@@ -778,7 +778,13 @@
 						{#if mobileNavBar && !$device.desktop}
 							<div class="mobileNavBar safe-area-top d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container bg-blur w100 top-0 left-0">
 								{#if mobileBarClose || mobileBarBack}
-									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()} on:click={() => handleMobileBarBackClose()} role="button" tabindex="0">
+									<div
+										class="m_n_b_bb d-flex ai-c jc-c position-absolute"
+										on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()}
+										on:click={() => handleMobileBarBackClose()}
+										role="button"
+										tabindex="0"
+									>
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}
@@ -806,7 +812,7 @@
 									{/if}
 								</div>
 
-								<div class="m_n_b_rb d-flex ai-c jc-c p-a">
+								<div class="m_n_b_rb d-flex ai-c jc-c position-absolute">
 									{#if !$device.desktop && mobileBarTitle && $page.data.action && $page.data.action?.text && kind === 'page'}
 										<Button size="sm" kind="link" className="pe-4 ps-4" text={$page.data.action?.text} onClick={$page.data.action?.callback} />
 									{:else if !$device.desktop && mobileBarActionIcon && mobileBarActionCallback}

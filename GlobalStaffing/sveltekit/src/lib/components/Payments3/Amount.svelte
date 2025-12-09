@@ -160,9 +160,9 @@
 			{/if}
 		{/if}
 	</div>
-	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c p-r">
+	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c position-relative">
 		{#if $device.desktop}
-			<span class="fs90 t-4 p-a d-flex flex-column" style="left:0; top:-2px;">
+			<span class="fs90 t-4 position-absolute d-flex flex-column" style="left:0; top:-2px;">
 				{#if availableBalance}
 					<span class="fs80 text-muted">Max Available Amount To Send</span>
 

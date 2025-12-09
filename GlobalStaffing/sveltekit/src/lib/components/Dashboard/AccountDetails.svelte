@@ -193,7 +193,7 @@
 		}}
 	>
 		<div>
-			<div class="p-r z3 p-3 p-md-0 {$device.desktop ? '' : ''}">
+			<div class="position-relative z3 p-3 p-md-0 {$device.desktop ? '' : ''}">
 				<div class="d-flex flex-column">
 					{#if $device.desktop || singleAssetWallet}
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
@@ -599,7 +599,7 @@
 															size={$device.desktop ? 'xs' : 'xs'}
 															iconPosition="left"
 															iconSize={$device.desktop ? 16 : 14}
-															className=" p-r"
+															className=" position-relative"
 															items={[
 																{ text: 'Hourly', value: eNftContractTypeResolution.Hourly },
 																{ text: 'Daily', value: eNftContractTypeResolution.Daily }
@@ -637,7 +637,7 @@
 																<div class="row g-2">
 																	<div class="col-12 col-lg-7">
 																		<div class="d-flex flex-row gap-2 ai-c">
-																			<div class="p-r">
+																			<div class="position-relative">
 																				{#if asset.images && asset.images.length > 0 && isInView}
 																					<ImageGallery
 																						images={asset.images}
@@ -756,7 +756,7 @@
 				{:then activities}
 					<div class="recent p-3 p-md-0 px-md-3 mb-0 mb-md-3 mt-0 mt-md-3">
 						<div class="row gx-lg-5 gy-5 gx-0">
-							<div class="col col-12 p-r">
+							<div class="col col-12 position-relative">
 								{#if $permissions.activity || $permissions.payment}
 									<div class="d-flex flex-lg-row flex-column ai-c jc-between mb-2">
 										<h6 class="mb0 pb0 mmb-4">Recent Activity</h6>
@@ -850,10 +850,10 @@
 
 		<div slot="background">
 			{#if !$device.desktop}
-				<div class="p-f mobileCoinBG ni ns z2" style="filter: blur(50px);-webkit-filter: blur(50px);">
+				<div class="position-fixed mobileCoinBG ni ns z2" style="filter: blur(50px);-webkit-filter: blur(50px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
-				<CanvasBlobBackground blur={10} className="w-100 h-100 p-f z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
+				<CanvasBlobBackground blur={10} className="w-100 h-100 position-fixed z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
 			{/if}
 		</div>
 	</svelte:component>

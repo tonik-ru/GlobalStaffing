@@ -97,7 +97,7 @@
 </script>
 
 {#if deviceType.desktop || $device.deviceSizeID === 2}
-	<div class="bbCSw d-flex ai-c p-r gap-2" use:subMenu>
+	<div class="bbCSw d-flex ai-c position-relative gap-2" use:subMenu>
 		{#if $accountInformation}
 			<div class="w100 d-flex flex-row ai-c gap-2">
 				{#if $accountInformation.customerState === eActiveStatus.Active}
@@ -129,7 +129,7 @@
 				on:mouseleave={subMenuLeave}
 				role="menu"
 				tabindex="0"
-				class="bbSubMenu b-r bg-frame shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column"
+				class="bbSubMenu b-r bg-frame shadow-menu p0 position-absolute z5 wfc align-self-start d-flex flex-column"
 				style="top:102%;right:0px"
 			>
 				{#if switchComponent}

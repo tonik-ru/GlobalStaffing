@@ -155,7 +155,7 @@
 >
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
-			<div class="hdrPh w100 p-r z1"></div>
+			<div class="hdrPh w100 position-relative z1"></div>
 		{/if}
 		{#if $device.desktop}
 			<header class="w100 d-flex ai-c flex-1" bind:this={refHeader}>
@@ -170,8 +170,8 @@
 				</div>
 			</header>
 		{:else if (!$page.data.isDashboard && $device.pwa_standalone) || !$device.pwa_standalone}
-			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
-				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
+			<div class="hdr_ham_title w100 d-flex ai-c jc-c position-relative">
+				<div class="position-absolute l-l hdr_ham_tb d-flex ai-c jc-c">
 					{#if $route.data?.mobileUI?.headerBackButton && typeof $route.data.mobileUI.headerBackButton === 'function'}
 						<div in:fly={{ y: -20, delay: 50 }} class="d-flex ai-c jc-c">
 							<Button size="xs" kind="transparent" className="" icon="arrow-left" onClick={$route.data.mobileUI.headerBackButton} />
@@ -191,7 +191,7 @@
 					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
 				{/if}
 				{#if $route.isDashboard}
-					<div class="p-a l-r hdr_announce_tb d-flex ai-c jc-c">
+					<div class="position-absolute l-r hdr_announce_tb d-flex ai-c jc-c">
 						<Announcements />
 					</div>
 				{/if}

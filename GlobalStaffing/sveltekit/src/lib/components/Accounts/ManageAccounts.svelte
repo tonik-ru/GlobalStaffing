@@ -192,7 +192,7 @@
 						</div>
 
 						{#if wallet.subAccounts && wallet.subAccounts.length > 0}
-							<div class="mw_wrp d-flex flex-column gap-1 algn-self-center jc-between AlignCenter text-start ai-c p-r w100" class:active={wallet.showSubAccounts}>
+							<div class="mw_wrp d-flex flex-column gap-1 algn-self-center jc-between AlignCenter text-start ai-c position-relative w100" class:active={wallet.showSubAccounts}>
 								{#if wallet.showSubAccounts}
 									<div class="d-flex w100 flex-column gap-2">
 										{#each wallet.subAccounts as sub, i}

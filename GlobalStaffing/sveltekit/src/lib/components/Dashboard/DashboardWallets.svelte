@@ -205,7 +205,7 @@
 								items={$DashboardGroupsStore.groups}
 								size="xs"
 								className="wfc p0 me-1 mt-1 "
-								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-default h-primary-light p-r fs90"
+								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-default h-primary-light position-relative fs90"
 								elementStyle=" padding-right: 30px !important; height:22px !important; left:-6px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								itemClass="p0"
@@ -254,7 +254,7 @@
 			<div class="w100 flex-1 position-relative">
 				<div class="d-flex flex-column ai-c jc-s w100 pt-4 z2 position-relative">
 					{#if $device.pwa_standalone}
-						<div class="p-a l-r d-flex ai-c jc-c me-3">
+						<div class="position-absolute l-r d-flex ai-c jc-c me-3">
 							<Announcements bellIconSize={20} bellIconClass="text-white" />
 						</div>
 					{/if}
@@ -264,7 +264,7 @@
 								items={$DashboardGroupsStore.groups}
 								size="sm"
 								className="wfc p0"
-								elementClass="bg-primary-light-alt text-primary-light-alt b-0 t-6  p-r fs90 "
+								elementClass="bg-primary-light-alt text-primary-light-alt b-0 t-6  position-relative fs90 "
 								elementStyle=" padding-right: 30px !important; height:28px !important;  min-width: 110px !important;"
 								bind:selectedValue={$DashboardGroupsStore.selectedGroup}
 								on:select={() => dashboardGroupSelect($DashboardGroupsStore.selectedGroup)}
@@ -302,7 +302,7 @@
 					<CanvasBlobBackground blur={8} className="w-100 h-100" width="100%" height="100%" opacity={0.7} />
 				</div>
 				<span
-					class="b-0 t-6 p-r fs100 btn btn-primary w95 d-flex ai-c jc-c bg-panels-darker mb-2 z3"
+					class="b-0 t-6 position-relative fs100 btn btn-primary w95 d-flex ai-c jc-c bg-panels-darker mb-2 z3"
 					style="border-radius: 25px; left: 50%; transform: translateX(-50%); opacity: 0.9;"
 					on:click={handleNewAccount}
 					on:keypress={(e) => e.key === 'Enter' && handleNewAccount()}

@@ -35,7 +35,7 @@
 </script>
 
 <div id="paymentsSummaryWrap" bind:this={reference} class="d-flex flex-column gap-4 w100 flex-1 {className}" bind:clientHeight={height} {...$$restProps}>
-	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r p-r {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
+	<div id="paymentsSummary" class="d-flex flex-column gap-2 w100 b-r position-relative {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
 		{#if hasEstimate}
 			<div class="d-flex flex-column gap-2 pb-2 {device == 'desktop' ? 'p-35' : 'p-4'}">
 				<div class="d-flex flex-row gap-2 ai-s">
@@ -126,7 +126,7 @@
 						{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay || $PaymentsStore.ui.wizardType == eWizardType.Invoices}
 							<div class="d-flex flex-column gap-2 ai-s flex-1">
 								<span class="fs90 lh-md t-5 d-flex flex-row gap-15 ai-s"
-									><SvgIcon icon="outline/users" size={12} /><span class="text-break p-r lh-sm" style="margin-left:2px; margin-top:-1px; ">
+									><SvgIcon icon="outline/users" size={12} /><span class="text-break position-relative lh-sm" style="margin-left:2px; margin-top:-1px; ">
 										{#if $PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 											{$PaymentsStore.transaction._profile?.name ?? 'Quick Pay'}
 										{:else}
@@ -251,7 +251,7 @@
 		{:else if $PaymentsStore.estimate?._loading}
 			{#if $PaymentsUIMicroStore.estimateLongLoadMessageShown}
 				<div id="estimlonglmsg" class="d-flex flex-column gap-1 ai-c text-center bg-blur px-2 py-3 b-r t-5 fs85 overflow-hidden ns" style="border: 1px solid #c7c7c761;">
-					<RainbowLoader className="p-a top-0 z1" opacity={0.25} height={150} style="top:-10px; opacity:0.1;" />
+					<RainbowLoader className="position-absolute top-0 z1" opacity={0.25} height={150} style="top:-10px; opacity:0.1;" />
 					<span class="fs90 z2 t-6">Estimation is taking a bit longer. Please hold on.</span>
 				</div>
 			{/if}

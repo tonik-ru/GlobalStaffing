@@ -61,7 +61,7 @@
 							{/if}
 						</span>
 					{/if}
-					<div class="row ai-s p-r">
+					<div class="row ai-s position-relative">
 						<div class="col-12 col-md-4 d-flex flex-column mb-3 mb-xl-0" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
 
@@ -155,7 +155,7 @@
 							</div>
 						</div>
 
-						<div class="p-a d-flex flex-column t-0 actions ai-e">
+						<div class="position-absolute d-flex flex-column t-0 actions ai-e">
 							<Context
 								title="Rule ID: {rule.id}"
 								items={[

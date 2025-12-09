@@ -142,7 +142,11 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r bg-blur floating" class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}>
+	<div
+		transition:fade={{ duration: 100 }}
+		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative bg-blur floating"
+		class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}
+	>
 		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden overflow-hidden position-relative shadow-ticket">
 			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden position-relative p-4 w100">
 				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>

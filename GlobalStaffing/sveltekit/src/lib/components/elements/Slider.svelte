@@ -275,7 +275,7 @@
 		</div>
 
 		{#if !range && showInput}
-			<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} p-r maxW30 px-2">
+			<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} position-relative maxW30 px-2">
 				<input
 					class="wfc w100 fs85"
 					bind:this={inputRef}
@@ -293,7 +293,7 @@
 	{:else}
 		<!-- Input-only view with popover -->
 		<div class="d-flex jc-e w100">
-			<span class="form-control {inputSize} d-flex ai-c p-2 p-r input-only-control w100">
+			<span class="form-control {inputSize} d-flex ai-c p-2 position-relative input-only-control w100">
 				<input
 					class="w100 fs85"
 					bind:this={inputRef}

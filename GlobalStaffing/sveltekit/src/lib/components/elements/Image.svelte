@@ -68,13 +68,13 @@
 {#key src}
 	{#if isMounted}
 		<div
-			class="{!loadDone && !lastSrcLoaded.includes(src) ? 'bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
+			class="{!loadDone && !lastSrcLoaded.includes(src) ? 'bg-loading' : ''} position-relative d-flex ai-c jc-c {className}"
 			class:disabled={loadFailed}
 			class:ni={loadFailed}
 			style="{_styleHeight}{_styleWidth}{_styleMaxWidth}{_styleMaxHeight}"
 		>
 			{#if loadFailed}
-				<div class="d-flex w-100 jc-c align-self-center p-a">
+				<div class="d-flex w-100 jc-c align-self-center position-absolute">
 					<SvgIcon icon="warning-black" size={18} />
 				</div>
 			{:else if isLoading && !lastSrcLoaded.includes(src)}

@@ -118,7 +118,7 @@
 		bind:this={main}
 		data-st={$LoginInterface.state}
 		class:full-height={!$device.desktop}
-		class="d-flex ns ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
+		class="d-flex ns ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} position-relative flex-column {$LoginInterface.screens.register
 			? 'register'
 			: $LoginInterface.screens.kyc
 				? 'kyc'

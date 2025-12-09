@@ -1,16 +1,12 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { fly } from 'svelte/transition';
 	import { navigationInterface, Navigation } from '$lib/components/Header/services';
 	import { SvgIcon } from '$lib/services/elements';
 	import { page } from '$app/stores';
-	import { route } from '$lib/services/utilities/stores';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import Storage from '$lib/services/utilities/storage';
-	import { device } from '$lib/services/utilities/general';
-	import { handleWizardOpen } from '$lib/components/Header/Header.svelte';
-
 	export let navigationFull = true;
 	export let hoverNav = false;
 	export let floatingMode = false;
@@ -217,7 +213,7 @@
 			<div class="menuGroup d-flex flex-column mb-2">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+						<a href={menu.route} class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
 							<SvgIcon icon={menu.icon} size={16} />
 							{#if navigationFull || hoverNav}
 								<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
@@ -232,7 +228,7 @@
 			{#if $navigationInterface.generalMenus.visibility}
 				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.generalMenus.active} class:groupActive={$navigationInterface.generalMenus._groupactive}>
 					<span
-						class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 c-p text-muted"
+						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('generalMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('generalMenus')}
 						role="button"
@@ -254,7 +250,7 @@
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
+										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />
@@ -272,7 +268,7 @@
 			{#if $navigationInterface.miningMenus.visibility}
 				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.miningMenus.active} class:groupActive={$navigationInterface.miningMenus._groupactive}>
 					<span
-						class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 c-p text-muted"
+						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('miningMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('miningMenus')}
 						role="button"
@@ -291,7 +287,7 @@
 						<div class="d-flex flex-column menuGroupSub">
 							{#each $navigationInterface.miningMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
-									<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2" class:active={isActive(menu.route ?? '')}>
+									<a href={menu.route} class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
 										<SvgIcon icon={menu.icon} size={16} />
 										{#if navigationFull || hoverNav}
 											{menu.title}
@@ -307,7 +303,7 @@
 			{#if $navigationInterface.backofficeMenus.visibility}
 				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.backofficeMenus.active} class:groupActive={$navigationInterface.backofficeMenus._groupactive}>
 					<span
-						class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 c-p text-muted"
+						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('backofficeMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('backofficeMenus')}
 						role="button"
@@ -329,7 +325,7 @@
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
+										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />
@@ -347,7 +343,7 @@
 			{#if $navigationInterface.settingsMenus.visibility}
 				<div class="menuGroup d-flex flex-column gap-1" class:active={$navigationInterface.settingsMenus.active} class:groupActive={$navigationInterface.settingsMenus._groupactive}>
 					<span
-						class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 c-p text-muted"
+						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('settingsMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('settingsMenus')}
 						role="button"
@@ -371,7 +367,7 @@
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2"
+										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />

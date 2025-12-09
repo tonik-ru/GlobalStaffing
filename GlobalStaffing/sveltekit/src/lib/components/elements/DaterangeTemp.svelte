@@ -444,7 +444,7 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef}>
+	<div class="d-flex jc-c ai-c b-1 b-r bg-input flex-row gap-2" bind:this={pickerContainerRef}>
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>
@@ -454,15 +454,6 @@
 </div>
 
 <style>
-	:root {
-		--litepicker-is-start-color-bg: var(--bs-blue) !important;
-		--litepicker-is-end-color-bg: var(--bs-blue) !important;
-		--litepicker-button-apply-color-bg: var(--bs-blue) !important;
-		--litepicker-button-cancel-color: var(--text-color) !important;
-		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
-		--litepicker-is-today-color: var(--litepicker-day-color) !important;
-	}
-
 	.bbDaterange {
 		position: relative;
 	}

@@ -30,7 +30,7 @@
 
 <div
 	bind:this={ref}
-	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
+	class="bb_rowGroup_pre align-vm ai-c g-r position-relative {className} {indentLevel ? `bbgp_indnt bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
@@ -43,7 +43,12 @@
 	class:hideCellsOnToggle
 >
 	{#if cellCount <= 1 && !$$slots.cells}
-		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c flex-1 jc-between" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
+		<div
+			class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c position-absolute g-c flex-1 jc-between"
+			class:position-sticky={pin}
+			class:l-l={pin}
+			style={height !== false && height ? `height:${height}px;` : ''}
+		>
 			<div class="d-flex gap-1 ai-c flex-1 jc-between">
 				{name}
 				{#if toggle}
@@ -53,7 +58,7 @@
 		</div>
 	{:else if $$slots.cells}
 		{#if toggle}
-			<div class="g-c" class:p-s={pin} class:l-l={pin}>
+			<div class="g-c" class:position-sticky={pin} class:l-l={pin}>
 				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c flex-1 jc-between">
 					<div class="d-flex gap-1 ai-s flex-1 jc-between">
 						{name}
@@ -69,7 +74,7 @@
 	{:else}
 		{#each Array.from(Array(cellCount).keys()) as e, i}
 			{#if i === 0}
-				<div class="g-c" class:p-s={pin} class:l-l={pin}>
+				<div class="g-c" class:position-sticky={pin} class:l-l={pin}>
 					<div class="bb_rowGroup_preinner align-vm ai-c flex-1 jc-between d-flex">
 						<div class="d-flex gap-1 ai-c flex-1 jc-between">
 							{name}

@@ -858,8 +858,8 @@
 		</div>
 		{#if search}
 			<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto flex-shrink-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
-				<div class="flex-1 p-r z2 d-flex">
-					<span class="p-a z3 top-50 translate-middle-y ms-2" style="height:22px">
+				<div class="flex-1 position-relative z2 d-flex">
+					<span class="position-absolute z3 top-50 translate-middle-y ms-2" style="height:22px">
 						{#if isSearching}
 							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
 						{:else}
@@ -869,7 +869,7 @@
 					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pe-45 fs90" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 					{#if searchString != ''}
-						<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+						<span class="position-absolute z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 							<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 								<SvgIcon icon="close" className="svg-10 p0 m0" />
 							</span>

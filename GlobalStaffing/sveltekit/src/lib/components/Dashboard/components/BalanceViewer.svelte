@@ -67,7 +67,7 @@
 						<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {!$device.desktop ? 'mt-2' : 'mt-1'}">{FormatString.Currency(coin['balance']['balanceFiat'])}</span>
 						<span class="bbMW_coinA lh-1 t-6 fs90">{coin['balance']['balanceCoin']} {coin['coin']}</span>
 
-						<span class="p-a bg_coin">
+						<span class="position-absolute bg_coin">
 							<SvgIcon coinCode={coin['coin']} showCoinCode={false} size={150} />
 						</span>
 					</div>

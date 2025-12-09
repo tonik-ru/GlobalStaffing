@@ -197,9 +197,9 @@
 			}}
 		/>
 	{/if}
-	<div class="p-r d-flex w100">
+	<div class="position-relative d-flex w100">
 		{#if searchCategories.length == 0 && showSearchIcon}
-			<div class="searchIcon p-a ms-2 l-t50 ns z3 c-p" style="width:12px; height:12px;">
+			<div class="searchIcon position-absolute ms-2 l-t50 ns z3 c-p" style="width:12px; height:12px;">
 				{#if isSearching}
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" size={14} />
 				{:else}
@@ -224,13 +224,27 @@
 		/>
 
 		{#if isSearching}
-			<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+			<span
+				class="position-absolute z3 top-50 translate-middle-y"
+				style="right: 10px; cursor: pointer;"
+				role="button"
+				tabindex="0"
+				on:click={clearSearch}
+				on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
+			>
 				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else if searchString !== '' && searchString !== undefined && searchString !== null && isExpanded}
-			<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+			<span
+				class="position-absolute z3 top-50 translate-middle-y"
+				style="right: 10px; cursor: pointer;"
+				role="button"
+				tabindex="0"
+				on:click={clearSearch}
+				on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
+			>
 				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 					<SvgIcon icon="close" className="svg-10 p0 m0" />
 				</span>

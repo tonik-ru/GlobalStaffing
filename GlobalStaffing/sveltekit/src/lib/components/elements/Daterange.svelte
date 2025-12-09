@@ -531,7 +531,7 @@
 	{/if}
 
 	<div
-		class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-1"
+		class="d-flex jc-c ai-c b-1 b-r bg-input flex-row gap-1"
 		bind:this={pickerContainerRef}
 		on:click={() => (interacted = true)}
 		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}
@@ -547,26 +547,6 @@
 </div>
 
 <style>
-	:root {
-		--litepicker-is-start-color-bg: var(--bs-blue) !important;
-		--litepicker-is-end-color-bg: var(--bs-blue) !important;
-		--litepicker-button-apply-color-bg: var(--bs-blue) !important;
-		--litepicker-button-cancel-color: var(--text-color) !important;
-		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
-		--litepicker-is-today-color: var(--litepicker-day-color) !important;
-		--litepicker-container-months-color-bg: var(--bg-whitesmoke) !important;
-		--litepicker-footer-box-shadow-color: #1113151b !important;
-		--litepicker-container-months-box-shadow-color: #11131518 !important;
-		--litepicker-is-in-range-color: #b5d2fca8 !important;
-		--litepicker-day-color: var(--text-color) !important;
-	}
-
-	:global([data-theme='dark']) {
-		--litepicker-is-in-range-color: #2c7bebe0 !important;
-		--litepicker-footer-box-shadow-color: none !important;
-		--litepicker-container-months-box-shadow-color: none !important;
-	}
-
 	.bbDaterange {
 		position: relative;
 	}

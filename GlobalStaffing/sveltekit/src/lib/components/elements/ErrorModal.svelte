@@ -44,11 +44,11 @@
 		<div
 			in:fly|global={{ y: -10, duration: 200, opacity: 1 }}
 			out:fly={{ y: 20, duration: 250, opacity: 1 }}
-			class="bbEM p-f bg-frame d-flex flex-column b-r ss p-r"
+			class="bbEM position-fixed bg-frame d-flex flex-column b-r ss position-relative"
 			class:multiple={$ErrorModal.length > 1}
 			data-index={index}
 		>
-			<div class="bbEM_close p-a top-0 right-0 z3">
+			<div class="bbEM_close position-absolute top-0 right-0 z3">
 				<Button icon="close" kind="transparent" size="sm" iconSize={12} onClick={() => handleErrorDismiss()} style="width:35px;" />
 			</div>
 			<!-- <div class="bbEM_toolbar d-flex ai-c jc-s w100 bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
@@ -72,7 +72,7 @@
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
-			<div class="bbEM_footer flex-row d-flex ai-c w100 bg-blur p-r p-3 mt-auto z3 b-r {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
+			<div class="bbEM_footer flex-row d-flex ai-c w100 bg-blur position-relative p-3 mt-auto z3 b-r {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
 				<Button
 					text="Clipboard"
 					clipboard={JSON.stringify(modal)}
@@ -103,7 +103,7 @@
 {/each}
 
 {#if $ErrorModal.length > 0}
-	<div class="bbEM_backdrop p-f" on:click={handleErrorDismiss}></div>
+	<div class="bbEM_backdrop position-fixed" on:click={handleErrorDismiss}></div>
 {/if}
 
 <!-- test open error modal -->

@@ -221,7 +221,7 @@
 								{#each shelf.data as bin, bi}
 									<div class="d-flex flex-column flex-1">
 										{#if si == 0}
-											<div class="p-a">
+											<div class="position-absolute">
 												{bi + 1}
 											</div>
 										{/if}

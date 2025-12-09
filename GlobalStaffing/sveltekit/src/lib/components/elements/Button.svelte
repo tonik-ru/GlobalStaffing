@@ -233,7 +233,7 @@
 <button
 	id={id || 'bbBtn-' + Math.random().toString(36).substring(2, 15)}
 	bind:this={ref}
-	class="p-r btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
+	class="position-relative btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
 		? 'jc-between'
 		: ''}"
 	class:disabled={loading || disabled}
@@ -245,7 +245,7 @@
 	style="{typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px;' : ''} {$$restProps.style ?? ''}"
 >
 	{#if loading}
-		<span class="btnloadspinner d-flex ai-c jc-c p-a">
+		<span class="btnloadspinner d-flex ai-c jc-c position-absolute">
 			<SvgIcon icon="nopack/animated-fixed-loader" size={18} />
 		</span>
 	{/if}

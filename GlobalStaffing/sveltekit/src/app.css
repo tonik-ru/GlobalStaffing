@@ -1,3 +1,27 @@
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';
+@import '@fontsource/noto-sans/700.css';
+@import 'tailwindcss';
+@theme {
+	--font-sans: 'Noto Sans', sans-serif;
+
+	--breakpoint-sm: 576px; /* Small mobile */
+	--breakpoint-md: 768px; /* Tablet */
+	--breakpoint-lg: 992px; /* Desktop - main breakpoint */
+	--breakpoint-xl: 1200px; /* Large desktop */
+	--breakpoint-2xl: 1400px; /* Extra large */
+
+	--spacing-control-xxxs: var(--control-size-xxxs);
+	--spacing-control-xxs: var(--control-size-xxs);
+	--spacing-control-xs: var(--control-size-xs);
+	--spacing-control-sm: var(--control-size-sm);
+	--spacing-control-md: var(--control-size-md);
+	--spacing-control-lg: var(--control-size-lg);
+	--spacing-control-xl: var(--control-size-xl);
+}
+@custom-variant dark (&:is([data-theme="dark"] *));
+
 :root {
 	--app-height: 100vh;
 	--app-content-height: 100vh;

@@ -168,7 +168,7 @@
 			<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 		</div>
 		{#if isMounted && $ActiveInvestmentsStore.positions.length > 0 && $device.desktop}
-			<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+			<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 position-relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 		{/if}
 	</div>
 
@@ -216,7 +216,7 @@
 			{/if}
 		</div>
 		{#if $device.desktop}
-			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden p-r">
+			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden position-relative">
 				{#if isMounted}
 					{#if $ActiveInvestmentsStore.positions.length > 0}
 						<ChartsPie
@@ -240,13 +240,13 @@
 							}}
 						/>
 					{:else}
-						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center p-r z2 py-4" style="backdrop-filter: blur(3px);">
+						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center position-relative z2 py-4" style="backdrop-filter: blur(3px);">
 							<span class="t-6 fs100">No active positions</span>
 							<span class="t-5 fs90">
-								<Button size="md" kind="primary wire" className="t-6 fs90 z2 p-r mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
+								<Button size="md" kind="primary wire" className="t-6 fs90 z2 position-relative mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
 							</span>
 						</div>
-						<GridWavesBackground className="p-a z1" style="top:-20px; left:-20px;" opacity={0.4} />
+						<GridWavesBackground className="position-absolute z1" style="top:-20px; left:-20px;" opacity={0.4} />
 					{/if}
 				{:else}
 					<ContentLoader width="100%" height={250} className="align-self-center" />
@@ -338,7 +338,7 @@
 		{:else}
 			<div class="d-flex flex-row gap-1 ai-c jc-between">
 				<span class="t-5 fs90">You have no active positions</span>
-				<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 p-r mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+				<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 position-relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 			</div>
 		{/if}
 	{:else}
@@ -351,38 +351,38 @@
 		<h6>Available Options</h6>
 		<div class="row g-4">
 			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-					<div class="av_inv_hline d-flex flex-row gap-2 p-r mb-2 z2">
-						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+				<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 position-relative shadow-ticket">
+					<div class="av_inv_hline d-flex flex-row gap-2 position-relative mb-2 z2">
+						<div class="d-flex flex-row position-relative" style="margin-top: -2px;">
 							<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
 						</div>
 						<div class="d-flex flex-column gap-1">
 							<span class="t-6 fs100">Liquid Staking</span>
 							<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">$5,000.00</span>
 								<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 25%</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">5% - 25%</span>
 								<span class="fs75 t-5 text-neutral">APY Range</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">Unlimited</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">Unlimited</span>
 								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">No Cooldown</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">No Cooldown</span>
 								<span class="fs75 t-5 text-neutral">Withdrawal</span>
 							</div>
 						</div>
 					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
-					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+					<Button size="md" kind="white" className="t-6 fs90 z2 position-relative mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+					<div class="av_inv_boxbg w100 h100 position-absolute z1 top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
-								<RainbowLoader kind="blue" className="p-a z1" width={450} height={450} opacity={0.2} style="top:-50px" />
-								<SvgIcon icon="outline/layers" className="bba-primary p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								<RainbowLoader kind="blue" className="position-absolute z1" width={450} height={450} opacity={0.2} style="top:-50px" />
+								<SvgIcon icon="outline/layers" className="bba-primary position-absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
 							{/if}
 						</InView>
 					</div>
@@ -390,38 +390,38 @@
 			</div>
 
 			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 p-r shadow-ticket">
-					<div class="av_inv_hline purple d-flex flex-row gap-2 p-r mb-2 z2">
-						<div class="d-flex flex-row p-r" style="margin-top: -2px;">
+				<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 position-relative shadow-ticket">
+					<div class="av_inv_hline purple d-flex flex-row gap-2 position-relative mb-2 z2">
+						<div class="d-flex flex-row position-relative" style="margin-top: -2px;">
 							<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
 						</div>
 						<div class="d-flex flex-column gap-1">
 							<span class="t-6 fs100">Staking</span>
 							<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">$5,000.00</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">$5,000.00</span>
 								<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">5% - 11%</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">5% - 11%</span>
 								<span class="fs75 t-5 text-neutral">APY Range</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">30 Days</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">30 Days</span>
 								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
 							</div>
 							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 p-r">3 Days Cooldown</span>
+								<span class="av_inv_hline_dot fs90 t-6 position-relative">3 Days Cooldown</span>
 								<span class="fs75 t-5 text-neutral">Withdrawal</span>
 							</div>
 						</div>
 					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 p-r mt-auto" text="Coming Soon" disabled />
-					<div class="av_inv_boxbg w100 h100 p-a z1 top-0 left-0 overflow-hidden">
+					<Button size="md" kind="white" className="t-6 fs90 z2 position-relative mt-auto" text="Coming Soon" disabled />
+					<div class="av_inv_boxbg w100 h100 position-absolute z1 top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
-								<RainbowLoader kind="purple" className="p-a z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
-								<SvgIcon icon="outline/blocks" className="bba-primary-alt p-a z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								<RainbowLoader kind="purple" className="position-absolute z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+								<SvgIcon icon="outline/blocks" className="bba-primary-alt position-absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
 							{/if}
 						</InView>
 					</div>

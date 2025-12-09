@@ -25,7 +25,7 @@
 		<Label text="Recipient" />
 		<span class="d-flex flex-row gap-2 ai-c fs100 t-6">
 			<span class="bg-default p-1 br-100 d-flex ai-c jc-c" style="width:30px; height:30px;"><SvgIcon icon="outline/users" size={14} /></span>
-			<span class="text-break p-r lh-sm">{$PaymentsStore.recipient.name}</span>
+			<span class="text-break position-relative lh-sm">{$PaymentsStore.recipient.name}</span>
 		</span>
 	</div>
 

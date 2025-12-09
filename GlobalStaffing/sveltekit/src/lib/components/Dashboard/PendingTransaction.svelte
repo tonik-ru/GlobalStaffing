@@ -35,7 +35,7 @@
 
 {#if data}
 	<div
-		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-15'} bg-default px-3 py-2 flex-column c-p p-r {className}"
+		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-15'} bg-default px-3 py-2 flex-column c-p position-relative {className}"
 		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
 		on:click={handleDetails}
@@ -130,7 +130,7 @@
 					<!-- <span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span> -->
 				</div>
 			</div>
-			<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
+			<span class="position-absolute l-t50 l-r pe-2 activity_side_arrow">
 				<SvgIcon icon="arrow-right" className="" size={16} />
 			</span>
 		{/key}

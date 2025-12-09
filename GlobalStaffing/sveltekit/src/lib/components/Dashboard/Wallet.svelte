@@ -71,12 +71,12 @@
 	$: walletSigned = !account.coldStorageID || (account.coldStorageID && account.coldStorageApproveBy);
 </script>
 
-<div class="account_wrp p-r overflow-visible">
+<div class="account_wrp position-relative overflow-visible">
 	{#if approvalDate && walletSigned}
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class="account_w d-flex bb-1 b-light flex-column bg-frame type-{account.typeAccount} account-item p-r overflow-visible"
+			class="account_w d-flex bb-1 b-light flex-column bg-frame type-{account.typeAccount} account-item position-relative overflow-visible"
 			class:type-nft={account.nftStore}
 			class:type-credit={account.isCreditAccount}
 			class:isBB={account.isBB}
@@ -147,7 +147,7 @@
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
 									<span
-										class="br-100 fs80 text-default t-5 lh-1 p-r"
+										class="br-100 fs80 text-default t-5 lh-1 position-relative"
 										data-tip="Auto Transfer {account.transferRules.filter((i) => i.isPause === true || String(i.approveDate).startsWith('000')).length === account.transferRules.length
 											? 'Paused'
 											: ''}"
@@ -167,7 +167,7 @@
 								{/if}
 							</span>
 						{/if}
-						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c p-r w100">
+						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c position-relative w100">
 							{account.displayNameDashboard}
 							{#if $device.desktop}
 								<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
@@ -181,10 +181,10 @@
 
 				<!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
 				<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-2'} align-self-stretch ai-c">
-					<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap ms-auto nowrap text-end p-r">
+					<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap ms-auto nowrap text-end position-relative">
 						{#if !account.isPassThrough}
 							{#if $accountsWithBalance[account.id]}
-								<span class="d-inline-flex ai-c jc-c p-a lh-1" data-tip="Last 30 days average balance change" style="top:-8px;">
+								<span class="d-inline-flex ai-c jc-c position-absolute lh-1" data-tip="Last 30 days average balance change" style="top:-8px;">
 									<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(account)}%</span>
 									{#if calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) !== 0}
 										<SvgIcon icon="arrow-full-left" size={9} className={calculatePercentDifference(account.avgFiatAmount1month, account.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'} />
@@ -258,7 +258,7 @@
 
 			<!-- SUB ACCOUNTS MULTI WALLETS -->
 			{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
-				<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r b-r mb-2 mt--1" class:active={account.showSubAccounts}>
+				<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c position-relative b-r mb-2 mt--1" class:active={account.showSubAccounts}>
 					{#if account.showSubAccounts}
 						<div class="d-flex w100 flex-column gap-1">
 							{#each account.subAccounts as sub, i}
@@ -364,7 +364,7 @@
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class=" account_w d-flex flex-column bg-lightgrey bb-1 b-light type-{account.typeAccount} account-item p-r mb-1 mb-lg-0"
+			class=" account_w d-flex flex-column bg-lightgrey bb-1 b-light type-{account.typeAccount} account-item position-relative mb-1 mb-lg-0"
 			on:click={(e) => accountClick(e, account)}
 			on:keypress={(e) => e.key === 'Enter' && accountClick(e, account)}
 			role="button"
@@ -418,7 +418,7 @@
 								{/if}
 
 								{#if account.transferRules?.length && !account.subAccounts?.length}
-									<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
+									<span class="br-100 fs80 text-default t-5 lh-1 position-relative" style="top:-2px" data-tip="Auto Transfer">
 										<SvgIcon icon="forward" className="text-success me-1" size={12} />
 									</span>
 								{/if}

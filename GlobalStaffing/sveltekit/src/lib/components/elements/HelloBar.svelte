@@ -26,7 +26,7 @@
 	<div
 		bind:this={ref}
 		transition:fly={{ y: 55, duration: 200 }}
-		class="bb_hb w100 p-f d-flex justify-content-center"
+		class="bb_hb w100 position-fixed d-flex justify-content-center"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-success-text={$helloBar.config.type === 'success'}
 		class:bg-warning={$helloBar.config.type === 'warning'}
@@ -59,7 +59,7 @@
 		</div>
 
 		<span
-			class="p-a p-3 l-r c-p"
+			class="position-absolute p-3 l-r c-p"
 			style="margin-top: -5px;"
 			on:click={() => keepOpen(false)}
 			on:keyup={(e) => {

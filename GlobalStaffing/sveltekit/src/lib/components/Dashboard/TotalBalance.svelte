@@ -147,20 +147,20 @@
 	{/key}
 
 	<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">
-		<div class="p-r mW100">
+		<div class="position-relative mW100">
 			{#await sleep(!$device.desktop ? 400 : 0)}
 				<WalletLoader height="200" />
 			{:then}
 				{#if pieSelectedLabel}
 					{#if pieSelectedLabel?.toLowerCase() !== 'total'}
-						<div class="p-a fs90 z1 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<div class="position-absolute fs90 z1 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
 							<SvgIcon coinCode={pieSelectedLabel} showCoinCode size={18} />
 							<span class="fs110 t-6 lh-sm">{FormatString.Currency(pieSelectedAmount)}</span>
 							<span class="fs90 t-4 nowrap">{numberSetDecimals(pieSelectedCoins, 6)} {pieSelectedLabel}</span>
 							<span class="t-4">{pieSelectedPercentage}%</span>
 						</div>
 					{:else}
-						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<div class="position-absolute fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
 							<span>Total</span>
 							<span class="fs110 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
 						</div>
@@ -175,7 +175,7 @@
 						width={230}
 						height={230}
 						cutout={75}
-						className="z2 p-r"
+						className="z2 position-relative"
 						on:click={handlePieClick}
 						on:unselect={() => (pieSelectedLabel = 'total')}
 						bind:selectedLabel={pieSelectedLabel}

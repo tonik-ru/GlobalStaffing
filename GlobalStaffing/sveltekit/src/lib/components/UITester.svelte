@@ -116,11 +116,11 @@
 
 	<div class="d-flex flex-row ai-c mb-2 mt-2">
 		<h6 class="mt-4 dt mb-3">Test New API</h6>
-		<div class="ms-auto d-flex gap-2 p-2 bg-white ss p-r">
+		<div class="ms-auto d-flex gap-2 p-2 bg-white ss position-relative">
 			<input placeholder="Instructions / description" class="form-control sm" bind:value={instructions} style="min-width:250px" />
 			<Button kind="default" text="Clipboard" size="sm" className="btn-w1" onClick={handleClipboard} />
 			{#if copied}
-				<SvgIcon icon="check" className="text-success" size={18} wrapperClass="p-a" text="Copied" wrapperStyle="top:-15px; right:0" />
+				<SvgIcon icon="check" className="text-success" size={18} wrapperClass="position-absolute" text="Copied" wrapperStyle="top:-15px; right:0" />
 			{/if}
 		</div>
 	</div>
