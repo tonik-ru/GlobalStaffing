@@ -417,8 +417,10 @@ ContinueWhile:
     End Function
 
     Private Sub MarkTransactionForQueue(T As Transaction)
-        Dim key = (T.fromAddress & "-" & T.fromNetwork).ToLower
-        walletsInProgress(key) = T.id
+        If T.confirmStatus <> eTransactionStatus.Complete AndAlso T.confirmStatus <> eTransactionStatus.Cancelled Then
+            Dim key = (T.fromAddress & "-" & T.fromNetwork).ToLower
+            walletsInProgress(key) = T.id
+        End If
     End Sub
 
     Protected Overrides Function RunAsync() As Task
