@@ -333,7 +333,7 @@ ContinueWhile:
     End Function
 
     Private Async Function GetSystemFee(T As Transaction) As Task(Of Decimal)
-        Dim path = Await GetTransactionPath(T).ConfigureAwait(False)
+        Dim path = Await GetTransactionPath(T, Customer).ConfigureAwait(False)
         If path.fromCoin.isStableCoin AndAlso path.toCoin.isStableCoin AndAlso T.fromNetwork.ToLower = T.Network.ToLower Then
             Return 0
         Else
@@ -1043,7 +1043,7 @@ ContinueWhile:
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
         Dim cancelingReason As String = Nothing
         Dim themeURL As String = Customer.themeURL
-        Dim tPath = Await GetTransactionPath(T).ConfigureAwait(False)
+        Dim tPath = Await GetTransactionPath(T, Customer).ConfigureAwait(False)
         Try
 #Region "Search wallets and profile"
 #Region "Search for walletsInProgress and profile"

@@ -51,7 +51,7 @@ Partial Class PendingTransactionHandler
         End If
 
         ' prepare/find wallets, coins, amounts
-        Dim tPath = Await GetTransactionPath(T).ConfigureAwait(False)
+        Dim tPath = Await GetTransactionPath(T, Customer).ConfigureAwait(False)
         Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim fromCoin = tPath.fromCoin

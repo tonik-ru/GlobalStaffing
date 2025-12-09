@@ -40,7 +40,7 @@ Public Class CommonConsistencyChekingHandler
                                            Dim trList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
                                            For Each T In trList
                                                Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
-                                               Await CheckTransaction(T, trList, C.Apps, DS).ConfigureAwait(False)
+                                               Await CheckTransaction(T, trList, C.Apps, DS, C).ConfigureAwait(False)
                                            Next
                                        Catch ex As Exception
                                            Logger.Log("CommonConsistencyChekingHandler.RunAsync", ex)
@@ -49,7 +49,7 @@ Public Class CommonConsistencyChekingHandler
         End If
     End Function
 
-    Private Async Function CheckTransaction(T As Transaction, trList As IEnumerable(Of Transaction), appList As List(Of CustomerApp), ds As DataSet) As Task
+    Private Async Function CheckTransaction(T As Transaction, trList As IEnumerable(Of Transaction), appList As List(Of CustomerApp), ds As DataSet, C As Customer) As Task
         Try
             If T.type = eTransactionType.Incoming Then
                 Dim App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.toAddress.EnsureHexPrefix.ToLower AndAlso x.bankName = T.toCoinCode)
@@ -67,7 +67,7 @@ Public Class CommonConsistencyChekingHandler
             If T.toAddress = "Burn" Then Return
             If T.confirmStatus = eTransactionStatus.Complete AndAlso T.fromAmount = 0 AndAlso T.toAmount = 0 Then Return
             If ds.Tables("inter").Select($"parentTransactionID={T.id}").Count > 1 Then Info(T, $"Transaction consists of several intermediate transactions")
-            Dim path = Await HandlerBase.GetTransactionPath(T).ConfigureAwait(False)
+            Dim path = Await HandlerBase.GetTransactionPath(T, C).ConfigureAwait(False)
             Select Case path.Path
                 Case eTransactionPath.BBSameBaseCoin
                     Await CheckBBSameBaseCoin(T, path, trList, appList, ds).ConfigureAwait(False)

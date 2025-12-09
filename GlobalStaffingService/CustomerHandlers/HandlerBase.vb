@@ -911,10 +911,11 @@ Public MustInherit Class HandlerBase
         Return Wfrom
     End Function
 
-    Public Shared Async Function GetTransactionPath(T As Transaction) As Task(Of TransactionPath)
+    Public Shared Async Function GetTransactionPath(T As Transaction, Customer As Customer) As Task(Of TransactionPath)
+        If Customer Is Nothing Then Throw New ArgumentNullException("Customer")
         Dim ret As New TransactionPath
-        Dim cList = CommonHandlerBase.CachedCustomers
-        Dim Customer = cList.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        'Dim cList = CommonHandlerBase.CachedCustomers
+        'Dim Customer = cList.FirstOrDefault(Function(x) x.ID = T.CustomerID)
 
         Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
         Dim Coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
