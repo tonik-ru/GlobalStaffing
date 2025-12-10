@@ -128,7 +128,7 @@
 </script>
 
 <div
-	class="bbAnnouncements position-relative d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''} {buttonClass}"
+	class="bbAnnouncements relative flex items-center justify-center gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''} {buttonClass}"
 	use:hover={{ enabled: true, ignoreElements: ['bbModal', 'loadingAnimation'] }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
@@ -137,10 +137,10 @@
 	tabindex="0"
 	on:keyup={(e) => e.key === 'Enter' && showMenuFunc(true)}
 >
-	<div id="bbAnnouncements" class=" position-relative d-flex ai-c jc-c gap-1">
+	<div id="bbAnnouncements" class=" relative flex items-center justify-center gap-1">
 		{#if $device.desktop}
 			{#if pendingApprovalsAndSignatures}
-				<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
+				<span class="pending br-100 bg-default fs70 t-6 lh-1 ns c-p flex items-center justify-center gap-1">
 					<SvgIcon icon="nopack/animated-loader.svg" size={16} />
 					<span>Pending Approvals</span>
 				</span>
@@ -148,7 +148,7 @@
 		{/if}
 
 		{#if (list && list.length) || pendingApprovalsAndSignatures}
-			<span in:scale={{ start: 0, duration: 400, delay: 200 }} class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 position-absolute c-p"
+			<span in:scale={{ start: 0, duration: 400, delay: 200 }} class="dot bg-danger br-100 lh-1 bg-danger-text t-6 c-p absolute flex items-center justify-center"
 				>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 			>
 		{/if}
@@ -157,9 +157,9 @@
 		</span>
 	</div>
 	{#if $device.desktop && showMenu}
-		<div class="bbAnn_w b-r bg-frame shadow-menu p0 position-absolute z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
-			<div class="d-flex flex-row ai-c jc-between">
-				<h6 class="p-3 m-0">Notifications</h6>
+		<div class="bbAnn_w b-r bg-frame shadow-menu p0 z5 absolute flex flex-col self-start" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
+			<div class="flex flex-row items-center justify-between">
+				<h6 class="m-0 p-3">Notifications</h6>
 				{#if list && list.length}
 					<span class="fs90 link pe-3" on:click={() => discardAnnouncements('all')} on:keyup={(e) => e.key === 'Enter' && discardAnnouncements('all')}>Clear all</span>
 				{/if}
@@ -167,9 +167,9 @@
 			<hr class="m-0 p-0" />
 
 			<div class="p-3 pt-0" use:useScrollbar>
-				<div class="d-flex flex-column gap-1 pt-2">
+				<div class="flex flex-col gap-1 pt-2">
 					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-						<div class="d-flex flex-row ai-c jc-between mb-1">
+						<div class="mb-1 flex flex-row items-center justify-between">
 							<span class="t-6 fs85 py-1">Transactions Approval</span>
 							<!-- {#if $page.url.pathname.includes('approvals')} -->
 							<Button text="Approve Multiple" kind="white" size={25} icon="arrow-right" iconAlign="right" iconSize={5} iconSizeH={5} className="fs80 px-2" onClick={handleGoToApprovals} />
@@ -196,10 +196,10 @@
 				{#if list.length}
 					{#each list as announce, index}
 						<div class="p-3">
-							<div class="d-flex flex-row gap-2">
+							<div class="flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
 								<div
-									class="d-flex flex-column c-p flex-1"
+									class="c-p flex flex-1 flex-col"
 									on:click={() => gotoAdvanced(`/announcements`, { id: announce.id })}
 									on:keyup={(e) => e.key === 'Enter' && gotoAdvanced(`/announcements`, { id: announce.id })}
 									role="button"
@@ -209,7 +209,7 @@
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>
 								<span
-									class="p-1 c-p mt--1 ms-auto"
+									class="c-p mt--1 ms-auto p-1"
 									data-tip="Clear"
 									on:click={() => discardAnnouncements(announce.id)}
 									on:keyup={(e) => e.key === 'Enter' && discardAnnouncements(announce.id)}
@@ -235,7 +235,7 @@
 		{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
 			<span class="t-6 fs85 py-1">Transactions Approval</span>
 		{/if}
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			{#if $AnnouncementsInterface.mpcSignatures.data.length}
 				{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
 					<ApprovalTicket approval={signature} {core} size="sm" />

@@ -84,7 +84,7 @@
 
 <div
 	id="bbQEi-{random}"
-	class="bbQEi d-inline-flex px-1 b-r"
+	class="bbQEi b-r inline-flex px-1"
 	class:bg-primary={hover && !contentEditable}
 	class:bg-primary-text={hover && !contentEditable}
 	class:contentEditing={contentEditable}

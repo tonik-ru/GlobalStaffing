@@ -100,7 +100,7 @@
 		/>
 		<div id="newCustomer">
 			<div class="row w100 {activeComponent == 'Contact' ? '' : 'dn'}">
-				<div class="col-12 col-lg-6">
+				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Input bind:value={recipient.name} required label="Name" />
 					</div>
@@ -126,7 +126,7 @@
 						/>
 					</div>
 				</div>
-				<div class="col-12 col-lg-6">
+				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Dropdown
 							id="rec_country"
@@ -182,12 +182,12 @@
 					<div class="col-12">
 						<Label text="Linked Customer" />
 						{#if recipient.linkedCustomerID}
-							<div class="d-flex ai-c gap-1 mb-2">
+							<div class="mb-2 flex items-center gap-1">
 								<SvgIcon icon="check-circle-green" size={16} /><span class="fs90 t-6">Customer ID {recipient.linkedCustomerID} Linked</span>
 							</div>
 							<Button text="Unlink" kind="default" size="sm" className="wfc" onClick={unlinkCustomer} />
 						{:else}
-							<div class="d-flex flex-column gap-2">
+							<div class="flex flex-col gap-2">
 								<Button text="Find Customers To Link" disabled={recipient.name ? false : true} kind="default" icon="link" className="wfc" onClick={initLinkCustomer} />
 								{#if linkCustomersList.length}
 									{#key linkCustomersList}
@@ -211,7 +211,7 @@
 			</div>
 
 			<div class="row w100 {activeComponent == 'Banking' ? '' : 'dn'}">
-				<div class="col-12 col-lg-6">
+				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Dropdown label="Wire Type" bind:selectedValue={recipient.bankCompanyType} items={fullRecipient.bankCompanyType} itemsConstructor="text:Value,value:ID" />
 					</div>
@@ -231,7 +231,7 @@
 						<Input bind:value={recipient.bankLastName} label="Last Name" />
 					</div>
 				</div>
-				<div class="col-12 col-lg-6">
+				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Input bind:value={recipient.bankAccountNum} label="Account Number" />
 					</div>
@@ -246,7 +246,7 @@
 
 			{#if fullRecipient.qboExists}
 				<div class="row w100 {activeComponent == 'Accounting' ? '' : 'dn'}">
-					<div class="col-12 col-lg-6">
+					<div class="col-lg-6 col-12">
 						<div class="mb-3">
 							<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
 						</div>

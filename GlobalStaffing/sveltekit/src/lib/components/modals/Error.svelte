@@ -104,7 +104,7 @@
 	>
 		{#if systemError}
 			{#if !replaceTitleWithText}
-				<span class="db mb-1 text-wrap text-break userselect-all {bigError ? 'fs80' : 'text-center'} sysError">
+				<span class="db text-break userselect-all mb-1 text-wrap {bigError ? 'fs80' : 'text-center'} sysError">
 					{#if data.length}
 						{data[0]['Value']}
 					{:else if text}
@@ -114,11 +114,11 @@
 			{/if}
 		{:else if data && data['errors'] && data['errors'].length > 1}
 			{#each data['errors'] as error}
-				<span class="db mb-1 text-wrap text-break userselect-all text-center">{error['Value']}</span>
+				<span class="db text-break userselect-all mb-1 text-center text-wrap">{error['Value']}</span>
 			{/each}
 		{/if}
 		{#if abortError}
-			<div class="d-flex flex-row gap-2 w100 ai-c {showDetails ? 'jc-between' : 'jc-c'} mb-1">
+			<div class="w100 flex flex-row items-center gap-2 {showDetails ? 'justify-between' : 'justify-center'} mb-1">
 				<Button icon="add-plus" iconSize={10} text="{showDetails ? 'Hide' : 'Show'} Details" kind="default" size="xxs" onClick={() => (showDetails = !showDetails)} />
 				{#if showDetails}
 					<Button icon="clipboard" text="Copy to Clipboard" kind="default" size="xxs" iconSize={10} clipboard={JSON.stringify(data)} />

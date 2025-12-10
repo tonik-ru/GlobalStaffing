@@ -57,8 +57,8 @@
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}
 			{#if $InvoicesInterface.objects.incomingInvoices.length}
-				<h6 class="mb-0 mb-lg-3">Pending Payment Requests</h6>
-				<div class="mb-4 dt w100">
+				<h6 class="mb-lg-3 mb-0">Pending Payment Requests</h6>
+				<div class="dt w100 mb-4">
 					<Grid search sortable>
 						{#if $device.desktop}
 							<div class="g-h">
@@ -80,7 +80,7 @@
 									<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
 								</div>
 								<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-								<div class="g-c mor2 mfs110 mt-6 mw100">
+								<div class="g-c mor2 mfs110 mw100 mt-6">
 									<span class="db w100 lh-1">{invoice['toCustomer']['company']}</span>
 									{#if invoice.memo}
 										<span class="dib lh-1 fs75 text-muted mt-1" data-tip={invoice.memo}>
@@ -105,8 +105,8 @@
 									<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 								</div>
 								<div class="g-c action">
-									<div class="d-flex gap-1 jc-e">
-										<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} ai-c">
+									<div class="flex justify-end gap-1">
+										<div class="flex gap-1 {$device.mobile ? '' : 'opacity0'} items-center">
 											<Button
 												size="xs"
 												text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Open Invoice' : 'Open Invoice'}
@@ -124,7 +124,7 @@
 			{/if}
 
 			{#if $InvoicesInterface.objects.outgoingInvoices.length}
-				<h6 class="mb-0 mb-lg-3">Outgoing Requests</h6>
+				<h6 class="mb-lg-3 mb-0">Outgoing Requests</h6>
 				<Grid search sortable modeMobile="table" mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
@@ -140,19 +140,19 @@
 								{FormatString.Date(invoice['invoiceDate'])}
 							</div>
 							<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-							<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
+							<div class="g-c mor2 mfs110 mw100 mt-6">{invoice['recipient']['company']}</div>
 							<div class="g-c mor4 flex-1">
 								{FormatString.Currency(invoice['totalValue'])}
 							</div>
 							<div class="g-c mor5 flex-1">
-								<Link kind="default" className="d-flex ai-c fs80 fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}>
+								<Link kind="default" className="flex items-center fs80 fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}>
 									<InvoiceStatus status={invoice['invoiceStatus']} />{eInvoiceStatus[invoice['invoiceStatus']]}</Link
 								>
 							</div>
 							<div class="g-c action">
-								<div class="d-flex gap-1 jc-e">
+								<div class="flex justify-end gap-1">
 									{#if $device.desktop}
-										<div class="d-flex gap-1 opacity0 ai-c">
+										<div class="opacity0 flex items-center gap-1">
 											<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 											<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 											{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
@@ -184,7 +184,7 @@
 			<ModalHandler kind="crystal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}>
 				<Label text="Recipient Information" />
 				<div class="row g-3 mb-4">
-					<div class="col-12 col-lg-6">
+					<div class="col-lg-6 col-12">
 						<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods['recipient'].company}</span>
 						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].address1}</span>
 						<span class="db"
@@ -194,8 +194,8 @@
 						>
 						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].emailAddress}</span>
 					</div>
-					<div class="col-12 col-lg-6 text-end">
-						<span class="fs100 t-6 d-flex jc-e mb-1">
+					<div class="col-lg-6 col-12 text-right">
+						<span class="fs100 t-6 mb-1 flex justify-end">
 							<InvoiceStatus className="fs90 db" status={$InvoicesInterface.objects.paymentMethods['invoiceStatus']} />
 						</span>
 						<span class="fs90 db">Invoice Total: {FormatString.Currency($InvoicesInterface.objects.paymentMethods['totalValue'])}</span>
@@ -218,7 +218,7 @@
 				on:submit={() => invoices.mapUnclaimer()}
 			>
 				{#if $InvoicesInterface.unclaimedCurrentInvoice}
-					<table class="styled wa tiny ss bg-white mb-5">
+					<table class="styled wa tiny ss mb-5 bg-white">
 						<tr>
 							<td>Invoice ID:</td>
 							<td>{$InvoicesInterface.unclaimedCurrentInvoice.id}</td>
@@ -243,11 +243,11 @@
 
 					<h6>Unclaimed Transactions:</h6>
 					<p>We found these unclaimed transactions that you can map to your invoice.</p>
-					<div id="mapTransactionsList" class="d-flex flex-column gap-2 mt-4">
+					<div id="mapTransactionsList" class="mt-4 flex flex-col gap-2">
 						{#each $InvoicesInterface.unclaimedTransactions as transaction, i}
 							{#if i < 21}
 								<Ticket value={transaction.txId} selectable group="a1" on:select={() => invoices.selectUnclaimedTransaction(transaction)}>
-									<div class="d-flex flex-column gap-1">
+									<div class="flex flex-col gap-1">
 										<span class="t-6 lh-1 ns {transaction.matchPercent > 80 ? 'fs120 text-success' : transaction.matchPercent > 50 ? 'fs110 text-warning' : 'fs100 text-danger'}">
 											<span>{transaction.matchPercent}%</span> match
 										</span>

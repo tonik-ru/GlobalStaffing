@@ -14,14 +14,14 @@
 
 <!-- <SearchExpand bind:searchString={AccountsInterface.ui.searchString} expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={250} /> -->
 
-<div class="d-flex flex-column jc-c">
-	<div class="d-flex flex-row jc-between ai-c">
+<div class="flex flex-col justify-center">
+	<div class="flex flex-row items-center justify-between">
 		<!-- {#if $device.desktop} -->
 
 		<!-- on:complete={() => core.countVisibleAccounts()} -->
 		<!-- <Search bind:searchString={AccountsInterface.ui.searchString} /> -->
 		<!-- {/if} -->
-		<div class="d-flex flex-row">
+		<div class="flex flex-row">
 			<Context
 				data-tip="Filters"
 				kind="transparent"
@@ -35,7 +35,7 @@
 				replaceCloseIcon={$device.desktop}
 				contextClass="mb-0 pb-0"
 			>
-				<span class="gs_cm_title d-flex ai-c w100">
+				<span class="gs_cm_title w100 flex items-center">
 					Filters
 					<Button text="Clear All" size="xxs" kind="white" className="ms-auto" onClick={() => dashboardGroups.resetQuickFilters()} />
 				</span>
@@ -55,9 +55,9 @@
 				bind:selectedValue={$AccountsInterface.ui.sortBy}
 				on:select={() => core.sortBy()}
 			>
-				<div class="d-flex flex-column gap-1 w100 fs90 mfs100 px-2">
+				<div class="w100 fs90 mfs100 flex flex-col gap-1 px-2">
 					<div
-						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
+						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort}
 						on:click={() => {
 							core.sortBy(eAccountsSortBy.UserSort);
@@ -78,7 +78,7 @@
 				{/if} -->
 					</div>
 					<div
-						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
+						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.Balance}
 						on:click={() => core.sortBy(eAccountsSortBy.Balance)}
 						on:keyup={(e) => {
@@ -96,7 +96,7 @@
 						{/if}
 					</div>
 					<div
-						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
+						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.CreateDate}
 						on:click={() => core.sortBy(eAccountsSortBy.CreateDate)}
 						on:keyup={(e) => {
@@ -114,7 +114,7 @@
 						{/if}
 					</div>
 					<div
-						class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
+						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.FrequentlyUsed}
 						on:click={() => core.sortBy(eAccountsSortBy.FrequentlyUsed)}
 						on:keyup={(e) => {

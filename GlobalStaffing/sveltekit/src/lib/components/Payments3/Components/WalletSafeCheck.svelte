@@ -28,7 +28,7 @@
 {#if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress] || $walletDetailsListStore.loading}
 	<span
 		bind:this={container}
-		class="fs90 t-4 d-flex flex-row {minimal ? 'flex-row-reverse ai-c jc-s gap-0' : 'jc-c ai-c c-p h-100 px-2 walletShield b-r position-absolute gap-1'} {classname}"
+		class="fs90 t-4 flex flex-row {minimal ? 'flex-row-reverse items-center justify-start gap-0' : 'c-p walletShield b-r absolute h-100 items-center justify-center gap-1 px-2'} {classname}"
 		data-tippy="See Wallet Address Details"
 		class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
 		style=" right: 0; top: 0; bottom: 0;"
@@ -43,7 +43,7 @@
 	>
 		{#if !$walletDetailsListStore?.loading}
 			{#if $device.desktop}
-				<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs {minimal ? 'px-1 py-1 lh-md ha fs75' : 'position-absolute p-1 fs85'}  lh-1" style="right:35px">
+				<div class="btn {$walletDetailsListStore?.shieldSafe ? 'btn-success' : 'btn-warning'} btn-xxxs {minimal ? 'lh-md ha fs75 px-1 py-1' : 'fs85 absolute p-1'}  lh-1" style="right:35px">
 					{#if $walletDetailsListStore?.shieldSafe}
 						Safe
 					{:else if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress]?.isContract}

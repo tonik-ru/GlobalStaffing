@@ -105,14 +105,14 @@
 			</div>
 
 			{#each items as customer}
-				<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="row" tabindex="0">
-					<div class="g-c mor3 flex-1 short">
+				<div class="g-r flex-wrap items-center {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="row" tabindex="0">
+					<div class="g-c mor3 short flex-1">
 						{customer.name}
 					</div>
-					<div class="g-c mor3 flex-1 text-start">
+					<div class="g-c mor3 flex-1 text-left">
 						<!-- data-tip={$device.desktop ? 'test' : undefined} -->
 						{#if customer.recipient}
-							<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}> Recipient </span>
+							<span class="recipientTooltip br-100 b-1 px-2 py-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}> Recipient </span>
 						{/if}
 					</div>
 					<div class="g-c mor3 flex-1">
@@ -126,10 +126,10 @@
 						{/if}
 					</div>
 					<div class="g-c action">
-						<div class="d-flex gap-1 jc-e">
+						<div class="flex justify-end gap-1">
 							{#if !customer.locked}
 								{#if $device.desktop}
-									<div class="d-flex gap-1 opacity0 ai-c">
+									<div class="opacity0 flex items-center gap-1">
 										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => core.newCustomer(customer)} />
 										<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => core.newCustomer(customer, true)} />
 									</div>
@@ -152,7 +152,7 @@
 	{:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
 		<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => core.newCustomer()} />
 	{:else}
-		<div class="container page_main mb-5">
+		<div class="page_main container mb-5">
 			<ActivityLoader />
 		</div>
 	{/if}
@@ -179,7 +179,7 @@
 		actionText={'Remove'}
 		actionKind="danger"
 		contentClass="text-center pb0"
-		titleClass="jc-c"
+		titleClass="justify-center"
 		text={typeof passData !== 'number' && passData ? passData.name : ''}
 		on:submit={() => {
 			if (typeof passData !== 'number' && passData) core.removeCustomer(passData);

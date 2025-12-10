@@ -24,13 +24,13 @@
 
 <p>Below information will be used for security alerts and notifications regarding your account.</p>
 
-<div class="row mb-3 mt-3 fs90 d-flex gap-2">
+<div class="row fs90 mt-3 mb-3 flex gap-2">
 	{#if $SettingsInterface.data.notifications}
 		<div class="row">
-			<div class="col-5 t-6">
+			<div class="t-6 col-5">
 				<label for="">Outgoing Payment:</label>
 			</div>
-			<div class="col-7 d-flex">
+			<div class="col-7 flex">
 				<div class=" row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
@@ -48,10 +48,10 @@
 		</div>
 
 		<div class="row">
-			<div class="col-5 t-6">
+			<div class="t-6 col-5">
 				<label for="">Outgoing Payment Complete:</label>
 			</div>
-			<div class="col-7 d-flex">
+			<div class="col-7 flex">
 				<div class=" row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
@@ -69,10 +69,10 @@
 		</div>
 
 		<div class="row">
-			<div class="col-5 t-6">
+			<div class="t-6 col-5">
 				<label for="">Incoming Payment:</label>
 			</div>
-			<div class="col-7 d-flex">
+			<div class="col-7 flex">
 				<div class="row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
@@ -90,10 +90,10 @@
 		</div>
 
 		<div class="row">
-			<div class="col-5 t-6">
+			<div class="t-6 col-5">
 				<label for="">New Entity Created (Payee, Wallet, App, etc):</label>
 			</div>
-			<div class="col-7 d-flex">
+			<div class="col-7 flex">
 				<div class=" row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
@@ -112,10 +112,10 @@
 
 		{#if $accountInformation.isMasterUser || $accountInformation.isSuperUser}
 			<div class="row">
-				<div class="col-5 t-6">
+				<div class="t-6 col-5">
 					<label for="">User Sign-in:</label>
 				</div>
-				<div class="col-7 d-flex">
+				<div class="col-7 flex">
 					<div class=" row">
 						<div class="col-sm-4">SMS</div>
 						<div class="col-sm-8">
@@ -127,11 +127,11 @@
 		{/if}
 
 		<div class="row">
-			<div class="col-5 t-6">
+			<div class="t-6 col-5">
 				<label for="">Native Device Notifications:</label>
 			</div>
-			<div class="col-7 d-flex gap-1 flex-column">
-				<div class="col-7 d-flex gap-2">
+			<div class="col-7 flex flex-col gap-1">
+				<div class="col-7 flex gap-2">
 					<ToggleSwitch bind:checked={nativeNotifications} on:change={handleNativeNotificationsChange} size="sm" />
 					<Button
 						text="Test Send"
@@ -152,7 +152,7 @@
 							})}
 					/>
 				</div>
-				<span class="fs80 lh-sm mt-1 wb-word">If you don't receive the notification, please check your browser settings.</span>
+				<span class="fs80 lh-sm wb-word mt-1">If you don't receive the notification, please check your browser settings.</span>
 			</div>
 		</div>
 	{/if}

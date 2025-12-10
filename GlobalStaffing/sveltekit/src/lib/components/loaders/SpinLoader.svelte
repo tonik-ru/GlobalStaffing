@@ -14,7 +14,7 @@
 
 {#if isMounted}
 	<div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`} class:transparent {...$$restProps}>
-		<div class="inlineLoad position-relative" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
+		<div class="inlineLoad relative" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
 	</div>
 {/if}
 

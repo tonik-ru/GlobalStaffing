@@ -31,15 +31,15 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
-		<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
+	<div class="_2fa ac-c w100 bg-blur b-r ss flex flex-col items-center">
+		<h5 class="db p30 mb-0 text-center">Two-Factor Authentication</h5>
 		<hr class="w100 m0 p0" />
 		<div class="w100 p30">
 			<h6 class="AlignCenter">Enter Your Token</h6>
 			<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 			<div class="_2faTokenB AlignCenter dt">
-				<div class="d-flex jc-c mb-3 ai-stretch">
-					<div class="position-relative d-flex w60 flex-1">
+				<div class="mb-3 flex items-stretch justify-center">
+					<div class="w60 relative flex flex-1">
 						<Input
 							type="search"
 							inputmode="numeric"
@@ -68,7 +68,7 @@
 							tiny
 							reverse
 							style="width:25px;"
-							className="position-absolute l-r p-2 m-0 text-muted-light ctd"
+							className="absolute l-r p-2 m-0 text-muted-light ctd"
 							on:done={() => (core.user2FACode = '')}
 						/>
 					</div>
@@ -76,7 +76,7 @@
 						<Button size="xl" className="btl0 bbl0 b-1 bl-0 px-3" icon="clipboard" kind="white" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
 					{/if}
 				</div>
-				<div class="d-flex ai-c jc-c">
+				<div class="flex items-center justify-center">
 					<Checkbox text="Remember this device" bind:checked={core.rememberDevice} />
 				</div>
 				<Button text="Confirm" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />

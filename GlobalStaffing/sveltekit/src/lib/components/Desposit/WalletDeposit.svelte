@@ -28,20 +28,20 @@
 </script>
 
 <div class="container">
-	<div class="mb-4 dt w100 grid_regular">
+	<div class="dt w100 grid_regular mb-4">
 		<div class="AlignCenter w100" style="max-width: 500px;">
 			<div class=" my-4">
-				<div class="mb-0 b-r shadow-normal position-relative p-4 w100" style="z-index: 2;">
-					<span class="db text-center t-6 mb-3">Select Account</span>
+				<div class="b-r shadow-normal w100 relative mb-0 p-4" style="z-index: 2;">
+					<span class="db t-6 mb-3 text-center">Select Account</span>
 					{#if $accounts.length}
 						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" bind:selectedValue={accountId} on:select={() => selectAccount()} />
 					{/if}
 				</div>
 
-				<div class="mt-0 b-r shadow-normal {!$device.desktop ? 'p-2' : 'p-4'} mb-4 w100">
-					<div class="ai-c jc-c">
+				<div class="b-r shadow-normal mt-0 {!$device.desktop ? 'p-2' : 'p-4'} w100 mb-4">
+					<div class="items-center justify-center">
 						<div class="col-auto">
-							<span class="db text-center t-6 h6">Deposit USDC only!</span>
+							<span class="db t-6 h6 text-center">Deposit USDC only!</span>
 							<p>
 								To deposit, scan the QR-code or use the payment address. Use
 								<span class="bbLink fs90 mt-1" on:click={() => (($DepositInterface.modal.openExchange = true), getBankAccount())} role="button" tabindex="0">Exchange & Deposit</span>
@@ -61,11 +61,11 @@
 							{/if}
 						</div>
 						<div class="col-auto">
-							<span class="db text-center t-6 h6">Wallet Address</span>
+							<span class="db t-6 h6 text-center">Wallet Address</span>
 
 							{#if $DepositInterface.data.selectedAccount}
 								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open($DepositInterface.data.selectedAccount.blockchainExternalURL, '_blank')}> View Blockchain </span>
-								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {!$device.desktop ? '310px' : ''};">
+								<span class="db border-dark border-round t-6 overflow-h mt-2 border border-2 p-2" style="max-width: {!$device.desktop ? '310px' : ''};">
 									{$DepositInterface.data.selectedAccount.address}
 								</span>
 							{/if}
@@ -79,21 +79,21 @@
 	{#if $DepositInterface.modal.openExchange}
 		<ModalHandler kind="crystal" title="Exchange Crypto" bind:open={$DepositInterface.modal.openExchange} width="700" message>
 			<div>
-				<div class="d-flex gap-0 my-2">
+				<div class="my-2 flex gap-0">
 					<Input placeholder="You send" className="" componentClass="btr0 bbr0" />
 					<Dropdown size="lg" minimal className="coinsDD" elementClass="bl-h btl0 bbl0" items={[{ text: 'ETC' }, { text: 'ETC' }, { text: 'ETC' }]} />
 				</div>
-				<div class="d-flex gap-0 my-2">
+				<div class="my-2 flex gap-0">
 					<Input placeholder="You get" className="" componentClass="btr0 bbr0" />
 					<Dropdown size="lg" minimal className="coinsDD" elementClass="bl-h btl0 bbl0" items={[{ text: 'ETC' }, { text: 'ETC' }, { text: 'ETC' }]} />
 				</div>
 				<p class="mt-3">
-					Network fee <span class="fw-bold">0.00023</span>
+					Network fee <span class="font-bold">0.00023</span>
 					ETH will be excluded from final amount.
 				</p>
 
-				<div class="d-flex justify-content-between">
-					<div class="d-flex flex-row pt-3">
+				<div class="flex justify-between">
+					<div class="flex flex-row pt-3">
 						<Checkbox bind:checked={isAgreeOnTerms} /> I agree with <Link text="&nbsp;Terms of use&nbsp;" href="https://changelly.com/terms-of-use" target="_blank" /> and <Link
 							text="&nbsp;Privacy Policy"
 							href="https://changelly.com/privacy-policy"

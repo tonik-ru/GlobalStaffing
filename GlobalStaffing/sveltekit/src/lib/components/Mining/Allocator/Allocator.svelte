@@ -240,24 +240,24 @@
 </script>
 
 {#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 w100 h100 d-flex ai-c jc-c text-center">Staking is currently only available on desktop.</div>
+	<div class="fs150 t-6 w100 h100 flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
 {/if}
 
 {#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-0 ai-s '}">
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'flex flex-col items-start gap-0 md:flex-row '}">
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
-			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 pe-0'}  "
+			class="flex flex-col {_UIMobile ? 'full-content-height p-0' : 'p-4 pe-0'}  "
 			style="max-width:100%; width: calc(100% - {summaryWrapElWidth}px)"
 			bind:clientHeight={summaryWrapHeight}
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
+				<div id="payWrapContainerS1" class="w100 flex flex-col items-start gap-6 pe-5">
 					{#if isMounted}
-						<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
-							<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-1 ai-e jc-s w100">
+						<div class="w100 bg-frame b-r ss b-1 flex flex-row items-end justify-between gap-1 p-3">
+							<div id="payWrapContainerS1Filters" class="w100 flex flex-row flex-wrap items-end justify-start gap-1">
 								<Dropdown
 									label="Type"
 									size="sm"
@@ -302,7 +302,7 @@
 								/>
 							</div>
 
-							<div class="d-flex flex-row gap-15 ai-c">
+							<div class="flex flex-row items-center gap-1.5">
 								<Button text="Rules" size="xs" kind="default" icon="pencil-square-o" iconSize={12} className="fs90 px-2" onClick={() => miningPrepaymentServices.showPaymentRules()} />
 								<Button text="Search" size="xs" kind="primary" className="fs90 px-3" validate="payWrapContainerS1Filters" on:submit={() => miningPrepaymentServices.getInvoices()} />
 							</div>
@@ -331,7 +331,7 @@
 							>
 								<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
 									{#if header.id === 'memo'}
-										<div class="d-flex jc-between ai-c w100">
+										<div class="w100 flex items-center justify-between">
 											<span class="fs90 lh-sm">{item.memo}</span>
 											{#if hoverIndex === index}
 												<Button
@@ -354,7 +354,7 @@
 									{:else if header.id === 'clientID'}
 										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
 									{:else if header.id === 'locationID'}
-										<span class="d-flex ai-c jc-s gap-1 fs90">
+										<span class="fs90 flex items-center justify-start gap-1">
 											{#if !item.ruleID}
 												<SvgIcon icon="warning-black" size={12} className="fs90 text-warning" data-tip="No payment rule applied" />
 											{/if}
@@ -375,46 +375,46 @@
 			<div
 				id="summaryWrap"
 				bind:this={summaryWrapEl}
-				class="d-flex flex-column ai-s mW100 align-self-stretch full-content-height sticky-container pb-3"
+				class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-4">
-					<div class="d-flex flex-column bg-frame ss b-r">
-						<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-between ai-c gap-1 w100 p-4 bb-1 b-light pb-3">
+				<div id="paymentsSummaryWrap" class="w100 overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
+					<div class="bg-frame ss b-r flex flex-col">
+						<span class="t-6 lh-sm fs110 w100 bb-1 b-light mb-0 flex items-center justify-between gap-1 p-0 p-4 pb-3">
 							Allocator
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
-						<div class="d-flex flex-column gap-1 p-4 pt-4 fs95 t-4">
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+						<div class="fs95 t-4 flex flex-col gap-1 p-4 pt-4">
+							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
 								{#if $MiningPrepaymentStore.invoiceAmount > 0}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
-									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">1</span>
+									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">1</span>
 								{/if}
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select items from the list</span>
 							</span>
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
 								{#if $MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).length > 0 && $MiningPrepaymentStore.invoices
 										?.filter((invoice) => invoice['_checked'] === true)
 										.every((invoice) => invoice.ruleID > 0)}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
-									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">2</span>
+									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">2</span>
 								{/if}
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Mapped to payment rules</span>
 							</span>
-							<span class="lh-sm mb-1 p-0 d-flex ai-s jc-s gap-2">
+							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
 								{#if $MiningPrepaymentStore.invoiceAmount > 0}
 									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
 								{:else}
-									<span class=" lh-1 d-flex ai-c jc-c br-100 fs90 t-6 text-neutral bg-default" style="width:20px; height:20px;">3</span>
+									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">3</span>
 								{/if}
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount automatically calculated</span>
 							</span>
 						</div>
 					</div>
-					<div class="d-flex flex-column gap-3">
+					<div class="flex flex-col gap-6">
 						<!-- {#if $MiningPrepaymentUIStore.loadingWallets}
 							<ContentLoader height={45} />
 						{:else}
@@ -449,7 +449,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="w100 z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text="Confirm"
@@ -467,7 +467,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
+			<div id="summaryWrap" class="w100 sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
 				<!-- <div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
@@ -495,8 +495,8 @@
 
 {#if $MiningPrepaymentUIStore.showInvoiceDetails}
 	<Modal bind:open={$MiningPrepaymentUIStore.showInvoiceDetails} kind="crystal" message width={900}>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex flex-column gap-1">
+		<div class="flex flex-col gap-6">
+			<div class="flex flex-col gap-1">
 				<span class="fs90 t-6 lh-sm"> {$MiningPrepaymentUIStore.invoiceDetails.memo}</span>
 				<span class="fs90 t-6 lh-sm"
 					>{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningPrepaymentUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
@@ -534,22 +534,22 @@
 		}}
 		contentClass="p-0"
 	>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex flex-row jc-between ai-c gap-1 bb-1 b-light p-3">
+		<div class="flex flex-col gap-6">
+			<div class="bb-1 b-light flex flex-row items-center justify-between gap-1 p-3">
 				<span class="fs110 t-6 lh-1">Payment Rules</span>
 				<Button text="Add Rule" size="xs" kind="primary" icon="add-plus" iconSize={12} className="fs90 " onClick={() => miningPrepaymentServices.addPaymentRule()} />
 			</div>
 
-			<div class="d-flex flex-column gap-1 p-3 pt-0">
+			<div class="flex flex-col gap-1 p-3 pt-0">
 				{#if $MiningPrepaymentStore.paymentNewRule && $MiningPrepaymentStore.paymentNewRule.id !== undefined}
 					{#if $MiningPrepaymentStore.paymentNewRule.id > 1}
 						<span class="fs90 t-6 lh-sm">
 							Editing Rule ID: {$MiningPrepaymentStore.paymentNewRule.id}
 						</span>
 					{/if}
-					<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0 bg-frame ss b-r p-2 b-1 b-light mb-3">
-						<div class="flex-1 d-flex flex-row gap-1 w100 ai-e flex-grow-0">
-							<div class="fs90 t-6 lh-sm wa flex-grow-0 d-flex">
+					<div class="w100 maxW100 bg-frame ss b-r b-1 b-light mb-3 flex flex-grow-0 flex-row items-end justify-between gap-2 p-2">
+						<div class="w100 flex flex-1 flex-grow-0 flex-row items-end gap-1">
+							<div class="fs90 t-6 lh-sm wa flex flex-grow-0">
 								<Dropdown
 									label="Type"
 									required
@@ -565,7 +565,7 @@
 									bind:selectedValue={$MiningPrepaymentStore.paymentNewRule.typeID}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex flex-grow-0">
 								<Dropdown
 									label="Facility"
 									placeholder="Select a facility"
@@ -579,7 +579,7 @@
 									bind:selectedValue={$MiningPrepaymentStore.paymentNewRule.locationID}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex flex-grow-0">
 								<Dropdown
 									label="Source Wallet"
 									placeholder="Source Wallet"
@@ -594,7 +594,7 @@
 									on:select={() => paymentsService.accountsInit(1)}
 								/>
 							</div>
-							<div class="fs90 t-6 lh-sm w100 flex-grow-0 d-flex">
+							<div class="fs90 t-6 lh-sm w100 flex flex-grow-0">
 								<Dropdown
 									label="Destination Wallet"
 									className=""
@@ -610,7 +610,7 @@
 								/>
 							</div>
 						</div>
-						<div class="ms-auto nowrap d-flex flex-row gap-1">
+						<div class="nowrap ms-auto flex flex-row gap-1">
 							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.savePaymentRules()} />
 							<Button icon="close" size="xs" iconSize={10} kind="default" className="fs90 text-default" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
 						</div>
@@ -639,7 +639,7 @@
 									<span class="fs90 t-5" data-tip={$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.displayName ?? undefined}
 										>{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.displayNameShort ?? `Missing Wallet ID ${item.sourceAccountID}`}</span
 									>
-									<div class="d-none overflow-hidden">
+									<div class="hidden overflow-hidden">
 										{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.name ?? ''}
 										{$accountsIncludingSub.find((account) => account.id === item.sourceAccountID)?.address ?? ''}
 									</div>
@@ -647,7 +647,7 @@
 									<span class="fs90 t-5" data-tip={$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.displayName ?? undefined}
 										>{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.displayNameShort ?? `Missing Wallet ID ${item.destinationAccountID}`}</span
 									>
-									<div class="d-none overflow-hidden">
+									<div class="hidden overflow-hidden">
 										{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.name ?? ''}
 										{$accountsIncludingSub.find((account) => account.id === item.destinationAccountID)?.address ?? ''}
 									</div>
@@ -675,9 +675,9 @@
 							</div>
 						</Grid>
 						<!-- {#each $MiningPrepaymentStore.paymentRules as rule}
-						<div class="d-flex flex-row jc-between ai-e gap-2 w100 maxW100 flex-grow-0">
-							<div class="flex-1 d-flex flex-row gap-2 w100 ai-e">
-								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+						<div class="flex flex-row justify-between items-end gap-2 w100 maxW100 flex-grow-0">
+							<div class="flex-1 flex flex-row gap-2 w100 items-end">
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 flex">
 									<Dropdown
 										label="Type"
 										required
@@ -691,7 +691,7 @@
 										bind:selectedValue={rule.typeID}
 									/>
 								</div>
-								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 flex">
 									<Dropdown
 										label="Location"
 										placeholder="Select a location"
@@ -704,7 +704,7 @@
 										bind:selectedValue={rule.locationID}
 									/>
 								</div>
-								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 flex">
 									<Dropdown
 										label="Source Wallet"
 										placeholder="Source Wallet"
@@ -719,7 +719,7 @@
 										on:select={() => paymentsService.accountsInit(1)}
 									/>
 								</div>
-								<div class="fs90 t-6 lh-sm w25 flex-grow-0 d-flex">
+								<div class="fs90 t-6 lh-sm w25 flex-grow-0 flex">
 									<Dropdown
 										label="Destination Wallet"
 										className="flex-grow-0"
@@ -741,7 +741,7 @@
 						</div>
 					{/each} -->
 					{:else if $MiningPrepaymentStore.paymentNewRule && $MiningPrepaymentStore.paymentNewRule.id === undefined}
-						<span class="fs90 t-6 lh-sm bg-frame ss b-r p-3 b-1 b-light text-center">No payment rules found</span>
+						<span class="fs90 t-6 lh-sm bg-frame ss b-r b-1 b-light p-3 text-center">No payment rules found</span>
 					{/if}
 				{/key}
 			</div>
@@ -765,28 +765,28 @@
 		width={600}
 	>
 		<slot name="background" class="b-r">
-			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100 b-r z1" width="100%" height="100%" opacity={0.3} />
+			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100 b-r z1" width="100%" height="100%" opacity={0.3} />
 		</slot>
-		<div class="d-flex flex-column gap-3 position-relative z2">
-			<div class="d-flex flex-row gap-1 jc-between ai-c">
+		<div class="z2 relative flex flex-col gap-6">
+			<div class="flex flex-row items-center justify-between gap-1">
 				<span class="fs120 t-6 lh-sm">Processing Transactions</span>
-				<span class="fs85 t-4 lh-1 bg-default b-r p-2 t-6">Total: {$MiningPaymentTransactionProgressUIStore.transactions.length}</span>
+				<span class="fs85 t-4 lh-1 bg-default b-r t-6 p-2">Total: {$MiningPaymentTransactionProgressUIStore.transactions.length}</span>
 			</div>
-			<div class="d-flex flex-column gap-2">
+			<div class="flex flex-col gap-2">
 				{#if Array.isArray($MiningPaymentTransactionProgressUIStore?.transactions) && $MiningPaymentTransactionProgressUIStore?.transactions?.length > 0}
 					{#each $MiningPaymentTransactionProgressUIStore.transactions as item, index}
 						<div
-							class="d-flex flex-row jc-between ai-c gap-2 w100 maxW100 flex-grow-0 bg-blur ss b-r p-3 position-relative c-p h-default"
+							class="w100 maxW100 bg-blur ss b-r c-p h-default relative flex flex-grow-0 flex-row items-center justify-between gap-2 p-3"
 							on:click={() => item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							on:keyup={(e) => e.key === 'Enter' && item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							role="button"
 							tabindex="0"
 						>
-							<div class="d-flex flex-row jc-c ai-c gap-2">
-								<div class="d-flex flex-row jc-c ai-c gap-2">
-									<span class="fs75 t-6 lh-1 br-100 ai-c jc-c d-flex bg-white ss" style="width: 26px; height: 26px;">{index + 1}</span>
+							<div class="flex flex-row items-center justify-center gap-2">
+								<div class="flex flex-row items-center justify-center gap-2">
+									<span class="fs75 t-6 lh-1 br-100 ss flex items-center justify-center bg-white" style="width: 26px; height: 26px;">{index + 1}</span>
 								</div>
-								<div class="d-flex flex-column gap-1">
+								<div class="flex flex-col gap-1">
 									{#if item}
 										<span class="fs90 t-6 lh-1">{item.group?.[0]?.memo || item.details?.transactions?.[0]?.description || ''}</span>
 										{#if item.details?.transactions?.[0]?.id}
@@ -795,7 +795,7 @@
 												{item.details?.transactions?.[0]?.id}
 											</span>
 										{:else if Array.isArray(item.transaction?.errors) && item.transaction?.errors.length}
-											<span class="fs80 t-4 lh-1 d-flex flex-row gap-1 ai-c">
+											<span class="fs80 t-4 lh-1 flex flex-row items-center gap-1">
 												<SvgIcon icon="warning-red" size={12} />
 												{item.transaction?.errors?.[0]?.Value}
 											</span>
@@ -805,8 +805,8 @@
 									{/if}
 								</div>
 							</div>
-							<div class="d-flex flex-column jc-e ai-e gap-1">
-								<div class="d-flex flex-row jc-e ai-c gap-2 fs80 t-6 lh-1">
+							<div class="flex flex-col items-end justify-end gap-1">
+								<div class="fs80 t-6 lh-1 flex flex-row items-center justify-end gap-2">
 									{#if item && item.transaction?.transactionID}
 										{#if item.details?.transactions?.[0]}
 											<TransactionStatus transaction={item.details?.transactions?.[0] ?? {}} loaderPosition="right" />
@@ -839,7 +839,7 @@
 				{/if}
 			</div>
 
-			<!-- <div class="d-flex flex-row jc-c ai-c gap-2">
+			<!-- <div class="flex flex-row justify-center items-center gap-2">
 				<Button text="Bulk Approve & Sign" kind="primary" size="lg round" className="" onClick={() => goto('/approvals')} />
 			</div> -->
 		</div>

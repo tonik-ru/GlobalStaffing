@@ -10,7 +10,7 @@
 </script>
 
 <div class="col-12">
-	<div class="d-flex jc-between">
+	<div class="flex justify-between">
 		<Label text="Bank Connector *" />
 		{#if $PaymentsInterface.objects.withdrawalApps.length}
 			<span class="bbLink fs90 t-6 text-default" data-tip="Temporarily disabled">Add/Edit Banks</span>

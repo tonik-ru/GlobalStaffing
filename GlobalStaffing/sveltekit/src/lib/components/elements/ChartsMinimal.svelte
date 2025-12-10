@@ -71,7 +71,7 @@
 						? Interpolation.simple({
 								divisor: lineSmooth,
 								fillHoles: false
-						  })
+							})
 						: false,
 				plugins: [ctPointLabels({})]
 			};
@@ -95,7 +95,7 @@
 </script>
 
 <div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;" on:mouseenter={handleFocus} on:mouseleave={handleBlur}>
-	<div class="bbChartsMin_ta d-flex flex-row gap-0">
+	<div class="bbChartsMin_ta flex flex-row gap-0">
 		{#if $device.desktop && isFocused && chartData && chartData.element && chartData.element._node && chartData.series}
 			{#each chartData.series.data as serie, i}
 				<div data-t="<span class='t-6 fs90 db clear'>{serie} {suffix}</span><span class='t-4 fs80 db clear'>{categories[i]}</span>" />

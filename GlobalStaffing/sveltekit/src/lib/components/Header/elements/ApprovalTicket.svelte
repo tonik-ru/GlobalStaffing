@@ -92,26 +92,26 @@
 	};
 </script>
 
-<div class="d-flex flex-column b-r b-r {$device.desktop ? 'p-3 bg-whitesmoke' : ' p-3 bg-whitesmoke'} {className}">
+<div class="b-r b-r flex flex-col {$device.desktop ? 'bg-whitesmoke p-3' : ' bg-whitesmoke p-3'} {className}">
 	{#if approval.action === eApprovalType.Wallet}
 		<span
-			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
+			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 bbLink c-p mb-1 flex flex-row items-center justify-start gap-1 truncate"
 			on:click={() => pendingApprovalDetails(approval)}
 			on:keyup={(e) => e.key === 'Enter' && pendingApprovalDetails(approval)}
 			role="button"
 			tabindex="0"
 		>
 			<SvgIcon icon="external-link" size={12} />
-			{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
+			{approval.detail} Wallet - <span class="t-i truncate">{approval.type}</span>
 		</span>
 		{#if approval.userNote}
-			<span class="text-truncate fs80 t-i">
+			<span class="fs80 t-i truncate">
 				{approval.userNote}
 			</span>
 		{/if}
 	{:else if approval.action === eApprovalType.TransferRule}
 		<span
-			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 mb-1 bbLink c-p text-truncate d-flex flex-row ai-c jc-s gap-1"
+			class="{size === 'lg' ? 'fs100' : 'fs90'} lh-1 t-6 bbLink c-p mb-1 flex flex-row items-center justify-start gap-1 truncate"
 			on:click={() => pendingApprovalDetails(approval)}
 			on:keyup={(e) => e.key === 'Enter' && pendingApprovalDetails(approval)}
 			role="button"
@@ -122,24 +122,24 @@
 			Transfer Rule {approval.detail}
 		</span>
 		{#if approval.userNote}
-			<span class="text-truncate fs80 t-i">
+			<span class="fs80 t-i truncate">
 				{approval.userNote}
 			</span>
 		{/if}
 	{/if}
-	<div class="d-flex flex-row">
-		<div class="d-flex flex-column jc-c minW0">
-			<div class="d-flex minW0 flex-column jc-c {size === 'lg' ? '' : ''}">
+	<div class="flex flex-row">
+		<div class="minW0 flex flex-col justify-center">
+			<div class="minW0 flex flex-col justify-center {size === 'lg' ? '' : ''}">
 				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 					<span
-						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p text-truncate"
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 bbLink c-p mb-1 truncate"
 						on:click={() => transactionDetailsInit(Number(approval.transactionID), { approval })}
 						on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(Number(approval.transactionID), { approval })}
 						role="button"
 						tabindex="0"
 					>
 						{#if approval.action === eApprovalType.Recovery}
-							<SvgIcon icon="support" size={10} className="mt--1 position-relative text-danger" />
+							<SvgIcon icon="support" size={10} className="mt--1 relative text-danger" />
 						{/if}
 						{approval.detail || 'Transaction'}
 					</span>
@@ -163,8 +163,7 @@
 		</div>
 
 		<div
-			class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 position-relative mt--1'} ms-auto text-end position-relative {approval.action === eApprovalType.MPCSign ||
-			approval.coldStorageID
+			class="t-6 ac-e justify-end {size === 'lg' ? 'fs130 mt-1' : 'fs110 mt--1 relative mt-0 pt-0'} relative ms-auto text-right {approval.action === eApprovalType.MPCSign || approval.coldStorageID
 				? 'mb-2'
 				: ''}"
 		>
@@ -182,7 +181,7 @@
 			{/if}
 
 			{#if size === 'sm'}
-				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
+				<div class="approveRejectBtns flex flex-row items-center gap-0">
 					{#if allowActions(approval)}
 						<Button
 							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
@@ -223,7 +222,7 @@
 	</div>
 	{#if !allowActions(approval)}
 		<span
-			class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center c-p"
+			class="ns fs80 mfs70 t-6 lh-sm b-r bg-default justify-content-md-center c-p mt-1 flex flex-row items-center justify-start gap-2 p-2"
 			on:click={() => handleSwitchCustomer(approval.customerID)}
 			on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
 			role="button"
@@ -233,7 +232,7 @@
 			Required: Switch to "{approval.customer}" account to sign this transaction
 		</span>
 	{:else if approval.action === eApprovalType.MPCSign || (approval.coldStorageID && approval.action !== eApprovalType.Recovery)}
-		<span class="ns fs80 mfs70 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+		<span class="ns fs80 mfs70 t-6 lh-sm b-r bg-default justify-content-md-center mt-1 flex flex-row items-center justify-start gap-2 p-2">
 			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			<!-- Requires a private key. -->
 			{#if approval._coldKeyAvailable}
@@ -250,7 +249,7 @@
 	{/if}
 
 	{#if size === 'lg'}
-		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
+		<div class="mw100 mt-3 flex flex-row items-center gap-0">
 			{#if allowActions(approval)}
 				<Button
 					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}

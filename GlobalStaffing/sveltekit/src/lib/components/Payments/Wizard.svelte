@@ -169,8 +169,8 @@
 		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 		isWizard
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
-		footClass={$device.desktop ? 'position-relative' : ''}
-		componentClass="position-relative {$WizardLoading ? 'ni' : ''}"
+		footClass={$device.desktop ? 'relative' : ''}
+		componentClass="relative {$WizardLoading ? 'ni' : ''}"
 		disabledAction={$WizardLoading}
 		on:back={async () => {
 			if ($PaymentsInterface.ui.wizardStep === 1) {
@@ -207,7 +207,7 @@
 					{#if findMatchApproval()}
 						<div in:fly|global={{ y: 50, duration: 400, delay: 500 }} class="approvalNotice w100 {$device.desktop ? '' : 'px-3'}">
 							<div
-								class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4"
+								class="w100 tn_msg b-r c-p mt-4 flex flex-row items-center justify-center"
 								on:click={() => {
 									$AnnouncementsInterface.approvals.states.transactionID = $PaymentsInterface.objects.transactionConfirmationData.transactionID;
 									$AnnouncementsInterface.approvals.states.modalOpen = true;
@@ -221,9 +221,9 @@
 									}
 								}}
 							>
-								<span class="d-flex gap-2 t-6"
+								<span class="t-6 flex gap-2"
 									>Approve Pending Transactions
-									<!-- <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span> -->
+									<!-- <span class="flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 items-center justify-center" style="width:20px; height:20px;">{$AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span> -->
 								</span>
 							</div>
 						</div>
@@ -232,9 +232,9 @@
 			{/if}
 		</svelte:fragment>
 		<!-- on:open={() => payments.init()} -->
-		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-			<div class="d-flex ai-c jc-c gap-1" in:fade={{ duration: 600 }}>
-				<div class="d-flex ai-c jc-c gap-3">
+		<div slot="subtitle" class="w100 mt-2 flex flex-col">
+			<div class="flex items-center justify-center gap-1" in:fade={{ duration: 600 }}>
+				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
 					<div>
 						<h5 class="p0 m0">{$PaymentsInterface.ui.wizardTitle}</h5>
@@ -248,16 +248,16 @@
 
 		<svelte:fragment slot="footSlot">
 			{#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="position-absolute" style="left:0;">
+				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="absolute" style="left:0;">
 					<Button icon="arrow-left" kind="transparent" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
 				</div>
 			{/if}
 		</svelte:fragment>
 
 		{#if !$PaymentsInterface.ui.transactionSuccess}
-			<div class="d-flex flex-row ai-c jc-between mb-4">
+			<div class="mb-4 flex flex-row items-center justify-between">
 				{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
-					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back position-absolute z3 me-3" style="right:0">
+					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back z3 absolute me-3" style="right:0">
 						<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
 					</div>
 				{/if}
@@ -265,7 +265,7 @@
 				{#if !$WizardNavigatingInProgress}
 					<!-- WIZARD STEPS BAR-->
 					{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-						<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-1 mt-lg-0">
+						<div class="wiz_sbar w100 z2 mt-lg-0 mt-1 flex flex-row items-center justify-center">
 							{#if $PaymentsInterface.ui.wizardStep == 1}
 								<ToggleButton
 									nav
@@ -282,7 +282,7 @@
 								/>
 							{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
 								{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-									<div class="d-flex flex-column gap-1 ai-c jc-c mw100">
+									<div class="mw100 flex flex-col items-center justify-center gap-1">
 										<ToggleButton
 											nav
 											className="AlignCenter"
@@ -297,7 +297,7 @@
 										<span class="fs80 t-4 lh-1">{$PaymentsInterface.transactionInput.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
 									</div>
 								{:else}
-									<h6 class="w100 text-center m0 p0 lh-1">
+									<h6 class="w100 m0 p0 lh-1 text-center">
 										{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
 											Recipient's Information
 										{:else if $PaymentsInterface.ui.isSpritz}
@@ -362,8 +362,8 @@
 									</h6>
 								{/if}
 							{:else}
-								<div class="d-flex flex-column gap-1 ai-c jc-c">
-									<h6 class="w100 text-center m0 p0 lh-1">
+								<div class="flex flex-col items-center justify-center gap-1">
+									<h6 class="w100 m0 p0 lh-1 text-center">
 										{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
 									</h6>
 								</div>

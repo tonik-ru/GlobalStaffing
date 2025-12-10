@@ -73,16 +73,16 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating">
-		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 overflow-hidden shadow-ticket">
-			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 p-4">
-				<h6 class="mt-2 mb-2 fs130">MPC Recovery</h6>
-				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Please enter your key to authorize the recovery.</span>
-				<div class="d-flex w100 flex-column gap-2">
+	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet ns bg-blur floating relative flex flex-col items-center justify-center gap-1">
+		<div transition:fly={{ y: 100, duration: 500 }} class=" bg-blur-light b-r z3 shadow-ticket flex flex-col items-center justify-center gap-1 overflow-hidden">
+			<div class="bg-blur-light b-r z3 flex flex-col items-center justify-center gap-1 p-4">
+				<h6 class="fs130 mt-2 mb-2">MPC Recovery</h6>
+				<span class="t-4 fs110 lh-sm mt-2 mb-3 text-center" style="max-width:350px">Please enter your key to authorize the recovery.</span>
+				<div class="w100 flex flex-col gap-2">
 					<Input placeholder="Password..." type="password" bind:value={pass} size="sm" />
 					<textarea required class="form-control w100 fs80" style="height:80px" placeholder="RSA Key..." bind:value={key}></textarea>
 				</div>
-				<div class="mt-3 d-flex flex-column gap-2 ai-c">
+				<div class="mt-3 flex flex-col items-center gap-2">
 					<Button text="Proceed" kind="primary" size="md" className="btn-w2" validate="mpcgenloader" on:submit={handleSubmit} />
 					<Button text="Close" kind="default" size="xs" onClick={handleClose} />
 				</div>

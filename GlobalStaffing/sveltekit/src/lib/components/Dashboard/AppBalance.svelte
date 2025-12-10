@@ -47,8 +47,8 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex ai-c jc-c flex-column">
-		<div class="d-flex ai-c justify-content-between w100 position-relative mb-2 {$device.desktop ? '' : 'flex-column gap-2'}">
+	<div class="flex flex-col items-center justify-center">
+		<div class="w100 relative mb-2 flex items-center justify-between {$device.desktop ? '' : 'flex-col gap-2'}">
 			<span class="t-6 fs90 flex-1 {$device.desktop ? '' : ''}">Balance Analysis</span>
 			<ToggleButton
 				items={[
@@ -58,7 +58,7 @@
 				]}
 				size="xs"
 				nav
-				className="d-flex mx-auto wa flex-1 justify-self-center jc-c"
+				className="flex mx-auto wa flex-1 justify-self-center justify-center"
 				bind:selectedValue={toggleType}
 				on:select={(i) => getData()}
 			/>
@@ -67,7 +67,7 @@
 	</div>
 
 	{#key data?.key || series}
-		<div class="bg-frame p-3 p-lg-0 b-r shadow-ticket">
+		<div class="bg-frame p-lg-0 b-r shadow-ticket p-3">
 			<Charts
 				categories={data.labels}
 				{series}

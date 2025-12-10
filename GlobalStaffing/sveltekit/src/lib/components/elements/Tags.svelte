@@ -198,18 +198,18 @@
 </script>
 
 {#if mounted}
-	<div class="bbTags position-relative {className}">
-		<div class="d-flex flex-column gap-2">
+	<div class="bbTags relative {className}">
+		<div class="flex flex-col gap-2">
 			{#if showSelectedTags && selectedTags.length}
-				<div class="d-flex flex-column gap-1">
+				<div class="flex flex-col gap-1">
 					{#if showLabels && showSelectedTags && assign && selectedTags.length}
 						<Label text="Assigned Tags" />
 					{/if}
-					<div class="d-flex flex-row flex-wrap gap-1">
+					<div class="flex flex-row flex-wrap gap-1">
 						{#each selectedTags as tag}
 							<span
 								data-tip="Unassign Tag"
-								class="btn btn-default round btn-{size} p-0 ps-2 fs90 lh-sm d-flex ai-c"
+								class="btn btn-default round btn-{size} fs90 lh-sm flex items-center p-0 ps-2"
 								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 								on:click={() => handleTagRemove(tag)}
 								on:keyup={(e) => e.key === 'Enter' && handleTagRemove(tag)}
@@ -228,7 +228,7 @@
 									{tag}
 								{/if}
 								{#if remove}
-									<div class="bg-default text-default round d-flex ai-c jc-c ms-2 ps-2 pe-2" style="border-top-right-radius:50px; border-bottom-right-radius:50px; height:100%;">
+									<div class="bg-default text-default round ms-2 flex items-center justify-center ps-2 pe-2" style="border-top-right-radius:50px; border-bottom-right-radius:50px; height:100%;">
 										<SvgIcon icon="close" size={10} className="" />
 									</div>
 								{/if}
@@ -239,11 +239,11 @@
 			{/if}
 
 			{#if assign && _availableTags.length && getAvailableFilteredTags().length > 0}
-				<div class="d-flex flex-column gap-1 {showSelectedTags && selectedTags.length ? 'mt-4' : ''}">
+				<div class="flex flex-col gap-1 {showSelectedTags && selectedTags.length ? 'mt-4' : ''}">
 					{#if showLabels}
 						<Label text="Available Tags To Assign" />
 					{/if}
-					<div class="d-flex flex-row flex-wrap gap-1">
+					<div class="flex flex-row flex-wrap gap-1">
 						{#each _availableTags as tag}
 							{#if !tag._hidden}
 								<span

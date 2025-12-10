@@ -25,10 +25,10 @@
 
 {#if isMounted && $BalanceCollection && $BalanceCollection.length > 1}
 	{#if $device.desktop}
-		<span class="t-6 mb-2 dt w100">My Portfolio</span>
+		<span class="t-6 dt w100 mb-2">My Portfolio</span>
 	{/if}
 	<div
-		class="bbBW {!$device.desktop ? 'mb-3 px-0' : ' gap-3 mb-4_5 pt-0'} {className}"
+		class="bbBW {!$device.desktop ? 'mb-3 px-0' : ' mb-4_5 gap-6 pt-0'} {className}"
 		class:hovered={componentHovered}
 		use:hover
 		on:blur
@@ -53,9 +53,9 @@
 			{#each $BalanceCollection as coin}
 				<!-- {#if $device.mobile} -->
 				<div class="swiper-slide">
-					<div class="bbMW_i d-flex flex-column {!$device.desktop ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1 nowrap b-r z2">
-						<span class="d-flex flex-row jc-between ai-c">
-							<span class="{!$device.desktop ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
+					<div class="bbMW_i flex flex-col {!$device.desktop ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} nowrap b-r z2 gap-1">
+						<span class="flex flex-row items-center justify-between">
+							<span class="{!$device.desktop ? 'br-100 fs75 bg-white p-1 ' : 'fs85'} text-default t-6 lh-1 inline-flex items-center">
 								<SvgIcon coinCode={coin['coin']} size={!$device.desktop ? 12 : 18} />
 							</span>
 							{#if typeof coin['balance']['percentOfTotal'] != undefined}
@@ -67,7 +67,7 @@
 						<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {!$device.desktop ? 'mt-2' : 'mt-1'}">{FormatString.Currency(coin['balance']['balanceFiat'])}</span>
 						<span class="bbMW_coinA lh-1 t-6 fs90">{coin['balance']['balanceCoin']} {coin['coin']}</span>
 
-						<span class="position-absolute bg_coin">
+						<span class="bg_coin absolute">
 							<SvgIcon coinCode={coin['coin']} showCoinCode={false} size={150} />
 						</span>
 					</div>

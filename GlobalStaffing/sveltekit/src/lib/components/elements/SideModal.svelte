@@ -123,7 +123,7 @@
 			<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 			<div
 				{id}
-				class="sideModalWrap d-flex ai-s jc-e {className}"
+				class="sideModalWrap flex items-start justify-end {className}"
 				class:overlay
 				data-multi={$openNumber > 1 ? 'true' : 'false'}
 				on:mousedown={handleBackdropMouseDown}
@@ -135,14 +135,14 @@
 			>
 				<div
 					in:fly|global={{ duration: $openNumber > 1 ? 0 : 200, x: 100, easing: quartInOut }}
-					class="sideModalInner d-flex flex-column ai-s full-height p-2 p-lg-3"
+					class="sideModalInner full-height p-lg-3 flex flex-col items-start p-2"
 					on:click={stopPropagation}
 					style="width: {$device.desktop ? width + 'px' : '100%'}"
 				>
-					<div class="sideModalContent d-flex flex-column bg-frame br-15 shadow_l">
+					<div class="sideModalContent bg-frame br-15 shadow_l flex flex-col">
 						{#if header}
-							<div class="sideModalHeader d-flex jc-between ai-c w100 bb-1 px-3 py-2 bg-blur br-15" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 d-flex ai-c gap-2 w100">
+							<div class="sideModalHeader w100 bb-1 bg-blur br-15 flex items-center justify-between px-3 py-2" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 w100 flex items-center gap-2">
 									{title}
 									<slot name="titleAdditional" />
 								</div>
@@ -151,11 +151,11 @@
 								</div>
 							</div>
 						{/if}
-						<div bind:this={contentElement} class="sideModalForm scrollable-content scrollbar-thin p-3 h-100 {contentClass}">
+						<div bind:this={contentElement} class="sideModalForm scrollable-content scrollbar-thin h-100 p-3 {contentClass}">
 							<slot />
 						</div>
 						{#if action}
-							<div class="sideModalFooter d-flex jc-end ai-c w100 bb-1 px-3 py-2 bg-blur br-15 {footerClass}" style="">
+							<div class="sideModalFooter jc-end w100 bb-1 bg-blur br-15 flex items-center px-3 py-2 {footerClass}" style="">
 								<slot name="actionButton" />
 								<Button kind="primary" className="w100 {actionButtonClass}" validate={validateElement} text={actionText} on:submit={handleAction} />
 								{#if actionSecondary}

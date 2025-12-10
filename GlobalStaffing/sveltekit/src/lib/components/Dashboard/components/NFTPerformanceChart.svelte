@@ -76,14 +76,14 @@
 
 {#if !hide}
 	{#if dataExists}
-		<span class="t-6 mb-2 dt w100">Mining Performance</span>
+		<span class="t-6 dt w100 mb-2">Mining Performance</span>
 	{/if}
 	<!--bg-lightgrey-->
-	<div class="bg-frame-alt ss p-0 pt-1 b-r w100 {className}" class:pt0={!$device.desktop}>
+	<div class="bg-frame-alt ss b-r w100 p-0 pt-1 {className}" class:pt0={!$device.desktop}>
 		{#if isMounted}
 			{#key series}
-				<div class="d-flex flex-column position-relative z3">
-					<div class="position-absolute z2 d-flex ai-c jc-c gap-1" style="right:5px; top:0">
+				<div class="z3 relative flex flex-col">
+					<div class="z2 absolute flex items-center justify-center gap-1" style="right:5px; top:0">
 						{#if $NFTPerformance.generating}
 							<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
 						{/if}
@@ -122,7 +122,7 @@
 				</div>
 			{/key}
 		{:else}
-			<span class="fs80 t-6 d-flex ai-c jc-c gap-1 pb-3 pt-3"><SvgIcon icon="nopack/animated-fixed-loader" size={12} />Loading the chart</span>
+			<span class="fs80 t-6 flex items-center justify-center gap-1 pt-3 pb-3"><SvgIcon icon="nopack/animated-fixed-loader" size={12} />Loading the chart</span>
 		{/if}
 	</div>
 {/if}
@@ -130,8 +130,8 @@
 {#if fullsize}
 	<Modal title="{selectedCoin} Mining Performance" bind:open={fullsize} message kind="crystal" width={1400}>
 		{#key series}
-			<div class="d-flex flex-column position-relative z3">
-				<div class="position-absolute z2 d-flex ai-c jc-c gap-1" style="right:5px; top:-5px;">
+			<div class="z3 relative flex flex-col">
+				<div class="z2 absolute flex items-center justify-center gap-1" style="right:5px; top:-5px;">
 					{#if $NFTPerformance.generating}
 						<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
 					{/if}

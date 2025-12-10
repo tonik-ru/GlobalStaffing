@@ -5,7 +5,7 @@
 	import Label from '$lib/components/elements/Label.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
-	
+
 	import { onMount } from 'svelte';
 	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';
 	import { countryCodeToPhoneCode } from '$lib/services/misc/getCountriesStates';
@@ -43,11 +43,11 @@
 					<Button text="Reset Questions" disabled={!verified} icon="refresh" size="sm" iconSize={14} kind="default" onClick={() => core.resetQuestions(user)} />
 					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={14} kind="default" onClick={() => core.unblockUser(user)} />
 				</div>
-				<div class="d-flex flex-column flex-md-row ai-s gap-5">
+				<div class="flex flex-col items-start gap-12 md:flex-row">
 					<div>
 						<h6>User Information</h6>
-						<div class="d-flex flex-column flex-md-row ai-s gap-5">
-							<table class="table wa">
+						<div class="flex flex-col items-start gap-12 md:flex-row">
+							<table class="wa table">
 								<tr>
 									<td class="user_tbl_lbl">User ID:</td>
 									<td>{kyc.userID}</td>
@@ -131,7 +131,7 @@
 		actionText="Verify"
 		on:submit={() => core.changePhoneEmail({ type: $ChangePhoneEmail.type, user: $ChangePhoneEmail.user, send: true })}
 	>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			{#if $ChangePhoneEmail.type === 1}
 				{#if !$ChangePhoneEmail.send}
 					<Input placeholder="New Email Address..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.emailAddress} />
@@ -149,7 +149,7 @@
 
 {#if $UnblockUserInterface.open}
 	<ModalHandler bind:open={$UnblockUserInterface.open} title="Unblock User" kind="" actionText="Unblock" on:submit={() => core.unblockUser($UnblockUserInterface.user, true)}>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<Label text="IP Address (optional)" subText="User's IP might also be blocked. We can only unblock their IP if they provide it, otherwise we unblock user account only." />
 			<Input placeholder="IP Address (optional)" bind:value={$UnblockUserInterface.ipAddress} />
 		</div>

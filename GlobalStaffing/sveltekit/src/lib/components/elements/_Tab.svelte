@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="bbTab position-relative d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''} {className}"
+	class="bbTab relative flex flex-row items-center gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''} {className}"
 	class:side
 	role="button"
 	tabindex="0"
@@ -21,7 +21,7 @@
 	on:keyup={(e) => e.key === 'Enter' && keyup(e)}
 >
 	{#if tab.icon}
-		<span class="d-flex ai-c jc-c">
+		<span class="flex items-center justify-center">
 			<SvgIcon icon={tab.icon} size={tab.iconSize ? tab.iconSize : 14} />
 		</span>
 	{/if}
@@ -29,7 +29,7 @@
 		{tab.title}
 	</span>
 	{#if !$device.desktop && mobileKind == 'pages'}
-		<div class="position-absolute l-r l-t50 me-3 ni">
+		<div class="l-r l-t50 ni absolute me-3">
 			<SvgIcon icon="arrow-right" size={16} />
 		</div>
 	{/if}

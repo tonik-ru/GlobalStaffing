@@ -48,24 +48,24 @@
 </script>
 
 {#if isMounted}
-	<div class="_login d-flex flex-column ac-c ai-c w100 b-r flex-column pt-3 px-3 px-md-0">
+	<div class="_login ac-c w100 b-r px-md-0 flex flex-col items-center px-3 pt-3">
 		<!-- SESSION EXPIRED MESSAGE -->
 		{#if sessionExpired}
-			<div class="w100 bg-blur-thin p-3 b-r">
+			<div class="w100 bg-blur-thin b-r p-3">
 				<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
-				<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
-				<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
+				<span class="db w100 fs120 t-6 mb-2 text-center">Session expired</span>
+				<span class="db mb-3 text-center">Your session has expired due to inactivity.</span>
 				<Button text={_.GetLabel('login')} kind="primary" size="xl" className="w100" onClick={expirationLogin} />
 			</div>
 		{:else}
 			<!-- NORMAL LOGIN SCREEN -->
 			{#if !$accountInformation.isLoggedIn}
-				<div class="w100 d-flex flex-column gap-1" style="min-width:320px">
-					<div class="d-flex flex-column gap-1 mb-4">
+				<div class="w100 flex flex-col gap-1" style="min-width:320px">
+					<div class="mb-4 flex flex-col gap-1">
 						<h5 class="m0 p0">Welcome back</h5>
 						<span class="fs100 lh-sm t-5">Enter your username and password.</span>
 					</div>
-					<div class="login_passFieldW position-relative d-flex flex-row">
+					<div class="login_passFieldW relative flex flex-row">
 						<Input
 							required="silent"
 							rejectPattern={Regex.Email()}
@@ -79,7 +79,7 @@
 						/>
 						{#if bioPassword}
 							<span
-								class="bg-input c-p d-flex ai-c jc-c px-3 py-2 b-r btl0 bbl0 opacity-1 b-1 bl-0 h-default"
+								class="bg-input c-p b-r btl0 bbl0 b-1 bl-0 h-default flex items-center justify-center px-3 py-2 opacity-1"
 								data-tip="Use Passkeys to log into your account"
 								style="opacity:1 !important;"
 								on:click={() => core.sendPasskey(core.user)}
@@ -122,7 +122,7 @@
 					/>
 				{/if}
 			{:else}
-				<div class="d-flex flex-column gap-1 mb-4 align-self-start">
+				<div class="mb-4 flex flex-col gap-1 self-start">
 					<h5 class="m0 p0 text-capitalize">Hi, {String($accountInformation.firstName ?? 'User')}</h5>
 					<span class="fs100 lh-sm t-5">Your session is active. Please proceed to the dashboard or logoff.</span>
 				</div>

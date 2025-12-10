@@ -118,20 +118,20 @@
 		bind:this={main}
 		data-st={$LoginInterface.state}
 		class:full-height={!$device.desktop}
-		class="d-flex ns ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} position-relative flex-column {$LoginInterface.screens.register
+		class="ns z2 flex items-center {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} relative flex-col {$LoginInterface.screens.register
 			? 'register'
 			: $LoginInterface.screens.kyc
 				? 'kyc'
 				: 'login'}"
 		style="justify-content: safe center; "
 	>
-		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'pb-1'}">
+		<div class="logo_w z2 maxW100 flex flex-col items-center justify-center {$device.desktop ? '' : 'pb-1'}">
 			<img class="logo {$device.mobile ? 'mb-2' : 'mb-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div
-				class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c"
+				class="loginPage_i maxW100 z2 w100 flex flex-col items-center justify-center"
 				class:login-bottom-space={$LoginInterface.state !== eLoginStates.Login &&
 					$LoginInterface.state !== eLoginStates.Enter2fa &&
 					$LoginInterface.state !== eLoginStates.PasskeyCreateSuccessful &&
@@ -199,8 +199,8 @@
 			</div>
 		{/if}
 		{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
-			<div class="_fullpage maxW100 ai-c jc-c b-r d-flex z2 flex-column">
-				<div class="_fullpage_r maxW100 b-r ss bg-blur {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
+			<div class="_fullpage maxW100 b-r z2 flex flex-col items-center justify-center">
+				<div class="_fullpage_r maxW100 b-r ss bg-blur {$device.desktop ? 'p-5' : 'p-4'} flex flex-1 flex-col items-center justify-center">
 					{#if $LoginInterface.screens.register}
 						<Register
 							on:reject={() => forceuserLogoff()}

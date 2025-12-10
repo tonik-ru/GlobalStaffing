@@ -108,9 +108,9 @@
 				</div>
 
 				<div class="col-12">
-					<div class="d-flex jc-between gap-3">
-						<div class="d-flex flex-column">
-							<span class="d-flex flex-row gap-2 ai-c">
+					<div class="flex justify-between gap-6">
+						<div class="flex flex-col">
+							<span class="flex flex-row items-center gap-2">
 								<Label text="Who are you paying?" className="m0 p0" />
 								<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 							</span>
@@ -131,31 +131,31 @@
 					</div>
 
 					{#if showRecentPayees}
-						<div class="d-flex flex-column b-1 p-2 b-r mt-1 mb-3">
+						<div class="b-1 b-r mt-1 mb-3 flex flex-col p-2">
 							<Label text="Recent Paid Addresses" className="px-2 pt-1" />
-							<div class="d-flex flex-column gap-2 gap-lg-1">
+							<div class="flex flex-col gap-2 lg:gap-1">
 								{#each recentPayees as recipient}
 									<div
-										class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee m-b-1"
+										class="h-default b-r c-p recentPayee m-b-1 flex items-center justify-between p-2"
 										on:click={() => handleRecentPayeeSelect(recipient)}
 										on:keypress={(e) => e.key === 'Enter' && handleRecentPayeeSelect(recipient)}
 										role="button"
 										tabindex="0"
 									>
-										<div class="d-flex flex-column gap-1 fs90">
-											<span class="t-6 lh-sm d-flex gap-1 ai-c jc-s">
+										<div class="fs90 flex flex-col gap-1">
+											<span class="t-6 lh-sm flex items-center justify-start gap-1">
 												{recipient.name}
 												{#if recipient.tag}
-													<span class="bg-default br-100 fs80 lh-1 p-1 tt-c">{recipient.tag}</span>
+													<span class="bg-default br-100 fs80 lh-1 tt-c p-1">{recipient.tag}</span>
 												{/if}
 											</span>
-											<div class="d-flex gap-1 fs90 lh-1">
+											<div class="fs90 lh-1 flex gap-1">
 												<span class="">Last paid {Dates.TimeAgo(recipient.lastTransactionDt)}</span>
 												<span class="text-muted-light">|</span>
 												<span class="">{FormatString.Currency(recipient.profilesFull[0].lastAmount)}</span>
 											</div>
 										</div>
-										<div class="d-flex opacity-0">
+										<div class="flex opacity-0">
 											<Button kind="white" text="Pay Again" size="xs" />
 										</div>
 									</div>
@@ -164,7 +164,7 @@
 						</div>
 					{/if}
 
-					<div class="d-flex flex-row gap-1">
+					<div class="flex flex-row gap-1">
 						<Input
 							id="wizardRecipient"
 							className="flex-1"
@@ -203,7 +203,7 @@
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
 										<div
-											class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
+											class="bg-default h-primary c-p flex flex-row gap-1 p-3"
 											role="button"
 											tabindex="0"
 											on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
@@ -266,7 +266,7 @@
 										required={$PaymentsInterface.recipient.data.recipients[0].profilesFull?.length > 0}
 										group={String($PaymentsInterface.recipient.id)}
 										bind:value={$PaymentsInterface.profile.id}
-										className="d-flex flex-column gap-2 ns"
+										className="flex flex-col gap-2 ns"
 										on:select={() => payments.navigate(true)}
 									>
 										{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as profile}

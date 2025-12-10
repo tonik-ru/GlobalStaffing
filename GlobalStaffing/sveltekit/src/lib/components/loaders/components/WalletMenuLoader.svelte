@@ -16,9 +16,9 @@
 		</ContentLoader>
 	</div>
 {:else}
-	<div class="jc-c ai-c bg-panels w100" style="border-radius: 25px;">
-		<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-panels-text mb-3 pt-4"><Lineloader primaryColor="var(--bg-primary)" secondaryColor="var(--bg-primary-hover)" width="30%" /></span>
-		<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-lg-start bg-panels-text mt-2"></span>
+	<div class="bg-panels w100 items-center justify-center" style="border-radius: 25px;">
+		<span class="db fs120 mfs160 t-bold lh-1 bg-panels-text mb-1 mb-3 pt-4"><Lineloader primaryColor="var(--bg-primary)" secondaryColor="var(--bg-primary-hover)" width="30%" /></span>
+		<span class="db text-muted fs70 w100 lh-1 nowrap text-lg-start bg-panels-text mt-2 text-center"></span>
 		<div class="px-3 py-2" style="margin-top:163px;">
 			<div class="w100">
 				<ContentLoader {width} {height} primaryColor="var(--bg-primary)" secondaryColor="var(--bg-primary-hover)" className="br-100">

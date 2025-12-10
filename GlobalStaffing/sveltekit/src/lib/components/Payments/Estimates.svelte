@@ -46,12 +46,12 @@
 
 {#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
 	<div class="wiz_transfer_estimate_ft dmaxW90 p0 mx-auto">
-		<div class="d-flex flex-column gap-2 p-4 mfs90">
+		<div class="mfs90 flex flex-col gap-2 p-4">
 			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
-			<div class="d-flex flex-row gap-2 ai-c">
+			<div class="flex flex-row items-center gap-2">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.coinCode} />
-				<span class="d-flex flex-column lh-1">
+				<span class="lh-1 flex flex-col">
 					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
 					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.network}</span>
 					{#if $PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish}
@@ -59,7 +59,7 @@
 					{/if}
 				</span>
 
-				<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
+				<div class="mt--3 nowrap relative ms-auto flex flex-col text-right">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
 						{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount, {
@@ -74,23 +74,23 @@
 			</div>
 		</div>
 
-		<div class="position-relative">
+		<div class="relative">
 			<hr class="p0 m0" />
 		</div>
-		<div class="d-flex flex-column gap-2 p-4 mfs90">
+		<div class="mfs90 flex flex-col gap-2 p-4">
 			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
-			<div class="d-flex flex-row gap-2 ai-c">
+			<div class="flex flex-row items-center gap-2">
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
-					<span class="d-flex flex-column lh-1">
+					<span class="lh-1 flex flex-col">
 						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount?.displayName}</span>
 						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.network}</span>
 						{#if $PaymentsInterface.objects.transactionSettings.toAccount?.autoReplenish}
 							<DeFiBadge style="align-self:start" className="mt-1" />
 						{/if}
 					</span>
-					<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
+					<div class="mt--3 nowrap relative ms-auto flex flex-col text-right">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
@@ -98,7 +98,7 @@
 								forceCrypto: true
 							})}
 						</span>
-						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
+						<span class="fs85 t-i lh-1 d-fle mt-1 items-center justify-center">
 							Fee: ≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 								<Button
@@ -118,7 +118,7 @@
 						</span>
 						{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat}
 							<span class="fs85 t-i lh-1 mt-1">
-								<span class="d-flex ai-c jc-e gap-1">
+								<span class="flex items-center justify-end gap-1">
 									DEX Loss
 									<Tip
 										size={12}
@@ -129,7 +129,7 @@
 								</span>
 							</span>
 							<span class="fs85 t-i lh-1 mt-1">
-								<span class="d-flex ai-c jc-e gap-1"
+								<span class="flex items-center justify-end gap-1"
 									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>≈{Math.abs(dexImpact).toFixed(2)}% </span>
 								</span>
 							</span>
@@ -137,22 +137,22 @@
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2}
 					{#if isBankWithdraw}
-						<div class="acc_i_c br-100 d-flex ai-c jc-c flex-shrink-0 text-white" style="width:35px; height:35px;">
+						<div class="acc_i_c br-100 flex flex-shrink-0 items-center justify-center text-white" style="width:35px; height:35px;">
 							<SvgIcon icon="bank" size={16} />
 						</div>
 					{:else if $PaymentsInterface.ui.isSpritz}
 						<!-- <Image src={$SpritzApp.spritzConstructor.institutionSelected.Value2} width={28} height={28} /> -->
-						<span class="d-flex ai-c jc-c bg-primary p-2 br-100">
+						<span class="bg-primary br-100 flex items-center justify-center p-2">
 							<SvgIcon size={14} className="bg-primary-text" icon="bank" />
 						</span>
 					{:else}
 						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					{/if}
-					<div class="d-flex flex-column">
+					<div class="flex flex-col">
 						{#if $PaymentsInterface.ui.ignoreRecipient}
 							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.toCoinCode}</span>
 						{:else}
-							<span class="fs110 lh-1 mb-1 wb-all">{$PaymentsInterface.profile.data.name}</span>
+							<span class="fs110 lh-1 wb-all mb-1">{$PaymentsInterface.profile.data.name}</span>
 						{/if}
 						<!-- {#if isBankWithdraw}
 							<span class="db fs85 lh-1 nowrap">
@@ -175,7 +175,7 @@
 						{/if}
 						<!-- {/if} -->
 					</div>
-					<div class="d-flex flex-column ms-auto text-end position-relative mt--3 nowrap">
+					<div class="mt--3 nowrap relative ms-auto flex flex-col text-right">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
@@ -183,7 +183,7 @@
 								forceCrypto: true
 							})}
 						</span>
-						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
+						<span class="fs85 t-i lh-1 d-fle mt-1 items-center justify-center">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 								<Button
@@ -213,7 +213,7 @@
 		</div>
 	{/if}
 
-	<div class="wiz_t_estimate_tbl_wrp d-flex flex-column mx-auto mt-4">
+	<div class="wiz_t_estimate_tbl_wrp mx-auto mt-4 flex flex-col">
 		<table class="wiz_t_estimate_tbl w100">
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
@@ -237,7 +237,7 @@
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Slippage:</td>
 						<td class="ps-2">
-							<div class="d-flex position-relative">
+							<div class="relative flex">
 								<!-- <Input
 									size="sm"
 									className="flex-2"
@@ -250,7 +250,7 @@
 									on:maskUpdated={() => handleSlippageChange()}
 									onBlur={() => handleSlippageChange(true)}
 								/> -->
-								<!-- <div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
+								<!-- <div class="px-2 flex items-center justify-center gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
 									≈{FormatString.Currency($PaymentsInterface.transactionInput._convertedSlippageToAmount)}
 								</div> -->
 							</div>
@@ -283,7 +283,7 @@
 								}}
 							/>
 							{#if $PaymentsInterface.transactionInput.allowedRetries > 1}
-								<span class="fs75 text-muted db text-center lh-sm pt-1"
+								<span class="fs75 text-muted db lh-sm pt-1 text-center"
 									>Each retry incurs an extra ≈{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
 								>
 							{/if}
@@ -309,7 +309,7 @@
 			{:else if !$PaymentsInterface.objects.exchangeTypes.directRoute && !$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td colspan="2">
-						<div class="d-flex ai-c jc-c js-c gap-2">
+						<div class="js-c flex items-center justify-center gap-2">
 							<SvgIcon icon="warning-red" />
 							<span class="t-6 fs110">Exchange provider is not available</span>
 						</div>
@@ -321,8 +321,8 @@
 				{#if isBankWithdraw}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
-						<td class="text-start text-lg-end ps-2">
-							<Input componentClass="line text-start text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+						<td class="text-lg-end ps-2 text-left">
+							<Input componentClass="line text-left text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 						</td>
 					</tr>
 				{/if}
@@ -354,7 +354,7 @@
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-						<td class="text-start text-lg-start ps-2">
+						<td class="text-lg-start ps-2 text-left">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -364,7 +364,7 @@
 						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-start text-lg-start ps-2">
+						<td class="text-lg-start ps-2 text-left">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -374,13 +374,13 @@
 
 		{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish && $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB}
 			<div class="mt-3">
-				<div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
-					<span class="d-flex ai-s gap-1">
+				<div class="bg-lightgrey b-r flex flex-col gap-1 p-3">
+					<span class="flex items-start gap-1">
 						<SvgIcon icon="warning-black" className=" text-warning" size={18} />
-						<div class="d-flex flex-column">
+						<div class="flex flex-col">
 							<span class="fs100 t-6 lh-1 mb-2"
 								>Switching To Trading Wallet <Link
-									className="d-inline-flex float-end fs90 t-4"
+									className="inline-flex float-end fs90 t-4"
 									kind="default"
 									icon="info"
 									size="xs"
@@ -389,7 +389,7 @@
 									onClick={() => (defiTradingWalletInfoModal = true)}
 								/></span
 							>
-							<span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
+							<span class="fs90 lh-sm mb-3">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
 
 							<ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
 						</div>
@@ -412,9 +412,9 @@
 		on:clickclose={() => ($PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None)}
 		on:submit={() => payments.createTransaction(false)}
 	>
-		<div class="d-flex ai-c flex-column">
+		<div class="flex flex-col items-center">
 			<Label text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.label} />
-			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsInterface.transactionInput.largeAmountDirective} className="d-flex flex-column gap-1">
+			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsInterface.transactionInput.largeAmountDirective} className="flex flex-col gap-1">
 				{#if $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.choices.length}
 					{#each $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
 						<Ticket
@@ -425,9 +425,9 @@
 							bind:groupSelectedValue={$PaymentsInterface.transactionInput.largeAmountDirective}
 							on:select={() => console.log('select', i)}
 							on:unselect={() => console.log('unselect', i)}
-							className="d-flex ai-c jc-s gap-2"
+							className="flex items-center justify-start gap-2"
 						>
-							<div class="d-flex gap-1 jc-s ai-s">
+							<div class="flex items-start justify-start gap-1">
 								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsInterface.transactionInput.largeAmountDirective} value={choice.value} class="mt-1" />
 								{choice.text}
 								{#if choice.value === eLargeAmountDirective.Bulk}
@@ -453,7 +453,7 @@
 		keepOpen={false}
 		on:submit={$PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
 	>
-		<div class="d-flex ai-c flex-column">
+		<div class="flex flex-col items-center">
 			<Label text="Prefilled Amount" />
 			<span class="fs120 t-6"
 				>{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountCoin, {

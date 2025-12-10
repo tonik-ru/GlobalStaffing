@@ -148,19 +148,19 @@
 {$viewportSize.width} -->
 <div
 	id="bbHeader"
-	class="d-flex wide w100 {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}"
-	class:d-none={!$device.desktop && (($route.isDashboard && $device.pwa_standalone) || !$route.mobile.header)}
+	class="wide w100 flex {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}"
+	class:hidden={!$device.desktop && (($route.isDashboard && $device.pwa_standalone) || !$route.mobile.header)}
 	class:dashboard={$route.isDashboard}
 	bind:this={ref}
 >
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
-			<div class="hdrPh w100 position-relative z1"></div>
+			<div class="hdrPh w100 z1 relative"></div>
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 d-flex ai-c flex-1" bind:this={refHeader}>
-				<div class="ms-auto d-flex flex-row gap-3" style="height:100%;">
-					<div class="d-flex ai-c">
+			<header class="w100 flex flex-1 items-center" bind:this={refHeader}>
+				<div class="ms-auto flex flex-row gap-6" style="height:100%;">
+					<div class="flex items-center">
 						<Announcements />
 					</div>
 
@@ -170,14 +170,14 @@
 				</div>
 			</header>
 		{:else if (!$page.data.isDashboard && $device.pwa_standalone) || !$device.pwa_standalone}
-			<div class="hdr_ham_title w100 d-flex ai-c jc-c position-relative">
-				<div class="position-absolute l-l hdr_ham_tb d-flex ai-c jc-c">
+			<div class="hdr_ham_title w100 relative flex items-center justify-center">
+				<div class="l-l hdr_ham_tb absolute flex items-center justify-center">
 					{#if $route.data?.mobileUI?.headerBackButton && typeof $route.data.mobileUI.headerBackButton === 'function'}
-						<div in:fly={{ y: -20, delay: 50 }} class="d-flex ai-c jc-c">
+						<div in:fly={{ y: -20, delay: 50 }} class="flex items-center justify-center">
 							<Button size="xs" kind="transparent" className="" icon="arrow-left" onClick={$route.data.mobileUI.headerBackButton} />
 						</div>
 					{:else if !$device.pwa_standalone}
-						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+						<Hamburger className="flex-shrink-0 self-center z5" bind:hamburgerActive bind:passFunction />
 					{/if}
 				</div>
 
@@ -186,12 +186,12 @@
 						<img class="bbLogo c-p" height="25" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
 					</div>
 				{:else if $route.data.title}
-					<div in:fly={{ y: 20 }} class="pageName t-6 fs110 d-flex ai-c jc-c">{$route.data.title}</div>
+					<div in:fly={{ y: 20 }} class="pageName t-6 fs110 flex items-center justify-center">{$route.data.title}</div>
 				{:else if $page.data.title}
-					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
+					<div class="pageName t-6 fs110 flex items-center justify-center">{$page.data.title}</div>
 				{/if}
 				{#if $route.isDashboard}
-					<div class="position-absolute l-r hdr_announce_tb d-flex ai-c jc-c">
+					<div class="l-r hdr_announce_tb absolute flex items-center justify-center">
 						<Announcements />
 					</div>
 				{/if}
@@ -200,7 +200,7 @@
 	{/if}
 </div>
 {#if !$device.desktop && ($route.isDashboard || !$route.mobile.header)}
-	<div class="safe-area-top w100 d-flex ai-c jc-c"></div>
+	<div class="safe-area-top w100 flex items-center justify-center"></div>
 {/if}
 
 {#if isMounted && $tempStore.openWizard}

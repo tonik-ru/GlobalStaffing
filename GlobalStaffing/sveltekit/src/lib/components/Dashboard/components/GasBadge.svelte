@@ -45,7 +45,7 @@
 	};
 </script>
 
-<span bind:this={ref} class="d-flex flex-row ai-c jc-s text-default t-6 lh-1 position-relative ns {className}" {style}>
+<span bind:this={ref} class="text-default t-6 lh-1 ns relative flex flex-row items-center justify-start {className}" {style}>
 	<SvgIcon icon="gas" className="text-muted" size={10} />
 	{#if $GasBalancesInterface?.[appID] && $GasBalancesInterface[appID].status === 'pending'}
 		<span style="padding-left:3px;">

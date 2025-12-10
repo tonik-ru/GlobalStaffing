@@ -200,19 +200,19 @@
 </script>
 
 {#if isMounted && $CustomizeGridInterface.open}
-	<div in:fly={{ duration: 200, x: 300, opacity: 1 }} class="assetDetailsPanel d-flex flex-column" bind:offsetWidth={width} style="width: {width}px;" role="cell" tabindex="0">
-		<div class="d-flex flex-grow-0 p-3 ai-c jc-between position-absolute bg-blur z2 w100" style="height:62px;">
+	<div in:fly={{ duration: 200, x: 300, opacity: 1 }} class="assetDetailsPanel flex flex-col" bind:offsetWidth={width} style="width: {width}px;" role="cell" tabindex="0">
+		<div class="bg-blur z2 w100 absolute flex flex-grow-0 items-center justify-between p-3" style="height:62px;">
 			<span class="t-6">Customize Grid</span>
-			<div class="position-absolute l-t50 end-0 pe-3">
+			<div class="l-t50 absolute end-0 pe-3">
 				<Button icon="close" data-tip="Close Details" kind="transparent" iconSize={14} size="sm" onClick={() => core.clear()} />
 			</div>
 		</div>
-		<div id="scrollablePane" bind:this={scrollablePane} class="d-flex p-3 pt-0 flex-column position-relative" style="height:calc(100% - 5px); padding-top:62px !important;">
-			<div class="d-flex flex-column gap-1">
+		<div id="scrollablePane" bind:this={scrollablePane} class="relative flex flex-col p-3 pt-0" style="height:calc(100% - 5px); padding-top:62px !important;">
+			<div class="flex flex-col gap-1">
 				{#each $AssetsManagementInterface.headerItems as header, index (header.bindName)}
 					<div
 						id="headerItem"
-						class="d-flex flex-row gap-1 jc-between ai-c b-r b-1 p-2"
+						class="b-r b-1 flex flex-row items-center justify-between gap-1 p-2"
 						draggable="true"
 						on:dragstart={(e) => handleDragStart(e, index)}
 						on:dragover={(e) => handleDragOver(e, index)}
@@ -226,11 +226,11 @@
 						out:send|local={{ key: header.bindName }}
 						role="listitem"
 					>
-						<div class="d-flex ai-c gap-2">
-							<SvgIcon icon="bars" size={12} class="text-muted cursor-grab handle" />
+						<div class="flex items-center gap-2">
+							<SvgIcon icon="bars" size={12} class="text-muted handle cursor-grab" />
 							<span class="t-6 fs90">{header.displayName}</span>
 						</div>
-						<div class="d-flex ai-c jc-c gap-2">
+						<div class="flex items-center justify-center gap-2">
 							<ToggleSwitch label="Visible" bind:value={header.visible} size="sm" />
 							<ToggleSwitch label="Pin" bind:value={header.frozen} size="sm" />
 						</div>

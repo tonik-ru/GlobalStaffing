@@ -127,24 +127,27 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating' : 'd-flex flex-column h100 pt-3'}>
+	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader ns bg-blur floating relative flex flex-col items-center justify-center gap-1' : 'h100 flex flex-col pt-3'}>
 		{#if signingInProgress}
-			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
+			<div
+				class="w100 h100 absolute flex flex-col items-center justify-center gap-1"
+				style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);"
+			>
 				<CubeLoader />
-				<h6 class="mt-2 fs90 t-6">Verifying Your Signature <AnimatedDots /></h6>
+				<h6 class="fs90 t-6 mt-2">Verifying Your Signature <AnimatedDots /></h6>
 
-				<!-- <Button text="Cancel" kind="default" size="xs" className="position-absolute" onClick={handleCancel} style="bottom:38px;" /> -->
+				<!-- <Button text="Cancel" kind="default" size="xs" className="absolute" onClick={handleCancel} style="bottom:38px;" /> -->
 			</div>
 		{/if}
 
 		<div
 			transition:fly={{ y: 100, duration: 500 }}
 			class:disabled={signingInProgress}
-			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden {modal ? 'bg-blur overflow-hidden position-relative shadow-ticket' : 'bg-transparent flex-1 pb-4'}"
+			class="keyimported b-r z3 flex flex-col items-center justify-start gap-1 overflow-hidden {modal ? 'bg-blur shadow-ticket relative overflow-hidden' : 'flex-1 bg-transparent pb-4'}"
 		>
-			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p {modal ? 'bg-blur overflow-hidden position-relative p-4' : ''}">
+			<div class="b-r z3 c-p flex flex-col items-center justify-center gap-1 {modal ? 'bg-blur relative overflow-hidden p-4' : ''}">
 				{#if modal}
-					<h6 class="mt-2 mb-3 fs130">Sign With Your Private Key</h6>
+					<h6 class="fs130 mt-2 mb-3">Sign With Your Private Key</h6>
 				{/if}
 				{#if $MPCSystemInterface.signature.signingItem?._accountID > 0}
 					<span class="t-4 fs80">Required Key Identifier</span>
@@ -165,36 +168,36 @@
 				/>
 
 				{#if uploadMode == 0}
-					<div class="position-relative" class:mb-3={modal}>
+					<div class="relative" class:mb-3={modal}>
 						<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
 							{#if droppedFile}
-								<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+								<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center p-3 text-center">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
 							{:else}
-								<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+								<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center gap-6 p-3 text-center">
 									<SvgIcon icon="outline/file-upload" size={30} />
 									Drop your BBK file here to proceed
 								</span>
 							{/if}
-							<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+							<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 						</Dropzone>
 						{#if droppedFile}
-							<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+							<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 								><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 							>
 						{/if}
 					</div>
 				{:else if !droppedFile}
-					<div class="d-flex flex-column ai-c w100 mt-1">
-						<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+					<div class="w100 mt-1 flex flex-col items-center">
+						<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
 							<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 						</div>
 					</div>
 				{/if}
 				{#if modal}
-					<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
+					<div class="w100 mt-3 flex flex-col items-center gap-2 text-center">
 						{#if $MPCSystemInterface.signature.signingRequestedByUser}
 							<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-							<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
+							<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
 						{/if}
 						{#if $MPCSystemInterface.signature.signingItem}
 							<Button
@@ -206,7 +209,7 @@
 								onClick={() => handleImport($MPCSystemInterface.signature.signingItem)}
 							/>
 						{/if}
-						<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+						<Button text="Cancel" kind="default" size="xs" className="self-center" onClick={handleCancel} />
 					</div>
 				{/if}
 			</div>
@@ -215,9 +218,9 @@
 			{/if}
 		</div>
 		{#if !modal}
-			<div class="d-flex flex-column ai-c jc-c gap-2 mt-4 text-center">
+			<div class="mt-4 flex flex-col items-center justify-center gap-2 text-center">
 				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-				<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
+				<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
 			</div>
 		{/if}
 	</div>

@@ -63,23 +63,23 @@
 </script>
 
 {#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 w100 h100 d-flex ai-c jc-c text-center">Staking is currently only available on desktop.</div>
+	<div class="fs150 t-6 w100 h100 flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
 {/if}
 
 {#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-0 ai-s '}">
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'flex flex-col items-start gap-0 md:flex-row '}">
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
-			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 pe-0'}  "
+			class="flex flex-col {_UIMobile ? 'full-content-height p-0' : 'p-4 pe-0'}  "
 			style="max-width:100%; width: calc(100% - {summaryWrapElWidth}px)"
 			bind:clientHeight={summaryWrapHeight}
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="d-flex flex-column gap-3 w100 ai-s pe-5">
-					<div class="d-flex flex-row gap-1 ai-e jc-between w100 bg-frame p-3 b-r ss b-1">
-						<div id="payWrapContainerS1Filters" class="d-flex flex-row flex-wrap gap-2 ai-e jc-s w100">
+				<div id="payWrapContainerS1" class="w100 flex flex-col items-start gap-6 pe-5">
+					<div class="w100 bg-frame b-r ss b-1 flex flex-row items-end justify-between gap-1 p-3">
+						<div id="payWrapContainerS1Filters" class="w100 flex flex-row flex-wrap items-end justify-start gap-2">
 							{#if $MiningInvoiceUIStore.loadingFilters}
 								<ContentLoader width={140} height={30} />
 								<ContentLoader width={140} height={30} />
@@ -143,7 +143,7 @@
 
 								<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
 									{#if header.id === 'memo'}
-										<div class="d-flex jc-between ai-c w100">
+										<div class="w100 flex items-center justify-between">
 											<span class="fs90 t-5">{item.memo}</span>
 											{#if hoverIndex === index}
 												<Button
@@ -178,19 +178,19 @@
 			<div
 				id="summaryWrap"
 				bind:this={summaryWrapEl}
-				class="d-flex flex-column ai-s mW100 align-self-stretch full-content-height sticky-container pb-3"
+				class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="d-flex flex-column gap-4 w100 flex-1 overflow-y-a py-4 scrollbar-thin pe-4">
-					<span class="t-6 lh-sm mb-0 p-0 fs110 d-flex jc-s ai-c gap-2 w100">
+				<div id="paymentsSummaryWrap" class="w100 overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
+					<span class="t-6 lh-sm fs110 w100 mb-0 flex items-center justify-start gap-2 p-0">
 						<SvgIcon icon="outline/invoice" size={16} />
 						Invoice Details
 					</span>
 
-					<div class="d-flex flex-column gap-3">
-						<div class="d-flex flex-column gap-1">
-							<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col gap-1">
+							<div class="mb-1 flex flex-row items-center justify-between gap-1">
 								<Label text="Client *" className="m0 p0" />
 								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-25" onClick={() => goto('/addressbook')} />
 							</div>
@@ -210,7 +210,7 @@
 							{/if}
 						</div>
 
-						<div class="d-flex flex-row gap-1 fs90">
+						<div class="fs90 flex flex-row gap-1">
 							<Input label="Invoice Date" required size="xs" type="date" placeholder="Invoice Date..." componentClass="fs90" bind:value={$MiningInvoiceStore.invoiceDate} />
 							<Input
 								label="Due Date"
@@ -232,7 +232,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100 gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="w100 z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<!-- <Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} /> -->
 					<Button
 						disabled={mainActionDisabled}
@@ -251,7 +251,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
+			<div id="summaryWrap" class="w100 sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
 				<!-- <div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
@@ -279,8 +279,8 @@
 
 {#if $MiningInvoiceUIStore.showInvoiceDetails}
 	<Modal bind:open={$MiningInvoiceUIStore.showInvoiceDetails} kind="crystal" message width={900}>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex flex-column gap-1">
+		<div class="flex flex-col gap-6">
+			<div class="flex flex-col gap-1">
 				<span class="fs90 t-6 lh-sm"> {$MiningInvoiceUIStore.invoiceDetails.memo}</span>
 				<span class="fs90 t-6 lh-sm"
 					>{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningInvoiceUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
@@ -308,16 +308,16 @@
 
 {#if $InvoiceCreatedModalStore.open}
 	<Modal bind:open={$InvoiceCreatedModalStore.open} kind="message" message actionKind="default round" width={450}>
-		<div class="d-flex flex-column gap-3">
-			<span class="d-flex flex-column gap-3 ai-c jc-c t-6 lh-sm fs130">
+		<div class="flex flex-col gap-6">
+			<span class="t-6 lh-sm fs130 flex flex-col items-center justify-center gap-6">
 				<SvgIcon icon="nopack/animated-success" size={50} className="svg-success" />
 				Invoice Created</span
 			>
 			<table class="w100 styled">
 				<tr>
 					<td>Invoice {$InvoiceCreatedModalStore.invoice.id}</td>
-					<td class="d-flex jc-e">
-						<div class="d-flex gap-2 ai-c jc-e">
+					<td class="flex justify-end">
+						<div class="flex items-center justify-end gap-2">
 							<Link text="View Invoice" href={`/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} target="_blank" />
 							<Clipboard clipboard={`${window.location.origin}/invoice?id=${$InvoiceCreatedModalStore.invoice.id}&url=${$InvoiceCreatedModalStore.invoice.publicURL}`} size={16} iconSize={10} />
 						</div>
@@ -325,23 +325,23 @@
 				</tr>
 				<tr>
 					<td>Invoice Date</td>
-					<td class="fs90 text-end">{FormatString.Date($InvoiceCreatedModalStore.invoice.invoiceDate)}</td>
+					<td class="fs90 text-right">{FormatString.Date($InvoiceCreatedModalStore.invoice.invoiceDate)}</td>
 				</tr>
 				<tr>
 					<td>Recipient</td>
-					<td class="fs90 text-end">{$InvoiceCreatedModalStore?.invoice?.recipient?.name ?? '--'}</td>
+					<td class="fs90 text-right">{$InvoiceCreatedModalStore?.invoice?.recipient?.name ?? '--'}</td>
 				</tr>
 				<tr>
 					<td>Amount</td>
-					<td class="fs90 text-end">{FormatString.Currency($InvoiceCreatedModalStore.invoice.totalValue)}</td>
+					<td class="fs90 text-right">{FormatString.Currency($InvoiceCreatedModalStore.invoice.totalValue)}</td>
 				</tr>
 				<tr>
 					<td>Receiving Wallet</td>
-					<td class="fs80 text-end">{$accounts.find((account) => account.id === $InvoiceCreatedModalStore.invoice.toAccountID)?.displayName ?? '--'}</td>
+					<td class="fs80 text-right">{$accounts.find((account) => account.id === $InvoiceCreatedModalStore.invoice.toAccountID)?.displayName ?? '--'}</td>
 				</tr>
 				<tr>
 					<td>Receipt</td>
-					<td class="fs90 text-end"
+					<td class="fs90 text-right"
 						><span
 							class="bbLink c-p"
 							on:click={() => miningInvoiceServices.downloadReceipt($InvoiceCreatedModalStore?.invoice)}

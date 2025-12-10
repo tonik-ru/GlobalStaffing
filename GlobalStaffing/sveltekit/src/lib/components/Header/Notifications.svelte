@@ -33,32 +33,10 @@
 	{#if notifications && notifications.showNotifications && notifications.kycNeeded}
 		<div class="topNotice" class:isMounted>
 			<div class="container">
-				<!-- {#if notifications?.approvals?.length}
-					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => showApprovalsPopup()}>
-						<span class="d-flex flex-{!$device.desktop ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
-							<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="flag" size={14} /> Approval{notifications.approvals.length > 1 ? 's' : ''} Pending:</span>
-							<span class=""
-								>{notifications.approvals.length} pending transaction{notifications.approvals.length > 1 ? 's' : ''} require{notifications.approvals.length == 1 ? 's' : ''} your approval.</span
-							>
-						</span>
-						<SvgIcon icon="arrow-right" className="arrowr" size={13} />
-					</Link>
-				{/if}
-				{#if notifications?.mpcSignatures?.length}
-					<Link className="tn_msg mpcsign d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => showMPCSignPopup()}>
-						<span class="d-flex flex-{!$device.desktop ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
-							<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="key" size={14} /> Approval{notifications.mpcSignatures.length > 1 ? 's' : ''} Pending:</span>
-							<span class=""
-								>{notifications.mpcSignatures.length} pending transaction{notifications.mpcSignatures.length > 1 ? 's' : ''} require{notifications.mpcSignatures.length == 1 ? 's' : ''} your signature.</span
-							>
-						</span>
-						<SvgIcon icon="arrow-right" className="arrowr" size={13} />
-					</Link>
-				{/if} -->
 				{#if notifications && notifications.kycNeeded && ((!$device.desktop && $route.isDashboard) || $device.desktop)}
-					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
-						<span class="d-flex flex-{!$device.desktop ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
-							<span class="t-6 d-flex flex-row ai-c gap-2">
+					<Link className="tn_msg flex flex-row justify-between items-center gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
+						<span class="flex flex-{!$device.desktop ? 'col items-start' : 'row items-center'} lh-sm mfs80 gap-2">
+							<span class="t-6 flex flex-row items-center gap-2">
 								<SvgIcon icon="warning-black" size={14} />
 								<span>Action Required:</span>
 							</span>

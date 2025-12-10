@@ -57,15 +57,15 @@
 </script>
 
 {#if isMounted}
-	<div class="d_mm_overview d-flex flex-column mb-4_5">
-		<span class="db t-6 mb-2 dt w100 lh-1">Mining Machines</span>
+	<div class="d_mm_overview mb-4_5 flex flex-col">
+		<span class="db t-6 dt w100 lh-1 mb-2">Mining Machines</span>
 		{#if pendingBalanceFiat}
-			<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, { currency: nftCoinCode })})</span>
+			<span class="db text-muted t-6 lh-1 fs90 mb-3">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, { currency: nftCoinCode })})</span>
 		{/if}
 		{#if NFTStorage}
-			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default" on:click={handleDetails}>
+			<div class="shadow-ticket msn br-100 c-p h-default flex flex-row items-center gap-1 bg-white p-1" on:click={handleDetails}>
 				<span
-					class="ms-1 br-100 p-1 d-flex ac-c jc-c"
+					class="br-100 ac-c ms-1 flex justify-center p-1"
 					class:bg-success={machinesStatus == 1}
 					class:bg-warning={machinesStatus == 3 || machinesStatus == 2}
 					class:bg-danger={machinesStatus == 4}

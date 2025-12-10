@@ -91,9 +91,9 @@
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
 		<div class="appRuleCont bg-lightgrey p15 b-r mt-4">
-			<div class="appRuleCont_i d-flex flex-column w100 mb-3 gap-2">
+			<div class="appRuleCont_i w100 mb-3 flex flex-col gap-2">
 				<input hidden id="ID" name="id" value={ID} />
-				<span class="mb-2 ha t-6 mb-0">Rule Settings</span>
+				<span class="ha t-6 mb-0 mb-2">Rule Settings</span>
 				<Dropdown
 					id="toRuleType"
 					label="Approval Rule Type"
@@ -156,24 +156,24 @@
 					/>
 					<Input id="AmountFiat" type="text" bind:valueUnmasked={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
 					<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
-					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
+					<span class="flex-break ha mb-2"><label for="u" class="t-6 mt-3 mb-0">Transfer Approval Order</label></span>
 				{/if}
 
 				{#if $SettingsInterface.objects.approval.RuleType === eApprovalRuleType.Wallet}
 					{#if walletRules.length}
 						<Note kind="warning" text="Wallet creation approval rule already exists. Only one of this type is allowed." showBackground={false} iconSize={18} className="t-6 mt-2" />
 					{/if}
-					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Creating new wallets will require approval by:</label></span>
+					<span class="flex-break ha mb-2"><label for="u" class="t-6 mt-3 mb-0">Creating new wallets will require approval by:</label></span>
 				{:else if $SettingsInterface.objects.approval.RuleType === eApprovalRuleType.TransferRule}
 					{#if transferRules.length}
 						<Note kind="warning" text="Auto-transfer creation approval rule already exists. Only one of this type is allowed." showBackground={false} iconSize={18} className="t-6 mt-2" />
 					{/if}
-					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Creating new auto-transfer rules will require approval by:</label></span>
+					<span class="flex-break ha mb-2"><label for="u" class="t-6 mt-3 mb-0">Creating new auto-transfer rules will require approval by:</label></span>
 				{/if}
 
-				<div class="d-flex flex-{$device.desktop ? 'row' : 'column'} gap-1">
-					<div class="d-flex flex-column flex-1">
-						<div class="d-flex flex-row ai-c jc-between mb-1">
+				<div class="flex flex-{$device.desktop ? 'row' : 'col'} gap-1">
+					<div class="flex flex-1 flex-col">
+						<div class="mb-1 flex flex-row items-center justify-between">
 							<Label text="Approval #1" className="m0 px-0 py-1" />
 						</div>
 						<Dropdown
@@ -186,9 +186,9 @@
 							bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a}
 						/>
 
-						<div class="mt-1 d-flex gap-1 flex-column">
+						<div class="mt-1 flex flex-col gap-1">
 							{#if optionalApprovalUsers[1][1] || ($SettingsInterface.objects.approval.ApproveBy1b && $SettingsInterface.states.approvalEdit)}
-								<div class="d-flex gap-1">
+								<div class="flex gap-1">
 									<Dropdown
 										id="ApproveBy1b"
 										size="sm"
@@ -203,7 +203,7 @@
 								</div>
 							{/if}
 							{#if optionalApprovalUsers[1][2] || ($SettingsInterface.objects.approval.ApproveBy1c && $SettingsInterface.states.approvalEdit)}
-								<div class="d-flex gap-1">
+								<div class="flex gap-1">
 									<Dropdown
 										id="ApproveBy1c"
 										size="sm"
@@ -223,8 +223,8 @@
 							{/if}
 						</div>
 					</div>
-					<div class="d-flex flex-column flex-1">
-						<div class="d-flex flex-row ai-c jc-between mb-1">
+					<div class="flex flex-1 flex-col">
+						<div class="mb-1 flex flex-row items-center justify-between">
 							<Label text="Approval #2" className="m0 px-0 py-1" />
 							{#if $SettingsInterface.objects.approval.ApproveBy2a && $SettingsInterface.objects.approval.ApproveBy2a !== 0}
 								<Button
@@ -259,9 +259,9 @@
 							forceDefault={[{ firstName: 'Disabled', id: -1 }]}
 						/>
 
-						<div class="mt-1 d-flex gap-1 flex-column">
+						<div class="mt-1 flex flex-col gap-1">
 							{#if optionalApprovalUsers[2][1] || ($SettingsInterface.objects.approval.ApproveBy2b && $SettingsInterface.states.approvalEdit)}
-								<div class="d-flex gap-1">
+								<div class="flex gap-1">
 									<Dropdown
 										id="ApproveBy2b"
 										size="sm"
@@ -276,7 +276,7 @@
 								</div>
 							{/if}
 							{#if optionalApprovalUsers[2][2] || ($SettingsInterface.objects.approval.ApproveBy2c && $SettingsInterface.states.approvalEdit)}
-								<div class="d-flex gap-1">
+								<div class="flex gap-1">
 									<Dropdown
 										id="ApproveBy2c"
 										size="sm"
@@ -296,8 +296,8 @@
 							{/if}
 						</div>
 					</div>
-					<div class="d-flex flex-column flex-1">
-						<div class="d-flex flex-row ai-c jc-between mb-1">
+					<div class="flex flex-1 flex-col">
+						<div class="mb-1 flex flex-row items-center justify-between">
 							<Label text="Approval #3" className="m0 px-0 py-1" />
 							{#if $SettingsInterface.objects.approval.ApproveBy3 && $SettingsInterface.objects.approval.ApproveBy3 !== 0}
 								<Button
@@ -327,8 +327,8 @@
 							forceDefault={[{ firstName: 'Disabled', id: -1 }]}
 						/>
 					</div>
-					<div class="d-flex flex-column flex-1">
-						<div class="d-flex flex-row ai-c jc-between mb-1">
+					<div class="flex flex-1 flex-col">
+						<div class="mb-1 flex flex-row items-center justify-between">
 							<Label text="Approval #4" className="m0 px-0 py-1" />
 							{#if $SettingsInterface.objects.approval.ApproveBy4 && $SettingsInterface.objects.approval.ApproveBy4 !== 0}
 								<Button
@@ -375,8 +375,8 @@
 
 	<!-- Check for exisint approvals rules and show them on screen -->
 	{#if $SettingsInterface.data.approvalRules.rules.length > 0 && !$SettingsInterface.states.approvalForm}
-		<div class="bg-default p-3 b-r mt-4">
-			<h7 class="t-6 mb-3 mt-0 db p0">Active Custom Approval Rules</h7>
+		<div class="bg-default b-r mt-4 p-3">
+			<h7 class="t-6 db p0 mt-0 mb-3">Active Custom Approval Rules</h7>
 
 			{#if transactionRules.length > 0}
 				<span class=" text-muted t-6 fs90">Transaction Approval Rules</span>
@@ -387,31 +387,31 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
+						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="flex-1 w100 flex-1">
-							<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
+						<div class="w100 flex-1">
+							<label for="" class="t-6 db fs80 mb-0">Triggered by:</label>
 							<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 						</div>
-						<div class="flex-1 w100 flex-1">
-							<label for="" class="t-6 db mb-0 fs80">From:</label>
+						<div class="w100 flex-1">
+							<label for="" class="t-6 db fs80 mb-0">From:</label>
 							<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
 						</div>
 
-						<div class="flex-1 w100 flex-1">
-							<label for="" class="t-6 db mb-0 fs80">To:</label>
+						<div class="w100 flex-1">
+							<label for="" class="t-6 db fs80 mb-0">To:</label>
 							<span class="fs90">{rule['ToName'] || 'Any'}</span>
 						</div>
 						{#if $device.mobile}
 							<div class="flex-break mb-4"></div>
 						{/if}
-						<div class="flex-1 w100 flex-1">
-							<label for="" class="t-6 db mb-0 fs80">Amount:</label>
+						<div class="w100 flex-1">
+							<label for="" class="t-6 db fs80 mb-0">Amount:</label>
 							<span class="fs90">{FormatString.Currency(rule['AmountFiat'])}</span>
 						</div>
-						<div class="flex-1 w100 flex-1">
-							<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
+						<div class="w100 flex-1">
+							<label for="" class="t-6 db fs80 mb-0">Day Interval::</label>
 							<span class="fs90">{rule['DayInterval']}</span>
 						</div>
 						{#if $device.mobile}
@@ -419,19 +419,19 @@
 						{/if}
 
 						{#if $accountInformation.isMasterUser}
-							<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
+							<div class="wa {$device.mobile ? 'l-r absolute me-2' : ''}">
 								<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 							</div>
 						{/if}
 
 						<div class="flex-break" />
-						<div class="flex-1 df w100 mt-1 mmt-3">
-							<div class="d-flex flex-1 w100 fs80 ai-c jc-s gap-1 mt-1 flex-wrap">
+						<div class="df w100 mmt-3 mt-1 flex-1">
+							<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 								<span class="nowrap">Approval by:</span>
-								<div class="d-flex flex-row ai-c gap-x-1 gap-y-0 flex-wrap">
+								<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 									{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-										<div class="d-flex ai-c gap-1 p-1 lh-1">
-											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">1</span>
+										<div class="lh-1 flex items-center gap-1 p-1">
+											<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">1</span>
 											<span class="t-6 nowrap">{rule['ApproveBy1aName']}</span>
 											{#if rule['ApproveBy1b'] && rule['ApproveBy1bName']}
 												<span class="t-4 nowrap">or {rule['ApproveBy1bName']}</span>
@@ -443,8 +443,8 @@
 									{/if}
 
 									{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-										<div class="d-flex ai-c gap-1 p-1 lh-1">
-											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">2</span>
+										<div class="lh-1 flex items-center gap-1 p-1">
+											<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">2</span>
 											<span class="t-6 nowrap">{rule['ApproveBy2aName']}</span>
 											{#if rule['ApproveBy2b'] && rule['ApproveBy2bName']}
 												<span class="t-4 nowrap">or {rule['ApproveBy2bName']}</span>
@@ -455,20 +455,20 @@
 										</div>
 									{/if}
 									{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-										<div class="d-flex ai-c gap-1 p-1 lh-1">
-											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">3</span>
+										<div class="lh-1 flex items-center gap-1 p-1">
+											<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">3</span>
 											<span class="t-6 nowrap">{rule['ApproveBy3Name']}</span>
 										</div>
 									{/if}
 									{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-										<div class="d-flex ai-c gap-1 p-1 lh-1">
-											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">4</span>
+										<div class="lh-1 flex items-center gap-1 p-1">
+											<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">4</span>
 											<span class="t-6 nowrap">{rule['ApproveBy4Name']}</span>
 										</div>
 									{/if}
 									{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-										<div class="d-flex ai-c gap-1 p-1 lh-1">
-											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">5</span>
+										<div class="lh-1 flex items-center gap-1 p-1">
+											<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">5</span>
 											<span class="t-6 nowrap">{rule['ApproveBy5Name']}</span>
 										</div>
 									{/if}
@@ -479,27 +479,27 @@
 				{/each}
 			{/if}
 			{#if walletRules.length > 0}
-				<span class=" text-muted t-6 fs90 mt-3 db">Wallet Create Approval Rule</span>
+				<span class=" text-muted t-6 fs90 db mt-3">Wallet Create Approval Rule</span>
 				{#each walletRules as rule, index}
 					<div
 						in:scale={{
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
+						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="d-flex flex-row flex-1 w100 ai-c">
-							<div class="flex-1 w100 flex-1">
-								<label for="" class="t-6 db mb-0 fs80">New wallets will require approval by:</label>
+						<div class="w100 flex flex-1 flex-row items-center">
+							<div class="w100 flex-1">
+								<label for="" class="t-6 db fs80 mb-0">New wallets will require approval by:</label>
 								<div class="flex-break" />
-								<div class="flex-1 df w100 mt-1 mmt-3">
-									<div class="d-flex flex-1 w100 fs80 ai-c jc-s gap-1 mt-1 flex-wrap">
+								<div class="df w100 mmt-3 mt-1 flex-1">
+									<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 										<span class="nowrap">Approval by:</span>
-										<div class="d-flex flex-row ai-c gap-x-1 gap-y-0 flex-wrap">
+										<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">1</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">1</span>
 													<span class="t-6 nowrap">{rule['ApproveBy1aName']}</span>
 													{#if rule['ApproveBy1b'] && rule['ApproveBy1bName']}
 														<span class="t-4 nowrap">or {rule['ApproveBy1bName']}</span>
@@ -511,8 +511,8 @@
 											{/if}
 
 											{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">2</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">2</span>
 													<span class="t-6 nowrap">{rule['ApproveBy2aName']}</span>
 													{#if rule['ApproveBy2b'] && rule['ApproveBy2bName']}
 														<span class="t-4 nowrap">or {rule['ApproveBy2bName']}</span>
@@ -523,20 +523,20 @@
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">3</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">3</span>
 													<span class="t-6 nowrap">{rule['ApproveBy3Name']}</span>
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">4</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">4</span>
 													<span class="t-6 nowrap">{rule['ApproveBy4Name']}</span>
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">5</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">5</span>
 													<span class="t-6 nowrap">{rule['ApproveBy5Name']}</span>
 												</div>
 											{/if}
@@ -545,7 +545,7 @@
 								</div>
 							</div>
 							{#if $accountInformation.isMasterUser}
-								<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
+								<div class="wa {$device.mobile ? 'l-r absolute me-2' : ''}">
 									<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 								</div>
 							{/if}
@@ -555,27 +555,27 @@
 			{/if}
 
 			{#if transferRules.length > 0}
-				<span class=" text-muted t-6 fs90 mt-3 db">Transfer Approval Rule</span>
+				<span class=" text-muted t-6 fs90 db mt-3">Transfer Approval Rule</span>
 				{#each transferRules as rule, index}
 					<div
 						in:scale={{
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df flex-wrap w100 bg-frame p15 b-r mt-2 position-relative"
+						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="d-flex flex-row flex-1 w100 ai-c">
-							<div class="flex-1 w100 flex-1">
-								<label for="" class="t-6 db mb-0 fs80">New auto-transfer rules will require approval by:</label>
+						<div class="w100 flex flex-1 flex-row items-center">
+							<div class="w100 flex-1">
+								<label for="" class="t-6 db fs80 mb-0">New auto-transfer rules will require approval by:</label>
 								<div class="flex-break" />
-								<div class="flex-1 df w100 mt-1 mmt-3">
-									<div class="d-flex flex-1 w100 fs80 ai-c jc-s gap-1 mt-1 flex-wrap">
+								<div class="df w100 mmt-3 mt-1 flex-1">
+									<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 										<span class="nowrap">Approval by:</span>
-										<div class="d-flex flex-row ai-c gap-x-1 gap-y-0 flex-wrap">
+										<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">1</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">1</span>
 													<span class="t-6 nowrap">{rule['ApproveBy1aName']}</span>
 													{#if rule['ApproveBy1b'] && rule['ApproveBy1bName']}
 														<span class="t-4 nowrap">or {rule['ApproveBy1bName']}</span>
@@ -587,8 +587,8 @@
 											{/if}
 
 											{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">2</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">2</span>
 													<span class="t-6 nowrap">{rule['ApproveBy2aName']}</span>
 													{#if rule['ApproveBy2b'] && rule['ApproveBy2bName']}
 														<span class="t-4 nowrap">or {rule['ApproveBy2bName']}</span>
@@ -599,20 +599,20 @@
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">3</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">3</span>
 													<span class="t-6 nowrap">{rule['ApproveBy3Name']}</span>
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">4</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">4</span>
 													<span class="t-6 nowrap">{rule['ApproveBy4Name']}</span>
 												</div>
 											{/if}
 											{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-												<div class="d-flex ai-c gap-1 p-1 lh-1">
-													<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">5</span>
+												<div class="lh-1 flex items-center gap-1 p-1">
+													<span class="lh-1 bg-default br-100 fs90 flex items-center justify-center p-1" style="width:20px; height:20px; ">5</span>
 													<span class="t-6 nowrap">{rule['ApproveBy5Name']}</span>
 												</div>
 											{/if}
@@ -621,7 +621,7 @@
 								</div>
 							</div>
 							{#if $accountInformation.isMasterUser}
-								<div class="wa {$device.mobile ? 'position-absolute l-r me-2' : ''}">
+								<div class="wa {$device.mobile ? 'l-r absolute me-2' : ''}">
 									<Context size="xs" kind="white" items={approvalContextItems(rule)} />
 								</div>
 							{/if}

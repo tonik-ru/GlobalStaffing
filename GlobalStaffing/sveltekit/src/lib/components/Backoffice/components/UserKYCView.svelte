@@ -35,11 +35,11 @@
 	{#if isMounted && UserDetailsStore}
 		<div class="mt-4">
 			{#if kyc}
-				<div class="d-flex flex-column flex-md-row ai-s gap-5">
+				<div class="flex flex-col items-start gap-12 md:flex-row">
 					<div>
 						<h6>User KYC Information</h6>
-						<div class="d-flex flex-column flex-md-row ai-s gap-5">
-							<table class="table wa">
+						<div class="flex flex-col items-start gap-12 md:flex-row">
+							<table class="wa table">
 								{#if kyc.applicantID}
 									<tr>
 										<td class="user_tbl_lbl">KYC Status:</td>
@@ -103,11 +103,11 @@
 						</div>
 					</div>
 
-					<div class="d-flex flex-column gap-2">
+					<div class="flex flex-col gap-2">
 						{#if kyc.documents && kyc.documents.length}
 							<h6>User Documents</h6>
 							{#each kyc.documents as document}
-								<div class="d-flex flex-row gap-2 c-p h-link-text">
+								<div class="c-p h-link-text flex flex-row gap-2">
 									<ImageZoom src="data:image/png;base64,{document.imgData}" maxHeight="35px" maxWidth="35px" zoomHover />
 									<span class="fs85">
 										{document.Filename}
@@ -118,7 +118,7 @@
 						{#if kyc.applicant?.documents && kyc.applicant.documents.length}
 							<h6 class="mt-3">KYC Images</h6>
 							{#each kyc.applicant.documents as document}
-								<div class="d-flex flex-row gap-2 c-p h-link-text">
+								<div class="c-p h-link-text flex flex-row gap-2">
 									<ImageZoom src="data:image/png;base64,{document.content}" maxHeight="35px" maxWidth="35px" zoomHover />
 									<span class="fs85">
 										{document.id}
@@ -141,7 +141,7 @@
 		actionText="Verify"
 		on:submit={() => core.changePhoneEmail({ type: $ChangePhoneEmail.type, user: $ChangePhoneEmail.user, send: true })}
 	>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			{#if $ChangePhoneEmail.type === 1}
 				{#if !$ChangePhoneEmail.send}
 					<Input placeholder="New Email Address..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.emailAddress} />
@@ -159,7 +159,7 @@
 
 {#if $UnblockUserInterface.open}
 	<ModalHandler bind:open={$UnblockUserInterface.open} title="Unblock User" kind="" actionText="Unblock" on:submit={() => core.unblockUser($UnblockUserInterface.user, true)}>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<Label text="IP Address (optional)" subText="User's IP might also be blocked. We can only unblock their IP if they provide it, otherwise we unblock user account only." />
 			<Input placeholder="IP Address (optional)" bind:value={$UnblockUserInterface.ipAddress} />
 		</div>

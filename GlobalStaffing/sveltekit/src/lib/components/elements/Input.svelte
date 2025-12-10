@@ -399,7 +399,7 @@
 										btnClose = document.createElement('button'),
 										tmrTop;
 
-									ui.classList.add('position-fixed');
+									ui.classList.add('fixed');
 									clearTimeout(tmrTop);
 									tmrTop = setTimeout(() => {
 										if (_setTop) {
@@ -407,7 +407,7 @@
 										}
 									}, 10);
 
-									div.className = 'container__footer d-flex jc-between';
+									div.className = 'container__footer flex justify-between';
 									btnToday.innerText = 'Today';
 									btnToday.type = 'button';
 									btnToday.className = 'button-today';
@@ -1122,19 +1122,19 @@
 	};
 </script>
 
-<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 position-relative {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput w100 relative flex flex-col {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} />
 	{/if}
 
-	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 position-relative {elementClass}" class:isACMobile={acMobileModalComponent}>
+	<div bind:this={refInnerWrapper} class="bbInput_i w100 relative flex {elementClass}" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
-			<div class="bbInput_icon d-flex position-absolute {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
+			<div class="bbInput_icon absolute flex {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
 			</div>
 		{/if}
 		{#if actionIcon && actionIconFunction}
-			<div class="bbInput_iconAction d-flex position-absolute {actionIconClass} transform-y--50" role="button" tabindex="0" on:keyup={handleDivKeyUp} on:click={actionIconFunction} style="top:50%;">
+			<div class="bbInput_iconAction absolute flex {actionIconClass} transform-y--50" role="button" tabindex="0" on:keyup={handleDivKeyUp} on:click={actionIconFunction} style="top:50%;">
 				<SvgIcon data-tip={actionIconTip} icon={actionIcon} size={iconSize || undefined} />
 			</div>
 		{/if}
@@ -1142,7 +1142,7 @@
 		{#if autoComplete.length}
 			<span
 				class:disabled
-				class="bbInput_ac_reset d-flex ai-c jc-c h100-b position-absolute c-p h-default b-r"
+				class="bbInput_ac_reset h100-b c-p h-default b-r absolute flex items-center justify-center"
 				style="right:1px; top:1px; width:50px"
 				role="button"
 				tabindex="0"
@@ -1155,7 +1155,7 @@
 		{/if}
 
 		{#if loading}
-			<SpinLoader className="position-absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: auto; left:{ref?.clientWidth - 28}px;" />
+			<SpinLoader className="absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: auto; left:{ref?.clientWidth - 28}px;" />
 		{/if}
 
 		<input
@@ -1205,7 +1205,7 @@
 		/>
 
 		{#if locked && !unlocked}
-			<div class="d-flex ms-1">
+			<div class="ms-1 flex">
 				<span class="btn btn-default wire btn-{size} fs80 t-6 c-p" on:click={() => (unlocked = true)} role="button" tabindex="0" on:keyup={(e) => e.key === 'Enter' && (unlocked = true)}>
 					<SvgIcon icon="unlock-alt" size={8} />
 					Unlock
@@ -1213,14 +1213,14 @@
 			</div>
 		{/if}
 		{#if allowClipboard && value}
-			<div class="d-flex ms-1">
+			<div class="ms-1 flex">
 				<Button clipboard={value} kind="default" tip="Copy to clipboard" {size} icon="clipboard" iconSize={12} />
 			</div>
 		{/if}
 	</div>
 
 	{#if (isMounted && acOpen) || ($device.mobile && autoComplete.length)}
-		<div bind:this={acRef} class="bbInput_ac wfc minW100 d-flex flex-column gap-0">
+		<div bind:this={acRef} class="bbInput_ac wfc minW100 flex flex-col gap-0">
 			{#if acOpen}
 				<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
 				<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
@@ -1230,13 +1230,13 @@
 					<div class="bbInput_ac_i flex-1" use:createScrollBar>
 						<div class="scroll-content">
 							{#if (acItemsLabel || acItemDetailsShow) && acResults.length}
-								<div class="d-flex jc-between ai-c">
+								<div class="flex items-center justify-between">
 									{#if acItemsLabel}
 										<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
 									{/if}
 
 									{#if acItemDetailsShow === 'toggle'}
-										<div class="d-flex me-3">
+										<div class="me-3 flex">
 											<Checkbox text={acItemDetailsToggleLabel} size="sm" bind:checked={acItemDetailsShowToggle} on:change={handleAcItemDetailsShow} />
 										</div>
 									{/if}
@@ -1244,7 +1244,7 @@
 							{/if}
 							{#each acResults as acItem}
 								<span
-									class="gs_cm_item py-lg-2 lh-sm c-p flex-column wfc minW100 d-flex jc-c ai-s gap-1 px-3 py-3"
+									class="gs_cm_item py-lg-2 lh-sm c-p wfc minW100 flex flex-col items-start justify-center gap-1 px-3 py-3"
 									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
 									on:keypress={() => handleAutoCompleteSelect(acItem)}
@@ -1252,7 +1252,7 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="d-flex w100 wfc minW100 d-flex jc-s ai-c flex-row gap-2">
+									<div class="w100 wfc minW100 flex flex-row items-center justify-start gap-2">
 										{#if acConstructor}
 											{acItem[acTextKey]}
 											{#if acItem[acValue2Key]}
@@ -1265,7 +1265,7 @@
 											{acItem}
 										{/if}
 
-										<span class="c-p hc-listener d-flex ms-auto flex-row gap-2">
+										<span class="c-p hc-listener ms-auto flex flex-row gap-2">
 											{#if acItem1OptionIcon || acItem1OptionText}
 												{#if acItem1OptionIcon}
 													{#if $device.desktop}
@@ -1309,7 +1309,7 @@
 									</div>
 
 									{#if acItemDetailsShowToggle}
-										<div class="d-flex maxW100 wrap flex-wrap gap-1">
+										<div class="maxW100 wrap flex flex-wrap gap-1">
 											{#if acItemDetailsArrayKey && Array.isArray(acItem[acItemDetailsArrayKey])}
 												{#each acItem[acItemDetailsArrayKey].filter((detail) => {
 													if (!acItemDetailsFilter) return true;
@@ -1318,7 +1318,7 @@
 													});
 												}) as detail, i}
 													{#if detail && detail[acItemDetailsKey] && i < actItemDetailsArrayMaxLength}
-														<span class="d-flex ai-c jc-c gap-1 {acItemDetailsWrapClass}">
+														<span class="flex items-center justify-center gap-1 {acItemDetailsWrapClass}">
 															{#if acItemDetailsCoinCodeKey && detail[acItemDetailsCoinCodeKey]}
 																<SvgIcon size={14} coinCode={detail[acItemDetailsCoinCodeKey]} showCoinCode={false} />
 															{/if}

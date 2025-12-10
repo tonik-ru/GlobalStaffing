@@ -53,9 +53,9 @@
 				toolbarClassName="px-3 py-2"
 			>
 				<div slot="toolbar-left" class="w100">
-					<div class="titleBar d-flex flex-row jc-between ai-c gap-2 w100">
-						<div class="d-flex flex-column position-relative">
-							<h7 class="m0 p0 d-flex flex-row jc-sb ai-c gap-2">
+					<div class="titleBar w100 flex flex-row items-center justify-between gap-2">
+						<div class="relative flex flex-col">
+							<h7 class="m0 p0 jc-sb flex flex-row items-center gap-2">
 								<span> Transactions </span>
 								{#if $pendingApprovalsInterface.pendingTransactionApprovals.length}
 									<span class="notificationDot">
@@ -67,11 +67,11 @@
 								<span class="fs80 lh-1">Selected: {$pendingApprovalsInterface.checked_pendingTransactionApprovals.length}</span>
 							{/if}
 						</div>
-						<div class="d-flex flex-row ai-c gap-2">
+						<div class="flex flex-row items-center gap-2">
 							{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
-								<div class="d-flex ai-c jc-c ms-auto gap-1">
+								<div class="ms-auto flex items-center justify-center gap-1">
 									<!-- <Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
-									><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
+									><div slot="customButton" class="t-6 flex items-center justify-center gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
 								> -->
 									<Button text="Approve" kind="primary" size="xs" className="" onClick={() => core.approveBulkInit()} />
 									<Button text="Reject" kind="default wire" size="xs" className="" onClick={() => core.approveBulk(false)} />
@@ -93,7 +93,7 @@
 
 				<svelte:fragment slot="cell" let:header let:item>
 					{#if header.id === 'id'}
-						<div class="d-flex flex-row ai-c gap-1 text-truncate">
+						<div class="flex flex-row items-center gap-1 truncate">
 							{#if item.coldWallet}
 								<SvgIcon icon="outline/key" className="text-danger" data-tippy="Requires Key: {item.accountID}-{item.accountName}" size={10} />
 							{/if}
@@ -149,7 +149,7 @@
 				</svelte:fragment>
 			</GridVirtual>
 		{:else}
-			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
+			<div class="shadow_s b-r fs90 flex flex-col items-center justify-center gap-1 bg-white p-3 text-center">
 				<span class=" t-6">No pending approvals</span>
 			</div>
 		{/if}

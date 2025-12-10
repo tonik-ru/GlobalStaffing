@@ -136,7 +136,7 @@
 					<div class="col-4 mt-2">
 						<Label text="Wallet *" className="align-middle" />
 					</div>
-					<div class="col-8 {$AddressBookInterface.objects.income.incomingWallet !== '' ? 'd-flex' : ''}">
+					<div class="col-8 {$AddressBookInterface.objects.income.incomingWallet !== '' ? 'flex' : ''}">
 						<div class={$AddressBookInterface.objects.income.incomingWallet !== '' ? 'flex-1' : ''}>
 							<Input
 								disabled={$AddressBookInterface.objects.income.id !== -1 || $AddressBookInterface.objects.income.isClone == true}
@@ -164,7 +164,7 @@
 									iconSize="s"
 									kind="default" />
 							</div> -->
-							<div class="px-1 pr0">
+							<div class="pr0 px-1">
 								<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AddressBookInterface.objects.income.incomingWallet} kind="default" />
 							</div>
 						{/if}

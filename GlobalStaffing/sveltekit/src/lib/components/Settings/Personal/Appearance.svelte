@@ -67,7 +67,7 @@
 				on:select={toggleDarkMode}
 			/>
 		</div>
-		<span class="d-flex flex-row gap-1 ai-c fs80">
+		<span class="fs80 flex flex-row items-center gap-1">
 			<span class="shortcut">Shortcut</span>
 			Press <span class="shortcut-key">[SHIFT]</span> key twice to cycle through themes
 		</span>

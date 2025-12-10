@@ -28,20 +28,20 @@
 </script>
 
 <div class="row g-3 mb-4">
-	<div class="col-12 col-lg-3 col-xl-2">
+	<div class="col-lg-3 col-xl-2 col-12">
 		<Input label="Name" bind:value={$BackofficeInterface.name} on:enterKey={() => core.getUsers()} />
 	</div>
-	<div class="col-12 col-lg-3 col-xl-2">
+	<div class="col-lg-3 col-xl-2 col-12">
 		<Input label="Phone" bind:value={$BackofficeInterface.phone} on:enterKey={() => core.getUsers()} />
 	</div>
-	<div class="col-12 col-lg-3 col-xl-2">
+	<div class="col-lg-3 col-xl-2 col-12">
 		<Input type="email" label="Email" bind:value={$BackofficeInterface.email} on:enterKey={() => core.getUsers()} />
 	</div>
-	<div class="col-12 col-lg-3 col-xl-2">
+	<div class="col-lg-3 col-xl-2 col-12">
 		<Daterange label="Registered Date Range" bind:startDate={$BackofficeInterface.registerFrom} bind:endDate={$BackofficeInterface.registerTo} />
 	</div>
-	<div class="col-12 col-lg-4 col-xl-3">
-		<div class="d-flex flex-row gap-5">
+	<div class="col-lg-4 col-xl-3 col-12">
+		<div class="flex flex-row gap-12">
 			<div class="">
 				<Label text="Blocked" />
 				<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.blocked} />
@@ -164,7 +164,7 @@
 					{$UsersResult.user} -->
 			<!-- yangqs -->
 		{:else}
-			<div class="p-3 text-center w100 bg-default">
+			<div class="w100 bg-default p-3 text-center">
 				<h6>No Results Found</h6>
 			</div>
 		{/if}
@@ -196,7 +196,7 @@
 
 {#if $VerifyIdentityUI.open && !(typeof $VerifyIdentityUI.method === 'object' ? $VerifyIdentityUI.method.length > 0 : $VerifyIdentityUI.method)}
 	<ModalHandler bind:open={$VerifyIdentityUI.open} title="Verify Identity" kind="" actionText="Verify" on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, VerifyIdentityUIMethod)}>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<label for="r1">
 				<input type="radio" id="r1" value={1} bind:group={VerifyIdentityUIMethod} />
 				Verify by email
@@ -232,7 +232,7 @@
 		on:close={() => core.VIUIReset()}
 		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}
 	>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<Input label="User Provided Code" placeholder="Code..." size="xxl" bind:value={$VerifyIdentityUI.code} />
 		</div>
 	</ModalHandler>

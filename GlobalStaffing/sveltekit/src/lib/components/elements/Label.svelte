@@ -30,7 +30,7 @@
 
 <label class="form-label ns {className}" for={labelFor}>
 	<div>
-		<div class="d-flex flex-row gap-1 ac-c">
+		<div class="ac-c flex flex-row gap-1">
 			{#if !includesAsterisk}
 				{text}
 			{:else}
@@ -46,7 +46,7 @@
 			{/if}
 		</div>
 		{#if subText}
-			<span class="fs80 lh-1 d-flex flex-1">
+			<span class="fs80 lh-1 flex flex-1">
 				{subText}
 			</span>
 		{/if}

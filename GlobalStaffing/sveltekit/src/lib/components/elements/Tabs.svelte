@@ -382,7 +382,7 @@
 {#if isMounted}
 	<div
 		bind:this={ref}
-		class="bbTabs d-flex w100 ns position-relative {className}"
+		class="bbTabs w100 ns relative flex {className}"
 		class:side
 		class:sub
 		class:full
@@ -399,7 +399,7 @@
 					{#if $device.desktop}
 						{#if tab.group && side && tab.group.visibility !== false}
 							<span class="bbTab_gn fs90 t-6 db">{tab.group.name}</span>
-							<div class="bbTabsGroup d-flex">
+							<div class="bbTabsGroup flex">
 								{#each tab.group.tabs as groupTab}
 									{#if groupTab.visibility == undefined || groupTab.visibility == true}
 										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} className={tab.classNames} />

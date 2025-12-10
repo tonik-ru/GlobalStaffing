@@ -16,15 +16,14 @@
 	$: profileData = profile;
 </script>
 
-<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="position-relative">
+<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="relative">
 	{#if !profileData.active}
-		<span class="t-6 fs70 position-absolute d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block position-relative br-100" style="width:5px; height:5px;" />ARCHIVED</span
-		>
+		<span class="t-6 fs70 absolute flex items-center justify-center gap-1" style="top:7px; right:15px"><span class="bg-danger br-100 relative block" style="width:5px; height:5px;" />ARCHIVED</span>
 	{/if}
-	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive position-relative opacity-75' : ''}">
+	<div class="flex items-center gap-2 {!profileData.active ? 'inactive relative opacity-75' : ''}">
 		<!-- BANK ACCOUNT PROFILE-->
 		<!-- {#if profileData.type == eDestinationTypes.Wire}
-			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
+			<div class="acc_i_c br-100 flex items-center justify-center text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="bank" size={16} />
 			</div>
 			<div class="overflow-h">
@@ -54,7 +53,7 @@
 					{profileData.toCoinCode} Wallet
 					{#if profileData.preferredNetwork}({profileData.preferredNetwork} network){/if}
 				</span>
-				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
+				<span class="db fs110 lh-1 text-break mb-1">{profileData.name}</span>
 				<span class="db fs85 mfs75 lh-1 wrap">
 					{#if profileData.toAddress}
 						<span class="">
@@ -70,7 +69,7 @@
 				</span>
 			</div>
 		{:else if profileData.type == eDestinationTypes.Exchange}
-			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
+			<div class="acc_i_c br-100 flex items-center justify-center text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="plug" size={16} />
 			</div>
 			<div class="overflow-h">
@@ -78,14 +77,14 @@
 					API Connector {profileData.toCoinCode}
 					{#if profileData.preferredNetwork}({profileData.preferredNetwork} network){/if}
 				</span>
-				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
+				<span class="db fs110 lh-1 text-break mb-1">{profileData.name}</span>
 				<span class="db fs85 lh-1 nowrap">
 					{profileData.toAddress}
 				</span>
 			</div>
 		{/if}
 		{#if $permissions.payment}
-			<div class="d-flex ms-auto ai-c jc-c gap-2">
+			<div class="ms-auto flex items-center justify-center gap-2">
 				<span
 					data-tip="Edit Profile"
 					class="c-p lh-1"

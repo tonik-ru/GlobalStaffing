@@ -29,7 +29,7 @@
 						<div class="col-2 pe-3">
 							<SvgIcon coinCode={method["coinCode"]} size="xs" />
 						</div>
-						<div class="col-9 jc-c align-self-center ps-2">
+						<div class="col-9 justify-center self-center ps-2">
 							<span class="walletAddress t-6 fs80 nowrap lh-1">{method["walletAddress"]}</span>
 						</div>
 						<div class="col-1">

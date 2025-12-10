@@ -86,7 +86,7 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex gap-0">
+	<div class="flex gap-0">
 		{#if !hideCountryCode}
 			<Dropdown
 				{disabled}

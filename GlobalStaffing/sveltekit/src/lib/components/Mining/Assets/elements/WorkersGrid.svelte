@@ -332,10 +332,10 @@
 		<VirtualList2 {items} {itemHeight} height="100%">
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
-					<div class="grid-tick ns d-flex align-items-center justify-content-center">
+					<div class="grid-tick ns flex items-center justify-center">
 						<Checkbox size="sm" on:change={() => handleCheckboxClickAll()} />
 					</div>
-					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
+					<div class="grid-lock ns flex items-center justify-center"></div>
 					{#each pinnedHeaders as header (header.bindName)}
 						{#if header.visible}
 							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
@@ -352,7 +352,7 @@
 									{header.displayName}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											size="xxs"
@@ -386,7 +386,7 @@
 									{header.displayName}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											size="xxs"
@@ -423,13 +423,13 @@
 			>
 				{#if items[index]?.name === 'Loading...'}
 					<div class="unpinned-columns">
-						<div class="grid-tick ns position-relative" style="z-index: 2; background:none !important;">
+						<div class="grid-tick ns relative" style="z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">{index + 1}</span>
 						</div>
-						<div class="grid-cell ps-2 position-relative" style="width: 200px; z-index: 2; background:none !important;">
+						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading Asset...</span>
 						</div>
-						<div class="position-absolute translate-middle-y start-0 w100 z1" style="top: 50%;">
+						<div class="translate-middle-y w100 z1 absolute start-0" style="top: 50%;">
 							<ContentLoader width="100%" height="20" />
 						</div>
 					</div>
@@ -488,9 +488,9 @@
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}
-		<span class="w100 db text-center t-6">No data found</span>
+		<span class="w100 db t-6 text-center">No data found</span>
 	{:else}
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<ActivityLoader />
 		</div>
 	{/if}

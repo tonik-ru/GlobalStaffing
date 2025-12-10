@@ -597,7 +597,7 @@
 					}
 
 					document.body.appendChild(cloneHdr);
-					cloneHdr.className += ' d-flex ai-c';
+					cloneHdr.className += ' flex items-center';
 					cloneHdr.style.width = ref.getBoundingClientRect().width + 'px';
 					cloneHdr.style.height = 30 + 'px';
 
@@ -708,7 +708,7 @@
 				});
 
 				const w = parentTR?.offsetWidth - 40;
-				let _table = `<div class="w0"><div class="position-relative overflow-h" style="width: ${w}px">`;
+				let _table = `<div class="w0"><div class="relative overflow-h" style="width: ${w}px">`;
 				tData.forEach((element: Element, i: number) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
 						if (!tHeads[i].classList.contains('action')) {
@@ -773,7 +773,7 @@
 	bind:this={ref}
 	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {mode === 'flex' ? 'mode_flex' : ''} {modeMobile === 'flex' ? 'mode_mobileFlex' : ''} {mode === 'col'
 		? 'mode_col'
-		: ''} {compact ? 'compact' : ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
+		: ''} {compact ? 'compact' : ''} {allowHorizontalScroll ? 'hScr mb-2 flex flex-col' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (mode !== 'flex' && mode !== 'col' && ($device.desktop || modeMobile !== 'flex'))}
 	class:mTbl_tgl={$device.mobile && modeMobile !== 'flex' && mobileColumnsIndex && mobileColumnsClass && allowToggle}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
@@ -785,9 +785,9 @@
 	{...$$restProps}
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="d-flex w100 gap-2 ai-e mb-2 flex-column flex-md-row" style="cursor:default !important;">
+		<div class="w100 mb-2 flex flex-col items-end gap-2 md:flex-row" style="cursor:default !important;">
 			{#if $$slots['toolbar-left'] || $$slots['toolbar-right']}
-				<div class="d-flex flex-row w100 ai-c jc-between">
+				<div class="w100 flex flex-row items-center justify-between">
 					<slot name="toolbar-left" class="" />
 					{#if !$device.desktop}
 						<slot name="toolbar-right" class="ms-auto" />
@@ -796,9 +796,9 @@
 			{/if}
 
 			{#if search && id}
-				<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
-					<div class="flex-1 position-relative z2 d-flex">
-						<span class="position-absolute z3 top-50 translate-middle-y ms-2" style="height:23px">
+				<div class="dgSearch w100 dw25 ms-auto flex flex-row gap-1 {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
+					<div class="z2 relative flex flex-1">
+						<span class="z3 translate-middle-y absolute top-50 ms-2" style="height:16px">
 							{#if isSearching}
 								<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
 							{:else}
@@ -808,8 +808,8 @@
 						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pr30" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 						{#if searchString != ''}
-							<span class="position-absolute z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-								<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+							<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+								<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 									<SvgIcon icon="close" className="svg-10 p0 m0" />
 								</span>
 							</span>
@@ -839,7 +839,7 @@
 			{#if headerItems.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h sticky-container bg-blur dynamic_h ai-c {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h sticky-container bg-blur dynamic_h items-center {$device.mobile && modeMobile === 'flex' && !allowHorizontalScroll ? 'flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
@@ -850,7 +850,7 @@
 								use:getHeaderLeft={i}
 								class="g-c nowrap {thClass} {mode === 'col' ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {header.mobile?.class
 									? header.mobile?.class
-									: ''} {pinLast && i === Object.keys(headerItems).length - 1 ? 'position-sticky l-r' : ''}"
+									: ''} {pinLast && i === Object.keys(headerItems).length - 1 ? 'l-r sticky' : ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + ``}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(headerItems).length - 1)}
 								class:sortable={sortable && header.id}
@@ -858,8 +858,8 @@
 								class:pt5={$device.mobile}
 								class:grid_hcell_first={i === 0}
 								class:grid_hcell_last={i === headerItems.length - 1}
-								class:text-end={($device.desktop && header.align === 'end') || ($device.mobile && header.mobile?.align === 'end')}
-								class:text-start={($device.desktop && header.align === 'start') || ($device.mobile && header.mobile?.align === 'start')}
+								class:text-right={($device.desktop && header.align === 'end') || ($device.mobile && header.mobile?.align === 'end')}
+								class:text-left={($device.desktop && header.align === 'start') || ($device.mobile && header.mobile?.align === 'start')}
 								class:text-center={($device.desktop && header.align === 'center') || ($device.mobile && header.mobile?.align === 'center')}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
 								on:click={!apiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
@@ -880,10 +880,12 @@
 									{/if}
 								{/if}
 								{#if header[headerTextKey] && header[headerTextKey].toLowerCase() != 'action'}
-									{header[headerTextKey]}
-									{#if sortable && header.id && sortingID === header.id}
-										<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
-									{/if}
+									<span class="lh-1 flex items-center gap-1">
+										{header[headerTextKey]}
+										{#if sortable && header.id && sortingID === header.id}
+											<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
+										{/if}
+									</span>
 								{/if}
 							</div>
 						{/if}
@@ -952,10 +954,10 @@
 		border-left: 2px solid var(--border-color);
 	}
 
-	:global(.g-r .g-c.position-sticky) {
+	:global(.g-r .g-c.sticky) {
 		border-right: 2px solid var(--border-color);
 	}
-	:global(.g-r .g-c:last-child:is(.position-sticky)) {
+	:global(.g-r .g-c:last-child:is(.sticky)) {
 		border-right: none;
 		border-left: 2px solid var(--border-color);
 	}
@@ -1003,12 +1005,12 @@
 		padding-right: 17px !important;
 	}
 	:global(.g-c.sortable > svg) {
-		position: absolute;
+		/* position: absolute;
 		margin-left: 3px;
 		margin-top: 1px;
 		opacity: 0.8;
 		zoom: 0.9;
-		top: calc(50% - 7px);
+		top: calc(50% - 7px); */
 	}
 
 	:global(.dynamic_h.hdr_stick) {
@@ -1098,7 +1100,7 @@
 		background: var(--table-zebra-even);
 	}
 	:global(.isTable .g-h .g-c) {
-		padding: 0px 5px;
+		/* padding: 6px 5px !important; */
 		height: auto;
 		vertical-align: middle;
 		text-transform: capitalize;
@@ -1117,6 +1119,7 @@
 	:global(.grid_regular > div:not(.dgSearch) .bbContext) {
 		width: 40px;
 		height: 40px;
+		/* min-width: 40px !important; */
 		background: none;
 		border-radius: var(--border-radius);
 		margin-left: 5px;
@@ -1138,7 +1141,7 @@
 		:global(.isTable .g-h .g-c:first-child) {
 			padding-left: 10px;
 		}
-		:global(.isTable .g-h .flex-column:last-child) {
+		:global(.isTable .g-h .flex-col:last-child) {
 			padding-right: 10px;
 		}
 		:global(.isTable .g-r .g-c:first-child, .dynamic_h.hdr_stick .g-c:first-child) {
@@ -1314,7 +1317,7 @@
 		:global(.isTable .g-h .g-c:first-child) {
 			padding-left: 10px;
 		}
-		:global(.isTable .g-h .flex-column:last-child) {
+		:global(.isTable .g-h .flex-col:last-child) {
 			padding-right: 10px;
 		}
 		:global(.isTable .g-r .g-c:first-child, .dynamic_h.hdr_stick .g-c:first-child) {

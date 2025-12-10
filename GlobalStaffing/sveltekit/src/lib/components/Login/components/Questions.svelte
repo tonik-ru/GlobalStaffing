@@ -16,9 +16,9 @@
 </script>
 
 {#if isMounted}
-	<div class="_secQ d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_secQ ac-c w100 b-r shadow-normal flex flex-col items-center bg-white">
 		<div class="w100 p30 text-center">
-			<h5 class="db text-center mb-2">Set Security Questions</h5>
+			<h5 class="db mb-2 text-center">Set Security Questions</h5>
 			<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 		</div>
 		<hr class="w100 m0 p0" />

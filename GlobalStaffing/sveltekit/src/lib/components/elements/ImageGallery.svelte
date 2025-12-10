@@ -120,16 +120,18 @@
 	<link type="text/css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@2.4.0/css/lightgallery-bundle.min.css" />
 </svelte:head>
 
-<div {id} class="bbIG d-flex flex-row flex-wrap gap-1 {className}">
+<div {id} class="bbIG flex flex-row flex-wrap gap-1 {className}">
 	{#if dynamicGallery}
 		<Button text={buttonText} className={buttonClass} icon={buttonIcon || undefined} iconSize={buttonIconSize || undefined} onClick={() => initGallery()} />
 	{:else if imgArray.length > 0 && imgArray[0].src}
 		{#each imgArray as image}
 			{#if !removedImages.includes(image.name)}
-				<a href={image.src} class="position-relative db">
+				<a href={image.src} class="db relative">
 					{#if allowRemove && (!disallowFirstImageRemoval || (disallowFirstImageRemoval && imgArray.length - removedImages.length > 1))}
-						<span class="position-absolute bg-white br-100 d-flex ai-c jc-c" style="width:22px; height:22px; bottom:0; right:0; z-index:5;" on:click|preventDefault={(e) => handleDelete(image.name, e)}
-							><SvgIcon icon="trash-o" className="text-danger" size={15} /></span
+						<span
+							class="br-100 absolute flex items-center justify-center bg-white"
+							style="width:22px; height:22px; bottom:0; right:0; z-index:5;"
+							on:click|preventDefault={(e) => handleDelete(image.name, e)}><SvgIcon icon="trash-o" className="text-danger" size={15} /></span
 						>
 					{/if}
 					<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />

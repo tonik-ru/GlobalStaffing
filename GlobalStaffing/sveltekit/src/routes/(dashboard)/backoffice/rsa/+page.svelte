@@ -63,7 +63,7 @@
 
 <div class="row mb-4">
 	<div class="col-12">
-		<div class="d-flex gap-2 dmaxW40">
+		<div class="dmaxW40 flex gap-2">
 			<Input bind:value={pass} placeholder="Password Encrypt Keys..." />
 			<Button text="Generate" onClick={handleRSAGenerate} />
 		</div>
@@ -71,11 +71,11 @@
 </div>
 
 <div class="row">
-	<div class="col-12 col-md-6 d-flex flex-column">
+	<div class="col-md-6 col-12 flex flex-col">
 		<span class="t-6 fs110">Public</span>
 		<textarea class="form-control fs80" readonly bind:value={rsaPublic} style="height:250px;" />
 	</div>
-	<div class="col-12 col-md-6 d-flex flex-column">
+	<div class="col-md-6 col-12 flex flex-col">
 		<span class="t-6 fs110">Private</span>
 		<textarea class="form-control fs80" readonly bind:value={rsaPrivate} style="height:250px;" />
 	</div>

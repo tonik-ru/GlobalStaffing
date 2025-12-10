@@ -29,7 +29,7 @@
 
 {#if isMounted}
 	{#if isSafe(() => $PaymentsInterface.recipient.data)}
-		<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
+		<div class="mt-4 flex flex-row items-center justify-between gap-1">
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
 			{#if !profileEditStep}
 				{#if !$PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5 && NewProfile.type != 55))}

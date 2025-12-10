@@ -15,8 +15,7 @@
 
 	// Add detection for iOS
 	const isIOS = () => {
-		return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+		return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	};
 
 	export let maxSize: any = 6000000, //bytes 6mb
@@ -117,7 +116,7 @@
 
 		acceptedFiles = [];
 		rejectedFiles = [];
-		
+
 		const files = Array.from(input.files);
 		let optimizedFiles: { file: File; blob: string }[] = [];
 
@@ -128,7 +127,7 @@
 				rejectedDueExisting += 1;
 				continue;
 			}
-			
+
 			if (optimizeImage) {
 				let oI = await handleBlob(file);
 				optimizedFiles.push({ file, blob: oI });
@@ -138,9 +137,9 @@
 				optimizedFiles.push({ file, blob: encodeURIComponent(cleanfileBuffer) });
 			}
 		}
-		
+
 		acceptedFiles = optimizedFiles;
-		
+
 		if (rejectedDueExisting > 0) {
 			dispatch('reject');
 			flashRejectedFiles = true;
@@ -153,7 +152,7 @@
 		if (acceptedFiles.length > 0) {
 			// Match exactly the format of the handleDrop event dispatch
 			dispatch('accept', { acceptedFiles });
-			
+
 			// Also directly call handleDrop to maintain compatibility
 			const mockDropEvent = {
 				detail: {
@@ -234,17 +233,17 @@
 	<slot />
 	{#if !customDropzone}
 		{#if isParentOver}
-			<div class="parentDragOverEl d-flex ai-c jc-c">
-				<div class="p-2 d-flex gap-2 ai-c ns flex-column">
+			<div class="parentDragOverEl flex items-center justify-center">
+				<div class="ns flex flex-col items-center gap-2 p-2">
 					<SvgIcon icon="upload" className="text-default" size={45} />
-					<span class="db text-start t-6 text-default">{uploadInstructions}</span>
+					<span class="db t-6 text-default text-left">{uploadInstructions}</span>
 				</div>
 			</div>
 		{/if}
 		<!-- Add on:click for iOS -->
-		<div class="p-2 d-flex gap-2 ai-c ns ni" on:click={triggerFileInput}>
+		<div class="ns ni flex items-center gap-2 p-2" on:click={triggerFileInput}>
 			<SvgIcon icon="upload" className="text-default" size="sm" />
-			<span class="db text-start t-6 text-default">{uploadInstructions}</span>
+			<span class="db t-6 text-default text-left">{uploadInstructions}</span>
 		</div>
 	{/if}
 </Dropzone>
@@ -253,7 +252,7 @@
 	{#if acceptedFiles && acceptedFiles.length > 0}
 		<ol class="m0 p0">
 			{#each acceptedFiles as item, i}
-				<li class="d-flex ai-c jc-between gap-2">
+				<li class="flex items-center justify-between gap-2">
 					<span>{item.file.name}</span>
 					<Button icon="trash-o" kind="danger" size="xs" onClick={() => handleRemoveFile(i)} />
 				</li>

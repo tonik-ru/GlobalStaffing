@@ -44,10 +44,10 @@
 </script>
 
 {#if mounted}
-	<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-lightgrey p-3 b-r mt-3 mb-4">
+	<div id="bbMinersStatsSearch" class="flex {$device.desktop ? 'flex-row gap-1' : 'flex-col gap-2'}  bg-lightgrey b-r mt-3 mb-4 p-3">
 		{#if $DashboardInterface.getNFTLocations.response}
-			<div class="flex-1 row g-3">
-				<div class="col-12 col-lg-3">
+			<div class="row g-3 flex-1">
+				<div class="col-lg-3 col-12">
 					<Dropdown
 						label="Type"
 						items={[
@@ -61,7 +61,7 @@
 					/>
 				</div>
 
-				<div class="col-12 col-lg-3">
+				<div class="col-lg-3 col-12">
 					<Dropdown
 						label="Location"
 						items={$DashboardInterface.getNFTLocations.response}
@@ -70,7 +70,7 @@
 					/>
 				</div>
 
-				<div class="col-12 col-lg-3">
+				<div class="col-lg-3 col-12">
 					<Daterange
 						label="Date Range"
 						preset="last 30 days"
@@ -79,7 +79,7 @@
 					/>
 				</div>
 			</div>
-			<div class="d-flex ai-e jc-e">
+			<div class="flex items-end justify-end">
 				<Button text="Show" size="lg" className="{$device.desktop ? '' : 'flex-1'} btn-w1" validate="bbReport" on:submit={() => core.getStats()} />
 			</div>
 		{/if}
@@ -88,7 +88,7 @@
 	{#if $DashboardInterface.getNFTLocations.selectedLocation}
 		<div class="row g-3 mb-4">
 			<div class="col-lg-3 col-12">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey">
+				<div class="b-r bg-lightgrey flex flex-col gap-1 p-3">
 					<h6>Assets</h6>
 					<!-- <PieMinimal
 							colorASuccess
@@ -104,7 +104,7 @@
 							]}
 						/> -->
 					<!-- yangqs -->
-					<div class="d-flex gap-2 flex-column">
+					<div class="flex flex-col gap-2">
 						<span class="db">
 							<span class="text-muted">Installed:</span>
 							<b>{$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</b>
@@ -121,19 +121,19 @@
 				</div>
 			</div>
 
-			<div class="col-12 col-lg-3 d-flex {!$device.desktop ? 'flex-row' : 'flex-column'} flex-stretch gap-3">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey ai-c jc-c flex-1">
-					<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
+			<div class="col-lg-3 col-12 flex {!$device.desktop ? 'flex-row' : 'flex-col'} flex-stretch gap-6">
+				<div class="b-r bg-lightgrey flex flex-1 flex-col items-center justify-center gap-1 p-3">
+					<span class="t-6 text-center" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
 					<span class="fs110 text-muted text-center">In Repair</span>
 				</div>
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey ai-c jc-c flex-1">
-					<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.hostingSpaces}</span>
+				<div class="b-r bg-lightgrey flex flex-1 flex-col items-center justify-center gap-1 p-3">
+					<span class="t-6 text-center" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.hostingSpaces}</span>
 					<span class="fs110 text-muted text-center">Hosting Spaces</span>
 				</div>
 			</div>
 
-			<div class="col-12 col-lg-6 d-flex flex-column">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey flex-1">
+			<div class="col-lg-6 col-12 flex flex-col">
+				<div class="b-r bg-lightgrey flex flex-1 flex-col gap-1 p-3">
 					<h6>Location Information</h6>
 					<span class="db">
 						<span class="text-muted">Name:</span>
@@ -182,14 +182,14 @@
 				>
 					{#each Array(isle.shelfCount) as shelf, si}
 						<div class="g-r p0">
-							<div class="g-c p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
+							<div class="g-c p0 align-vm text-center" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
 								{isle.allShelfNames[si]}
 							</div>
 							{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
 								{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
 									<div
 										data-tip="Address {isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].address}"
-										class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
+										class="g-c fs80 bl-1 align-vm overflow-h p-1 text-center"
 										style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty ? '' : `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}
 									>
 										{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
@@ -197,7 +197,7 @@
 										{/if}
 									</div>
 								{:else}
-									<div class="g-c text-center align-vm bl-1 p-1" />
+									<div class="g-c align-vm bl-1 p-1 text-center" />
 								{/if}
 							{/each}
 
@@ -212,20 +212,20 @@
 			{/each}
 
 			<!-- {#each podGroup.data as pod, i}
-					<div class="d-flex flex-column gap-1 bg-white b-r ss p-3">
+					<div class="flex flex-col gap-1 bg-white b-r ss p-3">
 						{#each pod.data as shelf, si}
-							<div class="d-flex flex-1">
-								<div class="d-flex me-4 text-muted-light ai-c">
+							<div class="flex flex-1">
+								<div class="flex me-4 text-muted-light items-center">
 									{si + 1}
 								</div>
 								{#each shelf.data as bin, bi}
-									<div class="d-flex flex-column flex-1">
+									<div class="flex flex-col flex-1">
 										{#if si == 0}
-											<div class="position-absolute">
+											<div class="absolute">
 												{bi + 1}
 											</div>
 										{/if}
-										<div class="d-flex flex-1">
+										<div class="flex flex-1">
 											{bin.name}
 										</div>
 									</div>

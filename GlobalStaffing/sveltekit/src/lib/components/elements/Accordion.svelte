@@ -42,12 +42,12 @@
 </script>
 
 <div id={id ?? `bbAcc-${randomID}`} class="bbAccordion b-1 b-r p-0 {className}" on:click={handleClick} on:keyup={(e) => e.key === 'Enter' && handleClick(e)} role="button" tabindex="0">
-	<div class="bbAccordion_header ns d-flex flex-row ai-c jc-between gap-2 c-p bg-whitesmoke b-r px-2 py-1">
+	<div class="bbAccordion_header ns c-p bg-whitesmoke b-r flex flex-row items-center justify-between gap-2 px-2 py-1">
 		<span class="t-6 fs90">{title}</span>
 		<SvgIcon icon="arrow-down" className={open ? 'r180' : ''} size={11} />
 	</div>
 	{#if open}
-		<div in:fly={{ y: -50, duration: 100 }} class="bbAccordion_content p-2 bt-1 {contentClassName}">
+		<div in:fly={{ y: -50, duration: 100 }} class="bbAccordion_content bt-1 p-2 {contentClassName}">
 			<slot />
 		</div>
 	{/if}

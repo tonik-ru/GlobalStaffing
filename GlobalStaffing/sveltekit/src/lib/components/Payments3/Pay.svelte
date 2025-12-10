@@ -84,18 +84,18 @@
 		on:select={() => PaymentsService.payInit()}
 	/>
 
-	<div class="d-flex flex-column gap-2">
-		<div class="d-flex jc-between gap-1">
+	<div class="flex flex-col gap-2">
+		<div class="flex justify-between gap-1">
 			{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
-				<div class="d-flex flex-column">
-					<span class="d-flex flex-row gap-2 ai-c">
+				<div class="flex flex-col">
+					<span class="flex flex-row items-center gap-2">
 						<Label text="Who are you paying? *" className="m0 p0" />
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
 				</div>
 			{:else}
-				<div class="d-flex flex-column">
-					<span class="d-flex flex-row gap-2 ai-c">
+				<div class="flex flex-col">
+					<span class="flex flex-row items-center gap-2">
 						<Label text="Recipient destination address" className="m0 p0" />
 					</span>
 				</div>
@@ -119,7 +119,7 @@
 
 		{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
-			<div class="d-flex flex-row w100">
+			<div class="w100 flex flex-row">
 				<Dropdown
 					items={recipientsSorted}
 					placeholder="Select a recipient"
@@ -136,28 +136,28 @@
 				>
 					<svelte:fragment slot="dropdownItem" let:item>
 						{#if item}
-							<div class="ddCustomRecipients d-flex flex-row gap-1 ai-c jc-between w100 overflow-hidden" use:hoverClass>
-								<div class="d-flex flex-column gap-1 ai-s overflow-hidden text-truncate">
-									<div class="d-flex flex-row gap-1 ai-c jc-s">
+							<div class="ddCustomRecipients w100 flex flex-row items-center justify-between gap-1 overflow-hidden" use:hoverClass>
+								<div class="flex flex-col items-start gap-1 truncate overflow-hidden">
+									<div class="flex flex-row items-center justify-start gap-1">
 										{item.name}
 										{#if item.tag || item.profilesFull.some((i) => i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard || i.type === eDestinationTypes.SpritzBill)}
-											<span class="bg-default br-100 fs75 lh-1 py-1 px-2 tt-c t-5">
+											<span class="bg-default br-100 fs75 lh-1 tt-c t-5 px-2 py-1">
 												{item.tag || 'Spritz'}
 											</span>
 										{/if}
 									</div>
-									<div class="fs80 d-flex flex-row gap-1 ai-c jc-s">
+									<div class="fs80 flex flex-row items-center justify-start gap-1">
 										{#each item.profilesFull.filter((i) => i.active && i.toCoinCode && i.toAddress) as profile}
-											<span class="d-flex flex-row gap-1 ai-c jc-s lh-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress.slice(-4)}</span>
+											<span class="lh-1 flex flex-row items-center justify-start gap-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress.slice(-4)}</span>
 										{/each}
 									</div>
-									<div class="d-none">
+									<div class="hidden">
 										{JSON.stringify(item.profilesFull)}
 									</div>
 								</div>
 
-								<div class="d-flex flex-row gap-2">
-									<div class="ddRecipientsActions flex-row b-1 b-r d-none d-md-flex">
+								<div class="flex flex-row gap-2">
+									<div class="ddRecipientsActions b-1 b-r hidden flex-row md:flex">
 										<Button
 											tip="Edit recipient"
 											kind="transparent"
@@ -184,7 +184,7 @@
 										/>
 									</div>
 									{#if !String(item.lastTransactionDt).startsWith('000')}
-										<div class="d-flex flex-column gap-0 fs80 text-end flex-shrink-0" style="min-width: 0;">
+										<div class="fs80 flex flex-shrink-0 flex-col gap-0 text-right" style="min-width: 0;">
 											<span class="fs75 text-muted lh-sm">Last Used</span>
 											<span class="fs80 lh-sm">{Dates.TimeAgo(item.lastTransactionDt)}</span>
 										</div>
@@ -194,7 +194,7 @@
 						{/if}
 					</svelte:fragment>
 					<svelte:fragment slot="searchRightSlot">
-						<div class="d-flex flex-column gap-1 ai-c" style="width: 95px; min-width: 95px;">
+						<div class="flex flex-col items-center gap-1" style="width: 95px; min-width: 95px;">
 							<span class="fs75 lh-1 text-muted t-5"> Sort By </span>
 							<ToggleButton
 								nav={true}
@@ -256,19 +256,19 @@
 				/>
 			{/if}
 
-			<div class="d-flex flex-column mt-3">
+			<div class="mt-3 flex flex-col">
 				<Label text="Available destinations *" className="m0 p0" />
-				<div class="d-flex flex-row gap-0 mt-2">
+				<div class="mt-2 flex flex-row gap-0">
 					<Dropdown
 						size="xl"
 						search
 						required
 						elementClass={$PaymentsStore.transaction.toProfileID ? 'btr0 bbr0' : ''}
 						placeholder="Select recipient's destination"
-						addonFlexDirection="column"
+						addonFlexDirection="col"
 						items={$PaymentsStore.recipient?.profilesFull?.filter((i) => i.active) ?? []}
 						itemAddonSubText="toAddress"
-						itemAddonSubTextClass="text-truncate"
+						itemAddonSubTextClass="truncate"
 						itemSvgCoinCodeKey="toCoinCode"
 						itemsConstructor="text:name,value:id,value2:toAddress,tag:tag"
 						dropdownMinWidth={650}
@@ -283,21 +283,21 @@
 					>
 						<svelte:fragment slot="dropdownItem" let:item>
 							{#if item}
-								<div class="ddCustomRecipients d-flex flex-row gap-2 ai-c">
-									<div class="d-flex flex-row gap-2 ai-c py-1">
-										<div class="d-flex flex-row gap-1 ai-c position-relative">
+								<div class="ddCustomRecipients flex flex-row items-center gap-2">
+									<div class="flex flex-row items-center gap-2 py-1">
+										<div class="relative flex flex-row items-center gap-1">
 											<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
 											{#if item?.toCoinCode !== item?.preferredNetwork}
-												<span class="position-absolute z2" style="top: -7px; right: -2px;">
+												<span class="z2 absolute" style="top: -7px; right: -2px;">
 													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={15} />
 												</span>
 											{/if}
 										</div>
-										<div class="d-flex flex-column">
+										<div class="flex flex-col">
 											<span class="lh-sm">{item?.name || 'Unknown'}</span>
-											<span class="fs80 text-neutral text-truncate lh-sm">
+											<span class="fs80 text-neutral lh-sm truncate">
 												{#if item?.toAddress}
-													<div class="d-flex flex-column lh-sm">
+													<div class="lh-sm flex flex-col">
 														{item.toAddress}
 														<span class="fs80 text-neutral">
 															{#if item.preferredNetwork}
@@ -314,14 +314,14 @@
 													{/if}
 												{/if}
 												{#if item.type === eDestinationTypes.SpritzBank || item.type === eDestinationTypes.SpritzCard || item.type === eDestinationTypes.SpritzBill}
-													<span class="bg-default br-100 lh-md py-1 px-1 tt-c t-5 fs90 text-default"> Spritz </span>
+													<span class="bg-default br-100 lh-md tt-c t-5 fs90 text-default px-1 py-1"> Spritz </span>
 												{/if}
 											</span>
 										</div>
 									</div>
 
-									<div class="d-flex flex-row gap-2 ms-auto">
-										<div class="ddRecipientsActions d-none d-md-flex flex-row b-1 b-r">
+									<div class="ms-auto flex flex-row gap-2">
+										<div class="ddRecipientsActions b-1 b-r hidden flex-row md:flex">
 											<Button
 												tip="Edit Destionation"
 												kind="transparent"
@@ -348,7 +348,7 @@
 											/>
 										</div>
 										{#if !String(item.lastTransaction).startsWith('000')}
-											<div class="d-flex flex-column gap-0 fs80 text-end flex-shrink-0" style="min-width: 0;">
+											<div class="fs80 flex flex-shrink-0 flex-col gap-0 text-right" style="min-width: 0;">
 												<span class="fs75 text-muted lh-sm">Last Used</span>
 												<span class="fs80 lh-sm">{Dates.TimeAgo(item.lastTransaction)}</span>
 											</div>
@@ -400,9 +400,9 @@
 				/>
 			{/if}
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
-				<div class="flex-1 w100 mt-3">
+				<div class="w100 mt-3 flex-1">
 					<Label text="Wallet Address *" />
-					<div class="d-flex flex-row position-relative">
+					<div class="relative flex flex-row">
 						<Input
 							pattern={walletAddrPattern}
 							bind:valueRegexMatch={$NewProfile._toAddressRegexMatch}
@@ -418,7 +418,7 @@
 				</div>
 			{/if}
 		{:else}
-			<div class="d-flex flex-column w100 flex-1 gap-3" style="min-width: 0;">
+			<div class="w100 flex flex-1 flex-col gap-6" style="min-width: 0;">
 				<WalletConfig mode="quickpay" />
 			</div>
 		{/if}

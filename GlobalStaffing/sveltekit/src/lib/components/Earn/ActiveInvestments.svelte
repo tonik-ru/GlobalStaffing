@@ -155,9 +155,9 @@
 	let preventWithdraw = false;
 </script>
 
-<div class="d-flex flex-column w100 gap-3 mb-4">
-	<div class="d-flex flex-row gap-2 ai-c jc-between w100">
-		<div class="d-flex flex-column gap-1">
+<div class="w100 mb-4 flex flex-col gap-6">
+	<div class="w100 flex flex-row items-center justify-between gap-2">
+		<div class="flex flex-col gap-1">
 			<span class="t-6 fs140 lh-1">
 				{#if isMounted}
 					{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}
@@ -168,14 +168,14 @@
 			<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 		</div>
 		{#if isMounted && $ActiveInvestmentsStore.positions.length > 0 && $device.desktop}
-			<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 position-relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+			<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 		{/if}
 	</div>
 
-	<div class="d-flex flex-row gap-4">
-		<div class=" w100 p-4 b-r ss bg-frame" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
-			<div class="d-flex flex-row gap-2 mb-2">
-				<div class="d-flex flex-row gap-1" data-tip="Resolution toggle is currently not available">
+	<div class="flex flex-row gap-6">
+		<div class=" w100 b-r ss bg-frame p-4" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
+			<div class="mb-2 flex flex-row gap-2">
+				<div class="flex flex-row gap-1" data-tip="Resolution toggle is currently not available">
 					<ToggleButton
 						nav
 						disabled
@@ -216,7 +216,7 @@
 			{/if}
 		</div>
 		{#if $device.desktop}
-			<div class="d-flex flex-row gap-1 flex-1 p-4 b-r ss bg-frame overflow-hidden position-relative">
+			<div class="b-r ss bg-frame relative flex flex-1 flex-row gap-1 overflow-hidden p-4">
 				{#if isMounted}
 					{#if $ActiveInvestmentsStore.positions.length > 0}
 						<ChartsPie
@@ -240,23 +240,23 @@
 							}}
 						/>
 					{:else}
-						<div class="d-flex flex-column gap-2 align-self-center justify-content-center w100 text-center position-relative z2 py-4" style="backdrop-filter: blur(3px);">
+						<div class="w100 z2 relative flex flex-col justify-center gap-2 self-center py-4 text-center" style="backdrop-filter: blur(3px);">
 							<span class="t-6 fs100">No active positions</span>
 							<span class="t-5 fs90">
-								<Button size="md" kind="primary wire" className="t-6 fs90 z2 position-relative mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
+								<Button size="md" kind="primary wire" className="t-6 fs90 z2 relative mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
 							</span>
 						</div>
-						<GridWavesBackground className="position-absolute z1" style="top:-20px; left:-20px;" opacity={0.4} />
+						<GridWavesBackground className="absolute z1" style="top:-20px; left:-20px;" opacity={0.4} />
 					{/if}
 				{:else}
-					<ContentLoader width="100%" height={250} className="align-self-center" />
+					<ContentLoader width="100%" height={250} className="self-center" />
 				{/if}
 			</div>
 		{/if}
 	</div>
 </div>
 
-<div class=" b-r ss w100 d-flex flex-column gap-2 mb-5" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
+<div class=" b-r ss w100 mb-5 flex flex-col gap-2" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
 	{#if isMounted}
 		{#if $ActiveInvestmentsStore.positions.length > 0}
 			<Grid
@@ -274,17 +274,17 @@
 			>
 				<div slot="toolbar-left">
 					<!-- <span class="t-5 fs90">{$ActiveInvestmentsStore.positions.length || 0} staking position{$ActiveInvestmentsStore.positions.length > 1 ? 's' : ''}</span> -->
-					<h6 class="d-flex flex-row gap-2 ai-c jc-s">
-						Active Positions <span class="d-flex round bg-primary bg-primary-text d-flex br-100 text-center ai-c jc-c fs75 t-6 lh-1" style="width:20px; height:20px; "
+					<h6 class="flex flex-row items-center justify-start gap-2">
+						Active Positions <span class="round bg-primary bg-primary-text br-100 fs75 t-6 lh-1 flex items-center justify-center text-center" style="width:20px; height:20px; "
 							>{$ActiveInvestmentsStore.positions.length || 0}</span
 						>
 					</h6>
 				</div>
 				<div slot="customCell" let:item let:header class={$device.desktop ? '' : 'nowrap fs90'}>
 					{#if header?.customCellID === 'type'}
-						<span class="t-5 fs90 bg-default fs85 px-1 b-r d-inline-flex ai-c jc-c" style="min-width:50px">{eInvestmentTypeByID[item.type] || item.type}</span>
+						<span class="t-5 fs90 bg-default fs85 b-r inline-flex items-center justify-center px-1" style="min-width:50px">{eInvestmentTypeByID[item.type] || item.type}</span>
 					{:else if header?.customCellID === 'name'}
-						<div class="d-flex flex-column ai-s jc-s">
+						<div class="flex flex-col items-start justify-start">
 							<span class="t-5 fs90 bbLink t-6">{item.name}</span>
 							<span class="fs70 text-neutral lh-1">{item.protocol}</span>
 						</div>
@@ -336,9 +336,9 @@
 				</div>
 			</Grid>
 		{:else}
-			<div class="d-flex flex-row gap-1 ai-c jc-between">
+			<div class="flex flex-row items-center justify-between gap-1">
 				<span class="t-5 fs90">You have no active positions</span>
-				<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 position-relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+				<Button text="Create New Position" size="sm" kind="primary" className="t-6 fs90 z2 relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 			</div>
 		{/if}
 	{:else}
@@ -347,81 +347,81 @@
 </div>
 
 {#if $device.desktop}
-	<div class="d-flex flex-column gap-2 mb-5" id="available-investments">
+	<div class="mb-5 flex flex-col gap-2" id="available-investments">
 		<h6>Available Options</h6>
 		<div class="row g-4">
-			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 h-100 b-r w100 d-flex flex-column gap-1 lh-sm pt-4 position-relative shadow-ticket">
-					<div class="av_inv_hline d-flex flex-row gap-2 position-relative mb-2 z2">
-						<div class="d-flex flex-row position-relative" style="margin-top: -2px;">
+			<div class="col-md-4 col-lg-4 col-xl-4 col-6">
+				<div class="bg-frame b-r w100 lh-sm shadow-ticket relative flex h-100 flex-col gap-1 overflow-hidden p-3 pt-4">
+					<div class="av_inv_hline z2 relative mb-2 flex flex-row gap-2">
+						<div class="relative flex flex-row" style="margin-top: -2px;">
 							<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
 						</div>
-						<div class="d-flex flex-column gap-1">
+						<div class="flex flex-col gap-1">
 							<span class="t-6 fs100">Liquid Staking</span>
-							<span class="fs80 t-5 mb-3 text-neutral">Earn rewards on your crypto while keeping it available to use or trade.</span>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">$5,000.00</span>
+							<span class="fs80 t-5 text-neutral mb-3">Earn rewards on your crypto while keeping it available to use or trade.</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">$5,000.00</span>
 								<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">5% - 25%</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">5% - 25%</span>
 								<span class="fs75 t-5 text-neutral">APY Range</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">Unlimited</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">Unlimited</span>
 								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">No Cooldown</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">No Cooldown</span>
 								<span class="fs75 t-5 text-neutral">Withdrawal</span>
 							</div>
 						</div>
 					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 position-relative mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
-					<div class="av_inv_boxbg w100 h100 position-absolute z1 top-0 left-0 overflow-hidden">
+					<Button size="md" kind="white" className="t-6 fs90 z2 relative mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
+					<div class="av_inv_boxbg w100 h100 z1 absolute top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
-								<RainbowLoader kind="blue" className="position-absolute z1" width={450} height={450} opacity={0.2} style="top:-50px" />
-								<SvgIcon icon="outline/layers" className="bba-primary position-absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								<RainbowLoader kind="blue" className="absolute z1" width={450} height={450} opacity={0.2} style="top:-50px" />
+								<SvgIcon icon="outline/layers" className="bba-primary absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
 							{/if}
 						</InView>
 					</div>
 				</div>
 			</div>
 
-			<div class="col-6 col-md-4 col-lg-4 col-xl-4">
-				<div class="bg-frame overflow-hidden p-3 b-r w100 h-100 d-flex flex-column gap-1 lh-sm pt-4 position-relative shadow-ticket">
-					<div class="av_inv_hline purple d-flex flex-row gap-2 position-relative mb-2 z2">
-						<div class="d-flex flex-row position-relative" style="margin-top: -2px;">
+			<div class="col-md-4 col-lg-4 col-xl-4 col-6">
+				<div class="bg-frame b-r w100 lh-sm shadow-ticket relative flex h-100 flex-col gap-1 overflow-hidden p-3 pt-4">
+					<div class="av_inv_hline purple z2 relative mb-2 flex flex-row gap-2">
+						<div class="relative flex flex-row" style="margin-top: -2px;">
 							<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
 						</div>
-						<div class="d-flex flex-column gap-1">
+						<div class="flex flex-col gap-1">
 							<span class="t-6 fs100">Staking</span>
-							<span class="fs80 t-5 mb-3 text-neutral">Lock your crypto to earn rewards over time.</span>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">$5,000.00</span>
+							<span class="fs80 t-5 text-neutral mb-3">Lock your crypto to earn rewards over time.</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">$5,000.00</span>
 								<span class="fs75 t-5 text-neutral">Minimum Stake Amount</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">5% - 11%</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">5% - 11%</span>
 								<span class="fs75 t-5 text-neutral">APY Range</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">30 Days</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">30 Days</span>
 								<span class="fs75 t-5 text-neutral">Minimum Duration</span>
 							</div>
-							<div class="d-flex flex-column lh-sm mb-1">
-								<span class="av_inv_hline_dot fs90 t-6 position-relative">3 Days Cooldown</span>
+							<div class="lh-sm mb-1 flex flex-col">
+								<span class="av_inv_hline_dot fs90 t-6 relative">3 Days Cooldown</span>
 								<span class="fs75 t-5 text-neutral">Withdrawal</span>
 							</div>
 						</div>
 					</div>
-					<Button size="md" kind="white" className="t-6 fs90 z2 position-relative mt-auto" text="Coming Soon" disabled />
-					<div class="av_inv_boxbg w100 h100 position-absolute z1 top-0 left-0 overflow-hidden">
+					<Button size="md" kind="white" className="t-6 fs90 z2 relative mt-auto" text="Coming Soon" disabled />
+					<div class="av_inv_boxbg w100 h100 z1 absolute top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
-								<RainbowLoader kind="purple" className="position-absolute z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
-								<SvgIcon icon="outline/blocks" className="bba-primary-alt position-absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
+								<RainbowLoader kind="purple" className="absolute z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
+								<SvgIcon icon="outline/blocks" className="bba-primary-alt absolute z2" style="width: 250px; height: 250px; top:10px; left:-76px" />
 							{/if}
 						</InView>
 					</div>
@@ -438,8 +438,8 @@
 		disabledAction={preventWithdraw}
 		on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
 	>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+		<div class="flex flex-col gap-6">
+			<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
 				<table class="w100 confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Position</td>
@@ -474,7 +474,7 @@
 						<td class="text-neutral">Funding Wallet</td>
 						<td class="t-6">
 							{#if $InvestmentOptionsStore.fundingAccount}
-								<div class="d-flex flex-row gap-1 ai-c jc-between">
+								<div class="flex flex-row items-center justify-between gap-1">
 									<WalletAddress
 										shorten
 										address={$InvestmentOptionsStore.fundingAccount?.address ?? ''}
@@ -482,7 +482,7 @@
 										network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
 									/>
 									{#if $InvestmentOptionsStore.fundingAccount?.coldStorageID}
-										<span class="ns fs80 mfs70 t-6 lh-sm p-1 p-md-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+										<span class="ns fs80 mfs70 t-6 lh-sm p-md-2 b-r bg-default justify-content-md-center mt-1 flex flex-row items-center justify-start gap-2 p-1">
 											<SvgIcon icon="key" size={$device.desktop ? 11 : 12} className="text-warning" />MPC Signature</span
 										>
 									{/if}
@@ -494,7 +494,7 @@
 					</tr>
 				</table>
 			</div>
-			<div class="d-flex flex-column gap-1">
+			<div class="flex flex-col gap-1">
 				<Label text="Withdraw Amount" />
 				<ToggleButton
 					nav
@@ -517,9 +517,9 @@
 			{#if !preventWithdraw}
 				<div>
 					<Label text="Receiving Wallet" />
-					<span class="t-6 fs90 lh-sm d-flex flex-column gap-1">
+					<span class="t-6 fs90 lh-sm flex flex-col gap-1">
 						{#if $InvestmentOptionsStore.fundingAccount}
-							<span class="t-6 fs90 lh-sm d-flex flex-row gap-2 ai-c">
+							<span class="t-6 fs90 lh-sm flex flex-row items-center gap-2">
 								<span>
 									<SvgIcon coinCode={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''} showCoinCode={false} />
 								</span>
@@ -530,7 +530,7 @@
 									network={$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}
 								/>
 							</span>
-							<div class="d-flex flex-column gap-1 mt-2">
+							<div class="mt-2 flex flex-col gap-1">
 								<span class="t-5 fs80 text-neutral">Currency: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.coinCode ?? ''}</span>
 								<span class="t-5 fs80 text-neutral">Network: {$InvestmentOptionsStore.fundingAccount?.coins?.[0]?.network ?? ''}</span>
 							</div>
@@ -550,8 +550,8 @@
 
 {#if $InvestmentOptionsStore.topUp}
 	<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
-		<div class="d-flex flex-column gap-3">
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+		<div class="flex flex-col gap-6">
+			<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
 				<table class="w100 confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Position</td>
@@ -572,7 +572,7 @@
 				</table>
 			</div>
 
-			<div class="d-flex flex-column gap-2">
+			<div class="flex flex-col gap-2">
 				<Dropdown
 					label="Funding Wallet"
 					placeholder="Select a funding wallet"
@@ -586,9 +586,9 @@
 				/>
 			</div>
 
-			<div class="d-flex flex-column gap-1">
+			<div class="flex flex-col gap-1">
 				<Label text="Amount" />
-				<div class="d-flex flex-row gap-0 ai-s">
+				<div class="flex flex-row items-start gap-0">
 					<Input
 						disabled={!$InvestmentOptionsStore.topUpSourceID}
 						min={0}
@@ -621,7 +621,7 @@
 				</div>
 			</div>
 
-			<div class="d-flex flex-row gap-3 ai-c align-self-center">
+			<div class="flex flex-row items-center gap-6 self-center">
 				<Label text="Slippage Tolerance" className="nowrap p0 m0 fs75" />
 				<Slider
 					bind:minValue={$InvestmentOptionsStore.topUpSlippage}
@@ -646,7 +646,7 @@
 {#if $ActiveInvestmentsStore.viewPositionOpen}
 	<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0 bg-none shadow_n" width={850} message mobileBarTitle={$ActiveInvestmentsStore.viewPosition?.name}>
 		<div slot="subtitle" class="p0 w100">
-			<div class="d-flex flex-column w100 bg-frame p-3 b-r ss mb-3">
+			<div class="w100 bg-frame b-r ss mb-3 flex flex-col p-3">
 				{#if $device.desktop}
 					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
 				{/if}
@@ -665,8 +665,8 @@
 			</div>
 		</div>
 		{#if $ActiveInvestmentsStore.viewPosition}
-			<div class="w100 d-flex d-flex flex-column flex-md-row gap-4 p-3 p-md-0">
-				<div class="d-flex w100 bg-blur p-0 b-r ss b-1 b-light w100">
+			<div class="w100 p-md-0 flex flex-col gap-6 p-3 md:flex-row">
+				<div class="w100 bg-blur b-r ss b-1 b-light w100 flex p-0">
 					<table class="w100 confirmTable fs90">
 						<tr>
 							<td class="text-neutral">Position Name</td>
@@ -761,14 +761,14 @@
 						{/if}
 					</table>
 				</div>
-				<div class="w100 d-flex flex-column gap-3" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
-					<div class="w100 d-flex flex-column gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r p-3 ss mb-2">
+				<div class="w100 flex flex-col gap-6" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
+					<div class="w100 flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss mb-2 p-3">
 						<Label text="Position" />
 						<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayBalanceFiat ?? 0)}</h5>
 
-						<div class="d-flex flex-column gap-2 w100">
+						<div class="w100 flex flex-col gap-2">
 							{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
-								<span class="d-flex flex-row gap-2 ai-c jc-s">
+								<span class="flex flex-row items-center justify-start gap-2">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
 									<span class="t-6 fs100 lh-1">
 										{FormatString.Currency(entry.balance || entry.balanceFiat, { showCurrency: true, forceCrypto: true, currency: entry.coinCode })}
@@ -778,13 +778,13 @@
 						</div>
 					</div>
 
-					<div class="w100 d-flex flex-column gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r p-3 ss">
+					<div class="w100 flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss p-3">
 						<Label text="Earning" />
 						<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
 
-						<div class="d-flex flex-column gap-2 w100">
+						<div class="w100 flex flex-col gap-2">
 							{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
-								<span class="d-flex flex-row gap-2 ai-c jc-s">
+								<span class="flex flex-row items-center justify-start gap-2">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
 									<span class="t-5 fs100 lh-1">
 										{FormatString.Currency(entry.earned || entry.earnedFiat, { currency: entry.coinCode, forceCrypto: true, showCurrency: true })}
@@ -796,7 +796,7 @@
 				</div>
 			</div>
 		{:else}
-			<div class="d-flex flex-column gap-3">
+			<div class="flex flex-col gap-6">
 				<span class="t-5 fs90">No active positions</span>
 			</div>
 		{/if}

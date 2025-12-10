@@ -115,8 +115,8 @@
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
 		data-tip={shorten && $device.desktop ? address : undefined}
 	>
-		<div class="d-flex flex-row jc-c ai-c {componentClass}">
-			<div class="fs90 d-flex flex-row ai-c gap-2 w100 maxW100 wb-all wrap">
+		<div class="flex flex-row items-center justify-center {componentClass}">
+			<div class="fs90 w100 maxW100 wb-all wrap flex flex-row items-center gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
 			</div>

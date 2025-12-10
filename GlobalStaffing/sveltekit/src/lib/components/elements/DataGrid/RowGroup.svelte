@@ -30,7 +30,7 @@
 
 <div
 	bind:this={ref}
-	class="bb_rowGroup_pre align-vm ai-c g-r position-relative {className} {indentLevel ? `bbgp_indnt bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
+	class="bb_rowGroup_pre align-vm g-r relative items-center {className} {indentLevel ? `bbgp_indnt bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
@@ -43,13 +43,8 @@
 	class:hideCellsOnToggle
 >
 	{#if cellCount <= 1 && !$$slots.cells}
-		<div
-			class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c position-absolute g-c flex-1 jc-between"
-			class:position-sticky={pin}
-			class:l-l={pin}
-			style={height !== false && height ? `height:${height}px;` : ''}
-		>
-			<div class="d-flex gap-1 ai-c flex-1 jc-between">
+		<div class="bb_rowGroup_preinner align-vm g-c absolute flex flex-1 items-center justify-between" class:sticky={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
+			<div class="flex flex-1 items-center justify-between gap-1">
 				{name}
 				{#if toggle}
 					<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
@@ -58,9 +53,9 @@
 		</div>
 	{:else if $$slots.cells}
 		{#if toggle}
-			<div class="g-c" class:position-sticky={pin} class:l-l={pin}>
-				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c flex-1 jc-between">
-					<div class="d-flex gap-1 ai-s flex-1 jc-between">
+			<div class="g-c" class:sticky={pin} class:l-l={pin}>
+				<div class="bb_rowGroup_preinner align-vm flex flex-1 items-center justify-between">
+					<div class="flex flex-1 items-start justify-between gap-1">
 						{name}
 						{#if toggle}
 							<SvgIcon icon="arrow-down" className="mt-1 transform-animate {toggled ? 'r180' : ''}" size={12} />
@@ -74,9 +69,9 @@
 	{:else}
 		{#each Array.from(Array(cellCount).keys()) as e, i}
 			{#if i === 0}
-				<div class="g-c" class:position-sticky={pin} class:l-l={pin}>
-					<div class="bb_rowGroup_preinner align-vm ai-c flex-1 jc-between d-flex">
-						<div class="d-flex gap-1 ai-c flex-1 jc-between">
+				<div class="g-c" class:sticky={pin} class:l-l={pin}>
+					<div class="bb_rowGroup_preinner align-vm flex flex-1 items-center justify-between">
+						<div class="flex flex-1 items-center justify-between gap-1">
 							{name}
 							{#if toggle}
 								<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />

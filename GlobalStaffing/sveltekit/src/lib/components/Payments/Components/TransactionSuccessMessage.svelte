@@ -5,11 +5,11 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 </script>
 
-<div class="col-12 d-flex flex-column">
+<div class="col-12 flex flex-col">
 	<SvgIcon icon="/nopack/animated-success" size={90} className="AlignCenter" />
 
 	{#if $PaymentsInterface.ui.wizardType === 0}
-		<h4 class="mt-3 mb-3 AlignCenter">Transfer Successful</h4>
+		<h4 class="AlignCenter mt-3 mb-3">Transfer Successful</h4>
 
 		{#if $PaymentsInterface.objects.transactionConfirmationData}
 			<span class="AlignCenter fs90 mb-3">Transaction ID: {$PaymentsInterface.objects.transactionConfirmationData.transactionID}</span>
@@ -25,14 +25,14 @@
 			{/if}
 
 			{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
-				<div class="mb-5 AlignCenter">
+				<div class="AlignCenter mb-5">
 					<Label text="Total Amount" className="AlignCenter mb-0" />
-					<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+					<h5 class="t-6 db w100 mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
 					<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 				</div>
 			{/if}
 
-			<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
+			<div class="wfc AlignCenter maxW40 flex flex-col gap-2">
 				<Button
 					text="Account Activity"
 					kind="default"
@@ -53,7 +53,7 @@
 		{/if}
 	{:else}
 		<!-- wizard successful message-->
-		<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
+		<h4 class="AlignCenter mt-3 mb-4">Payment Successful</h4>
 
 		<div class="AlignCenter mb-3">
 			<Label text="Recipient Information" className="AlignCenter mb-0" />
@@ -70,14 +70,14 @@
 		</div>
 
 		{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
-			<div class="mb-5 AlignCenter">
+			<div class="AlignCenter mb-5">
 				<Label text="Total Amount" className="AlignCenter mb-0" />
-				<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+				<h5 class="t-6 db w100 mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
 				<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 			</div>
 		{/if}
 
-		<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
+		<div class="wfc AlignCenter maxW40 flex flex-col gap-2">
 			<Button
 				text="Account Activity"
 				kind="default"

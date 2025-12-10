@@ -94,10 +94,10 @@
 	<h3 style="font-size:22px; margin:10px 0 40px;">API Tester</h3>
 
 	{#if sAPIURL.length > 0}
-		<div class="row g-2 mb-3 bb-1 pb-2">
-			<div class="col-2 ai-cp pt-2 text-muted">API History:</div>
+		<div class="row g-2 bb-1 mb-3 pb-2">
+			<div class="ai-cp text-muted col-2 pt-2">API History:</div>
 			<div class="col-3">
-				<select id="pastAPIURL" class="form-select mb-1 md" bind:value={pastAPIURL}>
+				<select id="pastAPIURL" class="form-select md mb-1" bind:value={pastAPIURL}>
 					{#each sAPIURL as item}
 						<option value={item['name']}>{item['name'].substring(0, 80)}</option>
 					{/each}
@@ -114,13 +114,13 @@
 		</div>
 	{/if}
 
-	<div class="d-flex flex-row ai-c mb-2 mt-2">
-		<h6 class="mt-4 dt mb-3">Test New API</h6>
-		<div class="ms-auto d-flex gap-2 p-2 bg-white ss position-relative">
+	<div class="mt-2 mb-2 flex flex-row items-center">
+		<h6 class="dt mt-4 mb-3">Test New API</h6>
+		<div class="ss relative ms-auto flex gap-2 bg-white p-2">
 			<input placeholder="Instructions / description" class="form-control sm" bind:value={instructions} style="min-width:250px" />
 			<Button kind="default" text="Clipboard" size="sm" className="btn-w1" onClick={handleClipboard} />
 			{#if copied}
-				<SvgIcon icon="check" className="text-success" size={18} wrapperClass="position-absolute" text="Copied" wrapperStyle="top:-15px; right:0" />
+				<SvgIcon icon="check" className="text-success" size={18} wrapperClass="absolute" text="Copied" wrapperStyle="top:-15px; right:0" />
 			{/if}
 		</div>
 	</div>
@@ -145,7 +145,7 @@
 			<Input placeholder="API payload" bind:value={APIParameters} selectAll />
 			<small>Example: {String('{ "InvoiceId": 163083769 }')}</small>
 		</div>
-		<div class="col-3 text-end d-flex">
+		<div class="col-3 flex text-right">
 			<Button className="Test flex-1" text="{APIType} API" kind="primary" onClick={() => APIPost()} />
 			<Button kind="default" text="Clear" className="flex-1" onClick={() => (APIres = Promise.resolve(null))} />
 		</div>

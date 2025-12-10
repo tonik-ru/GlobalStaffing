@@ -158,11 +158,11 @@
 {#if $device.desktop}
 	{#if isMounted}
 		{#if $AssetsManagementInterface.customViews.length}
-			<div id="customViewsNav" class="d-flex gap-0 px-3 ns bg-frame-alt bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
-				<div class="d-flex gap-1" style="overflow-x: auto !important;overflow-y: clip; padding-bottom:5px; scrollbar-width: thin; padding-right:10px;">
+			<div id="customViewsNav" class="ns bg-frame-alt bb-1 w100 flex gap-0 px-3" style="z-index:2; margin-top: -3px; position: relative;">
+				<div class="flex gap-1" style="overflow-x: auto !important;overflow-y: clip; padding-bottom:5px; scrollbar-width: thin; padding-right:10px;">
 					{#each $AssetsManagementInterface.customViews as customView}
 						<div
-							class="customViewTab wfc position-relative d-flex ai-c jc-c px-1 py-2 h-default c-p gap-1 b-r"
+							class="customViewTab wfc h-default c-p b-r relative flex items-center justify-center gap-1 px-1 py-2"
 							class:active={customView.id === $AssetsManagementInterface.activeCustomView.id}
 							class:editing={customView.id === $AssetsManagementInterface.activeCustomView.editNameID}
 							on:click={() => core.customViewSelect(customView.id)}
@@ -176,7 +176,7 @@
 						>
 							<SvgIcon icon="document" size={12} />
 							{#if customView.id === $AssetsManagementInterface.activeCustomView.editNameID}
-								<div class="d-flex position-absolute ai-c gap-1" style="height:28px; width: 100px; left: 0; top: 0;">
+								<div class="absolute flex items-center gap-1" style="height:28px; width: 100px; left: 0; top: 0;">
 									<input
 										id={`cvname-${customView.id}`}
 										type="text"
@@ -199,13 +199,13 @@
 												$AssetsManagementInterface.activeCustomView.editNameID = undefined;
 											}
 										}}
-										class="form-control px-1 t-6 py-1 lh-1 fs90"
+										class="form-control t-6 lh-1 fs90 px-1 py-1"
 										style="height:28px; width: 80px;"
 									/>
 									<Button id="cvRemoveBtn" icon="trash-o" kind="transparent" size="xxs" iconSize={11} onClick={(e) => core.deleteCustomView(customView.id)} />
 								</div>
 							{:else}
-								<span class="t-6 fs80 lh-1 nowrap text-truncate">{customView.name}</span>
+								<span class="t-6 fs80 lh-1 nowrap truncate">{customView.name}</span>
 							{/if}
 						</div>
 					{/each}
@@ -219,8 +219,8 @@
 			</div>
 		{/if}
 
-		<div class="position-relative d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width:100%; height:calc(100% - 30px); min-width:calc(100% - 30px); min-height:calc(100% - 30px);">
-			<div class="d-flex gap-1 mb-1 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
+		<div class="relative flex h-100 flex-1 flex-grow-1 flex-col p-0" style="width:100%; height:calc(100% - 30px); min-width:calc(100% - 30px); min-height:calc(100% - 30px);">
+			<div class="mb-1 flex gap-1 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
 				<Search
 					className="w25"
 					size="sm"
@@ -234,11 +234,11 @@
 					on:apiSearchStart={() => ($AssetManagementLoading.loadingAssets = true)}
 				/>
 
-				<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
+				<div class="ms-auto flex flex-1 items-center justify-end gap-1">
 					{#if $AssetsManagementInterface.checkedRows.length}
-						<div class="d-flex ai-c jc-c ms-auto">
+						<div class="ms-auto flex items-center justify-center">
 							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
-								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
+								><div slot="customButton" class="t-6 flex items-center justify-center gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
 							>
 						</div>
 					{/if}
@@ -275,23 +275,23 @@
 			{/if}
 
 			{#if $AssetsManagementInterface?.assets?.length}
-				<div class="d-flex flex-row px-3 w100 jc-s gap-2">
-					<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
-					<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
+				<div class="w100 flex flex-row justify-start gap-2 px-3">
+					<span class="fs80 t-6 mb-1 self-center">Found: {$AssetsManagementInterface?.assets?.length}</span>
+					<span class="fs80 t-6 ms-1 mb-1 self-center" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
 				</div>
 			{/if}
 
 			{#if $AssetManagementLoading.loadingAssets}
-				<div class="d-flex p-3">
+				<div class="flex p-3">
 					<ActivityLoader />
 				</div>
 			{:else if $AssetsManagementInterface.assets}
-				<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
+				<div class="flex h-100 flex-1 flex-grow-1 flex-col p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
 					<WorkersGrid bind:items={$AssetsManagementInterface.assets} bind:headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
 					></WorkersGrid>
 				</div>
 			{:else}
-				<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
+				<div class="shadow_s b-r fs90 flex flex-col items-center justify-center gap-1 bg-white p-3 text-center">
 					<span class=" t-6">No workers found</span>
 					<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
 				</div>
@@ -318,7 +318,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="d-flex p-3">
+		<div class="flex p-3">
 			<ActivityLoader />
 		</div>
 	{/if}
@@ -328,22 +328,22 @@
 
 {#if $BulkOperationsInterface.bulkUpdateReport.open}
 	<Modal bind:open={$BulkOperationsInterface.bulkUpdateReport.open} title="Bulk Update Report" kind="crystal" message width={700}>
-		<div class="d-flex flex-row gap-4 w100 jc-c ai-c mb-4">
-			<div class="d-flex flex-column gap-2 jc-c ai-c">
+		<div class="w100 mb-4 flex flex-row items-center justify-center gap-6">
+			<div class="flex flex-col items-center justify-center gap-2">
 				<h4 class="t-6 m0 p0">{$BulkOperationsInterface.bulkUpdateReport.updatedAssets.length}</h4>
 				<span class="fs80 text-muted t-5 lh-1">Updated Assets</span>
 			</div>
-			<div class="d-flex flex-column gap-2 jc-c ai-c">
+			<div class="flex flex-col items-center justify-center gap-2">
 				<h4 class="t-6 m0 p0">{$BulkOperationsInterface.bulkUpdateReport.errors.length}</h4>
 				<span class="fs80 text-muted t-5 lh-1">Errors</span>
 			</div>
 		</div>
-		<!-- <div class="d-flex flex-column gap-2">
+		<!-- <div class="flex flex-col gap-2">
 			{#each $BulkOperationsInterface.bulkUpdateReport.errors as error}
 				<Note title={error.ID} text={error.Value} kind="danger" titleClassName="text-capitalize" shortenMessage />
 			{/each}
 		</div> -->
-		<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100" style="max-height: 60vh; overflow-y: auto;">
+		<div class="w100 bg-frame b-r ss b-1 w100 flex p-0" style="max-height: 60vh; overflow-y: auto;">
 			<table class="w100 confirmTable fs90 tlf">
 				<thead>
 					<tr class="bg-blur sticky-container">
@@ -380,29 +380,29 @@
 {#if $AssetsManagementInterface.ui.csvImportReport?.open}
 	<Modal bind:open={$AssetsManagementInterface.ui.csvImportReport.open} title="CSV Import Report" kind="crystal" message width={800}>
 		{#if $AssetsManagementInterface.ui.csvImportReport.response}
-			<div class="d-flex flex-column gap-3">
-				<div class="d-flex flex-row gap-4 jc-c">
-					<div class="d-flex flex-column gap-1 jc-c ai-c">
+			<div class="flex flex-col gap-6">
+				<div class="flex flex-row justify-center gap-6">
+					<div class="flex flex-col items-center justify-center gap-1">
 						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.totalEntries ?? 0}</h3>
 						<span class="fs90">Total Entries</span>
 					</div>
-					<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<div class="flex flex-col items-center justify-center gap-1">
 						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.skipped ?? 0}</h3>
 						<span class="fs90">Skipped</span>
 					</div>
-					<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<div class="flex flex-col items-center justify-center gap-1">
 						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.matchFound?.length ?? 0}</h3>
 						<span class="fs90">Match Found</span>
 					</div>
-					<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<div class="flex flex-col items-center justify-center gap-1">
 						<h3 class="t-6">{$AssetsManagementInterface.ui?.csvImportReport?.response?.matchNotFound?.length ?? 0}</h3>
 						<span class="fs90">Match Not Found</span>
 					</div>
 				</div>
 
 				{#if $AssetsManagementInterface.ui.csvImportReport.response?.errors?.length}
-					<div class="d-flex flex-column gap-2 mt-3 mb-2">
-						<div class="d-flex flex-row gap-2 ai-c mb-2">
+					<div class="mt-3 mb-2 flex flex-col gap-2">
+						<div class="mb-2 flex flex-row items-center gap-2">
 							<SvgIcon icon="warning-red" size={18} />
 							<h6 class="m-0 p-0">Failed Items</h6>
 						</div>
@@ -413,8 +413,8 @@
 				{/if}
 
 				{#if $AssetsManagementInterface.ui.csvImportReport.response?.matchFound?.length}
-					<div class="d-flex flex-column">
-						<div class="d-flex flex-row gap-2 ai-c mb-3">
+					<div class="flex flex-col">
+						<div class="mb-3 flex flex-row items-center gap-2">
 							<SvgIcon icon="check-circle-green" size={18} />
 							<h6 class="m-0 p-0">Updated Items</h6>
 						</div>
@@ -439,8 +439,8 @@
 					</div>
 				{/if}
 				{#if $AssetsManagementInterface.ui.csvImportReport.response?.matchNotFound?.length}
-					<div class="d-flex flex-column">
-						<div class="d-flex flex-row gap-2 ai-c mb-3">
+					<div class="flex flex-col">
+						<div class="mb-3 flex flex-row items-center gap-2">
 							<SvgIcon icon="warning-black" className="text-warning" size={18} />
 							<h6 class="m-0 p-0">Not Found Items</h6>
 						</div>
@@ -504,12 +504,12 @@
 								search={false}
 							/>
 						{:else}
-							<div class="d-flex flex-column gap-1 jc-c ai-c p-4">
+							<div class="flex flex-col items-center justify-center gap-1 p-4">
 								<span class="t-6">No tags available to unassign</span>
 							</div>
 						{/if}
 					{:else}
-						<div class="d-flex flex-column gap-1 jc-c ai-c p-4">
+						<div class="flex flex-col items-center justify-center gap-1 p-4">
 							<span class="t-6">No tags available</span>
 							<Button
 								text="Create New Tags"
@@ -555,9 +555,9 @@
 		centerAlign={false}
 		width={700}
 	>
-		<div class="d-flex flex-row gap-1 mb-3">
-			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
-			<div class="w15 position-relative">
+		<div class="mb-3 flex flex-row gap-1">
+			<ColorSelector bind:selectedColor={newColor} className="self-center" />
+			<div class="w15 relative">
 				<Input
 					data-tip={navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Key Shortcut: Ctrl + Cmd + Space' : 'Key Shortcut: WIN + .'}
 					placeholder="Emoji..."
@@ -565,7 +565,7 @@
 					nativeAutocomplete={false}
 					bind:value={newEmoji}
 				/>
-				<span class="fs70 position-absolute text-center AlignCenter" style="left:0; bottom:-20px;"> </span>
+				<span class="fs70 AlignCenter absolute text-center" style="left:0; bottom:-20px;"> </span>
 			</div>
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
 			<Input placeholder="Expire date..." type="date" min={new Date(Date.now() - 86400000)} maxYear={2} className="w20" style="min-width:130px" bind:value={newDate} />
@@ -582,10 +582,10 @@
 			/>
 		</div>
 		<br />
-		<div class="d-flex flex-column gap-1 ns" id="tags">
+		<div class="ns flex flex-col gap-1" id="tags">
 			{#if $AssetsManagementInterface.search.userTags[0].Tags.length}
 				{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
-					<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c jc-c">
+					<div data-id={tag.id} class="flex flex-row items-center justify-center gap-1">
 						<span class="c-h p-2">
 							<SvgIcon icon="bars" size={14} className="text-muted" />
 						</span>
@@ -625,7 +625,7 @@
 					</div>
 				{/each}
 			{:else}
-				<div class="d-flex flex-column gap-1 jc-c ai-c">
+				<div class="flex flex-col items-center justify-center gap-1">
 					<span class="t-6">No tags found</span>
 				</div>
 			{/if}
@@ -645,7 +645,7 @@
 		on:submit={() => core.assignAsana()}
 		iconSize={30}
 	>
-		<div class="d-flex flex-column gap-2 flex-wrap">
+		<div class="flex flex-col flex-wrap gap-2">
 			<Dropdown
 				required
 				placeholder="Department"
@@ -690,7 +690,7 @@
 		width={400}
 		on:submit={() => core.exportAssets(exportAssetstType)}
 	>
-		<div class="d-flex flex-column gap-2 flex-wrap">
+		<div class="flex flex-col flex-wrap gap-2">
 			<span class="t-6">
 				{#if checkedRowsCount}
 					Export {checkedRowsCount} selected assets
@@ -715,7 +715,7 @@
 
 {#if $AssetsManagementInterface.owner.edit}
 	<Modal bind:open={$AssetsManagementInterface.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={500} validate on:submit={() => core.saveOwner()}>
-		<div class="d-flex flex-column gap-2 flex-wrap">
+		<div class="flex flex-col flex-wrap gap-2">
 			<Dropdown
 				label="New Owner"
 				required
@@ -733,12 +733,12 @@
 
 {#if $BulkUploadingAssets.loading}
 	<Modal bind:open={$BulkUploadingAssets.loading} title="Bulk Updating Assets" kind="message" actionText="Cancel" width={500} on:close={() => _BulkUploadingAssetsClass.cancelBulkUpload()}>
-		<div class="d-flex flex-row gap-2 ai-c jc-c">
+		<div class="flex flex-row items-center justify-center gap-2">
 			<SvgIcon icon="nopack/animated-loader" size={20} className="text-muted" />
 			<span class="t-6">Updating assets in progress</span>
 		</div>
-		<div class="d-flex flex-row gap-2 ai-c jc-c mt-3">
-			<div class="w50 mW100 bg-default p-2 br-100">
+		<div class="mt-3 flex flex-row items-center justify-center gap-2">
+			<div class="w50 mW100 bg-default br-100 p-2">
 				<Progress progress={$BulkUploadingAssets.current} />
 			</div>
 		</div>
@@ -756,7 +756,7 @@
 			validate
 			on:submit={() => core.bulkOperationSubmit($BulkOperationsInterface.bulkMode)}
 		>
-			<div class="d-flex flex-column gap-2 flex-wrap">
+			<div class="flex flex-col flex-wrap gap-2">
 				<Dropdown
 					search
 					label="New Package"

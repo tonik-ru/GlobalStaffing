@@ -51,7 +51,7 @@
 			<slot />
 		</BackofficeContentShell>
 	{:else}
-		<div class="d-flex flex-column ai-c jc-c" style="height:100dvh">
+		<div class="flex flex-col items-center justify-center" style="height:100dvh">
 			<!-- <img class="bbLogo mb-3" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" height="35" /> -->
 			<LoginLoader />
 		</div>

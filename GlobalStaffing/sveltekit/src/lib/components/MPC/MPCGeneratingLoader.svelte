@@ -79,23 +79,23 @@
 	};
 </script>
 
-<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns" class:floating class:bg-blur={floating}>
-	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
-		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 mpcgenloaderinr w100">
+<div transition:fade={{ duration: 100 }} class="mpcgenloader ns relative flex flex-col items-center justify-center gap-1" class:floating class:bg-blur={floating}>
+	<div transition:fly={{ y: 100, duration: 500 }} class="bg-blur b-r z3 flex flex-col items-center justify-center gap-1 overflow-hidden" class:shadow-ticket={floating}>
+		<div class="bg-blur b-r z3 mpcgenloaderinr w100 flex flex-col items-center justify-center gap-1 p-4">
 			{#if type !== 'signing'}
 				<CubeLoader size={0.11} height={55} />
 				<h6 class="mt-2 mb-0">Creating Your Wallet</h6>
 
-				<span class="d-flex fs90 text-center ai-c jc-c mt-1">
+				<span class="fs90 mt-1 flex items-center justify-center text-center">
 					{$MPCOperationalStepsInterface.mpcSpecificActiveStepText || 'Preparing Wallet'}
 				</span>
-				<span class="d-flex fs90 text-center ai-c jc-c mt-1 mb-1 flex-column gap-1" style="width:120px !important;min-width:120px !important;">
+				<span class="fs90 mt-1 mb-1 flex flex-col items-center justify-center gap-1 text-center" style="width:120px !important;min-width:120px !important;">
 					<Progress animated progress={prog} />
 				</span>
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
 				<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{:else}
-				<div class="d-flex flex-column w100 gap-1 ai-c jc-c">
+				<div class="w100 flex flex-col items-center justify-center gap-1">
 					<CubeLoader size={0.11} height={55} />
 					<h6 class="mt-2 mb-3">
 						{#if type === 'signing'}
@@ -106,15 +106,15 @@
 					</h6>
 				</div>
 
-				<div class="d-flex flex-column w100 gap-1 mb-2 ai-c jc-c" style:min-height="60px">
+				<div class="w100 mb-2 flex flex-col items-center justify-center gap-1" style:min-height="60px">
 					{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
-						<div class="d-flex flex-row w100 mb-2">
-							<div class="d-flex flex-column">
+						<div class="w100 mb-2 flex flex-row">
+							<div class="flex flex-col">
 								<span class="fs80 t-6 lh-sm nowrap">Transaction {$MPCOperationalAdvancedStepsInterface.txID}</span>
-								<span class="fs70 lh-sm nowrap text-truncate">Multiple Signatures</span>
+								<span class="fs70 lh-sm nowrap truncate">Multiple Signatures</span>
 							</div>
 							{#if $MPCOperationalStepsInterface.mpcBulkSigningActiveStep > 0}
-								<div in:fly|global={{ y: 50, duration: 300 }} class="d-flex flex-column ai-c jc-c ms-auto gap-1 fs80 t-6">
+								<div in:fly|global={{ y: 50, duration: 300 }} class="fs80 t-6 ms-auto flex flex-col items-center justify-center gap-1">
 									<span>{$MPCOperationalStepsInterface.mpcBulkSigningActiveStep} of {$MPCOperationalStepsInterface.mpcBulkSigningSteps}</span>
 									<Progress animated progress={Math.round(($MPCOperationalStepsInterface.mpcBulkSigningActiveStep / ($MPCOperationalStepsInterface.mpcBulkSigningSteps + 1)) * 100) ?? 10} />
 								</div>
@@ -124,13 +124,13 @@
 					{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
 						{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
 							<div
-								class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h position-relative"
+								class="stepGroup w100 b-r overflow-x-h relative flex flex-col items-start p-0"
 								class:activated={signature.steps.length && !signature.details?.IsFinished && signature.details?.IsTxDetailsReady}
 								use:autoScroll
 							>
-								<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
+								<div class="w100 shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
 									{#key $MPCOperationalAdvancedStepsInterface.eventKey}
-										<div class="d-flex flex-column" style="max-width:90%;">
+										<div class="flex flex-col" style="max-width:90%;">
 											<span class="fs85 t-6 lh-sm text-capitalize">
 												{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
 													{#if Array.isArray(signature.details?.Descriptions) && signature.details?.Descriptions.find((d) => d.Key === signature.details?.TxKey)?.Description}
@@ -143,7 +143,7 @@
 												{/if}
 											</span>
 											<span
-												class="fs70 lh-sm {$device.desktop ? 'text-truncate nowrap' : 'wrap'} text-capitalize"
+												class="fs70 lh-sm {$device.desktop ? 'nowrap truncate' : 'wrap'} text-capitalize"
 												data-tip={signature.details?.LastError ?? $MPCOperationalAdvancedStepsInterface.txLastError}
 											>
 												{#if $MPCOperationalAdvancedStepsInterface.txLastError && !signature.details?.IsFinished}
@@ -158,7 +158,7 @@
 											</span>
 										</div>
 
-										<div class="d-flex ai-c jc-c ms-auto gap-1">
+										<div class="ms-auto flex items-center justify-center gap-1">
 											{#if signature.details?.IsFinished}
 												<SvgIcon icon="check-circle-green" size={14} />
 											{:else if $MPCOperationalAdvancedStepsInterface.txLastError && $MPCOperationalAdvancedStepsInterface.txLastErrorSeverity > 2}
@@ -171,11 +171,11 @@
 								</div>
 
 								{#if handleSignatureExpand(signature)}
-									<div class="d-flex flex-column w100 gap-1 p-2">
+									<div class="w100 flex flex-col gap-1 p-2">
 										{#each signature.steps as step, index}
 											<div
 												in:scale|global={{ start: 0.9, duration: 200, delay: index * 50 }}
-												class="stepItem d-flex flex-column w100 p-1 b-r position-relative overflow-hidden mb-1"
+												class="stepItem w100 b-r relative mb-1 flex flex-col overflow-hidden p-1"
 												class:bg-white={step.active}
 												class:bg-default={!step.active && !step.completed}
 												class:opacity-75={!step.active && !step.completed}
@@ -183,8 +183,8 @@
 												class:active={step.active}
 												style=""
 											>
-												<div class="d-flex flex-row gap-1 ai-c">
-													<span class="d-flex fs75 t-4 ai-c jc-c lh-1" style="width:25px; height:25px;">
+												<div class="flex flex-row items-center gap-1">
+													<span class="fs75 t-4 lh-1 flex items-center justify-center" style="width:25px; height:25px;">
 														{#if step.completed}
 															<SvgIcon icon="check-circle-green" size={16} />
 														{:else if step.active}
@@ -202,14 +202,14 @@
 							</div>
 						{/each}
 					{:else}
-						<div class="stepGroup d-flex flex-column w100 b-r p-0 ai-s overflow-x-h position-relative">
-							<div class="d-flex w100 p-2 gap-1 shadow-ticket z3 bg-blur b-r sticky-container">
+						<div class="stepGroup w100 b-r overflow-x-h relative flex flex-col items-start p-0">
+							<div class="w100 shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
 								{#key $MPCOperationalAdvancedStepsInterface.eventKey}
-									<div class="d-flex flex-column" style="max-width:90%;">
+									<div class="flex flex-col" style="max-width:90%;">
 										<span class="fs85 t-6 lh-sm text-capitalize">
 											Transaction {$MPCOperationalAdvancedStepsInterface.txID}
 										</span>
-										<span class="fs70 lh-sm {$device.desktop ? 'text-truncate nowrap' : 'wrap'}" data-tip={$MPCOperationalAdvancedStepsInterface.txLastError ?? undefined}>
+										<span class="fs70 lh-sm {$device.desktop ? 'nowrap truncate' : 'wrap'}" data-tip={$MPCOperationalAdvancedStepsInterface.txLastError ?? undefined}>
 											{#if $MPCOperationalAdvancedStepsInterface.txLastError}
 												{$MPCOperationalAdvancedStepsInterface.txLastError}
 											{:else}
@@ -217,7 +217,7 @@
 											{/if}
 										</span>
 									</div>
-									<div class="d-flex ai-c jc-c ms-auto gap-1">
+									<div class="ms-auto flex items-center justify-center gap-1">
 										{#if $MPCOperationalAdvancedStepsInterface.txLastErrorSeverity > 2}
 											<SvgIcon icon="warning-red" size={14} />
 										{:else}
@@ -231,10 +231,10 @@
 				</div>
 
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Please do not close the browser.</span>
-				<span class="fs80 t-6 c-p text-primary h-danger lh-sm p-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
+				<span class="fs80 t-6 c-p text-primary h-danger lh-sm b-r p-1" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{/if}
 		</div>
-		<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={1} />
+		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={1} />
 	</div>
 </div>
 

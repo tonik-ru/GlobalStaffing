@@ -88,10 +88,10 @@
 		core.updateAccount(dashboard);
 	}}
 >
-	<div slot="subtitle" class="w100 {!$device.desktop ? 'd-none' : ''}">
-		<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-			<div class="d-flex ai-c jc-between gap-1 w100">
-				<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+	<div slot="subtitle" class="w100 {!$device.desktop ? 'hidden' : ''}">
+		<div class="w100 flex flex-col flex-row gap-1 md:flex-row">
+			<div class="w100 flex items-center justify-between gap-1">
+				<div class="w100 p-md-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
 					<div class="mw100 gap-1">
 						<h5 class="mb-1">Edit {$AccountsManagePageInterface.accountEditInterface.data.name}</h5>
 					</div>
@@ -102,7 +102,7 @@
 	{#if mounted}
 		{#if $AccountsManagePageInterface.accountEditInterface.app}
 			{#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.IncomeWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.InterestWalet}
-				<div class="d-flex flex-column gap-3">
+				<div class="flex flex-col gap-6">
 					<div class="fg row">
 						<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.appID} />
 					</div>
@@ -117,10 +117,10 @@
 
 					{#if $permissions.settingsData.customer.allowReserve && !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
 						<div class="col-12">
-							<div class="d-flex gap-1">
+							<div class="flex gap-1">
 								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />
 								<div
-									class="d-flex flex-column gap-1 lh-1 ns c-p"
+									class="lh-1 ns c-p flex flex-col gap-1"
 									on:click={() => ($AccountsManagePageInterface.accountEditInterface.data.autoReplenish = !$AccountsManagePageInterface.accountEditInterface.data.autoReplenish)}
 									on:keydown={(e) => {
 										if (e.key === 'Enter') {
@@ -130,10 +130,10 @@
 									role="button"
 									tabindex={0}
 								>
-									<span class="d-flex ai-c gap-1">DeFi Optimize <DeFiBadge className="top-0" /></span>
-									<span class="fs80 d-flex gap-2"
+									<span class="flex items-center gap-1">DeFi Optimize <DeFiBadge className="top-0" /></span>
+									<span class="fs80 flex gap-2"
 										>Gas will auto-replenish to enable immediate transactions <Link
-											className="d-inline-flex float-end fs90 t-4"
+											className="inline-flex float-end fs90 t-4"
 											kind="default"
 											icon="info"
 											size="xs"
@@ -175,7 +175,7 @@
                 </div> -->
 					</div>
 					<div class="fg row">
-						<div class="col-12 d-flex">
+						<div class="col-12 flex">
 							<div class="flex-1">
 								<Input
 									actionIcon="eye"
@@ -265,7 +265,7 @@
 						</div>
 					</div>
 					<div class="fg row">
-						<div class="col-12 d-flex">
+						<div class="col-12 flex">
 							<div class="flex-1">
 								<Dropdown
 									label="Proxy"
@@ -291,7 +291,7 @@
 					</div>
 
 					<div class="fg row">
-						<div class="col-12 d-flex">
+						<div class="col-12 flex">
 							<div class="flex-1">
 								<Input bind:value={$AccountsManagePageInterface.accountEditInterface.app.apiKey} label="API Key" />
 							</div>
@@ -384,7 +384,7 @@
 			{/if}
 
 			<!-- {#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row mt-2">
+				<div class="flex w100 flex-row gap-1 flex-col md:flex-row mt-2">
 					<ToggleSwitch label="Pin To Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
 				</div>
 			{/if} -->

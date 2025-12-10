@@ -123,9 +123,9 @@
 		{:else}
 			<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
 		{/if}
-		<div class="d-flex flow-column align-items-{align} gap-15 {componentClass}">
+		<div class="flow-column flex align-items-{align} gap-1.5 {componentClass}">
 			{#if !pill}
-				<div class="cb db position-relative">
+				<div class="cb db relative">
 					<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
 				</div>
 

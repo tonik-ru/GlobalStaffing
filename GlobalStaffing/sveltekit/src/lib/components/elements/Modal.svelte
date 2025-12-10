@@ -728,16 +728,16 @@
 						<div>
 							<SvgIcon icon="close.svg" size={14} />
 						</div>
-						<span class="text-center db lh-1 my-2 text-muted t-6">[esc]</span>
+						<span class="db lh-1 text-muted t-6 my-2 text-center">[esc]</span>
 					</div>
 				{/if}
 				<!-- in:fade={{ duration: 100 }} -->
 				<div
 					bind:this={modalBox}
-					class="OBoxWrapper p15 d-flex jc-c {className != '' ? ' ' + className : ''}"
+					class="OBoxWrapper p15 flex justify-center {className != '' ? ' ' + className : ''}"
 					class:widget
-					class:ai-c={$device.desktop && centerAlign && fullSize && !scrolling}
-					class:ai-s={!centerAlign || (!$device.desktop && fullSize) || scrolling}
+					class:items-center={$device.desktop && centerAlign && fullSize && !scrolling}
+					class:items-start={!centerAlign || (!$device.desktop && fullSize) || scrolling}
 					class:hideOBContent={hideContent}
 					class:full={fullSize}
 					class:mounted
@@ -757,11 +757,11 @@
 					<div
 						in:animate|global
 						bind:this={refBox}
-						class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' || (look == 'crystal-clear' && $device.desktop)
+						class="OBox flex {$device.desktop ? 'flex-row flex-wrap' : 'flex-col'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' || (look == 'crystal-clear' && $device.desktop)
 							? 'bg-transparent'
 							: ''} w100 {componentClass}"
-						class:ai-c={$device.desktop && fullSize && centerAlign}
-						class:ai-stretch={!$device.desktop && fullSize}
+						class:items-center={$device.desktop && fullSize && centerAlign}
+						class:items-stretch={!$device.desktop && fullSize}
 						style={[
 							fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width:${width}px` : `max-width:${width}px`) : '',
 							topMargin ? `margin-top:${topMargin}px` : '',
@@ -776,10 +776,10 @@
 						<!-- OB TITLE AND ICON -->
 
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar safe-area-top d-flex flex-row ai-c jc-c ai-c gap-1 z10 sticky-container bg-blur w100 top-0 left-0">
+							<div class="mobileNavBar safe-area-top z10 sticky-container bg-blur w100 top-0 left-0 flex flex-row items-center justify-center gap-1">
 								{#if mobileBarClose || mobileBarBack}
 									<div
-										class="m_n_b_bb d-flex ai-c jc-c position-absolute"
+										class="m_n_b_bb absolute flex items-center justify-center"
 										on:keyup={(e) => e.key === 'Enter' && handleMobileBarBackClose()}
 										on:click={() => handleMobileBarBackClose()}
 										role="button"
@@ -792,9 +792,9 @@
 										{/if}
 									</div>
 								{/if}
-								<div class="m_n_b_title t-6 fs110 w100 d-flex ai-c jc-c">
+								<div class="m_n_b_title t-6 fs110 w100 flex items-center justify-center">
 									{#if mobileBarTitle}
-										<span class="lh-1 d-flex flex-column ai-c jc-c text-center d-flex flex-row gap-1 maxW70">
+										<span class="lh-1 maxW70 flex flex-col flex-row items-center justify-center gap-1 text-center">
 											{#if !mobileNavBarTitleSwap}
 												{mobileBarTitle}
 												{#if mobileSubBarTitle}
@@ -802,7 +802,7 @@
 												{/if}
 											{:else if mobileSubBarTitle}
 												<span class="fs75 text-muted truncate">{mobileBarTitle}</span>
-												<span class="fs90 truncate lh-1">
+												<span class="fs90 lh-1 truncate">
 													{mobileSubBarTitle}
 												</span>
 											{/if}
@@ -812,18 +812,18 @@
 									{/if}
 								</div>
 
-								<div class="m_n_b_rb d-flex ai-c jc-c position-absolute">
+								<div class="m_n_b_rb absolute flex items-center justify-center">
 									{#if !$device.desktop && mobileBarTitle && $page.data.action && $page.data.action?.text && kind === 'page'}
 										<Button size="sm" kind="link" className="pe-4 ps-4" text={$page.data.action?.text} onClick={$page.data.action?.callback} />
 									{:else if !$device.desktop && mobileBarActionIcon && mobileBarActionCallback}
-										<Button size="sm" kind="link" className="pe-4 ps-4 ai-c jc-c d-flex" icon={mobileBarActionIcon} iconSize={20} onClick={mobileBarActionCallback} />
+										<Button size="sm" kind="link" className="pe-4 ps-4 items-center justify-center flex" icon={mobileBarActionIcon} iconSize={20} onClick={mobileBarActionCallback} />
 									{/if}
 								</div>
 							</div>
 						{/if}
 
 						{#if $$slots.aboveTitle}
-							<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
+							<!-- <div class="bbStepsBar flex flex-row gap-1"> -->
 							<slot name="aboveTitle" />
 							<!-- </div> -->
 						{/if}
@@ -836,9 +836,9 @@
 						{/if}
 
 						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && !mobileNavBar && $device.mobile) || $device.desktop)}
-							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:jc-c={fullSize}>
+							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:justify-center={fullSize}>
 								{#if widget}
-									<h4 class="mSleek_title text-center wrap">
+									<h4 class="mSleek_title wrap text-center">
 										{title}
 									</h4>
 								{:else if fullSize}
@@ -854,7 +854,7 @@
 						{/if}
 
 						{#if $$slots.aboveContent}
-							<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
+							<!-- <div class="bbStepsBar flex flex-row gap-1"> -->
 							<slot name="aboveContent" />
 							<!-- </div> -->
 						{/if}
@@ -871,7 +871,7 @@
 								class:bg-transparent={look == 'crystal-clear'}
 								bind:offsetHeight={obContentHeight}
 							>
-								<div class="w100" class:d-flex={!$device.desktop} class:flex-column={!$device.desktop}>
+								<div class="w100" class:flex={!$device.desktop} class:flex-col={!$device.desktop}>
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 											{#if text}
@@ -895,11 +895,11 @@
 						{#if showFooter}
 							<div
 								in:animateContent|global
-								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-4 py-lg-3' : ''} {footClass}"
-								class:flex-dc={widget || fullSize}
+								class="OBFoot df w100 b-r-b-l b-r-b-r items-center justify-center {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'px-lg-4 py-lg-3 mt-auto px-2 py-4' : ''} {footClass}"
 								class:mt-3={fullSize && $device.desktop && !hideContent}
 								class:bg-blur-nobg={fullSize && !$device.desktop}
 								class:sticky-container={fullSize && !$device.desktop}
+								class:flex-col={widget || fullSize}
 							>
 								{#if allowFootSlot}
 									<slot name="footSlot" />

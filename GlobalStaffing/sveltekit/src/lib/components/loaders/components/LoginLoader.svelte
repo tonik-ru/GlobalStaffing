@@ -8,10 +8,10 @@
 	}
 </script>
 
-<div class="cLoad w100 full-height d-flex ai-c jc-c">
-	<div class="d-flex flex-column ai-c w100">
+<div class="cLoad w100 full-height flex items-center justify-center">
+	<div class="w100 flex flex-col items-center">
 		{#if state == '2fa'}
-			<div class="_2fa d-flex flex-column ac-c ai-c w100 b-r shadow-normal bg-white">
+			<div class="_2fa ac-c w100 b-r shadow-normal flex flex-col items-center bg-white">
 				<h5 class="db p30 mb-0 text-center">Two-Factor Authentication</h5>
 				<hr class="w100 m0 p0" />
 				<div class="w100 p30">
@@ -27,9 +27,9 @@
 			</div>
 		{:else if state == 'customer'}
 			<div class="_company w100 bg-blur b-r shadow-normal">
-				<div class="w100 p20 bg-blur d-flex flex-column ai-c b-r-t-l b-r-t-r ss z10">
+				<div class="w100 p20 bg-blur b-r-t-l b-r-t-r ss z10 flex flex-col items-center">
 					<h6 class="mb0">Choose a Customer</h6>
-					<div class="d-flex w100 mt-3 gap-2">
+					<div class="w100 mt-3 flex gap-2">
 						<ContentLoader {width} height="55" primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 							<rect x="0" y="0" rx="4" width="100%" height="52" />
 							<!-- <rect x="0" y="0" rx="4" width="158" height="52" />
@@ -52,7 +52,7 @@
 				</div>
 			</div>
 		{:else}
-			<div class="_login d-flex flex-column ac-c ai-c w100">
+			<div class="_login ac-c w100 flex flex-col items-center">
 				<ContentLoader {width} height="207" primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 					<rect x="0" y="0" rx="4" width="400" height="55" />
 					<rect x="0" y="57" rx="4" width="400" height="55" />

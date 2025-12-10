@@ -770,7 +770,7 @@
 {#if items.length > 0}
 	<div
 		bind:this={ref}
-		class="bbToggleButton position-relative scrollbar-thin {!$device.desktop && nav ? 'w100' : ''} {className}"
+		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? 'w100' : ''} {className}"
 		class:nav
 		class:light
 		class:moreItemsTop
@@ -785,7 +785,7 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w100' : ''} {nav ? 'br-100' : ''} {ticket
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w100' : ''} {nav ? 'br-100' : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
 			class:b-1={$device.darkMode && nav}
@@ -795,7 +795,7 @@
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] !== undefined && item[itemVisibilityKey] !== false}
 						<span
-							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} ai-c justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
+							class="bbTB_b c-p flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} items-center justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {kind} {pill ? `btn-${kind} btn-${size}` : ''} {buttonClass}"
 							class:active={item._active}
@@ -831,7 +831,7 @@
 							{/if}
 							{#if coins}
 								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
-								<div class="d-flex flex-column lh-1">
+								<div class="lh-1 flex flex-col">
 									<span>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
 										<span class="fs70">{item[itemSubKey]}</span>
@@ -851,7 +851,7 @@
 
 							<!-- ADDON -->
 							{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-								<div class="bbTB_addon ms-auto text-end d-flex flex-column {addonParentClass}">
+								<div class="bbTB_addon ms-auto flex flex-col text-right {addonParentClass}">
 									{#if item[itemAddonText]}
 										<span class="bbTB_addon_title fs90 {item[itemAddonTextClass] || undefined}">
 											{item[itemAddonText]}
@@ -879,14 +879,14 @@
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
 			<span
-				class="BBSR_trig c-p ns {moreItemsTop ? 'position-absolute text-end fs90' : 'position-relative mt-2 AlignCenter text-center'}"
+				class="BBSR_trig c-p ns {moreItemsTop ? 'fs90 absolute text-right' : 'AlignCenter relative mt-2 text-center'}"
 				on:click={() => toggleShowAll(false)}
 				on:keyup={(e) => e.key === 'Enter' && toggleShowAll(false)}
 				class:active={showingAllItems}
 				role="button"
 				tabindex="0"
 			>
-				<span class="AlignCenter br-100 position-relative t-6 z2 lh-1 d-inline-flex align-self-center flex-row ac-c jc-c gap-2">
+				<span class="AlignCenter br-100 t-6 z2 lh-1 ac-c relative inline-flex flex-row justify-center gap-2 self-center">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
 					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />
 				</span>

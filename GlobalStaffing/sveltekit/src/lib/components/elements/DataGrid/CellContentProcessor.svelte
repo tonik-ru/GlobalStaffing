@@ -50,7 +50,7 @@
 			{:else if header.dataType === 'boolean'}
 				{value ? 'Yes' : 'No'}
 			{:else if header.dataType === 'boolean-graphic'}
-				<div class="d-flex ai-c jc-c" style="width:20px;">
+				<div class="flex items-center justify-center" style="width:20px;">
 					{#if value}
 						<SvgIcon icon="check-black" className="text-success" size={14} />
 					{:else}

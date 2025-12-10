@@ -64,11 +64,11 @@
 		{#if $TransferRulesInterface.ui.addRule}
 			<div class="col-12">
 				<Label text="Rule Type" />
-				<TicketsGroup group="rule" bind:value={$TransferRulesInterface.ui.mode} className="d-flex flex-column gap-3" on:select={() => TransferRulesClass.handleMode()}>
+				<TicketsGroup group="rule" bind:value={$TransferRulesInterface.ui.mode} className="flex flex-col gap-6" on:select={() => TransferRulesClass.handleMode()}>
 					{#each $TransferRulesInterface.ui.modes as mode}
-						<div class="d-flex gap-4 ai-c">
+						<div class="flex items-center gap-6">
 							<Ticket value={mode.value} group="rule" className="flex-1" selectable bind:groupSelectedValue={$TransferRulesInterface.ui.mode}>
-								<div class="d-flex ai-c jc-s gap-2">
+								<div class="flex items-center justify-start gap-2">
 									<span class="">
 										<SvgIcon icon="split" size={14} />
 									</span>
@@ -88,7 +88,7 @@
 		{#if $TransferRulesInterface.ui.mode}
 			{#if $TransferRulesInterface.ui.addRule}
 				<div class="col-12 mt-2">
-					<div class="mt-4 bt-1 pt-4 d-block w-100" />
+					<div class="bt-1 mt-4 block w-100 pt-4" />
 				</div>
 			{/if}
 
@@ -112,7 +112,7 @@
 				{#if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
 					{#key $TransferRulesInterface.ui._distributionsCount}
 						{#each $TransferRulesInterface.ui.Distributions as distribution, i}
-							<div class="d-flex mb-1 gap-1">
+							<div class="mb-1 flex gap-1">
 								<Dropdown
 									className="w20 minw20 maxw20"
 									disabled={i > 0}
@@ -178,14 +178,14 @@
 									<Button kind="default" className="text-danger" icon="trash-o" onClick={() => TransferRulesClass.removeDistribution(i)} style="width:45px" />
 								{/if}
 								{#if i === 0 && $TransferRulesInterface.ui._distributionsCount > 1}
-									<div class="d-block" style="width:45px;" />
+									<div class="block" style="width:45px;" />
 								{/if}
 							</div>
 						{/each}
 
 						<Button text="Add Another Distribution" kind="default" className="round mt-3" size="xs" icon="add-plus" onClick={() => TransferRulesClass.addDistribution()} />
 						{#if $TransferRulesInterface.ui._distributionsCount > 1}
-							<div class="p-1 b-1 br-100 mt-2 mb-2">
+							<div class="b-1 br-100 mt-2 mb-2 p-1">
 								<Progress
 									animated={false}
 									height={5}
@@ -195,7 +195,7 @@
 									kind={$TransferRulesInterface.ui._totalPercentage < 100 || $TransferRulesInterface.ui._totalPercentage > 100 ? 'danger' : 'success'}
 								/>
 							</div>
-							<div class="d-block fs90 t-6 mb-2" class:text-danger={$TransferRulesInterface.ui._totalPercentage < 100 || $TransferRulesInterface.ui._totalPercentage > 100}>
+							<div class="fs90 t-6 mb-2 block" class:text-danger={$TransferRulesInterface.ui._totalPercentage < 100 || $TransferRulesInterface.ui._totalPercentage > 100}>
 								{$TransferRulesInterface.ui._totalPercentage} of 100% allocated. {$TransferRulesInterface.ui._totalPercentage < 100 || $TransferRulesInterface.ui._totalPercentage > 100
 									? 'Total allocated must equal a 100%.'
 									: ''}
@@ -203,7 +203,7 @@
 						{/if}
 					{/key}
 					<div class="col-12 mt-2 mb-0">
-						<div class="mt-4 bt-1 pt-4 d-block w-100" />
+						<div class="bt-1 mt-4 block w-100 pt-4" />
 					</div>
 				{:else}
 					<Dropdown
@@ -243,7 +243,7 @@
 							bind:selectedValue={$TransferRulesInterface.ui.frequencyID}
 						/>
 						{#if $TransferRulesInterface.ui.frequencyID === eFrequency.EndOfMonth}
-							<span class="fs90 db mt-2 t-4 d-flex ai-c gap-1">
+							<span class="fs90 db t-4 mt-2 flex items-center gap-1">
 								<SvgIcon icon="info" size={14} />
 								The rule triggers at the 12th hour of the last day of the month.</span
 							>

@@ -29,10 +29,10 @@
 </script>
 
 {#if isMounted}
-	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur-thin b-r">
-		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r z10" class:sticky-container={!$device.desktop}>
+	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company ac-c w100 bg-blur-thin b-r flex flex-col items-center">
+		<div class="c_head w100 p20 bg-blur b-r z10 flex flex-col items-center justify-center" class:sticky-container={!$device.desktop}>
 			<h6 class="mb0">Choose a Customer</h6>
-			<div class="d-flex gap-2 mt-3 w100">
+			<div class="w100 mt-3 flex gap-2">
 				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
 				<Dropdown placeholder="Filter" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
 			{/if} -->
@@ -46,16 +46,16 @@
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
 								<div
-									class="br mb-2 position-relative company_btn"
+									class="br company_btn relative mb-2"
 									on:click|preventDefault={async () => await core.selectCustomer(company['id'])}
 									on:keyup={(e) => e.key === 'Enter' && core.selectCustomer(company['id'])}
 									role="button"
 									tabindex="0"
 								>
-									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
+									<div class="w100 db company_btn_i flex flex-col items-center justify-center">
 										<Link
 											icon="pin-unset"
-											className="text-muted position-absolute l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
+											className="text-muted absolute l0 l-l c_pin pin-unset active flex justify-center items-center"
 											iconSize="xs"
 											onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)}
 										/>
@@ -81,14 +81,14 @@
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
 								<div
-									class="br mb-2 position-relative company_btn"
+									class="br company_btn relative mb-2"
 									on:click|preventDefault={async () => await core.selectCustomer(company['id'])}
 									on:keyup={(e) => e.key === 'Enter' && core.selectCustomer(company['id'])}
 									role="button"
 									tabindex="0"
 								>
-									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-										<Link icon="pin-set" className="text-muted position-absolute l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
+									<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+										<Link icon="pin-set" className="text-muted absolute l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
 										{#if !pinprocess}
 											<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 											<span class="name db t-6 w100 text-muted">{company['name']}</span>

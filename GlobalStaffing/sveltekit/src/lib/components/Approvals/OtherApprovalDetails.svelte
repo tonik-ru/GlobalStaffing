@@ -59,50 +59,50 @@
 
 {#if $pendingApprovalDetailsInterface.open}
 	<Modal bind:open={$pendingApprovalDetailsInterface.open} width={modalWidth} title="Approval Request Details" hidePrimaryButton closeButtonText="Close">
-		<div class="d-flex flex-column w100">
-			<div class="d-flex flex-row gap-4 w100">
-				<div class="d-flex flex-column w100">
-					<h6 class="mb-3 db w100 break-word">{typeName}</h6>
-					<table id="ruleTable" class="fs90 w100 my-0 my-md-2">
+		<div class="w100 flex flex-col">
+			<div class="w100 flex flex-row gap-6">
+				<div class="w100 flex flex-col">
+					<h6 class="db w100 break-word mb-3">{typeName}</h6>
+					<table id="ruleTable" class="fs90 w100 my-md-2 my-0">
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5"> Request Date </td>
+							<td class="text-muted nowrap t-5 pe-3"> Request Date </td>
 							<td>
 								{FormatString.DateWithTime($pendingApprovalDetailsInterface.item?.createDate)}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5"> Requested By </td>
+							<td class="text-muted nowrap t-5 pe-3"> Requested By </td>
 							<td>
 								{$pendingApprovalDetailsInterface.item?.triggerBy}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5"> Customer Account </td>
+							<td class="text-muted nowrap t-5 pe-3"> Customer Account </td>
 							<td>
 								{$pendingApprovalDetailsInterface.item?.customer}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5"> Details </td>
+							<td class="text-muted nowrap t-5 pe-3"> Details </td>
 							<td>
 								{$pendingApprovalDetailsInterface.item?.detail}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5"> Type </td>
+							<td class="text-muted nowrap t-5 pe-3"> Type </td>
 							<td>
 								{$pendingApprovalDetailsInterface.item?.type}
 							</td>
 						</tr>
 						<tr>
-							<td class="text-muted pe-3 nowrap t-5" style="vertical-align: top;"> User Note </td>
+							<td class="text-muted nowrap t-5 pe-3" style="vertical-align: top;"> User Note </td>
 							<td class="wb-all">
 								{$pendingApprovalDetailsInterface.item?.userNote}
 							</td>
 						</tr>
 						{#if $pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule}
 							<tr>
-								<td class="text-muted pe-3 nowrap t-5" style="vertical-align: middle;"> Transfer Rule </td>
+								<td class="text-muted nowrap t-5 pe-3" style="vertical-align: middle;"> Transfer Rule </td>
 								<td class="">
 									{#if isOwnerCustomer}
 										<Button icon="eye" iconSize={11} text="{$device.desktop ? 'Edit' : 'View'} Transfer Rule" kind="default" size="xxs" className="" onClick={() => handleViewTransferRule()} />
@@ -116,13 +116,13 @@
 							</tr>
 						{/if}
 					</table>
-					<div class="d-flex flex-row gap-2 bg-white b-1 p-2 b-r ss mt-3">
+					<div class="b-1 b-r ss mt-3 flex flex-row gap-2 bg-white p-2">
 						<Button icon="outline/user-check" iconSize={11} text="Approve Request" kind="primary" size="xs" className=" btn-w1 w50" onClick={() => handleAction(true)} />
 						<Button icon="close" iconSize={10} text="Reject Request" kind="default" size="xs" className=" btn-w1 w50" onClick={() => handleAction(false)} />
 					</div>
 				</div>
 				{#if $device.desktop && $pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule && isOwnerCustomer}
-					<div class="d-flex flex-column w100" style="align-items: stretch;">
+					<div class="w100 flex flex-col" style="align-items: stretch;">
 						<TransferRuleVisualizer id={$pendingApprovalDetailsInterface.item?.parentID} />
 					</div>
 				{/if}

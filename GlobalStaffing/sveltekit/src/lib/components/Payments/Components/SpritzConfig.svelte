@@ -43,8 +43,8 @@
 	<SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} />
 {:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount || $SpritzApp.ui.step === eSpritzUI.EditProfile}
 	{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
-		<div class="d-flex ai-c jc-c mb-4">
-			<div class="d-flex flex-column gap-2 ai-c jc-c">
+		<div class="mb-4 flex items-center justify-center">
+			<div class="flex flex-col items-center justify-center gap-2">
 				<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2} />
 				<span class="t-6 fs90 lh-1">{$SpritzApp.spritzConstructor.institutionSelected.Value}</span>
 			</div>
@@ -77,7 +77,7 @@
 	{:else}
 		<div class="row g-4">
 			<div class="col-12">
-				<div class="d-flex ai-c jc-between">
+				<div class="flex items-center justify-between">
 					<Label text="Select bill type *" />
 					<!-- {#if $device.desktop}
 						<Link text="Enter Banking Information" icon="bank" className="fs85 t-6" iconSize={14} onClick={() => payments.spritzBankMode()} />
@@ -97,7 +97,7 @@
 			{#if $SpritzApp.spritzConstructor.billTypeName}
 				<div class="col-12">
 					<Label text="Search for your bill provider *" />
-					<div class="d-flex gap-2">
+					<div class="flex gap-2">
 						<Input required bind:value={$SpritzApp.spritzConstructor.searchPhrase} on:enterKey={() => payments.spritzInstitutionsSearch()} placeholder="Search..." />
 						<Button text="Search" className="btn-w2" kind="default" icon="search-find" onClick={() => payments.spritzInstitutionsSearch()} />
 					</div>
@@ -118,13 +118,13 @@
 					/>
 				</div>
 			{:else if !$SpritzApp.spritzConstructor.institutions.length && $SpritzApp.spritzConstructor.searchedPhrase}
-				<span class="t-6 fs110 mfs90 {!$device.desktop ? 'bg-lightgrey px-3 py-2 br-100' : ''}"
+				<span class="t-6 fs110 mfs90 {!$device.desktop ? 'bg-lightgrey br-100 px-3 py-2' : ''}"
 					>We couldn’t find a bill provider matching your search <span class="t-i">"{$SpritzApp.spritzConstructor.searchedPhrase}"</span></span
 				>
 			{/if}
 
 			<div class="col-12">
-				<div class="d-flex bt-1 flex-column mt-2">
+				<div class="bt-1 mt-2 flex flex-col">
 					<Label text="Or enter a custom banking information" className="mt-3" />
 					<Link text="Enter Banking Information" icon="bank" className="fs90 t-6" iconSize={16} onClick={() => payments.spritzBankMode()} />
 				</div>

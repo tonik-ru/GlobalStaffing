@@ -14,9 +14,9 @@
 </script>
 
 {#if isMounted}
-	<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
+	<div class="_resetPass ac-c w100 bg-blur b-r ss flex flex-col items-center">
 		<div class="w100 p30 text-center">
-			<h5 class="db text-center mb-2">{_.GetLabel('Recover Your Password')}</h5>
+			<h5 class="db mb-2 text-center">{_.GetLabel('Recover Your Password')}</h5>
 			<p class="fs90 mb-0">{_.GetHelp('recoverPass')}</p>
 		</div>
 		<hr class="w100 m0 p0" />

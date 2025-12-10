@@ -169,9 +169,9 @@
 		on:open={() => accounts.init()}
 		on:close={async () => await accounts.resetWizard()}
 	>
-		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-			<div class="d-flex ai-c jc-c gap-1">
-				<div class="d-flex ai-c jc-c gap-3">
+		<div slot="subtitle" class="w100 mt-2 flex flex-col">
+			<div class="flex items-center justify-center gap-1">
+				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
 					<div>
 						<h5>{$AccountsInterface.ui.wizardTitle}</h5>
@@ -246,7 +246,7 @@
 				<!-- MONITOR WALLET -->
 				{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
 					<div class="col-12">
-						<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
+						<div class="mb-1 flex flex-row items-center justify-between gap-1">
 							<Label text="Coin *" className="m0 p0" />
 							{#key networksV}
 								<Dropdown
@@ -279,7 +279,7 @@
 				<!-- ONLY IF NEW WALLET -->
 				{#if ($AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET) && config.allowCoinSelection !== false}
 					<div class="col-12">
-						<div class="d-flex flex-row gap-1 ai-c jc-between mb-1">
+						<div class="mb-1 flex flex-row items-center justify-between gap-1">
 							<Label text="Coin *" className="m0 p0" />
 							{#key networksV}
 								<Dropdown
@@ -417,7 +417,7 @@
 
 					{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 						<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
-						<div class="col-12 mt-3 d-flex flex-column gap-1">
+						<div class="col-12 mt-3 flex flex-col gap-1">
 							{#if $permissions.settingsData.customer.allowReserve}
 								<ToggleSwitch
 									disabled={isBBWallet && $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
@@ -548,7 +548,7 @@
 	>
 		<p>You've chosen not to opt-in for the Recoverable MPC Wallet feature. Please be aware that if you lose access to your wallet keys, your funds may be permanently unrecoverable.</p>
 		<p>The Recoverable MPC Wallet allows administrators to assist in key recovery, ensuring you never lose access to your assets.</p>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<span class="fs100 t-6">Would you like to change your selection?</span>
 			<ToggleSwitch
 				label="Recoverable Funds"

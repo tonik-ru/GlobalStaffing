@@ -27,7 +27,7 @@
 
 <div class="maxW70 mmaxW100">
 	<div class="row">
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Dropdown
 				label={_.GetLabel('Status')}
 				id="cboQBStatus"
@@ -49,12 +49,12 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.quickBooksTransactions.length === 0}
 		{#if $TransactionsInterface.quickBooks.searched}
-			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+			<h6 class="w100 db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div id="divResultDebit" class="trans_results mb-5">
 			{#if getCheckRowsCount() > 0}
-				<div class="trans_db_floatHdr d-flex jc-between borderRadius">
+				<div class="trans_db_floatHdr borderRadius flex justify-between">
 					<div class="fs120 mt-2">
 						{getCheckRowsCount()} items selected
 					</div>
@@ -126,7 +126,7 @@
 							{item.amount}
 						</div>
 						{#if $TransactionsInterface.quickBooks.requestQboStatus == eApproveStatus.Pending}
-							<div class="g-c align-vm text-center action">
+							<div class="g-c align-vm action text-center">
 								<Button text={_.GetLabel('Approve')} kind="primary" size="sm" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.saveQBOStatus(1, item.id)} />
 							</div>
 						{/if}

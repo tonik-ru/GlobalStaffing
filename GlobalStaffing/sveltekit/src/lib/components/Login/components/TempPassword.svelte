@@ -18,11 +18,11 @@
 </script>
 
 {#if isMounted}
-	<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass ac-c w100 b-r shadow-normal flex flex-col items-center bg-white">
 		{#if $LoginInterface.state !== eLoginStates.TempPassConfirm}
 			<div class="w100">
 				<div class="w100 p30 text-center">
-					<h5 class="db text-center mb-0">Set a New Password</h5>
+					<h5 class="db mb-0 text-center">Set a New Password</h5>
 				</div>
 				<hr class="w100 m0 p0" />
 				<div class="w100 p30">
@@ -34,7 +34,7 @@
 		{:else}
 			<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="w100 text-center">
 				<div class="w100 p30">
-					<h5 class="db text-center mb-0">Confirm SMS Code</h5>
+					<h5 class="db mb-0 text-center">Confirm SMS Code</h5>
 				</div>
 				<hr class="w100 m0 p0" />
 				<div class="w100 p30">

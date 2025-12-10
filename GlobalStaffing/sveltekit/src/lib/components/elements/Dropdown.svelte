@@ -115,7 +115,7 @@
 		addonTitle = '', //similar to itemsConstructor, set key name for title/subtitle
 		addonTitleClass = '',
 		addonParentClass = '', // set class name for
-		addonFlexDirection: 'row' | 'column' = 'row',
+		addonFlexDirection: 'row' | 'col' = 'row',
 		destroyCleanupValue: any = -999,
 		selectedIndex: number | undefined = undefined,
 		itemFunction1Icon = '',
@@ -1090,7 +1090,7 @@
 	};
 </script>
 
-<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
+<div class="bbDD flex flex-col {className != '' ? ' ' + className : ''}" style="{style ? style : ''} {width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} {tipClass} {tipSize} className={labelClass} />
 	{/if}
@@ -1099,7 +1099,7 @@
 		data-dropdown
 		tabindex="-1"
 		bind:this={ref}
-		class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
+		class="bbDropDown flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={(disabled != undefined && disabled != false) || !items || items?.length == 0}
 		class:ni={isInitializing}
 		class:active={open}
@@ -1125,7 +1125,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex wb-all gap-1 flex-row jc-s ai-c {size === 'xs' || size === 'sm'
+				class="wb-all flex flex-row items-center justify-start gap-1 {size === 'xs' || size === 'sm'
 					? `fs95 dd_ps-25 ${hideArrow ? 'dd_pe-2' : 'dd_pe-42'}`
 					: `dd_ps-25 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
@@ -1145,19 +1145,19 @@
 				{/if}
 
 				{#if coins}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} size={18} coinCode={selectedItem[itemValueKey]} /></span>
+					<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} size={18} coinCode={selectedItem[itemValueKey]} /></span>
 				{/if}
 				{#if icon && selectedItem[itemIconKey]}
-					<span class="wfc nowrap d-flex ai-c"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
+					<span class="wfc nowrap flex items-center"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
 				{/if}
 				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+					<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
 				{/if}
 				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+					<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
 				{/if}
 				{#if itemSvgCoinCodeKey && selectedItem[itemSvgCoinCodeKey]}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemSvgCoinCodeKey]} /></span>
+					<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemSvgCoinCodeKey]} /></span>
 				{/if}
 				{#if flags}
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
@@ -1165,12 +1165,12 @@
 				{#if !minimal}
 					{#if truncate}
 						<span
-							class="d-block wb-all overflow-hidden fs90 w100"
+							class="wb-all fs90 w100 block overflow-hidden"
 							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
 							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
 						/>
 					{:else}
-						<span class="d-block wb-all text-truncate fs90 w100" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
+						<span class="wb-all fs90 w100 block truncate" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
 							{selectedItem[itemTextKey] ?? placeholder ?? ''}
 						</span>
 					{/if}
@@ -1182,12 +1182,12 @@
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					{#if minimal}
 						<span
-							class="d-block wb-all overflow-hidden fs90 w100"
+							class="wb-all fs90 w100 block overflow-hidden"
 							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
 							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
 						/>
 					{:else}
-						<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c fs90">
+						<div class="bDD_i_r fs90 ms-auto flex flex-col items-end justify-center">
 							<span class="text-muted fs90 t-6 lh-1">
 								<!-- {accounts[selectedIndex].coins[0].balanceCoin}
 								{accounts[selectedIndex].coins[0].coinCode} -->
@@ -1203,14 +1203,14 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				{/if}
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row ai-c position-relative fs95 {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
+				class="{elementClass} fs95 relative flex flex-row items-center {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-42'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
@@ -1233,7 +1233,7 @@
 				{/if}
 
 				{#if !hideArrow}
-					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				{/if}
@@ -1244,7 +1244,7 @@
 				id={id + '_portal'}
 				data-id={id}
 				bind:this={dropdown}
-				class="gs_cmw d-flex flex-column"
+				class="gs_cmw flex flex-col"
 				class:search={search && items?.length > 10}
 				in:ddAnimate
 				style={`top: calc(100% + 2px); ${dropdownMinWidth ? `min-width: ${dropdownMinWidth}px;` : undefined}`}
@@ -1253,7 +1253,7 @@
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
 					{#if search && items.length > 5}
-						<div class="d-flex flex-row gap-2 ai-c p-3 w100">
+						<div class="w100 flex flex-row items-center gap-2 p-3">
 							<Search element={portalToBody ? id + '_portal' : id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="w100" />
 							<slot name="searchRightSlot" />
 						</div>
@@ -1316,7 +1316,7 @@
 	{#if !$device.desktop}
 		<BottomSheet {id} bind:open parentElement="body" bind:isInitializing {search}>
 			{#if search && items.length > 5}
-				<div class="d-flex flex-row gap-2 ai-c w100 px-3 mb-3">
+				<div class="w100 mb-3 flex flex-row items-center gap-2 px-3">
 					<Search element={id} size="xl" child="gs_cm_item" className="w100" />
 				</div>
 			{/if}
@@ -1385,7 +1385,7 @@
 		height: auto;
 	}
 	.bbDropDown > span {
-		display: block;
+		display: flex;
 		border: 1px solid var(--border-color);
 		width: 100%;
 		background: var(--input-bg);

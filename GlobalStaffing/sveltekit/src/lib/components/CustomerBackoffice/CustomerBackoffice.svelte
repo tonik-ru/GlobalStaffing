@@ -28,8 +28,8 @@
 	};
 </script>
 
-<div class="d-flex flex-row ai-e gap-3 jc-between bg-frame p-3 ss b-r b-1 b-light mb-3">
-	<div class="d-flex w100 gap-2 ai-e jc-s">
+<div class="bg-frame ss b-r b-1 b-light mb-3 flex flex-row items-end justify-between gap-6 p-3">
+	<div class="w100 flex items-end justify-start gap-2">
 		<Input label="Name" size="sm" className="w25" bind:value={$CustomerAccountsStore.filters.name} />
 		<Input label="Tag" size="sm" className="w25" bind:value={$CustomerAccountsStore.filters.tag} />
 	</div>
@@ -58,7 +58,7 @@
 {#if $CustomerAccountsStore.openCustomer}
 	<SideModal bind:open={$CustomerAccountsStore.openCustomer} title="Customer Details" on:close={() => services.clearCustomerDetails()} on:submit={() => services.saveCustomers()}>
 		{#if $CustomerAccountsStore.customer}
-			<div class="d-flex flex-column gap-2">
+			<div class="flex flex-col gap-2">
 				<Input label="Name" size="sm" bind:value={$CustomerAccountsStore.customer.name} />
 				<Input label="Fee Replenish Min" format="currency" size="sm" bind:valueUnmasked={$CustomerAccountsStore.customer.feeReplenishMin} />
 				<Input label="Fee Exchange Spread" size="sm" bind:valueUnmasked={$CustomerAccountsStore.customer.feeExchangeSpread} format="%" />

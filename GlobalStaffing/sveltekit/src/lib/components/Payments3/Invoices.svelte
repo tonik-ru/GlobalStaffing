@@ -52,17 +52,17 @@
 		on:select={() => PaymentsService.accountsInit(1)}
 	/>
 
-	<div class="d-flex flex-column gap-2">
-		<div class="d-flex flex-row gap-2 ai-c jc-between">
+	<div class="flex flex-col gap-2">
+		<div class="flex flex-row items-center justify-between gap-2">
 			<Label text="Invoices Awaiting Payment" />
 			<!-- <Button text="Manage Invoices" kind="default wire" size="xs" icon="external-link" iconSize={12} iconClass="me-1" onClick={() => goto('invoices')} /> -->
 		</div>
-		<div class="d-flex flex-column gap-1">
+		<div class="flex flex-col gap-1">
 			{#if $PaymentsStore.invoices.incomingInvoices.length}
 				{#each $PaymentsStore.invoices.incomingInvoices as item}
 					{#if item}
 						<div
-							class="d-flex flex-row gap-2 ai-c jc-between w100 overflow-hidden b-1 px-3 py-2 b-r h-primary-light c-p"
+							class="w100 b-1 b-r h-primary-light c-p flex flex-row items-center justify-between gap-2 overflow-hidden px-3 py-2"
 							class:active={$PaymentsStore.transaction.invoicePublicURL === item.publicURL}
 							on:click={() => handleSelectInvoice(item)}
 							on:keydown={(e) => {
@@ -73,8 +73,8 @@
 							role="button"
 							tabindex="0"
 						>
-							<div class="d-flex flex-row gap-2 ai-c jc-s overflow-hidden text-truncate w100">
-								<div class="d-flex flex-column fs90" style="width: 25%; max-width: 80px;">
+							<div class="w100 flex flex-row items-center justify-start gap-2 truncate overflow-hidden">
+								<div class="fs90 flex flex-col" style="width: 25%; max-width: 80px;">
 									<span class="fs85">
 										{FormatString.Date(item.invoiceDate)}
 									</span>
@@ -82,7 +82,7 @@
 										{Dates.DueDays(item.invoiceDate, item.dueDate)}
 									</span>
 								</div>
-								<div class="d-flex flex-column fs95 lh-sm text-truncate word-break-all" style="width: 50%;">
+								<div class="fs95 lh-sm word-break-all flex flex-col truncate" style="width: 50%;">
 									<span class="t-5">
 										{item.toCustomer.company}
 									</span>
@@ -94,7 +94,7 @@
 									</span>
 								</div>
 
-								<div class="d-flex flex-column ms-auto jc-c ai-e text-default flex-shrink-0" style="min-width:25%;">
+								<div class="text-default ms-auto flex flex-shrink-0 flex-col items-end justify-center" style="min-width:25%;">
 									<span class="fs90 t-6">
 										{FormatString.Currency(item.totalValue, { forceCrypto: true, currency: item.toCustonmerCoinCode })}
 									</span>
@@ -105,9 +105,9 @@
 					{/if}
 				{/each}
 			{:else}
-				<div class="d-flex flex-row gap-2 ai-c jc-between w100 overflow-hidden">
-					<div class="d-flex flex-row gap-2 ai-c jc-s overflow-hidden text-truncate w100">
-						<div class="d-flex flex-column fs90">
+				<div class="w100 flex flex-row items-center justify-between gap-2 overflow-hidden">
+					<div class="w100 flex flex-row items-center justify-start gap-2 truncate overflow-hidden">
+						<div class="fs90 flex flex-col">
 							<span class="fs85">No Pending Invoices</span>
 						</div>
 					</div>
@@ -116,7 +116,7 @@
 		</div>
 	</div>
 {:else if isLoading}
-	<div class="d-flex flex-column gap-2">
+	<div class="flex flex-col gap-2">
 		<ContentLoader height="20" />
 		<ContentLoader height="50" width="100%" />
 		<ContentLoader height="20" className="mt-2" />

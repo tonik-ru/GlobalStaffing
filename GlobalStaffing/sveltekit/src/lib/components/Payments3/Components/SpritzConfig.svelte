@@ -57,10 +57,10 @@
 	};
 </script>
 
-<div class="d-flex flex-column">
+<div class="flex flex-col">
 	{#if $PaymentsStore.spritz.ui.step === eSpritzUI.SelectApp || $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit || $PaymentsStore.spritz.ui.step === eSpritzUI.EnterBankingInformation}
 		<Label text="Spritz Account" />
-		<div class="d-flex flex-row gap-1 mb-1">
+		<div class="mb-1 flex flex-row gap-1">
 			<Dropdown
 				required
 				placeholder="Select Spritz Account"
@@ -74,16 +74,16 @@
 			>
 				<svelte:fragment slot="dropdownItem" let:item>
 					{#if item && item.providerSpritzData}
-						<div class="d-flex flex-row gap-2 ai-c">
-							<!-- <div class="d-flex flex-column ai-s">
+						<div class="flex flex-row items-center gap-2">
+							<!-- <div class="flex flex-col items-start">
 								<SvgIcon icon="outline/plug" size={14} />
 							</div> -->
-							<div class="d-flex flex-column ai-s">
+							<div class="flex flex-col items-start">
 								<span class="t-6 fs95 lh-md">{item.name}</span>
 								<span class="t-6 fs80 lh-1">{item.providerSpritzData?.email}</span>
 							</div>
-							<div class="d-flex flex-column ai-e jc-c ms-auto">
-								<div class="d-flex flex-column ai-c jc-e">
+							<div class="ms-auto flex flex-col items-end justify-center">
+								<div class="flex flex-col items-center justify-end">
 									{#if item.providerSpritzData.kycUrl && item.providerSpritzData.kycComplete !== true}
 										<Button
 											text="KYC Form"
@@ -96,7 +96,7 @@
 										/>
 									{/if}
 								</div>
-								<div class="d-flex flex-row ai-c gap-1 fs85">
+								<div class="fs85 flex flex-row items-center gap-1">
 									<SvgIcon
 										icon={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 										size={item.providerSpritzData.kycStatus && !item.providerSpritzData.kycComplete ? 11 : 9}
@@ -111,7 +111,7 @@
 									{/if}
 								</div>
 							</div>
-							<div class="d-flex flex-column ai-c">
+							<div class="flex flex-col items-center">
 								<Button icon="trash-o" iconSize={12} size="xxs" kind="trannsparent h-danger" className="px-2" onClick={() => handleAppRemoval(item)} />
 							</div>
 						</div>
@@ -133,19 +133,19 @@
 		</div>
 
 		{#if spritzSelectedApp}
-			<div class="d-flex flex-row bg-lightgrey p-3 b-r mt-2 mb-3">
+			<div class="bg-lightgrey b-r mt-2 mb-3 flex flex-row p-3">
 				<!-- <Label text="SelectedSpritz Account" /> -->
-				<div class="d-flex flex-column gap-1">
+				<div class="flex flex-col gap-1">
 					<span class="t-5 fs90 lh-md">{spritzSelectedApp.name}</span>
 					<span class="t-4 fs80 lh-sm text-neutral">{spritzSelectedApp.providerSpritzData.email}</span>
 					<span class="t-4 fs80 lh-sm text-neutral">ID {spritzSelectedApp.providerSpritzData.id}</span>
 				</div>
-				<div class="d-flex flex-column gap-1 ms-auto ai-e nowrap text-end jc-s">
+				<div class="nowrap ms-auto flex flex-col items-end justify-start gap-1 text-right">
 					{#if !spritzSelectedApp.archiveLastTransferDate.startsWith('000')}
-						<span class="fs80 lh-sm text-default text-end"><span class="t-5 fs90 text-muted">Last Used</span> <br />{Dates.TimeAgo(spritzSelectedApp.archiveLastTransferDate)}</span>
+						<span class="fs80 lh-sm text-default text-right"><span class="t-5 fs90 text-muted">Last Used</span> <br />{Dates.TimeAgo(spritzSelectedApp.archiveLastTransferDate)}</span>
 					{/if}
-					<div class="d-flex flex-column ai-e mt-1 t-5">
-						<div class="d-flex flex-column ai-c gap-1 mb-1">
+					<div class="t-5 mt-1 flex flex-col items-end">
+						<div class="mb-1 flex flex-col items-center gap-1">
 							{#if spritzSelectedApp.providerSpritzData.kycUrl && spritzSelectedApp.providerSpritzData.kycComplete !== true}
 								<Button
 									text="Open KYC Form"
@@ -158,7 +158,7 @@
 								/>
 							{/if}
 						</div>
-						<div class="d-flex flex-row ai-c gap-1 fs90">
+						<div class="fs90 flex flex-row items-center gap-1">
 							<SvgIcon
 								icon={spritzSelectedApp.providerSpritzData.kycStatus && !spritzSelectedApp.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 								size={spritzSelectedApp.providerSpritzData.kycStatus && !spritzSelectedApp.providerSpritzData.kycComplete ? 11 : 9}
@@ -167,9 +167,9 @@
 							{#if spritzSelectedApp.providerSpritzData.kycComplete === true}
 								<span class="fs85 ms-1">KYC Verified</span>
 							{:else if spritzSelectedApp.providerSpritzData.kycStatus == null}
-								<span class="fs85 ms-1 text-capitalize">KYC Not Provided</span>
+								<span class="fs85 text-capitalize ms-1">KYC Not Provided</span>
 							{:else}
-								<span class="fs85 ms-1 text-capitalize">KYC {spritzSelectedApp.providerSpritzData.kycStatus ?? 'Pending'}</span>
+								<span class="fs85 text-capitalize ms-1">KYC {spritzSelectedApp.providerSpritzData.kycStatus ?? 'Pending'}</span>
 							{/if}
 							{#if spritzSelectedApp.providerSpritzData.kycComplete !== true}
 								<Button
@@ -191,11 +191,11 @@
 
 	{#if $PaymentsStore.spritz.ui.step === eSpritzUI.SelectApp || ($PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit && $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzBill)}
 		{#if spritzSelectedApp}
-			<div class="d-flex flex-column gap-4">
+			<div class="flex flex-col gap-6">
 				{#if spritzSelectedApp?.providerSpritzData?.kycComplete === true}
 					<div class="row g-4">
 						<div class="col-12">
-							<div class="d-flex ai-c jc-between">
+							<div class="flex items-center justify-between">
 								<Label text="Select bill type *" />
 							</div>
 							<Dropdown
@@ -210,7 +210,7 @@
 							/>
 
 							{#if $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit && $PaymentsStore.spritz.spritzConstructor.billTypeID < 0}
-								<div class="d-flex w100 flex-column">
+								<div class="w100 flex flex-col">
 									<hr />
 									<Link text="Enter Banking Information Manually" icon="bank" className="fs85 t-6" iconSize={14} onClick={handleManualEntry} />
 								</div>
@@ -226,10 +226,10 @@
 
 						{#if $PaymentsStore.spritz.spritzConstructor.billTypeID > -1 && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 							<div class="col-12">
-								<div class="d-flex ai-c jc-between mb-2">
+								<div class="mb-2 flex items-center justify-between">
 									<Label text="Search for your bill provider *" className="m-0 p-0" />
 								</div>
-								<div class="d-flex gap-2">
+								<div class="flex gap-2">
 									<Input required bind:value={$PaymentsStore.spritz.spritzConstructor.searchPhrase} on:enterKey={() => PaymentsService.spritzInstitutionsSearch()} placeholder="Search..." />
 									<Button text="Search" className="btn-w2" kind="default" icon="search-find" onClick={() => PaymentsService.spritzInstitutionsSearch()} />
 								</div>
@@ -237,7 +237,7 @@
 						{/if}
 
 						{#if $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-							<div class="col-12 w100" style={$PaymentsStore.spritz.spritzConstructor.institutiontID ? '' : 'min-height: 300px;'}>
+							<div class="w100 col-12" style={$PaymentsStore.spritz.spritzConstructor.institutiontID ? '' : 'min-height: 300px;'}>
 								{#if $PaymentsStore.spritz.spritzConstructor.institutions.length}
 									<Dropdown
 										required
@@ -251,7 +251,7 @@
 										on:select={() => PaymentsService.spritzInstitutionSelected()}
 									/>
 								{:else if !$PaymentsStore.spritz.spritzConstructor.institutions.length && $PaymentsStore.spritz.spritzConstructor.searchedPhrase}
-									<span class="t-6 fs90 bg-lightgrey p-3 b-r w100 db"
+									<span class="t-6 fs90 bg-lightgrey b-r w100 db p-3"
 										>We couldn't find a bill provider matching your search <span class="t-i">"{$PaymentsStore.spritz.spritzConstructor.searchedPhrase}"</span></span
 									>
 								{/if}
@@ -353,7 +353,7 @@
 
 {#if $PaymentsStore.spritz.ui.stepModal}
 	<SideModal bind:open={$PaymentsStore.spritz.ui.stepModal} title={spritzStepModalTitle} action={true} footerClass="gap-2" keepOpen on:submit={() => PaymentsService.createSpritzUser()}>
-		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+		<div slot="titleAdditional" class="ms-auto me-2 flex">
 			<!-- <Button kind="default" icon="addressbook" iconAlign="right" iconSize={12} text="Recipient Info" size="sm" className="fs80 t-6" onClick={() => {
 				$PaymentsStore.ui.settings.destinations.modalOpen = false;
 				payments.recipientEdit($PaymentsStore.recipient.id);

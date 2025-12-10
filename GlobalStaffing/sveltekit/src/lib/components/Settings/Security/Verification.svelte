@@ -13,17 +13,17 @@
 </script>
 
 <div class="bg-white">
-	<div class="col-12 col-lg-8">
-		<div class="mb-4 mt-4 bg-white shadow-ticket msn p-3 w100">
+	<div class="col-lg-8 col-12">
+		<div class="shadow-ticket msn w100 mt-4 mb-4 bg-white p-3">
 			<h6>KYC Status</h6>
 			{#if $accountInformation.kycApproved}
-				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
+				<span class="flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
 			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-				<span class="d-flex flex-row gap-2">
+				<span class="flex flex-row gap-2">
 					<SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.
 				</span>
 			{:else}
-				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
+				<span class="flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
 				<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
 			{/if}
 		</div>
@@ -38,13 +38,13 @@
 			<div class="mb-3">
 				<Input type="text" label={_.GetLabel('Last Name')} disabled bind:value={$SettingsInterface.data.loggedUser.lastName} />
 			</div>
-			<div class="mb-3 input-group">
+			<div class="input-group mb-3">
 				<Input type="email" label={_.GetLabel('Email Address')} bind:value={$SettingsInterface.data.loggedUser.emailAddress} disabled />
 				<!-- Nick said there will no need to verify -->
 			</div>
 
-			<div class="mb-2 input-group">
-				<div class="position-relative">
+			<div class="input-group mb-2">
+				<div class="relative">
 					<Phone phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
 				</div>
 			</div>

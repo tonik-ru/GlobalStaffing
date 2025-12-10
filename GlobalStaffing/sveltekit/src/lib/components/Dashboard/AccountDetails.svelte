@@ -10,7 +10,7 @@
 	import { TransactionDetailsInterface } from '$lib/components/Transactions/services';
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
-	import { accountsIncludingSub, accounts, accountsTokens, accountsWithBalance, subAccountsWithBalance } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accounts, accountsTokens, accountsWithBalance, subAccountsWithBalance, accountInformation } from '$lib/services/utilities/stores';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountEdit } from '$lib/components/Accounts/services';
 	import { MPCKeyValidationStore } from '$lib/components/MPC/services';
@@ -193,26 +193,26 @@
 		}}
 	>
 		<div>
-			<div class="position-relative z3 p-3 p-md-0 {$device.desktop ? '' : ''}">
-				<div class="d-flex flex-column">
+			<div class="z3 p-md-0 relative p-3 {$device.desktop ? '' : ''}">
+				<div class="flex flex-col">
 					{#if $device.desktop || singleAssetWallet}
-						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
-							<div class="d-flex flex-column">
-								<div class="d-flex align-items-center align-items-md-start gap-2 flex-column flex-md-row flex-shrink-0">
+						<div class="bb-1 mb-1 flex flex-col items-center gap-2 p-4 lg:flex-row">
+							<div class="flex flex-col">
+								<div class="align-items-md-start flex flex-shrink-0 flex-col items-center gap-2 md:flex-row">
 									{#if singleAssetWallet && account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 										<span>
 											<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} className="mt-1 pt-1" size={$device.desktop ? 32 : 42} />
 										</span>
 									{/if}
-									<div class="d-flex flex-column align-items-center align-items-lg-start gap-1 gap-lg-0">
+									<div class="align-items-lg-start flex flex-col items-center gap-1 lg:gap-0">
 										<h5 class="m0 p0 mfs110">{account.displayName}</h5>
 
 										{#if singleAssetWallet}
 											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-												<div class="d-flex jc-s ai-c gap-2">
+												<div class="flex items-center justify-start gap-2">
 													<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
 													{#if account.autoReplenish || account.isBB || account.coldStorageID}
-														<span class="d-flex gap-1 ms-1">
+														<span class="ms-1 flex gap-1">
 															{#if account.autoReplenish}
 																<DeFiBadge className="bg-default lh-sm px-1 py-0 fs70 " --top="0" />
 															{/if}
@@ -231,8 +231,8 @@
 											{/if}
 										{/if}
 										{#if account.coldStorageID}
-											<span class="lh-1 fs80 t-4 d-inline-flex ai-c jc-c gap-1 bg-primary-light br-100 b-l b-t b-b ps-2 b-1 b-primary {$device.desktop ? 'mt-1 ' : 'py-1 px-1 mt-2'}">
-												<span class="d-flex ai-c jc-c gap-1 me-1">
+											<span class="lh-1 fs80 t-4 bg-primary-light br-100 b-l b-t b-b b-1 b-primary inline-flex items-center justify-center gap-1 ps-2 {$device.desktop ? 'mt-1 ' : 'mt-2 px-1 py-1'}">
+												<span class="me-1 flex items-center justify-center gap-1">
 													<SvgIcon icon="key" size={10} className="text-default" />
 													<span class="t-5 fs90 text-uppercase text-default"> MPC Key ID: </span>
 													<span class="t-6 text-primary">
@@ -254,9 +254,9 @@
 								</div>
 							</div>
 
-							<div class="d-flex gap-2 {$device.desktop ? 'ms-auto' : 'mt-3'}">
+							<div class="flex gap-2 {$device.desktop ? 'ms-auto' : 'mt-3'}">
 								{#if account.coins.length}
-									<span class="d-flex gap-2 gap-md-1 flex-column align-items-center align-items-lg-end">
+									<span class="align-items-lg-end flex flex-col items-center gap-2 md:gap-1">
 										{#if !account.subAccount}
 											<!-- <span class="fs80 t-4 lh-1 text-neutral">Available Balance</span> -->
 											<Currency
@@ -284,8 +284,8 @@
 						</div>
 					{/if}
 					{#if singleAssetWallet && account?.coins[0]}
-						<div class="d-flex p-4 flex-column flex-lg-row">
-							<div class="d-flex flex-row flex-lg-column justify-content-center justify-content-lg-start">
+						<div class="flex flex-col p-4 lg:flex-row">
+							<div class="justify-content-lg-start flex flex-row justify-center lg:flex-col">
 								<table class="fs90 walletTable lh-md">
 									<tr>
 										<td class="text-uppercase t-6 fs85">Network:</td>
@@ -315,7 +315,7 @@
 										<tr>
 											<td class="text-uppercase t-6 fs85" style="vertical-align: top; padding-top: 2px;">Stake Value:</td>
 											<td>
-												<div class="d-flex ai-s flex-column">
+												<div class="flex flex-col items-start">
 													<Currency className="t-6 lh-md" approximateAmont amount={account?.investBalance} />
 													<span class="t-4 fs85 lh-sm text-neutral">Estimated value of active staking positions</span>
 													<!-- <span class="t-4 fs85 lh-md bbLink">View Stakings</span> -->
@@ -354,7 +354,7 @@
 										{#if account.transferRules?.length}
 											<td class="">
 												<span
-													class="t-6 lh-1 bbLink d-flex ai-c jc-s"
+													class="t-6 lh-1 bbLink flex items-center justify-start"
 													on:click={() => _TransferRules.viewRules(account)}
 													on:keyup={(e) => e.key === 'Enter' && _TransferRules.viewRules(account)}
 													role="button"
@@ -374,7 +374,7 @@
 										{#if !account.transferRules || !account.transferRules?.length}
 											<td>
 												<span
-													class="d-flex ai-c c-p"
+													class="c-p flex items-center"
 													on:click={() => _TransferRules.newTransferRule(account)}
 													role="button"
 													tabindex="0"
@@ -397,12 +397,12 @@
 										<tr>
 											<td class="text-uppercase t-6 fs85">Replenish Source:</td>
 											<td>
-												<div class="d-flex gap-2 ai-c">
+												<div class="flex items-center gap-2">
 													<span class="fs90">
 														{#if account.gasReplenishAppID !== 0}
 															{$accounts.find((i) => i.appID === account.gasReplenishAppID)?.displayNameShort ?? 'Unknown'}
 														{:else}
-															None
+															Automatic
 														{/if}
 													</span>
 													<Button
@@ -423,9 +423,9 @@
 							</div>
 
 							{#if $device.desktop}
-								<div class="d-flex flex-row flex-lg-column gap-2 {$device.desktop ? 'ms-auto' : 'jc-c ai-c mt-3'}">
-									<div class="d-flex {$device.desktop ? 'ms-auto  gap-2 ai-c' : 'ai-c jc-c'} gap-2 flex-column-reverse flex-lg-row">
-										<div class="d-flex gap-2 gap-lg-1 me-2">
+								<div class="flex flex-row gap-2 lg:flex-col {$device.desktop ? 'ms-auto' : 'mt-3 items-center justify-center'}">
+									<div class="flex {$device.desktop ? 'ms-auto  items-center gap-2' : 'items-center justify-center'} flex-col-reverse gap-2 lg:flex-row">
+										<div class="me-2 flex gap-2 lg:gap-1">
 											<Button icon="pencil-square-o" kind="white" size="sm" data-tip="Edit Wallet" onClick={async () => await accountEdit(account)} />
 											<!-- {#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												{#if account.isBB}
@@ -437,7 +437,7 @@
 											{/if} -->
 										</div>
 
-										<div class="d-flex gap-2">
+										<div class="flex gap-2">
 											{#if account.isTransferAllowed}
 												<Button
 													text="Transfer"
@@ -475,15 +475,15 @@
 						</div>
 					{/if}
 				</div>
-				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0"></div>
+				<div class="p-lg-0 px-lg-0 flex flex-col justify-center gap-2 px-4"></div>
 
 				{#if singleAssetWallet && !$device.desktop}
-					<div class=" w100 d-block"><hr /></div>
+					<div class=" w100 block"><hr /></div>
 				{/if}
 
 				{#if account.balanceLastError}
-					<div class="m_balanceError p-4 bt-1 bb-1">
-						<div class="d-flex flex-row jc-between ai-c mb-3">
+					<div class="m_balanceError bt-1 bb-1 p-4">
+						<div class="mb-3 flex flex-row items-center justify-between">
 							<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 							<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($DashboardAccountsInterface.modals.HelpDeskModal.open = true)} />
 						</div>
@@ -494,7 +494,7 @@
 				{/if}
 
 				{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && (!account.nftStore || (account.nftStore && !account.bbWallet)) && ((account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0) || !isProduction)}
-					<div class="p-0 p-lg-4">
+					<div class="p-lg-4 p-0">
 						<AppBalance {account} showEmpty={false} />
 					</div>
 				{/if}
@@ -502,16 +502,16 @@
 				<!-- NFT COLLECTION -->
 				{#if $NFTs.length > 0}
 					<div class="nftCollection {$device.desktop ? 'p-4' : 'bg-default p-4'}">
-						<div class="d-flex flex-row ai-c justify-content-center justify-content-lg-between">
+						<div class="justify-content-lg-between flex flex-row items-center justify-center">
 							<h6 class="m0 p0">Mining Machines</h6>
 							<Search element="nftAssetsGrid" child="bbaInView" />
 						</div>
 
-						<div class="d-flex flex-column flex-lg-row jc-between mb-4">
-							<div class="d-flex justify-content-center justify-content-lg-start">
+						<div class="mb-4 flex flex-col justify-between lg:flex-row">
+							<div class="justify-content-lg-start flex justify-center">
 								{#if account.transferRules?.length}
-									<span class="d-flex gap-2 ai-c c-p">
-										<span class="fs90 text-muted jc-c">Auto Transfer:</span>
+									<span class="c-p flex items-center gap-2">
+										<span class="fs90 text-muted justify-center">Auto Transfer:</span>
 										<span
 											class="t-6 lh-1 bbLink"
 											on:click={() => _TransferRules.viewRules(account)}
@@ -529,33 +529,33 @@
 						<Grid kind="minimal" mode="flex" className="mb-0 " componentClass="tlf nftAssetsGrid">
 							{#each $NFTs as nft, i}
 								<InView promise={async () => coreAccounts.loadMachineStats(nft)} keepAliveOnOutView promiseLoader>
-									<div in:fly={{ y: 50, duration: 200 }} class="g-r d-flex flex-column mmb-3 mb-5">
-										<div class="d-flex w100 p-3 p-lg-0 mfs90">
+									<div in:fly={{ y: 50, duration: 200 }} class="g-r mmb-3 mb-5 flex flex-col">
+										<div class="w100 p-lg-0 mfs90 flex p-3">
 											{#if $device.desktop}
-												<div class="g-c ai-s d-flex flex-column flex-1 bb-0">
+												<div class="g-c bb-0 flex flex-1 flex-col items-start">
 													<span class="fs70 text-muted lh-sm t-6 mb-1">Type</span>
 													<NFTType type={nft.nftType} />
 												</div>
 											{/if}
-											<div class="g-c ai-s d-flex flex-column flex-1 bb-0">
+											<div class="g-c bb-0 flex flex-1 flex-col items-start">
 												<span class="fs70 text-muted lh-sm t-6">Name</span>
 												{nft.name}
 											</div>
 
-											<div class="g-c ai-s d-flex flex-column flex-1 bb-0">
+											<div class="g-c bb-0 flex flex-1 flex-col items-start">
 												<span class="fs70 text-muted lh-sm t-6">Ownership</span>
 												{nft.owners[0].ownershipPercent}%
 											</div>
-											<div class="g-c ai-s d-flex flex-column flex-1 bb-0">
+											<div class="g-c bb-0 flex flex-1 flex-col items-start">
 												<span class="fs70 text-muted lh-sm t-6">QTY</span>
 												{$MachinesData[nft.id]?.assetsCount}
 											</div>
-											<div class="g-c ai-s d-flex flex-column flex-1 bb-0">
+											<div class="g-c bb-0 flex flex-1 flex-col items-start">
 												<span class="fs70 text-muted lh-sm t-6">Active</span>
 												<!-- {$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : '--'} -->
 											</div>
 
-											<div class="g-c d-flex flex-row jc-e flex-1 bb-0">
+											<div class="g-c bb-0 flex flex-1 flex-row justify-end">
 												<HoverMenu
 													click
 													beforeOpen={async () => coreAccounts.getNFTContracts(nft)}
@@ -575,22 +575,22 @@
 											</div>
 										</div>
 
-										<div class="nft_asset_w {$device.mobile ? 'mmt--3' : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  d-flex flex-column w100 gap-2">
+										<div class="nft_asset_w {$device.mobile ? 'mmt--3' : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  w100 flex flex-col gap-2">
 											{#if !$MachinesData[nft.id]}
-												<div class="bg-white ss b-r p-3 w100 mb-2">
+												<div class="ss b-r w100 mb-2 bg-white p-3">
 													<div class="row g-3">
-														<div class="col col-6 col-lg-6">
+														<div class="col col-lg-6 col-6">
 															<ActivityLoader height="170" />
 														</div>
-														<div class="col col-6 col-lg-6">
+														<div class="col col-lg-6 col-6">
 															<ActivityLoader height="170" />
 														</div>
 													</div>
 												</div>
 											{/if}
 											{#if $MachinesData && $MachinesData[nft.id]}
-												<div class="ss b-r p-3 w100 mb-2 {$device.mobile ? '' : 'bg-white'}">
-													<div class="d-flex ai-c jc-between gap-3 gap-lg-1 mb-3 mt-3 mt-lg-0">
+												<div class="ss b-r w100 mb-2 p-3 {$device.mobile ? '' : 'bg-white'}">
+													<div class="mt-lg-0 mt-3 mb-3 flex items-center justify-between gap-6 lg:gap-1">
 														<div class="mdn">
 															<h6 class="fs100">Machines Stats</h6>
 														</div>
@@ -599,7 +599,7 @@
 															size={$device.desktop ? 'xs' : 'xs'}
 															iconPosition="left"
 															iconSize={$device.desktop ? 16 : 14}
-															className=" position-relative"
+															className=" relative"
 															items={[
 																{ text: 'Hourly', value: eNftContractTypeResolution.Hourly },
 																{ text: 'Daily', value: eNftContractTypeResolution.Daily }
@@ -615,11 +615,11 @@
 
 													{#key $MachinesData[nft.id]._typeKey}
 														<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
-															<div class="col col-6 col-lg-6">
+															<div class="col col-lg-6 col-6">
 																<Label text="Active Units" />
 																<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].activeMinerData} height={150} title="" />
 															</div>
-															<div class="col col-6 col-lg-6">
+															<div class="col col-lg-6 col-6">
 																<Label text="Hash Rate in {$MachinesData[nft.id].hashratePresentation}H" />
 
 																<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].hashrateData} height={150} title="" />
@@ -630,14 +630,14 @@
 											{/if}
 
 											{#if $NFTs[i]?.expand}
-												<div class="d-flex flex-column w100 gap-2">
+												<div class="w100 flex flex-col gap-2">
 													{#each $NFTs[i].assets as asset}
 														<InView let:isInView>
-															<div class="nft_asset bg-white b-r p-3">
+															<div class="nft_asset b-r bg-white p-3">
 																<div class="row g-2">
-																	<div class="col-12 col-lg-7">
-																		<div class="d-flex flex-row gap-2 ai-c">
-																			<div class="position-relative">
+																	<div class="col-lg-7 col-12">
+																		<div class="flex flex-row items-center gap-2">
+																			<div class="relative">
 																				{#if asset.images && asset.images.length > 0 && isInView}
 																					<ImageGallery
 																						images={asset.images}
@@ -652,12 +652,12 @@
 																					/>
 																				{:else if isInView}
 																					<span
-																						class="d-block"
+																						class="block"
 																						style="width:40px; height:40px; background:url({assets}/content/icons/icons/app/miner.png) center center no-repeat; background-size:contain; "
 																					/>
 																				{/if}
 																			</div>
-																			<div class="d-flex flex-column gap-1">
+																			<div class="flex flex-col gap-1">
 																				<span class="t-6 fs100 lh-1">{asset.name}</span>
 																				<span class="fs90 lh-1 db w100 nowrap">
 																					<span class="text-muted-light ns t-6">S/N:</span>
@@ -667,10 +667,10 @@
 																		</div>
 																	</div>
 
-																	<div class="col-12 col-lg-5 d-flex ai-c">
-																		<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-lg-end ms-auto">
-																			<div class="d-flex flex-row gap-4">
-																				<div class="d-flex flex-column">
+																	<div class="col-lg-5 col-12 flex items-center">
+																		<div class="justify-content-lg-end ms-auto flex flex-row items-center justify-between gap-2">
+																			<div class="flex flex-row gap-6">
+																				<div class="flex flex-col">
 																					<Label text="Current Hash Rate" className="mb-0 nowrap" />
 																					<span class="fs90 lh-1 nowrap">
 																						<span class="fs120 lh-1">≈</span>
@@ -678,11 +678,11 @@
 																						{$MachinesData[nft.id].workerHashratePresentation}H
 																					</span>
 																				</div>
-																				<div class="d-flex flex-column">
+																				<div class="flex flex-col">
 																					<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
 																					<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
 																				</div>
-																				<div class="d-flex flex-column">
+																				<div class="flex flex-col">
 																					{#if isInView}
 																						<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={0} categories={asset.hashrateLabels} series={asset.hashrateValues} />
 																					{/if}
@@ -690,7 +690,7 @@
 																			</div>
 
 																			{#if isInView}
-																				<div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
+																				<div class="flex flex-col items-center justify-center" style="min-width:42px">
 																					{#if !asset.activeStatus}
 																						--
 																					{:else if asset.activeStatus === 1}
@@ -754,15 +754,15 @@
 				{#await promise}
 					<ActivityLoader height="160" />
 				{:then activities}
-					<div class="recent p-3 p-md-0 px-md-3 mb-0 mb-md-3 mt-0 mt-md-3">
+					<div class="recent p-md-0 px-md-3 mb-md-3 mt-md-3 mt-0 mb-0 p-3">
 						<div class="row gx-lg-5 gy-5 gx-0">
-							<div class="col col-12 position-relative">
+							<div class="col relative col-12">
 								{#if $permissions.activity || $permissions.payment}
-									<div class="d-flex flex-lg-row flex-column ai-c jc-between mb-2">
+									<div class="mb-2 flex flex-col items-center justify-between lg:flex-row">
 										<h6 class="mb0 pb0 mmb-4">Recent Activity</h6>
 
 										{#if $permissions.activity}
-											<div class="d-flex mAlignCenter mx-lg-end ms-lg-auto gap-2 mmb-2">
+											<div class="mAlignCenter mx-lg-end ms-lg-auto mmb-2 flex gap-2">
 												{#if $accountsTokens.length}
 													<Dropdown
 														size="sm"
@@ -794,7 +794,7 @@
 									</div>
 
 									{#if activities && (activities.recent?.length > 0 || activities.pending.length > 0)}
-										<div class="d-flex flex-column gap-2">
+										<div class="flex flex-col gap-2">
 											{#if $permissions.payment}
 												{#if activities.pending.length > 0}
 													<Label text="Pending Transactions" />
@@ -820,8 +820,8 @@
 											{/if}
 										</div>
 									{:else}
-										<div class="b-r bg-default text-center p-3">
-											<span class="db text-center t-i">No Recent Activity</span>
+										<div class="b-r bg-default p-3 text-center">
+											<span class="db t-i text-center">No Recent Activity</span>
 											{#if $permissions.activity}
 												<Button
 													text="View All Transactions"
@@ -835,8 +835,8 @@
 										</div>
 									{/if}
 								{:else}
-									<div class="b-r bg-default text-center p-3">
-										<span class="db text-center t-i mb-2">No Permissions to View Activity</span>
+									<div class="b-r bg-default p-3 text-center">
+										<span class="db t-i mb-2 text-center">No Permissions to View Activity</span>
 									</div>
 								{/if}
 							</div>
@@ -850,10 +850,10 @@
 
 		<div slot="background">
 			{#if !$device.desktop}
-				<div class="position-fixed mobileCoinBG ni ns z2" style="filter: blur(50px);-webkit-filter: blur(50px);">
+				<div class="mobileCoinBG ni ns z2 fixed" style="filter: blur(50px);-webkit-filter: blur(50px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
-				<CanvasBlobBackground blur={10} className="w-100 h-100 position-fixed z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
+				<CanvasBlobBackground blur={10} className="w-100 h-100 fixed z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
 			{/if}
 		</div>
 	</svelte:component>
@@ -868,19 +868,22 @@
 		width={500}
 		on:submit={() => coreGasReplenishWalletModify.saveAccount($GasReplenishWalletModifyInterface.wallet)}
 	>
-		<div class="d-flex flex-column gap-2">
+		<div class="flex flex-col gap-2">
 			<h7 class="fs100"> Select the wallet that will be used to replenish the gas for this account. </h7>
 			<Dropdown
 				size="xl"
 				search
 				accounts={$GasReplenishWalletModifyInterface.availableWallets}
-				forceDefault={[{ displayNameShort: 'None', appID: 0, GroupID: 0 }]}
+				forceDefault={[{ displayNameShort: 'Automatic', appID: 0, GroupID: 0 }]}
 				label="Gas Refill Wallet"
 				itemsConstructor="text:displayNameShort,value:appID,value2:GroupID"
 				bind:selectedValue={$GasReplenishWalletModifyInterface.gasReplenishAppID}
 				bind:selectedValue2={$GasReplenishWalletModifyInterface.gasReplenishAppGroupID}
 				disabled={false}
 			/>
+			<span class="text-muted t-5 fs80">
+				* Automatic mode will try to replenish from your {$permissions.settingsData.customer.allowGasReplenish ? "default gas or system wallets." : "default gas wallet." } 
+			</span>
 		</div>
 	</ModalHandler>
 {/if}
@@ -917,13 +920,13 @@
 			$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
 		}}
 	>
-		<div class="d-flex jc-between gap-2 mb-2">
-			<div class="text-muted text-start">Min. Payment</div>
-			<div class="t-6 text-end">0.001 BTC</div>
+		<div class="mb-2 flex justify-between gap-2">
+			<div class="text-muted text-left">Min. Payment</div>
+			<div class="t-6 text-right">0.001 BTC</div>
 		</div>
-		<div class="d-flex jc-between gap-2 mb-4">
-			<div class="text-muted text-start">Current Payment</div>
-			<div class="t-6 text-end">{coreAccounts.currentMinWithdraw} {$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
+		<div class="mb-4 flex justify-between gap-2">
+			<div class="text-muted text-left">Current Payment</div>
+			<div class="t-6 text-right">{coreAccounts.currentMinWithdraw} {$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
 		</div>
 
 		<ToggleButton
@@ -949,7 +952,7 @@
 		width={500}
 		on:submit={() => coreAccounts.saveNFTPaymentsAccount(account)}
 	>
-		<div class="d-flex flex-column gap-2 flex-wrap mb-3">
+		<div class="mb-3 flex flex-col flex-wrap gap-2">
 			<Dropdown
 				label="Paying Wallet"
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
@@ -963,7 +966,7 @@
 		</div>
 
 		{#if $DashboardAccountsInterface.modals.modifyNFTPayments.message && $DashboardAccountsInterface.modals.modifyNFTPayments.selectedID === 0}
-			<div class="d-flex flex-column gap-1 jc-c ai-c text-center">
+			<div class="flex flex-col items-center justify-center gap-1 text-center">
 				<SvgIcon icon="warning-black" className="text-warning" size={24} />
 				{$DashboardAccountsInterface.modals.modifyNFTPayments.message}
 			</div>

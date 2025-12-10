@@ -43,33 +43,33 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 position-relative bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys bg-blur floating overflow-x-h relative flex flex-col gap-1 overflow-auto {$device.desktop ? 'items-center' : 'items-start'} "
 		use:verticalCenterAlign={'mpcVerifyPrivateKeyInner'}
 	>
 		<div
 			bind:this={modalContent}
 			transition:fly={{ y: 100, duration: 500 }}
-			class="mpcVerifyPrivateKeyInner mw100 step-1 d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
+			class="mpcVerifyPrivateKeyInner mw100 step-1 bg-blur b-r z3 shadow-ticket flex flex-shrink-0 flex-col items-center justify-center gap-1 overflow-hidden"
 		>
-			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 w100 h100">
-				<FlexParent direction="column" mode="app" padding={4} paddingMobile={4}>
+			<div class="bg-blur b-r z3 w100 h100 flex flex-col justify-start gap-1">
+				<FlexParent direction="col" mode="app" padding={4} paddingMobile={4}>
 					<FlexChild mode="header" className="mb-3 mb-md-0">
-						<h3 class="d-flex gap-2 fs130 ai-c ai-c jc-c mb-4 mb-md-3 mt-2 mt-md-2">Approval Required</h3>
+						<h3 class="fs130 mb-md-3 mt-md-2 mt-2 mb-4 flex items-center justify-center gap-2">Approval Required</h3>
 					</FlexChild>
 
 					<FlexChild mode="content">
-						<div class="d-flex flex-column gap-{$device.desktop ? 1 : 2} " in:scale={{ duration: 300, start: 0.9 }}>
-							<span class="t-6 fs100 db mt-4 mt-md-3 mb-2">DeFi route requires multiple transactions. Please review the transactions below and approve to proceed.</span>
-							<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90 mb-2" style="max-width: 700px">
+						<div class="flex flex-col {$device.desktop ? 'gap-1' : 'gap-2'} " in:scale={{ duration: 300, start: 0.9 }}>
+							<span class="t-6 fs100 db mt-md-3 mt-4 mb-2">DeFi route requires multiple transactions. Please review the transactions below and approve to proceed.</span>
+							<div class="fs100 mmb-3 fs90 mb-2 flex flex-col gap-1" style="max-width: 700px">
 								<span>Your MPC key will be required to sign all the necessary transactions.</span>
 							</div>
 							<span class="t-6 fs90">Approval Process Description</span>
 
-							<div class="d-flex w100 flex-column gap-2 mt-1 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-3 h100 overflow-auto" style="max-height:40vh">
-								<div class="d-flex flex-column gap-2">
+							<div class="w100 mt-mb-3 mt-1 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 h100 overflow-auto p-3" style="max-height:40vh">
+								<div class="flex flex-col gap-2">
 									{#each $MPCMultipleTransactionsApprovalStore.details?.Descriptions as transaction, index}
-										<div class="d-flex flex-column fs85 w100 pb-2" class:bb-1={index < $MPCMultipleTransactionsApprovalStore.details?.Descriptions.length - 1}>
-											<div class="d-flex flex-row gap-1 jc-between ai-c mb-1"></div>
+										<div class="fs85 w100 flex flex-col pb-2" class:bb-1={index < $MPCMultipleTransactionsApprovalStore.details?.Descriptions.length - 1}>
+											<div class="mb-1 flex flex-row items-center justify-between gap-1"></div>
 
 											{#if transaction.Description}
 												<span class="text-capitalize">{index + 1} - {JSON.parse(transaction.Description)?.Action}</span>
@@ -86,12 +86,12 @@
 						</div>
 					</FlexChild>
 					<FlexChild mode="footer">
-						<div class="acceptNextWrapMobile mt-3 d-flex ai-c jc-c flex-column gap-3">
+						<div class="acceptNextWrapMobile mt-3 flex flex-col items-center justify-center gap-6">
 							<div class=" w100 mw100">
 								<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have reviewed the provided transactions details and approve to proceed." />
 							</div>
 							<Button text="Proceed" className="btn-w1 w100" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleSubmit} disabled={!doneAccepted} />
-							<span class="fs80 t-6 c-p text-default h-default p-1 lh-1 b-r" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
+							<span class="fs80 t-6 c-p text-default h-default lh-1 b-r p-1" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 						</div>
 					</FlexChild>
 				</FlexParent>

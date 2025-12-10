@@ -61,14 +61,14 @@
 	on:submit={handleExport}
 >
 	{#if keys.length}
-		<div class="d-flex flex-column gap-1">
+		<div class="flex flex-col gap-1">
 			<!-- <Label text="Set Your BBK Password" />
 			<Input className="" required bind:value={$MPCKeysExportInterface.bbkPass} />
 			<Note kind="danger" className="t-6 fs90 mb-4" text="Ensure your BBK password is secure, as it is required to decrypt your keys for future imports." /> -->
 
-			<div class="d-flex ai-c">
+			<div class="flex items-center">
 				<div>
-					<h6 class="db w100 pb-0 mb-0 lh-sm">Keys Available To Export</h6>
+					<h6 class="db w100 lh-sm mb-0 pb-0">Keys Available To Export</h6>
 					<span class="db w00 fs75 text-muted">Select keys to export</span>
 				</div>
 				{#if keys.length > 2}
@@ -83,11 +83,11 @@
 			</div>
 			{#each keys as key, index}
 				<Ticket selectable group={String(index)} value={selectedKeys[index]} bind:selected={selectedKeys[index]}>
-					<div class="d-flex gap-2 ai-c jc-s">
-						<span class="bg-default br-100 db d-flex ai-c jc-c" style="width:35px; height:35px;">
+					<div class="flex items-center justify-start gap-2">
+						<span class="bg-default br-100 db flex items-center justify-center" style="width:35px; height:35px;">
 							<SvgIcon icon="key" size={14} />
 						</span>
-						<div class="d-flex flex-column">
+						<div class="flex flex-col">
 							<span class="t-6 lh-1">{accountsName[index] ?? 'Unknown Wallet'}</span>
 							<span class="fs80 text-muted">{accountsAddress[index] ?? 'Unknown Address'}</span>
 							<span class="fs75 text-muted">{key.key}</span>
@@ -97,6 +97,6 @@
 			{/each}
 		</div>
 	{:else}
-		<span class="t-6 fs110 text-center AlignCenter"> No keys available to export </span>
+		<span class="t-6 fs110 AlignCenter text-center"> No keys available to export </span>
 	{/if}
 </Modal>

@@ -85,7 +85,7 @@
 	<div
 		in:fade|global={{ delay: forceVisible ? 0 : 300, duration: 400 }}
 		out:fade|global={{ delay: forceVisible ? 0 : 80, duration: 200 }}
-		class="loadingAnimation d-flex ai-c jc-c w-100 full-height ns {preventUserInteraction ? '' : 'ni'}"
+		class="loadingAnimation full-height ns flex w-100 items-center justify-center {preventUserInteraction ? '' : 'ni'}"
 	>
 		<div class="canvasOrbLoader">
 			<CanvasOrbLoader size={100} />
@@ -96,7 +96,7 @@
 			</span>
 		{/if}
 		{#if !isProduction || ($page.url.hostname.includes('stage') && ($permissions.testingLevel === eTestingLevel.Beta || $permissions.testingLevel === eTestingLevel.Alpha) && !forceVisible)}
-			<span class="beta-message fs80 db mt-2 position-fixed top-0 left-0 bg-white p-3">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
+			<span class="beta-message fs80 db fixed top-0 left-0 mt-2 bg-white p-3">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
 		{/if}
 	</div>
 {/if}

@@ -22,8 +22,8 @@
 		<TransferRuleVisualizer id={rule.id} />
 
 		<div class="row">
-			<div class="col-12 mt-3 d-flex gap-2 flex-column">
-				<div class="d-flex flex-column gap-2 ai-s">
+			<div class="col-12 mt-3 flex flex-col gap-2">
+				<div class="flex flex-col items-start gap-2">
 					<ToggleSwitch
 						label="Rule {rule.isPause ? 'Inactive' : 'Active'}"
 						disabled={!$permissions.transferRules}
@@ -32,7 +32,7 @@
 						on:change={() => TransferRulesClass.pauseTransferRule(rule)}
 					/>
 				</div>
-				<div class="d-flex flex-column gap-2 ai-s">
+				<div class="flex flex-col items-start gap-2">
 					<Button icon="trash-o" kind="default" size="sm" iconClass="svg-danger" text="Delete Rule" className="btw-w1" onClick={() => TransferRulesClass.deleteTransferRule(rule.id)} />
 				</div>
 			</div>

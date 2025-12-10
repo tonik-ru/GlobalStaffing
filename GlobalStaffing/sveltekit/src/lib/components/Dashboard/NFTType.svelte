@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SvgIcon from '$elements/SvgIcon.svelte'
+	import SvgIcon from '$elements/SvgIcon.svelte';
 
 	export let type: number;
 	export let className: string = '';
@@ -7,15 +7,15 @@
 
 <span class="bbNFTType {className} ns ni">
 	{#if type == 1}
-		<span class="d-flex ai-c justify-items-center gap-1">
-			<div class="nft d-flex ai-c jc-c">
+		<span class="flex items-center justify-items-center gap-1">
+			<div class="nft flex items-center justify-center">
 				<SvgIcon icon="server" size={12} />
 			</div>
 			<span class="nowrap fs80">ASIC Miner</span>
 		</span>
 	{:else}
-		<span class="d-flex ai-c justify-items-center gap-1">
-			<div class="nft d-flex ai-c jc-c">
+		<span class="flex items-center justify-items-center gap-1">
+			<div class="nft flex items-center justify-center">
 				<SvgIcon icon="server" size={12} />
 			</div>
 			<span class="nowrap fs80">ASIC Miner</span>

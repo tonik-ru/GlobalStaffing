@@ -41,7 +41,7 @@
 </script>
 
 {#if isMounted && !$TransferRulesInterface.ui.loading}
-	<div class="d-flex gap-2 flex-column">
+	<div class="flex flex-col gap-2">
 		{#if !rules.length}
 			<span>No active auto transfer rules.</span>
 		{:else}
@@ -53,7 +53,7 @@
 					selectable
 				>
 					{#if rule.isPause || String(rule.approveDate).startsWith('000')}
-						<span class="t-6 text-muted fs80 lh-1 d-flex ai-c gap-1 mb-1">
+						<span class="t-6 text-muted fs80 lh-1 mb-1 flex items-center gap-1">
 							<SvgIcon icon="warning-black" size={12} />
 							INACTIVE
 							{#if String(rule.approveDate).startsWith('000')}
@@ -61,11 +61,11 @@
 							{/if}
 						</span>
 					{/if}
-					<div class="row ai-s position-relative">
-						<div class="col-12 col-md-4 d-flex flex-column mb-3 mb-xl-0" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
+					<div class="row relative items-start">
+						<div class="col-md-4 mb-xl-0 col-12 mb-3 flex flex-col" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
 
-							<span class="fs85 lh-1 d-flex flex-column gap-1">
+							<span class="fs85 lh-1 flex flex-col gap-1">
 								{#if rule.typeID === eTransferRuleType.MaintainBalance}
 									<span class="t-6 mb-1">Maintain a Minimum Balance</span>
 									<span class="fs90">Target Balance: {FormatString.Currency(rule.minBalanceFiat)}</span>
@@ -98,8 +98,8 @@
 							{/if}
 						</div>
 
-						<div class="col-12 col-md-7 d-flex flex-row as-stretch" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
-							<div class="d-flex flex-column flex-1">
+						<div class="col-md-7 as-stretch col-12 flex flex-row" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
+							<div class="flex flex-1 flex-col">
 								<span class="fs80 text-muted lh-1 mb-1">Source</span>
 								<span class="t-6 fs80 lh-sm">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
@@ -121,11 +121,11 @@
 									{/if}
 								</span>
 							</div>
-							<div class="d-flex ac-c ai-c jc-c br-100 p-1 mx-3 as-c" style="width:35px; height:35px; margin-top:-5px">
+							<div class="ac-c br-100 as-c mx-3 flex items-center justify-center p-1" style="width:35px; height:35px; margin-top:-5px">
 								<SvgIcon icon="arrow-point-right" size={12} />
 							</div>
 
-							<div class="d-flex flex-column flex-1">
+							<div class="flex flex-1 flex-col">
 								<span class="fs80 text-muted lh-1 mb-1">Destination</span>
 								<span class="t-6 fs80 lh-sm">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
@@ -155,7 +155,7 @@
 							</div>
 						</div>
 
-						<div class="position-absolute d-flex flex-column t-0 actions ai-e">
+						<div class="t-0 actions absolute flex flex-col items-end">
 							<Context
 								title="Rule ID: {rule.id}"
 								items={[

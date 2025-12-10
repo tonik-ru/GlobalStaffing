@@ -68,22 +68,22 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mb-2 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
-	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
+	<h5 class="lh-1 mb-2 flex items-center gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
+	<span class="db mb-4">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">
 		<div class="col-12">
 			{#if !$AccessInterface.passkey.length}
-				<span class="mb-3 db">No existing passkeys.</span>
+				<span class="db mb-3">No existing passkeys.</span>
 			{:else}
-				<div class="mb-4 d-flex flex-column gap-2 w50 mw100">
+				<div class="w50 mw100 mb-4 flex flex-col gap-2">
 					{#each $AccessInterface.passkey as key}
 						<Ticket>
-							<div class="d-flex flex-row gap-2">
-								<span class="bg-default br-100 d-flex ai-c jc-c" style="width:32px; height:32px;">
+							<div class="flex flex-row gap-2">
+								<span class="bg-default br-100 flex items-center justify-center" style="width:32px; height:32px;">
 									<SvgIcon icon="lock" size={12} className="bba-primary" />
 								</span>
-								<div class="d-flex flex-column gap-1">
+								<div class="flex flex-col gap-1">
 									<span class="t-6 fs110 lh-1">
 										{#if key.name}
 											{key.name}
@@ -120,9 +120,9 @@
 
 	{#if $SettingsInterface.data.loggedUser}
 		<div class="db dmaxW60">
-			<div class="mb-4 ns">
-				<div class="d-flex flex-row gap-2 ai-c">
-					<span class="lh-1 t-6 d-flex flex-column">
+			<div class="ns mb-4">
+				<div class="flex flex-row items-center gap-2">
+					<span class="lh-1 t-6 flex flex-col">
 						{_.GetLabel('Two-Factor Authentication')}
 						<span class="t-4 fs85 lh-sm">
 							{#if ui_twoFAExists}
@@ -147,8 +147,8 @@
 			</div>
 			<!-- {#if allowBiometric}
 							<div class="mb-4 ns">
-								<div class="d-flex flex-row gap-2 ai-c">
-									<span class="lh-1 t-6 d-flex flex-column">
+								<div class="flex flex-row gap-2 items-center">
+									<span class="lh-1 t-6 flex flex-col">
 										Biometrics
 										<span class="t-4 fs85 lh-sm">Switch from two-factor authentication to biometric verification</span>
 									</span>
@@ -157,9 +157,9 @@
 								</div>
 							</div>
 						{/if} -->
-			<div class="mb-4 ns">
-				<div class="d-flex flex-row gap-2 ai-c">
-					<span class="lh-1 t-6 d-flex flex-column">
+			<div class="ns mb-4">
+				<div class="flex flex-row items-center gap-2">
+					<span class="lh-1 t-6 flex flex-col">
 						Pin Code
 						<span class="t-4 fs85 lh-sm">
 							{#if $SettingsInterface.data.loggedUser.pinExists}
@@ -175,14 +175,14 @@
 					<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true, true)} />
 				</div>
 			</div>
-			<div class="mb-4 ns">
-				<div class="d-flex flex-row gap-2 ai-s">
-					<div class="flex-1 d-flex flex-column gap-1 pe-4">
+			<div class="ns mb-4">
+				<div class="flex flex-row items-start gap-2">
+					<div class="flex flex-1 flex-col gap-1 pe-4">
 						<span class="lh-1 t-6">{_.GetLabel('Email Secret Code')}</span>
-						<p class="fs90 db mb-2 flex-break">
+						<p class="fs90 db flex-break mb-2">
 							Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
 						</p>
-						<div class="d-flex flex-row ai-e gap-1 w70 mw100">
+						<div class="w70 mw100 flex flex-row items-end gap-1">
 							<Input type="text" size="sm" disabled={!ui_emailCodeExists} placeholder={ui_emailCodeExists ? '***' : ''} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
 							<Button
 								disabled={!ui_emailCodeExists}
@@ -200,18 +200,18 @@
 				</div>
 			</div>
 
-			<div class="mb-4 ns">
-				<div class="d-flex flex-row gap-2 ai-c">
-					<span class="lh-1 t-6 d-flex flex-column">
+			<div class="ns mb-4">
+				<div class="flex flex-row items-center gap-2">
+					<span class="lh-1 t-6 flex flex-col">
 						Password
 						<span class="t-4 fs85 lh-sm"> To change your password, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
 					</span>
 				</div>
 			</div>
 
-			<div class="mb-4 ns">
-				<div class="d-flex flex-row gap-2 ai-c">
-					<span class="lh-1 t-6 d-flex flex-column">
+			<div class="ns mb-4">
+				<div class="flex flex-row items-center gap-2">
+					<span class="lh-1 t-6 flex flex-col">
 						Phone Number
 						<span class="t-4 fs85 lh-sm"> To change your phone number, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
 					</span>
@@ -223,7 +223,7 @@
 
 		<h5 class="mt-0 mb-4">Security Questions</h5>
 
-		<div class="mb-4 ns w60 mW100">
+		<div class="ns w60 mW100 mb-4">
 			<div class="mb-3">
 				<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
 			</div>

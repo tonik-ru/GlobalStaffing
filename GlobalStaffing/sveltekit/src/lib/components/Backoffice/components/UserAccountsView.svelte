@@ -165,7 +165,7 @@
 
 {#if showAccountTransactions}
 	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200} bind:modalBox={vsParent} message on:close={handleReset} title="Transactions">
-		<div id="activityReport" class="d-flex flex-row gap-2">
+		<div id="activityReport" class="flex flex-row gap-2">
 			<Input label="From" type="date" required bind:value={activityFrom} />
 			<Input label="To" type="date" required bind:value={activityTo} />
 			<Input label="Transaction ID" bind:value={activityTXID} />

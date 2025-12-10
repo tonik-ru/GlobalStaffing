@@ -63,13 +63,13 @@
 
 <div class="col-8" class:col-12={$device.mobile}>
 	{#key $SettingsInterface.gateway.key}
-		<div class="mb-3 d-flex">
+		<div class="mb-3 flex">
 			<Input type="text" label="API Key:" disabled value={$SettingsInterface.gateway.key} className="col-10" />
 			<div class="mt-4 px-1">
 				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
 			</div>
 		</div>
-		<div class="mb-3 d-flex">
+		<div class="mb-3 flex">
 			<Input type="text" label="Secret Key:" disabled value={$SettingsInterface.gateway.secret} className="col-10" />
 			<div class="mt-4 px-1">
 				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
@@ -107,7 +107,7 @@
 			<div class="col-3 mt-2">
 				<Label text="Expiration Date:" className="align-middle" />
 			</div>
-			<div class="col d-flex">
+			<div class="col flex">
 				<Dropdown items={months} />
 				<Dropdown items={years} />
 			</div>
@@ -120,9 +120,9 @@
 				<Input type="text" bind:value={$SettingsInterface.data.gateway.ccLast4} placeholder="cvv" />
 			</div>
 		</div>
-		<div class="d-flex jc-c">
+		<div class="flex justify-center">
 			<hr class="flex-grow-1" />
-			<h6 class="mt-2 mx-2">Cardholder Information</h6>
+			<h6 class="mx-2 mt-2">Cardholder Information</h6>
 			<hr class="flex-grow-1" />
 		</div>
 		<div class="row mb-3">

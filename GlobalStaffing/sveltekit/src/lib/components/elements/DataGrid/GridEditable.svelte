@@ -333,7 +333,7 @@
 		<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 			<!-- Pinned Headers -->
 			<div class="pinned-columns">
-				<div class="grid-tick ns d-flex align-items-center justify-content-center">
+				<div class="grid-tick ns flex items-center justify-center">
 					<Checkbox size="sm" />
 				</div>
 				{#each pinnedHeaders as header (header.key)}

@@ -21,7 +21,7 @@
 </script>
 
 <div id="sequencerEditor" class="editor-shell">
-	<div class="toolbar ns bg-blur p-2 b-r">
+	<div class="toolbar ns bg-blur b-r p-2">
 		<button
 			class="btn btn-primary light btn-sm t-6"
 			on:click={() =>
@@ -156,7 +156,7 @@
 
 {#if $SequencerUIStore.openNodeModal}
 	<SideModal id="sequencer-node-modal" open={$SequencerUIStore.openNodeModal} title="Node Properties" overlay={false} closeClickOutside on:close={SERVICE.closeNodeModal} action={false}>
-		<div class="d-flex">
+		<div class="flex">
 			<Input label="Node Name" />
 		</div>
 	</SideModal>

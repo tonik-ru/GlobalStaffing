@@ -421,11 +421,11 @@
 							<div class="content" hide-on-bottom>
 								<slot />
 								{#if items.length}
-									<div class="bbHM_items d-flex flex-column">
+									<div class="bbHM_items flex flex-col">
 										{#each items as item}
 											{#if item && item[itemTextKey]}
 												<span
-													class="bbHM_item d-flex flex-column ai-s jc-c px-2"
+													class="bbHM_item flex flex-col items-start justify-center px-2"
 													on:click={() => handleItemSelect(item)}
 													on:keyup={(e) => e.key === 'Enter' && handleItemSelect(item)}
 													role="button"

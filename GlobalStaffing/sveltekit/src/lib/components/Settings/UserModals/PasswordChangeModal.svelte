@@ -5,7 +5,7 @@
 </script>
 
 <div class="row" id="changePasswordModal">
-	<div class="mb-3 row">
+	<div class="row mb-3">
 		<div class="col-lg-4">
 			<Label text="Old Password *" className="col-form-label" />
 		</div>
@@ -14,7 +14,7 @@
 		</div>
 	</div>
 
-	<div class="mb-3 row">
+	<div class="row mb-3">
 		<div class="col-lg-4">
 			<Label text="New Password *" className="col-form-label" />
 		</div>
@@ -22,7 +22,7 @@
 			<Input required type="password" className="" bind:value={$SettingsInterface.data.passwordObj.passwordNew} />
 		</div>
 	</div>
-	<div class="mb-3 row">
+	<div class="row mb-3">
 		<div class="col-lg-4">
 			<Label text="Confirm Password *" className="col-form-label" />
 		</div>
@@ -30,7 +30,7 @@
 			<Input required type="password-confirm" className="" bind:value={$SettingsInterface.data.passwordObj.confirmPassword} />
 		</div>
 	</div>
-	<div class="mb-3 d-flex flex-row" class:row={$device.desktop}>
+	<div class="mb-3 flex flex-row" class:row={$device.desktop}>
 		<div class="col-lg-4">
 			<Label text="Force Reset" className="col-form-label" />
 		</div>

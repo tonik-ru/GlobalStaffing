@@ -97,26 +97,26 @@
 </script>
 
 {#if deviceType.desktop || $device.deviceSizeID === 2}
-	<div class="bbCSw d-flex ai-c position-relative gap-2" use:subMenu>
+	<div class="bbCSw relative flex items-center gap-2" use:subMenu>
 		{#if $accountInformation}
-			<div class="w100 d-flex flex-row ai-c gap-2">
+			<div class="w100 flex flex-row items-center gap-2">
 				{#if $accountInformation.customerState === eActiveStatus.Active}
-					<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
+					<span class="bbCSw_usr_ic bg-default br-100 flex items-center justify-center">
 						<SvgIcon icon="user-full" size={12} className="text-muted" />
 					</span>
 				{:else}
-					<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c bg-warning" data-tip="Your account is not active. Please contact support.">
+					<span class="bbCSw_usr_ic bg-default br-100 bg-warning flex items-center justify-center" data-tip="Your account is not active. Please contact support.">
 						<SvgIcon icon="warning-black" size={14} className="text-white" />
 					</span>
 				{/if}
-				<span class="db w100 t-8 bbCSw_fn flex-1 text-truncate" style="max-width:150px;">
+				<span class="w100 t-8 bbCSw_fn flex flex-1 flex-col" style="max-width:150px;">
 					{$accountInformation.firstName}
 					{#if $accountInformation.customerName}
-						<span class="db clear w100 t-4 fs80">{$accountInformation.customerName}</span>
+						<span class="clear w100 t-4 fs80 flex">{$accountInformation.customerName}</span>
 					{/if}
 				</span>
 			</div>
-			<div class="bbCSw_ar_w flex-1 d-flex ai-c">
+			<div class="bbCSw_ar_w flex flex-1 items-center">
 				<SvgIcon className="bbCSw_ar" icon="arrow-down" size={10} />
 			</div>
 		{/if}
@@ -129,7 +129,7 @@
 				on:mouseleave={subMenuLeave}
 				role="menu"
 				tabindex="0"
-				class="bbSubMenu b-r bg-frame shadow-menu p0 position-absolute z5 wfc align-self-start d-flex flex-column"
+				class="bbSubMenu b-r bg-frame shadow-menu p0 z5 wfc absolute flex flex-col self-start"
 				style="top:102%;right:0px"
 			>
 				{#if switchComponent}

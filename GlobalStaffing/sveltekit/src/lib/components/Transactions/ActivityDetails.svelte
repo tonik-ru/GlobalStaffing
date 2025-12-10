@@ -195,35 +195,35 @@
 		}}
 	>
 		<!-- <div slot="subtitle" class="w100">
-			<div class="w100 d-flex flex-column ai-c jc-c position-relative" style="top:-1px">
+			<div class="w100 flex flex-col items-center justify-center relative" style="top:-1px">
 				<Progress className="trans_p_prog" animated confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus} progress={$TransactionDetailsInterface.transaction.processState} />
 			</div>
 		</div> -->
 		{#if $TransactionDetailsInterface.loading}
-			<div class="d-flex flex-column gap-3 p-3 w100">
+			<div class="w100 flex flex-col gap-6 p-3">
 				<ActivityLoader />
 			</div>
 		{:else}
 			{#key $TransactionDetailsInterfaceUpdater}
 				{#if $TransactionDetailsInterface?.transaction?.id}
-					<div class="d-flex flex-column gap-3">
-						<div class="d-flex flex-column">
-							<div class="d-flex flex-row gap-2 w100 jc-c bb-1 b-light px-3 py-2 ai-c">
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col">
+							<div class="w100 bb-1 b-light flex flex-row items-center justify-center gap-2 px-3 py-2">
 								{#if $TransactionDetailsInterface.transaction.typeName}
 									<span class="fs120 t-6">
 										{$TransactionDetailsInterface.transaction.typeName}
 									</span>
 								{/if}
-								<div class="d-flex flex-column ms-auto ai-c">
+								<div class="ms-auto flex flex-col items-center">
 									{#key $TransactionDetailsInterfaceUpdater}
 										{#if $TransactionDetailsInterface.loading}
-											<div class="d-flex flex-column ai-c jc-c w100 mt-4 mb-2 mt-lg-0 pb-2 pb-lg-0 maxW50">
+											<div class="w100 mt-lg-0 pb-lg-0 maxW50 mt-4 mb-2 flex flex-col items-center justify-center pb-2">
 												<LineLoader />
 											</div>
 										{:else}
 											<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="t-6 fs95" strongVisuals>
 												<!-- {#if returnStatusType === 'pending'}
-													<CanvasOrbLoader className="position-absolute" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
+													<CanvasOrbLoader className="absolute" style="top: -50px; left:-30px; z-index: 0;" opacity={0.3} size={250} speed={50} />
 												{/if} -->
 											</TransactionStatus>
 										{/if}
@@ -231,10 +231,10 @@
 								</div>
 							</div>
 
-							<div class="d-flex flex-column px-3 pt-3 w100">
-								<span class="fs150 t-6 mb-1 lh-1">
+							<div class="w100 flex flex-col px-3 pt-3">
+								<span class="fs150 t-6 lh-1 mb-1">
 									{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-										<span class="d-flex flex-row ai-c">
+										<span class="flex flex-row items-center">
 											{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
 												{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
 													{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
@@ -251,7 +251,7 @@
 											{/if}
 										</span>
 									{:else if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-										<span class="d-flex flex-row ai-c">
+										<span class="flex flex-row items-center">
 											{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, {
 												currency: $TransactionDetailsInterface.transaction.toCoinCode,
 												forceCrypto: true,
@@ -264,7 +264,7 @@
 									{/if}
 								</span>
 								{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-									<span class="fs90 mb-2 lh-1">
+									<span class="fs90 lh-1 mb-2">
 										{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
 											DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
 										{:else}
@@ -273,7 +273,7 @@
 									</span>
 								{/if}
 
-								<span class="fs110 t-6 mb-0 mt-2">
+								<span class="fs110 t-6 mt-2 mb-0">
 									{#if isInvestment}
 										<span>Staking</span>
 									{:else}
@@ -325,8 +325,8 @@
 							</div>
 						</div>
 
-						<div class="d-flex flex-column px-3 pb-3 w100 gap-3">
-							<div class="d-flex flex-column w100">
+						<div class="w100 flex flex-col gap-6 px-3 pb-3">
+							<div class="w100 flex flex-col">
 								<span class="t-6">
 									{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
 									{#if $TransactionDetailsInterface?.transaction?.Account?.name}
@@ -486,9 +486,9 @@
 							</div>
 
 							{#if $TransactionDetailsInterface.transaction?.approvals && $TransactionDetailsInterface.transaction.approvals.length}
-								<div class="d-flex flex-column mb-2">
+								<div class="mb-2 flex flex-col">
 									<Label text="Transaction Approvals" className="mb-2" />
-									<div class="d-flex flex-column gap-1">
+									<div class="flex flex-col gap-1">
 										<table class="fs85 grid">
 											<thead>
 												<tr>
@@ -512,7 +512,7 @@
 							{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
 								<div>
 									<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
-									<div class="d-flex flex-row gap-3">
+									<div class="flex flex-row gap-6">
 										<Link
 											text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Simple Receipt' : 'Download Receipt'}
 											icon="pdf"
@@ -536,12 +536,12 @@
 								</div>
 							{/if}
 
-							<div class="d-flex flex-column gap-1 ai-s">
+							<div class="flex flex-col items-start gap-1">
 								{#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
 									<Label text="Transaction Actions" />
 								{/if}
 
-								<div class="d-flex flex-row gap-1 flex-wrap">
+								<div class="flex flex-row flex-wrap gap-1">
 									{#if $TransactionDetailsInterface.transaction.allowExpedite}
 										{#if !expedited}
 											<Button
@@ -604,7 +604,7 @@
 									{/if}
 								</div>
 								{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
-									<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+									<span class="ns fs80 t-6 lh-sm justify-content-md-center mt-1 flex flex-row items-center justify-start gap-2">
 										<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
 										{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
 											Your imported private key will be used to sign this transaction
@@ -617,7 +617,7 @@
 						</div>
 					</div>
 				{:else}
-					<div class="d-flex flex-column gap-3 p-4 w100 text-center ai-c jc-c">
+					<div class="w100 flex flex-col items-center justify-center gap-6 p-4 text-center">
 						<SvgIcon icon="app/cactus" size={60} />
 						<span class="t-6">No transaction found</span>
 					</div>
@@ -642,7 +642,7 @@
 		on:submit={() => _Transactions.changeSlippage()}
 		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id, $TransactionDetailsInterface.transaction)}
 	>
-		<div class="d-flex flex-column">
+		<div class="flex flex-col">
 			<span class="t-6 mb-2">Allowed Slippage</span>
 			<Slider
 				bind:minValue={$TransactionDetailsInterface.changeSlippage.newSlippage}

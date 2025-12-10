@@ -94,8 +94,8 @@
 	<div id="invoice" class="container">
 		{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0]}
 			{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus === 6}
-				<div class="d-flex flex-column flex-lg-row ai-c jc-s gap-3 gap-md-1 b-1 b-light p-3 b-r justify-self-start w100 bg-default mb-4">
-					<div class="d-flex ai-s gap-1">
+				<div class="b-1 b-light b-r w100 bg-default mb-4 flex flex-col items-center justify-start gap-6 justify-self-start p-3 md:gap-1 lg:flex-row">
+					<div class="flex items-start gap-1">
 						<SvgIcon icon="warning-black" className="text-warning" size={22} />
 						<span class="t-6 db lh-sm">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
 					</div>
@@ -103,7 +103,7 @@
 				</div>
 			{/if}
 			{#if $InvoicesInterface.states.invoiceID > -1}
-				<div class="row jc-e ai-e flex-column mb-5">
+				<div class="row mb-5 flex-col items-end justify-end">
 					<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus} /></span>
 					{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 4}
 						<span class="db fr cb wa text-success fs110"><span class="muted">Paid Amount:</span> <b>{FormatString.Currency($InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b></span>
@@ -121,9 +121,9 @@
 				</div>
 			{/if}
 
-			<div class="row mb-3 g-4">
+			<div class="row g-4 mb-3">
 				<div class="col-lg-6">
-					<div class="d-flex ai-e mb-3 gap-1">
+					<div class="mb-3 flex items-end gap-1">
 						<Dropdown
 							id="invoiceRecipient"
 							search
@@ -145,7 +145,7 @@
 					</div>
 					{#if recipient?.id > 0}
 						<Label text="Client Information" />
-						<div class="d-flex ai-c gap-1">
+						<div class="flex items-center gap-1">
 							{recipient.company ?? ''}
 							{#if recipient.linkedCustomerID}
 								<SvgIcon icon="link" size={13} className="text-muted" data-tip="Linked Customer" />
@@ -161,7 +161,7 @@
 				</div>
 				<div class="col-lg-6">
 					{#each $InvoicesInterface.data.workingData['invoices'] as invoice}
-						<div class="d-flex gap-1 mb-4">
+						<div class="mb-4 flex gap-1">
 							<Input required label={_.GetLabel('Invoice Date') + '*'} size="sm" type="date" placeholder="Invoice Date..." bind:value={invoice['invoiceDate']} />
 							<Input required label={_.GetLabel('Due Date') + '*'} size="sm" type="date" placeholder="Due Date..." bind:value={invoice['dueDate']} onInput={fillExpirationDate} />
 							<Input required label={_.GetLabel('Expiration Date') + '*'} size="sm" type="date" min={invoice['invoiceDate']} placeholder="Expiration Date..." bind:value={invoice['expirationDate']} />
@@ -180,19 +180,19 @@
 					{/each}
 				</div>
 			</div>
-			<div class="bg-frame p-3 b-1 b-r">
+			<div class="bg-frame b-1 b-r p-3">
 				<div class="row mb-4">
 					<div class="col-12">
 						{#each $InvoicesInterface.data?.workingData?.invoices as invoice}
 							{#each invoice.items as item, i}
 								{#if item && item.status != 4}
 									<!--4 means deleted-->
-									<div class="d-flex flex-row gap-0 bg-frame mb-3 b-r">
-										<div class="d-flex w100">
+									<div class="bg-frame b-r mb-3 flex flex-row gap-0">
+										<div class="w100 flex">
 											<div class="flex-1">
 												<div class="row g-0">
 													<div class="col-md-8">
-														<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 position-relative focus-z3" bind:value={item.item} />
+														<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 relative focus-z3" bind:value={item.item} />
 													</div>
 													<div class="col-md-2">
 														<Input
@@ -200,7 +200,7 @@
 															required
 															label={_.GetLabel('Quantity') + '*'}
 															className="w100"
-															componentClass="btr0 bbr0 btl0 bbl0 position-relative focus-z3"
+															componentClass="btr0 bbr0 btl0 bbl0 relative focus-z3"
 															type="number"
 															preventPattern={Regex.digitsOnly()}
 															bind:value={item.qty}
@@ -214,7 +214,7 @@
 															format="currency"
 															label={_.GetLabel('Amount') + '*'}
 															className="w100"
-															componentClass="btl0 bbl0 bbr0 position-relative focus-z3"
+															componentClass="btl0 bbl0 bbr0 relative focus-z3"
 															bind:valueUnmasked={item.price}
 															on:maskUpdated={async () => {
 																// await coreInvoices.calcItemTotal(item.qty, item.price);
@@ -223,16 +223,16 @@
 														/>
 													</div>
 												</div>
-												<div class="d-flex flex-row">
-													<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 position-relative focus-z3" bind:value={item.description} />
+												<div class="flex flex-row">
+													<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 relative focus-z3" bind:value={item.description} />
 												</div>
 											</div>
 
-											<div class="w20 d-flex flex-column">
-												<span class="form-label db text-end">{_.GetLabel('ItmT')}</span>
-												<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
+											<div class="w20 flex flex-col">
+												<span class="form-label db text-right">{_.GetLabel('ItmT')}</span>
+												<div class="bg-lightgrey b-r-t-r b-r-b-r h-100 p-3">
 													{#key item.qty && item.price}
-														<span class="t-6 float-end text-end">
+														<span class="t-6 float-end text-right">
 															{FormatString.Currency(item.qty * Number(item.price))}
 														</span>
 													{/key}
@@ -268,10 +268,10 @@
 				</div>
 
 				<div class="row">
-					<div class="col-12 col-md-5">
+					<div class="col-md-5 col-12">
 						<TextArea label={_.GetLabel('AddiNts')} multiline bind:value={$InvoicesInterface.data.workingData['invoices'][0]['memo']} />
 					</div>
-					<div class="col-12 col-md-7">
+					<div class="col-md-7 col-12">
 						<div class="row">
 							<div class="col-12">
 								<span class="fr cr t-6">{_.GetLabel('Total')}: {$itemsTotal}</span>
@@ -282,7 +282,7 @@
 							</div>
 
 							{#if $InvoicesInterface?.data?.workingData?.paymentMapping?.length && ($InvoicesInterface.states.isNewInvoice || (edit && $InvoicesInterface.forcePayment))}
-								<div class="col-12 d-flex ai-e flex-column gap-1 mt-3" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
+								<div class="col-12 mt-3 flex flex-col items-end gap-1" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
 									<ToggleSwitch label="Force Payment" size="sm" on:check={() => ($InvoicesInterface.forcePayment = true)} on:uncheck={() => ($InvoicesInterface.forcePayment = false)} />
 									{#if $InvoicesInterface.forcePayment}
 										<Input
@@ -309,7 +309,7 @@
 			{/if}
 		</div> -->
 
-			<div class="d-flex gap-2 mt-3">
+			<div class="mt-3 flex gap-2">
 				<!-- <Button
 				size="lg"
 				text="Save Invoice"

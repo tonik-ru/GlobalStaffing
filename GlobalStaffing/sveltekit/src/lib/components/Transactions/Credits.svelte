@@ -48,7 +48,7 @@
 
 <div class="w100" style="max-width:1000px;">
 	<div class="row g-2">
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Dropdown
 				label={_.GetLabel('Type')}
 				search
@@ -68,11 +68,11 @@
 				bind:selectedValue={$TransactionsInterface.ui.cboType}
 			/>
 		</div>
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 		</div>
 
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Input
 				type="text"
 				preventPattern={Regex.digitsOnly()}
@@ -88,7 +88,7 @@
 	</div>
 	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
 		<div class="row g-2">
-			<div class="col col-12 col-lg-4 mb-2">
+			<div class="col col-lg-4 col-12 mb-2">
 				<Dropdown
 					label={_.GetLabel('Vendor')}
 					id="cboProfile"
@@ -98,7 +98,7 @@
 					bind:selectedValue={$TransactionsInterface.ui.cboProfile}
 				/>
 			</div>
-			<div class="col col-12 col-lg-4 mb-2">
+			<div class="col col-lg-4 col-12 mb-2">
 				<Dropdown
 					label={_.GetLabel('Status')}
 					id="cboStatus"
@@ -120,7 +120,7 @@
 					bind:selectedValue={$TransactionsInterface.ui.cboStatus}
 				/>
 			</div>
-			<div class="col col-12 col-lg-4 mb-2">
+			<div class="col col-lg-4 col-12 mb-2">
 				<Dropdown
 					label={_.GetLabel('Invoice')}
 					id="cboInvoice"
@@ -157,8 +157,8 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.debitTransactions.length === 0}
 		{#if $TransactionsInterface.debit.searched}
-			<div class="d-flex flex-column gap-1 ai-c p-4 bg-frame b-r ss b-1 b-light">
-				<h6 class="w100 db text-center fs110 m0 p0">{_.GetLabel('No records were found')}</h6>
+			<div class="bg-frame b-r ss b-1 b-light flex flex-col items-center gap-1 p-4">
+				<h6 class="w100 db fs110 m0 p0 text-center">{_.GetLabel('No records were found')}</h6>
 			</div>
 		{/if}
 	{:else}
@@ -179,23 +179,23 @@
 			fixColWidths
 		>
 			<div slot="toolbar-left">
-				<div class="d-flex ai-c gap-4">
-					<div class="d-flex flex-column gap-1 ai-c">
+				<div class="flex items-center gap-6">
+					<div class="flex flex-col items-center gap-1">
 						<Label text="Transactions" className="mb-0" />
 						<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
 					</div>
 					{#if $TransactionsInterface.debit.searchSource != 'all'}
-						<div class="d-flex flex-column gap-1 ai-c">
+						<div class="flex flex-col items-center gap-1">
 							<Label text={_.GetLabel('Credits')} className="mb-0" />
 							<h5>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
 						</div>
 
-						<div class="d-flex flex-column gap-1 ai-c">
+						<div class="flex flex-col items-center gap-1">
 							<Label text={_.GetLabel('Debits')} className="mb-0" />
 							<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
 						</div>
 						{#if $TransactionsInterface.debit.pendingRefund}
-							<div class="d-flex flex-column gap-1 ai-c">
+							<div class="flex flex-col items-center gap-1">
 								<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
 								<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
 							</div>
@@ -205,7 +205,7 @@
 			</div>
 			<div slot="toolbar-right">
 				{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
-					<div class="d-flex ms-auto ai-e gap-1">
+					<div class="ms-auto flex items-end gap-1">
 						<!-- <Dropdown
 								className="wfc"
 								bind:selectedValue={$ReportsInterface.reports.downloadType}
@@ -247,7 +247,7 @@
 
 						<!-- Description column -->
 						<div class="g-c trans_desc fs90">
-							<div class="d-flex flex-column lh-sm" style="max-width: 250px;">
+							<div class="lh-sm flex flex-col" style="max-width: 250px;">
 								{#if item.description !== ''}
 									{#if item.agreement !== ''}
 										{item.name}
@@ -272,8 +272,8 @@
 
 						<!-- Status column -->
 						<div class="g-c trans_status">
-							<div class="d-flex flex-column">
-								<span class="d-flex ai-c jc-between w100 gap-1">
+							<div class="flex flex-col">
+								<span class="w100 flex items-center justify-between gap-1">
 									{#if $device.desktop}
 										<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
 										{#if item.allowCancel}
@@ -281,7 +281,7 @@
 												kind="default wire"
 												tip="Cancel TX {item.id}"
 												size={18}
-												className="d-inline-flex align-self-start ha px-1 py-2"
+												className="inline-flex self-start ha px-1 py-2"
 												icon="close"
 												iconSize={11}
 												onClick={() => core.cancelTransaction(item.id)}
@@ -300,7 +300,7 @@
 										text="Cancel"
 										kind="default wire"
 										size={16}
-										className="d-inline-flex align-self-start mt-1 ha px-1 py-2 fs85 t-5"
+										className="inline-flex self-start mt-1 ha px-1 py-2 fs85 t-5"
 										icon="close"
 										iconSize={8}
 										iconSizeH={6}
@@ -344,8 +344,8 @@
 						</div>
 
 						<!-- Actions column -->
-						<div class="g-c action text-end">
-							<div class="d-flex ai-c jc-e">
+						<div class="g-c action text-right">
+							<div class="flex items-center justify-end">
 								<Context
 									className="hasTitle"
 									items={[
@@ -357,7 +357,7 @@
 										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
 									]}
 								>
-									<span class="gs_cm_title d-flex ai-c w100">Transaction ID: {item.id}</span>
+									<span class="gs_cm_title w100 flex items-center">Transaction ID: {item.id}</span>
 								</Context>
 							</div>
 						</div>

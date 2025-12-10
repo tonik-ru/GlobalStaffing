@@ -17,21 +17,21 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
-		<div class="d-flex ai-c jc-c gap-2 p30">
-			<h5 class="db p0 text-center mb-0">Passkey Verification</h5>
+	<div class="_2fa ac-c w100 bg-blur b-r ss flex flex-col items-center">
+		<div class="p30 flex items-center justify-center gap-2">
+			<h5 class="db p0 mb-0 text-center">Passkey Verification</h5>
 		</div>
 
 		<hr class="w100 m0 p0" />
-		<div class="w100 p30 d-flex ai-c jc-c flex-column">
-			<div class="position-relative">
-				<span class="biometricIcon position-absolute z2">
+		<div class="w100 p30 flex flex-col items-center justify-center">
+			<div class="relative">
+				<span class="biometricIcon z2 absolute">
 					<SvgIcon icon="biometric" size={40} className="text-white" />
 				</span>
 				<span class="passkeyCircle" />
 			</div>
 
-			<span class="fs100 t-6 w80 mw100 text-center mt-4 mb-3">Complete verification using your Passkey</span>
+			<span class="fs100 t-6 w80 mw100 mt-4 mb-3 text-center">Complete verification using your Passkey</span>
 
 			<span class=" w80 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>

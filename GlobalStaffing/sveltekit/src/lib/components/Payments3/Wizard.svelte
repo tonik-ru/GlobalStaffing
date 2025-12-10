@@ -143,17 +143,17 @@
 </script>
 
 {#if isMounted}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'd-flex flex-column flex-md-row gap-4 ai-s '}" class:disabled={$PaymentsUIMicroStore.invoicePreparingLoading}>
+	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'flex flex-col items-start gap-6 md:flex-row '}" class:disabled={$PaymentsUIMicroStore.invoicePreparingLoading}>
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
-			class="d-flex flex-column {_UIMobile ? 'p-0 full-content-height' : 'p-4 bg-frame'} b-r ss w100"
+			class="flex flex-col {_UIMobile ? 'full-content-height p-0' : 'bg-frame p-4'} b-r ss w100"
 			style="max-width:100%"
 			bind:clientHeight={summaryWrapHeight}
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="d-flex flex-column gap-4 w100 ai-s">
+				<div id="payWrapContainerS1" class="w100 flex flex-col items-start gap-6">
 					<div class=" mw100 w100 mb-2">
 						<ToggleButton
 							nav
@@ -172,14 +172,14 @@
 					</div>
 
 					{#if $PaymentsStore.ui.wizardTypeLoading}
-						<div class="d-flex flex-column gap-2 w100">
+						<div class="w100 flex flex-col gap-2">
 							<ContentLoader height="20" />
 							<ContentLoader height="50" width="100%" />
 							<ContentLoader height="20" className="mt-2" />
 							<ContentLoader height="50" width="100%" />
 						</div>
 					{:else}
-						<div class="d-flex flex-column gap-4 mb-3 w100">
+						<div class="w100 mb-3 flex flex-col gap-6">
 							{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 								<Transfer />
 							{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
@@ -198,7 +198,7 @@
 				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
 				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper" let:isSwiping>
 					<Slide index={0} slideWidthPercent={100 / numSlides}>
-						<div class="d-flex flex-column gap-4 ai-s p-3 mt-3 mb-4">
+						<div class="mt-3 mb-4 flex flex-col items-start gap-6 p-3">
 							<div class="mw100 w100 mb-2">
 								<ToggleButton
 									nav
@@ -216,14 +216,14 @@
 							</div>
 
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="d-flex flex-column gap-2 w100">
+								<div class="w100 flex flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
 									<ContentLoader height="50" width="100%" />
 								</div>
 							{:else}
-								<div class="d-flex flex-column gap-4 mb-3 w100">
+								<div class="w100 mb-3 flex flex-col gap-6">
 									{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 										<Transfer />
 									{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
@@ -237,9 +237,9 @@
 					</Slide>
 
 					<Slide index={1} slideWidthPercent={100 / numSlides}>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3">
+						<div class="h100 flex flex-col items-start gap-6 p-3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="d-flex flex-column gap-2 w100">
+								<div class="w100 flex flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -251,10 +251,10 @@
 						</div>
 					</Slide>
 
-					<Slide index={2} slideWidthPercent={100 / numSlides} className="position-relative" let:active>
-						<div class="d-flex flex-column gap-4 ai-s h100 p-3 position-relative z3">
+					<Slide index={2} slideWidthPercent={100 / numSlides} className="relative" let:active>
+						<div class="h100 z3 relative flex flex-col items-start gap-6 p-3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="d-flex flex-column gap-2 w100">
+								<div class="w100 flex flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -266,7 +266,7 @@
 						</div>
 						{#if active && !isSwiping}
 							<div transition:fade={{ duration: 500 }}>
-								<CanvasBlobBackground alwaysInView blur={8} speed={0.3} className="position-absolute z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
+								<CanvasBlobBackground alwaysInView blur={8} speed={0.3} className="absolute z1" style="top:0; right:0; left:0;" opacity={0.2} height={'50vh'} width={'100vw'} fadeOutBottom />
 							</div>
 						{/if}
 					</Slide>
@@ -278,11 +278,11 @@
 			<!-- ====== DESKTOP SUMMARY & ACTION ====== -->
 			<div
 				id="summaryWrap"
-				class="d-flex flex-column gap-4 ai-s mW100 position-relative align-self-stretch"
+				class="mW100 relative flex flex-col items-start gap-6 self-stretch"
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
 			>
-				<Summary device="desktop" className="summaryContent position-relative " />
-				<div id="transactionMainAction" class="d-flex ai-c jc-c w100 mt-auto bottom-0 z3 bg-blur-nobg br-100" class:sticky-container={!mainActionDisabled}>
+				<Summary device="desktop" className="summaryContent relative " />
+				<div id="transactionMainAction" class="w100 z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text={mainActionText}
@@ -300,7 +300,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="d-flex flex-column ai-s w100 sticky-container bottom-0 bg-blur-nobg px-3 py-2">
+			<div id="summaryWrap" class="w100 sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
@@ -328,7 +328,7 @@
 	<!-- {#if $device.desktop}
 		<span
 			data-tip="Use legacy payment mode in case of issues with the new payment system. Legacy mode will be available until 2025-06-01"
-			class="fs75 lh-sm text-muted mt-2 c-p bbLink d-inline-block wfc"
+			class="fs75 lh-sm text-muted mt-2 c-p bbLink inline-block wfc"
 			on:click={() => goto('/transfer')}>Legacy Payment Mode</span
 		>
 	{/if} -->
@@ -350,9 +350,9 @@
 		on:clickclose={() => ($PaymentsStore.transaction.largeAmountDirective = eLargeAmountDirective.None)}
 		on:submit={() => PaymentsService.createTransaction(false)}
 	>
-		<div class="d-flex ai-c flex-column">
+		<div class="flex flex-col items-center">
 			<Label text={$PaymentsStore.modals.transactionDirectiveConfirmation.modalData?.label} />
-			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsStore.transaction.largeAmountDirective} className="d-flex flex-column gap-1">
+			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsStore.transaction.largeAmountDirective} className="flex flex-col gap-1">
 				{#if $PaymentsStore.modals.transactionDirectiveConfirmation.modalData?.choices.length}
 					{#each $PaymentsStore.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
 						<Ticket
@@ -363,9 +363,9 @@
 							bind:groupSelectedValue={$PaymentsStore.transaction.largeAmountDirective}
 							on:select={() => console.log('select', i)}
 							on:unselect={() => console.log('unselect', i)}
-							className="d-flex ai-c jc-s gap-2"
+							className="flex items-center justify-start gap-2"
 						>
-							<div class="d-flex gap-1 jc-s ai-s">
+							<div class="flex items-start justify-start gap-1">
 								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsStore.transaction.largeAmountDirective} value={choice.value} class="mt-1" />
 								{choice.text}
 								{#if choice.value === eLargeAmountDirective.Bulk}
@@ -392,7 +392,7 @@
 		on:submit={() => PaymentsService.recipientSave()}
 		on:submitSecondary={() => PaymentsService.recipientSave({ newDestination: true })}
 	>
-		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+		<div slot="titleAdditional" class="ms-auto me-2 flex">
 			{#if $PaymentsStore.ui.settings.recipient.editMode}
 				<Button
 					kind="default"
@@ -423,7 +423,7 @@
 		on:submit={() => PaymentsService.recipientDestinationsSave()}
 		on:close={() => PaymentsService.recipientDestinationFormClear()}
 	>
-		<div slot="titleAdditional" class="d-flex ms-auto me-2">
+		<div slot="titleAdditional" class="ms-auto me-2 flex">
 			<Button
 				kind="default"
 				icon="addressbook"
@@ -479,7 +479,7 @@
 		keepOpen={false}
 		on:submit={() => $PaymentsStore.modals.defiDustingDirective.modalOnSubmit}
 	>
-		<div class="d-flex ai-c flex-column">
+		<div class="flex flex-col items-center">
 			<Label text="Prefilled Amount" />
 			<span class="fs120 t-6"
 				>{FormatString.Currency($PaymentsStore.modals.defiDustingDirective.modalData?.newFromAmountCoin, {

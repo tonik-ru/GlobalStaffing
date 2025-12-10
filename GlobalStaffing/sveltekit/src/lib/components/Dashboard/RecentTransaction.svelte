@@ -22,7 +22,7 @@
 	<div
 		bind:this={ref}
 		id={'trans_' + data.id}
-		class="trans_p recent {expand ? 'inDetails b-r' : 'br-15'} bg-default ps-3 pe-4 py-2 position-relative flex-column {className} c-p"
+		class="trans_p recent {expand ? 'inDetails b-r' : 'br-15'} bg-default relative flex-col py-2 ps-3 pe-4 {className} c-p"
 		use:hoverClass={{ delay: 0 }}
 		on:click={() => transactionDetailsInit(data.id)}
 		on:keyup={(e) => e.key === 'Enter' && transactionDetailsInit(data.id)}
@@ -31,8 +31,8 @@
 		tabindex="0"
 	>
 		{#key $AccountsInterface.objects.transactions.timestamp}
-			<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1 maxW100">
-				<div class="d-flex flex-column w100 overflow-h flex-shrink-1 flex-1 flex-shrink-1">
+			<div class="w100 justify-content-lg-between maxW100 flex flex-row items-center gap-1">
+				<div class="w100 overflow-h flex flex-1 flex-shrink-1 flex-col">
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1">
@@ -42,8 +42,8 @@
 							<span class="text-muted fs80 lh-1">| Cancelled</span>
 						{/if}
 					</div>
-					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h flex-shrink-1 d-flex ai-c jc-s gap-1 flex-shrink-1">
-						<div class="d-flex ai-c jc-c p-1 bg-whitesmoke b-r">
+					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h flex flex-shrink-1 items-center justify-start gap-1">
+						<div class="bg-whitesmoke b-r flex items-center justify-center p-1">
 							{#if data.type !== eTransactionType.Transfer}
 								<SvgIcon icon="arrowup-strong" size={9} data-tip={data.outgoing ? 'Outgoing' : 'Incoming'} className="opacity-75 {data.outgoing ? '' : 'r180'}" />
 							{:else}
@@ -67,12 +67,12 @@
 						: undefined}
 					class:c-p={data.confirmStatus == 3 || data.lastError}
 				>
-					<span class="d-flex gap-1 ai-c nowrap">
-						<div class="d-flex flex-column ai-e">
+					<span class="nowrap flex items-center gap-1">
+						<div class="flex flex-col items-end">
 							<span class="nowrap lh-1">
 								{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 							</span>
-							<span class="lh-1 mt-1 fs80 t-4 nowrap">
+							<span class="lh-1 fs80 t-4 nowrap mt-1">
 								{#if data.outgoing}
 									{#if data.fromAmount === -100}
 										DUST ({data.fromCoinCode})
@@ -109,18 +109,18 @@
 						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails ? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) } : null
 					]}
 				>
-					<span class="gs_cm_title d-flex ai-c w100">
+					<span class="gs_cm_title flex items-center w100">
 						ID: {data.ID}
 					</span>
 				</Context>
 			{/if} -->
 			</div>
-			<span class="position-absolute l-t50 l-r pe-2 activity_side_arrow">
+			<span class="l-t50 l-r activity_side_arrow absolute pe-2">
 				<SvgIcon icon="arrow-right" className="" size={16} />
 			</span>
 			<!-- {#if !expand}
-			<div class="transactionExtras d-flex jc-between ai-c">
-				<div class="d-flex ai-c">
+			<div class="transactionExtras flex justify-between items-center">
+				<div class="flex items-center">
 					<span class="fs80 text-muted lh-1">
 						ID: {data.ID}
 						{#if data.notes}
@@ -128,7 +128,7 @@
 						{/if}
 					</span>
 				</div>
-				<div class="d-flex flex-row gap-1">
+				<div class="flex flex-row gap-1">
 					<Button text="Details" kind="default round" size="xs" onClick={() => core.goToTransactionDetail(data)} />
 
 					{#if data.externalPrivateInvoiceID && !data.lastError}
@@ -171,7 +171,7 @@
 
 <!-- {#if receiptModal}
 	<ModalHandler title="Select Receipt Type" widget hidePrimaryButton bind:open={receiptModal}>
-		<div class="d-flex flex-row gap-2 ai-c jc-c">
+		<div class="flex flex-row gap-2 items-center justify-center">
 			<Button
 				text="Simple"
 				kind="primary round"

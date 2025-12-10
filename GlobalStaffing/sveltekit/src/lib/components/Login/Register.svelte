@@ -63,8 +63,8 @@
 
 {#if isMounted}
 	{#if $RegisterInterface.states.terms}
-		<div class="_terms d-flex flex-column ac-c ai-c w100">
-			<h5 class="db text-center mb-4">{_.GetLabel('Terms of Use')}</h5>
+		<div class="_terms ac-c w100 flex flex-col items-center">
+			<h5 class="db mb-4 text-center">{_.GetLabel('Terms of Use')}</h5>
 			<div class="w100 mb-4">
 				<Checkbox required className="mb-4" align="start">
 					<span class="db t-6 fs110">{_.GetLabel('Terms of Use')}</span>
@@ -83,7 +83,7 @@
 	{/if}
 
 	{#if !$RegisterInterface.states.terms}
-		<h5 class="db text-center mb-5">
+		<h5 class="db mb-5 text-center">
 			{#if $RegisterInterface.states.activeStep == 'user'}
 				{_.GetLabel('New User Information')}
 			{:else if $RegisterInterface.states.activeStep == 'security'}
@@ -108,8 +108,8 @@
 			/>
 		{/if}
 
-		<div id="registerFields" class="_register d-flex flex-column ac-c ai-c w100">
-			<div id="reg_1" class="w100 flex-column {$RegisterInterface.states.activeStep == 'user' ? 'd-flex' : 'd-none'}">
+		<div id="registerFields" class="_register ac-c w100 flex flex-col items-center">
+			<div id="reg_1" class="w100 flex-col {$RegisterInterface.states.activeStep == 'user' ? 'flex' : 'hidden'}">
 				{#if $RegisterInterface.states.registerForm}
 					<Input className="w100 mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
 					<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} preventPattern={Regex.firstLastName()} />
@@ -123,7 +123,7 @@
 				<Button text="Continue" size="lg" className="round btn-w4 AlignCenter mt-3" validate="reg_1" onClick={() => core.registerWizardStep(3)} />
 			</div>
 
-			<div id="reg_2" class="w100 flex-column {$RegisterInterface.states.activeStep == 'security' ? 'd-flex' : 'd-none'}">
+			<div id="reg_2" class="w100 flex-col {$RegisterInterface.states.activeStep == 'security' ? 'flex' : 'hidden'}">
 				<p class="fs100 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 				{#if $RegisterInterface.states.registerForm && $RegisterInterface.objects.registerObj && $RegisterInterface.objects.registerObj.questions != undefined}
 					<Dropdown
@@ -160,29 +160,29 @@
 					<Input required label="Security Answer 3" size="xl" placeholder="Answer 3" className="mb-4 w100" bind:value={core.a3} />
 				{/if}
 
-				<div class="d-flex gap-2 AlignCenter">
+				<div class="AlignCenter flex gap-2">
 					<Button text="Back" kind="default" icon="arrow-left" size="lg" className="round btn-w2" validate="_terms" onClick={() => core.stepBack(1)} />
 					<Button text="Continue" size="lg" className="round btn-w4 AlignCenter" validate="reg_2" onClick={() => core.registerWizardStep(4)} />
 				</div>
 			</div>
 
 			{#if !$RegisterInterface.states.regCompleted}
-				<div id="reg_3" class="w100 flex-column {$RegisterInterface.states.activeStep == 'verification' ? 'd-flex' : 'd-none'}">
-					<p class="fs100 mb-4 text-center w80 AlignCenter">{_.GetHelp('emailCodeInfo')}</p>
+				<div id="reg_3" class="w100 flex-col {$RegisterInterface.states.activeStep == 'verification' ? 'flex' : 'hidden'}">
+					<p class="fs100 w80 AlignCenter mb-4 text-center">{_.GetHelp('emailCodeInfo')}</p>
 
-					<div class="d-flex gap-2 flex-column AlignCenter mb-4">
-						<Input required placeholder="Email Code" size="xl" componentClass="text-center" className="align-self-center" style="max-width:200px" bind:value={core.emailCode} />
-						<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center" style="max-width:200px" bind:value={core.smsCode} />
+					<div class="AlignCenter mb-4 flex flex-col gap-2">
+						<Input required placeholder="Email Code" size="xl" componentClass="text-center" className="self-center" style="max-width:200px" bind:value={core.emailCode} />
+						<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="self-center" style="max-width:200px" bind:value={core.smsCode} />
 					</div>
 
-					<div class="d-flex gap-2 AlignCenter">
+					<div class="AlignCenter flex gap-2">
 						<Button text="Back" kind="default" icon="arrow-left" size="lg" className="round btn-w2" validate="_terms" onClick={() => core.registerWizardStep(2)} />
 						<Button text={_.GetLabel('Confirm')} size="lg" className="round btn-w4 AlignCenter" validate="reg_3" onClick={() => core.registerWizardStep(5)} />
 					</div>
 				</div>
 			{/if}
 
-			<div id="reg_4" class="w100 flex-column {$RegisterInterface.states.regCompleted ? 'd-flex' : 'd-none'}">
+			<div id="reg_4" class="w100 flex-col {$RegisterInterface.states.regCompleted ? 'flex' : 'hidden'}">
 				<p class="fs100 mb-4 text-center">Your account has been created successfully. You can now login.</p>
 				<Button text={_.GetLabel('login')} size="lg" className="round btn-w4 AlignCenter" onClick={() => login()} />
 			</div>

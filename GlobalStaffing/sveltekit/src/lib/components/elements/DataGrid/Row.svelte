@@ -21,14 +21,14 @@
 			pinCellIndexes.forEach((cellIndex) => {
 				const cell = ref.querySelector(`.g-c:nth-child(${cellIndex + 1})`);
 				if (cell) {
-					cell.classList.add('position-sticky');
+					cell.classList.add('sticky');
 					cell.classList.add('l-l');
 				}
 			});
 			if (pinLastCell) {
 				const cell = ref.querySelector(`.g-c:last-child`);
 				if (cell) {
-					cell.classList.add('position-sticky');
+					cell.classList.add('sticky');
 					cell.classList.add('l-r');
 				}
 			}
@@ -58,7 +58,7 @@
 >
 	{#if singleCell}
 		<div class=" col-12">
-			<div class="g-c_singleCell g-c d-flex flex-column flex-1 bg-frame gap-1" style={singleCellWidth ? `width:${singleCellWidth - 15}px` : ''}>
+			<div class="g-c_singleCell g-c bg-frame flex flex-1 flex-col gap-1" style={singleCellWidth ? `width:${singleCellWidth - 15}px` : ''}>
 				<slot />
 			</div>
 		</div>

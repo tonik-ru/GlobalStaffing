@@ -1,6 +1,20 @@
 ﻿/* prettier-ignore */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:root {
+		scroll-behavior: smooth;
+	}
+}
+
 html {
-	-ms-touch-action: manipulation; touch-action: manipulation;
+	-ms-touch-action: manipulation;
+	touch-action: manipulation;
 }
 html,
 body {
@@ -476,6 +490,30 @@ div[role='button']:focus-visible {
 }
 
 /* positions and alignments */
+
+.flex,
+html flex {
+	display: flex !important;
+}
+.dn-i {
+	display: none !important;
+}
+
+.relative {
+	position: relative !important;
+}
+.absolute {
+	position: absolute !important;
+}
+.fixed {
+	position: fixed !important;
+}
+.sticky {
+	position: sticky !important;
+}
+.static {
+	position: static !important;
+}
 
 .AlignLeft {
 	text-align: left;
@@ -2003,7 +2041,11 @@ h7,
 	white-space: nowrap !important;
 	overflow: hidden !important;
 	text-overflow: ellipsis !important;
-	display: block !important;
+	display: block;
+}
+
+label {
+	display: flex;
 }
 
 .form-label {
@@ -3475,8 +3517,8 @@ table.styled tr td.action {
 	text-align: right;
 	padding: 0 5px;
 }
-.grid_regular table tr td.action .d-flex,
-table.styled tr td.action .d-flex {
+.grid_regular table tr td.action .flex,
+table.styled tr td.action .flex {
 	align-items: center;
 	justify-content: flex-end;
 }

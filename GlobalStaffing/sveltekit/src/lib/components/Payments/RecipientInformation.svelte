@@ -86,7 +86,7 @@
 	{#if !$PaymentsInterface.ui.editRecipientBank}
 		{#if profileEditStep}
 			<div class="col-12">
-				<h6 class="mb-0 mt-3 p0">Recipient's information</h6>
+				<h6 class="p0 mt-3 mb-0">Recipient's information</h6>
 			</div>
 		{/if}
 
@@ -111,12 +111,12 @@
 					<Label text="Recipient Type" />
 				</div>
 				<div class="col-12 mt-1">
-					<div class="d-flex ac-c ai-c">
-						<ToggleSwitch className="d-flex" labelGap={1} bind:checked={recipientTag} on:change={handleRecipientTag} disabled={$PaymentsInterface.ui.editRecipient}>
+					<div class="ac-c flex items-center">
+						<ToggleSwitch className="flex" labelGap={1} bind:checked={recipientTag} on:change={handleRecipientTag} disabled={$PaymentsInterface.ui.editRecipient}>
 							<SvgIcon icon="spritz" size={50} sizeH={20} class="ms-1" /> <span class="fs90 t-4">Recipient</span>
 						</ToggleSwitch>
 					</div>
-					<span class="fs90 t-4 mt-2 db"><span class="t-6">Note: </span>Type can only be selected when adding a new recipient and cannot be modified later.</span>
+					<span class="fs90 t-4 db mt-2"><span class="t-6">Note: </span>Type can only be selected when adding a new recipient and cannot be modified later.</span>
 				</div>
 			{/if}
 		{/if}
@@ -246,7 +246,7 @@
 
 		{#if !$PaymentsInterface.ui.editRecipientBank}
 			{#if $PaymentsInterface.ui.newRecipientAccounting && $PaymentsInterface.ui.allowAccounting}
-				<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
+				<div class="mt-4 flex flex-row items-center justify-between gap-1">
 					<span class="db fs100 t-6">Accounting Information</span>
 					<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => handleRecipientDetails('accounting')} />
 				</div>

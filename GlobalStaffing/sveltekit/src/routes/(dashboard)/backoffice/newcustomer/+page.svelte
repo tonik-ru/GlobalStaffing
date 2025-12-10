@@ -27,7 +27,7 @@
 
 <!-- <Transactions /> -->
 {#if isMounted && $BackofficeSuperUser.newCustomer}
-	<div class="row g-3 mb-4 maxW50 mmaxW100" id="newCustomer">
+	<div class="row g-3 maxW50 mmaxW100 mb-4" id="newCustomer">
 		<div class="col-12">
 			<Input label="Name" required bind:value={$BackofficeSuperUser.newCustomer.Name} />
 		</div>
@@ -69,7 +69,7 @@
 			<Input id="kyc_city" label="City" bind:value={$BackofficeSuperUser.newCustomer.city} />
 		</div>
 
-		<div class="col-12 d-flex gap-1">
+		<div class="col-12 flex gap-1">
 			<div class="col-3">
 				<Input id="kyc_zip" label="Zip" bind:value={$BackofficeSuperUser.newCustomer.zip} />
 			</div>

@@ -21,25 +21,25 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex flex-column mb-4">
+	<div class="mb-4 flex flex-col">
 		<Label text="Recipient" />
-		<span class="d-flex flex-row gap-2 ai-c fs100 t-6">
-			<span class="bg-default p-1 br-100 d-flex ai-c jc-c" style="width:30px; height:30px;"><SvgIcon icon="outline/users" size={14} /></span>
-			<span class="text-break position-relative lh-sm">{$PaymentsStore.recipient.name}</span>
+		<span class="fs100 t-6 flex flex-row items-center gap-2">
+			<span class="bg-default br-100 flex items-center justify-center p-1" style="width:30px; height:30px;"><SvgIcon icon="outline/users" size={14} /></span>
+			<span class="text-break lh-sm relative">{$PaymentsStore.recipient.name}</span>
 		</span>
 	</div>
 
 	{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New || $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.Edit}
-		<div class="d-flex flex-row gap-2 ai-c mb-3 mt-2 jc-between">
+		<div class="mt-2 mb-3 flex flex-row items-center justify-between gap-2">
 			{#if $PaymentsStore.ui.settings.destinations.mode == eDestinationsWizard.New}
 				<h7 class="fs90 lh-sm">New Destination Information</h7>
 			{:else}
 				<h7 class="fs90 lh-sm">Edit Destination Information</h7>
 			{/if}
 		</div>
-		<div class="d-flex flex-column gap-3">
+		<div class="flex flex-col gap-6">
 			{#if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.New}
-				<div class="d-flex flex-column gap-2 jc-s ai-s">
+				<div class="flex flex-col items-start justify-start gap-2">
 					<ToggleButton
 						equalButtonSize
 						className="w100"
@@ -64,7 +64,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="d-flex flex-row gap-2 ai-c mb-2 mt-2 jc-between">
+		<div class="mt-2 mb-2 flex flex-row items-center justify-between gap-2">
 			<h7 class="fs90 lh-sm">Available Destinations</h7>
 			<Button
 				kind="primary"
@@ -78,7 +78,7 @@
 			/>
 		</div>
 		{#if $PaymentsStore.recipient && Array.isArray($PaymentsStore.recipient.profilesFull)}
-			<div class="d-flex flex-column gap-2">
+			<div class="flex flex-col gap-2">
 				{#if $PaymentsStore.recipient.profilesFull.length > 0}
 					{#each $PaymentsStore.recipient.profilesFull.sort((a, b) => (b.active ? 1 : 0 - (a.active ? 1 : 0))) as profile}
 						<Destination
@@ -91,7 +91,7 @@
 						/>
 					{/each}
 				{:else}
-					<div class="d-flex flex-column gap-2 ai-c jc-c p-3 b-1 b-r mt-2">
+					<div class="b-1 b-r mt-2 flex flex-col items-center justify-center gap-2 p-3">
 						<span class="fs90 lh-sm">No destinations found</span>
 					</div>
 				{/if}

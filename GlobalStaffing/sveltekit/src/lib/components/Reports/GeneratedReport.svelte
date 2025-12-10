@@ -191,14 +191,14 @@
 
 {#if isMounted}
 	{#if $ReportsInterface.generatedReports}
-		<div class=" d-flex jc-between ai-c gap-1 mt-4 pb-3">
+		<div class=" mt-4 flex items-center justify-between gap-1 pb-3">
 			{#if !passGenerateData && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType] && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}
 				<div>
-					<h6 class="mb-0 lh-1">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']} Report</h6>
+					<h6 class="lh-1 mb-0">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']} Report</h6>
 				</div>
 			{/if}
 
-			<div class="d-flex ai-e gap-1 ms-auto">
+			<div class="ms-auto flex items-end gap-1">
 				<!-- <Button text="Copy to Clipboard" size="xs" iconSize={10} kind="default" icon="clipboard" className="me-2" onClick={() => copyGridAsTable()} /> -->
 
 				<Dropdown
@@ -261,7 +261,7 @@
 												{column.Value}
 											{/if}
 										{:else if column.Values?.length}
-											<div class="d-flex gap-1 flex-wrap" style="max-width:250px; min-width:150px">
+											<div class="flex flex-wrap gap-1" style="max-width:250px; min-width:150px">
 												{#each column.Values as item}
 													{#if item.Value}
 														{#if item.Value.startsWith('http')}
@@ -315,7 +315,7 @@
 										}}
 									>
 										{#each innerRow.Values as column, index}
-											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 												{#if column.DataType}
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
@@ -343,7 +343,7 @@
 									<svelte:fragment slot="cells">
 										{#each row.Values as column, index}
 											{#if index > 0}
-												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 													{#if column.DataType}
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
@@ -378,7 +378,7 @@
 												}}
 											>
 												{#each subRow.Values as column, index}
-													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 														{#if column.DataType}
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
@@ -415,7 +415,7 @@
 								}}
 							>
 								{#each row.Values as column, index}
-									<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+									<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 										{#if column.DataType}
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
@@ -450,7 +450,7 @@
 						}}
 					>
 						{#each reportPNL_income[reportPNL_income.length - 1].Values as column, index}
-							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_income[reportPNL_income.length - 1].Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_income[reportPNL_income.length - 1].Values.length ? 'l-r t-6 sticky text-right' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -485,7 +485,7 @@
 										}}
 									>
 										{#each innerRow.Values as column, index}
-											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+											<div class="g-c {index === 0 ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 												{#if column.DataType}
 													{#if column.Value && column.DataType == 'System.DateTime'}
 														{FormatString.Date(column.Value)}
@@ -513,7 +513,7 @@
 									<svelte:fragment slot="cells">
 										{#each row.Values as column, index}
 											{#if index > 0}
-												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+												<div class="g-c {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 													{#if column.DataType}
 														{#if column.Value && column.DataType == 'System.DateTime'}
 															{FormatString.Date(column.Value)}
@@ -548,7 +548,7 @@
 												}}
 											>
 												{#each subRow.Values as column, index}
-													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+													<div class="g-c {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 														{#if column.DataType}
 															{#if column.Value && column.DataType == 'System.DateTime'}
 																{FormatString.Date(column.Value)}
@@ -585,7 +585,7 @@
 								}}
 							>
 								{#each row.Values as column, index}
-									<div class="g-c {index === 0 ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+									<div class="g-c {index === 0 ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 										{#if column.DataType}
 											{#if column.Value && column.DataType == 'System.DateTime'}
 												{FormatString.Date(column.Value)}
@@ -620,7 +620,7 @@
 						}}
 					>
 						{#each reportPNL_expenses[reportPNL_expenses.length - 1].Values as column, index}
-							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_expenses[reportPNL_expenses.length - 1].Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+							<div class="g-c t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_expenses[reportPNL_expenses.length - 1].Values.length ? 'l-r t-6 sticky text-right' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -651,7 +651,7 @@
 						}}
 					>
 						{#each row.Values as column, index}
-							<div class="g-c {row.Type == '2' ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'position-sticky l-r text-end t-6' : ''}">
+							<div class="g-c {row.Type == '2' ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'l-r t-6 sticky text-right' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -677,8 +677,8 @@
 
 			<div class="row mt-4">
 				{#if reportPNL_income_chart}
-					<div class="col-12 col-md-6">
-						<span class="fs90 t-6 mb-2 db">Income</span>
+					<div class="col-md-6 col-12">
+						<span class="fs90 t-6 db mb-2">Income</span>
 						<Charts
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_income_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
@@ -687,8 +687,8 @@
 					</div>
 				{/if}
 				{#if reportPNL_expenses_chart}
-					<div class="col-12 col-md-6">
-						<span class="fs90 t-6 mb-2 db">Expenses</span>
+					<div class="col-md-6 col-12">
+						<span class="fs90 t-6 db mb-2">Expenses</span>
 						<Charts
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
@@ -697,8 +697,8 @@
 					</div>
 				{/if}
 				{#if reportPNL_net_chart}
-					<div class="col-12 col-md-6 dmt-4">
-						<span class="fs90 t-6 mb-2 db">Profit</span>
+					<div class="col-md-6 dmt-4 col-12">
+						<span class="fs90 t-6 db mb-2">Profit</span>
 						<Charts
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_net_chart.Values.slice(1, -1).map((i) => Number(i.Value))}

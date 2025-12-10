@@ -6,12 +6,12 @@
 	export let size: number = 22;
 </script>
 
-<div class="d-flex ai-c" style="border-radius: 50px; overflow: hidden;">
+<div class="flex items-center" style="border-radius: 50px; overflow: hidden;">
 	{#if coin1 && coin2}
-		<div class="d-flex ai-s jc-s overflow-hidden" style="width: {size / 2}px; height: {size}px; margin-right:1px;">
+		<div class="flex items-start justify-start overflow-hidden" style="width: {size / 2}px; height: {size}px; margin-right:1px;">
 			<SvgIcon coinCode={coin1} showCoinCode={false} {size} />
 		</div>
-		<div class="d-flex ai-s jc-s overflow-hidden" style="width: {size / 2}px; height: {size}px;">
+		<div class="flex items-start justify-start overflow-hidden" style="width: {size / 2}px; height: {size}px;">
 			<SvgIcon coinCode={coin2} showCoinCode={false} {size} style="left:-{size / 2}px; position: relative;" />
 		</div>
 	{:else}

@@ -72,10 +72,10 @@
 </script>
 
 {#if !disabled}
-	<div class="bbSwiperWrap position-relative {id}">
+	<div class="bbSwiperWrap relative {id}">
 		{#if navigation}
-			<div class="bbSwiper-nav-btn swiper-button-prev {id} jc-e" />
-			<div class="bbSwiper-nav-btn swiper-button-next {id} jc-e" />
+			<div class="bbSwiper-nav-btn swiper-button-prev {id} justify-end" />
+			<div class="bbSwiper-nav-btn swiper-button-next {id} justify-end" />
 		{/if}
 		<div {id} class="bbSwiper swiper {className}" class:mounted={isMounted}>
 			<div class="swiper-wrapper">

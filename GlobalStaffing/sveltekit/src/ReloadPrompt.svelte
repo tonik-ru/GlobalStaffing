@@ -259,13 +259,13 @@
 
 {#if showNotification && !appUpdated}
 	<div class="pwa-toast bg-blur" role="alert">
-		<div class="message fs100 d-flex flex-row gap-1 ai-c lh-1 p-2 p-md-0">
-			<span class="ps-2 ps-md-3 flex-1 d-flex ai-c"
-				><span class="d-block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
+		<div class="message fs100 lh-1 p-md-0 flex flex-row items-center gap-1 p-2">
+			<span class="ps-md-3 flex flex-1 items-center ps-2"
+				><span class="block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
 			>
-			<span class="ms-auto d-flex ai-c lh-1">
+			<span class="lh-1 ms-auto flex items-center">
 				<span
-					class="t-6 fs110 c-p lh-1 py-3 px-1"
+					class="t-6 fs110 c-p lh-1 px-1 py-3"
 					style="color:#a1c2fa !important;"
 					on:click={() => invokeServiceWorkerUpdateFlow()}
 					on:keypress={(e) => e.key === 'Enter' && invokeServiceWorkerUpdateFlow()}

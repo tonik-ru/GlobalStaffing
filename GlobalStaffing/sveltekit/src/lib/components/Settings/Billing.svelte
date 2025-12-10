@@ -90,11 +90,11 @@
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
-		<div class="w100 d-flex flex-column flex-md-row position-relative mb-3 gap-4">
+		<div class="w100 relative mb-3 flex flex-col gap-6 md:flex-row">
 			{#if $permissions.settingsData.customer.allowGasReplenish}
-				{#if warningAutoReplenish}
+				<!-- {#if warningAutoReplenish}
 					<div
-						class="d-flex ai-c jc-c bg-default b-r c-p h-default-hover position-relative flex-row gap-1 p-2 text-center"
+						class="bg-default b-r c-p h-default-hover relative flex flex-row items-center justify-center gap-1 p-2 text-center"
 						on:click={() => handleFundPrimaryAccount(primaryAccount.id)}
 						on:keydown={(e) => {
 							if (e.key === 'Enter') {
@@ -110,15 +110,15 @@
 							feature.</span
 						>
 					</div>
-				{/if}
+				{/if} -->
 
-				<div class="d-flex flex-column ss b-r w100 bg-frame position-relative flex-1 overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div class="ss b-r w100 bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
 					<div
-						class="d-flex ai-c w100 bb-1 b-light jc-between ai-c position-relative z2 bg-blur-thin ss gap-1 p-3
+						class="w100 bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
 					"
 					>
 						<span class="fs110 t-6">Fees</span>
-						<div class="d-flex">
+						<div class="flex">
 							<Button
 								text="What is fee wallet?"
 								tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
@@ -131,19 +131,19 @@
 						</div>
 					</div>
 
-					<div class="d-flex w100 flex-column flex-md-row ai-c jc-between gap-md-1 gap-3 p-3">
-						<div class="w100 d-flex flex-column ai-s position-relative z2" style="z-index: 2;">
-							<div class="d-flex flex-column ai-s gap-1">
+					<div class="w100 flex flex-col items-center justify-between gap-6 p-3 md:flex-row md:gap-1">
+						<div class="w100 z2 relative flex flex-col items-start" style="z-index: 2;">
+							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
 									<span>{FormatString.Currency($escrow)}</span>
 								</span>
-								<span class="d-flex ai-c fs75 t-5 lh-1 flex-row gap-2">Fee Wallet Balance </span>
+								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
 							</div>
 						</div>
 
-						<div class="d-flex flex-column w100 position-relative z2 gap-2">
-							<div class="d-flex ai-e position-relative flex-row gap-3">
-								<div class="d-flex flex-column w100 gap-2">
+						<div class="w100 z2 relative flex flex-col gap-2">
+							<div class="relative flex flex-row items-end gap-6">
+								<div class="w100 flex flex-col gap-2">
 									{#if $SettingsInterface.data.customer}
 										<Dropdown
 											portalToBody
@@ -171,18 +171,18 @@
 							</div>
 						</div>
 					</div>
-					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 position-absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
+					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 				</div>
 			{/if}
 
 			{#if $accountInformation.replenishGasWallet}
-				<div class="d-flex flex-column ss b-r w100 bg-frame position-relative flex-1 overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div class="ss b-r w100 bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
 					<div
-						class="d-flex ai-c w100 bb-1 b-light jc-between ai-c position-relative z2 bg-blur-thin ss gap-1 p-3
+						class="w100 bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
 				"
 					>
 						<span class="fs110 t-6">Gas</span>
-						<div class="d-flex">
+						<div class="flex">
 							<!-- <Button
 								text="What is gas wallet?"
 								tip="In order not to delay settlement of transactions, system needs to have available funds in Gas Wallet. Otherwise your transaction will take longer to complete."
@@ -195,29 +195,29 @@
 						</div>
 					</div>
 
-					<div class="d-flex w100 ai-c jc-e flex-row p-3">
-						<div class="w100 d-flex flex-column ai-s position-relative z2" style="z-index: 2;">
-							<div class="d-flex flex-column ai-s gap-1">
+					<div class="w100 flex flex-row items-center justify-end p-3">
+						<div class="w100 z2 relative flex flex-col items-start" style="z-index: 2;">
+							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
 									<span>{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
 								</span>
-								<span class="d-flex ai-c fs75 t-5 lh-1 flex-row gap-2">Gas Wallet Balance </span>
+								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Gas Wallet Balance </span>
 							</div>
 						</div>
 
-						<div class="d-flex flex-column w100 position-relative z2 jc-e gap-2">
-							<div class="d-flex jc-e ai-c flex-row gap-3">
+						<div class="w100 z2 relative flex flex-col justify-end gap-2">
+							<div class="flex flex-row items-center justify-end gap-6">
 								<Button text="Fund" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 btn-w2" kind="blur" size="sm" />
 							</div>
 						</div>
 					</div>
-					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 position-absolute z1" width="100%" height="100%" opacity={0.2} color1="#5831b8" color2="#fff" color3="#5831b8" />
+					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 absolute z1" width="100%" height="100%" opacity={0.2} color1="#5831b8" color2="#fff" color3="#5831b8" />
 				</div>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="d-flex w100 jc-between mb-2 flex-row gap-1">
+	<div class="w100 mb-2 flex flex-row justify-between gap-1">
 		<h6 class="mh5 mfl mmt-1 mh5 mb-0">Transaction History</h6>
 		<div class="float-end">
 			<button
@@ -258,7 +258,7 @@
 					<!-- {#if $SettingsInterface.data.singleTransaction && $SettingsInterface.data.transactionID == item.transactionID} -->
 					<tr class="tempWeb" class:dn={$SettingsInterface.data.transactionID != item.transactionID}>
 						<td colspan="6" class="bg-light">
-							<p class="fw-bold">Transaction Details</p>
+							<p class="font-bold">Transaction Details</p>
 
 							<table class="bg-white">
 								<tr>
@@ -288,7 +288,7 @@
 											{#if !['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
 												<div class="col-3">
 													<span>{singleItem.Type}</span> <br />
-													<span class="fw-bold">{singleItem.Cost}</span>
+													<span class="font-bold">{singleItem.Cost}</span>
 												</div>
 											{/if}
 										{/each}
@@ -318,8 +318,8 @@
 	>
 		{#if $accountInformation.incomingGasWallet}
 			<div class="bg-default b-r mb-4 p-3">
-				<span> Deposit funds to your fee account using the wallet address below </span>
-				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={12} />
+				<span class="mb-1 block"> Deposit funds to your fee account using the wallet address below </span>
+				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6 p-1 bg-frame b-r" iconSize={12} />
 				<span class="fs80 t-4 lh-sm mt-2"
 					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
 				>
@@ -342,7 +342,7 @@
 
 			<span class="db t-6 mb-2">Available Replenish Packages:</span>
 
-			<div class="d-flex jc-c flex-column flex-md-row mb-3 gap-2">
+			<div class="mb-3 flex flex-col justify-center gap-2 md:flex-row">
 				<Ticket
 					disabled={customAmount ? true : false}
 					disabledUnselect
@@ -408,12 +408,12 @@
 			<p>Above amount will be deducted from your account right away. It will appear in your fees wallet within few minutes.</p>
 			<p>Fees wallet is used to pay for future transactions and doesn't expire.</p>
 			{#if amount}
-				<span class="d-flex jc-between">
+				<span class="flex justify-between">
 					<p>
-						Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span>
+						Current balance: <span class="font-bold">{FormatString.Currency($escrow)}</span>
 					</p>
 					<p>
-						After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + number(amount))}</span>
+						After replenishment: <span class="font-bold">{FormatString.Currency($escrow + number(amount))}</span>
 					</p>
 				</span>
 			{/if}

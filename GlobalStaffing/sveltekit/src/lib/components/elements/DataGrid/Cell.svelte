@@ -83,7 +83,13 @@
 </script>
 
 {#if isMounted && visible}
-	<div bind:this={ref} class="{colSpread.length ? colSpread.join(' ') : ' '} {className} " class:text-end={align === 'end'} class:text-start={align === 'start'} class:text-center={align === 'center'}>
+	<div
+		bind:this={ref}
+		class="{colSpread.length ? colSpread.join(' ') : ' '} {className} "
+		class:text-right={align === 'end'}
+		class:text-left={align === 'start'}
+		class:text-center={align === 'center'}
+	>
 		<slot />
 	</div>
 {/if}

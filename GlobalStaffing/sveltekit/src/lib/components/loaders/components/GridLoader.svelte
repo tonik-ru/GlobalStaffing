@@ -12,15 +12,15 @@
 
 <div class="cLoad dt w100 {className}">
 	<Grid style="width: {width}; height: {height};" rowSelectable={false} className="m0 p0">
-		<div class="g-h d-flex ai-c b-r gap-1 w100">
+		<div class="g-h b-r w100 flex items-center gap-1">
 			{#each Array.from({ length: columns }) as _, index}
-				<div class="g-c flex-1 b-r"><ContentLoader width={100} height={10} /></div>
+				<div class="g-c b-r flex-1"><ContentLoader width={100} height={10} /></div>
 			{/each}
 		</div>
 
-		<div class="d-flex flex-column gap-1 w100">
+		<div class="w100 flex flex-col gap-1">
 			{#each Array.from({ length: rows }) as _, index}
-				<div class="g-r ai-c d-flex ai-c w100" role="row" tabindex="0">
+				<div class="g-r w100 flex items-center" role="row" tabindex="0">
 					{#each Array.from({ length: columns }) as _, index}
 						<div class="g-c flex-1" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">&nbsp;</div>
 					{/each}

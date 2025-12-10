@@ -616,7 +616,7 @@
 </div>
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">
-		<div class="d-flex gap-2 ns flex-wrap">
+		<div class="ns flex flex-wrap gap-2">
 			{#each Object.keys(seriesKeys) as key, index}
 				<Checkbox bgColor={borderColors[index]} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={init} />
 			{/each}

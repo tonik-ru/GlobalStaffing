@@ -52,10 +52,10 @@
 	$: feeDeductionModeText = $PaymentsStore.ui.wizardStepsBar.transfer[$PaymentsStore.transaction.direction - 1]?.text || '';
 </script>
 
-<div class="d-flex flex-column w100" class:disabled={!$PaymentsStore.ui.settings.allowEstimate}>
-	<div class="d-flex flex-row gap-1 ai-s jc-s mb-1">
+<div class="w100 flex flex-col" class:disabled={!$PaymentsStore.ui.settings.allowEstimate}>
+	<div class="mb-1 flex flex-row items-start justify-start gap-1">
 		{#if $device.desktop}
-			<div class="d-flex flex-column gap-0 text-muted ns">
+			<div class="text-muted ns flex flex-col gap-0">
 				<span class="fs95 t-6 lh-sm" style="margin-bottom:0px;">Amount <span class="text-danger">*</span></span>
 			</div>
 			<div class="ms-auto mb-1">
@@ -70,7 +70,7 @@
 				/>
 			</div>
 		{:else}
-			<div class="d-flex flex-column gap-1 ai-c jc-c mw100 mt-3 mb-4">
+			<div class="mw100 mt-3 mb-4 flex flex-col items-center justify-center gap-1">
 				<ToggleButton
 					nav
 					className="AlignCenter"
@@ -91,7 +91,7 @@
 		{#if $PaymentsStore.ui.settings.availableAssets.length > 1 && $PaymentsStore.transaction.direction === 1}
 			<Dropdown
 				coins
-				className="mx-auto wa b-0  ai-c jc-c"
+				className="mx-auto wa b-0  items-center justify-center"
 				elementClass="b-0 mob_wiz_cc_dd"
 				size="xs"
 				items={$PaymentsStore.ui.settings.availableAssets}
@@ -104,7 +104,7 @@
 			/>
 		{/if}
 
-		<span class="fs90 t-4 d-flex flex-row ai-c jc-c mt-2 gap-1 mb-1">
+		<span class="fs90 t-4 mt-2 mb-1 flex flex-row items-center justify-center gap-1">
 			{#if availableBalance}
 				{#if $PaymentsUIMicroStore.changeDirectionLoading}
 					<ContentLoader width="80px" height="15px" />
@@ -116,7 +116,7 @@
 		</span>
 	{/if}
 
-	<div class="d-flex flex-row gap-0 mb-3 mb-md-0">
+	<div class="mb-md-0 mb-3 flex flex-row gap-0">
 		<Input
 			id="wiz_amount"
 			type="text"
@@ -160,9 +160,9 @@
 			{/if}
 		{/if}
 	</div>
-	<div class="d-flex flex-row gap-1 mt-2 ai-c jc-c position-relative">
+	<div class="relative mt-2 flex flex-row items-center justify-center gap-1">
 		{#if $device.desktop}
-			<span class="fs90 t-4 position-absolute d-flex flex-column" style="left:0; top:-2px;">
+			<span class="fs90 t-4 absolute flex flex-col" style="left:0; top:-2px;">
 				{#if availableBalance}
 					<span class="fs80 text-muted">Max Available Amount To Send</span>
 
@@ -175,7 +175,7 @@
 			</span>
 		{/if}
 		{#if $PaymentsStore.transaction.direction === 1 && $PaymentsStore.transaction.coinCurrency.coinCode === $PaymentsStore.transaction.fromCoin.coinCode}
-			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto">
+			<div class="mx-auto flex flex-row items-center justify-center gap-1">
 				<Toggle
 					text="25%"
 					size={$device.desktop ? 'xs' : 'xs'}
@@ -210,7 +210,7 @@
 				/>
 			</div>
 		{:else}
-			<div class="d-flex flex-row gap-1 ai-c jc-c mx-auto" style:height="30px"></div>
+			<div class="mx-auto flex flex-row items-center justify-center gap-1" style:height="30px"></div>
 		{/if}
 	</div>
 </div>

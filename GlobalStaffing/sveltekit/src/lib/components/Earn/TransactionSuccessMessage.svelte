@@ -106,14 +106,14 @@
 	}
 </script>
 
-<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0">
+<div id="successMessage" class="justify-content-md-center w100 flex-md-0 flex flex-1 flex-col justify-start gap-6">
 	{#if isMounted}
 		{#if txDetails?.id}
-			<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
+			<div class="mb-md-3 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
 				<!-- <SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" /> -->
-				<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
-					<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
-						<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
+				<div class="w100 flex flex-col items-center justify-between gap-1 md:flex-row">
+					<div class="align-items-md-start flex flex-col items-center justify-center gap-1">
+						<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 						{#if txDetails?.id}
 							<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
 						{:else}
@@ -121,18 +121,18 @@
 						{/if}
 					</div>
 
-					<span class="fs80 t-6 mt-3 mt-md-0">
-						<span class="fs85 t-4 lh-md mb-1 db text-center text-md-end">Transaction Status</span>
+					<span class="fs80 t-6 mt-md-0 mt-3">
+						<span class="fs85 t-4 lh-md db text-md-end mb-1 text-center">Transaction Status</span>
 						{#if txDetails?.id}
-							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" />
 						{:else}
-							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" />
+							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" />
 						{/if}
 					</span>
 				</div>
 			</div>
 
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+			<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
 				<table class="w100 confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Transaction Type</td>
@@ -149,7 +149,7 @@
 					<tr>
 						<td class="text-neutral">Stake Amount</td>
 						<td class="t-6">
-							<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+							<span class=" t-6 flex flex-row items-center justify-start gap-2">
 								<span>
 									{#if txDetails?.fromAmount === -100}
 										Close Position
@@ -170,7 +170,7 @@
 						<tr>
 							<td class="text-neutral">Pool</td>
 							<td class="t-6">
-								<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+								<span class=" t-6 flex flex-row items-center justify-start gap-2">
 									{$InvestmentsTransactionStore.investment.newInvestment.offer.name}
 								</span>
 							</td>
@@ -178,7 +178,7 @@
 						<tr>
 							<td class="text-neutral">Network</td>
 							<td class="t-6">
-								<span class=" t-6 d-flex flex-row ai-c jc-s gap-2">
+								<span class=" t-6 flex flex-row items-center justify-start gap-2">
 									{$InvestmentsTransactionStore.investment.newInvestment.offer.network}
 								</span>
 							</td>
@@ -190,7 +190,7 @@
 						<tr>
 							<td class="text-neutral">Amount</td>
 							<td class="t-6">
-								<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
+								<span class=" t-6 flex flex-row items-center justify-start gap-1">
 									{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.profile.toCoinCode, showCurrency: false })}
 									<SvgIcon coinCode={$PaymentsStore.transactionResults.profile.toCoinCode} size={16} />
 								</span>
@@ -266,24 +266,27 @@
 
 			{#key $AnnouncementsInterface.approvals.states.key}
 				{#if findMatchApproval()}
-					<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
-						<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
-							<SvgIcon icon="outline/user-check" size={12} className="position-relative" />
+					<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
+						<span
+							class="fs85 t-6 lh-md b-r w100 AlignCenter w100 bbl0 bbr0 flex flex-row items-center justify-center gap-2 px-2"
+							style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
+						>
+							<SvgIcon icon="outline/user-check" size={12} className="relative" />
 							New Pending Approval
 						</span>
 						<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
-						<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden b b-r">
+						<div class="z1 b b-r absolute top-0 left-0 h-100 w-100 overflow-hidden">
 							<CanvasBlobBackground width="100%" height={125} fadeOutBottom />
 						</div>
 					</div>
 				{/if}
 			{/key}
 
-			<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
+			<div class="w100 mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
 				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/earn')} />
 			</div>
 		{:else}
-			<div class="d-flex flex-column gap-1 ai-c jc-c w100 mt-3">
+			<div class="w100 mt-3 flex flex-col items-center justify-center gap-1">
 				<span class="fs110 t-6 mb-2">Transaction Not Found</span>
 				<span class="fs90 t-4">Transaction ID {txID ? txID : ''} does not exist, or has been cancelled.</span>
 				<span class="fs90 t-4 mb-4">If you believe this is an error, please contact support.</span>

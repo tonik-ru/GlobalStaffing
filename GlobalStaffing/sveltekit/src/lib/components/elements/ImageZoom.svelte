@@ -145,7 +145,7 @@
 {#if isMounted}
 	<div
 		bind:this={refOrigin}
-		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} position-relative d-flex ai-c jc-c c-p {className}"
+		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} c-p relative flex items-center justify-center {className}"
 		class:disabled={loadFailed}
 		class:ni={loadFailed}
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
@@ -154,14 +154,14 @@
 		on:out={() => toggleHover('out')}
 	>
 		{#if loadFailed}
-			<div class="d-flex w-100 jc-c align-self-center position-absolute">
+			<div class="absolute flex w-100 justify-center self-center">
 				<SvgIcon icon="warning-black" size={18} />
 			</div>
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div bind:this={refPopup} class="bg-white b-1 ss b-r bbImg_zoom ai-c ac-c">
-					<div id="image-content" class="d-flex bbImg_zoom position-relative ai-c">
+				<div bind:this={refPopup} class="b-1 ss b-r bbImg_zoom ac-c items-center bg-white">
+					<div id="image-content" class="bbImg_zoom relative flex items-center">
 						<img bind:this={refImage} on:load={initZoom} {src} {alt} class="b-r" />
 					</div>
 				</div>
@@ -170,8 +170,8 @@
 	</div>
 
 	<ModalHandler bind:open={mobilePopup} kind="crystal" message widget footClass="p-1">
-		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c" bind:this={refMobPopup}>
-			<!-- <div id="image-content-mob" class="d-flex position-relative ai-c"> -->
+		<div class="b-1 ss b-r ac-c flex items-center bg-white" bind:this={refMobPopup}>
+			<!-- <div id="image-content-mob" class="flex relative items-center"> -->
 			<img {src} {alt} on:load={initZoom} class="b-r" />
 			<!-- </div> -->
 		</div>

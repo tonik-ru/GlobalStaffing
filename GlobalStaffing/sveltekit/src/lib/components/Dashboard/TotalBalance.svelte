@@ -94,9 +94,9 @@
 </script>
 
 {#if isMounted}
-	<div class="d-flex ai-c jc-c flex-column">
-		<div class="d-flex gap-5 mb-4">
-			<div class="d-flex flex-column ai-c">
+	<div class="flex flex-col items-center justify-center">
+		<div class="mb-4 flex gap-12">
+			<div class="flex flex-col items-center">
 				<span class="text-muted fs80 t-6">
 					<span class="text-capitalize"
 						><span class="t-6 text-default">{$DashboardGroupsStore.selectedGroupName} {$DashboardGroupsStore.selectedGroupName.toLowerCase().startsWith('wallets') ? '' : 'Wallets'}</span> Available Balance</span
@@ -106,21 +106,21 @@
 			</div>
 			{#if $ActiveInvestmentsStore.todayBalanceFiat}
 				<div class="separator-vertical"></div>
-				<div class="d-flex flex-column ai-c">
+				<div class="flex flex-col items-center">
 					<span class="text-muted fs80 t-6"> <span class="text-capitalize">Staking Balance</span></span>
 					<span class="fs130 t-6">{FormatString.Currency($ActiveInvestmentsStore.todayBalanceFiat)}</span>
 				</div>
 			{/if}
 			{#if $DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat}
 				<div class="separator-vertical"></div>
-				<div class="d-flex flex-column ai-c">
+				<div class="flex flex-col items-center">
 					<span class="text-muted fs80 t-6"> <span class="text-capitalize">Monitoring Balance</span></span>
 					<span class="fs130 t-6">{FormatString.Currency($DashboardGroupsStore.getAccountsReturnedMonitorBalanceFiat)}</span>
 				</div>
 			{/if}
 		</div>
 
-		<div class="d-flex ai-c jc-between w100 gap-3 mb-3">
+		<div class="w100 mb-3 flex items-center justify-between gap-6">
 			<ToggleButton
 				items={[
 					{ text: 'Hourly', value: eBalanceViewType.Hourly },
@@ -146,21 +146,21 @@
 		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 300 : 300} className="mb-2" showCheckboxes />
 	{/key}
 
-	<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">
-		<div class="position-relative mW100">
+	<div class=" flex items-center justify-center gap-2 {$device.desktop ? '' : 'flex-col'}">
+		<div class="mW100 relative">
 			{#await sleep(!$device.desktop ? 400 : 0)}
 				<WalletLoader height="200" />
 			{:then}
 				{#if pieSelectedLabel}
 					{#if pieSelectedLabel?.toLowerCase() !== 'total'}
-						<div class="position-absolute fs90 z1 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<div class="fs90 z1 transform-xy--50 absolute flex flex-col items-center justify-center" style="top:50%; left:50%;">
 							<SvgIcon coinCode={pieSelectedLabel} showCoinCode size={18} />
 							<span class="fs110 t-6 lh-sm">{FormatString.Currency(pieSelectedAmount)}</span>
 							<span class="fs90 t-4 nowrap">{numberSetDecimals(pieSelectedCoins, 6)} {pieSelectedLabel}</span>
 							<span class="t-4">{pieSelectedPercentage}%</span>
 						</div>
 					{:else}
-						<div class="position-absolute fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<div class="fs90 z2 transform-xy--50 absolute flex flex-col items-center justify-center" style="top:50%; left:50%;">
 							<span>Total</span>
 							<span class="fs110 t-6">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
 						</div>
@@ -175,7 +175,7 @@
 						width={230}
 						height={230}
 						cutout={75}
-						className="z2 position-relative"
+						className="z2 relative"
 						on:click={handlePieClick}
 						on:unselect={() => (pieSelectedLabel = 'total')}
 						bind:selectedLabel={pieSelectedLabel}
@@ -183,10 +183,10 @@
 				{/key}
 			{/await}
 		</div>
-		<div class="d-flex {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 flex-column w100 ai-c'}">
+		<div class="flex {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 w100 flex-col items-center'}">
 			{#each pieData as piece}
 				<div
-					class="d-flex b-r c-p flex-50"
+					class="b-r c-p flex flex-50"
 					class:bg-default={pieSelectedLabel === piece.label}
 					on:click={() => handlePieceClick(piece)}
 					on:keydown={(e) => {
@@ -197,7 +197,7 @@
 					tabindex="0"
 					role="button"
 				>
-					<div class=" d-flex flex-row gap-2 ai-c jc-s p-2 nowrap">
+					<div class=" nowrap flex flex-row items-center justify-start gap-2 p-2">
 						<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
 						<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
 					</div>

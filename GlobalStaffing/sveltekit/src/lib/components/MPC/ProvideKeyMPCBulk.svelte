@@ -144,27 +144,27 @@
 {#if open}
 	<div
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative bg-blur floating"
+		class="mpcgenloader bg-blur floating relative flex flex-col items-center justify-center gap-1"
 		class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}
 	>
-		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden overflow-hidden position-relative shadow-ticket">
-			<div id="bulkInterfaceInr" class="d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden position-relative p-4 w100">
-				<h6 class="mt-2 mb-3 fs130">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>
+		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported b-r z3 shadow-ticket relative flex flex-col items-center justify-start gap-1 overflow-hidden">
+			<div id="bulkInterfaceInr" class="b-r z3 w100 relative flex flex-col items-center justify-center gap-1 overflow-hidden p-4">
+				<h6 class="fs130 mt-2 mb-3">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>
 
 				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
-					<div class="d-flex flex-column gap-1 w100">
+					<div class="w100 flex flex-col gap-1">
 						{#if $MPCBulkInterface.signature.requestsByWalletID}
 							{#key $MPCBulkInterface.signature.requestsByWalletID}
 								{#each Object.keys($MPCBulkInterface.signature.requestsByWalletID) as key}
 									{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
-										<div class="d-flex bg-blur w100 p-2 b-r fs90 ai-c jc-between gap-2">
-											<div class="d-flex ai-c jc-c gap-1">
+										<div class="bg-blur w100 b-r fs90 flex items-center justify-between gap-2 p-2">
+											<div class="flex items-center justify-center gap-1">
 												<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? 'success' : 'danger'}" size={12} />
 												<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountName}</span>
 											</div>
-											<div class="d-flex ai-c jc-c gap-1">
+											<div class="flex items-center justify-center gap-1">
 												{#if $MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable}
-													<span class="t-6 lh-1 fs90 text-success d-flex ai-c jc-c gap-1" style:height="var(--control-size-xs)">
+													<span class="t-6 lh-1 fs90 text-success flex items-center justify-center gap-1" style:height="var(--control-size-xs)">
 														<SvgIcon icon="check" size={12} />
 														Key Provided
 													</span>
@@ -175,7 +175,7 @@
 														iconSize={10}
 														kind="default"
 														size="xs"
-														className="align-self-center"
+														className="self-center"
 														onClick={() => provideKey($MPCBulkInterface.signature.requestsByWalletID[key][0])}
 													/>
 												{/if}
@@ -206,53 +206,53 @@
 					/>
 
 					{#if uploadMode == 0}
-						<div class="position-relative mb-3">
+						<div class="relative mb-3">
 							<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
 								{#if droppedFile}
-									<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+									<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center p-3 text-center">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
 								{:else}
-									<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+									<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center gap-6 p-3 text-center">
 										<SvgIcon icon="outline/file-upload" size={30} />
 										Drop your BBK file here to proceed
 									</span>
 								{/if}
-								<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+								<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 							</Dropzone>
 							{#if droppedFile}
-								<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+								<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 									><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 								>
 							{/if}
 						</div>
 					{:else if !droppedFile}
-						<div class="d-flex flex-column ai-c w100 mt-1">
-							<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+						<div class="w100 mt-1 flex flex-col items-center">
+							<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
 								<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 							</div>
 						</div>
 					{/if}
 				{/if}
-				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
+				<div class="w100 mt-3 flex flex-col items-center gap-2 text-center">
 					{#if $MPCBulkInterface.signature.signingItems.length > 0}
-						<span class="fs90 lh-sm text-ceenter mb-2 db" style="max-width:250px;">You will bulk sign <span class="t-6">{$MPCBulkInterface.signature.signingItems.length} transactions.</span></span>
+						<span class="fs90 lh-sm text-ceenter db mb-2" style="max-width:250px;">You will bulk sign <span class="t-6">{$MPCBulkInterface.signature.signingItems.length} transactions.</span></span>
 					{/if}
 
 					<Button kind="primary" disabled={!allowProceed && !allKeysProvided} text="Bulk Sign" size="lg" className="w100" onClick={() => action()} />
-					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+					<Button text="Cancel" kind="default" size="xs" className="self-center" onClick={handleCancel} />
 				</div>
 			</div>
 			<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" /> -->
-			<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.3} />
+			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.3} />
 		</div>
 	</div>
 {/if}
 
 <Modal bind:open={provideKeyModal} kind="message" singleAction={false} modalClass="z1000" actionText="Provide Key" width={400} on:submit={() => handleProvideKey()} closeButtonText="Close">
 	{#if provideKeyItem}
-		<div class="d-flex flex-column gap-2 text-center ai-c">
+		<div class="flex flex-col items-center gap-2 text-center">
 			{#if provideKeyItem.accountID > 0}
 				<span class="t-4 fs100 lh-1 t-6">Required Key Identifier</span>
-				<span class="t-6 fs90 db mb-2 lh-sm" style="max-width:250px; break-word:break-all;">{provideKeyItem.accountID}-{provideKeyItem.accountName}</span>
+				<span class="t-6 fs90 db lh-sm mb-2" style="max-width:250px; break-word:break-all;">{provideKeyItem.accountID}-{provideKeyItem.accountName}</span>
 			{/if}
 			<ToggleButton
 				className="w100"
@@ -267,40 +267,40 @@
 			/>
 
 			{#if uploadMode == 0}
-				<div class="position-relative mb-3">
+				<div class="relative mb-3">
 					<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
 						{#if droppedFile}
-							<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+							<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center p-3 text-center">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
 						{:else}
-							<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+							<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center gap-6 p-3 text-center">
 								<SvgIcon icon="outline/file-upload" size={30} />
 								Drop your BBK file here to proceed
 							</span>
 						{/if}
-						<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+						<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 					</Dropzone>
 					{#if droppedFile}
-						<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+						<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 							><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 						>
 					{/if}
 				</div>
 			{:else if !droppedFile}
-				<div class="d-flex flex-column ai-c w100 mt-1">
-					<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+				<div class="w100 mt-1 flex flex-col items-center">
+					<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
 						<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 					</div>
 				</div>
 			{/if}
 
-			<div class="d-flex flex-column ai-c w100 mt-2 gap-1">
+			<div class="w100 mt-2 flex flex-col items-center gap-1">
 				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-				<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store this key on this device for faster future access.</span>
+				<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, we will store this key on this device for faster future access.</span>
 			</div>
 		</div>
 	{/if}
 	<div slot="background">
-		<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.2} />
+		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.2} />
 	</div>
 </Modal>
 

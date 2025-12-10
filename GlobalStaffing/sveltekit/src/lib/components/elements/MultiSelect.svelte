@@ -319,7 +319,7 @@
 </script>
 
 {#if isMounted}
-	<div class="bbMS d-flex flex-column {className != '' ? ' ' + className : ''}" style="{width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
+	<div class="bbMS flex flex-col {className != '' ? ' ' + className : ''}" style="{width ? 'width:' + width + 'px;' : ''} {minWidth ? 'min-width:' + minWidth + 'px;' : ''}">
 		{#if label != ''}
 			<Label text={label} {tip} className={labelClass} />
 		{/if}
@@ -328,7 +328,7 @@
 			data-dropdown
 			tabindex="-1"
 			bind:this={ref}
-			class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size}"
+			class="bbDropDown flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size}"
 			class:disabled={disabled != undefined && disabled != false}
 			class:active={open}
 			class:error
@@ -352,7 +352,7 @@
 		>
 			{#if selectedArray.length}
 				<span
-					class="d-flex gap-2 flex-row jc-s ai-c ps-25 pe-4 c-p {elementClass}"
+					class="c-p flex flex-row items-center justify-start gap-2 ps-25 pe-4 {elementClass}"
 					style={height ? 'height:' + height + 'px' : undefined}
 					on:click={handleClick}
 					on:keyup={(e) => {
@@ -373,13 +373,13 @@
 						<!-- {selectedArray.join(', ')} -->
 					</span>
 
-					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{:else}
 				<span
-					class="{elementClass} d-flex flex-row ai-c position-relative ps-25 pe-4 c-p"
+					class="{elementClass} c-p relative flex flex-row items-center ps-25 pe-4"
 					class:t-i={placeholder != ''}
 					class:text-muted={placeholder != ''}
 					style={height ? 'height:' + height + 'px' : undefined}
@@ -395,25 +395,25 @@
 				>
 					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`) : placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`}
 
-					<span class="position-absolute l-r z10 ni {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{/if}
 			{#if open && $device.desktop}
-				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 8} style={dropdownMinWidth ? 'min-width:' + dropdownMinWidth + 'px' : ''}>
+				<div class="gs_cmw wfc flex flex-col" class:search={search && items.length > 8} style={dropdownMinWidth ? 'min-width:' + dropdownMinWidth + 'px' : ''}>
 					{#if loading}
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:else}
 						{#if search && items.length > 8}
-							<div class="px-3 py-2 bg-blur">
+							<div class="bg-blur px-3 py-2">
 								<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 							</div>
 						{/if}
 						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
 							{#if items.length > 1}
-								<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
-									<span class="msItemCheckBox d-flex ai-c jc-c checked">
+								<span class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
+									<span class="msItemCheckBox checked flex items-center justify-center">
 										{#if selectedArray.length === items.length}
 											<SvgIcon icon="check-black" className="text-primary" size={12} />
 										{/if}
@@ -427,7 +427,7 @@
 							{/if}
 							{#each items as item, i}
 								<span
-									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
+									class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
 									class:active={selectedArray.includes(item[config.itemValueKey]) ||
 										selectedArray.includes(number(item[config.itemValueKey])) ||
 										selectedArray.includes(String(item[config.itemValueKey]))}
@@ -442,10 +442,10 @@
 									tabindex="0"
 								>
 									<!-- {#if coins}
-									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+									<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 								{/if} -->
 									<span
-										class="msItemCheckBox d-flex ai-c jc-c"
+										class="msItemCheckBox flex items-center justify-center"
 										class:checked={selectedArray.includes(item[config.itemValueKey]) ||
 											selectedArray.includes(number(item[config.itemValueKey])) ||
 											selectedArray.includes(String(item[config.itemValueKey]))}
@@ -471,7 +471,7 @@
 
 									<!-- ADDON -->
 									<!-- {#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-									<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+									<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-right'} flex flex-col {addonParentClass}">
 										{#if item[itemAddonText]}
 											<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
 												{item[itemAddonText]}
@@ -499,8 +499,8 @@
 
 		{#if !$device.desktop}
 			<BottomSheet bind:open parentElement="body" bind:isInitializing>
-				<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
-					<span class="msItemCheckBox d-flex ai-c jc-c checked">
+				<span class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
+					<span class="msItemCheckBox checked flex items-center justify-center">
 						{#if selectedArray.length === items.length}
 							<SvgIcon icon="check-black" className="text-primary" size={12} />
 						{/if}
@@ -513,7 +513,7 @@
 				</span>
 				{#each items as item, i}
 					<span
-						class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
+						class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
 						class:active={selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 						data-value={item[config.itemValueKey]}
 						on:click={() => handleItemClick(item)}
@@ -526,10 +526,10 @@
 						tabindex="0"
 					>
 						<!-- {#if coins}
-						<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+						<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 					{/if} -->
 						<span
-							class="msItemCheckBox d-flex ai-c jc-c"
+							class="msItemCheckBox flex items-center justify-center"
 							class:checked={selectedArray.includes(item[config.itemValueKey]) ||
 								selectedArray.includes(number(item[config.itemValueKey])) ||
 								selectedArray.includes(String(item[config.itemValueKey]))}
@@ -540,7 +540,7 @@
 						</span>
 
 						<!-- GENERAL ITEM DISPLAY -->
-						<div class="d-flex flex-column gap-0">
+						<div class="flex flex-col gap-0">
 							<span class="wfc text-break lh-sm" class:nowrap={$device.desktop}>
 								{item[config.itemTextKey]}
 							</span>
@@ -557,7 +557,7 @@
 
 						<!-- ADDON -->
 						<!-- {#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-						<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+						<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-right'} flex flex-col {addonParentClass}">
 							{#if item[itemAddonText]}
 								<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
 									{item[itemAddonText]}
@@ -599,7 +599,7 @@
 		height: auto;
 	}
 	.bbDropDown > span {
-		display: block;
+		display: flex;
 		border: 1px solid var(--border-color);
 		width: 100%;
 		background: var(--input-bg);

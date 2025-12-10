@@ -31,11 +31,9 @@
 	}
 </script>
 
-<div class="bbStepsBar w100 d-flex flex-row ai-c {className}">
+<div class="bbStepsBar w100 flex flex-row items-center {className}">
 	{#each steps as step, i}
-		<span  class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"
-			><i />{step.name}</span
-		>
+		<span class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"><i />{step.name}</span>
 	{/each}
 </div>
 

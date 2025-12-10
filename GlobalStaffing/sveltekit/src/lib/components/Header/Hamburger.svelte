@@ -104,15 +104,15 @@ onDestroyURLParameter={{ m: 'h' }} -->
 	>
 		<div class="ns hamNav">
 			{#if $device.mobile}
-				<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
-					<div class="d-flex flex-column gap-x-2">
+				<div class="fl cl ms-1 mt-2 flex flex-row items-center gap-2">
+					<div class="flex flex-col gap-x-2">
 						<span class="t-6">{$accountInformation?.firstName}</span>
-						<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation?.customerName}</span>
+						<span class="fs70 db w100 text-muted lh-1 text-left">{$accountInformation?.customerName}</span>
 					</div>
 					<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
 				</div>
 
-				<div class="d-flex flex-row fr cr clearfix position-sticky z10 mt-2" style="top:2px">
+				<div class="fr cr clearfix z10 sticky mt-2 flex flex-row" style="top:2px">
 					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => handleGoTo('/settings/personal/appearance')} />
 					<Button
 						icon="gear-full"

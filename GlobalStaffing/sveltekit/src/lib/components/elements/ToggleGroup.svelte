@@ -41,7 +41,7 @@
 <div
 	bind:this={ref}
 	id={group}
-	class="bbToggleGroup d-flex gap-2 {className}"
+	class="bbToggleGroup flex gap-2 {className}"
 	class:disabled
 	class:error
 	on:click|preventDefault={onClick}

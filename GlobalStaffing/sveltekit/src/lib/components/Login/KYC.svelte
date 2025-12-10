@@ -80,7 +80,7 @@
 <!-- <script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script> -->
 <!-- </svelte:head> -->
 
-<div class="registerPage_i z2 w100 d-flex flex-column ai-c jc-c">
+<div class="registerPage_i z2 w100 flex flex-col items-center justify-center">
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData.kycMode == 'user'}
 			<h5 class="mt-3">User Verification</h5>
@@ -104,35 +104,35 @@
 
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData && $KYCInterface.objects.kycDataNew && activeStep == 'information'}
-			<div class="_kyc d-flex flex-column p-4 mpx-2 pb-0 ac-c ai-s w100 bg-white b-r">
+			<div class="_kyc mpx-2 ac-c w100 b-r flex flex-col items-start bg-white p-4 pb-0">
 				<div class="w100">
 					{#if $KYCInterface.states.preStep}
 						<h4>User Information & Documents</h4>
 						<p>In order to sucessfully complete your KYC, you will need to provide the following:</p>
 						<ul class="kyc_dpc_info mb-4">
 							<li>
-								<div class="d-flex ai-s gap-2">
+								<div class="flex items-start gap-2">
 									<SvgIcon size={24} sizeH={17} icon="user-mini" />Basic user information
 								</div>
 							</li>
 							<li>
-								<div class="d-flex ai-s gap-2">
+								<div class="flex items-start gap-2">
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="passport" />
-									<div class="d-flex flex-column gap-0">
+									<div class="flex flex-col gap-0">
 										<span class="lh-1">Identity document</span>
 										<span class="kyc_doc_exp db w100">Identity document (International Passport, ID card, Driver's license, Residence permit).</span>
 									</div>
 								</div>
 							</li>
 							<li>
-								<div class="d-flex ai-s gap-2">
+								<div class="flex items-start gap-2">
 									<SvgIcon size={24} icon="location" />Address information
 								</div>
 							</li>
 							<li>
-								<div class="d-flex ai-s gap-2">
+								<div class="flex items-start gap-2">
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="document" />
-									<div class="d-flex flex-column gap-0">
+									<div class="flex flex-col gap-0">
 										<span class="lh-1">Proof of residence</span>
 										<span class="kyc_doc_exp db w100">Document with your address visible and not older than 3 months(Utility Bill, Credit Card Statement, etc)</span>
 									</div>
@@ -140,23 +140,23 @@
 							</li>
 						</ul>
 
-						<p class="db mb-5 fs90">Please upload good quality images and documents. All images must be uncut and as straight as possible.</p>
+						<p class="db fs90 mb-5">Please upload good quality images and documents. All images must be uncut and as straight as possible.</p>
 
 						<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={() => ($KYCInterface.states.preStep = false)} />
 					{:else}
 						<h6 class="mb-4">User Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-lg-12">
+							<div class="col-lg-12 col-12">
 								<Input required label={_.GetLabel('First Name')} disabled={$KYCInterface.objects.kycData.firstName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.firstName} />
 							</div>
-							<div class="col-12 col-lg-12">
+							<div class="col-lg-12 col-12">
 								<Input required label={_.GetLabel('Last Name')} disabled={$KYCInterface.objects.kycData.lastName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.lastName} />
 							</div>
 
-							<div class="col-12 col-lg-12">
+							<div class="col-lg-12 col-12">
 								<Input required label={_.GetLabel('Mobile Phone')} disabled={$KYCInterface.objects.kycData.mobile} size="lg" bind:value={$KYCInterface.objects.kycDataNew.mobile} />
 							</div>
-							<div class="col-12 col-lg-12">
+							<div class="col-lg-12 col-12">
 								<Input
 									required
 									type="email"
@@ -168,7 +168,7 @@
 							</div>
 
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}
-								<div class="col-12 col-lg-12">
+								<div class="col-lg-12 col-12">
 									<Input
 										required
 										type="date"
@@ -183,7 +183,7 @@
 						</div>
 
 						{#if $KYCInterface.objects.kycData.kycMode != 'user'}
-							<h6 class="mb-4 mt-5">Account Information</h6>
+							<h6 class="mt-5 mb-4">Account Information</h6>
 							<div class="row g-3">
 								<div class="col-12">
 									<Dropdown
@@ -237,7 +237,7 @@
 								</div>
 							</div>
 
-							<h6 class="mb-4 mt-5">Business Information</h6>
+							<h6 class="mt-5 mb-4">Business Information</h6>
 							<div class="row g-3">
 								<div class="col-12">
 									<Input required label="Legal Name" size="lg" bind:value={$KYCInterface.objects.kycDataNew.legalName} />
@@ -275,7 +275,7 @@
 								</div>
 							</div>
 
-							<h6 class="mb-1 mt-5">Beneficial Owners</h6>
+							<h6 class="mt-5 mb-1">Beneficial Owners</h6>
 							<p class="mb-3">Directly or indirectly owns more than 10% of the Applicant or has effective control over the Applicant.</p>
 							<div class="row g-3">
 								<div class="col-12">
@@ -284,7 +284,7 @@
 							</div>
 						{/if}
 
-						<h6 class="mb-4 mt-5">
+						<h6 class="mt-5 mb-4">
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}Address Information{:else}Business Registered Address{/if}
 						</h6>
 						<div class="row g-3">
@@ -377,22 +377,22 @@
 
 						{#if $KYCInterface.objects.kycData.kycMode != 'user'}
 							<hr class="my-5" />
-							<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
+							<h6 class="mt-5 mb-1">Company Formation Documentation</h6>
 							<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 
-							<span class="fs80 text-muted mb-3 db w100">
+							<span class="fs80 text-muted db w100 mb-3">
 								E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement / Certificate of
 								Formation
 							</span>
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-1">
-								<div class="col-12 col-lg-6">
+								<div class="col-lg-6 col-12">
 									<CustomValidator selected={$KYCInterface.objects.businessDocuments && $KYCInterface.objects.businessDocuments.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleDrop(5)}>
-										<div class="p-2 d-flex gap-2 ai-c ns ni">
+										<div class="ns ni flex items-center gap-2 p-2">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
-											<span class="db text-start t-6 text-default">
+											<span class="db t-6 text-default text-left">
 												Drag & drop here or <span class="link">click</span>
 												to upload (PDF/JPG/PNG)
 											</span>
@@ -402,7 +402,7 @@
 										<ol>
 											{#each $KYCInterface.objects.businessDocuments.accepted as item, i}
 												{#if item.Value2}
-													<li class="d-flex ai-c jc-between gap-2">
+													<li class="flex items-center justify-between gap-2">
 														<span class="text-muted">{item.Value2}</span>
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -411,7 +411,7 @@
 														{/if}
 													</li>
 												{:else}
-													<li class="d-flex ai-c jc-between gap-2">
+													<li class="flex items-center justify-between gap-2">
 														<span>{item.name}</span>
 														<Button icon="trash-o" kind="danger" size="xs" onClick={() => handleClick(i)} />
 													</li>
@@ -422,17 +422,17 @@
 								</div>
 							</div>
 
-							<h6 class="mb-3 mt-4">EIN Verification Letter</h6>
+							<h6 class="mt-4 mb-3">EIN Verification Letter</h6>
 							<p class="mb-3">We'll accept these IRS documents: Form CP 575, a 147c letter, an IRS-returned SS-4, or a screenshot of the IRS website with your EIN in it.</p>
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-3">
-								<div class="col-12 col-lg-6">
+								<div class="col-lg-6 col-12">
 									<CustomValidator selected={$KYCInterface.objects.EINDocument && $KYCInterface.objects.EINDocument.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleDrop(4)}>
-										<div class="p-2 d-flex gap-2 ai-c ns ni">
+										<div class="ns ni flex items-center gap-2 p-2">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
-											<span class="db text-start t-6 text-default">
+											<span class="db t-6 text-default text-left">
 												Drag & drop here or <span class="link">click</span>
 												to upload (PDF/JPG/PNG)
 											</span>
@@ -442,7 +442,7 @@
 										<ol>
 											{#each $KYCInterface.objects.EINDocument.accepted as item, i}
 												{#if item.Value2}
-													<li class="d-flex ai-c jc-between gap-2">
+													<li class="flex items-center justify-between gap-2">
 														<span class="text-muted">{item.Value2}</span>
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -451,7 +451,7 @@
 														{/if}
 													</li>
 												{:else}
-													<li class="d-flex ai-c jc-between gap-2">
+													<li class="flex items-center justify-between gap-2">
 														<span>{item.name}</span>
 														<Button icon="trash-o" kind="danger" size="xs" onClick={() => handleClick(i)} />
 													</li>
@@ -464,7 +464,7 @@
 						{/if}
 
 						<div class="db w100 my-3">
-							<span class="fs80 text-center w100 db">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
+							<span class="fs80 w100 db text-center">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
 						</div>
 
 						<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={() => core.saveKYC()} />
@@ -485,8 +485,8 @@
 			<div id="sumSubPanel" class="w100 loadingBlock" />
 		{/if}
 	{:else}
-		<div class="kyc_complete z2 w100 d-flex flex-column ai-c jc-c">
-			<div class="_kycdone d-flex flex-column p30 py-5 ac-c ai-c w100 bg-white b-r">
+		<div class="kyc_complete z2 w100 flex flex-col items-center justify-center">
+			<div class="_kycdone p30 ac-c w100 b-r flex flex-col items-center bg-white py-5">
 				<SvgIcon icon="/nopack/animated-success" size="lg" className="mb-3" />
 				<h5>Thank you for trusting us!</h5>
 				<p class="text-center">

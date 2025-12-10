@@ -12,26 +12,26 @@
 </script>
 
 {#if type === 'app'}
-	<TicketsGroup required group="spritzApps" bind:value={$SpritzApp.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
+	<TicketsGroup required group="spritzApps" bind:value={$SpritzApp.id} className="flex flex-col gap-2 ns" on:select={() => payments.navigate(true)}>
 		{#each spritzData as spritz}
 			{#if spritz.providerSpritzData}
 				<Ticket value={spritz.id} selectable={spritz.providerSpritzData.kycComplete} group="spritzApps" bind:groupSelectedValue={$SpritzApp.id}>
-					<div class="d-flex gap-2 ai-c">
+					<div class="flex items-center gap-2">
 						<div class="overflow-h">
 							<span class="db fs70 lh-1 text-muted mb-1">
 								Spritz ID: {spritz.providerSpritzData.id}
 							</span>
 							<span class="db fs110 lh-sm text-break">{spritz.providerSpritzData.email}</span>
-							<div class="d-flex flex-row ai-c mt-1">
+							<div class="mt-1 flex flex-row items-center">
 								<SvgIcon
 									icon={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 									size={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 11 : 9}
 									className={spritz.providerSpritzData.kycComplete ? 'svg-success' : 'svg-danger'}
 								/>
 								{#if spritz.providerSpritzData.kycComplete}
-									<span class="fs85 ms-1 text-muted">KYC Verified</span>
+									<span class="fs85 text-muted ms-1">KYC Verified</span>
 								{:else}
-									<span class="fs85 ms-1 text-muted">KYC Verification {spritz.providerSpritzData.kycStatus ?? 'Pending'}</span>
+									<span class="fs85 text-muted ms-1">KYC Verification {spritz.providerSpritzData.kycStatus ?? 'Pending'}</span>
 									<Button text="Update" kind="default" icon="refresh" iconSize={8} size={20} className="p-1 fs80 lh-1 ms-1" onClick={() => payments.refreshSpritzUser(spritz.id)} />
 								{/if}
 								{#if payments.lastKYCCheckDate[spritz.id]}
@@ -65,7 +65,7 @@
 						</span>
 					</div>
 				{:else if profileData.type == eDestinationTypes.Exchange}
-					<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
+					<div class="acc_i_c br-100 flex items-center justify-center text-white" style="width:35px; height:35px;">
 						<SvgIcon icon="plug" size={16} />
 					</div>
 					<div class="overflow-h">
@@ -80,7 +80,7 @@
 					</div>
 			
 				{/if} -->
-						<div class="d-flex ms-auto ai-c jc-c gap-1">
+						<div class="ms-auto flex items-center justify-center gap-1">
 							{#if $permissions.payment}
 								<!-- <span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)}>
 									<SvgIcon icon="pencil-square-o" size={18} />
@@ -96,10 +96,10 @@
 		{/each}
 	</TicketsGroup>
 {:else if $PaymentsInterface.recipient.data?.recipients.length}
-	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
+	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.profile.id} className="flex flex-col gap-2 ns" on:select={() => payments.navigate(true)}>
 		{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as destination}
 			<Ticket value={destination.id} selectable group="spritzProfile" bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-				<div class="d-flex gap-2 ai-c">
+				<div class="flex items-center gap-2">
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
 						<span class="db fs110 lh-sm text-break">{destination.name}</span>
@@ -108,7 +108,7 @@
 						{/if}
 					</div>
 
-					<div class="d-flex ms-auto ai-c jc-c gap-1">
+					<div class="ms-auto flex items-center justify-center gap-1">
 						{#if $permissions.payment}
 							<span
 								data-tip="Edit Profile"
@@ -160,8 +160,8 @@
 		actionText="Proceed"
 		on:close={() => payments.refreshSpritzUser($SpritzApp.ui.kyc.appID, true, true)}
 	>
-		<div class="d-flex ai-c jc-c flex-column pt-2">
-			<div class="d-flex gap-1">
+		<div class="flex flex-col items-center justify-center pt-2">
+			<div class="flex gap-1">
 				<Input size="sm" value={$SpritzApp.ui.kyc.kycURL} disabled />
 				<Button icon="clipboard" size="sm" iconSize="s" clipboard={$SpritzApp.ui.kyc.kycURL} kind="default" />
 			</div>

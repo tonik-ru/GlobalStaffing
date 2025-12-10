@@ -69,11 +69,11 @@ export const verticalCenterAlign = (node: HTMLElement, customElement: string = '
 		const windowHeight = window.innerHeight;
 		const contentHeight = cElement ? cElement.offsetHeight : node.offsetHeight;
 		if (contentHeight < windowHeight) {
-			node.classList.add('jc-c');
-			node.classList.remove('jc-s');
+			node.classList.add('justify-center');
+			node.classList.remove('justify-start');
 		} else {
-			node.classList.add('jc-s');
-			node.classList.remove('jc-c');
+			node.classList.add('justify-start');
+			node.classList.remove('justify-center');
 		}
 	};
 

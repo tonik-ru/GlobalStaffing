@@ -440,11 +440,11 @@
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<div tabindex="0" class="bbDaterange d-flex flex-column {className}">
+<div tabindex="0" class="bbDaterange flex flex-col {className}">
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex jc-c ai-c b-1 b-r bg-input flex-row gap-2" bind:this={pickerContainerRef}>
+	<div class="b-1 b-r bg-input flex flex-row items-center justify-center gap-2" bind:this={pickerContainerRef}>
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>

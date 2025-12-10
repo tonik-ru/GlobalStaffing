@@ -27,8 +27,8 @@
 </script>
 
 {#if $permissions.isLoggedIn}
-	<div class="d-flex gap-{$device.deviceSizeID > 3 ? '5' : '4'} w100 {$device.desktop ? 'flex-row' : 'flex-column p-3'}">
-		<div class="dash_accounts position-relative flex-1">
+	<div class="flex {$device.deviceSizeID > 3 ? 'gap-12' : 'gap-6'} w100 {$device.desktop ? 'flex-row' : 'flex-col p-3'}">
+		<div class="dash_accounts relative flex-1">
 			{#if isMounted}
 				<Wallets />
 			{:else}

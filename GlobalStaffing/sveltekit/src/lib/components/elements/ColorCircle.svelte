@@ -53,7 +53,7 @@
 					r: parseInt(result[1], 16),
 					g: parseInt(result[2], 16),
 					b: parseInt(result[3], 16)
-			  }
+				}
 			: null;
 	}
 
@@ -113,7 +113,7 @@
 	}
 </script>
 
-<div class="bbCC d-flex ai-c jc-c br-100 lh-1 {className}" style="border-color:{color} !important; width:{size}px; height:{size}px; color:{color} !important; font-size:{size / 2.7}px">
+<div class="bbCC br-100 lh-1 flex items-center justify-center {className}" style="border-color:{color} !important; width:{size}px; height:{size}px; color:{color} !important; font-size:{size / 2.7}px">
 	{#if initials}
 		{initials}
 	{:else}

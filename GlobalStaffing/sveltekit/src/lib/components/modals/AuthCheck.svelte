@@ -179,7 +179,7 @@
 			on:submit={handleAgreement}
 			{...$$restProps}
 		>
-			<div class="overflow-y-a db w100 text-start" style="max-height:40vh;">
+			<div class="overflow-y-a db w100 text-left" style="max-height:40vh;">
 				{data.agreementContent}
 			</div>
 		</ModalHandler>
@@ -277,8 +277,8 @@
 			{/if}
 
 			{#if data.twoFA}
-				<div class="mx-auto mb-2 w100 maxW70 d-flex ai-c">
-					<div class="position-relative w100">
+				<div class="w100 maxW70 mx-auto mb-2 flex items-center">
+					<div class="w100 relative">
 						<Input
 							minLength="6"
 							maxLength="6"
@@ -294,7 +294,7 @@
 							className="w100 mx-auto"
 							componentClass=" s__2 mx-auto w100 text-center border-round"
 						/>
-						<div class="position-absolute l-r" style="top:5px;">
+						<div class="l-r absolute" style="top:5px;">
 							<Countdown
 								isClock
 								restartOnReachEnd
@@ -310,7 +310,7 @@
 							/>
 						</div>
 						{#if browserClipboardReadSupport}
-							<div class="position-absolute l-r" style="top:10px; right:-40px;">
+							<div class="l-r absolute" style="top:10px; right:-40px;">
 								<Button size="sm" className="" icon="clipboard" kind="white" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
 							</div>
 						{/if}
@@ -319,12 +319,12 @@
 			{/if}
 
 			{#if note}
-				<p class="m-3 t-6 text-center">{note}</p>
+				<p class="t-6 m-3 text-center">{note}</p>
 			{/if}
 
 			{#if ($device.browserSupport.biometrics && !passkeyAvailable) || passkeyAvailable}
-				<div class="d-flex ai-c jc-c mt-4 flex-column">
-					<div class="d-flex ai-c jc-c gap-1 mb-1">
+				<div class="mt-4 flex flex-col items-center justify-center">
+					<div class="mb-1 flex items-center justify-center gap-1">
 						<span class="badge badge-bba-primary fs60">NEW</span>
 						<span class="fs90 t-6"> Use Passkeys to complete verification</span>
 					</div>

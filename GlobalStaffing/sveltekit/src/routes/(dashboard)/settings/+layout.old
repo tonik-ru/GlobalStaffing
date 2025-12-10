@@ -60,7 +60,7 @@
 
 {#if isMounted}
 	<!-- <div class="container">
-		<div class="d-flex">
+		<div class="flex">
 			<div class={$device.desktop ? 'w20' : 'w100'}>
 				<Tabs
 					side
@@ -148,9 +148,9 @@
 					</SettingsContentShell>
 				</Tabs>
 
-				<div class="d-flex flex-column mt-4 mb-5" style="padding-right: 25px">
+				<div class="flex flex-col mt-4 mb-5" style="padding-right: 25px">
 					<span class="t-6 fs90 text-muted mb-2 mt-1">About Application</span>
-					<div class="d-flex flex-column ai-s gap-1">
+					<div class="flex flex-col items-start gap-1">
 						<span class="fs85">Version: {version}</span>
 						{#if !checkedForUpdate}
 							<Button text="Check For Updates" className="fs80 lh-1 py-1" size="xs" kind="default" onClick={handleUpdate} />

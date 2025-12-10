@@ -80,7 +80,7 @@
 	/> -->
 {:else if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
-		<span class="d-flex ai-c nowrap {wrapperClass}" style={wrapperStyle || undefined}>
+		<span class="nowrap flex items-center {wrapperClass}" style={wrapperStyle || undefined}>
 			<!-- {#key icon} -->
 			{#if !_icon.includes('nopack')}
 				<svg
@@ -107,7 +107,7 @@
 				/>
 			{/if}
 			<!-- {/key} -->
-			<span class="ms-1 nowrap lh-normal fs90 mfs80">
+			<span class="nowrap lh-normal fs90 mfs80 ms-1">
 				<span>
 					{coinAmount != undefined ? FormatString.Currency(number(coinAmount), { forceCrypto: true, currency: coinCode?.toUpperCase() ?? '' }) + ' ' : ''}
 				</span>

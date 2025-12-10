@@ -3,7 +3,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	export let className: string = '';
-	export let direction: 'row' | 'column' | 'row-reverse' | 'column-reverse' = 'column';
+	export let direction: 'row' | 'col' | 'row-reverse' | 'col-reverse' = 'col';
 	export let mode: 'app' | 'app-page' | 'page' | '' = '';
 	export let padding: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 = 0;
 	export let paddingMobile: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | undefined = undefined;
@@ -53,7 +53,7 @@
 	bind:this={shell}
 	class:shell-overflows={overflows && mode === 'app'}
 	class:page-overflows={overflows && mode === 'app-page'}
-	class="bbFlexShell d-flex {className} flex-{direction} mode-{mode ?? 'default'} {setPadding} {mode === 'app' ? 'mhviewport' : ''} "
+	class="bbFlexShell flex {className} flex-{direction} mode-{mode ?? 'default'} {setPadding} {mode === 'app' ? 'mhviewport' : ''} "
 	style={mode === 'app-page' ? `height: ${parentHeight}px;` : ''}
 	{...$$restProps}
 >

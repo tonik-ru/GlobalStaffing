@@ -105,9 +105,9 @@ export class filterTable {
 			th.insertAdjacentHTML(
 				'beforeend',
 				`
-            <div id="filter_popup" class="bg-white shadow-ticket gap-3 flex-column p-3" style="width: 310px; position: absolute; display: block;">
-                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="position-absolute c-p" src='${assets}/content/icons/icons/close.svg' alt='close' /></span>
-                <div class="d-flex flex-row gap-2">
+            <div id="filter_popup" class="bg-white shadow-ticket gap-6 flex-col p-3" style="width: 310px; position: absolute; display: block;">
+                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="absolute c-p" src='${assets}/content/icons/icons/close.svg' alt='close' /></span>
+                <div class="flex flex-row gap-2">
 			        <div class="flex-1">
 			            <select class="form-control">
 			                <option value="contains">Contains</option>

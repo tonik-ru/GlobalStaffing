@@ -25,9 +25,9 @@
 	<Modal bind:open allowFootSlot={true} kind="crystal" title="Wallet Application Edit" on:submit={appSettingsSave}>
 		<div slot="subtitle" class="w100">
 			{#if $device.desktop}
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex ai-c jc-between gap-1 w100">
-						<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+				<div class="w100 flex flex-col flex-row gap-1 md:flex-row">
+					<div class="w100 flex items-center justify-between gap-1">
+						<div class="w100 p-md-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
 							<div class="mw100 gap-1">
 								<h5 class="mb-1">Edit {$AppSettingsInterface.app.name}</h5>
 							</div>
@@ -35,13 +35,13 @@
 					</div>
 				</div>
 			{:else}
-				<div class="col-12 text-center pt-3">
+				<div class="col-12 pt-3 text-center">
 					<h5 class="mb-1">{$AppSettingsInterface.app.name}</h5>
 				</div>
 			{/if}
 		</div>
 
-		<div class="col-12 mpt-3">
+		<div class="mpt-3 col-12">
 			<Dropdown
 				label="Auto-Forward To"
 				disabled
@@ -53,7 +53,7 @@
 		</div>
 
 		{#if $AppSettingsInterface.ui.message}
-			<div class="text-center mt-3 fs90 maxW90 dt mx-auto">
+			<div class="fs90 maxW90 dt mx-auto mt-3 text-center">
 				{$AppSettingsInterface.ui.message}
 			</div>
 		{/if}

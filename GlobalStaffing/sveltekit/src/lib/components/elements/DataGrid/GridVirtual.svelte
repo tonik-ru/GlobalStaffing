@@ -851,26 +851,26 @@
 </script>
 
 {#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
-	<div class="grid-header-toolbar d-flex w100 ai-c gap-15 {toolbarClassName}">
+	<div class="grid-header-toolbar w100 flex items-center gap-1.5 {toolbarClassName}">
 		<slot name="toolbar-left" />
 		<div class="ms-auto">
 			<slot name="toolbar-right" />
 		</div>
 		{#if search}
-			<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto flex-shrink-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
-				<div class="flex-1 position-relative z2 d-flex">
-					<span class="position-absolute z3 top-50 translate-middle-y ms-2" style="height:22px">
+			<div class="dgSearch w100 dw25 ms-auto flex flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+				<div class="z2 relative flex flex-1">
+					<span class="z3 translate-middle-y absolute top-50 ms-2" style="height:22px">
 						{#if isSearching}
 							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
 						{:else}
 							<SvgIcon icon="search-find" fill="grey" size={14} />
 						{/if}
 					</span>
-					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pe-45 fs90" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-45" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 					{#if searchString != ''}
-						<span class="position-absolute z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-							<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+						<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 								<SvgIcon icon="close" className="svg-10 p0 m0" />
 							</span>
 						</span>
@@ -903,7 +903,7 @@
 						{#if header.visible !== false}
 							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
 								<div
-									class="headerCellText flex-1 text-truncate lh-1"
+									class="headerCellText lh-1 flex-1 truncate"
 									draggable={enableReordering ? 'true' : 'false'}
 									class:sortable={header.sortable}
 									on:dragstart={(e) => handleDragStart(e, header)}
@@ -918,7 +918,7 @@
 									{header.text}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											size="xxs"
@@ -955,7 +955,7 @@
 									{header.text}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											size="xxs"
@@ -1005,13 +1005,13 @@
 			>
 				{#if items[rowIndex] && items[rowIndex]['_loading']}
 					<div class="unpinned-columns">
-						<div class="grid-tick ns position-relative" style="z-index: 2; background:none !important;">
+						<div class="grid-tick ns relative" style="z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">{rowIndex + 1}</span>
 						</div>
-						<div class="grid-cell ps-2 position-relative" style="width: 200px; z-index: 2; background:none !important;">
+						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading...</span>
 						</div>
-						<div class="position-absolute translate-middle-y start-0 w100 z1" style="top: 50%;">
+						<div class="translate-middle-y w100 z1 absolute start-0" style="top: 50%;">
 							<!-- Loading indicator -->
 							<div class="content-loader"></div>
 						</div>
@@ -1126,11 +1126,11 @@
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}
-		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1">
+		<div class="shadow_s b-r fs90 bt-1 bb-1 flex flex-col items-center justify-center gap-1 bg-white p-3 text-center">
 			<span class=" t-6">{noDataMessage}</span>
 		</div>
 	{:else}
-		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
+		<div class="flex flex-col items-center justify-center gap-2 p-3">
 			<span class="text-muted">Loading...</span>
 		</div>
 	{/if}

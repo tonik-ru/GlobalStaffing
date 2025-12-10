@@ -61,9 +61,9 @@
 		<ActivityLoader height="70" />
 	{:else if $error}
 		{#if !silent}
-			<div class="error bg-white ss p-3 b-r d-flex w100 flex-column gap-2 text-center">
+			<div class="error ss b-r w100 flex flex-col gap-2 bg-white p-3 text-center">
 				<b>{!isProduction ? $error.message : 'Problem loading data'}</b>
-				<div class="d-flex flex-row gap-1 ai-c jc-c align-self-center AlignCenter">
+				<div class="AlignCenter flex flex-row items-center justify-center gap-1 self-center">
 					{#if allowRetry}
 						<Button kind="default round" className="btn-w2 AlignCenter" size="sm" text="Retry" icon="ccw" onClick={handleRetry} />
 					{/if}
@@ -72,7 +72,7 @@
 					{/if}
 				</div>
 				{#if !isProduction}
-					<pre class="trace fs80 text-break p0 m0 text-start">
+					<pre class="trace fs80 text-break p0 m0 text-left">
                         {$error.stack}
                     </pre>
 				{/if}

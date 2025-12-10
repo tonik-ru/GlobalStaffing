@@ -17,10 +17,10 @@
 </script>
 
 {#if isMounted}
-	<div class="_2faCreate d-flex flex-column ac-c ai-c bg-blur b-r ss p-4" style="max-width:700px;">
-		<div class="w100 text-center pb-4">
-			<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
-			<p class="fs90 mb-0 text-center maxW70 AlignCenter mmaxW100">
+	<div class="_2faCreate ac-c bg-blur b-r ss flex flex-col items-center p-4" style="max-width:700px;">
+		<div class="w100 pb-4 text-center">
+			<h5 class="db mb-3 text-center">Two-Factor Authentication</h5>
+			<p class="fs90 maxW70 AlignCenter mmaxW100 mb-0 text-center">
 				Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.
 			</p>
 		</div>
@@ -41,7 +41,7 @@
 						</Link>
 					</div>
 				</div> -->
-				<div class="col-12 col-lg-6 text-center">
+				<div class="col-lg-6 col-12 text-center">
 					<Label text="Step 1" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Scan this QR code</h6>
 					{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
@@ -49,8 +49,8 @@
 					{/if}
 
 					{#if showManual2FA && $LoginInterface.objects?.loginObj?.data?.entryKey}
-						<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually:</span>
-						<div class="d-flex gap-2 ai-c jc-c">
+						<span class="fs100 db t-6 mt-1 mb-2">Enter the code manually:</span>
+						<div class="flex items-center justify-center gap-2">
 							<!-- <Input value={$LoginInterface.objects.loginObj.data.entryKey} componentClass="round text-center t-6" selectAll readOnly /> -->
 							<span class="t-6 fs80 nowrap" style="user-select:all !important;">{$LoginInterface.objects.loginObj.data.entryKey}</span>
 							<Button icon="clipboard" size="sm" kind="default" clipboard={$LoginInterface.objects.loginObj.data.entryKey} />
@@ -59,10 +59,10 @@
 						<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 					{/if}
 				</div>
-				<div class="_2faEnterNew col-12 col-lg-6 text-center px-3">
+				<div class="_2faEnterNew col-lg-6 col-12 px-3 text-center">
 					<Label text="Step 2" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Set up Authenticator</h6>
-					<p class="mb-4 db fs95">Enter the six-digit token that the authenticator app generated for you.</p>
+					<p class="db fs95 mb-4">Enter the six-digit token that the authenticator app generated for you.</p>
 					<Input size="lg" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={core.user2FACode} on:enterKey={() => core.submit2FA()} />
 					<Button text="Confirm" size="lg" icon="arrow-right" iconAlign="right" iconSize={8} iconSizeH={8} className="w100" validate="_2faEnterNew" onClick={() => core.submit2FA()} />
 				</div>

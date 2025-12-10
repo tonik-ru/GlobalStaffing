@@ -44,13 +44,13 @@
 {#if isMounted}
 	<h5 class="">KYC Status</h5>
 	{#if $accountInformation.kycApproved}
-		<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
+		<span class="flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
 	{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-		<span class="d-flex flex-row gap-2">
+		<span class="flex flex-row gap-2">
 			<SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.
 		</span>
 	{:else}
-		<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
+		<span class="flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
 		<div>
 			<Button kind="primary mt-3" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="btn-w1" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
 		</div>
@@ -76,8 +76,8 @@
 			<Link text="Reset Password" icon="refresh" iconSize="xxxs" onClick={() => coreSettings.changePassword(true)} />
 		</div>
 
-		<div class="mb-2 input-group">
-			<div class="position-relative">
+		<div class="input-group mb-2">
+			<div class="relative">
 				<Phone phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
 			</div>
 		</div>
@@ -119,7 +119,7 @@
 					text="Coin: {balance.coinCode} ({balance.network} Network)*"
 					subText="Balance: {FormatString.Currency(balance.coinBalance, { currency: balance.coinCode, forceCrypto: true })} ({FormatString.Currency(balance.fiatBalance)})"
 				/>
-				<div class="d-flex flex-column gap-1">
+				<div class="flex flex-col gap-1">
 					<Input placeholder="{balance.coinCode} Wallet Address..." required bind:value={balance.withdrawAddress} />
 					<p class="fs85 t-6">To avoid potential loss of funds, please ensure that your {balance.coinCode} address is on the {balance.network} network!</p>
 				</div>

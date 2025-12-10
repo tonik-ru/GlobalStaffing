@@ -70,23 +70,23 @@
 	<div
 		id="filtersContainer"
 		bind:this={filtersContainer}
-		class="position-absolute z5 d-flex gap-2 mt-0 mb-3 flex-column bg-frame b-r shadow-ticket p-3 b-1"
+		class="z5 bg-frame b-r shadow-ticket b-1 absolute mt-0 mb-3 flex flex-col gap-2 p-3"
 		in:fly={{ y: -50, duration: 150, opacity: 0 }}
 		bind:offsetWidth={filtersWidth}
 		style="width: 900px; right:auto; bottom:auto; left:{position.left}px; top:{position.top}px;"
 	>
-		<div class="d-flex mb-1 jc-between ai-c">
+		<div class="mb-1 flex items-center justify-between">
 			<h6 class="t-6 m-0 p-0">Filters</h6>
 			<div>
 				<Button text="Clear Filters" kind="default wire" size="xxs" iconSize={12} onClick={() => core.clearFilters()} />
 				<Button icon="close" kind="white wire" size="xxs" iconSize={12} onClick={() => (open = false)} />
 			</div>
 		</div>
-		<div class="d-flex flex-row gap-2 ai-c bg-whitesmoke p-3">
+		<div class="bg-whitesmoke flex flex-row items-center gap-2 p-3">
 			<span class="filterOperatorPlaceholder t-6 text-muted"> Where </span>
 			<div class="row g-2">
 				{#each $AssetsManagementInterface.search.tags as tag, i}
-					<div class="col-12 col-lg-3">
+					<div class="col-lg-3 col-12">
 						{#if tag.Name === 'Packages'}
 							<Dropdown
 								label="Package"
@@ -114,7 +114,7 @@
 						{/if}
 					</div>
 				{/each}
-				<div class="col-12 col-lg-3">
+				<div class="col-lg-3 col-12">
 					<MutliSelect
 						label="Status"
 						labelClass="fs80"
@@ -132,7 +132,7 @@
 						on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 					/>
 				</div>
-				<div class="col-12 col-lg-3">
+				<div class="col-lg-3 col-12">
 					<Dropdown
 						label="Locks"
 						labelClass="fs80"
@@ -150,7 +150,7 @@
 						on:select={() => core.loadAssets({ refresh: false, timeout: 1000 })}
 					/>
 				</div>
-				<div class="col-12 col-lg-3">
+				<div class="col-lg-3 col-12">
 					<Dropdown
 						label="Tasks"
 						labelClass="fs80"
@@ -170,7 +170,7 @@
 		</div>
 
 		{#if $AssetsManagementInterface.search?.userTags?.length && $AssetsManagementInterface.search.userTags[0].Tags.length}
-			<div class="d-flex flex-row gap-2 ai-c bg-whitesmoke p-3">
+			<div class="bg-whitesmoke flex flex-row items-center gap-2 p-3">
 				<span class="filterOperatorPlaceholder text-muted z">
 					<Dropdown
 						size="xs"
@@ -185,10 +185,10 @@
 				</span>
 
 				<div>
-					<div class="d-flex flex-row jc-between ai-c mb-2">
+					<div class="mb-2 flex flex-row items-center justify-between">
 						<Label text="User Tags" className="m0 p0" />
 					</div>
-					<div class="d-flex flex-row gap-1 flex-wrap">
+					<div class="flex flex-row flex-wrap gap-1">
 						{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
 							<Checkbox pill size="xs" name="userTags" bind:group={$AssetsManagementInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
 								{#if tag.color}

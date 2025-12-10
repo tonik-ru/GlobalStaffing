@@ -89,7 +89,7 @@
 		</div>
 	{/if}
 	<div class="col-12">
-		<span class="d-flex flex-row gap-1 jc-between ai-c">
+		<span class="flex flex-row items-center justify-between gap-1">
 			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
 			{#if !$PaymentsInterface.ui.ignoreRecipient}
 				<ToggleSwitch
@@ -113,7 +113,7 @@
 
 	{#if $NewProfile.toCoinCode === 'XRP'}
 		<div class="col-12">
-			<span class="d-flex flex-row gap-1 jc-between ai-c">
+			<span class="flex flex-row items-center justify-between gap-1">
 				<Label
 					text="Destination Tag"
 					tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."
@@ -199,7 +199,7 @@
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">
         <Label text="Limit" />
-        <div class="d-flex flex-row gap-1">
+        <div class="flex flex-row gap-1">
             <Dropdown
                 className={$PaymentsInterface.ui.profileLimitType === 0 ? '' : 'w25 mw35'}
                 items={[

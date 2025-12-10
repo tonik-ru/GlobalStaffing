@@ -209,7 +209,7 @@
 	};
 </script>
 
-<div id="bbHM" class="bbHM position-relative pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
+<div id="bbHM" class="bbHM relative pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
 	<div
 		class="bbHM_slot c-p {triggerClass}"
 		on:click={handleTriggerClick}
@@ -225,9 +225,9 @@
 	</div>
 	{#if showMenu}
 		{#if $device.desktop}
-			<div class="bbHM_menu b-r bg-white shadow-menu wfc p0 position-absolute z5 d-flex flex-column {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} style="max-height:{maxMenuHeight}px">
+			<div class="bbHM_menu b-r shadow-menu wfc p0 z5 absolute flex flex-col bg-white {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} style="max-height:{maxMenuHeight}px">
 				{#if title}
-					<span class="px-3 pt-3 pb-3 fs110 t-6 nowrap">{title}</span>
+					<span class="fs110 t-6 nowrap px-3 pt-3 pb-3">{title}</span>
 				{/if}
 				<div class="bbHM_i overflow-y-a flex-1" use:useScrollbar>
 					{#if $$slots.menu}
@@ -236,10 +236,10 @@
 						</div>
 					{/if}
 					{#if items.length}
-						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
+						<div class="bbHM_items flex flex-col py-2" class:pt-0={title}>
 							{#each items as item}
 								<span
-									class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p {item[itemValueKey] === selectedValue && selectOnClick ? 't-6 text-primary' : ''} {itemClass}"
+									class="bbHM_item lh-sm c-p flex flex-col items-start justify-center px-3 py-2 {item[itemValueKey] === selectedValue && selectOnClick ? 't-6 text-primary' : ''} {itemClass}"
 									on:click={(e) => {
 										e.stopPropagation();
 										handleItemSelect(item);

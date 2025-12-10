@@ -16,7 +16,7 @@
 
 <div class="col-12">
 	{#if Array.isArray($PaymentsInterface?.objects?.transactionSettings?.fromAccount?.coins) && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
-		<div class="w100 text-center mb-3">
+		<div class="w100 mb-3 text-center">
 			<h6>
 				Available: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceFiat)}
 				{#if $PaymentsInterface.ui.balanceConvertedToWorkingCoin}
@@ -25,7 +25,7 @@
 			</h6>
 		</div>
 	{/if}
-	<div class="w100 position-relative">
+	<div class="w100 relative">
 		<Input
 			id="wiz_amount"
 			type="text"
@@ -42,7 +42,7 @@
 		/>
 
 		{#if $PaymentsInterface.ui.isInvoice}
-			<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
+			<span class="db fs90 text-muted mt-2 mb-3 text-center">The invoice features an automatically calculated total that cannot be modified.</span>
 		{/if}
 
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
@@ -50,7 +50,7 @@
 				coins
 				minimal={$device.mobile}
 				disabled={$PaymentsInterface.ui.isInvoice}
-				className="position-absolute wa wiz_cc_dd"
+				className="absolute wa wiz_cc_dd"
 				height={52}
 				items={$PaymentsInterface.objects.availableAssets}
 				bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}
@@ -65,7 +65,7 @@
 </div>
 {#if $PaymentsInterface.transactionInput.direction == 1}
 	<div class="col-12 mb-1">
-		<div class="d-flex flex-row gap-1 ai-c jc-c">
+		<div class="flex flex-row items-center justify-center gap-1">
 			<Toggle text="25%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(25)} />
 			<Toggle text="50%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(50)} />
 			<Toggle text="75%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(75)} />
@@ -76,7 +76,7 @@
 
 <!-- {#if $PaymentsInterface.profile?.data?.type !== eDestinationTypes.Wire}
 	
-	<div class="d-flex flex-row gap-3 ai-c">
+	<div class="flex flex-row gap-6 items-center">
 		{#if !$PaymentsInterface.transactionInput?.fromCoin?.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput?.toCoin?.coinCode.startsWith('USD')}
 			<div class="flex-1">
 				<ToggleSwitch

@@ -44,18 +44,18 @@
 		<div
 			in:fly|global={{ y: -10, duration: 200, opacity: 1 }}
 			out:fly={{ y: 20, duration: 250, opacity: 1 }}
-			class="bbEM position-fixed bg-frame d-flex flex-column b-r ss position-relative"
+			class="bbEM bg-frame b-r ss fixed relative flex flex-col"
 			class:multiple={$ErrorModal.length > 1}
 			data-index={index}
 		>
-			<div class="bbEM_close position-absolute top-0 right-0 z3">
+			<div class="bbEM_close z3 absolute top-0 right-0">
 				<Button icon="close" kind="transparent" size="sm" iconSize={12} onClick={() => handleErrorDismiss()} style="width:35px;" />
 			</div>
-			<!-- <div class="bbEM_toolbar d-flex ai-c jc-s w100 bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
+			<!-- <div class="bbEM_toolbar flex items-center justify-start w100 bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
 				{modal.id}
 			</div> -->
-			<div class="bbEM_content d-flex flex-column gap-3 w100 h100 p-3 fs95 z2 h100 flex-1">
-				<span class="t-6 lh-sm fs130 d-flex ai-s jc-s gap-2 mt-2">
+			<div class="bbEM_content w100 h100 fs95 z2 h100 flex flex-1 flex-col gap-6 p-3">
+				<span class="t-6 lh-sm fs130 mt-2 flex items-start justify-start gap-2">
 					{#if modal.critical}
 						<SvgIcon icon="warning-red" size={20} />
 					{/if}
@@ -63,16 +63,16 @@
 				</span>
 
 				{#if Array.isArray(modal.errorData) && modal.errorData.length && modal.errorData[0].Value}
-					<span class="bbEM_message wb-word w100 h-100 overflow-y-a">{modal.errorData[0].Value}</span>
+					<span class="bbEM_message wb-word w100 overflow-y-a h-100">{modal.errorData[0].Value}</span>
 				{:else}
-					<span class="bbEM_message wb-word w100 h-100 overflow-y-a">{modal.message}</span>
+					<span class="bbEM_message wb-word w100 overflow-y-a h-100">{modal.message}</span>
 				{/if}
 				{#if modal.trace && $permissions.tester}
-					<span class="bbEM_trace wb-word w100 fs75 mt-auto text-neutral">{modal.trace}</span>
+					<span class="bbEM_trace wb-word w100 fs75 text-neutral mt-auto">{modal.trace}</span>
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
-			<div class="bbEM_footer flex-row d-flex ai-c w100 bg-blur position-relative p-3 mt-auto z3 b-r {$device.desktop ? ' bt-1 b-light jc-s' : 'jc-c'}">
+			<div class="bbEM_footer w100 bg-blur z3 b-r relative mt-auto flex flex-row items-center p-3 {$device.desktop ? ' bt-1 b-light justify-start' : 'justify-center'}">
 				<Button
 					text="Clipboard"
 					clipboard={JSON.stringify(modal)}
@@ -82,7 +82,7 @@
 					size={$device.desktop ? 'md' : 'sm'}
 					style="position: absolute !important; left:15px; top:20px;"
 				/>
-				<div class="d-flex ai-c gap-2 {$device.desktop ? 'ms-auto' : ''}">
+				<div class="flex items-center gap-2 {$device.desktop ? 'ms-auto' : ''}">
 					{#if modal.onSubmit}
 						<Button
 							text={modal.submitText || 'Submit'}
@@ -95,15 +95,15 @@
 					<Button text="Dismiss" kind="default" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'md'} onClick={() => handleErrorDismiss()} />
 				</div>
 			</div>
-			<div class="position-absolute top-0 left-0 w-100 h-100 z1">
-				<CanvasBlobBackground blur={4} className="position-absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.05} color1="#ff0000" color2="#fff" color3="#fff" />
+			<div class="z1 absolute top-0 left-0 h-100 w-100">
+				<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.05} color1="#ff0000" color2="#fff" color3="#fff" />
 			</div>
 		</div>
 	{/if}
 {/each}
 
 {#if $ErrorModal.length > 0}
-	<div class="bbEM_backdrop position-fixed" on:click={handleErrorDismiss}></div>
+	<div class="bbEM_backdrop fixed" on:click={handleErrorDismiss}></div>
 {/if}
 
 <!-- test open error modal -->

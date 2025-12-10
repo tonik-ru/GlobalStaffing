@@ -184,7 +184,7 @@
 	{/if}
 
 	{#if !circle}
-		<div class="countDownTimer d-flex gap-0 ai-e h4 {timerClass}">
+		<div class="countDownTimer h4 flex items-end gap-0 {timerClass}">
 			{#if count > 0}
 				{#each Object.entries({ h, m, s }) as [key, value], i}
 					{#if countdown > 60 ** (2 - i)}

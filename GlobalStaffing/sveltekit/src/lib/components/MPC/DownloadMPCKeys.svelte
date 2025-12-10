@@ -25,18 +25,18 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader protectkeys d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating">
-		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket">
-			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
-				<h6 class="mt-2 mb-2 fs130">Protect Your Personal Key!</h6>
-				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span>
-				<span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span>
-				<div class="d-flex w100 flex-column gap-1">
+	<div transition:fade={{ duration: 100 }} class="mpcgenloader protectkeys ns bg-blur floating relative flex flex-col items-center justify-center gap-1">
+		<div transition:fly={{ y: 100, duration: 500 }} class=" bg-blur b-r z3 shadow-ticket flex flex-col items-center justify-center gap-1 overflow-hidden">
+			<div class="bg-blur b-r z3 flex flex-col items-center justify-center gap-1 p-4">
+				<h6 class="fs130 mt-2 mb-2">Protect Your Personal Key!</h6>
+				<span class="t-4 fs110 lh-sm mt-2 mb-3 text-center" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span>
+				<span class="t-4 fs110 lh-sm mb-3 text-center" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span>
+				<div class="w100 flex flex-col gap-1">
 					<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:100px; max-width:350px; max-height:100px;" on:focus={handleTextAreaFocus}
 						>{$DownloadMPCKeyInterface.keyString}</textarea
 					>
 					<Button text="Copy to clipboard" clipboard={$DownloadMPCKeyInterface.keyString} kind="transparent" className="p-0 m-0" size="xxs" icon="clipboard" />
-					<span class="d-b text-center w100 text-muted t-4 fs80 mb-1">OR</span>
+					<span class="d-b w100 text-muted t-4 fs80 mb-1 text-center">OR</span>
 					<Button text="Download Personal Key" onClick={handleDownload} />
 				</div>
 				<div class="mt-3">

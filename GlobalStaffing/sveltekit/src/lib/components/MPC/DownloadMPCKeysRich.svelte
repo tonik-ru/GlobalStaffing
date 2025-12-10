@@ -111,24 +111,24 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 position-relative ns bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
-		class:jc-c={!useTopAlignment}
-		class:jc-s={useTopAlignment}
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys ns bg-blur floating overflow-x-h relative flex flex-col gap-1 overflow-auto {$device.desktop ? 'items-center' : 'items-start'} "
+		class:justify-center={!useTopAlignment}
+		class:justify-start={useTopAlignment}
 	>
 		<div
 			bind:this={modalContent}
 			transition:fly={{ y: 100, duration: 500 }}
-			class="mpcVerifyPrivateKeyInner mw100 step-{activeStep} d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
+			class="mpcVerifyPrivateKeyInner mw100 step-{activeStep} bg-blur b-r z3 shadow-ticket flex flex-shrink-0 flex-col items-center justify-center gap-1 overflow-hidden"
 		>
-			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 w100 h100">
-				<FlexParent direction="column" mode="app" padding={4} paddingMobile={4}>
+			<div class="bg-blur b-r z3 w100 h100 flex flex-col justify-start gap-1">
+				<FlexParent direction="col" mode="app" padding={4} paddingMobile={4}>
 					<FlexChild mode="header" className="mb-3 mb-md-0">
 						{#if activeStep == 2 && !$MPCSystemInterface.signature.signingInProgress}
-							<div class="position-fixed" style="z-index:10; top:13px; left:20px; ">
+							<div class="fixed" style="z-index:10; top:13px; left:20px; ">
 								<Button text="" tip="Back" icon="arrow-left" kind="transparent round" className="" onClick={() => (activeStep = 1)} />
 							</div>
 						{/if}
-						<h3 class="d-flex gap-2 fs130 ai-c ai-c jc-c mb-4 mb-md-3 mt-2 mt-md-0">
+						<h3 class="fs130 mb-md-3 mt-md-0 mt-2 mb-4 flex items-center justify-center gap-2">
 							<!-- <SvgIcon icon="check-circle-green" size={$device.desktop ? 24 : 42} />Your New MPC Wallet Has Been Created -->
 							{#if activeStep == 1}
 								Store Your Private Key
@@ -137,7 +137,7 @@
 							{/if}
 						</h3>
 
-						<div class="d-flex w100 flex-column gap-2 AlignCenter br-100 p-2 w70 bg-blur-thin" style=" zoom:0.85;">
+						<div class="w100 AlignCenter br-100 w70 bg-blur-thin flex flex-col gap-2 p-2" style=" zoom:0.85;">
 							<StepsBar
 								className="mt-4"
 								steps={[
@@ -151,27 +151,27 @@
 
 					{#if activeStep == 1}
 						<FlexChild mode="content">
-							<div class="d-flex flex-column gap-{$device.desktop ? 1 : 2}" in:scale={{ duration: 300, start: 0.9 }}>
-								<span class="t-6 fs100 db mt-4 mt-md-3 mb-2">Your private key is essential for signing transactions and accessing your wallet.</span>
+							<div class="flex flex-col {$device.desktop ? 'gap-1' : 'gap-2'}" in:scale={{ duration: 300, start: 0.9 }}>
+								<span class="t-6 fs100 db mt-md-3 mt-4 mb-2">Your private key is essential for signing transactions and accessing your wallet.</span>
 								<!-- <span class="t-6 fs110 db mt-1">Your BBK private key is essential for signing transactions and accessing your wallet. </span> -->
 								<!-- <h6 class="fs100">Make sure to save and keep your <u class="">BBK private key safe!</u></h6> -->
 								<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
 								<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
-								<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90" style="max-width: 700px">
+								<div class="fs100 mmb-3 fs90 flex flex-col gap-1" style="max-width: 700px">
 									<span
 										>Please store your private key securely, as you’ll need it for all future transactions. You can save it in a secure vault app (e.g., 1Password) or download it as a .BBK file, a
 										specially encrypted file type recognized and read only by your wallet.</span
 									>
 									<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 								</div>
-								<div class="d-flex w100 flex-column gap-2 mt-2 mt-mb-3 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-4">
-									<span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
-										<span class="d-flex gap-1 ai-c mmb-2 fs90">
+								<div class="w100 mt-mb-3 mt-2 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-4">
+									<span class=" t-6 db lh-1 mb-1 flex flex-col items-center gap-1 md:flex-row">
+										<span class="mmb-2 fs90 flex items-center gap-1">
 											<Tip
 												title="Identifier Name"
 												text="The identifier name combines your wallet ID with a name you choose for your wallet, helping you identify the correct key during the signing process."
 											>
-												<div class="d-flex flex-column gap-3">
+												<div class="flex flex-col gap-6">
 													<span class="db"
 														>If you are storing your private key in a secure vault, ensure you also save the identifier name to easily locate the right key, especially if you manage multiple keys.</span
 													>
@@ -184,9 +184,9 @@
 										</span>
 										<span class="user-select-all t-4 mfs110 mmb-2">{$DownloadMPCKeyInterface.fileName}</span>
 									</span>
-									<div class="d-flex flex-column flex-md-row flex-column-reverse gap-3 bt-1 pt-3">
-										<div class="flex-1 d-flex flex-column gap-1">
-											<span class="t-6 fs90 db mb-2 text-center text-md-start">Ways to store your key</span>
+									<div class="bt-1 flex flex-col flex-col-reverse gap-6 pt-3 md:flex-row">
+										<div class="flex flex-1 flex-col gap-1">
+											<span class="t-6 fs90 db text-md-start mb-2 text-center">Ways to store your key</span>
 											<Button
 												text="Copy to Clipboard"
 												iconAlign="left"
@@ -195,11 +195,11 @@
 												kind="primary wire {$themeData.darkMode ? 'light' : ''}"
 												icon="clipboard"
 											/>
-											<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
+											<span class="t-6 fs70 db lh-1 text-muted text-center">OR</span>
 											<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire {$themeData.darkMode ? 'light' : ''}" onClick={handleDownload} />
-											<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
+											<span class="t-4 fs80 db lh-sm mt-1 text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
 											<SectionReveal text="Show Private Key" textOnShow="Hide Private Key" className="mt-2">
-												<div class="flex-1 d-flex flex-column gap-1">
+												<div class="flex flex-1 flex-col gap-1">
 													<!-- <span class="t-6 fs90 db mb-2 text-center text-md-start">Your Private Key</span> -->
 													<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:155px;" on:focus={handleTextAreaFocus}>{$DownloadMPCKeyInterface.keyString}</textarea>
 												</div>
@@ -217,7 +217,7 @@
 							</div>
 						</FlexChild>
 						<FlexChild mode="footer">
-							<div class="acceptNextWrapMobile mt-3 d-flex ai-c jc-c flex-column gap-3">
+							<div class="acceptNextWrapMobile mt-3 flex flex-col items-center justify-center gap-6">
 								<div class=" w80 mw100">
 									<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have securely stored my key, understand its use, and accept the risks of losing it." />
 								</div>
@@ -227,13 +227,13 @@
 					{:else}
 						<FlexChild mode="content">
 							<div class="h100" in:scale={{ duration: 300, start: 0.9 }}>
-								<div class="d-flex ai-c jc-c flex-column gap-3 h100">
+								<div class="h100 flex flex-col items-center justify-center gap-6">
 									<NoKeyAvailableImport open={true} modal={false} bind:allowProceed={verifyEnabled} />
 								</div>
 							</div>
 						</FlexChild>
 						<FlexChild mode="footer">
-							<div class="mt-3 d-flex ai-c jc-c flex-column gap-2">
+							<div class="mt-3 flex flex-col items-center justify-center gap-2">
 								{#if $DownloadMPCKeyInterface.account?.account?.id}
 									{#if activeStep === 1}
 										<Button

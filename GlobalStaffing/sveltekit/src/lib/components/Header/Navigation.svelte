@@ -195,9 +195,9 @@
 	<div
 		id="navigation"
 		bind:this={navigation}
-		class="d-flex flex-column flex-1 {className}"
+		class="flex flex-1 flex-col {className}"
 		class:navFull={navigationFull}
-		class:ai-c={!navigationFull}
+		class:items-center={!navigationFull}
 		class:floatingMode
 		class:hoverNav
 		on:mouseenter={() => {
@@ -209,11 +209,11 @@
 		role="navigation"
 		aria-label="Main navigation"
 	>
-		<div bind:this={navigationInner} class="navInner w100 d-flex flex-column gap-1">
-			<div class="menuGroup d-flex flex-column mb-2">
+		<div bind:this={navigationInner} class="navInner w100 flex flex-col gap-1">
+			<div class="menuGroup mb-2 flex flex-col">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
+						<a href={menu.route} class="menuItem b-r fs95 lh-md flex items-center justify-start gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
 							<SvgIcon icon={menu.icon} size={16} />
 							{#if navigationFull || hoverNav}
 								<span in:fly|global={{ y: 10, delay: 100 + index * 15 }} class="lh-1">
@@ -226,16 +226,16 @@
 			</div>
 
 			{#if $navigationInterface.generalMenus.visibility}
-				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.generalMenus.active} class:groupActive={$navigationInterface.generalMenus._groupactive}>
+				<div class="menuGroup flex flex-col" class:active={$navigationInterface.generalMenus.active} class:groupActive={$navigationInterface.generalMenus._groupactive}>
 					<span
-						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
+						class="menuItem b-r fs95 lh-md c-p text-muted flex items-center justify-start gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('generalMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('generalMenus')}
 						role="button"
 						tabindex="0"
 					>
 						{#if navigationFull || hoverNav}
-							<div class="d-flex ai-c jc-c gap-2">
+							<div class="flex items-center justify-center gap-2">
 								General
 								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.generalMenus.active ? 'r180' : ''} ms-auto" />
 							</div>
@@ -244,13 +244,13 @@
 						{/if}
 					</span>
 					{#if (navigationFull || hoverNav) && $navigationInterface.generalMenus.active}
-						<div class="d-flex flex-column menuGroupSub">
+						<div class="menuGroupSub flex flex-col">
 							{#each $navigationInterface.generalMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
+										class="menuItem b-r fs90 lh-md flex items-center justify-start gap-2 truncate px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />
@@ -266,16 +266,16 @@
 			{/if}
 
 			{#if $navigationInterface.miningMenus.visibility}
-				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.miningMenus.active} class:groupActive={$navigationInterface.miningMenus._groupactive}>
+				<div class="menuGroup flex flex-col" class:active={$navigationInterface.miningMenus.active} class:groupActive={$navigationInterface.miningMenus._groupactive}>
 					<span
-						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
+						class="menuItem b-r fs95 lh-md c-p text-muted flex items-center justify-start gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('miningMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('miningMenus')}
 						role="button"
 						tabindex="0"
 					>
 						{#if navigationFull || hoverNav}
-							<div class="d-flex ai-c jc-c gap-2">
+							<div class="flex items-center justify-center gap-2">
 								Mining
 								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.miningMenus.active ? 'r180' : ''} ms-auto" />
 							</div>
@@ -284,10 +284,10 @@
 						{/if}
 					</span>
 					{#if (navigationFull || hoverNav) && $navigationInterface.miningMenus.active}
-						<div class="d-flex flex-column menuGroupSub">
+						<div class="menuGroupSub flex flex-col">
 							{#each $navigationInterface.miningMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
-									<a href={menu.route} class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
+									<a href={menu.route} class="menuItem b-r fs90 lh-md flex items-center justify-start gap-2 px-2 py-2" class:active={isActive(menu.route ?? '')}>
 										<SvgIcon icon={menu.icon} size={16} />
 										{#if navigationFull || hoverNav}
 											{menu.title}
@@ -301,16 +301,16 @@
 			{/if}
 
 			{#if $navigationInterface.backofficeMenus.visibility}
-				<div class="menuGroup d-flex flex-column" class:active={$navigationInterface.backofficeMenus.active} class:groupActive={$navigationInterface.backofficeMenus._groupactive}>
+				<div class="menuGroup flex flex-col" class:active={$navigationInterface.backofficeMenus.active} class:groupActive={$navigationInterface.backofficeMenus._groupactive}>
 					<span
-						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
+						class="menuItem b-r fs95 lh-md c-p text-muted flex items-center justify-start gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('backofficeMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('backofficeMenus')}
 						role="button"
 						tabindex="0"
 					>
 						{#if navigationFull || hoverNav}
-							<div class="d-flex ai-c jc-c gap-2">
+							<div class="flex items-center justify-center gap-2">
 								Backoffice
 								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.backofficeMenus.active ? 'r180' : ''} ms-auto" />
 							</div>
@@ -319,13 +319,13 @@
 						{/if}
 					</span>
 					{#if (navigationFull || hoverNav) && $navigationInterface.backofficeMenus.active}
-						<div class="d-flex flex-column menuGroupSub">
+						<div class="menuGroupSub flex flex-col">
 							{#each $navigationInterface.backofficeMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
+										class="menuItem b-r fs90 lh-md flex items-center justify-start gap-2 px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />
@@ -341,9 +341,9 @@
 			{/if}
 
 			{#if $navigationInterface.settingsMenus.visibility}
-				<div class="menuGroup d-flex flex-column gap-1" class:active={$navigationInterface.settingsMenus.active} class:groupActive={$navigationInterface.settingsMenus._groupactive}>
+				<div class="menuGroup flex flex-col gap-1" class:active={$navigationInterface.settingsMenus.active} class:groupActive={$navigationInterface.settingsMenus._groupactive}>
 					<span
-						class="menuItem text-truncate d-flex ai-c jc-s b-r fs95 lh-md d-flex c-p text-muted gap-2 px-2 py-2"
+						class="menuItem b-r fs95 lh-md c-p text-muted flex items-center justify-start gap-2 px-2 py-2"
 						on:click={() => handleSubMenuToggle('settingsMenus')}
 						on:keyup={(e) => e.key === 'Enter' && handleSubMenuToggle('settingsMenus')}
 						role="button"
@@ -351,7 +351,7 @@
 					>
 						<!-- <SvgIcon icon="outline/settings" size={16} /> -->
 						{#if navigationFull || hoverNav}
-							<div class="d-flex ai-c jc-c gap-2">
+							<div class="flex items-center justify-center gap-2">
 								Settings
 								<SvgIcon icon="arrow-down" size={9} className="{$navigationInterface.settingsMenus.active ? 'r180' : ''} ms-auto" />
 							</div>
@@ -361,13 +361,13 @@
 					</span>
 
 					{#if (navigationFull || hoverNav) && $navigationInterface.settingsMenus.active}
-						<div class="d-flex flex-column menuGroupSub">
+						<div class="menuGroupSub flex flex-col">
 							{#each $navigationInterface.settingsMenus.menus as menu, index}
 								{#if menu.visibility === true || menu.visibility === undefined}
 									<a
 										in:fly|global={{ y: 10, delay: 100 + index * 15 }}
 										href={menu.route}
-										class="menuItem text-truncate d-flex ai-c jc-s b-r fs90 lh-md d-flex gap-2 px-2 py-2"
+										class="menuItem b-r fs90 lh-md flex items-center justify-start gap-2 px-2 py-2"
 										class:active={isActive(menu.route ?? '')}
 									>
 										<SvgIcon icon={menu.icon} size={16} />

@@ -169,13 +169,13 @@
 
 		{#if $pendingInvoices && $permissions.payment}
 			<div
-				class="d-flex ai-c shadow-ticket msn br-100 c-p h-default mb-4_5 flex-row gap-1 bg-white p-1"
+				class="shadow-ticket msn br-100 c-p h-default mb-4_5 flex flex-row items-center gap-1 bg-white p-1"
 				on:click={() => goto('/invoices')}
 				on:keyup={(e) => e.key === 'Enter' && goto('/invoices')}
 				role="button"
 				tabindex="0"
 			>
-				<span class="br-100 t-6 d-flex ai-c jc-c bg-warning ms-1" style="width:24px; height:24px;">
+				<span class="br-100 t-6 bg-warning ms-1 flex items-center justify-center" style="width:24px; height:24px;">
 					<span class="lh-1">{$pendingInvoices}</span>
 				</span>
 				<span class="t-6 ms-1">
@@ -190,15 +190,15 @@
 				{#if $AccountsInterface.objects.transactions.transactionsExist}
 					<!-- PENDING TRANSACTIONS -->
 					{#if ($permissions.activity || $permissions.payment) && $AccountsInterface.objects.transactions.pending.length > 0}
-						<div class="pendingTxsTitleBar d-flex ai-c jc-between mb-2 flex-row gap-1" class:error={$AccountsInterface.objects.transactions.erroredTXs.length}>
+						<div class="pendingTxsTitleBar mb-2 flex flex-row items-center justify-between gap-1" class:error={$AccountsInterface.objects.transactions.erroredTXs.length}>
 							<span class="t-6 dt w100">Pending Transactions</span>
 							{#if $AccountsInterface.objects.transactions.erroredTXs.length}
-								<div class="d-flex ai-c gap-1" data-tip="Error occurred in one or more transactions">
+								<div class="flex items-center gap-1" data-tip="Error occurred in one or more transactions">
 									<SvgIcon icon="warning-red" size={16} />
 								</div>
 							{/if}
 						</div>
-						<div class="d-flex flex-column mb-4_5 gap-2">
+						<div class="mb-4_5 flex flex-col gap-2">
 							{#each $AccountsInterface.objects.transactions.pending as p}
 								<PendingTransaction data={p} {core} />
 							{/each}
@@ -211,9 +211,9 @@
 					<!-- RECENT TRANSACTIONS -->
 					{#if $AccountsInterface.objects.transactions?.recent.length > 0}
 						<span class="t-6 dt w100 mb-2">Recent Activity</span>
-						<div class="d-flex flex-column mb-4_5 gap-2">
+						<div class="mb-4_5 flex flex-col gap-2">
 							{#each $AccountsInterface.objects.transactions.recent as p, i}
-								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
+								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'hidden' : 'flex'} data={p} {core} />
 							{/each}
 							{#if $AccountsInterface.objects.transactions.recent.length}
 								{#if !showMoreTransactions && $AccountsInterface.objects.transactions.recent.length > 4}

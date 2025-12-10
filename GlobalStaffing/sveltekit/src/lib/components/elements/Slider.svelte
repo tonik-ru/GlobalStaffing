@@ -260,13 +260,13 @@
 	};
 </script>
 
-<div class="bbSliderComponent d-flex gap-2 ai-s {className} {showInputOnly ? 'position-relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly style={$$restProps.style ?? ''}>
+<div class="bbSliderComponent flex items-start gap-2 {className} {showInputOnly ? 'relative' : 'pt-2'}" bind:this={containerRef} class:showInputOnly style={$$restProps.style ?? ''}>
 	{#if !showInputOnly}
 		<!-- Standard view with slider and optional input -->
-		<div class="flex-1 ns">
+		<div class="ns flex-1">
 			<div bind:this={slider} id="slider" />
 			{#if shortCuts.length > 0}
-				<div class="d-flex flex-1 gap-1 mt-2 jc-between ai-c">
+				<div class="mt-2 flex flex-1 items-center justify-between gap-1">
 					{#each shortCuts as shortcut}
 						<Button kind="default " className="flex-1 px-1 py-2 lh-a fs80 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
 					{/each}
@@ -275,7 +275,7 @@
 		</div>
 
 		{#if !range && showInput}
-			<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} position-relative maxW30 px-2">
+			<span class="form-control wfc flex items-center {!shortCuts.length ? 'mt--3' : 'py-2'} maxW30 relative px-2">
 				<input
 					class="wfc w100 fs85"
 					bind:this={inputRef}
@@ -292,8 +292,8 @@
 		{/if}
 	{:else}
 		<!-- Input-only view with popover -->
-		<div class="d-flex jc-e w100">
-			<span class="form-control {inputSize} d-flex ai-c p-2 position-relative input-only-control w100">
+		<div class="w100 flex justify-end">
+			<span class="form-control {inputSize} input-only-control w100 relative flex items-center p-2">
 				<input
 					class="w100 fs85"
 					bind:this={inputRef}
@@ -313,12 +313,12 @@
 
 			{#if showPopover}
 				<div class="popover-content shadow_l p-3" bind:this={popoverRef}>
-					<div class="slider-container {showInputOnly ? 'mb-1 mt-1' : 'mb-3 mt-2'}">
+					<div class="slider-container {showInputOnly ? 'mt-1 mb-1' : 'mt-2 mb-3'}">
 						<div bind:this={popoverSlider} id="popoverSlider" class="slider-element" />
 					</div>
 
 					{#if shortCuts.length > 0}
-						<div class="d-flex flex-1 gap-1 {showInputOnly ? 'mt-2' : 'mt-3'} jc-between ai-c">
+						<div class="flex flex-1 gap-1 {showInputOnly ? 'mt-2' : 'mt-3'} items-center justify-between">
 							{#each shortCuts as shortcut}
 								<Button kind="default " className="flex-1 px-1 py-2 lh-a fs80 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
 							{/each}
@@ -360,7 +360,7 @@
 		display: none !important;
 	}
 
-	.position-relative {
+	.relative {
 		position: relative;
 	}
 

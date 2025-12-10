@@ -33,7 +33,7 @@
 </script>
 
 <div
-	class="bbTip d-inline-flex c-p {className}"
+	class="bbTip c-p inline-flex {className}"
 	data-tip={$device.desktop && tooltip ? tooltip : undefined}
 	on:click|preventDefault|stopPropagation={hasSlots || text || !$device.desktop ? handleClick : undefined}
 	role="button"

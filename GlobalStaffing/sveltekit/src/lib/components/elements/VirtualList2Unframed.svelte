@@ -308,7 +308,7 @@
 				{/each}
 			</vlc>
 		{:else}
-			<div class="d-flex flex-column gap-1 bg-frame shadow_s b-r p-3 ai-c jc-c text-center fs90 bt-1 bb-1 btl0 btr0">
+			<div class="bg-frame shadow_s b-r fs90 bt-1 bb-1 btl0 btr0 flex flex-col items-center justify-center gap-1 p-3 text-center">
 				<span class=" t-6">{noDataMessage}</span>
 			</div>
 		{/if}

@@ -8,11 +8,11 @@
 	export let group: string = randomN.toString();
 	export let id: string = `BBTGrid-${randomN}`;
 	export let className: string = '';
-	export let itemsMode: 'row' | 'column' = 'row';
+	export let itemsMode: 'row' | 'col' = 'row';
 </script>
 
 <div class="BBTGrid">
-	<TicketsGroup {id} {group} className="d-flex flex-column gap-1 {className} im-{itemsMode}">
+	<TicketsGroup {id} {group} className="flex flex-col gap-1 {className} im-{itemsMode}">
 		<slot />
 	</TicketsGroup>
 </div>

@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="wg-c-item {header.format === '~icon~' || header[valueKey] === 'name' || header[valueKey] === 'internalName' ? 'd-flex flex-row gap-1 ai-c' : ''}"
+	class="wg-c-item {header.format === '~icon~' || header[valueKey] === 'name' || header[valueKey] === 'internalName' ? 'flex flex-row items-center gap-1' : ''}"
 	class:notGrid={!partOfGrid}
 	role="cell"
 	tabindex="0"
@@ -48,10 +48,10 @@
 	{/if}
 	{#if renderTags && data?.poolMode ? header[valueKey] === 'internalName' : header[valueKey] === 'name'}
 		{#if Array.isArray(item.tags) && item.tags.length}
-			<div class="cell-tags d-flex flex-row ms-auto">
+			<div class="cell-tags ms-auto flex flex-row">
 				{#each item.tags as tag, index}
 					{#if index < 4}
-						<span class="cell-tag d-flex ai-c jc-c" data-tip={tag.tag} style="background-color: {tag.color};">{tag.icon}</span>
+						<span class="cell-tag flex items-center justify-center" data-tip={tag.tag} style="background-color: {tag.color};">{tag.icon}</span>
 					{/if}
 					{#if index === 4}
 						<span class="text-muted-light fs90">...</span>

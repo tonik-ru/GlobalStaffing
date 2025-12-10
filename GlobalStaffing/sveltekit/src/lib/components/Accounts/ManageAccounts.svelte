@@ -83,9 +83,9 @@
 {/if} -->
 
 {#if isMounted}
-	<div class="d-flex flex-column gap-1">
-		<div class="d-flex flex-row jc-between ai-c w100">
-			<div class="d-flex">
+	<div class="flex flex-col gap-1">
+		<div class="w100 flex flex-row items-center justify-between">
+			<div class="flex">
 				<!-- <Dropdown
 							bind:selectedValue={filterAccounts}
 							items={getCategories()}
@@ -94,8 +94,8 @@
 							}}
 						/> -->
 			</div>
-			<div class="d-flex gap-3">
-				<Search componentClass="b-r b-1 no-shadow" on:complete={() => core.afterSearch()} bind:searchString={search} element="accounts_w" child="account_wrp" className="d-flex" />
+			<div class="flex gap-6">
+				<Search componentClass="b-r b-1 no-shadow" on:complete={() => core.afterSearch()} bind:searchString={search} element="accounts_w" child="account_wrp" className="flex" />
 
 				<Context
 					items={[
@@ -110,14 +110,14 @@
 			<!-- {console.log(...Object.values($AccountsManagePageInterface.accounts))} -->
 			{#each $AccountsManagePageInterface.accounts as wallet, i}
 				{#if $AccountsManagePageInterface.accounts.filter((i) => i._type === wallet._type).length && $AccountsManagePageInterface.accounts.filter((i) => i._type === wallet._type)[0] === wallet}
-					<div class="fs100 t-6 d-flex {wallet._type === 'wallet' ? 'mt-0' : 'mt-4'}">
+					<div class="fs100 t-6 flex {wallet._type === 'wallet' ? 'mt-0' : 'mt-4'}">
 						{displayAccountsCategories[wallet._type]}
 					</div>
 				{/if}
-				<div class="account_wrp col-12 col-md-12 col-xxl-12">
-					<div class="db w100 ss p-0 bg-white b-r b-1">
+				<div class="account_wrp col-md-12 col-xxl-12 col-12">
+					<div class="db w100 ss b-r b-1 bg-white p-0">
 						<div
-							class="d-flex ai-c jc-c gap-2 py-2 px-3"
+							class="flex items-center justify-center gap-2 px-3 py-2"
 							on:click={(e) => {
 								if (protectGenericClickableElements(e)) {
 									handleClick(e, wallet);
@@ -133,10 +133,7 @@
 							role="button"
 							tabindex="0"
 						>
-							<div
-								class="align-self-center justify-self-center"
-								data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
-							>
+							<div class="self-center justify-self-center" data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}>
 								{#if !wallet.isDefault && wallet.investType <= 0}
 									<ToggleSwitch
 										size="xs"
@@ -156,12 +153,12 @@
 									-
 								{/if}
 							{:else}
-								<div class="d-flex ai-c">
+								<div class="flex items-center">
 									<ColorCircle text="MC" size={26} />
 								</div>
 							{/if}
 
-							<div class="acc_n d-flex flex-column">
+							<div class="acc_n flex flex-col">
 								<span class="fs80 mfs70 text-muted acc_typename lh-1">
 									{wallet.typeName}
 									{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore ? ' | View Only' : ''}
@@ -172,7 +169,7 @@
 								<span class="t-6 fs90 lh-sm acc_name">{wallet.displayName}</span>
 							</div>
 
-							<div class="d-flex flex-column ms-auto total text-end">
+							<div class="total ms-auto flex flex-col text-right">
 								<span class="t-6 fs85 nowrap">
 									<Currency amount={wallet?.coins?.[0].balanceCoin} coinCode={wallet?.coins?.[0].coinCode} forceCoinCode />
 									<!-- {FormatString.Currency(wallet.coins[0].balanceCoin, {forceCrypto:true, showCurrency:true, currency:wallet.coins[0].coinCode})} -->
@@ -185,44 +182,44 @@
 							{#if !wallet.nftStore}
 								<Context size="xs" kind="white" title={wallet.id ? `ID: ${wallet.id}` : `GroupID: ${wallet.GroupID}`} items={coreDashboard.generateAccountContextItems(wallet, true)} />
 							{/if}
-							<!-- <div class="g-c action jc-e">
-									<div class="d-flex jc-e">
+							<!-- <div class="g-c action justify-end">
+									<div class="flex justify-end">
 									</div>
 								</div> -->
 						</div>
 
 						{#if wallet.subAccounts && wallet.subAccounts.length > 0}
-							<div class="mw_wrp d-flex flex-column gap-1 algn-self-center jc-between AlignCenter text-start ai-c position-relative w100" class:active={wallet.showSubAccounts}>
+							<div class="mw_wrp algn-self-center AlignCenter w100 relative flex flex-col items-center justify-between gap-1 text-left" class:active={wallet.showSubAccounts}>
 								{#if wallet.showSubAccounts}
-									<div class="d-flex w100 flex-column gap-2">
+									<div class="w100 flex flex-col gap-2">
 										{#each wallet.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 												<div
-													class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p"
+													class="mw_i dt ss br-100 w100 c-p bg-white p-1 ps-2 pe-3"
 													on:keyup={(e) => e.key === 'Enter' && handleClick(e, sub)}
 													on:click={(e) => handleClick(e, sub)}
 													role="button"
 													tabindex="0"
 												>
-													<div class="d-flex jc-start ai-c gap-3">
-														<div class="d-flex flex-row ai-c gap-2">
+													<div class="jc-start flex items-center gap-6">
+														<div class="flex flex-row items-center gap-2">
 															<span>
 																<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 															</span>
-															<div class="d-flex flex-column ai-s">
+															<div class="flex flex-col items-start">
 																<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
 															</div>
 															{#if $device.desktop}
 																<span class="lh-1 fs90" style="margin-bottom: 2px;">{sub.address}</span>
 															{/if}
 														</div>
-														<div class="d-flex flex-row ai-c jc-c ms-auto">
+														<div class="ms-auto flex flex-row items-center justify-center">
 															<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
 															<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
 															<Context
 																title={sub.id ? `ID: ${sub.id}` : `GroupID: ${sub.GroupID}`}
-																className="text-start"
+																className="text-left"
 																kind="white"
 																size="xs"
 																items={coreDashboard.generateSubAccountContextItems(sub, true)}
@@ -236,7 +233,7 @@
 								{/if}
 
 								<span
-									class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
+									class="mw_exp w100 db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
 									role="button"
 									tabindex="0"
 									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2(e, wallet)}

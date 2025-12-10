@@ -33,17 +33,17 @@
 		this={Modal}
 		kind="crystal"
 		hidePrimaryButton
-		titleClass={'jc-c'}
+		titleClass={'justify-center'}
 		bind:open={$AnnouncementsInterface.approvals.states.modalOpen}
 		width={950}
 		contentClass="bg-none shadow_n p-0"
 		{title}
 		{text}
 	>
-		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
-			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
-				<div class="d-flex ai-c jc-between gap-1 w100">
-					<div class="d-flex ai-c jc-c gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
+		<div slot="subtitle" class="w100 {$device.mobile ? 'hidden' : ''}">
+			<div class="w100 flex flex-col flex-row gap-1 lg:flex-row">
+				<div class="w100 flex items-center justify-between gap-1">
+					<div class="w100 p-lg-0 flex flex-col items-center justify-center gap-6 p-4 lg:flex-row">
 						<div class="mw100 gap-1">
 							<h5 class="mb-1">{title}</h5>
 						</div>
@@ -52,7 +52,7 @@
 			</div>
 		</div>
 		<div id="Approvals" class="db dmaxW50 W100 mx-auto">
-			<div class="d-flex gap-2 flex-column flex-1">
+			<div class="flex flex-1 flex-col gap-2">
 				{#key $AnnouncementsInterface.approvals.states.key}
 					{#each mpcApprovals as approval}
 						<ApprovalTicket {approval} {core} />

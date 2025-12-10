@@ -26,7 +26,7 @@
 	<div
 		bind:this={ref}
 		transition:fly={{ y: 55, duration: 200 }}
-		class="bb_hb w100 position-fixed d-flex justify-content-center"
+		class="bb_hb w100 fixed flex justify-center"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-success-text={$helloBar.config.type === 'success'}
 		class:bg-warning={$helloBar.config.type === 'warning'}
@@ -41,7 +41,7 @@
 
 		<div
 			id="bbHBContent"
-			class="d-flex w100 ai-c jc-c p-2 mfs85 fs90 t-5 text-start {!$device.desktop ? 'gap-1 flex-column pe-3 ps-3' : 'gap-2 '}"
+			class="w100 mfs85 fs90 t-5 flex items-center justify-center p-2 text-left {!$device.desktop ? 'flex-col gap-1 ps-3 pe-3' : 'gap-2 '}"
 			in:fly={{ y: -50, duration: 300 }}
 			style={$device.desktop ? '' : 'max-width:95%;'}
 		>
@@ -49,7 +49,7 @@
 				<span class="bb_hb_title nowrap lh-sm t-6">{$helloBar.config.title}</span>
 			{/if}
 			{#if $helloBar.config.message}
-				<span class="bb_hb_message lh-sm word-break text-start">
+				<span class="bb_hb_message lh-sm word-break text-left">
 					{#if $helloBar.config.title && $device.desktop}
 						–
 					{/if}
@@ -59,7 +59,7 @@
 		</div>
 
 		<span
-			class="position-absolute p-3 l-r c-p"
+			class="l-r c-p absolute p-3"
 			style="margin-top: -5px;"
 			on:click={() => keepOpen(false)}
 			on:keyup={(e) => {

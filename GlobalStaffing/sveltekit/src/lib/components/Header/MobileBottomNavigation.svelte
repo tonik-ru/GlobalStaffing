@@ -42,10 +42,10 @@
 </script>
 
 {#if allowMenus}
-	<div id="bbMobileBottomNavigation" class="d-flex w100 mbn_bgblur px-3 pb-3 ns {floating ? 'position-fixed' : 'position-relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
+	<div id="bbMobileBottomNavigation" class="w100 mbn_bgblur ns flex px-3 pb-3 {floating ? 'fixed' : 'relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
 		{#each $navigationInterface.mobileBottomNavigation.menus as menu, index}
 			{#if menu.visibility === true || menu.visibility === undefined}
-				<span on:click={() => goto(menu.route ?? '')} class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1" class:active={isActive(menu.route ?? '')}>
+				<span on:click={() => goto(menu.route ?? '')} class="item flex flex-1 flex-col items-center justify-center gap-2 px-2" class:active={isActive(menu.route ?? '')}>
 					<SvgIcon icon={menu.icon} size={20} />
 					<span class="item_title lh-1">
 						{menu.title}
@@ -53,8 +53,8 @@
 				</span>
 			{/if}
 		{/each}
-		<span class="item d-flex gap-2 flex-column ai-c jc-c px-2 flex-1 position-relative" style=" padding-top:28px;">
-			<Hamburger className="flex-shrink-0 align-self-center z5 position-absolute d-flex ai-s jc-c" style="top:0; background:none; height:55px; padding-top:10px; width:45px;" />
+		<span class="item relative flex flex-1 flex-col items-center justify-center gap-2 px-2" style=" padding-top:28px;">
+			<Hamburger className="flex-shrink-0 self-center z5 absolute flex items-start justify-center" style="top:0; background:none; height:55px; padding-top:10px; width:45px;" />
 			<span class="item_title lh-1"> Menu </span>
 		</span>
 	</div>

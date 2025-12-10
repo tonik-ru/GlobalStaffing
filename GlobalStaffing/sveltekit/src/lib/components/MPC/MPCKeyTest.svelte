@@ -81,13 +81,13 @@
 {#if open}
 	<div
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 position-relative ns bg-blur floating"
+		class="mpcgenloader ns bg-blur floating relative flex flex-col items-center justify-center gap-1"
 		class:desktop={$device.desktop}
 		class:mobile={!$device.desktop}
 		style="z-index:9 !important;"
 	>
 		<!-- {#if signingInProgress}
-			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
+			<div class="flex items-center justify-center flex-col gap-1 absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
 				<CubeLoader />
 				<h6 class="mt-2 fs90 t-6">Validating Your MPC Key <AnimatedDots /></h6>
 			</div>
@@ -96,56 +96,56 @@
 		<div
 			transition:fly={{ y: 100, duration: 500 }}
 			class:disabled={signingInProgress}
-			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden bg-blur overflow-hidden position-relative shadow-ticket"
+			class="keyimported b-r z3 bg-blur shadow-ticket relative flex flex-col items-center justify-start gap-1 overflow-hidden"
 			bind:this={mpcKeyElement}
 			use:setMinDimensions
 		>
 			<div
-				class="mpcKeyTestEl d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p overflow-hidden position-relative p-4 w100 h100"
+				class="mpcKeyTestEl b-r z3 c-p w100 h100 relative flex flex-col items-center justify-center gap-1 overflow-hidden p-4"
 				class:finished={$MPCKeyValidationStore.keyValidationFinished}
 				class:success={$MPCKeyValidationStore.keyValidationSuccess}
 				class:failed={!$MPCKeyValidationStore.keyValidationSuccess}
 				style="min-width:300px; min-height:300px;"
 			>
 				{#if $MPCKeyValidationStore.keyValidationFinished}
-					<div class="d-flex ai-c jc-c flex-column w-100 h-100">
+					<div class="flex h-100 w-100 flex-col items-center justify-center">
 						{#if $MPCKeyValidationStore.keyValidationSuccess}
-							<div class="d-flex h-100 ai-c jc-c flex-column gap-4 align-self-center justify-self-center">
+							<div class="flex h-100 flex-col items-center justify-center gap-6 self-center justify-self-center">
 								<div class="bg-success rounded-circle">
 									<SvgIcon icon="nopack/animated-success.svg" size={80} />
 								</div>
-								<div class="d-flex flex-column gap-1 lh-sm">
+								<div class="lh-sm flex flex-col gap-1">
 									<span class="fs90 t-5 text-center">{$MPCKeyValidationStore.account.name}</span>
-									<span class="fs80 t-5 text-center d-flex ai-c jc-c gap-1"
+									<span class="fs80 t-5 flex items-center justify-center gap-1 text-center"
 										><SvgIcon icon="key" className="" size={10} /> {$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span
 									>
-									<span class="fs90 t-5 text-center mt-3 mb-2 lh-md">MPC key validation was successful.<br />You can now close this window.</span>
+									<span class="fs90 t-5 lh-md mt-3 mb-2 text-center">MPC key validation was successful.<br />You can now close this window.</span>
 								</div>
 							</div>
-							<div class="d-flex flex-column gap-2 ai-c text-center mt-auto w100">
-								<Button text="OK" kind="primary" size="lg" className="align-self-center w100" onClick={handleCancel} />
+							<div class="w100 mt-auto flex flex-col items-center gap-2 text-center">
+								<Button text="OK" kind="primary" size="lg" className="self-center w100" onClick={handleCancel} />
 							</div>
 						{:else}
-							<div class="d-flex h-100 ai-c jc-c flex-column gap-4 align-self-center justify-self-center">
+							<div class="flex h-100 flex-col items-center justify-center gap-6 self-center justify-self-center">
 								<div class=" rounded-circle">
 									<SvgIcon icon="nopack/animated-warning.svg" size={100} />
 								</div>
-								<div class="d-flex flex-column gap-1 lh-sm">
+								<div class="lh-sm flex flex-col gap-1">
 									<span class="fs90 t-5 text-center">{$MPCKeyValidationStore.account.name}</span>
-									<span class="fs80 t-5 text-center d-flex ai-c jc-c gap-1"
+									<span class="fs80 t-5 flex items-center justify-center gap-1 text-center"
 										><SvgIcon icon="key" className="" size={10} /> {$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span
 									>
-									<span class="fs90 t-5 text-center mt-3 mb-2 lh-md">MPC key validation failed.<br />Please try a different key.</span>
+									<span class="fs90 t-5 lh-md mt-3 mb-2 text-center">MPC key validation failed.<br />Please try a different key.</span>
 								</div>
 							</div>
-							<div class=" w100 d-flex flex-column gap-2 ai-c jc-e text-center mt-auto">
+							<div class=" w100 mt-auto flex flex-col items-center justify-end gap-2 text-center">
 								<Button text="Try a Different Key" kind="primary" size="lg" className=" w100" onClick={handleBack} />
-								<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+								<Button text="Cancel" kind="default" size="xs" className="self-center" onClick={handleCancel} />
 							</div>
 						{/if}
 					</div>
 				{:else}
-					<h6 class="mt-2 mb-3 fs130">MPC Key Validation</h6>
+					<h6 class="fs130 mt-2 mb-3">MPC Key Validation</h6>
 
 					<span class="t-4 fs80">Required Key Identifier</span>
 					<span class="t-6 fs90 db mb-3" style="max-width:250px; break-word:break-all;">{$MPCKeyValidationStore.account.id}-{$MPCKeyValidationStore.account.name}</span>
@@ -162,44 +162,44 @@
 					/>
 
 					{#if uploadMode == 0}
-						<div class="position-relative mb-4">
+						<div class="relative mb-4">
 							<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
 								{#if droppedFile}
-									<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+									<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center p-3 text-center">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
 								{:else}
-									<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+									<span class="dropfilebox t-6 mt-3 flex flex-col items-center justify-center gap-6 p-3 text-center">
 										<SvgIcon icon="outline/file-upload" size={30} />
 										Drop your BBK file here to validate
 									</span>
 								{/if}
-								<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+								<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 							</Dropzone>
 							{#if droppedFile}
-								<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+								<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 									><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 								>
 							{/if}
 						</div>
 					{:else if !droppedFile}
-						<div class="d-flex flex-column ai-c w100 mt-1">
-							<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
+						<div class="w100 mt-1 flex flex-col items-center">
+							<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
 								<textarea class="form-control w100" placeholder="Paste your MPC key to validate..." bind:value={$MPCKeyValidationStore.mpcKeyByClip}></textarea>
 							</div>
 						</div>
 					{/if}
 
-					<div class=" w100 d-flex flex-column gap-2 ai-c text-center mt-auto pt-1">
+					<div class=" w100 mt-auto flex flex-col items-center gap-2 pt-1 text-center">
 						<!-- {#if $MPCSystemInterface.signature.signingRequestedByUser} -->
 						<Checkbox bind:checked={trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-						<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, your validated key will be stored on this device for faster future access.</span>
+						<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, your validated key will be stored on this device for faster future access.</span>
 						<!-- {/if} -->
 						<Button kind="primary" disabled={!allowProceed} text="Validate" size="lg" className="w100" onClick={() => handleImport()} />
-						<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+						<Button text="Cancel" kind="default" size="xs" className="self-center" onClick={handleCancel} />
 					</div>
 				{/if}
 			</div>
 			<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" /> -->
-			<CanvasBlobBackground blur={5} speed={0.5} className="position-absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.25} />
+			<CanvasBlobBackground blur={5} speed={0.5} className="absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.25} />
 		</div>
 	</div>
 {/if}

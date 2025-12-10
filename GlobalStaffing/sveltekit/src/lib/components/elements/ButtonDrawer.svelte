@@ -77,19 +77,19 @@
 	<div
 		id="filtersContainer"
 		bind:this={filtersContainer}
-		class="position-absolute z5 d-flex gap-2 mt-0 mb-3 flex-column bg-frame b-r shadow-ticket p-3 b-1"
+		class="z5 bg-frame b-r shadow-ticket b-1 absolute mt-0 mb-3 flex flex-col gap-2 p-3"
 		in:fly={{ y: -50, duration: 150, opacity: 0 }}
 		bind:offsetWidth={filtersWidth}
 		style="width: {width}px; right:auto; bottom:auto; left:{position.left}px; top:{position.top}px;"
 	>
-		<div class="d-flex mb-1 jc-between ai-c">
+		<div class="mb-1 flex items-center justify-between">
 			<h6 class="t-6 m-0 p-0">Filters</h6>
 			<div>
 				<slot name="buttons" />
 				<Button icon="close" kind="white wire" size="xxs" iconSize={12} onClick={() => (open = false)} />
 			</div>
 		</div>
-		<div class="d-flex flex-row gap-2 ai-c bg-whitesmoke p-3">
+		<div class="bg-whitesmoke flex flex-row items-center gap-2 p-3">
 			<div class="row g-2">
 				<slot />
 			</div>

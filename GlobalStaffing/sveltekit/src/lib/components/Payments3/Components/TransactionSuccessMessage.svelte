@@ -141,11 +141,11 @@
 </script>
 
 {#if isMounted}
-	<div id="successMessage" class="d-flex flex-column gap-4 justify-content-start justify-content-md-center w100 flex-1 flex-md-0 pt-3 pt-md-0">
-		<div class="d-flex flex-column flex-md-row jc-s ai-c gap-3 mb-0 mb-md-3">
-			<div class="d-flex flex-column flex-md-row gap-1 jc-between ai-c w100">
-				<div class="d-flex flex-column gap-1 jc-c align-items-center align-items-md-start">
-					<span class="m-0 p-0 fs120 t-6 lh-1">Transfer Initiated</span>
+	<div id="successMessage" class="justify-content-md-center w100 flex-md-0 pt-md-0 flex flex-1 flex-col justify-start gap-6 pt-3">
+		<div class="mb-md-3 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
+			<div class="w100 flex flex-col items-center justify-between gap-1 md:flex-row">
+				<div class="align-items-md-start flex flex-col items-center justify-center gap-1">
+					<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 					{#if txDetails?.id}
 						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
 					{:else}
@@ -153,19 +153,19 @@
 					{/if}
 				</div>
 
-				<span class="fs80 t-6 mt-3 mt-md-0">
-					<span class="fs85 t-4 lh-md db text-center text-md-end">Transaction Status</span>
+				<span class="fs80 t-6 mt-md-0 mt-3">
+					<span class="fs85 t-4 lh-md db text-md-end text-center">Transaction Status</span>
 					{#if txDetails?.id}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" strongVisuals />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" strongVisuals />
 					{:else}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-content-center justify-content-md-end" strongVisuals />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" strongVisuals />
 					{/if}
 				</span>
 			</div>
 		</div>
 
 		{#if $PaymentsStore.transactionResults}
-			<div class="d-flex w100 bg-frame p-0 b-r ss b-1 w100">
+			<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
 				{#if $PaymentsStore.ui.wizardType === 0}
 					{#if $PaymentsStore.transactionResults._toAccount}
 						<table class="w100 confirmTable fs90">
@@ -197,7 +197,7 @@
 								<tr>
 									<td class="text-neutral"> Amount</td>
 									<td class="t-6">
-										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
+										<span class=" t-6 flex flex-row items-center justify-start gap-1">
 											{FormatString.Currency($PaymentsStore.estimate.toAmount, { forceCrypto: true, currency: $PaymentsStore.transactionResults.toCoin.coinCode, showCurrency: false })}
 											<SvgIcon coinCode={$PaymentsStore.transactionResults.toCoin.coinCode} size={14} />
 										</span>
@@ -224,7 +224,7 @@
 								{#if txDetails?.lastError}
 									<tr>
 										<td class="text-neutral">
-											<span class="d-flex flex-row ai-c gap-1">
+											<span class="flex flex-row items-center gap-1">
 												{txDetails?.lastErrorSeverity <= 1 ? 'Transaction Note' : 'Transaction Error'}
 												{#if txDetails?.lastErrorSeverity > 1}
 													<SvgIcon icon="warning-red" size="xxxs" />
@@ -256,7 +256,7 @@
 							<tr>
 								<td class="text-neutral">Description</td>
 								<td>
-									<span class="fs70 t-4 db w100 text-start">{$PaymentsStore.transaction?._profile?.description}</span>
+									<span class="fs70 t-4 db w100 text-left">{$PaymentsStore.transaction?._profile?.description}</span>
 								</td>
 							</tr>
 						{:else if $PaymentsStore.transactionResults?.toAddress}
@@ -294,7 +294,7 @@
 								<tr>
 									<td class="text-neutral">Amount</td>
 									<td class="t-6">
-										<span class=" t-6 d-flex flex-row ai-c jc-s gap-1">
+										<span class=" t-6 flex flex-row items-center justify-start gap-1">
 											{FormatString.Currency($PaymentsStore.estimate.toAmount, {
 												forceCrypto: true,
 												currency: $PaymentsStore.transactionResults.profile.toCoinCode,
@@ -373,7 +373,7 @@
 							{#if txDetails?.lastError}
 								<tr>
 									<td class="text-neutral">
-										<span class="d-flex flex-row ai-c gap-1">
+										<span class="flex flex-row items-center gap-1">
 											{txDetails?.lastErrorSeverity <= 1 ? 'Transaction Note' : 'Transaction Error'}
 											{#if txDetails?.lastErrorSeverity > 1}
 												<SvgIcon icon="warning-red" size="xxxs" />
@@ -391,7 +391,7 @@
 			</div>
 
 			{#if txDetails?.id}
-				<div class="d-flex flex-row gap-2 ai-c jc-s w100">
+				<div class="w100 flex flex-row items-center justify-start gap-2">
 					{#if txDetails?.allowCancel && txDetails?.confirmStatus !== eTransactionStatus.Cancelled}
 						<Button text="Cancel Transaction" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleCancelTransaction} />
 					{/if}
@@ -407,20 +407,23 @@
 
 		{#key $AnnouncementsInterface.approvals.states.key}
 			{#if findMatchApproval()}
-				<div in:fly={{ y: -50 }} class="d-flex flex-column position-relative {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
-					<span class="fs85 t-6 lh-md px-2 b-r w100 AlignCenter w100 bbl0 bbr0 d-flex flex-row ai-c jc-c gap-2 ss" style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;">
-						<SvgIcon icon="outline/user-check" size={12} className="position-relative" />
+				<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
+					<span
+						class="fs85 t-6 lh-md b-r w100 AlignCenter w100 bbl0 bbr0 ss flex flex-row items-center justify-center gap-2 px-2"
+						style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
+					>
+						<SvgIcon icon="outline/user-check" size={12} className="relative" />
 						New Pending Approval
 					</span>
 					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
-					<div class="position-absolute top-0 left-0 w-100 h-100 z1 overflow-hidden b b-r">
+					<div class="z1 b b-r absolute top-0 left-0 h-100 w-100 overflow-hidden">
 						<CanvasBlobBackground width="100%" height={125} fadeOutBottom />
 					</div>
 				</div>
 			{/if}
 		{/key}
 
-		<div class="d-flex flex-column gap-3 gap-md-2 ai-c jc-c w100 mt-3">
+		<div class="w100 mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
 			<Button
 				text="Make Another Transaction"
 				iconSize={12}

@@ -40,7 +40,7 @@
 	};
 </script>
 
-<div class="d-flex gap-1 mb-4">
+<div class="mb-4 flex gap-1">
 	<Button text="Grab Key Test" onClick={grabKeyTest} disabled={mpcGenerating} />
 </div>
 
@@ -49,11 +49,11 @@
 <div class="row">
 	<div class="col-6">
 		<span>Test Key Decode</span>
-		<textarea class="db d-flex w100" style="height:300px; font-size:12px; line-height:1.2" bind:value={testKeyDecode}></textarea>
+		<textarea class="db w100 flex" style="height:300px; font-size:12px; line-height:1.2" bind:value={testKeyDecode}></textarea>
 		<Button text="Decode" onClick={decodeTestKey} />
 	</div>
 	<div class="col-6">
 		<span>Decoded</span>
-		<textarea class="db d-flex w100" style="height:300px; font-size:12px; line-height:1.2" bind:value={decodedTestKey}></textarea>
+		<textarea class="db w100 flex" style="height:300px; font-size:12px; line-height:1.2" bind:value={decodedTestKey}></textarea>
 	</div>
 </div>

@@ -124,7 +124,7 @@
 
 {#if $AssetDetailInterface.open}
 	<div
-		class="assetDetailsPanel d-flex flex-column gap-0 jc-s"
+		class="assetDetailsPanel flex flex-col justify-start gap-0"
 		class:floatingWindow
 		bind:offsetWidth={width}
 		on:mousedown={handleMouseDown}
@@ -138,7 +138,7 @@
 			<!-- {$AssetDetailInterface.asset?.lock?.VersionStamp}
 			{editedAsset.lock?.VersionStamp} -->
 
-			<div class="d-flex flex-grow-0 p-1 ai-c jc-c position-relative">
+			<div class="relative flex flex-grow-0 items-center justify-center p-1">
 				<Tabs
 					{tabs}
 					full={false}
@@ -150,7 +150,7 @@
 						editedAsset = structuredClone($AssetDetailInterface.asset);
 					}}
 				/>
-				<div class="position-absolute l-t50 end-0 pe-3">
+				<div class="l-t50 absolute end-0 pe-3">
 					<Button
 						icon={assetLocked ? 'lock' : 'unlock-alt'}
 						data-tip={assetLocked ? 'Unlock Asset' : 'Lock Asset'}
@@ -162,11 +162,11 @@
 					<Button icon="close" data-tip="Close Details" className="text-muted" kind="transparent" iconSize={14} size="sm" onClick={() => core.clear()} />
 				</div>
 			</div>
-			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative scrollbar-thin">
+			<div id="scrollablePane" class="scrollbar-thin relative flex flex-col p-3">
 				{#if assetLockedByOtherUser || assetLockedByMe}
-					<div class="d-flex flex-row gap-2 bg-default p-2 b-r mb-4 ai-c">
+					<div class="bg-default b-r mb-4 flex flex-row items-center gap-2 p-2">
 						<SvgIcon size={20} icon="lock" class="text-warning" />
-						<div class="d-flex flex-column gap-1">
+						<div class="flex flex-col gap-1">
 							<span class="t-6 fs90 lh-1">
 								{#if assetLockedByOtherUser}
 									Asset Locked by {$AssetDetailInterface.asset.lock?.LockBy?.Value ?? 'System'}
@@ -185,15 +185,15 @@
 				{#if $AssetDetailInterface.loading}
 					<ActivityLoader />
 				{:else if $AssetDetailInterface.selectedTab === 'Overview'}
-					<div class="d-flex flex-column gap-2 mb-2">
+					<div class="mb-2 flex flex-col gap-2">
 						{#if $AssetDetailInterface.asset}
-							<div class="d-flex jc-between ai-c mb-2">
-								<div class="d-flex flex-column gap-1 lh-1">
+							<div class="mb-2 flex items-center justify-between">
+								<div class="lh-1 flex flex-col gap-1">
 									<span class="fs110 t-6">{$AssetDetailInterface.asset.name}</span>
 									<span class="fs85 text-muted">Current Output: {$AssetDetailInterface.asset.currentHashrate} {$AssetDetailInterface.asset.hashratePresentation}</span>
 								</div>
 								<div>
-									<ActiveStatus className="d-flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} isInGrid={false} />
+									<ActiveStatus className="flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} isInGrid={false} />
 								</div>
 							</div>
 						{/if}
@@ -212,7 +212,7 @@
 						{/each}
 					</div>
 					{#if $AssetDetailInterface.asset.description}
-						<div class="col-12 d-flex flex-column gap-1 mt-2">
+						<div class="col-12 mt-2 flex flex-col gap-1">
 							<Label text="Description" />
 							<span>{$AssetDetailInterface.asset.description}</span>
 						</div>
@@ -220,8 +220,8 @@
 
 					<hr class="mb-4" />
 
-					<div class="col-12 d-flex flex-column gap-1">
-						<div class="d-flex flex-row jc-between ai-c mb-2">
+					<div class="col-12 flex flex-col gap-1">
+						<div class="mb-2 flex flex-row items-center justify-between">
 							<Label className="fs80 t-6 p-0 mt-0" text="Tags" />
 							{#if Array.isArray($AssetsManagementInterface.search?.userTags[0]?.Tags) && $AssetsManagementInterface.search.userTags[0].Tags.length}
 								<Button
@@ -239,14 +239,14 @@
 						</div>
 
 						{#if $AssetDetailInterface.asset.tags.length}
-							<div class="d-flex flex-row gap-1 ai-c fs90 flex-wrap flex-break">
+							<div class="fs90 flex-break flex flex-row flex-wrap items-center gap-1">
 								{#each $AssetDetailInterface.asset.tags as tag}
 									<span
-										class="d-flex flex-row gap-1 ai-c text-truncate px-2 py-1 lh-1 br-100 t-6"
+										class="lh-1 br-100 t-6 flex flex-row items-center gap-1 truncate px-2 py-1"
 										style="background-color: {tag.color || 'var(--bg-default)'}; height:25px; color: {tag.color ? 'white' : 'var(--text-color)'};"
 									>
 										<span class="fs90 lh-1">{tag.icon}</span>
-										<span class="text-truncate">{tag.tag}</span>
+										<span class="truncate">{tag.tag}</span>
 									</span>
 								{/each}
 							</div>
@@ -258,7 +258,7 @@
 					<hr class="mb-4" />
 
 					<div class="mb-3">
-						<div class="d-flex flex-row jc-between ai-c mb-2">
+						<div class="mb-2 flex flex-row items-center justify-between">
 							<Label className="fs80 t-6 p-0" text="Ownerships" />
 							<!-- <Button
 								icon="payees"
@@ -302,7 +302,7 @@
 					{:else}
 						{#key $AssetDetailInterface.stats.data}
 							{#if Array.isArray($AssetDetailInterface.stats.data?.hashrateData) && $AssetDetailInterface.stats.data?.hashrateData.length}
-								<div class="d-flex flex-column gap-2 w100 mb-4">
+								<div class="w100 mb-4 flex flex-col gap-2">
 									<Label text="Active Units" />
 									<div class="flex-1">
 										<Charts categories={$AssetDetailInterface.stats.data?.categories} series={$AssetDetailInterface.stats.data?.activeMinerData} height={170} title="Active Units" />
@@ -334,7 +334,7 @@
 							{/each}
 						</div>
 
-						<div class="d-flex jc-c ai-c position-sticky bottom-0">
+						<div class="sticky bottom-0 flex items-center justify-center">
 							<Button
 								text="Save"
 								kind="primary w100"
@@ -346,13 +346,13 @@
 							/>
 						</div>
 					{:else}
-						<div class="d-flex jc-c ai-c">
+						<div class="flex items-center justify-center">
 							<span class="text-muted fs80">You are not allowed to edit this asset</span>
 						</div>
 					{/if}
 				{:else if $AssetDetailInterface.selectedTab === 'History'}
 					{#if Array.isArray($AssetDetailInterface.asset.history)}
-						<div class="d-flex flex-column gap-2">
+						<div class="flex flex-col gap-2">
 							<div>
 								<Dropdown
 									size="sm"
@@ -373,9 +373,9 @@
 								/>
 							</div>
 							{#each $AssetDetailInterface.asset.history.filter((item) => (item.type !== 1 && item.type !== 2 && historyViewFilter === -1) || (historyViewFilter !== -1 && item.type === historyViewFilter)) as item}
-								<div class="d-flex flex-column gap-1 bg-default p-2 b-r">
-									<div class="d-flex flex-row jc-between ai-c gap-2">
-										<div class="d-flex flex-row gap-2 lh-1 jc-between w100">
+								<div class="bg-default b-r flex flex-col gap-1 p-2">
+									<div class="flex flex-row items-center justify-between gap-2">
+										<div class="lh-1 w100 flex flex-row justify-between gap-2">
 											<span class="fs90 t-6">
 												{#if item.type === 0}
 													Unknown operation
@@ -420,10 +420,10 @@
 											<td class="w5 nowrap text-muted">Field:</td>
 											<td>
 												{#if item.notes}
-													<span class="d-flex gap-1 flex-row flex-wrap">
+													<span class="flex flex-row flex-wrap gap-1">
 														{item.type === 6 ? 'Note: ' : ''}
 														{#each item.notes.split(' / ') as note}
-															<span class="d-flex gap-1 flex-row text-capitalize">
+															<span class="text-capitalize flex flex-row gap-1">
 																{#if note.indexOf('->') > -1}
 																	<span>{note.split('->')[0]}</span>
 																	<span class="fs110 lh-1 px-1">→</span>

@@ -179,7 +179,7 @@
 
 <div
 	bind:this={ref}
-	class="bbSearch d-flex {className}"
+	class="bbSearch flex {className}"
 	style="{maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {minWidth ? 'min-width:' + minWidth + 'px' : ''} {width ? 'width:' + width + 'px' : ''}"
 	{...$$restProps}
 >
@@ -197,9 +197,9 @@
 			}}
 		/>
 	{/if}
-	<div class="position-relative d-flex w100">
+	<div class="w100 relative flex">
 		{#if searchCategories.length == 0 && showSearchIcon}
-			<div class="searchIcon position-absolute ms-2 l-t50 ns z3 c-p" style="width:12px; height:12px;">
+			<div class="searchIcon l-t50 ns z3 c-p absolute ms-2" style="width:12px; height:12px;">
 				{#if isSearching}
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" size={14} />
 				{:else}
@@ -213,7 +213,7 @@
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="d-flex w100 flex-column bg-blur b-r"
+			className="flex w100 flex-col bg-blur b-r"
 			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'ps-43' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
@@ -224,28 +224,14 @@
 		/>
 
 		{#if isSearching}
-			<span
-				class="position-absolute z3 top-50 translate-middle-y"
-				style="right: 10px; cursor: pointer;"
-				role="button"
-				tabindex="0"
-				on:click={clearSearch}
-				on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
-			>
-				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+			<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+				<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else if searchString !== '' && searchString !== undefined && searchString !== null && isExpanded}
-			<span
-				class="position-absolute z3 top-50 translate-middle-y"
-				style="right: 10px; cursor: pointer;"
-				role="button"
-				tabindex="0"
-				on:click={clearSearch}
-				on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}
-			>
-				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+			<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+				<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 					<SvgIcon icon="close" className="svg-10 p0 m0" />
 				</span>
 			</span>

@@ -344,9 +344,9 @@
 		{/if}
 
 		{#if open && $device.desktop}
-			<div bind:this={contextRef} class="gs_cmw bg-blur d-flex flex-column animated animated-fast ai-s {contextClass}">
+			<div bind:this={contextRef} class="gs_cmw bg-blur animated animated-fast flex flex-col items-start {contextClass}">
 				{#if title}
-					<div class="gs_cm_title text-start fs95 w100 d-flex jc-between ai-c lh-1">
+					<div class="gs_cm_title fs95 w100 lh-1 flex items-center justify-between text-left">
 						<span>
 							{title}
 						</span>
@@ -361,10 +361,10 @@
 				<!-- {JSON.stringify(actualItems)} -->
 				{#if items.length}
 					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
-						<div class="d-flex gs_cm_pinned_wrap w100 bb-1 b-light p-2 gap-1 btlr btrr {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
+						<div class="gs_cm_pinned_wrap w100 bb-1 b-light btlr btrr flex gap-1 p-2 {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
 							{#each actualItems.filter((i) => i && i.pin) as item}
 								<div
-									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover p-2 ai-c jc-c d-flex gap-1 flex-1 b-r ss b-1"
+									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover b-r ss b-1 flex flex-1 items-center justify-center gap-1 p-2"
 									data-tip={item?.text}
 									on:click={() => item && select(item)}
 									on:keyup={(e) => e.key === 'Enter' && item && select(item)}
@@ -373,21 +373,21 @@
 								>
 									<SvgIcon icon={item?.icon ?? 'external-link'} className="text-default" size={14} />
 									{#if actualItems.filter((i) => i && i.pin).length <= maxPinnedItemsWithLabel}
-										<span class="text-default fs80 t-5 text-truncate">{item?.text}</span>
+										<span class="text-default fs80 t-5 truncate">{item?.text}</span>
 									{/if}
 								</div>
 							{/each}
 						</div>
 					{/if}
 
-					<div class="d-flex flex-column gs_cm_unpinned_wrap w100 p-1">
+					<div class="gs_cm_unpinned_wrap w100 flex flex-col p-1">
 						{#each items as item}
 							{#if item && (!item.pin || actualItems.length < 6)}
 								{#if Object.keys(item).length == 0}
 									<hr />
 								{:else}
 									<span
-										class="gs_cm_item px-3 py-2 lh-md d-flex {item.class} {item.disabled ? 'disabled' : ''}"
+										class="gs_cm_item lh-md flex px-3 py-2 {item.class} {item.disabled ? 'disabled' : ''}"
 										on:click={() => select(item)}
 										on:keyup={(e) => e.key === 'Enter' && select(item)}
 										role="button"
@@ -417,7 +417,7 @@
 							<hr />
 						{:else}
 							<span
-								class="gs_cm_item px-3 py-3 lh-sm {item.class} {item.disabled ? 'disabled' : ''}"
+								class="gs_cm_item lh-sm px-3 py-3 {item.class} {item.disabled ? 'disabled' : ''}"
 								on:click={() => select(item)}
 								on:keyup={(e) => e.key === 'Enter' && select(item)}
 								role="button"

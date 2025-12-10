@@ -58,19 +58,19 @@
 
 {#if isMounted}
 	{#if $SettingsInterface && $SettingsInterface.data.users}
-		<div class="d-flex flex-column gap-2 mb-4">
+		<div class="mb-4 flex flex-col gap-2">
 			<Search items={$SettingsInterface.data.users.users} bind:searchString bind:filteredItems={searchFiltered} bind:isSearching />
 		</div>
-		<div class="d-flex flex-column gap-2 mb-4">
+		<div class="mb-4 flex flex-col gap-2">
 			{#if showingUserPermissions && users.length}
-				<div class="d-flex flex-row fs80 text-muted px-3 w100 mb-1" style="padding-left:10px !important; padding-right:10px !important;">
+				<div class="fs80 text-muted w100 mb-1 flex flex-row px-3" style="padding-left:10px !important; padding-right:10px !important;">
 					<span class="w23 mw50">Name</span>
-					<span class="w75 ms-auto d-flex jc-e">
+					<span class="w75 ms-auto flex justify-end">
 						{#if users.length}
-							<div class="d-flex flex-row gap-1">
+							<div class="flex flex-row gap-1">
 								{#each users[0].Permissions as permission, index}
 									{#if index < showingUserPermissions}
-										<span data-tip={permission.label} class="fs85 flex-1 text-center lh-sm" style="max-width: 50px; width: 50px;">{permission.label}</span>
+										<span data-tip={permission.label} class="fs85 lh-sm flex-1 text-center" style="max-width: 50px; width: 50px;">{permission.label}</span>
 									{/if}
 								{/each}
 							</div>
@@ -90,12 +90,12 @@
 						onClick={() => userSettings.openUser(2, user)}
 						style={$device.desktop ? 'padding-left:10px !important; padding-right:10px !important;' : ''}
 					>
-						<div class="d-flex flex-row gap-0 ai-c">
-							<div class="w23 mw70 d-flex flex-row gap-2 ai-c">
+						<div class="flex flex-row items-center gap-0">
+							<div class="w23 mw70 flex flex-row items-center gap-2">
 								<!-- <div class="ns">
 							<ColorCircle text={user.firstName + ' ' + user.lastName} size={32} />
 						</div> -->
-								<div class="d-flex flex-column gap-0 fs85">
+								<div class="fs85 flex flex-col gap-0">
 									<span class="t-6 lh-1">{user.firstName} {user.lastName}</span>
 									<span class="text-muted fs90"
 										>{user.username}
@@ -103,11 +103,11 @@
 									>
 								</div>
 							</div>
-							<div class="d-flex flex-row gap-1 ms-auto w75">
-								<div class="d-flex flex-row gap-1 ai-c jc-e flex-1">
+							<div class="w75 ms-auto flex flex-row gap-1">
+								<div class="flex flex-1 flex-row items-center justify-end gap-1">
 									{#each user.Permissions as permission, index}
 										{#if index < showingUserPermissions}
-											<div data-tip={permission.label} class="d-flex flex-column gap-0 flex-1 ai-c jc-c" style="max-width: 50px; width: 50px;">
+											<div data-tip={permission.label} class="flex flex-1 flex-col items-center justify-center gap-0" style="max-width: 50px; width: 50px;">
 												<!-- <span class="fs70">{permission.id.replace('allow', '')}</span> -->
 												<!-- <Checkbox data-tip={permission.label} size="sm" checked={permission.value} /> -->
 												{#if permission.value}
@@ -149,7 +149,7 @@
 					</Ticket>
 				{/each}
 			{:else}
-				<div class="d-flex flex-column gap-2">
+				<div class="flex flex-col gap-2">
 					<span class="fs80 t-6">No users found</span>
 				</div>
 			{/if}
@@ -161,7 +161,7 @@
 
 <!-- Pending Users -->
 {#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
-	<h6 class="mb-2 mt-4 d-flex flex-row gap-1">
+	<h6 class="mt-4 mb-2 flex flex-row gap-1">
 		<span class="fs90">Pending User Invites</span>
 		<span class="fs90 text-muted-light">({$SettingsInterface.data.users.invites.length})</span>
 	</h6>
@@ -178,7 +178,7 @@
 						<div class="g-c">{user.lastName}</div>
 						<div class="g-c">{FormatString.Date(user.createDate)}</div>
 						<div class="g-c">
-							<div class="d-flex">
+							<div class="flex">
 								<Input size="sm" componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
 								<Button size="sm" clipboard={location.origin + '/login?invite=' + user.inviteData} icon="clipboard" kind="default" className="ml-1 form-control-sm" />
 							</div>
@@ -207,17 +207,17 @@
 	</div>
 {/if}
 {#if !$device.desktop}
-	<div class="d-flex flex-column gap-1">
+	<div class="flex flex-col gap-1">
 		<Button size="lg" kind="primary" className="" text="Invite New User" onClick={() => userSettings.openUser(1)} />
 	</div>
 {/if}
 
 {#if $accountInformation.isMasterUser}
 	<div class="mb-4">
-		<div class="db p-3 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
+		<div class="db mp10 borderRadius bg-lightgrey p-3" style="max-width: 430px;">
 			<h6 class="mb-3">Master User Settings</h6>
 			<p style="margin-bottom: 10px;">Change Master User to:</p>
-			<div class="set_u_mstr d-flex flex-row gap-1" style="max-width:400px;">
+			<div class="set_u_mstr flex flex-row gap-1" style="max-width:400px;">
 				<Dropdown
 					bind:selectedValue={$SettingsInterface.data.changeMasterUserID}
 					placeholder="Select Master User"

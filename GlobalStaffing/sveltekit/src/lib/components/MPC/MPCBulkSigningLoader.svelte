@@ -21,17 +21,17 @@
 </script>
 
 <div
-	class="mpcgenloader bulk-signing-loader d-flex ai-c jc-e flex-column gap-1 position-relative ns floating ni ns"
+	class="mpcgenloader bulk-signing-loader ns floating ni ns relative flex flex-col items-center justify-end gap-1"
 	class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress && !combined}
 	class:additional={$MPCSystemInterface?.signature?.signingInProgress}
 	class:combined
 >
-	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket mb-5" style="pointer-events:all !important;">
-		<div class="d-flex ai-c jc-c flex-row gap-3 bg-blur b-r z3 px-3 py-3 position-relative">
-			<span class="d-flex fs90 text-center ai-c jc-c flex-column gap-1 position-absolute" style="width:100% !important; top:0;">
+	<div transition:fly={{ y: 100, duration: 500 }} class="bg-blur b-r z3 shadow-ticket mb-5 flex flex-col items-center justify-center gap-1 overflow-hidden" style="pointer-events:all !important;">
+		<div class="bg-blur b-r z3 relative flex flex-row items-center justify-center gap-6 px-3 py-3">
+			<span class="fs90 absolute flex flex-col items-center justify-center gap-1 text-center" style="width:100% !important; top:0;">
 				<Progress animated progress={prog} />
 			</span>
-			<div class="d-flex ai-c jc-c flex-column gap-1">
+			<div class="flex flex-col items-center justify-center gap-1">
 				<h6 class="m0 p0 fs90">
 					{$MPCOperationalStepsInterface.mpcBulkSigningActiveStepText}
 				</h6>

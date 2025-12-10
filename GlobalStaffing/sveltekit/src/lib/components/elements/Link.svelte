@@ -41,7 +41,7 @@
 </script>
 
 <a
-	class="bbLink link-{kind} {className} {!text && !hasSlots ? 'td-n' : ''} {icon ? 'd-flex ai-c' : ''}"
+	class="bbLink link-{kind} {className} {!text && !hasSlots ? 'td-n' : ''} {icon ? 'flex items-center' : ''}"
 	{href}
 	target={target ? target : undefined}
 	on:click|stopPropagation={modal ? () => handleModal() : undefined}

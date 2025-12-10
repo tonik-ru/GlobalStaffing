@@ -56,8 +56,8 @@
 </script>
 
 {#if $NewRecipient}
-	<div class="d-flex flex-column gap-3 h-100">
-		<span class="fs85 text-muted bg-lightgrey p-3 b-r">
+	<div class="flex h-100 flex-col gap-6">
+		<span class="fs85 text-muted bg-lightgrey b-r p-3">
 			<span class="t-6">Tip:</span>
 			only the recipient's name or tag is required for wallet-to-wallet transfers; additional details required only for bank transfers, withdrawals, and accounting.
 		</span>
@@ -65,7 +65,7 @@
 		<Input label="Recipient's Name *" required bind:value={$NewRecipient.name} />
 
 		{#if $PaymentsStore.ui.settings.recipient.details}
-			<div class="d-flex flex-column gap-2 mt-2">
+			<div class="mt-2 flex flex-col gap-2">
 				<ToggleButton
 					nav={true}
 					size="sm"
@@ -77,7 +77,7 @@
 						{ text: 'Bank', value: 'bank', disabled: true }
 					]}
 				/>
-				<div class="d-flex flex-column gap-2 bg-lightgrey p-3 b-r">
+				<div class="bg-lightgrey b-r flex flex-col gap-2 p-3">
 					{#if $PaymentsStore.recipientDetails && detailsView === 'details'}
 						<div class="col-12">
 							<Input label="Company" bind:value={$NewRecipient.company} />
@@ -195,7 +195,7 @@
 						{/if}
 
 						{#if $PaymentsStore.ui.settings.recipient.accounting}
-							<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
+							<div class="mt-4 flex flex-row items-center justify-between gap-1">
 								<span class="db fs100 t-6">Accounting Information</span>
 								<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => handleRecipientDetails('accounting')} />
 							</div>

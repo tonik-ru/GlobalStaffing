@@ -235,10 +235,10 @@
 
 <div class="grid_regular">
 	{#if search && id}
-		<div class="dgSearch d-flex flex-row gap-1 p-3">
+		<div class="dgSearch flex flex-row gap-1 p-3">
 			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
-			<div class="flex-1 position-relative z2 d-flex">
-				<span class="position-absolute z3 top-50 translate-middle-y ms-3" style="height:23px">
+			<div class="z2 relative flex flex-1">
+				<span class="z3 translate-middle-y absolute top-50 ms-3" style="height:23px">
 					{#if isSearching}
 						<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
 					{:else}
@@ -248,8 +248,8 @@
 				<input type="text" id="recSearchA" class="recSearch form-control pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 				{#if searchString != ''}
-					<span class="position-absolute z3 top-50 translate-middle-y" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
-						<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+					<span class="z3 translate-middle-y absolute top-50" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
+						<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 							<SvgIcon icon="close" className="svg-10 p0 m0" />
 						</span>
 					</span>

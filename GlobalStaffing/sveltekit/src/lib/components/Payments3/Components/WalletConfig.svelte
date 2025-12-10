@@ -169,8 +169,8 @@
 		{/if}
 	{/if}
 
-	<div class="d-flex flex-column gap-2 jc-s ai-s">
-		<div class="d-flex flex-row gap-1 jc-between ai-c w100">
+	<div class="flex flex-col items-start justify-start gap-2">
+		<div class="w100 flex flex-row items-center justify-between gap-1">
 			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
 			{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 				<ToggleSwitch
@@ -183,7 +183,7 @@
 			{/if}
 		</div>
 
-		<div class="flex-1 w100 position-relative">
+		<div class="w100 relative flex-1">
 			<Input
 				pattern={walletAddrPattern}
 				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-65' : 'pe-4') : ''} "
@@ -204,10 +204,10 @@
 		</div>
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-			<div class="flex-1 w100 uedesbg p-3 b-r d-flex flex-row gap-2 jc-between ai-c position-relative b-r overflow-hidden">
-				<div class="flex-1 w100 d-flex flex-column gap-1 jc-c ai-s wb-all">
-					<span class="fs90 t-5 d-flex flex-row gap-1 jc-c ai-s">Destination with this address already exists. Use this instead?</span>
-					<span class="fs90 t-4 d-flex flex-column gap-0 jc-c ai-c t-6">
+			<div class="w100 uedesbg b-r b-r relative flex flex-1 flex-row items-center justify-between gap-2 overflow-hidden p-3">
+				<div class="w100 wb-all flex flex-1 flex-col items-start justify-center gap-1">
+					<span class="fs90 t-5 flex flex-row items-start justify-center gap-1">Destination with this address already exists. Use this instead?</span>
+					<span class="fs90 t-4 t-6 flex flex-col items-center justify-center gap-0">
 						<span class="db w100">
 							{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name}
 						</span>
@@ -216,20 +216,20 @@
 						{/if}
 					</span>
 					{#if !$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.lastTransaction?.startsWith('000')}
-						<span class="fs80 t-4 d-flex flex-row gap-1 jc-c ai-c">Last Used: {Dates.TimeAgo($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.lastTransaction)}</span>
+						<span class="fs80 t-4 flex flex-row items-center justify-center gap-1">Last Used: {Dates.TimeAgo($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.lastTransaction)}</span>
 					{/if}
 				</div>
-				<div class="d-flex flex-row gap-1 jc-c ai-c">
+				<div class="flex flex-row items-center justify-center gap-1">
 					<Button text="Use" kind="default b-1" size="md" onClick={() => PaymentsService.recipientDestinationGenericSwitchToExisting($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile)} />
 				</div>
-				<CanvasBlobBackground width="600" height="200" className="position-absolute top-0 left-0 w-100 h-100" opacity={0.35} />
+				<CanvasBlobBackground width="600" height="200" className="absolute top-0 left-0 w-100 h-100" opacity={0.35} />
 			</div>
 		{/if}
 	</div>
 
 	{#if $NewProfile.toCoinCode === 'XRP'}
 		<div>
-			<span class="d-flex flex-row gap-1 jc-between ai-c">
+			<span class="flex flex-row items-center justify-between gap-1">
 				<Label
 					text="Destination Tag"
 					tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."

@@ -19,10 +19,10 @@
 
 <div class="maxW70 mmaxW100">
 	<div class="row">
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtScheduleDate} bind:endDate={$TransactionsInterface.ui.maxTxtScheduleDate} preset="last 30 days" />
 		</div>
-		<div class="col col-12 col-lg-4 mb-2">
+		<div class="col col-lg-4 col-12 mb-2">
 			<Dropdown
 				label={_.GetLabel('Recipient')}
 				id="choScheduleProfile"
@@ -43,20 +43,20 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.scheduledTransactions.length === 0}
 		{#if $TransactionsInterface.scheduled.searched}
-			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+			<h6 class="w100 db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
-		<div class="d-flex ai-c gap-4 mb-2">
-			<div class="d-flex flex-column gap-1 ai-c">
+		<div class="mb-2 flex items-center gap-6">
+			<div class="flex flex-col items-center gap-1">
 				<Label text={_.GetLabel('Transactions')} className="mb-0" />
 				<h5>{$TransactionsInterface.scheduled.totalTransactions}</h5>
 			</div>
-			<div class="d-flex flex-column gap-1 ai-c">
+			<div class="flex flex-col items-center gap-1">
 				<Label text={_.GetLabel('Total')} className="mb-0" />
 				<h5>{FormatString.Currency($TransactionsInterface.scheduled.totalMoney)}</h5>
 			</div>
 
-			<div class="d-flex ms-auto ai-e gap-1">
+			<div class="ms-auto flex items-end gap-1">
 				<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download()} />
 			</div>
 		</div>
@@ -90,7 +90,7 @@
 					<div class="g-c">{item.lastTransaction}</div>
 					<div class="g-c action">
 						<Context className="hasTitle" items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]}>
-							<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
+							<span class="gs_cm_title w100 flex items-center">ID: {item.ID}</span>
 						</Context>
 					</div>
 				</div>

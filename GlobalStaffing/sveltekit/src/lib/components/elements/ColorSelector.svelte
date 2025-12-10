@@ -41,19 +41,19 @@
 
 <div
 	on:click={() => (open = !open)}
-	class="color m-1 br-100 {className}"
+	class="color br-100 m-1 {className}"
 	style="{selectedColor ? `background-color:${selectedColor};` : 'border:1px solid var(--border-color);'} width:{size}px; height:{size}px;"
 />
 {#if open}
-	<div class="bbCS d-flex flex-wrap">
-		<div on:click={() => selectColor('')} class="color m-1 br-100 d-flex ai-c jc-c" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;">
+	<div class="bbCS flex flex-wrap">
+		<div on:click={() => selectColor('')} class="color br-100 m-1 flex items-center justify-center" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;">
 			<SvgIcon icon="close" size={size - 10} fill="#fff" />
 		</div>
 
-		<div on:click={() => selectColor('0')} class="color m-1 br-100 d-flex ai-c jc-c" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;" />
+		<div on:click={() => selectColor('0')} class="color br-100 m-1 flex items-center justify-center" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;" />
 
 		{#each bgColors as color, index}
-			<div on:click={() => selectColor(index)} class="color m-1 br-100" style="background-color:{color}; width:{size}px; height:{size}px;" />
+			<div on:click={() => selectColor(index)} class="color br-100 m-1" style="background-color:{color}; width:{size}px; height:{size}px;" />
 		{/each}
 	</div>
 {/if}

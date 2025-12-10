@@ -936,26 +936,26 @@
 </script>
 
 {#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
-	<div class="grid-header-toolbar d-flex w100 mb-2 ai-e gap-15">
+	<div class="grid-header-toolbar w100 mb-2 flex items-end gap-1.5">
 		<slot name="toolbar-left" />
 		<div class="ms-auto">
 			<slot name="toolbar-right" />
 		</div>
 		{#if search}
-			<div class="dgSearch d-flex flex-row gap-1 w100 dw25 ms-auto flex-shrink-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
-				<div class="flex-1 position-relative z2 d-flex">
-					<span class="position-absolute z3 top-50 translate-middle-y ms-2" style="height:22px">
+			<div class="dgSearch w100 dw25 ms-auto flex flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+				<div class="z2 relative flex flex-1">
+					<span class="z3 translate-middle-y absolute top-50 ms-2" style="height:22px">
 						{#if isSearching}
 							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
 						{:else}
 							<SvgIcon icon="search-find" fill="grey" size={14} />
 						{/if}
 					</span>
-					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pe-45 fs90" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-45" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 					{#if searchString != ''}
-						<span class="position-absolute z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-							<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+						<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 								<SvgIcon icon="close" className="svg-10 p0 m0" />
 							</span>
 						</span>
@@ -984,9 +984,9 @@
 	{#if isMounted}
 		<VirtualList2Unframed {items} {itemHeight} {overscanRows} {noDataMessage}>
 			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
-				<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0 && !showCheckboxes}>
+				<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
 					{#if showCheckboxes}
-						<div class="grid-tick ns d-flex align-items-center justify-content-center">
+						<div class="grid-tick ns flex items-center justify-center">
 							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
 						</div>
 					{/if}
@@ -998,7 +998,7 @@
 								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
 							>
 								<div
-									class="headerCellText flex-1 text-truncate lh-1"
+									class="headerCellText lh-1 flex-1 truncate"
 									class:sortable={header.sortable}
 									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
@@ -1013,7 +1013,7 @@
 								>
 									{header.text}
 									{#if header.tooltip}
-										<span class="grid-hdr-cell-sorticon ps-1 position-relative" style="margin-top:-1px;">
+										<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
 											<SvgIcon icon="info" className="text-muted-light" size={10} />
 										</span>
 									{/if}
@@ -1026,7 +1026,7 @@
 									</span>
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											portalToBody
@@ -1057,7 +1057,7 @@
 								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
 							>
 								<div
-									class="headerCellText flex-1 text-truncate lh-1"
+									class="headerCellText lh-1 flex-1 truncate"
 									class:sortable={header.sortable}
 									draggable={enableReordering ? 'true' : 'false'}
 									on:dragstart={(e) => handleDragStart(e, header)}
@@ -1072,7 +1072,7 @@
 								>
 									{header.text}
 									{#if header.tooltip}
-										<span class="grid-hdr-cell-sorticon ps-1 position-relative" style="margin-top:-1px;">
+										<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
 											<SvgIcon icon="info" className="text-muted-light" size={10} />
 										</span>
 									{/if}
@@ -1085,7 +1085,7 @@
 									</span>
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer t-4">
+									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
 											portalToBody
@@ -1143,13 +1143,13 @@
 			>
 				{#if items[rowIndex] && items[rowIndex]['_loading']}
 					<div class="unpinned-columns">
-						<div class="grid-tick ns position-relative" style="z-index: 2; background:none !important;">
+						<div class="grid-tick ns relative" style="z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">{rowIndex + 1}</span>
 						</div>
-						<div class="grid-cell ps-2 position-relative" style="width: 200px; z-index: 2; background:none !important;">
+						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading...</span>
 						</div>
-						<div class="position-absolute translate-middle-y start-0 w100 z1" style="top: 50%;">
+						<div class="translate-middle-y w100 z1 absolute start-0" style="top: 50%;">
 							<!-- Loading indicator -->
 							<div class="content-loader"></div>
 						</div>
@@ -1166,7 +1166,7 @@
 						</div>
 					{/if}
 				{:else}
-					<div class="pinned-columns" class:d-none={pinnedHeaders.length === 0 && !showCheckboxes}>
+					<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
 						{#if showCheckboxes}
 							<div class="grid-tick ns">
 								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
@@ -1275,7 +1275,7 @@
 			</div>
 		</VirtualList2Unframed>
 	{:else}
-		<div class="d-flex flex-column gap-2 p-3 ai-c jc-c">
+		<div class="flex flex-col items-center justify-center gap-2 p-3">
 			<span class="text-muted">Loading...</span>
 		</div>
 	{/if}

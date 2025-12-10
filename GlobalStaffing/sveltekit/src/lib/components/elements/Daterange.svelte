@@ -521,7 +521,7 @@
 	bind:this={ref}
 	tabindex="0"
 	role="button"
-	class="bbDaterange d-flex flex-column {className} {error ? 'error' : ''}"
+	class="bbDaterange flex flex-col {className} {error ? 'error' : ''}"
 	style="width: {width ? width + 'px' : 'auto'};"
 	data-required={required}
 	data-filled={startDate && endDate ? 'true' : 'false'}
@@ -531,7 +531,7 @@
 	{/if}
 
 	<div
-		class="d-flex jc-c ai-c b-1 b-r bg-input flex-row gap-1"
+		class="b-1 b-r bg-input flex flex-row items-center justify-center gap-1"
 		bind:this={pickerContainerRef}
 		on:click={() => (interacted = true)}
 		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}

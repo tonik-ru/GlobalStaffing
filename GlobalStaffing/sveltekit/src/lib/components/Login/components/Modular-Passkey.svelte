@@ -21,43 +21,43 @@
 	};
 </script>
 
-<div class="d-flex flex-column ac-c ai-c w100">
-	<div class="w100 d-flex ai-c jc-c flex-column">
-		<div class="position-relative">
-			<span class="biometricIcon position-absolute z2">
+<div class="ac-c w100 flex flex-col items-center">
+	<div class="w100 flex flex-col items-center justify-center">
+		<div class="relative">
+			<span class="biometricIcon z2 absolute">
 				<SvgIcon icon="biometric" size={40} className="text-white" />
 			</span>
 			<span class="passkeyCircle" />
 		</div>
 
 		{#if type === 'create'}
-			<span class="fs100 t-6 w90 mw100 text-center mt-4 mb-3">Biometric security enables you to access your account without using 2FA, ensuring that only you can access your account.</span>
+			<span class="fs100 t-6 w90 mw100 mt-4 mb-3 text-center">Biometric security enables you to access your account without using 2FA, ensuring that only you can access your account.</span>
 
 			<div class="w90 mw100 mt-2 mb-1">
-				<ul class="d-flex flex-column gap-1 jc-s">
-					<li class="d-flex flex-row gap-2">
+				<ul class="flex flex-col justify-start gap-1">
+					<li class="flex flex-row gap-2">
 						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="biometric" size={20} />
 						</div>
-						<div class="d-flex flex-column">
+						<div class="flex flex-col">
 							<span class="t-6">No need to use 2FA</span>
 							<span class="fs75">With passkeys, you can use things like your fingerprint or face to log in and authenticate transactions.</span>
 						</div>
 					</li>
-					<li class="d-flex flex-row gap-2">
+					<li class="flex flex-row gap-2">
 						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="phone" size={16} />
 						</div>
-						<div class="d-flex flex-column">
+						<div class="flex flex-col">
 							<span class="t-6">Works on all your device</span>
 							<span class="fs75">Passkeys will automatically be available across your synched devices.</span>
 						</div>
 					</li>
-					<li class="d-flex flex-row gap-2">
+					<li class="flex flex-row gap-2">
 						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="shield" size={16} />
 						</div>
-						<div class="d-flex flex-column">
+						<div class="flex flex-col">
 							<span class="t-6">Keep your account safe</span>
 							<span class="fs75">Passkeys offer state-of-the-art phishing resistance.</span>
 						</div>
@@ -67,7 +67,7 @@
 
 			<span class="fs80 text-muted mb-2">You can modify your passkey authenticators in settings.</span>
 		{:else if type === 'get'}
-			<span class="fs100 t-6 w90 mw100 text-center mt-4 mb-3">Complete verification using your Passkey</span>
+			<span class="fs100 t-6 w90 mw100 mt-4 mb-3 text-center">Complete verification using your Passkey</span>
 
 			<span class=" w90 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>

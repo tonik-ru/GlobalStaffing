@@ -113,11 +113,11 @@
 				>
 					<svelte:fragment slot="cells">
 						{#if !recipient.profilesFull.length}
-							<div class="g-c mor3 flex-1 short t-6">
+							<div class="g-c mor3 short t-6 flex-1">
 								{recipient.name}
 							</div>
 						{/if}
-						<div class="g-c mor3 flex-1 short">
+						<div class="g-c mor3 short flex-1">
 							{recipient.company}
 						</div>
 						<div class="g-c mor3 flex-1">
@@ -129,7 +129,7 @@
 							</div>
 						{/if}
 						<div class="g-c action">
-							<div class="d-flex gap-1 jc-e">
+							<div class="flex justify-end gap-1">
 								<Context
 									size="xs"
 									iconSize={14}
@@ -172,7 +172,7 @@
 {:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
 	<MissingData title="No Recipients" text="Add your first recipient." buttonText="Add Recipients" onClick={() => addressBook.newRecipient()} />
 {:else}
-	<div class="container page_main mb-5">
+	<div class="page_main container mb-5">
 		<ActivityLoader />
 	</div>
 {/if}
@@ -218,7 +218,7 @@
 		actionText={'Remove'}
 		actionKind="danger"
 		contentClass="text-center pb-2"
-		titleClass="jc-c"
+		titleClass="justify-center"
 		text={typeof passData != 'number' ? 'Recipient: ' + passData.name : ''}
 		on:submit={async () => {
 			if (typeof passData != 'number') await addressBook.removeRecipient(passData.id);

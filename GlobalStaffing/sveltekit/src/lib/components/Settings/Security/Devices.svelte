@@ -43,8 +43,8 @@
 <div class="row g-4">
 	{#if $SettingsInterface.data.devices}
 		{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
-			<div class="bg-white shadow-ticket msn col-12 col-lg-6">
-				<div class="d-flex jc-between p-4 pb-2">
+			<div class="shadow-ticket msn col-lg-6 col-12 bg-white">
+				<div class="flex justify-between p-4 pb-2">
 					<div>
 						<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
 						<span class="ms-2">{deviceInfo.deviceName}</span>
@@ -60,17 +60,17 @@
 				</div>
 				<div class="row px-4">
 					<div class="col-6">
-						<p class="mb-0 fs11">Recent Sign in</p>
+						<p class="fs11 mb-0">Recent Sign in</p>
 						<p class="mb-2">{deviceInfo.lastLogin}</p>
-						<p class="mb-0 fs11">Browser</p>
+						<p class="fs11 mb-0">Browser</p>
 						<p class="mb-2">{deviceInfo.browser}</p>
-						<p class="mb-0 fs11">Location</p>
+						<p class="fs11 mb-0">Location</p>
 						<p class="mb-2">{deviceInfo.location}</p>
 					</div>
 					<div class="col-6">
-						<p class="mb-0 fs11">First Sign in</p>
+						<p class="fs11 mb-0">First Sign in</p>
 						<p class="mb-2">{FormatString.Date(deviceInfo.createDate)}</p>
-						<p class="mb-0 fs11">IP Address</p>
+						<p class="fs11 mb-0">IP Address</p>
 						<p class="mb-2">{deviceInfo.ipAddress}</p>
 					</div>
 				</div>
@@ -85,7 +85,7 @@
 			<h3 class="text-center">Device Name</h3>
 			<p class="text-center">Please enter a name for this device.</p>
 			<div class="popIt_form">
-				<div class="fg mb-3 row flex-vm">
+				<div class="fg row flex-vm mb-3">
 					<div class="col-sm-12">
 						<Input type="text" maxlength="30" placeholder="Name" componentClass="text-center" bind:value={deviceData.deviceName} />
 					</div>

@@ -63,10 +63,10 @@
 	// });
 </script>
 
-<div class="bbToggleSwitch d-flex checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps} aria-disabled={disabled} aria-checked={checked} data-required={required}>
+<div class="bbToggleSwitch checkbox switcher flex {className} {size}" class:c-p={!disabled} {...$$restProps} aria-disabled={disabled} aria-checked={checked} data-required={required}>
 	<label
 		for="switch{randomN}"
-		class="d-inline-flex flex-row gap-{labelGap} ai-c {labelClass}"
+		class="inline-flex flex-row gap-{labelGap} items-center {labelClass}"
 		class:c-p={!disabled}
 		class:disabled={disabled && disabledGrayscale}
 		class:disabled-alt={disabled && !disabledGrayscale}
@@ -74,9 +74,9 @@
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
-			<span class="d-flex flex-column">
-				<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
-					<span class="d-flex flex-row gap-1 ai-c">
+			<span class="flex flex-col">
+				<span class="{tip ? 'flex flex-row items-center gap-1' : ''} ns lh-1">
+					<span class="flex flex-row items-center gap-1">
 						{#if icon}
 							<SvgIcon {icon} size={iconSize} className={iconClassName} />
 						{/if}

@@ -111,13 +111,13 @@
 </script>
 
 {#if $accountInformation}
-	<div class="position-absolute top-0 bg-blur w100 z10 shadow-menu ns p15 pb-4">
-		<div class="d-flex ai-c jc-c w100">
+	<div class="bg-blur w100 z10 shadow-menu ns p15 absolute top-0 pb-4">
+		<div class="w100 flex items-center justify-center">
 			<div class="w100 mb-1">
-				<div class="d-flex flex-column">
-					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)} tabindex="0" role="button">
+				<div class="flex flex-col">
+					<span class=" t-6 fs110 lh-1 mb-0 flex flex-row items-center gap-x-2" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)} tabindex="0" role="button">
 						<span
-							class="d-flex flex-row gap-1 ai-c c-p text-truncate"
+							class="c-p flex flex-row items-center gap-1"
 							style="max-width:200px;"
 							tabindex="0"
 							role="button"
@@ -157,13 +157,13 @@
 						/>
 					</span>
 					{#if $accountInformation.customerName}
-						<span class="db t-4 fs80 text-muted lh-1 text-truncate" style="max-width:200px; padding-top:3px;">
+						<span class="db t-4 fs80 text-muted lh-1 truncate" style="max-width:200px; padding-top:3px;">
 							{$accountInformation.customerName}
 						</span>
 					{/if}
 				</div>
 			</div>
-			<div class="flex-1 d-flex gap-1">
+			<div class="flex flex-1 gap-1">
 				<Button
 					data-tip="Change Color Scheme"
 					onClick={() => gotoAdvanced('/settings/personal/appearance')}
@@ -196,7 +196,7 @@
 	{#if customers === undefined}
 		<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 	{:else if customers}
-		<div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
+		<div class="bbCSw_list_w w100 overflow-h hfc flex h-100">
 			<div class="bbCSw_list p15 w100 db" bind:this={ref}>
 				{#if renderCustomers}
 					<div in:scale={{ start: 0.9, duration: 250, opacity: 0, easing: quintOut, delay: 50 }}>
@@ -206,14 +206,14 @@
 									{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 										<li>
 											<Action
-												className="br mb-2 position-relative company_btn"
+												className="br mb-2 relative company_btn"
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
-												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-													<Link icon="pin-unset" className="text-muted position-absolute l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
+												<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+													<Link icon="pin-unset" className="text-muted absolute l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>
@@ -232,14 +232,14 @@
 									{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 										<li>
 											<Action
-												className="br mb-2 position-relative company_btn"
+												className="br mb-2 relative company_btn"
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
-												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
-													<Link icon="pin-set" className="text-muted position-absolute l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
+												<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+													<Link icon="pin-set" className="text-muted absolute l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>

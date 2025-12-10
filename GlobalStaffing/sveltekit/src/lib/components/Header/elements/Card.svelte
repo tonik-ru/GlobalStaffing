@@ -13,7 +13,7 @@
 
 <div
 	in:fly={{ y: 15, delay: delay, duration: 200, easing: quadInOut }}
-	class="bg-lightgrey card-hover b-r p20 d-flex flex-column ai-c jc-c {className}"
+	class="bg-lightgrey card-hover b-r p20 flex flex-col items-center justify-center {className}"
 	role="button"
 	tabindex="0"
 	on:keyup={(e) => e.key === 'Enter' && onKeyup()}

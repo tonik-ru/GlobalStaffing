@@ -6,7 +6,7 @@
 	export let message: string = 'This feature is currently not available on mobile devices. Please use a desktop device to access this feature.';
 </script>
 
-<div class="d-flex flex-column ai-c jc-c gap-3 h-100">
+<div class="flex h-100 flex-col items-center justify-center gap-6">
 	<SvgIcon icon="app/cactus" size={100} />
 	<h1 class="t-6">{title}</h1>
 	<p class="fs120 t-4 text-center">{message}</p>

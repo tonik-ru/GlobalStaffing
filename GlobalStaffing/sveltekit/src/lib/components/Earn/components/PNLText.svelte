@@ -11,7 +11,7 @@
 	$: output = calculatePercentDifference(previousValue, currentValue, decimals);
 </script>
 
-<span class="d-inline-flex ai-c jc-c gap-1 {className}">
+<span class="inline-flex items-center justify-center gap-1 {className}">
 	{#if showIcon && (output !== 0 || showZero)}
 		<SvgIcon icon="outline/trending-{output > 0 ? 'up' : 'down'}" className="text-{output > 0 ? 'success' : 'danger'}" size={14} />
 	{/if}

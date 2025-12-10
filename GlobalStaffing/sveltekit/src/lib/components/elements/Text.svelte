@@ -43,7 +43,7 @@
 </script>
 
 {#key cutAt}
-	<span class="bbText {clipboard ? 'd-flex ai-c' : ''} {className}" data-tip={tooltip ? (text.length > 300 ? text.slice(0, 300) + '...' : text) : undefined}>
+	<span class="bbText {clipboard ? 'flex items-center' : ''} {className}" data-tip={tooltip ? (text.length > 300 ? text.slice(0, 300) + '...' : text) : undefined}>
 		{textCut}
 		{#if clipboard}
 			<Clipboard clipboard={text} tooltip={false} />

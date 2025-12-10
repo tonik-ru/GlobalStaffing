@@ -94,9 +94,9 @@
 
 {#if open}
 	<svelte:component this={Modal} bind:open {...$$restProps} {text} title="" width={600} kind="full" closeButtonText="Close" hidePrimaryButton on:close={() => dispatch('close')}>
-		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-			<div class="d-flex ai-c jc-between gap-1">
-				<div class="d-flex ai-c jc-c gap-3">
+		<div slot="subtitle" class="w100 mt-2 flex flex-col">
+			<div class="flex items-center justify-between gap-1">
+				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size="xl" />
 					<div>
 						<h5>{title}</h5>
@@ -119,7 +119,7 @@
 					</div>
 				</div>
 
-				<div class="d-flex ai-e flex-column">
+				<div class="flex flex-col items-end">
 					{#if !expired}
 						<h6 class="fs90">Pay within 15 minutes</h6>
 					{:else}
@@ -135,7 +135,7 @@
 					/>
 				</div>
 			</div>
-			<div class="d-flex flex-wrap" />
+			<div class="flex flex-wrap" />
 		</div>
 
 		{#if !expired && !$InvoicesInterface.states.invoicePaid}
@@ -172,7 +172,7 @@
 				/>
 			{/if}
 		{:else}
-			<div class="d-flex flex-column ai-c text-center">
+			<div class="flex flex-col items-center text-center">
 				{#if $InvoicesInterface.states.invoicePaid}
 					<SvgIcon icon="/nopack/animated-success" className="mb-3" size={75} />
 					<h5>Invoice Paid Successfully</h5>
@@ -194,12 +194,12 @@
 
 		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode !== '' && $InvoicesInterface.objects.paymentMethod.network !== '' && $InvoicesInterface.objects.depositInfo?.amountFormatted}
 			<Label text="Payment Amount" />
-			<h2 class="d-flex ai-c gap-2 mb-3">
+			<h2 class="mb-3 flex items-center gap-2">
 				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
 				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted.toString()} />
 			</h2>
 			<Label text="Payment Address" />
-			<div class="d-flex gap-2 ai-c mb-3 mt-3">
+			<div class="mt-3 mb-3 flex items-center gap-2">
 				<QrDeposit
 					size="90"
 					address={$InvoicesInterface.objects.depositInfo.depositAddress}
@@ -210,12 +210,12 @@
                             <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface.objects.depositInfo.coinCode} ({$InvoicesInterface.objects.depositInfo
 						.network} network) to this wallet address!</div>"
 				/>
-				<div class="d-flex gap-2 ai-c">
+				<div class="flex items-center gap-2">
 					<span class="walletAddress t-6 fs100 nowrap lh-1">{$InvoicesInterface.objects.depositInfo.depositAddress}</span>
 					<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.depositAddress} />
 				</div>
 			</div>
-			<span class="db fs90 text-center alert alert-warning p5 b-r">
+			<span class="db fs90 alert alert-warning p5 b-r text-center">
 				<b>Transfer exact amount ({$InvoicesInterface.objects.depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
 				<br />
 				Only transfer <b>{$InvoicesInterface.objects.depositInfo.coinCode}</b> using
