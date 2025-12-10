@@ -191,7 +191,11 @@ Public Class TransferRuleHandler
                             params.Add(New SqlParameter("@fromAmountFixed", DBNull.Value))
                             params.Add(New SqlParameter("@fromNetwork", monitoredApp.Network))
 
-                            params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                            If monitoredApp.ColdStorageID <> "" Then
+                                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
+                            Else
+                                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                            End If
                             params.Add(New SqlParameter("@confirmDate", Now))
                             params.Add(New SqlParameter("@createBy", DBNull.Value))
                             params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))

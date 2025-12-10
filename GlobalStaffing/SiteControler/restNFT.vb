@@ -1018,36 +1018,6 @@ Public Class restNFT
         Return If(url, "http://10.50.100.81:8002").TrimEnd("/")
     End Function
 
-    Public Shared Function SaveNFTWithdrawAddress(Request As HttpRequestMessage, req As SaveNFTWithdrawAddressInput) As HttpResponseMessage
-        Using client = New HttpClient
-            Dim url = $"{GetViaBtcServiceUrl()}/ViaBtcService/rest/UpdateWithdrawAddress"
-
-            Dim fullPayloadObject = New With {
-                .request = New With {
-                    .ApiKey = "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==",
-                    .NftId = req.nftID,
-                    .WithdrawAddresses = req.addresses
-                }
-            }
-
-            Dim payload As String = Newtonsoft.Json.JsonConvert.SerializeObject(fullPayloadObject)
-
-            Dim reqH = New HttpRequestMessage(HttpMethod.Post, url) With {
-                                        .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
-                                    }
-
-            Try
-                Dim resH = System.Threading.Tasks.Task.Run(Async Function() Await client.SendAsync(reqH).ConfigureAwait(False)).GetAwaiter.GetResult
-            Catch ex As Net.WebException
-                Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
-                Throw New Exception(sr.ReadToEnd)
-            End Try
-        End Using
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
-    End Function
-
     Public Shared Function GetNFTStatsByGroup(Request As HttpRequestMessage, req As GetNFTStatsByGroupInput) As HttpResponseMessage
         Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

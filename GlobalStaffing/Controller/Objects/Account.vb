@@ -574,7 +574,7 @@ Public Class Account
                         recoveryAvailable = App.mpcRecovery.available
                     End If
 
-                    If ActiveCustomer IsNot Nothing AndAlso ActiveCustomer.allowGasReplenish = False AndAlso
+                    If ActiveCustomer IsNot Nothing AndAlso
                         isBB = False AndAlso isCreditAccount = False AndAlso multiCoin = False AndAlso type = eAccountType.StorageWallet AndAlso
                         App.network = "ETH" AndAlso App.bankName <> "ETH" Then
 

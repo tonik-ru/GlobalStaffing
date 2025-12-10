@@ -1708,6 +1708,32 @@ Public Class restAccounts
             SessionBasket.PoolPackages(activeCustomer.ID) = Nothing
         End If
 
+        Dim app = SessionBasket.GetAppById(req.appID)
+        Using client = New HttpClient
+            Dim url = $"{restNFT.GetViaBtcServiceUrl()}/ViaBtcService/rest/UpdateWithdrawAddress"
+
+            Dim fullPayloadObject = New With {
+                .request = New With {
+                    .ApiKey = "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==",
+                    .NftId = req.package.id,
+                    .WithdrawAddresses = app.bankID
+                }
+            }
+
+            Dim payload As String = Newtonsoft.Json.JsonConvert.SerializeObject(fullPayloadObject)
+
+            Dim reqH = New HttpRequestMessage(HttpMethod.Post, url) With {
+                                        .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
+                                    }
+
+            Try
+                Dim resH = System.Threading.Tasks.Task.Run(Async Function() Await client.SendAsync(reqH).ConfigureAwait(False)).GetAwaiter.GetResult
+            Catch ex As Net.WebException
+                Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+                Throw New Exception("Error while configuring pool withrawal address.", New Exception(sr.ReadToEnd))
+            End Try
+        End Using
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function

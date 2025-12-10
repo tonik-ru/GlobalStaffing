@@ -84,7 +84,7 @@ Public Class InvestHandler
                     Offer.Network = O.Network
                     Offer.Protocol = O.Protocol
                     Offer.FeeTier = O.FeeTier
-                    Offer.TVL = O.TVL
+                    Offer.TVL = Math.Round(O.TVL, 2)
                     Offer.APY = O.APY
                     Offer.RewardAPY = O.RewardAPY
                     Offer.Vol1 = O.Vol1
