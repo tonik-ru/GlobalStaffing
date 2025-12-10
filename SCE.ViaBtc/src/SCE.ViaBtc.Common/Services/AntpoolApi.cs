@@ -136,6 +136,20 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        public override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        {
+            var antpool = new AntpoolClient(TokenInfo(user).ViaBtcToken);
+            var request = new SubAccountRequest
+            {
+                SubAccountName = harvest.userID,
+                MiningCoinCode = harvest.coinCode,
+                MinimalPaymentAmount = harvest.minimalPaymentAmount,
+                WithdrawAddresses = withdrawAddresses
+            };
+            SetAllWithdrawAddresses(user, request, antpool);
+            return "ok";
+        }
+
         protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
         {
             harvest.accessKey = user.BBASettings.HarvestAntpoolDataAccessKey;
@@ -361,7 +375,7 @@ namespace SCE.ViaBtc.Common.Services
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
 
-            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
+            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user), () => SaveConfig(user));
             var receivedFrom = GetReceiveFrom(user, emailService);
 
             foreach (var a in allAddresses)

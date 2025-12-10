@@ -199,10 +199,10 @@
     <Compile Include="Services\BBAClient.cs" />
     <Compile Include="Models\Emcd\CreatePersonalAddressRequest.cs" />
     <Compile Include="Services\EmailServices\BaseEmailActiveUpService.cs" />
-    <Compile Include="Services\EmailServices\BaseEmailService.cs" />
     <Compile Include="Services\EmailServices\IEmailService.cs" />
     <Compile Include="Services\EmailServices\ImapEmailService.cs" />
     <Compile Include="Services\EmailServices\OAuth2HotmailEmailService.cs" />
+    <Compile Include="Services\EmailServices\OutlookTokenProvider.cs" />
     <Compile Include="Services\EmailServices\PopEmailService.cs" />
     <Compile Include="Services\MiningcoreApi.cs" />
     <Compile Include="Services\EmcdApi.cs" />

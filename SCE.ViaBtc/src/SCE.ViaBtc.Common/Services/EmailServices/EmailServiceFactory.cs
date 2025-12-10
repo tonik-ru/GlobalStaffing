@@ -19,14 +19,14 @@ namespace SCE.ViaBtc.Common.Services
 {
     public class EmailServiceFactory
     {
-        public static IEmailService CreateEmailService(ILogger logger, EmailConfig srv)
+        public static IEmailService CreateEmailService(ILogger logger, EmailConfig srv, Action saveConfig)
         {
             if (srv.ServerType == Enums.ServerType.IMAP)
                 return new ImapEmailService(logger, srv);
             else if (srv.ServerType == Enums.ServerType.POP)
                 return new PopEmailService(logger, srv);
             else if (srv.ServerType == Enums.ServerType.OAUTH2IMAP)
-                return new OAuth2HotmailEmailService(logger, srv);
+                return new OAuth2HotmailEmailService(logger, srv, saveConfig);
             throw new ArgumentException("Unknown server type");
         }
     }

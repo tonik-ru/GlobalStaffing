@@ -14,12 +14,14 @@ using System.Threading;
 
 namespace SCE.ViaBtc.Common.Services.EmailServices
 {
-    public class OAuth2HotmailEmailService : BaseEmailService, IEmailService
+    public class OAuth2HotmailEmailService : BaseEmailActiveUpService, IEmailService
     {
         private ImapClient _imapClient;
+        protected readonly Action _saveConfig;
 
-        public OAuth2HotmailEmailService(ILogger logger, EmailConfig srv) : base(logger, srv)
+        public OAuth2HotmailEmailService(ILogger logger, EmailConfig srv, Action saveConfig) : base(logger, srv)
         {
+            _saveConfig = saveConfig;
         }
 
         private ImapClient Client
@@ -33,11 +35,16 @@ namespace SCE.ViaBtc.Common.Services.EmailServices
 
         private ImapClient GetImapClient(EmailConfig srv)
         {
+            var tokenProvider = new OutlookTokenProvider();
+            string validAccessToken = tokenProvider.GetAccessToken(srv, _saveConfig);
+
             var imapClient = new ImapClient();
-            var secure = srv.EncryptionType == Enums.EncryptionType.SSL || srv.EncryptionType == Enums.EncryptionType.TLS;
-            imapClient.Connect(srv.Server, srv.Port, secure);
-            var oauth2 = new SaslMechanismOAuth2(srv.Username, ParseToken(srv.OAuthToken));
+
+            imapClient.Connect(srv.Server, srv.Port, MailKit.Security.SecureSocketOptions.SslOnConnect);
+
+            var oauth2 = new SaslMechanismOAuth2(srv.Username, validAccessToken);
             imapClient.Authenticate(oauth2);
+
             return imapClient;
         }
 

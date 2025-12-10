@@ -1,4 +1,5 @@
 ﻿using SCE.ViaBtc.Common.Enums;
+using System;
 
 namespace SCE.ViaBtc.Common.Models
 {
@@ -12,6 +13,8 @@ namespace SCE.ViaBtc.Common.Models
 
         public EncryptionType EncryptionType { get; set; }
         public ServerType ServerType { get; set; }
-        public string OAuthToken { get; set; }
+        public string OAuthAccessToken { get; set; }
+        public string OAuthRefreshToken { get; set; }
+        public DateTime TokenExpiry { get; set; }
     }
 }

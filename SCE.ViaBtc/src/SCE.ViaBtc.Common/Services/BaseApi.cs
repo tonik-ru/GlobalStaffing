@@ -355,7 +355,9 @@ namespace SCE.ViaBtc.Common.Services
         {
             var allAddresses = new List<WithdrawAddress>();
             if (request.WithdrawAddresses != null)
-                allAddresses = request.WithdrawAddresses;
+                allAddresses = request.WithdrawAddresses.GroupBy(x => x.Coin.ToUpper())
+                                                        .Select(g => g.First())
+                                                        .ToList();
             else
                 allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
             return allAddresses;

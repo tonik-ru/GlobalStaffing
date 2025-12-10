@@ -95,7 +95,7 @@ namespace SCE.ViaBtc.Common.Services
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
 
-            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
+            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user), () => SaveConfig(user));
             PersonalAddressResponse personalAddressResponse = null;
             var conf = MakeApiCallWithCheck(user, () => emcd.GetConfig());
 

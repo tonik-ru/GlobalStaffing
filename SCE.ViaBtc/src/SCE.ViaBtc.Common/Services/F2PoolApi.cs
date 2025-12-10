@@ -134,7 +134,7 @@ namespace SCE.ViaBtc.Common.Services
             IEmailService emailService = null;
             try
             {
-                emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
+                emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user), () => SaveConfig(user));
                 var receivedFrom = GetReceiveFrom(user, emailService);
                 ProcessAndValidateEmail(user, webApiClient, emailService, receivedFrom, coin, address, currency, userName);
 

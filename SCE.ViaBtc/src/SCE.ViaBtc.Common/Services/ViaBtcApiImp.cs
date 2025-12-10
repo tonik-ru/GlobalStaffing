@@ -208,6 +208,21 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        public override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
+        {
+            var viaBtc = new ViaBtcClient(TokenInfo(user).ViaBtcToken);
+            var request = new SubAccountRequest
+            {
+                SubAccountName = harvest.accountName,
+                MiningCoinCode = harvest.coinCode,
+                MinimalPaymentAmount = harvest.minimalPaymentAmount,
+                WithdrawAddresses = withdrawAddresses
+            };
+            var addressesRses = SetAllWithdrawAddresses(user, request, viaBtc);
+            var warnMsg = string.Join("; ", addressesRses.Where(x => !string.IsNullOrWhiteSpace(x.Message)).Select(x => $"Coin: {x.Coin} > {x.Message}"));
+            return string.IsNullOrWhiteSpace(warnMsg) ? "ok" : warnMsg;
+        }
+
         protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
         {
             harvest.accessKey = accessKey;
@@ -257,7 +272,7 @@ namespace SCE.ViaBtc.Common.Services
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
 
-            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
+            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user), () => SaveConfig(user));
             DateTime receivedFrom = DateTime.MinValue;
 
             foreach (var a in allAddresses)

@@ -5,16 +5,29 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace SCE.ViaBtc.Common.Services.EmailServices
 {
-    public class BaseEmailActiveUpService : BaseEmailService
+    public class BaseEmailActiveUpService
     {
-        public BaseEmailActiveUpService(ILogger logger, EmailConfig srv) : base(logger, srv)
+        protected readonly ILogger _logger;
+        protected readonly EmailConfig _srv;
+        public BaseEmailActiveUpService(ILogger logger, EmailConfig srv)
         {
+            _logger = logger;
+            _srv = srv;
+        }
+
+        public DateTime LastMessageDate { get; set; }
+
+        protected bool MyServerCertificateValidationCallback(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors errors)
+        {
+            return true;
         }
 
         protected string FindCode(Message msg, string regex)
