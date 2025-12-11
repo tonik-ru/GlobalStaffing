@@ -15792,7 +15792,7 @@ begin
 		declare @dIDprev int
 		declare @dStamp datetime, @dStampPrev datetime, @hours int
 		declare @avgHash decimal(15,5)
-		declare @kW decimal(15,4), @output decimal(15,4)
+		declare @kW decimal(15,4), @totalGh decimal(15,4)
 
 		select @dIDprev = max(id) from nftMining.dbo.poolDeposits where nftID = @nftID and coinCode = @coinCode and id < @dID
 		
@@ -15810,10 +15810,13 @@ begin
 								and hashrate is not null
 								and nftID = @nftID 
 
-		select @kW = sum(power), @output = sum(output) --max spec output
+		select @kW = sum(power), @totalGh = sum(output * 1000) --max spec output
 		from customerNftAsset 
 		where nftID = @nftID 
 		and deleteDate is null
+
+		if @avgHash / @totalGh * 100 > 100 --limit kW usage to the hardware spec if miner over-produced
+			select @kW = @kW * round(@avgHash / @totalGh * 100,2) / 100
 
 		if @hours > 0 and @avgHash > 0
 			update nftMining.dbo.poolDeposits set 
@@ -17812,6 +17815,9 @@ create or ALTER proc [dbo].[spGetPoolDepoits]
 @toDt datetime = null
 as
 
+declare @locationCost money
+select @locationCost = locationcost from customerNft where id = @nftID 
+
 select top 200 d.* 
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
@@ -17825,7 +17831,8 @@ select 'label' = FORMAT(cast(createDate as date), 'ddd MMM dd'),
 	'fiatPerG' = avg(d.fiatPerG),
 	'coinPerG' = avg(d.coinPerG),
 	'avghashrate' = avg(avghashrate),
-	'kwUsed' = sum(kwUsed)
+	'kwUsed' = sum(kwUsed),
+	'costPerG' = sum(kwUsed) * @locationCost / avg(avghashrate)
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 	and createDate > dateadd(month,-3,getdate())

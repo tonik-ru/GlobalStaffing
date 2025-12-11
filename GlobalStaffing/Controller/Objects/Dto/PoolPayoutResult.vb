@@ -46,6 +46,7 @@
         Public Property coinPerG As Decimal
         Public Property avghashrate As Decimal
         Public Property kwUsed As Decimal
+        Public Property costPerG As Decimal
     End Class
 End Class
 

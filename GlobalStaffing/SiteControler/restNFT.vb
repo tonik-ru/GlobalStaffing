@@ -2117,7 +2117,8 @@ Public Class restNFT
                                                                                         .fiatPerG = Common.ConvertDecimal(x("fiatPerG")),
                                                                                         .coinPerG = Common.ConvertDecimal(x("coinPerG")),
                                                                                         .avghashrate = Common.ConvertDecimal(x("avghashrate")),
-                                                                                        .kwUsed = Common.ConvertDecimal(x("kwUsed"))}
+                                                                                        .kwUsed = Common.ConvertDecimal(x("kwUsed")),
+                                                                                        .costPerG = Common.ConvertDecimal(x("costPerG"))}
                                                                  End Function).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
