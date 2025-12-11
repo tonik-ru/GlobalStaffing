@@ -2111,15 +2111,21 @@ Public Class restNFT
             where = $"coinCode='{req.coinCode}'"
         End If
         output.payouts = DS.Tables("payout").Select(where).Select(Function(x) New PoolPayoutResult.poolPayout(x)).ToList
-        output.candles = DS.Tables("chart").Select(where).Select(Function(x)
-                                                                     Return New PoolPayoutResult.candle With {.coinCode = x("coinCode").ToString,
-                                                                                        .label = x("label").ToString,
-                                                                                        .fiatPerG = Common.ConvertDecimal(x("fiatPerG")),
-                                                                                        .coinPerG = Common.ConvertDecimal(x("coinPerG")),
-                                                                                        .avghashrate = Common.ConvertDecimal(x("avghashrate")),
-                                                                                        .kwUsed = Common.ConvertDecimal(x("kwUsed")),
-                                                                                        .costPerG = Common.ConvertDecimal(x("costPerG"))}
-                                                                 End Function).ToList
+
+        If req.coinCode <> "" Then
+            output.candles = DS.Tables("chart").Select(where).Select(Function(x) New PoolPayoutResult.candle(x)).ToList
+        Else
+            Dim candles = DS.Tables("chart").Select(where).Select(Function(x) New PoolPayoutResult.candle(x)).ToList
+            Dim list As New List(Of PoolPayoutResult.candle)
+            For Each grp In candles.GroupBy(Function(x) x.label)
+                Dim c = grp.First
+                c.fiatPerG = grp.Sum(Function(x) x.fiatPerG)
+                c.coinPerG = 0
+                c.coinCode = ""
+                list.Add(c)
+            Next
+            output.candles = list
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

@@ -40,6 +40,18 @@
     End Class
 
     Public Class candle
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            coinCode = R("coinCode").ToString
+            label = R("label").ToString
+            fiatPerG = Common.ConvertDecimal(R("fiatPerG"))
+            coinPerG = Common.ConvertDecimal(R("coinPerG"))
+            avghashrate = Common.ConvertDecimal(R("avghashrate"))
+            kwUsed = Common.ConvertDecimal(R("kwUsed"))
+            costPerG = Common.ConvertDecimal(R("costPerG"))
+        End Sub
+
         Public Property coinCode
         Public Property label As String
         Public Property fiatPerG As Decimal
