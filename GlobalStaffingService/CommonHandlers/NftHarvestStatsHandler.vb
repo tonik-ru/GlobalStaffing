@@ -54,6 +54,9 @@ Public Class NftHarvestStatsHandler
                 'If harvestList(0).accountName <> "bkSub157" Then
                 '    Continue For
                 'End If
+                'If rNFT("id").ToString <> "206" Then
+                '    Continue For
+                'End If
                 Dim data As New List(Of HarvesterFullData)
                 Dim tasks As List(Of Task)
                 Try
@@ -578,7 +581,7 @@ Public Class NftHarvestStatsHandler
     Private Async Function ProcessViaBTCBalance(rNft As DataRow, hfd As HarvesterFullData, harvestData As NFTHarvestData) As Task
         If harvestData.apiKey <> "" AndAlso harvestData.userID <> "" Then
             Using client = New HttpClient
-                Dim url = $"{GlobalStaffing.restNFT.GetViaBtcServiceUrl()}/ViaBtcService/rest/GetAccountBalanceV2"
+                Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/GetAccountBalanceV2"
                 Dim payload = "{""request"": {""ApiKey"": """ & harvestData.apiKey & """,""SubAccountId"": " & harvestData.userID & ",""CoinCode"": ""BTC""}}"
 
                 Dim req = New HttpRequestMessage(HttpMethod.Post, url) With {

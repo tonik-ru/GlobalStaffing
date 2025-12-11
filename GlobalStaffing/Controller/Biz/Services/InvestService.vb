@@ -108,13 +108,17 @@ Namespace Biz.Services
                 New SqlParameter("@providerID", R.ProviderID),
                 New SqlParameter("@poolKey", R.PoolKey)
             }
+            If R.APY > 99999 Then
+                R.APY = 99999
+            End If
+
             If String.IsNullOrEmpty(R.PoolKey) = False Then
                 params.AddRange({
                 New SqlParameter("@name", R.Name),
                 New SqlParameter("@network", R.Network),
                 New SqlParameter("@protocol", R.Protocol),
                 New SqlParameter("@feeTier", R.FeeTier),
-                New SqlParameter("@tvl", R.TVL),
+                New SqlParameter("@tvl", Math.Round(R.TVL, 2)),
                 New SqlParameter("@apy", R.APY),
                 New SqlParameter("@rewardAPY", R.RewardAPY),
                 New SqlParameter("@vol1", R.Vol1),

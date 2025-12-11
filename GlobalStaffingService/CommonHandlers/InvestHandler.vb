@@ -77,14 +77,11 @@ Public Class InvestHandler
                                                                            End If
                                                                            Return False
                                                                        End Function) IsNot Nothing) IsNot Nothing Then
-                    If O.APY > 99999 Then
-                        O.APY = 99999
-                    End If
                     Offer.Name = O.Name
                     Offer.Network = O.Network
                     Offer.Protocol = O.Protocol
                     Offer.FeeTier = O.FeeTier
-                    Offer.TVL = Math.Round(O.TVL, 2)
+                    Offer.TVL = O.TVL
                     Offer.APY = O.APY
                     Offer.RewardAPY = O.RewardAPY
                     Offer.Vol1 = O.Vol1
