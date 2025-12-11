@@ -85,7 +85,7 @@
 	<div
 		in:fade|global={{ delay: forceVisible ? 0 : 300, duration: 400 }}
 		out:fade|global={{ delay: forceVisible ? 0 : 80, duration: 200 }}
-		class="loadingAnimation full-height ns flex w-100 items-center justify-center {preventUserInteraction ? '' : 'ni'}"
+		class="loadingAnimation full-height ns flex !w-full items-center justify-center {preventUserInteraction ? '' : 'ni'}"
 	>
 		<div class="canvasOrbLoader">
 			<CanvasOrbLoader size={100} />

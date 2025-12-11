@@ -138,18 +138,18 @@
 	<div class="input-section mb-4">
 		<div class="input-group">
 			<label for="walletAddress">Wallet Address:</label>
-			<input type="text" id="walletAddress" bind:value={walletAddress} placeholder="Enter MPC wallet address" class="w-100 mb-2" on:input={() => findAccount(walletAddress)} />
+			<input type="text" id="walletAddress" bind:value={walletAddress} placeholder="Enter MPC wallet address" class="!w-full mb-2" on:input={() => findAccount(walletAddress)} />
 		</div>
 		{#if account}
 			<span class="bg-default p-2 br-100 mb-3 db">Required Private Key: "{account.id}-{account.name}"</span>
 		{/if}
 		<div class="input-group">
 			<label for="keyPair">Key:</label>
-			<input type="text" id="keyPair" bind:value={keyPair} placeholder="Enter MPC wallet key pair" class="w-100 mb-2" />
+			<input type="text" id="keyPair" bind:value={keyPair} placeholder="Enter MPC wallet key pair" class="!w-full mb-2" />
 		</div>
 		<div class="input-group">
 			<label for="testCount">Number of Tests:</label>
-			<input type="number" id="testCount" bind:value={testCount} min="1" max="1000" class="w-100 mb-2" />
+			<input type="number" id="testCount" bind:value={testCount} min="1" max="1000" class="!w-full mb-2" />
 		</div>
 		<Button text="Start Bulk Test" onClick={runBulkTest} disabled={testing} />
 	</div>

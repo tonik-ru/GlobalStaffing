@@ -88,10 +88,10 @@
 		core.updateAccount(dashboard);
 	}}
 >
-	<div slot="subtitle" class="w100 {!$device.desktop ? 'hidden' : ''}">
-		<div class="w100 flex flex-col flex-row gap-1 md:flex-row">
-			<div class="w100 flex items-center justify-between gap-1">
-				<div class="w100 p-md-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
+	<div slot="subtitle" class="!w-full {!$device.desktop ? 'hidden' : ''}">
+		<div class="!w-full flex flex-col flex-row gap-1 md:flex-row">
+			<div class="!w-full flex items-center justify-between gap-1">
+				<div class="!w-full md:p-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
 					<div class="mw100 gap-1">
 						<h5 class="mb-1">Edit {$AccountsManagePageInterface.accountEditInterface.data.name}</h5>
 					</div>
@@ -384,7 +384,7 @@
 			{/if}
 
 			<!-- {#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
-				<div class="flex w100 flex-row gap-1 flex-col md:flex-row mt-2">
+				<div class="flex !w-full flex-row gap-1 flex-col md:flex-row mt-2">
 					<ToggleSwitch label="Pin To Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
 				</div>
 			{/if} -->

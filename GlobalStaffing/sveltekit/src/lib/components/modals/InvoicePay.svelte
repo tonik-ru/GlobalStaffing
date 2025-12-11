@@ -94,7 +94,7 @@
 
 {#if open}
 	<svelte:component this={Modal} bind:open {...$$restProps} {text} title="" width={600} kind="full" closeButtonText="Close" hidePrimaryButton on:close={() => dispatch('close')}>
-		<div slot="subtitle" class="w100 mt-2 flex flex-col">
+		<div slot="subtitle" class="!w-full mt-2 flex flex-col">
 			<div class="flex items-center justify-between gap-1">
 				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size="xl" />

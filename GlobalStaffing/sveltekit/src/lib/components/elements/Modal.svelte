@@ -759,7 +759,7 @@
 						bind:this={refBox}
 						class="OBox flex {$device.desktop ? 'flex-row flex-wrap' : 'flex-col'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' || (look == 'crystal-clear' && $device.desktop)
 							? 'bg-transparent'
-							: ''} w100 {componentClass}"
+							: ''} !w-full {componentClass}"
 						class:items-center={$device.desktop && fullSize && centerAlign}
 						class:items-stretch={!$device.desktop && fullSize}
 						style={[
@@ -776,7 +776,7 @@
 						<!-- OB TITLE AND ICON -->
 
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar safe-area-top z10 sticky-container bg-blur w100 top-0 left-0 flex flex-row items-center justify-center gap-1">
+							<div class="mobileNavBar safe-area-top z10 sticky-container bg-blur !w-full top-0 left-0 flex flex-row items-center justify-center gap-1">
 								{#if mobileBarClose || mobileBarBack}
 									<div
 										class="m_n_b_bb absolute flex items-center justify-center"
@@ -792,7 +792,7 @@
 										{/if}
 									</div>
 								{/if}
-								<div class="m_n_b_title t-6 fs110 w100 flex items-center justify-center">
+								<div class="m_n_b_title t-6 fs110 !w-full flex items-center justify-center">
 									{#if mobileBarTitle}
 										<span class="lh-1 maxW70 flex flex-col flex-row items-center justify-center gap-1 text-center">
 											{#if !mobileNavBarTitleSwap}
@@ -836,7 +836,7 @@
 						{/if}
 
 						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && !mobileNavBar && $device.mobile) || $device.desktop)}
-							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:justify-center={fullSize}>
+							<div class="OBTitle df !w-full {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:justify-center={fullSize}>
 								{#if widget}
 									<h4 class="mSleek_title wrap text-center">
 										{title}
@@ -862,7 +862,7 @@
 						<!-- OB CONTENT -->
 						{#if text || html || (hasSlots && !hideContent) || kind === 'iframe'}
 							<div
-								class="OBContent df w100 {contentClass}"
+								class="OBContent df !w-full {contentClass}"
 								class:mobilePage={fullSize && !$device.desktop && kind === 'page'}
 								class:flex-jc={widget}
 								class:pt0={(title || icon) && !fullSize}
@@ -871,7 +871,7 @@
 								class:bg-transparent={look == 'crystal-clear'}
 								bind:offsetHeight={obContentHeight}
 							>
-								<div class="w100" class:flex={!$device.desktop} class:flex-col={!$device.desktop}>
+								<div class="!w-full" class:flex={!$device.desktop} class:flex-col={!$device.desktop}>
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 											{#if text}
@@ -895,7 +895,7 @@
 						{#if showFooter}
 							<div
 								in:animateContent|global
-								class="OBFoot df w100 b-r-b-l b-r-b-r items-center justify-center {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'px-lg-4 py-lg-3 mt-auto px-2 py-4' : ''} {footClass}"
+								class="OBFoot df !w-full b-r-b-l b-r-b-r items-center justify-center {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'lg:px-6 lg:py-4 mt-auto px-2 py-4' : ''} {footClass}"
 								class:mt-3={fullSize && $device.desktop && !hideContent}
 								class:bg-blur-nobg={fullSize && !$device.desktop}
 								class:sticky-container={fullSize && !$device.desktop}

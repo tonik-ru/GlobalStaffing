@@ -38,10 +38,11 @@
 	a:hover,
 	span.link:hover {
 		color: var(--link-hover-color);
+		text-decoration: underline !important;
 	}
 	a.bbLink:hover,
 	span.bbLink:hover {
-		text-decoration: underline;
+		text-decoration: underline !important;
 	}
 
 	.scrollbar-thumb:hover {

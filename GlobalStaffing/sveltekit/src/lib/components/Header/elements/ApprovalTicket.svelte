@@ -163,12 +163,12 @@
 		</div>
 
 		<div
-			class="t-6 ac-e justify-end {size === 'lg' ? 'fs130 mt-1' : 'fs110 mt--1 relative mt-0 pt-0'} relative ms-auto text-right {approval.action === eApprovalType.MPCSign || approval.coldStorageID
+			class="t-6 ac-e justify-end {size === 'lg' ? ' mt-1' : ' mt--1 relative mt-0 pt-0'} relative ms-auto text-right {approval.action === eApprovalType.MPCSign || approval.coldStorageID
 				? 'mb-2'
 				: ''}"
 		>
 			{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
-				<span class="db fs80 lh-1">
+				<span class="db fs90 lh-1">
 					{#if approval.amountCoin < -99}
 						DUST
 					{:else if approval.amountCoin < 0}
@@ -177,7 +177,7 @@
 						{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}
 					{/if}
 				</span>
-				<span class="db fs80 t-4 lh-sm mb-1">≈{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+				<span class="db fs90 t-4 lh-sm mb-1">≈{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
 			{/if}
 
 			{#if size === 'sm'}
@@ -187,7 +187,7 @@
 							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 							size="sm"
 							kind={approveButtonType}
-							className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
+							className="!w-full fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 							onClick={() => approve(true, approval, approval.action)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -197,7 +197,7 @@
 							text={approval.action === eApprovalType.MPCSign || approval.coldStorageID ? 'Cancel' : 'Reject'}
 							size="sm"
 							kind="default wire"
-							className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
+							className="px-1 py-1 fs80 !w-full btl0 bbl0 lh-1 cbtnappr"
 							onClick={() => approve(false, approval, approval.action)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -210,7 +210,7 @@
 							icon="external-link"
 							iconSize={10}
 							iconAlign="right"
-							className="px-1 py-1 fs80 w100 lh-1 cbtnappr t-6"
+							className="px-1 py-1 fs80 !w-full lh-1 cbtnappr t-6"
 							onClick={() => handleSwitchCustomer(approval.customerID)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -222,7 +222,7 @@
 	</div>
 	{#if !allowActions(approval)}
 		<span
-			class="ns fs80 mfs70 t-6 lh-sm b-r bg-default justify-content-md-center c-p mt-1 flex flex-row items-center justify-start gap-2 p-2"
+			class="ns fs80 mfs70 t-6 lh-sm b-r bg-default md:justify-center c-p mt-1 flex flex-row items-center justify-start gap-2 p-2"
 			on:click={() => handleSwitchCustomer(approval.customerID)}
 			on:keyup={(e) => e.key === 'Enter' && handleSwitchCustomer(approval.customerID)}
 			role="button"
@@ -232,7 +232,7 @@
 			Required: Switch to "{approval.customer}" account to sign this transaction
 		</span>
 	{:else if approval.action === eApprovalType.MPCSign || (approval.coldStorageID && approval.action !== eApprovalType.Recovery)}
-		<span class="ns fs80 mfs70 t-6 lh-sm b-r bg-default justify-content-md-center mt-1 flex flex-row items-center justify-start gap-2 p-2">
+		<span class="ns fs80 mfs70 t-6 lh-sm b-r bg-default md:justify-center mt-1 flex flex-row items-center justify-start gap-2 p-2">
 			<SvgIcon icon="key" size={$device.desktop ? 11 : 14} className="text-warning" />
 			<!-- Requires a private key. -->
 			{#if approval._coldKeyAvailable}
@@ -255,7 +255,7 @@
 					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 					icon="check-black"
 					size="sm"
-					className="w100 btr0 bbr0"
+					className="!w-full btr0 bbr0"
 					onClick={() => approve(true, approval, approval.action)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}
@@ -267,7 +267,7 @@
 					icon="close"
 					size="sm"
 					kind="default"
-					className="w100 btl0 bbl0"
+					className="!w-full btl0 bbl0"
 					onClick={() => approve(false, approval, approval.action)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}
@@ -280,7 +280,7 @@
 					icon="external-link"
 					iconSize={10}
 					iconAlign="right"
-					className="px-1 py-1 fs80 w100 lh-1 cbtnappr t-6"
+					className="px-1 py-1 fs80 !w-full lh-1 cbtnappr t-6"
 					onClick={() => handleSwitchCustomer(approval.customerID)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}

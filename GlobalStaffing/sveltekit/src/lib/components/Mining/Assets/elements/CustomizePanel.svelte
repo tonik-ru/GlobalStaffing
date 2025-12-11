@@ -201,7 +201,7 @@
 
 {#if isMounted && $CustomizeGridInterface.open}
 	<div in:fly={{ duration: 200, x: 300, opacity: 1 }} class="assetDetailsPanel flex flex-col" bind:offsetWidth={width} style="width: {width}px;" role="cell" tabindex="0">
-		<div class="bg-blur z2 w100 absolute flex flex-grow-0 items-center justify-between p-3" style="height:62px;">
+		<div class="bg-blur z2 !w-full absolute flex flex-grow-0 items-center justify-between p-3" style="height:62px;">
 			<span class="t-6">Customize Grid</span>
 			<div class="l-t50 absolute end-0 pe-3">
 				<Button icon="close" data-tip="Close Details" kind="transparent" iconSize={14} size="sm" onClick={() => core.clear()} />

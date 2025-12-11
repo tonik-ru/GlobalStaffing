@@ -111,9 +111,9 @@
 </script>
 
 {#if $accountInformation}
-	<div class="bg-blur w100 z10 shadow-menu ns p15 absolute top-0 pb-4">
-		<div class="w100 flex items-center justify-center">
-			<div class="w100 mb-1">
+	<div class="bg-blur !w-full z10 shadow-menu ns p15 absolute top-0 pb-4">
+		<div class="!w-full flex items-center justify-center">
+			<div class="!w-full mb-1">
 				<div class="flex flex-col">
 					<span class=" t-6 fs110 lh-1 mb-0 flex flex-row items-center gap-x-2" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)} tabindex="0" role="button">
 						<span
@@ -188,7 +188,7 @@
 
 		{#if customers}
 			<div>
-				<Search autoFocus element="bbCSw_list" child="li" className="w100 mt-2" componentClass="bg-blur" on:complete={resetScrollBar} />
+				<Search autoFocus element="bbCSw_list" child="li" className="!w-full mt-2" componentClass="bg-blur" on:complete={resetScrollBar} />
 			</div>
 		{/if}
 	</div>
@@ -196,8 +196,8 @@
 	{#if customers === undefined}
 		<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 	{:else if customers}
-		<div class="bbCSw_list_w w100 overflow-h hfc flex h-100">
-			<div class="bbCSw_list p15 w100 db" bind:this={ref}>
+		<div class="bbCSw_list_w !w-full overflow-h hfc flex !h-full">
+			<div class="bbCSw_list p15 !w-full db" bind:this={ref}>
 				{#if renderCustomers}
 					<div in:scale={{ start: 0.9, duration: 250, opacity: 0, easing: quintOut, delay: 50 }}>
 						{#if customers['pinned'].length > 0}
@@ -212,10 +212,10 @@
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
-												<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+												<div class="!w-full db company_btn_i flex flex-col items-center justify-center">
 													<Link icon="pin-unset" className="text-muted absolute l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
-													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
-													<span class="name db t-6 w100">{company['name']}</span>
+													<span class="tag db t-6 fs80 text-muted !w-full">{company['tag']}</span>
+													<span class="name db t-6 !w-full">{company['name']}</span>
 												</div>
 											</Action>
 										</li>
@@ -238,10 +238,10 @@
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}
 											>
-												<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+												<div class="!w-full db company_btn_i flex flex-col items-center justify-center">
 													<Link icon="pin-set" className="text-muted absolute l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
-													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
-													<span class="name db t-6 w100">{company['name']}</span>
+													<span class="tag db t-6 fs80 text-muted !w-full">{company['tag']}</span>
+													<span class="name db t-6 !w-full">{company['name']}</span>
 												</div>
 											</Action>
 										</li>

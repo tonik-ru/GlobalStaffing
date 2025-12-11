@@ -47,7 +47,7 @@
 
 {#if open}
 	<svelte:component this={Modal} bind:open {title} width={850} kind="form" {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
-		<div class="w100 mb-3 flex items-center">
+		<div class="!w-full mb-3 flex items-center">
 			<label for="" class="form-label mb0 flex-1">List of Public Companies</label>
 		</div>
 		<div class="row">

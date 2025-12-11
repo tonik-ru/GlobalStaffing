@@ -131,7 +131,7 @@
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div
-				class="loginPage_i maxW100 z2 w100 flex flex-col items-center justify-center"
+				class="loginPage_i maxW100 z2 !w-full flex flex-col items-center justify-center"
 				class:login-bottom-space={$LoginInterface.state !== eLoginStates.Login &&
 					$LoginInterface.state !== eLoginStates.Enter2fa &&
 					$LoginInterface.state !== eLoginStates.PasskeyCreateSuccessful &&
@@ -405,6 +405,6 @@
 
 	:global(.ctd) {
 		/* instead l-t50 */
-		top: 4.5px;
+		top: 7.5px;
 	}
 </style>

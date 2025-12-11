@@ -38,7 +38,7 @@
 					{profileData.toCoinCode} Wallet
 					{#if profileData.preferredNetwork}({profileData.preferredNetwork} network){/if}
 				</span>
-				<span class="db fs110 lh-sm text-break">{profileData.name}</span>
+				<span class="db fs90 lh-sm text-break">{profileData.name}</span>
 				<span class="db fs85 mfs75 lh-1 wrap">
 					{#if profileData.toAddress}
 						{profileData.toAddress}

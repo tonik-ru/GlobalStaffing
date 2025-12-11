@@ -179,7 +179,7 @@
 			on:submit={handleAgreement}
 			{...$$restProps}
 		>
-			<div class="overflow-y-a db w100 text-left" style="max-height:40vh;">
+			<div class="overflow-y-a db !w-full text-left" style="max-height:40vh;">
 				{data.agreementContent}
 			</div>
 		</ModalHandler>
@@ -213,8 +213,8 @@
 					required="silent"
 					placeholder="Password"
 					bind:value={authentication.pass}
-					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+					className="!w-full maxW70 mx-auto"
+					componentClass=" s__2 !w-full mx-auto text-center border-round mb-2"
 				/>
 			{/if}
 
@@ -230,8 +230,8 @@
 								autocomplete="off"
 								nativeAutocomplete={false}
 								bind:value={answers['q' + (index + 1)]}
-								className="w100 maxW70 mx-auto"
-								componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+								className="!w-full maxW70 mx-auto"
+								componentClass=" s__2 !w-full mx-auto text-center border-round mb-2"
 							/>
 						</div>
 					{/each}
@@ -247,8 +247,8 @@
 					required="silent"
 					placeholder="PIN Code"
 					bind:value={authentication.pin}
-					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+					className="!w-full maxW70 mx-auto"
+					componentClass=" s__2 !w-full mx-auto text-center border-round mb-2"
 				/>
 			{/if}
 
@@ -259,8 +259,8 @@
 					required="silent"
 					placeholder="SMS Code"
 					bind:value={authentication.sms}
-					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+					className="!w-full maxW70 mx-auto"
+					componentClass=" s__2 !w-full mx-auto text-center border-round mb-2"
 				/>
 			{/if}
 
@@ -271,14 +271,14 @@
 					required="silent"
 					placeholder="Email Code"
 					bind:value={authentication.email}
-					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+					className="!w-full maxW70 mx-auto"
+					componentClass=" s__2 !w-full mx-auto text-center border-round mb-2"
 				/>
 			{/if}
 
 			{#if data.twoFA}
-				<div class="w100 maxW70 mx-auto mb-2 flex items-center">
-					<div class="w100 relative">
+				<div class="!w-full maxW70 mx-auto mb-2 flex items-center">
+					<div class="!w-full relative">
 						<Input
 							minLength="6"
 							maxLength="6"
@@ -291,8 +291,8 @@
 							placeholder="2FA Code"
 							name="2fa"
 							bind:value={authentication.twoFA}
-							className="w100 mx-auto"
-							componentClass=" s__2 mx-auto w100 text-center border-round"
+							className="!w-full mx-auto"
+							componentClass=" s__2 mx-auto !w-full text-center border-round"
 						/>
 						<div class="l-r absolute" style="top:5px;">
 							<Countdown

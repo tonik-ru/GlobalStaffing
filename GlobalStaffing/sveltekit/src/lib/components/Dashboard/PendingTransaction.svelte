@@ -44,8 +44,8 @@
 		tabindex="0"
 	>
 		{#key $AccountsInterface.objects.transactions?.timestamp}
-			<div class="w100 justify-content-lg-between maxW100 flex flex-row items-center gap-1">
-				<div class="w100 overflow-h flex flex-1 flex-shrink-1 flex-col">
+			<div class="!w-full lg:justify-between maxW100 flex flex-row items-center gap-1">
+				<div class="!w-full overflow-h flex flex-1 flex-shrink-1 flex-col">
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1"> | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
@@ -145,8 +145,7 @@
 	:global(.trans_p) {
 		transition: padding 0.1s ease;
 	}
-	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
-		/* border-radius: 23px !important; */
+	:global(html body .trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		padding-right: 30px !important;
 		background: var(--bg-default-hover);
 	}

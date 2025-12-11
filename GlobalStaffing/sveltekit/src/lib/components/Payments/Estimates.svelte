@@ -214,7 +214,7 @@
 	{/if}
 
 	<div class="wiz_t_estimate_tbl_wrp mx-auto mt-4 flex flex-col">
-		<table class="wiz_t_estimate_tbl w100">
+		<table class="wiz_t_estimate_tbl !w-full">
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td class="wiz_t_etbl_lbl t-6 fs90">Exchange Type:</td>
@@ -270,7 +270,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="wiz_t_etbl_lbl t-6 fs90 align-vt pt-25">Allowed Retries:</td>
+						<td class="wiz_t_etbl_lbl t-6 fs90 align-vt pt-3">Allowed Retries:</td>
 						<td class="ps-2">
 							<Dropdown
 								size="sm"
@@ -321,8 +321,8 @@
 				{#if isBankWithdraw}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
-						<td class="text-lg-end ps-2 text-left">
-							<Input componentClass="line text-left text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+						<td class="lg:text-right ps-2 text-left">
+							<Input componentClass="line text-left lg:text-right" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 						</td>
 					</tr>
 				{/if}
@@ -354,7 +354,7 @@
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-						<td class="text-lg-start ps-2 text-left">
+						<td class="lg:text-left ps-2 text-left">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -364,7 +364,7 @@
 						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-lg-start ps-2 text-left">
+						<td class="lg:text-left ps-2 text-left">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>

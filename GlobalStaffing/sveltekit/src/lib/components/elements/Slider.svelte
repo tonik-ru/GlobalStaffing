@@ -277,7 +277,7 @@
 		{#if !range && showInput}
 			<span class="form-control wfc flex items-center {!shortCuts.length ? 'mt--3' : 'py-2'} maxW30 relative px-2">
 				<input
-					class="wfc w100 fs85"
+					class="wfc !w-full fs85"
 					bind:this={inputRef}
 					lang={$accountLocale?.locale}
 					bind:value={minValue}
@@ -292,10 +292,10 @@
 		{/if}
 	{:else}
 		<!-- Input-only view with popover -->
-		<div class="w100 flex justify-end">
-			<span class="form-control {inputSize} input-only-control w100 relative flex items-center p-2">
+		<div class="!w-full flex justify-end">
+			<span class="form-control {inputSize} input-only-control !w-full relative flex items-center p-2">
 				<input
-					class="w100 fs85"
+					class="!w-full fs85"
 					bind:this={inputRef}
 					lang={$accountLocale?.locale}
 					bind:value={minValue}
@@ -395,9 +395,7 @@
 		display: block;
 	}
 
-	.w100 {
-		width: 100%;
-	}
+
 
 	.form-control input {
 		color: var(--text-default);

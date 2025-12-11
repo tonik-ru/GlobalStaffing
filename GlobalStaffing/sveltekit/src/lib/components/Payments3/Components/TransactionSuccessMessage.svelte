@@ -141,10 +141,10 @@
 </script>
 
 {#if isMounted}
-	<div id="successMessage" class="justify-content-md-center w100 flex-md-0 pt-md-0 flex flex-1 flex-col justify-start gap-6 pt-3">
-		<div class="mb-md-3 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
-			<div class="w100 flex flex-col items-center justify-between gap-1 md:flex-row">
-				<div class="align-items-md-start flex flex-col items-center justify-center gap-1">
+	<div id="successMessage" class="md:justify-center !w-full md:flex-none md:pt-0 flex flex-1 flex-col justify-start gap-6 pt-3">
+		<div class="md:mb-4 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
+			<div class="!w-full flex flex-col items-center justify-between gap-1 md:flex-row">
+				<div class="md:items-start flex flex-col items-center justify-center gap-1">
 					<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 					{#if txDetails?.id}
 						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
@@ -153,22 +153,22 @@
 					{/if}
 				</div>
 
-				<span class="fs80 t-6 mt-md-0 mt-3">
-					<span class="fs85 t-4 lh-md db text-md-end text-center">Transaction Status</span>
+				<span class="fs80 t-6 md:mt-0 mt-3">
+					<span class="fs85 t-4 lh-md db md:text-right text-center">Transaction Status</span>
 					{#if txDetails?.id}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" strongVisuals />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center md:justify-end" strongVisuals />
 					{:else}
-						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center justify-content-md-end" strongVisuals />
+						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center md:justify-end" strongVisuals />
 					{/if}
 				</span>
 			</div>
 		</div>
 
 		{#if $PaymentsStore.transactionResults}
-			<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
+			<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
 				{#if $PaymentsStore.ui.wizardType === 0}
 					{#if $PaymentsStore.transactionResults._toAccount}
-						<table class="w100 confirmTable fs90">
+						<table class="!w-full confirmTable fs90">
 							<tr>
 								<td class="text-neutral">Destination Name</td>
 								<td class="t-6">{$PaymentsStore.transactionResults._toAccount.displayNameDashboard}</td>
@@ -240,7 +240,7 @@
 						</table>
 					{/if}
 				{:else if $PaymentsStore.transactionResults?.profile}
-					<table class="w100 confirmTable fs90">
+					<table class="!w-full confirmTable fs90">
 						<tr>
 							<td class="text-neutral">Recipient</td>
 							<td class="t-6">{$PaymentsStore.recipient?.name === 'Generic' ? `Quick Pay - ${$PaymentsStore.transactionResults._profile?.name}` : $PaymentsStore.recipient?.name}</td>
@@ -256,7 +256,7 @@
 							<tr>
 								<td class="text-neutral">Description</td>
 								<td>
-									<span class="fs70 t-4 db w100 text-left">{$PaymentsStore.transaction?._profile?.description}</span>
+									<span class="fs70 t-4 db !w-full text-left">{$PaymentsStore.transaction?._profile?.description}</span>
 								</td>
 							</tr>
 						{:else if $PaymentsStore.transactionResults?.toAddress}
@@ -275,7 +275,7 @@
 							<tr>
 								<td class="text-neutral"> Destination Wallet </td>
 								<td class="t-6">
-									<span class="fs85 t-6 db w100 lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
+									<span class="fs85 t-6 db !w-full lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
 								</td>
 							</tr>
 						{/if}
@@ -391,7 +391,7 @@
 			</div>
 
 			{#if txDetails?.id}
-				<div class="w100 flex flex-row items-center justify-start gap-2">
+				<div class="!w-full flex flex-row items-center justify-start gap-2">
 					{#if txDetails?.allowCancel && txDetails?.confirmStatus !== eTransactionStatus.Cancelled}
 						<Button text="Cancel Transaction" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleCancelTransaction} />
 					{/if}
@@ -409,21 +409,21 @@
 			{#if findMatchApproval()}
 				<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
 					<span
-						class="fs85 t-6 lh-md b-r w100 AlignCenter w100 bbl0 bbr0 ss flex flex-row items-center justify-center gap-2 px-2"
+						class="fs85 t-6 lh-md b-r !w-full AlignCenter !w-full bbl0 bbr0 ss flex flex-row items-center justify-center gap-2 px-2"
 						style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
 					>
 						<SvgIcon icon="outline/user-check" size={12} className="relative" />
 						New Pending Approval
 					</span>
-					<ApprovalTicket {approval} size="sm" className="w100 p-2 p-md-4 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
-					<div class="z1 b b-r absolute top-0 left-0 h-100 w-100 overflow-hidden">
+					<ApprovalTicket {approval} size="sm" className="!w-full p-2 md:p-6 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
+					<div class="z1 b b-r absolute top-0 left-0 !h-full !w-full overflow-hidden">
 						<CanvasBlobBackground width="100%" height={125} fadeOutBottom />
 					</div>
 				</div>
 			{/if}
 		{/key}
 
-		<div class="w100 mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
+		<div class="!w-full mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
 			<Button
 				text="Make Another Transaction"
 				iconSize={12}
@@ -431,7 +431,7 @@
 				iconClass="me-4"
 				kind="primary light round"
 				size={$device.desktop ? 'md' : 'xl'}
-				className="btn-w2 {!$device.desktop ? 'w100' : 'w-auto'}"
+				className="btn-w2 {!$device.desktop ? '!w-full' : 'w-auto'}"
 				onClick={() => gotoAdvanced('/payments', { type: $PaymentsStore.ui.wizardType === eWizardType.Transfer ? 'transfer' : $PaymentsStore.ui.wizardType === eWizardType.Pay ? 'pay' : 'invoice' })}
 			/>
 			<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />

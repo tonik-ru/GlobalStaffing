@@ -56,7 +56,7 @@
 </script>
 
 {#if $NewRecipient}
-	<div class="flex h-100 flex-col gap-6">
+	<div class="flex !h-full flex-col gap-6">
 		<span class="fs85 text-muted bg-lightgrey b-r p-3">
 			<span class="t-6">Tip:</span>
 			only the recipient's name or tag is required for wallet-to-wallet transfers; additional details required only for bank transfers, withdrawals, and accounting.
@@ -246,7 +246,7 @@
 			text={!$PaymentsStore.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
 			sub={!$PaymentsStore.ui.settings.recipient.details ? 'Optional' : ''}
 			size="md"
-			className="w100 ps-3 t-6 fs90"
+			className="!w-full ps-3 t-6 fs90"
 			textAlign="left"
 			icon={!$PaymentsStore.ui.settings.recipient.details ? 'add-plus' : 'minus'}
 			iconAlign="right"

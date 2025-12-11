@@ -5,7 +5,7 @@
 	export let contentR = 3;
 </script>
 
-<div class="cLoad dt w100">
+<div class="cLoad dt !w-full">
 	<ContentLoader {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 		<rect x="0" y="15" rx={contentR} ry={contentR} width="25%" height="10" />
 		<rect x="52%" y="15" rx={contentR} ry={contentR} width="18%" height="10" />

@@ -85,7 +85,7 @@
 			class:c-p={account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 		>
 			<div
-				class="account_i w100 w100 flex flex-row items-center justify-between gap-2 {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
+				class="account_i !w-full !w-full flex flex-row items-center justify-between gap-2 {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
 				on:click={(e) => {
 					handleClick(e, account);
 					!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
@@ -124,7 +124,7 @@
 							{/if}
 						</div>
 					</div>
-					<div class="acc_n flex flex-{accountSmallList ? 'row w100' : 'col'}">
+					<div class="acc_n flex flex-{accountSmallList ? 'row !w-full' : 'col'}">
 						{#if !accountSmallList}
 							<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1 flex flex-row items-center gap-1">
 								{#if !account.nftStore && account.typeAccount != 'apiconnector' && account.typeAccount != 'rewardswallet' && account.typeAccount != 'bankconnector' && account.typeAccount != 'debitcard' && !account.isCreditAccount && account.coins && account.coins.length > 0 && account.coins[0].coinCodeDisplay}
@@ -162,12 +162,12 @@
 									</span>
 								{/if}
 
-								{#if account.gasReplenishPossible}
+								{#if account.gasReplenishPossible && account.gasReplenishAppID !== 0}
 									<GasBadge appID={account.appID} className="ms-1" />
 								{/if}
 							</span>
 						{/if}
-						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name w100 relative flex items-center gap-1">
+						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name !w-full relative flex items-center gap-1">
 							{account.displayNameDashboard}
 							{#if $device.desktop}
 								<SvgIcon icon="arrow-right" className="accNameArrow" size={10} />
@@ -260,12 +260,12 @@
 			{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 				<div class="mw_wrp algn-self-center AlignCenter b-r mt--1 relative mb-2 flex flex-col items-center justify-between gap-2 text-left" class:active={account.showSubAccounts}>
 					{#if account.showSubAccounts}
-						<div class="w100 flex flex-col gap-1">
+						<div class="!w-full flex flex-col gap-1">
 							{#each account.subAccounts as sub, i}
 								{#if sub.coins && sub.coins.length}
 									<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 									<div
-										class="mw_i dt bg-frame ss b-r w100 c-p py-1 ps-1 ps-2 pe-1"
+										class="mw_i dt bg-frame ss b-r !w-full c-p py-1 ps-2 pe-1"
 										on:click={(e) => handleClick(e, sub)}
 										on:keypress={(e) => e.key === 'Enter' && handleClick(e, sub)}
 										role="button"
@@ -282,10 +282,10 @@
 															{#if !sub.isPrivateKeyExists}
 																<span class="text-muted fs80 t-4 lh-1">Monitored</span>
 															{/if}
-															<span>
+															<span class="flex items-center gap-1">
 																{sub.displayNameDashboard}
 																{#if $device.desktop}
-																	<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
+																	<SvgIcon icon="arrow-right" className="accNameArrow" size={10} />
 																{/if}
 															</span>
 														</span>
@@ -343,7 +343,7 @@
 					{/if}
 
 					<span
-						class="mw_exp w100 db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
+						class="mw_exp !w-full db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
 						on:click={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
 						on:keypress={(e) => e.key === 'Enter' && (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
 						role="button"
@@ -358,13 +358,13 @@
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class=" account_w bg-lightgrey bb-1 b-light flex flex-col type-{account.typeAccount} account-item mb-lg-0 relative mb-1"
+			class=" account_w bg-lightgrey bb-1 b-light flex flex-col type-{account.typeAccount} account-item lg:mb-0 relative mb-1"
 			on:click={(e) => accountClick(e, account)}
 			on:keypress={(e) => e.key === 'Enter' && accountClick(e, account)}
 			role="button"
 			tabindex="0"
 		>
-			<div class="account_i w100 w100 flex flex-row items-center justify-between gap-2">
+			<div class="account_i !w-full !w-full flex flex-row items-center justify-between gap-2">
 				<div class="acc_tl flex flex-row items-center gap-2 py-3">
 					<div class="acc_i">
 						<div class="acc_i_c disabled br-100 ms-lg-0 ms-1 flex items-center justify-center" style={$device.desktop ? 'width:30px; height:30px;' : 'width:30px; height:30px;'}>
@@ -389,7 +389,7 @@
 							{/if}
 						</div>
 					</div>
-					<div class="acc_n flex flex-{accountSmallList ? 'row w100' : 'col'}">
+					<div class="acc_n flex flex-{accountSmallList ? 'row !w-full' : 'col'}">
 						{#if !accountSmallList}
 							<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
 								{#if !account.nftStore && account.typeAccount != 'apiconnector' && account.typeAccount != 'rewardswallet' && account.typeAccount != 'bankconnector' && account.typeAccount != 'debitcard' && !account.isCreditAccount && account.coins && account.coins.length > 0 && account.coins[0].coinCodeDisplay}

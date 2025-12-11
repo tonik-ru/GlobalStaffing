@@ -221,7 +221,7 @@
 </script>
 
 <Dropzone
-	containerClasses="{customDropzone ? '' : 'b-r-i bg-lightgrey c-p p-1 mb-2 w100 '} {containerClasses} {customDropzone ? 'custom' : ''} BBDropZone"
+	containerClasses="{customDropzone ? '' : 'b-r-i bg-lightgrey c-p p-1 mb-2 !w-full '} {containerClasses} {customDropzone ? 'custom' : ''} BBDropZone"
 	{accept}
 	{maxSize}
 	{multiple}

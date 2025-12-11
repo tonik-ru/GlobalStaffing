@@ -4,7 +4,7 @@
 </script>
 
 <div class="mt-4 mb-4 flex flex-col gap-2">
-	<span class="t-6 dt w100 mb-1"
+	<span class="t-6 dt !w-full mb-1"
 		>Fees Center
 		<Tip title="Fees Center" text="Fees Center provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 db mb-2">Blockchain Gas Prices</span>
@@ -25,7 +25,7 @@
 
 	<Lineloader height="50" contentR={25} />
 
-	<span class="flex-break t-6 dt w100 muted fs90 mb-1">Fees Prices Tracker</span>
+	<span class="flex-break t-6 dt !w-full muted fs90 mb-1">Fees Prices Tracker</span>
 
 	<Lineloader height="100" contentR={5} />
 </div>

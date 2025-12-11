@@ -29,17 +29,17 @@
 </script>
 
 {#if isMounted}
-	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company ac-c w100 bg-blur-thin b-r flex flex-col items-center">
-		<div class="c_head w100 p20 bg-blur b-r z10 flex flex-col items-center justify-center" class:sticky-container={!$device.desktop}>
+	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company ac-c !w-full bg-blur-thin b-r flex flex-col items-center">
+		<div class="c_head !w-full p20 bg-blur b-r z10 flex flex-col items-center justify-center" class:sticky-container={!$device.desktop}>
 			<h6 class="mb0">Choose a Customer</h6>
-			<div class="w100 mt-3 flex gap-2">
+			<div class="!w-full mt-3 flex gap-2">
 				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
 				<Dropdown placeholder="Filter" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
 			{/if} -->
-				<Search element="companyList" size="lg" className="w100" child="company_btn" />
+				<Search element="companyList" size="lg" className="!w-full" child="company_btn" />
 			</div>
 		</div>
-		<div id="companyList" class="companyList w100 p20 shadow-normal" style="overscroll-behavior: contain;">
+		<div id="companyList" class="companyList !w-full p20 shadow-normal" style="overscroll-behavior: contain;">
 			{#if $LoginInterface.objects.companyList['pinned'].length > 0}
 				<ul>
 					{#each $LoginInterface.objects.companyList['pinned'] as company, i}
@@ -52,7 +52,7 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+									<div class="!w-full db company_btn_i flex flex-col items-center justify-center">
 										<Link
 											icon="pin-unset"
 											className="text-muted absolute l0 l-l c_pin pin-unset active flex justify-center items-center"
@@ -60,8 +60,8 @@
 											onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)}
 										/>
 										{#if !pinprocess}
-											<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
-											<span class="name db t-6 w100 text-muted">{company['name']}</span>
+											<span class="tag db t-6 fs80 text-muted !w-full">{company['tag'] ? company['tag'] : ''}</span>
+											<span class="name db t-6 !w-full text-muted">{company['name']}</span>
 										{:else}
 											<SpinLoader delay={false} className="AlignCenter my-2" />
 										{/if}
@@ -87,11 +87,11 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w100 db company_btn_i flex flex-col items-center justify-center">
+									<div class="!w-full db company_btn_i flex flex-col items-center justify-center">
 										<Link icon="pin-set" className="text-muted absolute l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
 										{#if !pinprocess}
-											<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
-											<span class="name db t-6 w100 text-muted">{company['name']}</span>
+											<span class="tag db t-6 fs80 text-muted !w-full">{company['tag']}</span>
+											<span class="name db t-6 !w-full text-muted">{company['name']}</span>
 										{:else}
 											<SpinLoader delay={false} className="AlignCenter my-2" />
 										{/if}
@@ -104,7 +104,7 @@
 			{/if}
 		</div>
 	</div>
-	<div class="w100 p20">
+	<div class="!w-full p20">
 		<Button
 			text="Logoff"
 			size="sm"
@@ -138,7 +138,6 @@
 		box-shadow: 0 5px 13px -10px rgb(23 50 109 / 19%);
 		cursor: pointer;
 		display: block;
-		margin: 0;
 		padding: 6px 12px;
 		text-align: center;
 		width: 100%;

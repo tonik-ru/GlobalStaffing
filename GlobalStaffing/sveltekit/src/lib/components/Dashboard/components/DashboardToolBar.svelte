@@ -35,7 +35,7 @@
 				replaceCloseIcon={$device.desktop}
 				contextClass="mb-0 pb-0"
 			>
-				<span class="gs_cm_title w100 flex items-center">
+				<span class="gs_cm_title !w-full flex items-center">
 					Filters
 					<Button text="Clear All" size="xxs" kind="white" className="ms-auto" onClick={() => dashboardGroups.resetQuickFilters()} />
 				</span>
@@ -55,9 +55,9 @@
 				bind:selectedValue={$AccountsInterface.ui.sortBy}
 				on:select={() => core.sortBy()}
 			>
-				<div class="w100 fs90 mfs100 flex flex-col gap-1 px-2">
+				<div class="!w-full fs90 mfs100 flex flex-col gap-1 px-2">
 					<div
-						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
+						class="!w-full h-default md:py-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort}
 						on:click={() => {
 							core.sortBy(eAccountsSortBy.UserSort);
@@ -78,7 +78,7 @@
 				{/if} -->
 					</div>
 					<div
-						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
+						class="!w-full h-default md:py-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.Balance}
 						on:click={() => core.sortBy(eAccountsSortBy.Balance)}
 						on:keyup={(e) => {
@@ -96,7 +96,7 @@
 						{/if}
 					</div>
 					<div
-						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
+						class="!w-full h-default md:py-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.CreateDate}
 						on:click={() => core.sortBy(eAccountsSortBy.CreateDate)}
 						on:keyup={(e) => {
@@ -114,7 +114,7 @@
 						{/if}
 					</div>
 					<div
-						class="w100 h-default py-md-1 b-r flex flex-row items-center justify-between px-3 py-3"
+						class="!w-full h-default md:py-1 b-r flex flex-row items-center justify-between px-3 py-3"
 						class:bg-default={$AccountsInterface.ui.sortBy == eAccountsSortBy.FrequentlyUsed}
 						on:click={() => core.sortBy(eAccountsSortBy.FrequentlyUsed)}
 						on:keyup={(e) => {

@@ -80,7 +80,7 @@
 <!-- <script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script> -->
 <!-- </svelte:head> -->
 
-<div class="registerPage_i z2 w100 flex flex-col items-center justify-center">
+<div class="registerPage_i z2 !w-full flex flex-col items-center justify-center">
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData.kycMode == 'user'}
 			<h5 class="mt-3">User Verification</h5>
@@ -104,8 +104,8 @@
 
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData && $KYCInterface.objects.kycDataNew && activeStep == 'information'}
-			<div class="_kyc mpx-2 ac-c w100 b-r flex flex-col items-start bg-white p-4 pb-0">
-				<div class="w100">
+			<div class="_kyc mpx-2 ac-c !w-full b-r flex flex-col items-start bg-white p-4 pb-0">
+				<div class="!w-full">
 					{#if $KYCInterface.states.preStep}
 						<h4>User Information & Documents</h4>
 						<p>In order to sucessfully complete your KYC, you will need to provide the following:</p>
@@ -120,7 +120,7 @@
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="passport" />
 									<div class="flex flex-col gap-0">
 										<span class="lh-1">Identity document</span>
-										<span class="kyc_doc_exp db w100">Identity document (International Passport, ID card, Driver's license, Residence permit).</span>
+										<span class="kyc_doc_exp db !w-full">Identity document (International Passport, ID card, Driver's license, Residence permit).</span>
 									</div>
 								</div>
 							</li>
@@ -134,7 +134,7 @@
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="document" />
 									<div class="flex flex-col gap-0">
 										<span class="lh-1">Proof of residence</span>
-										<span class="kyc_doc_exp db w100">Document with your address visible and not older than 3 months(Utility Bill, Credit Card Statement, etc)</span>
+										<span class="kyc_doc_exp db !w-full">Document with your address visible and not older than 3 months(Utility Bill, Credit Card Statement, etc)</span>
 									</div>
 								</div>
 							</li>
@@ -380,7 +380,7 @@
 							<h6 class="mt-5 mb-1">Company Formation Documentation</h6>
 							<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 
-							<span class="fs80 text-muted db w100 mb-3">
+							<span class="fs80 text-muted db !w-full mb-3">
 								E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement / Certificate of
 								Formation
 							</span>
@@ -463,8 +463,8 @@
 							</div>
 						{/if}
 
-						<div class="db w100 my-3">
-							<span class="fs80 w100 db text-center">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
+						<div class="db !w-full my-3">
+							<span class="fs80 !w-full db text-center">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
 						</div>
 
 						<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={() => core.saveKYC()} />
@@ -476,17 +476,17 @@
 
 		{#if activeStep == 'identity'}
 			<!-- {#if !$KYCInterface.objects.sumsubLoaded}
-                    <div class="mt-4 dt w100">
+                    <div class="mt-4 dt !w-full">
                         <WalletLoader />
                         <WalletLoader />
                     </div>
                 {/if} -->
 
-			<div id="sumSubPanel" class="w100 loadingBlock" />
+			<div id="sumSubPanel" class="!w-full loadingBlock" />
 		{/if}
 	{:else}
-		<div class="kyc_complete z2 w100 flex flex-col items-center justify-center">
-			<div class="_kycdone p30 ac-c w100 b-r flex flex-col items-center bg-white py-5">
+		<div class="kyc_complete z2 !w-full flex flex-col items-center justify-center">
+			<div class="_kycdone p30 ac-c !w-full b-r flex flex-col items-center bg-white py-5">
 				<SvgIcon icon="/nopack/animated-success" size="lg" className="mb-3" />
 				<h5>Thank you for trusting us!</h5>
 				<p class="text-center">

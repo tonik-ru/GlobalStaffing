@@ -128,7 +128,7 @@
 	<div class="row g-2">
 		<div class="col-2">
 			<Dropdown
-				className="w100"
+				className="!w-full"
 				size="lg"
 				bind:selectedValue={APIType}
 				items={[

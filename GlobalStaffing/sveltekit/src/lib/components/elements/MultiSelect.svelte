@@ -352,7 +352,7 @@
 		>
 			{#if selectedArray.length}
 				<span
-					class="c-p flex flex-row items-center justify-start gap-2 ps-25 pe-4 {elementClass}"
+					class="c-p flex flex-row items-center justify-start gap-2 ps-3 pe-4 {elementClass}"
 					style={height ? 'height:' + height + 'px' : undefined}
 					on:click={handleClick}
 					on:keyup={(e) => {
@@ -373,13 +373,13 @@
 						<!-- {selectedArray.join(', ')} -->
 					</span>
 
-					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
 			{:else}
 				<span
-					class="{elementClass} c-p relative flex flex-row items-center ps-25 pe-4"
+					class="{elementClass} c-p relative flex flex-row items-center ps-3 pe-4"
 					class:t-i={placeholder != ''}
 					class:text-muted={placeholder != ''}
 					style={height ? 'height:' + height + 'px' : undefined}
@@ -395,7 +395,7 @@
 				>
 					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`) : placeholder != '' ? placeholder : `Select ${label?.replace('*', '')}`}
 
-					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-25'}">
+					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 					</span>
 				</span>
@@ -410,7 +410,7 @@
 								<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 							</div>
 						{/if}
-						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
+						<div class="gs_cmw_i !w-full !h-full c-p py-2 columns-{columns}" use:createScrollBar>
 							{#if items.length > 1}
 								<span class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
 									<span class="msItemCheckBox checked flex items-center justify-center">

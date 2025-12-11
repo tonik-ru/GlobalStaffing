@@ -43,7 +43,7 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys bg-blur floating overflow-x-h relative flex flex-col gap-1 overflow-auto {$device.desktop ? 'items-center' : 'items-start'} "
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys bg-blur floating overflow-x-h fixed flex flex-col gap-1 overflow-auto {$device.desktop ? 'items-center' : 'items-start'} "
 		use:verticalCenterAlign={'mpcVerifyPrivateKeyInner'}
 	>
 		<div
@@ -51,24 +51,24 @@
 			transition:fly={{ y: 100, duration: 500 }}
 			class="mpcVerifyPrivateKeyInner mw100 step-1 bg-blur b-r z3 shadow-ticket flex flex-shrink-0 flex-col items-center justify-center gap-1 overflow-hidden"
 		>
-			<div class="bg-blur b-r z3 w100 h100 flex flex-col justify-start gap-1">
+			<div class="bg-blur b-r z3 !w-full !h-full flex flex-col justify-start gap-1">
 				<FlexParent direction="col" mode="app" padding={4} paddingMobile={4}>
-					<FlexChild mode="header" className="mb-3 mb-md-0">
-						<h3 class="fs130 mb-md-3 mt-md-2 mt-2 mb-4 flex items-center justify-center gap-2">Approval Required</h3>
+					<FlexChild mode="header" className="mb-3 md:mb-0">
+						<h3 class="fs130 md:mb-4 md:mt-2 mt-2 mb-4 flex items-center justify-center gap-2">Approval Required</h3>
 					</FlexChild>
 
 					<FlexChild mode="content">
 						<div class="flex flex-col {$device.desktop ? 'gap-1' : 'gap-2'} " in:scale={{ duration: 300, start: 0.9 }}>
-							<span class="t-6 fs100 db mt-md-3 mt-4 mb-2">DeFi route requires multiple transactions. Please review the transactions below and approve to proceed.</span>
+							<span class="t-6 fs100 db md:mt-4 mt-4 mb-2">DeFi route requires multiple transactions. Please review the transactions below and approve to proceed.</span>
 							<div class="fs100 mmb-3 fs90 mb-2 flex flex-col gap-1" style="max-width: 700px">
 								<span>Your MPC key will be required to sign all the necessary transactions.</span>
 							</div>
 							<span class="t-6 fs90">Approval Process Description</span>
 
-							<div class="w100 mt-mb-3 mt-1 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 h100 overflow-auto p-3" style="max-height:40vh">
+							<div class="!w-full mt-mb-3 mt-1 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 !h-full overflow-auto p-3" style="max-height:40vh">
 								<div class="flex flex-col gap-2">
 									{#each $MPCMultipleTransactionsApprovalStore.details?.Descriptions as transaction, index}
-										<div class="fs85 w100 flex flex-col pb-2" class:bb-1={index < $MPCMultipleTransactionsApprovalStore.details?.Descriptions.length - 1}>
+										<div class="fs85 !w-full flex flex-col pb-2" class:bb-1={index < $MPCMultipleTransactionsApprovalStore.details?.Descriptions.length - 1}>
 											<div class="mb-1 flex flex-row items-center justify-between gap-1"></div>
 
 											{#if transaction.Description}
@@ -87,10 +87,10 @@
 					</FlexChild>
 					<FlexChild mode="footer">
 						<div class="acceptNextWrapMobile mt-3 flex flex-col items-center justify-center gap-6">
-							<div class=" w100 mw100">
+							<div class=" !w-full mw100">
 								<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have reviewed the provided transactions details and approve to proceed." />
 							</div>
-							<Button text="Proceed" className="btn-w1 w100" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleSubmit} disabled={!doneAccepted} />
+							<Button text="Proceed" className="btn-w1 !w-full" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleSubmit} disabled={!doneAccepted} />
 							<span class="fs80 t-6 c-p text-default h-default lh-1 b-r p-1" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 						</div>
 					</FlexChild>

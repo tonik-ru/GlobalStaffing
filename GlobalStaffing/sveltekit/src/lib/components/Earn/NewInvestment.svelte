@@ -101,11 +101,11 @@
 </script>
 
 {#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 w100 h100 flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
+	<div class="fs150 t-6 !w-full !h-full flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
 {/if}
 
 {#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'flex flex-col items-start gap-0 md:flex-row '}">
+	<div id="payWrapSlot" class="!w-full {_UIMobile ? '!h-full' : 'flex flex-col items-start gap-0 md:flex-row '}">
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
@@ -115,10 +115,10 @@
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="w100 flex flex-col items-start gap-1 pe-5">
+				<div id="payWrapContainerS1" class="!w-full flex flex-col items-start gap-1 pe-5">
 					{#if isMounted}
 						<GridVirtualUnframed
-							tableClassName="w100 mb0"
+							tableClassName="!w-full mb0"
 							{items}
 							headerItems={investmentsUIData.liquidityPoolsTableHeaders}
 							itemHeight={35}
@@ -317,10 +317,10 @@
 				<!-- <SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper">
 					<Slide index={0} slideWidthPercent={100 / numSlides}>
 						<div class="flex flex-col gap-6 items-start p-3 mt-3 mb-4">
-							<div class="mw100 w100 mb-2">
+							<div class="mw100 !w-full mb-2">
 								<ToggleButton
 									nav
-									className="w100"
+									className="!w-full"
 									iconPosition="left"
 									iconSize={18}
 									forceInitialRun={false}
@@ -334,14 +334,14 @@
 							</div>
 
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="flex flex-col gap-2 w100">
+								<div class="flex flex-col gap-2 !w-full">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
 									<ContentLoader height="50" width="100%" />
 								</div>
 							{:else}
-								<div class="flex flex-col gap-6 mb-3 w100">
+								<div class="flex flex-col gap-6 mb-3 !w-full">
 									{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 										<Transfer />
 									{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
@@ -355,9 +355,9 @@
 					</Slide>
 
 					<Slide index={1} slideWidthPercent={100 / numSlides}>
-						<div class="flex flex-col gap-6 items-start h100 p-3">
+						<div class="flex flex-col gap-6 items-start !h-full p-3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="flex flex-col gap-2 w100">
+								<div class="flex flex-col gap-2 !w-full">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -370,9 +370,9 @@
 					</Slide>
 
 					<Slide index={2} slideWidthPercent={100 / numSlides} className="">
-						<div class="flex flex-col gap-6 items-start h100 p-3 relative z3">
+						<div class="flex flex-col gap-6 items-start !h-full p-3 relative z3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="flex flex-col gap-2 w100">
+								<div class="flex flex-col gap-2 !w-full">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -396,9 +396,9 @@
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="w100 overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
+				<div id="paymentsSummaryWrap" class="!w-full overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
 					<div class="bg-frame ss b-r flex flex-col">
-						<span class="t-6 lh-sm fs110 w100 bb-1 b-light mb-0 flex items-center justify-between gap-1 p-0 p-4 pb-3">
+						<span class="t-6 lh-sm fs110 !w-full bb-1 b-light mb-0 flex items-center justify-between gap-1 p-0 p-4 pb-3">
 							Pool Details
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
@@ -453,7 +453,7 @@
 										</span>
 									</span>
 								</div>
-								<div class="w100 mt-3 flex flex-row items-start gap-6">
+								<div class="!w-full mt-3 flex flex-row items-start gap-6">
 									<div class="lh-1 flex flex-1 flex-col items-center gap-1">
 										<span class="fs120 t-6">{FormatString.Percentage($InvestmentsUIStore.newInvestment.offer?.apy ?? 0)}</span>
 										<span class="fs80 t-4 text-neutral">APY</span>
@@ -542,9 +542,9 @@
 						</div>
 
 						{#if $InvestmentsUIStore.newInvestment.sourceID}
-							<div class="w100 flex flex-col gap-1">
+							<div class="!w-full flex flex-col gap-1">
 								{#if $InvestmentsUIStore.newInvestment.showSlippageController}
-									<div class="routeSettingItem w100 flex flex-row items-center gap-6">
+									<div class="routeSettingItem !w-full flex flex-row items-center gap-6">
 										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel mb-2">Slippage Tolerance</span>
 										<Slider
 											bind:minValue={$InvestmentsUIStore.newInvestment.allowedSlippage}
@@ -556,7 +556,7 @@
 											showInputOnly
 											showInput
 											shortCuts={[0.1, 0.5, 1, 3, 5]}
-											className="w100 "
+											className="!w-full "
 											inputSize={$device.desktop ? 'xs' : 'sm'}
 											inputSuffixSymbol="%"
 											on:set={() => estimateHandleInput(0)}
@@ -564,12 +564,12 @@
 									</div>
 								{/if}
 								{#if $InvestmentsUIMiniStore.estimateLoading}
-									<div class="w100 mt-2 flex flex-col items-center gap-2">
+									<div class="!w-full mt-2 flex flex-col items-center gap-2">
 										<ContentLoader height="24" />
 										<ContentLoader height="24" />
 									</div>
 								{:else if $InvestmentsUIStore.estimate}
-									<div class="routeSettingItem w100 mt-2 flex flex-row items-center gap-6">
+									<div class="routeSettingItem !w-full mt-2 flex flex-row items-center gap-6">
 										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Fees</span>
 										<span class="fs90 t-6 text-neutral flex items-center gap-2">
 											{FormatString.Currency($InvestmentsUIStore.estimate.toFees, {
@@ -580,7 +580,7 @@
 											})}
 										</span>
 									</div>
-									<div class="routeSettingItem w100 mt-1 flex flex-row items-center gap-6">
+									<div class="routeSettingItem !w-full mt-1 flex flex-row items-center gap-6">
 										<span class="fs75 lh-1 db t-6 text-neutral routeSettingItemLabel pt-0">Estimated Total*</span>
 										<span class="fs90 t-6 text-neutral flex items-center gap-2">
 											≈{FormatString.Currency($InvestmentsUIStore.estimate.toAmountFiat)}
@@ -599,9 +599,9 @@
 							</div>
 						{/if}
 						<!-- {#if $InvestmentsUIStore.estimate}
-							<div class="flex flex-col gap-1 w100">
+							<div class="flex flex-col gap-1 !w-full">
 								<Label text="Estimate" className="" />
-								<div class="flex flex-col gap-1 w100">
+								<div class="flex flex-col gap-1 !w-full">
 									<span class="fs80 t-4 text-neutral">
 										{FormatString.Currency($InvestmentsUIStore.estimate.fromAmountFiat)}
 									</span>
@@ -611,7 +611,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="w100 z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="!w-full z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} />
 					<Button
 						disabled={mainActionDisabled}
@@ -619,7 +619,7 @@
 						validate="payWrapSlot"
 						kind="primary round"
 						size="xl"
-						className="w100"
+						className="!w-full"
 						icon="arrow-right"
 						iconAlign="right"
 						iconSize={6}
@@ -630,7 +630,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="w100 sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
+			<div id="summaryWrap" class="!w-full sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
 				<!-- <div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
@@ -644,7 +644,7 @@
 					validate="payWrapContainer"
 					kind="primary round"
 					size="xl"
-					className="w100 opacity-1 mb-2"
+					className="!w-full opacity-1 mb-2"
 					icon={mobileStep === 0 || mobileStep === 1 ? 'arrow-right' : undefined}
 					iconAlign="right"
 					iconSize={6}

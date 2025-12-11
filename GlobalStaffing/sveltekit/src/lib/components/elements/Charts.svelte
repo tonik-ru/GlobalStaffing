@@ -47,7 +47,7 @@
 
 	let refCanvas: HTMLCanvasElement;
 	let seriesKeys: any = {};
-	let chartJS: Chart<'line'>;
+	let chartJS: Chart;
 	let _baritem: any = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
 	let barMax = typeof series === 'object' && _baritem ? Math.max(..._baritem) : undefined;
 
@@ -392,7 +392,7 @@
 		}
 
 		// console.log(lineOptions);
-		let chartOptions: ChartConfiguration['options'] = {
+		let chartOptions: any = {
 			// responsive: canvas100WidthHeight ? false : true,
 			responsive: responsive,
 			maintainAspectRatio: maintainAspectRatio,
@@ -400,16 +400,8 @@
 				mode: 'index',
 				intersect: false
 			},
-			borderWidth: 1,
-			ticks: {
-				precision: 0,
-				color: $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)', // Font color for ticks
-				font: {
-					size: 10 // Font size for ticks
-				}
-			},
-			grid: { color: 'rgba(0,0,0,0.05)' },
 			scales: setScales,
+			borderWidth: 1,
 			animation: false,
 
 			// animations: {
@@ -431,13 +423,48 @@
 			},
 			plugins: {
 				legend: {
-					display: showLegend,
+					display: showLegend === 'top' || showLegend === 'bottom' ? true : showLegend,
 					align: !$device.desktop || $device.deviceSize === 'lg' || $device.deviceSize === 'md' ? 'start' : legendAlign,
 					position: showLegend === 'top' ? 'top' : showLegend === 'bottom' ? 'bottom' : undefined,
 					labels: {
-						usePointStyle: true,
-						boxWidth: 6,
-						boxHeight: 6
+						font: {
+							size: 11,
+							weight:400,
+						},
+						usePointStyle: false,
+						boxWidth: 14,
+						boxHeight: 14,
+						padding: 10,
+						generateLabels: function(chart: any) {
+							const datasets = chart.data.datasets;
+							return datasets.map((dataset: any, i: number) => {
+								const meta = chart.getDatasetMeta(i);
+								const isVisible = !meta.hidden;
+								return {
+									text: dataset.label,
+									fillStyle: 'transparent',
+									strokeStyle: 'transparent',
+									lineWidth: 0,
+									hidden: meta.hidden,
+									index: i,
+									datasetIndex: i,
+									// Store the actual colors for our plugin to use
+									_actualFillStyle: isVisible ? dataset.borderColor : 'transparent',
+									_actualStrokeStyle: dataset.borderColor,
+									_isVisible: isVisible
+								};
+							});
+						}
+					},
+					onHover: function(event: any) {
+						if (event.native?.target && 'style' in event.native.target) {
+							(event.native.target as HTMLElement).style.cursor = 'pointer';
+						}
+					},
+					onLeave: function(event: any) {
+						if (event.native?.target && 'style' in event.native.target) {
+							(event.native.target as HTMLElement).style.cursor = 'default';
+						}
 					}
 				},
 				tooltip: {
@@ -487,13 +514,85 @@
 
 		if (chartJS) chartJS.destroy();
 
+		// Helper function to draw rounded rectangle
+		function roundRect(ctx: any, x: number, y: number, width: number, height: number, radius: number) {
+			ctx.beginPath();
+			ctx.moveTo(x + radius, y);
+			ctx.lineTo(x + width - radius, y);
+			ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+			ctx.lineTo(x + width, y + height - radius);
+			ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+			ctx.lineTo(x + radius, y + height);
+			ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+			ctx.lineTo(x, y + radius);
+			ctx.quadraticCurveTo(x, y, x + radius, y);
+			ctx.closePath();
+		}
+
+		// Custom plugin to draw rounded legend boxes and checkmarks
+		const legendCheckmarkPlugin = {
+			id: 'legendCheckmark',
+			afterDatasetsDraw: function(chart: any) {
+				const legend = chart.legend;
+				if (!legend || !legend.legendItems || !legend.legendHitBoxes) return;
+				
+				const ctx = chart.ctx;
+				const borderRadius = 3;
+				
+				legend.legendItems.forEach((item: any, index: number) => {
+					const hitBox = legend.legendHitBoxes[index];
+					if (!hitBox) return;
+					
+					const boxX = hitBox.left;
+					const boxY = hitBox.top;
+					const boxWidth = 14;
+					const boxHeight = 14;
+					
+					ctx.save();
+					
+					// Draw rounded rectangle box
+					if (item._isVisible) {
+						// Filled box with checkmark
+						ctx.fillStyle = item._actualFillStyle;
+						roundRect(ctx, boxX, boxY, boxWidth, boxHeight, borderRadius);
+						ctx.fill();
+						
+						// Calculate centered checkmark position
+						const centerX = boxX + boxWidth / 2;
+						const centerY = boxY + boxHeight / 2;
+						const checkSize = 8;
+						
+						// Draw checkmark
+						ctx.strokeStyle = '#ffffff';
+						ctx.lineWidth = 2.5;
+						ctx.lineCap = 'round';
+						ctx.lineJoin = 'round';
+						ctx.beginPath();
+						ctx.moveTo(centerX - checkSize / 2, centerY);
+						ctx.lineTo(centerX - checkSize / 4, centerY + checkSize / 2);
+						ctx.lineTo(centerX + checkSize / 2, centerY - checkSize / 2);
+						ctx.stroke();
+					} else {
+						// Empty box with border only
+						ctx.strokeStyle = item._actualStrokeStyle;
+						ctx.lineWidth = 2;
+						roundRect(ctx, boxX, boxY, boxWidth, boxHeight, borderRadius);
+						ctx.stroke();
+					}
+					
+					ctx.restore();
+				});
+			}
+		};
+
 		chartJS = new Chart(refCanvas, {
 			type: 'line',
 			options: chartOptions,
 			data: {
 				labels: categories,
 				datasets: chartDataset
-			}
+			},
+			plugins: [legendCheckmarkPlugin]
 		});
 	};
 
@@ -518,8 +617,8 @@
 		}
 
 		var KalmanFilter = (function () {
-			function KalmanFilter(this: any) {
-				var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+			function KalmanFilter(this: any, options?: any) {
+				options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
 				var R = options.R,
 					Q = options.Q,
 					A = options.A,

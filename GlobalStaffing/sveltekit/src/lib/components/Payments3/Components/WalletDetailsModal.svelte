@@ -11,14 +11,14 @@
 {#if $walletDetailsListStore?.open}
 	<SideModal bind:open={$walletDetailsListStore.open} title="Wallet Details" on:close={walletDetailsListClose} action={false}>
 		<div class="flex flex-col items-start justify-start gap-2">
-			<div class="w100 flex flex-col items-start justify-start gap-1">
+			<div class="!w-full flex flex-col items-start justify-start gap-1">
 				{#if $walletDetailsListStore?.list?.[checkAddress]}
 					<span class="fs110 t-6 mb-3">
 						<WalletAddress shortenMobile address={checkAddress} coinCode={$NewProfile.toCoinCode} network={$NewProfile.preferredNetwork} />
 					</span>
 
-					<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
-						<table class="w100 confirmTable fs90">
+					<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
+						<table class="!w-full confirmTable fs90">
 							<tr>
 								<td class="text-neutral">Associated Account</td>
 								<td class="t-6">
@@ -62,8 +62,8 @@
 					{#if $walletDetailsListStore?.list?.[checkAddress]?.coins?.filter((coin) => coin.Balance > 0)?.length}
 						<span class="fs90 t-6 text-neutral mt-3">Balances</span>
 
-						<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
-							<table class="w100 confirmTable fs90 tlf">
+						<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
+							<table class="!w-full confirmTable fs90 tlf">
 								<tr>
 									<th class="w30">Coin</th>
 									<!-- <th>Network</th> -->
@@ -80,8 +80,8 @@
 						</div>
 
 						<span class="fs90 t-6 text-neutral mt-3">Transactions</span>
-						<div class="w100 bg-frame b-r ss b-1 w100 flex p-0">
-							<table class="w100 confirmTable fs90 tlf">
+						<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
+							<table class="!w-full confirmTable fs90 tlf">
 								<tr>
 									<th class="w15 mw20">Date</th>
 									<th class="w15 mw20">Coin</th>

@@ -55,7 +55,7 @@
 			bind:activeComponent
 		/>
 
-		<div class="px-lg-4 px-2 pb-4">
+		<div class="lg:px-6 px-2 pb-4">
 			{#if activeComponent == 'Billing'}
 				<div id="billing" class="bg-white" class:col-8={$device.desktop}>
 					<h5 class="my-4">{_.GetLabel('Billing Information')}</h5>

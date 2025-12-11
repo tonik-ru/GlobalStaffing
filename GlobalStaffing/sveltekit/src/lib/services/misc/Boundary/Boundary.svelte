@@ -61,7 +61,7 @@
 		<ActivityLoader height="70" />
 	{:else if $error}
 		{#if !silent}
-			<div class="error ss b-r w100 flex flex-col gap-2 bg-white p-3 text-center">
+			<div class="error ss b-r !w-full flex flex-col gap-2 bg-white p-3 text-center">
 				<b>{!isProduction ? $error.message : 'Problem loading data'}</b>
 				<div class="AlignCenter flex flex-row items-center justify-center gap-1 self-center">
 					{#if allowRetry}

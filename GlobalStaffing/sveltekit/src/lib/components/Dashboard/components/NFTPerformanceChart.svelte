@@ -76,10 +76,10 @@
 
 {#if !hide}
 	{#if dataExists}
-		<span class="t-6 dt w100 mb-2">Mining Performance</span>
+		<span class="t-6 dt !w-full mb-2">Mining Performance</span>
 	{/if}
 	<!--bg-lightgrey-->
-	<div class="bg-frame-alt ss b-r w100 p-0 pt-1 {className}" class:pt0={!$device.desktop}>
+	<div class="bg-frame-alt ss b-r !w-full p-0 pt-1 {className}" class:pt0={!$device.desktop}>
 		{#if isMounted}
 			{#key series}
 				<div class="z3 relative flex flex-col">

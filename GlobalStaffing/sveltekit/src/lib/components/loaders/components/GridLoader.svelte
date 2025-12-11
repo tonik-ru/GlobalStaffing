@@ -10,17 +10,17 @@
 	export let className = '';
 </script>
 
-<div class="cLoad dt w100 {className}">
+<div class="cLoad dt !w-full {className}">
 	<Grid style="width: {width}; height: {height};" rowSelectable={false} className="m0 p0">
-		<div class="g-h b-r w100 flex items-center gap-1">
+		<div class="g-h b-r !w-full flex items-center gap-1">
 			{#each Array.from({ length: columns }) as _, index}
 				<div class="g-c b-r flex-1"><ContentLoader width={100} height={10} /></div>
 			{/each}
 		</div>
 
-		<div class="w100 flex flex-col gap-1">
+		<div class="!w-full flex flex-col gap-1">
 			{#each Array.from({ length: rows }) as _, index}
-				<div class="g-r w100 flex items-center" role="row" tabindex="0">
+				<div class="g-r !w-full flex items-center" role="row" tabindex="0">
 					{#each Array.from({ length: columns }) as _, index}
 						<div class="g-c flex-1" style="height: {cellHeight}; min-height: {cellHeight}; max-height: {cellHeight}; padding:0!important">&nbsp;</div>
 					{/each}

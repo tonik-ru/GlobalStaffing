@@ -5,7 +5,7 @@
 </script>
 
 <div class="container">
-	<div class="mb-4 dt w100 grid_regular">
+	<div class="mb-4 dt !w-full grid_regular">
 		<div class="missingDataMessage mis_payee">
 			<img src="{assets}/content/images/modules/missingDataGeneral@2x.png" width="72" alt="Missing Payees" />
 			<span class="messageTitle">Add Your First Coinbase account.</span>

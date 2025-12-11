@@ -107,7 +107,7 @@ onDestroyURLParameter={{ m: 'h' }} -->
 				<div class="fl cl ms-1 mt-2 flex flex-row items-center gap-2">
 					<div class="flex flex-col gap-x-2">
 						<span class="t-6">{$accountInformation?.firstName}</span>
-						<span class="fs70 db w100 text-muted lh-1 text-left">{$accountInformation?.customerName}</span>
+						<span class="fs70 db !w-full text-muted lh-1 text-left">{$accountInformation?.customerName}</span>
 					</div>
 					<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
 				</div>
@@ -125,10 +125,10 @@ onDestroyURLParameter={{ m: 'h' }} -->
 						}}
 					/>
 				</div>
-				<div class="dt w100 my-4" />
+				<div class="dt !w-full my-4" />
 			{/if}
 
-			<Label text="General" className="w100 mt-4 dti" />
+			<Label text="General" className="!w-full mt-4 dti" />
 
 			<div class="menuGroup">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
@@ -156,7 +156,7 @@ onDestroyURLParameter={{ m: 'h' }} -->
 				{/each}
 			</div>
 
-			<Label text="Manage" className="w100 mt-4 dti" />
+			<Label text="Manage" className="!w-full mt-4 dti" />
 
 			<div class="menuGroup">
 				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/accounts')?.visibility !== false}
@@ -185,7 +185,7 @@ onDestroyURLParameter={{ m: 'h' }} -->
 				{/if}
 			</div>
 
-			<Label text="Account" className="w100 mt-4 dti" />
+			<Label text="Account" className="!w-full mt-4 dti" />
 
 			<div class="menuGroup">
 				<span on:click={() => handleGoTo('/settings')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings')}>

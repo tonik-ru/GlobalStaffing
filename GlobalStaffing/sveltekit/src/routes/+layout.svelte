@@ -198,6 +198,7 @@
 	};
 
 	// $userInactivePromptStore = true;
+	// $MPCSystemInterface.signature.signingInProgress = true;
 
 	// ErrorModalAdd({
 	// 	id: 'test',
@@ -213,6 +214,7 @@
 	// 	},
 	// 	submitText: 'Retry'
 	// });
+	// $MPCSystemInterface.signature.importKeyNeeded = true
 </script>
 
 <svelte:head>

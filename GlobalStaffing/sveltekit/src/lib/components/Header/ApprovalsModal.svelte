@@ -40,10 +40,10 @@
 		{title}
 		{text}
 	>
-		<div slot="subtitle" class="w100 {$device.mobile ? 'hidden' : ''}">
-			<div class="w100 flex flex-col flex-row gap-1 lg:flex-row">
-				<div class="w100 flex items-center justify-between gap-1">
-					<div class="w100 p-lg-0 flex flex-col items-center justify-center gap-6 p-4 lg:flex-row">
+		<div slot="subtitle" class="!w-full {$device.mobile ? 'hidden' : ''}">
+			<div class="!w-full flex flex-col flex-row gap-1 lg:flex-row">
+				<div class="!w-full flex items-center justify-between gap-1">
+					<div class="!w-full lg:p-0 flex flex-col items-center justify-center gap-6 p-4 lg:flex-row">
 						<div class="mw100 gap-1">
 							<h5 class="mb-1">{title}</h5>
 						</div>
@@ -51,7 +51,7 @@
 				</div>
 			</div>
 		</div>
-		<div id="Approvals" class="db dmaxW50 W100 mx-auto">
+		<div id="Approvals" class="db dmaxW50 !w-full mx-auto">
 			<div class="flex flex-1 flex-col gap-2">
 				{#key $AnnouncementsInterface.approvals.states.key}
 					{#each mpcApprovals as approval}

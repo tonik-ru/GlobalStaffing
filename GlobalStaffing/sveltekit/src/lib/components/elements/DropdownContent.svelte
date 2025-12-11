@@ -168,7 +168,7 @@
 	{#each items as item, i}
 		{#if !item['hidden'] && !item['_group_hidden']}
 			<span
-				class="gs_cm_item minW100 maxW100 w100 lh-sm flex px-3 {!itemAddonText && itemAddonSubText ? 'flex-col' : 'flex-row items-center justify-start gap-2'} {$device.desktop
+				class="gs_cm_item minW100 maxW100 !w-full lh-sm flex px-3 {!itemAddonText && itemAddonSubText ? 'flex-col' : 'flex-row items-center justify-start gap-2'} {$device.desktop
 					? 'wfc py-2'
 					: 'b-r-medium py-3'} {itemClass}"
 				class:active={selectedValue == item[itemValueKey]}
@@ -186,8 +186,8 @@
 				role="button"
 				tabindex="0"
 			>
-				<div class="w100 flex justify-start gap-1">
-					<div class="flex flex-{addonFlexDirection} w100 w100 flex-1 flex-grow-1 items-center justify-start gap-1 truncate">
+				<div class="!w-full flex justify-start gap-1">
+					<div class="flex flex-{addonFlexDirection} !w-full !w-full flex-1 flex-grow-1 items-center justify-start gap-1 truncate">
 						{#if slots?.dropdownItem}
 							<slot name="dropdownItem" {item} {i} />
 						{:else}

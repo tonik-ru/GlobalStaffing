@@ -21,7 +21,7 @@
 							<span class="db fs70 lh-1 text-muted mb-1">
 								Spritz ID: {spritz.providerSpritzData.id}
 							</span>
-							<span class="db fs110 lh-sm text-break">{spritz.providerSpritzData.email}</span>
+							<span class="db fs90 lh-sm text-break">{spritz.providerSpritzData.email}</span>
 							<div class="mt-1 flex flex-row items-center">
 								<SvgIcon
 									icon={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
@@ -102,7 +102,7 @@
 				<div class="flex items-center gap-2">
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
-						<span class="db fs110 lh-sm text-break">{destination.name}</span>
+						<span class="db fs90 lh-sm text-break">{destination.name}</span>
 						{#if destination.description}
 							<span class="db fs80 lh-md text-break">{destination.description}</span>
 						{/if}
@@ -143,7 +143,7 @@
 	kind="default"
 	icon="add-plus"
 	iconSize={20}
-	className="w100 mt-3"
+	className="!w-full mt-3"
 	size="xl"
 	onClick={() => {
 		payments.spritzUINewApp(type);

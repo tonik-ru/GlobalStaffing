@@ -210,7 +210,7 @@
 							/>
 
 							{#if $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit && $PaymentsStore.spritz.spritzConstructor.billTypeID < 0}
-								<div class="w100 flex flex-col">
+								<div class="!w-full flex flex-col">
 									<hr />
 									<Link text="Enter Banking Information Manually" icon="bank" className="fs85 t-6" iconSize={14} onClick={handleManualEntry} />
 								</div>
@@ -237,7 +237,7 @@
 						{/if}
 
 						{#if $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-							<div class="w100 col-12" style={$PaymentsStore.spritz.spritzConstructor.institutiontID ? '' : 'min-height: 300px;'}>
+							<div class="!w-full col-12" style={$PaymentsStore.spritz.spritzConstructor.institutiontID ? '' : 'min-height: 300px;'}>
 								{#if $PaymentsStore.spritz.spritzConstructor.institutions.length}
 									<Dropdown
 										required
@@ -251,7 +251,7 @@
 										on:select={() => PaymentsService.spritzInstitutionSelected()}
 									/>
 								{:else if !$PaymentsStore.spritz.spritzConstructor.institutions.length && $PaymentsStore.spritz.spritzConstructor.searchedPhrase}
-									<span class="t-6 fs90 bg-lightgrey b-r w100 db p-3"
+									<span class="t-6 fs90 bg-lightgrey b-r !w-full db p-3"
 										>We couldn't find a bill provider matching your search <span class="t-i">"{$PaymentsStore.spritz.spritzConstructor.searchedPhrase}"</span></span
 									>
 								{/if}

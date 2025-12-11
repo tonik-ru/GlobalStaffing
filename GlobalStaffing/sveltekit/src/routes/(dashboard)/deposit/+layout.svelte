@@ -27,7 +27,7 @@
 		<Tabs
 			full={false}
 			mobileKind="nav"
-			className="mb-3 mb-md-0"
+			className="mb-3 md:mb-0"
 			tabs={[
 				{ name: 'Wallet', route: '/deposit', routeName: 'deposit', title: _.GetLabel('WalletDeposit') },
 				{ name: 'Coinbase', route: '/deposit/coinbase', routeName: 'coinbase', title: _.GetLabel('CoinbaseDeposit') }

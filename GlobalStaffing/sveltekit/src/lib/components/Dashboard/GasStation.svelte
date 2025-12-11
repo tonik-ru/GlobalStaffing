@@ -79,7 +79,7 @@
 
 <!-- {#if allowGasUI} -->
 <div class="mb-4_5 flex flex-col gap-2">
-	<span class="flex-break t-6 dt w100 mb-1 flex items-center gap-1">
+	<span class="flex-break t-6 dt !w-full mb-1 flex items-center gap-1">
 		Fees Center
 		<Tip title="Fees Center" text="Fees Center provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 db mb-2">Blockchain Gas Prices</span>
@@ -99,34 +99,40 @@
 			<p>Prepaid fees account is used to cover gas expenses along with any fees that might occur while initiating transactions.</p>
 		</Tip>
 	</span>
-	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
+	<!-- <span class="flex-break t-6 mb-1 dt !w-full muted fs90">Blockchain Gas Prices</span> -->
 
 	{#if isMounted && $permissions.payment}
 		<div class="mp0 mb-3 flex flex-row">
 			<div class="col flex items-center justify-start gap-5">
-				<div class="flex items-start justify-start gap-1">
-					<SvgIcon icon="gas" size={10} className="mt-1" />
-					<span class="flex flex-col">
-						<span class="t-6 fs100 lh-sm">
-							{FormatString.Currency($escrow)}</span>
-						<span class="t-4 text-neutral fs75 lh-sm t-5 flex gap-1 items-center">
-							Fees Wallet</span>
-					</span>
+				{#if $permissions.settingsData.customer.allowGasReplenish}
+					<div class="flex items-center justify-start gap-1.5">
+						<span class="flex items-center justify-center bg-frame b-1 b-light ss br-100" style="width:26px; height:26px">
+							<SvgIcon icon="outline/file-invoice" size={12} className="" />
+						</span>
+						<span class="flex flex-col">
+							<span class="t-6 fs100 lh-1">
+								{FormatString.Currency($escrow)}</span>
+							<span class="t-4 text-neutral fs70 lh-sm t-5">
+								Fees Wallet</span>
+						</span>
 
-				</div>
-				<div class="flex items-start justify-start gap-1">
-					<SvgIcon icon="gas" size={10} className="mt-1" />
+					</div>
+				{/if}
+				<div class="flex items-center justify-start gap-1.5">
+					<span class="flex items-center justify-center bg-frame b-1 b-light ss br-100" style="width:26px; height:26px">
+						<SvgIcon icon="gas" size={11} className="" />
+					</span>
 					<span class="flex flex-col">
-						<span class="t-6 fs100 lh-sm">
+						<span class="t-6 fs100 lh-1">
 							{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
-						<span class="t-4 text-neutral fs75 lh-sm t-5 flex gap-1 items-center">
+						<span class="t-4 text-neutral fs70 lh-sm t-5">
 							
 							Gas Wallet</span>
 					</span>
 				</div>
 				<span class="ms-auto flex gap-1">
-					<Button onClick={() => getGas('ETH')} text="Gas Prices" kind="default" size="xs" className="round " />
-					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="xs" className="round " />
+					<Button onClick={() => getGas('ETH')} text="Gas Prices" kind="default" size="xs" className="round fs80" />
+					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="xs" className="round fs80" />
 				</span>
 			</div>
 		</div>

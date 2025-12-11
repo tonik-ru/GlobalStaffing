@@ -91,7 +91,7 @@
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
 		<div class="appRuleCont bg-lightgrey p15 b-r mt-4">
-			<div class="appRuleCont_i w100 mb-3 flex flex-col gap-2">
+			<div class="appRuleCont_i !w-full mb-3 flex flex-col gap-2">
 				<input hidden id="ID" name="id" value={ID} />
 				<span class="ha t-6 mb-0 mb-2">Rule Settings</span>
 				<Dropdown
@@ -387,30 +387,30 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
+						class="appRule df !w-full bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="w100 flex-1">
+						<div class="!w-full flex-1">
 							<label for="" class="t-6 db fs80 mb-0">Triggered by:</label>
 							<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 						</div>
-						<div class="w100 flex-1">
+						<div class="!w-full flex-1">
 							<label for="" class="t-6 db fs80 mb-0">From:</label>
 							<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
 						</div>
 
-						<div class="w100 flex-1">
+						<div class="!w-full flex-1">
 							<label for="" class="t-6 db fs80 mb-0">To:</label>
 							<span class="fs90">{rule['ToName'] || 'Any'}</span>
 						</div>
 						{#if $device.mobile}
 							<div class="flex-break mb-4"></div>
 						{/if}
-						<div class="w100 flex-1">
+						<div class="!w-full flex-1">
 							<label for="" class="t-6 db fs80 mb-0">Amount:</label>
 							<span class="fs90">{FormatString.Currency(rule['AmountFiat'])}</span>
 						</div>
-						<div class="w100 flex-1">
+						<div class="!w-full flex-1">
 							<label for="" class="t-6 db fs80 mb-0">Day Interval::</label>
 							<span class="fs90">{rule['DayInterval']}</span>
 						</div>
@@ -425,8 +425,8 @@
 						{/if}
 
 						<div class="flex-break" />
-						<div class="df w100 mmt-3 mt-1 flex-1">
-							<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
+						<div class="df !w-full mmt-3 mt-1 flex-1">
+							<div class="!w-full fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 								<span class="nowrap">Approval by:</span>
 								<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 									{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
@@ -486,15 +486,15 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
+						class="appRule df !w-full bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="w100 flex flex-1 flex-row items-center">
-							<div class="w100 flex-1">
+						<div class="!w-full flex flex-1 flex-row items-center">
+							<div class="!w-full flex-1">
 								<label for="" class="t-6 db fs80 mb-0">New wallets will require approval by:</label>
 								<div class="flex-break" />
-								<div class="df w100 mmt-3 mt-1 flex-1">
-									<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
+								<div class="df !w-full mmt-3 mt-1 flex-1">
+									<div class="!w-full fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 										<span class="nowrap">Approval by:</span>
 										<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
@@ -562,15 +562,15 @@
 							duration: 150 + (index > 10 ? 400 : index * 100),
 							start: 0.95
 						}}
-						class="appRule df w100 bg-frame p15 b-r relative mt-2 flex-wrap"
+						class="appRule df !w-full bg-frame p15 b-r relative mt-2 flex-wrap"
 						data-id={rule['id']}
 					>
-						<div class="w100 flex flex-1 flex-row items-center">
-							<div class="w100 flex-1">
+						<div class="!w-full flex flex-1 flex-row items-center">
+							<div class="!w-full flex-1">
 								<label for="" class="t-6 db fs80 mb-0">New auto-transfer rules will require approval by:</label>
 								<div class="flex-break" />
-								<div class="df w100 mmt-3 mt-1 flex-1">
-									<div class="w100 fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
+								<div class="df !w-full mmt-3 mt-1 flex-1">
+									<div class="!w-full fs80 mt-1 flex flex-1 flex-wrap items-center justify-start gap-1">
 										<span class="nowrap">Approval by:</span>
 										<div class="flex flex-row flex-wrap items-center gap-x-1 gap-y-0">
 											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}

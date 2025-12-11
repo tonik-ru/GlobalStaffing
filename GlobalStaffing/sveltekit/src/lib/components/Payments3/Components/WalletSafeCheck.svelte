@@ -28,7 +28,7 @@
 {#if $walletDetailsListStore?.list?.[address || $NewProfile.toAddress] || $walletDetailsListStore.loading}
 	<span
 		bind:this={container}
-		class="fs90 t-4 flex flex-row {minimal ? 'flex-row-reverse items-center justify-start gap-0' : 'c-p walletShield b-r absolute h-100 items-center justify-center gap-1 px-2'} {classname}"
+		class="fs90 t-4 flex flex-row {minimal ? 'flex-row-reverse items-center justify-start gap-0' : 'c-p walletShield b-r absolute !h-full items-center justify-center gap-1 px-2'} {classname}"
 		data-tippy="See Wallet Address Details"
 		class:walletShieldSafe={$walletDetailsListStore?.shieldSafe}
 		style=" right: 0; top: 0; bottom: 0;"

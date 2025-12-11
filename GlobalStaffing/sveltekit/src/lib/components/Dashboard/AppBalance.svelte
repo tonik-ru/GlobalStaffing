@@ -48,7 +48,7 @@
 
 {#if isMounted}
 	<div class="flex flex-col items-center justify-center">
-		<div class="w100 relative mb-2 flex items-center justify-between {$device.desktop ? '' : 'flex-col gap-2'}">
+		<div class="!w-full relative mb-2 flex items-center justify-between {$device.desktop ? '' : 'flex-col gap-2'}">
 			<span class="t-6 fs90 flex-1 {$device.desktop ? '' : ''}">Balance Analysis</span>
 			<ToggleButton
 				items={[
@@ -67,7 +67,7 @@
 	</div>
 
 	{#key data?.key || series}
-		<div class="bg-frame p-lg-0 b-r shadow-ticket p-3">
+		<div class="bg-frame lg:p-0 b-r shadow-ticket p-3">
 			<Charts
 				categories={data.labels}
 				{series}

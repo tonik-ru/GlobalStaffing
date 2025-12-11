@@ -118,14 +118,14 @@
 			{/each}
 		{/if}
 		{#if abortError}
-			<div class="w100 flex flex-row items-center gap-2 {showDetails ? 'justify-between' : 'justify-center'} mb-1">
+			<div class="!w-full flex flex-row items-center gap-2 {showDetails ? 'justify-between' : 'justify-center'} mb-1">
 				<Button icon="add-plus" iconSize={10} text="{showDetails ? 'Hide' : 'Show'} Details" kind="default" size="xxs" onClick={() => (showDetails = !showDetails)} />
 				{#if showDetails}
 					<Button icon="clipboard" text="Copy to Clipboard" kind="default" size="xxs" iconSize={10} clipboard={JSON.stringify(data)} />
 				{/if}
 			</div>
 			{#if showDetails}
-				<textarea name="fullErrorLog" id="fullErrorLog" class="w100 form-control" style="max-height: 300px; height:150px; overflow: auto; font-size: 11px;"
+				<textarea name="fullErrorLog" id="fullErrorLog" class="!w-full form-control" style="max-height: 300px; height:150px; overflow: auto; font-size: 11px;"
 					>{JSON.stringify(data, null, 0).trim()}</textarea
 				>
 			{/if}

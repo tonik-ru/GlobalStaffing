@@ -16,14 +16,14 @@
 </script>
 
 {#if isMounted}
-	<div class="_secQ ac-c w100 b-r shadow-normal flex flex-col items-center bg-white">
-		<div class="w100 p30 text-center">
+	<div class="_secQ ac-c !w-full b-r shadow-normal flex flex-col items-center bg-white">
+		<div class="!w-full p30 text-center">
 			<h5 class="db mb-2 text-center">Set Security Questions</h5>
 			<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 		</div>
-		<hr class="w100 m0 p0" />
+		<hr class="!w-full m0 p0" />
 		{#if $LoginInterface.objects.loginObj['data']}
-			<div class="w100 p30">
+			<div class="!w-full p30">
 				<Dropdown
 					required
 					label="Security Question 1"
@@ -57,7 +57,7 @@
 				/>
 				<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={core.a3} />
 
-				<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={() => core.submitSecQ()} />
+				<Button text="Continue" size="lg" className="!w-full" validate="_secQ" onClick={() => core.submitSecQ()} />
 			</div>
 		{:else}
 			<SpinLoader delay={false} className="AlignCenter my-3" />

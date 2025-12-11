@@ -44,11 +44,11 @@
 		<div class="flex flex-row gap-12">
 			<div class="">
 				<Label text="Blocked" />
-				<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.blocked} />
+				<ToggleSwitch className="xl:mt-4" bind:checked={$BackofficeInterface.blocked} />
 			</div>
 			<div class="">
 				<Label text="Recently Active" />
-				<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.active} />
+				<ToggleSwitch className="xl:mt-4" bind:checked={$BackofficeInterface.active} />
 			</div>
 		</div>
 	</div>
@@ -164,7 +164,7 @@
 					{$UsersResult.user} -->
 			<!-- yangqs -->
 		{:else}
-			<div class="w100 bg-default p-3 text-center">
+			<div class="!w-full bg-default p-3 text-center">
 				<h6>No Results Found</h6>
 			</div>
 		{/if}

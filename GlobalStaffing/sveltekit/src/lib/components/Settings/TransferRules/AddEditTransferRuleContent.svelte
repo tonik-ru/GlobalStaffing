@@ -88,7 +88,7 @@
 		{#if $TransferRulesInterface.ui.mode}
 			{#if $TransferRulesInterface.ui.addRule}
 				<div class="col-12 mt-2">
-					<div class="bt-1 mt-4 block w-100 pt-4" />
+					<div class="bt-1 mt-4 block !w-full pt-4" />
 				</div>
 			{/if}
 
@@ -203,7 +203,7 @@
 						{/if}
 					{/key}
 					<div class="col-12 mt-2 mb-0">
-						<div class="bt-1 mt-4 block w-100 pt-4" />
+						<div class="bt-1 mt-4 block !w-full pt-4" />
 					</div>
 				{:else}
 					<Dropdown

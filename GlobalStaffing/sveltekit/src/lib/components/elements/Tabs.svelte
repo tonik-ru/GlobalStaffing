@@ -382,7 +382,7 @@
 {#if isMounted}
 	<div
 		bind:this={ref}
-		class="bbTabs w100 ns relative flex {className}"
+		class="bbTabs !w-full ns relative flex {className}"
 		class:side
 		class:sub
 		class:full

@@ -851,25 +851,25 @@
 </script>
 
 {#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
-	<div class="grid-header-toolbar w100 flex items-center gap-1.5 {toolbarClassName}">
+	<div class="grid-header-toolbar !w-full flex items-center gap-1.5 {toolbarClassName}">
 		<slot name="toolbar-left" />
 		<div class="ms-auto">
 			<slot name="toolbar-right" />
 		</div>
 		{#if search}
-			<div class="dgSearch w100 dw25 ms-auto flex flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+			<div class="dgSearch !w-full dw25 ms-auto flex flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
 				<div class="z2 relative flex flex-1">
-					<span class="z3 translate-middle-y absolute top-50 ms-2" style="height:22px">
+					<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
 						{#if isSearching}
 							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
 						{:else}
 							<SvgIcon icon="search-find" fill="grey" size={14} />
 						{/if}
 					</span>
-					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-45" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-9" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 					{#if searchString != ''}
-						<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+						<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 							<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 								<SvgIcon icon="close" className="svg-10 p0 m0" />
 							</span>
@@ -1011,7 +1011,7 @@
 						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading...</span>
 						</div>
-						<div class="translate-middle-y w100 z1 absolute start-0" style="top: 50%;">
+						<div class="translate-middle-y !w-full z1 absolute start-0" style="top: 50%;">
 							<!-- Loading indicator -->
 							<div class="content-loader"></div>
 						</div>

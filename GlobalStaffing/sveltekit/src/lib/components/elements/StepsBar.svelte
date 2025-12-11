@@ -31,7 +31,7 @@
 	}
 </script>
 
-<div class="bbStepsBar w100 flex flex-row items-center {className}">
+<div class="bbStepsBar !w-full flex flex-row items-center {className}">
 	{#each steps as step, i}
 		<span class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"><i />{step.name}</span>
 	{/each}
@@ -108,9 +108,10 @@
 		height: 19px;
 		display: block;
 		position: absolute;
-		top: -22px;
+		top: -24px;
 		z-index: 1;
-		left: calc(50% - 10px);
+		left: calc(50% - 12px);
+		border-color: transparent !important
 	}
 	.bbStepsBar > span.active i::after {
 		content: '';

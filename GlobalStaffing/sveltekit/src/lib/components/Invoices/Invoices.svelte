@@ -57,8 +57,8 @@
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}
 			{#if $InvoicesInterface.objects.incomingInvoices.length}
-				<h6 class="mb-lg-3 mb-0">Pending Payment Requests</h6>
-				<div class="dt w100 mb-4">
+				<h6 class="lg:mb-4 mb-0">Pending Payment Requests</h6>
+				<div class="dt !w-full mb-4">
 					<Grid search sortable>
 						{#if $device.desktop}
 							<div class="g-h">
@@ -81,7 +81,7 @@
 								</div>
 								<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 								<div class="g-c mor2 mfs110 mw100 mt-6">
-									<span class="db w100 lh-1">{invoice['toCustomer']['company']}</span>
+									<span class="db !w-full lh-1">{invoice['toCustomer']['company']}</span>
 									{#if invoice.memo}
 										<span class="dib lh-1 fs75 text-muted mt-1" data-tip={invoice.memo}>
 											{#if invoice.memo.length > 50}
@@ -124,7 +124,7 @@
 			{/if}
 
 			{#if $InvoicesInterface.objects.outgoingInvoices.length}
-				<h6 class="mb-lg-3 mb-0">Outgoing Requests</h6>
+				<h6 class="lg:mb-4 mb-0">Outgoing Requests</h6>
 				<Grid search sortable modeMobile="table" mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>

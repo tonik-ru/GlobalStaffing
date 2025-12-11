@@ -6,7 +6,7 @@
 	export let data: PageData;
 </script>
 
-<div class="row w100 mb-3 g-1" style="max-width:1000px;">
+<div class="row !w-full mb-3 g-1" style="max-width:1000px;">
 	<div class="col-12 col-lg-4">
 		<WalletsDropDown label="Wallets" required multiSelect bind:dataStore={$TransactionsInterface} />
 	</div>

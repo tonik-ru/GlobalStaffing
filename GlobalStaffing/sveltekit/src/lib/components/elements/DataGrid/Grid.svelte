@@ -785,9 +785,9 @@
 	{...$$restProps}
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="w100 mb-2 flex flex-col items-end gap-2 md:flex-row" style="cursor:default !important;">
+		<div class="!w-full mb-2 flex flex-col items-end gap-2 md:flex-row" style="cursor:default !important;">
 			{#if $$slots['toolbar-left'] || $$slots['toolbar-right']}
-				<div class="w100 flex flex-row items-center justify-between">
+				<div class="!w-full flex flex-row items-center justify-between">
 					<slot name="toolbar-left" class="" />
 					{#if !$device.desktop}
 						<slot name="toolbar-right" class="ms-auto" />
@@ -796,9 +796,9 @@
 			{/if}
 
 			{#if search && id}
-				<div class="dgSearch w100 dw25 ms-auto flex flex-row gap-1 {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
+				<div class="dgSearch !w-full dw25 ms-auto flex flex-row gap-1 {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
 					<div class="z2 relative flex flex-1">
-						<span class="z3 translate-middle-y absolute top-50 ms-2" style="height:16px">
+						<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:16px">
 							{#if isSearching}
 								<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
 							{:else}
@@ -808,7 +808,7 @@
 						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 pr30" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 						{#if searchString != ''}
-							<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 								<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 									<SvgIcon icon="close" className="svg-10 p0 m0" />
 								</span>

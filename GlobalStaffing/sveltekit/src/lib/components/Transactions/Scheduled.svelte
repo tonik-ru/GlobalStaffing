@@ -43,7 +43,7 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.scheduledTransactions.length === 0}
 		{#if $TransactionsInterface.scheduled.searched}
-			<h6 class="w100 db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
+			<h6 class="!w-full db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div class="mb-2 flex items-center gap-6">
@@ -90,7 +90,7 @@
 					<div class="g-c">{item.lastTransaction}</div>
 					<div class="g-c action">
 						<Context className="hasTitle" items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]}>
-							<span class="gs_cm_title w100 flex items-center">ID: {item.ID}</span>
+							<span class="gs_cm_title !w-full flex items-center">ID: {item.ID}</span>
 						</Context>
 					</div>
 				</div>

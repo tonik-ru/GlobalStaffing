@@ -27,6 +27,7 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingPackages: true, view: urlView }, { replace: false });
 		_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
 		_PoolStore.mode = _PoolStore.selectedPackage.managerID ? 0 : 1;
+		_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
 		const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
 		_PoolStore.nftStats = machineStats || ({} as iGetNFTStatsResult);
 		await PoolUIStoreUpdate({ loadingPackages: false, loadingAssets: true, nftStatsKey: new Date().getTime() }, { replace: false });
@@ -904,8 +905,14 @@ export class PoolService {
 			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		}
+		let sendCoinCode: string | undefined = undefined;
+		if (_PoolStore.filterCoinCode === 'all') {
+			sendCoinCode = undefined;
+		} else {
+			sendCoinCode = _PoolStore.filterCoinCode;
+		}
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
-		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID, coinCode: _PoolStore.filterCoinCode }, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID, coinCode: sendCoinCode }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let data: iPoolPayoutResult = (await response.json()) || { payouts: [] };
 			if (!isProduction) {

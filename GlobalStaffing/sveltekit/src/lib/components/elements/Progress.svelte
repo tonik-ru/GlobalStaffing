@@ -48,7 +48,7 @@
 
 {#if progress}
 	<div
-		class="progress bg-{background} bbProgress w100 b-r {className}"
+		class="progress bg-{background} bbProgress !w-full b-r {className}"
 		class:error
 		style="height: {height}px;"
 		class:animated={animated && progress < 100}

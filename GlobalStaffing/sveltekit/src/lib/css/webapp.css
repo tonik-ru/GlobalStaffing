@@ -1902,7 +1902,7 @@ h4,
 h5,
 h6,
 h7 {
-	font-weight: 600;
+	font-weight: 600 !important;
 }
 p,
 span,
@@ -2019,6 +2019,21 @@ h7,
 .lh-normal {
 	line-height: normal !important;
 }
+.lh-1 {
+	line-height: 1  !important;
+}
+
+.lh-sm {
+	line-height: 1.25 !important ;
+}
+
+.lh-base {
+	line-height: 1.5 !important ;
+}
+
+.lh-lg {
+	line-height: 2 !important ;
+}
 
 .tt-c {
 	text-transform: capitalize !important;
@@ -2039,7 +2054,7 @@ h7,
 
 .truncate {
 	white-space: nowrap !important;
-	overflow: hidden !important;
+	overflow: hidden;
 	text-overflow: ellipsis !important;
 	display: block;
 }
@@ -2543,6 +2558,10 @@ img.img-40 {
 body .bg-none {
 	background: none !important;
 }
+.bg-transparent {
+	--bs-bg-opacity: 1;
+	background-color: transparent !important;
+}
 .bg-primary {
 	background: var(--bg-primary) !important;
 }
@@ -2628,6 +2647,7 @@ html[data-theme='dark'] .bg-frame-alt {
 	background-size: 20px 20px;
 	background-position: -19px -19px;
 }
+
 
 body .bg-blur {
 	background: rgba(255, 255, 255, 0.7) !important;
@@ -3329,7 +3349,7 @@ textarea.error,
 	border-bottom-color: var(--color-danger) !important;
 }
 .dropzone {
-	background-color: var(--bg-whitesmoke) !important;
+	background-color: var(--bg-whitesmoke);
 }
 .dropzone.error {
 	outline-width: 2px !important;
@@ -3690,6 +3710,7 @@ table.pr0 th:last-of-type {
 }
 .tippy-content {
 	word-break: break-word;
+	white-space: normal;
 }
 
 .grecaptcha-badge {

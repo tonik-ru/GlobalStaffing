@@ -258,9 +258,9 @@
 </script>
 
 {#if showNotification && !appUpdated}
-	<div class="pwa-toast bg-blur" role="alert">
-		<div class="message fs100 lh-1 p-md-0 flex flex-row items-center gap-1 p-2">
-			<span class="ps-md-3 flex flex-1 items-center ps-2"
+	<div class="pwa-toast" role="alert">
+		<div class="message fs100 lh-1 md:p-0 flex flex-row items-center gap-1 p-2">
+			<span class="md:ps-4 flex flex-1 items-center ps-2"
 				><span class="block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
 			>
 			<span class="lh-1 ms-auto flex items-center">
@@ -293,6 +293,8 @@
 		text-align: left;
 		box-shadow: 2px 3px 5px 0 rgba(11, 11, 30, 0.411);
 		background-color: rgba(58, 57, 70, 0.827) !important;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
 	}
 
 	@media (max-width: 992px) {

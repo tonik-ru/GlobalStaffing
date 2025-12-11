@@ -170,7 +170,7 @@
 	{/if}
 
 	<div class="flex flex-col items-start justify-start gap-2">
-		<div class="w100 flex flex-row items-center justify-between gap-1">
+		<div class="!w-full flex flex-row items-center justify-between gap-1">
 			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
 			{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 				<ToggleSwitch
@@ -183,10 +183,10 @@
 			{/if}
 		</div>
 
-		<div class="w100 relative flex-1">
+		<div class="!w-full relative flex-1">
 			<Input
 				pattern={walletAddrPattern}
-				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-65' : 'pe-4') : ''} "
+				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-[4.5rem]' : 'pe-4') : ''} "
 				required={!$NewProfile._dynamicWallet}
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit || !$NewProfile.toCoinCode || !$NewProfile.preferredNetwork}
@@ -204,15 +204,15 @@
 		</div>
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-			<div class="w100 uedesbg b-r b-r relative flex flex-1 flex-row items-center justify-between gap-2 overflow-hidden p-3">
-				<div class="w100 wb-all flex flex-1 flex-col items-start justify-center gap-1">
+			<div class="!w-full uedesbg b-r b-r relative flex flex-1 flex-row items-center justify-between gap-2 overflow-hidden p-3">
+				<div class="!w-full wb-all flex flex-1 flex-col items-start justify-center gap-1">
 					<span class="fs90 t-5 flex flex-row items-start justify-center gap-1">Destination with this address already exists. Use this instead?</span>
 					<span class="fs90 t-4 t-6 flex flex-col items-center justify-center gap-0">
-						<span class="db w100">
+						<span class="db !w-full">
 							{$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name}
 						</span>
 						{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.name !== $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress}
-							<span class="t-6 db w100">({$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress})</span>
+							<span class="t-6 db !w-full">({$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.toAddress})</span>
 						{/if}
 					</span>
 					{#if !$PaymentsStore.ui.settings.paymentWizard.offerExistingProfile.lastTransaction?.startsWith('000')}
@@ -222,7 +222,7 @@
 				<div class="flex flex-row items-center justify-center gap-1">
 					<Button text="Use" kind="default b-1" size="md" onClick={() => PaymentsService.recipientDestinationGenericSwitchToExisting($PaymentsStore.ui.settings.paymentWizard.offerExistingProfile)} />
 				</div>
-				<CanvasBlobBackground width="600" height="200" className="absolute top-0 left-0 w-100 h-100" opacity={0.35} />
+				<CanvasBlobBackground width="600" height="200" className="absolute top-0 left-0 !w-full !h-full" opacity={0.35} />
 			</div>
 		{/if}
 	</div>

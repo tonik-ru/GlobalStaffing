@@ -63,11 +63,11 @@
 </script>
 
 {#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 w100 h100 flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
+	<div class="fs150 t-6 !w-full !h-full flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
 {/if}
 
 {#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w100 {_UIMobile ? 'h-100' : 'flex flex-col items-start gap-0 md:flex-row '}">
+	<div id="payWrapSlot" class="!w-full {_UIMobile ? '!h-full' : 'flex flex-col items-start gap-0 md:flex-row '}">
 		<div
 			id="payWrapContainer"
 			bind:this={wrapEl}
@@ -77,9 +77,9 @@
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="w100 flex flex-col items-start gap-6 pe-5">
-					<div class="w100 bg-frame b-r ss b-1 flex flex-row items-end justify-between gap-1 p-3">
-						<div id="payWrapContainerS1Filters" class="w100 flex flex-row flex-wrap items-end justify-start gap-2">
+				<div id="payWrapContainerS1" class="!w-full flex flex-col items-start gap-6 pe-5">
+					<div class="!w-full bg-frame b-r ss b-1 flex flex-row items-end justify-between gap-1 p-3">
+						<div id="payWrapContainerS1Filters" class="!w-full flex flex-row flex-wrap items-end justify-start gap-2">
 							{#if $MiningInvoiceUIStore.loadingFilters}
 								<ContentLoader width={140} height={30} />
 								<ContentLoader width={140} height={30} />
@@ -123,7 +123,7 @@
 							<GridLoader />
 						{:else}
 							<GridVirtualUnframed
-								tableClassName="w100 mb0"
+								tableClassName="!w-full mb0"
 								items={$MiningInvoiceStore.invoices ?? []}
 								headerItems={miningInvoiceUIData.invoiceTableHeaders}
 								itemHeight={35}
@@ -141,9 +141,9 @@
 							>
 								<!-- search={$InvestmentsUIStore.liquidityPools.offersVersionKey} -->
 
-								<div slot="customCell" class="w100" let:item let:header let:hoverIndex let:index>
+								<div slot="customCell" class="!w-full" let:item let:header let:hoverIndex let:index>
 									{#if header.id === 'memo'}
-										<div class="w100 flex items-center justify-between">
+										<div class="!w-full flex items-center justify-between">
 											<span class="fs90 t-5">{item.memo}</span>
 											{#if hoverIndex === index}
 												<Button
@@ -182,8 +182,8 @@
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="w100 overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
-					<span class="t-6 lh-sm fs110 w100 mb-0 flex items-center justify-start gap-2 p-0">
+				<div id="paymentsSummaryWrap" class="!w-full overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
+					<span class="t-6 lh-sm fs110 !w-full mb-0 flex items-center justify-start gap-2 p-0">
 						<SvgIcon icon="outline/invoice" size={16} />
 						Invoice Details
 					</span>
@@ -226,13 +226,13 @@
 						</div>
 						<Input label="Invoice Amount" format="currency" bind:valueUnmasked={$MiningInvoiceStore.invoiceAmount} required readonly />
 
-						<hr class="w100 my-1" />
+						<hr class="!w-full my-1" />
 
 						<Dropdown label="Receiving Wallet" portalToBody search accounts={$accounts} placeholder="Select a receiving wallet" required bind:selectedValue={$MiningInvoiceStore.receivingWalletID} />
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="w100 z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="!w-full z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<!-- <Button text="Cancel" size="xl" kind="default round" className="fs90 minW25" onClick={() => goto('/earn')} /> -->
 					<Button
 						disabled={mainActionDisabled}
@@ -240,7 +240,7 @@
 						validate="payWrapSlot"
 						kind="primary round"
 						size="xl"
-						className="w100"
+						className="!w-full"
 						icon="arrow-right"
 						iconAlign="right"
 						iconSize={6}
@@ -251,7 +251,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="w100 sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
+			<div id="summaryWrap" class="!w-full sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
 				<!-- <div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
@@ -265,7 +265,7 @@
 					validate="payWrapContainer"
 					kind="primary round"
 					size="xl"
-					className="w100 opacity-1 mb-2"
+					className="!w-full opacity-1 mb-2"
 					icon={mobileStep === 0 || mobileStep === 1 ? 'arrow-right' : undefined}
 					iconAlign="right"
 					iconSize={6}
@@ -294,7 +294,7 @@
 				cellClass="fs90"
 				height={400}
 			>
-				<div slot="customCell" class="w100" let:item let:header>
+				<div slot="customCell" class="!w-full" let:item let:header>
 					{#if header?.id === 'amountFiat'}
 						<span class="fs90">{FormatString.Currency(item.amountFiat ?? 0, { minDecimals: 4 })}</span>
 					{:else if header?.id === 'subTotal'}
@@ -313,7 +313,7 @@
 				<SvgIcon icon="nopack/animated-success" size={50} className="svg-success" />
 				Invoice Created</span
 			>
-			<table class="w100 styled">
+			<table class="!w-full styled">
 				<tr>
 					<td>Invoice {$InvoiceCreatedModalStore.invoice.id}</td>
 					<td class="flex justify-end">

@@ -183,10 +183,10 @@
 {/if}
 
 {#if isMounted}
-	<div class="dash_hdr_w w100 mb-3 flex flex-col items-center" class:dashSettings={$AccountsInterface.ui.dashSettings}>
+	<div class="dash_hdr_w !w-full mb-3 flex flex-col items-center" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		{#if $device.desktop}
-			<div class="w100 flex flex-row items-center justify-between gap-1 pb-2">
-				<div class="nowrap w100 flex flex-col items-start">
+			<div class="!w-full flex flex-row items-center justify-between gap-1 pb-2">
+				<div class="nowrap !w-full flex flex-col items-start">
 					{#if $ActiveInvestmentsStore.todayBalanceFiat}
 						<span class="t-6 text-default fs75 lh-1 hidden flex-row gap-1 md:flex" style="margin-bottom:4px;">Available Balance</span>
 					{/if}
@@ -205,7 +205,7 @@
 								items={$DashboardGroupsStore.groups}
 								size="xs"
 								className="wfc p0 me-1 mt-1 "
-								elementClass="bg-transparent ps-15  b-0 t-6 py-0  text-default h-primary-light relative fs90"
+								elementClass="bg-transparent ps-1.5  b-0 t-6 py-0  text-default h-primary-light relative fs90"
 								elementStyle=" padding-right: 30px !important; height:22px !important; left:-6px !important; min-width: 110px !important;"
 								dropdownMinWidth={280}
 								itemClass="p0"
@@ -214,7 +214,7 @@
 							>
 								<svelte:fragment slot="dropdownItem" let:item>
 									{#if item}
-										<div class="w100 flex flex-row items-center justify-between px-2 py-0" style="height: 33px !important;">
+										<div class="!w-full flex flex-row items-center justify-between px-2 py-0" style="height: 33px !important;">
 											<span class="fs100 lh-1">{item.text}</span>
 											{#if item.value && item.value > 2}
 												<div class="flex flex-row items-center">
@@ -241,9 +241,9 @@
 						<Button icon="add-plus" kind="default hover h-primary" className="p5" size={22} iconSize={11} data-tip="Add Custom Group" onClick={() => dashboardGroupNew()} />
 					</div>
 
-					<!-- <span class="text-left fs85 t-6 w100 m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->
+					<!-- <span class="text-left fs85 t-6 !w-full m0 lh-sm text-neutral text-capitalize">{$DashboardGroupsStore.selectedGroupName} Wallets</span> -->
 				</div>
-				<div class="w100 flex flex-row items-center justify-end">
+				<div class="!w-full flex flex-row items-center justify-end">
 					<span class="ms-2 flex flex-row items-center gap-2" on:click={handleNewAccount} on:keypress={(e) => e.key === 'Enter' && handleNewAccount()} role="button" tabindex="0">
 						<!-- <Button kind="primary" className="p0 br-100 dash_setBtn cnw_btn ss msn" icon="add-plus" size="md" iconSize={14} data-tip="New Wallet/Connector" /> -->
 						<Button kind="primary" icon="add-plus" iconSize={10} text="New Wallet" size="sm" className="px-3" />
@@ -251,8 +251,8 @@
 				</div>
 			</div>
 		{:else}
-			<div class="w100 relative flex-1">
-				<div class="w100 z2 relative flex flex-col items-center justify-start pt-4">
+			<div class="!w-full relative flex-1">
+				<div class="!w-full z2 relative flex flex-col items-center justify-start pt-4">
 					{#if $device.pwa_standalone}
 						<div class="l-r absolute me-3 flex items-center justify-center">
 							<Announcements bellIconSize={20} bellIconClass="text-white" />
@@ -271,7 +271,7 @@
 							>
 								<svelte:fragment slot="dropdownItem" let:item>
 									{#if item}
-										<div class="w100 flex flex-row items-center justify-between px-2 py-0" style="height: 33px !important;">
+										<div class="!w-full flex flex-row items-center justify-between px-2 py-0" style="height: 33px !important;">
 											<span class="fs100 lh-1">{item.text}</span>
 											{#if item.value && item.value > 2}
 												<div class="flex flex-row">
@@ -293,13 +293,13 @@
 						tabindex="0"
 					>
 						<span class="db t-bold lh-1 bg-panels-text" style="font-size: 2rem;">{FormatString.Currency($DashboardGroupsStore.groupTotalFiat)}</span>
-						<!-- <span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span> -->
+						<!-- <span class="db text-muted fs70 mt-1 !w-full lh-1 nowrap text-center lg:text-left bg-panels-text">Total Available Balance</span> -->
 					</div>
 				</div>
 				<BalanceViewer className="z2 relative" />
 
-				<div class="z1 absolute top-0 left-0 h-100 w-100 overflow-hidden" style="border-radius: 25px;">
-					<CanvasBlobBackground blur={8} className="w-100 h-100" width="100%" height="100%" opacity={0.7} />
+				<div class="z1 absolute top-0 left-0 !h-full !w-full overflow-hidden" style="border-radius: 25px;">
+					<CanvasBlobBackground blur={8} className="!w-full !h-full" width="100%" height="100%" opacity={0.7} />
 				</div>
 				<span
 					class="b-0 t-6 fs100 btn btn-primary w95 bg-panels-darker z3 relative mb-2 flex items-center justify-center"
@@ -327,7 +327,7 @@
 						items={$DashboardGroupsStore.groupedAccounts}
 						showSearchIcon={false}
 						size="sm"
-						className="w100 b-r"
+						className="!w-full b-r"
 						componentClass="bg-transparent b-0 b-r fs95"
 						placeholder="Search Wallets..."
 					/>
@@ -342,14 +342,14 @@
 								{/if}
 							{/each}
 						{:else}
-							<div class="w100 b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
+							<div class="!w-full b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
 								<span class="fs100 lh-1 t-6">No Search Results</span>
 								<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
 							</div>
 						{/if}
 					{:else if $DashboardGroupsStore.groupedAccounts.length}
 						{#if $DashboardGroupsStore.groupedAccountsHiddenByIndex.length === $DashboardGroupsStore.groupedAccounts.length}
-							<div class="w100 b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
+							<div class="!w-full b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
 								<span class="fs100 lh-1 t-6">No Search Results</span>
 								<Button text="Clear Filters" size="xs" kind="default" className="btn-w1" onClick={() => core.clearFilters()} />
 							</div>
@@ -362,7 +362,7 @@
 							{/each}
 						{/if}
 					{:else}
-						<div class="w100 b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
+						<div class="!w-full b-r mt-2 flex flex-col items-center justify-center gap-6 p-4">
 							<span class="fs100 lh-1 t-6">No Search Results</span>
 							<Button text="Clear Search" size="xs" kind="default" className="btn-w1" onClick={() => ($AccountsInterface.ui.searchString = '')} />
 						</div>
@@ -372,7 +372,7 @@
 		{:else if !isMounted}
 			<WalletGroupLoader />
 		{:else}
-			<div class="w100 b-r bg-frame b-1 b-light mt-2 flex flex-col items-center justify-center gap-6 p-4">
+			<div class="!w-full b-r bg-frame b-1 b-light mt-2 flex flex-col items-center justify-center gap-6 p-4">
 				<span class="fs100 lh-1 t-6">No wallets in this group</span>
 				<Button text="Show All Wallets" size="xs" kind="default" className="btn-w1" onClick={() => dashboardGroupSelect(0)} />
 			</div>

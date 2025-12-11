@@ -9,7 +9,7 @@
 
 	<div class="p-4" style="width: 170px;"><Lineloader width="130" height="20" contentR={4} /></div>
 
-	<div class="px-2 px-lg-4 pb-4">
+	<div class="px-2 lg:px-6 pb-4">
 		<div class="bg-white">
 			<TabsContentLoader />
 		</div>

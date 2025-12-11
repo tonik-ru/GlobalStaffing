@@ -162,7 +162,7 @@
 				{/if}
 				<div
 					id="bba"
-					class="device_{deviceName} pull-to-refresh-ios relative flex flex-col opacity-0 {!allowScroll && $device.desktop ? 'h-100' : ''} {$device.desktop ? '' : 'full-content-height'}"
+					class="device_{deviceName} pull-to-refresh-ios relative flex flex-col opacity-0 {!allowScroll && $device.desktop ? '!h-full' : ''} {$device.desktop ? '' : 'full-content-height'}"
 					class:z2={$route.modalComponent.fullscreenModals === 0}
 					class:pwa_sa={$device.pwa_standalone}
 				>
@@ -175,7 +175,7 @@
 		</div>
 	</div>
 {:else}
-	<div id="bbAppShellMobileNonPWA" class="w100 flex flex-col">
+	<div id="bbAppShellMobileNonPWA" class="!w-full flex flex-col">
 		{#if $permissions.isLoggedIn && allowHeader}
 			<Header />
 		{/if}

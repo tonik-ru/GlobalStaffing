@@ -21,7 +21,7 @@
 </script>
 
 <div
-	class="mpcgenloader bulk-signing-loader ns floating ni ns relative flex flex-col items-center justify-end gap-1"
+	class="mpcgenloader bulk-signing-loader ns floating ni ns fixed flex flex-col items-center justify-end gap-1"
 	class:bg-blur={!$MPCSystemInterface?.signature?.signingInProgress && !combined}
 	class:additional={$MPCSystemInterface?.signature?.signingInProgress}
 	class:combined

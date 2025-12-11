@@ -209,7 +209,7 @@
 		role="navigation"
 		aria-label="Main navigation"
 	>
-		<div bind:this={navigationInner} class="navInner w100 flex flex-col gap-1">
+		<div bind:this={navigationInner} class="navInner !w-full flex flex-col gap-1">
 			<div class="menuGroup mb-2 flex flex-col">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
@@ -450,7 +450,9 @@
 
 		.menuGroupSub a {
 			position: relative;
-			overflow: visible;
+			overflow: visible !important;
+			overflow-y: visible !important;
+			overflow-x: visible !important;
 		}
 		.menuGroupSub a::before {
 			width: 27px;

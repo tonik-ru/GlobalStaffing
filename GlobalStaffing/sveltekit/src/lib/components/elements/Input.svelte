@@ -1122,12 +1122,12 @@
 	};
 </script>
 
-<div id={'bbI' + id} bind:this={refWrapper} class="bbInput w100 relative flex flex-col {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput !w-full relative flex flex-col {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} />
 	{/if}
 
-	<div bind:this={refInnerWrapper} class="bbInput_i w100 relative flex {elementClass}" class:isACMobile={acMobileModalComponent}>
+	<div bind:this={refInnerWrapper} class="bbInput_i !w-full relative flex {elementClass}" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
 			<div class="bbInput_icon absolute flex {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
@@ -1142,7 +1142,7 @@
 		{#if autoComplete.length}
 			<span
 				class:disabled
-				class="bbInput_ac_reset h100-b c-p h-default b-r absolute flex items-center justify-center"
+				class="bbInput_ac_reset !h-full-b c-p h-default b-r absolute flex items-center justify-center"
 				style="right:1px; top:1px; width:50px"
 				role="button"
 				tabindex="0"
@@ -1155,7 +1155,7 @@
 		{/if}
 
 		{#if loading}
-			<SpinLoader className="absolute transform-y--50 top-50 z2 transform-x--50" size={16} style="right: auto; left:{ref?.clientWidth - 28}px;" />
+			<SpinLoader className="absolute transform-y--50 top-1/2 z2 transform-x--50" size={16} style="right: auto; left:{ref?.clientWidth - 28}px;" />
 		{/if}
 
 		<input
@@ -1244,7 +1244,7 @@
 							{/if}
 							{#each acResults as acItem}
 								<span
-									class="gs_cm_item py-lg-2 lh-sm c-p wfc minW100 flex flex-col items-start justify-center gap-1 px-3 py-3"
+									class="gs_cm_item lg:py-2 lh-sm c-p wfc minW100 flex flex-col items-start justify-center gap-1 px-3 py-3"
 									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
 									on:keypress={() => handleAutoCompleteSelect(acItem)}
@@ -1252,7 +1252,7 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w100 wfc minW100 flex flex-row items-center justify-start gap-2">
+									<div class="!w-full wfc minW100 flex flex-row items-center justify-start gap-2">
 										{#if acConstructor}
 											{acItem[acTextKey]}
 											{#if acItem[acValue2Key]}
@@ -1342,7 +1342,7 @@
 	{/if}
 
 	{#if errorMessage && error}
-		<span class="bbInputErr db w100 text-danger fs80 or2 lh-sm">{errorMessage}</span>
+		<span class="bbInputErr db !w-full text-danger fs80 or2 lh-sm">{errorMessage}</span>
 	{/if}
 </div>
 

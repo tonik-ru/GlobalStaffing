@@ -16,7 +16,7 @@
 
 <div class="col-12">
 	{#if Array.isArray($PaymentsInterface?.objects?.transactionSettings?.fromAccount?.coins) && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
-		<div class="w100 mb-3 text-center">
+		<div class="!w-full mb-3 text-center">
 			<h6>
 				Available: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceFiat)}
 				{#if $PaymentsInterface.ui.balanceConvertedToWorkingCoin}
@@ -25,7 +25,7 @@
 			</h6>
 		</div>
 	{/if}
-	<div class="w100 relative">
+	<div class="!w-full relative">
 		<Input
 			id="wiz_amount"
 			type="text"

@@ -17,9 +17,9 @@
 			{#if $PaymentsInterface.objects.transactionConfirmationData.toAccount}
 				<div class="AlignCenter mb-4">
 					<Label text="Destination Wallet" className="AlignCenter mb-0" />
-					<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.displayNameDashboard}</span>
+					<span class="fs110 t-6 db !w-full text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.displayNameDashboard}</span>
 					{#if $PaymentsInterface.objects.transactionConfirmationData.toAccount.address}
-						<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.address}</span>
+						<span class="fs85 t-6 db !w-full text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.address}</span>
 					{/if}
 				</div>
 			{/if}
@@ -27,8 +27,8 @@
 			{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
 				<div class="AlignCenter mb-5">
 					<Label text="Total Amount" className="AlignCenter mb-0" />
-					<h5 class="t-6 db w100 mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
-					<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
+					<h5 class="t-6 db !w-full mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+					<span class="db !w-full lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 				</div>
 			{/if}
 
@@ -57,12 +57,12 @@
 
 		<div class="AlignCenter mb-3">
 			<Label text="Recipient Information" className="AlignCenter mb-0" />
-			<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
+			<span class="fs110 t-6 db !w-full text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
 			{#if $PaymentsInterface.ui.isSpritz}
-				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.profile.data.name}</span>
-				<span class="fs70 t-4 db w100 text-center">{$PaymentsInterface.profile.data.description}</span>
+				<span class="fs85 t-6 db !w-full text-center">{$PaymentsInterface.profile.data.name}</span>
+				<span class="fs70 t-4 db !w-full text-center">{$PaymentsInterface.profile.data.description}</span>
 			{:else if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
-				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
+				<span class="fs85 t-6 db !w-full text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
 			{/if}
 			{#if $PaymentsInterface.objects.transactionConfirmationData.transactionID}
 				<span class="AlignCenter mb-2">Transaction ID: {$PaymentsInterface.objects.transactionConfirmationData.transactionID}</span>
@@ -72,8 +72,8 @@
 		{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
 			<div class="AlignCenter mb-5">
 				<Label text="Total Amount" className="AlignCenter mb-0" />
-				<h5 class="t-6 db w100 mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
-				<span class="db w100 lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
+				<h5 class="t-6 db !w-full mb-1 text-center">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+				<span class="db !w-full lh-1 text-center">Fees: ≈{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFeesFiat)}</span>
 			</div>
 		{/if}
 

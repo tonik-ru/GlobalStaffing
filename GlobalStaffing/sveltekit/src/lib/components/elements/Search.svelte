@@ -197,7 +197,7 @@
 			}}
 		/>
 	{/if}
-	<div class="w100 relative flex">
+	<div class="!w-full relative flex">
 		{#if searchCategories.length == 0 && showSearchIcon}
 			<div class="searchIcon l-t50 ns z3 c-p absolute ms-2" style="width:12px; height:12px;">
 				{#if isSearching}
@@ -213,8 +213,8 @@
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="flex w100 flex-col bg-blur b-r"
-			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'ps-43' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
+			className="flex !w-full flex-col bg-blur b-r"
+			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'ps-7' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
 			{onFocus}
@@ -224,13 +224,13 @@
 		/>
 
 		{#if isSearching}
-			<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+			<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
 				<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else if searchString !== '' && searchString !== undefined && searchString !== null && isExpanded}
-			<span class="z3 translate-middle-y absolute top-50" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
+			<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => e.key === 'Enter' && handleKeyUp(e)}>
 				<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 					<SvgIcon icon="close" className="svg-10 p0 m0" />
 				</span>

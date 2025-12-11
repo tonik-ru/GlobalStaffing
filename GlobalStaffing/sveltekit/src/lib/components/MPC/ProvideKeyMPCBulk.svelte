@@ -144,20 +144,20 @@
 {#if open}
 	<div
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader bg-blur floating relative flex flex-col items-center justify-center gap-1"
+		class="mpcgenloader bg-blur floating fixed flex flex-col items-center justify-center gap-1"
 		class:multipleSign={$MPCBulkInterface.signature.requiresDifferentMPCKeys}
 	>
 		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported b-r z3 shadow-ticket relative flex flex-col items-center justify-start gap-1 overflow-hidden">
-			<div id="bulkInterfaceInr" class="b-r z3 w100 relative flex flex-col items-center justify-center gap-1 overflow-hidden p-4">
+			<div id="bulkInterfaceInr" class="b-r z3 !w-full relative flex flex-col items-center justify-center gap-1 overflow-hidden p-4">
 				<h6 class="fs130 mt-2 mb-3">Bulk Sign With Your Private Key{$MPCBulkInterface.signature.requiresDifferentMPCKeys ? 's' : ''}</h6>
 
 				{#if $MPCBulkInterface.signature.requiresDifferentMPCKeys}
-					<div class="w100 flex flex-col gap-1">
+					<div class="!w-full flex flex-col gap-1">
 						{#if $MPCBulkInterface.signature.requestsByWalletID}
 							{#key $MPCBulkInterface.signature.requestsByWalletID}
 								{#each Object.keys($MPCBulkInterface.signature.requestsByWalletID) as key}
 									{#if $MPCBulkInterface.signature.requestsByWalletID?.[key]?.[0]}
-										<div class="bg-blur w100 b-r fs90 flex items-center justify-between gap-2 p-2">
+										<div class="bg-blur !w-full b-r fs90 flex items-center justify-between gap-2 p-2">
 											<div class="flex items-center justify-center gap-1">
 												<SvgIcon icon="outline/key" className="text-{$MPCBulkInterface.signature.requestsByWalletID[key][0]._coldKeyAvailable ? 'success' : 'danger'}" size={12} />
 												<span style="user-select:all;">{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountID}-{$MPCBulkInterface.signature.requestsByWalletID[key][0].accountName}</span>
@@ -194,7 +194,7 @@
 						>
 					{/if}
 					<ToggleButton
-						className="w100"
+						className="!w-full"
 						size={$device.desktop ? 'sm' : 'lg'}
 						nav
 						items={[
@@ -219,30 +219,30 @@
 								<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 							</Dropzone>
 							{#if droppedFile}
-								<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+								<span class="fs90 db t-6 !w-full absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 									><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 								>
 							{/if}
 						</div>
 					{:else if !droppedFile}
-						<div class="w100 mt-1 flex flex-col items-center">
-							<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
-								<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+						<div class="!w-full mt-1 flex flex-col items-center">
+							<div class="mpcbyclip !w-full mt-3 flex flex-col gap-1">
+								<textarea class="form-control !w-full" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 							</div>
 						</div>
 					{/if}
 				{/if}
-				<div class="w100 mt-3 flex flex-col items-center gap-2 text-center">
+				<div class="!w-full mt-3 flex flex-col items-center gap-2 text-center">
 					{#if $MPCBulkInterface.signature.signingItems.length > 0}
 						<span class="fs90 lh-sm text-ceenter db mb-2" style="max-width:250px;">You will bulk sign <span class="t-6">{$MPCBulkInterface.signature.signingItems.length} transactions.</span></span>
 					{/if}
 
-					<Button kind="primary" disabled={!allowProceed && !allKeysProvided} text="Bulk Sign" size="lg" className="w100" onClick={() => action()} />
+					<Button kind="primary" disabled={!allowProceed && !allKeysProvided} text="Bulk Sign" size="lg" className="!w-full" onClick={() => action()} />
 					<Button text="Cancel" kind="default" size="xs" className="self-center" onClick={handleCancel} />
 				</div>
 			</div>
 			<!-- <CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" /> -->
-			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100 z1" width="100%" height="100%" opacity={0.3} />
+			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 !w-full !h-full z1" width="100%" height="100%" opacity={0.3} />
 		</div>
 	</div>
 {/if}
@@ -255,7 +255,7 @@
 				<span class="t-6 fs90 db lh-sm mb-2" style="max-width:250px; break-word:break-all;">{provideKeyItem.accountID}-{provideKeyItem.accountName}</span>
 			{/if}
 			<ToggleButton
-				className="w100"
+				className="!w-full"
 				size={$device.desktop ? 'sm' : 'lg'}
 				nav
 				items={[
@@ -280,27 +280,27 @@
 						<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 					</Dropzone>
 					{#if droppedFile}
-						<span class="fs90 db t-6 w100 absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+						<span class="fs90 db t-6 !w-full absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 							><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 						>
 					{/if}
 				</div>
 			{:else if !droppedFile}
-				<div class="w100 mt-1 flex flex-col items-center">
-					<div class="mpcbyclip w100 mt-3 flex flex-col gap-1">
-						<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+				<div class="!w-full mt-1 flex flex-col items-center">
+					<div class="mpcbyclip !w-full mt-3 flex flex-col gap-1">
+						<textarea class="form-control !w-full" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 					</div>
 				</div>
 			{/if}
 
-			<div class="w100 mt-2 flex flex-col items-center gap-1">
+			<div class="!w-full mt-2 flex flex-col items-center gap-1">
 				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
 				<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, we will store this key on this device for faster future access.</span>
 			</div>
 		</div>
 	{/if}
 	<div slot="background">
-		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.2} />
+		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 !w-full !h-full" width="100%" height="100%" opacity={0.2} />
 	</div>
 </Modal>
 

@@ -51,10 +51,10 @@
 			<div class="bbEM_close z3 absolute top-0 right-0">
 				<Button icon="close" kind="transparent" size="sm" iconSize={12} onClick={() => handleErrorDismiss()} style="width:35px;" />
 			</div>
-			<!-- <div class="bbEM_toolbar flex items-center justify-start w100 bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
+			<!-- <div class="bbEM_toolbar flex items-center justify-start !w-full bg-danger b-r bbl0 bbr0 px-3 py-2 fs90 lh-1 text-white nowrap overflow-hidden">
 				{modal.id}
 			</div> -->
-			<div class="bbEM_content w100 h100 fs95 z2 h100 flex flex-1 flex-col gap-6 p-3">
+			<div class="bbEM_content !w-full !h-full fs95 z2 !h-full flex flex-1 flex-col gap-6 p-3">
 				<span class="t-6 lh-sm fs130 mt-2 flex items-start justify-start gap-2">
 					{#if modal.critical}
 						<SvgIcon icon="warning-red" size={20} />
@@ -63,16 +63,16 @@
 				</span>
 
 				{#if Array.isArray(modal.errorData) && modal.errorData.length && modal.errorData[0].Value}
-					<span class="bbEM_message wb-word w100 overflow-y-a h-100">{modal.errorData[0].Value}</span>
+					<span class="bbEM_message wb-word !w-full overflow-y-a !h-full">{modal.errorData[0].Value}</span>
 				{:else}
-					<span class="bbEM_message wb-word w100 overflow-y-a h-100">{modal.message}</span>
+					<span class="bbEM_message wb-word !w-full overflow-y-a !h-full">{modal.message}</span>
 				{/if}
 				{#if modal.trace && $permissions.tester}
-					<span class="bbEM_trace wb-word w100 fs75 text-neutral mt-auto">{modal.trace}</span>
+					<span class="bbEM_trace wb-word !w-full fs75 text-neutral mt-auto">{modal.trace}</span>
 				{/if}
 				<!-- <span>{modal.details}</span> -->
 			</div>
-			<div class="bbEM_footer w100 bg-blur z3 b-r relative mt-auto flex flex-row items-center p-3 {$device.desktop ? ' bt-1 b-light justify-start' : 'justify-center'}">
+			<div class="bbEM_footer !w-full bg-blur z3 b-r relative mt-auto flex flex-row items-center p-3 {$device.desktop ? ' bt-1 b-light justify-start' : 'justify-center'}">
 				<Button
 					text="Clipboard"
 					clipboard={JSON.stringify(modal)}
@@ -95,8 +95,8 @@
 					<Button text="Dismiss" kind="default" className="fs90 {$device.desktop ? 'btn-w1' : 'btn-w3'} t-6" size={$device.desktop ? 'md' : 'md'} onClick={() => handleErrorDismiss()} />
 				</div>
 			</div>
-			<div class="z1 absolute top-0 left-0 h-100 w-100">
-				<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-100 h-100" width="100%" height="100%" opacity={0.05} color1="#ff0000" color2="#fff" color3="#fff" />
+			<div class="z1 absolute top-0 left-0 !h-full !w-full">
+				<CanvasBlobBackground blur={4} className="absolute top-0 left-0 !w-full !h-full" width="100%" height="100%" opacity={0.05} color1="#ff0000" color2="#fff" color3="#fff" />
 			</div>
 		</div>
 	{/if}

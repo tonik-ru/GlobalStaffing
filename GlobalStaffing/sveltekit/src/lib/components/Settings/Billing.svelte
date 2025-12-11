@@ -90,7 +90,7 @@
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
-		<div class="w100 relative mb-3 flex flex-col gap-6 md:flex-row">
+		<div class="!w-full relative mb-3 flex flex-col gap-6 md:flex-row">
 			{#if $permissions.settingsData.customer.allowGasReplenish}
 				<!-- {#if warningAutoReplenish}
 					<div
@@ -112,9 +112,9 @@
 					</div>
 				{/if} -->
 
-				<div class="ss b-r w100 bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div class="ss b-r !w-full bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
 					<div
-						class="w100 bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
+						class="!w-full bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
 					"
 					>
 						<span class="fs110 t-6">Fees</span>
@@ -131,8 +131,8 @@
 						</div>
 					</div>
 
-					<div class="w100 flex flex-col items-center justify-between gap-6 p-3 md:flex-row md:gap-1">
-						<div class="w100 z2 relative flex flex-col items-start" style="z-index: 2;">
+					<div class="!w-full flex flex-col items-center justify-between gap-6 p-3 md:flex-row md:gap-1">
+						<div class="!w-full z2 relative flex flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
 									<span>{FormatString.Currency($escrow)}</span>
@@ -141,9 +141,9 @@
 							</div>
 						</div>
 
-						<div class="w100 z2 relative flex flex-col gap-2">
+						<div class="!w-full z2 relative flex flex-col gap-2">
 							<div class="relative flex flex-row items-end gap-6">
-								<div class="w100 flex flex-col gap-2">
+								<div class="!w-full flex flex-col gap-2">
 									{#if $SettingsInterface.data.customer}
 										<Dropdown
 											portalToBody
@@ -171,14 +171,14 @@
 							</div>
 						</div>
 					</div>
-					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
+					<CanvasBlobBackground blur={4} speed={0.35} className="!w-full !h-full absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 				</div>
 			{/if}
 
 			{#if $accountInformation.replenishGasWallet}
-				<div class="ss b-r w100 bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div class="ss b-r !w-full bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
 					<div
-						class="w100 bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
+						class="!w-full bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
 				"
 					>
 						<span class="fs110 t-6">Gas</span>
@@ -195,8 +195,8 @@
 						</div>
 					</div>
 
-					<div class="w100 flex flex-row items-center justify-end p-3">
-						<div class="w100 z2 relative flex flex-col items-start" style="z-index: 2;">
+					<div class="!w-full flex flex-row items-center justify-end p-3">
+						<div class="!w-full z2 relative flex flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
 									<span>{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
@@ -205,19 +205,19 @@
 							</div>
 						</div>
 
-						<div class="w100 z2 relative flex flex-col justify-end gap-2">
+						<div class="!w-full z2 relative flex flex-col justify-end gap-2">
 							<div class="flex flex-row items-center justify-end gap-6">
-								<Button text="Fund" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 btn-w2" kind="blur" size="sm" />
+								<Button text="Fund" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundGas')} />
 							</div>
 						</div>
 					</div>
-					<CanvasBlobBackground blur={4} speed={0.35} className="w-100 h-100 absolute z1" width="100%" height="100%" opacity={0.2} color1="#5831b8" color2="#fff" color3="#5831b8" />
+					<CanvasBlobBackground blur={4} speed={0.35} className="!w-full !h-full absolute z1" width="100%" height="100%" opacity={0.2} color1="#5831b8" color2="#fff" color3="#5831b8" />
 				</div>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="w100 mb-2 flex flex-row justify-between gap-1">
+	<div class="!w-full mb-2 flex flex-row justify-between gap-1">
 		<h6 class="mh5 mfl mmt-1 mh5 mb-0">Transaction History</h6>
 		<div class="float-end">
 			<button
@@ -394,9 +394,9 @@
 					format="currency"
 					className="flex-1"
 					style="min-width: 140px;"
-					elementClass="h-100"
+					elementClass="!h-full"
 					selectAll
-					componentClass="{$device.desktop ? 'h-100' : ''} t-6"
+					componentClass="{$device.desktop ? '!h-full' : ''} t-6"
 					inputmode="decimal"
 					placeholder="Custom"
 					bind:valueUnmasked={customAmount}
@@ -417,6 +417,63 @@
 					</p>
 				</span>
 			{/if}
+		</div>
+	</ModalHandler>
+{/if}
+
+{#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundGas'}
+	<ModalHandler title="Fund Gas Wallet" kind="crystal" message bind:open={$SettingsInterface.modal.open}>
+		<div class="flex flex-col gap-6">
+			<!-- Option 1: Direct Deposit -->
+			<div class="bg-default b-r p-4 relative overflow-hidden">
+				<div class="flex items-center gap-2 mb-3">
+					<div class="bg-primary-soft b-r p-2 flex items-center justify-center">
+						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
+					</div>
+					<div class="flex flex-col">
+						<span class="t-6 font-semibold">Direct Deposit</span>
+						<span class="fs75 t-4">Send USDC to your gas wallet</span>
+					</div>
+				</div>
+				
+				<div class="bg-frame b-r p-3 mb-3">
+					<span class="fs80 t-5 db mb-2">Deposit Address</span>
+					<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
+				</div>
+				
+				<div class="bg-warning-soft b-r p-2 flex items-center gap-2">
+					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
+					<span class="fs75 t-5 lh-sm">
+						Only send <span class="font-semibold t-6">USDC</span> on the <span class="font-semibold t-6">Ethereum</span> network. Sending other assets may result in permanent loss.
+					</span>
+				</div>
+			</div>
+
+			<span class="horizontal-separator"><span class="fs80 t-4">OR</span></span>
+
+			<!-- Option 2: Fund via Payments -->
+			<div class="bg-default b-r p-4 opacity-60">
+				<div class="flex items-center gap-2 mb-3">
+					<div class="bg-neutral-soft b-r p-2 flex items-center justify-center">
+						<SvgIcon icon="bolt" size={18} className="t-4" />
+					</div>
+					<div class="flex flex-col">
+						<span class="t-6 font-semibold">Fund via Payments</span>
+						<span class="fs75 t-4">Transfer from your existing wallets</span>
+					</div>
+				</div>
+				
+				<Button 
+					text="Fund from Wallets" 
+					icon="outline/arrow-right" 
+					iconSize={12} 
+					className="!w-full justify-center" 
+					kind="default" 
+					size="md" 
+					disabled={true}
+				/>
+				<span class="fs70 t-4 mt-2 db text-center">Coming soon</span>
+			</div>
 		</div>
 	</ModalHandler>
 {/if}

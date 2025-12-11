@@ -46,7 +46,7 @@
 	}
 </script>
 
-<div class="w100" style="max-width:1000px;">
+<div class="!w-full" style="max-width:1000px;">
 	<div class="row g-2">
 		<div class="col col-lg-4 col-12 mb-2">
 			<Dropdown
@@ -147,7 +147,7 @@
 		validate="bbContentPanel"
 		kind="primary"
 		size={$device.desktop ? 'md' : 'lg'}
-		className="btn-w2  {$device.desktop ? 'mt-2' : 'mt-3 w100'}"
+		className="btn-w2  {$device.desktop ? 'mt-2' : 'mt-3 !w-full'}"
 		onClick={() => core.search(2)}
 	/>
 </div>
@@ -158,7 +158,7 @@
 	{:else if $TransactionsInterface.debitTransactions.length === 0}
 		{#if $TransactionsInterface.debit.searched}
 			<div class="bg-frame b-r ss b-1 b-light flex flex-col items-center gap-1 p-4">
-				<h6 class="w100 db fs110 m0 p0 text-center">{_.GetLabel('No records were found')}</h6>
+				<h6 class="!w-full db fs110 m0 p0 text-center">{_.GetLabel('No records were found')}</h6>
 			</div>
 		{/if}
 	{:else}
@@ -273,7 +273,7 @@
 						<!-- Status column -->
 						<div class="g-c trans_status">
 							<div class="flex flex-col">
-								<span class="w100 flex items-center justify-between gap-1">
+								<span class="!w-full flex items-center justify-between gap-1">
 									{#if $device.desktop}
 										<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
 										{#if item.allowCancel}
@@ -357,7 +357,7 @@
 										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
 									]}
 								>
-									<span class="gs_cm_title w100 flex items-center">Transaction ID: {item.id}</span>
+									<span class="gs_cm_title !w-full flex items-center">Transaction ID: {item.id}</span>
 								</Context>
 							</div>
 						</div>
