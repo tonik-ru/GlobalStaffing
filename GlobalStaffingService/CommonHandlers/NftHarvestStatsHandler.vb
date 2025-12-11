@@ -137,6 +137,9 @@ Public Class NftHarvestStatsHandler
                     Dim houredDatapoints As New Dictionary(Of Date, List(Of dataPoint))
                     Dim workerData As New List(Of viaBTCWorkerDetailshort)
 
+                    Dim totalUnits = 0
+                    Dim otherActiveUnits = 0
+                    Dim maxActiveUnits = 0
                     For Each hfd In data
                         Dim curHouredDatapoints = hfd.Datapoints.GroupBy(Function(g) g.dt.Date.AddHours(g.dt.Hour))
 
@@ -153,6 +156,15 @@ Public Class NftHarvestStatsHandler
                                                         })
                         Next
 
+                        If hfd.ActiveUnits > maxActiveUnits Then
+                            If maxActiveUnits > 0 Then
+                                otherActiveUnits += maxActiveUnits
+                            End If
+                            maxActiveUnits = hfd.ActiveUnits
+                            totalUnits = hfd.TotalUnits
+                        Else
+                            otherActiveUnits += hfd.ActiveUnits
+                        End If
                         workerData.AddRange(hfd.WorkerData)
                     Next
                     newHfd.PendingBalances = data.SelectMany(Function(x) x.PendingBalances).GroupBy(Function(x) x.Key, Function(x, y) New KeyValuePair(Of String, Decimal)(x, y.Sum(Function(z) z.Value))).ToList.ToDictionary(Function(x) x.Key, Function(y) y.Value)
@@ -185,7 +197,7 @@ Public Class NftHarvestStatsHandler
 
                     newHfd.DownUnits.AddRange(newHfd.WorkerData.Where(Function(x) x.minHashrate <= 0).Select(Function(x) x.name))
                     newHfd.ActiveUnits = newHfd.WorkerData.Where(Function(x) x.minHashrate > 0).Count
-                    newHfd.TotalUnits = newHfd.WorkerData.Count
+                    newHfd.TotalUnits = totalUnits + otherActiveUnits
 
                     Await SaveUnitData(rNFT, newHfd, alerts)
                 Else
