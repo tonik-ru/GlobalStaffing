@@ -198,7 +198,7 @@ Public Class CommonPendingTransactionHandler
             While HangedTransactions.Any
                 Try
 
-                    Dim customerIDs = String.Join(",", Transactions.Values.Where(Function(x) HangedTransactions.Contains(x.id)).Select(Function(y) y.CustomerID))
+                    Dim customerIDs = String.Join(",", Transactions.Values.Where(Function(x) HangedTransactions.Contains(x.id)).Select(Function(y) y.CustomerID).Distinct)
 
                     Dim dsCust As DataSet
                     Using CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
