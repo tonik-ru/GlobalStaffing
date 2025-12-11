@@ -393,7 +393,8 @@ Public Class ReplenishmentHandler
                 src = Nothing
             Next
             If src Is Nothing Then
-                Throw New Exception($"Insufficient balance for every replenishment sources: {String.Join("", "", replenishmentConfig.PrioritySources.Where(Function(x) x.Network = replCoin.Network).Select(Function(x) x.Address))}")
+                Throw New Exception("Failed to replenish gas.  No available sources.")
+                'Throw New Exception($"Insufficient balance for every replenishment sources: {String.Join("", "", replenishmentConfig.PrioritySources.Where(Function(x) x.Network = replCoin.Network).Select(Function(x) x.Address))}")
             End If
             'If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
             If src.Address.ToLower = replenishment.FromAddress.ToLower AndAlso fiatBalance < baseFiatAmount Then

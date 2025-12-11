@@ -2011,7 +2011,7 @@ ContinueWhile:
             Return False
         End If
         If Customer.allowHotWallet = False AndAlso tPath.Path = eTransactionPath.Intermediate Then
-            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but hot wallets not allowed", True).ConfigureAwait(False)
+            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Swap requires intermediate wallet. Hot wallets restricted", True).ConfigureAwait(False)
             Return False
         End If
         'If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
