@@ -55,7 +55,7 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
                     Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
-                    'If rNFT("id") <> 206 Then
+                    'If rNFT("id") <> 207 Then
                     '    Continue For
                     'End If
                     If rNFT("id") = 206 Then
@@ -291,6 +291,9 @@ Public Class NftFeeHandler
 
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
                                                     Dim cost = CDec(rNFT("locationCost") + rNFT("baseCost"))
+                                                    If cost <= 0 Then
+                                                        Throw New gsException($"Location cost is not defined. [nft:{rNFT("id")}]")
+                                                    End If
                                                     D = New NFTFeeDetail With {
                                                        .groupName = $"Hosting {newdt.ToShortDateString}",
                                                        .dt = newdt,
@@ -618,7 +621,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@notes", $"hosting {rNFT("name").ToString} id: {rNFT("id").ToString}"))
                                     pList.Add(New SqlParameter("@fromNetwork", network))
                                     pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
-                                    pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+                                    pList.Add(New SqlParameter("@exchangeProvide/rType", eExchangeProviderType.SystemExchange))
 
                                     pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                                     If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then

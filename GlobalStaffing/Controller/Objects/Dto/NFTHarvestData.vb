@@ -49,6 +49,8 @@
     Public Property hashrateDividePower As Integer
     Public Property hashratePresentation As String
 
+    Public Property url As String 'used for UI
+
     Public ReadOnly Property poolURL As String
         Get
             If type = Models.eNftContractType.viaBTC Then

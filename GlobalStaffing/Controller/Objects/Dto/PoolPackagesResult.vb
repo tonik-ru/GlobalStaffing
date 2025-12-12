@@ -40,7 +40,7 @@ Public Class PoolPackagesResult
                 'hashrateDividePower = harvestList(0).hashrateDividePower
                 'hashratePresentation = harvestList(0).hashratePresentation
             End Using
-            pools = harvestList.Select(Function(x) New NFTHarvestData With {.type = x.type, .minimalPaymentAmount = x.minimalPaymentAmount, .coinCode = x.coinCode, .hashrateDividePower = x.hashrateDividePower, .hashratePresentation = x.hashratePresentation}).ToList
+            pools = harvestList.Select(Function(x) New NFTHarvestData With {.type = x.type, .minimalPaymentAmount = x.minimalPaymentAmount, .coinCode = x.coinCode, .hashrateDividePower = x.hashrateDividePower, .hashratePresentation = x.hashratePresentation, .url = x.poolURL}).ToList
 
             Using temp = New IO.StringReader(R("vendorFees"))
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
