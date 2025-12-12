@@ -621,7 +621,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@notes", $"hosting {rNFT("name").ToString} id: {rNFT("id").ToString}"))
                                     pList.Add(New SqlParameter("@fromNetwork", network))
                                     pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
-                                    pList.Add(New SqlParameter("@exchangeProvide/rType", eExchangeProviderType.SystemExchange))
+                                    pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
 
                                     pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                                     If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
