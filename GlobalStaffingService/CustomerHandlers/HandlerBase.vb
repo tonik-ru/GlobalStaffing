@@ -1049,17 +1049,9 @@ Public MustInherit Class HandlerBase
                 T.exchangeProviderType <> eExchangeProviderType.Defi OrElse
                 (
                     String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
-                    T.transactionSpeed > eTransferSpeed.Urgent
-                ) OrElse
-                (
-                    (Not String.IsNullOrEmpty(Wfrom?.bbAddress) OrElse Not Wfrom.App.autoReplinish) AndAlso
-                    reserveCoin.IsNative
-                ) OrElse
-                (
-                    Not String.IsNullOrEmpty(Wfrom.App.ColdStorageID)
-                )
+                    (T.transactionSpeed > eTransferSpeed.Urgent OrElse
+                        Wfrom.App.autoReplinish)
                 ) AndAlso
-                    (T.exchangeProviderType <> eExchangeProviderType.Defi OrElse Wfrom.App.autoReplinish) AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzCard AndAlso
@@ -1070,7 +1062,8 @@ Public MustInherit Class HandlerBase
                         (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
                         T.type = eTransactionType.Transfer OrElse
                         T.type = eTransactionType.Consolidation
-                    ) Then
+                    )
+                ) Then
                 'ElseIf T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso
                 '    P.Type <> eDestinationProfileType.SpritzBill AndAlso P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
                 '    (Wfrom.typeID = eAccountType.Exchange OrElse
