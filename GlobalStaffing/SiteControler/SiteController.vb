@@ -1262,6 +1262,13 @@ Public Class SiteController
     Public Function exportPoolPayout(<FromBody> req As ExportPoolPackageInput) As HttpResponseMessage
         Return restNFT.ExportPoolPayout(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function exportPoolPayoutChart(<FromBody> req As PoolPayoutInput) As HttpResponseMessage
+        Return restNFT.ExportPoolPayoutChart(Request, req)
+    End Function
+
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
@@ -1281,6 +1288,12 @@ Public Class SiteController
     Public Function blockchainStats(<FromBody> req As BlockchainStatsInput) As HttpResponseMessage
         Return restNFT.BlockchainStats(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function exportBlockchainStats(<FromBody> req As BlockchainStatsInput) As HttpResponseMessage
+        Return restNFT.ExportBlockchainStats(Request, req)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

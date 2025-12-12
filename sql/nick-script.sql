@@ -17809,20 +17809,22 @@ from @ids n
 drop table #workerstats
 go
 
-create or ALTER proc [dbo].[spGetPoolDepoits]
-@nftID int,
+create or ALTER  proc [dbo].[spGetPoolDepoits]
+@nftID int = null,
 @fromDt datetime = null,
-@toDt datetime = null
+@toDt datetime = null,
+@includeDeposit bit = null,
+@includeChart bit = null
 as
-
 declare @locationCost money
 select @locationCost = locationcost from customerNft where id = @nftID 
 
-select top 200 d.* 
+select d.* 
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 and (@fromDt is null or createDate > @fromDt)
 and (@toDt is null or createDate < dateadd(day,1,@toDt))
+and @includeDeposit = 1
 order by createDate desc
 
 
@@ -17835,24 +17837,28 @@ select 'label' = FORMAT(cast(createDate as date), 'ddd MMM dd'),
 	'costPerG' = sum(kwUsed) * @locationCost / avg(avghashrate)
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
-	and createDate > dateadd(month,-3,getdate())
+	and (@fromDt is null or createDate > dateadd(month,-3,getdate()))
+	and (@toDt is null or createDate < dateadd(day,1,@toDt))
 	and avgHashrate > 0
-	and @fromDt is null and @toDt is null
+	and @includeChart = 1
 group by cast(createDate as date), coinCode 
 order by cast(createDate as date)
 GO
 
 create or ALTER proc [dbo].[spGetblockchainStats]
-@coinCode nvarchar(20)
+@coinCode nvarchar(20),
+@fromDt datetime = null,
+@toDt datetime = null
 as
 
 declare @data table (code nvarchar(20), dt datetime, diff decimal(38,8), profit decimal(38,8))
 
 insert @data 
-select top 2000 code, cast(createdate as date), avg(difficulty) 'diff', avg(dailyProfit) 'profit' 
+select code, cast(createdate as date), avg(difficulty) 'diff', avg(dailyProfit) 'profit' 
 from globalStaffingLookup.dbo.blockchainStats 
 where code = @coinCode 
-and createDate > dateadd(month,-3,getdate())
+and (@fromDt is null or createDate > @fromDt)
+and (@toDt is null or createDate < dateadd(day,1,@toDt))
 group by code, cast(createdate as date)
 order by 1,2 desc
 
@@ -17885,7 +17891,8 @@ from @data d
 	from globalStaffingLookup..coinRateHistoryHourly  
 	where quoteAsset = 'usdc' 
 		and baseAsset = @coinCode
-		and dt > dateadd(month,-3,getdate())
+		and (@fromDt is null or dt > @fromDt)
+		and (@toDt is null or dt < dateadd(day,1,@toDt))
 	group by cast(dt as datetime)) as rates on d.dt = rates.dt
 order by d.dt
 go

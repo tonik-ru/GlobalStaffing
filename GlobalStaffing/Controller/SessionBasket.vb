@@ -5712,39 +5712,39 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function GetPoolPayouts(nftID As Integer) As DataSet
-        Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}", Function()
-                                                                     Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                         Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", nftID)})
-                                                                         ds.Tables(0).TableName = "payout"
-                                                                         ds.Tables(1).TableName = "chart"
-                                                                         ds.RemotingFormat = SerializationFormat.Binary
+    Public Shared Function GetPoolPayouts(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataSet
+        Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
+                                                                                                                         Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                                                             Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt), New SqlParameter("@includeDeposit", 1), New SqlParameter("@includeChart", 1)})
+                                                                                                                             ds.Tables(0).TableName = "payout"
+                                                                                                                             ds.Tables(1).TableName = "chart"
+                                                                                                                             ds.RemotingFormat = SerializationFormat.Binary
 
-                                                                         Return ds
-                                                                     End Using
-                                                                 End Function, 5)
+                                                                                                                             Return ds
+                                                                                                                         End Using
+                                                                                                                     End Function, 5)
     End Function
 
-    Public Shared Function GetPoolEarnings(nftID As Integer) As DataTable
-        Return _cache.GetOrAddWithPolling($"poolEarnings-{nftID}", Function()
-                                                                       Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                           Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID)})
-                                                                           dt.RemotingFormat = SerializationFormat.Binary
+    Public Shared Function GetPoolEarnings(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataTable
+        Return _cache.GetOrAddWithPolling($"poolEarnings-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
+                                                                                                                           Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                                                               Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})
+                                                                                                                               dt.RemotingFormat = SerializationFormat.Binary
 
-                                                                           Return dt
-                                                                       End Using
-                                                                   End Function, 5)
+                                                                                                                               Return dt
+                                                                                                                           End Using
+                                                                                                                       End Function, 5)
     End Function
 
-    Public Shared Function GetBlockchainStats(coinCode As String) As DataTable
-        Return _cache.GetOrAddWithPolling($"poolPayout-{coinCode}", Function()
-                                                                        Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                            Dim dt = DB.ExecuteDT(cn2, "spGetblockchainStats", New SqlParameter() {New SqlParameter("@coinCode", coinCode)})
-                                                                            dt.RemotingFormat = SerializationFormat.Binary
+    Public Shared Function GetBlockchainStats(coinCode As String, fromDt As DateTime, toDt As DateTime) As DataTable
+        Return _cache.GetOrAddWithPolling($"blockchainStats-{coinCode}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
+                                                                                                                                 Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                                                                                     Dim dt = DB.ExecuteDT(cn2, "spGetblockchainStats", New SqlParameter() {New SqlParameter("@coinCode", coinCode), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})
+                                                                                                                                     dt.RemotingFormat = SerializationFormat.Binary
 
-                                                                            Return dt
-                                                                        End Using
-                                                                    End Function, 5)
+                                                                                                                                     Return dt
+                                                                                                                                 End Using
+                                                                                                                             End Function, 5)
     End Function
 
     Public Shared Function NftInvoiceFilters(managerID As Integer, refresh As Boolean) As DataTable

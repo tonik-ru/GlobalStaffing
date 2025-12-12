@@ -1057,7 +1057,7 @@ Public Class restNFT
                 output.categories.Add(CDate(R("stamp")).ToString("ddd HH tt"))
             End If
 
-            output.hashrateData.Add(R("hashrate") * multiplier)
+            output.hashrateData.Add(Math.Round(R("hashrate") * multiplier, 2))
             output.activeMinerData.Add(R("activeMiners"))
         Next
 
@@ -2102,10 +2102,13 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
+    Public Shared Function PoolPayout(req As PoolPayoutInput) As PoolPayoutResult
         Dim output As New PoolPayoutResult
 
-        Dim DS = SessionBasket.GetPoolPayouts(req.nftID)
+        If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
+        If req.toDt = DateTime.MinValue Then req.toDt = Today
+
+        Dim DS = SessionBasket.GetPoolPayouts(req.nftID, req.fromDt, req.toDt)
         Dim where As String = ""
         If req.coinCode <> "" Then
             where = $"coinCode='{req.coinCode}'"
@@ -2126,15 +2129,64 @@ Public Class restNFT
             Next
             output.candles = list
         End If
+        Return output
+    End Function
+    Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
+        Dim output = PoolPayout(req)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
+    Public Shared Function ExportPoolPayoutChart(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
+        Dim payout = PoolPayout(req)
+
+        Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("Label", GetType(String)))
+        DT.Columns.Add(New DataColumn("Coin", GetType(String)))
+        DT.Columns.Add(New DataColumn("CoinPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("FiatPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("CostPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("AvgHashrate", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("kW used", GetType(Decimal)))
+
+        For Each C In payout.candles
+            Dim R = DT.NewRow
+            R("Label") = C.label
+            R("Coin") = C.coinCode
+            R("CoinPerG") = C.coinPerG
+            R("FiatPerG") = C.fiatPerG
+            R("CostPerG") = C.costPerG
+            R("AvgHashrate") = C.avghashrate
+            R("kW used") = C.kwUsed
+
+            DT.Rows.Add(R)
+        Next
+
+        Dim breakdown As New List(Of DataRow())
+        breakdown.Add(DT.Select.ToArray)
+        Dim output As String = ""
+        Select Case req.responseType
+            Case RunReportInput.eResponseType.CSV
+                output = restReports.BuildDelimited(breakdown, ",")
+            Case RunReportInput.eResponseType.Pdf
+                output = restReports.BuildPDF(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.RawData
+                output = restReports.ConvertDataset(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.Tab
+                output = restReports.BuildDelimited(breakdown, vbTab)
+            Case RunReportInput.eResponseType.Excel
+                output = restReports.BuildExcel(breakdown, Nothing, Nothing, Nothing, Nothing)
+        End Select
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function ExportPoolPayout(Request As HttpRequestMessage, req As ExportPoolPackageInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim dtSource = DB.ExecuteDT(CN, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", req.nftID), New SqlParameter("@fromdt", req.fromDt), New SqlParameter("@todt", req.toDt)})
+        Dim dtSource = DB.ExecuteDT(CN, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", req.nftID), New SqlParameter("@fromdt", req.fromDt), New SqlParameter("@todt", req.toDt), New SqlParameter("@includeDeposit", 1)})
 
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("ID", GetType(Integer)))
@@ -2190,7 +2242,10 @@ Public Class restNFT
     Public Shared Function PoolEarnings(Request As HttpRequestMessage, req As PoolEarningsInput) As HttpResponseMessage
         Dim output As New PoolEarningsResult
 
-        Dim DT = SessionBasket.GetPoolEarnings(req.nftID)
+        If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
+        If req.toDt = DateTime.MinValue Then req.toDt = Today
+
+        Dim DT = SessionBasket.GetPoolEarnings(req.nftID, req.fromDt, req.toDt)
         Dim where As String = ""
         If req.coinCode <> "" Then
             where = $"coinCode='{req.coinCode}'"
@@ -2249,9 +2304,13 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function BlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
+    Friend Shared Function BlockchainStats(req As BlockchainStatsInput) As BlockchainStatsResult
         Dim output As New BlockchainStatsResult
-        Dim DT = SessionBasket.GetBlockchainStats(req.coinCode)
+
+        If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
+        If req.toDt = DateTime.MinValue Then req.toDt = Today
+
+        Dim DT = SessionBasket.GetBlockchainStats(req.coinCode, req.fromDt, req.toDt)
 
         output.candles = DT.Select.Select(Function(x)
                                               Return New BlockchainStatsResult.candle With {.label = x("label").ToString,
@@ -2263,6 +2322,52 @@ Public Class restNFT
             output.profitMeasure = DT.Rows(0)("profitMeasure").ToString
             output.difficultyMeassure = DT.Rows(0)("diffMeasure").ToString
         End If
+
+        Return output
+    End Function
+    Public Shared Function BlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
+        Dim output = BlockchainStats(req)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function ExportBlockchainStats(Request As HttpRequestMessage, req As BlockchainStatsInput) As HttpResponseMessage
+        Dim stats = BlockchainStats(req)
+
+        Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("Label", GetType(String)))
+        DT.Columns.Add(New DataColumn("Difficulty", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Daily Profit", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Coin Price", GetType(Decimal)))
+
+        For Each c In stats.candles
+            Dim R = DT.NewRow
+
+            R("Label") = c.label
+            R("Difficulty") = c.difficulty
+            R("Daily Profit") = c.profit
+            R("Coin Price") = c.rate
+
+            DT.Rows.Add(R)
+        Next
+
+        Dim breakdown As New List(Of DataRow())
+        breakdown.Add(DT.Select.ToArray)
+        Dim output As String = ""
+        Select Case req.responseType
+            Case RunReportInput.eResponseType.CSV
+                output = restReports.BuildDelimited(breakdown, ",")
+            Case RunReportInput.eResponseType.Pdf
+                output = restReports.BuildPDF(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.RawData
+                output = restReports.ConvertDataset(breakdown, Nothing, Nothing, Nothing)
+            Case RunReportInput.eResponseType.Tab
+                output = restReports.BuildDelimited(breakdown, vbTab)
+            Case RunReportInput.eResponseType.Excel
+                output = restReports.BuildExcel(breakdown, Nothing, Nothing, Nothing, Nothing)
+        End Select
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
