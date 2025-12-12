@@ -97,8 +97,8 @@ export const load = (async ({ url, parent, route: routeStore }) => {
 		mobileView: 'page' as mobileView,
 		autoScale: true,
 		allowScroll: true,
-		contentPadding: url.pathname === '/' ? 4 : 4,
-		contentPaddingMobile: url.pathname === '/' ? 0 : 3,
+		contentPadding: url.pathname === '/' ? 6 : 6,
+		contentPaddingMobile: url.pathname === '/' ? 0 : 5,
 		slug: '',
 		tabs: [] as UI.tabs[]
 	};

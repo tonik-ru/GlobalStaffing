@@ -480,8 +480,8 @@
 
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'download'}
 	<ModalHandler title="Download Your Transaction History" kind="crystal" on:submit={downloadHistory} bind:open={$SettingsInterface.modal.open} actionText="Download">
-		<Input label="From Date" type="date" className="mx-auto w-50 mb-4" bind:value={df} />
-		<Input label="To Date" type="date" className="mx-auto w-50" min={df && df} bind:value={de} />
+		<Input label="From Date" type="date" className="mx-auto w-[50%] mb-4" bind:value={df} />
+		<Input label="To Date" type="date" className="mx-auto w-[50%]" min={df && df} bind:value={de} />
 	</ModalHandler>
 {/if}
 

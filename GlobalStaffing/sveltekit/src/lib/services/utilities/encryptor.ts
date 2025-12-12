@@ -1,3 +1,16 @@
+export function simpleHash(str: string): string {
+	let hash = 0;
+	for (let i = 0; i < str.length; i++) {
+	  const char = str.charCodeAt(i);
+	  hash = ((hash << 5) - hash) + char;
+	  hash = hash & hash; // Convert to 32-bit integer
+	}
+	return Math.abs(hash).toString(36);
+  }
+  
+
+
+
 // Matches VB.NET Encryptor: AES-256-CBC, PKCS7, ASCII, fixed IV, key padded/truncated to 32 with 'X'.
 const FIXED_IV = new Uint8Array([121, 241, 10, 1, 132, 74, 11, 39, 255, 91, 45, 78, 14, 211, 22, 62]);
 

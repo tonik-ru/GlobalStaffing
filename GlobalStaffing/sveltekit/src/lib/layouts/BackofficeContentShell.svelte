@@ -14,8 +14,8 @@
 	export let action: UI.Layout.Action = [];
 	export let tabs: UI.tabs[] = [];
 	export let fullWidth = false;
-	export let contentPadding = 4;
-	export let contentPaddingMobile = 3;
+	export let contentPadding = 6;
+	export let contentPaddingMobile = 5;
 	export let autoScale = true;
 	export let background = true;
 	export let allowScroll = true;

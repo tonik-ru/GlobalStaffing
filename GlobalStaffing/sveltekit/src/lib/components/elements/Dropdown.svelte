@@ -1477,7 +1477,7 @@
 	}
 
 	.dd_ps-25 {
-		padding-left: 0.8rem;
+		padding-left: 0.4rem;
 	}
 	.dd_pe-42 {
 		padding-right: 1.7rem;

@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 import { storeUpdate } from '$lib/services/utilities/stores';
-
+import { simpleHash } from '$services/utilities/encryptor';
+import Storage from '$services/utilities/storage';
 export type tHBConfig = {
 	open: boolean;
 	title?: string;
@@ -69,6 +70,12 @@ export const ErrorModalRemove = (id: string | number) => {
 	ErrorModal.update((modals) => modals.filter((modal) => modal.id !== id));
 };
 export const ErrorModalAdd = (modal: ErrorModal) => {
+	const storage = new Storage();
+	const modelIDtoCryptoKey = simpleHash(modal.id.toString());
+	const cookieValue = storage.getCookie(`errs_${modelIDtoCryptoKey}`);
+	if (cookieValue && cookieValue === 'true') {
+		return;
+	}
 	ErrorModal.update((modals) => {
 		// prevent the same id from being added twice
 		if (modals.some((m) => m.id === modal.id)) {

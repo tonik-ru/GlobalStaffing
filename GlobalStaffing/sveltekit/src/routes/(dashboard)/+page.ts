@@ -5,8 +5,8 @@ export const load = (async ({ url, parent }) => {
 	return {
 		title: '',
 		autoScale: url.pathname === '/' ? false : true,
-		contentPadding: url.pathname === '/' ? 4 : 4,
-		contentPaddingMobile: url.pathname === '/' ? 0 : 3,
+		contentPadding: url.pathname === '/' ? 6 : 6,
+		contentPaddingMobile: url.pathname === '/' ? 0 : 5,
 		background: url.pathname === '/' ? false : true,
 		isDashboard: true
 	};

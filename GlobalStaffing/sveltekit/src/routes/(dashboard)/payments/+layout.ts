@@ -26,7 +26,7 @@ export const load = (async ({ parent, url }) => {
 		wide: false,
 		title: !_device.desktop ? 'Payments' : '',
 		autoScale: false,
-		contentPadding: 4,
+		contentPadding: 6,
 		contentPaddingMobile: 0,
 		background: false,
 		allowScroll: _device.desktop ? true : false,

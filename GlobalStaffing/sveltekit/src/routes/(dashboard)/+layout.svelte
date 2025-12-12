@@ -40,8 +40,8 @@
 			background={$page.data.background ?? true}
 			titleDesktop={$page.data.titleDesktop ?? true}
 			titleMobile={$page.data.titleMobile ?? true}
-			contentPadding={$page.data.contentPadding ?? 4}
-			contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
+			contentPadding={$page.data.contentPadding ?? 6}
+			contentPaddingMobile={$page.data.contentPaddingMobile ?? 5}
 			fullWidth={$page.data.wide ?? false}
 			action={$page.data.action ?? []}
 			tabs={$page.data.tabs ?? []}
@@ -66,8 +66,8 @@
 		background={$page.data.background ?? true}
 		titleDesktop={$page.data.titleDesktop ?? true}
 		titleMobile={$page.data.titleMobile ?? true}
-		contentPadding={$page.data.contentPadding ?? 4}
-		contentPaddingMobile={$page.data.contentPaddingMobile ?? 3}
+		contentPadding={$page.data.contentPadding ?? 6}
+		contentPaddingMobile={$page.data.contentPaddingMobile ?? 5}
 		fullWidth={$page.data.wide ?? false}
 		action={$page.data.action ?? []}
 		tabs={$page.data.tabs ?? []}
