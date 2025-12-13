@@ -1059,6 +1059,7 @@ Public Class restNFT
 
             output.hashrateData.Add(Math.Round(R("hashrate") * multiplier, 2))
             output.activeMinerData.Add(R("activeMiners"))
+            output.rejectRateData.Add(R("rejectRate"))
         Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

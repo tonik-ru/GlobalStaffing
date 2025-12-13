@@ -14009,13 +14009,14 @@ declare @aids table (id int)
 insert into @aids select value from string_split(@assetIDs,',')
 
 if @type=1 --hourly
-	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'active'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners'
 	from (
 		select a.id,
 			'stamp' = stamp, 
 			'hashrate' = avg(isnull(hourHashratedec,0)), 
 			'minHashrate' = min(hourHashratedec),
-			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end)
+			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end),
+			'rejectRate' = convert(decimal(10,3),max(rejectrate))
 		from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 			inner join @aids as ids on a.id = ids.id
 		where stamp >= dateadd(HOUR,-72,getdate())
@@ -14024,13 +14025,14 @@ if @type=1 --hourly
 	group by stamp
 	order by stamp
 else if @type=2 --daily
-	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'active'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners'
 	from (
 		select a.id,
 			'stamp' = convert(datetime,convert(date,stamp)), 
 			'hashrate' = avg(isnull(hourHashratedec,0)), 
 			'minHashrate' = min(hourHashrateDec),
-			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end)
+			'activeMiners' =  min(case when activestatus in (1,2) then 1 else 0 end),
+			'rejectRate' = convert(decimal(10,3),max(rejectrate))
 		from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 			inner join @aids as ids on a.id = ids.id
 		where stamp >= dateadd(DAY,-72,getdate())
@@ -14061,7 +14063,7 @@ select top 1 @nftID 'nftID', stamp, hashrate,activeMiners,inactiveWorkers
 
 if @type=1 --hourly
 begin
-	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
+	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners))), 'rejectRate' = convert(decimal(10,3),max(rejectrate))
 	from nftMining.dbo.nftMiningStats with (NOLOCK)
 	where nftID = @nftID 
 	and stamp >= dateadd(HOUR,-72,getdate())
@@ -14071,7 +14073,7 @@ begin
 end
 else if @type=2 --daily
 begin
-	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
+	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners))), 'rejectRate' = convert(decimal(10,3),max(rejectrate))
 	from nftMining.dbo.nftMiningStats with (NOLOCK)
 	where nftID = @nftID 
 	and stamp >= dateadd(DAY,-72,getdate())
