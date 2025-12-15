@@ -138,7 +138,7 @@
 			<!-- {$AssetDetailInterface.asset?.lock?.VersionStamp}
 			{editedAsset.lock?.VersionStamp} -->
 
-			<div class="relative flex flex-grow-0 items-center justify-center p-1">
+			<div class="relative flex grow-0 items-center justify-center p-1">
 				<Tabs
 					{tabs}
 					full={false}

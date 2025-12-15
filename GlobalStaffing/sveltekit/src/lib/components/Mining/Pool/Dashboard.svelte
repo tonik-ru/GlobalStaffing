@@ -128,7 +128,7 @@
 		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	};
 
-	let dailyCostAllViewType: number = 1;
+	let dailyCostAllViewType: number = 2;
 </script>
 
 {#if isMounted}

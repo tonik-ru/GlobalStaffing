@@ -241,7 +241,7 @@
 					</div>
 
 					{#if (itemFunction1Icon || itemFunction2Icon) && $device.desktop}
-						<div class="BBdd_itemF_wrap ms-auto flex flex-shrink-0 flex-grow-0 gap-1" style="min-width: 0;">
+						<div class="BBdd_itemF_wrap ms-auto flex flex-shrink-0 grow-0 gap-1" style="min-width: 0;">
 							{#if itemFunction1Icon}
 								<span
 									on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)}

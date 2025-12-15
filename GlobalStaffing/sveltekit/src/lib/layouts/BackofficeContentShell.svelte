@@ -52,7 +52,7 @@
 		{...$$restProps}
 	>
 		{#if titleBar}
-			<div class="fs110 t-6 bg-frame-alt panel_title flex flex-grow-0 items-center justify-between {$device.desktop ? (tabs.length ? 'tabs px-4' : 'bb-1 px-4 py-3') : ''}">
+			<div class="fs110 t-6 bg-frame-alt panel_title flex grow-0 items-center justify-between {$device.desktop ? (tabs.length ? 'tabs px-4' : 'bb-1 px-4 py-3') : ''}">
 				{#if $device.desktop}
 					<div class="flex gap-6">
 						<span class="py-2">
@@ -77,7 +77,7 @@
 		{/if}
 		{#if tabs.length}
 			{#key tabs.length}
-				<div id="panel-tabs" class="bg-frame-alt panel_tabs fs90 relative flex flex-grow-0">
+				<div id="panel-tabs" class="bg-frame-alt panel_tabs fs90 relative flex grow-0">
 					<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 				</div>
 			{/key}

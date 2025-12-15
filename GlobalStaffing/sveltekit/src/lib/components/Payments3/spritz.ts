@@ -169,20 +169,6 @@ export const getSpritzBillAccounts = async (appID) => {
 	return billAccounts;
 };
 
-// export const spritzSaveProfile = async (_SpritzApp: SpritzAppObject) => {
-// 	const _NewProfile = get(NewProfile);
-// 	_NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
-// 	_NewProfile.status = eStatus.Updated;
-// 	let res;
-// 	const response: Response = await fetch.POSTJSON('saveProfile', {
-// 		data: _NewProfile
-// 	});
-// 	if (response.ok) {
-// 		res = response.json();
-// 	}
-// 	return res;
-// };
-
 export const spritzDestinationName = async (spritz: SpritzAppObject) => {
 	const _SpritzApp = spritz;
 	const toAddress = _SpritzApp.spritzConstructor.toAddress;
@@ -193,38 +179,8 @@ export const spritzDestinationName = async (spritz: SpritzAppObject) => {
 };
 
 export const wizardRemoveSpritzApp = async (spritzApp) => {
-	// const res = await deleteApp(spritzApp);
-	// let _spritzApps = await this.getSpritzApps(undefined, true);
-	// const _SpritzApp = get(SpritzApp);
-	// _SpritzApp.spritzApps = _spritzApps;
-	// if (!_spritzApps.length) {
-	// 	_SpritzApp.ui.step = eSpritzUI.CreateApp;
-	// } else {
-	// 	_SpritzApp.ui.step = eSpritzUI.SelectApp;
-	// }
-	// await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-	// return res;
 };
 
 export const spritzUINewApp = async (type) => {
-	// const _SpritzApp = get(SpritzApp);
-	// const _PaymentsInterface = get(PaymentsInterface);
-	// const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profilesFull.filter(
-	// 	(i) => i.type === eDestinationTypes.SpritzBill || i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard
-	// );
-	// const spritzApps = await this.getSpritzApps(undefined, true);
-	// _SpritzApp.spritzApps = spritzApps;
-	// if (spritzApps.length && type !== 'app') {
-	// 	_SpritzApp.ui.step = eSpritzUI.SelectApp;
-	// } else {
-	// 	_SpritzApp.ui.step = eSpritzUI.CreateApp;
-	// }
-	// await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-};
 
-// export const spritzBankMode = async () => {
-// 	const _SpritzApp = get(SpritzApp);
-// 	const _PaymentsInterface = get(PaymentsInterface);
-// 	_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
-// 	await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
-// };
+};

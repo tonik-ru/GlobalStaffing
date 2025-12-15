@@ -1345,6 +1345,7 @@ export class Payments extends PaymentsBase {
 		let res: AddressBook.SaveRecipientResult | undefined = undefined;
 		if (response.ok) {
 			res = await response.json();
+			await purgeCacheByEndpoint('recipientsGet');
 			if (res && res.recipient.profilesFull === undefined) {
 				res.recipient.profilesFull = [];
 			}

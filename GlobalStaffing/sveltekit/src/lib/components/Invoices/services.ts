@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch from '$lib/services/utilities/fetch';
+import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore } from '$lib/services/utilities/stores';
 import { Unformat, FormatString, number } from '$lib/services/utilities/format';
@@ -499,8 +499,9 @@ export const recipientGet = async (id: number, isClone = false) => {
 
 export class Recipient {
 	saveRecipient = async (recipient: any): Promise<boolean> => {
-		return await fetch.SAVEJSON('recipientSave', recipient).then((res) => {
+		return await fetch.SAVEJSON('recipientSave', recipient).then(async (res) => {
 			if (res.ok) {
+				await purgeCacheByEndpoint('recipientsGet');
 				return true;
 			} else {
 				return false;

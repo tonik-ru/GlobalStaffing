@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch from '$lib/services/utilities/fetch';
+import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
@@ -25,6 +25,7 @@ export const profileRemove = async (profile: any) => {
 	let res = undefined;
 	if (response.ok) {
 		res = await response.json();
+		await purgeCacheByEndpoint('getProfiles');
 	}
 	return res;
 };
@@ -35,6 +36,7 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 	let res = undefined;
 	if (response.ok) {
 		res = await response.json();
+		await purgeCacheByEndpoint('getProfiles');
 	}
 	return res;
 };
@@ -78,6 +80,7 @@ export const recipientRemove = async (id: number) => {
 	let res = undefined;
 	if (response.ok) {
 		res = await response.json();
+		await purgeCacheByEndpoint('recipientsGet');
 	}
 	return res;
 };
@@ -93,6 +96,7 @@ export const recipientSave = async (recipient: iAddress) => {
 	let res: AddressBook.SaveRecipientResult | undefined = undefined;
 	if (response.ok) {
 		res = await response.json();
+		await purgeCacheByEndpoint('recipientsGet');
 	}
 	return res;
 };
@@ -186,6 +190,7 @@ export class Customers {
 		const res = await fetch.POSTJSON('saveProfile', { data });
 		if (res.ok) {
 			const response = await res.json();
+			await purgeCacheByEndpoint('getProfiles');
 			modal.modalKind = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = `Customer ${data.id > -1 ? 'Updated' : 'Created'} Successfully.`;
@@ -249,6 +254,7 @@ export class Customers {
 		};
 		const res = await fetch.POSTJSON('saveProfile', { data });
 		if (res.ok) {
+			await purgeCacheByEndpoint('getProfiles');
 			this.loadCustomers();
 		}
 	};
@@ -519,6 +525,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile, spritz: spritzPayload });
 		if (response.ok) {
 			res = await response.json();
+			await purgeCacheByEndpoint('getProfiles');
 			if (!res) return undefined;
 			if (wireApps.length) res.wireApps = wireApps;
 		}
@@ -591,6 +598,7 @@ export const profileSaveWizard = async (config: tProfileSaveConfig) => {
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
 			res = await response.json();
+			await purgeCacheByEndpoint('getProfiles');
 			if (!res) return undefined;
 			if (wireApps.length) res.wireApps = wireApps;
 		}

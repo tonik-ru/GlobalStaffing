@@ -1,6 +1,6 @@
 import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType, eBankAccountType, eLargeAmountDirective, eExchangeProviderType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
-import fetch, { refreshToken } from '$lib/services/utilities/fetch';
+import fetch, { purgeCacheByEndpoint, refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
@@ -1542,9 +1542,9 @@ export class Payments {
 				data: _NewProfile,
 				spritz: spritzPayload
 			});
-
 			if (response.ok) {
 				let res: SaveProfileResult = (await response.json()) ?? ({} as SaveProfileResult);
+				await purgeCacheByEndpoint('getProfiles');
 				_PaymentsInterface.profile.data = res.profile ?? ({} as iProfileViewFull);
 				_PaymentsInterface.profile.id = res.profile?.id ?? -1;
 			}
@@ -2312,6 +2312,7 @@ export class Payments {
 			const response = await fetch.POSTJSON('recipientSave', _NewRecipient);
 			if (response.ok) {
 				res = await response.json();
+				await purgeCacheByEndpoint('recipientsGet');
 				if (res.recipient.profilesFull === undefined) {
 					res.recipient.profilesFull = []; // server doesn't bring profiles key, adding jic
 				}
@@ -2344,6 +2345,7 @@ export class Payments {
 			let res: any = undefined;
 			if (response.ok) {
 				res = await response.json();
+				await purgeCacheByEndpoint('recipientsGet');
 				savedRecipient = res;
 				if (res && res.recipient) {
 					if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
@@ -2431,6 +2433,7 @@ export class Payments {
 		let res = undefined;
 		if (response.ok) {
 			res = await response.json();
+			await purgeCacheByEndpoint('recipientsGet');
 		}
 		await this.recipientsGet();
 		await this.wizardLoading(false);
@@ -2552,6 +2555,7 @@ export class Payments {
 			const response = await fetch.POSTJSON('saveProfile', { data: { ...profile[0], withdrawAppID: withdrawAppID, status: 3 } });
 			if (response.ok) {
 				res = await response.json();
+				await purgeCacheByEndpoint('getProfiles');
 			}
 			await this.wizardLoading(false);
 		}
@@ -2606,26 +2610,6 @@ export class Payments {
 		}
 	};
 
-	// profileRemove = async (profile: any) => {
-	// 	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: 4, type: 1 } }); //harcoded type:1 until server code is fixed because it's brining type 0
-	// 	let res = undefined;
-	// 	if (response.ok) {
-	// 		res = await response.json();
-	// 	}
-	// 	return res;
-	// };
-
-	// profileArchive = async (profile: iProfileViewFull) => {
-	// 	profile.active = false;
-	// 	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: eStatus.Updated } }); //harcoded type:1 until server code is fixed because it's brining type 0
-	// 	let res = undefined;
-	// 	if (response.ok) {
-	// 		res = await response.json();
-	// 	}
-	// 	return res;
-	// };
-
-	// eslint-disable-next-line @typescript-eslint/no-empty-function
 	wizardRemoveBank = async () => {};
 
 	checkExchangeTypesRequirement = async (_PaymentsInterface: PaymentMethods) => {
@@ -3371,7 +3355,8 @@ export class Payments {
 			data: _NewProfile
 		});
 		if (response.ok) {
-			res = response.json();
+			res = await response.json();
+			await purgeCacheByEndpoint('getProfiles');
 		}
 		return res;
 	};
