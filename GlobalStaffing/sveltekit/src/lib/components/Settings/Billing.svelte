@@ -195,7 +195,7 @@
 						</div>
 					</div>
 
-					<div class="!w-full flex flex-row items-center justify-end p-3">
+					<div class="!w-full flex flex-row items-center justify-end p-3 h-full!">
 						<div class="!w-full z2 relative flex flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
@@ -432,19 +432,23 @@
 					</div>
 					<div class="flex flex-col">
 						<span class="t-6 font-semibold">Direct Deposit</span>
-						<span class="fs75 t-4">Send USDC to your gas wallet</span>
+						<span class="fs75 t-4">Send ETH to your gas wallet</span>
 					</div>
 				</div>
 				
 				<div class="bg-frame b-r p-3 mb-3">
 					<span class="fs80 t-5 db mb-2">Deposit Address</span>
-					<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
+					<div class="flex items-center gap-1.5">
+						<SvgIcon coinCode="ETH" size={18} className="text-primary" showCoinCode={false} />
+						<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="ETH" network="ETH" className="fs100 t-6" iconSize={14} />
+
+					</div>
 				</div>
 				
 				<div class="bg-warning-soft b-r p-2 flex items-center gap-2">
 					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
 					<span class="fs75 t-5 lh-sm">
-						Only send <span class="font-semibold t-6">USDC</span> on the <span class="font-semibold t-6">Ethereum</span> network. Sending other assets may result in permanent loss.
+						Only send <span class="font-semibold t-6">ETH</span> on the <span class="font-semibold t-6">Ethereum</span> network. Sending other assets may result in permanent loss.
 					</span>
 				</div>
 			</div>

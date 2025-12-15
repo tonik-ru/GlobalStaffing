@@ -79,7 +79,7 @@
 						/>
 						{#if bioPassword}
 							<span
-								class="bg-input c-p b-r btl0 bbl0 b-1 bl-0 h-default flex items-center justify-center px-3 py-2 opacity-1"
+								class="bg-input c-p b-r btl0 bbl0 b-1 bl-0 h-default flex items-center justify-center px-3 py-2 opacity-100!"
 								data-tip="Use Passkeys to log into your account"
 								style="opacity:1 !important;"
 								on:click={() => core.sendPasskey(core.user)}

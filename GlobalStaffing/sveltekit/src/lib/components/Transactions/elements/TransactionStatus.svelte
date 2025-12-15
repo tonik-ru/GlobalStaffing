@@ -52,7 +52,7 @@
 				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>
 			{#if transaction.lastError && mode === 'grid'}
-				<span class="db text-muted fs90 lh-sm !w-full nowrap text-capitalize truncate overflow-hidden" data-tip={transaction.lastError}>
+				<span class="block text-muted fs90 lh-sm !w-full nowrap text-capitalize truncate overflow-hidden" data-tip={transaction.lastError}>
 					{transaction.lastError}
 				</span>
 			{/if}

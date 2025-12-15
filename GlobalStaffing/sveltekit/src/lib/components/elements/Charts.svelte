@@ -1,10 +1,18 @@
 <script lang="ts">
-	import Chart from 'chart.js/auto';
+	import Chart, { Tooltip } from 'chart.js/auto';
 	import { onDestroy, onMount } from 'svelte';
 	import type { ChartConfiguration, ChartType, ChartOptions } from 'chart.js';
 	import { Checkbox } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
+
+	// Register custom tooltip positioner that follows the mouse cursor
+	(Tooltip.positioners as any).cursor = function (elements: any, eventPosition: { x: number; y: number }) {
+		return {
+			x: eventPosition.x,
+			y: eventPosition.y
+		};
+	};
 
 	type kalman = {
 		R: number;
@@ -20,8 +28,8 @@
 	export let seriesDisplayFormatSuffix: string | number | Array<string | number> = '';
 	export let seriesDisplayFormatPrefix: string | number | Array<string | number> = '';
 	export let kalmanDataset: kalman[] = [];
-	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
-	export let hoverborderColors: string[] = borderColors;
+	export let borderColors: Array<string | null> = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
+	export let hoverborderColors: Array<string | null> = borderColors;
 	export let dataColors: string[] | 'primaryBigMonochromeOther' = [];
 	export let borderDash: Array<number[]> = [[0, 0]];
 	export let width: number | string | undefined = '100%';
@@ -77,17 +85,17 @@
 				const r = parseInt(hex.substring(0, 2), 16);
 				const g = parseInt(hex.substring(2, 4), 16);
 				const b = parseInt(hex.substring(4, 6), 16);
-				rgbColor = `rgba(${r}, ${g}, ${b}, 0.7)`;
-				rgbColorBelow = `rgba(${r}, ${g}, ${b}, 0.05)`;
+				rgbColor = `rgba(${r}, ${g}, ${b}, 0.4)`;
+				rgbColorBelow = `rgba(${r}, ${g}, ${b}, 0.02)`;
 			} else if (color.includes('rgba')) {
 				// Handle rgba colors
 				rgbColor = color?.replaceAll(' ', '') ?? color;
 				rgbColorBelow = color?.replaceAll(' ', '') ?? color;
 				if (rgbColor.endsWith(',1)')) {
-					rgbColor = rgbColor.replace(',1)', ',0.7)');
+					rgbColor = rgbColor.replace(',1)', ',0.4)');
 				}
 				if (rgbColorBelow.endsWith(',1)')) {
-					rgbColorBelow = rgbColorBelow.replace(',1)', ',0.05)');
+					rgbColorBelow = rgbColorBelow.replace(',1)', ',0.02)');
 				}
 			}
 
@@ -401,7 +409,7 @@
 				intersect: false
 			},
 			scales: setScales,
-			borderWidth: 1,
+			borderWidth: 1.3,
 			animation: false,
 
 			// animations: {
@@ -472,7 +480,7 @@
 					bodySpacing: 5,
 					boxPadding: 5,
 					padding: 12,
-					position: 'nearest',
+					position: 'cursor',
 					caretPadding: 20,
 					callbacks: {
 						label: function (context: any) {
@@ -717,7 +725,7 @@
 	<div class="AlignRight pe-3 pb-1">
 		<div class="ns flex flex-wrap gap-2">
 			{#each Object.keys(seriesKeys) as key, index}
-				<Checkbox bgColor={borderColors[index]} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={init} />
+				<Checkbox bgColor={borderColors[index] ?? 'rgba(0, 100, 255, 1)'} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={init} />
 			{/each}
 			<!-- <Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 			{#if !pieSelectedLabel.startsWith('USD') && pieSelectedLabel !== 'total'}

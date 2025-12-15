@@ -192,7 +192,7 @@
 						<div class="flex flex-col gap-1">
 							<div class="mb-1 flex flex-row items-center justify-between gap-1">
 								<Label text="Client *" className="m0 p0" />
-								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-25" onClick={() => goto('/addressbook')} />
+								<Button text="Manage Clients" size={28} kind="default round" icon="outline/users" iconSize={12} className="fs80 px-3" onClick={() => goto('/addressbook')} />
 							</div>
 							{#if $MiningInvoiceUIStore.loadingRecipients}
 								<ContentLoader width="100%" height={45} />
@@ -265,7 +265,7 @@
 					validate="payWrapContainer"
 					kind="primary round"
 					size="xl"
-					className="!w-full opacity-1 mb-2"
+					className="!w-full opacity-100! mb-2"
 					icon={mobileStep === 0 || mobileStep === 1 ? 'arrow-right' : undefined}
 					iconAlign="right"
 					iconSize={6}

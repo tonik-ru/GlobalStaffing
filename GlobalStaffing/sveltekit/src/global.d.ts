@@ -2110,6 +2110,7 @@ declare global {
 		coinCode: string;
 		coinPerG: number;
 		fiatPerG: number;
+		costPerG: number;
 		kwUsed: number;
 		label: string;
 	}

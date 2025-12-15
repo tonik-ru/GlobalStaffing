@@ -734,8 +734,9 @@
 				<!-- in:fade={{ duration: 100 }} -->
 				<div
 					bind:this={modalBox}
-					class="OBoxWrapper p15 flex justify-center {className != '' ? ' ' + className : ''}"
+					class="OBoxWrapper flex justify-center {className != '' ? ' ' + className : ''}"
 					class:widget
+					class:p15={!fullSize}
 					class:items-center={$device.desktop && centerAlign && fullSize && !scrolling}
 					class:items-start={!centerAlign || (!$device.desktop && fullSize) || scrolling}
 					class:hideOBContent={hideContent}

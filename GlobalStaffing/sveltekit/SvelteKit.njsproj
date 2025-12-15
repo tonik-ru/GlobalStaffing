@@ -1729,6 +1729,7 @@
     <Content Include="src\lib\components\Settings\Security\ApprovalRequestNote.svelte" />
     <Content Include="src\lib\components\Settings\TransferRules\TransferRuleVisualizer.svelte" />
     <Content Include="src\lib\components\UserInactivePrompt.svelte" />
+    <Content Include="src\lib\css\all.css" />
     <Content Include="src\lib\layouts\AppShell.svelte" />
     <Content Include="src\lib\layouts\BackofficeContentShell.svelte" />
     <Content Include="src\lib\money.mp3" />

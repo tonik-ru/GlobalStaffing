@@ -315,7 +315,7 @@
 					validate="payWrapContainer"
 					kind="primary round"
 					size="xl"
-					className="!w-full opacity-1 mb-2"
+					className="!w-full opacity-100! mb-2"
 					icon={mobileStep === 0 || mobileStep === 1 ? 'arrow-right' : undefined}
 					iconAlign="right"
 					iconSize={6}

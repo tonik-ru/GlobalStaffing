@@ -28,7 +28,7 @@
 </script>
 
 <div class="cLoad dt !w-full disabled relative">
-	<ContentLoader {height} width="100%" className="absolute opacity-1" />
+	<ContentLoader {height} width="100%" className="absolute opacity-100!" />
 	{#key tweenedSeries}
 		<Charts {height} width="100%" dataColors="primaryBigMonochromeOther" showXScale={false} singleScale responsive={true} series={tweenedSeries} categories={handleTimelineCategories()} />
 	{/key}

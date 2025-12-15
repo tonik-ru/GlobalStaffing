@@ -153,7 +153,7 @@
 							iconSize={10}
 							kind="default"
 							clipboard={userClipboard}
-							className="{clipboard ? 'opacity-1' : 'opacity-0'} px-1"
+							className="{clipboard ? 'opacity-100!' : 'opacity-0'} px-1"
 						/>
 					</span>
 					{#if $accountInformation.customerName}

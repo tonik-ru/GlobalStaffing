@@ -1127,7 +1127,7 @@
 			<span
 				class="wb-all flex flex-row items-center justify-start gap-1 {size === 'xs' || size === 'sm'
 					? `fs95 dd_ps-25 ${hideArrow ? 'dd_pe-2' : 'dd_pe-42'}`
-					: `dd_ps-25 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
+					: `ps-3 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
 				class:bg-transparent={kind === 'transparent'}
 				on:click={handleClick}
@@ -1477,7 +1477,7 @@
 	}
 
 	.dd_ps-25 {
-		padding-left: 0.4rem;
+		padding-left: 0.6rem;
 	}
 	.dd_pe-42 {
 		padding-right: 1.7rem;

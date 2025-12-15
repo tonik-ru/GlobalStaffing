@@ -57,7 +57,6 @@
 		await poolService.poolPackages();
 		isMounted = true;
 		await poolService.init();
-		console.log('Pool Dashboard');
 	});
 
 	const handleTimelineSeries = () => {
@@ -488,7 +487,7 @@
 					]}
 					bind:activeComponent={$PoolUIStore.view}
 					bind:_activeInternal={$PoolUIStore.view}
-					on:select={() => poolService.viewInit(true)}
+					on:select={() => poolService.viewInit(true, { tabSwitch: true })}
 				/>
 			</div>
 			<div class="!w-full z1 relative mt-2 flex flex-1 flex-col p-0" style="min-height:80vh;">
@@ -605,7 +604,7 @@
 									seriesDisplayFormatSuffix="/{$PoolStore.blockchainStats?.profitMeasure}"
 								/>
 							</div>
-							<div class="flex flex-1 flex-col gap-1">
+							<div class="flex flex-1 flex-col gap-6">
 								<div class="flex flex-row items-center justify-between gap-1">
 									<Label text="Difficulty" className="fs90 " />
 									<span class="fs90 t-5">
@@ -714,19 +713,36 @@
 						<div class="!w-full flex flex-row gap-12 p-3">
 							{#key $PoolUIStore.payoutsKey}
 								<div class="flex flex-1 flex-col gap-1">
-									<Label text="Daily Coin per GHz" className="fs90 " />
-									<Charts
-										height={200}
-										width="100%"
-										responsive={true}
-										showXScale={false}
-										showLegend="bottom"
-										singleScale={false}
-										series={{ 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG), 'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
-										categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
-										seriesDisplayFormat={['number', 'currency']}
-										seriesDisplayFormatPrefix={['', '$']}
-									/>
+									{#if $PoolStore.filterCoinCode === 'all'}
+										<Label text="Daily Cost vs. Gross" className="fs90 " />
+										<Charts
+											height={200}
+											width="100%"
+											responsive={true}
+											showXScale={false}
+											showLegend="bottom"
+											singleScale={false}
+											series={{ 'Cost': $PoolStore.payouts?.candles?.map((candle) => candle.costPerG), 'Gross': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
+											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+											seriesDisplayFormat={['currency', 'currency']}
+											seriesDisplayFormatPrefix={['$', '$']}
+											borderColors={[null, '#02a4228c']}
+										/>
+									{:else}
+										<Label text="Daily Coin per GHz" className="fs90 " />
+										<Charts
+											height={200}
+											width="100%"
+											responsive={true}
+											showXScale={false}
+											showLegend="bottom"
+											singleScale={false}
+											series={{ 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG), 'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
+											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+											seriesDisplayFormat={['number', 'currency']}
+											seriesDisplayFormatPrefix={['', '$']}
+										/>
+									{/if}
 								</div>
 								<div class="flex flex-1 flex-col gap-1">
 									<Label text="Daily Average Hashrate" className="fs90 " />
@@ -836,7 +852,7 @@
 										</Row>
 										{#each $PoolStore.selectedPackage.pools as pool}
 											<Row>
-												<Cell className="w20">{eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'}</Cell>
+												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.poolURL} target="_blank"  /></Cell>
 												<Cell className="w20">{pool.coinCode}</Cell>
 												<Cell>
 													{pool.minimalPaymentAmount}

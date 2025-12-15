@@ -66,13 +66,13 @@
 		<div class="mb-3 flex">
 			<Input type="text" label="API Key:" disabled value={$SettingsInterface.gateway.key} className="col-10" />
 			<div class="mt-4 px-1">
-				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-100!' : 'opacity-0'} />
 			</div>
 		</div>
 		<div class="mb-3 flex">
 			<Input type="text" label="Secret Key:" disabled value={$SettingsInterface.gateway.secret} className="col-10" />
 			<div class="mt-4 px-1">
-				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-100!' : 'opacity-0'} />
 			</div>
 		</div>
 	{/key}

@@ -100,7 +100,7 @@
 				tabindex="0"
 			>
 				<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-				<div class="acc_tl flex flex-row items-center gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : 'py-4'}">
+				<div class="acc_tl flex flex-row items-center gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-3' : 'py-4') : 'py-6'}">
 					<div class="acc_i">
 						<div class="acc_i_c br-100 ms-lg-0 ms-1 flex items-center justify-center" style={$device.desktop ? 'width:30px; height:30px;' : 'width:26px; height:26px;'}>
 							{#if account.nftStore || account.typeAccount == 'apiconnector' || account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.isCreditAccount}
