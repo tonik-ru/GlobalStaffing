@@ -127,6 +127,8 @@
 		$PoolUIStore.view = 'manage';
 		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	};
+
+	let dailyCostAllViewType: number = 1;
 </script>
 
 {#if isMounted}
@@ -278,20 +280,25 @@
 							<ChartLoader height={262} />
 						{:else}
 							{#key $PoolUIStore.nftStatsKey}
+							<div class="flex w-full relative mt-0 md:-mt-11">
 								<Charts
-									height={262}
+									height={282}
 									width="100%"
 									dataColors="primaryBigMonochromeOther"
 									responsive={true}
 									showXScale={false}
-									singleScale
 									suggestedMin={0}
-									showCheckboxes
-									series={handleTimelineSeries()}
-									categories={handleTimelineCategories()}
-									seriesDisplayFormat="number"
-									seriesDisplayFormatSuffix="{$PoolStore.nftStats?.hashratePresentation}H/s"
+									suggestedMax={[20, undefined]}
+									showCheckboxes={false}
+									showLegend="top"
+									legendPadding={{bottom: 20}}
+									series={{ 'Reject Rate': $PoolStore.nftStats?.rejectRateData, 'Hashrate': $PoolStore.nftStats?.hashrateData }}
+									categories={$PoolStore.nftStats?.categories}
+									seriesDisplayFormat={['percentage', 'number']}
+									suggestedMaxZoom={[false, true]}
+									seriesDisplayFormatSuffix="{["", `${$PoolStore.nftStats?.hashratePresentation}H/s`]}"
 								/>
+							</div>
 							{/key}
 						{/if}
 					</div>
@@ -714,20 +721,48 @@
 							{#key $PoolUIStore.payoutsKey}
 								<div class="flex flex-1 flex-col gap-1">
 									{#if $PoolStore.filterCoinCode === 'all'}
-										<Label text="Daily Cost vs. Gross" className="fs90 " />
-										<Charts
-											height={200}
-											width="100%"
-											responsive={true}
-											showXScale={false}
-											showLegend="bottom"
-											singleScale={false}
-											series={{ 'Cost': $PoolStore.payouts?.candles?.map((candle) => candle.costPerG), 'Gross': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
-											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
-											seriesDisplayFormat={['currency', 'currency']}
-											seriesDisplayFormatPrefix={['$', '$']}
-											borderColors={[null, '#02a4228c']}
-										/>
+										<div class="flex flex-row items-center justify-between gap-2">
+
+											<Label text="Daily Cost vs. Gross" className="fs90 " />
+											<ToggleButton
+												nav
+												size="xs"
+												items={[
+													{ text: 'NET', value: 1 },
+													{ text: 'Gross', value: 2 }
+												]}
+												bind:selectedValue={dailyCostAllViewType}
+											/>
+										</div>
+										{#if dailyCostAllViewType === 1}
+											<Charts
+												height={200}
+												width="100%"
+												responsive={true}
+												showXScale={false}
+												showLegend="bottom"
+												singleScale={false}
+												series={{ 'Gross': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG), 'Cost': $PoolStore.payouts?.candles?.map((candle) => candle.costPerG) }}
+												categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+												seriesDisplayFormat={['currency', 'currency']}
+												seriesDisplayFormatPrefix={['$', '$']}
+												borderColors={['#02a4228c', null]}
+											/>
+										{:else}
+											<Charts
+												height={200}
+												width="100%"
+												responsive={true}
+												showXScale={false}
+												showLegend="bottom"
+												singleScale={false}
+												series={{ 'Gross': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG), 'Cost': $PoolStore.payouts?.candles?.map((candle) => candle.costPerG) }}
+												categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+												seriesDisplayFormat={['currency', 'currency']}
+												seriesDisplayFormatPrefix={['$', '$']}
+												borderColors={['#02a4228c', null]}
+											/>
+										{/if}
 									{:else}
 										<Label text="Daily Coin per GHz" className="fs90 " />
 										<Charts
@@ -852,7 +887,7 @@
 										</Row>
 										{#each $PoolStore.selectedPackage.pools as pool}
 											<Row>
-												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.poolURL} target="_blank"  /></Cell>
+												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.url} target="_blank"  /></Cell>
 												<Cell className="w20">{pool.coinCode}</Cell>
 												<Cell>
 													{pool.minimalPaymentAmount}

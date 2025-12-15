@@ -105,7 +105,6 @@
 				/>
 			</div>
 		</div>
-
 		<div class="accounts_w row g-2 g-xxl-2">
 			<!-- {console.log(...Object.values($AccountsManagePageInterface.accounts))} -->
 			{#each $AccountsManagePageInterface.accounts as wallet, i}

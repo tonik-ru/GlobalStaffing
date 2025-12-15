@@ -44,7 +44,7 @@
 		<SpritzConfig bind:NewRecipient={recipientData} />
 	{:else if profileData.type === eDestinationTypes.Wallet || profileData.type === eDestinationTypes.Withdraw}
 		<!-- CRYPTO WALLET -->
-		<WalletConfig />
+		<WalletConfig  />
 	{:else if profileData.type == eDestinationTypes.Exchange}
 		<!-- EXCHANGE APP -->
 		<ExchangeConfig bind:NewRecipient={recipientData} />
@@ -58,7 +58,7 @@
 		<span class="text-center fs110 t-6 db mb-3">Unsupported destination type</span>
 	{/if}
 {:else}
-	<PaymentWizardLoader />
+	<PaymentWizardLoader height="100" />
 	<ActivityLoader height="240" />
 	<!-- <WalletLoader /> -->
 {/if}

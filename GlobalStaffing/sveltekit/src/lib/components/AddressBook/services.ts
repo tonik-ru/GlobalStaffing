@@ -657,12 +657,9 @@ export class AddressBook {
 		const _ProfileInterface = get(ProfileInterface);
 		_ProfileInterface.ui.editProfile = true;
 		_ProfileInterface.ui.newProfile = newProfile;
-
 		_ProfileInterface.recipient = recipient;
-
 		const profile = await profileGet(id);
 		_ProfileInterface.profile = profile[0];
-
 		await storeUpdate(ProfileInterface, _ProfileInterface);
 	};
 

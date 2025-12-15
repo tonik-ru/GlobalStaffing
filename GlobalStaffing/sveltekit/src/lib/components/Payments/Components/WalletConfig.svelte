@@ -4,7 +4,9 @@
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
 	import { PaymentsInterface, NewProfile, Payments } from '../services';
 	import { onMount } from 'svelte';
-
+	import PaymentWizardLoader from '$lib/components/loaders/components/PaymentWizardLoader.svelte';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
+	
 	let payments = new Payments();
 	let walletAddrPattern: any;
 	let nameInputUserTyped = false;
@@ -28,7 +30,8 @@
 				fromCoinCode: $PaymentsInterface.transactionInput.fromCoin.coinCode,
 				fromNetwork: $PaymentsInterface.transactionInput.fromCoin.network,
 				toCoinCode: $NewProfile.toCoinCode,
-				toNetwork: $NewProfile.preferredNetwork
+				toNetwork: $NewProfile.preferredNetwork,
+				profileID: $NewProfile.id ?? undefined
 			});
 			if (!nameInputUserTyped && !$PaymentsInterface.ui.editProfile) {
 				$NewProfile.name = await payments.defaultDestinationName($NewProfile);
@@ -39,6 +42,9 @@
 	let isMounted = false;
 	onMount(async () => {
 		await payments.getDestinationWalletOrigins();
+		if (!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length) {
+			await getAvailableExchangeProviders();
+		}
 		isMounted = true;
 	});
 </script>
@@ -141,9 +147,7 @@
 				tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
 				placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
 				placeholderRemoveIfSingleItem
-				disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ||
-					($PaymentsInterface.transactionInput.fromCoin.coinCode === $PaymentsInterface.transactionInput.toCoin.coinCode &&
-						$PaymentsInterface.transactionInput.fromCoin.network === $PaymentsInterface.transactionInput.toCoin.network)}
+				disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 				itemsConstructor="text:Value,value:ID"
 				bind:selectedValue={$NewProfile.preferredExchangeProviderType}
@@ -194,6 +198,9 @@
 			</div>
 		</SectionReveal>
 	{/if}
+	{:else}
+		<PaymentWizardLoader height="100" />
+		<ActivityLoader height="240" />
 {/if}
 
 <!-- {#if NewProfile.type == 1}

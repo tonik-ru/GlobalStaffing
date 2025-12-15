@@ -1932,6 +1932,7 @@ declare global {
 		workerHashratePresentation: string;
 
 		poolURLs: iDataItem[];
+		rejectRateData:number[];
 
 		workers: iWorker[];
 		assetsCount: number;
@@ -2178,6 +2179,7 @@ declare global {
 		hashratePresentation: string;
 		minimalPaymentAmount: string;
 		poolURL: string;
+		url: string;
 		type: number;
 		userID: number | null;
 	}

@@ -101,7 +101,7 @@
 						<div class="col-md-7 as-stretch col-12 flex flex-row" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
 							<div class="flex flex-1 flex-col">
 								<span class="fs80 text-muted lh-1 mb-1">Source</span>
-								<span class="t-6 fs80 lh-sm">
+								<span class="t-6 fs80 lh-sm flex items-center gap-1">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
 										{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.fundAppGroupID]}
 											{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.fundAppGroupID]?.displayNameShort}
@@ -127,7 +127,7 @@
 
 							<div class="flex flex-1 flex-col">
 								<span class="fs80 text-muted lh-1 mb-1">Destination</span>
-								<span class="t-6 fs80 lh-sm">
+								<span class="t-6 fs80 lh-sm flex items-center gap-1">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
 										{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]}
 											{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]?.displayNameShort}

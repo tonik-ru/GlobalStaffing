@@ -975,8 +975,9 @@
 	}
 
 	.bbTB_w.nav .bbTB_b.xs {
-		height: 23px;
-		padding: 3px 8px;
+		height: 25px;
+		padding: 3px 7px;
+		font-size: 10px;
 	}
 
 	.bbTB_w.nav .bbTB_b.sm {
