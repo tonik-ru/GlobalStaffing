@@ -478,6 +478,7 @@ Public Class restSettings
         params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
         params.Add(New SqlParameter("@language", C.DefaultLanguage))
         params.Add(New SqlParameter("@historyDays", C.HistoryDays))
+        params.Add(New SqlParameter("@exchangeProviderAppID", C.ExchangeProviderAppID))
 
         'C.ActiveStatus = customer.activeStatus
         C.Name = customer.name
@@ -540,8 +541,9 @@ Public Class restSettings
         C.feeWithdrawSWothMin = Customer.feeWithdrawSWothMin
         C.feeCard = Customer.feeCard
         C.feeCardType = Customer.feeCardType
-        C.DefaultLanguage = Customer.DefaultLanguage
-        C.HistoryDays = Customer.HistoryDays
+        C.DefaultLanguage = Customer.defaultLanguage
+        C.HistoryDays = customer.historyDays
+        C.ExchangeProviderAppID = customer.exchangeProviderAppID
 
         'If chkConfirmOutgoing.Enabled Then
         '    C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked

@@ -4,6 +4,10 @@ GO
 if not exists(select top 1 1 from sys.columns where name = 'gasWallet' and object_id=object_id('customer'))
 	ALTER TABLE customer ADD gasWallet nvarchar(50) null, gasWalletPrivateKeyID nvarchar(500) null
 GO
+if not exists(select top 1 1 from sys.columns where name = 'exchangeProviderAppID' and object_id=object_id('customer'))
+	alter table customer add exchangeProviderAppID int null
+GO
+
 if not exists(select top 1 1 from sys.tables where name='blockInfo')
 	CREATE TABLE dbo.blockInfo(
 		network nvarchar(20) NOT NULL,
@@ -9442,7 +9446,8 @@ ALTER proc [dbo].[spSaveCustomer]
 @incomingGasWallet nvarchar(100) = null,
 @incomingGasPKID nvarchar(500) = null,
 @gasWallet nvarchar(100) = null,
-@gasWalletPKID nvarchar(500) = null
+@gasWalletPKID nvarchar(500) = null,
+@exchangeProviderAppID int = null
 as
 
 declare @errMes varchar(200)
@@ -9825,6 +9830,7 @@ begin
 		  ,incomingGasWalletPKID = isnull(@incomingGasPKID,incomingGasWalletPKID)
 		  ,gasWallet = isnull(@gasWallet,gasWallet)
 		  ,gasWalletPrivateKeyID = isnull(@gasWalletPKID,gasWalletPrivateKeyID)
+		  ,exchangeProviderAppID = isnull(@exchangeProviderAppID,exchangeProviderAppID)
 	 WHERE id = @id
 	 and (@versionStamp is null or versionStamp = @versionStamp)
 

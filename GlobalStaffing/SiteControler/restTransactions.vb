@@ -1606,6 +1606,14 @@ Public Class restTransactions
         Dim preferredExchangeProviderType As eExchangeProviderType
         Dim preferredExchangeProviderAppID As Integer
 
+        If ActiveCustomer.ExchangeProviderAppID > 0 Then
+            Dim R = SessionBasket.Apps.Select("id = " & ActiveCustomer.ExchangeProviderAppID).FirstOrDefault
+            If R IsNot Nothing Then
+                preferredExchangeProviderType = eExchangeProviderType.UserExchange
+                preferredExchangeProviderAppID = ActiveCustomer.ExchangeProviderAppID
+            End If
+        End If
+
         If req.fromAccountID > 0 Then
             Dim Acc = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
             Dim App = New App(SessionBasket.Apps.Select("id = " & Acc.AppID).FirstOrDefault)

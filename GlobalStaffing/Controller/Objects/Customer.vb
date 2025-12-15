@@ -42,6 +42,7 @@ Public Class Customer
     Public Property RefundWalletPrivateKeyID As String
     Public Property GasWallet As String
     Public Property GasWalletPrivateKeyID As String
+    Public Property ExchangeProviderAppID As Integer
 
     Public Property IncomingGasWallet As String
     Public Property IncomingGasWalletPrivateKeyID As String
@@ -260,6 +261,7 @@ Public Class Customer
             .IncomingGasWalletPrivateKeyID = R("incomingGasWalletPKID").ToString
             .GasWallet = R("gasWallet").ToString
             .GasWalletPrivateKeyID = R("gasWalletPrivateKeyID").ToString
+            .ExchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
 
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
@@ -828,6 +830,7 @@ Public Class Customer
         Public Property allowHotWallet As Boolean
         Public Property allowReserve As Boolean
         Public Property notificationChatID As String
+        Public Property exchangeProviderAppID As Integer
 
         'Public Property tempWalletPrivateKey As String 'writeonly
         'Public Property refundWalletPrivateKey As String 'writeonly
@@ -914,6 +917,7 @@ Public Class Customer
             Me.allowHotWallet = C.allowHotWallet
             Me.allowReserve = C.allowLevel2
             Me.notificationChatID = C.notificationChatID
+            Me.exchangeProviderAppID = C.ExchangeProviderAppID
         End Sub
     End Class
 End Class
