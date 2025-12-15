@@ -50,6 +50,8 @@
             avghashrate = Common.ConvertDecimal(R("avghashrate"))
             kwUsed = Common.ConvertDecimal(R("kwUsed"))
             costPerG = Common.ConvertDecimal(R("costPerG"))
+
+            netPerG = fiatPerG - costPerG
         End Sub
 
         Public Property coinCode
@@ -59,6 +61,7 @@
         Public Property avghashrate As Decimal
         Public Property kwUsed As Decimal
         Public Property costPerG As Decimal
+        Public Property netPerG As Decimal
     End Class
 End Class
 
