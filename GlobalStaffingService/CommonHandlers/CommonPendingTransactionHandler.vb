@@ -369,6 +369,13 @@ Public Class CommonPendingTransactionHandler
         Await tLock.ExecuteLockedAsync(Async Function()
                                            Dim lastEx As Exception = Nothing
                                            Try
+                                               Dim activeIDs = rows.Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("id"))).ToList
+                                               Dim idsToRemove = Transactions.Keys.Where(Function(x) Not activeIDs.Contains(x)).ToList()
+                                               For Each tid In idsToRemove
+                                                   output.Add($"{tid.ToString} removed")
+                                                   Transactions.Remove(tid)
+                                                   HangedTransactions.Remove(tid)
+                                               Next
                                                For Each R In rows
                                                    Dim id = GlobalStaffing.Common.ConvertInteger(R("id"))
                                                    If Transactions.ContainsKey(id) = False Then

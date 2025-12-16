@@ -133,7 +133,7 @@ Public Class PendingTransactionHandler
             Dim lastException As Exception = Nothing
             Dim DeferTask As Task = Nothing
             'If Not GasPriceHandler.GasPriceReady Then Return
-            If T.type = eTransactionType.Refund Then
+            If T.type = eTransactionType.Refund OrElse T.Outdated Then
                 CommonPendingTransactionHandler.RemoveTransaction(T.id)
                 Return
             End If
@@ -376,6 +376,11 @@ ContinueWhile:
 
         If CommonPendingTransactionHandler.RunningTransactions.Contains(T.id) = False Then
             Await ExecutionTimeLogger.Log($"Transaction missed in running list tID: {T.id}", TimeSpan.Zero).ConfigureAwait(False)
+            Return True
+        End If
+
+        If T.Outdated Then
+            Await ExecutionTimeLogger.Log($"Transaction is outdated: {T.id}", TimeSpan.Zero).ConfigureAwait(False)
             Return True
         End If
 
