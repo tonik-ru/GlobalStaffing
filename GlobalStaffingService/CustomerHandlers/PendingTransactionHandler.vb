@@ -3427,6 +3427,9 @@ ContinueWhile:
                                 Await Refund(T, coin, info.wallet, info.it.amount).ConfigureAwait(False)
                             End If
                             Await bp.CancelRefund().ConfigureAwait(False)
+                        ElseIf info.wallet IsNot Nothing Then
+                            Dim coin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
+                            Await Refund(T, coin, info.wallet, info.it.amount).ConfigureAwait(False)
                         End If
                     Else
                         Await FakeRefund(T).ConfigureAwait(False)
