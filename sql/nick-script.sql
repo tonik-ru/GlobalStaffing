@@ -2746,6 +2746,7 @@ as
 	FROM customerNftAsset a
 		inner join @aids as ids on a.id = ids.id
 		inner join customerNft n on n.id = a.nftID 
+		inner join @nids nid on nid.id = n.id
 		inner join customerNftLocation loc on loc.id = n.locationID  
 		--inner join @aIDhash as h on a.id = h.id 
 		left join customerNftAssetLock l on a.id = l.assetID 
@@ -14015,7 +14016,7 @@ declare @aids table (id int)
 insert into @aids select value from string_split(@assetIDs,',')
 
 if @type=1 --hourly
-	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners', 'rejectRate' = convert(decimal(10,3),max(rejectrate))
 	from (
 		select a.id,
 			'stamp' = stamp, 
@@ -14031,7 +14032,7 @@ if @type=1 --hourly
 	group by stamp
 	order by stamp
 else if @type=2 --daily
-	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners'
+	select stamp, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(activeMiners) 'activeMiners', 'rejectRate' = convert(decimal(10,3),max(rejectrate))
 	from (
 		select a.id,
 			'stamp' = convert(datetime,convert(date,stamp)), 

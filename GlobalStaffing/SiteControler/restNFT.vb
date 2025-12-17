@@ -617,7 +617,7 @@ Public Class restNFT
                     End Using
                 End If
                 Dim appIds = Join(miningCoins.Select(Function(x) x.depositAppId.ToString).ToArray, ",")
-                Dim bbwallets = Join(miningCoins.Select(Function(x) $"{x.bbWallet.Address}^{x.coinCode}").ToArray, ",")
+                'Dim bbwallets = Join(miningCoins.Select(Function(x) $"{x.bbWallet.Address}^{x.coinCode}").ToArray, ",")
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@depostAppIDs", appIds))
@@ -625,7 +625,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@name", req.name))
                 params.Add(New SqlParameter("@details", xmlDetails))
                 params.Add(New SqlParameter("@vendorFees", xmlFees))
-                params.Add(New SqlParameter("@bbWallets", bbwallets))
+                'params.Add(New SqlParameter("@bbWallets", bbwallets))
                 params.Add(New SqlParameter("@startDate", req.startDate))
                 params.Add(New SqlParameter("@locationName", req.locationName))
                 params.Add(New SqlParameter("@locHostingCost", req.locHostingCost))
