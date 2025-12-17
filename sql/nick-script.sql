@@ -17818,7 +17818,7 @@ from @ids n
 drop table #workerstats
 go
 
-create or ALTER  proc [dbo].[spGetPoolDepoits]
+create or ALTER proc [dbo].[spGetPoolDepoits]
 @nftID int = null,
 @fromDt datetime = null,
 @toDt datetime = null,
@@ -17843,7 +17843,9 @@ select 'label' = FORMAT(cast(createDate as date), 'ddd MMM dd'),
 	'coinPerG' = avg(d.coinPerG),
 	'avghashrate' = avg(avghashrate),
 	'kwUsed' = sum(kwUsed),
-	'costPerG' = sum(kwUsed) * @locationCost / avg(avghashrate)
+	'costPerG' = sum(kwUsed) * @locationCost / avg(avghashrate),
+	'fiatTotalGross' = sum(d.fiatAmount),
+	'fiatTotalCost' = sum(kwUsed) * @locationCost
 from nftMining.dbo.poolDeposits d
 where nftid = @nftID 
 	and (@fromDt is null or createDate > dateadd(month,-3,getdate()))

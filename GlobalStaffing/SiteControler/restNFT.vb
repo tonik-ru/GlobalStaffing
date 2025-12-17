@@ -2571,6 +2571,11 @@ Public Class restNFT
                 c.fiatPerG = grp.Sum(Function(x) x.fiatPerG)
                 c.costPerG = grp.First.costPerG
                 c.netPerG = c.fiatPerG - c.costPerG
+
+                c.totalFiatGross = grp.Sum(Function(x) x.totalFiatGross)
+                c.totalFiatCost = grp.First.totalFiatCost
+                c.totalFiatNET = c.totalFiatGross - c.totalFiatCost
+
                 c.coinPerG = 0
                 c.coinCode = ""
                 list.Add(c)
@@ -2599,6 +2604,9 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("AvgHashrate", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("kW used", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("NetPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("TotalFiatGross", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("TotalFiatCost", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("TotalFiatNet", GetType(Decimal)))
 
         For Each C In payout.candles
             Dim R = DT.NewRow
@@ -2610,6 +2618,9 @@ Public Class restNFT
             R("AvgHashrate") = C.avghashrate
             R("kW used") = C.kwUsed
             R("NetPerG") = C.netPerG
+            R("TotalFiatGross") = C.totalFiatGross
+            R("TotalFiatCost") = C.totalFiatCost
+            R("TotalFiatNet") = C.totalFiatNET
 
             DT.Rows.Add(R)
         Next
