@@ -11408,7 +11408,7 @@ where t.customerID = @customerId
 and t.type = 9 and t.fromGroupID in (select id from @groupIDs)
 and t.createDate >= @fromDt 
 and t.createDate < dateadd(day,1,@toDt) 
-and t.confirmStatus = 2
+and t.confirmStatus in (-2,-1,1,2)
 and t.fromAmount * rate-t.toAmountFiat > 0
 
 
@@ -11421,7 +11421,7 @@ where t.customerID = @customerId
 and (t.type in (2,3,5,6,7,10) and t.fromGroupID in (select id from @groupIDs))
 and t.createDate >= @fromDt 
 and t.createDate < dateadd(day,1,@toDt) 
-and t.confirmStatus = 2
+and t.confirmStatus in (-2,-1,1,2)
 
 
 insert into @output 
@@ -11448,7 +11448,7 @@ from transactions t
 	left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
 	left join @groupIDs grF on t.fromGroupID = grF.id
 where t.customerID = @customerId
-	and confirmStatus = 2
+	and confirmStatus in (-2,-1,1,2)
 	and (	
 			(t.type in (1) and t.toGroupID in (select id from @groupIDs)) 
 			or (t.type in (9) and t.toGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsNft)) 

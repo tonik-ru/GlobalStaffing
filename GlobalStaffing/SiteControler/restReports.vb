@@ -62,7 +62,7 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
-                If A.subAccounts.Count > 0 Then
+                If A.subAccounts.Count > 0 And 1 = 0 Then
                     R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).ID, .Value = A.DisplayName})
                     'R.creterias(0).dataValues.AddRange(A.subAccounts.Select(Function(x) New LookupItem() With {.ID = x.ID, .Value = x.DisplayName}))
                 Else
@@ -442,7 +442,7 @@ Public Class restReports
                         If a Is Nothing Then
                             Continue For
                         End If
-                        If a.subAccount = False Then
+                        If a.subAccount = False AndAlso a.nftStorage = False Then
                             If a.Address = "" AndAlso a.subAccounts.Count > 0 Then
                                 a = a.subAccounts.Where(Function(x) x.AppID = a.AppID).FirstOrDefault
                             End If
