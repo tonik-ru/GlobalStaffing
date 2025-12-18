@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports Nethereum.Hex.HexConvertors.Extensions
@@ -36,10 +37,11 @@ Public Class CommonConsistencyChekingHandler
                                            'Dim customerIDs = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()))
                                            'If customerIDs.Length = 0 Then Return
                                            'Dim dsCust = Await LoadCustomers(customerIDs).ConfigureAwait(False)
-                                           CommonHandlerBase.CachedCustomers = Await Biz.Services.ServiceFactory.GetCustomerService().GetAllAsync().ConfigureAwait(False)
+                                           'CommonHandlerBase.CachedCustomers = Await Biz.Services.ServiceFactory.GetCustomerService().GetAllAsync().ConfigureAwait(False)
                                            Dim trList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
                                            For Each T In trList
-                                               Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                                               'Dim C = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                                               Dim C = Await ServiceFactory.GetCustomerService().GetById(T.CustomerID).ConfigureAwait(False)
                                                Await CheckTransaction(T, trList, C.Apps, DS, C).ConfigureAwait(False)
                                            Next
                                        Catch ex As Exception
@@ -61,7 +63,7 @@ Public Class CommonConsistencyChekingHandler
                         Throw New Exception($"Unable to locate the app with coin code: {T.toCoinCode} for the address: {T.toAddress} belonging to customer: {T.CustomerID} within the income transaction.")
                     End If
                 End If
-                Await CheckIncoming(T, App, ds).ConfigureAwait(False)
+                Await CheckIncoming(T, App, ds, C).ConfigureAwait(False)
                 Return
             End If
             If T.toAddress = "Burn" Then Return
@@ -91,9 +93,9 @@ Public Class CommonConsistencyChekingHandler
         End Try
     End Function
 
-    Private Async Function CheckIncoming(T As Transaction, A As CustomerApp, DS As DataSet) As Task
+    Private Async Function CheckIncoming(T As Transaction, A As CustomerApp, DS As DataSet, Customer As Customer) As Task
         Dim CoinList = Await GetCoinList().ConfigureAwait(False)
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        'Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
         If String.IsNullOrEmpty(T.txID) AndAlso Not String.IsNullOrEmpty(T.txIDBB) Then
             ' BB path
             Dim coin = CoinList.FindCoin(T.toCoinCode, T.Network)
@@ -143,7 +145,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckSameCoin(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         If T.confirmStatus = eTransactionStatus.Complete Then
             If String.IsNullOrEmpty(T.toWalletBB) AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then ' for times before BB: lookup in ETH blockchain
                 path.fromCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
@@ -189,7 +191,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckBBExchangedOnReserve(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         If T.confirmStatus = eTransactionStatus.Complete Then
             ' BB lock transaction
             Dim detBB = T.Details.FirstOrDefault(Function(x) x.fromWallet.EnsureHexPrefix.ToLower = T.fromWalletBB.EnsureHexPrefix.ToLower AndAlso x.toWallet.EnsureHexPrefix.ToLower = HandlerBase.bbWalletAddress.EnsureHexPrefix.ToLower AndAlso x.Network = "BB" AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount)
@@ -280,7 +282,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckExchangedOnService(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         If T.confirmStatus = eTransactionStatus.Complete Then
             Dim es As ExchangeTaskResult = Nothing
             Dim d As BlockchainDetail = Nothing
@@ -474,7 +476,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckIntermediate(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
@@ -641,7 +643,7 @@ Public Class CommonConsistencyChekingHandler
         End If
     End Function
     Private Async Function CheckInvestingDeposit(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             'invest transaction
@@ -751,7 +753,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckInvestingWithdrawal(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             'invest transaction
@@ -798,7 +800,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckBBBurn(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         Dim rows = DS.Tables("book").Select($"parentTransactionID={T.id} and opCode=2")
         If rows.Length <> 1 Then Throw New Exception("Wrong burn task count: " & rows.Length.ToString)
         Dim b = rows(0)
@@ -818,7 +820,7 @@ Public Class CommonConsistencyChekingHandler
     End Function
 
     Private Async Function CheckRefundsOnCancelled(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Dim Customer = CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+        Dim Customer = DirectCast(path.Customer, Customer)
         If T.type = eTransactionType.ServiceReplenish Then Return
         Dim lst = trList.Where(Function(x) x.ParentTxID = T.id AndAlso x.type = eTransactionType.Refund).ToList
         Dim rt = lst.FirstOrDefault

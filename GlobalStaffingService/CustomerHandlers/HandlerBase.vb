@@ -914,6 +914,7 @@ Public MustInherit Class HandlerBase
     Public Shared Async Function GetTransactionPath(T As Transaction, Customer As Customer) As Task(Of TransactionPath)
         If Customer Is Nothing Then Throw New ArgumentNullException("Customer")
         Dim ret As New TransactionPath
+        ret.Customer = Customer
         'Dim cList = CommonHandlerBase.CachedCustomers
         'Dim Customer = cList.FirstOrDefault(Function(x) x.ID = T.CustomerID)
 
@@ -940,9 +941,9 @@ Public MustInherit Class HandlerBase
                 Wfrom = FindWalletFromInvoice(Customer, T)
             End If
             If Wfrom Is Nothing AndAlso T.fromAddress.StartsWith("invest:") = False Then
-                customerService.ClearCache()
-                CommonHandlerBase.CachedCustomers = customerService.GetAll()
-                Customer = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                'customerService.ClearCache()
+                'CommonHandlerBase.CachedCustomers = customerService.GetAll()
+                'Customer = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
                 Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 If Wfrom Is Nothing Then
                     Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)

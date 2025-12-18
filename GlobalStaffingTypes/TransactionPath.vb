@@ -9,4 +9,5 @@ Public Class TransactionPath
     Public Wto As CustomerAccount
     Public Anonymous As eAnonymousType
     Public isSameReservePool As Boolean
+    Public Customer As Object
 End Class

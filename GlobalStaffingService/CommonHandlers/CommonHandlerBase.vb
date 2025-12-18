@@ -121,22 +121,22 @@ Public MustInherit Class CommonHandlerBase
             hi.LastRunDate = DateTime.Now - New TimeSpan(period / 2)
         End Try
     End Function
-    Private Shared __cachedCustomers As List(Of Customer)
-    Public Shared Property CachedCustomers As List(Of Customer)
-        Get
-            If __cachedCustomers Is Nothing Then
-                Threading.Thread.MemoryBarrier()
-                __cachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
-            End If
-            Dim ret = __cachedCustomers
-            Threading.Thread.MemoryBarrier()
-            Return ret
-        End Get
-        Set(value As List(Of Customer))
-            Threading.Thread.MemoryBarrier()
-            __cachedCustomers = value
-        End Set
-    End Property
+    'Private Shared __cachedCustomers As List(Of Customer)
+    'Public Shared Property CachedCustomers As List(Of Customer)
+    '    Get
+    '        If __cachedCustomers Is Nothing Then
+    '            Threading.Thread.MemoryBarrier()
+    '            __cachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+    '        End If
+    '        Dim ret = __cachedCustomers
+    '        Threading.Thread.MemoryBarrier()
+    '        Return ret
+    '    End Get
+    '    Set(value As List(Of Customer))
+    '        Threading.Thread.MemoryBarrier()
+    '        __cachedCustomers = value
+    '    End Set
+    'End Property
     Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 

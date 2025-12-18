@@ -419,7 +419,7 @@ Public Class ReplenishmentHandler
                 Logger.Info("ReplenishmentHandler.ReplenishGasIfNeeded.Sent", $"replCoin={replCoin}, lowLimit = {lowLimit}, amountFiat = {amountFiat}, fiatBalance = {fiatBalance}, amount = {amount}, replBalance = {replBalance}, from = {src.Address}, to={toAddress}", True)
             End Using
             If sourceLowBalance Then
-                Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
+                Logger.Log("ReplenishmentHandler.ReplenishGasIfNeeded", $"Need to replenish gas for replenishment source {replenishment.FromAddress}")
             End If
             Dim start = Now
             Do

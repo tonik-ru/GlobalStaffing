@@ -148,7 +148,8 @@ Public Class InvestHandler
         '    '    newBal.ID = CInt(DT.Rows(0)("id"))
         '    'End If
         'End If
-        Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
+        Dim cust = Await ServiceFactory.GetCustomerService().GetById(inv.CustomerID).ConfigureAwait(False)
+        'Dim cust = CachedCustomers.FirstOrDefault(Function(x) x.ID = inv.CustomerID)
         If cust Is Nothing Then Throw New Exception($"Customer not found in cache: {inv.CustomerID}")
         Dim app = cust.Apps.FirstOrDefault(Function(x) x.ID = inv.AppID)
         If app Is Nothing Then Throw New Exception($"Customer App not found in cache for appID: {inv.AppID}")
