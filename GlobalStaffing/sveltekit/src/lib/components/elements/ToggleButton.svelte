@@ -34,6 +34,7 @@
 		itemsConstructor = '',
 		pill: boolean | undefined = undefined,
 		nav: boolean | undefined = undefined,
+		navPill: boolean = true,
 		light: boolean | undefined = undefined,
 		ticket: boolean | undefined = undefined,
 		kind: 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'primary light' | 'primary wire' | 'white' | 'white wire' | 'default wire' | '' = '',
@@ -785,7 +786,7 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav !w-full' : ''} {nav ? 'br-100' : ''} {ticket
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav !w-full' : ''} {nav ? navPill ? 'br-100' : 'b-r' : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
 			class:b-1={$device.darkMode && nav}
@@ -1043,7 +1044,6 @@
 		display: block;
 		width: 100px;
 		height: 0;
-		border-radius: 50px;
 		position: absolute;
 		top: 0;
 		left: 0;
@@ -1053,6 +1053,12 @@
 			left 0.2s ease,
 			width 0.15s ease,
 			opacity 0.2s ease;
+	}
+	.bbTB_w.br-100 .nav_active_bg {
+		border-radius: 50px;
+	}
+	.bbTB_w.b-r .nav_active_bg {
+		border-radius: var(--border-radius);
 	}
 	.nav_active_bg.init {
 		transition: none !important;

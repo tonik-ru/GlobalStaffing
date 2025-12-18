@@ -119,12 +119,16 @@ class AddressBookMethods {
 			incomingWallet: '',
 			type: 1,
 			toCoinCode: '',
+			preferredNetwork: '',
 			anonymous: 0,
 			status: 2,
 			segment: 2,
 			id: -1,
 			isClone: false,
-			active: true
+			active: true,
+			preferredExchangeProviderType:0,
+			preferredExchangeProviderAppID:0
+
 		},
 		addressCategories: [] as iLookupItem[]
 	};

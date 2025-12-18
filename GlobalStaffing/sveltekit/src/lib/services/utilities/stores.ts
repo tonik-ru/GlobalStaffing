@@ -276,6 +276,8 @@ class routeObject {
 	isPublic = false;
 	page: null | undefined | string = '';
 	allowScroll = true;
+	scrollY = 0;
+	scrollX = 0;
 	navigation: AfterNavigate | BeforeNavigate | undefined = undefined;
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,

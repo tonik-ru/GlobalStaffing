@@ -4938,9 +4938,35 @@ export class PoolService {
 		}
 		await PoolUIStoreUpdate({ exportAssetsAssistant: true, exportAssetsAssistantType: type }, { replace: false });
 	};
-
 	closeExportAssetsAssistant = async () => {
 		await PoolUIStoreUpdate({ exportAssetsAssistant: false, exportDateFrom: '', exportDateTo: '' }, { replace: false });
+	};
+	exportChartsAssistant = async () => {
+		const _PoolUIStore = get(PoolUIStore);
+		await PoolUIStoreUpdate({ exportChartsAssistant: true }, { replace: false });
+	};
+	exportCharts = async () => {
+		const _PoolStore = get(PoolStore);
+		const _PoolUIStore = get(PoolUIStore);
+		const payload: PoolPayoutInput = {
+			nftID: _PoolStore.selectedPackageID,
+			coinCode: _PoolStore.filterCoinCode === 'all' ? '' : _PoolStore.filterCoinCode,
+			fromDt: _PoolUIStore.exportDateFrom,
+			toDt: _PoolUIStore.exportDateTo,
+			responseType: eResponseType.CSV
+		};
+		const response = await fetch.POSTJSONSILENT('exportPoolPayoutChart', payload, { cache: false });
+		if (response.ok) {
+			const res = await response.json();
+			if (_PoolUIStore.exportResponseType === eResponseType.Pdf) {
+				generatePDFfromBlob(res, 'Charts');
+			} else if (_PoolUIStore.exportResponseType === eResponseType.CSV) {
+				generateCSVFile(res);
+			}
+		}
+	}
+	clearExportChartsAssistant = async () => {
+		await PoolUIStoreUpdate({ exportChartsAssistant: false, exportDateFrom: '', exportDateTo: '' }, { replace: false });
 	};
 
 	openPackageDetails = async () => {
@@ -5043,6 +5069,9 @@ export class PoolUIState {
 	addDepositWalletCoinCode: string = '';
 	addDepositWalletNetwork: string = '';
 	addDepositWalletAccountID: number = 0;
+
+	exportChartsAssistant: boolean = false;
+	exportChartsAssistantType: 'dailyCostAll' | 'dailyCost' | 'dailyHashrate' = 'dailyCostAll';
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {

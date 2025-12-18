@@ -19,6 +19,7 @@
 	export let allowReselect = true; // will to select item with same value, same item
 	export let click = false; // can replace hover with click
 	export let closeOnClick = true; // will close menu on item click
+	export let closeOnlyOnClickOutside = false; // will close menu on click outside
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
@@ -38,6 +39,7 @@
 	// Hover state tracking
 	let isHovering = false;
 	let hoverTimeout: ReturnType<typeof setTimeout> | null = null;
+	let mouseMoveTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	const dispatch = createEventDispatcher();
 	const _BSCreate = new BSCreate();
@@ -48,7 +50,9 @@
 
 	onDestroy(() => {
 		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousemove', handleDocumentMouseMove);
 		if (hoverTimeout) clearTimeout(hoverTimeout);
+		if (mouseMoveTimeout) clearTimeout(mouseMoveTimeout);
 	});
 
 	const setSize = () => {
@@ -74,6 +78,7 @@
 		if (showMenu) return;
 
 		document.addEventListener('click', documentClick, true);
+		document.addEventListener('mousemove', handleDocumentMouseMove);
 		if (beforeOpen) {
 			await beforeOpen();
 		}
@@ -90,6 +95,7 @@
 
 		showMenu = false;
 		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousemove', handleDocumentMouseMove);
 		if (!$device.desktop) {
 			handleBSHandler();
 		}
@@ -118,15 +124,36 @@
 		}, 80);
 	};
 
-	const handleMouseLeave = () => {
-		if (click) return;
-		isHovering = false;
-		if (hoverTimeout) clearTimeout(hoverTimeout);
-		hoverTimeout = setTimeout(() => {
-			if (!isHovering) {
-				closeMenu();
-			}
-		}, 500);
+	const handleDocumentMouseMove = (event: MouseEvent) => {
+		if (click || !showMenu) return;
+
+		// Debounce the check to avoid excessive processing
+		if (mouseMoveTimeout) clearTimeout(mouseMoveTimeout);
+		mouseMoveTimeout = setTimeout(() => {
+			checkMousePosition(event);
+		}, 50);
+	};
+
+	const checkMousePosition = (event: MouseEvent) => {
+		if (closeOnlyOnClickOutside) return;
+		
+		const target = event.target as HTMLElement;
+		if (!target || !ref) return;
+		const isWithinComponent = ref.contains(target) || target.closest('.litepicker') || target.classList.contains('litepicker');
+		const isWithinMenuSlot = target.closest('.bbHM_menu') !== null;
+		const isWithinTriggerSlot = target.closest('.bbHM_slot') !== null;
+		if (!isWithinComponent && !isWithinMenuSlot && !isWithinTriggerSlot) {
+			isHovering = false;
+			if (hoverTimeout) clearTimeout(hoverTimeout);
+			hoverTimeout = setTimeout(() => {
+				if (!isHovering) {
+					closeMenu();
+				}
+			}, 200);
+		} else {
+			isHovering = true;
+			if (hoverTimeout) clearTimeout(hoverTimeout);
+		}
 	};
 
 	const handleItemSelect = (item: any) => {
@@ -194,7 +221,7 @@
 
 		// Check if click is on trigger - let handleTriggerClick handle it
 		const triggerEl = ref.querySelector('.bbHM_slot');
-		if (triggerEl && triggerEl.contains(target)) {
+		if (triggerEl && (triggerEl.contains(target) || target.closest('.litepicker') || target.classList.contains('litepicker'))) {
 			return;
 		}
 
@@ -209,7 +236,7 @@
 	};
 </script>
 
-<div id="bbHM" class="bbHM relative pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="button" tabindex="0">
+<div id="bbHM" class="bbHM relative pos_{clientPosition}" bind:this={ref} on:mouseenter={handleMouseEnter} role="button" tabindex="0">
 	<div
 		class="bbHM_slot c-p {triggerClass}"
 		on:click={handleTriggerClick}

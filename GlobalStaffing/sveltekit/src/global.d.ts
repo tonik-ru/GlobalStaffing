@@ -2097,6 +2097,14 @@ declare global {
 		status: eStatus;
 	}
 
+	interface PoolPayoutInput {
+		nftID: number;
+		coinCode: string;
+		fromDt: string;
+		toDt: string;
+		responseType: eResponseType;
+	}
+
 	interface iPoolPackagesResult {
 		packages: iPoolPackage[];
 	}

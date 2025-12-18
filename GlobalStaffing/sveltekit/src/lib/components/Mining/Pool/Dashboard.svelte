@@ -489,7 +489,7 @@
 							iconSize: 12,
 							name: 'manage',
 							classNames: 'ms-auto ',
-							visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)
+							visibility: $permissions.isLoggedIn
 						}
 					]}
 					bind:activeComponent={$PoolUIStore.view}
@@ -721,19 +721,39 @@
 							{#key $PoolUIStore.payoutsKey}
 								<div class="flex flex-1 flex-col gap-1">
 									{#if $PoolStore.filterCoinCode === 'all'}
-										<div class="flex flex-row items-center justify-between gap-2">
+										<div class="flex flex-row items-center justify-start w-full gap-2">
 
-											<Label text="Daily Cost vs. Gross" className="fs90 " />
-											<ToggleButton
-												nav
-												size="xs"
-												items={[
-													{ text: 'NET', value: 1 },
-													{ text: 'Gross', value: 2 }
-												]}
-												bind:selectedValue={dailyCostAllViewType}
-											/>
-										</div>
+											<div class="flex flex-1 items-start justify-start">
+												<Label text="Daily Cost vs. Gross" className="fs90" />
+
+											</div>
+											
+											<div class="flex flex-1 items-center justify-center">
+
+												<ToggleButton
+													nav
+													size="xs"
+													navPill={false}
+													items={[
+														{ text: 'NET', value: 1 },
+														{ text: 'Gross', value: 2 }
+													]}
+													bind:selectedValue={dailyCostAllViewType}
+												/>
+											</div>
+											<div class="flex flex-1 items-end justify-end">
+												<HoverMenu closeOnlyOnClickOutside>
+													<div slot="trigger">
+														<Button text="Export" iconSize={12} size="{29}" kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
+													</div>
+													<div slot="menu" class="flex flex-col gap-2">
+														<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
+														<Button text="Export" iconSize={12} size="sm" kind="primary" className="fs90 w-full!" onClick={() => poolService.exportCharts()} />
+													</div>
+												</HoverMenu>
+											</div>
+										</div>	
+										
 										{#if dailyCostAllViewType === 1}
 											<Charts
 												height={200}
@@ -764,7 +784,18 @@
 											/>
 										{/if}
 									{:else}
-										<Label text="Daily Coin per GHz" className="fs90 " />
+										<div class="flex flex-row items-center justify-between gap-2">
+											<Label text="Daily Coin per GHz" className="fs90 m-0! p-0!" />
+											<HoverMenu closeOnlyOnClickOutside>
+												<div slot="trigger">
+													<Button text="Export" iconSize={12} size="{29}" kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
+												</div>
+												<div slot="menu" class="flex flex-col gap-2">
+													<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
+													<Button text="Export" iconSize={12} size="sm" kind="primary" className="fs90 w-full!" onClick={() => poolService.exportCharts()} />
+												</div>
+											</HoverMenu>
+										</div>
 										<Charts
 											height={200}
 											width="100%"
@@ -819,7 +850,7 @@
 							{/if}
 						</div>
 					</GridVirtualUnframed>
-				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
+				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn}
 					<div class="mt-2 flex flex-col gap-6">
 						<div class="row">
 							<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
@@ -917,7 +948,7 @@
 									<h7>Deposit Wallets</h7>
 								</div>
 								<div slot="toolbar-search-right">
-									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0 && $PoolStore.mode === 1}
+									{#if $PoolStore.selectedPackage && Array.isArray($PoolStore.selectedPackage.coinCodes) && $PoolStore.selectedPackage.coinCodes.length > 0 && $PoolStore.mode === 1 && ($permissions.wallets || $permissions.payment)}
 										<Button text="Add Wallet" icon="outline/wallet" iconSize={12} size="xs" kind="primary" className="px-3 t-6" onClick={() => poolService.addDepositWallet()} />
 									{/if}
 								</div>
@@ -993,6 +1024,25 @@
 		</div>
 	</Modal>
 {/if}
+
+<!-- {#if $PoolUIStore.exportChartsAssistant}
+	<Modal
+		bind:open={$PoolUIStore.exportChartsAssistant}
+		width={450}
+		kind="crystal"
+		title="Export Charts"
+		actionText="Export"
+		validate
+		on:submit={() => poolService.exportCharts()}
+		on:close={() => poolService.clearExportChartsAssistant()}
+	>
+		<div class="flex flex-col gap-2">
+			<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
+		</div>
+	</Modal>
+{/if} -->
+
+
 
 {#if $PoolUIStore.openAddDepositWalletWizard && $PoolStore.mode === 1}
 	<Modal

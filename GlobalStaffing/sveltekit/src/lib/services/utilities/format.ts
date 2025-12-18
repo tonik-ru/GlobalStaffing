@@ -46,7 +46,7 @@ export const isStableCoin = (currency: string) => {
 	if (currency.indexOf('-') > -1) {
 		currency = currency.split('-')[1];
 	}
-	if (currency.toLowerCase().startsWith('usd') || currency.toLowerCase().startsWith('eur') || currency.toLowerCase().endsWith('usd') || currency.toLowerCase().endsWith('eur')) {
+	if (currency.toLowerCase().includes('usd') || currency.toLowerCase().includes('eur')) {
 		_isStableCoin = true;
 	}
 	return _isStableCoin;
@@ -159,7 +159,6 @@ export default class Format {
 		// format as string = currency, format as number = decimals
 		const ref = inputElement;
 		if (!ref) return;
-
 		let setNew = true;
 		if (ref && ref.dataset && ref.dataset.imask) {
 			setNew = false;
@@ -263,6 +262,10 @@ const imaskCurrencyFormat = (ref: any, format?: '' | String | 'currency' | '%' |
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
 	let isStable = true;
+	let peggedCurrencyFormat = "$x";
+	if (String(format).toLowerCase().includes('eur')) {
+		peggedCurrencyFormat = "x€";
+	}
 	if (format && typeof format == 'string') {
 		forcedCurrency = handleForceCurrency(format, false) || '';
 		isStable = isStableCoin(format);
@@ -274,7 +277,7 @@ const imaskCurrencyFormat = (ref: any, format?: '' | String | 'currency' | '%' |
 		format = sc.format;
 	}
 
-	const formatSet = forcedCurrency ? forcedCurrency : accLocale?.currencyFormat ? accLocale.currencyFormat : '$x';
+	const formatSet = forcedCurrency ? forcedCurrency : peggedCurrencyFormat;
 	const decimal = accLocale?.decimals ? accLocale.decimals : '.';
 	const thousandsSep = accLocale?.thousands ? accLocale.thousands : ',';
 	if (ref != undefined && ref.value != undefined && ref.value.indexOf(formatSet.split('x')[0]) > -1) {

@@ -23,8 +23,8 @@
 		}
 	};
 
-	const getAvailableExchangeProviders = async () => {
-		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
+	const getAvailableExchangeProviders = async (forceFetch=false) => {
+		if (($NewProfile.toCoinCode && $NewProfile.preferredNetwork) || forceFetch) {
 			console.log($PaymentsInterface.transactionInput.fromCoin.coinCode);
 			await payments.availableExchangeProviders({
 				fromCoinCode: $PaymentsInterface.transactionInput.fromCoin.coinCode,
@@ -43,7 +43,7 @@
 	onMount(async () => {
 		await payments.getDestinationWalletOrigins();
 		if (!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length) {
-			await getAvailableExchangeProviders();
+			await getAvailableExchangeProviders(true);
 		}
 		isMounted = true;
 	});
