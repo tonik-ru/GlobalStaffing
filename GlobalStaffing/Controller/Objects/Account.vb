@@ -128,7 +128,7 @@ Public Class Account
 
     Public ReadOnly Property DisplayName As String
         Get
-            If Type = eAccountType.InterestWalet Then
+            If Type = eAccountType.InterestWalet OrElse lockType = eAppLockType.NftStorage Then
                 Return Name
             ElseIf Type = eAccountType.Bank OrElse Type = eAccountType.Exchange OrElse Address = "" Then
                 If Name <> "" Then
@@ -155,6 +155,10 @@ Public Class Account
     End Property
     Public ReadOnly Property DisplayNameShort As String
         Get
+            If lockType = eAppLockType.NftStorage Then
+                Return Name
+            End If
+
             Dim WalletName As String
             Dim detail = " " & CoinCodeDisplayname() & " (" & Right(DisplayAddress, 4) & ")"
 
@@ -188,7 +192,9 @@ Public Class Account
     End Property
     Public ReadOnly Property DisplayNameDashboard As String
         Get
-            If subAccount AndAlso parentAccountID > 0 AndAlso bbWallet <> "" Then 'nft bb route
+            If lockType = eAppLockType.NftStorage Then
+                Return Name
+            ElseIf subAccount AndAlso parentAccountID > 0 AndAlso bbWallet <> "" Then 'nft bb route
                 Return Coins(0).coinCodeDisplayName
             ElseIf subAccount AndAlso parentAccountID > 0 Then 'nft nonBB route
                 Return DisplayNameShort

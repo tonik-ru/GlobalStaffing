@@ -588,15 +588,6 @@ Public Class restNFT
                         End Using
                     End Using
                 End If
-                output.depositAddresses = New List(Of DataItem)
-
-                For Each miningCoin In miningCoins
-                    Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
-
-                    Dim da = AddCoinToNFTnonBB(req.owners(0).customerID, CN, ids, names, miningCoin)
-                    output.depositAddresses.Add(da)
-                Next
-                SessionBasket.Apps(req.owners(0).customerID) = Nothing
 
                 Dim harvestXml = ""
                 If req.nftType = Models.eNftContractType.eZil Then
@@ -659,11 +650,21 @@ Public Class restNFT
                 dsNFT.Tables(3).TableName = "customer"
                 dsNFT.Tables(8).TableName = "attachment"
 
-                'attach images to assets
-                For Each R As DataRow In dsNFT.Tables("details").Rows
-                    Dim att = attachments.FirstOrDefault(Function(x) x.name.StartsWith(R("serialNumber") & "-"))
-                    att.Save(0, R("assetID"))
+                output.depositAddresses = New List(Of DataItem)
+
+                For Each miningCoin In miningCoins
+                    Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
+
+                    Dim da = AddCoinToNFTnonBB(req.owners(0).customerID, output.nftID, CN, ids, names, miningCoin)
+                    output.depositAddresses.Add(da)
                 Next
+                SessionBasket.Apps(req.owners(0).customerID) = Nothing
+
+                'attach images to assets
+                'For Each R As DataRow In dsNFT.Tables("details").Rows
+                '    Dim att = attachments.FirstOrDefault(Function(x) x.name.StartsWith(R("serialNumber") & "-"))
+                '    att.Save(0, R("assetID"))
+                'Next
             Else
                 Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD", True)
                 output.depositAddresses = dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) New DataItem() With {.ID = x("bankName").ToString, .Value = x("bankID").ToString}).ToList
@@ -1268,7 +1269,7 @@ Public Class restNFT
 
         Return New DataItem With {.ID = miningCoin.coinCode, .Value = depositWallet.Address}
     End Function
-    Private Shared Function AddCoinToNFTnonBB(clientCustomerID As Integer, CN As SqlConnection, ids() As String, names() As String, ByRef miningCoin As MiningCoin) As DataItem
+    Private Shared Function AddCoinToNFTnonBB(clientCustomerID As Integer, nftID As Integer, CN As SqlConnection, ids() As String, names() As String, ByRef miningCoin As MiningCoin) As DataItem
         Dim depositWallet As WalletBasket
         Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
 
@@ -1278,7 +1279,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@id", -1))
         params.Add(New SqlParameter("@customerID", clientCustomerID))
         params.Add(New SqlParameter("@groupID", DBNull.Value))
-        params.Add(New SqlParameter("@name", $"Mining {miningCoin.coinCode} {Join(ids, ",")}"))
+        params.Add(New SqlParameter("@name", $"Mining {miningCoin.coinCode} {nftID}"))
         params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
         params.Add(New SqlParameter("@BankID", depositWallet.Address))
         params.Add(New SqlParameter("@BankName", miningCoin.coinCode))
@@ -1306,7 +1307,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@id", -1))
         params.Add(New SqlParameter("@customerID", clientCustomerID))
         params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-        params.Add(New SqlParameter("@name", $"Mining {miningCoin.coinCode} {Join(ids, ",")}"))
+        params.Add(New SqlParameter("@name", $"Mining {miningCoin.coinCode} {nftID}"))
         params.Add(New SqlParameter("@appID", miningCoin.depositAppId))
         params.Add(New SqlParameter("@favorite ", 1))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
@@ -1505,6 +1506,7 @@ Public Class restNFT
             output.hashrateData.Add(Math.Round(R("hashrate") * multiplier, 2))
             output.activeMinerData.Add(R("activeMiners"))
             output.rejectRateData.Add(R("rejectRate"))
+            output.kWUsed.Add(R("kWused"))
         Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2582,6 +2584,35 @@ Public Class restNFT
             Next
             output.candles = list
         End If
+
+        Dim avgHash = output.candles.Average(Function(x) x.avghashrate)
+        Dim hashratePresentation = ""
+        Dim multiplier As Decimal
+        If avgHash > 0 Then
+            If avgHash < 1000 Then
+                'present as Gigahash
+                multiplier = 1
+                output.hashratePresentation = "G"
+            ElseIf avgHash < 1000000 Then
+                'present as Terahash
+                multiplier = 0.001D
+                output.hashratePresentation = "T"
+            Else
+                'present as Petahash
+                multiplier = 0.000001D
+                output.hashratePresentation = "P"
+            End If
+
+            output.candles.ForEach(Sub(x)
+                                       x.avghashrate *= multiplier
+                                       x.fiatPerG /= multiplier
+                                       x.costPerG /= multiplier
+                                       x.netPerG /= multiplier
+                                       x.coinPerG /= multiplier
+                                   End Sub)
+        End If
+
+
         Return output
     End Function
     Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
@@ -2598,12 +2629,12 @@ Public Class restNFT
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("Label", GetType(String)))
         DT.Columns.Add(New DataColumn("Coin", GetType(String)))
-        DT.Columns.Add(New DataColumn("CoinPerG", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("FiatPerG", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("CostPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("CoinPerHash", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("FiatPerHash", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("CostPerHash", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("AvgHashrate", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("kW used", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("NetPerG", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("NetPerHash", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatGross", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatCost", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatNet", GetType(Decimal)))

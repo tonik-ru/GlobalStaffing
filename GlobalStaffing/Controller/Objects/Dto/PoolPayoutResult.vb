@@ -1,6 +1,7 @@
 ﻿Public Class PoolPayoutResult
     Public Property payouts As List(Of poolPayout)
     Public Property candles As New List(Of candle)
+    Public Property hashratePresentation As String
 
 
     Public Class poolPayout

@@ -341,9 +341,11 @@ Public Class Customer
         Me.Accounts = New List(Of Account)
         For Each rr As DataRow In accountRows
 
-            If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
+            If rr("typeid") = eAccountType.InterestWalet Then
+                'hide reward accounts from user
                 Continue For
-            ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowLevel2 = False Then 'hide primary bbWallet if L2 not allowed
+            ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowLevel2 = False AndAlso Common.ConvertInteger(rr("lockedType")) <> eAppLockType.NftStorage Then
+                'hide primary bbWallet if L2 not allowed
                 Continue For
             End If
 
@@ -422,10 +424,13 @@ Public Class Customer
         Next
 
         'link all nft deposit wallets together. nonBB route will treat deposit wallets as storage wallets
-        Dim parentID As Integer = Common.ConvertInteger(Accounts.FirstOrDefault(Function(x) x.lockType = eAppLockType.NftStorage)?.ID)
-        If parentID > 0 Then
+        Dim parent = Accounts.FirstOrDefault(Function(x) x.lockType = eAppLockType.NftStorage)
+        If parent IsNot Nothing Then
+            parent.bbWallet = ""
+            parent.BBSecretKeyID = ""
+
             Accounts.Where(Function(x) x.lockType = eAppLockType.NftDeposit).ForEach(Sub(x)
-                                                                                         x.parentAccountID = parentID
+                                                                                         x.parentAccountID = parent.ID
                                                                                          x.nftStorage = True
                                                                                          x.subAccount = True
                                                                                      End Sub)

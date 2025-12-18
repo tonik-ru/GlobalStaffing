@@ -9,6 +9,7 @@
     Public Property workerHashratePresentation As String
     Public Property activeMinerData As New List(Of Decimal)
     Public Property rejectRateData As New List(Of Decimal)
+    Public Property kWUsed As New List(Of Integer)
 
     Public Property poolURLs As List(Of DataItem)
 

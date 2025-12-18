@@ -1432,6 +1432,8 @@ Public Class NftHarvestStatsHandler
                     output.Add("DOGE", Await ViaBTCStat("DOGE", row, detailRow))
                 ElseIf coinNode.InnerText.Contains("ETC") Then
                     output.Add("ETC", Await ViaBTCStat("ETC", row, Nothing))
+                ElseIf coinNode.InnerText.Contains("KAS") Then
+                    output.Add("KAS", Await ViaBTCStat("KAS", row, Nothing))
                 End If
             Next
 
