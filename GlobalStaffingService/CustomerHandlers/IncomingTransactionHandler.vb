@@ -757,7 +757,7 @@ Public Class IncomingTransactionHandler
         pList.Add(New SqlParameter("@notes", "existing gas converted into amount"))
         Dim dtT As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
         Dim tID = CInt(dtT.Rows(0)("id"))
-        Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tID, 0, -amountFiat, -amountFiat, eTransactrionFeeType.Gas, "", 0, 0).ConfigureAwait(False)
+        'Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tID, 0, -amountFiat, -amountFiat, eTransactrionFeeType.Gas, "", 0, 0).ConfigureAwait(False)
 
     End Function
 

@@ -2592,8 +2592,8 @@ ContinueWhile:
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
                             SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
-                        ElseIf gasUsedFiat <> 0 OrElse feeAmount <> 0 Then
-                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                            'ElseIf gasUsedFiat <> 0 OrElse feeAmount <> 0 Then
+                            '    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
 #End Region
                     End If
@@ -2848,8 +2848,8 @@ ContinueWhile:
                 If coin.IsNative Then
                     T.fromAmount = intermediateAmount + FeeHelper.GetGasAmount(txdetails, coin)
                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                Else
-                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
+                    'Else
+                    '    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
                 End If
 
                 If (T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id)) AndAlso info IsNot Nothing Then
@@ -5366,9 +5366,9 @@ ContinueWhile:
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
                             SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
-                        ElseIf gasUsedFiat <> 0 Then
-                            feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
-                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                            'ElseIf gasUsedFiat <> 0 Then
+                            '    feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
+                            '    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
                         'End If
                     Else

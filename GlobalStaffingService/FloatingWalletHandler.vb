@@ -253,13 +253,13 @@ Public Class FloatingWalletHandler
                                     End If
                                 End If
 
-                                If coin.CoinCode.ToLower = "btc" Then
-                                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, gasUsedFiat).ConfigureAwait(False)
-                                Else
-                                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
-                                End If
-                                Dim gasUsedFiatWithProfit = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, 0, -gasUsedFiat, -gasUsedFiatWithProfit, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
+                                'If coin.CoinCode.ToLower = "btc" Then
+                                '    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, gasUsedFiat).ConfigureAwait(False)
+                                'Else
+                                '    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
+                                'End If
+                                'Dim gasUsedFiatWithProfit = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
+                                'Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, 0, -gasUsedFiat, -gasUsedFiatWithProfit, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 
                                 If W.typeID <> eAccountType.IncomeWallet Then 'keep status as 0 so it will not be counted toward available balance
                                     pList.Clear()

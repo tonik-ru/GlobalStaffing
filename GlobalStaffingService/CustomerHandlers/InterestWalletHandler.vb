@@ -394,11 +394,11 @@ Public Class InterestWalletHandler
                             T.marketTxID = Await api.Deposit(acc, T.amount).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
 
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                            If gasUsedFiat <> 0 Then
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
-                            End If
+                            'Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                            'Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                            'If gasUsedFiat <> 0 Then
+                            '    Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
+                            'End If
                             lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else
                             Return
@@ -1147,11 +1147,11 @@ Public Class InterestWalletHandler
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                             'lastUpdated(CustomerID) = Today.AddDays(-1) 'закомментировал потому, что ниже код повторяется
 
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                            If gasUsedFiat <> 0 Then
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
-                            End If
+                            'Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                            'Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                            'If gasUsedFiat <> 0 Then
+                            '    Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
+                            'End If
                             lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else
                             Return

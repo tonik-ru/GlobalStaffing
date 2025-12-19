@@ -119,13 +119,13 @@ Public Class AdjustTransactionHandler
 
                         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                     Else
-                        If D.isGas Then
-                            Dim X = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, ReplenishmentHandler.ethcoin).ConfigureAwait(False)
-                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", D.FiatCode, X.gasUsedEth).ConfigureAwait(False)
-                            If gasUsedFiat <> 0 Then
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(D.customerID, D.transactionID, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, D.txID, 0, 0).ConfigureAwait(False)
-                            End If
-                        End If
+                        'If D.isGas Then
+                        '    Dim X = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, ReplenishmentHandler.ethcoin).ConfigureAwait(False)
+                        '    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", D.FiatCode, X.gasUsedEth).ConfigureAwait(False)
+                        '    If gasUsedFiat <> 0 Then
+                        '        Await PendingTransactionHandler.InsertTransactionFeeAsync(D.customerID, D.transactionID, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, D.txID, 0, 0).ConfigureAwait(False)
+                        '    End If
+                        'End If
 
                         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, D)
                     End If
@@ -362,15 +362,15 @@ Public Class AdjustTransactionHandler
             Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FindCoin(det.fromCoinCode, det.Network)
             Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, det.txID).ConfigureAwait(False)
             If T IsNot Nothing AndAlso T.BlockNumber > 0 Then
-                If det.isGas Then
-                    Dim X = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, coin).ConfigureAwait(False)
-                    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", det.FiatCode, X.gasUsedEth).ConfigureAwait(False)
-                    If gasUsedFiat <> 0 Then
-                        Await PendingTransactionHandler.InsertTransactionFeeAsync(det.customerID, det.transactionID, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, det.txID, 0, 0).ConfigureAwait(False)
-                    End If
-                End If
+                Dim X = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, coin).ConfigureAwait(False)
+                'If det.isGas Then
+                '    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", det.FiatCode, X.gasUsedEth).ConfigureAwait(False)
+                '    If gasUsedFiat <> 0 Then
+                '        Await PendingTransactionHandler.InsertTransactionFeeAsync(det.customerID, det.transactionID, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, det.txID, 0, 0).ConfigureAwait(False)
+                '    End If
+                'End If
 
-                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, det).ConfigureAwait(False)
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, X.ConfirmStatus, det).ConfigureAwait(False)
                 Return det
             End If
         Next

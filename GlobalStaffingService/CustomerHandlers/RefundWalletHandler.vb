@@ -420,9 +420,9 @@ Public Class RefundWalletHandler
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
                     'If Coin.IsNative Then
-                    Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                        Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(det, Coin, FiatCode).ConfigureAwait(False)
-                        Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tx.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, txID, 0, 0).ConfigureAwait(False)
+                    'Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    '    Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(det, Coin, FiatCode).ConfigureAwait(False)
+                    '    Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tx.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, txID, 0, 0).ConfigureAwait(False)
                     'End If
 
                     'Dim repl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, Coin, eReplenishmentType.Refund)
