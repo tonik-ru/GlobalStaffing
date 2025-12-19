@@ -124,7 +124,8 @@ Public Class PoolDepositsHandler
                                             .Add("coinAmount", W.Amount) _
                                             .Add("toAddress", W.ToAddress) _
                                             .Add("txID", W.TxId) _
-                                            .Add("fiatAmount", amountFiat)
+                                            .Add("fiatAmount", amountFiat) _
+                                            .Add("minerShare", W.MinerShare)
                                            If Not String.IsNullOrEmpty(W.FromAddress) Then
                                                pl.Add("fromAddress", W.FromAddress)
                                                pl.Add("confirmations", W.Confirmations)

@@ -48,6 +48,7 @@ namespace PoolWithdrawal.Services
                         Date = DateTimeOffset.FromUnixTimeSeconds(x.CreatedAt).LocalDateTime,
                         TxId = x.TxId,
                         Coin = x.Coin.ToUpper(),
+                        MinerShare = x.MinerShare,
                     }).ToList());
                 if ((filters?.Pages > 0 && pageNum + 1 >= filters.Pages) // pageNum + 1, because the count starts from 0
                     || (filters?.FromDate != null && totalResult.LastOrDefault()?.Date < filters.FromDate))

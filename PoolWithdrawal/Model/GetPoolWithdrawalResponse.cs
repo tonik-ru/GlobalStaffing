@@ -24,7 +24,8 @@ namespace PoolWithdrawal.Model
         public string FromAddress { get; set; } = "";
         public string TxId { get; set; } = "";
         public long Confirmations { get; set; }
-        public string Status { get; internal set; }
+        public string Status { get; set; }
         public eNFTHarvestDataType PoolType { get; set; }
+        public decimal MinerShare { get; set; }
     }
 }
