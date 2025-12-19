@@ -116,7 +116,7 @@
 		data-tip={shorten && $device.desktop ? address : undefined}
 	>
 		<div class="flex flex-row items-center justify-center {componentClass}">
-			<div class="fs90 !w-full maxW100 wb-all wrap flex flex-row items-center gap-2">
+			<div class="fs90 w-full! maxW100 wb-all wrap flex flex-row items-center gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={iconSize} />
 			</div>

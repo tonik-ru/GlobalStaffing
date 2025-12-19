@@ -86,7 +86,7 @@
 				</div>
 
 				<div class="b-r ns relative mt-3 flex flex-col items-start">
-					<div class="!w-full text-neutral lh-1 mb-2 flex flex-row items-center justify-between">
+					<div class="w-full! text-neutral lh-1 mb-2 flex flex-row items-center justify-between">
 						<span class="fs90 t-6">Transfer Rule Visualizer</span>
 						<span class="fs80 userselect-text t-5">Rule ID: <span class="userselect-text">{rule.id}</span></span>
 					</div>
@@ -210,7 +210,7 @@
 			</div>
 		</div>
 	{:else}
-		<div class="!w-full bg-default-dotted b-r flex flex-col gap-6 p-3">
+		<div class="w-full! bg-default-dotted b-r flex flex-col gap-6 p-3">
 			<div class="lh-sm b-r ss fs95 flex flex-col gap-1 bg-white p-3">
 				<span class="fs110 t-6 mb-1">Transfer Rule Not Found</span>
 				<span class="fs80 text-muted">The transfer rule you are looking for does not exist or belongs to another customer account.</span>
@@ -218,7 +218,7 @@
 		</div>
 	{/if}
 {:else}
-	<div class="!w-full bg-default-dotted b-r flex flex-col gap-6 p-3">
+	<div class="w-full! bg-default-dotted b-r flex flex-col gap-6 p-3">
 		<div class="lh-sm b-r ss fs95 flex flex-col gap-1 bg-white p-3">
 			<ContentLoader height={12} />
 			<ContentLoader height={45} />

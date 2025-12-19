@@ -785,9 +785,9 @@
 	{...$$restProps}
 >
 	{#if search || $$slots['toolbar-left'] || $$slots['toolbar-right'] || $$slots['additionalToolbar']}
-		<div class="!w-full mb-2 flex flex-col items-end gap-2 md:flex-row" style="cursor:default !important;">
+		<div class="w-full! mb-2 flex flex-col items-end gap-2 md:flex-row" style="cursor:default !important;">
 			{#if $$slots['toolbar-left'] || $$slots['toolbar-right']}
-				<div class="!w-full flex flex-row items-center justify-between">
+				<div class="w-full! flex flex-row items-center justify-between">
 					<slot name="toolbar-left" class="" />
 					{#if !$device.desktop}
 						<slot name="toolbar-right" class="ms-auto" />
@@ -796,7 +796,7 @@
 			{/if}
 
 			{#if search && id}
-				<div class="dgSearch !w-full dw25 ms-auto flex flex-row gap-1 {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
+				<div class="dgSearch w-full! dw25 ms-auto flex flex-row gap-1 {searchClass ?? ''}" bind:this={refSearch} style={$device.desktop ? 'min-width: 240px;' : ''}>
 					<div class="z2 relative flex flex-1">
 						<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:16px">
 							{#if isSearching}

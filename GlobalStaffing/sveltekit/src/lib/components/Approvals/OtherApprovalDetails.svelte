@@ -59,11 +59,11 @@
 
 {#if $pendingApprovalDetailsInterface.open}
 	<Modal bind:open={$pendingApprovalDetailsInterface.open} width={modalWidth} title="Approval Request Details" hidePrimaryButton closeButtonText="Close">
-		<div class="!w-full flex flex-col">
-			<div class="!w-full flex flex-row gap-6">
-				<div class="!w-full flex flex-col">
-					<h6 class="db !w-full break-word mb-3">{typeName}</h6>
-					<table id="ruleTable" class="fs90 !w-full md:my-2 my-0">
+		<div class="w-full! flex flex-col">
+			<div class="w-full! flex flex-row gap-6">
+				<div class="w-full! flex flex-col">
+					<h6 class="db w-full! break-word mb-3">{typeName}</h6>
+					<table id="ruleTable" class="fs90 w-full! md:my-2 my-0">
 						<tr>
 							<td class="text-muted nowrap t-5 pe-3"> Request Date </td>
 							<td>
@@ -122,7 +122,7 @@
 					</div>
 				</div>
 				{#if $device.desktop && $pendingApprovalDetailsInterface.item?.action === eApprovalType.TransferRule && isOwnerCustomer}
-					<div class="!w-full flex flex-col" style="align-items: stretch;">
+					<div class="w-full! flex flex-col" style="align-items: stretch;">
 						<TransferRuleVisualizer id={$pendingApprovalDetailsInterface.item?.parentID} />
 					</div>
 				{/if}

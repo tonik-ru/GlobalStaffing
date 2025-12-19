@@ -480,7 +480,7 @@
 				<div class="lg:p-0 lg:px-0 flex flex-col justify-center gap-2 px-4"></div>
 
 				{#if singleAssetWallet && !$device.desktop}
-					<div class=" !w-full block"><hr /></div>
+					<div class=" w-full! block"><hr /></div>
 				{/if}
 
 				{#if account.balanceLastError}
@@ -489,7 +489,7 @@
 							<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 							<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($DashboardAccountsInterface.modals.HelpDeskModal.open = true)} />
 						</div>
-						<div class="db !w-full">
+						<div class="db w-full!">
 							{account.balanceLastError}
 						</div>
 					</div>
@@ -532,7 +532,7 @@
 							{#each $NFTs as nft, i}
 								<InView promise={async () => coreAccounts.loadMachineStats(nft)} keepAliveOnOutView promiseLoader>
 									<div in:fly={{ y: 50, duration: 200 }} class="g-r mmb-3 mb-5 flex flex-col">
-										<div class="!w-full lg:p-0 mfs90 flex p-3">
+										<div class="w-full! lg:p-0 mfs90 flex p-3">
 											{#if $device.desktop}
 												<div class="g-c bb-0 flex flex-1 flex-col items-start">
 													<span class="fs70 text-muted lh-sm t-6 mb-1">Type</span>
@@ -577,9 +577,9 @@
 											</div>
 										</div>
 
-										<div class="nft_asset_w {$device.mobile ? 'mmt--3' : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  !w-full flex flex-col gap-2">
+										<div class="nft_asset_w {$device.mobile ? 'mmt--3' : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  w-full! flex flex-col gap-2">
 											{#if !$MachinesData[nft.id]}
-												<div class="ss b-r !w-full mb-2 bg-white p-3">
+												<div class="ss b-r w-full! mb-2 bg-white p-3">
 													<div class="row g-3">
 														<div class="col col-lg-6 col-6">
 															<ActivityLoader height="170" />
@@ -591,7 +591,7 @@
 												</div>
 											{/if}
 											{#if $MachinesData && $MachinesData[nft.id]}
-												<div class="ss b-r !w-full mb-2 p-3 {$device.mobile ? '' : 'bg-white'}">
+												<div class="ss b-r w-full! mb-2 p-3 {$device.mobile ? '' : 'bg-white'}">
 													<div class="lg:mt-0 mt-3 mb-3 flex items-center justify-between gap-6 lg:gap-1">
 														<div class="mdn">
 															<h6 class="fs100">Machines Stats</h6>
@@ -632,7 +632,7 @@
 											{/if}
 
 											{#if $NFTs[i]?.expand}
-												<div class="!w-full flex flex-col gap-2">
+												<div class="w-full! flex flex-col gap-2">
 													{#each $NFTs[i].assets as asset}
 														<InView let:isInView>
 															<div class="nft_asset b-r bg-white p-3">
@@ -661,7 +661,7 @@
 																			</div>
 																			<div class="flex flex-col gap-1">
 																				<span class="t-6 fs100 lh-1">{asset.name}</span>
-																				<span class="fs90 lh-1 db !w-full nowrap">
+																				<span class="fs90 lh-1 db w-full! nowrap">
 																					<span class="text-muted-light ns t-6">S/N:</span>
 																					{asset.serialNumber}
 																				</span>
@@ -731,11 +731,11 @@
 												</div>
 											{/if}
 
-											<div class="mpx-3 mmb-3 !w-full">
+											<div class="mpx-3 mmb-3 w-full!">
 												<Button
 													kind="default"
 													size="sm"
-													className="!w-full"
+													className="w-full!"
 													iconAlign="right"
 													icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
 													text={$NFTs[i].expand ? 'Hide Machines' : 'Show Machines'}
@@ -855,7 +855,7 @@
 				<div class="mobileCoinBG ni ns z2 fixed" style="filter: blur(50px);-webkit-filter: blur(50px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
-				<CanvasBlobBackground blur={10} className="!w-full !h-full fixed z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
+				<CanvasBlobBackground blur={10} className="w-full! !h-full fixed z1 top-0" width="100%" height="100%" opacity={0.1} speed={0.5} color1="#0025ff" color2="#fff" color3="#fff" />
 			{/if}
 		</div>
 	</svelte:component>

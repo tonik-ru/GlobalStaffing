@@ -187,7 +187,7 @@
 							text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 							size="sm"
 							kind={approveButtonType}
-							className="!w-full fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
+							className="w-full! fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 							onClick={() => approve(true, approval, approval.action)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -197,7 +197,7 @@
 							text={approval.action === eApprovalType.MPCSign || approval.coldStorageID ? 'Cancel' : 'Reject'}
 							size="sm"
 							kind="default wire"
-							className="px-1 py-1 fs80 !w-full btl0 bbl0 lh-1 cbtnappr"
+							className="px-1 py-1 fs80 w-full! btl0 bbl0 lh-1 cbtnappr"
 							onClick={() => approve(false, approval, approval.action)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -210,7 +210,7 @@
 							icon="external-link"
 							iconSize={10}
 							iconAlign="right"
-							className="px-1 py-1 fs80 !w-full lh-1 cbtnappr t-6"
+							className="px-1 py-1 fs80 w-full! lh-1 cbtnappr t-6"
 							onClick={() => handleSwitchCustomer(approval.customerID)}
 							loadingShowOnClick
 							loadingMinimumShowTime={3000}
@@ -255,7 +255,7 @@
 					text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval.coldStorageID && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
 					icon="check-black"
 					size="sm"
-					className="!w-full btr0 bbr0"
+					className="w-full! btr0 bbr0"
 					onClick={() => approve(true, approval, approval.action)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}
@@ -267,7 +267,7 @@
 					icon="close"
 					size="sm"
 					kind="default"
-					className="!w-full btl0 bbl0"
+					className="w-full! btl0 bbl0"
 					onClick={() => approve(false, approval, approval.action)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}
@@ -280,7 +280,7 @@
 					icon="external-link"
 					iconSize={10}
 					iconAlign="right"
-					className="px-1 py-1 fs80 !w-full lh-1 cbtnappr t-6"
+					className="px-1 py-1 fs80 w-full! lh-1 cbtnappr t-6"
 					onClick={() => handleSwitchCustomer(approval.customerID)}
 					loadingShowOnClick
 					loadingMinimumShowTime={3000}

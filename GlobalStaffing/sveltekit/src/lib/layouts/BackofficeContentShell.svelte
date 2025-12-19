@@ -90,13 +90,13 @@
 				: contentPaddingMobile} {fullWidth || (autoScale && $device.width < 1250) ? 'fullWidth' : background ? '' : ''}"
 		>
 			{#if !$device.desktop && $route.travelling && $route.navigation?.from?.route?.id !== $route.navigation?.to?.route?.id}
-				<div class="travelling !w-full full-height fixed flex flex-col" style=" top:0; left: 0; right: 0; bottom: 0; z-index: 5;">
+				<div class="travelling w-full! full-height fixed flex flex-col" style=" top:0; left: 0; right: 0; bottom: 0; z-index: 5;">
 					{#if $route.page === '/(dashboard)'}
-						<div class="!w-full !h-full p-3">
+						<div class="w-full! !h-full p-3">
 							<DashboardLoader />
 						</div>
 					{:else}
-						<div class="!w-full !h-full p-4 pt-5">
+						<div class="w-full! !h-full p-4 pt-5">
 							<ActivityLoader width="100%" />
 						</div>
 					{/if}

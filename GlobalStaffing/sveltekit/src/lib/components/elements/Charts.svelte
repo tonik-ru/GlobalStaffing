@@ -6,6 +6,21 @@
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 
+	const deepMerge = <T extends Record<string, any>>(target: T, source: Partial<T> | undefined): T => {
+		if (!source) return target;
+		const result = { ...target };
+		for (const key in source) {
+			const sourceVal = source[key];
+			const targetVal = result[key];
+			if (sourceVal && typeof sourceVal === 'object' && !Array.isArray(sourceVal) && targetVal && typeof targetVal === 'object' && !Array.isArray(targetVal)) {
+				result[key] = deepMerge(targetVal, sourceVal);
+			} else if (sourceVal !== undefined) {
+				result[key] = sourceVal as T[Extract<keyof T, string>];
+			}
+		}
+		return result;
+	};
+
 	// Register custom tooltip positioner that follows the mouse cursor
 	(Tooltip.positioners as any).cursor = function (elements: any, eventPosition: { x: number; y: number }) {
 		return {
@@ -28,7 +43,7 @@
 	export let seriesDisplayFormatSuffix: string | number | Array<string | number> = '';
 	export let seriesDisplayFormatPrefix: string | number | Array<string | number> = '';
 	export let kalmanDataset: kalman[] = [];
-	export let borderColors: Array<string | null> = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
+	export let borderColors: Array<string | null | 'profit'> = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: Array<string | null> = borderColors;
 	export let dataColors: string[] | 'primaryBigMonochromeOther' = [];
 	export let borderDash: Array<number[]> = [[0, 0]];
@@ -43,7 +58,7 @@
 	export let showLabel: boolean = true;
 	export let singleScale: boolean = false;
 	export let showGrid: boolean = true;
-	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
+	export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
 	export let showLegend: boolean | 'top' | 'bottom' = false;
 	export let legendAlign: 'start' | 'center' | 'end' = 'center';
 	export let legendPadding: number | { top?: number; right?: number; bottom?: number; left?: number } = 0;
@@ -259,32 +274,44 @@
 					});
 				}
 
-				if (data) {
-					chartDataset.push({
-						label: s && s !== 'false' ? s.split('_')[0] : '',
-						data: seriesData,
-						type: type,
-						order: type === 'line' ? 1 : 2,
-						hidden: !seriesKeys[s],
-						index: i,
-						fill: fillLines
-							? {
-									target: 'origin',
-									above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove,
-									below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow
-								}
-							: false,
-						borderColor: borderColors[i] ?? 'rgba(0, 100, 255, 1)',
-						borderDash: borderDash[i] ?? [0, 0],
-						tension: 0.3,
-						backgroundColor: type === 'bar' ? borderColors[i] : undefined,
-						hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
-						yAxisID: singleScale ? 'y0' : chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
-						showYScales: singleScale ? false : true,
-						pointRadius: 0,
-						pointHoverRadius: 6
-					});
-				}
+			if (data) {
+				const isProfitLine = borderColors[i] === 'profit';
+				const profitGreen = 'rgba(0, 180, 80, 1)';
+				const profitRed = 'rgba(220, 50, 50, 1)';
+				
+				chartDataset.push({
+					label: s && s !== 'false' ? s.split('_')[0] : '',
+					data: seriesData,
+					type: type,
+					order: type === 'line' ? 1 : 2,
+					hidden: !seriesKeys[s],
+					index: i,
+					fill: fillLines
+						? {
+								target: 'origin',
+								above: isProfitLine ? generateGradient(profitGreen).gradientAbove : generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove,
+								below: isProfitLine ? generateGradient(profitRed).gradientBelow : generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow
+							}
+						: false,
+					borderColor: isProfitLine ? profitGreen : (borderColors[i] ?? 'rgba(0, 100, 255, 1)'),
+				segment: isProfitLine ? {
+					borderColor: (ctx: any) => {
+						const p0 = ctx.p0.parsed.y;
+						const p1 = ctx.p1.parsed.y;
+						const avg = (p0 + p1) / 2;
+						return avg < 0 ? profitRed : profitGreen;
+					}
+				} : undefined,
+					borderDash: borderDash[i] ?? [0, 0],
+					tension: 0.3,
+					backgroundColor: type === 'bar' ? borderColors[i] : undefined,
+					hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
+					yAxisID: singleScale ? 'y0' : chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
+					showYScales: singleScale ? false : true,
+					pointRadius: 0,
+					pointHoverRadius: 6
+				});
+			}
 			}
 		}
 
@@ -295,7 +322,7 @@
 					precision: 1,
 					color: 'rgba(150,150,150,0.5)',
 					font: {
-						size: 10
+						size: 9
 					}
 				},
 				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }
@@ -303,79 +330,118 @@
 		};
 		if (chartDataset.length > 1 && !singleScale) {
 			showLabel = showLabel;
-			setScales.y0 = {
-				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[0])),
-				// max: series[0]?.length > 0 ? Math.max(...series[0]) : undefined,
+		setScales.y0 = {
+			display: lineOptions?.scales?.y0?.ticks?.display === false ? false : true,
+			border: {
+				display: lineOptions?.scales?.y0?.ticks?.display === false ? false : true
+			},
+			ticks: {
+				precision: 4,
+				color: borderColors[0] ? borderColors[0] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+				font: {
+					size: 9
+				},
+				padding: lineOptions?.scales?.y0?.ticks?.display === false ? 0 : 5,
+				callback: function (label, index, labels) {
+					
+					let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[0] : seriesDisplayFormatPrefix;
+					let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[0] : seriesDisplayFormatSuffix;
+					return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+				}
+			},
+			suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[0]) ?? undefined),
+			suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[0] ? $$props.suggestedMax?.[0] ?? $$props.suggestedMax :  series[0]?.length > 0 ? Math.max(...series[0].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
+			grid: { display: showGrid, drawOnChartArea: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
+		};
+			if (Object.keys(seriesKeys).length > 1) {
+			setScales.y1 = {
+				type: 'linear',
+				display: lineOptions?.scales?.y1?.ticks?.display === false ? false : true,
+				border: {
+					display: lineOptions?.scales?.y1?.ticks?.display === false ? false : true
+				},
+				position: 'right',
 				ticks: {
-					precision: 4,
-
-					color: borderColors[0] ? borderColors[0] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+					precision: 1,
+					color: borderColors[1] ? borderColors[1] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 					font: {
-						size: 10
+						size: 9
 					},
+					padding: lineOptions?.scales?.y1?.ticks?.display === false ? 0 : 5,
 					callback: function (label, index, labels) {
-						
-						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[0] : seriesDisplayFormatPrefix;
-						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[0] : seriesDisplayFormatSuffix;
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[1] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[1] : seriesDisplayFormatSuffix;
 						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
 				},
-				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[0]) ?? undefined),
-				suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[0] ? $$props.suggestedMax?.[0] ?? $$props.suggestedMax :  series[0]?.length > 0 ? Math.max(...series[0].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
-				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
+				// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
+				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[1]) ?? undefined),
+				suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[1] ? $$props.suggestedMax?.[1] ?? $$props.suggestedMax :  series[1]?.length > 0 ? Math.max(...series[1].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
+				grid: {
+					display: showGrid,
+					drawOnChartArea: false,
+					color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
+				}
 			};
-			if (Object.keys(seriesKeys).length > 1) {
-				setScales.y1 = {
-					type: 'linear',
-					display: showYScales && Boolean(Object.values(seriesKeys)[1]),
-					position: 'right',
-					ticks: {
-						precision: 1,
-						color: borderColors[1] ? borderColors[1] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
-						font: {
-							size: 10
-						},
-						callback: function (label, index, labels) {
-							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[1] : seriesDisplayFormatPrefix;
-							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[1] : seriesDisplayFormatSuffix;
-							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
-						}
+			setScales.y2 = {
+				type: 'linear',
+				display: lineOptions?.scales?.y2?.ticks?.display === false ? false : showYScales && Boolean(Object.values(seriesKeys)[2]),
+				border: {		
+					display: lineOptions?.scales?.y2?.ticks?.display === false ? false : true
+				},
+				position: 'left',
+				ticks: {
+					precision: 1,
+					color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+					font: {
+						size: 9
 					},
-					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
-					suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[1]) ?? undefined),
-					suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[1] ? $$props.suggestedMax?.[1] ?? $$props.suggestedMax :  series[1]?.length > 0 ? Math.max(...series[1].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
-					grid: {
-						display: showGrid,
-						drawOnChartArea: false,
-						color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
+					padding: lineOptions?.scales?.y2?.ticks?.display === false ? 0 : 5,
+					callback: function (label, index, labels) {
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
+						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
-				};
+				},
+				// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
+				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[2]) ?? undefined),
+				suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2] ? $$props.suggestedMax?.[2] ?? $$props.suggestedMax :  series[2]?.length > 0 ? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
+				grid: {
+					display: showGrid,
+					drawOnChartArea: false,
+					color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
+				}
+			};
 			}
 			if (Object.keys(series).some((key) => key.includes('_bar'))) {
-				setScales.bar = {
-					type: 'linear',
-					display: showYScales && Boolean(Object.values(seriesKeys)[2]),
-					position: 'right',
-					ticks: {
-						precision: 4,
-						color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
-						font: {
-							size: 10
-						},
-						callback: function (label, index, labels) {
-							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
-							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
-							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
-						}
+			setScales.bar = {
+				type: 'linear',
+				display: lineOptions?.scales?.bar?.ticks?.display === false ? false : showYScales && Boolean(Object.values(seriesKeys)[2]),
+				position: 'right',
+				border: {
+					display: lineOptions?.scales?.bar?.ticks?.display === false ? false : true
+				},
+				ticks: {
+					precision: 4,
+					color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+					font: {
+						size: 9
 					},
-					suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2] ? $$props.suggestedMax?.[2] ?? $$props.suggestedMax :  series[2]?.length > 0 ? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
-					suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[2]) ?? undefined),
-					grid: {
-						display: showGrid,
-						drawOnChartArea: false,
-						color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'
+					padding: lineOptions?.scales?.bar?.ticks?.display === false ? 0 : 5,
+					callback: function (label, index, labels) {
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
+						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
 					}
-				};
+				},
+				suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2] ? $$props.suggestedMax?.[2] ?? $$props.suggestedMax :  series[2]?.length > 0 ? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
+				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[2]) ?? undefined),
+				grid: {
+					display: showGrid,
+					drawOnChartArea: false,
+					color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'
+				}
+			};
 			}
 		} else {
 			showLabel = showLabel;
@@ -387,7 +453,7 @@
 					precision: 4,
 					color: $device.darkMode ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)',
 					font: {
-						size: 10
+						size: 9
 					},
 					callback: function (label, index, labels) {
 						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[3] : seriesDisplayFormatPrefix;
@@ -397,7 +463,11 @@
 				},
 				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[3]) ?? undefined),
 				suggestedMax: $$props.suggestedMax !== undefined || Array.isArray($$props.suggestedMax) && $$props.suggestedMax[3] ? $$props.suggestedMax?.[3] ?? $$props.suggestedMax :  series[3]?.length > 0 ? Math.max(...series[3].flat().filter((n): n is number => typeof n === 'number')) * 1.1 : undefined,
-				grid: { display: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)' }
+				grid: {
+					display: showGrid,
+					drawOnChartArea: true,
+					color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'
+				}
 			};
 		}
 
@@ -452,13 +522,13 @@
 								const isVisible = !meta.hidden;
 								return {
 									text: dataset.label,
+									fontColor: $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 									fillStyle: 'transparent',
 									strokeStyle: 'transparent',
 									lineWidth: 0,
 									hidden: meta.hidden,
 									index: i,
 									datasetIndex: i,
-									// Store the actual colors for our plugin to use
 									_actualFillStyle: isVisible ? dataset.borderColor : 'transparent',
 									_actualStrokeStyle: dataset.borderColor,
 									_isVisible: isVisible
@@ -466,13 +536,14 @@
 							});
 						},
 					},
-					onHover: function(event: any, legendItem: any, legend: any) {
-						if (event.native?.target && 'style' in event.native.target) {
-							(event.native.target as HTMLElement).style.cursor = 'pointer';
-						}
-						
-						const chart = legend.chart;
-						const hoveredIndex = legendItem.datasetIndex;
+				onHover: function(event: any, legendItem: any, legend: any) {
+					if (event.native?.target && 'style' in event.native.target) {
+						(event.native.target as HTMLElement).style.cursor = 'pointer';
+					}
+					
+					const chart = legend.chart;
+					chart._isHoveringLegend = true;
+					const hoveredIndex = legendItem.datasetIndex;
 						
 						// Dim all datasets except the hovered one
 						chart.data.datasets.forEach((dataset: any, index: number) => {
@@ -497,32 +568,36 @@
 						
 						chart.update('none'); // Update without animation
 					},
-					onLeave: function(event: any, legendItem: any, legend: any) {
-						if (event.native?.target && 'style' in event.native.target) {
-							(event.native.target as HTMLElement).style.cursor = 'default';
-						}
-						
-						const chart = legend.chart;
-						
-						// Restore all datasets to their original state
-						chart.data.datasets.forEach((dataset: any, index: number) => {
-							if (dataset._originalBorderColor) {
-								dataset.borderColor = dataset._originalBorderColor;
-							}
-							dataset.borderWidth = 1.3;
-						});
-						
-						chart.update('none'); // Update without animation
+				onLeave: function(event: any, legendItem: any, legend: any) {
+					if (event.native?.target && 'style' in event.native.target) {
+						(event.native.target as HTMLElement).style.cursor = 'default';
 					}
+					
+					const chart = legend.chart;
+					chart._isHoveringLegend = false;
+					
+					// Restore all datasets to their original state
+					chart.data.datasets.forEach((dataset: any, index: number) => {
+						if (dataset._originalBorderColor) {
+							dataset.borderColor = dataset._originalBorderColor;
+						}
+						dataset.borderWidth = 1.3;
+					});
+					
+					chart.update('none'); // Update without animation
+				}
 				},
-				tooltip: {
-					backgroundColor: 'rgba(0,0,0,0.9)',
-					bodySpacing: 5,
-					boxPadding: 5,
-					padding: 12,
-					position: 'cursor',
-					caretPadding: 20,
-					callbacks: {
+			tooltip: {
+				enabled: function(context: any) {
+					return !context.chart._isHoveringLegend;
+				},
+				backgroundColor: 'rgba(0,0,0,0.9)',
+				bodySpacing: 5,
+				boxPadding: 5,
+				padding: 12,
+				position: 'cursor',
+				caretPadding: 20,
+				callbacks: {
 						label: function (context: any) {
 							let label = context.dataset.label || '';
 							let datasetindex = context.datasetIndex;
@@ -675,7 +750,7 @@
 
 		chartJS = new Chart(refCanvas, {
 			type: 'line',
-			options: chartOptions,
+			options: deepMerge(chartOptions, lineOptions),
 			data: {
 				labels: categories,
 				datasets: chartDataset

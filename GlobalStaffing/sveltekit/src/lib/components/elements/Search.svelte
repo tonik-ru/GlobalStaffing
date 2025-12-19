@@ -197,7 +197,7 @@
 			}}
 		/>
 	{/if}
-	<div class="!w-full relative flex">
+	<div class="w-full! relative flex">
 		{#if searchCategories.length == 0 && showSearchIcon}
 			<div class="searchIcon l-t50 ns z3 c-p absolute ms-2" style="width:12px; height:12px;">
 				{#if isSearching}
@@ -213,7 +213,7 @@
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="flex !w-full flex-col bg-blur b-r"
+			className="flex w-full! flex-col bg-blur b-r"
 			componentClass="{searchCategories.length == 0 ? `${showSearchIcon ? 'ps-7' : ''}` : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}

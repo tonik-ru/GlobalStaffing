@@ -10,7 +10,7 @@
 	export let className = '';
 </script>
 
-<div class="bbStep !w-full {className}" data-step={step}>
+<div class="bbStep w-full! {className}" data-step={step}>
 	<slot />
 </div>
 

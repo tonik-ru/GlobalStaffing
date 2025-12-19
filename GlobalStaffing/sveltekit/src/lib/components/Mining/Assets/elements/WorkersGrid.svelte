@@ -429,7 +429,7 @@
 						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading Asset...</span>
 						</div>
-						<div class="translate-middle-y !w-full z1 absolute start-0" style="top: 50%;">
+						<div class="translate-middle-y w-full! z1 absolute start-0" style="top: 50%;">
 							<ContentLoader width="100%" height="20" />
 						</div>
 					</div>
@@ -488,7 +488,7 @@
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}
-		<span class="!w-full db t-6 text-center">No data found</span>
+		<span class="w-full! db t-6 text-center">No data found</span>
 	{:else}
 		<div class="flex flex-col gap-2">
 			<ActivityLoader />

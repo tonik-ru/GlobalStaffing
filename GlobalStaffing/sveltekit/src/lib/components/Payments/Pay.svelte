@@ -297,7 +297,7 @@
 									kind="default"
 									icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
 									iconSize={20}
-									className="!w-full mt-3"
+									className="w-full! mt-3"
 									size="xl"
 									onClick={() => {
 										payments.addAnotherDestination();

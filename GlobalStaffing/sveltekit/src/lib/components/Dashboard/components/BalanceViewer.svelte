@@ -25,7 +25,7 @@
 
 {#if isMounted && $BalanceCollection && $BalanceCollection.length > 1}
 	{#if $device.desktop}
-		<span class="t-6 dt !w-full mb-2">My Portfolio</span>
+		<span class="t-6 dt w-full! mb-2">My Portfolio</span>
 	{/if}
 	<div
 		class="bbBW {!$device.desktop ? 'mb-3 px-0' : ' mb-4_5 gap-6 pt-0'} {className}"

@@ -34,8 +34,8 @@
 	});
 </script>
 
-<div class="!w-full flex !h-full flex-col gap-6 md:flex-row">
-	<div id="payWrapSlot" class="bg-frame ss md:p-12 !w-full b-r mx-auto flex !h-full flex-col gap-6 p-3 pt-0">
+<div class="w-full! flex !h-full flex-col gap-6 md:flex-row">
+	<div id="payWrapSlot" class="bg-frame ss md:p-12 w-full! b-r mx-auto flex !h-full flex-col gap-6 p-3 pt-0">
 		<TransactionSuccessMessage {txID} />
 	</div>
 </div>

@@ -246,7 +246,7 @@
 			text={!$PaymentsStore.ui.settings.recipient.details ? "Add Recipient's Details" : "Remove Recipient's Details"}
 			sub={!$PaymentsStore.ui.settings.recipient.details ? 'Optional' : ''}
 			size="md"
-			className="!w-full ps-3 t-6 fs90"
+			className="w-full! ps-3 t-6 fs90"
 			textAlign="left"
 			icon={!$PaymentsStore.ui.settings.recipient.details ? 'add-plus' : 'minus'}
 			iconAlign="right"

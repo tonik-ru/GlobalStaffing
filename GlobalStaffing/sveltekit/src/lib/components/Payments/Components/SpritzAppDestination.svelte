@@ -143,7 +143,7 @@
 	kind="default"
 	icon="add-plus"
 	iconSize={20}
-	className="!w-full mt-3"
+	className="w-full! mt-3"
 	size="xl"
 	onClick={() => {
 		payments.spritzUINewApp(type);

@@ -35,7 +35,7 @@
 	{#if isMounted && UserDetailsStore}
 		<div class="mt-4">
 			{#if kyc}
-				<div class="!w-full mb-4">
+				<div class="w-full! mb-4">
 					<h6>Actions Panel</h6>
 					<Button text="Change Email" disabled={!verified} icon="envelope-o" size="sm" iconSize={16} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
 					<Button text="Change Phone" disabled={!verified} icon="phone" size="sm" iconSize={16} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />

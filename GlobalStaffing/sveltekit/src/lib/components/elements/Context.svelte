@@ -346,7 +346,7 @@
 		{#if open && $device.desktop}
 			<div bind:this={contextRef} class="gs_cmw bg-blur animated animated-fast flex flex-col items-start {contextClass}">
 				{#if title}
-					<div class="gs_cm_title fs95 !w-full lh-1 flex items-center justify-between text-left">
+					<div class="gs_cm_title fs95 w-full! lh-1 flex items-center justify-between text-left">
 						<span>
 							{title}
 						</span>
@@ -361,7 +361,7 @@
 				<!-- {JSON.stringify(actualItems)} -->
 				{#if items.length}
 					{#if actualItems.length > 6 && actualItems.find((i) => i && i.pin)}
-						<div class="gs_cm_pinned_wrap !w-full bb-1 b-light btlr btrr flex gap-1 p-2 {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
+						<div class="gs_cm_pinned_wrap w-full! bb-1 b-light btlr btrr flex gap-1 p-2 {$device.darkMode ? 'bg-frame' : 'bg-whitesmoke'} ">
 							{#each actualItems.filter((i) => i && i.pin) as item}
 								<div
 									class="gs_cm_pin {$device.darkMode ? 'bg-white' : 'bg-frame'} h-default-hover b-r ss b-1 flex flex-1 items-center justify-center gap-1 p-2"
@@ -380,7 +380,7 @@
 						</div>
 					{/if}
 
-					<div class="gs_cm_unpinned_wrap !w-full flex flex-col p-1">
+					<div class="gs_cm_unpinned_wrap w-full! flex flex-col p-1">
 						{#each items as item}
 							{#if item && (!item.pin || actualItems.length < 6)}
 								{#if Object.keys(item).length == 0}

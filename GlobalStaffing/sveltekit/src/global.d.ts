@@ -1912,8 +1912,8 @@ declare global {
 	}
 
 	interface iGetNFTStatsResultMINMAX {
-		scaleMin: number;
-		scaleMax: number;
+		scaleMin?: number;
+		scaleMax?: number;
 	}
 
 	interface iMachineData {
@@ -1931,15 +1931,15 @@ declare global {
 		hashratePresentation: string;
 		workerHashratePresentation: string;
 
-		poolURLs: iDataItem[];
+		poolURLs?: iDataItem[] | null;
 		rejectRateData:number[];
-
+		kWUsed:number[];
 		workers: iWorker[];
 		assetsCount: number;
 
-		type: number;
-		_typeKey: number;
-		_poolURLsContext: iContextItem[];
+		type?: number;
+		_typeKey?: number;
+		_poolURLsContext?: iContextItem[];
 	}
 
 	interface iCustomFieldChoice {
@@ -2112,6 +2112,7 @@ declare global {
 	interface iPoolPayoutResult {
 		payouts: iPoolPayout[];
 		candles: iPoolPayoutCandle[];
+		hashratePresentation: string;
 	}
 
 	interface iPoolPayoutCandle {
@@ -2122,6 +2123,10 @@ declare global {
 		costPerG: number;
 		kwUsed: number;
 		label: string;
+		netPerG: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
 	}
 
 	interface iPoolPayout {

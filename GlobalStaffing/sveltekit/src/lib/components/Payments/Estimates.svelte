@@ -214,7 +214,7 @@
 	{/if}
 
 	<div class="wiz_t_estimate_tbl_wrp mx-auto mt-4 flex flex-col">
-		<table class="wiz_t_estimate_tbl !w-full">
+		<table class="wiz_t_estimate_tbl w-full!">
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td class="wiz_t_etbl_lbl t-6 fs90">Exchange Type:</td>

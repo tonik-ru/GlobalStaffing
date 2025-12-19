@@ -709,6 +709,6 @@
 			</div>
 		{/if}
 	{:else if passGenerateData}
-		<h4 class="!w-full db p-4 text-center">No Results</h4>
+		<h4 class="w-full! db p-4 text-center">No Results</h4>
 	{/if}
 {/if}

@@ -169,7 +169,7 @@
 		on:open={() => accounts.init()}
 		on:close={async () => await accounts.resetWizard()}
 	>
-		<div slot="subtitle" class="!w-full mt-2 flex flex-col">
+		<div slot="subtitle" class="w-full! mt-2 flex flex-col">
 			<div class="flex items-center justify-center gap-1">
 				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
@@ -191,7 +191,7 @@
 						spread
 						hideIcons={!$device.desktop}
 						bind:selectedValue={$AccountsInterface.account.type}
-						className="!w-full"
+						className="w-full!"
 						on:select={() => {
 							accounts.resetWizard(1);
 							accounts.handleType(true);

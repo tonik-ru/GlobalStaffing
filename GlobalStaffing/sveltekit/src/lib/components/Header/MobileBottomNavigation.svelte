@@ -42,7 +42,7 @@
 </script>
 
 {#if allowMenus}
-	<div id="bbMobileBottomNavigation" class="!w-full mbn_bgblur ns flex px-3 pb-3 {floating ? 'fixed' : 'relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
+	<div id="bbMobileBottomNavigation" class="w-full! mbn_bgblur ns flex px-3 pb-3 {floating ? 'fixed' : 'relative'}" class:floating style="height:85px; left:0; bottom:0; z-index:2;">
 		{#each $navigationInterface.mobileBottomNavigation.menus as menu, index}
 			{#if menu.visibility === true || menu.visibility === undefined}
 				<span on:click={() => goto(menu.route ?? '')} class="item flex flex-1 flex-col items-center justify-center gap-2 px-2" class:active={isActive(menu.route ?? '')}>

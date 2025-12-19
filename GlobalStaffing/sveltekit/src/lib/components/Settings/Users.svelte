@@ -63,7 +63,7 @@
 		</div>
 		<div class="mb-4 flex flex-col gap-2">
 			{#if showingUserPermissions && users.length}
-				<div class="fs80 text-muted !w-full mb-1 flex flex-row px-3" style="padding-left:10px !important; padding-right:10px !important;">
+				<div class="fs80 text-muted w-full! mb-1 flex flex-row px-3" style="padding-left:10px !important; padding-right:10px !important;">
 					<span class="w23 mw50">Name</span>
 					<span class="w75 ms-auto flex justify-end">
 						{#if users.length}

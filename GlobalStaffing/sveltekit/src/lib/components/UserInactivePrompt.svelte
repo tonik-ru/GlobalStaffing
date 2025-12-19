@@ -48,12 +48,12 @@
 				<span class="fs110 t-6 text-center">You have been inactive for 15+ minutes.</span>
 				<span class="text-center">For security reasons we will log you out automatically if you don't respond to this prompt in the next 4 minutes.</span>
 			</div>
-			<div class="bg-blur-thin ss b-r !w-full relative mt-3 flex flex-col items-center justify-center overflow-hidden p-4">
+			<div class="bg-blur-thin ss b-r w-full! relative mt-3 flex flex-col items-center justify-center overflow-hidden p-4">
 				<Countdown className="relative z2" countdown={60} circle={false} timerClass="mb-0" on:done={() => handleLogOut(true)} />
 			</div>
 		</div>
 		<div slot="background">
-			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 !w-full !h-full" width="100%" height="100%" opacity={0.2} />
+			<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-full! !h-full" width="100%" height="100%" opacity={0.2} />
 		</div>
 	</Modal>
 {/if}

@@ -42,7 +42,7 @@
 				<div class="flex flex-col items-start justify-start gap-2">
 					<ToggleButton
 						equalButtonSize
-						className="!w-full"
+						className="w-full!"
 						nav
 						size="sm"
 						iconSize={14}

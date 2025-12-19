@@ -68,7 +68,7 @@
 
 			<div class="flex items-center">
 				<div>
-					<h6 class="db !w-full lh-sm mb-0 pb-0">Keys Available To Export</h6>
+					<h6 class="db w-full! lh-sm mb-0 pb-0">Keys Available To Export</h6>
 					<span class="db w00 fs75 text-muted">Select keys to export</span>
 				</div>
 				{#if keys.length > 2}

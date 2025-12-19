@@ -164,7 +164,7 @@
 					{$UsersResult.user} -->
 			<!-- yangqs -->
 		{:else}
-			<div class="!w-full bg-default p-3 text-center">
+			<div class="w-full! bg-default p-3 text-center">
 				<h6>No Results Found</h6>
 			</div>
 		{/if}

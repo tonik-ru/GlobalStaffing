@@ -48,19 +48,19 @@
 </script>
 
 {#if isMounted}
-	<div class="_login ac-c !w-full b-r md:px-0 flex flex-col items-center px-3 pt-3">
+	<div class="_login ac-c w-full! b-r md:px-0 flex flex-col items-center px-3 pt-3">
 		<!-- SESSION EXPIRED MESSAGE -->
 		{#if sessionExpired}
-			<div class="!w-full bg-blur-thin b-r p-3">
+			<div class="w-full! bg-blur-thin b-r p-3">
 				<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
-				<span class="db !w-full fs120 t-6 mb-2 text-center">Session expired</span>
+				<span class="db w-full! fs120 t-6 mb-2 text-center">Session expired</span>
 				<span class="db mb-3 text-center">Your session has expired due to inactivity.</span>
-				<Button text={_.GetLabel('login')} kind="primary" size="xl" className="!w-full" onClick={expirationLogin} />
+				<Button text={_.GetLabel('login')} kind="primary" size="xl" className="w-full!" onClick={expirationLogin} />
 			</div>
 		{:else}
 			<!-- NORMAL LOGIN SCREEN -->
 			{#if !$accountInformation.isLoggedIn}
-				<div class="!w-full flex flex-col gap-1" style="min-width:320px">
+				<div class="w-full! flex flex-col gap-1" style="min-width:320px">
 					<div class="mb-4 flex flex-col gap-1">
 						<h5 class="m0 p0">Welcome back</h5>
 						<span class="fs100 lh-sm t-5">Enter your username and password.</span>
@@ -99,7 +99,7 @@
 
 					<Input required="ignorePattern" hideErrorMessage type="password" placeholder="Password..." bind:value={core.pass} size="xl" on:enterKey={() => (core.pass ? core.userLogin() : undefined)} />
 					<!-- <p class="loginNote">Never share your login credentials with anyone else.</p> -->
-					<Button text={_.GetLabel('login')} validate="_login" kind="primary mt-3" size="xl" className="!w-full" on:submit={() => core.userLogin()} />
+					<Button text={_.GetLabel('login')} validate="_login" kind="primary mt-3" size="xl" className="w-full!" on:submit={() => core.userLogin()} />
 				</div>
 
 				<Link
@@ -127,9 +127,9 @@
 					<span class="fs100 lh-sm t-5">Your session is active. Please proceed to the dashboard or logoff.</span>
 				</div>
 
-				<Button text="Proceed" kind="primary" size="lg" className="!w-full mb-1" onClick={() => goto('/')} />
-				<Button text="Logoff" kind="primary wire" size="lg" className="!w-full" onClick={() => forceuserLogoff()} />
-				<!-- <Button text="Switch" kind="primary" size="lg" className="!w-full" onClick={switchUser} /> -->
+				<Button text="Proceed" kind="primary" size="lg" className="w-full! mb-1" onClick={() => goto('/')} />
+				<Button text="Logoff" kind="primary wire" size="lg" className="w-full!" onClick={() => forceuserLogoff()} />
+				<!-- <Button text="Switch" kind="primary" size="lg" className="w-full!" onClick={switchUser} /> -->
 			{/if}
 		{/if}
 	</div>

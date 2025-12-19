@@ -155,8 +155,8 @@
 	let preventWithdraw = false;
 </script>
 
-<div class="!w-full mb-4 flex flex-col gap-6">
-	<div class="!w-full flex flex-row items-center justify-between gap-2">
+<div class="w-full! mb-4 flex flex-col gap-6">
+	<div class="w-full! flex flex-row items-center justify-between gap-2">
 		<div class="flex flex-col gap-1">
 			<span class="t-6 fs140 lh-1">
 				{#if isMounted}
@@ -173,7 +173,7 @@
 	</div>
 
 	<div class="flex flex-row gap-6">
-		<div class=" !w-full b-r ss bg-frame p-4" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
+		<div class=" w-full! b-r ss bg-frame p-4" style="flex:2.5;" class:disabled={!$ActiveInvestmentsStore.positions.length}>
 			<div class="mb-2 flex flex-row gap-2">
 				<div class="flex flex-row gap-1" data-tip="Resolution toggle is currently not available">
 					<ToggleButton
@@ -240,7 +240,7 @@
 							}}
 						/>
 					{:else}
-						<div class="!w-full z2 relative flex flex-col justify-center gap-2 self-center py-4 text-center" style="backdrop-filter: blur(3px);">
+						<div class="w-full! z2 relative flex flex-col justify-center gap-2 self-center py-4 text-center" style="backdrop-filter: blur(3px);">
 							<span class="t-6 fs100">No active positions</span>
 							<span class="t-5 fs90">
 								<Button size="md" kind="primary wire" className="t-6 fs90 z2 relative mt-auto" text="View Available Options" onClick={() => goto('#available-investments')} />
@@ -256,7 +256,7 @@
 	</div>
 </div>
 
-<div class=" b-r ss !w-full mb-5 flex flex-col gap-2" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
+<div class=" b-r ss w-full! mb-5 flex flex-col gap-2" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
 	{#if isMounted}
 		{#if $ActiveInvestmentsStore.positions.length > 0}
 			<Grid
@@ -351,7 +351,7 @@
 		<h6>Available Options</h6>
 		<div class="row g-4">
 			<div class="col-md-4 col-lg-4 col-xl-4 col-6">
-				<div class="bg-frame b-r !w-full lh-sm shadow-ticket relative flex !h-full flex-col gap-1 overflow-hidden p-3 pt-4">
+				<div class="bg-frame b-r w-full! lh-sm shadow-ticket relative flex !h-full flex-col gap-1 overflow-hidden p-3 pt-4">
 					<div class="av_inv_hline z2 relative mb-2 flex flex-row gap-2">
 						<div class="relative flex flex-row" style="margin-top: -2px;">
 							<SvgIcon icon="outline/layers" size={18} className="bba-primary" />
@@ -378,7 +378,7 @@
 						</div>
 					</div>
 					<Button size="md" kind="white" className="t-6 fs90 z2 relative mt-auto" text="Create New Position" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
-					<div class="av_inv_boxbg !w-full !h-full z1 absolute top-0 left-0 overflow-hidden">
+					<div class="av_inv_boxbg w-full! !h-full z1 absolute top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
 								<RainbowLoader kind="blue" className="absolute z1" width={450} height={450} opacity={0.2} style="top:-50px" />
@@ -390,7 +390,7 @@
 			</div>
 
 			<div class="col-md-4 col-lg-4 col-xl-4 col-6">
-				<div class="bg-frame b-r !w-full lh-sm shadow-ticket relative flex !h-full flex-col gap-1 overflow-hidden p-3 pt-4">
+				<div class="bg-frame b-r w-full! lh-sm shadow-ticket relative flex !h-full flex-col gap-1 overflow-hidden p-3 pt-4">
 					<div class="av_inv_hline purple z2 relative mb-2 flex flex-row gap-2">
 						<div class="relative flex flex-row" style="margin-top: -2px;">
 							<SvgIcon icon="outline/blocks" size={18} className="bba-primary-alt" />
@@ -417,7 +417,7 @@
 						</div>
 					</div>
 					<Button size="md" kind="white" className="t-6 fs90 z2 relative mt-auto" text="Coming Soon" disabled />
-					<div class="av_inv_boxbg !w-full !h-full z1 absolute top-0 left-0 overflow-hidden">
+					<div class="av_inv_boxbg w-full! !h-full z1 absolute top-0 left-0 overflow-hidden">
 						<InView let:isInView>
 							{#if isInView}
 								<RainbowLoader kind="purple" className="absolute z1 r180" width={450} height={450} opacity={0.2} style="top:-80px" />
@@ -439,8 +439,8 @@
 		on:submit={() => investmentsServices.withdraw($InvestmentOptionsStore.withdrawPosition)}
 	>
 		<div class="flex flex-col gap-6">
-			<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
-				<table class="!w-full confirmTable fs90">
+			<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0">
+				<table class="w-full! confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Position</td>
 						<td class="t-6">{$InvestmentOptionsStore.withdrawPosition?.name}</td>
@@ -551,8 +551,8 @@
 {#if $InvestmentOptionsStore.topUp}
 	<Modal bind:open={$InvestmentOptionsStore.topUp} title="Add to Position" actionText="Submit" on:submit={() => investmentsServices.topUp($InvestmentOptionsStore.topUpPosition)}>
 		<div class="flex flex-col gap-6">
-			<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
-				<table class="!w-full confirmTable fs90">
+			<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0">
+				<table class="w-full! confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Position</td>
 						<td class="t-6">{$InvestmentOptionsStore.topUpPosition?.name}</td>
@@ -645,8 +645,8 @@
 
 {#if $ActiveInvestmentsStore.viewPositionOpen}
 	<Modal bind:open={$ActiveInvestmentsStore.viewPositionOpen} contentClass="p-0 m0 bg-none shadow_n" width={850} message mobileBarTitle={$ActiveInvestmentsStore.viewPosition?.name}>
-		<div slot="subtitle" class="p0 !w-full">
-			<div class="!w-full bg-frame b-r ss mb-3 flex flex-col p-3">
+		<div slot="subtitle" class="p0 w-full!">
+			<div class="w-full! bg-frame b-r ss mb-3 flex flex-col p-3">
 				{#if $device.desktop}
 					<h6 class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} Position Statistics</h6>
 				{/if}
@@ -665,9 +665,9 @@
 			</div>
 		</div>
 		{#if $ActiveInvestmentsStore.viewPosition}
-			<div class="!w-full md:p-0 flex flex-col gap-6 p-3 md:flex-row">
-				<div class="!w-full bg-blur b-r ss b-1 b-light !w-full flex p-0">
-					<table class="!w-full confirmTable fs90">
+			<div class="w-full! md:p-0 flex flex-col gap-6 p-3 md:flex-row">
+				<div class="w-full! bg-blur b-r ss b-1 b-light w-full! flex p-0">
+					<table class="w-full! confirmTable fs90">
 						<tr>
 							<td class="text-neutral">Position Name</td>
 							<td class="t-6">{$ActiveInvestmentsStore.viewPosition?.name} <span class="t-5 fs80 text-neutral ms-2">ID: {$ActiveInvestmentsStore.viewPosition?.id}</span></td>
@@ -761,12 +761,12 @@
 						{/if}
 					</table>
 				</div>
-				<div class="!w-full flex flex-col gap-6" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
-					<div class="!w-full flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss mb-2 p-3">
+				<div class="w-full! flex flex-col gap-6" style={$device.desktop ? 'max-width:300px; min-width:200px;' : 'width:100%'}>
+					<div class="w-full! flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss mb-2 p-3">
 						<Label text="Position" />
 						<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayBalanceFiat ?? 0)}</h5>
 
-						<div class="!w-full flex flex-col gap-2">
+						<div class="w-full! flex flex-col gap-2">
 							{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 								<span class="flex flex-row items-center justify-start gap-2">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />
@@ -778,11 +778,11 @@
 						</div>
 					</div>
 
-					<div class="!w-full flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss p-3">
+					<div class="w-full! flex flex-col gap-1 {$device.desktop ? 'bg-blur' : 'bg-lightgrey'} b-r ss p-3">
 						<Label text="Earning" />
 						<h5 class="t-6 mb-3">{FormatString.Currency($ActiveInvestmentsStore.viewPosition?.todayEarnFiat ?? 0)}</h5>
 
-						<div class="!w-full flex flex-col gap-2">
+						<div class="w-full! flex flex-col gap-2">
 							{#each $ActiveInvestmentsStore.viewPosition?.entries as entry}
 								<span class="flex flex-row items-center justify-start gap-2">
 									<SvgIcon coinCode={entry.coinCode ?? ''} showCoinCode={false} size={20} />

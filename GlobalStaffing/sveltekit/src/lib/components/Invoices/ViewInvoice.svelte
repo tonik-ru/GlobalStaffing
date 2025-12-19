@@ -78,7 +78,7 @@
 						</div>
 					</div>
 
-					<div class="!w-full mb-4 flex justify-between gap-12">
+					<div class="w-full! mb-4 flex justify-between gap-12">
 						<div class="flex flex-col items-start">
 							<Label text="Invoice Information" />
 							<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.company}</div>

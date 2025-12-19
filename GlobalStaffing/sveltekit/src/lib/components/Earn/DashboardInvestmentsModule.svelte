@@ -27,9 +27,9 @@
 {#if isLoading}
 	<GridLoader columns={4} rows={4} className="mb-4" />
 {:else if $ActiveInvestmentsStore.positions.length}
-	<div class="!w-full mb-4 flex flex-col gap-2 pb-2">
+	<div class="w-full! mb-4 flex flex-col gap-2 pb-2">
 		<div class="bg-frame b-r ss flex flex-col">
-			<div class="!w-full flex flex-row py-2">
+			<div class="w-full! flex flex-row py-2">
 				<div class="flex flex-1 flex-col items-center justify-center gap-2 p-2">
 					<span class="t-6 text-default fs75 lh-1">Staking Balance</span>
 					<span class="t-6 fs120 lh-1">
@@ -82,7 +82,7 @@
 			>
 				<div slot="customCell" class="fs95 text-left" let:header let:item>
 					{#if header?.customCellID === 'name'}
-						<div class="!w-full flex items-center gap-1">
+						<div class="w-full! flex items-center gap-1">
 							<InvestmentPair coin1={item.coin1} coin2={item.coin2} size={16} />
 							<div class="flex flex-col items-start justify-start">
 								<span class="t-5 fs90">{item.name}</span>

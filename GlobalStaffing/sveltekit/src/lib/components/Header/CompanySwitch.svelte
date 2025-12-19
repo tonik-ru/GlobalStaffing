@@ -99,7 +99,7 @@
 {#if deviceType.desktop || $device.deviceSizeID === 2}
 	<div class="bbCSw relative flex items-center gap-2" use:subMenu>
 		{#if $accountInformation}
-			<div class="!w-full flex flex-row items-center gap-2">
+			<div class="w-full! flex flex-row items-center gap-2">
 				{#if $accountInformation.customerState === eActiveStatus.Active}
 					<span class="bbCSw_usr_ic bg-default br-100 flex items-center justify-center">
 						<SvgIcon icon="user-full" size={12} className="text-muted" />
@@ -109,10 +109,10 @@
 						<SvgIcon icon="warning-black" size={14} className="text-white" />
 					</span>
 				{/if}
-				<span class="!w-full t-8 bbCSw_fn flex flex-1 flex-col" style="max-width:150px;">
+				<span class="w-full! t-8 bbCSw_fn flex flex-1 flex-col" style="max-width:150px;">
 					{$accountInformation.firstName}
 					{#if $accountInformation.customerName}
-						<span class="clear !w-full t-4 fs80 flex">{$accountInformation.customerName}</span>
+						<span class="clear w-full! t-4 fs80 flex">{$accountInformation.customerName}</span>
 					{/if}
 				</span>
 			</div>

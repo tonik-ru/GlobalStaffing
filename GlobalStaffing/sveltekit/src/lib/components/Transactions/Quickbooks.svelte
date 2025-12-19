@@ -49,7 +49,7 @@
 		<ActivityLoader />
 	{:else if $TransactionsInterface.quickBooksTransactions.length === 0}
 		{#if $TransactionsInterface.quickBooks.searched}
-			<h6 class="!w-full db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
+			<h6 class="w-full! db mt-3 text-center">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div id="divResultDebit" class="trans_results mb-5">

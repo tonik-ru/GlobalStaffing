@@ -6,7 +6,7 @@
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */
 </script>
 
-<div class="cLoad dt !w-full">
+<div class="cLoad dt w-full!">
 	<ContentLoader {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 		<circle cx="35" cy="30" r="25" />
 		<rect x="80" y="15" rx="3" ry="3" width="20%" height="10" />

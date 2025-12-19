@@ -9,7 +9,7 @@
 	}
 </script>
 
-<div class="bbTabs !w-full ns relative flex {className}" class:full>
+<div class="bbTabs w-full! ns relative flex {className}" class:full>
 	{#each Array(tabsCount) as _, index (index)}
 		<div class="bbTab relative flex flex-row items-center gap-2 {!index ? 'active' : ''}">
 			<span class="lh-1">

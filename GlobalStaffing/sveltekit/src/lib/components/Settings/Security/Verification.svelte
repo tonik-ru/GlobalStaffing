@@ -14,7 +14,7 @@
 
 <div class="bg-white">
 	<div class="col-lg-8 col-12">
-		<div class="shadow-ticket msn !w-full mt-4 mb-4 bg-white p-3">
+		<div class="shadow-ticket msn w-full! mt-4 mb-4 bg-white p-3">
 			<h6>KYC Status</h6>
 			{#if $accountInformation.kycApproved}
 				<span class="flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>

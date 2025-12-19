@@ -58,7 +58,7 @@
 
 {#if isMounted}
 	<div class="d_mm_overview mb-4_5 flex flex-col">
-		<span class="db t-6 dt !w-full lh-1 mb-2">Mining Machines</span>
+		<span class="db t-6 dt w-full! lh-1 mb-2">Mining Machines</span>
 		{#if pendingBalanceFiat}
 			<span class="db text-muted t-6 lh-1 fs90 mb-3">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, { currency: nftCoinCode })})</span>
 		{/if}

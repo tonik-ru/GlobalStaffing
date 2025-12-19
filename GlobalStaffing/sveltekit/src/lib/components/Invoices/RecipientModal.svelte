@@ -99,7 +99,7 @@
 			bind:activeComponent
 		/>
 		<div id="newCustomer">
-			<div class="row !w-full {activeComponent == 'Contact' ? '' : 'dn'}">
+			<div class="row w-full! {activeComponent == 'Contact' ? '' : 'dn'}">
 				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Input bind:value={recipient.name} required label="Name" />
@@ -210,7 +210,7 @@
 				</div>
 			</div>
 
-			<div class="row !w-full {activeComponent == 'Banking' ? '' : 'dn'}">
+			<div class="row w-full! {activeComponent == 'Banking' ? '' : 'dn'}">
 				<div class="col-lg-6 col-12">
 					<div class="mb-3">
 						<Dropdown label="Wire Type" bind:selectedValue={recipient.bankCompanyType} items={fullRecipient.bankCompanyType} itemsConstructor="text:Value,value:ID" />
@@ -245,7 +245,7 @@
 			</div>
 
 			{#if fullRecipient.qboExists}
-				<div class="row !w-full {activeComponent == 'Accounting' ? '' : 'dn'}">
+				<div class="row w-full! {activeComponent == 'Accounting' ? '' : 'dn'}">
 					<div class="col-lg-6 col-12">
 						<div class="mb-3">
 							<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />

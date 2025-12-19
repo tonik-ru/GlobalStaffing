@@ -26,7 +26,7 @@
 	<div
 		bind:this={ref}
 		transition:fly={{ y: 55, duration: 200 }}
-		class="bb_hb !w-full fixed flex justify-center"
+		class="bb_hb w-full! fixed flex justify-center"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-success-text={$helloBar.config.type === 'success'}
 		class:bg-warning={$helloBar.config.type === 'warning'}
@@ -41,7 +41,7 @@
 
 		<div
 			id="bbHBContent"
-			class="!w-full mfs85 fs90 t-5 flex items-center justify-center p-2 text-left {!$device.desktop ? 'flex-col gap-1 ps-3 pe-3' : 'gap-2 '}"
+			class="w-full! mfs85 fs90 t-5 flex items-center justify-center p-2 text-left {!$device.desktop ? 'flex-col gap-1 ps-3 pe-3' : 'gap-2 '}"
 			in:fly={{ y: -50, duration: 300 }}
 			style={$device.desktop ? '' : 'max-width:95%;'}
 		>

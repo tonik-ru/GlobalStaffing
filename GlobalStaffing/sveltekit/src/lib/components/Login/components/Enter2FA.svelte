@@ -31,10 +31,10 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa ac-c !w-full bg-blur b-r ss flex flex-col items-center">
+	<div class="_2fa ac-c w-full! bg-blur b-r ss flex flex-col items-center">
 		<h5 class="db p30 mb-0 text-center">Two-Factor Authentication</h5>
-		<hr class="!w-full m0 p0" />
-		<div class="!w-full p30">
+		<hr class="w-full! m0 p0" />
+		<div class="w-full! p30">
 			<h6 class="AlignCenter">Enter Your Token</h6>
 			<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 			<div class="_2faTokenB AlignCenter dt">
@@ -79,7 +79,7 @@
 				<div class="flex items-center justify-center">
 					<Checkbox text="Remember this device" bind:checked={core.rememberDevice} />
 				</div>
-				<Button text="Confirm" size="xl" className="!w-full mt-3" onClick={() => core.submit2FA()} />
+				<Button text="Confirm" size="xl" className="w-full! mt-3" onClick={() => core.submit2FA()} />
 			</div>
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Use Passkeys Authenticator</span> -->
 		</div>

@@ -119,7 +119,7 @@
 
 		{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
-			<div class="!w-full flex flex-row">
+			<div class="w-full! flex flex-row">
 				<Dropdown
 					items={recipientsSorted}
 					placeholder="Select a recipient"
@@ -136,7 +136,7 @@
 				>
 					<svelte:fragment slot="dropdownItem" let:item>
 						{#if item}
-							<div class="ddCustomRecipients !w-full flex flex-row items-center justify-between gap-1 overflow-hidden" use:hoverClass>
+							<div class="ddCustomRecipients w-full! flex flex-row items-center justify-between gap-1 overflow-hidden" use:hoverClass>
 								<div class="flex flex-col items-start gap-1 truncate overflow-hidden">
 									<div class="flex flex-row items-center justify-start gap-1">
 										{item.name}
@@ -198,7 +198,7 @@
 							<span class="fs75 lh-1 text-muted t-5"> Sort By </span>
 							<ToggleButton
 								nav={true}
-								className="!w-full zoom-09"
+								className="w-full! zoom-09"
 								buttonClass="fs80"
 								size="xs"
 								items={[
@@ -400,7 +400,7 @@
 				/>
 			{/if}
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
-				<div class="!w-full mt-3 flex-1">
+				<div class="w-full! mt-3 flex-1">
 					<Label text="Wallet Address *" />
 					<div class="relative flex flex-row">
 						<Input
@@ -418,7 +418,7 @@
 				</div>
 			{/if}
 		{:else}
-			<div class="!w-full flex flex-1 flex-col gap-6" style="min-width: 0;">
+			<div class="w-full! flex flex-1 flex-col gap-6" style="min-width: 0;">
 				<WalletConfig mode="quickpay" />
 			</div>
 		{/if}

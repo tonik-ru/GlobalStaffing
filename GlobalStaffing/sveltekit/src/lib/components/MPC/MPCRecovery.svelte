@@ -47,7 +47,7 @@
 			<div class="bg-blur-light b-r z3 flex flex-col items-center justify-center gap-1 p-4">
 				<h6 class="fs130 mt-2 mb-2">Lost Your MPC Wallet Keys?</h6>
 				<span class="t-4 fs110 lh-sm mt-2 mb-3 text-center" style="max-width:350px">No worries, we can help! Request a recovery of your funds from the wallet you lost the keys for.</span>
-				<div class="!w-full mt-1 flex flex-col gap-1">
+				<div class="w-full! mt-1 flex flex-col gap-1">
 					<Input pattern={regex} required bind:value={$MPCRecoverInterface.recoveryWalletAddress} label="Receiving Wallet Address" placeholder="{coinCode} ({network}) wallet address..." />
 					<span class="fs90 t-6 text-muted">Please ensure your receiving account can accept <u class="text-default">{coinCode}</u> on <u class="text-default">{network}</u>.</span>
 				</div>

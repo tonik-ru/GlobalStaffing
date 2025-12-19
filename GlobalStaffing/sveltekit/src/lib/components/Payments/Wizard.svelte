@@ -205,9 +205,9 @@
 			{#if $PaymentsInterface.ui.transactionSuccess}
 				{#key $AnnouncementsInterface.approvals.states.key}
 					{#if findMatchApproval()}
-						<div in:fly|global={{ y: 50, duration: 400, delay: 500 }} class="approvalNotice !w-full {$device.desktop ? '' : 'px-3'}">
+						<div in:fly|global={{ y: 50, duration: 400, delay: 500 }} class="approvalNotice w-full! {$device.desktop ? '' : 'px-3'}">
 							<div
-								class="!w-full tn_msg b-r c-p mt-4 flex flex-row items-center justify-center"
+								class="w-full! tn_msg b-r c-p mt-4 flex flex-row items-center justify-center"
 								on:click={() => {
 									$AnnouncementsInterface.approvals.states.transactionID = $PaymentsInterface.objects.transactionConfirmationData.transactionID;
 									$AnnouncementsInterface.approvals.states.modalOpen = true;
@@ -232,7 +232,7 @@
 			{/if}
 		</svelte:fragment>
 		<!-- on:open={() => payments.init()} -->
-		<div slot="subtitle" class="!w-full mt-2 flex flex-col">
+		<div slot="subtitle" class="w-full! mt-2 flex flex-col">
 			<div class="flex items-center justify-center gap-1" in:fade={{ duration: 600 }}>
 				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
@@ -265,7 +265,7 @@
 				{#if !$WizardNavigatingInProgress}
 					<!-- WIZARD STEPS BAR-->
 					{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-						<div class="wiz_sbar !w-full z2 lg:mt-0 mt-1 flex flex-row items-center justify-center">
+						<div class="wiz_sbar w-full! z2 lg:mt-0 mt-1 flex flex-row items-center justify-center">
 							{#if $PaymentsInterface.ui.wizardStep == 1}
 								<ToggleButton
 									nav
@@ -297,7 +297,7 @@
 										<span class="fs80 t-4 lh-1">{$PaymentsInterface.transactionInput.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
 									</div>
 								{:else}
-									<h6 class="!w-full m0 p0 lh-1 text-center">
+									<h6 class="w-full! m0 p0 lh-1 text-center">
 										{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
 											Recipient's Information
 										{:else if $PaymentsInterface.ui.isSpritz}
@@ -363,7 +363,7 @@
 								{/if}
 							{:else}
 								<div class="flex flex-col items-center justify-center gap-1">
-									<h6 class="!w-full m0 p0 lh-1 text-center">
+									<h6 class="w-full! m0 p0 lh-1 text-center">
 										{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
 									</h6>
 								</div>

@@ -5,7 +5,7 @@
 	export let className: string = '';
 </script>
 
-<div class="bbStatus lh-1 t-6 fs90 !w-full block truncate text-center {kind} {className}" data-tip={tip}>
+<div class="bbStatus lh-1 t-6 fs90 w-full! block truncate text-center {kind} {className}" data-tip={tip}>
 	{text}
 </div>
 

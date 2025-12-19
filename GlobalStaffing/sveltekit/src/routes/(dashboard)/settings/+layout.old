@@ -61,7 +61,7 @@
 {#if isMounted}
 	<!-- <div class="container">
 		<div class="flex">
-			<div class={$device.desktop ? 'w20' : '!w-full'}>
+			<div class={$device.desktop ? 'w20' : 'w-full!'}>
 				<Tabs
 					side
 					minimal
@@ -167,7 +167,7 @@
 				</div>
 			</div>
 			{#if $device.desktop}
-				<div class={$device.desktop ? 'w80' : '!w-full'}>
+				<div class={$device.desktop ? 'w80' : 'w-full!'}>
 					<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
 						<slot />
 					</SettingsContentShell>

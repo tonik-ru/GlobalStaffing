@@ -31,12 +31,12 @@
 				<h6 class="fs130 mt-2 mb-2">Protect Your Personal Key!</h6>
 				<span class="t-4 fs110 lh-sm mt-2 mb-3 text-center" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span>
 				<span class="t-4 fs110 lh-sm mb-3 text-center" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span>
-				<div class="!w-full flex flex-col gap-1">
-					<textarea bind:this={textArea} class="form-control !w-full fs80" readonly style="height:100px; max-width:350px; max-height:100px;" on:focus={handleTextAreaFocus}
+				<div class="w-full! flex flex-col gap-1">
+					<textarea bind:this={textArea} class="form-control w-full! fs80" readonly style="height:100px; max-width:350px; max-height:100px;" on:focus={handleTextAreaFocus}
 						>{$DownloadMPCKeyInterface.keyString}</textarea
 					>
 					<Button text="Copy to clipboard" clipboard={$DownloadMPCKeyInterface.keyString} kind="transparent" className="p-0 m-0" size="xxs" icon="clipboard" />
-					<span class="d-b !w-full text-muted t-4 fs80 mb-1 text-center">OR</span>
+					<span class="d-b w-full! text-muted t-4 fs80 mb-1 text-center">OR</span>
 					<Button text="Download Personal Key" onClick={handleDownload} />
 				</div>
 				<div class="mt-3">

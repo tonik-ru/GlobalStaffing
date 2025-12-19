@@ -63,9 +63,9 @@
 
 {#if isMounted}
 	{#if $RegisterInterface.states.terms}
-		<div class="_terms ac-c !w-full flex flex-col items-center">
+		<div class="_terms ac-c w-full! flex flex-col items-center">
 			<h5 class="db mb-4 text-center">{_.GetLabel('Terms of Use')}</h5>
-			<div class="!w-full mb-4">
+			<div class="w-full! mb-4">
 				<Checkbox required className="mb-4" align="start">
 					<span class="db t-6 fs110">{_.GetLabel('Terms of Use')}</span>
 					{_.GetHelp('termsInfo')}
@@ -108,22 +108,22 @@
 			/>
 		{/if}
 
-		<div id="registerFields" class="_register ac-c !w-full flex flex-col items-center">
-			<div id="reg_1" class="!w-full flex-col {$RegisterInterface.states.activeStep == 'user' ? 'flex' : 'hidden'}">
+		<div id="registerFields" class="_register ac-c w-full! flex flex-col items-center">
+			<div id="reg_1" class="w-full! flex-col {$RegisterInterface.states.activeStep == 'user' ? 'flex' : 'hidden'}">
 				{#if $RegisterInterface.states.registerForm}
-					<Input className="!w-full mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
-					<Input className="!w-full mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} preventPattern={Regex.firstLastName()} />
-					<Input className="!w-full mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} preventPattern={Regex.firstLastName()} />
-					<Phone className="!w-full mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:phoneCountry={core.countryCode} />
-					<Input className="!w-full mb-3" size="lg" label={_.GetLabel('Username')} rejectPattern={Regex.Email()} required bind:value={core.userName} />
-					<Input className="!w-full mb-3" size="lg" type="password" label={_.GetLabel('Password')} required bind:value={core.pass} />
-					<Input className="!w-full mb-3" size="lg" type="password-confirm" label={_.GetLabel('pConfirmPass')} required bind:value={core.passConfirm} />
+					<Input className="w-full! mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
+					<Input className="w-full! mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} preventPattern={Regex.firstLastName()} />
+					<Input className="w-full! mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} preventPattern={Regex.firstLastName()} />
+					<Phone className="w-full! mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:phoneCountry={core.countryCode} />
+					<Input className="w-full! mb-3" size="lg" label={_.GetLabel('Username')} rejectPattern={Regex.Email()} required bind:value={core.userName} />
+					<Input className="w-full! mb-3" size="lg" type="password" label={_.GetLabel('Password')} required bind:value={core.pass} />
+					<Input className="w-full! mb-3" size="lg" type="password-confirm" label={_.GetLabel('pConfirmPass')} required bind:value={core.passConfirm} />
 				{/if}
 
 				<Button text="Continue" size="lg" className="round btn-w4 AlignCenter mt-3" validate="reg_1" onClick={() => core.registerWizardStep(3)} />
 			</div>
 
-			<div id="reg_2" class="!w-full flex-col {$RegisterInterface.states.activeStep == 'security' ? 'flex' : 'hidden'}">
+			<div id="reg_2" class="w-full! flex-col {$RegisterInterface.states.activeStep == 'security' ? 'flex' : 'hidden'}">
 				<p class="fs100 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 				{#if $RegisterInterface.states.registerForm && $RegisterInterface.objects.registerObj && $RegisterInterface.objects.registerObj.questions != undefined}
 					<Dropdown
@@ -135,7 +135,7 @@
 						itemsConstructor="text:Value,value:ID"
 						bind:selectedValue={core.q1}
 					/>
-					<Input required label="Security Answer 1" size="xl" placeholder="Answer 1" className="mb-4 !w-full" bind:value={core.a1} />
+					<Input required label="Security Answer 1" size="xl" placeholder="Answer 1" className="mb-4 w-full!" bind:value={core.a1} />
 
 					<Dropdown
 						required
@@ -146,7 +146,7 @@
 						itemsConstructor="text:Value,value:ID"
 						bind:selectedValue={core.q2}
 					/>
-					<Input required label="Security Answer 2" size="xl" placeholder="Answer 2" className="mb-4 !w-full" bind:value={core.a2} />
+					<Input required label="Security Answer 2" size="xl" placeholder="Answer 2" className="mb-4 w-full!" bind:value={core.a2} />
 
 					<Dropdown
 						required
@@ -157,7 +157,7 @@
 						itemsConstructor="text:Value,value:ID"
 						bind:selectedValue={core.q3}
 					/>
-					<Input required label="Security Answer 3" size="xl" placeholder="Answer 3" className="mb-4 !w-full" bind:value={core.a3} />
+					<Input required label="Security Answer 3" size="xl" placeholder="Answer 3" className="mb-4 w-full!" bind:value={core.a3} />
 				{/if}
 
 				<div class="AlignCenter flex gap-2">
@@ -167,7 +167,7 @@
 			</div>
 
 			{#if !$RegisterInterface.states.regCompleted}
-				<div id="reg_3" class="!w-full flex-col {$RegisterInterface.states.activeStep == 'verification' ? 'flex' : 'hidden'}">
+				<div id="reg_3" class="w-full! flex-col {$RegisterInterface.states.activeStep == 'verification' ? 'flex' : 'hidden'}">
 					<p class="fs100 w80 AlignCenter mb-4 text-center">{_.GetHelp('emailCodeInfo')}</p>
 
 					<div class="AlignCenter mb-4 flex flex-col gap-2">
@@ -182,7 +182,7 @@
 				</div>
 			{/if}
 
-			<div id="reg_4" class="!w-full flex-col {$RegisterInterface.states.regCompleted ? 'flex' : 'hidden'}">
+			<div id="reg_4" class="w-full! flex-col {$RegisterInterface.states.regCompleted ? 'flex' : 'hidden'}">
 				<p class="fs100 mb-4 text-center">Your account has been created successfully. You can now login.</p>
 				<Button text={_.GetLabel('login')} size="lg" className="round btn-w4 AlignCenter" onClick={() => login()} />
 			</div>

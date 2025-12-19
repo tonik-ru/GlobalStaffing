@@ -21,8 +21,8 @@
 	};
 </script>
 
-<div class="ac-c !w-full flex flex-col items-center">
-	<div class="!w-full flex flex-col items-center justify-center">
+<div class="ac-c w-full! flex flex-col items-center">
+	<div class="w-full! flex flex-col items-center justify-center">
 		<div class="relative">
 			<span class="biometricIcon z2 absolute">
 				<SvgIcon icon="biometric" size={40} className="text-white" />
@@ -75,7 +75,7 @@
 			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={handleNoPasskeys} />
 		{/if}
 
-		<Button text="Retry Authentication" size="" kind="primary round" className="!w-full mt-3" onClick={handleRetry} />
+		<Button text="Retry Authentication" size="" kind="primary round" className="w-full! mt-3" onClick={handleRetry} />
 
 		<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
 	</div>

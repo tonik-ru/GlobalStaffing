@@ -74,7 +74,7 @@
 			style="{_styleHeight}{_styleWidth}{_styleMaxWidth}{_styleMaxHeight}"
 		>
 			{#if loadFailed}
-				<div class="absolute flex !w-full justify-center self-center">
+				<div class="absolute flex w-full! justify-center self-center">
 					<SvgIcon icon="warning-black" size={18} />
 				</div>
 			{:else if isLoading && !lastSrcLoaded.includes(src)}

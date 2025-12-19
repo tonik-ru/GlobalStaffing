@@ -52,8 +52,8 @@
 				itemRowClassName="fs90"
 				toolbarClassName="px-3 py-2"
 			>
-				<div slot="toolbar-left" class="!w-full">
-					<div class="titleBar !w-full flex flex-row items-center justify-between gap-2">
+				<div slot="toolbar-left" class="w-full!">
+					<div class="titleBar w-full! flex flex-row items-center justify-between gap-2">
 						<div class="relative flex flex-col">
 							<h7 class="m0 p0 jc-sb flex flex-row items-center gap-2">
 								<span> Transactions </span>

@@ -81,7 +81,7 @@
 
 <div transition:fade={{ duration: 100 }} class="mpcgenloader ns flex flex-col items-center justify-center gap-1" class:relative={!floating} class:fixed={floating} class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="bg-blur b-r z3 flex flex-col items-center justify-center gap-1 overflow-hidden" class:shadow-ticket={floating}>
-		<div class="bg-blur b-r z3 mpcgenloaderinr !w-full flex flex-col items-center justify-center gap-1 p-4">
+		<div class="bg-blur b-r z3 mpcgenloaderinr w-full! flex flex-col items-center justify-center gap-1 p-4">
 			{#if type !== 'signing'}
 				<CubeLoader size={0.11} height={55} />
 				<h6 class="mt-2 mb-0">Creating Your Wallet</h6>
@@ -95,7 +95,7 @@
 				<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
 				<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{:else}
-				<div class="!w-full flex flex-col items-center justify-center gap-1">
+				<div class="w-full! flex flex-col items-center justify-center gap-1">
 					<CubeLoader size={0.11} height={55} />
 					<h6 class="mt-2 mb-3">
 						{#if type === 'signing'}
@@ -106,9 +106,9 @@
 					</h6>
 				</div>
 
-				<div class="!w-full mb-2 flex flex-col items-center justify-center gap-1" style:min-height="60px">
+				<div class="w-full! mb-2 flex flex-col items-center justify-center gap-1" style:min-height="60px">
 					{#if $MPCOperationalAdvancedStepsInterface.multipleSignatures}
-						<div class="!w-full mb-2 flex flex-row">
+						<div class="w-full! mb-2 flex flex-row">
 							<div class="flex flex-col">
 								<span class="fs80 t-6 lh-sm nowrap">Transaction {$MPCOperationalAdvancedStepsInterface.txID}</span>
 								<span class="fs70 lh-sm nowrap truncate">Multiple Signatures</span>
@@ -124,11 +124,11 @@
 					{#if $MPCOperationalAdvancedStepsInterface.signatures.length}
 						{#each $MPCOperationalAdvancedStepsInterface.signatures as signature}
 							<div
-								class="stepGroup !w-full b-r overflow-x-h relative flex flex-col items-start p-0"
+								class="stepGroup w-full! b-r overflow-x-h relative flex flex-col items-start p-0"
 								class:activated={signature.steps.length && !signature.details?.IsFinished && signature.details?.IsTxDetailsReady}
 								use:autoScroll
 							>
-								<div class="!w-full shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
+								<div class="w-full! shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
 									{#key $MPCOperationalAdvancedStepsInterface.eventKey}
 										<div class="flex flex-col" style="max-width:90%;">
 											<span class="fs85 t-6 lh-sm text-capitalize">
@@ -171,11 +171,11 @@
 								</div>
 
 								{#if handleSignatureExpand(signature)}
-									<div class="!w-full flex flex-col gap-1 p-2">
+									<div class="w-full! flex flex-col gap-1 p-2">
 										{#each signature.steps as step, index}
 											<div
 												in:scale|global={{ start: 0.9, duration: 200, delay: index * 50 }}
-												class="stepItem !w-full b-r relative mb-1 flex flex-col overflow-hidden p-1"
+												class="stepItem w-full! b-r relative mb-1 flex flex-col overflow-hidden p-1"
 												class:bg-white={step.active}
 												class:bg-default={!step.active && !step.completed}
 												class:opacity-75={!step.active && !step.completed}
@@ -202,8 +202,8 @@
 							</div>
 						{/each}
 					{:else}
-						<div class="stepGroup !w-full b-r overflow-x-h relative flex flex-col items-start p-0">
-							<div class="!w-full shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
+						<div class="stepGroup w-full! b-r overflow-x-h relative flex flex-col items-start p-0">
+							<div class="w-full! shadow-ticket z3 bg-blur b-r sticky-container flex gap-1 p-2">
 								{#key $MPCOperationalAdvancedStepsInterface.eventKey}
 									<div class="flex flex-col" style="max-width:90%;">
 										<span class="fs85 t-6 lh-sm text-capitalize">
@@ -234,7 +234,7 @@
 				<span class="fs80 t-6 c-p text-primary h-danger lh-sm b-r p-1" role="button" on:click={handleAbort} on:keyup={(e) => e.key === 'Enter' && handleAbort()} tabindex="0">Abort</span>
 			{/if}
 		</div>
-		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 !w-full !h-full" width="100%" height="100%" opacity={1} />
+		<CanvasBlobBackground blur={4} className="absolute top-0 left-0 w-full! !h-full" width="100%" height="100%" opacity={1} />
 	</div>
 </div>
 

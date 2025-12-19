@@ -194,13 +194,13 @@
 			dispatch('close');
 		}}
 	>
-		<!-- <div slot="subtitle" class="!w-full">
-			<div class="!w-full flex flex-col items-center justify-center relative" style="top:-1px">
+		<!-- <div slot="subtitle" class="w-full!">
+			<div class="w-full! flex flex-col items-center justify-center relative" style="top:-1px">
 				<Progress className="trans_p_prog" animated confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus} progress={$TransactionDetailsInterface.transaction.processState} />
 			</div>
 		</div> -->
 		{#if $TransactionDetailsInterface.loading}
-			<div class="!w-full flex flex-col gap-6 p-3">
+			<div class="w-full! flex flex-col gap-6 p-3">
 				<ActivityLoader />
 			</div>
 		{:else}
@@ -208,7 +208,7 @@
 				{#if $TransactionDetailsInterface?.transaction?.id}
 					<div class="flex flex-col gap-6">
 						<div class="flex flex-col">
-							<div class="!w-full bb-1 b-light flex flex-row items-center justify-center gap-2 px-5 py-2">
+							<div class="w-full! bb-1 b-light flex flex-row items-center justify-center gap-2 px-5 py-2">
 								{#if $TransactionDetailsInterface.transaction.typeName}
 									<span class="fs120 t-6">
 										{$TransactionDetailsInterface.transaction.typeName}
@@ -217,7 +217,7 @@
 								<div class="ms-auto flex flex-col items-center">
 									{#key $TransactionDetailsInterfaceUpdater}
 										{#if $TransactionDetailsInterface.loading}
-											<div class="!w-full lg:mt-0 lg:pb-0 maxW50 mt-4 mb-2 flex flex-col items-center justify-center pb-2">
+											<div class="w-full! lg:mt-0 lg:pb-0 maxW50 mt-4 mb-2 flex flex-col items-center justify-center pb-2">
 												<LineLoader />
 											</div>
 										{:else}
@@ -231,7 +231,7 @@
 								</div>
 							</div>
 
-							<div class="!w-full flex flex-col px-5 pt-3">
+							<div class="w-full! flex flex-col px-5 pt-3">
 								<span class="fs150 t-6 lh-1 mb-1">
 									{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 										<span class="flex flex-row items-center">
@@ -325,8 +325,8 @@
 							</div>
 						</div>
 
-						<div class="!w-full flex flex-col gap-6 px-5 pb-3">
-							<div class="!w-full flex flex-col">
+						<div class="w-full! flex flex-col gap-6 px-5 pb-3">
+							<div class="w-full! flex flex-col">
 								<span class="t-6">
 									{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
 									{#if $TransactionDetailsInterface?.transaction?.Account?.name}
@@ -617,7 +617,7 @@
 						</div>
 					</div>
 				{:else}
-					<div class="!w-full flex flex-col items-center justify-center gap-6 p-4 text-center">
+					<div class="w-full! flex flex-col items-center justify-center gap-6 p-4 text-center">
 						<SvgIcon icon="app/cactus" size={60} />
 						<span class="t-6">No transaction found</span>
 					</div>

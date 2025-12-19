@@ -771,7 +771,7 @@
 {#if items.length > 0}
 	<div
 		bind:this={ref}
-		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? '!w-full' : ''} {className}"
+		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? 'w-full!' : ''} {className}"
 		class:nav
 		class:light
 		class:moreItemsTop
@@ -786,7 +786,7 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav !w-full' : ''} {nav ? navPill ? 'br-100' : 'b-r' : ''} {ticket
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w-full!' : ''} {nav ? navPill ? 'br-100' : 'b-r' : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
 			class:b-1={$device.darkMode && nav}
@@ -842,7 +842,7 @@
 								<span class="lh-1">
 									<span class={ticket ? 'fs110' : ''}>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
-										<span class="db !w-full clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
+										<span class="db w-full! clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
 									{/if}
 								</span>
 							{/if}

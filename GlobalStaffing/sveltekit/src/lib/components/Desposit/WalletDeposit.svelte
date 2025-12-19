@@ -28,17 +28,17 @@
 </script>
 
 <div class="container">
-	<div class="dt !w-full grid_regular mb-4">
-		<div class="AlignCenter !w-full" style="max-width: 500px;">
+	<div class="dt w-full! grid_regular mb-4">
+		<div class="AlignCenter w-full!" style="max-width: 500px;">
 			<div class=" my-4">
-				<div class="b-r shadow-normal !w-full relative mb-0 p-4" style="z-index: 2;">
+				<div class="b-r shadow-normal w-full! relative mb-0 p-4" style="z-index: 2;">
 					<span class="db t-6 mb-3 text-center">Select Account</span>
 					{#if $accounts.length}
 						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" bind:selectedValue={accountId} on:select={() => selectAccount()} />
 					{/if}
 				</div>
 
-				<div class="b-r shadow-normal mt-0 {!$device.desktop ? 'p-2' : 'p-4'} !w-full mb-4">
+				<div class="b-r shadow-normal mt-0 {!$device.desktop ? 'p-2' : 'p-4'} w-full! mb-4">
 					<div class="items-center justify-center">
 						<div class="col-auto">
 							<span class="db t-6 h6 text-center">Deposit USDC only!</span>

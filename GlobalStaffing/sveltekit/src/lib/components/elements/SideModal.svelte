@@ -141,8 +141,8 @@
 				>
 					<div class="sideModalContent bg-frame br-15 shadow_l flex flex-col">
 						{#if header}
-							<div class="sideModalHeader !w-full bb-1 bg-blur br-15 flex items-center justify-between px-3 py-2" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 !w-full flex items-center gap-2">
+							<div class="sideModalHeader w-full! bb-1 bg-blur br-15 flex items-center justify-between px-3 py-2" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 w-full! flex items-center gap-2">
 									{title}
 									<slot name="titleAdditional" />
 								</div>
@@ -155,13 +155,13 @@
 							<slot />
 						</div>
 						{#if action}
-							<div class="sideModalFooter jc-end !w-full bb-1 bg-blur br-15 flex items-center px-3 py-2 {footerClass}" style="">
+							<div class="sideModalFooter jc-end w-full! bb-1 bg-blur br-15 flex items-center px-3 py-2 {footerClass}" style="">
 								<slot name="actionButton" />
-								<Button kind="primary" className="!w-full {actionButtonClass}" validate={validateElement} text={actionText} on:submit={handleAction} />
+								<Button kind="primary" className="w-full! {actionButtonClass}" validate={validateElement} text={actionText} on:submit={handleAction} />
 								{#if actionSecondary}
 									<Button
 										kind={actionSecondaryKind}
-										className="!w-full {actionSecondaryButtonClass}"
+										className="w-full! {actionSecondaryButtonClass}"
 										validate={actionSecondaryValidate ? validateElement : ''}
 										text={actionSecondaryText}
 										on:submit={handleActionSecondary}

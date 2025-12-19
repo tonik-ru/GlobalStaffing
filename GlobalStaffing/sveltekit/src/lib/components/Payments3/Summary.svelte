@@ -34,8 +34,8 @@
 		$PaymentsStore.ui.wizardType !== eWizardType.Invoices; // invoices don't show estimate
 </script>
 
-<div id="paymentsSummaryWrap" bind:this={reference} class="!w-full flex flex-1 flex-col gap-6 {className}" bind:clientHeight={height} {...$$restProps}>
-	<div id="paymentsSummary" class="!w-full b-r relative flex flex-col gap-2 {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
+<div id="paymentsSummaryWrap" bind:this={reference} class="w-full! flex flex-1 flex-col gap-6 {className}" bind:clientHeight={height} {...$$restProps}>
+	<div id="paymentsSummary" class="w-full! b-r relative flex flex-col gap-2 {device == 'desktop' ? 'ss bg-frame' : 'shadow-ticket bg-blur'}">
 		{#if hasEstimate}
 			<div class="flex flex-col gap-2 pb-2 {device == 'desktop' ? 'p-5' : 'p-4'}">
 				<div class="flex flex-row items-start gap-2">
@@ -255,13 +255,13 @@
 					<span class="fs90 z2 t-6">Estimation is taking a bit longer. Please hold on.</span>
 				</div>
 			{/if}
-			<div id="paymentsSummaryLoading" class="!w-full ns flex flex-col items-start gap-1">
+			<div id="paymentsSummaryLoading" class="w-full! ns flex flex-col items-start gap-1">
 				<div class="flex flex-col items-start gap-2 {device == 'desktop' ? 'p-5' : 'p-4'}">
 					<span class="t-6 lh-sm mb-2 p-0">Sending</span>
 					<ContentLoader height="15" width="150" />
 					<ContentLoader height="15" width="80" />
 				</div>
-				<hr class="!w-full mt-2 mb-1 p-0" />
+				<hr class="w-full! mt-2 mb-1 p-0" />
 				<div class="flex flex-col items-start gap-2 {device == 'desktop' ? 'p-5' : 'p-4'}">
 					<span class="t-6 lh-sm mb-2 p-0">Receiving</span>
 					<ContentLoader height="15" width="150" />
@@ -269,9 +269,9 @@
 				</div>
 			</div>
 		{:else if device === 'desktop'}
-			<div in:scale={{ start: 0.99 }} class="!w-full ns flex flex-col items-start gap-1">
+			<div in:scale={{ start: 0.99 }} class="w-full! ns flex flex-col items-start gap-1">
 				{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
-					<span class="t-6 lh-sm fs110 !w-full mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
+					<span class="t-6 lh-sm fs110 w-full! mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
 						Transfer from Wallet to Wallet
 						<SvgIcon icon="exchange" size={16} />
 					</span>
@@ -300,7 +300,7 @@
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 						</span>
-						<hr class="!w-full mt-2 mb-1 p-0" />
+						<hr class="w-full! mt-2 mb-1 p-0" />
 						<Note
 							kind="info"
 							showBackground={false}
@@ -311,7 +311,7 @@
 						/>
 					</div>
 				{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
-					<span class="t-6 lh-sm fs110 !w-full mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
+					<span class="t-6 lh-sm fs110 w-full! mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
 						Pay to Recipient
 						<SvgIcon icon="bolt" size={16} />
 					</span>
@@ -403,7 +403,7 @@
 								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Enter the amount to transfer</span>
 							</span>
 						{/if}
-						<hr class="!w-full mt-2 mb-1 p-0" />
+						<hr class="w-full! mt-2 mb-1 p-0" />
 						<Note
 							kind="info"
 							showBackground={false}
@@ -414,7 +414,7 @@
 						/>
 					</div>
 				{:else if $PaymentsStore.ui.wizardType === eWizardType.Invoices}
-					<span class="t-6 lh-sm fs110 !w-full mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
+					<span class="t-6 lh-sm fs110 w-full! mb-0 flex items-center justify-between gap-1 {device == 'desktop' ? 'p-5' : 'p-4'} pb-2">
 						Pay an Invoice
 						<SvgIcon icon="outline/invoice" size={16} />
 					</span>
@@ -436,7 +436,7 @@
 							{/if}
 							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select an Invoice</span>
 						</span>
-						<hr class="!w-full mt-2 mb-1 p-0" />
+						<hr class="w-full! mt-2 mb-1 p-0" />
 						<Note
 							kind="info"
 							showBackground={false}
@@ -451,12 +451,12 @@
 		{/if}
 	</div>
 
-	<div id="paymentsSummary" class="!w-full flex flex-col gap-2 p-0">
+	<div id="paymentsSummary" class="w-full! flex flex-col gap-2 p-0">
 		<RouteSettings />
 	</div>
 
-	<div id="paymentsSummaryError" class="!w-full mt-auto flex flex-col gap-1 p-0">
-		<div class="!w-full flex flex-col gap-2 p-0">
+	<div id="paymentsSummaryError" class="w-full! mt-auto flex flex-col gap-1 p-0">
+		<div class="w-full! flex flex-col gap-2 p-0">
 			{#if ($PaymentsStore.estimate?.fromAmount && $PaymentsStore.transaction._fromAccount?.coins?.[0] && $PaymentsStore.estimate.fromAmount > $PaymentsStore.transaction._fromAccount.coins[0].balanceCoin) || ($PaymentsStore.ui.wizardType === eWizardType.Invoices && $PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue > $PaymentsStore.transaction._fromAccount?.balanceFiat)}
 				<span class="fs90 lh-sm wb-all">Insufficient Funds</span>
 				<span class="fs70 lh-md">The selected source wallet does not have enough funds to complete the transaction.</span>

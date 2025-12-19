@@ -27,7 +27,7 @@
 </script>
 
 {#if $permissions.isLoggedIn}
-	<div class="flex {$device.deviceSizeID > 3 ? 'gap-12' : 'gap-6'} !w-full {$device.desktop ? 'flex-row' : 'flex-col p-3'}">
+	<div class="flex {$device.deviceSizeID > 3 ? 'gap-12' : 'gap-6'} w-full! {$device.desktop ? 'flex-row' : 'flex-col p-3'}">
 		<div class="dash_accounts relative flex-1">
 			{#if isMounted}
 				<Wallets />

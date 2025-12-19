@@ -120,7 +120,7 @@
 			{/if}
 		</div>
 
-		<div class="!w-full mb-3 flex items-center justify-between gap-6">
+		<div class="w-full! mb-3 flex items-center justify-between gap-6">
 			<ToggleButton
 				items={[
 					{ text: 'Hourly', value: eBalanceViewType.Hourly },
@@ -183,7 +183,7 @@
 				{/key}
 			{/await}
 		</div>
-		<div class="flex {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 !w-full flex-col items-center'}">
+		<div class="flex {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 w-full! flex-col items-center'}">
 			{#each pieData as piece}
 				<div
 					class="b-r c-p flex flex-50"

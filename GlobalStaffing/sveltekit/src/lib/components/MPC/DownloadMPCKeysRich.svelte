@@ -120,7 +120,7 @@
 			transition:fly={{ y: 100, duration: 500 }}
 			class="mpcVerifyPrivateKeyInner mw100 step-{activeStep} bg-blur b-r z3 shadow-ticket flex flex-shrink-0 flex-col items-center justify-center gap-1 overflow-hidden"
 		>
-			<div class="bg-blur b-r z3 !w-full !h-full flex flex-col justify-start gap-1">
+			<div class="bg-blur b-r z3 w-full! !h-full flex flex-col justify-start gap-1">
 				<FlexParent direction="col" mode="app" padding={4} paddingMobile={4}>
 					<FlexChild mode="header" className="mb-3 md:mb-0">
 						{#if activeStep == 2 && !$MPCSystemInterface.signature.signingInProgress}
@@ -137,7 +137,7 @@
 							{/if}
 						</h3>
 
-						<div class="!w-full AlignCenter br-100 w70 bg-blur-thin flex flex-col gap-2 p-2" style=" zoom:0.85;">
+						<div class="w-full! AlignCenter br-100 w70 bg-blur-thin flex flex-col gap-2 p-2" style=" zoom:0.85;">
 							<StepsBar
 								className="mt-5"
 								steps={[
@@ -164,7 +164,7 @@
 									>
 									<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
 								</div>
-								<div class="!w-full mt-mb-3 mt-2 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-4">
+								<div class="w-full! mt-mb-3 mt-2 flex flex-col gap-2 {$themeData.darkMode ? 'bg-blur-nobg' : 'bg-blur'} b-r z3 p-4">
 									<span class=" t-6 db lh-1 mb-1 flex flex-col items-center gap-1 md:flex-row">
 										<span class="mmb-2 fs90 flex items-center gap-1">
 											<Tip
@@ -201,7 +201,7 @@
 											<SectionReveal text="Show Private Key" textOnShow="Hide Private Key" className="mt-2">
 												<div class="flex flex-1 flex-col gap-1">
 													<!-- <span class="t-6 fs90 db mb-2 text-center md:text-left">Your Private Key</span> -->
-													<textarea bind:this={textArea} class="form-control !w-full fs80" readonly style="height:155px;" on:focus={handleTextAreaFocus}>{$DownloadMPCKeyInterface.keyString}</textarea>
+													<textarea bind:this={textArea} class="form-control w-full! fs80" readonly style="height:155px;" on:focus={handleTextAreaFocus}>{$DownloadMPCKeyInterface.keyString}</textarea>
 												</div>
 											</SectionReveal>
 										</div>
@@ -221,7 +221,7 @@
 								<div class=" w80 mw100">
 									<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have securely stored my key, understand its use, and accept the risks of losing it." />
 								</div>
-								<Button text="Proceed" className="btn-w1 {$device.desktop ? 'w50' : '!w-full'}" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleNextStep} disabled={!doneAccepted} />
+								<Button text="Proceed" className="btn-w1 {$device.desktop ? 'w50' : 'w-full!'}" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleNextStep} disabled={!doneAccepted} />
 							</div>
 						</FlexChild>
 					{:else}
@@ -238,7 +238,7 @@
 									{#if activeStep === 1}
 										<Button
 											text="Verify Signature"
-											className="btn-w1 {$device.desktop ? 'w60' : '!w-full'}"
+											className="btn-w1 {$device.desktop ? 'w60' : 'w-full!'}"
 											kind="primary"
 											size="xl"
 											onClick={() => handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)}
@@ -247,7 +247,7 @@
 									{:else}
 										<Button
 											text="Verify Signature"
-											className="btn-w1 {$device.desktop ? 'w60' : '!w-full'}"
+											className="btn-w1 {$device.desktop ? 'w60' : 'w-full!'}"
 											kind="primary"
 											size="xl"
 											onClick={() => handleSign($DownloadMPCKeyInterface?.account?.account?.id ?? 0)}

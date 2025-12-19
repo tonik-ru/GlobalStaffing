@@ -29,7 +29,7 @@
 </script>
 
 <div class="bg-frame ss b-r b-1 b-light mb-3 flex flex-row items-end justify-between gap-6 p-3">
-	<div class="!w-full flex items-end justify-start gap-2">
+	<div class="w-full! flex items-end justify-start gap-2">
 		<Input label="Name" size="sm" className="w25" bind:value={$CustomerAccountsStore.filters.name} />
 		<Input label="Tag" size="sm" className="w25" bind:value={$CustomerAccountsStore.filters.tag} />
 	</div>

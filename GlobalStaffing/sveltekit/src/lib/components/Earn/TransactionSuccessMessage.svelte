@@ -106,12 +106,12 @@
 	}
 </script>
 
-<div id="successMessage" class="md:justify-center !w-full md:flex-none flex flex-1 flex-col justify-start gap-6">
+<div id="successMessage" class="md:justify-center w-full! md:flex-none flex flex-1 flex-col justify-start gap-6">
 	{#if isMounted}
 		{#if txDetails?.id}
 			<div class="md:mb-4 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
 				<!-- <SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" /> -->
-				<div class="!w-full flex flex-col items-center justify-between gap-1 md:flex-row">
+				<div class="w-full! flex flex-col items-center justify-between gap-1 md:flex-row">
 					<div class="md:items-start flex flex-col items-center justify-center gap-1">
 						<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 						{#if txDetails?.id}
@@ -132,8 +132,8 @@
 				</div>
 			</div>
 
-			<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0">
-				<table class="!w-full confirmTable fs90">
+			<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0">
+				<table class="w-full! confirmTable fs90">
 					<tr>
 						<td class="text-neutral">Transaction Type</td>
 						<td class="t-6">Stake</td>
@@ -268,25 +268,25 @@
 				{#if findMatchApproval()}
 					<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
 						<span
-							class="fs85 t-6 lh-md b-r !w-full AlignCenter !w-full bbl0 bbr0 flex flex-row items-center justify-center gap-2 px-2"
+							class="fs85 t-6 lh-md b-r w-full! AlignCenter w-full! bbl0 bbr0 flex flex-row items-center justify-center gap-2 px-2"
 							style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
 						>
 							<SvgIcon icon="outline/user-check" size={12} className="relative" />
 							New Pending Approval
 						</span>
-						<ApprovalTicket {approval} size="sm" className="!w-full p-2 md:p-6 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
-						<div class="z1 b b-r absolute top-0 left-0 !h-full !w-full overflow-hidden">
+						<ApprovalTicket {approval} size="sm" className="w-full! p-2 md:p-6 z2 b-0 bg-blur shadow-ticket" approveButtonType="primary alt" />
+						<div class="z1 b b-r absolute top-0 left-0 !h-full w-full! overflow-hidden">
 							<CanvasBlobBackground width="100%" height={125} fadeOutBottom />
 						</div>
 					</div>
 				{/if}
 			{/key}
 
-			<div class="!w-full mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
+			<div class="w-full! mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
 				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/earn')} />
 			</div>
 		{:else}
-			<div class="!w-full mt-3 flex flex-col items-center justify-center gap-1">
+			<div class="w-full! mt-3 flex flex-col items-center justify-center gap-1">
 				<span class="fs110 t-6 mb-2">Transaction Not Found</span>
 				<span class="fs90 t-4">Transaction ID {txID ? txID : ''} does not exist, or has been cancelled.</span>
 				<span class="fs90 t-4 mb-4">If you believe this is an error, please contact support.</span>

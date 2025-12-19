@@ -84,7 +84,7 @@
 
 {#if isMounted}
 	<div class="flex flex-col gap-1">
-		<div class="!w-full flex flex-row items-center justify-between">
+		<div class="w-full! flex flex-row items-center justify-between">
 			<div class="flex">
 				<!-- <Dropdown
 							bind:selectedValue={filterAccounts}
@@ -114,7 +114,7 @@
 					</div>
 				{/if}
 				<div class="account_wrp col-md-12 col-xxl-12 col-12">
-					<div class="db !w-full ss b-r b-1 bg-white p-0">
+					<div class="db w-full! ss b-r b-1 bg-white p-0">
 						<div
 							class="flex items-center justify-center gap-2 px-3 py-2"
 							on:click={(e) => {
@@ -188,14 +188,14 @@
 						</div>
 
 						{#if wallet.subAccounts && wallet.subAccounts.length > 0}
-							<div class="mw_wrp algn-self-center AlignCenter !w-full relative flex flex-col items-center justify-between gap-1 text-left" class:active={wallet.showSubAccounts}>
+							<div class="mw_wrp algn-self-center AlignCenter w-full! relative flex flex-col items-center justify-between gap-1 text-left" class:active={wallet.showSubAccounts}>
 								{#if wallet.showSubAccounts}
-									<div class="!w-full flex flex-col gap-2">
+									<div class="w-full! flex flex-col gap-2">
 										{#each wallet.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 												<div
-													class="mw_i dt ss br-100 !w-full c-p bg-white p-1 ps-2 pe-3"
+													class="mw_i dt ss br-100 w-full! c-p bg-white p-1 ps-2 pe-3"
 													on:keyup={(e) => e.key === 'Enter' && handleClick(e, sub)}
 													on:click={(e) => handleClick(e, sub)}
 													role="button"
@@ -232,7 +232,7 @@
 								{/if}
 
 								<span
-									class="mw_exp !w-full db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
+									class="mw_exp w-full! db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
 									role="button"
 									tabindex="0"
 									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2(e, wallet)}

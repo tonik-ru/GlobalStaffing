@@ -31,8 +31,8 @@
 		tabindex="0"
 	>
 		{#key $AccountsInterface.objects.transactions.timestamp}
-			<div class="!w-full lg:justify-between maxW100 flex flex-row items-center gap-1">
-				<div class="!w-full overflow-h flex flex-1 flex-shrink-1 flex-col">
+			<div class="w-full! lg:justify-between maxW100 flex flex-row items-center gap-1">
+				<div class="w-full! overflow-h flex flex-1 flex-shrink-1 flex-col">
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1">
@@ -109,7 +109,7 @@
 						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails ? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) } : null
 					]}
 				>
-					<span class="gs_cm_title flex items-center !w-full">
+					<span class="gs_cm_title flex items-center w-full!">
 						ID: {data.ID}
 					</span>
 				</Context>

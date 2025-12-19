@@ -410,7 +410,7 @@
 								<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 							</div>
 						{/if}
-						<div class="gs_cmw_i !w-full !h-full c-p py-2 columns-{columns}" use:createScrollBar>
+						<div class="gs_cmw_i w-full! !h-full c-p py-2 columns-{columns}" use:createScrollBar>
 							{#if items.length > 1}
 								<span class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
 									<span class="msItemCheckBox checked flex items-center justify-center">

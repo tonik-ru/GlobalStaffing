@@ -79,7 +79,7 @@
 
 <!-- {#if allowGasUI} -->
 <div class="mb-4_5 flex flex-col gap-2">
-	<span class="flex-break t-6 dt !w-full mb-1 flex items-center gap-1">
+	<span class="flex-break t-6 dt w-full! mb-1 flex items-center gap-1">
 		Fees Center
 		<Tip title="Fees Center" text="Fees Center provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 db mb-2">Blockchain Gas Prices</span>
@@ -99,7 +99,7 @@
 			<p>Prepaid fees account is used to cover gas expenses along with any fees that might occur while initiating transactions.</p>
 		</Tip>
 	</span>
-	<!-- <span class="flex-break t-6 mb-1 dt !w-full muted fs90">Blockchain Gas Prices</span> -->
+	<!-- <span class="flex-break t-6 mb-1 dt w-full! muted fs90">Blockchain Gas Prices</span> -->
 
 	{#if isMounted && $permissions.payment}
 		<div class="mp0 mb-3 flex flex-row">

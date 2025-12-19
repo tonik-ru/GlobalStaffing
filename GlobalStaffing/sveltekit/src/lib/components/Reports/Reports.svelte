@@ -71,7 +71,7 @@
 						{:else if criteria.dataType == 3 && criteria.group === 'range'}
 							{#if dataRangeCriteria.length && dataRangeCriteria.findIndex((i) => i.name === criteria.name) === 0}
 								<div class="reports_cols col-lg-3 col-12 flex {filtersColClass}">
-									<Daterange label="Date Range" className="!w-full" bind:startDate={dataRangeCriteria[0].value} bind:endDate={dataRangeCriteria[1].value} />
+									<Daterange label="Date Range" className="w-full!" bind:startDate={dataRangeCriteria[0].value} bind:endDate={dataRangeCriteria[1].value} />
 								</div>
 							{/if}
 						{:else if criteria.dataType == 4}
@@ -124,7 +124,7 @@
 	{:else if $ReportsInterface.generatedReports}
 		<GeneratedReport {core} />
 	{:else if $ReportsInterface.generatedReports === ''}
-		<h4 class="!w-full db p-4 text-center">No Results</h4>
+		<h4 class="w-full! db p-4 text-center">No Results</h4>
 	{/if}
 {:else}
 	<ActivityLoader />

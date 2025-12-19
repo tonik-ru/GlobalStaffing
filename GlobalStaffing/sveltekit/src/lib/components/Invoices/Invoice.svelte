@@ -94,7 +94,7 @@
 	<div id="invoice" class="container">
 		{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0]}
 			{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus === 6}
-				<div class="b-1 b-light b-r !w-full bg-default mb-4 flex flex-col items-center justify-start gap-6 justify-self-start p-3 md:gap-1 lg:flex-row">
+				<div class="b-1 b-light b-r w-full! bg-default mb-4 flex flex-col items-center justify-start gap-6 justify-self-start p-3 md:gap-1 lg:flex-row">
 					<div class="flex items-start gap-1">
 						<SvgIcon icon="warning-black" className="text-warning" size={22} />
 						<span class="t-6 db lh-sm">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
@@ -188,18 +188,18 @@
 								{#if item && item.status != 4}
 									<!--4 means deleted-->
 									<div class="bg-frame b-r mb-3 flex flex-row gap-0">
-										<div class="!w-full flex">
+										<div class="w-full! flex">
 											<div class="flex-1">
 												<div class="row g-0">
 													<div class="col-md-8">
-														<Input required label={_.GetLabel('ItmN') + '*'} className="!w-full" componentClass="bbl0 btr0 bbr0 relative focus-z3" bind:value={item.item} />
+														<Input required label={_.GetLabel('ItmN') + '*'} className="w-full!" componentClass="bbl0 btr0 bbr0 relative focus-z3" bind:value={item.item} />
 													</div>
 													<div class="col-md-2">
 														<Input
 															inputmode="numeric"
 															required
 															label={_.GetLabel('Quantity') + '*'}
-															className="!w-full"
+															className="w-full!"
 															componentClass="btr0 bbr0 btl0 bbl0 relative focus-z3"
 															type="number"
 															preventPattern={Regex.digitsOnly()}
@@ -213,7 +213,7 @@
 															required
 															format="currency"
 															label={_.GetLabel('Amount') + '*'}
-															className="!w-full"
+															className="w-full!"
 															componentClass="btl0 bbl0 bbr0 relative focus-z3"
 															bind:valueUnmasked={item.price}
 															on:maskUpdated={async () => {
@@ -224,7 +224,7 @@
 													</div>
 												</div>
 												<div class="flex flex-row">
-													<TextArea placeholder={_.GetLabel('Description')} className="!w-full" componentClass="btl0 btr0 bt-0 relative focus-z3" bind:value={item.description} />
+													<TextArea placeholder={_.GetLabel('Description')} className="w-full!" componentClass="btl0 btr0 bt-0 relative focus-z3" bind:value={item.description} />
 												</div>
 											</div>
 

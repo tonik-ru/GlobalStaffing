@@ -158,7 +158,7 @@
 {#if $device.desktop}
 	{#if isMounted}
 		{#if $AssetsManagementInterface.customViews.length}
-			<div id="customViewsNav" class="ns bg-frame-alt bb-1 !w-full flex gap-0 px-3" style="z-index:2; margin-top: -3px; position: relative;">
+			<div id="customViewsNav" class="ns bg-frame-alt bb-1 w-full! flex gap-0 px-3" style="z-index:2; margin-top: -3px; position: relative;">
 				<div class="flex gap-1" style="overflow-x: auto !important;overflow-y: clip; padding-bottom:5px; scrollbar-width: thin; padding-right:10px;">
 					{#each $AssetsManagementInterface.customViews as customView}
 						<div
@@ -275,7 +275,7 @@
 			{/if}
 
 			{#if $AssetsManagementInterface?.assets?.length}
-				<div class="!w-full flex flex-row justify-start gap-2 px-3">
+				<div class="w-full! flex flex-row justify-start gap-2 px-3">
 					<span class="fs80 t-6 mb-1 self-center">Found: {$AssetsManagementInterface?.assets?.length}</span>
 					<span class="fs80 t-6 ms-1 mb-1 self-center" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
 				</div>
@@ -328,7 +328,7 @@
 
 {#if $BulkOperationsInterface.bulkUpdateReport.open}
 	<Modal bind:open={$BulkOperationsInterface.bulkUpdateReport.open} title="Bulk Update Report" kind="crystal" message width={700}>
-		<div class="!w-full mb-4 flex flex-row items-center justify-center gap-6">
+		<div class="w-full! mb-4 flex flex-row items-center justify-center gap-6">
 			<div class="flex flex-col items-center justify-center gap-2">
 				<h4 class="t-6 m0 p0">{$BulkOperationsInterface.bulkUpdateReport.updatedAssets.length}</h4>
 				<span class="fs80 text-muted t-5 lh-1">Updated Assets</span>
@@ -343,8 +343,8 @@
 				<Note title={error.ID} text={error.Value} kind="danger" titleClassName="text-capitalize" shortenMessage />
 			{/each}
 		</div> -->
-		<div class="!w-full bg-frame b-r ss b-1 !w-full flex p-0" style="max-height: 60vh; overflow-y: auto;">
-			<table class="!w-full confirmTable fs90 tlf">
+		<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0" style="max-height: 60vh; overflow-y: auto;">
+			<table class="w-full! confirmTable fs90 tlf">
 				<thead>
 					<tr class="bg-blur sticky-container">
 						<th style="width: 70px;">Status</th>
@@ -418,7 +418,7 @@
 							<SvgIcon icon="check-circle-green" size={18} />
 							<h6 class="m-0 p-0">Updated Items</h6>
 						</div>
-						<table class="table-basic fs80 !w-full">
+						<table class="table-basic fs80 w-full!">
 							<thead>
 								<tr>
 									<th class="w5">#</th>
@@ -444,7 +444,7 @@
 							<SvgIcon icon="warning-black" className="text-warning" size={18} />
 							<h6 class="m-0 p-0">Not Found Items</h6>
 						</div>
-						<table class="table-basic fs80 !w-full">
+						<table class="table-basic fs80 w-full!">
 							<thead>
 								<tr>
 									<th class="w5">#</th>
@@ -561,7 +561,7 @@
 				<Input
 					data-tip={navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Key Shortcut: Ctrl + Cmd + Space' : 'Key Shortcut: WIN + .'}
 					placeholder="Emoji..."
-					className="!w-full"
+					className="w-full!"
 					nativeAutocomplete={false}
 					bind:value={newEmoji}
 				/>

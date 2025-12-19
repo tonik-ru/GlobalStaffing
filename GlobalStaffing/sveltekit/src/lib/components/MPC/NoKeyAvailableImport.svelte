@@ -130,7 +130,7 @@
 	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader ns bg-blur floating fixed flex flex-col items-center justify-center gap-1' : '!h-full flex flex-col pt-3'}>
 		{#if signingInProgress}
 			<div
-				class="!w-full !h-full absolute flex flex-col items-center justify-center gap-1"
+				class="w-full! !h-full absolute flex flex-col items-center justify-center gap-1"
 				style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);"
 			>
 				<CubeLoader />
@@ -156,7 +156,7 @@
 					>
 				{/if}
 				<ToggleButton
-					className="!w-full"
+					className="w-full!"
 					size={$device.desktop ? 'sm' : 'lg'}
 					nav
 					items={[
@@ -181,20 +181,20 @@
 							<input type="file" class="hidden" id="file" name="file" accept=".bbk" />
 						</Dropzone>
 						{#if droppedFile}
-							<span class="fs90 db t-6 !w-full absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+							<span class="fs90 db t-6 w-full! absolute flex items-center justify-center text-center" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
 								><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
 							>
 						{/if}
 					</div>
 				{:else if !droppedFile}
-					<div class="!w-full mt-1 flex flex-col items-center">
-						<div class="mpcbyclip !w-full mt-3 flex flex-col gap-1">
-							<textarea class="form-control !w-full" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
+					<div class="w-full! mt-1 flex flex-col items-center">
+						<div class="mpcbyclip w-full! mt-3 flex flex-col gap-1">
+							<textarea class="form-control w-full!" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 						</div>
 					</div>
 				{/if}
 				{#if modal}
-					<div class="!w-full mt-3 flex flex-col items-center gap-2 text-center">
+					<div class="w-full! mt-3 flex flex-col items-center gap-2 text-center">
 						{#if $MPCSystemInterface.signature.signingRequestedByUser}
 							<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
 							<span class="fs80 lh-sm text-ceenter db mb-2" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
@@ -205,7 +205,7 @@
 								disabled={!allowProceed}
 								text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Sign'}
 								size="lg"
-								className="!w-full"
+								className="w-full!"
 								onClick={() => handleImport($MPCSystemInterface.signature.signingItem)}
 							/>
 						{/if}

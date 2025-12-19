@@ -23,11 +23,11 @@
 
 {#if mounted && $AppSettingsInterface.app}
 	<Modal bind:open allowFootSlot={true} kind="crystal" title="Wallet Application Edit" on:submit={appSettingsSave}>
-		<div slot="subtitle" class="!w-full">
+		<div slot="subtitle" class="w-full!">
 			{#if $device.desktop}
-				<div class="!w-full flex flex-col flex-row gap-1 md:flex-row">
-					<div class="!w-full flex items-center justify-between gap-1">
-						<div class="!w-full md:p-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
+				<div class="w-full! flex flex-col flex-row gap-1 md:flex-row">
+					<div class="w-full! flex items-center justify-between gap-1">
+						<div class="w-full! md:p-0 flex flex-col items-center justify-center gap-6 p-4 md:flex-row">
 							<div class="mw100 gap-1">
 								<h5 class="mb-1">Edit {$AppSettingsInterface.app.name}</h5>
 							</div>
@@ -60,7 +60,7 @@
 
 		<!-- <div
 			slot="footSlot"
-			class="!w-full">
+			class="w-full!">
 		</div> -->
 	</Modal>
 {/if}

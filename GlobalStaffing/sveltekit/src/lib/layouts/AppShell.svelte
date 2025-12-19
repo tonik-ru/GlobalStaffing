@@ -175,7 +175,7 @@
 		</div>
 	</div>
 {:else}
-	<div id="bbAppShellMobileNonPWA" class="!w-full flex flex-col">
+	<div id="bbAppShellMobileNonPWA" class="w-full! flex flex-col">
 		{#if $permissions.isLoggedIn && allowHeader}
 			<Header />
 		{/if}

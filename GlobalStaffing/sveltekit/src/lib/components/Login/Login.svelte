@@ -131,7 +131,7 @@
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div
-				class="loginPage_i maxW100 z2 !w-full flex flex-col items-center justify-center"
+				class="loginPage_i maxW100 z2 w-full! flex flex-col items-center justify-center"
 				class:login-bottom-space={$LoginInterface.state !== eLoginStates.Login &&
 					$LoginInterface.state !== eLoginStates.Enter2fa &&
 					$LoginInterface.state !== eLoginStates.PasskeyCreateSuccessful &&

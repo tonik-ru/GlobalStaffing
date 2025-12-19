@@ -78,9 +78,9 @@
 			<div class="bg-blur-light b-r z3 flex flex-col items-center justify-center gap-1 p-4">
 				<h6 class="fs130 mt-2 mb-2">MPC Recovery</h6>
 				<span class="t-4 fs110 lh-sm mt-2 mb-3 text-center" style="max-width:350px">Please enter your key to authorize the recovery.</span>
-				<div class="!w-full flex flex-col gap-2">
+				<div class="w-full! flex flex-col gap-2">
 					<Input placeholder="Password..." type="password" bind:value={pass} size="sm" />
-					<textarea required class="form-control !w-full fs80" style="height:80px" placeholder="RSA Key..." bind:value={key}></textarea>
+					<textarea required class="form-control w-full! fs80" style="height:80px" placeholder="RSA Key..." bind:value={key}></textarea>
 				</div>
 				<div class="mt-3 flex flex-col items-center gap-2">
 					<Button text="Proceed" kind="primary" size="md" className="btn-w2" validate="mpcgenloader" on:submit={handleSubmit} />

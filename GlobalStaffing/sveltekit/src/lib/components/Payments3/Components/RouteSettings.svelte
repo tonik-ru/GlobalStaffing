@@ -67,8 +67,8 @@
 			/>
 		</div>
 	{:else}
-		<div class="!w-full flex flex-col gap-2">
-			<div class="!w-full flex flex-col gap-2 md:gap-1">
+		<div class="w-full! flex flex-col gap-2">
+			<div class="w-full! flex flex-col gap-2 md:gap-1">
 				{#if !$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length}
 					<div class="routeSettingItem flex flex-row">
 						<span class="fs75 lh-1 db t-6 text-default routeSettingItemLabel mb-2">Swapping Route</span>
@@ -99,7 +99,7 @@
 								showInputOnly
 								showInput
 								shortCuts={[0.1, 0.5, 1, 3, 5]}
-								className="!w-full"
+								className="w-full!"
 								inputSize={$device.desktop ? 'xs' : 'sm'}
 								inputSuffixSymbol="%"
 								on:set={() => handleSlippageChange(true)}
@@ -107,7 +107,7 @@
 						</div>
 						<div class="routeSettingItem flex flex-row">
 							<span class="fs75 lh-1 db t-6 text-default routeSettingItemLabel mb-2">Allowed Retries</span>
-							<div class="!w-full flex flex-col gap-0">
+							<div class="w-full! flex flex-col gap-0">
 								<Dropdown
 									size={$device.desktop ? 'xs' : 'sm'}
 									items={$PaymentsStore.uiData.allowedRetries}
@@ -161,7 +161,7 @@
 								/>
 							</span>
 
-							<div class="!w-full flex flex-row items-center justify-start gap-6 pt-1">
+							<div class="w-full! flex flex-row items-center justify-start gap-6 pt-1">
 								<span class="fs90 t-6">
 									≈{FormatString.Currency($PaymentsStore.estimate?.lossAmountFiat)}
 								</span>

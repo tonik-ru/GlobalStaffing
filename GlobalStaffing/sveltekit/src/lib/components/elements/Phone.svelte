@@ -2,7 +2,7 @@
     BBA Phone
     Developer: Nejc 
     Example of use:
-    <Phone className="!w-full mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
+    <Phone className="w-full! mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
         
 -->
 <script lang="ts">
