@@ -3056,9 +3056,19 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetEarnDiagramByPayout(Request As HttpRequestMessage, req As GetEarnDiagramByPayoutInput) As HttpResponseMessage
-        Dim minincoreClient As New MiningcoreClient.Client()
-        Dim output = minincoreClient.GetEarnDiagramByPayoutAsync(req.ViewKey, req.PayoutTxId).ConfigureAwait(False).GetAwaiter().GetResult()
+        Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        Dim package = DS.Tables("nft").Select($"id={req.nftID}").Select(Function(x) New PoolPackagesResult.package(x))(0)
 
+        Dim minincoreClient As New MiningcoreClient.Client()
+        Try
+            Dim apiKey = package.harvestList.FirstOrDefault(Function(x) x.type = Models.eNftContractType.TeaPool).apiKey
+            Dim response = System.Threading.Tasks.Task.Run(Async Function() Await minincoreClient.GetEarnDiagramByPayoutAsync(apiKey, req.txID).ConfigureAwait(False)).GetAwaiter.GetResult
+        Catch ex As Net.WebException
+            Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+            Throw New Exception(sr.ReadToEnd)
+        End Try
+
+        Dim output
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

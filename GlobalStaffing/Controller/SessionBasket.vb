@@ -5715,7 +5715,23 @@ Public Class SessionBasket
     Public Shared Function GetPoolPayouts(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataSet
         Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
                                                                                                                          Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                                                             Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt), New SqlParameter("@includeDeposit", 1), New SqlParameter("@includeChart", 1)})
+                                                                                                                             Dim params As New List(Of SqlParameter)
+                                                                                                                             If nftID > 0 Then
+                                                                                                                                 params.Add(New SqlParameter("@nftID", nftID))
+                                                                                                                             End If
+                                                                                                                             If fromDt > DateTime.MinValue Then
+                                                                                                                                 params.Add(New SqlParameter("@fromDt", fromDt))
+                                                                                                                             End If
+                                                                                                                             If toDt > DateTime.MinValue Then
+                                                                                                                                 params.Add(New SqlParameter("@toDt", toDt))
+                                                                                                                             End If
+                                                                                                                             params.Add(New SqlParameter("@includeDeposit", 1))
+                                                                                                                             params.Add(New SqlParameter("@includeChart", 1))
+                                                                                                                             If CurrentVisitor.IsLoggedIn Then
+                                                                                                                                 params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                                                                                                                             End If
+
+                                                                                                                             Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", params.ToArray)
                                                                                                                              ds.Tables(0).TableName = "payout"
                                                                                                                              ds.Tables(1).TableName = "chart"
                                                                                                                              ds.RemotingFormat = SerializationFormat.Binary
