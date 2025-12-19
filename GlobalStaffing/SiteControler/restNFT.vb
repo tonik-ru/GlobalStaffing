@@ -3054,4 +3054,13 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function GetEarnDiagramByPayout(Request As HttpRequestMessage, req As GetEarnDiagramByPayoutInput) As HttpResponseMessage
+        Dim minincoreClient As New MiningcoreClient.Client()
+        Dim output = minincoreClient.GetEarnDiagramByPayoutAsync(req.ViewKey, req.PayoutTxId).ConfigureAwait(False).GetAwaiter().GetResult()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

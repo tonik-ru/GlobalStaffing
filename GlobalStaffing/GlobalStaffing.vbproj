@@ -612,6 +612,7 @@
     <Compile Include="Controller\Objects\Dto\GetCustomersResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetEarnDiagramByPayoutInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestOffersInput.vb" />
@@ -1303,6 +1304,10 @@
     <ProjectReference Include="..\GlobalStaffingTypes\GlobalStaffingTypes.vbproj">
       <Project>{29f74fb4-772a-4f00-88de-69b3eea0c683}</Project>
       <Name>GlobalStaffingTypes</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\MiningcoreClient\MiningcoreClient.csproj">
+      <Project>{2e2ef3ab-56c8-4b5c-a580-24295029e472}</Project>
+      <Name>MiningcoreClient</Name>
     </ProjectReference>
     <ProjectReference Include="..\PlaidApiClient\PlaidApiClient.csproj">
       <Project>{e92eba7a-bd45-4f44-becd-0589178922d5}</Project>
