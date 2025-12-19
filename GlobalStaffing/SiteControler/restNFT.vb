@@ -8,6 +8,7 @@ Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
+Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Math.EC
@@ -2537,12 +2538,29 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function PoolPackages(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function PoolPackages(Request As HttpRequestMessage, req As PoolPackagesInput) As HttpResponseMessage
         Dim output As New PoolPackagesResult
 
         If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
             Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             output.packages = DS.Tables("nft").Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
+
+            If output.packages.Count > 2 Then
+                If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
+                If req.toDt = DateTime.MinValue Then req.toDt = Today
+
+                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt)
+
+                If DS.Tables("dashCoin").Rows.Count > 0 Then
+                    Dim overview = New PoolPackagesResult.overview
+                    overview.coins = DS.Tables("dashCoin").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+                    overview.algos = DS.Tables("dashAlgo").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+                    overview.facilities = DS.Tables("dashFacility").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+                    overview.miners = DS.Tables("dashMiner").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+
+                    output.dashboard = overview
+                End If
+            End If
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -3055,20 +3073,39 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function GetEarnDiagramByPayout(Request As HttpRequestMessage, req As GetEarnDiagramByPayoutInput) As HttpResponseMessage
+    Public Shared Function GetPoolPayoutOrigin(Request As HttpRequestMessage, req As GetPoolPayoutOriginInput) As HttpResponseMessage
         Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         Dim package = DS.Tables("nft").Select($"id={req.nftID}").Select(Function(x) New PoolPackagesResult.package(x))(0)
 
         Dim minincoreClient As New MiningcoreClient.Client()
+        Dim output As MiningcoreClient.GetEarnDiagramByPayoutResponse
         Try
-            Dim apiKey = package.harvestList.FirstOrDefault(Function(x) x.type = Models.eNftContractType.TeaPool).apiKey
-            Dim response = System.Threading.Tasks.Task.Run(Async Function() Await minincoreClient.GetEarnDiagramByPayoutAsync(apiKey, req.txID).ConfigureAwait(False)).GetAwaiter.GetResult
+            Dim accessKey = package.harvestList.FirstOrDefault(Function(x) x.type = Models.eNftContractType.TeaPool).accessKey
+            output = System.Threading.Tasks.Task.Run(Async Function() Await minincoreClient.GetEarnDiagramByPayoutAsync(accessKey, req.txID).ConfigureAwait(False)).GetAwaiter.GetResult
         Catch ex As Net.WebException
             Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
             Throw New Exception(sr.ReadToEnd)
         End Try
 
-        Dim output
+        Dim payoutDt = output.MinerPayouts.First.Created
+        Dim coinCode = output.MinerPayouts.First.Coin
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@coinCode", payoutDt))
+        params.Add(New SqlParameter("@dt", coinCode))
+
+        Dim DT = DB.ExecuteDT(CN, "spGetCoinRateHistory", params.ToArray)
+        Dim rate = DT.Rows(0)("rate")
+
+        output.MinerPayouts.ForEach(Sub(x)
+                                        x.AmountFiat = x.Amount * rate
+                                    End Sub)
+        output.EarningInfos.ForEach(Sub(x)
+                                        x.AmountFiat = x.Amount * rate
+                                    End Sub)
+        output.PayoutInfo.AmountFiat *= rate
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

@@ -5698,7 +5698,7 @@ Public Class SessionBasket
                                                                                     ds.Relations.Add(New DataRelation("wallet", ds.Tables("nft").Columns("id"), ds.Tables("wallet").Columns("nftID")))
                                                                                     Return ds
                                                                                 End Using
-                                                                            End Function, 5)
+                                                                            End Function, 10)
 
         End Get
         Set(value As DataSet)
@@ -5713,43 +5713,51 @@ Public Class SessionBasket
     End Property
 
     Public Shared Function GetPoolPayouts(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataSet
-        Return _cache.GetOrAddWithPolling($"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
-                                                                                                                         Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                                                             Dim params As New List(Of SqlParameter)
-                                                                                                                             If nftID > 0 Then
-                                                                                                                                 params.Add(New SqlParameter("@nftID", nftID))
-                                                                                                                             End If
-                                                                                                                             If fromDt > DateTime.MinValue Then
-                                                                                                                                 params.Add(New SqlParameter("@fromDt", fromDt))
-                                                                                                                             End If
-                                                                                                                             If toDt > DateTime.MinValue Then
-                                                                                                                                 params.Add(New SqlParameter("@toDt", toDt))
-                                                                                                                             End If
-                                                                                                                             params.Add(New SqlParameter("@includeDeposit", 1))
-                                                                                                                             params.Add(New SqlParameter("@includeChart", 1))
-                                                                                                                             If CurrentVisitor.IsLoggedIn Then
-                                                                                                                                 params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
-                                                                                                                             End If
+        Dim key = $"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}"
+        Return _cache.GetOrAddWithPolling(key, Function()
+                                                   Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                       Dim params As New List(Of SqlParameter)
+                                                       If nftID > 0 Then
+                                                           params.Add(New SqlParameter("@nftID", nftID))
+                                                           params.Add(New SqlParameter("@includeDeposit", 1))
+                                                           params.Add(New SqlParameter("@includeChart", 1))
+                                                       End If
+                                                       If fromDt > DateTime.MinValue Then
+                                                           params.Add(New SqlParameter("@fromDt", fromDt))
+                                                       End If
+                                                       If toDt > DateTime.MinValue Then
+                                                           params.Add(New SqlParameter("@toDt", toDt))
+                                                       End If
+                                                       If CurrentVisitor.IsLoggedIn Then
+                                                           params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                                                       End If
 
-                                                                                                                             Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", params.ToArray)
-                                                                                                                             ds.Tables(0).TableName = "payout"
-                                                                                                                             ds.Tables(1).TableName = "chart"
-                                                                                                                             ds.RemotingFormat = SerializationFormat.Binary
+                                                       Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", params.ToArray)
+                                                       ds.Tables(0).TableName = "payout"
+                                                       ds.Tables(1).TableName = "chart"
+                                                       If nftID = 0 Then
+                                                           ds.Tables(2).TableName = "dashCoin"
+                                                           ds.Tables(3).TableName = "dashAlgo"
+                                                           ds.Tables(4).TableName = "dashFacility"
+                                                           ds.Tables(5).TableName = "dashMiner"
+                                                       End If
+                                                       ds.RemotingFormat = SerializationFormat.Binary
 
-                                                                                                                             Return ds
-                                                                                                                         End Using
-                                                                                                                     End Function, 5)
+                                                       Return ds
+                                                   End Using
+                                               End Function, 10)
     End Function
 
     Public Shared Function GetPoolEarnings(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataTable
-        Return _cache.GetOrAddWithPolling($"poolEarnings-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
-                                                                                                                           Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                                                               Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})
-                                                                                                                               dt.RemotingFormat = SerializationFormat.Binary
+        Dim key = $"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}"
+        Return _cache.GetOrAddWithPolling(key, Function()
+                                                   Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                       Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})
+                                                       dt.RemotingFormat = SerializationFormat.Binary
 
-                                                                                                                               Return dt
-                                                                                                                           End Using
-                                                                                                                       End Function, 5)
+                                                       Return dt
+                                                   End Using
+                                               End Function, 5)
     End Function
 
     Public Shared Function GetBlockchainStats(coinCode As String, fromDt As DateTime, toDt As DateTime) As DataTable

@@ -612,7 +612,7 @@
     <Compile Include="Controller\Objects\Dto\GetCustomersResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomViewsResult.vb" />
-    <Compile Include="Controller\Objects\Dto\GetEarnDiagramByPayoutInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetPoolPayoutOriginInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetGasBalanceResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvestOffersInput.vb" />
@@ -661,6 +661,7 @@
     <Compile Include="Controller\Objects\Dto\NftInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolEarningsInput.vb" />
     <Compile Include="Controller\Objects\Dto\PoolEarningsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\PoolPackagesInput.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPackagesResult.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPayoutInput.vb" />
     <Compile Include="Controller\Objects\Dto\PoolPayoutResult.vb" />

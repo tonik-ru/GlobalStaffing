@@ -1248,8 +1248,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function poolPackages() As HttpResponseMessage
-        Return restNFT.PoolPackages(Request)
+    Public Function poolPackages(<FromBody> req As PoolPackagesInput) As HttpResponseMessage
+        Return restNFT.PoolPackages(Request, req)
     End Function
 
     <HttpPost>
@@ -1257,6 +1257,13 @@ Public Class SiteController
     Public Function poolPayout(<FromBody> req As PoolPayoutInput) As HttpResponseMessage
         Return restNFT.PoolPayout(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getPoolPayoutOrigin(<FromBody> req As GetPoolPayoutOrigininput) As HttpResponseMessage
+        Return restNFT.GetPoolPayoutOrigin(Request, req)
+    End Function
+
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function exportPoolPayout(<FromBody> req As ExportPoolPackageInput) As HttpResponseMessage

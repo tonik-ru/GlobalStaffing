@@ -6,6 +6,7 @@ Imports Org.BouncyCastle.Bcpg.OpenPgp
 
 Public Class PoolPackagesResult
     Public Property packages As List(Of package)
+    Public Property dashboard As overview
 
 
     Public Class package
@@ -192,5 +193,49 @@ Public Class PoolPackagesResult
         End Class
     End Class
 
+    Public Class overview
+        Public Property coins As List(Of candle)
+        Public Property algos As List(Of candle)
+        Public Property facilities As List(Of candle)
+        Public Property miners As List(Of candle)
+    End Class
+
+    Public Class candle
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            Me.name = R("name").ToString
+            label = R("label").ToString
+            fiatPerG = Common.ConvertDecimal(R("fiatPerG"))
+            coinPerG = Common.ConvertDecimal(R("coinPerG"))
+            avghashrate = Common.ConvertDecimal(R("avghashrate"))
+            kwUsed = Common.ConvertDecimal(R("kwUsed"))
+            costPerG = Common.ConvertDecimal(R("costPerG"))
+            totalFiatGross = Common.ConvertDecimal(R("fiatTotalGross"))
+            totalFiatCost = Common.ConvertDecimal(R("fiatTotalCost"))
+
+            If R.Table.Columns.Contains("production") Then
+                production = Common.ConvertDecimal(R("production"))
+            End If
+
+            netPerG = fiatPerG - costPerG
+            totalFiatNET = totalFiatGross - totalFiatCost
+        End Sub
+
+        Public Property name
+        Public Property label As String
+        Public Property fiatPerG As Decimal
+        Public Property coinPerG As Decimal
+        Public Property avghashrate As Decimal
+        Public Property kwUsed As Decimal
+        Public Property costPerG As Decimal
+        Public Property netPerG As Decimal
+
+        Public Property production As Decimal
+
+        Public Property totalFiatGross As Decimal
+        Public Property totalFiatCost As Decimal
+        Public Property totalFiatNET As Decimal
+    End Class
 
 End Class
