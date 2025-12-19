@@ -17881,7 +17881,7 @@ order by cast(createDate as date)
 GO
 
 create or ALTER proc [dbo].[spGetblockchainStats]
-@coinCode nvarchar(20),
+@coinCode nvarchar(20) = null,
 @fromDt datetime = null,
 @toDt datetime = null
 as
@@ -17891,14 +17891,14 @@ declare @data table (code nvarchar(20), dt datetime, diff decimal(38,8), profit 
 insert @data 
 select code, cast(createdate as date), avg(difficulty) 'diff', avg(dailyProfit) 'profit' 
 from globalStaffingLookup.dbo.blockchainStats 
-where code = @coinCode 
+where (@coincode is null or code = @coinCode)
 and (@fromDt is null or createDate > @fromDt)
 and (@toDt is null or createDate < dateadd(day,1,@toDt))
 group by code, cast(createdate as date)
 order by 1,2 desc
 
 declare @ratioD numeric, @measureD varchar(1), @ratioP numeric, @measureP varchar(1)
-if @coinCode = 'BTC'
+if isnull(@coinCode,'') in ('','BTC')
 	select @ratioD = 1000000000000, @measureD = 'T',
 		@ratioP = 1000000000000, @measureP = 'T'
 else if @coinCode in ('LTC','DOGE')
@@ -17922,13 +17922,14 @@ select code, d.dt,
 		rates.rate
 from @data d
 	left join 
-	(select top 2000 cast(dt as datetime) 'dt', avg(rate) 'rate' 
+	(select top 2000 cast(dt as datetime) 'dt', baseAsset, avg(rate) 'rate' 
 	from globalStaffingLookup..coinRateHistoryHourly  
 	where quoteAsset = 'usdc' 
-		and baseAsset = @coinCode
+		and (@coinCode is null or baseAsset = @coinCode)
 		and (@fromDt is null or dt > @fromDt)
 		and (@toDt is null or dt < dateadd(day,1,@toDt))
-	group by cast(dt as datetime)) as rates on d.dt = rates.dt
+	group by cast(dt as datetime), baseAsset
+	order by cast(dt as datetime) desc) as rates on d.code = rates.baseAsset and d.dt = rates.dt
 order by d.dt
 go
 

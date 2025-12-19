@@ -1317,7 +1317,7 @@ Public Class restNFT
 
     Private Shared Sub AddStorageCoinToNFT(CN As SqlConnection, nftID As Integer, dsNFT As DataSet, customerId As Integer, reserveProvider As eNetworkProvider, nftStorageApp As Object, miningCoin As MiningCoin)
         If SessionBasket.Apps(customerId).Select("bankName = '" & miningCoin.coinCode & "' and network = '" & miningCoin.network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
-        Dim params As New List(Of SqlParameter)
+            Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", -1))
             params.Add(New SqlParameter("@customerID", customerId)) ' 346
             params.Add(New SqlParameter("@groupID", DBNull.Value))
@@ -2585,31 +2585,33 @@ Public Class restNFT
             output.candles = list
         End If
 
-        Dim avgHash = output.candles.Average(Function(x) x.avghashrate)
-        Dim hashratePresentation = ""
-        Dim multiplier As Decimal
-        If avgHash > 0 Then
-            If avgHash < 1000 Then
-                'present as Gigahash
-                multiplier = 1
-                output.hashratePresentation = "G"
-            ElseIf avgHash < 1000000 Then
-                'present as Terahash
-                multiplier = 0.001D
-                output.hashratePresentation = "T"
-            Else
-                'present as Petahash
-                multiplier = 0.000001D
-                output.hashratePresentation = "P"
-            End If
+        If output.candles.Count > 0 Then
+            Dim avgHash = output.candles.Average(Function(x) x.avghashrate)
+            Dim hashratePresentation = ""
+            Dim multiplier As Decimal
+            If avgHash > 0 Then
+                If avgHash < 1000 Then
+                    'present as Gigahash
+                    multiplier = 1
+                    output.hashratePresentation = "G"
+                ElseIf avgHash < 1000000 Then
+                    'present as Terahash
+                    multiplier = 0.001D
+                    output.hashratePresentation = "T"
+                Else
+                    'present as Petahash
+                    multiplier = 0.000001D
+                    output.hashratePresentation = "P"
+                End If
 
-            output.candles.ForEach(Sub(x)
-                                       x.avghashrate *= multiplier
-                                       x.fiatPerG /= multiplier
-                                       x.costPerG /= multiplier
-                                       x.netPerG /= multiplier
-                                       x.coinPerG /= multiplier
-                                   End Sub)
+                output.candles.ForEach(Sub(x)
+                                           x.avghashrate *= multiplier
+                                           x.fiatPerG /= multiplier
+                                           x.costPerG /= multiplier
+                                           x.netPerG /= multiplier
+                                           x.coinPerG /= multiplier
+                                       End Sub)
+            End If
         End If
 
 
@@ -2802,17 +2804,23 @@ Public Class restNFT
         If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
         If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-        Dim DT = SessionBasket.GetBlockchainStats(req.coinCode, req.fromDt, req.toDt)
-
-        output.candles = DT.Select.Select(Function(x)
-                                              Return New BlockchainStatsResult.candle With {.label = x("label").ToString,
+        Dim DT = SessionBasket.GetBlockchainStats("", req.fromDt, req.toDt)
+        Dim rows As List(Of DataRow)
+        If req.coinCode <> "" Then
+            rows = DT.Select($"code='{req.coinCode}'").ToList
+        Else
+            rows = DT.Select.ToList
+        End If
+        output.candles = rows.Select(Function(x)
+                                         Return New BlockchainStatsResult.candle With {.coinCode = x("code").ToString,
+                                                                                        .label = x("label").ToString,
                                                                                         .difficulty = Common.ConvertDecimal(x("diff")),
                                                                                         .profit = Common.ConvertDecimal(x("profit")),
                                                                                         .rate = Common.ConvertDecimal(x("rate"))}
-                                          End Function).ToList
-        If DT.Rows.Count > 0 Then
-            output.profitMeasure = DT.Rows(0)("profitMeasure").ToString
-            output.difficultyMeassure = DT.Rows(0)("diffMeasure").ToString
+                                     End Function).ToList
+        If rows.Count > 0 Then
+            output.profitMeasure = rows(0)("profitMeasure").ToString
+            output.difficultyMeassure = rows(0)("diffMeasure").ToString
         End If
 
         Return output
@@ -2829,6 +2837,7 @@ Public Class restNFT
         Dim stats = BlockchainStats(req)
 
         Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("coinCode", GetType(String)))
         DT.Columns.Add(New DataColumn("Label", GetType(String)))
         DT.Columns.Add(New DataColumn("Difficulty", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("Daily Profit", GetType(Decimal)))
@@ -2837,6 +2846,7 @@ Public Class restNFT
         For Each c In stats.candles
             Dim R = DT.NewRow
 
+            R("coinCode") = c.coinCode
             R("Label") = c.label
             R("Difficulty") = c.difficulty
             R("Daily Profit") = c.profit

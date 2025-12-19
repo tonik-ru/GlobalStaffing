@@ -5739,7 +5739,17 @@ Public Class SessionBasket
     Public Shared Function GetBlockchainStats(coinCode As String, fromDt As DateTime, toDt As DateTime) As DataTable
         Return _cache.GetOrAddWithPolling($"blockchainStats-{coinCode}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}", Function()
                                                                                                                                  Using cn2 = New SqlConnection(CN.ConnectionString)
-                                                                                                                                     Dim dt = DB.ExecuteDT(cn2, "spGetblockchainStats", New SqlParameter() {New SqlParameter("@coinCode", coinCode), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})
+                                                                                                                                     Dim params As New List(Of SqlParameter)
+                                                                                                                                     If coinCode <> "" Then
+                                                                                                                                         params.Add(New SqlParameter("@coinCode", coinCode))
+                                                                                                                                     End If
+                                                                                                                                     If fromDt > DateTime.MinValue Then
+                                                                                                                                         params.Add(New SqlParameter("@fromDt", fromDt))
+                                                                                                                                     End If
+                                                                                                                                     If toDt > DateTime.MinValue Then
+                                                                                                                                         params.Add(New SqlParameter("@toDt", toDt))
+                                                                                                                                     End If
+                                                                                                                                     Dim dt = DB.ExecuteDT(cn2, "spGetblockchainStats", params.ToArray)
                                                                                                                                      dt.RemotingFormat = SerializationFormat.Binary
 
                                                                                                                                      Return dt
