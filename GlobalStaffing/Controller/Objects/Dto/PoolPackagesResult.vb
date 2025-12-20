@@ -194,10 +194,22 @@ Public Class PoolPackagesResult
     End Class
 
     Public Class overview
+        Public Property revenue As List(Of candle)
         Public Property coins As List(Of candle)
         Public Property algos As List(Of candle)
         Public Property facilities As List(Of candle)
         Public Property miners As List(Of candle)
+
+        Public Sub New()
+        End Sub
+        Public Sub New(DS As DataSet)
+            revenue = DS.Tables("dashRevenue").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            coins = DS.Tables("dashCoin").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            algos = DS.Tables("dashAlgo").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            facilities = DS.Tables("dashFacility").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            miners = DS.Tables("dashMiner").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+
+        End Sub
     End Class
 
     Public Class candle
@@ -208,14 +220,14 @@ Public Class PoolPackagesResult
             label = R("label").ToString
             fiatPerG = Common.ConvertDecimal(R("fiatPerG"))
             coinPerG = Common.ConvertDecimal(R("coinPerG"))
-            avghashrate = Common.ConvertDecimal(R("avghashrate"))
-            kwUsed = Common.ConvertDecimal(R("kwUsed"))
+            avghashrate = Math.Round(Common.ConvertDecimal(R("avghashrate")), 0)
+            kwUsed = Math.Round(Common.ConvertDecimal(R("kwUsed")), 0)
             costPerG = Common.ConvertDecimal(R("costPerG"))
-            totalFiatGross = Common.ConvertDecimal(R("fiatTotalGross"))
-            totalFiatCost = Common.ConvertDecimal(R("fiatTotalCost"))
+            totalFiatGross = Math.Round(Common.ConvertDecimal(R("fiatTotalGross")), 2)
+            totalFiatCost = Math.Round(Common.ConvertDecimal(R("fiatTotalCost")), 2)
 
             If R.Table.Columns.Contains("production") Then
-                production = Common.ConvertDecimal(R("production"))
+                production = Math.Min(Math.Round(Common.ConvertDecimal(R("production")), 2), 100)
             End If
 
             netPerG = fiatPerG - costPerG

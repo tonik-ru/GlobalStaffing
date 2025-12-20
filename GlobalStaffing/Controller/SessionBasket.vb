@@ -5712,8 +5712,8 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function GetPoolPayouts(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataSet
-        Dim key = $"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}"
+    Public Shared Function GetPoolPayouts(nftID As Integer, fromDt As DateTime, toDt As DateTime, customerID As Integer) As DataSet
+        Dim key = $"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}-{customerID}"
         Return _cache.GetOrAddWithPolling(key, Function()
                                                    Using cn2 = New SqlConnection(CN.ConnectionString)
                                                        Dim params As New List(Of SqlParameter)
@@ -5728,18 +5728,19 @@ Public Class SessionBasket
                                                        If toDt > DateTime.MinValue Then
                                                            params.Add(New SqlParameter("@toDt", toDt))
                                                        End If
-                                                       If CurrentVisitor.IsLoggedIn Then
-                                                           params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                                                       If customerID > 0 Then
+                                                           params.Add(New SqlParameter("@customerID", customerID))
                                                        End If
 
                                                        Dim ds = DB.ExecuteDS(cn2, "spGetPoolDepoits", params.ToArray)
                                                        ds.Tables(0).TableName = "payout"
                                                        ds.Tables(1).TableName = "chart"
                                                        If nftID = 0 Then
-                                                           ds.Tables(2).TableName = "dashCoin"
-                                                           ds.Tables(3).TableName = "dashAlgo"
-                                                           ds.Tables(4).TableName = "dashFacility"
-                                                           ds.Tables(5).TableName = "dashMiner"
+                                                           ds.Tables(2).TableName = "dashRevenue"
+                                                           ds.Tables(3).TableName = "dashCoin"
+                                                           ds.Tables(4).TableName = "dashAlgo"
+                                                           ds.Tables(5).TableName = "dashFacility"
+                                                           ds.Tables(6).TableName = "dashMiner"
                                                        End If
                                                        ds.RemotingFormat = SerializationFormat.Binary
 
@@ -5749,7 +5750,7 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function GetPoolEarnings(nftID As Integer, fromDt As DateTime, toDt As DateTime) As DataTable
-        Dim key = $"poolPayout-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}"
+        Dim key = $"poolEarning-{nftID}-{fromDt.ToShortDateString}-{toDt.ToShortDateString}"
         Return _cache.GetOrAddWithPolling(key, Function()
                                                    Using cn2 = New SqlConnection(CN.ConnectionString)
                                                        Dim dt = DB.ExecuteDT(cn2, "spGetPoolEarnings", New SqlParameter() {New SqlParameter("@nftID", nftID), New SqlParameter("@fromDt", fromDt), New SqlParameter("@toDt", toDt)})

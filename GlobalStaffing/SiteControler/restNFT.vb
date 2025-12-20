@@ -2549,16 +2549,10 @@ Public Class restNFT
                 If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
                 If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt)
+                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
                 If DS.Tables("dashCoin").Rows.Count > 0 Then
-                    Dim overview = New PoolPackagesResult.overview
-                    overview.coins = DS.Tables("dashCoin").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-                    overview.algos = DS.Tables("dashAlgo").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-                    overview.facilities = DS.Tables("dashFacility").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-                    overview.miners = DS.Tables("dashMiner").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-
-                    output.dashboard = overview
+                    output.dashboard = New PoolPackagesResult.overview(DS)
                 End If
             End If
         End If
@@ -2574,7 +2568,8 @@ Public Class restNFT
         If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
         If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-        Dim DS = SessionBasket.GetPoolPayouts(req.nftID, req.fromDt, req.toDt)
+        Dim customerID As Integer = SessionBasket.CurrentVisitor.ActiveCustomer?.ID
+        Dim DS = SessionBasket.GetPoolPayouts(req.nftID, req.fromDt, req.toDt, customerID)
         Dim where As String = ""
         If req.coinCode <> "" Then
             where = $"coinCode='{req.coinCode}'"

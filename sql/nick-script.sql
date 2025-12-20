@@ -17865,11 +17865,11 @@ insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxO
 select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost, 
 	asset.algorithm, asset.ct, asset.output,asset.power,
 	'ratio' = case 
-					when asset.algorithm = 'Scrypt' then 1000000000
-					when asset.algorithm = 'SHA-256' then 1000000000000
-					when asset.algorithm = 'KHeavyHash' then 1000000000000
-					when asset.algorithm = 'Etchash' then 1000000
-					when asset.algorithm = 'Kadena' then 1000000000000
+					when asset.algorithm = 'Scrypt' then 1
+					when asset.algorithm = 'SHA-256' then 1000
+					when asset.algorithm = 'KHeavyHash' then 1000
+					when asset.algorithm = 'Etchash' then .001
+					when asset.algorithm = 'Kadena' then 1000
 			end,
 	'presentation' = case 
 					when asset.algorithm = 'Scrypt' then 'G'
@@ -17919,6 +17919,24 @@ order by cast(d.createDate as date)
 
 if @nftID is null --dashboard view
 begin
+	select top 1000
+		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
+		'name' = '',
+		'fiatPerG' = avg(d.fiatPerG),
+		'coinPerG' = avg(d.coinPerG),
+		'avghashrate' = avg(avghashrate),
+		'kwUsed' = sum(kwUsed),
+		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
+		'fiatTotalGross' = sum(d.fiatAmount),
+		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost)
+	from nftMining.dbo.poolDeposits d
+		inner join @ids as ids on d.nftID = ids.id
+	where (@fromDt is null or d.createDate > @fromDt)
+		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+		and avgHashrate > 0
+	group by cast(d.createDate as date)
+	order by cast(d.createDate as date)
+
 	select top 1000
 		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
 		'name' = coinCode,
