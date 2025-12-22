@@ -128,7 +128,115 @@
 		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	};
 
-	let dailyCostAllViewType: number = 2;
+	const dailyProfitChartCategories = (candles: iBlockchainStatsResult['candles']) => {
+		if (!candles?.length) return [];
+		const uniqueLabels: string[] = [];
+		const seenLabels = new Set<string>();
+		candles.forEach((candle) => {
+			if (!seenLabels.has(candle.label)) {
+				seenLabels.add(candle.label);
+				uniqueLabels.push(candle.label);
+			}
+		});
+		return uniqueLabels;
+	};
+
+	const dailyProfitChartSeries = (candles: iBlockchainStatsResult['candles']) => {
+		const multiCoins: boolean = candles?.some((candle) => candle.coinCode !== candles[0].coinCode);
+		if (multiCoins) {
+			const uniqueLabels = dailyProfitChartCategories(candles);
+			const _candles: Record<string, (number | typeof NaN)[]> = {};
+
+			// Collect all unique coins
+			const uniqueCoins = new Set<string>();
+			candles?.forEach((candle) => uniqueCoins.add(candle.coinCode));
+
+			// Initialize arrays with NaN for all positions
+			uniqueCoins.forEach((coin) => {
+				_candles[coin] = new Array(uniqueLabels.length).fill(NaN);
+			});
+
+			// Map each candle to its correct position based on label
+			candles?.forEach((candle) => {
+				const labelIndex = uniqueLabels.indexOf(candle.label);
+				if (labelIndex !== -1) {
+					_candles[candle.coinCode][labelIndex] = candle.profit;
+				}
+			});
+
+			return _candles;
+		} else {
+			return candles?.map((candle) => candle.profit);
+		}
+	};
+	const dailyProfitChartSuffixes = (candles: iBlockchainStatsResult['candles']): string | string[] => {
+		if (!candles?.length) return '';
+		const multiCoins: boolean = candles.some((candle) => candle.coinCode !== candles[0].coinCode);
+		if (multiCoins) {
+			const _suffixes = candles.reduce(
+				(acc, candle) => {
+					if (!acc[candle.coinCode]) {
+						acc[candle.coinCode] = candle.pm;
+					}
+					return acc;
+				},
+				{} as Record<string, string>
+			);
+			return Object.values(_suffixes);
+		}
+		return candles[0]?.pm || '';
+	};
+
+	const dailyDifficultyChartSeries = (candles: iBlockchainStatsResult['candles']) => {
+		// if (!candles?.length) return [];
+		// return candles?.map((candle) => candle.difficulty);
+		const multiCoins: boolean = candles?.some((candle) => candle.coinCode !== candles[0].coinCode);
+		if (multiCoins) {
+			const uniqueLabels = dailyProfitChartCategories(candles);
+			const _candles: Record<string, (number | typeof NaN)[]> = {};
+
+			// Collect all unique coins
+			const uniqueCoins = new Set<string>();
+			candles?.forEach((candle) => uniqueCoins.add(candle.coinCode));
+
+			// Initialize arrays with NaN for all positions
+			uniqueCoins.forEach((coin) => {
+				_candles[coin] = new Array(uniqueLabels.length).fill(NaN);
+			});
+
+			// Map each candle to its correct position based on label
+			candles?.forEach((candle) => {
+				const labelIndex = uniqueLabels.indexOf(candle.label);
+				if (labelIndex !== -1) {
+					_candles[candle.coinCode][labelIndex] = candle.difficulty;
+				}
+			});
+
+			return _candles;
+		} else {
+			return candles?.map((candle) => candle.difficulty);
+		}
+	};
+
+	const dailyDifficultyChartSuffixes = (candles: iBlockchainStatsResult['candles']): string | string[] => {
+		if (!candles?.length) return '';
+		const multiCoins: boolean = candles.some((candle) => candle.coinCode !== candles[0].coinCode);
+		if (multiCoins) {
+			const _suffixes = candles.reduce(
+				(acc, candle) => {
+					if (!acc[candle.coinCode]) {
+						acc[candle.coinCode] = candle.dm;
+					}
+					return acc;
+				},
+				{} as Record<string, string>
+			);
+			return Object.values(_suffixes);
+		}
+		return candles[0]?.dm || '';
+	};
+
+	let payouts_dailyIncomeChartType: number = 0;
 </script>
 
 {#if isMounted}
@@ -584,19 +692,19 @@
 									showXScale={false}
 									singleScale
 									showCheckboxes
-									series={$PoolStore.blockchainStats?.candles?.map((candle) => candle.profit)}
-									categories={$PoolStore.blockchainStats?.candles?.map((candle) => candle.label)}
+									series={dailyProfitChartSeries($PoolStore.blockchainStats?.candles)}
+									categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
 									seriesDisplayFormat="currency"
-									seriesDisplayFormatSuffix="/{$PoolStore.blockchainStats?.profitMeasure}"
+									seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
 								/>
 							</div>
 							<div class="flex flex-1 flex-col gap-6">
 								<div class="flex flex-row items-center justify-between gap-1">
 									<Label text="Difficulty" className="fs90 " />
-									<span class="fs90 t-5">
+									<!-- <span class="fs90 t-5">
 										Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
 										{$PoolStore.blockchainStats?.difficultyMeassure}
-									</span>
+									</span> -->
 								</div>
 								<Charts
 									height={180}
@@ -606,10 +714,10 @@
 									showXScale={false}
 									singleScale
 									showCheckboxes
-									series={$PoolStore.blockchainStats?.candles?.map((candle) => candle.difficulty)}
-									categories={$PoolStore.blockchainStats?.candles?.map((candle) => candle.label)}
+									series={dailyDifficultyChartSeries($PoolStore.blockchainStats?.candles)}
+									categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
 									seriesDisplayFormat="number"
-									seriesDisplayFormatSuffix={$PoolStore.blockchainStats?.difficultyMeassure}
+									seriesDisplayFormatSuffix={dailyDifficultyChartSuffixes($PoolStore.blockchainStats?.candles)}
 								/>
 							</div>
 						{/key}
@@ -704,6 +812,20 @@
 											<div class="flex flex-1 items-start justify-start">
 												<Label text="Daily Income" className="fs90" />
 											</div>
+
+											<div class="flex flex-1 items-center justify-center">
+												<ToggleButton
+													nav
+													size="xs"
+													items={[
+														{ text: 'Profit', value: 0 },
+														{ text: 'Breakdown', value: 1 }
+													]}
+													bind:selectedValue={payouts_dailyIncomeChartType}
+													on:select={() => poolService.exportChartsAssistant()}
+												/>
+											</div>
+
 											<div class="flex flex-1 items-end justify-end">
 												<HoverMenu closeOnlyOnClickOutside click>
 													<div slot="trigger">
@@ -717,27 +839,44 @@
 											</div>
 										</div>
 
-										<Charts
-											height={230}
-											width="100%"
-											responsive={true}
-											showXScale={false}
-											showLegend="bottom"
-											singleScale={true}
-											series={{
-												Income_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatGross),
-												Expense_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatCost),
-												Profit: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatNET)
-											}}
-											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
-											seriesDisplayFormat={['currency', 'currency', 'currency']}
-											seriesDisplayFormatPrefix={['$', '$', '$']}
-											borderColors={['#0e7fffa1', '#FFC908A5', 'profit']}
-										/>
+										{#if payouts_dailyIncomeChartType === 0}
+											<Charts
+												height={230}
+												width="100%"
+												responsive={true}
+												showXScale={false}
+												showLegend={false}
+												singleScale={true}
+												series={{
+													Profit: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatNET)
+												}}
+												categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+												seriesDisplayFormat={['currency']}
+												seriesDisplayFormatPrefix={['$']}
+												borderColors={['profit']}
+											/>
+										{:else}
+											<Charts
+												height={230}
+												width="100%"
+												responsive={true}
+												showXScale={false}
+												showLegend={false}
+												singleScale={true}
+												series={{
+													Income_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatGross),
+													Expense_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatCost)
+												}}
+												categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
+												seriesDisplayFormat={['currency', 'currency']}
+												seriesDisplayFormatPrefix={['$', '$']}
+												borderColors={['#0e7fffa1', '#FFC908A5']}
+											/>
+										{/if}
 									</div>
 									<div class="flex flex-1 flex-col gap-1">
 										<div class="flex flex-row items-center justify-between gap-2">
-											<Label text="Daily Coin per GHz" className="fs90 m-0! p-0!" />
+											<Label text={`Daily Coin per ${$PoolStore.payouts?.unit ?? 'G'}hz`} className="fs90 m-0! p-0!" />
 											<!-- <HoverMenu closeOnlyOnClickOutside click>
 												<div slot="trigger">
 													<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
@@ -753,11 +892,11 @@
 											width="100%"
 											responsive={true}
 											showXScale={false}
-											showLegend="bottom"
+											showLegend={false}
 											singleScale={false}
 											series={{
-												...($PoolStore.filterCoinCode !== 'all' ? { 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG) } : {}),
-												'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG)
+												...($PoolStore.filterCoinCode !== 'all' ? { [`Coin per ${$PoolStore.payouts?.unit ?? 'G'}`]: $PoolStore.payouts?.candles?.map((candle) => candle.coinPerU) } : {}),
+												[`Fiat per ${$PoolStore.payouts?.unit ?? 'G'}`]: $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerU)
 											}}
 											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
 											seriesDisplayFormat={['number', 'currency']}

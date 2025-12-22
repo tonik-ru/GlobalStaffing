@@ -69,6 +69,56 @@ function deleteViteConfigBackups(): Plugin | undefined {
 	return;
 }
 
+function excludeFilesInBuild(): Plugin {
+	return {
+		name: 'exclude-seed-files',
+		resolveId(source) {
+			if (production && source.includes('__seed')) {
+				return { id: source, external: true, moduleSideEffects: false };
+			}
+			return null;
+		},
+		load(id) {
+			if (production && id.includes('__seed')) {
+				return 'export default {};';
+			}
+			return null;
+		},
+		transform(code, id) {
+			if (!production) return null;
+
+			if (code.includes('__seed')) {
+				let transformedCode = code;
+
+				const importRegex = /import\s+\{([^}]+)\}\s+from\s+['"]([^'"]*__seed[^'"]*)['"]\s*;?/g;
+				const matches = [...code.matchAll(importRegex)];
+
+				for (const match of matches) {
+					const importedNames = match[1].split(',').map((name) => name.trim());
+					transformedCode = transformedCode.replace(match[0], '');
+
+					for (const name of importedNames) {
+						const constDeclaration = `const ${name} = {};`;
+						transformedCode = constDeclaration + '\n' + transformedCode;
+					}
+				}
+
+				const defaultImportRegex = /import\s+(\w+)\s+from\s+['"]([^'"]*__seed[^'"]*)['"]\s*;?/g;
+				const defaultMatches = [...code.matchAll(defaultImportRegex)];
+
+				for (const match of defaultMatches) {
+					const importName = match[1];
+					transformedCode = transformedCode.replace(match[0], `const ${importName} = {};`);
+				}
+
+				return { code: transformedCode, map: null };
+			}
+
+			return null;
+		}
+	};
+}
+
 process.argv.forEach((val) => {
 	if (val === 'server') {
 		serverMode = true;
@@ -125,11 +175,8 @@ async function IconSpritePlugin() {
 			if (files.length === 0) {
 				console.warn('No SVG files found in', iconsDir, 'or its subdirectories');
 			}
-
 			let symbols = '';
 			const cryptoSVGs: string[] = [];
-
-			// Build up the SVG sprite from the SVG files
 			for (const filePath of files) {
 				if (filePath.includes('\\crypto\\') || filePath.includes('/crypto/')) {
 					const includeType = filePath.includes('\\crypto\\') ? 0 : 1;
@@ -269,6 +316,7 @@ export default defineConfig({
 	},
 	plugins: [
 		deleteViteConfigBackups(),
+		excludeFilesInBuild(),
 		tailwindcss(),
 		sveltekit(),
 		// ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap'], { injectAsStyleTag: true, async: true }),

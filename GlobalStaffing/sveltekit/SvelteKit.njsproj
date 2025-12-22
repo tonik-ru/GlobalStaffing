@@ -52,6 +52,7 @@
     <TypeScriptCompile Include="src\lib\components\Login\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Invoice\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Allocator\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Mining\Pool\__seed.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\modalHandler.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\lib\components\MPC\services.ts" />

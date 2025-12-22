@@ -1929,11 +1929,11 @@ declare global {
 		hashrateData: number[];
 		activeMinerData: number[];
 		hashratePresentation: string;
-		workerHashratePresentation: string;
+		workerHashratePresentation: string | null;
 
 		poolURLs?: iDataItem[] | null;
-		rejectRateData:number[];
-		kWUsed:number[];
+		rejectRateData: number[];
+		kWUsed: number[];
 		workers: iWorker[];
 		assetsCount: number;
 
@@ -2112,18 +2112,18 @@ declare global {
 	interface iPoolPayoutResult {
 		payouts: iPoolPayout[];
 		candles: iPoolPayoutCandle[];
-		hashratePresentation: string;
+		unit: string;
 	}
 
 	interface iPoolPayoutCandle {
 		avghashrate: number;
 		coinCode: string;
-		coinPerG: number;
-		fiatPerG: number;
-		costPerG: number;
+		coinPerU: number;
+		fiatPerU: number;
+		costPerU: number;
 		kwUsed: number;
 		label: string;
-		netPerG: number;
+		netPerU: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
@@ -2225,21 +2225,23 @@ declare global {
 		fiatAmount: number;
 		blockTxID: string;
 		blockTxURL: string;
+		coinPrice: number;
 	}
 
 	interface iBlockchainStatsInput {
-		coinCode: string;
+		coinCodes: string[];
 	}
 
 	interface iBlockchainStatsResult {
-		difficultyMeassure: string;
-		profitMeasure: string;
 		candles: {
 			dt?: string;
 			difficulty: number;
 			label: string;
 			profit: number;
 			rate: number;
+			pm: string;
+			dm: string;
+			coinCode: string;
 		}[];
 	}
 
