@@ -9,7 +9,7 @@
         Public Property profit As Decimal
         Public Property rate As Decimal
 
-        Public Property dm As Decimal  'diffMeasure
-        Public Property pm As Decimal 'profitMeasure
+        Public Property dm As String  'diffMeasure
+        Public Property pm As String 'profitMeasure
     End Class
 End Class

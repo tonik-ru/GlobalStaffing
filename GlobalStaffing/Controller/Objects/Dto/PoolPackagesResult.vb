@@ -248,6 +248,8 @@ Public Class PoolPackagesResult
         Public Property totalFiatGross As Decimal
         Public Property totalFiatCost As Decimal
         Public Property totalFiatNET As Decimal
+
+        Public Property dM As String
     End Class
 
 End Class
