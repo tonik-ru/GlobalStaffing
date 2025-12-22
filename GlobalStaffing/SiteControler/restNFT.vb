@@ -2829,12 +2829,14 @@ Public Class restNFT
                                                                                         .label = x("label").ToString,
                                                                                         .difficulty = Common.ConvertDecimal(x("diff")),
                                                                                         .profit = Common.ConvertDecimal(x("profit")),
-                                                                                        .rate = Common.ConvertDecimal(x("rate"))}
+                                                                                        .rate = Common.ConvertDecimal(x("rate")),
+                                                                                        .dm = x("diffMeasure").ToString,
+                                                                                        .pm = x("profitMeasure").ToString}
                                      End Function).ToList
-        If rows.Count > 0 Then
-            output.profitMeasure = rows(0)("profitMeasure").ToString
-            output.difficultyMeassure = rows(0)("diffMeasure").ToString
-        End If
+        'If rows.Count > 0 Then
+        '    output.profitMeasure = rows(0)("profitMeasure").ToString
+        '    output.difficultyMeassure = rows(0)("diffMeasure").ToString
+        'End If
 
         Return output
     End Function
