@@ -132,7 +132,7 @@
 </script>
 
 {#if isMounted}
-	<div class="w-full! bg-frame ss b-r mb-4 flex flex-col items-end gap-6 p-3 md:flex-row">
+	<div class="bg-frame ss b-r mb-4 flex w-full! flex-col items-end gap-6 p-3 md:flex-row">
 		<div class="flex flex-row items-end gap-1">
 			<Dropdown
 				width={$device.desktop ? 200 : undefined}
@@ -148,7 +148,7 @@
 			>
 				<div slot="dropdownItem" let:item>
 					{#if item}
-						<div class="w-full! flex flex-row items-center gap-2 py-1">
+						<div class="flex w-full! flex-row items-center gap-2 py-1">
 							<div class="flex flex-1 flex-col gap-1">
 								<span class="fs100 lh-sm">
 									{item.name}
@@ -183,9 +183,9 @@
 		</div>
 		{#if $PoolStore.selectedPackageID}
 			<div class="separator-vertical hidden md:block" style="height:38px;"></div>
-			<div class="w-full! ms-auto flex flex-col self-end">
+			<div class="ms-auto flex w-full! flex-col self-end">
 				<!-- <Label text="Hashrate" className="fs80" /> -->
-				<div class="w-full! flex flex-row gap-2">
+				<div class="flex w-full! flex-row gap-2">
 					<div class="flex-1" style="max-width:180px;">
 						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
@@ -257,10 +257,10 @@
 
 	{#if $PoolStore.selectedPackageID}
 		<div class="mb-4 flex flex-col-reverse gap-6 md:flex-row">
-			<div class="w-full! flex flex-col gap-6">
-				<div class="bg-frame ss b-r w-full! flex flex-1 flex-col">
-					<div class="w-full! flex flex-col gap-2 p-3">
-						<div class="w-full! mb-1 flex flex-row items-center justify-between">
+			<div class="flex w-full! flex-col gap-6">
+				<div class="bg-frame ss b-r flex w-full! flex-1 flex-col">
+					<div class="flex w-full! flex-col gap-2 p-3">
+						<div class="mb-1 flex w-full! flex-row items-center justify-between">
 							<span class="fs110 t-6">Hashrate</span>
 							<div>
 								<ToggleButton
@@ -280,45 +280,45 @@
 							<ChartLoader height={262} />
 						{:else}
 							{#key $PoolUIStore.nftStatsKey}
-							<div class="flex w-full relative mt-0 md:-mt-11">
-								<Charts
-									height={282}
-									width="100%"
-									borderColors={['#040b27de', '#2563eb', '#ff9d00e3']}
-									responsive={true}
-									showXScale={false}
-									showGrid={true}
-									suggestedMin={0}
-									suggestedMax={[5, undefined, Math.max((($PoolStore.nftStats?.kWUsed ?? []).length ? Math.max(...$PoolStore.nftStats.kWUsed) * 1.6 : 0))]}
-									showCheckboxes={false}
-									showLegend="top"
-									legendPadding={{bottom: 20}}
-									series={{ 'Reject Rate': $PoolStore.nftStats?.rejectRateData, 'Hashrate': $PoolStore.nftStats?.hashrateData, 'Kw Used': $PoolStore.nftStats?.kWUsed ?? [] }}
-									categories={$PoolStore.nftStats?.categories}
-									seriesDisplayFormat={['percentage', 'number', 'number']}
-									suggestedMaxZoom={[false, true]}
-									seriesDisplayFormatSuffix="{["%", `${$PoolStore.nftStats?.hashratePresentation}H/s`, 'Kw']}"
-									lineOptions={{
-										scales: {
-											y0: {
-												ticks:{
-													display: false
-												},
-												grid:{
-													display: false
+								<div class="relative mt-0 flex w-full md:-mt-11">
+									<Charts
+										height={282}
+										width="100%"
+										borderColors={['#040b27de', '#2563eb', '#ff9d00e3']}
+										responsive={true}
+										showXScale={false}
+										showGrid={true}
+										suggestedMin={0}
+										suggestedMax={[5, undefined, Math.max(($PoolStore.nftStats?.kWUsed ?? []).length ? Math.max(...$PoolStore.nftStats.kWUsed) * 1.6 : 0)]}
+										showCheckboxes={false}
+										showLegend="top"
+										legendPadding={{ bottom: 20 }}
+										series={{ 'Reject Rate': $PoolStore.nftStats?.rejectRateData, Hashrate: $PoolStore.nftStats?.hashrateData, 'Kw Used': $PoolStore.nftStats?.kWUsed ?? [] }}
+										categories={$PoolStore.nftStats?.categories}
+										seriesDisplayFormat={['percentage', 'number', 'number']}
+										suggestedMaxZoom={[false, true]}
+										seriesDisplayFormatSuffix={['%', `${$PoolStore.nftStats?.hashratePresentation}H/s`, 'Kw']}
+										lineOptions={{
+											scales: {
+												y0: {
+													ticks: {
+														display: false
+													},
+													grid: {
+														display: false
+													}
 												}
 											}
-										}
-									}}
-								/>
-							</div>
+										}}
+									/>
+								</div>
 							{/key}
 						{/if}
 					</div>
 				</div>
 			</div>
-			<div id="poolDash_WE_panel" class="w-full! flex flex-col items-start gap-6">
-				<div class="bg-frame ss b-r w-full! flex flex-col gap-1 p-3">
+			<div id="poolDash_WE_panel" class="flex w-full! flex-col items-start gap-6">
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
 					<div class="mt-2 mb-2 flex flex-row items-center gap-1">
 						<span class="fs90 t-6 lh-1">Workers Status</span>
 						<!-- {#if $PoolUIStore.loadingPackages}
@@ -327,9 +327,9 @@
 							<span class="fs100 t-6 lh-1">{totalWorkers}</span>
 						{/if} -->
 					</div>
-					<div class="workerStatusBarContainer w-full! br-100 c-p flex" style="height: 20px;">
+					<div class="workerStatusBarContainer br-100 c-p flex w-full!" style="height: 20px;">
 						{#if $PoolUIStore.loadingPackages}
-							<span class="workerStatusBar w-full! relative flex !h-full flex-col items-center">
+							<span class="workerStatusBar relative flex !h-full w-full! flex-col items-center">
 								<ContentLoader width="100%" height={8} className="my-auto" />
 							</span>
 						{:else}
@@ -394,54 +394,11 @@
 					</div>
 				</div>
 
-				<div class="bg-frame ss b-r w-full! flex flex-col gap-6 p-3">
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-6 p-3">
 					<div class="flex flex-row items-center justify-between gap-2">
 						<h6 class="m0 p0 lh-1">Balances</h6>
 						<!-- <Button text="Earnings History" size="xs" kind="default" iconSize={11} icon="outline/coins" className="lh-1 py-1.5 ha fs80 t-6" onClick={handleEarningsHistoryClick} /> -->
 					</div>
-
-					<!-- <div class="flex flex-row w-full! items-center justify-center">
-						<div class="flex flex-col flex-1 justify-center items-center">
-							<span class="fs100 t-6 lh-sm">
-								{#if $PoolUIStore.loadingAssets}
-									<ContentLoader width={90} height={14} />
-								{:else}
-									$0
-								{/if}
-							</span>
-							<Label text="Total Earnings" className="fs75 m0" />
-						</div>
-						<div class="flex flex-col flex-1 justify-center items-center bl-1 br-1 b-light">
-							<div class="flex flex-row gap-1 items-center justify-center">
-								<span class="fs100 t-6 lh-sm">
-									{#if $PoolUIStore.loadingAssets}
-										<ContentLoader width={90} height={14} />
-									{:else}
-										$0
-										<span class="fs75">
-											<PNLText previousValue={1000} currentValue={1345.67} />
-										</span>
-									{/if}
-								</span>
-							</div>
-							<Label text="1D Earnings" className="fs75 m0" />
-						</div>
-						<div class="flex flex-col flex-1 justify-center items-center">
-							<div class="flex flex-row gap-1 items-center justify-center">
-								<span class="fs100 t-6 lh-sm">
-									{#if $PoolUIStore.loadingAssets}
-										<ContentLoader width={90} height={14} />
-									{:else}
-										$0
-										<span class="fs75">
-											<PNLText previousValue={10000} currentValue={10345.67} />
-										</span>
-									{/if}
-								</span>
-							</div>
-							<Label text="30D Earnings" className="fs75 m0" />
-						</div>
-					</div> -->
 
 					{#if $PoolUIStore.loadingPackages}
 						<GridLoader columns={3} rows={5} height="130px" />
@@ -460,7 +417,7 @@
 									<span class="fs90 db lh-1"
 										>{FormatString.Number(item.balance) ?? 0}
 										{#if item.balanceFiat > 0}
-											<span class="text-neutral db w-full! lh-sm fs90">≈{FormatString.Currency(item.balanceFiat)}</span>
+											<span class="text-neutral db lh-sm fs90 w-full!">≈{FormatString.Currency(item.balanceFiat)}</span>
 										{/if}
 									</span>
 								{/if}
@@ -468,7 +425,7 @@
 									<span class="fs90 db lh-1"
 										>{FormatString.Number(item.earning30coin) ?? 0}
 										{#if item.earning30fiat > 0}
-											<span class="text-neutral db w-full! lh-sm fs90">≈{FormatString.Currency(item.earning30fiat)}</span>
+											<span class="text-neutral db lh-sm fs90 w-full!">≈{FormatString.Currency(item.earning30fiat)}</span>
 										{/if}
 									</span>
 								{/if}
@@ -478,7 +435,7 @@
 				</div>
 			</div>
 		</div>
-		<div bind:this={tabs} class="w-full! mt-2 flex flex-col gap-0">
+		<div bind:this={tabs} class="mt-2 flex w-full! flex-col gap-0">
 			<div class="z2 relative flex flex-col items-start justify-start gap-1">
 				<Tabs
 					wideLayout={false}
@@ -510,7 +467,7 @@
 					on:select={() => poolService.viewInit(true, { tabSwitch: true })}
 				/>
 			</div>
-			<div class="w-full! z1 relative mt-2 flex flex-1 flex-col p-0" style="min-height:80vh;">
+			<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-0" style="min-height:80vh;">
 				{#if $PoolUIStore.loadingAssets}
 					<GridLoader rows={30} />
 				{:else if $PoolUIStore.view === 'workers'}
@@ -594,7 +551,16 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'earnings'}
-					<div class="w-full! mb-2 flex flex-row items-center gap-2">
+					<div class="mb-2 flex w-full! flex-row items-center gap-2">
+						<ToggleButton
+							pill
+							kind="default"
+							size="xs"
+							forceInitialRun={false}
+							items={[{ text: 'All Coins', value: 'all' }]}
+							bind:selectedValue={$PoolStore.filterCoinCode}
+							on:select={() => poolService.viewInit(true)}
+						/>
 						<ToggleButton
 							pill
 							kind="default"
@@ -606,7 +572,7 @@
 							on:select={() => poolService.viewInit(true)}
 						/>
 					</div>
-					<div class="bg-frame ss b-r w-full! mb-2 flex flex-row gap-12 p-3">
+					<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3">
 						{#key $PoolUIStore.blockchainStatsKey}
 							<div class="flex flex-1 flex-col gap-6">
 								<Label text="Daily Profit" className="fs90 " />
@@ -671,13 +637,13 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'payments'}
-					<div class="w-full! mb-2 flex flex-row items-center gap-1">
+					<div class="mb-2 flex w-full! flex-row items-center gap-1">
 						<ToggleButton
 							pill
 							kind="default"
 							size="xs"
 							forceInitialRun={false}
-							items={[{ text: 'All Coins', value: "all" }]}
+							items={[{ text: 'All Coins', value: 'all' }]}
 							bind:selectedValue={$PoolStore.filterCoinCode}
 							on:select={() => poolService.viewInit(true)}
 						/>
@@ -693,8 +659,8 @@
 						/>
 					</div>
 
-					<div class="bg-frame ss b-r w-full! mb-2 flex flex-col items-start">
-						<div class="bb-1 b-light w-full! flex flex-row items-center gap-6 p-3 pb-2">
+					<div class="bg-frame ss b-r mb-2 flex w-full! flex-col items-start">
+						<div class="bb-1 b-light flex w-full! flex-row items-center gap-6 p-3 pb-2">
 							<div class="lh-1 flex flex-col gap-1">
 								<span class="fs100 t-6">
 									{#if $PoolStore.filterCoinCode === 'all'}
@@ -703,7 +669,7 @@
 										{FormatString.Number($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin ?? 0) ?? 0}
 										{$PoolStore.filterCoinCode}
 									{/if}
-									
+
 									{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin}
 										<span class="text-neutral t-4">
 											{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat ?? 0, { approximate: true })}
@@ -728,34 +694,20 @@
 								</span>
 								<Label text="Lifetime Earnings" className="fs90 " />
 							</div>
-							<!-- <div class="flex ms-auto">
-
-								<ToggleButton
-									nav
-									size="xs"
-									navPill={false}
-									items={[
-										{ text: 'Income', value: 1 },
-										{ text: 'Expense', value: 2 }
-									]}
-									bind:selectedValue={dailyCostAllViewType}
-								/>
-							</div> -->
 						</div>
 
-						<div class="w-full! flex flex-row gap-12 p-3">
+						<div class="flex w-full! flex-row gap-12 p-3">
 							{#key $PoolUIStore.payoutsKey}
-								<div class="flex flex-1 flex-row gap-6 w-full">
+								<div class="flex w-full flex-1 flex-row gap-6">
 									<div class="flex flex-1 flex-col gap-1">
-										<div class="flex flex-row items-center justify-start w-full gap-2">
+										<div class="flex w-full flex-row items-center justify-start gap-2">
 											<div class="flex flex-1 items-start justify-start">
 												<Label text="Daily Income" className="fs90" />
-
 											</div>
 											<div class="flex flex-1 items-end justify-end">
 												<HoverMenu closeOnlyOnClickOutside click>
 													<div slot="trigger">
-														<Button text="Export" iconSize={12} size="{29}" kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
+														<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
 													</div>
 													<div slot="menu" class="flex flex-col gap-2">
 														<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
@@ -763,8 +715,8 @@
 													</div>
 												</HoverMenu>
 											</div>
-										</div>	
-										
+										</div>
+
 										<Charts
 											height={230}
 											width="100%"
@@ -772,7 +724,11 @@
 											showXScale={false}
 											showLegend="bottom"
 											singleScale={true}
-											series={{ 'Income': $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatGross), 'Expense': $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatCost), 'Profit': $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatNET) }}
+											series={{
+												Income_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatGross),
+												Expense_bar: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatCost),
+												Profit: $PoolStore.payouts?.candles?.map((candle) => candle.totalFiatNET)
+											}}
 											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
 											seriesDisplayFormat={['currency', 'currency', 'currency']}
 											seriesDisplayFormatPrefix={['$', '$', '$']}
@@ -780,18 +736,17 @@
 										/>
 									</div>
 									<div class="flex flex-1 flex-col gap-1">
-
 										<div class="flex flex-row items-center justify-between gap-2">
 											<Label text="Daily Coin per GHz" className="fs90 m-0! p-0!" />
-											<HoverMenu closeOnlyOnClickOutside click>
+											<!-- <HoverMenu closeOnlyOnClickOutside click>
 												<div slot="trigger">
-													<Button text="Export" iconSize={12} size="{29}" kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
+													<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
 												</div>
 												<div slot="menu" class="flex flex-col gap-2">
 													<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
 													<Button text="Export" iconSize={12} size="sm" kind="primary" className="fs90 w-full!" onClick={() => poolService.exportCharts()} />
 												</div>
-											</HoverMenu>
+											</HoverMenu> -->
 										</div>
 										<Charts
 											height={230}
@@ -800,28 +755,16 @@
 											showXScale={false}
 											showLegend="bottom"
 											singleScale={false}
-											series={{ ...($PoolStore.filterCoinCode !== 'all' ? { 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG) } : {}), 'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG) }}
+											series={{
+												...($PoolStore.filterCoinCode !== 'all' ? { 'Coin per G': $PoolStore.payouts?.candles?.map((candle) => candle.coinPerG) } : {}),
+												'Fiat per G': $PoolStore.payouts?.candles?.map((candle) => candle.fiatPerG)
+											}}
 											categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
 											seriesDisplayFormat={['number', 'currency']}
 											seriesDisplayFormatPrefix={['', '$']}
 										/>
 									</div>
 								</div>
-								<!-- <div class="flex flex-1 flex-col gap-1">
-									<Label text="Daily Average Hashrate" className="fs90 " />
-
-									<Charts
-										height={200}
-										width="100%"
-										responsive={true}
-										showXScale={false}
-										showLegend="bottom"
-										series={{ 'Avg Hashrate': $PoolStore.payouts?.candles?.map((candle) => candle.avghashrate), 'Kw Used': $PoolStore.payouts?.candles?.map((candle) => candle.kwUsed) }}
-										categories={$PoolStore.payouts?.candles?.map((candle) => candle.label)}
-										seriesDisplayFormat="number"
-										seriesDisplayFormatSuffix={['GH/s', 'Kw']}
-									/>
-								</div> -->
 							{/key}
 						</div>
 					</div>
@@ -852,7 +795,6 @@
 						<div class="row">
 							<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
 								<h7>Information</h7>
-
 								<Grid className="ss bg-frame b-r b-1 b-light fs90 w-full! m0 p0">
 									{#if $PoolStore.mode === 0}
 										<Row>
@@ -905,7 +847,6 @@
 							{#if Array.isArray($PoolStore.selectedPackage.pools) && $PoolStore.selectedPackage.pools.length > 0}
 								<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
 									<h7>Pools</h7>
-
 									<Grid className="ss bg-frame b-r b-1 b-light fs90 w-full! m0 p0">
 										<Row isHeader>
 											<Cell className="w20">Type</Cell>
@@ -915,7 +856,7 @@
 										</Row>
 										{#each $PoolStore.selectedPackage.pools as pool}
 											<Row>
-												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.url} target="_blank"  /></Cell>
+												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.url} target="_blank" /></Cell>
 												<Cell className="w20">{pool.coinCode}</Cell>
 												<Cell>
 													{pool.minimalPaymentAmount}
@@ -1038,8 +979,6 @@
 		</div>
 	</Modal>
 {/if} -->
-
-
 
 {#if $PoolUIStore.openAddDepositWalletWizard && $PoolStore.mode === 1}
 	<Modal
