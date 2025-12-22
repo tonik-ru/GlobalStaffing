@@ -1,5 +1,5 @@
 ﻿Public Class BlockchainStatsInput
-    Public Property coinCode As String
+    Public Property coinCodes As List(Of String)
     Public Property fromDt As DateTime
     Public Property toDt As DateTime
 
