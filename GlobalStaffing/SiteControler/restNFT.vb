@@ -2821,7 +2821,7 @@ Public Class restNFT
 
         Dim DT = SessionBasket.GetBlockchainStats("", req.fromDt, req.toDt)
         Dim rows As List(Of DataRow)
-        rows = DT.Select($"code in '{Join(req.coinCodes.ToArray, "','")}'").ToList
+        rows = DT.Select($"code in ('{Join(req.coinCodes.ToArray, "','")}')").ToList
         output.candles = rows.Select(Function(x)
                                          Return New BlockchainStatsResult.candle With {.coinCode = x("code").ToString,
                                                                                         .label = x("label").ToString,
