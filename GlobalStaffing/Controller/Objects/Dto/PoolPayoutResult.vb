@@ -1,7 +1,7 @@
 ﻿Public Class PoolPayoutResult
     Public Property payouts As List(Of poolPayout)
     Public Property candles As New List(Of candle)
-    Public Property hashratePresentation As String
+    Public Property unit As String
 
 
     Public Class poolPayout
@@ -46,26 +46,26 @@
         Public Sub New(R As DataRow)
             coinCode = R("coinCode").ToString
             label = R("label").ToString
-            fiatPerG = Common.ConvertDecimal(R("fiatPerG"))
-            coinPerG = Common.ConvertDecimal(R("coinPerG"))
+            fiatPerU = Common.ConvertDecimal(R("fiatPerG"))
+            coinPerU = Common.ConvertDecimal(R("coinPerG"))
             avghashrate = Common.ConvertDecimal(R("avghashrate"))
             kwUsed = Common.ConvertDecimal(R("kwUsed"))
-            costPerG = Common.ConvertDecimal(R("costPerG"))
+            costPerU = Common.ConvertDecimal(R("costPerG"))
             totalFiatGross = Common.ConvertDecimal(R("fiatTotalGross"))
             totalFiatCost = Common.ConvertDecimal(R("fiatTotalCost"))
 
-            netPerG = fiatPerG - costPerG
+            netPerU = fiatPerU - costPerU
             totalFiatNET = totalFiatGross - totalFiatCost
         End Sub
 
         Public Property coinCode
         Public Property label As String
-        Public Property fiatPerG As Decimal
-        Public Property coinPerG As Decimal
+        Public Property fiatPerU As Decimal
+        Public Property coinPerU As Decimal
         Public Property avghashrate As Decimal
         Public Property kwUsed As Decimal
-        Public Property costPerG As Decimal
-        Public Property netPerG As Decimal
+        Public Property costPerU As Decimal
+        Public Property netPerU As Decimal
 
         Public Property totalFiatGross As Decimal
         Public Property totalFiatCost As Decimal

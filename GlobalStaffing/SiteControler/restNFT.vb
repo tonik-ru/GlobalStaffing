@@ -2583,15 +2583,15 @@ Public Class restNFT
             Dim list As New List(Of PoolPayoutResult.candle)
             For Each grp In candles.GroupBy(Function(x) x.label)
                 Dim c = grp.First
-                c.fiatPerG = grp.Sum(Function(x) x.fiatPerG)
-                c.costPerG = grp.First.costPerG
-                c.netPerG = c.fiatPerG - c.costPerG
+                c.fiatPerU = grp.Sum(Function(x) x.fiatPerU)
+                c.costPerU = grp.First.costPerU
+                c.netPerU = c.fiatPerU - c.costPerU
 
                 c.totalFiatGross = grp.Sum(Function(x) x.totalFiatGross)
                 c.totalFiatCost = grp.First.totalFiatCost
                 c.totalFiatNET = c.totalFiatGross - c.totalFiatCost
 
-                c.coinPerG = 0
+                c.coinPerU = 0
                 c.coinCode = ""
                 list.Add(c)
             Next
@@ -2606,23 +2606,23 @@ Public Class restNFT
                 If avgHash < 1000 Then
                     'present as Gigahash
                     multiplier = 1
-                    output.hashratePresentation = "G"
+                    output.unit = "G"
                 ElseIf avgHash < 1000000 Then
                     'present as Terahash
                     multiplier = 0.001D
-                    output.hashratePresentation = "T"
+                    output.unit = "T"
                 Else
                     'present as Petahash
                     multiplier = 0.000001D
-                    output.hashratePresentation = "P"
+                    output.unit = "P"
                 End If
 
                 output.candles.ForEach(Sub(x)
                                            x.avghashrate *= multiplier
-                                           x.fiatPerG /= multiplier
-                                           x.costPerG /= multiplier
-                                           x.netPerG /= multiplier
-                                           x.coinPerG /= multiplier
+                                           x.fiatPerU /= multiplier
+                                           x.costPerU /= multiplier
+                                           x.netPerU /= multiplier
+                                           x.coinPerU /= multiplier
                                        End Sub)
             End If
         End If
@@ -2644,29 +2644,31 @@ Public Class restNFT
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("Label", GetType(String)))
         DT.Columns.Add(New DataColumn("Coin", GetType(String)))
-        DT.Columns.Add(New DataColumn("CoinPerHash", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("FiatPerHash", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("CostPerHash", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("CoinPerUnit", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("FiatPerUnit", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("CostPerUnit", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("AvgHashrate", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("kW used", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("NetPerHash", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("NetPerUnit", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatGross", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatCost", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatNet", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Unit", GetType(Decimal)))
 
         For Each C In payout.candles
             Dim R = DT.NewRow
             R("Label") = C.label
             R("Coin") = C.coinCode
-            R("CoinPerG") = C.coinPerG
-            R("FiatPerG") = C.fiatPerG
-            R("CostPerG") = C.costPerG
+            R("CoinPerUnit") = C.coinPerU
+            R("FiatPerUnit") = C.fiatPerU
+            R("CostPerUnit") = C.costPerU
             R("AvgHashrate") = C.avghashrate
             R("kW used") = C.kwUsed
-            R("NetPerG") = C.netPerG
+            R("NetPerUnit") = C.netPerU
             R("TotalFiatGross") = C.totalFiatGross
             R("TotalFiatCost") = C.totalFiatCost
             R("TotalFiatNet") = C.totalFiatNET
+            R("unit") = payout.unit
 
             DT.Rows.Add(R)
         Next

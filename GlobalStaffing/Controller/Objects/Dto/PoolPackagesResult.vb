@@ -259,9 +259,10 @@ Public Class PoolPackagesResult
                 unit = "P"
             End If
 
-            fiatPerU = Common.ConvertDecimal(R("fiatPerG")) * multiplier
-            coinPerU = Common.ConvertDecimal(R("coinPerG")) * multiplier
-            costPerU = Common.ConvertDecimal(R("costPerG")) * multiplier
+            avgHashrate *= multiplier
+            fiatPerU = Common.ConvertDecimal(R("fiatPerG")) / multiplier
+            coinPerU = Common.ConvertDecimal(R("coinPerG")) / multiplier
+            costPerU = Common.ConvertDecimal(R("costPerG")) / multiplier
 
 
             netPerU = fiatPerU - costPerU
