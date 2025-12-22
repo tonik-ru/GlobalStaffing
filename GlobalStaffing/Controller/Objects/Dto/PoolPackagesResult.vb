@@ -203,11 +203,28 @@ Public Class PoolPackagesResult
         Public Sub New()
         End Sub
         Public Sub New(DS As DataSet)
-            revenue = DS.Tables("dashRevenue").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-            coins = DS.Tables("dashCoin").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-            algos = DS.Tables("dashAlgo").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-            facilities = DS.Tables("dashFacility").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
-            miners = DS.Tables("dashMiner").Select.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            Dim rows As DataRow()
+            Dim avgHashrate As Decimal
+
+            rows = DS.Tables("dashRevenue").Select
+            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
+            revenue = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+
+            rows = DS.Tables("dashCoin").Select
+            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
+            coins = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+
+            rows = DS.Tables("dashAlgo").Select
+            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
+            algos = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+
+            rows = DS.Tables("dashFacility").Select
+            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
+            facilities = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+
+            rows = DS.Tables("dashMiner").Select
+            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
+            miners = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
 
         End Sub
     End Class
@@ -215,33 +232,50 @@ Public Class PoolPackagesResult
     Public Class candle
         Public Sub New()
         End Sub
-        Public Sub New(R As DataRow)
+        Public Sub New(R As DataRow, avgHashrate As Decimal)
+
             Me.name = R("name").ToString
             label = R("label").ToString
-            fiatPerG = Common.ConvertDecimal(R("fiatPerG"))
-            coinPerG = Common.ConvertDecimal(R("coinPerG"))
-            avghashrate = Math.Round(Common.ConvertDecimal(R("avghashrate")), 0)
+            avgHashrate = Math.Round(Common.ConvertDecimal(R("avghashrate")), 0)
             kwUsed = Math.Round(Common.ConvertDecimal(R("kwUsed")), 0)
-            costPerG = Common.ConvertDecimal(R("costPerG"))
             totalFiatGross = Math.Round(Common.ConvertDecimal(R("fiatTotalGross")), 2)
             totalFiatCost = Math.Round(Common.ConvertDecimal(R("fiatTotalCost")), 2)
-
             If R.Table.Columns.Contains("production") Then
                 production = Math.Min(Math.Round(Common.ConvertDecimal(R("production")), 2), 100)
             End If
 
-            netPerG = fiatPerG - costPerG
+            Dim multiplier As Decimal
+            If avgHashrate > 0 AndAlso avgHashrate < 1000 Then
+                'present as Gigahash
+                multiplier = 1
+                unit = "G"
+            ElseIf avgHashrate > 0 AndAlso avgHashrate < 1000000 Then
+                'present as Terahash
+                multiplier = 0.001D
+                unit = "T"
+            Else
+                'present as Petahash
+                multiplier = 0.000001D
+                unit = "P"
+            End If
+
+            fiatPerU = Common.ConvertDecimal(R("fiatPerG")) * multiplier
+            coinPerU = Common.ConvertDecimal(R("coinPerG")) * multiplier
+            costPerU = Common.ConvertDecimal(R("costPerG")) * multiplier
+
+
+            netPerU = fiatPerU - costPerU
             totalFiatNET = totalFiatGross - totalFiatCost
         End Sub
 
-        Public Property name
+        Public Property name As String
         Public Property label As String
-        Public Property fiatPerG As Decimal
-        Public Property coinPerG As Decimal
         Public Property avghashrate As Decimal
         Public Property kwUsed As Decimal
-        Public Property costPerG As Decimal
-        Public Property netPerG As Decimal
+        Public Property fiatPerU As Decimal
+        Public Property coinPerU As Decimal
+        Public Property costPerU As Decimal
+        Public Property netPerU As Decimal
 
         Public Property production As Decimal
 
@@ -249,7 +283,7 @@ Public Class PoolPackagesResult
         Public Property totalFiatCost As Decimal
         Public Property totalFiatNET As Decimal
 
-        Public Property dM As String
+        Public Property unit As String
     End Class
 
 End Class

@@ -17882,7 +17882,10 @@ from customerNft n
 	inner join customerAppNft app on n.id = app.nftID 
 	inner join (select nftId, 'output' = sum(a.output), 'power' = sum(a.power), 'algorithm' = max(a.algorithm) , 'ct' = count(a.id) from customerNftAsset a where a.deleteDate is null group by nftID) as asset on asset.nftID = n.id 
 where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
-and (n.id = @nftID or n.customerID = @customerID or app.customerID = @customerID)
+and (
+		(@nftID is not null and n.id = @nftID)
+		or (@nftID is null and (n.customerID = @customerID or app.customerID = @customerID))
+    )
 group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power
 
 
@@ -17928,7 +17931,9 @@ begin
 		'kwUsed' = sum(kwUsed),
 		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost)
+		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'ratio' = max(ratio),
+		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 	where (@fromDt is null or d.createDate > @fromDt)
@@ -17946,7 +17951,9 @@ begin
 		'kwUsed' = sum(kwUsed),
 		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost)
+		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'ratio' = max(ratio),
+		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 	where (@fromDt is null or d.createDate > @fromDt)
@@ -17964,7 +17971,9 @@ begin
 		'kwUsed' = sum(kwUsed),
 		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost)
+		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'ratio' = max(ratio),
+		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 	where (@fromDt is null or d.createDate > @fromDt)
@@ -17983,7 +17992,9 @@ begin
 		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
 		'production' = avg(avghashrate) * 100 / ids.maxOutput / 1000,
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost)
+		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'ratio' = max(ratio),
+		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 		inner join customerNftLocation l on ids.locationID = l.id 
@@ -18002,7 +18013,9 @@ begin
 		'kwUsed' = 0,
 		'costPerG' = 0,
 		'fiatTotalGross' = (aa.pw * 100 / sum(kwUsed)) * sum(d.fiatAmount) / 100,
-		'fiatTotalCost' = (aa.pw * 100 / (sum(kwUsed) * max(ids.locationCost))) * sum(d.fiatAmount) / 100
+		'fiatTotalCost' = (aa.pw * 100 / (sum(kwUsed) * max(ids.locationCost))) * sum(d.fiatAmount) / 100,
+		'ratio' = max(ratio),
+		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 		inner join (
