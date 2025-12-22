@@ -232,11 +232,11 @@ Public Class PoolPackagesResult
     Public Class candle
         Public Sub New()
         End Sub
-        Public Sub New(R As DataRow, avgHashrate As Decimal)
+        Public Sub New(R As DataRow, midHash As Decimal)
 
             Me.name = R("name").ToString
             label = R("label").ToString
-            avgHashrate = Math.Round(Common.ConvertDecimal(R("avghashrate")), 0)
+            avghashrate = Math.Round(Common.ConvertDecimal(R("avghashrate")), 0)
             kwUsed = Math.Round(Common.ConvertDecimal(R("kwUsed")), 0)
             totalFiatGross = Math.Round(Common.ConvertDecimal(R("fiatTotalGross")), 2)
             totalFiatCost = Math.Round(Common.ConvertDecimal(R("fiatTotalCost")), 2)
@@ -245,11 +245,11 @@ Public Class PoolPackagesResult
             End If
 
             Dim multiplier As Decimal
-            If avgHashrate > 0 AndAlso avgHashrate < 1000 Then
+            If midHash > 0 AndAlso midHash < 1000 Then
                 'present as Gigahash
                 multiplier = 1
                 unit = "G"
-            ElseIf avgHashrate > 0 AndAlso avgHashrate < 1000000 Then
+            ElseIf midHash > 0 AndAlso midHash < 1000000 Then
                 'present as Terahash
                 multiplier = 0.001D
                 unit = "T"
@@ -259,7 +259,7 @@ Public Class PoolPackagesResult
                 unit = "P"
             End If
 
-            avgHashrate *= multiplier
+            avghashrate *= multiplier
             fiatPerU = Common.ConvertDecimal(R("fiatPerG")) / multiplier
             coinPerU = Common.ConvertDecimal(R("coinPerG")) / multiplier
             costPerU = Common.ConvertDecimal(R("costPerG")) / multiplier
