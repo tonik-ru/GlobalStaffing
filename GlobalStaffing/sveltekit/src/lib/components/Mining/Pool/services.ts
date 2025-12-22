@@ -111,7 +111,7 @@ export class PoolService {
 	earningsInit = async () => {
 		const _PoolStore = get(PoolStore);
 		if (!_PoolStore.filterCoinCode) {
-			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
+			_PoolStore.filterCoinCode = 'all';
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 			if (!_PoolStore.filterCoinCode) {
 				return;
@@ -149,7 +149,7 @@ export class PoolService {
 	paymentsInit = async () => {
 		const _PoolStore = get(PoolStore);
 		if (!_PoolStore.filterCoinCode) {
-			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
+			_PoolStore.filterCoinCode = 'all';
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		}
 		let sendCoinCode: string | undefined = undefined;

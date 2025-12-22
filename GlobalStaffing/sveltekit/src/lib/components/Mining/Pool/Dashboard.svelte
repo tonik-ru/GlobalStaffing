@@ -341,7 +341,7 @@
 							{#if $PoolUIStore.loadingPackages}
 								<ContentLoader width={90} height={14} />
 							{:else}
-								{$PoolStore.selectedPackage?.algorithm}
+								{$PoolStore.selectedPackage?.algorithm ?? '--'}
 							{/if}
 						</span>
 						<Label text="Algorithm" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
@@ -680,12 +680,12 @@
 							on:select={() => poolService.viewInit(true)}
 						/>
 					</div>
-					<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3">
+					<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3 pt-3!">
 						{#key $PoolUIStore.blockchainStatsKey}
 							<div class="flex flex-1 flex-col gap-6">
-								<Label text="Daily Profit" className="fs90 " />
+								<Label text="Daily Profit" className="fs90 m-0! p-0!" />
 								<Charts
-									height={180}
+									height={220}
 									width="100%"
 									dataColors="primaryBigMonochromeOther"
 									responsive={true}
@@ -700,14 +700,16 @@
 							</div>
 							<div class="flex flex-1 flex-col gap-6">
 								<div class="flex flex-row items-center justify-between gap-1">
-									<Label text="Difficulty" className="fs90 " />
-									<!-- <span class="fs90 t-5">
-										Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
-										{$PoolStore.blockchainStats?.difficultyMeassure}
-									</span> -->
+									<Label text="Difficulty" className="fs90 m-0! p-0!" />
+									{#if $PoolStore.filterCoinCode !== 'all'}
+										<span class="fs90 t-5">
+											Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
+											{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
+										</span>
+									{/if}
 								</div>
 								<Charts
-									height={180}
+									height={220}
 									width="100%"
 									dataColors="primaryBigMonochromeOther"
 									responsive={true}
@@ -876,7 +878,7 @@
 									</div>
 									<div class="flex flex-1 flex-col gap-1">
 										<div class="flex flex-row items-center justify-between gap-2">
-											<Label text={`Daily Coin per ${$PoolStore.payouts?.unit ?? 'G'}hz`} className="fs90 m-0! p-0!" />
+											<Label text={`Daily Coin per ${$PoolStore.payouts?.unit ?? 'G'}`} className="fs90 m-0! p-0!" />
 											<!-- <HoverMenu closeOnlyOnClickOutside click>
 												<div slot="trigger">
 													<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportChartsAssistant()} />
