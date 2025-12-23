@@ -27,7 +27,10 @@
 		maxYear: number = 0,
 		size: string = 'md', // lg, md
 		width: number | undefined = undefined,
-		preset: 'today' | 'yesterday' | 'last 7 days' | 'last 30 days' | 'this month' | 'last month' | 'this year' | 'last year' | string | number | null = null;
+		preset: 'today' | 'yesterday' | 'last 7 days' | 'last 30 days' | 'this month' | 'last month' | 'this year' | 'last year' | string | number | null = null,
+		hideInputs: boolean = false,
+		autoShow: boolean = false,
+		onClose: (() => void) | undefined = undefined;
 
 	let pickerContainerRef: HTMLDivElement,
 		startPickerRef: HTMLInputElement,
@@ -52,7 +55,96 @@
 		showed = false,
 		interacted = false,
 		startCleared = false,
+		endCleared = false,
+		pendingClose = false,
+		lastCommittedRangeKey = '',
+		removeDocCallbacks: (() => void) | undefined = undefined,
+		autoShowTimer: ReturnType<typeof setTimeout> | undefined = undefined,
+		destroyed = false,
+		isInitialMount = true,
+		initialMountTimer: ReturnType<typeof setTimeout> | undefined = undefined,
+		pickerIsOpen = false;
+
+	type AnyDateLike = Date | string | number | { dateInstance: Date } | null | undefined;
+
+	const pad2 = (n: number) => String(n).padStart(2, '0');
+
+	const parseMMDDYYYY = (value: string): Date | undefined => {
+		const m = value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+		if (!m) return undefined;
+		const mm = Number(m[1]);
+		const dd = Number(m[2]);
+		const yyyy = Number(m[3]);
+		if (!mm || !dd || !yyyy) return undefined;
+		const d = new Date(yyyy, mm - 1, dd);
+		if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return undefined;
+		return d;
+	};
+
+	const toDate = (v: AnyDateLike): Date | undefined => {
+		if (!v) return undefined;
+		if (v instanceof Date) return new Date(v.getTime());
+		if (typeof v === 'number') {
+			const d = new Date(v);
+			return isNaN(d.getTime()) ? undefined : d;
+		}
+		if (typeof v === 'string') {
+			const parsed = parseMMDDYYYY(v);
+			if (parsed) return parsed;
+			const d = new Date(v);
+			return isNaN(d.getTime()) ? undefined : d;
+		}
+		if (typeof v === 'object' && 'dateInstance' in v && v.dateInstance instanceof Date) return new Date(v.dateInstance.getTime());
+		return undefined;
+	};
+
+	const formatMMDDYYYY = (v: AnyDateLike): string | undefined => {
+		const d = toDate(v);
+		if (!d) return undefined;
+		return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${d.getFullYear()}`;
+	};
+
+	const requestClose = () => {
+		if (!onClose || pendingClose || isInitialMount) return;
+		pendingClose = true;
+		setTimeout(() => {
+			pendingClose = false;
+			onClose?.();
+		}, 0);
+	};
+
+	const syncMasks = () => {
+		if (hideInputs) return;
+		if (sMask) sMask.value = String(startDate ?? '');
+		if (eMask) eMask.value = String(endDate ?? '');
+	};
+
+	const commitRange = (start: AnyDateLike, end: AnyDateLike, opts?: { syncPicker?: boolean; hidePicker?: boolean; triggerClose?: boolean }) => {
+		const s = toDate(start);
+		const e = toDate(end);
+		if (!s || !e) return;
+
+		const [startD, endD] = s.getTime() <= e.getTime() ? [s, e] : [e, s];
+		startDate = formatMMDDYYYY(startD);
+		endDate = formatMMDDYYYY(endD);
+		startCleared = false;
 		endCleared = false;
+		interacted = true;
+		removeError();
+		syncMasks();
+
+		const key = `${startDate ?? ''}|${endDate ?? ''}`;
+		lastCommittedRangeKey = key;
+
+		if (opts?.syncPicker !== false && litePicker) {
+			litePicker.setDateRange(startD, endD);
+			if (typeof litePicker.gotoDate === 'function') litePicker.gotoDate(startD);
+			setTimeout(() => handleCells(), 0);
+		}
+
+		if (opts?.hidePicker && litePicker && !hideInputs) litePicker.hide();
+		if (opts?.triggerClose) requestClose();
+	};
 
 	const dateFormat = 'MM`/DD`/YYYY';
 	const options: any = {
@@ -61,10 +153,10 @@
 		lazy: false,
 		max: maxDate ? new Date(maxDate) : undefined,
 		format: function (date) {
-			return getFormattedString(date);
+			return formatMMDDYYYY(date) ?? '';
 		},
 		parse: function (str) {
-			return getFormattedString(str);
+			return toDate(str) ?? new Date('');
 		},
 		blocks: {
 			YYYY: {
@@ -106,10 +198,38 @@
 	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	const addLitePickerClass = () => {
-		if (pickerContainerRef) {
+		if (!pickerContainerRef) return;
+
+		const rect = pickerContainerRef.getBoundingClientRect();
+		const viewportWidth = window.innerWidth;
+		const viewportHeight = window.innerHeight;
+		const pickerWidth = 720;
+		const pickerHeight = 400;
+
+		let left = rect.left;
+		let top = rect.bottom + 2;
+
+		if (left + pickerWidth > viewportWidth) {
+			left = viewportWidth - pickerWidth - 20;
+		}
+		if (left < 20) {
+			left = 20;
+		}
+
+		if (top + pickerHeight > viewportHeight) {
+			top = rect.top - pickerHeight - 2;
+		}
+		if (top < 20) {
+			top = 20;
+		}
+
+		const existingStyle = document.getElementById(litePickerClass);
+		if (existingStyle) {
+			existingStyle.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
+		} else {
 			const style = document.createElement('style');
 			style.setAttribute('id', litePickerClass);
-			style.innerHTML = `.${litePickerClass} { left: ${pickerContainerRef.getBoundingClientRect().left}px !important; top: ${pickerContainerRef.getBoundingClientRect().bottom + 2}px !important; }`;
+			style.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
 			document.getElementsByTagName('head')[0].appendChild(style);
 		}
 	};
@@ -119,7 +239,9 @@
 	};
 
 	const addInputsCallbacks = () => {
-		document.addEventListener('keyup', function (e: KeyboardEvent) {
+		if (hideInputs) return;
+
+		const onKeyUp = (e: KeyboardEvent) => {
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
 					litePickerType = LitePickerType.start;
@@ -130,12 +252,11 @@
 					endPickerRef?.click();
 				}
 			}
-		});
+		};
 
-		document.addEventListener('mouseup', function (e: MouseEvent) {
+		const onMouseUp = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
 
-			// Handle cleared inputs - check if user intentionally cleared start or end date
 			if (startCleared || endCleared) {
 				if (!hLitePicker?.contains(target) && sPickerRef != target && ePickerRef != target) {
 					if (startCleared) {
@@ -148,8 +269,6 @@
 						if (eMask) eMask.value = '';
 						endCleared = false;
 					}
-					// Only clear selection if BOTH dates are cleared
-					// Otherwise keep the remaining date in picker state
 					if (!startDate && !endDate) {
 						litePicker?.clearSelection();
 					}
@@ -157,42 +276,42 @@
 				return;
 			}
 
-			if (startDate && endDate) {
-				if (!interacted) return false;
-				if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
-			}
-		});
-
-		document.addEventListener('click', function (e: MouseEvent) {
-			const target = e.target as HTMLElement;
-			const innerHTML = target.innerHTML.toLowerCase();
-
-			if (target.parentElement?.className === 'container__predefined-ranges') {
-				if (innerHTML === 'today') {
-					setStartEndDates(presets['today'][0], presets['today'][1]);
-				} else if (innerHTML === 'yesterday') {
-					setStartEndDates(presets['yesterday'][0], presets['yesterday'][1]);
-				} else if (innerHTML === 'last 7 days') {
-					setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
-				} else if (innerHTML === 'last 30 days') {
-					setStartEndDates(presets['last 30 days'][0], presets['last 30 days'][1]);
-				} else if (innerHTML === 'this month') {
-					setStartEndDates(presets['this month'][0], presets['this month'][1]);
-				} else if (innerHTML === 'last month') {
-					setStartEndDates(presets['last month'][0], presets['last month'][1]);
-				} else if (innerHTML === 'this year') {
-					selectedMonthIndex = 2;
-					setStartEndDates(presets['this year'][0], presets['this year'][1]);
-				} else if (innerHTML === 'last year') {
-					selectedMonthIndex = 3;
-					setStartEndDates(presets['last year'][0], presets['last year'][1]);
+			if (startDate && endDate && interacted) {
+				if (!hLitePicker?.contains(target) && sPickerRef != target && ePickerRef != target) {
+					const s = toDate(startDate);
+					const e2 = toDate(endDate);
+					if (s && e2) commitRange(s, e2, { syncPicker: true });
 				}
 			}
-		});
+		};
+
+		const onDocClick = (e: MouseEvent) => {
+			const target = e.target as HTMLElement;
+			const rangesContainer = target.closest('.container__predefined-ranges');
+			if (!rangesContainer) return;
+
+			const button = target.closest('button');
+			const text = (button?.textContent ?? '').trim().toLowerCase();
+			if (!text) return;
+
+			if (text === 'today') commitRange(presets['today'][0], presets['today'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'yesterday') commitRange(presets['yesterday'][0], presets['yesterday'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'last 7 days') commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'last 30 days') commitRange(presets['last 30 days'][0], presets['last 30 days'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'this month') commitRange(presets['this month'][0], presets['this month'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'last month') commitRange(presets['last month'][0], presets['last month'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			else if (text === 'this year') {
+				selectedMonthIndex = 2;
+				commitRange(presets['this year'][0], presets['this year'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			} else if (text === 'last year') {
+				selectedMonthIndex = 3;
+				commitRange(presets['last year'][0], presets['last year'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			}
+		};
 
 		sPickerRef.addEventListener('click', function (e) {
 			if (!startDate && !endDate) {
-				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+				commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true });
 			}
 			litePickerType = LitePickerType.start;
 			litePicker?.hide();
@@ -201,14 +320,13 @@
 
 		ePickerRef.addEventListener('click', function (e) {
 			if (!startDate && !endDate) {
-				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+				commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true });
 			}
 			litePickerType = LitePickerType.end;
 			litePicker?.hide();
 			endPickerRef?.click();
 		});
 
-		// Track when user clears the input fields
 		sPickerRef.addEventListener('input', function (e) {
 			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
 			startCleared = value === '';
@@ -218,6 +336,16 @@
 			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
 			endCleared = value === '';
 		});
+
+		document.addEventListener('keyup', onKeyUp);
+		document.addEventListener('mouseup', onMouseUp);
+		document.addEventListener('click', onDocClick);
+
+		return () => {
+			document.removeEventListener('keyup', onKeyUp);
+			document.removeEventListener('mouseup', onMouseUp);
+			document.removeEventListener('click', onDocClick);
+		};
 	};
 
 	const handleCells = (immediate = false) => {
@@ -257,43 +385,7 @@
 		return true;
 	};
 
-	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
-		startDate = date1;
-		endDate = date2;
-		// Reset cleared flags when dates are set
-		startCleared = false;
-		endCleared = false;
-		let handled = handleCells(true);
-
-		// if (!handled) return;
-
-		if (startDate && endDate) {
-			litePicker.setDateRange(date1, date2);
-			litePicker.hide();
-		}
-
-		if (!isChangeNeeded) {
-			if (sPickerRef) {
-				sPickerRef.click();
-			}
-		} else {
-			if (ePickerRef) {
-				ePickerRef.click();
-			}
-		}
-	};
-
 	let error = false;
-	const setSEDates = (hide = false) => {
-		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
-			[startDate, endDate] = [endDate, startDate];
-		}
-		if (sMask) sMask.value = String(startDate ?? '');
-		if (eMask) eMask.value = String(endDate ?? '');
-
-		interacted = true;
-		removeError();
-	};
 
 	const changeYearMonthSelect = () => {
 		const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
@@ -311,10 +403,11 @@
 
 	const addLitePickerPosition = () => {
 		const litepicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
-		if (!litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
+		if (litepicker && !litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
 	};
 
 	const addInputClass = () => {
+		if (hideInputs) return;
 		if (litePickerType === LitePickerType.start) {
 			if (sPickerRef && !sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.add('picker-input-outline');
 		} else {
@@ -323,6 +416,7 @@
 	};
 
 	const removeInputClass = () => {
+		if (hideInputs) return;
 		if (sPickerRef && sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.remove('picker-input-outline');
 		if (ePickerRef && ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.remove('picker-input-outline');
 	};
@@ -332,33 +426,12 @@
 		eMask = IMask(ePickerRef, options).on('complete', eComplete);
 	};
 
-	const getFormattedString = (d) => {
-		let retString = '';
-
-		const date = new Date(d);
-
-		if (date.getMonth() < 9) {
-			retString += '0' + (date.getMonth() + 1);
-		} else {
-			retString += date.getMonth() + 1;
-		}
-
-		retString += '/';
-
-		if (date.getDate() < 10) {
-			retString += '0' + date.getDate();
-		} else {
-			retString += date.getDate();
-		}
-
-		retString += '/' + date.getFullYear();
-		return retString;
-	};
-
 	function sComplete(el) {
 		if (el && el.target && el.target.value) {
 			setTimeout(() => {
-				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(el.target.value, endDate, true);
+				const s = toDate(el.target.value);
+				const e = toDate(endDate);
+				if (s && e) commitRange(s, e, { syncPicker: true, hidePicker: true });
 			}, 500);
 		}
 	}
@@ -366,15 +439,18 @@
 	function eComplete(el) {
 		if (el && el.target && el.target.value) {
 			setTimeout(() => {
-				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(startDate, el.target.value, true);
+				const s = toDate(startDate);
+				const e = toDate(el.target.value);
+				if (s && e) commitRange(s, e, { syncPicker: true, hidePicker: true });
 			}, 500);
 		}
 	}
 
 	onMount(async () => {
-		addLitePickerClass();
-		addInputsCallbacks();
-		addMasks();
+		removeDocCallbacks = addInputsCallbacks();
+		if (!hideInputs) {
+			addMasks();
+		}
 		const ranges = $device.mobile ? '' : 'ranges';
 		litePicker = new Litepicker({
 			element: startPickerRef,
@@ -424,21 +500,33 @@
 
 				picker.on('hide', () => {
 					removeInputClass();
+					pickerIsOpen = false;
 				});
 
 				picker.on('preselect', (date1, date2) => {
-					// When one date is cleared and user selects a new one,
-					// preserve the existing date if the picker only provides one
-					const newStart = date1 ?? startDate;
-					const newEnd = date2 ?? endDate;
-					setStartEndDates(newStart, newEnd, true);
+					if (!date1 || !date2) return;
+					commitRange(date1, date2, { syncPicker: false });
+				});
+
+				picker.on('selected', (date1, date2) => {
+					if (!date1 || !date2) return;
+					commitRange(date1, date2, { syncPicker: false, hidePicker: true, triggerClose: hideInputs });
 				});
 
 				picker.on('show', (ui) => {
+					pickerIsOpen = true;
+
 					setTimeout(() => {
 						addLitePickerPosition();
 						addInputClass();
-					}, 0);
+						addLitePickerClass();
+					}, 50);
+
+					if (hideInputs) {
+						setTimeout(() => {
+							litePicker.clearSelection();
+						}, 0);
+					}
 
 					if (selectedMonthIndex === 1) {
 						changeYearMonthSelect();
@@ -460,52 +548,67 @@
 		hLitePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
 
 		if (preset && typeof preset != 'number' && presets[preset]) {
-			litePicker.setDateRange(presets[preset][0], presets[preset][1]);
-
-			startDate = getFormattedString(presets[preset][0]);
-			endDate = getFormattedString(presets[preset][1]);
+			commitRange(presets[preset][0], presets[preset][1], { syncPicker: true });
 		}
 
 		if (preset && typeof preset == 'number') {
-			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)));
-
-			startDate = getFormattedString(_today);
-			endDate = getFormattedString(new Date().setDate(_today.getDate() + preset));
+			commitRange(_today, new Date(new Date().setDate(_today.getDate() + preset)), { syncPicker: true });
 		}
+
+		if (startDate && endDate && litePicker) {
+			const s = toDate(startDate);
+			const e = toDate(endDate);
+			if (s && e) commitRange(s, e, { syncPicker: true });
+		}
+
+		if (autoShow) {
+			autoShowTimer = setTimeout(() => {
+				if (destroyed) return;
+				if (!startPickerRef?.isConnected) return;
+				litePicker?.show();
+			}, 100);
+		}
+
+		initialMountTimer = setTimeout(
+			() => {
+				isInitialMount = false;
+			},
+			autoShow ? 300 : 100
+		);
 	});
 
 	onDestroy(() => {
+		destroyed = true;
+		if (autoShowTimer) clearTimeout(autoShowTimer);
+		if (initialMountTimer) clearTimeout(initialMountTimer);
+		removeDocCallbacks?.();
 		const picker = litePicker ? litePicker['ui'] : null;
 		removeLitePickerClass();
 		litePicker?.destroy();
-		console.log('picker', picker);
 		if (picker) {
 			picker.remove();
 		}
 	});
 
 	$: {
-		if (startDate) {
-			if (startDate.dateInstance) {
-				startDate = startDate.dateInstance;
-			}
-			startDate = getFormattedString(startDate);
-		}
-		if (endDate) {
-			if (endDate.dateInstance) {
-				endDate = endDate.dateInstance;
-			}
-			endDate = getFormattedString(endDate);
-		}
-		if (startDate && endDate) {
-			removeError();
-		}
-	}
+		const s = formatMMDDYYYY(startDate);
+		const e = formatMMDDYYYY(endDate);
+		if (s && startDate !== s) startDate = s;
+		if (e && endDate !== e) endDate = e;
 
-	$: {
-		if (startDate || endDate) setSEDates();
-		if (startDate && endDate) {
-			removeError();
+		if (!hideInputs && (startDate || endDate)) syncMasks();
+
+		if (startDate && endDate) removeError();
+
+		const key = `${startDate ?? ''}|${endDate ?? ''}`;
+		if (litePicker && startDate && endDate && key !== lastCommittedRangeKey && !(hideInputs && pickerIsOpen)) {
+			const sd = toDate(startDate);
+			const ed = toDate(endDate);
+			if (sd && ed) {
+				litePicker.setDateRange(sd, ed);
+				lastCommittedRangeKey = key;
+				setTimeout(() => handleCells(), 0);
+			}
 		}
 	}
 
@@ -521,7 +624,7 @@
 	bind:this={ref}
 	tabindex="0"
 	role="button"
-	class="bbDaterange flex flex-col {className} {error ? 'error' : ''}"
+	class="bbDaterange flex flex-col {className} {error ? 'error' : ''} {hideInputs ? 'hidden-inputs' : ''}"
 	style="width: {width ? width + 'px' : 'auto'};"
 	data-required={required}
 	data-filled={startDate && endDate ? 'true' : 'false'}
@@ -532,6 +635,10 @@
 
 	<div
 		class="b-1 b-r bg-input flex flex-row items-center justify-center gap-1"
+		class:opacity-0={hideInputs}
+		class:pointer-events-none={hideInputs}
+		class:h-0={hideInputs}
+		class:overflow-hidden={hideInputs}
 		bind:this={pickerContainerRef}
 		on:click={() => (interacted = true)}
 		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}
@@ -549,6 +656,10 @@
 <style>
 	.bbDaterange {
 		position: relative;
+	}
+	.bbDaterange.hidden-inputs {
+		height: 0;
+		overflow: visible;
 	}
 	.bbDaterange.error > div {
 		border-color: var(--bs-danger) !important;

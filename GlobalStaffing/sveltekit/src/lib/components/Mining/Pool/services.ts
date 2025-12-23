@@ -42,6 +42,10 @@ export class PoolService {
 
 	poolPackages = async (purgeCache: boolean = false, init: boolean = false) => {
 		await PoolUIStoreUpdate({ loadingPackages: true, loadingPackagesInit: init }, { replace: false });
+		const payload = {
+			fromDt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString(),
+			toDt: new Date().toISOString()
+		};
 		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10, forceNewCache: purgeCache });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
@@ -187,6 +191,47 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingNftStats: false, nftStatsKey: new Date().getTime() });
 	};
 
+	async setPayoutsTimeRange(timeRange: '7d' | '30d' | '90d' | '180d' | 'all') {
+		await PoolUIStoreUpdate({ payoutsTimeRange: timeRange }, { replace: false });
+		await PoolUIStoreUpdate({ payoutsTimeRangeChangeKey: Date.now() }, { replace: false });
+	}
+
+	filterPayoutsByTimeRange(payouts: iPoolPayoutResult, timeRange: '7d' | '30d' | '90d' | '180d' | 'all'): iPoolPayoutResult {
+		if (!payouts || timeRange === 'all') return payouts;
+		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 180;
+		const candles = payouts.candles?.slice(-days) || [];
+
+		const cutoffDate = new Date();
+		cutoffDate.setDate(cutoffDate.getDate() - days);
+		const cutoffTime = cutoffDate.getTime();
+
+		const filteredPayouts =
+			payouts.payouts?.filter((payout) => {
+				if (!payout.transactionDate) return false;
+				const payoutDate = new Date(payout.transactionDate);
+				return payoutDate.getTime() >= cutoffTime;
+			}) || [];
+
+		return {
+			...payouts,
+			candles,
+			payouts: filteredPayouts
+		};
+	}
+
+	getPayoutsDateRange(timeRange: '7d' | '30d' | '90d' | '180d' | 'all'): { fromDt: string; toDt: string } {
+		if (timeRange === 'all') {
+			return { fromDt: '', toDt: '' };
+		}
+		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 180;
+		const today = new Date();
+		const fromDate = new Date(today);
+		fromDate.setDate(today.getDate() - days);
+		const toDt = today.toISOString().split('T')[0];
+		const fromDt = fromDate.toISOString().split('T')[0];
+		return { fromDt, toDt };
+	}
+
 	openAssetDetails = async (assetID: number) => {
 		this.ASSET_DETAILS.openDetailsFromThirdParty(assetID);
 	};
@@ -226,15 +271,22 @@ export class PoolService {
 			apiEndpoint = 'exportpoolpayout';
 		}
 
-		if (type !== 'workers') {
-			if (!_PoolUIStore.exportDateFrom || !_PoolUIStore.exportDateTo) {
+		let fromDt = _PoolUIStore.exportDateFrom || undefined;
+		let toDt = _PoolUIStore.exportDateTo || undefined;
+
+		if (type === 'payments') {
+			const { fromDt: rangeFromDt, toDt: rangeToDt } = this.getPayoutsDateRange(_PoolUIStore.payoutsTimeRange);
+			fromDt = rangeFromDt || undefined;
+			toDt = rangeToDt || undefined;
+		} else if (type !== 'workers') {
+			if (!fromDt || !toDt) {
 				return;
 			}
 		}
 
 		const request = await fetch.POSTJSONSILENT(
 			apiEndpoint,
-			{ nftID: _PoolStore.selectedPackageID, responseType: _PoolUIStore.exportResponseType, fromDt: _PoolUIStore.exportDateFrom || undefined, toDt: _PoolUIStore.exportDateTo || undefined },
+			{ nftID: _PoolStore.selectedPackageID, responseType: _PoolUIStore.exportResponseType, fromDt: fromDt, toDt: toDt },
 			{ cache: true, cacheMaxAgeSeconds: 10 }
 		);
 		if (request.ok) {
@@ -274,11 +326,12 @@ export class PoolService {
 	exportCharts = async () => {
 		const _PoolStore = get(PoolStore);
 		const _PoolUIStore = get(PoolUIStore);
+		const { fromDt, toDt } = this.getPayoutsDateRange(_PoolUIStore.payoutsTimeRange);
 		const payload: PoolPayoutInput = {
 			nftID: _PoolStore.selectedPackageID,
 			coinCode: _PoolStore.filterCoinCode === 'all' ? '' : _PoolStore.filterCoinCode,
-			fromDt: _PoolUIStore.exportDateFrom,
-			toDt: _PoolUIStore.exportDateTo,
+			fromDt: fromDt,
+			toDt: toDt,
 			responseType: eResponseType.CSV
 		};
 		const response = await fetch.POSTJSONSILENT('exportPoolPayoutChart', payload, { cache: false });
@@ -292,7 +345,7 @@ export class PoolService {
 		}
 	};
 	clearExportChartsAssistant = async () => {
-		await PoolUIStoreUpdate({ exportChartsAssistant: false, exportDateFrom: '', exportDateTo: '' }, { replace: false });
+		await PoolUIStoreUpdate({ exportChartsAssistant: false }, { replace: false });
 	};
 
 	openPackageDetails = async () => {
@@ -399,6 +452,9 @@ export class PoolUIState {
 
 	exportChartsAssistant: boolean = false;
 	exportChartsAssistantType: 'dailyCostAll' | 'dailyCost' | 'dailyHashrate' = 'dailyCostAll';
+
+	payoutsTimeRange: '7d' | '30d' | '90d' | '180d' | 'all' = '30d';
+	payoutsTimeRangeChangeKey: number = 0;
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {
@@ -461,7 +517,7 @@ export class PoolUIData {
 	];
 }
 
-export type PoolAllPackagesTimeRange = '7d' | '30d' | '90d' | 'all';
+export type PoolAllPackagesTimeRange = '7d' | '30d' | '90d' | 'all' | 'custom';
 export type PoolAllPackagesTab = 'overview' | 'coins' | 'facilities' | 'miners' | 'packages';
 export type PoolAllPackagesBreakdownType = 'coins' | 'algos' | 'facilities' | 'miners';
 
@@ -473,6 +529,8 @@ export type PoolAllPackagesTotals = {
 	marginPct: number;
 	avgHashrate: number;
 	unit: string;
+	avgProduction: number;
+	totalPackages: number;
 	workers: {
 		total: number;
 		active: number;
@@ -490,6 +548,7 @@ export type PoolAllPackagesBreakdownRow = {
 	avgHashrate: number;
 	unit: string;
 	marginPct: number;
+	production: number;
 };
 
 export type PoolAllPackagesPie = { labels: string[]; data: number[] };
@@ -503,6 +562,8 @@ export class PoolAllPackagesState {
 		marginPct: 0,
 		avgHashrate: 0,
 		unit: '',
+		avgProduction: 0,
+		totalPackages: 0,
 		workers: { total: 0, active: 0, partial: 0, down: 0 }
 	};
 
@@ -514,11 +575,15 @@ export class PoolAllPackagesState {
 		marginPct: 0,
 		avgHashrate: 0,
 		unit: '',
+		avgProduction: 0,
+		totalPackages: 0,
 		workers: { total: 0, active: 0, partial: 0, down: 0 }
 	};
 
 	revenueCategories: string[] = [];
 	revenueSeries: number[] = [];
+	costSeries: number[] = [];
+	profitSeries: number[] = [];
 
 	coins: PoolAllPackagesBreakdownRow[] = [];
 	algos: PoolAllPackagesBreakdownRow[] = [];
@@ -529,6 +594,7 @@ export class PoolAllPackagesState {
 	costByFacility: PoolAllPackagesPie = { labels: [], data: [] };
 	costByCoin: PoolAllPackagesPie = { labels: [], data: [] };
 	revenueByFacility: PoolAllPackagesPie = { labels: [], data: [] };
+	productionByFacility: PoolAllPackagesPie = { labels: [], data: [] };
 
 	packages: Array<iPoolPackage & { earning30fiat: number; statusDown: number }> = [];
 }
@@ -538,6 +604,8 @@ export class PoolAllPackagesUIState {
 	tab: PoolAllPackagesTab = 'overview';
 	breakdown: PoolAllPackagesBreakdownType = 'coins';
 	timeRange: PoolAllPackagesTimeRange = '30d';
+	customStartDate: string = '';
+	customEndDate: string = '';
 
 	timeRangeChangeKey: number = 0;
 }
@@ -551,6 +619,17 @@ export const PoolAllPackagesUIStoreUpdate = async (state: Partial<PoolAllPackage
 export class PoolAllPackagesUIData {
 	breakdownHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', sortable: true },
+		{ text: 'Revenue', id: 'totalGross', dataType: 'currency', sortable: true, align: 'end' },
+		{ text: 'Cost', id: 'totalCost', dataType: 'currency', sortable: true, align: 'end' },
+		{ text: 'Net', id: 'totalNet', dataType: 'currency', sortable: true, align: 'end', customCellID: 'net' },
+		{ text: 'Margin', id: 'marginPct', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'margin' },
+		{ text: 'kWh', id: 'totalKwh', dataType: 'numberFormatted', sortable: true, align: 'end' },
+		{ text: 'Avg Hashrate', id: 'avgHashrate', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'hashrate' }
+	];
+
+	breakdownFacilitiesHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Name', id: 'name', sortable: true },
+		{ text: 'Production', id: 'production', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'production' },
 		{ text: 'Revenue', id: 'totalGross', dataType: 'currency', sortable: true, align: 'end' },
 		{ text: 'Cost', id: 'totalCost', dataType: 'currency', sortable: true, align: 'end' },
 		{ text: 'Net', id: 'totalNet', dataType: 'currency', sortable: true, align: 'end', customCellID: 'net' },
@@ -587,8 +666,107 @@ export class PoolAllPackagesService {
 		return labels;
 	}
 
-	private filterByTimeRange<T extends { label: string }>(data: T[], timeRange: PoolAllPackagesTimeRange): T[] {
+	private parseLabelToDate(label: string, referenceDate?: Date): Date | null {
+		// Try parsing as full date first
+		let date = new Date(label);
+		if (!isNaN(date.getTime()) && date.getFullYear() > 2020) {
+			return date;
+		}
+
+		// Handle format like "Wed Oct 01" - need to strip day of week and parse
+		// Format: "DayName Month Day" -> Extract just "Month Day Year"
+		const parts = label.split(' ');
+		if (parts.length >= 3) {
+			// Map month names to numbers
+			const monthMap: Record<string, number> = {
+				Jan: 0,
+				Feb: 1,
+				Mar: 2,
+				Apr: 3,
+				May: 4,
+				Jun: 5,
+				Jul: 6,
+				Aug: 7,
+				Sep: 8,
+				Oct: 9,
+				Nov: 10,
+				Dec: 11
+			};
+
+			const monthName = parts[1];
+			const day = parseInt(parts[2], 10);
+			const monthNum = monthMap[monthName];
+
+			if (monthNum !== undefined && !isNaN(day)) {
+				// Try to determine year from context
+				const currentYear = referenceDate ? referenceDate.getFullYear() : new Date().getFullYear();
+
+				// Create date with current year
+				date = new Date(currentYear, monthNum, day);
+
+				// If reference date is provided and parsed date is after reference, try previous year
+				if (referenceDate && date > referenceDate) {
+					date = new Date(currentYear - 1, monthNum, day);
+				}
+
+				if (!isNaN(date.getTime())) {
+					return date;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private filterByTimeRange<T extends { label: string }>(data: T[], timeRange: PoolAllPackagesTimeRange, customStartDate?: string, customEndDate?: string): T[] {
 		if (!data?.length || timeRange === 'all') return data || [];
+
+		if (timeRange === 'custom' && customStartDate && customEndDate) {
+			const start = new Date(customStartDate);
+			const end = new Date(customEndDate);
+			start.setHours(0, 0, 0, 0);
+			end.setHours(23, 59, 59, 999);
+
+			const labels = this.uniqueLabels(data);
+			const filteredLabels = new Set<string>();
+
+			// Parse all labels with proper year context
+			const debugInfo: any[] = [];
+			for (const label of labels) {
+				// Try to parse with end date as reference (most recent data point)
+				let itemDate = this.parseLabelToDate(label, end);
+
+				if (itemDate) {
+					// Normalize to start of day for comparison
+					itemDate.setHours(0, 0, 0, 0);
+
+					const isInRange = itemDate >= start && itemDate <= end;
+					if (debugInfo.length < 5) {
+						debugInfo.push({ label, parsed: itemDate.toISOString(), isInRange });
+					}
+
+					if (isInRange) {
+						filteredLabels.add(label);
+					}
+				} else {
+					if (debugInfo.length < 5) {
+						debugInfo.push({ label, parsed: null, error: 'Failed to parse' });
+					}
+				}
+			}
+
+			console.log('Custom date filter:', {
+				start: start.toISOString(),
+				end: end.toISOString(),
+				totalLabels: labels.length,
+				filteredCount: filteredLabels.size,
+				debugSamples: debugInfo,
+				filteredSamples: Array.from(filteredLabels).slice(0, 5)
+			});
+
+			return data.filter((d) => filteredLabels.has(d.label));
+		}
+
 		const labels = this.uniqueLabels(data);
 		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
 		const keep = new Set(labels.slice(-days));
@@ -619,24 +797,31 @@ export class PoolAllPackagesService {
 		};
 	}
 
-	private aggregateBreakdown<T extends { name: string; totalFiatGross: number; totalFiatCost: number; totalFiatNET: number; kwUsed: number; avghashrate: number; unit: string }>(
+	private calculateAvgProduction<T extends { production?: number }>(data: T[]): number {
+		if (!data || data.length === 0) return 0;
+		const totalProduction = data.reduce((sum, item) => sum + (item.production || 0), 0);
+		return totalProduction / data.length;
+	}
+
+	private aggregateBreakdown<T extends { name: string; totalFiatGross: number; totalFiatCost: number; totalFiatNET: number; kwUsed: number; avghashrate: number; unit: string; production: number }>(
 		data: T[]
 	): PoolAllPackagesBreakdownRow[] {
 		const grouped = data.reduce(
 			(acc, item) => {
 				const name = item.name || 'Unknown';
 				if (!acc[name]) {
-					acc[name] = { name, totalGross: 0, totalCost: 0, totalNet: 0, totalKwh: 0, avgHashrate: 0, count: 0, unit: item.unit || '' };
+					acc[name] = { name, totalGross: 0, totalCost: 0, totalNet: 0, totalKwh: 0, avgHashrate: 0, production: 0, count: 0, unit: item.unit || '' };
 				}
 				acc[name].totalGross += item.totalFiatGross || 0;
 				acc[name].totalCost += item.totalFiatCost || 0;
 				acc[name].totalNet += item.totalFiatNET || 0;
 				acc[name].totalKwh += item.kwUsed || 0;
 				acc[name].avgHashrate += item.avghashrate || 0;
+				acc[name].production += item.production || 0;
 				acc[name].count++;
 				return acc;
 			},
-			{} as Record<string, { name: string; totalGross: number; totalCost: number; totalNet: number; totalKwh: number; avgHashrate: number; count: number; unit: string }>
+			{} as Record<string, { name: string; totalGross: number; totalCost: number; totalNet: number; totalKwh: number; avgHashrate: number; production: number; count: number; unit: string }>
 		);
 
 		return Object.values(grouped)
@@ -648,37 +833,61 @@ export class PoolAllPackagesService {
 				totalKwh: g.totalKwh,
 				avgHashrate: g.count ? g.avgHashrate / g.count : 0,
 				unit: g.unit,
-				marginPct: g.totalGross ? (g.totalNet / g.totalGross) * 100 : 0
+				marginPct: g.totalGross ? (g.totalNet / g.totalGross) * 100 : 0,
+				production: g.count ? g.production / g.count : 0
 			}))
 			.sort((a, b) => b.totalGross - a.totalGross);
 	}
 
-	private buildRevenueSeries(data: iPoolPackagesDashboardRevenue[]): { categories: string[]; series: number[] } {
+	private buildRevenueSeries(data: iPoolPackagesDashboardRevenue[]): { categories: string[]; revenueSeries: number[]; costSeries: number[]; profitSeries: number[] } {
 		const categories = this.uniqueLabels(data);
 		const grossByLabel: Record<string, number> = {};
-		for (const label of categories) grossByLabel[label] = 0;
+		const costByLabel: Record<string, number> = {};
+		const netByLabel: Record<string, number> = {};
+		for (const label of categories) {
+			grossByLabel[label] = 0;
+			costByLabel[label] = 0;
+			netByLabel[label] = 0;
+		}
 		for (const item of data) {
 			grossByLabel[item.label] += item.totalFiatGross || 0;
+			costByLabel[item.label] += item.totalFiatCost || 0;
+			netByLabel[item.label] += item.totalFiatNET || 0;
 		}
-		return { categories, series: categories.map((l) => grossByLabel[l]) };
+		return {
+			categories,
+			revenueSeries: categories.map((l) => grossByLabel[l]),
+			costSeries: categories.map((l) => costByLabel[l]),
+			profitSeries: categories.map((l) => netByLabel[l])
+		};
 	}
 
-	private toPie(breakdown: PoolAllPackagesBreakdownRow[], key: 'totalGross' | 'totalCost', top = 6): PoolAllPackagesPie {
+	private toPie(breakdown: PoolAllPackagesBreakdownRow[], key: 'totalGross' | 'totalCost' | 'production', top = 6): PoolAllPackagesPie {
 		const sorted = [...breakdown].sort((a, b) => b[key] - a[key]);
 		const head = sorted.slice(0, top);
 		const tail = sorted.slice(top);
 		const tailSum = tail.reduce((acc, i) => acc + (i[key] || 0), 0);
 		const labels = head.map((i) => i.name);
-		const data = head.map((i) => i[key] || 0);
+		const data = head.map((i) => {
+			const value = i[key] || 0;
+			return key === 'production' ? Math.round(value) : value;
+		});
 		if (tailSum > 0) {
 			labels.push('Others');
-			data.push(tailSum);
+			data.push(key === 'production' ? Math.round(tailSum) : tailSum);
 		}
 		return { labels, data };
 	}
 
 	async setTimeRange(timeRange: PoolAllPackagesTimeRange) {
 		await PoolAllPackagesUIStoreUpdate({ timeRange }, { replace: false });
+		await this.recompute();
+		await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
+	}
+
+	async setCustomDateRange(startDate: string, endDate: string) {
+		console.log('setCustomDateRange called with:', { startDate, endDate });
+		await PoolAllPackagesUIStoreUpdate({ timeRange: 'custom', customStartDate: startDate, customEndDate: endDate }, { replace: false });
 		await this.recompute();
 		await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
 	}
@@ -706,17 +915,19 @@ export class PoolAllPackagesService {
 		}
 
 		const allRevenue = dashboard.revenue || [];
-		const filteredRevenue = this.filterByTimeRange(allRevenue, ui.timeRange);
-		const filteredCoins = this.filterByTimeRange(dashboard.coins || [], ui.timeRange);
-		const filteredAlgos = this.filterByTimeRange(dashboard.algos || [], ui.timeRange);
-		const filteredFacilities = this.filterByTimeRange(dashboard.facilities || [], ui.timeRange);
-		const filteredMiners = this.filterByTimeRange(dashboard.miners || [], ui.timeRange);
+		const filteredRevenue = this.filterByTimeRange(allRevenue, ui.timeRange, ui.customStartDate, ui.customEndDate);
+		const filteredCoins = this.filterByTimeRange(dashboard.coins || [], ui.timeRange, ui.customStartDate, ui.customEndDate);
+		const filteredAlgos = this.filterByTimeRange(dashboard.algos || [], ui.timeRange, ui.customStartDate, ui.customEndDate);
+		const filteredFacilities = this.filterByTimeRange(dashboard.facilities || [], ui.timeRange, ui.customStartDate, ui.customEndDate);
+		const filteredMiners = this.filterByTimeRange(dashboard.miners || [], ui.timeRange, ui.customStartDate, ui.customEndDate);
 
 		const currentTotalsAgg = this.sumTotals(allRevenue);
 		const currentMarginPct = currentTotalsAgg.gross ? (currentTotalsAgg.net / currentTotalsAgg.gross) * 100 : 0;
+		const currentAvgProduction = this.calculateAvgProduction(dashboard.facilities || []);
 
 		const totalsAgg = this.sumTotals(filteredRevenue);
 		const marginPct = totalsAgg.gross ? (totalsAgg.net / totalsAgg.gross) * 100 : 0;
+		const avgProduction = this.calculateAvgProduction(filteredFacilities);
 
 		const workers = packages.reduce(
 			(acc, p) => {
@@ -751,6 +962,8 @@ export class PoolAllPackagesService {
 			marginPct,
 			avgHashrate: totalsAgg.avgHashrate,
 			unit: totalsAgg.unit,
+			avgProduction: avgProduction,
+			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
 		};
 		next.totalsCurrent = {
@@ -761,10 +974,14 @@ export class PoolAllPackagesService {
 			marginPct: currentMarginPct,
 			avgHashrate: currentTotalsAgg.avgHashrate,
 			unit: currentTotalsAgg.unit,
+			avgProduction: currentAvgProduction,
+			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
 		};
 		next.revenueCategories = revenueSeries.categories;
-		next.revenueSeries = revenueSeries.series;
+		next.revenueSeries = revenueSeries.revenueSeries;
+		next.costSeries = revenueSeries.costSeries;
+		next.profitSeries = revenueSeries.profitSeries;
 		next.coins = coins;
 		next.algos = algos;
 		next.facilities = facilities;
@@ -773,6 +990,7 @@ export class PoolAllPackagesService {
 		next.costByFacility = this.toPie(facilities, 'totalCost', 6);
 		next.costByCoin = this.toPie(coins, 'totalCost', 6);
 		next.revenueByFacility = this.toPie(facilities, 'totalGross', 6);
+		next.productionByFacility = this.toPie(facilities, 'production', 6);
 		next.packages = packagesDecorated;
 
 		await storeUpdate(PoolAllPackagesStore, next, { replace: true });

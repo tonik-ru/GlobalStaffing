@@ -292,7 +292,7 @@
 									if (seriesDisplayFormat === 'currency') {
 										label += FormatString.Currency(context.parsed);
 									} else if (seriesDisplayFormat === 'number') {
-										label += context.parsed;
+										label += context.parsed + (dataSuffix ? ' ' + dataSuffix : '');
 									} else if (seriesDisplayFormat === 'percentage') {
 										label += context.parsed + '%';
 									} else {

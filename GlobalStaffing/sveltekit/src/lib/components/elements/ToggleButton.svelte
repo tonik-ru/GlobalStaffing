@@ -15,7 +15,7 @@
 
 	export let forceInitialRun = false,
 		forceInitialRunIfDisabled = false,
-		items: (any & { text: string; value: string; icon?: string; iconSize?: number; iconClass?: string })[] = [], // text, value, onClick
+		items: (any & { text: string; value: string; icon?: string; iconSize?: number; iconClass?: string; onClick?: () => void })[] = [], // text, value, onClick
 		required = false,
 		disabled = false,
 		selectedValue: string | number | boolean | undefined = undefined,
@@ -92,7 +92,9 @@
 	const handleSelect = (item) => {
 		const value = item[itemValueKey] !== undefined ? item[itemValueKey] : undefined;
 		const value2 = item[itemValue2Key] !== undefined ? item[itemValue2Key] : undefined;
-
+		if (item.onClick) {
+			item.onClick();
+		}
 		userInteraction = true;
 		if (!multiple && !valueToArray) {
 			selectedValue = value;
@@ -786,7 +788,7 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w-full!' : ''} {nav ? navPill ? 'br-100' : 'b-r' : ''} {ticket
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w-full!' : ''} {nav ? (navPill ? 'br-100' : 'b-r') : ''} {ticket
 				? 'ticket'
 				: ''} {componentClass}"
 			class:b-1={$device.darkMode && nav}
@@ -842,7 +844,7 @@
 								<span class="lh-1">
 									<span class={ticket ? 'fs110' : ''}>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
-										<span class="db w-full! clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
+										<span class="db clear subtext t-4 fs90 mt-1 w-full!">{item[itemSubKey]}</span>
 									{/if}
 								</span>
 							{/if}
