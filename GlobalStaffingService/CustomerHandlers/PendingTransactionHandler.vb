@@ -3879,7 +3879,12 @@ ContinueWhile:
                                             }
                     End If
 
-                    If T.exchangeProviderType = eExchangeProviderType.None AndAlso Customer.ExchangeProviderAppID > 0 Then
+                    If T.exchangeProviderAppID = 0 AndAlso
+                        (T.exchangeProviderType = eExchangeProviderType.None OrElse
+                        T.exchangeProviderType = eExchangeProviderType.UserExchange OrElse
+                            (Not Customer.allowSystemExchange AndAlso
+                            T.exchangeProviderType = eExchangeProviderType.SystemExchange)) AndAlso
+                            Customer.ExchangeProviderAppID > 0 Then
                         T.exchangeProviderType = eExchangeProviderType.UserExchange
                         T.exchangeProviderAppID = Customer.ExchangeProviderAppID
                     End If
