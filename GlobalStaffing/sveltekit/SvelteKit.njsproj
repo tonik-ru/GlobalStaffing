@@ -1688,6 +1688,7 @@
     <Content Include="src\lib\components\loaders\Wires.svelte" />
     <Content Include="src\lib\components\Mining\Invoice\Invoice.svelte" />
     <Content Include="src\lib\components\Mining\Allocator\Allocator.svelte" />
+    <Content Include="src\lib\components\Mining\Pool\AllPackages.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />

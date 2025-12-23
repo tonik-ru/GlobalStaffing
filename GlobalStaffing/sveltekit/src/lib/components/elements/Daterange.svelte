@@ -114,7 +114,6 @@
 	};
 
 	const syncMasks = () => {
-		if (hideInputs) return;
 		if (sMask) sMask.value = String(startDate ?? '');
 		if (eMask) eMask.value = String(endDate ?? '');
 	};
@@ -238,9 +237,57 @@
 		document.getElementById(litePickerClass)?.remove();
 	};
 
-	const addInputsCallbacks = () => {
-		if (hideInputs) return;
+	const moveInputsToLitepicker = () => {
+		if (!hideInputs || !hLitePicker || !sPickerRef || !ePickerRef) return;
 
+		const container = hLitePicker.querySelector('.container__main');
+		if (!container || container.querySelector('.litepicker-inline-inputs')) return;
+
+		const inputWrapper = document.createElement('div');
+		inputWrapper.className = 'litepicker-inline-inputs';
+		inputWrapper.style.cssText = 'display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: var(--bg-default);';
+
+		const inputContainer = document.createElement('div');
+		inputContainer.style.cssText =
+			'display: flex; flex-row; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--bs-border-color); border-radius: var(--border-radius); background: var(--bg-input); padding: 4px 8px;';
+
+		const startInputClone = sPickerRef.cloneNode(true) as HTMLInputElement;
+		const separator = document.createElement('span');
+		separator.textContent = '-';
+		separator.style.cssText = 'background: var(--bg-input);';
+		const endInputClone = ePickerRef.cloneNode(true) as HTMLInputElement;
+
+		inputContainer.appendChild(startInputClone);
+		inputContainer.appendChild(separator);
+		inputContainer.appendChild(endInputClone);
+		inputWrapper.appendChild(inputContainer);
+
+		container.insertBefore(inputWrapper, container.firstChild);
+
+		sPickerRef = startInputClone;
+		ePickerRef = endInputClone;
+		addMasks();
+
+		sPickerRef.addEventListener('click', function () {
+			litePickerType = LitePickerType.start;
+		});
+
+		ePickerRef.addEventListener('click', function () {
+			litePickerType = LitePickerType.end;
+		});
+
+		sPickerRef.addEventListener('input', function (e) {
+			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
+			startCleared = value === '';
+		});
+
+		ePickerRef.addEventListener('input', function (e) {
+			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
+			endCleared = value === '';
+		});
+	};
+
+	const addInputsCallbacks = () => {
 		const onKeyUp = (e: KeyboardEvent) => {
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
@@ -294,18 +341,18 @@
 			const text = (button?.textContent ?? '').trim().toLowerCase();
 			if (!text) return;
 
-			if (text === 'today') commitRange(presets['today'][0], presets['today'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
-			else if (text === 'yesterday') commitRange(presets['yesterday'][0], presets['yesterday'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
-			else if (text === 'last 7 days') commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
-			else if (text === 'last 30 days') commitRange(presets['last 30 days'][0], presets['last 30 days'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
-			else if (text === 'this month') commitRange(presets['this month'][0], presets['this month'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
-			else if (text === 'last month') commitRange(presets['last month'][0], presets['last month'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+			if (text === 'today') commitRange(presets['today'][0], presets['today'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
+			else if (text === 'yesterday') commitRange(presets['yesterday'][0], presets['yesterday'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
+			else if (text === 'last 7 days') commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
+			else if (text === 'last 30 days') commitRange(presets['last 30 days'][0], presets['last 30 days'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
+			else if (text === 'this month') commitRange(presets['this month'][0], presets['this month'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
+			else if (text === 'last month') commitRange(presets['last month'][0], presets['last month'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
 			else if (text === 'this year') {
 				selectedMonthIndex = 2;
-				commitRange(presets['this year'][0], presets['this year'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+				commitRange(presets['this year'][0], presets['this year'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
 			} else if (text === 'last year') {
 				selectedMonthIndex = 3;
-				commitRange(presets['last year'][0], presets['last year'][1], { syncPicker: true, hidePicker: true, triggerClose: hideInputs });
+				commitRange(presets['last year'][0], presets['last year'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
 			}
 		};
 
@@ -406,6 +453,47 @@
 		if (litepicker && !litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
 	};
 
+	const addTodayButtons = () => {
+		const monthHeaders = document.querySelectorAll('.litepicker .month-item-header');
+		if (!monthHeaders || monthHeaders.length === 0) return;
+
+		monthHeaders.forEach((header) => {
+			if (header.querySelector('.today-btn')) return;
+
+			const todayBtn = document.createElement('button');
+			todayBtn.className = 'today-btn';
+			todayBtn.type = 'button';
+			todayBtn.textContent = 'Today';
+			todayBtn.style.cssText = 'margin-left: 4px; padding: 1px 6px; font-size: 10px; font-weight: 500; border-radius: 3px; cursor: pointer; white-space: nowrap;';
+
+			todayBtn.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				const today = new Date();
+
+				if (litePicker && typeof litePicker.gotoDate === 'function') {
+					litePicker.gotoDate(today);
+				}
+
+				setTimeout(() => {
+					if (litePickerType === LitePickerType.start) {
+						startDate = formatMMDDYYYY(today);
+					} else {
+						endDate = formatMMDDYYYY(today);
+					}
+					if (litePicker && startDate && endDate) {
+						const s = toDate(startDate);
+						const e = toDate(endDate);
+						if (s && e) litePicker.setDateRange(s, e);
+					}
+					syncMasks();
+				}, 100);
+			});
+
+			header.appendChild(todayBtn);
+		});
+	};
+
 	const addInputClass = () => {
 		if (hideInputs) return;
 		if (litePickerType === LitePickerType.start) {
@@ -496,6 +584,7 @@
 						}, 0);
 					}
 					addLitePickerClass();
+					addTodayButtons();
 				});
 
 				picker.on('hide', () => {
@@ -510,7 +599,7 @@
 
 				picker.on('selected', (date1, date2) => {
 					if (!date1 || !date2) return;
-					commitRange(date1, date2, { syncPicker: false, hidePicker: true, triggerClose: hideInputs });
+					commitRange(date1, date2, { syncPicker: false, hidePicker: !hideInputs, triggerClose: hideInputs });
 				});
 
 				picker.on('show', (ui) => {
@@ -520,13 +609,8 @@
 						addLitePickerPosition();
 						addInputClass();
 						addLitePickerClass();
+						addTodayButtons();
 					}, 50);
-
-					if (hideInputs) {
-						setTimeout(() => {
-							litePicker.clearSelection();
-						}, 0);
-					}
 
 					if (selectedMonthIndex === 1) {
 						changeYearMonthSelect();
@@ -546,6 +630,8 @@
 			}
 		});
 		hLitePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+
+		moveInputsToLitepicker();
 
 		if (preset && typeof preset != 'number' && presets[preset]) {
 			commitRange(presets[preset][0], presets[preset][1], { syncPicker: true });
@@ -596,12 +682,12 @@
 		if (s && startDate !== s) startDate = s;
 		if (e && endDate !== e) endDate = e;
 
-		if (!hideInputs && (startDate || endDate)) syncMasks();
+		if (startDate || endDate) syncMasks();
 
 		if (startDate && endDate) removeError();
 
 		const key = `${startDate ?? ''}|${endDate ?? ''}`;
-		if (litePicker && startDate && endDate && key !== lastCommittedRangeKey && !(hideInputs && pickerIsOpen)) {
+		if (litePicker && startDate && endDate && key !== lastCommittedRangeKey) {
 			const sd = toDate(startDate);
 			const ed = toDate(endDate);
 			if (sd && ed) {
@@ -751,6 +837,15 @@
 		font-weight: bold;
 	}
 
+	:global(.litepicker .container__months .month-item-header select) {
+		font-size: 13px !important;
+		padding: 2px 4px !important;
+	}
+
+	:global(.litepicker .container__months .month-item-header div) {
+		gap: 4px;
+	}
+
 	:global(.litepicker .container__days .day-item.is-today) {
 		background-color: var(--litepicker-is-in-range-color);
 	}
@@ -759,5 +854,47 @@
 	:global(.litepicker .container__days .day-item.is-start-date.is-flipped),
 	:global(.litepicker .container__days .day-item.is-end-date.is-flipped) {
 		background-color: #2196f3 !important;
+	}
+
+	:global(.litepicker .month-item-header .today-btn) {
+		background-color: #f3f4f6 !important;
+		color: #4b5563 !important;
+		border: 1px solid #d1d5db !important;
+	}
+
+	:global(.litepicker .month-item-header .today-btn:hover) {
+		background-color: #e5e7eb !important;
+		border-color: #9ca3af !important;
+	}
+
+	:global(.litepicker .month-item-header .today-btn:active) {
+		background-color: #d1d5db !important;
+	}
+
+	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn) {
+		background-color: #374151 !important;
+		color: #d1d5db !important;
+		border-color: #4b5563 !important;
+	}
+
+	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn:hover) {
+		background-color: #4b5563 !important;
+		border-color: #6b7280 !important;
+	}
+
+	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn:active) {
+		background-color: #1f2937 !important;
+	}
+
+	:global(.litepicker .litepicker-inline-inputs) {
+		border-bottom: 1px solid #e5e7eb !important;
+	}
+
+	:global(html[data-theme='dark'] .litepicker .litepicker-inline-inputs) {
+		border-bottom: 1px solid #374151 !important;
+	}
+
+	:global(.litepicker .litepicker-inline-inputs input) {
+		font-size: 13px !important;
 	}
 </style>
