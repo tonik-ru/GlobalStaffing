@@ -17948,10 +17948,10 @@ begin
 		'fiatPerG' = avg(d.fiatPerG),
 		'coinPerG' = avg(d.coinPerG),
 		'avghashrate' = avg(avghashrate),
-		'kwUsed' = sum(kwUsed),
-		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
+		'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) end,
+		'costPerG' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate) end,
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'fiatTotalCost' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(ids.locationCost) end,
 		'ratio' = max(ratio),
 		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
@@ -18012,8 +18012,8 @@ begin
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = 0,
 		'costPerG' = 0,
-		'fiatTotalGross' = (aa.pw * 100 / sum(kwUsed)) * sum(d.fiatAmount) / 100,
-		'fiatTotalCost' = (aa.pw * 100 / (sum(kwUsed) * max(ids.locationCost))) * sum(d.fiatAmount) / 100,
+		'fiatTotalGross' = (avg(aa.pw) * 100 / sum(kwUsed)) * sum(d.fiatAmount) / 100,
+		'fiatTotalCost' = (avg(aa.pw) * 100 / (sum(kwUsed) * max(ids.locationCost))) * sum(d.fiatAmount) / 100,
 		'ratio' = max(ratio),
 		'presentation' = max(presentation)
 	from nftMining.dbo.poolDeposits d
@@ -18027,7 +18027,7 @@ begin
 	where (@fromDt is null or d.createDate > @fromDt)
 		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
 		and avgHashrate > 0
-	group by cast(d.createDate as date), aa.name, aa.pw 
+	group by cast(d.createDate as date), aa.name
 	order by cast(d.createDate as date)
 
 end

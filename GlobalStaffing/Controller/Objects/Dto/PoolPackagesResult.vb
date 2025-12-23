@@ -2,7 +2,10 @@
 Imports GlobalStaffing.Biz.Services
 Imports MaxMind.Db
 Imports MaxMind.GeoIP2.Model
+Imports Microsoft.Ajax.Utilities
 Imports Org.BouncyCastle.Bcpg.OpenPgp
+Imports Org.BouncyCastle.Crypto.Agreement
+Imports Org.BouncyCastle.Math.EC
 
 Public Class PoolPackagesResult
     Public Property packages As List(Of package)
@@ -208,23 +211,36 @@ Public Class PoolPackagesResult
 
             rows = DS.Tables("dashRevenue").Select
             avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            revenue = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+            revenue = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            revenue.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
 
             rows = DS.Tables("dashCoin").Select
-            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            coins = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+            coins = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            For Each grp In coins.GroupBy(Function(x) x.name)
+                avgHashrate = grp.Average(Function(x) x.avghashrate)
+                grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
+            Next
 
             rows = DS.Tables("dashAlgo").Select
-            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            algos = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+            algos = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            For Each grp In algos.GroupBy(Function(x) x.name)
+                avgHashrate = grp.Average(Function(x) x.avghashrate)
+                grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
+            Next
 
             rows = DS.Tables("dashFacility").Select
-            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            facilities = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+            facilities = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            For Each grp In facilities.GroupBy(Function(x) x.name)
+                avgHashrate = grp.Average(Function(x) x.avghashrate)
+                grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
+            Next
 
             rows = DS.Tables("dashMiner").Select
-            avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            miners = rows.Select(Function(x) New PoolPackagesResult.candle(x, avgHashrate)).ToList
+            miners = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            For Each grp In miners.GroupBy(Function(x) x.name)
+                avgHashrate = grp.Average(Function(x) x.avghashrate)
+                grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
+            Next
 
         End Sub
     End Class
@@ -232,7 +248,7 @@ Public Class PoolPackagesResult
     Public Class candle
         Public Sub New()
         End Sub
-        Public Sub New(R As DataRow, midHash As Decimal)
+        Public Sub New(R As DataRow)
 
             Me.name = R("name").ToString
             label = R("label").ToString
@@ -244,6 +260,12 @@ Public Class PoolPackagesResult
                 production = Math.Min(Math.Round(Common.ConvertDecimal(R("production")), 2), 100)
             End If
 
+            fiatPerU = Common.ConvertDecimal(R("fiatPerG"))
+            coinPerU = Common.ConvertDecimal(R("coinPerG"))
+            costPerU = Common.ConvertDecimal(R("costPerG"))
+        End Sub
+
+        Public Sub ReCalculateCosts(midHash As Decimal)
             Dim multiplier As Decimal
             If midHash > 0 AndAlso midHash < 1000 Then
                 'present as Gigahash
@@ -260,9 +282,9 @@ Public Class PoolPackagesResult
             End If
 
             avghashrate *= multiplier
-            fiatPerU = Common.ConvertDecimal(R("fiatPerG")) / multiplier
-            coinPerU = Common.ConvertDecimal(R("coinPerG")) / multiplier
-            costPerU = Common.ConvertDecimal(R("costPerG")) / multiplier
+            fiatPerU /= multiplier
+            coinPerU /= multiplier
+            costPerU /= multiplier
 
 
             netPerU = fiatPerU - costPerU

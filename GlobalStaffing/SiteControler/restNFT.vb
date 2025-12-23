@@ -2549,8 +2549,11 @@ Public Class restNFT
                 If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
                 If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                If req.toDt.Subtract(req.fromDt).TotalDays > 365 Then
+                    req.fromDt = req.toDt.AddMonths(-12)
+                End If
 
+                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
                 If DS.Tables("dashCoin").Rows.Count > 0 Then
                     output.dashboard = New PoolPackagesResult.overview(DS)
                 End If
