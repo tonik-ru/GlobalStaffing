@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
-	import { PoolUIData, PoolService, PoolStore, PoolUIStore } from './services';
+	import { PoolUIData, PoolService, PoolStore, PoolUIStore, PoolAllPackagesStore } from './services';
 	import { AssetDetailInterface } from '../Assets/services';
 	import { accountInformation, accountsIncludingSub } from '$services/utilities/stores';
 	import { permissions } from '$services/utilities/permissions';
@@ -45,6 +45,7 @@
 	import Wizard from '$components/Accounts/Wizard.svelte';
 	import Note from '$components/elements/Note.svelte';
 	import Link from '$components/elements/Link.svelte';
+	import AllPackages from './AllPackages.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -54,7 +55,7 @@
 	onMount(async () => {
 		URLView = getParam('view') || 'workers';
 		$PoolUIStore.view = URLView;
-		await poolService.poolPackages();
+		await poolService.poolPackages(true, true);
 		isMounted = true;
 		await poolService.init();
 	});
@@ -242,49 +243,65 @@
 {#if isMounted}
 	<div class="bg-frame ss b-r mb-4 flex w-full! flex-col items-end gap-6 p-3 md:flex-row">
 		<div class="flex flex-row items-end gap-1">
-			<Dropdown
-				width={$device.desktop ? 200 : undefined}
-				dropdownMinWidth={500}
-				label="Package"
-				required
-				search
-				size="sm"
-				items={$PoolStore.poolPackages?.packages ?? []}
-				bind:selectedValue={$PoolStore.selectedPackageID}
-				itemsConstructor="text:name, value:id"
-				on:select={() => poolService.init()}
-			>
-				<div slot="dropdownItem" let:item>
-					{#if item}
-						<div class="flex w-full! flex-row items-center gap-2 py-1">
-							<div class="flex flex-1 flex-col gap-1">
-								<span class="fs100 lh-sm">
-									{item.name}
-								</span>
-								<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
-							</div>
-							<div class="fs90 flex flex-row gap-2" style="width:200px;">
-								<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-									<span class="text-default">{item.countAll}</span>
-									<span class="fs70 text-muted t-4">Workers</span>
+			<div class="flex flex-col">
+				<Label text="Package *" className="fs80" />
+				{#if $PoolUIStore.loadingPackagesInit}
+					<ContentLoader width={$device.desktop ? 200 : '100%'} height={38} />
+				{:else}
+					<Dropdown
+						width={$device.desktop ? 200 : undefined}
+						dropdownMinWidth={500}
+						required
+						search
+						size="sm"
+						forceDefault={$PoolStore.poolPackages?.packages?.length > 1 ? [{ name: 'All Packages', id: 0 }] : []}
+						items={$PoolStore.poolPackages?.packages ?? []}
+						bind:selectedValue={$PoolStore.selectedPackageID}
+						itemsConstructor="text:name, value:id"
+						on:select={() => poolService.init()}
+					>
+						<div slot="dropdownItem" let:item>
+							{#if item}
+								<div class="flex w-full! flex-row items-center gap-2 py-1">
+									<div class="flex flex-1 flex-col gap-1">
+										<span class="fs100 lh-sm">
+											{item.name}
+										</span>
+										{#if item.id > 0}
+											<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
+										{/if}
+									</div>
+									<div class="fs90 flex flex-row gap-2" style="width:200px;">
+										{#if item.id > 0}
+											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+												<span class="text-default">{item.countAll}</span>
+												<span class="fs70 text-muted t-4">Workers</span>
+											</div>
+											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+												<span class="text-default">{item.countActive}</span>
+												<span class="fs70 text-muted t-4">Active</span>
+											</div>
+											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+												<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
+												<span class="fs70 text-muted t-4">Partial</span>
+											</div>
+											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+												<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
+												<span class="fs70 text-muted t-4">Down</span>
+											</div>
+										{:else}
+											<!-- <div class="lh-sm flex flex-1 flex-col items-center gap-1">
+												<span class="text-default">{item.countAll}</span>
+												<span class="fs70 text-muted t-4">Workers</span>
+											</div> -->
+										{/if}
+									</div>
 								</div>
-								<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-									<span class="text-default">{item.countActive}</span>
-									<span class="fs70 text-muted t-4">Active</span>
-								</div>
-								<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-									<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
-									<span class="fs70 text-muted t-4">Partial</span>
-								</div>
-								<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-									<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
-									<span class="fs70 text-muted t-4">Down</span>
-								</div>
-							</div>
+							{/if}
 						</div>
-					{/if}
-				</div>
-			</Dropdown>
+					</Dropdown>
+				{/if}
+			</div>
 			{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
 				<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
 			{/if}
@@ -360,6 +377,55 @@
 				</div>
 			</div>
 			<!-- <div class="separator-vertical" style="max-height:40px;"></div> -->
+		{:else if $PoolStore.selectedPackageID === 0}
+			<div class="separator-vertical hidden md:block" style="height:38px;"></div>
+			<div class="ms-auto flex w-full! flex-col self-end">
+				<div class="flex w-full! flex-row gap-2">
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm {($PoolAllPackagesStore.totalsCurrent.totalNet ?? 0) >= 0 ? 'text-success' : 'text-danger'}">
+							{#if $PoolUIStore.loadingPackages}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								{FormatString.Currency($PoolAllPackagesStore.totalsCurrent.totalNet)}
+							{/if}
+						</span>
+						<Label text="Net" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+							{#if $PoolUIStore.loadingPackages}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								{FormatString.Currency($PoolAllPackagesStore.totalsCurrent.totalCost)}
+							{/if}
+						</span>
+						<Label text="Cost" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+							{#if $PoolUIStore.loadingPackages}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								{FormatString.Number($PoolAllPackagesStore.totalsCurrent.workers.total)}
+							{/if}
+						</span>
+						<Label text="Workers" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+
+					<div class="flex-1" style="max-width:180px;">
+						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+							{#if $PoolUIStore.loadingPackages}
+								<ContentLoader width={90} height={14} />
+							{:else}
+								{Number($PoolAllPackagesStore.totalsCurrent.avgHashrate).toFixed(2)} {$PoolAllPackagesStore.totalsCurrent.unit}H/s
+							{/if}
+						</span>
+						<Label text="Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+					</div>
+				</div>
+			</div>
 		{/if}
 	</div>
 
@@ -1037,6 +1103,8 @@
 				{/if}
 			</div>
 		</div>
+	{:else if $PoolStore.selectedPackageID === 0}
+		<AllPackages />
 	{/if}
 {:else}
 	<ActivityLoader />

@@ -1738,11 +1738,11 @@ declare global {
 
 	interface iDataItem {
 		ID: string;
-		Value: string;
-		Value2: string;
-		Value3: string;
-		Value4: string;
-		Value5: string;
+		Value: string | null;
+		Value2: string | null;
+		Value3: string | null;
+		Value4: string | null;
+		Value5: string | null;
 	}
 
 	interface iBackofficeGetUserDetailsResult {
@@ -2106,7 +2106,90 @@ declare global {
 	}
 
 	interface iPoolPackagesResult {
+		dashboard: {
+			revenue: iPoolPackagesDashboardRevenue[];
+			coins: iPoolPackagesDashboardCoins[];
+			algos: iPoolPackagesDashboardAlgos[];
+			facilities: iPoolPackagesDashboardFacilities[];
+			miners: iPoolPackagesDashboardMiners[];
+		};
 		packages: iPoolPackage[];
+	}
+
+	interface iPoolPackagesDashboardRevenue {
+		name: string;
+		label: string;
+		avghashrate: number;
+		kwUsed: number;
+		fiatPerU: number;
+		coinPerU: number;
+		costPerU: number;
+		netPerU: number;
+		production: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
+		unit: string;
+	}
+	interface iPoolPackagesDashboardCoins {
+		name: string;
+		label: string;
+		avghashrate: number;
+		kwUsed: number;
+		fiatPerU: number;
+		coinPerU: number;
+		costPerU: number;
+		netPerU: number;
+		production: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
+		unit: string;
+	}
+	interface iPoolPackagesDashboardAlgos {
+		name: string;
+		label: string;
+		avghashrate: number;
+		kwUsed: number;
+		fiatPerU: number;
+		coinPerU: number;
+		costPerU: number;
+		netPerU: number;
+		production: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
+		unit: string;
+	}
+	interface iPoolPackagesDashboardFacilities {
+		name: string;
+		label: string;
+		avghashrate: number;
+		kwUsed: number;
+		fiatPerU: number;
+		coinPerU: number;
+		costPerU: number;
+		netPerU: number;
+		production: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
+		unit: string;
+	}
+	interface iPoolPackagesDashboardMiners {
+		name: string;
+		label: string;
+		avghashrate: number;
+		kwUsed: number;
+		fiatPerU: number;
+		coinPerU: number;
+		costPerU: number;
+		netPerU: number;
+		production: number;
+		totalFiatGross: number;
+		totalFiatCost: number;
+		totalFiatNET: number;
+		unit: string;
 	}
 
 	interface iPoolPayoutResult {
@@ -2203,9 +2286,12 @@ declare global {
 		coinCode: string;
 		groupID: number;
 		url: string;
-		totalAmount3m: string;
-		totalTransactions3m: string;
+		totalAmount3m: number;
+		totalTransactions3m: number;
 		network: string;
+		createDate: string;
+		lastTransaction: string;
+		lastAmount: number;
 	}
 
 	interface PoolEarningsInput {

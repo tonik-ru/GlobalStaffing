@@ -126,9 +126,8 @@ class AddressBookMethods {
 			id: -1,
 			isClone: false,
 			active: true,
-			preferredExchangeProviderType:0,
-			preferredExchangeProviderAppID:0
-
+			preferredExchangeProviderType: 0,
+			preferredExchangeProviderAppID: 0
 		},
 		addressCategories: [] as iLookupItem[]
 	};
@@ -190,7 +189,6 @@ export class Customers {
 	saveProfile = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
 		const data = _AddressBookInterface.objects.income;
-		console.log(data);
 		const res = await fetch.POSTJSON('saveProfile', { data });
 		if (res.ok) {
 			const response = await res.json();

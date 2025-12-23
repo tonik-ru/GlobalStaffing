@@ -32,6 +32,7 @@
 	export let tableClassName = '';
 	export let headerClassName = '';
 	export let itemRowClassName = '';
+	export let toolbarClassName = '';
 	export let showCheckboxes = true;
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
@@ -81,7 +82,6 @@
 		}
 		items.sort((a, b) => itemsOrder.indexOf(a[itemsOrderKey]) - itemsOrder.indexOf(b[itemsOrderKey]));
 		searchItems = structuredClone(items);
-		console.log('items', items);
 	}
 
 	const dispatch = createEventDispatcher();
@@ -936,13 +936,13 @@
 </script>
 
 {#if search || $$slots['toolbar-left'] || $$slots['toolbar-right']}
-	<div class="grid-header-toolbar w-full! mb-2 flex items-end gap-1.5">
+	<div class="grid-header-toolbar mb-2 flex w-full! items-end gap-1.5 {toolbarClassName}">
 		<slot name="toolbar-left" />
 		<div class="ms-auto">
 			<slot name="toolbar-right" />
 		</div>
 		{#if search}
-			<div class="dgSearch w-full! dw25 ms-auto flex flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+			<div class="dgSearch dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
 				<div class="z2 relative flex flex-1">
 					<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
 						{#if isSearching}
@@ -1149,7 +1149,7 @@
 						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">Loading...</span>
 						</div>
-						<div class="translate-middle-y w-full! z1 absolute start-0" style="top: 50%;">
+						<div class="translate-middle-y z1 absolute start-0 w-full!" style="top: 50%;">
 							<!-- Loading indicator -->
 							<div class="content-loader"></div>
 						</div>

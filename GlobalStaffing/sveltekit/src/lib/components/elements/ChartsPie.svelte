@@ -30,35 +30,76 @@
 
 	const dispatch = createEventDispatcher();
 	let refCanvas: HTMLCanvasElement;
+	let clickHandler: ((e: MouseEvent) => void) | undefined = undefined;
+	let mouseEnterHandler: (() => void) | undefined = undefined;
+	let mouseLeaveHandler: (() => void) | undefined = undefined;
+	let tooltipEl: HTMLDivElement;
 
-	let chartJS: Chart<typeof type>;
-	onMount(() => {
+	let chartJS: Chart;
+
+	function externalTooltipHandler(context) {
+		const { chart, tooltip } = context;
+
+		if (!tooltipEl) return;
+
+		if (tooltip.opacity === 0) {
+			tooltipEl.style.opacity = '0';
+			return;
+		}
+
+		if (tooltip.body) {
+			const titleLines = tooltip.title || [];
+			const bodyLines = tooltip.body.map((b) => b.lines);
+
+			let innerHtml = '<div>';
+
+			titleLines.forEach((title) => {
+				innerHtml += '<div style="font-weight: 600; margin-bottom: 4px;">' + title + '</div>';
+			});
+
+			bodyLines.forEach((body, i) => {
+				const colors = tooltip.labelColors[i];
+				const style = 'background:' + colors.backgroundColor + '; border-color:' + colors.borderColor + '; width: 10px; height: 10px; display: inline-block; margin-right: 8px; border-radius: 50%;';
+				const span = '<span style="' + style + '"></span>';
+				innerHtml += '<div style="display: flex; align-items: center;">' + span + body + '</div>';
+			});
+
+			innerHtml += '</div>';
+
+			tooltipEl.innerHTML = innerHtml;
+		}
+
+		const canvasRect = chart.canvas.getBoundingClientRect();
+
+		tooltipEl.style.opacity = '1';
+		tooltipEl.style.left = canvasRect.left + tooltip.caretX + 'px';
+		tooltipEl.style.top = canvasRect.top + tooltip.caretY + 'px';
+	}
+
+	function initChart() {
+		if (!refCanvas || chartJS) return;
+		if (!data || data.length === 0 || !labels || labels.length === 0) return;
+
+		let processedColors = dataColors;
 		if (dataColors === 'primaryBigMonochromeOther') {
-			// Find the index of the biggest value
 			const maxValue = Math.max(...data.map((value) => Number(value)));
 			const maxIndex = data.findIndex((value) => Number(value) === maxValue);
 
-			// Create a sorted array of indices by value (descending)
 			const sortedIndices = data
 				.map((value, index) => ({ value: Number(value), index }))
 				.sort((a, b) => b.value - a.value)
 				.map((item) => item.index);
 
-			// Initialize borderColors array to match data length
 			const borderColors: string[] = new Array(data.length);
 
-			// Generate colors
-			dataColors = data.map((value, index) => {
+			processedColors = data.map((value, index) => {
 				if (index === maxIndex) {
-					// Biggest slice gets primary blue color
 					borderColors[index] = '#2563eb';
 					return '#2563eb';
 				} else {
-					// Other slices get different shades of grey
-					// Darker grey for larger values, lighter grey for smaller values
 					const sortPosition = sortedIndices.indexOf(index);
-					const greyIntensity = 120 + sortPosition * (80 / (data.length - 1)); // Adjust grey range based on number of items
-					const clampedIntensity = Math.min(200, greyIntensity); // Cap at 200 to not get too light
+					const greyIntensity = 120 + sortPosition * (80 / (data.length - 1));
+					const clampedIntensity = Math.min(200, greyIntensity);
 					const hex = Math.round(clampedIntensity).toString(16).padStart(2, '0');
 					const greyColor = `#${hex}${hex}${hex}`;
 					borderColors[index] = greyColor;
@@ -74,14 +115,15 @@
 					label: '',
 					data: data,
 					dataSuffix: dataSuffix,
-					backgroundColor: dataColors.length > 0 ? dataColors : undefined,
-					hoverOffset: 21
+					backgroundColor: Array.isArray(processedColors) && processedColors.length > 0 ? processedColors : undefined,
+					hoverOffset: 21,
+					spacing: 0
 				}
 			]
 		};
 
 		const ctx = refCanvas.getContext('2d');
-		document.getElementById('bbChartsPie')?.addEventListener('click', (e) => {
+		clickHandler = (e: MouseEvent) => {
 			// Get the clicked segment index
 			const activePoints = chartJS.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
 
@@ -98,7 +140,7 @@
 
 				if (selectedLabel !== label) {
 					selectedLabel = label;
-					selectedAmount = value;
+					selectedAmount = Number(value);
 					dispatch('click', { label, value });
 				} else {
 					selectedLabel = '';
@@ -109,7 +151,7 @@
 				// // Example action: alert the value
 				// alert(`Currency: ${label}, Amount in Wallet: ${value}`);
 			}
-		});
+		};
 
 		// Custom plugin to draw percentage labels
 		const drawLabelsPlugin = {
@@ -212,9 +254,9 @@
 					animateScale: false,
 					animateRotate: false
 				},
-				responsive: true, // Ensures the pie chart is responsive
-				maintainAspectRatio: false, // Set to false to fill the container
-				aspectRatio: 1, // Change the aspect ratio
+				responsive: false,
+				maintainAspectRatio: true,
+				aspectRatio: 1,
 				plugins: {
 					legend: {
 						display: legend,
@@ -236,11 +278,9 @@
 						text: '' // Chart title
 					},
 					tooltip: {
-						backgroundColor: 'rgba(0,0,0,0.9)',
-						bodySpacing: 5,
-						boxPadding: 5,
-						padding: 12,
-
+						enabled: false,
+						position: 'average',
+						external: externalTooltipHandler,
 						callbacks: {
 							label: function (context) {
 								let label = context.label || '';
@@ -272,8 +312,42 @@
 				// 	return 0;
 				// }
 			}
-		});
+		} as any);
+
+		mouseEnterHandler = () => {
+			if (chartJS?.data?.datasets?.[0]) {
+				(chartJS.data.datasets[0] as any).spacing = 1;
+				chartJS.update('none');
+			}
+		};
+
+		mouseLeaveHandler = () => {
+			if (chartJS?.data?.datasets?.[0]) {
+				(chartJS.data.datasets[0] as any).spacing = 0;
+				chartJS.update('none');
+			}
+		};
+
+		refCanvas?.addEventListener('click', clickHandler);
+		refCanvas?.addEventListener('mouseenter', mouseEnterHandler);
+		refCanvas?.addEventListener('mouseleave', mouseLeaveHandler);
+	}
+
+	onMount(() => {
+		initChart();
 	});
+
+	$: if (data && labels && data.length > 0 && labels.length > 0) {
+		if (!chartJS && refCanvas) {
+			initChart();
+		} else if (chartJS) {
+			chartJS.data.labels = labels;
+			if (chartJS.data.datasets?.[0]) {
+				(chartJS.data.datasets[0].data as any) = data as any;
+			}
+			chartJS.update();
+		}
+	}
 
 	$: if (selectedLabel) {
 		console.log(selectedLabel);
@@ -281,6 +355,15 @@
 	}
 
 	onDestroy(() => {
+		if (clickHandler && refCanvas) {
+			refCanvas.removeEventListener('click', clickHandler);
+		}
+		if (mouseEnterHandler && refCanvas) {
+			refCanvas.removeEventListener('mouseenter', mouseEnterHandler);
+		}
+		if (mouseLeaveHandler && refCanvas) {
+			refCanvas.removeEventListener('mouseleave', mouseLeaveHandler);
+		}
 		if (chartJS) chartJS.destroy();
 	});
 
@@ -304,7 +387,35 @@
 	}
 </script>
 
-<canvas bind:this={refCanvas} id="bbChartsPie" class="bbChartsPie type-{type} {className}" {width} {height} />
+<div class="pie-chart-wrapper relative">
+	<canvas bind:this={refCanvas} class="bbChartsPie type-{type} {className}" {width} {height} style="width: {width}px; height: {height}px;" />
+	<div bind:this={tooltipEl} class="chart-tooltip" />
+</div>
 
 <style>
+	.pie-chart-wrapper {
+		display: inline-block;
+		position: relative;
+		overflow: visible !important;
+	}
+	.pie-chart-wrapper :global(canvas) {
+		display: block;
+	}
+	.chart-tooltip {
+		position: fixed;
+		background: rgba(0, 0, 0, 0.9);
+		color: white;
+		border-radius: 4px;
+		padding: 12px;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.2s ease;
+		font-size: 12px;
+		line-height: 1.5;
+		z-index: 9999;
+		transform: translate(-50%, -100%);
+		margin-top: -10px;
+		white-space: nowrap;
+		box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+	}
 </style>
