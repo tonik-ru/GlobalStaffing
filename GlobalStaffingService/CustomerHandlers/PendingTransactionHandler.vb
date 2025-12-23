@@ -54,6 +54,7 @@ Public Class PendingTransactionHandler
     Inherits HandlerBase
 
     Private handlerInitData As DataSet
+    Private Shared GateIoProxy As String
 
     Public Overrides Sub SetHandlerData(data As Object)
         handlerInitData = DirectCast(data, DataSet)
@@ -62,6 +63,11 @@ Public Class PendingTransactionHandler
     Shared Sub New()
         Dim reader = New AppSettingsReader()
         EthGasPriceForClearGas = reader.GetValue("EthGasPriceForClearGas", GetType(Decimal))
+        Try
+            GateIoProxy = reader.GetValue("GateIoProxy", GetType(String))
+        Catch ex As InvalidOperationException
+            GateIoProxy = "http://45.91.171.52:3128"
+        End Try
         Rnd = New Random
         Rnd.Next()
         Rnd.Next()
@@ -3914,7 +3920,7 @@ ContinueWhile:
                                             .ApiSecret = exchApp.SecretKey
                                         },
                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                                        .Proxy = If(Not String.IsNullOrEmpty(exchApp.proxy), New ExchangeService.ProxyAccount With {.RawData = exchApp.proxy}, Nothing)
+                                        .Proxy = If(Not String.IsNullOrEmpty(exchApp.proxy), New ExchangeService.ProxyAccount With {.RawData = exchApp.proxy}, GetDefaultProxy(exchApp))
                                     }
                                 End If
                         End Select
@@ -6583,6 +6589,15 @@ ContinueWhile:
         Dim sr = New MpcSignatureData With {.TransactionId = transactionId, .LastError = rslt?.LastError, .IsFinished = True, .IsSuccess = (rslt IsNot Nothing AndAlso rslt.Status = ExchangeService.ExchangeTaskState.Completed), .MessagesToSign = New List(Of MsgToSign)()}
         mrs.RegisterTxSigningRequest(sr)
     End Sub
+
+    Private Function GetDefaultProxy(A As CustomerApp) As ExchangeService.ProxyAccount
+        Select Case A.exchangeID
+            Case ExchangeService.Exchange.GateIo
+                Return New ExchangeService.ProxyAccount With {.RawData = GateIoProxy}
+        End Select
+
+        Return Nothing
+    End Function
 End Class
 
 'Public Class EthReplenishment
