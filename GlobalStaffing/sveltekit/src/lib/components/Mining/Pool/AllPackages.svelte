@@ -11,6 +11,7 @@
 	import Tabs from '$components/elements/Tabs.svelte';
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	import Daterange from '$components/elements/Daterange.svelte';
+	import DaysSelect from '$components/elements/DaysSelect.svelte';
 
 	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore } from './services';
 
@@ -297,8 +298,8 @@
 						<span class="fs100 t-6 lh-1">Packages Overview</span>
 						<span class="fs90 t-4 text-neutral">{timeRangeLabel()}</span>
 					</div>
-					<div class="relative flex flex-row items-end gap-2">
-						<ToggleButton
+					<!-- <div class="relative flex flex-row items-end gap-2"> -->
+					<!-- <ToggleButton
 							nav
 							size="sm"
 							items={[
@@ -323,12 +324,10 @@
 							}}
 						/>
 						{#if showCustomDateRange}
-							<div class="fixed inset-0 z-40" on:click={closeCustomDateRange} on:keydown={(e) => e.key === 'Escape' && closeCustomDateRange()} role="button" tabindex="-1"></div>
-							<div class="absolute top-12 right-0 z-50">
-								<Daterange bind:startDate={customStartDate} bind:endDate={customEndDate} maxYear={0} size="md" hideInputs={false} autoShow={true} onClose={closeCustomDateRange} />
-							</div>
-						{/if}
-					</div>
+							<Daterange bind:startDate={customStartDate} bind:endDate={customEndDate} maxYear={0} size="md" onClose={closeCustomDateRange} />
+						{/if} -->
+					<!-- </div> -->
+					<DaysSelect />
 				</div>
 
 				<div class="grid w-full! grid-cols-2 gap-4">

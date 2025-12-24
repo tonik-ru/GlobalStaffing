@@ -7,6 +7,7 @@
 	import 'litepicker/dist/plugins/mobilefriendly';
 	import { Label } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
+	import { createEventDispatcher } from 'svelte';
 
 	enum LitePickerType {
 		start = 'start',
@@ -14,13 +15,18 @@
 	}
 
 	let ref: HTMLDivElement;
+	const dispatch = createEventDispatcher();
 	const randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
 		tip: string = '',
 		required: boolean = false,
 		className: string = '',
 		componentClass: string = '',
+		componentDefaulClasses: string = 'form-control b-0 px-1',
 		labelClass: string = '',
+		elementClass: string = '',
+		bgInputClass: string = 'bg-input',
+		borderPill: boolean = false,
 		startDate: any,
 		endDate: any,
 		maxDate: any = '',
@@ -28,7 +34,6 @@
 		size: string = 'md', // lg, md
 		width: number | undefined = undefined,
 		preset: 'today' | 'yesterday' | 'last 7 days' | 'last 30 days' | 'this month' | 'last month' | 'this year' | 'last year' | string | number | null = null,
-		hideInputs: boolean = false,
 		autoShow: boolean = false,
 		onClose: (() => void) | undefined = undefined;
 
@@ -55,95 +60,7 @@
 		showed = false,
 		interacted = false,
 		startCleared = false,
-		endCleared = false,
-		pendingClose = false,
-		lastCommittedRangeKey = '',
-		removeDocCallbacks: (() => void) | undefined = undefined,
-		autoShowTimer: ReturnType<typeof setTimeout> | undefined = undefined,
-		destroyed = false,
-		isInitialMount = true,
-		initialMountTimer: ReturnType<typeof setTimeout> | undefined = undefined,
-		pickerIsOpen = false;
-
-	type AnyDateLike = Date | string | number | { dateInstance: Date } | null | undefined;
-
-	const pad2 = (n: number) => String(n).padStart(2, '0');
-
-	const parseMMDDYYYY = (value: string): Date | undefined => {
-		const m = value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-		if (!m) return undefined;
-		const mm = Number(m[1]);
-		const dd = Number(m[2]);
-		const yyyy = Number(m[3]);
-		if (!mm || !dd || !yyyy) return undefined;
-		const d = new Date(yyyy, mm - 1, dd);
-		if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return undefined;
-		return d;
-	};
-
-	const toDate = (v: AnyDateLike): Date | undefined => {
-		if (!v) return undefined;
-		if (v instanceof Date) return new Date(v.getTime());
-		if (typeof v === 'number') {
-			const d = new Date(v);
-			return isNaN(d.getTime()) ? undefined : d;
-		}
-		if (typeof v === 'string') {
-			const parsed = parseMMDDYYYY(v);
-			if (parsed) return parsed;
-			const d = new Date(v);
-			return isNaN(d.getTime()) ? undefined : d;
-		}
-		if (typeof v === 'object' && 'dateInstance' in v && v.dateInstance instanceof Date) return new Date(v.dateInstance.getTime());
-		return undefined;
-	};
-
-	const formatMMDDYYYY = (v: AnyDateLike): string | undefined => {
-		const d = toDate(v);
-		if (!d) return undefined;
-		return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${d.getFullYear()}`;
-	};
-
-	const requestClose = () => {
-		if (!onClose || pendingClose || isInitialMount) return;
-		pendingClose = true;
-		setTimeout(() => {
-			pendingClose = false;
-			onClose?.();
-		}, 0);
-	};
-
-	const syncMasks = () => {
-		if (sMask) sMask.value = String(startDate ?? '');
-		if (eMask) eMask.value = String(endDate ?? '');
-	};
-
-	const commitRange = (start: AnyDateLike, end: AnyDateLike, opts?: { syncPicker?: boolean; hidePicker?: boolean; triggerClose?: boolean }) => {
-		const s = toDate(start);
-		const e = toDate(end);
-		if (!s || !e) return;
-
-		const [startD, endD] = s.getTime() <= e.getTime() ? [s, e] : [e, s];
-		startDate = formatMMDDYYYY(startD);
-		endDate = formatMMDDYYYY(endD);
-		startCleared = false;
 		endCleared = false;
-		interacted = true;
-		removeError();
-		syncMasks();
-
-		const key = `${startDate ?? ''}|${endDate ?? ''}`;
-		lastCommittedRangeKey = key;
-
-		if (opts?.syncPicker !== false && litePicker) {
-			litePicker.setDateRange(startD, endD);
-			if (typeof litePicker.gotoDate === 'function') litePicker.gotoDate(startD);
-			setTimeout(() => handleCells(), 0);
-		}
-
-		if (opts?.hidePicker && litePicker && !hideInputs) litePicker.hide();
-		if (opts?.triggerClose) requestClose();
-	};
 
 	const dateFormat = 'MM`/DD`/YYYY';
 	const options: any = {
@@ -152,10 +69,10 @@
 		lazy: false,
 		max: maxDate ? new Date(maxDate) : undefined,
 		format: function (date) {
-			return formatMMDDYYYY(date) ?? '';
+			return getFormattedString(date);
 		},
 		parse: function (str) {
-			return toDate(str) ?? new Date('');
+			return getFormattedString(str);
 		},
 		blocks: {
 			YYYY: {
@@ -196,112 +113,32 @@
 
 	if (typeof preset == 'string') preset = preset.toLowerCase();
 
-	const addLitePickerClass = () => {
-		if (!pickerContainerRef) return;
-
-		const rect = pickerContainerRef.getBoundingClientRect();
-		const viewportWidth = window.innerWidth;
-		const viewportHeight = window.innerHeight;
-		const pickerWidth = 720;
-		const pickerHeight = 400;
-
-		let left = rect.left;
-		let top = rect.bottom + 2;
-
-		if (left + pickerWidth > viewportWidth) {
-			left = viewportWidth - pickerWidth - 20;
-		}
-		if (left < 20) {
-			left = 20;
-		}
-
-		if (top + pickerHeight > viewportHeight) {
-			top = rect.top - pickerHeight - 2;
-		}
-		if (top < 20) {
-			top = 20;
-		}
-
-		const existingStyle = document.getElementById(litePickerClass);
-		if (existingStyle) {
-			existingStyle.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
-		} else {
-			const style = document.createElement('style');
-			style.setAttribute('id', litePickerClass);
-			style.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
-			document.getElementsByTagName('head')[0].appendChild(style);
-		}
-	};
-
 	const removeLitePickerClass = () => {
 		document.getElementById(litePickerClass)?.remove();
 	};
 
-	const moveInputsToLitepicker = () => {
-		if (!hideInputs || !hLitePicker || !sPickerRef || !ePickerRef) return;
-
-		const container = hLitePicker.querySelector('.container__main');
-		if (!container || container.querySelector('.litepicker-inline-inputs')) return;
-
-		const inputWrapper = document.createElement('div');
-		inputWrapper.className = 'litepicker-inline-inputs';
-		inputWrapper.style.cssText = 'display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: var(--bg-default);';
-
-		const inputContainer = document.createElement('div');
-		inputContainer.style.cssText =
-			'display: flex; flex-row; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--bs-border-color); border-radius: var(--border-radius); background: var(--bg-input); padding: 4px 8px;';
-
-		const startInputClone = sPickerRef.cloneNode(true) as HTMLInputElement;
-		const separator = document.createElement('span');
-		separator.textContent = '-';
-		separator.style.cssText = 'background: var(--bg-input);';
-		const endInputClone = ePickerRef.cloneNode(true) as HTMLInputElement;
-
-		inputContainer.appendChild(startInputClone);
-		inputContainer.appendChild(separator);
-		inputContainer.appendChild(endInputClone);
-		inputWrapper.appendChild(inputContainer);
-
-		container.insertBefore(inputWrapper, container.firstChild);
-
-		sPickerRef = startInputClone;
-		ePickerRef = endInputClone;
-		addMasks();
-
-		sPickerRef.addEventListener('click', function () {
-			litePickerType = LitePickerType.start;
-		});
-
-		ePickerRef.addEventListener('click', function () {
-			litePickerType = LitePickerType.end;
-		});
-
-		sPickerRef.addEventListener('input', function (e) {
-			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
-			startCleared = value === '';
-		});
-
-		ePickerRef.addEventListener('input', function (e) {
-			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
-			endCleared = value === '';
-		});
-	};
+	let keyupHandler: (e: KeyboardEvent) => void;
+	let mouseupHandler: (e: MouseEvent) => void;
+	let clickHandler: (e: MouseEvent) => void;
+	let sPickerClickHandler: (e: MouseEvent) => void;
+	let ePickerClickHandler: (e: MouseEvent) => void;
+	let sPickerInputHandler: (e: Event) => void;
+	let ePickerInputHandler: (e: Event) => void;
 
 	const addInputsCallbacks = () => {
-		const onKeyUp = (e: KeyboardEvent) => {
+		keyupHandler = (e: KeyboardEvent) => {
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
 					litePickerType = LitePickerType.start;
 					startPickerRef?.click();
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
 					litePickerType = LitePickerType.end;
-					litePicker.hide();
 					endPickerRef?.click();
 				}
 			}
 		};
 
-		const onMouseUp = (e: MouseEvent) => {
+		mouseupHandler = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
 
 			if (startCleared || endCleared) {
@@ -323,76 +160,105 @@
 				return;
 			}
 
-			if (startDate && endDate && interacted) {
-				if (!hLitePicker?.contains(target) && sPickerRef != target && ePickerRef != target) {
-					const s = toDate(startDate);
-					const e2 = toDate(endDate);
-					if (s && e2) commitRange(s, e2, { syncPicker: true });
+			if (startDate && endDate) {
+				if (!interacted) return false;
+				if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
+			}
+		};
+
+		clickHandler = (e: MouseEvent) => {
+			const target = e.target as HTMLElement;
+			const innerHTML = target.innerHTML.toLowerCase();
+
+			if (target.parentElement?.className === 'container__predefined-ranges') {
+				if (innerHTML === 'today') {
+					setStartEndDates(presets['today'][0], presets['today'][1]);
+				} else if (innerHTML === 'yesterday') {
+					setStartEndDates(presets['yesterday'][0], presets['yesterday'][1]);
+				} else if (innerHTML === 'last 7 days') {
+					setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+				} else if (innerHTML === 'last 30 days') {
+					setStartEndDates(presets['last 30 days'][0], presets['last 30 days'][1]);
+				} else if (innerHTML === 'this month') {
+					setStartEndDates(presets['this month'][0], presets['this month'][1]);
+				} else if (innerHTML === 'last month') {
+					setStartEndDates(presets['last month'][0], presets['last month'][1]);
+				} else if (innerHTML === 'this year') {
+					selectedMonthIndex = 2;
+					setStartEndDates(presets['this year'][0], presets['this year'][1]);
+				} else if (innerHTML === 'last year') {
+					selectedMonthIndex = 3;
+					setStartEndDates(presets['last year'][0], presets['last year'][1]);
+				}
+			}
+
+			if (litePicker && hLitePicker && !hLitePicker.classList.contains('is-hidden')) {
+				const isInsidePicker =
+					hLitePicker.contains(target) ||
+					target === sPickerRef ||
+					target === ePickerRef ||
+					target === startPickerRef ||
+					target === endPickerRef ||
+					target === pickerContainerRef ||
+					target === ref ||
+					ref?.contains(target) ||
+					!!target.classList.contains('day-item') ||
+					!!target.classList.contains('container__main') ||
+					!!target?.closest('div[class*="container__"]') ||
+					!!target.closest('.litepicker');
+
+				const isOutsideClick = !isInsidePicker;
+
+				console.log(isOutsideClick, target, target?.closest('div[class*="container__"]'));
+				if (isOutsideClick) {
+					litePicker.emit('button:apply');
 				}
 			}
 		};
 
-		const onDocClick = (e: MouseEvent) => {
-			const target = e.target as HTMLElement;
-			const rangesContainer = target.closest('.container__predefined-ranges');
-			if (!rangesContainer) return;
-
-			const button = target.closest('button');
-			const text = (button?.textContent ?? '').trim().toLowerCase();
-			if (!text) return;
-
-			if (text === 'today') commitRange(presets['today'][0], presets['today'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'yesterday') commitRange(presets['yesterday'][0], presets['yesterday'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'last 7 days') commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'last 30 days') commitRange(presets['last 30 days'][0], presets['last 30 days'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'this month') commitRange(presets['this month'][0], presets['this month'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'last month') commitRange(presets['last month'][0], presets['last month'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			else if (text === 'this year') {
-				selectedMonthIndex = 2;
-				commitRange(presets['this year'][0], presets['this year'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			} else if (text === 'last year') {
-				selectedMonthIndex = 3;
-				commitRange(presets['last year'][0], presets['last year'][1], { syncPicker: true, hidePicker: !hideInputs, triggerClose: hideInputs });
-			}
-		};
-
-		sPickerRef.addEventListener('click', function (e) {
+		sPickerClickHandler = (e: MouseEvent) => {
 			if (!startDate && !endDate) {
-				commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true });
+				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
 			}
 			litePickerType = LitePickerType.start;
-			litePicker?.hide();
 			startPickerRef?.click();
-		});
+		};
 
-		ePickerRef.addEventListener('click', function (e) {
+		ePickerClickHandler = (e: MouseEvent) => {
 			if (!startDate && !endDate) {
-				commitRange(presets['last 7 days'][0], presets['last 7 days'][1], { syncPicker: true });
+				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
 			}
 			litePickerType = LitePickerType.end;
-			litePicker?.hide();
 			endPickerRef?.click();
-		});
+		};
 
-		sPickerRef.addEventListener('input', function (e) {
+		sPickerInputHandler = (e: Event) => {
 			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
 			startCleared = value === '';
-		});
+		};
 
-		ePickerRef.addEventListener('input', function (e) {
+		ePickerInputHandler = (e: Event) => {
 			const value = (e.target as HTMLInputElement).value.replace(/[_\/]/g, '').trim();
 			endCleared = value === '';
-		});
-
-		document.addEventListener('keyup', onKeyUp);
-		document.addEventListener('mouseup', onMouseUp);
-		document.addEventListener('click', onDocClick);
-
-		return () => {
-			document.removeEventListener('keyup', onKeyUp);
-			document.removeEventListener('mouseup', onMouseUp);
-			document.removeEventListener('click', onDocClick);
 		};
+
+		document.addEventListener('keyup', keyupHandler);
+		document.addEventListener('mouseup', mouseupHandler);
+		document.addEventListener('click', clickHandler);
+		sPickerRef.addEventListener('click', sPickerClickHandler);
+		ePickerRef.addEventListener('click', ePickerClickHandler);
+		sPickerRef.addEventListener('input', sPickerInputHandler);
+		ePickerRef.addEventListener('input', ePickerInputHandler);
+	};
+
+	const removeInputsCallbacks = () => {
+		if (keyupHandler) document.removeEventListener('keyup', keyupHandler);
+		if (mouseupHandler) document.removeEventListener('mouseup', mouseupHandler);
+		if (clickHandler) document.removeEventListener('click', clickHandler);
+		if (sPickerClickHandler && sPickerRef) sPickerRef.removeEventListener('click', sPickerClickHandler);
+		if (ePickerClickHandler && ePickerRef) ePickerRef.removeEventListener('click', ePickerClickHandler);
+		if (sPickerInputHandler && sPickerRef) sPickerRef.removeEventListener('input', sPickerInputHandler);
+		if (ePickerInputHandler && ePickerRef) ePickerRef.removeEventListener('input', ePickerInputHandler);
 	};
 
 	const handleCells = (immediate = false) => {
@@ -432,7 +298,40 @@
 		return true;
 	};
 
+	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
+		startDate = date1;
+		endDate = date2;
+		startCleared = false;
+		endCleared = false;
+		let handled = handleCells(true);
+
+		if (startDate && endDate) {
+			litePicker.setDateRange(date1, date2);
+			// litePicker.hide();
+		}
+
+		if (!isChangeNeeded) {
+			if (sPickerRef) {
+				sPickerRef.click();
+			}
+		} else {
+			if (ePickerRef) {
+				ePickerRef.click();
+			}
+		}
+	};
+
 	let error = false;
+	const setSEDates = (hide = false) => {
+		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
+			[startDate, endDate] = [endDate, startDate];
+		}
+		if (sMask) sMask.value = String(startDate ?? '');
+		if (eMask) eMask.value = String(endDate ?? '');
+
+		interacted = true;
+		removeError();
+	};
 
 	const changeYearMonthSelect = () => {
 		const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
@@ -448,78 +347,118 @@
 		monthSelect.dispatchEvent(new Event('change'));
 	};
 
+	let positionRetries = 0;
+	const MAX_POSITION_RETRIES = 10;
+
 	const addLitePickerPosition = () => {
-		const litepicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
-		if (litepicker && !litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
+		const element = pickerContainerRef;
+		if (!element) {
+			if (positionRetries < MAX_POSITION_RETRIES) {
+				positionRetries++;
+				setTimeout(() => addLitePickerPosition(), 50);
+			}
+			return;
+		}
+
+		const rect = element.getBoundingClientRect();
+
+		if (!rect || rect.width === 0 || (rect.left === 0 && rect.top === 0 && rect.width === 0 && rect.height === 0)) {
+			if (positionRetries < MAX_POSITION_RETRIES) {
+				positionRetries++;
+				setTimeout(() => addLitePickerPosition(), 50);
+			}
+			return;
+		}
+
+		positionRetries = 0;
+
+		const viewportWidth = window.innerWidth;
+		const viewportHeight = window.innerHeight;
+		const pickerWidth = 720;
+		const pickerHeight = 400;
+
+		let left = rect.left;
+		let top = rect.bottom + 2;
+
+		if (left + pickerWidth > viewportWidth) {
+			left = viewportWidth - pickerWidth - 20;
+		}
+		if (left < 20) {
+			left = 20;
+		}
+
+		if (top + pickerHeight > viewportHeight) {
+			top = rect.top - pickerHeight - 2;
+		}
+		if (top < 20) {
+			top = 20;
+		}
+
+		const existingStyle = document.getElementById(litePickerClass);
+		if (existingStyle) {
+			existingStyle.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
+		} else {
+			const style = document.createElement('style');
+			style.setAttribute('id', litePickerClass);
+			style.innerHTML = `.${litePickerClass} { left: ${left}px !important; top: ${top}px !important; }`;
+			document.getElementsByTagName('head')[0].appendChild(style);
+		}
 	};
-
-	const addTodayButtons = () => {
-		const monthHeaders = document.querySelectorAll('.litepicker .month-item-header');
-		if (!monthHeaders || monthHeaders.length === 0) return;
-
-		monthHeaders.forEach((header) => {
-			if (header.querySelector('.today-btn')) return;
-
-			const todayBtn = document.createElement('button');
-			todayBtn.className = 'today-btn';
-			todayBtn.type = 'button';
-			todayBtn.textContent = 'Today';
-			todayBtn.style.cssText = 'margin-left: 4px; padding: 1px 6px; font-size: 10px; font-weight: 500; border-radius: 3px; cursor: pointer; white-space: nowrap;';
-
-			todayBtn.addEventListener('click', (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				const today = new Date();
-
-				if (litePicker && typeof litePicker.gotoDate === 'function') {
-					litePicker.gotoDate(today);
-				}
-
-				setTimeout(() => {
-					if (litePickerType === LitePickerType.start) {
-						startDate = formatMMDDYYYY(today);
-					} else {
-						endDate = formatMMDDYYYY(today);
-					}
-					if (litePicker && startDate && endDate) {
-						const s = toDate(startDate);
-						const e = toDate(endDate);
-						if (s && e) litePicker.setDateRange(s, e);
-					}
-					syncMasks();
-				}, 100);
-			});
-
-			header.appendChild(todayBtn);
-		});
-	};
-
+	let inlineStartInput: HTMLInputElement | null = null;
+	let inlineEndInput: HTMLInputElement | null = null;
 	const addInputClass = () => {
-		if (hideInputs) return;
 		if (litePickerType === LitePickerType.start) {
 			if (sPickerRef && !sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.add('picker-input-outline');
 		} else {
 			if (ePickerRef && !ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.add('picker-input-outline');
 		}
 	};
-
 	const removeInputClass = () => {
-		if (hideInputs) return;
 		if (sPickerRef && sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.remove('picker-input-outline');
 		if (ePickerRef && ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.remove('picker-input-outline');
 	};
-
 	const addMasks = () => {
 		sMask = IMask(sPickerRef, options).on('complete', sComplete);
 		eMask = IMask(ePickerRef, options).on('complete', eComplete);
 	};
 
+	const removeMasks = () => {
+		if (sMask) {
+			sMask.off('complete', sComplete);
+			sMask.destroy();
+		}
+		if (eMask) {
+			eMask.off('complete', eComplete);
+			eMask.destroy();
+		}
+	};
+	const getFormattedString = (d) => {
+		let retString = '';
+
+		const date = new Date(d);
+
+		if (date.getMonth() < 9) {
+			retString += '0' + (date.getMonth() + 1);
+		} else {
+			retString += date.getMonth() + 1;
+		}
+
+		retString += '/';
+
+		if (date.getDate() < 10) {
+			retString += '0' + date.getDate();
+		} else {
+			retString += date.getDate();
+		}
+
+		retString += '/' + date.getFullYear();
+		return retString;
+	};
+
 	function sComplete(el) {
 		if (el && el.target && el.target.value) {
 			setTimeout(() => {
-				const s = toDate(el.target.value);
-				const e = toDate(endDate);
-				if (s && e) commitRange(s, e, { syncPicker: true, hidePicker: true });
+				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(el.target.value, endDate, true);
 			}, 500);
 		}
 	}
@@ -527,18 +466,35 @@
 	function eComplete(el) {
 		if (el && el.target && el.target.value) {
 			setTimeout(() => {
-				const s = toDate(startDate);
-				const e = toDate(el.target.value);
-				if (s && e) commitRange(s, e, { syncPicker: true, hidePicker: true });
+				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(startDate, el.target.value, true);
 			}, 500);
 		}
 	}
 
+	let scrollListener: () => void;
+	let resizeListener: () => void;
+
 	onMount(async () => {
-		removeDocCallbacks = addInputsCallbacks();
-		if (!hideInputs) {
-			addMasks();
-		}
+		addInputsCallbacks();
+		addMasks();
+
+		scrollListener = () => {
+			const litepickerEl = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+			if (litePicker && litepickerEl && !litepickerEl.classList.contains('is-hidden')) {
+				addLitePickerPosition();
+			}
+		};
+
+		resizeListener = () => {
+			const litepickerEl = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+			if (litePicker && litepickerEl && !litepickerEl.classList.contains('is-hidden')) {
+				addLitePickerPosition();
+			}
+		};
+
+		window.addEventListener('scroll', scrollListener, true);
+		window.addEventListener('resize', resizeListener);
+
 		const ranges = $device.mobile ? '' : 'ranges';
 		litePicker = new Litepicker({
 			element: startPickerRef,
@@ -583,34 +539,36 @@
 							handleCells();
 						}, 0);
 					}
-					addLitePickerClass();
-					addTodayButtons();
 				});
-
-				picker.on('hide', () => {
+				picker.on('hide', (event) => {
+					console.log(event);
 					removeInputClass();
-					pickerIsOpen = false;
+				});
+				picker.on('button:apply', () => {
+					dispatch('close');
+					// if (onClose && startDate && endDate) {
+					// 	setTimeout(() => {
+
+					// 		onClose();
+					// 	}, 0);
+					// }
 				});
 
 				picker.on('preselect', (date1, date2) => {
-					if (!date1 || !date2) return;
-					commitRange(date1, date2, { syncPicker: false });
-				});
-
-				picker.on('selected', (date1, date2) => {
-					if (!date1 || !date2) return;
-					commitRange(date1, date2, { syncPicker: false, hidePicker: !hideInputs, triggerClose: hideInputs });
+					const newStart = date1 ?? startDate;
+					const newEnd = date2 ?? endDate;
+					setStartEndDates(newStart, newEnd, true);
 				});
 
 				picker.on('show', (ui) => {
-					pickerIsOpen = true;
-
-					setTimeout(() => {
+					positionRetries = 0;
+					requestAnimationFrame(() => {
 						addLitePickerPosition();
-						addInputClass();
-						addLitePickerClass();
-						addTodayButtons();
-					}, 50);
+						setTimeout(() => {
+							addInputClass();
+							addLitePickerPosition();
+						}, 0);
+					});
 
 					if (selectedMonthIndex === 1) {
 						changeYearMonthSelect();
@@ -629,72 +587,89 @@
 				});
 			}
 		});
-		hLitePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
 
-		moveInputsToLitepicker();
+		setTimeout(() => {
+			hLitePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+		}, 0);
 
 		if (preset && typeof preset != 'number' && presets[preset]) {
-			commitRange(presets[preset][0], presets[preset][1], { syncPicker: true });
+			litePicker.setDateRange(presets[preset][0], presets[preset][1]);
+
+			startDate = getFormattedString(presets[preset][0]);
+			endDate = getFormattedString(presets[preset][1]);
 		}
 
 		if (preset && typeof preset == 'number') {
-			commitRange(_today, new Date(new Date().setDate(_today.getDate() + preset)), { syncPicker: true });
-		}
+			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)));
 
-		if (startDate && endDate && litePicker) {
-			const s = toDate(startDate);
-			const e = toDate(endDate);
-			if (s && e) commitRange(s, e, { syncPicker: true });
+			startDate = getFormattedString(_today);
+			endDate = getFormattedString(new Date().setDate(_today.getDate() + preset));
 		}
 
 		if (autoShow) {
-			autoShowTimer = setTimeout(() => {
-				if (destroyed) return;
-				if (!startPickerRef?.isConnected) return;
-				litePicker?.show();
-			}, 100);
+			positionRetries = 0;
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					setTimeout(() => {
+						if (litePicker) {
+							litePicker.show();
+							setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+						}
+					}, 50);
+				});
+			});
 		}
-
-		initialMountTimer = setTimeout(
-			() => {
-				isInitialMount = false;
-			},
-			autoShow ? 300 : 100
-		);
 	});
 
+	const handleClickOutside = (event: MouseEvent) => {
+		const target = event.target as HTMLElement;
+		if (target === startPickerRef || target === endPickerRef || target === sPickerRef || target === ePickerRef || target === pickerContainerRef || target === ref) {
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
+		litePicker.hide();
+	};
+
 	onDestroy(() => {
-		destroyed = true;
-		if (autoShowTimer) clearTimeout(autoShowTimer);
-		if (initialMountTimer) clearTimeout(initialMountTimer);
-		removeDocCallbacks?.();
 		const picker = litePicker ? litePicker['ui'] : null;
 		removeLitePickerClass();
+		removeInputsCallbacks();
+		removeMasks();
 		litePicker?.destroy();
 		if (picker) {
 			picker.remove();
 		}
+		if (scrollListener) {
+			window.removeEventListener('scroll', scrollListener, true);
+		}
+		if (resizeListener) {
+			window.removeEventListener('resize', resizeListener);
+		}
 	});
 
 	$: {
-		const s = formatMMDDYYYY(startDate);
-		const e = formatMMDDYYYY(endDate);
-		if (s && startDate !== s) startDate = s;
-		if (e && endDate !== e) endDate = e;
-
-		if (startDate || endDate) syncMasks();
-
-		if (startDate && endDate) removeError();
-
-		const key = `${startDate ?? ''}|${endDate ?? ''}`;
-		if (litePicker && startDate && endDate && key !== lastCommittedRangeKey) {
-			const sd = toDate(startDate);
-			const ed = toDate(endDate);
-			if (sd && ed) {
-				litePicker.setDateRange(sd, ed);
-				lastCommittedRangeKey = key;
-				setTimeout(() => handleCells(), 0);
+		if (startDate) {
+			if (startDate.dateInstance) {
+				startDate = startDate.dateInstance;
 			}
+			startDate = getFormattedString(startDate);
+		}
+		if (endDate) {
+			if (endDate.dateInstance) {
+				endDate = endDate.dateInstance;
+			}
+			endDate = getFormattedString(endDate);
+		}
+		if (startDate && endDate) {
+			removeError();
+		}
+	}
+
+	$: {
+		if (startDate || endDate) setSEDates();
+		if (startDate && endDate) {
+			removeError();
 		}
 	}
 
@@ -710,7 +685,7 @@
 	bind:this={ref}
 	tabindex="0"
 	role="button"
-	class="bbDaterange flex flex-col {className} {error ? 'error' : ''} {hideInputs ? 'hidden-inputs' : ''}"
+	class="bbDaterange flex flex-col {className} {error ? 'error' : ''}"
 	style="width: {width ? width + 'px' : 'auto'};"
 	data-required={required}
 	data-filled={startDate && endDate ? 'true' : 'false'}
@@ -720,21 +695,32 @@
 	{/if}
 
 	<div
-		class="b-1 b-r bg-input flex flex-row items-center justify-center gap-1"
-		class:opacity-0={hideInputs}
-		class:pointer-events-none={hideInputs}
-		class:h-0={hideInputs}
-		class:overflow-hidden={hideInputs}
+		class="b-1 b-r {bgInputClass} flex flex-row items-center justify-center gap-1 {elementClass}"
+		class:br-100={borderPill}
 		bind:this={pickerContainerRef}
 		on:click={() => (interacted = true)}
 		on:keyup={(e) => e.key === 'Enter' && (interacted = true)}
 		role="button"
 		tabindex="0"
 	>
-		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
+		<input
+			tabindex="0"
+			id={startPickerId}
+			class="daterange-input {componentDefaulClasses} {componentClass} {size}"
+			bind:this={sPickerRef}
+			bind:value={sDate}
+			style={borderPill ? 'border-top-left-radius: 100px; border-bottom-left-radius: 100px;' : ''}
+		/>
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} on:input={() => (interacted = true)} />
-		<span class="bg-input">-</span>
-		<input tabindex="0" id={endPickerId} class="daterange-input form-control b-0 px-1 {componentClass} {size}" bind:this={ePickerRef} bind:value={eDate} />
+		<span class={bgInputClass}>-</span>
+		<input
+			tabindex="0"
+			id={endPickerId}
+			class="daterange-input {componentDefaulClasses} {componentClass} {size}"
+			bind:this={ePickerRef}
+			bind:value={eDate}
+			style={borderPill ? 'border-top-right-radius: 100px; border-bottom-right-radius: 100px;' : ''}
+		/>
 		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} on:input={() => (interacted = true)} />
 	</div>
 </div>
@@ -742,10 +728,6 @@
 <style>
 	.bbDaterange {
 		position: relative;
-	}
-	.bbDaterange.hidden-inputs {
-		height: 0;
-		overflow: visible;
 	}
 	.bbDaterange.error > div {
 		border-color: var(--bs-danger) !important;
@@ -765,6 +747,10 @@
 		visibility: hidden;
 		position: absolute;
 		z-index: -10;
+	}
+	.daterange-input:focus {
+		outline: 2px solid var(--bba-primary) !important;
+		outline-offset: -2px !important;
 	}
 
 	.picker-input-outline {
@@ -837,15 +823,6 @@
 		font-weight: bold;
 	}
 
-	:global(.litepicker .container__months .month-item-header select) {
-		font-size: 13px !important;
-		padding: 2px 4px !important;
-	}
-
-	:global(.litepicker .container__months .month-item-header div) {
-		gap: 4px;
-	}
-
 	:global(.litepicker .container__days .day-item.is-today) {
 		background-color: var(--litepicker-is-in-range-color);
 	}
@@ -856,45 +833,28 @@
 		background-color: #2196f3 !important;
 	}
 
-	:global(.litepicker .month-item-header .today-btn) {
-		background-color: #f3f4f6 !important;
-		color: #4b5563 !important;
-		border: 1px solid #d1d5db !important;
+	:global(.litepicker .daterange-inputs-inline) {
+		display: flex;
+		justify-content: center;
+		border-bottom: 1px solid #e5e7eb;
 	}
 
-	:global(.litepicker .month-item-header .today-btn:hover) {
-		background-color: #e5e7eb !important;
-		border-color: #9ca3af !important;
+	:global(html[data-theme='dark'] .litepicker .daterange-inputs-inline) {
+		border-bottom-color: #374151;
 	}
 
-	:global(.litepicker .month-item-header .today-btn:active) {
-		background-color: #d1d5db !important;
+	:global(.litepicker .daterange-inputs-inline input) {
+		font-size: 13px;
 	}
 
-	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn) {
-		background-color: #374151 !important;
-		color: #d1d5db !important;
-		border-color: #4b5563 !important;
+	:global(.litepicker .daterange-inputs-inline .daterange-input-inline) {
+		border: none !important;
+		outline: none !important;
+		border-radius: 3px !important;
 	}
 
-	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn:hover) {
-		background-color: #4b5563 !important;
-		border-color: #6b7280 !important;
-	}
-
-	:global(html[data-theme='dark'] .litepicker .month-item-header .today-btn:active) {
-		background-color: #1f2937 !important;
-	}
-
-	:global(.litepicker .litepicker-inline-inputs) {
-		border-bottom: 1px solid #e5e7eb !important;
-	}
-
-	:global(html[data-theme='dark'] .litepicker .litepicker-inline-inputs) {
-		border-bottom: 1px solid #374151 !important;
-	}
-
-	:global(.litepicker .litepicker-inline-inputs input) {
-		font-size: 13px !important;
+	:global(.litepicker .daterange-inputs-inline .daterange-input-inline:focus) {
+		outline: 2px solid var(--bba-primary) !important;
+		outline-offset: -2px !important;
 	}
 </style>
