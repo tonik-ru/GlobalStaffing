@@ -284,10 +284,13 @@ Namespace Controller.Auth
                         Return True
                     Case "savenft", "savenftwithdrawamount", "getnftdocument", "savenftdocument", "getnftstats", "getnfts", "savenftpaymentaccount", "getnftperfornace"
                         Return True
-                    Case "getnftasset", "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask", "getnftstatsbygroup", "getnftlocations", "getnftlocationheatmap", "poolpackages", "poolpayout", "poolearnings", "blockchainstats", "exportblockchainstats", "exportpoolpackage", "nftinvoicefilters", "nftinvoices", "getnftinvoicerules", "exportpoolearnings", "exportpoolpayout", "exportpoolpayoutchart", "getpoolpayoutorigin"
+                    Case "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask", "getnftlocations", "getnftlocationheatmap", "blockchainstats", "exportblockchainstats", "exportpoolpackage", "nftinvoicefilters", "nftinvoices", "getnftinvoicerules", "exportpoolearnings", "exportpoolpayout", "exportpoolpayoutchart", "getpoolpayoutorigin"
                         If p.IsInRole("AllowNftAssets") Then
                             Return True
                         End If
+                    Case "poolpackages", "getnftstatsbygroup", "getnftasset", "poolearnings", "poolpayout"
+                        'mining pool - check inside logic
+                        Return True
                     Case "savenftinvoicerules"
                         If p.IsInRole("AllowTransfer") Then
                             Return True

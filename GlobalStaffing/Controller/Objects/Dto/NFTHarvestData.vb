@@ -49,8 +49,6 @@
     Public Property hashrateDividePower As Integer
     Public Property hashratePresentation As String
 
-    Public Property url As String 'used for UI
-
     Public ReadOnly Property poolURL As String
         Get
             If type = Models.eNftContractType.viaBTC Then
@@ -64,7 +62,7 @@
             ElseIf type = Models.eNftContractType.emcd Then
                 Return $"https://emcd.io/pool/watcher/en/{accessKey}"
             ElseIf type = Models.eNftContractType.TeaPool Then
-                Return $"http://66.216.18.211:3750/api/Observer/Workers?viewKey={accessKey}&poolId={coinCode}"
+                Return $"https://{SessionBasket.CurrentTheme("").URL}/mining/pool?viewKey={accessKey}&poolId={coinCode}&userID={userID}"
             Else
                 Throw New Exception("type is not defined")
             End If

@@ -1166,7 +1166,7 @@ Public Class SiteController
         Return restNFT.GetNFTStats(Request, req)
     End Function
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getNFTStatsByGroup(<FromBody> req As GetNFTStatsByGroupInput) As HttpResponseMessage
         Return restNFT.GetNFTStatsByGroup(Request, req)
     End Function
@@ -1179,7 +1179,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getNFTAsset(<FromBody> req As GetNFTAssetInput) As HttpResponseMessage
         Return restNFT.GetNFTAsset(Request, req)
     End Function
@@ -1247,13 +1247,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function poolPackages(<FromBody> req As PoolPackagesInput) As HttpResponseMessage
         Return restNFT.PoolPackages(Request, req)
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function poolPayout(<FromBody> req As PoolPayoutInput) As HttpResponseMessage
         Return restNFT.PoolPayout(Request, req)
     End Function
@@ -1278,7 +1278,7 @@ Public Class SiteController
 
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function poolEarnings(<FromBody> req As PoolEarningsInput) As HttpResponseMessage
         Return restNFT.PoolEarnings(Request, req)
     End Function

@@ -10,6 +10,7 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
+Imports Org.BouncyCastle.Asn1.Cms
 Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Math.EC
 Imports Org.BouncyCastle.Ocsp
@@ -1466,6 +1467,14 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTStatsByGroup(Request As HttpRequestMessage, req As GetNFTStatsByGroupInput) As HttpResponseMessage
+        Dim watcher As watcherData = Nothing
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            watcher = ValidWatcherLink(req.watcherInfo)
+            If watcher Is Nothing OrElse watcher.nftID <> req.nftID Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim pList = New List(Of SqlParameter)
@@ -2153,6 +2162,14 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
+        Dim watcher As watcherData = Nothing
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            watcher = ValidWatcherLink(req.watcherInfo)
+            If watcher Is Nothing OrElse watcher.nftID <> req.nftId Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         Dim customerID As Integer = req.clientID
         If customerID = 0 Then
             customerID = SessionBasket.Visitor.ActiveCustomer.ID
@@ -2538,25 +2555,66 @@ Public Class restNFT
         Return res
     End Function
 
+    Private Shared Function ValidWatcherLink(info As watcherData) As watcherData
+        Dim nftID As Integer = Val(String.Concat(info.userID.Where(Function(x) Char.IsDigit(x))))
+        Dim R As DataRow = SessionBasket.NFTLookup.Tables("nft").Select($"id={nftID}").FirstOrDefault
+        If R Is Nothing Then
+            Return Nothing
+        End If
+
+        Dim harvestList As List(Of NFTHarvestData)
+        Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Using temp = New IO.StringReader(R("harvestData").ToString)
+            harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+        End Using
+
+        Dim teaPool = harvestList.Where(Function(x) x.type = eNFTHarvestDataType.Miningcore).FirstOrDefault
+        If teaPool Is Nothing Then
+            Return Nothing
+        End If
+
+        If teaPool.accessKey <> info.viewKey Then
+            Return Nothing
+        End If
+
+        info.nftID = nftID
+        info.managerID = R("hostCustomerID")
+        info.clientID = R.GetChildRows("holder").Select(Function(x) x($"nftID={nftID}")).Select(Function(x) CInt(x("customerCustomerID").ToString)).First
+
+        Return info
+    End Function
     Public Shared Function PoolPackages(Request As HttpRequestMessage, req As PoolPackagesInput) As HttpResponseMessage
+        Dim watcher As watcherData = Nothing
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            watcher = ValidWatcherLink(req.watcherInfo)
+            If watcher Is Nothing Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         Dim output As New PoolPackagesResult
 
-        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-            Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        Dim DS As DataSet
+        If watcher Is Nothing Then
+            DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             output.packages = DS.Tables("nft").Select.Select(Function(x) New PoolPackagesResult.package(x)).ToList
+        Else
+            DS = SessionBasket.PoolPackages(watcher.clientID)
+            output.packages = DS.Tables("nft").Select($"id={watcher.nftID}").Select(Function(x) New PoolPackagesResult.package(x)).ToList
+            output.watcher = True
+        End If
 
-            If output.packages.Count > 2 Then
-                If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
-                If req.toDt = DateTime.MinValue Then req.toDt = Today
+        If output.packages.Count > 2 Then
+            If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
+            If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-                If req.toDt.Subtract(req.fromDt).TotalDays > 365 Then
-                    req.fromDt = req.toDt.AddMonths(-12)
-                End If
+            If req.toDt.Subtract(req.fromDt).TotalDays > 365 Then
+                req.fromDt = req.toDt.AddMonths(-12)
+            End If
 
-                DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-                If DS.Tables("dashCoin").Rows.Count > 0 Then
-                    output.dashboard = New PoolPackagesResult.overview(DS)
-                End If
+            DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If DS.Tables("dashCoin").Rows.Count > 0 Then
+                output.dashboard = New PoolPackagesResult.overview(DS)
             End If
         End If
 
@@ -2634,6 +2692,14 @@ Public Class restNFT
         Return output
     End Function
     Public Shared Function PoolPayout(Request As HttpRequestMessage, req As PoolPayoutInput) As HttpResponseMessage
+        Dim watcher As watcherData = Nothing
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            watcher = ValidWatcherLink(req.watcherInfo)
+            If watcher Is Nothing OrElse watcher.nftID <> req.nftID Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         Dim output = PoolPayout(req)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2752,6 +2818,14 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function PoolEarnings(Request As HttpRequestMessage, req As PoolEarningsInput) As HttpResponseMessage
+        Dim watcher As watcherData = Nothing
+        If SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+            watcher = ValidWatcherLink(req.watcherInfo)
+            If watcher Is Nothing OrElse watcher.nftID <> req.nftID Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         Dim output As New PoolEarningsResult
 
         If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
@@ -2824,7 +2898,12 @@ Public Class restNFT
 
         Dim DT = SessionBasket.GetBlockchainStats("", req.fromDt, req.toDt)
         Dim rows As List(Of DataRow)
-        rows = DT.Select($"code in ('{Join(req.coinCodes.ToArray, "','")}')").ToList
+        If req.coinCodes?.Count > 0 Then
+            rows = DT.Select($"code in ('{Join(req.coinCodes.ToArray, "','")}')").ToList
+        Else
+            rows = DT.Select.ToList
+        End If
+
         output.candles = rows.Select(Function(x)
                                          Return New BlockchainStatsResult.candle With {.coinCode = x("code").ToString,
                                                                                         .label = x("label").ToString,

@@ -11069,7 +11069,8 @@ as
 		nft.contractTokenID,
 		'hostCustomerID' = nft.customerID,
 		nft.grossFee,
-		nft.grossWallet 
+		nft.grossWallet,
+		nft.harvestData 
 	from customerNft nft
 		left join customerApp aF on nft.serviceAppID = af.id 
 	where af.deleteDate is null
@@ -11189,7 +11190,7 @@ where isnull(a.name,'') != ''
 order by name
 
 select loc.id,loc.name 
-from customerNftLocation loc  left join @nftIDs n on loc.id = n.locationID 
+from customerNftLocation loc  inner join @nftIDs n on loc.id = n.locationID 
 order by name
 
 --select distinct app.id, app.name from customerApp app inner join customerNft n on n.depositAppID = app.id order by app.name 

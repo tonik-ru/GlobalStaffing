@@ -10,6 +10,7 @@ Imports Org.BouncyCastle.Math.EC
 Public Class PoolPackagesResult
     Public Property packages As List(Of package)
     Public Property dashboard As overview
+    Public Property watcher As Boolean
 
 
     Public Class package
@@ -44,7 +45,7 @@ Public Class PoolPackagesResult
                 'hashrateDividePower = harvestList(0).hashrateDividePower
                 'hashratePresentation = harvestList(0).hashratePresentation
             End Using
-            pools = harvestList.Select(Function(x) New NFTHarvestData With {.type = x.type, .minimalPaymentAmount = x.minimalPaymentAmount, .coinCode = x.coinCode, .hashrateDividePower = x.hashrateDividePower, .hashratePresentation = x.hashratePresentation, .url = x.poolURL}).ToList
+            pools = harvestList.Select(Function(x) New pool(x)).ToList
 
             Using temp = New IO.StringReader(R("vendorFees"))
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
@@ -120,11 +121,25 @@ Public Class PoolPackagesResult
         Public Property hashrateDividePower As Integer
         Public Property hashratePresentation As String
         Public Property currentPool As eNFTHarvestDataType
-        Public Property pools = New List(Of NFTHarvestData)
+        Public Property pools = New List(Of pool)
         <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property harvestList As New List(Of NFTHarvestData)
         Public Property coinCodes As New List(Of earning)
         Public Property wallets As New List(Of wallet)
 
+        Public Class pool
+            Public Sub New()
+            End Sub
+            Public Sub New(havestData As NFTHarvestData)
+                type = havestData.type
+                coinCode = havestData.coinCode
+                minimalPaymentAmount = havestData.minimalPaymentAmount
+                url = havestData.poolURL
+            End Sub
+            Public Property type As eNFTHarvestDataType
+            Public Property coinCode As String
+            Public Property minimalPaymentAmount As String
+            Public Property url As String
+        End Class
 
         Public Class wallet
             Public Sub New()

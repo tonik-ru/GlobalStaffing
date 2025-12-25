@@ -28,6 +28,8 @@
     Public Property mode As eMode
     Public Property clientID As Integer
 
+    Public Property watcherInfo As watcherData
+
     Public Function CompareCode() As String
         Return searchType & "~" &
             searchPhrase & "~" &
