@@ -19,17 +19,19 @@ Public Class AccountNFT
     Public Property HashratePresentation As String
     Public Property HashrateDividePower As Integer
 
-    Public Sub New(R As DataRow, FiatCode As String, includeAssets As Boolean)
+    Public Sub New(R As DataRow, FiatCode As String, includeAssets As Boolean, FullLoad As Boolean)
         id = R("id")
         name = R("name").ToString
-        location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
+        If FullLoad Then
+            location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
+        End If
         'coinCode = "BTC"
 
         Dim DS = R.Table.DataSet
 
         If includeAssets Then
             assets = R.GetChildRows("details").Select(Function(x)
-                                                          Dim a = New AccountNFTAsset(x)
+                                                          Dim a = New AccountNFTAsset(x, FullLoad)
 
                                                           If x("lockBy").ToString <> "" Then
                                                               a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
@@ -52,7 +54,9 @@ Public Class AccountNFT
             assetsCount = R.GetChildRows("details").Count
         End If
 
-        attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
+        If FullLoad Then
+            attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
+        End If
 
         If R("harvestData").ToString = "" Then
             harvestList = New List(Of NFTHarvestData)
@@ -69,7 +73,10 @@ Public Class AccountNFT
 
             HashrateDividePower = harvestList(0).hashrateDividePower
             HashratePresentation = harvestList(0).hashratePresentation
-            poolURLs = harvestList.Select(Function(x) New DataItem With {.ID = x.type, .Value = x.poolURL}).ToList
+
+            If FullLoad Then
+                poolURLs = harvestList.Select(Function(x) New DataItem With {.ID = x.type, .Value = x.poolURL}).ToList
+            End If
         End If
 
         If harvestList.Count > 0 Then
@@ -100,22 +107,28 @@ Public Class AccountNFT
                                                             End Function).ToList
 
     End Sub
-    Public Sub New(R As DataRow, Owners As List(Of DataRow), includeAssets As Boolean)
-        Me.New(R, Owners(0)("fiatCode").ToString, includeAssets)
-        Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .customerName = x("Name"), .userName = x("user").ToString, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(x("createDate"))}).ToList
+    Public Sub New(R As DataRow, Owners As List(Of DataRow), includeAssets As Boolean, FullLoad As Boolean)
+        Me.New(R, Owners(0)("fiatCode").ToString, includeAssets, FullLoad)
 
-        assets.ForEach(Sub(a)
-                           a.clientName = Me.owners(0).customerName
-                       End Sub)
+        If FullLoad Then
+            Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .customerName = x("Name"), .userName = x("user").ToString, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(x("createDate"))}).ToList
+
+            assets.ForEach(Sub(a)
+                               a.clientName = Me.owners(0).customerName
+                           End Sub)
+        End If
     End Sub
-    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer, includeAssets As Boolean)
-        Me.New(R, FiatCode, includeAssets)
-        owners = New List(Of NFTOwner)
-        owners.Add(New NFTOwner With {.mappingID = MappingID, .ownershipPercent = Ownership, .customerName = CustomerName, .paymentAccountID = paymentAccountID, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(R("createDate"))})
+    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer, includeAssets As Boolean, FullLoad As Boolean)
+        Me.New(R, FiatCode, includeAssets, FullLoad)
 
-        assets.ForEach(Sub(a)
-                           a.clientName = Me.owners(0).customerName
-                       End Sub)
+        If FullLoad Then
+            owners = New List(Of NFTOwner)
+            owners.Add(New NFTOwner With {.mappingID = MappingID, .ownershipPercent = Ownership, .customerName = CustomerName, .paymentAccountID = paymentAccountID, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(R("createDate"))})
+
+            assets.ForEach(Sub(a)
+                               a.clientName = Me.owners(0).customerName
+                           End Sub)
+        End If
     End Sub
 End Class
 

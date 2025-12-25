@@ -71,7 +71,7 @@
     Public Sub New()
     End Sub
 
-    Public Sub New(R As DataRow)
+    Public Sub New(R As DataRow, FullLoad As Boolean)
         Dim upTimeMinutes = Common.ConvertInteger(R("upTimeminutes"))
         Dim upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
 
@@ -91,37 +91,42 @@
             End Select
 
             .brand = R("brand").ToString
-            .serialNumber = R("serialnumber").ToString
             .minerName = R("minerName").ToString
             .power = Val(R("minerpower").ToString)
-            .description = R("description").ToString
             .OutputTH = Val(R("outputTH").ToString)
-            .address = R("address").ToString
-            .createDate = Common.ConvertDate(R("createDate"))
-            .internalName = R("internalName").ToString
-            .ipAddress = R("ipAddress").ToString
-            .macAddress = R("macAddress").ToString
-            .psuSerialNumber = R("psuSerialNumber").ToString
-            .hostingType = Common.ConvertInteger(R("hostingType"))
 
-            .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
-            .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
-            .errorID = Common.ConvertInteger(R("errorID"))
-            .stageID = Common.ConvertInteger(R("stageID"))
-            .managementID = R("managementID").ToString
-            .unitCost = Common.ConvertDecimal(R("unitCost"))
-            .unitCostFinal = Common.ConvertDecimal(R("unitCostFinal"))
-            .purchaseDate = Common.ConvertDate(R("purchaseDate"))
-            .purchasePO = R("purchasePO").ToString
-            .poID = R("poID").ToString
-            .soID = R("soID").ToString
-            .shipDate = Common.ConvertDate(R("shipDate"))
-            .orderDate = Common.ConvertDate(R("orderDate"))
-            .deliveryDate = Common.ConvertDate(R("deliveryDate"))
-            .soIDqty = R("soIDqty").ToString
+            If FullLoad Then
+                .address = R("address").ToString
+                .createDate = Common.ConvertDate(R("createDate"))
+                .internalName = R("internalName").ToString
+                .ipAddress = R("ipAddress").ToString
+                .macAddress = R("macAddress").ToString
+                .psuSerialNumber = R("psuSerialNumber").ToString
+                .hostingType = Common.ConvertInteger(R("hostingType"))
 
-            .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
-            .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
+                .serialNumber = R("serialnumber").ToString
+                .description = R("description").ToString
+
+                .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
+                .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
+                .errorID = Common.ConvertInteger(R("errorID"))
+                .stageID = Common.ConvertInteger(R("stageID"))
+                .managementID = R("managementID").ToString
+                .unitCost = Common.ConvertDecimal(R("unitCost"))
+                .unitCostFinal = Common.ConvertDecimal(R("unitCostFinal"))
+                .purchaseDate = Common.ConvertDate(R("purchaseDate"))
+                .purchasePO = R("purchasePO").ToString
+                .poID = R("poID").ToString
+                .soID = R("soID").ToString
+                .shipDate = Common.ConvertDate(R("shipDate"))
+                .orderDate = Common.ConvertDate(R("orderDate"))
+                .deliveryDate = Common.ConvertDate(R("deliveryDate"))
+                .soIDqty = R("soIDqty").ToString
+
+                .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
+                .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
+            End If
+
 
             .currentHashrate = Common.ConvertDecimal(R("currentHashrate"))
             .avgHashrate = Common.ConvertDecimal(R("avgHashrate"))
@@ -136,21 +141,23 @@
                 .uiStyle = UIStyles.Danger
             End If
 
-
-            If R.Table.DataSet.Tables("history")?.Columns?.Contains("ct") Then 'only count available
-                Dim rows = R.GetChildRows("history")
-                If rows.Count > 0 Then
-                    .historyCount = rows(0)("ct")
+            If FullLoad Then
+                If R.Table.DataSet.Tables("history")?.Columns?.Contains("ct") Then 'only count available
+                    Dim rows = R.GetChildRows("history")
+                    If rows.Count > 0 Then
+                        .historyCount = rows(0)("ct")
+                    End If
+                    rows = R.GetChildRows("tasks")
+                    If rows.Count > 0 Then
+                        .tasksCount = rows(0)("ctTask")
+                        .ticketCount = rows(0)("ctTicket")
+                    End If
+                Else 'full details
+                    .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory(z)).ToList
+                    .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString, .platform = Val(z("platformID").ToString)}).ToList
                 End If
-                rows = R.GetChildRows("tasks")
-                If rows.Count > 0 Then
-                    .tasksCount = rows(0)("ctTask")
-                    .ticketCount = rows(0)("ctTicket")
-                End If
-            Else 'full details
-                .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory(z)).ToList
-                .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString, .platform = Val(z("platformID").ToString)}).ToList
             End If
+
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
             .status = eStatus.Existing
         End With

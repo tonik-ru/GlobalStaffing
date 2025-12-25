@@ -860,7 +860,7 @@ Public Class SessionBasket
                 If ID > 0 Then
                     whereC = $"id={ID}"
                 End If
-                Return DS.Tables("nft").Select(whereC).Select(Function(x) New AccountNFT(x, rowC("ownership"), ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")), includeAssset)).ToList
+                Return DS.Tables("nft").Select(whereC).Select(Function(x) New AccountNFT(x, rowC("ownership"), ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")), includeAssset, True)).ToList
             Else
                 Return New List(Of AccountNFT)
             End If

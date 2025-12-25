@@ -16,19 +16,21 @@ Public Class PoolPackagesResult
     Public Class package
         Public Sub New()
         End Sub
-        Public Sub New(R As DataRow)
+        Public Sub New(R As DataRow, FullLoad As Boolean)
             id = Common.ConvertInteger(R("id"))
             If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.ID = Common.ConvertInteger(R("managerID")) Then
                 managerID = Common.ConvertInteger(R("managerID"))
             End If
             clientID = Common.ConvertInteger(R("clientID"))
-            managerName = R("managerName").ToString
-            clientNamte = R("clientName").ToString
+            If FullLoad Then
+                managerName = R("managerName").ToString
+                clientNamte = R("clientName").ToString
+                location = R("location").ToString
+                locationState = R("state").ToString
+                locationCountry = R("Country").ToString
+                locationCost = Common.ConvertDecimal(R("locationCost"))
+            End If
             name = R("name").ToString
-            location = R("location").ToString
-            locationState = R("state").ToString
-            locationCountry = R("Country").ToString
-            locationCost = Common.ConvertDecimal(R("locationCost"))
             countAll = Common.ConvertInteger(R("ctAll"))
             countActive = Common.ConvertInteger(R("ctActive"))
             countPartial = Common.ConvertInteger(R("ctPartial"))
@@ -38,26 +40,28 @@ Public Class PoolPackagesResult
             dailyHashrate = Common.ConvertDecimal(R("dailyHashrate"))
             currentPool = Common.ConvertInteger(R("poolTypeId"))
 
+            If FullLoad Then
+                Using temp = New IO.StringReader(R("harvestData").ToString)
+                    Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+                    harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+                    'hashrateDividePower = harvestList(0).hashrateDividePower
+                    'hashratePresentation = harvestList(0).hashratePresentation
+                End Using
+                pools = harvestList.Select(Function(x) New pool(x)).ToList
 
-            Using temp = New IO.StringReader(R("harvestData").ToString)
-                Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
-                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
-                'hashrateDividePower = harvestList(0).hashrateDividePower
-                'hashratePresentation = harvestList(0).hashratePresentation
-            End Using
-            pools = harvestList.Select(Function(x) New pool(x)).ToList
+                Using temp = New IO.StringReader(R("vendorFees"))
+                    Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+                    Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
+                    For Each f In feesDetails
+                        If f.Description = "hosting" Then
+                            locationCostExtra = f.extras.Select(Function(x) New DataItem() With {.ID = x.name, .Value = x.value}).ToList
+                        Else
+                            locationCostExtra.Add(New DataItem() With {.ID = f.Description, .Value = f.valueF, .Value2 = f.valueP})
+                        End If
+                    Next
+                End Using
+            End If
 
-            Using temp = New IO.StringReader(R("vendorFees"))
-                Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
-                Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
-                For Each f In feesDetails
-                    If f.Description = "hosting" Then
-                        locationCostExtra = f.extras.Select(Function(x) New DataItem() With {.ID = x.name, .Value = x.value}).ToList
-                    Else
-                        locationCostExtra.Add(New DataItem() With {.ID = f.Description, .Value = f.valueF, .Value2 = f.valueP})
-                    End If
-                Next
-            End Using
 
             Dim multiplier As Decimal
             If currentHashrate > 0 AndAlso currentHashrate < 1000 Then
@@ -77,11 +81,20 @@ Public Class PoolPackagesResult
             hourHashrate = hourHashrate * multiplier
             dailyHashrate = dailyHashrate * multiplier
 
-            wallets = R.GetChildRows("wallet").Select(Function(x) New wallet(x)).ToList
+            If FullLoad Then
+                wallets = R.GetChildRows("wallet").Select(Function(x) New wallet(x)).ToList
+            End If
 
-            Dim rowsB = R.GetChildRows("balance")
-            Dim rowsME = R.GetChildRows("monthEarn")
-            Dim rowsLE = R.GetChildRows("lifeEarn")
+            Dim rowsB As DataRow() = Nothing
+            Dim rowsME As DataRow() = Nothing
+            Dim rowsLE As DataRow() = Nothing
+
+            If FullLoad Then
+                rowsB = R.GetChildRows("balance")
+                rowsME = R.GetChildRows("monthEarn")
+                rowsLE = R.GetChildRows("lifeEarn")
+            End If
+
             Select Case algorithm
                 Case "Scrypt"
                     coinCodes.Add(New earning("LTC", rowsB, rowsME, rowsLE))
@@ -179,24 +192,31 @@ Public Class PoolPackagesResult
                 Me.coinCode = coinCode
                 Me.network = coinCode
 
-                Dim row = rowsB.FirstOrDefault(Function(x) x("coinCode") = coinCode)
-                If row IsNot Nothing Then
-                    Me.balance = Math.Round(Common.ConvertDecimal(row("balance")), 6)
+                If rowsB IsNot Nothing Then
+                    Dim row = rowsB.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+                    If row IsNot Nothing Then
+                        Me.balance = Math.Round(Common.ConvertDecimal(row("balance")), 6)
 
-                    Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
-                    Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
-                    Me.balanceFiat = amountFiat
+                        Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                        Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
+                        Me.balanceFiat = amountFiat
+                    End If
                 End If
 
-                row = rowsME.FirstOrDefault(Function(x) x("coinCode") = coinCode)
-                If row IsNot Nothing Then
-                    Me.earning30coin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
-                    Me.earning30fiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
+                If rowsME IsNot Nothing Then
+                    Dim row = rowsME.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+                    If row IsNot Nothing Then
+                        Me.earning30coin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
+                        Me.earning30fiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
+                    End If
                 End If
-                row = rowsLE.FirstOrDefault(Function(x) x("coinCode") = coinCode)
-                If row IsNot Nothing Then
-                    Me.earningLifecoin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
-                    Me.earningLifefiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
+
+                If rowsLE IsNot Nothing Then
+                    Dim row = rowsLE.FirstOrDefault(Function(x) x("coinCode") = coinCode)
+                    If row IsNot Nothing Then
+                        Me.earningLifecoin = Math.Round(Common.ConvertDecimal(row("coinAmount")))
+                        Me.earningLifefiat = Math.Round(Common.ConvertDecimal(row("fiatAmount")))
+                    End If
                 End If
             End Sub
             Public Property coinCode As String

@@ -232,7 +232,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restNFT.GetNFTAsset(req.GetNFTAssetInput, int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)));
+                var res = GS.restNFT.GetNFTAsset(req.GetNFTAssetInput, int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)),true);
                 return new GetNFTAssetsResponse { IsSuccessful = true , GetNFTAssetResult = res};
             }
             catch (GS.gsException e)
