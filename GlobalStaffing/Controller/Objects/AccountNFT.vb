@@ -44,7 +44,9 @@ Public Class AccountNFT
                                                               a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
                                                           End If
 
-                                                          a.locationName = location.name
+                                                          If FullLoad Then
+                                                              a.locationName = location.name
+                                                          End If
 
                                                           Return a
                                                       End Function).ToList
