@@ -71,6 +71,7 @@
       <xs:enumeration value="Nonkyc" />
       <xs:enumeration value="AnyCentralizedExchange" />
       <xs:enumeration value="Mexc" />
+      <xs:enumeration value="Kraken" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
