@@ -55,6 +55,7 @@
 	onMount(async () => {
 		URLView = getParam('view') || 'workers';
 		$PoolUIStore.view = URLView;
+		await poolService.parseWatcherInfo();
 		await poolService.poolPackages(true, true);
 		isMounted = true;
 		await poolService.init();
@@ -253,72 +254,76 @@
 
 {#if isMounted}
 	<div class="bg-frame ss b-r mb-4 flex w-full! flex-col items-end gap-6 p-3 md:flex-row">
-		<div class="flex flex-row items-end gap-1">
-			<div class="flex flex-col">
-				<Label text="Package *" className="fs80" />
-				{#if $PoolUIStore.loadingPackagesInit}
-					<ContentLoader width={$device.desktop ? 200 : '100%'} height={38} />
-				{:else}
-					<Dropdown
-						width={$device.desktop ? 200 : undefined}
-						dropdownMinWidth={500}
-						required
-						search
-						size="sm"
-						forceDefault={$PoolStore.poolPackages?.packages?.length > 1 ? [{ name: 'All Packages', id: 0 }] : []}
-						items={$PoolStore.poolPackages?.packages ?? []}
-						bind:selectedValue={$PoolStore.selectedPackageID}
-						itemsConstructor="text:name, value:id"
-						on:select={() => poolService.init()}
-					>
-						<div slot="dropdownItem" let:item>
-							{#if item}
-								<div class="flex w-full! flex-row items-center gap-2 py-1">
-									<div class="flex flex-1 flex-col gap-1">
-										<span class="fs100 lh-sm">
-											{item.name}
-										</span>
-										{#if item.id > 0}
-											<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
-										{/if}
-									</div>
-									<div class="fs90 flex flex-row gap-2" style="width:200px;">
-										{#if item.id > 0}
-											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-												<span class="text-default">{item.countAll}</span>
-												<span class="fs70 text-muted t-4">Workers</span>
-											</div>
-											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-												<span class="text-default">{item.countActive}</span>
-												<span class="fs70 text-muted t-4">Active</span>
-											</div>
-											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-												<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
-												<span class="fs70 text-muted t-4">Partial</span>
-											</div>
-											<div class="lh-sm flex flex-1 flex-col items-center gap-1">
-												<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
-												<span class="fs70 text-muted t-4">Down</span>
-											</div>
-										{:else}
-											<!-- <div class="lh-sm flex flex-1 flex-col items-center gap-1">
+		{#if $accountInformation.isLoggedIn}
+			<div class="flex flex-row items-end gap-1">
+				<div class="flex flex-col">
+					<Label text="Package *" className="fs80" />
+					{#if $PoolUIStore.loadingPackagesInit}
+						<ContentLoader width={$device.desktop ? 200 : '100%'} height={38} />
+					{:else}
+						<Dropdown
+							width={$device.desktop ? 200 : undefined}
+							dropdownMinWidth={500}
+							required
+							search
+							size="sm"
+							forceDefault={$PoolStore.poolPackages?.packages?.length > 1 ? [{ name: 'All Packages', id: 0 }] : []}
+							items={$PoolStore.poolPackages?.packages ?? []}
+							bind:selectedValue={$PoolStore.selectedPackageID}
+							itemsConstructor="text:name, value:id"
+							on:select={() => poolService.init()}
+						>
+							<div slot="dropdownItem" let:item>
+								{#if item}
+									<div class="flex w-full! flex-row items-center gap-2 py-1">
+										<div class="flex flex-1 flex-col gap-1">
+											<span class="fs100 lh-sm">
+												{item.name}
+											</span>
+											{#if item.id > 0}
+												<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
+											{/if}
+										</div>
+										<div class="fs90 flex flex-row gap-2" style="width:200px;">
+											{#if item.id > 0}
+												<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+													<span class="text-default">{item.countAll}</span>
+													<span class="fs70 text-muted t-4">Workers</span>
+												</div>
+												<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+													<span class="text-default">{item.countActive}</span>
+													<span class="fs70 text-muted t-4">Active</span>
+												</div>
+												<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+													<span class={item.countPartial > 0 ? 'text-warning' : 'text-default'}>{item.countPartial}</span>
+													<span class="fs70 text-muted t-4">Partial</span>
+												</div>
+												<div class="lh-sm flex flex-1 flex-col items-center gap-1">
+													<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
+													<span class="fs70 text-muted t-4">Down</span>
+												</div>
+											{:else}
+												<!-- <div class="lh-sm flex flex-1 flex-col items-center gap-1">
 												<span class="text-default">{item.countAll}</span>
 												<span class="fs70 text-muted t-4">Workers</span>
 											</div> -->
-										{/if}
+											{/if}
+										</div>
 									</div>
-								</div>
-							{/if}
-						</div>
-					</Dropdown>
+								{/if}
+							</div>
+						</Dropdown>
+					{/if}
+				</div>
+				{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
+					<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
 				{/if}
 			</div>
-			{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
-				<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
-			{/if}
-		</div>
+		{/if}
 		{#if $PoolStore.selectedPackageID}
-			<div class="separator-vertical hidden md:block" style="height:38px;"></div>
+			{#if $accountInformation.isLoggedIn}
+				<div class="separator-vertical hidden md:block" style="height:38px;"></div>
+			{/if}
 			<div class="ms-auto flex w-full! flex-col self-end">
 				<!-- <Label text="Hashrate" className="fs80" /> -->
 				<div class="flex w-full! flex-row gap-2">
@@ -768,50 +773,52 @@
 							on:select={() => poolService.viewInit(true)}
 						/>
 					</div>
-					<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3 pt-3!">
-						{#key $PoolUIStore.blockchainStatsKey}
-							<div class="flex flex-1 flex-col gap-6">
-								<Label text="Daily Profit" className="fs90 m-0! p-0!" />
-								<Charts
-									height={220}
-									width="100%"
-									dataColors="primaryBigMonochromeOther"
-									responsive={true}
-									showXScale={false}
-									singleScale
-									showCheckboxes
-									series={dailyProfitChartSeries($PoolStore.blockchainStats?.candles)}
-									categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
-									seriesDisplayFormat="currency"
-									seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
-								/>
-							</div>
-							<div class="flex flex-1 flex-col gap-6">
-								<div class="flex flex-row items-center justify-between gap-1">
-									<Label text="Difficulty" className="fs90 m-0! p-0!" />
-									{#if $PoolStore.filterCoinCode !== 'all'}
-										<span class="fs90 t-5">
-											Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
-											{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
-										</span>
-									{/if}
+					{#if $accountInformation.isLoggedIn}
+						<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3 pt-3!">
+							{#key $PoolUIStore.blockchainStatsKey}
+								<div class="flex flex-1 flex-col gap-6">
+									<Label text="Daily Profit" className="fs90 m-0! p-0!" />
+									<Charts
+										height={220}
+										width="100%"
+										dataColors="primaryBigMonochromeOther"
+										responsive={true}
+										showXScale={false}
+										singleScale
+										showCheckboxes
+										series={dailyProfitChartSeries($PoolStore.blockchainStats?.candles)}
+										categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
+										seriesDisplayFormat="currency"
+										seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
+									/>
 								</div>
-								<Charts
-									height={220}
-									width="100%"
-									dataColors="primaryBigMonochromeOther"
-									responsive={true}
-									showXScale={false}
-									singleScale
-									showCheckboxes
-									series={dailyDifficultyChartSeries($PoolStore.blockchainStats?.candles)}
-									categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
-									seriesDisplayFormat="number"
-									seriesDisplayFormatSuffix={dailyDifficultyChartSuffixes($PoolStore.blockchainStats?.candles)}
-								/>
-							</div>
-						{/key}
-					</div>
+								<div class="flex flex-1 flex-col gap-6">
+									<div class="flex flex-row items-center justify-between gap-1">
+										<Label text="Difficulty" className="fs90 m-0! p-0!" />
+										{#if $PoolStore.filterCoinCode !== 'all'}
+											<span class="fs90 t-5">
+												Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
+												{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
+											</span>
+										{/if}
+									</div>
+									<Charts
+										height={220}
+										width="100%"
+										dataColors="primaryBigMonochromeOther"
+										responsive={true}
+										showXScale={false}
+										singleScale
+										showCheckboxes
+										series={dailyDifficultyChartSeries($PoolStore.blockchainStats?.candles)}
+										categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
+										seriesDisplayFormat="number"
+										seriesDisplayFormatSuffix={dailyDifficultyChartSuffixes($PoolStore.blockchainStats?.candles)}
+									/>
+								</div>
+							{/key}
+						</div>
+					{/if}
 
 					<GridVirtualUnframed
 						search

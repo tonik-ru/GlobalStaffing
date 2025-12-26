@@ -309,6 +309,7 @@ export class AssetsManagementInterfaceSearch {
 	mode: 0 | 1 = 0;
 	activeFilters: boolean = false;
 	apiResponse: undefined = undefined;
+	watcherInfo: watcherInfo | undefined = undefined;
 }
 
 export class AssetsManagementInterfaceMethods {
@@ -422,7 +423,12 @@ export class AssetsManagement {
 	initialLoadAssets = async (nftAssetaResult?: iGetNFTAssetResult) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, itemPerPage: 1000, mode: _AssetsManagementInterface.search.mode });
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', {
+			..._AssetsManagementInterface.search.apiParameters,
+			watcherInfo: _AssetsManagementInterface.search.watcherInfo ?? undefined,
+			itemPerPage: 1000,
+			mode: _AssetsManagementInterface.search.mode
+		});
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
@@ -448,6 +454,7 @@ export class AssetsManagement {
 		const response = await fetch.POSTJSONSILENT('getNFTAsset', {
 			..._AssetsManagementInterface.search.apiParameters,
 			mode: _AssetsManagementInterface.search.mode,
+			watcherInfo: _AssetsManagementInterface.search.watcherInfo ?? undefined,
 			itemPerPage: 100000,
 			refresh: true
 		});
@@ -473,7 +480,7 @@ export class AssetsManagement {
 				const search = { ..._AssetsManagementInterface.search, ...(config.search ?? {}) };
 				const response = await fetch.POSTJSONSILENT(
 					'getNFTAsset',
-					{ ...search.apiParameters, mode: search.mode, refresh: config.refresh },
+					{ ...search.apiParameters, mode: search.mode, watcherInfo: search.watcherInfo ?? undefined, refresh: config.refresh },
 					{ singleInstance: true, cache: true, cacheMaxAgeSeconds: 60, forceNewCache: config.refresh }
 				);
 				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
@@ -1021,7 +1028,7 @@ export class AssetsManagement {
 				? nftOwner.poolURLs.map((pool) => ({
 						text: eNFTHarvestDataType[pool.ID],
 						value: pool.ID,
-						onClick: () => window.open(pool.Value, '_blank')
+						onClick: () => window.open(pool.Value ?? '', '_blank')
 					}))
 				: [];
 

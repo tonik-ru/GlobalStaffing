@@ -50,7 +50,8 @@ import {
 	eOfferProviderType,
 	eActiveStatus,
 	eNftContractType,
-	eNFTInvoiceCostType
+	eNFTInvoiceCostType,
+	eGetNFTStatsType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -2114,6 +2115,26 @@ declare global {
 			miners: iPoolPackagesDashboardMiners[];
 		};
 		packages: iPoolPackage[];
+		watcher: boolean;
+	}
+
+	interface PoolPackagesInput {
+		fromDt?: string;
+		toDt?: string;
+		watcherInfo?: watcherInfo;
+	}
+
+	interface watcherInfo {
+		viewKey: string;
+		poolID: string;
+		userID: string;
+	}
+
+	interface GetNFTStatsByGroupInput {
+		type?: eGetNFTStatsType;
+		assetIDs?: number[];
+		nftID?: number;
+		watcherInfo?: watcherInfo;
 	}
 
 	interface iPoolPackagesDashboardRevenue {

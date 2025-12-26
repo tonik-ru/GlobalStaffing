@@ -7032,7 +7032,7 @@ export const seed_poolPackages: iPoolPackagesResult = {
 					coinCode: 'LTC',
 					hashrateDividePower: 9,
 					hashratePresentation: 'G',
-					url: 'http://66.216.18.211:3750/api/Observer/Workers?viewKey=VK_fff5ed76-7799-4f3d-98c0-40f04e323f00&poolId=LTC',
+					url: 'https://www.zephyrmining.com/mining/pool?viewKey=VK_fff5ed76-7799-4f3d-98c0-40f04e323f00&poolId=LTC&userID=rtntest',
 					poolURL: 'http://66.216.18.211:3750/api/Observer/Workers?viewKey=&poolId=LTC'
 				}
 			],
@@ -31937,5 +31937,6 @@ export const seed_poolPackages: iPoolPackagesResult = {
 				unit: 'P'
 			}
 		]
-	}
+	},
+	watcher: true
 };

@@ -1,5 +1,5 @@
 import { eAppLockType, eGetNFTStatsType, eResponseType } from '$lib/services/misc/types';
-import { accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
+import { accountsIncludingSub, storeUpdate, accountInformation } from '$services/utilities/stores';
 import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
 import fetch from '$services/utilities/fetch';
@@ -15,6 +15,24 @@ export class PoolService {
 	ASSET_DETAILS: AssetDetails = new AssetDetails();
 	POOL_PACKAGES: iPoolPackagesResult = {} as iPoolPackagesResult;
 	RECURRING_MODALS = new RecurringModals();
+
+	parseWatcherInfo = async () => {
+		const _accountInformation = get(accountInformation);
+		if (_accountInformation.isLoggedIn) {
+			return;
+		}
+		const url_viewKey = getParam('viewKey');
+		const url_poolID = getParam('poolId');
+		const url_userID = getParam('userID');
+		const _PoolStore = get(PoolStore);
+		_PoolStore.watcherInfo = {
+			viewKey: url_viewKey || '',
+			poolID: url_poolID || '',
+			userID: url_userID || ''
+		};
+		_PoolStore.watcher = true;
+		await storeUpdate(PoolStore, _PoolStore, { replace: true });
+	};
 
 	init = async (mount: boolean = false) => {
 		const urlId = getParam('id');
@@ -42,15 +60,24 @@ export class PoolService {
 
 	poolPackages = async (purgeCache: boolean = false, init: boolean = false) => {
 		await PoolUIStoreUpdate({ loadingPackages: true, loadingPackagesInit: init }, { replace: false });
-		const payload = {
-			fromDt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString(),
-			toDt: new Date().toISOString()
+		const _accountInformation = get(accountInformation);
+		const _PoolStore = get(PoolStore);
+		const payload: PoolPackagesInput = {
+			// fromDt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 90).toISOString(),
+			// toDt: new Date().toISOString(),
+			watcherInfo: _accountInformation.isLoggedIn
+				? undefined
+				: {
+						viewKey: _PoolStore.watcherInfo.viewKey,
+						poolID: _PoolStore.watcherInfo.poolID,
+						userID: _PoolStore.watcherInfo.userID
+					}
 		};
-		const request = await fetch.POSTJSONSILENT('poolPackages', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10, forceNewCache: purgeCache });
+		const request = await fetch.POSTJSONSILENT('poolPackages', payload, { cache: true, cacheMaxAgeSeconds: 60 * 10, forceNewCache: purgeCache });
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
 			if (!isProduction) {
-				this.POOL_PACKAGES = seed_poolPackages;
+				this.POOL_PACKAGES.dashboard = seed_poolPackages.dashboard;
 			}
 			console.log('poolPackages', this.POOL_PACKAGES);
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
@@ -64,7 +91,19 @@ export class PoolService {
 
 	getNFTStats = async (nftID: number, type: eGetNFTStatsType) => {
 		//type  None = 0 Hourly = 1 Daily = 2
-		const request = await fetch.POSTJSONSILENT('GetNFTStatsByGroup', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+		const _PoolStore = get(PoolStore);
+		const payload: GetNFTStatsByGroupInput = {
+			nftID: nftID,
+			type: type,
+			watcherInfo: _PoolStore.watcher
+				? {
+						viewKey: _PoolStore.watcherInfo.viewKey,
+						poolID: _PoolStore.watcherInfo.poolID,
+						userID: _PoolStore.watcherInfo.userID
+					}
+				: undefined
+		};
+		const request = await fetch.POSTJSONSILENT('GetNFTStatsByGroup', payload, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (request.ok) {
 			let machineStats: iGetNFTStatsResult = await request.json();
 			// STAGE TEST
@@ -113,6 +152,13 @@ export class PoolService {
 		const isManager = _PoolStore.selectedPackage.managerID;
 		const mode = isManager ? 0 : 1;
 		const search: Partial<AssetsManagementInterfaceSearch> = { mode: mode, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID } };
+		if (_PoolStore.watcher) {
+			search.watcherInfo = {
+				viewKey: _PoolStore.watcherInfo.viewKey,
+				poolID: _PoolStore.watcherInfo.poolID,
+				userID: _PoolStore.watcherInfo.userID
+			};
+		}
 		_PoolStore.assets = await assetsManagement.loadAssets({ search: search });
 		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
@@ -397,6 +443,12 @@ type assetsFilters = {
 };
 
 export class PoolState {
+	watcherInfo: watcherInfo = {
+		viewKey: '',
+		poolID: '',
+		userID: ''
+	};
+	watcher: boolean = false;
 	mode: 0 | 1 = 0; // Manager = 0 / Owner = 1
 	assetsFilters: assetsFilters = {
 		activeStatus: 'all',
