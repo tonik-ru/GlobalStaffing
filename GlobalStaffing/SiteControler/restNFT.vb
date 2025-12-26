@@ -2634,7 +2634,10 @@ Public Class restNFT
         If req.fromDt = DateTime.MinValue Then req.fromDt = Today.AddMonths(-3)
         If req.toDt = DateTime.MinValue Then req.toDt = Today
 
-        Dim customerID As Integer = SessionBasket.CurrentVisitor.ActiveCustomer?.ID
+        Dim customerID As Integer = 0
+        If req.nftID = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            customerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
+        End If
         Dim DS = SessionBasket.GetPoolPayouts(req.nftID, req.fromDt, req.toDt, customerID)
         Dim where As String = ""
         If req.coinCode <> "" Then
