@@ -30,6 +30,7 @@ Partial Class Form1
         Me.btnLooseBalance = New System.Windows.Forms.Button()
         Me.chkAdjust = New System.Windows.Forms.CheckBox()
         Me.btnEtherscan = New System.Windows.Forms.Button()
+        Me.btnAddGasWallet = New System.Windows.Forms.Button()
         Me.btnInitialMint = New System.Windows.Forms.Button()
         Me.btnAdjustLedger = New System.Windows.Forms.Button()
         Me.btnCheckLedger = New System.Windows.Forms.Button()
@@ -49,6 +50,7 @@ Partial Class Form1
         Me.SplitContainer1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.SplitContainer1.FixedPanel = System.Windows.Forms.FixedPanel.Panel1
         Me.SplitContainer1.Location = New System.Drawing.Point(0, 0)
+        Me.SplitContainer1.Margin = New System.Windows.Forms.Padding(4)
         Me.SplitContainer1.Name = "SplitContainer1"
         '
         'SplitContainer1.Panel1
@@ -60,6 +62,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
         Me.SplitContainer1.Panel1.Controls.Add(Me.chkAdjust)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnEtherscan)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.btnAddGasWallet)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnInitialMint)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnAdjustLedger)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnCheckLedger)
@@ -67,54 +70,55 @@ Partial Class Form1
         'SplitContainer1.Panel2
         '
         Me.SplitContainer1.Panel2.Controls.Add(Me.txtLog)
-        Me.SplitContainer1.Size = New System.Drawing.Size(860, 583)
-        Me.SplitContainer1.SplitterDistance = 192
-        Me.SplitContainer1.SplitterWidth = 8
+        Me.SplitContainer1.Size = New System.Drawing.Size(943, 729)
+        Me.SplitContainer1.SplitterDistance = 202
+        Me.SplitContainer1.SplitterWidth = 11
         Me.SplitContainer1.TabIndex = 0
         '
         'Label2
         '
         Me.Label2.AutoSize = True
-        Me.Label2.Location = New System.Drawing.Point(18, 377)
-        Me.Label2.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.Label2.Location = New System.Drawing.Point(24, 471)
+        Me.Label2.Margin = New System.Windows.Forms.Padding(5, 0, 5, 0)
         Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(166, 20)
+        Me.Label2.Size = New System.Drawing.Size(221, 25)
         Me.Label2.TabIndex = 6
         Me.Label2.Text = "Inter GAS Transfer To"
         '
         'cboLooseInter
         '
         Me.cboLooseInter.FormattingEnabled = True
-        Me.cboLooseInter.Location = New System.Drawing.Point(18, 402)
-        Me.cboLooseInter.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.cboLooseInter.Location = New System.Drawing.Point(24, 502)
+        Me.cboLooseInter.Margin = New System.Windows.Forms.Padding(5, 6, 5, 6)
         Me.cboLooseInter.Name = "cboLooseInter"
-        Me.cboLooseInter.Size = New System.Drawing.Size(160, 28)
+        Me.cboLooseInter.Size = New System.Drawing.Size(212, 33)
         Me.cboLooseInter.TabIndex = 5
         '
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(18, 303)
-        Me.Label1.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.Label1.Location = New System.Drawing.Point(24, 379)
+        Me.Label1.Margin = New System.Windows.Forms.Padding(5, 0, 5, 0)
         Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(129, 20)
+        Me.Label1.Size = New System.Drawing.Size(173, 25)
         Me.Label1.TabIndex = 4
         Me.Label1.Text = "GAS Transfer To"
         '
         'cboLoose
         '
         Me.cboLoose.FormattingEnabled = True
-        Me.cboLoose.Location = New System.Drawing.Point(18, 328)
-        Me.cboLoose.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.cboLoose.Location = New System.Drawing.Point(24, 410)
+        Me.cboLoose.Margin = New System.Windows.Forms.Padding(5, 6, 5, 6)
         Me.cboLoose.Name = "cboLoose"
-        Me.cboLoose.Size = New System.Drawing.Size(160, 28)
+        Me.cboLoose.Size = New System.Drawing.Size(212, 33)
         Me.cboLoose.TabIndex = 3
         '
         'btnLooseBalance
         '
-        Me.btnLooseBalance.Location = New System.Drawing.Point(18, 265)
+        Me.btnLooseBalance.Location = New System.Drawing.Point(24, 331)
+        Me.btnLooseBalance.Margin = New System.Windows.Forms.Padding(4)
         Me.btnLooseBalance.Name = "btnLooseBalance"
-        Me.btnLooseBalance.Size = New System.Drawing.Size(162, 35)
+        Me.btnLooseBalance.Size = New System.Drawing.Size(216, 44)
         Me.btnLooseBalance.TabIndex = 2
         Me.btnLooseBalance.Text = "Loose Balances"
         Me.btnLooseBalance.UseVisualStyleBackColor = True
@@ -124,46 +128,60 @@ Partial Class Form1
         Me.chkAdjust.AutoSize = True
         Me.chkAdjust.Checked = True
         Me.chkAdjust.CheckState = System.Windows.Forms.CheckState.Checked
-        Me.chkAdjust.Location = New System.Drawing.Point(18, 157)
-        Me.chkAdjust.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.chkAdjust.Location = New System.Drawing.Point(24, 196)
+        Me.chkAdjust.Margin = New System.Windows.Forms.Padding(5, 6, 5, 6)
         Me.chkAdjust.Name = "chkAdjust"
-        Me.chkAdjust.Size = New System.Drawing.Size(115, 24)
+        Me.chkAdjust.Size = New System.Drawing.Size(155, 29)
         Me.chkAdjust.TabIndex = 1
         Me.chkAdjust.Text = "Check Only"
         Me.chkAdjust.UseVisualStyleBackColor = True
         '
         'btnEtherscan
         '
-        Me.btnEtherscan.Location = New System.Drawing.Point(18, 489)
+        Me.btnEtherscan.Location = New System.Drawing.Point(24, 611)
+        Me.btnEtherscan.Margin = New System.Windows.Forms.Padding(4)
         Me.btnEtherscan.Name = "btnEtherscan"
-        Me.btnEtherscan.Size = New System.Drawing.Size(162, 35)
+        Me.btnEtherscan.Size = New System.Drawing.Size(216, 44)
         Me.btnEtherscan.TabIndex = 0
         Me.btnEtherscan.Text = "etherscan.io data"
         Me.btnEtherscan.UseVisualStyleBackColor = True
         '
+        'btnAddGasWallet
+        '
+        Me.btnAddGasWallet.Location = New System.Drawing.Point(24, 559)
+        Me.btnAddGasWallet.Margin = New System.Windows.Forms.Padding(4)
+        Me.btnAddGasWallet.Name = "btnAddGasWallet"
+        Me.btnAddGasWallet.Size = New System.Drawing.Size(216, 44)
+        Me.btnAddGasWallet.TabIndex = 0
+        Me.btnAddGasWallet.Text = "AddGasWallet"
+        Me.btnAddGasWallet.UseVisualStyleBackColor = True
+        '
         'btnInitialMint
         '
-        Me.btnInitialMint.Location = New System.Drawing.Point(18, 531)
+        Me.btnInitialMint.Location = New System.Drawing.Point(24, 664)
+        Me.btnInitialMint.Margin = New System.Windows.Forms.Padding(4)
         Me.btnInitialMint.Name = "btnInitialMint"
-        Me.btnInitialMint.Size = New System.Drawing.Size(162, 35)
+        Me.btnInitialMint.Size = New System.Drawing.Size(216, 44)
         Me.btnInitialMint.TabIndex = 0
         Me.btnInitialMint.Text = "Initial Mint"
         Me.btnInitialMint.UseVisualStyleBackColor = True
         '
         'btnAdjustLedger
         '
-        Me.btnAdjustLedger.Location = New System.Drawing.Point(18, 114)
+        Me.btnAdjustLedger.Location = New System.Drawing.Point(24, 142)
+        Me.btnAdjustLedger.Margin = New System.Windows.Forms.Padding(4)
         Me.btnAdjustLedger.Name = "btnAdjustLedger"
-        Me.btnAdjustLedger.Size = New System.Drawing.Size(162, 35)
+        Me.btnAdjustLedger.Size = New System.Drawing.Size(216, 44)
         Me.btnAdjustLedger.TabIndex = 0
         Me.btnAdjustLedger.Text = "Adjust Ledger"
         Me.btnAdjustLedger.UseVisualStyleBackColor = True
         '
         'btnCheckLedger
         '
-        Me.btnCheckLedger.Location = New System.Drawing.Point(18, 18)
+        Me.btnCheckLedger.Location = New System.Drawing.Point(24, 22)
+        Me.btnCheckLedger.Margin = New System.Windows.Forms.Padding(4)
         Me.btnCheckLedger.Name = "btnCheckLedger"
-        Me.btnCheckLedger.Size = New System.Drawing.Size(162, 35)
+        Me.btnCheckLedger.Size = New System.Drawing.Size(216, 44)
         Me.btnCheckLedger.TabIndex = 0
         Me.btnCheckLedger.Text = "Check Ledger"
         Me.btnCheckLedger.UseVisualStyleBackColor = True
@@ -172,11 +190,12 @@ Partial Class Form1
         '
         Me.txtLog.Dock = System.Windows.Forms.DockStyle.Fill
         Me.txtLog.Location = New System.Drawing.Point(0, 0)
+        Me.txtLog.Margin = New System.Windows.Forms.Padding(4)
         Me.txtLog.Multiline = True
         Me.txtLog.Name = "txtLog"
         Me.txtLog.ReadOnly = True
         Me.txtLog.ScrollBars = System.Windows.Forms.ScrollBars.Both
-        Me.txtLog.Size = New System.Drawing.Size(660, 583)
+        Me.txtLog.Size = New System.Drawing.Size(730, 729)
         Me.txtLog.TabIndex = 0
         '
         'bw_CheckLedger
@@ -197,10 +216,11 @@ Partial Class Form1
         '
         'Form1
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(12.0!, 25.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(860, 583)
+        Me.ClientSize = New System.Drawing.Size(943, 729)
         Me.Controls.Add(Me.SplitContainer1)
+        Me.Margin = New System.Windows.Forms.Padding(4)
         Me.Name = "Form1"
         Me.Text = "Checker"
         Me.SplitContainer1.Panel1.ResumeLayout(False)
@@ -229,4 +249,5 @@ Partial Class Form1
     Friend WithEvents btnInitialMint As Button
     Friend WithEvents bw_InitialMint As System.ComponentModel.BackgroundWorker
     Friend WithEvents btnEtherscan As Button
+    Friend WithEvents btnAddGasWallet As Button
 End Class

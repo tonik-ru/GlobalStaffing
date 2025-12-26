@@ -364,7 +364,11 @@ Public Class ReplenishmentHandler
             T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Auto}
         End If
 
-        Dim lowLimit = GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent) 'If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
+        Dim urgent = GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent)
+        Dim lowLimit = GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Fast) 'If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
+        If replenishmentConfig.ReplenishmentType <> eReplenishmentType.Intermediate Then
+            lowLimit = urgent
+        End If
         Dim amountFiat = lowLimit * 2 'If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
 
         If originalToAddress.StartsWith("invest:") Then
@@ -433,7 +437,7 @@ Public Class ReplenishmentHandler
 
                     If detail IsNot Nothing AndAlso detail.GasFiat <> 0 AndAlso detail.fromWallet.ToLower = replenishment.FromAddress.ToLower Then
                         Try
-                            Dim filed = -(detail.GasUsed * SessionBasket.GasReplenishSpendingUnitPrice(replCoin.CoinCode, replCoin.Network) + detail.GasFiat + amountFiat)
+                            Dim filed = -(detail.GasUsed * SessionBasket.GasReplenishSpendingUnitPrice(replCoin.CoinCode, replCoin.Network) + detail.GasFiat) - If(replenishmentConfig.ReplenishmentType <> eReplenishmentType.Reserve, amountFiat, 0)
                             Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -detail.GasFiat - amountFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
                         Catch ex As Exception
                             Logger.Log("Replenish", ex)

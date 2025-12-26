@@ -1,4 +1,5 @@
-﻿Imports System.Configuration
+﻿Imports System.ComponentModel
+Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.Numerics
 Imports GlobalStaffing
@@ -27,8 +28,17 @@ Public Class Form1
     End Sub
 
     Private Sub Report(text As String)
-        Dim item As New ReportItem(text)
-        bw.ReportProgress(0, item)
+        If bw IsNot Nothing Then
+            Dim item As New ReportItem(text)
+            bw.ReportProgress(0, item)
+        Else
+            Dim line = Now.ToString(dateFormatter) & ": " & text & vbCrLf
+            If txtLog.InvokeRequired Then
+                txtLog.Invoke(Sub() txtLog.AppendText(line))
+            Else
+                txtLog.AppendText(line)
+            End If
+        End If
     End Sub
 
 
@@ -235,7 +245,7 @@ Public Class Form1
     Private Async Function AdjustLedger() As Task
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ds As DataSet
-        Dim CustomerID As Integer = 33
+        Dim CustomerID As Integer = 59
 
         If CustomerID > 0 Then
             ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
@@ -672,4 +682,46 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
         Dim result = String.Join(vbCrLf, errList)
         result.ToString()
     End Sub
+
+    Private Async Sub btnAddGasWallet_Click(sender As Object, e As EventArgs) Handles btnAddGasWallet.Click
+        Await AddGasWallets()
+    End Sub
+
+    Private Async Function AddGasWallets() As Task
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet
+        Dim CustomerID As Integer = 0
+
+        If CustomerID > 0 Then
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
+        Else
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
+        End If
+
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+
+        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+
+        For Each R As DataRow In ds.Tables(0).Rows
+            CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+            Dim pkID As String = GlobalStaffing.Common.ConvertString(R("gasWalletPrivateKeyID"))
+
+            If String.IsNullOrEmpty(pkID) Then
+                Dim W = (Await GlobalStaffingCrypto.Crypto.CreateWallets(usdcCoin).ConfigureAwait(False)).FirstOrDefault
+
+                Dim sk = Await Common.SaveVaultStringAsync(W.privateKey).ConfigureAwait(False)
+                pkID = sk.EncodedKey
+                Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, $"update customer set gasWallet='{W.address}', gasWalletPrivateKeyID='{pkID}' where id={CustomerID}", {}, True, $"Checker.AddGasWallet cID: {CustomerID}")
+                Report($"cID: {CustomerID} Gas wallet added")
+            Else
+                Report($"cID: {CustomerID} Gas wallet exists")
+            End If
+            Application.DoEvents()
+        Next
+        Report("completed.")
+    End Function
+
+
 End Class
