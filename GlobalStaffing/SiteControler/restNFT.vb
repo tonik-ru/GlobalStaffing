@@ -2583,7 +2583,7 @@ Public Class restNFT
 
         info.nftID = nftID
         info.managerID = R("hostCustomerID")
-        info.clientID = R.GetChildRows("holder").Select(Function(x) x($"nftID={nftID}")).Select(Function(x) CInt(x("customerCustomerID").ToString)).First
+        info.clientID = R.GetChildRows("holder").Where(Function(x) x($"nftID={nftID}")).Select(Function(x) CInt(x("customerCustomerID").ToString)).First
 
         Return info
     End Function
