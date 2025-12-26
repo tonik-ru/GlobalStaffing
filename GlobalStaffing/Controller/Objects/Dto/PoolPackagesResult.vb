@@ -89,11 +89,9 @@ Public Class PoolPackagesResult
             Dim rowsME As DataRow() = Nothing
             Dim rowsLE As DataRow() = Nothing
 
-            If FullLoad Then
-                rowsB = R.GetChildRows("balance")
-                rowsME = R.GetChildRows("monthEarn")
-                rowsLE = R.GetChildRows("lifeEarn")
-            End If
+            rowsB = R.GetChildRows("balance")
+            rowsME = R.GetChildRows("monthEarn")
+            rowsLE = R.GetChildRows("lifeEarn")
 
             Select Case algorithm
                 Case "Scrypt"

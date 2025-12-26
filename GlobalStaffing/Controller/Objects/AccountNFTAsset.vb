@@ -92,13 +92,13 @@
 
             .brand = R("brand").ToString
             .minerName = R("minerName").ToString
+            .internalName = R("internalName").ToString
             .power = Val(R("minerpower").ToString)
             .OutputTH = Val(R("outputTH").ToString)
 
             If FullLoad Then
                 .address = R("address").ToString
                 .createDate = Common.ConvertDate(R("createDate"))
-                .internalName = R("internalName").ToString
                 .ipAddress = R("ipAddress").ToString
                 .macAddress = R("macAddress").ToString
                 .psuSerialNumber = R("psuSerialNumber").ToString
