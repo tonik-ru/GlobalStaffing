@@ -176,7 +176,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\mining\pool\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28public%29\mining\pool\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\sequencer\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
@@ -395,7 +395,8 @@
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
-    <Folder Include="src\routes\%28dashboard%29\mining\pool\" />
+    <Folder Include="src\routes\%28public%29\mining\" />
+    <Folder Include="src\routes\%28public%29\mining\pool\" />
     <Folder Include="src\routes\%28dashboard%29\sequencer\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
@@ -2055,7 +2056,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\mining\pool\+page.svelte" />
+    <Content Include="src\routes\%28public%29\mining\pool\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\sequencer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />

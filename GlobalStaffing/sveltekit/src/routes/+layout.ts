@@ -1,22 +1,11 @@
 import type { LayoutLoad } from './$types';
 import { getSessionSettings, handleInit } from '$lib/main-shared';
 import { writable } from 'svelte/store';
-// import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
 import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains, updateAccountInformation } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
-// import '$lib/css/bootstrap.css';
-// import '$lib/css/webapp.css';
-// import '$lib/css/webapp-desktop-tablet.css';
-// import '$lib/css/webapp-desktop.css';
-// import '$lib/css/webapp-mobile-tablet.css';
-// import '$lib/css/webapp-mobile.css';
-// import '$lib/css/webapp-tablet.css';
-// import '$lib/css/bootstrap_low.css';
-// import '$lib/css/webapp_low.css';
-// import '../app.css';
 import '../app.css';
 import '$lib/css/all.css';
 import { getAccounts } from '$lib/components/Dashboard/services';
