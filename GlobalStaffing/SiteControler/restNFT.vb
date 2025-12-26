@@ -2168,6 +2168,7 @@ Public Class restNFT
             If watcher Is Nothing OrElse watcher.nftID <> req.nftId Then
                 Throw New gsException("Not allowed")
             End If
+            req.clientID = watcher.clientID
         End If
 
         Dim customerID As Integer = req.clientID
