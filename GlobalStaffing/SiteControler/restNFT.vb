@@ -2556,6 +2556,10 @@ Public Class restNFT
     End Function
 
     Private Shared Function ValidWatcherLink(info As watcherData) As watcherData
+        If info Is Nothing OrElse String.IsNullOrEmpty(info.userID) Then
+            Return Nothing
+        End If
+
         Dim nftID As Integer = Val(String.Concat(info.userID.Where(Function(x) Char.IsDigit(x))))
         Dim R As DataRow = SessionBasket.NFTLookup.Tables("nft").Select($"id={nftID}").FirstOrDefault
         If R Is Nothing Then
