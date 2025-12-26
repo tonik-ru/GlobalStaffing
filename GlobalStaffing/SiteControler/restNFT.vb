@@ -2226,7 +2226,7 @@ Public Class restNFT
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True, FullLoad)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
-        Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
+        'Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
 
         If req.sortDecending = False Then
             output.assets = assets.OrderBy(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
