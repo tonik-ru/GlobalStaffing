@@ -9,6 +9,7 @@ import { permissions } from '$services/utilities/permissions';
 import { RecurringModals } from '$components/modals/recurringModals';
 import { getAccounts } from '$components/Dashboard/services';
 import { seed_getNFTStatsByGroup, seed_poolEarnings, seed_blockchainStats, seed_poolPayouts, seed_poolPackages } from './__seed';
+import { dateNowUTCMinusDaysString, dateNowUTCToString } from '$services/utilities/dates';
 
 export class PoolService {
 	ASSETS_MANAGEMENT: AssetsManagement = new AssetsManagement();
@@ -32,29 +33,45 @@ export class PoolService {
 		};
 		_PoolStore.watcher = true;
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
+		return _PoolStore.watcherInfo;
+	};
+
+	initDefaultDateRange = async () => {
+		const _PoolAllPackagesUIStore = get(PoolAllPackagesUIStore);
+		_PoolAllPackagesUIStore.customStartDate = dateNowUTCMinusDaysString(90);
+		_PoolAllPackagesUIStore.customEndDate = dateNowUTCToString();
+		await PoolAllPackagesUIStoreUpdate(_PoolAllPackagesUIStore, { replace: true });
 	};
 
 	init = async (mount: boolean = false) => {
 		const urlId = getParam('id');
 		const urlView: 'workers' | 'earnings' | 'payments' = getParam('view') || 'workers';
 		let _PoolStore = get(PoolStore);
-		if (urlId) {
-			_PoolStore.selectedPackageID = Number(urlId);
-		}
-		if (!_PoolStore.selectedPackageID && this.POOL_PACKAGES.packages.length === 1) {
-			_PoolStore.selectedPackageID = this.POOL_PACKAGES.packages[0].id;
-		} else if (_PoolStore.selectedPackageID < 0 && this.POOL_PACKAGES.packages.length > 1) {
-			_PoolStore.selectedPackageID = 0;
+		if (_PoolStore.watcher) {
+			_PoolStore.selectedPackageID = _PoolStore.poolPackages?.packages?.[0]?.id || -1;
+		} else {
+			if (urlId) {
+				_PoolStore.selectedPackageID = Number(urlId);
+			}
+			if (!_PoolStore.selectedPackageID && this.POOL_PACKAGES.packages.length === 1) {
+				_PoolStore.selectedPackageID = this.POOL_PACKAGES.packages[0].id;
+			} else if (_PoolStore.selectedPackageID < 0 && this.POOL_PACKAGES.packages.length > 1) {
+				_PoolStore.selectedPackageID = 0;
+			}
 		}
 		await PoolUIStoreUpdate({ loadingPackages: true, view: urlView }, { replace: false });
-		_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
-		_PoolStore.mode = _PoolStore.selectedPackage.managerID ? 0 : 1;
-		_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
-		const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
-		_PoolStore.nftStats = machineStats || ({} as iGetNFTStatsResult);
+		if (_PoolStore.selectedPackageID && _PoolStore.selectedPackageID > 0) {
+			_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
+			_PoolStore.mode = _PoolStore.selectedPackage.managerID ? 0 : 1;
+			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
+			const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
+			_PoolStore.nftStats = machineStats || ({} as iGetNFTStatsResult);
+		}
 		await PoolUIStoreUpdate({ loadingPackages: false, loadingAssets: true, nftStatsKey: new Date().getTime() }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
-		await this.viewInit();
+		if (_PoolStore.selectedPackageID && _PoolStore.selectedPackageID > 0) {
+			await this.viewInit();
+		}
 		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 	};
 
@@ -62,9 +79,10 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingPackages: true, loadingPackagesInit: init }, { replace: false });
 		const _accountInformation = get(accountInformation);
 		const _PoolStore = get(PoolStore);
+		const _PoolAllPackagesUIStore = get(PoolAllPackagesUIStore);
 		const payload: PoolPackagesInput = {
-			// fromDt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 90).toISOString(),
-			// toDt: new Date().toISOString(),
+			fromDt: _PoolAllPackagesUIStore.customStartDate ? _PoolAllPackagesUIStore.customStartDate : undefined,
+			toDt: _PoolAllPackagesUIStore.customEndDate ? _PoolAllPackagesUIStore.customEndDate : undefined,
 			watcherInfo: _accountInformation.isLoggedIn
 				? undefined
 				: {
@@ -121,7 +139,7 @@ export class PoolService {
 		const { tabSwitch = false } = config;
 		const _PoolUIStore = get(PoolUIStore);
 		const _PoolStore = get(PoolStore);
-		if (setURL) {
+		if (setURL && !_PoolStore.watcher) {
 			pushParams(new URLSearchParams({ view: _PoolUIStore.view.toString() }));
 		}
 
@@ -175,7 +193,18 @@ export class PoolService {
 		}
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
 		const coinCode = _PoolStore.filterCoinCode === 'all' ? undefined : _PoolStore.filterCoinCode;
-		const earningsResponse = await fetch.POSTJSON('poolEarnings', { nftID: _PoolStore.selectedPackageID, coinCode: coinCode } as PoolEarningsInput, {
+		const payload: PoolEarningsInput = {
+			nftID: _PoolStore.selectedPackageID,
+			coinCode: coinCode ?? '',
+			watcherInfo: _PoolStore.watcher
+				? {
+						viewKey: _PoolStore.watcherInfo.viewKey,
+						poolID: _PoolStore.watcherInfo.poolID,
+						userID: _PoolStore.watcherInfo.userID
+					}
+				: undefined
+		};
+		const earningsResponse = await fetch.POSTJSON('poolEarnings', payload, {
 			cache: true,
 			cacheMaxAgeSeconds: 60
 		});
@@ -186,20 +215,21 @@ export class PoolService {
 		if (!isProduction) {
 			earningsRes = seed_poolEarnings;
 		}
-		const coinCodes = _PoolStore.filterCoinCode === 'all' ? _PoolStore.selectedPackage?.coinCodes?.map((coin) => coin.coinCode) || [] : [_PoolStore.filterCoinCode];
-		const response = await fetch.POSTJSON('blockchainStats', { coinCodes: coinCodes } as iBlockchainStatsInput, { cache: true, cacheMaxAgeSeconds: 60 });
-		let res: iBlockchainStatsResult | undefined = undefined;
-		if (response.ok) {
-			res = await response.json();
+		if (!_PoolStore.watcher) {
+			const coinCodes = _PoolStore.filterCoinCode === 'all' ? _PoolStore.selectedPackage?.coinCodes?.map((coin) => coin.coinCode) || [] : [_PoolStore.filterCoinCode];
+			const response = await fetch.POSTJSON('blockchainStats', { coinCodes: coinCodes } as iBlockchainStatsInput, { cache: true, cacheMaxAgeSeconds: 60 });
+			let res: iBlockchainStatsResult | undefined = undefined;
+			if (response.ok) {
+				res = await response.json();
+			}
+			if (!isProduction) {
+				res = seed_blockchainStats;
+			}
+			_PoolStore.blockchainStats = res || ({} as iBlockchainStatsResult);
 		}
-		if (!isProduction) {
-			res = seed_blockchainStats;
-		}
-		_PoolStore.blockchainStats = res || ({} as iBlockchainStatsResult);
 		_PoolStore.earnings = earningsRes || ({} as PoolEarningsResult);
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		await PoolUIStoreUpdate({ loadingAssets: false, blockchainStatsKey: new Date().getTime() }, { replace: false });
-		console.log('earningsInit res', earningsRes, res);
 	};
 
 	paymentsInit = async () => {
@@ -215,7 +245,18 @@ export class PoolService {
 			sendCoinCode = _PoolStore.filterCoinCode;
 		}
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
-		const response = await fetch.POSTJSON('poolPayout', { nftID: _PoolStore.selectedPackageID, coinCode: sendCoinCode }, { cache: true, cacheMaxAgeSeconds: 60 });
+		const payload: PoolPayoutInput = {
+			nftID: _PoolStore.selectedPackageID,
+			coinCode: sendCoinCode,
+			watcherInfo: _PoolStore.watcher
+				? {
+						viewKey: _PoolStore.watcherInfo.viewKey,
+						poolID: _PoolStore.watcherInfo.poolID,
+						userID: _PoolStore.watcherInfo.userID
+					}
+				: undefined
+		};
+		const response = await fetch.POSTJSON('poolPayout', payload, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let data: iPoolPayoutResult = (await response.json()) || { payouts: [] };
 			if (!isProduction) {
@@ -529,7 +570,17 @@ export class PoolUIData {
 	workersTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Worker', id: 'internalName', sortable: true },
 		{ text: 'Status', id: 'activeStatus', sortable: true, maxWidth: 100 },
-		{ text: 'Address', id: 'address', sortable: true },
+		{ text: 'Address', id: 'address', sortable: true, linkBindKey: 'url', dataType: 'link', clipboard: true },
+		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, customCellID: 'currentHashrate' },
+		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, tooltip: 'Rolling 24 hours/EST timezone' },
+		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
+		{ text: 'Last Submit', customCellID: 'lastShare', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
+		{ text: 'Reconnects', customCellID: 'reconnects', id: 'reconnects', sortable: true }
+	];
+
+	WATCHER_workersTableHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Worker', id: 'internalName', sortable: true },
+		{ text: 'Status', id: 'activeStatus', sortable: true, maxWidth: 100 },
 		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, customCellID: 'currentHashrate' },
 		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, tooltip: 'Rolling 24 hours/EST timezone' },
 		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
@@ -655,9 +706,10 @@ export const PoolAllPackagesStore = writable<PoolAllPackagesState>(new PoolAllPa
 export class PoolAllPackagesUIState {
 	tab: PoolAllPackagesTab = 'overview';
 	breakdown: PoolAllPackagesBreakdownType = 'coins';
-	timeRange: PoolAllPackagesTimeRange = '30d';
+	// timeRange: PoolAllPackagesTimeRange = '30d';
 	customStartDate: string = '';
 	customEndDate: string = '';
+	customRangeDays: number = 90;
 
 	timeRangeChangeKey: number = 0;
 }
@@ -704,6 +756,20 @@ export class PoolAllPackagesUIData {
 
 export class PoolAllPackagesService {
 	private lastPoolPackagesRef: iPoolPackagesResult | undefined = undefined;
+
+	clear = async () => {
+		const _PoolAllPackagesUIStore = get(PoolAllPackagesUIStore);
+		_PoolAllPackagesUIStore.customStartDate = '';
+		_PoolAllPackagesUIStore.customEndDate = '';
+		_PoolAllPackagesUIStore.customRangeDays = 90;
+		await PoolAllPackagesUIStoreUpdate(_PoolAllPackagesUIStore, { replace: true });
+	};
+
+	init = async () => {
+		const poolService = new PoolService();
+		await poolService.poolPackages(false, false);
+		await this.recompute();
+	};
 
 	private uniqueLabels<T extends { label: string }>(data: T[]): string[] {
 		if (!data?.length) return [];
@@ -770,60 +836,60 @@ export class PoolAllPackagesService {
 		return null;
 	}
 
-	private filterByTimeRange<T extends { label: string }>(data: T[], timeRange: PoolAllPackagesTimeRange, customStartDate?: string, customEndDate?: string): T[] {
-		if (!data?.length || timeRange === 'all') return data || [];
+	// private filterByTimeRange<T extends { label: string }>(data: T[], timeRange: PoolAllPackagesTimeRange, customStartDate?: string, customEndDate?: string): T[] {
+	// 	if (!data?.length || timeRange === 'all') return data || [];
 
-		if (timeRange === 'custom' && customStartDate && customEndDate) {
-			const start = new Date(customStartDate);
-			const end = new Date(customEndDate);
-			start.setHours(0, 0, 0, 0);
-			end.setHours(23, 59, 59, 999);
+	// 	if (timeRange === 'custom' && customStartDate && customEndDate) {
+	// 		const start = new Date(customStartDate);
+	// 		const end = new Date(customEndDate);
+	// 		start.setHours(0, 0, 0, 0);
+	// 		end.setHours(23, 59, 59, 999);
 
-			const labels = this.uniqueLabels(data);
-			const filteredLabels = new Set<string>();
+	// 		const labels = this.uniqueLabels(data);
+	// 		const filteredLabels = new Set<string>();
 
-			// Parse all labels with proper year context
-			const debugInfo: any[] = [];
-			for (const label of labels) {
-				// Try to parse with end date as reference (most recent data point)
-				let itemDate = this.parseLabelToDate(label, end);
+	// 		// Parse all labels with proper year context
+	// 		const debugInfo: any[] = [];
+	// 		for (const label of labels) {
+	// 			// Try to parse with end date as reference (most recent data point)
+	// 			let itemDate = this.parseLabelToDate(label, end);
 
-				if (itemDate) {
-					// Normalize to start of day for comparison
-					itemDate.setHours(0, 0, 0, 0);
+	// 			if (itemDate) {
+	// 				// Normalize to start of day for comparison
+	// 				itemDate.setHours(0, 0, 0, 0);
 
-					const isInRange = itemDate >= start && itemDate <= end;
-					if (debugInfo.length < 5) {
-						debugInfo.push({ label, parsed: itemDate.toISOString(), isInRange });
-					}
+	// 				const isInRange = itemDate >= start && itemDate <= end;
+	// 				if (debugInfo.length < 5) {
+	// 					debugInfo.push({ label, parsed: itemDate.toISOString(), isInRange });
+	// 				}
 
-					if (isInRange) {
-						filteredLabels.add(label);
-					}
-				} else {
-					if (debugInfo.length < 5) {
-						debugInfo.push({ label, parsed: null, error: 'Failed to parse' });
-					}
-				}
-			}
+	// 				if (isInRange) {
+	// 					filteredLabels.add(label);
+	// 				}
+	// 			} else {
+	// 				if (debugInfo.length < 5) {
+	// 					debugInfo.push({ label, parsed: null, error: 'Failed to parse' });
+	// 				}
+	// 			}
+	// 		}
 
-			console.log('Custom date filter:', {
-				start: start.toISOString(),
-				end: end.toISOString(),
-				totalLabels: labels.length,
-				filteredCount: filteredLabels.size,
-				debugSamples: debugInfo,
-				filteredSamples: Array.from(filteredLabels).slice(0, 5)
-			});
+	// 		console.log('Custom date filter:', {
+	// 			start: start.toISOString(),
+	// 			end: end.toISOString(),
+	// 			totalLabels: labels.length,
+	// 			filteredCount: filteredLabels.size,
+	// 			debugSamples: debugInfo,
+	// 			filteredSamples: Array.from(filteredLabels).slice(0, 5)
+	// 		});
 
-			return data.filter((d) => filteredLabels.has(d.label));
-		}
+	// 		return data.filter((d) => filteredLabels.has(d.label));
+	// 	}
 
-		const labels = this.uniqueLabels(data);
-		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
-		const keep = new Set(labels.slice(-days));
-		return data.filter((d) => keep.has(d.label));
-	}
+	// 	const labels = this.uniqueLabels(data);
+	// 	const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
+	// 	const keep = new Set(labels.slice(-days));
+	// 	return data.filter((d) => keep.has(d.label));
+	// }
 
 	private sumTotals(data: iPoolPackagesDashboardRevenue[]): { gross: number; cost: number; net: number; kwh: number; avgHashrate: number; unit: string } {
 		const agg = data.reduce(
@@ -931,18 +997,18 @@ export class PoolAllPackagesService {
 		return { labels, data };
 	}
 
-	async setTimeRange(timeRange: PoolAllPackagesTimeRange) {
-		await PoolAllPackagesUIStoreUpdate({ timeRange }, { replace: false });
-		await this.recompute();
-		await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
-	}
+	// async setTimeRange(timeRange: PoolAllPackagesTimeRange) {
+	// 	await PoolAllPackagesUIStoreUpdate({ timeRange }, { replace: false });
+	// 	await this.recompute();
+	// 	await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
+	// }
 
-	async setCustomDateRange(startDate: string, endDate: string) {
-		console.log('setCustomDateRange called with:', { startDate, endDate });
-		await PoolAllPackagesUIStoreUpdate({ timeRange: 'custom', customStartDate: startDate, customEndDate: endDate }, { replace: false });
-		await this.recompute();
-		await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
-	}
+	// async setCustomDateRange(startDate: string, endDate: string) {
+	// 	console.log('setCustomDateRange called with:', { startDate, endDate });
+	// 	await PoolAllPackagesUIStoreUpdate({ timeRange: 'custom', customStartDate: startDate, customEndDate: endDate }, { replace: false });
+	// 	await this.recompute();
+	// 	await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
+	// }
 
 	async setTab(tab: PoolAllPackagesTab) {
 		await PoolAllPackagesUIStoreUpdate({ tab }, { replace: false });
@@ -965,7 +1031,7 @@ export class PoolAllPackagesService {
 			await storeUpdate(PoolAllPackagesStore, new PoolAllPackagesState(), { replace: true });
 			return;
 		}
-
+		debugger;
 		const allRevenue = dashboard.revenue || [];
 		const filteredRevenue = this.filterByTimeRange(allRevenue, ui.timeRange, ui.customStartDate, ui.customEndDate);
 		const filteredCoins = this.filterByTimeRange(dashboard.coins || [], ui.timeRange, ui.customStartDate, ui.customEndDate);

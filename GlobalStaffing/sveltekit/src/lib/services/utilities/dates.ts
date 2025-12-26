@@ -76,6 +76,14 @@ export const dateConvertToUTCString = (date: string | number | Date) => {
 	return parseWithTimezone(date).toUTCString();
 };
 
+export const dateNowUTCMinusDays = (days: number) => {
+	return Date.now() - days * 24 * 60 * 60 * 1000;
+};
+
+export const dateNowUTCMinusDaysString = (days: number) => {
+	return new Date(dateNowUTCMinusDays(days)).toUTCString();
+};
+
 export class Dates {
 	static DueDays(initDate: string | number | Date, dueDate: string | number | Date) {
 		const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds

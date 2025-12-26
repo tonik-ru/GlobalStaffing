@@ -46,6 +46,7 @@
 	import Note from '$components/elements/Note.svelte';
 	import Link from '$components/elements/Link.svelte';
 	import AllPackages from './AllPackages.svelte';
+	import Clipboard from '$components/elements/Clipboard.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -56,6 +57,7 @@
 		URLView = getParam('view') || 'workers';
 		$PoolUIStore.view = URLView;
 		await poolService.parseWatcherInfo();
+		await poolService.initDefaultDateRange();
 		await poolService.poolPackages(true, true);
 		isMounted = true;
 		await poolService.init();
@@ -660,7 +662,7 @@
 							iconSize: 12,
 							name: 'manage',
 							classNames: 'ms-auto ',
-							visibility: $permissions.isLoggedIn
+							visibility: $permissions.isLoggedIn && !$PoolStore.watcher
 						}
 					]}
 					bind:activeComponent={$PoolUIStore.view}
@@ -668,13 +670,13 @@
 					on:select={() => poolService.viewInit(true, { tabSwitch: true })}
 				/>
 			</div>
-			<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-0" style="min-height:80vh;">
+			<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-0" class:ps-2={$PoolStore.watcher} class:px-3={!$PoolStore.watcher} style="min-height:80vh;">
 				{#if $PoolUIStore.loadingAssets}
 					<GridLoader rows={30} />
 				{:else if $PoolUIStore.view === 'workers'}
 					<GridVirtualUnframed
 						search
-						headerItems={poolUIData.workersTableHeaders}
+						headerItems={$PoolStore.watcher ? poolUIData.WATCHER_workersTableHeaders : poolUIData.workersTableHeaders}
 						showCheckboxes={false}
 						enableReordering={false}
 						showActionsColumn={false}
@@ -684,7 +686,7 @@
 						customCellComponent={WorkersGridCellItem}
 						customCellValueKey="id"
 						customCellData={{ poolMode: true }}
-						rowClick={(item) => handleRowClick(item)}
+						rowClick={(item) => ($PoolStore.watcher ? undefined : handleRowClick(item))}
 						tableClassName="bg-frame ss b-r"
 					>
 						<div slot="toolbar-left">
@@ -709,15 +711,21 @@
 							</div>
 						</div>
 						<div slot="toolbar-search-right">
-							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
+							{#if !$PoolStore.watcher}
+								<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
+							{/if}
 						</div>
 						<div slot="customCell" let:item let:header>
 							{#if item}
 								{#if header?.customCellID === 'lastShare'}
 									<div class="flex flex-col">
-										<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
-										{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
-											<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
+										{#if item?.lastShare.startsWith('000')}
+											<span class="lh-1">--</span>
+										{:else}
+											<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
+											{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
+												<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
+											{/if}
 										{/if}
 									</div>
 								{:else if header?.customCellID === 'currentHashrate'}
@@ -752,28 +760,28 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'earnings'}
-					<div class="mb-2 flex w-full! flex-row items-center gap-2">
-						<ToggleButton
-							pill
-							kind="default"
-							size="xs"
-							forceInitialRun={false}
-							items={[{ text: 'All Coins', value: 'all' }]}
-							bind:selectedValue={$PoolStore.filterCoinCode}
-							on:select={() => poolService.viewInit(true)}
-						/>
-						<ToggleButton
-							pill
-							kind="default"
-							coins
-							size="xs"
-							forceInitialRun={false}
-							items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
-							bind:selectedValue={$PoolStore.filterCoinCode}
-							on:select={() => poolService.viewInit(true)}
-						/>
-					</div>
-					{#if $accountInformation.isLoggedIn}
+					{#if $accountInformation.isLoggedIn && !$PoolStore.watcher}
+						<div class="mb-2 flex w-full! flex-row items-center gap-2">
+							<ToggleButton
+								pill
+								kind="default"
+								size="xs"
+								forceInitialRun={false}
+								items={[{ text: 'All Coins', value: 'all' }]}
+								bind:selectedValue={$PoolStore.filterCoinCode}
+								on:select={() => poolService.viewInit(true)}
+							/>
+							<ToggleButton
+								pill
+								kind="default"
+								coins
+								size="xs"
+								forceInitialRun={false}
+								items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+								bind:selectedValue={$PoolStore.filterCoinCode}
+								on:select={() => poolService.viewInit(true)}
+							/>
+						</div>
 						<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3 pt-3!">
 							{#key $PoolUIStore.blockchainStatsKey}
 								<div class="flex flex-1 flex-col gap-6">
@@ -832,8 +840,35 @@
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
 					>
+						<div slot="toolbar-left">
+							{#if $PoolStore.watcher}
+								<div class="flex w-full! flex-row items-center gap-2">
+									<ToggleButton
+										pill
+										kind="default"
+										size="xs"
+										forceInitialRun={false}
+										items={[{ text: 'All Coins', value: 'all' }]}
+										bind:selectedValue={$PoolStore.filterCoinCode}
+										on:select={() => poolService.viewInit(true)}
+									/>
+									<ToggleButton
+										pill
+										kind="default"
+										coins
+										size="xs"
+										forceInitialRun={false}
+										items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+										bind:selectedValue={$PoolStore.filterCoinCode}
+										on:select={() => poolService.viewInit(true)}
+									/>
+								</div>
+							{/if}
+						</div>
 						<div slot="toolbar-search-right">
-							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssetsAssistant('earnings')} />
+							{#if !$PoolStore.watcher}
+								<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssetsAssistant('earnings')} />
+							{/if}
 						</div>
 						<div slot="customCell" let:item let:header>
 							{#if header?.customCellID === 'poolTypeID'}
@@ -915,7 +950,9 @@
 									bind:selectedValue={$PoolUIStore.payoutsTimeRange}
 									on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
 								/>
-								<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportCharts()} />
+								{#if !$PoolStore.watcher}
+									<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportCharts()} />
+								{/if}
 							</div>
 						</div>
 
@@ -1008,7 +1045,9 @@
 						itemRowClassName="fs90"
 					>
 						<div slot="toolbar-search-right">
-							<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('payments')} />
+							{#if !$PoolStore.watcher}
+								<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('payments')} />
+							{/if}
 						</div>
 
 						<div slot="customCell" let:item let:header>
@@ -1017,7 +1056,7 @@
 							{/if}
 						</div>
 					</GridVirtualUnframed>
-				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn}
+				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher}
 					<div class="mt-2 flex flex-col gap-6">
 						<div class="row">
 							<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
@@ -1083,7 +1122,16 @@
 										</Row>
 										{#each $PoolStore.selectedPackage.pools as pool}
 											<Row>
-												<Cell className="w20"><Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.url} target="_blank" /></Cell>
+												<Cell className="w-[20%]!">
+													<div class="items-between flex w-full flex-row gap-1">
+														{#if pool.type === eNFTHarvestDataType.TeaPool}
+															<span>{eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'}</span>
+														{:else}
+															<Link text={eNFTHarvestDataType[pool.type] ?? 'Unknown Pool'} href={pool.url} target="_blank" />
+														{/if}
+														<Clipboard clipboard={pool.url} className="ms-auto" />
+													</div>
+												</Cell>
 												<Cell className="w20">{pool.coinCode}</Cell>
 												<Cell>
 													{pool.minimalPaymentAmount}

@@ -2099,11 +2099,12 @@ declare global {
 	}
 
 	interface PoolPayoutInput {
-		nftID: number;
-		coinCode: string;
-		fromDt: string;
-		toDt: string;
-		responseType: eResponseType;
+		nftID?: number;
+		coinCode?: string;
+		fromDt?: string;
+		toDt?: string;
+		responseType?: eResponseType;
+		watcherInfo?: watcherInfo;
 	}
 
 	interface iPoolPackagesResult {
@@ -2318,6 +2319,9 @@ declare global {
 	interface PoolEarningsInput {
 		nftID: number;
 		coinCode: string;
+		fromDt?: string;
+		toDt?: string;
+		watcherInfo?: watcherInfo;
 	}
 	interface PoolEarningsResult {
 		earnings: PoolEarnings[];

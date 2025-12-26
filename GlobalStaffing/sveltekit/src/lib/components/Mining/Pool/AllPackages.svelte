@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { storeUpdate } from '$services/utilities/stores';
 	import { FormatString } from '$services/utilities/format';
 
@@ -24,8 +24,8 @@
 	let lastPoolPackages: iPoolPackagesResult | undefined = undefined;
 	let chartType: 'revenue' | 'cost' | 'profit' = 'revenue';
 	let showCustomDateRange = false;
-	let customStartDate: string = '';
-	let customEndDate: string = '';
+	// let customStartDate: string = '';
+	// let customEndDate: string = '';
 
 	const formatDateForDisplay = (dateStr: string): string => {
 		if (!dateStr) return '';
@@ -37,28 +37,32 @@
 	};
 
 	onMount(async () => {
-		if ($PoolAllPackagesUIStore.timeRange === 'custom' && $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate) {
-			timeRange = 'custom';
-			customStartDate = formatDateForDisplay($PoolAllPackagesUIStore.customStartDate);
-			customEndDate = formatDateForDisplay($PoolAllPackagesUIStore.customEndDate);
-		}
-		await poolAllPackagesService.setTimeRange(timeRange);
+		// if ($PoolAllPackagesUIStore.timeRange === 'custom' && $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate) {
+		// timeRange = 'custom';
+		// customStartDate = formatDateForDisplay($PoolAllPackagesUIStore.customStartDate);
+		// customEndDate = formatDateForDisplay($PoolAllPackagesUIStore.customEndDate);
+		// }
+		// await poolAllPackagesService.setTimeRange(timeRange);
+	});
+
+	onDestroy(() => {
+		poolAllPackagesService.clear();
 	});
 
 	$: if ($PoolStore.poolPackages && lastPoolPackages !== $PoolStore.poolPackages) {
 		lastPoolPackages = $PoolStore.poolPackages;
 		poolAllPackagesService.recompute();
 	}
-	$: timeRangeLabel = () => {
-		if (timeRange === '7d') return 'Last 7 days';
-		if (timeRange === '30d') return 'Last 30 days';
-		if (timeRange === '90d') return 'Last 90 days';
-		if (timeRange === 'custom' && customStartDate && customEndDate) {
-			const days = calculateDays(customStartDate, customEndDate);
-			return days > 0 ? `${days} days` : 'Custom range';
-		}
-		return 'All time';
-	};
+	// $: timeRangeLabel = () => {
+	// 	if (timeRange === '7d') return 'Last 7 days';
+	// 	if (timeRange === '30d') return 'Last 30 days';
+	// 	if (timeRange === '90d') return 'Last 90 days';
+	// 	if (timeRange === 'custom' && $PoolAllPackagesStore.customStartDate && $PoolAllPackagesStore.customEndDate) {
+	// 		const days = $PoolAllPackagesStore.customRangeDays;
+	// 		return days > 0 ? `${days} days` : 'Custom range';
+	// 	}
+	// 	return 'All time';
+	// };
 
 	const parseDate = (dateStr: string | any): Date => {
 		if (!dateStr || typeof dateStr !== 'string') return new Date();
@@ -86,44 +90,36 @@
 		return isNaN(days) ? 0 : days;
 	};
 
-	const handleCustomDateChange = async () => {
-		if (customStartDate && customEndDate && typeof customStartDate === 'string' && typeof customEndDate === 'string') {
-			const days = calculateDays(customStartDate, customEndDate);
+	// const handleCustomDateChange = async () => {
+	// 	if (customStartDate && customEndDate && typeof customStartDate === 'string' && typeof customEndDate === 'string') {
+	// 		const days = calculateDays(customStartDate, customEndDate);
 
-			if (days > 365) {
-				const startDate = parseDate(customStartDate);
-				const maxEndDate = new Date(startDate);
-				maxEndDate.setDate(maxEndDate.getDate() + 364);
-				const mm = String(maxEndDate.getMonth() + 1).padStart(2, '0');
-				const dd = String(maxEndDate.getDate()).padStart(2, '0');
-				customEndDate = `${mm}/${dd}/${maxEndDate.getFullYear()}`;
-			}
+	// 		if (days > 365) {
+	// 			const startDate = parseDate(customStartDate);
+	// 			const maxEndDate = new Date(startDate);
+	// 			maxEndDate.setDate(maxEndDate.getDate() + 364);
+	// 			const mm = String(maxEndDate.getMonth() + 1).padStart(2, '0');
+	// 			const dd = String(maxEndDate.getDate()).padStart(2, '0');
+	// 			customEndDate = `${mm}/${dd}/${maxEndDate.getFullYear()}`;
+	// 		}
 
-			if (days > 0 && days <= 365) {
-				const formattedStart = formatDateForAPI(customStartDate);
-				const formattedEnd = formatDateForAPI(customEndDate);
-				if (formattedStart && formattedEnd) {
-					await poolAllPackagesService.setCustomDateRange(formattedStart, formattedEnd);
-					timeRange = 'custom';
-				}
-			}
-		}
-	};
+	// 		if (days > 0 && days <= 365) {
+	// 			const formattedStart = formatDateForAPI(customStartDate);
+	// 			const formattedEnd = formatDateForAPI(customEndDate);
+	// 			if (formattedStart && formattedEnd) {
+	// 				await poolAllPackagesService.setCustomDateRange(formattedStart, formattedEnd);
+	// 				timeRange = 'custom';
+	// 			}
+	// 		}
+	// 	}
+	// };
 
-	const closeCustomDateRange = async () => {
-		showCustomDateRange = false;
-		if (customStartDate && customEndDate) {
-			await handleCustomDateChange();
-		}
-	};
-
-	$: customButtonText = (() => {
-		if (timeRange === 'custom' && customStartDate && customEndDate) {
-			const days = calculateDays(customStartDate, customEndDate);
-			return days > 0 ? `${days}D` : 'Custom';
-		}
-		return 'Custom';
-	})();
+	// const closeCustomDateRange = async () => {
+	// 	showCustomDateRange = false;
+	// 	if ($PoolAllPackagesStore.customStartDate && $PoolAllPackagesStore.customEndDate) {
+	// 		await handleCustomDateChange();
+	// 	}
+	// };
 
 	$: bestFacility =
 		$PoolAllPackagesStore.facilities.length > 0 ? $PoolAllPackagesStore.facilities.reduce((best, f) => (f.totalNet > best.totalNet ? f : best), $PoolAllPackagesStore.facilities[0]) : null;
@@ -296,7 +292,13 @@
 				<div class="bg-frame ss b-r flex w-full! flex-col items-end gap-4 p-3 md:flex-row md:gap-8">
 					<div class="flex flex-1 flex-col gap-1">
 						<span class="fs100 t-6 lh-1">Packages Overview</span>
-						<span class="fs90 t-4 text-neutral">{timeRangeLabel()}</span>
+						<span class="fs90 t-6 text-neutral">
+							{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate}
+								{$PoolAllPackagesUIStore.customStartDate} - {$PoolAllPackagesUIStore.customEndDate} ({$PoolAllPackagesUIStore.customRangeDays} days)
+							{:else}
+								{$PoolAllPackagesUIStore.customRangeDays} days
+							{/if}
+						</span>
 					</div>
 					<!-- <div class="relative flex flex-row items-end gap-2"> -->
 					<!-- <ToggleButton
@@ -327,7 +329,15 @@
 							<Daterange bind:startDate={customStartDate} bind:endDate={customEndDate} maxYear={0} size="md" onClose={closeCustomDateRange} />
 						{/if} -->
 					<!-- </div> -->
-					<DaysSelect />
+					<DaysSelect
+						bind:customStartDate={$PoolAllPackagesUIStore.customStartDate}
+						bind:customEndDate={$PoolAllPackagesUIStore.customEndDate}
+						selectedValue={$PoolAllPackagesUIStore.customRangeDays}
+						bind:rangeDays={$PoolAllPackagesUIStore.customRangeDays}
+						on:select={() => {
+							poolAllPackagesService.init();
+						}}
+					/>
 				</div>
 
 				<div class="grid w-full! grid-cols-2 gap-4">
@@ -376,7 +386,7 @@
 						<Label text="Facility Performance" className="fs90 text-neutral m0" />
 						<div class="flex flex-row gap-6">
 							{#if bestFacility}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestFacility.name}</span>
@@ -387,7 +397,7 @@
 								</div>
 							{/if}
 							{#if worstFacility}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-danger lh-sm">{worstFacility.name}</span>
@@ -404,7 +414,7 @@
 						<Label text="Algorithm Performance" className="fs90 text-neutral m0" />
 						<div class="flex flex-row gap-6">
 							{#if bestAlgo}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestAlgo.name}</span>
@@ -413,7 +423,7 @@
 								</div>
 							{/if}
 							{#if worstAlgo}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-danger lh-sm">{worstAlgo.name}</span>
@@ -430,7 +440,7 @@
 						<Label text="Hardware Performance" className="fs90 text-neutral m0" />
 						<div class="flex flex-row gap-6">
 							{#if bestMiner}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestMiner.name}</span>
@@ -441,7 +451,7 @@
 								</div>
 							{/if}
 							{#if worstMiner}
-								<div class="flex flex-col">
+								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-danger lh-sm">{worstMiner.name}</span>

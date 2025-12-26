@@ -476,6 +476,7 @@ export class AssetsManagement {
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
 		return new Promise((resolve: (value: iGetNFTAssetResult) => void) => {
 			this.loadAssetTimeout = setTimeout(async () => {
+				const isWatcher = config.search?.watcherInfo && config.search?.watcherInfo?.viewKey !== undefined;
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 				const search = { ..._AssetsManagementInterface.search, ...(config.search ?? {}) };
 				const response = await fetch.POSTJSONSILENT(
@@ -489,7 +490,9 @@ export class AssetsManagement {
 					const res: iGetNFTAssetResult = await response.json();
 					let assetsArray = Array.from({ length: res.totalItems }, (_, index) => res.assets?.[index] ?? ({ name: 'Loading...' } as iAccountNFTAsset));
 					data = await this.spreadAPIData({ ...res, assets: assetsArray });
-					await this.loadUserTags();
+					if (!isWatcher) {
+						await this.loadUserTags();
+					}
 					data.assets = (await this.toggleSort(undefined, undefined, data.assets, false))?.assets ?? data.assets;
 					await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
 					await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
