@@ -447,7 +447,7 @@ Public Class restTickets
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
         For Each id In req.assetIDs
-            Dim A = DS.Tables("details").Select("assetID=" & id).Select(Function(x) New AccountNFTAsset(x)).FirstOrDefault
+            Dim A = DS.Tables("details").Select("assetID=" & id).Select(Function(x) New AccountNFTAsset(x, True)).FirstOrDefault
 
             Dim body = $"S/N: {A.serialNumber}{vbCrLf}Worker: {A.internalName}{vbCrLf}Address: {A.address}{If(req.description <> "", vbCrLf & req.description, "")}"
 
