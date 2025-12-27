@@ -1,11 +1,15 @@
-﻿Imports System.Xml.Serialization
+﻿Imports System.Web.Configuration
+Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
 Imports MaxMind.Db
 Imports MaxMind.GeoIP2.Model
 Imports Microsoft.Ajax.Utilities
 Imports Org.BouncyCastle.Bcpg.OpenPgp
 Imports Org.BouncyCastle.Crypto.Agreement
+Imports Org.BouncyCastle.Crypto.Generators
+Imports Org.BouncyCastle.Crypto.Tls
 Imports Org.BouncyCastle.Math.EC
+Imports Twilio.Rest.Numbers.V2.RegulatoryCompliance
 
 Public Class PoolPackagesResult
     Public Property packages As List(Of package)
@@ -195,7 +199,11 @@ Public Class PoolPackagesResult
                     If row IsNot Nothing Then
                         Me.balance = Math.Round(Common.ConvertDecimal(row("balance")), 6)
 
-                        Dim fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                        Dim fiatCode = "USD"
+                        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                            fiatCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                        End If
+
                         Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, Me.balance)).GetAwaiter.GetResult
                         Me.balanceFiat = amountFiat
                     End If
@@ -230,39 +238,39 @@ Public Class PoolPackagesResult
     End Class
 
     Public Class overview
-        Public Property revenue As List(Of candle)
-        Public Property coins As List(Of candle)
-        Public Property algos As List(Of candle)
-        Public Property facilities As List(Of candle)
+        Public Property revenue As List(Of candleRevenue)
+        Public Property coins As List(Of candleCoin)
+        Public Property algos As List(Of candleAlgo)
+        Public Property facilities As List(Of candleFacility)
         Public Property miners As List(Of candle)
 
         Public Sub New()
         End Sub
-        Public Sub New(DS As DataSet)
+        Public Sub New(DS As DataSet, statsDT As DataTable)
             Dim rows As DataRow()
             Dim avgHashrate As Decimal
 
             rows = DS.Tables("dashRevenue").Select
             avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
-            revenue = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            revenue = rows.Select(Function(x) New PoolPackagesResult.candleRevenue(x)).ToList
             revenue.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
 
             rows = DS.Tables("dashCoin").Select
-            coins = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            coins = rows.Select(Function(x) New PoolPackagesResult.candleCoin(x, statsDT)).ToList
             For Each grp In coins.GroupBy(Function(x) x.name)
                 avgHashrate = grp.Average(Function(x) x.avghashrate)
                 grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
             Next
 
             rows = DS.Tables("dashAlgo").Select
-            algos = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            algos = rows.Select(Function(x) New PoolPackagesResult.candleAlgo(x, statsDT)).ToList
             For Each grp In algos.GroupBy(Function(x) x.name)
                 avgHashrate = grp.Average(Function(x) x.avghashrate)
                 grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
             Next
 
             rows = DS.Tables("dashFacility").Select
-            facilities = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            facilities = rows.Select(Function(x) New PoolPackagesResult.candleFacility(x)).ToList
             For Each grp In facilities.GroupBy(Function(x) x.name)
                 avgHashrate = grp.Average(Function(x) x.avghashrate)
                 grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
@@ -289,16 +297,13 @@ Public Class PoolPackagesResult
             kwUsed = Math.Round(Common.ConvertDecimal(R("kwUsed")), 0)
             totalFiatGross = Math.Round(Common.ConvertDecimal(R("fiatTotalGross")), 2)
             totalFiatCost = Math.Round(Common.ConvertDecimal(R("fiatTotalCost")), 2)
-            If R.Table.Columns.Contains("production") Then
-                production = Math.Min(Math.Round(Common.ConvertDecimal(R("production")), 2), 100)
-            End If
 
             fiatPerU = Common.ConvertDecimal(R("fiatPerG"))
             coinPerU = Common.ConvertDecimal(R("coinPerG"))
             costPerU = Common.ConvertDecimal(R("costPerG"))
         End Sub
 
-        Public Sub ReCalculateCosts(midHash As Decimal)
+        Public Overridable Sub ReCalculateCosts(midHash As Decimal)
             Dim multiplier As Decimal
             If midHash > 0 AndAlso midHash < 1000 Then
                 'present as Gigahash
@@ -333,8 +338,6 @@ Public Class PoolPackagesResult
         Public Property costPerU As Decimal
         Public Property netPerU As Decimal
 
-        Public Property production As Decimal
-
         Public Property totalFiatGross As Decimal
         Public Property totalFiatCost As Decimal
         Public Property totalFiatNET As Decimal
@@ -342,4 +345,137 @@ Public Class PoolPackagesResult
         Public Property unit As String
     End Class
 
+    Public Class candleRevenue
+        Inherits candle
+
+        Public Property ma7fiat As Decimal
+
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            MyBase.New(R)
+            ma7fiat = Math.Round(Common.ConvertDecimal(R("ma7fiat")), 2)
+        End Sub
+    End Class
+
+    Public Class candleCoin
+        Inherits candle
+
+        Public Property difficulty As Decimal
+        Public Property dm As String
+        Public Property expectCoinPerU As Decimal
+        <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property expectCoinPerMeasure As String
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow, statsDT As DataTable)
+            MyBase.New(R)
+
+            Dim row = statsDT.Select($"dt='{R("dt")}' and code = '{Me.name }'").FirstOrDefault
+
+            If row IsNot Nothing Then
+                difficulty = Common.ConvertDecimal(row("diff"))
+                dm = row("diffMeasure").ToString
+
+                expectCoinPerU = Common.ConvertDecimal(row("profit"))
+                expectCoinPerMeasure = row("profitMeasure").ToString
+            End If
+        End Sub
+
+        Public Overrides Sub ReCalculateCosts(midHash As Decimal)
+            MyBase.ReCalculateCosts(midHash)
+
+            If expectCoinPerMeasure <> "" AndAlso unit <> expectCoinPerMeasure Then
+                Dim multiplier As Decimal
+                If unit = "G" AndAlso expectCoinPerMeasure = "M" Then
+                    multiplier = 0.001D
+                ElseIf unit = "G" AndAlso expectCoinPerMeasure = "T" Then
+                    multiplier = 1000
+                ElseIf unit = "G" AndAlso expectCoinPerMeasure = "P" Then
+                    multiplier = 1000000
+
+                ElseIf unit = "M" AndAlso expectCoinPerMeasure = "G" Then
+                    multiplier = 1000
+                ElseIf unit = "M" AndAlso expectCoinPerMeasure = "T" Then
+                    multiplier = 1000000
+                ElseIf unit = "M" AndAlso expectCoinPerMeasure = "P" Then
+                    multiplier = 1000000000
+
+                ElseIf unit = "T" AndAlso expectCoinPerMeasure = "M" Then
+                    multiplier = 0.000001D
+                ElseIf unit = "T" AndAlso expectCoinPerMeasure = "G" Then
+                    multiplier = 0.001D
+                ElseIf unit = "T" AndAlso expectCoinPerMeasure = "P" Then
+                    multiplier = 1000
+
+                ElseIf unit = "P" AndAlso expectCoinPerMeasure = "M" Then
+                    multiplier = 0.000000001D
+                ElseIf unit = "P" AndAlso expectCoinPerMeasure = "G" Then
+                    multiplier = 0.000001D
+                ElseIf unit = "P" AndAlso expectCoinPerMeasure = "T" Then
+                    multiplier = 0.001D
+                End If
+
+
+
+                If multiplier = 0 Then
+                    Throw New gsException($"coin [{name}] / unit [{unit}] / expectCoinPerMeasure [{expectCoinPerMeasure}]")
+                End If
+                expectCoinPerU /= multiplier
+            End If
+        End Sub
+    End Class
+
+    Public Class candleAlgo
+        Inherits candle
+
+        Public Property difficulties As New List(Of DataItem)
+
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow, statsDT As DataTable)
+            MyBase.New(R)
+
+            Dim coinWhere As String = ""
+            Select Case Me.name.ToLower
+                Case "scrypt" : coinWhere = "'LTC','DOGE'"
+                Case "sha-256" : coinWhere = "'BTC'"
+                Case "kheavyhash" : coinWhere = "'KAS'"
+                Case "etchash" : coinWhere = "'ETC'"
+                Case "kadena" : coinWhere = "'KDA'"
+                Case Else
+                    Throw New gsException($"Algo not supported [{Me.name}]")
+            End Select
+
+            Dim stats = statsDT.Select($"dt='{R("dt")}' and code in ({coinWhere })")
+
+            If stats IsNot Nothing Then
+                For Each R In stats
+                    difficulties.Add(New DataItem With {.ID = R("code"),
+                                                        .Value = Common.ConvertDecimal(R("diff")),
+                                                        .Value2 = R("diffMeasure").ToString})
+                Next
+            End If
+        End Sub
+    End Class
+
+    Public Class candleFacility
+        Inherits candle
+
+        Public Property production As Decimal
+        Public Property upTime As Decimal
+        Public Property activeMiners As Integer
+        Public Property totalMiners As Integer
+        Public Property downMiners As Integer
+
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            MyBase.New(R)
+            production = Math.Min(Math.Round(Common.ConvertDecimal(R("production")), 2), 100)
+            upTime = Math.Min(Math.Round(Common.ConvertDecimal(R("upTime")), 2), 100)
+            activeMiners = R("activeMiners")
+            totalMiners = R("totalMiners")
+            downMiners = totalMiners - activeMiners
+        End Sub
+    End Class
 End Class

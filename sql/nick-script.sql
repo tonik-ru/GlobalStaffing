@@ -10,6 +10,9 @@ GO
 if  COL_LENGTH('nftMining.dbo.poolDeposits', 'minerShare') IS NULL
 	ALTER TABLE nftMining.dbo.poolDeposits ADD minerShare DECIMAL(5, 2) NULL
 GO
+if  COL_LENGTH('nftMining.dbo.poolDeposits', 'ma7fiat') IS NULL
+	ALTER TABLE nftMining.dbo.poolDeposits ADD ma7fiat money NULL
+GO
 
 if not exists(select top 1 1 from sys.tables where name='blockInfo')
 	CREATE TABLE dbo.blockInfo(
@@ -15833,6 +15836,7 @@ begin
 		declare @dStamp datetime, @dStampPrev datetime, @hours int
 		declare @avgHash decimal(15,5)
 		declare @kW decimal(15,4), @totalGh decimal(15,4)
+		declare @movingAvg7 money
 
 		select @dIDprev = max(id) from nftMining.dbo.poolDeposits where nftID = @nftID and coinCode = @coinCode and id < @dID
 		
@@ -15858,13 +15862,20 @@ begin
 		if @avgHash / @totalGh * 100 > 100 --limit kW usage to the hardware spec if miner over-produced
 			select @kW = @kW * round(@avgHash / @totalGh * 100,2) / 100
 
-		if @hours > 0 and @avgHash > 0
+		select @movingAvg7 = avg(fiatAmount)
+		from nftMining.dbo.poolDeposits
+		where nftID = @nftID
+		and createDate > DATEADD(day,-7,cast(getdate() as date))
+		and createDate < cast(getdate() as date)
+
+		if @avgHash > 0
 			update nftMining.dbo.poolDeposits set 
 				avgHashrate = @avgHash,
-				kwUsed = @kW  * @hours,
-				hrInterval = @hours,
+				kwUsed = @kW  * iif(@hours < 1, 1, @hours),
+				hrInterval = iif(@hours < 1, 1, @hours),
 				coinPerG = coinAmount / @avgHash,
-				fiatPerG = fiatAmount / @avgHash
+				fiatPerG = fiatAmount / @avgHash,
+				ma7fiat = @movingAvg7 
 			where id = @dID
 
 		return 1
@@ -17859,10 +17870,11 @@ create or ALTER proc [dbo].[spGetPoolDepoits]
 as
 
 declare @ids table (id int, managerID int, clientID int, locationID int, locationCost money, 
-					algo varchar(20), assetCount int, maxOutput decimal(12,6), maxPower decimal(12,6),
-					ratio numeric(38,0), presentation char(1))
+					algo varchar(20), assetCount int, maxOutput decimal(12,6), maxPower decimal(38,6),
+					ratio numeric(38,0), presentation char(1),
+					totalMiners int, activeMiners int)
 
-insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxOutput,maxPower,ratio,presentation)
+insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxOutput,maxPower,ratio,presentation,totalMiners,activeMiners)
 select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost, 
 	asset.algorithm, asset.ct, asset.output,asset.power,
 	'ratio' = case 
@@ -17878,16 +17890,24 @@ select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost,
 					when asset.algorithm = 'KHeavyHash' then 'T'
 					when asset.algorithm = 'Etchash' then 'M'
 					when asset.algorithm = 'Kadena' then 'T'
-			end
+			end,
+	production.total, production.active 
 from customerNft n
 	inner join customerAppNft app on n.id = app.nftID 
-	inner join (select nftId, 'output' = sum(a.output), 'power' = sum(a.power), 'algorithm' = max(a.algorithm) , 'ct' = count(a.id) from customerNftAsset a where a.deleteDate is null group by nftID) as asset on asset.nftID = n.id 
+	inner join (select nftId, 'output' = sum(a.output), 'power' = sum(a.power), 'algorithm' = max(a.algorithm) , 'ct' = count(a.id) 
+					from customerNftAsset a where a.deleteDate is null 
+					group by nftID
+				) as asset on asset.nftID = n.id 
+	left join (select nftID, 'total' = floor(avg(totalMiners)), 'active' = floor(avg(activeMiners)) 
+					from nftMining.dbo.nftMiningStats where (@fromDt is null or createDate > @fromDt) and (@toDt is null or createDate < dateadd(day,1,@toDt))
+					group by nftID
+				) as production on production.nftid = n.id 
 where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
 and (
 		(@nftID is not null and n.id = @nftID)
 		or (@nftID is null and (n.customerID = @customerID or app.customerID = @customerID))
     )
-group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power
+group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power,production.total, production.active 
 
 
 select top 1000 
@@ -17923,6 +17943,27 @@ order by cast(d.createDate as date)
 
 if @nftID is null --dashboard view
 begin
+	declare @movingAvg table (dt datetime, fiatAmount money)
+	
+	insert into @movingAvg
+	SELECT
+		cast(createDate as date) as dt,
+		AVG(fiatAmount) OVER (
+			ORDER BY cast(createDate as date)
+			ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+		) AS moving_avg_7day
+	FROM
+		(select  'createDate'=cast(createDate as date),
+			'fiatAmount' = sum(fiatAmount)
+			from  nftMining.dbo.poolDeposits d
+				inner join @ids as ids on d.nftID = ids.id
+			where (@fromDt is null or d.createDate > @fromDt)
+				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+			group by cast(createDate as date)) as p
+	ORDER BY
+		cast(createDate as date)
+
+
 	select top 1000
 		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
 		'name' = '',
@@ -17934,9 +17975,11 @@ begin
 		'fiatTotalGross' = sum(d.fiatAmount),
 		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
 		'ratio' = max(ratio),
-		'presentation' = max(presentation)
+		'presentation' = max(presentation),
+		'ma7fiat' = avg(ma.fiatAmount)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
+		left join @movingAvg as ma on cast(d.createDate as date) = ma.dt 
 	where (@fromDt is null or d.createDate > @fromDt)
 		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
 		and avgHashrate > 0
@@ -17954,7 +17997,8 @@ begin
 		'fiatTotalGross' = sum(d.fiatAmount),
 		'fiatTotalCost' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(ids.locationCost) end,
 		'ratio' = max(ratio),
-		'presentation' = max(presentation)
+		'presentation' = max(presentation),
+		'dt' = cast(d.createDate as date)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 	where (@fromDt is null or d.createDate > @fromDt)
@@ -17974,7 +18018,8 @@ begin
 		'fiatTotalGross' = sum(d.fiatAmount),
 		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
 		'ratio' = max(ratio),
-		'presentation' = max(presentation)
+		'presentation' = max(presentation),
+		'dt' = cast(d.createDate as date)
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 	where (@fromDt is null or d.createDate > @fromDt)
@@ -17991,18 +18036,21 @@ begin
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = sum(kwUsed),
 		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
-		'production' = avg(avghashrate) * 100 / ids.maxOutput / 1000,
 		'fiatTotalGross' = sum(d.fiatAmount),
 		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
 		'ratio' = max(ratio),
-		'presentation' = max(presentation)
+		'presentation' = max(presentation),
+		'totalMiners' = ids.totalMiners,
+		'activeMiners' = ids.activeMiners,
+		'production' = round(avg(avghashrate) /  (ids.maxOutput * (cast(ids.activeMiners as decimal(38,2)))  / ids.activeMiners) / 10,2),
+		'upTime' = ids.activeMiners * 100 / ids.totalMiners
 	from nftMining.dbo.poolDeposits d
 		inner join @ids as ids on d.nftID = ids.id
 		inner join customerNftLocation l on ids.locationID = l.id 
 	where (@fromDt is null or d.createDate > @fromDt)
 		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
 		and avgHashrate > 0
-	group by cast(d.createDate as date), l.id,l.name, ids.maxOutput
+	group by cast(d.createDate as date), l.id,l.name, ids.maxOutput,ids.totalMiners,ids.activeMiners 
 	order by cast(d.createDate as date)
 
 	select top 1000
@@ -18040,10 +18088,35 @@ create or ALTER proc [dbo].[spGetblockchainStats]
 @toDt datetime = null
 as
 
-declare @data table (code nvarchar(20), dt datetime, diff decimal(38,8), profit decimal(38,8))
+declare @data table (code nvarchar(20), dt datetime, diff decimal(38,8), profit decimal(38,8),
+	ratioD numeric, measureD varchar(1), ratioP numeric, measureP varchar(1))
 
 insert @data 
 select code, cast(createdate as date), avg(difficulty) 'diff', avg(dailyProfit) 'profit' 
+	,ratioD = case 
+				when code in ('BTC') then 1000000000000
+				when code in ('LTC','DOGE') then 1000000
+				when code in ('ETC') then 1000000000000000
+				when code in ('KDA', 'KAS') then 1000000000000000
+			end
+	,measureD = case 
+				when code in ('BTC') then 'T'
+				when code in ('LTC','DOGE') then 'M'
+				when code in ('ETC') then 'P'
+				when code in ('KDA', 'KAS') then 'P'
+			end
+	,ratioP = case 
+				when code in ('BTC') then 1000000000000
+				when code in ('LTC','DOGE') then 1000000000
+				when code in ('ETC') then 1000000
+				when code in ('KDA', 'KAS') then 1000000000000
+			end
+	,measureD = case 
+				when code in ('BTC') then 'T'
+				when code in ('LTC','DOGE') then 'G'
+				when code in ('ETC') then 'M'
+				when code in ('KDA', 'KAS') then 'T'
+			end
 from globalStaffingLookup.dbo.blockchainStats 
 where (@coincode is null or code = @coinCode)
 and (@fromDt is null or createDate > @fromDt)
@@ -18051,28 +18124,13 @@ and (@toDt is null or createDate < dateadd(day,1,@toDt))
 group by code, cast(createdate as date)
 order by 1,2 desc
 
-declare @ratioD numeric, @measureD varchar(1), @ratioP numeric, @measureP varchar(1)
-if isnull(@coinCode,'') in ('','BTC')
-	select @ratioD = 1000000000000, @measureD = 'T',
-		@ratioP = 1000000000000, @measureP = 'T'
-else if @coinCode in ('LTC','DOGE')
-	select @ratioD = 1000000, @measureD = 'M',
-		@ratioP = 1000000000, @measureP = 'G'
-else if @coinCode in ('ETC')
-	select @ratioD = 1000000000000000, @measureD = 'P',
-		@ratioP = 1000000, @measureP = 'M'
-else if @coinCode in ('KDA', 'KAS')
-	select @ratioD = 1000000000000000, @measureD = 'P',
-		@ratioP = 1000000000000, @measureP = 'T'
-
-
 
 select code, d.dt,
 		'label' = FORMAT(d.dt, 'ddd MMM dd'),
-		'diff' = diff / @ratioD,
-		'diffMeasure' = @measureD,
-		'profit' = profit / @ratioP, 
-		'profitMeasure' = @measureP,
+		'diff' = diff / ratioD,
+		'diffMeasure' = measureD,
+		'profit' = profit / ratioP, 
+		'profitMeasure' = measureP,
 		rates.rate
 from @data d
 	left join 

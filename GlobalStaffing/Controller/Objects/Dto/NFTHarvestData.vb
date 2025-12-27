@@ -62,7 +62,7 @@
             ElseIf type = Models.eNftContractType.emcd Then
                 Return $"https://emcd.io/pool/watcher/en/{accessKey}"
             ElseIf type = Models.eNftContractType.TeaPool Then
-                Return $"https://{SessionBasket.CurrentTheme("").URL}/mining/pool?viewKey={accessKey}&poolId={coinCode}&userID={userID}"
+                Return $"https://{SessionBasket.CurrentTheme("").URL}/mining/pool?viewKey={accessKey}&poolId={coinCode}&userID={accountName}"
                 'Return $"http://66.216.18.211:3750/api/Observer/Workers?viewKey={accessKey}&poolId={coinCode}"
             Else
                 Throw New Exception("type is not defined")

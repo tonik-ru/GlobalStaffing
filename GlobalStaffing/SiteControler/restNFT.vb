@@ -2619,7 +2619,8 @@ Public Class restNFT
 
             DS = SessionBasket.GetPoolPayouts(0, req.fromDt, req.toDt, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             If DS.Tables("dashCoin").Rows.Count > 0 Then
-                output.dashboard = New PoolPackagesResult.overview(DS)
+                Dim DT = SessionBasket.GetBlockchainStats("", req.fromDt, req.toDt)
+                output.dashboard = New PoolPackagesResult.overview(DS, DT)
             End If
         End If
 
