@@ -37,6 +37,7 @@
 	};
 
 	onMount(async () => {
+		await poolAllPackagesService.init();
 		// if ($PoolAllPackagesUIStore.timeRange === 'custom' && $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate) {
 		// timeRange = 'custom';
 		// customStartDate = formatDateForDisplay($PoolAllPackagesUIStore.customStartDate);
@@ -293,8 +294,8 @@
 					<div class="flex flex-1 flex-col gap-1">
 						<span class="fs100 t-6 lh-1">Packages Overview</span>
 						<span class="fs90 t-6 text-neutral">
-							{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate}
-								{$PoolAllPackagesUIStore.customStartDate} - {$PoolAllPackagesUIStore.customEndDate} ({$PoolAllPackagesUIStore.customRangeDays} days)
+							{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+								{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)
 							{:else}
 								{$PoolAllPackagesUIStore.customRangeDays} days
 							{/if}
@@ -332,6 +333,7 @@
 					<DaysSelect
 						bind:customStartDate={$PoolAllPackagesUIStore.customStartDate}
 						bind:customEndDate={$PoolAllPackagesUIStore.customEndDate}
+						bind:isCustomSelected={$PoolAllPackagesUIStore.isCustomSelected}
 						selectedValue={$PoolAllPackagesUIStore.customRangeDays}
 						bind:rangeDays={$PoolAllPackagesUIStore.customRangeDays}
 						on:select={() => {

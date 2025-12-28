@@ -2,7 +2,7 @@
 import Data from '$lib/services/utilities/data';
 import fetch from '$lib/services/utilities/fetch';
 import { get } from 'svelte/store';
-import { resolveDomain } from '$lib/services/utilities/urls';
+import { getParam, resolveDomain } from '$lib/services/utilities/urls';
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
 import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices, updateAccountInformation, accountInformation } from '$lib/services/utilities/stores';
@@ -166,6 +166,7 @@ const startSessionUpdate = (isLoggedIn: boolean) => {
 	if (startSessionUpdateStarted) return;
 	if ((location.pathname.toLowerCase().startsWith('/login') || location.pathname.toLowerCase().startsWith('/register')) && !isLoggedIn) return;
 	repeat(50 * 1000, async () => {
+		console.log('startSessionUpdate');
 		autoLogoff = 'expired';
 		if (!isLoggedIn) {
 			clearInterval(refreshTmr);
@@ -228,11 +229,18 @@ export const allowSessionless = () => {
 	let allow = false;
 	if (_page?.route?.id?.includes('/(login)')) {
 		allow = true;
-	}
-	if (_page?.route?.id?.includes('/(register)')) {
+	} else if (_page?.route?.id?.includes('/(register)')) {
 		allow = true;
-	}
-	if (_page?.route?.id?.includes('/(public)')) {
+	} else if (_page?.route?.id?.includes('/(public)/mining/pool')) {
+		const viewKey = getParam('viewKey');
+		const poolID = getParam('poolId');
+		const userID = getParam('userID');
+		if (viewKey && poolID && userID) {
+			allow = true;
+		} else {
+			allow = false;
+		}
+	} else if (_page?.route?.id?.includes('/(public)')) {
 		allow = true;
 	}
 	return allow;

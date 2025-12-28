@@ -4,6 +4,9 @@ export const dateNowUTC = () => {
 export const dateNowUTCToString = () => {
 	return new Date(Date.now()).toUTCString();
 };
+export const dateNowNoTimeUTCToString = () => {
+	return new Date().toISOString().split('T')[0];
+};
 
 // Helper function to convert EST/EDT time string to UTC
 const convertESTToUTC = (estDateString: string): Date => {
@@ -79,9 +82,16 @@ export const dateConvertToUTCString = (date: string | number | Date) => {
 export const dateNowUTCMinusDays = (days: number) => {
 	return Date.now() - days * 24 * 60 * 60 * 1000;
 };
-
 export const dateNowUTCMinusDaysString = (days: number) => {
 	return new Date(dateNowUTCMinusDays(days)).toUTCString();
+};
+
+export const dateNowNoTimeUTCMinusDays = (days: number) => {
+	return Date.now() - days * 24 * 60 * 60 * 1000;
+};
+
+export const dateNowNoTimeUTCMinusDaysString = (days: number) => {
+	return new Date(dateNowNoTimeUTCMinusDays(days)).toISOString().split('T')[0];
 };
 
 export class Dates {

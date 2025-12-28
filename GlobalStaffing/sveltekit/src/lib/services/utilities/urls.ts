@@ -220,45 +220,55 @@ export const deleteParam = (key: string, spread = false) => {
 type ParamsObject = {
 	[key: string]: string | number | Array<any> | object | null; // can be string|number value or array
 };
-export const deleteParams = (params: Dictionary<any>, spread = false) => {
-	const url = window.location;
-	const urlParams = new URLSearchParams(url.search);
-	const paramsKeysArray = Object.keys(params);
-	for (const key of paramsKeysArray) {
-		if (Array.isArray(params[key])) {
-			paramValLoop: for (const value of Object.values(params[key])) {
-				if (urlParams.get(key) === value) {
-					urlParams.delete(key);
-					break paramValLoop;
-				}
-			}
-		} else {
-			if (params[key]) {
-				if (params[key] === urlParams.get(key)) {
-					urlParams.delete(key);
-				}
-			} else {
+export const deleteParams = (params: Dictionary<any> | string[], spread = false) => {
+	if (typeof window === 'undefined') return [];
+
+	const urlParams = new URLSearchParams(window.location.search);
+	let hasChanges = false;
+	if (Array.isArray(params)) {
+		params.forEach((key) => {
+			if (urlParams.has(key)) {
 				urlParams.delete(key);
+				hasChanges = true;
 			}
+		});
+	} else {
+		Object.keys(params).forEach((key) => {
+			const paramValue = params[key];
+			const currentValue = urlParams.get(key);
+
+			if (Array.isArray(paramValue)) {
+				if (paramValue.some((val) => String(val) === currentValue)) {
+					urlParams.delete(key);
+					hasChanges = true;
+				}
+			} else if (paramValue !== undefined && paramValue !== null) {
+				if (String(paramValue) === currentValue) {
+					urlParams.delete(key);
+					hasChanges = true;
+				}
+			} else if (urlParams.has(key)) {
+				urlParams.delete(key);
+				hasChanges = true;
+			}
+		});
+	}
+
+	if (hasChanges) {
+		const newSearch = urlParams.toString();
+		const newPath = `${window.location.pathname}${newSearch ? '?' + newSearch : ''}`;
+
+		route.update((r) => {
+			r.params = getEntries(urlParams, true);
+			return r;
+		});
+
+		if (window.history) {
+			window.history.replaceState({ ...window.history.state }, '', newPath);
 		}
 	}
 
-	// Apply the changes to the URL
-	if (window.history) {
-		const queryString = urlParams.toString();
-		const newPath = `${window.location.pathname}${queryString ? '?' + queryString : ''}`;
-		// history.pushState({}, '', newPath);
-		goto(newPath, { replaceState: false, noScroll: true });
-	}
-
-	// Update route store
-	route.update((r) => {
-		r.params = getEntries(urlParams, true);
-		return r;
-	});
-
-	const ge: string[] | Dictionary<any> = getEntries(urlParams, spread);
-	return ge;
+	return getEntries(urlParams, spread);
 };
 
 export const pushParams = (passParams: URLSearchParams | undefined = undefined) => {

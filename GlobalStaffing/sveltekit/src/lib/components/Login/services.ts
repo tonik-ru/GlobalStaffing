@@ -8,7 +8,7 @@ import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';
-import { getSessionSettings, handleInit } from '$lib/main-shared';
+import { allowSessionless, getSessionSettings, handleInit } from '$lib/main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation, route } from '$lib/services/utilities/stores';
@@ -127,7 +127,8 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 
 	await fetch.POSTJSON('usersLogoff', passObj);
 
-	if (config.allowPublic) {
+	const _allowSessionless = allowSessionless();
+	if (config.allowPublic && _allowSessionless) {
 		// fullPageLoader(false);
 		await bbaLoaderComponent({ open: false, identifier: 'logoff' });
 		if (_route.isPublic) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
@@ -1556,32 +1557,3 @@ export const deleteBiometricsCookie = async (account?: Partial<Session.sessionSe
 	storage.remove(`pk_used-${account.uid}`);
 	storage.deleteCookie(`pk_used-${account.uid}`);
 };
-
-/*
-Public Enum eLoginStatus As Integer
-	None = 0
-	Success = 200
-	needLAD = 1
-	need2fa = 20
-	passReset = 30
-	missingQuestions = 35
-	chooseCustomer = 38
-	needKYC = 42
-End Enum
-*/
-//there is /usersLogin and /usersLogoff
-
-/*
-	
-Public Class LoginInput
-	Public Property userid As String
-	Public Property pass As String
-	Public Property captcha As String
-	Public Property inviteData As String
-	Public Property fingerprint As String
-	Public Property lad As String
-	Public Property lauc As String
-	Public Property lld As String
-End Class
-
-*/
