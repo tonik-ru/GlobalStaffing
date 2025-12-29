@@ -63,16 +63,6 @@
 		await poolService.init();
 	});
 
-	const handleTimelineSeries = () => {
-		const nftStats = $PoolStore.nftStats?.hashrateData || [500, 950, 1100, 1050, 1200, 1150, 1300, 1250, 1400, 1350];
-		return nftStats;
-	};
-
-	const handleTimelineCategories = () => {
-		const nftStats = $PoolStore.nftStats?.categories || ['Aug 1', 'Aug 2', 'Aug 3', 'Aug 4', 'Aug 5', 'Aug 6', 'Aug 7', 'Aug 8', 'Aug 9', 'Aug 10'];
-		return nftStats;
-	};
-
 	const formatPower = (kw: number): string => {
 		if (kw >= 1000000) {
 			return `${FormatString.Number(kw / 1000000)} GW`;
@@ -88,7 +78,6 @@
 	$: downWorkers = $PoolStore?.selectedPackage?.countAll - $PoolStore?.selectedPackage?.countActive - $PoolStore?.selectedPackage?.countPartial || 0;
 
 	const handleRowClick = (item: any) => {
-		// return poolService.openAssetViewOnlyDetails(item.id ?? 0);
 		if ($accountInformation.isLoggedIn && $permissions.backoffice_mining && $permissions.NFTEdit && item?.id) {
 			poolService.openAssetDetails(item.id ?? 0);
 		} else if (item?.id) {
@@ -96,26 +85,7 @@
 		}
 	};
 
-	const handleEarningsHistoryClick = () => {
-		$PoolUIStore.view = 'earnings';
-	};
-
 	let tabs: HTMLDivElement | null = null;
-	let earningsQuickViewCoinCode: string = '';
-	const earningsQuickViewClick = async (item: any) => {
-		if ($PoolUIStore.view === 'earnings' && earningsQuickViewCoinCode === item.coinCode) {
-			return;
-		}
-
-		if (tabs) {
-			tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		}
-
-		$PoolUIStore.view = 'earnings';
-		$PoolStore.filterCoinCode = item.coinCode;
-		await poolService.viewInit(true);
-		earningsQuickViewCoinCode = item.coinCode;
-	};
 
 	$: viewingAssets = undefined as iAccountNFTAsset[] | undefined;
 	const handleAssets = () => {
@@ -407,7 +377,7 @@
 								{$PoolAllPackagesStore.totalsCurrent.avgProduction.toFixed(1)}%
 							{/if}
 						</span>
-						<Label text="Facility Uptime" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Miners Performance" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
 					</div>
 
 					<div class="flex-1" style="max-width:180px;">

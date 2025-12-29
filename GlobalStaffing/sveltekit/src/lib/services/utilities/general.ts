@@ -204,7 +204,14 @@ export const jumpTo = (target: number | string | HTMLElement, config: ScrollToCo
 		}
 	}
 	// Use the global window object to scroll, checking if it's defined for SSR/Universal JavaScript environments
-	if (typeof WINDOW !== 'undefined') {
+	const bbAppShellMain = document.getElementById('bbAppShellMain');
+	if (bbAppShellMain && bbAppShellMain.classList.contains('allowScroll')) {
+		bbAppShellMain.scrollTo({
+			top: targetPosition + offset,
+			left: 0,
+			behavior: smooth ? 'smooth' : 'auto'
+		});
+	} else if (typeof WINDOW !== 'undefined') {
 		WINDOW.scrollTo({
 			top: targetPosition + offset,
 			left: 0,

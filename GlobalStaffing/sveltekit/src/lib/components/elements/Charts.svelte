@@ -6,6 +6,57 @@
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 
+	/**
+	 * Intelligently rounds a number based on its magnitude and the display format.
+	 * - Currency: delegates to FormatString.Currency (no additional rounding)
+	 * - Percentage: rounds to whole if close, otherwise up to 2 decimals
+	 * - Number: uses significant figures for small numbers, 2 decimals max for larger
+	 */
+	const intelligentRound = (value: number, format?: 'currency' | 'number' | 'percentage'): string => {
+		if (!isFinite(value)) return String(value);
+
+		// Currency is already handled by FormatString.Currency
+		if (format === 'currency') {
+			return FormatString.Currency(value);
+		}
+
+		const absValue = Math.abs(value);
+
+		// Check if number is essentially whole (within tolerance)
+		if (Math.abs(value - Math.round(value)) < 0.0001) {
+			return Math.round(value).toLocaleString();
+		}
+
+		// For very small numbers (< 0.01), preserve significant figures
+		if (absValue > 0 && absValue < 0.01) {
+			const magnitude = Math.floor(Math.log10(absValue));
+			const decimals = Math.min(Math.abs(magnitude) + 1, 8);
+			const rounded = parseFloat(value.toFixed(decimals));
+			return rounded.toLocaleString(undefined, { maximumFractionDigits: decimals });
+		}
+
+		// For numbers < 1, use up to 2-4 decimal places as needed
+		if (absValue < 1) {
+			const twoDecRounded = Math.round(value * 100) / 100;
+			if (Math.abs(value - twoDecRounded) < 0.0001) {
+				return twoDecRounded.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			}
+			return value.toLocaleString(undefined, { maximumFractionDigits: 4 });
+		}
+
+		// For numbers >= 1, check if 1 decimal is enough
+		const oneDecRounded = Math.round(value * 10) / 10;
+		if (Math.abs(value - oneDecRounded) < 0.01) {
+			if (Math.abs(oneDecRounded - Math.round(oneDecRounded)) < 0.0001) {
+				return Math.round(value).toLocaleString();
+			}
+			return oneDecRounded.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+		}
+
+		// Default: use 2 decimal places
+		return value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	};
+
 	const deepMerge = <T extends Record<string, any>>(target: T, source: Partial<T> | undefined): T => {
 		if (!source) return target;
 		const result = { ...target };
@@ -75,7 +126,80 @@
 	let _baritem: any = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
 	let barMax = typeof series === 'object' && _baritem ? Math.max(..._baritem) : undefined;
 
+	const simpleHash = (str: string): string => {
+		let hash = 0;
+		for (let i = 0; i < str.length; i++) {
+			const char = str.charCodeAt(i);
+			hash = (hash << 5) - hash + char;
+			hash = hash & hash;
+		}
+		return Math.abs(hash).toString(36);
+	};
+
+	const generateChartID = (): string => {
+		const identifier = typeof series === 'object' && !Array.isArray(series) ? Object.keys(series).sort().join('-') : title || 'chart';
+		return `Chart-${simpleHash(String(identifier))}`;
+	};
+
+	let ID = generateChartID();
+
+	const CHARTS_COOKIE_NAME = 'charts_settings';
+
+	const getAllChartsSettings = (): Record<string, any> => {
+		if (typeof document === 'undefined') return {};
+		const value = `; ${document.cookie}`;
+		const parts = value.split(`; ${CHARTS_COOKIE_NAME}=`);
+		if (parts.length === 2) {
+			const cookieValue = parts.pop()?.split(';').shift();
+			if (cookieValue) {
+				try {
+					return JSON.parse(decodeURIComponent(cookieValue));
+				} catch (e) {
+					return {};
+				}
+			}
+		}
+		return {};
+	};
+
+	const saveAllChartsSettings = (allSettings: Record<string, any>) => {
+		if (typeof document === 'undefined') return;
+		const expires = new Date();
+		expires.setTime(expires.getTime() + 365 * 24 * 60 * 60 * 1000);
+		document.cookie = `${CHARTS_COOKIE_NAME}=${encodeURIComponent(JSON.stringify(allSettings))};expires=${expires.toUTCString()};path=/`;
+	};
+
+	const loadSeriesKeysFromCookie = () => {
+		const allSettings = getAllChartsSettings();
+		return allSettings[ID] || null;
+	};
+
+	const saveSeriesKeysToCookie = () => {
+		const allSettings = getAllChartsSettings();
+		allSettings[ID] = seriesKeys;
+		saveAllChartsSettings(allSettings);
+	};
+
+	const handleCheckboxChange = () => {
+		saveSeriesKeysToCookie();
+		init();
+	};
+
+	const initializeSeriesKeys = () => {
+		const savedKeys = loadSeriesKeysFromCookie();
+		if (savedKeys && typeof series === 'object' && !Array.isArray(series)) {
+			Object.keys(series).forEach((key) => {
+				if (key in savedKeys) {
+					seriesKeys[key] = savedKeys[key];
+				} else if (!(key in seriesKeys)) {
+					seriesKeys[key] = true;
+				}
+			});
+		}
+	};
+
 	onMount(async () => {
+		initializeSeriesKeys();
 		init();
 	});
 
@@ -84,48 +208,47 @@
 	});
 
 	const init = () => {
-		// Define gradient generation function first
-		let gradientAbove, gradientBelow;
-		let processedColors = {};
-		const generateGradient = (color: string) => {
-			// Use a standardized gradient approach that's consistent regardless of canvas state
-			const ctx = refCanvas.getContext('2d');
+		const ctx = refCanvas?.getContext('2d');
+		if (!ctx) return;
 
-			// Convert hex to rgba if needed
-			let rgbColor = color;
-			let rgbColorBelow = color;
+		const normalizedBorderColors = Array.isArray(borderColors) ? borderColors : [borderColors as any];
+
+		const generateGradient = (color: string | null | undefined) => {
+			if (!color || color === 'profit') return { gradientAbove: undefined, gradientBelow: undefined };
+
+			let rgbColor = '';
+			let rgbColorBelow = '';
 
 			if (color.startsWith('#')) {
-				// Convert hex to rgba
 				const hex = color.slice(1);
 				const r = parseInt(hex.substring(0, 2), 16);
 				const g = parseInt(hex.substring(2, 4), 16);
 				const b = parseInt(hex.substring(4, 6), 16);
 				rgbColor = `rgba(${r}, ${g}, ${b}, 0.4)`;
 				rgbColorBelow = `rgba(${r}, ${g}, ${b}, 0.02)`;
-			} else if (color.includes('rgba')) {
-				// Handle rgba colors
-				rgbColor = color?.replaceAll(' ', '') ?? color;
-				rgbColorBelow = color?.replaceAll(' ', '') ?? color;
-				if (rgbColor.endsWith(',1)')) {
-					rgbColor = rgbColor.replace(',1)', ',0.4)');
-				}
-				if (rgbColorBelow.endsWith(',1)')) {
-					rgbColorBelow = rgbColorBelow.replace(',1)', ',0.02)');
+			} else if (color.includes('rgba') || color.includes('rgb')) {
+				const cleanColor = color.replaceAll(' ', '');
+				const match = cleanColor.match(/rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)/);
+				if (match) {
+					const r = match[1];
+					const g = match[2];
+					const b = match[3];
+					rgbColor = `rgba(${r}, ${g}, ${b}, 0.4)`;
+					rgbColorBelow = `rgba(${r}, ${g}, ${b}, 0.02)`;
 				}
 			}
 
-			// Use a consistent height that works for typical chart sizes
-			// This ensures gradients look the same regardless of timing
+			if (!rgbColor) return { gradientAbove: undefined, gradientBelow: undefined };
+
 			const standardHeight = Number(height) ?? 250;
 
-			gradientAbove = ctx?.createLinearGradient(0, 0, 0, standardHeight);
-			gradientAbove?.addColorStop(0, rgbColor);
-			gradientAbove?.addColorStop(1, rgbColorBelow);
+			const gradientAbove = ctx.createLinearGradient(0, 0, 0, standardHeight);
+			gradientAbove.addColorStop(0, rgbColor);
+			gradientAbove.addColorStop(1, rgbColorBelow);
 
-			gradientBelow = ctx?.createLinearGradient(0, 0, 0, standardHeight);
-			gradientBelow?.addColorStop(0, rgbColorBelow);
-			gradientBelow?.addColorStop(1, rgbColor);
+			const gradientBelow = ctx.createLinearGradient(0, 0, 0, standardHeight);
+			gradientBelow.addColorStop(0, rgbColorBelow);
+			gradientBelow.addColorStop(1, rgbColor);
 
 			return { gradientAbove, gradientBelow };
 		};
@@ -250,18 +373,17 @@
 		let chartDataset: any = [];
 		if (Array.isArray(series) && typeof series[0] === 'number') {
 			seriesKeys = {};
-			// Use blue color for single series
-			const singleSeriesColor = '#2563eb';
-			// Generate gradient for this series color
+			const singleSeriesColor = normalizedBorderColors[0] ?? '#2563eb';
 			const gradients = generateGradient(singleSeriesColor);
+			const hasFill = fillLines && gradients.gradientAbove && gradients.gradientBelow;
 			chartDataset.push({
 				label: title && title !== 'false' ? title : '',
 				data: series,
-				fill: fillLines
+				fill: hasFill
 					? {
 							target: 'origin',
-							above: gradients.gradientAbove, // Use gradient above the origin
-							below: gradients.gradientBelow // Use gradient below the origin
+							above: gradients.gradientAbove,
+							below: gradients.gradientBelow
 						}
 					: false,
 				borderColor: singleSeriesColor,
@@ -294,9 +416,16 @@
 				}
 
 				if (data) {
-					const isProfitLine = borderColors[i] === 'profit';
+					const isProfitLine = normalizedBorderColors[i] === 'profit';
 					const profitGreen = 'rgba(0, 180, 80, 1)';
 					const profitRed = 'rgba(220, 50, 50, 1)';
+
+					const currentBorderColor = isProfitLine ? profitGreen : (normalizedBorderColors[i] ?? 'rgba(0, 100, 255, 1)');
+					const currentGradients = isProfitLine
+						? { gradientAbove: generateGradient(profitGreen).gradientAbove, gradientBelow: generateGradient(profitRed).gradientBelow }
+						: generateGradient(currentBorderColor);
+
+					const hasFill = fillLines && currentGradients.gradientAbove && currentGradients.gradientBelow;
 
 					chartDataset.push({
 						label: s && s !== 'false' ? s.split('_')[0] : '',
@@ -305,14 +434,14 @@
 						order: type === 'line' ? 1 : 2,
 						hidden: !seriesKeys[s],
 						index: i,
-						fill: fillLines
+						fill: hasFill
 							? {
 									target: 'origin',
-									above: isProfitLine ? generateGradient(profitGreen).gradientAbove : generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove,
-									below: isProfitLine ? generateGradient(profitRed).gradientBelow : generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow
+									above: currentGradients.gradientAbove,
+									below: currentGradients.gradientBelow
 								}
 							: false,
-						borderColor: isProfitLine ? profitGreen : (borderColors[i] ?? 'rgba(0, 100, 255, 1)'),
+						borderColor: currentBorderColor,
 						segment: isProfitLine
 							? {
 									borderColor: (ctx: any) => {
@@ -325,7 +454,7 @@
 							: undefined,
 						borderDash: borderDash[i] ?? [0, 0],
 						tension: 0.3,
-						backgroundColor: type === 'bar' ? borderColors[i] : undefined,
+						backgroundColor: type === 'bar' ? normalizedBorderColors[i] : undefined,
 						hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
 						yAxisID: singleScale ? 'y0' : chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
 						showYScales: singleScale ? false : true,
@@ -359,15 +488,22 @@
 				},
 				ticks: {
 					precision: 4,
-					color: borderColors[0] ? borderColors[0] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+					color: normalizedBorderColors[0] ? normalizedBorderColors[0] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 					font: {
 						size: 9
 					},
 					padding: lineOptions?.scales?.y0?.ticks?.display === false ? 0 : 5,
 					callback: function (label, index, labels) {
+						if (typeof label !== 'number' || !isFinite(label)) return label;
+						let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[0] : seriesDisplayFormat;
 						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[0] : seriesDisplayFormatPrefix;
 						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[0] : seriesDisplayFormatSuffix;
-						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+						try {
+							let formattedLabel = intelligentRound(label, _seriesDisplayFormat);
+							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${formattedLabel}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+						} catch {
+							return label;
+						}
 					}
 				},
 				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[0]) ?? undefined),
@@ -389,15 +525,22 @@
 					position: 'right',
 					ticks: {
 						precision: 1,
-						color: borderColors[1] ? borderColors[1] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+						color: normalizedBorderColors[1] ? normalizedBorderColors[1] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 						font: {
 							size: 9
 						},
 						padding: lineOptions?.scales?.y1?.ticks?.display === false ? 0 : 5,
 						callback: function (label, index, labels) {
+							if (typeof label !== 'number' || !isFinite(label)) return label;
+							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[1] : seriesDisplayFormat;
 							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[1] : seriesDisplayFormatPrefix;
 							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[1] : seriesDisplayFormatSuffix;
-							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							try {
+								let formattedLabel = intelligentRound(label, _seriesDisplayFormat);
+								return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${formattedLabel}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							} catch {
+								return label;
+							}
 						}
 					},
 					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
@@ -423,15 +566,22 @@
 					position: 'left',
 					ticks: {
 						precision: 1,
-						color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+						color: normalizedBorderColors[2] ? normalizedBorderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 						font: {
 							size: 9
 						},
 						padding: lineOptions?.scales?.y2?.ticks?.display === false ? 0 : 5,
 						callback: function (label, index, labels) {
+							if (typeof label !== 'number' || !isFinite(label)) return label;
+							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[2] : seriesDisplayFormat;
 							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
 							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
-							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							try {
+								let formattedLabel = intelligentRound(label, _seriesDisplayFormat);
+								return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${formattedLabel}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							} catch {
+								return label;
+							}
 						}
 					},
 					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
@@ -459,15 +609,22 @@
 					},
 					ticks: {
 						precision: 4,
-						color: borderColors[2] ? borderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+						color: normalizedBorderColors[2] ? normalizedBorderColors[2] : $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
 						font: {
 							size: 9
 						},
 						padding: lineOptions?.scales?.bar?.ticks?.display === false ? 0 : 5,
 						callback: function (label, index, labels) {
+							if (typeof label !== 'number' || !isFinite(label)) return label;
+							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[2] : seriesDisplayFormat;
 							let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[2] : seriesDisplayFormatPrefix;
 							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[2] : seriesDisplayFormatSuffix;
-							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							try {
+								let formattedLabel = intelligentRound(label, _seriesDisplayFormat);
+								return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${formattedLabel}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+							} catch {
+								return label;
+							}
 						}
 					},
 					suggestedMax:
@@ -497,9 +654,16 @@
 						size: 9
 					},
 					callback: function (label, index, labels) {
-						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[3] : seriesDisplayFormatPrefix;
-						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[3] : seriesDisplayFormatSuffix;
-						return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${label}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+						if (typeof label !== 'number' || !isFinite(label)) return label;
+						let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[0] : seriesDisplayFormat;
+						let _seriesDisplayFormatPrefix = Array.isArray(seriesDisplayFormatPrefix) ? seriesDisplayFormatPrefix[0] : seriesDisplayFormatPrefix;
+						let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[0] : seriesDisplayFormatSuffix;
+						try {
+							let formattedLabel = intelligentRound(label, _seriesDisplayFormat);
+							return `${_seriesDisplayFormatPrefix ? _seriesDisplayFormatPrefix : ''}${formattedLabel}${_seriesDisplayFormatSuffix ? _seriesDisplayFormatSuffix : ''}`;
+						} catch {
+							return label;
+						}
 					}
 				},
 				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[3]) ?? undefined),
@@ -568,11 +732,11 @@
 								const isVisible = !meta.hidden;
 								return {
 									text: dataset.label,
-									fontColor: $device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
+									fontColor: isVisible ? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)') : $device.darkMode ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)',
 									fillStyle: 'transparent',
 									strokeStyle: 'transparent',
 									lineWidth: 0,
-									hidden: meta.hidden,
+									hidden: false,
 									index: i,
 									datasetIndex: i,
 									_actualFillStyle: isVisible ? dataset.borderColor : 'transparent',
@@ -631,6 +795,25 @@
 						});
 
 						chart.update('none'); // Update without animation
+					},
+					onClick: function (event: any, legendItem: any, legend: any) {
+						const chart = legend.chart;
+						const index = legendItem.datasetIndex;
+						const meta = chart.getDatasetMeta(index);
+
+						const isCurrentlyHidden = meta.hidden === true || (meta.hidden === null && chart.data.datasets[index].hidden);
+						meta.hidden = !isCurrentlyHidden;
+
+						const seriesName = chart.data.datasets[index].label;
+						if (typeof series === 'object' && !Array.isArray(series)) {
+							const fullKey = Object.keys(series).find((key) => key.split('_')[0] === seriesName);
+							if (fullKey) {
+								seriesKeys[fullKey] = !meta.hidden;
+								saveSeriesKeysToCookie();
+							}
+						}
+
+						chart.update();
 					}
 				},
 				tooltip: {
@@ -648,21 +831,15 @@
 							let label = context.dataset.label || '';
 							let datasetindex = context.datasetIndex;
 							let _seriesDisplayFormatSuffix = Array.isArray(seriesDisplayFormatSuffix) ? seriesDisplayFormatSuffix[context.dataset.index] : seriesDisplayFormatSuffix;
-							if (Array.isArray(seriesDisplayFormat) && seriesDisplayFormat.length) {
-								const dataIndex: any = context.dataset.index;
-								if (seriesDisplayFormat[datasetindex] === 'currency') {
-									return `${label} ${FormatString.Currency(context.parsed.y)} ${_seriesDisplayFormatSuffix}`;
-								} else if (seriesDisplayFormat[datasetindex] === 'number') {
-									return `${label} ${context.parsed.y} ${_seriesDisplayFormatSuffix}`;
-								} else if (seriesDisplayFormat[datasetindex] === 'percentage') {
-									return `${label} ${context.parsed.y}% ${_seriesDisplayFormatSuffix}`;
-								}
-							} else if (seriesDisplayFormat === 'currency') {
-								return `${label} ${FormatString.Currency(context.parsed.y)} ${_seriesDisplayFormatSuffix}`;
-							} else if (seriesDisplayFormat === 'number') {
-								return `${label} ${context.parsed.y} ${_seriesDisplayFormatSuffix}`;
-							} else if (seriesDisplayFormat === 'percentage') {
-								return `${label} ${context.parsed.y}% ${_seriesDisplayFormatSuffix}`;
+							const value = context.parsed.y;
+							const format = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[datasetindex] : seriesDisplayFormat;
+
+							if (format === 'currency') {
+								return `${label} ${FormatString.Currency(value)} ${_seriesDisplayFormatSuffix}`;
+							} else if (format === 'percentage') {
+								return `${label} ${intelligentRound(value, 'percentage')}% ${_seriesDisplayFormatSuffix}`;
+							} else {
+								return `${label} ${intelligentRound(value, 'number')} ${_seriesDisplayFormatSuffix}`;
 							}
 						}
 					}
@@ -742,6 +919,16 @@
 		// Custom plugin to draw rounded legend boxes and checkmarks
 		const legendCheckmarkPlugin = {
 			id: 'legendCheckmark',
+			beforeDraw: function (chart: any) {
+				const legend = chart.legend;
+				if (!legend || !legend.legendItems) return;
+
+				legend.legendItems.forEach((item: any, index: number) => {
+					const meta = chart.getDatasetMeta(item.datasetIndex);
+					const isVisible = !meta.hidden;
+					item.fontColor = isVisible ? ($device.darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)') : $device.darkMode ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)';
+				});
+			},
 			afterDatasetsDraw: function (chart: any) {
 				const legend = chart.legend;
 				if (!legend || !legend.legendItems || !legend.legendHitBoxes) return;
@@ -758,21 +945,20 @@
 					const boxWidth = 14;
 					const boxHeight = 14;
 
+					const meta = chart.getDatasetMeta(item.datasetIndex);
+					const isVisible = !meta.hidden;
+
 					ctx.save();
 
-					// Draw rounded rectangle box
-					if (item._isVisible) {
-						// Filled box with checkmark
+					if (isVisible) {
 						ctx.fillStyle = item._actualFillStyle;
 						roundRect(ctx, boxX, boxY, boxWidth, boxHeight, borderRadius);
 						ctx.fill();
 
-						// Calculate centered checkmark position
 						const centerX = boxX + boxWidth / 2;
 						const centerY = boxY + boxHeight / 2;
 						const checkSize = 8;
 
-						// Draw checkmark
 						ctx.strokeStyle = '#ffffff';
 						ctx.lineWidth = 2.5;
 						ctx.lineCap = 'round';
@@ -783,7 +969,6 @@
 						ctx.lineTo(centerX + checkSize / 2, centerY - checkSize / 2);
 						ctx.stroke();
 					} else {
-						// Empty box with border only
 						ctx.strokeStyle = item._actualStrokeStyle;
 						ctx.lineWidth = 2;
 						roundRect(ctx, boxX, boxY, boxWidth, boxHeight, borderRadius);
@@ -804,6 +989,14 @@
 			},
 			plugins: [legendPaddingPlugin, legendCheckmarkPlugin]
 		});
+
+		chartDataset.forEach((dataset: any, index: number) => {
+			if (dataset.hidden) {
+				const meta = chartJS.getDatasetMeta(index);
+				meta.hidden = true;
+			}
+		});
+		chartJS.update('none');
 	};
 
 	/*kalmanjs, Wouter Bulten, MIT, https://github.com/wouterbulten/kalmanjs */
@@ -921,13 +1114,13 @@
 </script>
 
 <div class="chart-container" style="position: relative !important; height:{typeof height === 'number' ? `${height}px` : height}; width:{typeof width === 'number' ? `${width}px` : width}">
-	<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {className}  {onChartClick ? 'c-p' : ''}" />
+	<canvas bind:this={refCanvas} id={ID} class="bbCharts b-r {className}  {onChartClick ? 'c-p' : ''}" />
 </div>
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">
 		<div class="ns flex flex-wrap gap-2">
 			{#each Object.keys(seriesKeys) as key, index}
-				<Checkbox bgColor={borderColors[index] ?? 'rgba(0, 100, 255, 1)'} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={init} />
+				<Checkbox bgColor={borderColors[index] ?? 'rgba(0, 100, 255, 1)'} text={key} size="xs" componentClass="nowrap" bind:checked={seriesKeys[key]} on:change={handleCheckboxChange} />
 			{/each}
 			<!-- <Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 			{#if !pieSelectedLabel.startsWith('USD') && pieSelectedLabel !== 'total'}
@@ -938,12 +1131,8 @@
 {/if}
 
 <style>
-	#test {
+	.bbCharts {
 		width: 100% !important;
 		min-height: 100px !important;
 	}
-	/* canvas.canvas100WidthHeight {
-		height: 100% !important;
-		width: 100% !important;
-	} */
 </style>

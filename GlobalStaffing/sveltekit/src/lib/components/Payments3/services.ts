@@ -314,7 +314,7 @@ export class PaymentsBase {
 			state.transaction.allowedSlippage = user_preferences.allowedSlippage;
 		}
 
-		state.estimate = {} as tEstimateTransactionResult;
+		state.estimate = state.estimate ?? ({} as tEstimateTransactionResult);
 		state.estimate._loading = true;
 		await this.updateState(state);
 

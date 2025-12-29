@@ -13,7 +13,7 @@ export const load = (async ({ url, parent }) => {
 	const poolService = new PoolService();
 	// const watcherInfo = await poolService.parseWatcherInfo();
 	const _permissions = get(permissions);
-	if (!_permissions.isLoggedIn && (url.searchParams.get('viewKey') === undefined || url.searchParams.get('poolId') === undefined || url.searchParams.get('userID') === undefined)) {
+	if (!_permissions.isLoggedIn && (!url.searchParams.get('viewKey') || !url.searchParams.get('poolId') || !url.searchParams.get('userID'))) {
 		return goto('/login');
 	} else if (_permissions.isLoggedIn && url.searchParams.get('viewKey') && url.searchParams.get('poolId') && url.searchParams.get('userID')) {
 		return goto('/mining/pool', { replaceState: true, noScroll: true });

@@ -54,15 +54,15 @@ export class PoolService {
 			if (urlId) {
 				_PoolStore.selectedPackageID = Number(urlId);
 			}
-			if (!_PoolStore.selectedPackageID && this.POOL_PACKAGES.packages.length === 1) {
-				_PoolStore.selectedPackageID = this.POOL_PACKAGES.packages[0].id;
-			} else if (_PoolStore.selectedPackageID < 0 && this.POOL_PACKAGES.packages.length > 1) {
+			if (!_PoolStore.selectedPackageID && _PoolStore.poolPackages?.packages?.length === 1) {
+				_PoolStore.selectedPackageID = _PoolStore.poolPackages?.packages?.[0]?.id || -1;
+			} else if (_PoolStore.selectedPackageID < 0 && Array.isArray(_PoolStore.poolPackages?.packages) && _PoolStore.poolPackages?.packages?.length > 1) {
 				_PoolStore.selectedPackageID = 0;
 			}
 		}
 		await PoolUIStoreUpdate({ loadingPackages: true, view: urlView }, { replace: false });
 		if (_PoolStore.selectedPackageID && _PoolStore.selectedPackageID > 0) {
-			_PoolStore.selectedPackage = this.POOL_PACKAGES.packages.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
+			_PoolStore.selectedPackage = _PoolStore.poolPackages?.packages?.find((i) => i.id === _PoolStore.selectedPackageID) || ({} as iPoolPackage);
 			_PoolStore.mode = _PoolStore.selectedPackage.managerID ? 0 : 1;
 			_PoolStore.filterCoinCode = _PoolStore.selectedPackage?.coinCodes?.[0]?.coinCode || '';
 			const machineStats = await this.getNFTStats(_PoolStore.selectedPackageID, _PoolStore.nftStatsType);
@@ -660,6 +660,47 @@ export type PoolAllPackagesBreakdownRow = {
 
 export type PoolAllPackagesPie = { labels: string[]; data: number[] };
 
+export type FacilityUptime = { name: string; upTime: number };
+
+export type CoinChartData = {
+	name: string;
+	unit: string;
+	dm: string;
+	coinPerU: number[];
+	categories: string[];
+	difficulty: number[];
+	totalFiatGross: number[];
+	expectCoinPerU: number[];
+};
+
+export type FacilityChartData = {
+	name: string;
+	categories: string[];
+	activeMiners: number[];
+	totalMiners: number[];
+	downMiners: number[];
+};
+
+export type ConsolidatedFacilityChartData = {
+	categories: string[];
+	series: Record<string, number[]>;
+	borderColors: string[];
+};
+
+export type AlgoChartData = {
+	name: string;
+	dm: string;
+	categories: string[];
+	series: Record<string, number[]>;
+};
+
+export type ChartDisplayData = {
+	series: Record<string, number[]> | number[];
+	label: string;
+	color: string[];
+	total: number;
+};
+
 export class PoolAllPackagesState {
 	totals: PoolAllPackagesTotals = {
 		totalGross: 0,
@@ -691,6 +732,7 @@ export class PoolAllPackagesState {
 	revenueSeries: number[] = [];
 	costSeries: number[] = [];
 	profitSeries: number[] = [];
+	ma7fiatSeries: number[] = [];
 
 	coins: PoolAllPackagesBreakdownRow[] = [];
 	algos: PoolAllPackagesBreakdownRow[] = [];
@@ -704,8 +746,22 @@ export class PoolAllPackagesState {
 	productionByFacility: PoolAllPackagesPie = { labels: [], data: [] };
 
 	packages: Array<iPoolPackage & { earning30fiat: number; statusDown: number }> = [];
+
+	// Computed chart data
+	facilitiesByUptime: FacilityUptime[] = [];
+	bestFacility: FacilityUptime | null = null;
+	worstFacility: FacilityUptime | null = null;
+	bestAlgo: PoolAllPackagesBreakdownRow | null = null;
+	worstAlgo: PoolAllPackagesBreakdownRow | null = null;
+	bestMiner: PoolAllPackagesBreakdownRow | null = null;
+	worstMiner: PoolAllPackagesBreakdownRow | null = null;
+	coinCharts: CoinChartData[] = [];
+	facilityCharts: FacilityChartData[] = [];
+	algoCharts: AlgoChartData[] = [];
 }
 export const PoolAllPackagesStore = writable<PoolAllPackagesState>(new PoolAllPackagesState());
+
+export type PoolAllPackagesChartType = 'revenue' | 'cost' | 'profit';
 
 export class PoolAllPackagesUIState {
 	tab: PoolAllPackagesTab = 'overview';
@@ -717,6 +773,12 @@ export class PoolAllPackagesUIState {
 	isCustomSelected: boolean = false;
 
 	timeRangeChangeKey: number = 0;
+
+	// Chart display options
+	chartType: PoolAllPackagesChartType = 'revenue';
+	showDifficultyType: 1 | 2 = 1;
+	facilityChartType: 'percentage' | 'active' | 'down' = 'percentage';
+	activeTab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' = 'coins';
 }
 export const PoolAllPackagesUIStore = writable<PoolAllPackagesUIState>(new PoolAllPackagesUIState());
 
@@ -855,26 +917,30 @@ export class PoolAllPackagesService {
 			.sort((a, b) => b.totalGross - a.totalGross);
 	}
 
-	private buildRevenueSeries(data: iPoolPackagesDashboardRevenue[]): { categories: string[]; revenueSeries: number[]; costSeries: number[]; profitSeries: number[] } {
+	private buildRevenueSeries(data: iPoolPackagesDashboardRevenue[]): { categories: string[]; revenueSeries: number[]; costSeries: number[]; profitSeries: number[]; ma7fiatSeries: number[] } {
 		const categories = this.uniqueLabels(data);
 		const grossByLabel: Record<string, number> = {};
 		const costByLabel: Record<string, number> = {};
 		const netByLabel: Record<string, number> = {};
+		const ma7fiatByLabel: Record<string, number> = {};
 		for (const label of categories) {
 			grossByLabel[label] = 0;
 			costByLabel[label] = 0;
 			netByLabel[label] = 0;
+			ma7fiatByLabel[label] = 0;
 		}
 		for (const item of data) {
 			grossByLabel[item.label] += item.totalFiatGross || 0;
 			costByLabel[item.label] += item.totalFiatCost || 0;
 			netByLabel[item.label] += item.totalFiatNET || 0;
+			ma7fiatByLabel[item.label] += item.ma7fiat || 0;
 		}
 		return {
 			categories,
 			revenueSeries: categories.map((l) => grossByLabel[l]),
 			costSeries: categories.map((l) => costByLabel[l]),
-			profitSeries: categories.map((l) => netByLabel[l])
+			profitSeries: categories.map((l) => netByLabel[l]),
+			ma7fiatSeries: categories.map((l) => ma7fiatByLabel[l])
 		};
 	}
 
@@ -901,6 +967,217 @@ export class PoolAllPackagesService {
 
 	async setBreakdown(breakdown: PoolAllPackagesBreakdownType) {
 		await PoolAllPackagesUIStoreUpdate({ breakdown }, { replace: false });
+	}
+
+	private computeFacilitiesByUptime(rawFacilities: iPoolPackagesDashboardFacilities[]): FacilityUptime[] {
+		const upTimeByFacility: Record<string, number[]> = {};
+		rawFacilities.forEach((f) => {
+			if (!upTimeByFacility[f.name]) upTimeByFacility[f.name] = [];
+			upTimeByFacility[f.name].push(f.upTime || 0);
+		});
+		return Object.entries(upTimeByFacility).map(([name, upTimes]) => ({
+			name,
+			upTime: upTimes.reduce((sum, val) => sum + val, 0) / upTimes.length
+		}));
+	}
+
+	private computeBestWorst<T extends { upTime?: number; totalNet?: number }>(items: T[], key: 'upTime' | 'totalNet', type: 'best' | 'worst'): T | null {
+		if (items.length === 0) return null;
+		return items.reduce((result, item) => {
+			const resultVal = (result as Record<string, number>)[key] || 0;
+			const itemVal = (item as Record<string, number>)[key] || 0;
+			if (type === 'best') {
+				return itemVal > resultVal ? item : result;
+			}
+			return itemVal < resultVal ? item : result;
+		}, items[0]);
+	}
+
+	private computeCoinCharts(rawCoins: iPoolPackagesDashboardCoins[]): CoinChartData[] {
+		const topCoins = rawCoins.filter((c) => c.dm !== null);
+		const coinsByName = topCoins.reduce(
+			(acc, coin) => {
+				if (!acc[coin.name]) acc[coin.name] = [];
+				acc[coin.name].push(coin);
+				return acc;
+			},
+			{} as Record<string, typeof topCoins>
+		);
+
+		return Object.entries(coinsByName).map(([name, coins]) => {
+			const sorted = coins.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
+			const unit = sorted[0]?.unit || '';
+			const dm = sorted[0]?.dm || '';
+			return {
+				name,
+				unit,
+				dm,
+				coinPerU: sorted.map((c) => c.coinPerU || 0),
+				categories: sorted.map((c) => c.label),
+				difficulty: sorted.map((c) => c.difficulty || 0),
+				totalFiatGross: sorted.map((c) => c.totalFiatGross || 0),
+				expectCoinPerU: sorted.map((c) => c.expectCoinPerU || 0)
+			};
+		});
+	}
+
+	private computeFacilityCharts(rawFacilities: iPoolPackagesDashboardFacilities[]): FacilityChartData[] {
+		const facilitiesByName = rawFacilities.reduce(
+			(acc, facility) => {
+				if (!acc[facility.name]) acc[facility.name] = [];
+				acc[facility.name].push(facility);
+				return acc;
+			},
+			{} as Record<string, typeof rawFacilities>
+		);
+
+		return Object.entries(facilitiesByName).map(([name, facilities]) => {
+			const sorted = facilities.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
+			return {
+				name,
+				categories: sorted.map((f) => f.label),
+				activeMiners: sorted.map((f) => f.activeMiners || 0),
+				totalMiners: sorted.map((f) => f.totalMiners || 0),
+				downMiners: sorted.map((f) => f.downMiners || 0)
+			};
+		});
+	}
+
+	getConsolidatedFacilityChart(chartType: 'percentage' | 'active' | 'down'): ConsolidatedFacilityChartData {
+		const store = get(PoolAllPackagesStore);
+		const facilities = store.facilityCharts;
+
+		if (!facilities || facilities.length === 0) {
+			return {
+				categories: [],
+				series: {},
+				borderColors: []
+			};
+		}
+
+		// Use categories from the first facility (they should all have the same categories)
+		const categories = facilities[0]?.categories || [];
+
+		// Generate a color for each facility
+		const colorPalette = [
+			'#10b981', // green
+			'#3b82f6', // blue
+			'#f59e0b', // amber
+			'#ef4444', // red
+			'#8b5cf6', // purple
+			'#ec4899', // pink
+			'#14b8a6', // teal
+			'#f97316', // orange
+			'#06b6d4', // cyan
+			'#6366f1' // indigo
+		];
+
+		const series: Record<string, number[]> = {};
+		const borderColors: string[] = [];
+
+		facilities.forEach((facility, index) => {
+			const color = colorPalette[index % colorPalette.length];
+			borderColors.push(color);
+
+			if (chartType === 'percentage') {
+				// Calculate percentage of active miners
+				series[facility.name] = facility.activeMiners.map((active, idx) => {
+					const total = facility.totalMiners[idx];
+					return total > 0 ? Math.round((active / total) * 100) : 0;
+				});
+			} else if (chartType === 'active') {
+				series[facility.name] = facility.activeMiners;
+			} else if (chartType === 'down') {
+				series[facility.name] = facility.downMiners;
+			}
+		});
+
+		return {
+			categories,
+			series,
+			borderColors
+		};
+	}
+
+	private computeAlgoCharts(rawAlgos: iPoolPackagesDashboardAlgos[]): AlgoChartData[] {
+		const algosByName = rawAlgos.reduce(
+			(acc, algo) => {
+				if (!acc[algo.name]) acc[algo.name] = [];
+				acc[algo.name].push(algo);
+				return acc;
+			},
+			{} as Record<string, typeof rawAlgos>
+		);
+
+		return Object.entries(algosByName)
+			.map(([name, algos]) => {
+				const sorted = algos.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
+
+				const allCoins = new Set<string>();
+				sorted.forEach((algo) => {
+					algo.difficulties?.forEach((diff: { ID?: string }) => {
+						if (diff.ID) allCoins.add(diff.ID);
+					});
+				});
+
+				const coinsList = Array.from(allCoins);
+				const series: Record<string, number[]> = {};
+
+				coinsList.forEach((coin) => {
+					series[coin] = sorted.map((algo) => {
+						const diff = algo.difficulties?.find((d: { ID?: string }) => d.ID === coin);
+						return parseFloat((diff as { Value?: string })?.Value || '0');
+					});
+				});
+
+				const dm = (sorted[0]?.difficulties?.[0] as { Value2?: string })?.Value2 || '';
+
+				return {
+					name,
+					dm,
+					categories: sorted.map((a) => a.label),
+					series
+				};
+			})
+			.filter((algo) => Object.keys(algo.series).length > 0);
+	}
+
+	getChartData(chartType: PoolAllPackagesChartType): ChartDisplayData {
+		const store = get(PoolAllPackagesStore);
+		if (chartType === 'revenue') {
+			return {
+				series: { Revenue: store.revenueSeries, '7-Day Avg': store.ma7fiatSeries },
+				label: 'Revenue',
+				color: ['#10b981', '#3b82f6'],
+				total: store.totals.totalGross
+			};
+		}
+		if (chartType === 'cost') {
+			return {
+				series: store.costSeries,
+				label: 'Cost',
+				color: ['#FFC908'],
+				total: store.totals.totalCost
+			};
+		}
+		return {
+			series: store.profitSeries,
+			label: 'Profit',
+			color: ['profit'],
+			total: store.totals.totalNet
+		};
+	}
+
+	async setChartType(chartType: PoolAllPackagesChartType) {
+		await PoolAllPackagesUIStoreUpdate({ chartType }, { replace: false });
+	}
+
+	async setShowDifficultyType(type: 1 | 2) {
+		await PoolAllPackagesUIStoreUpdate({ showDifficultyType: type }, { replace: false });
+	}
+
+	async setActiveTab(tab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages') {
+		await PoolAllPackagesUIStoreUpdate({ activeTab: tab }, { replace: false });
 	}
 
 	async recompute() {
@@ -949,6 +1226,18 @@ export class PoolAllPackagesService {
 			return { ...pkg, earning30fiat, statusDown };
 		});
 
+		// Compute derived chart data
+		const facilitiesByUptime = this.computeFacilitiesByUptime(facilities);
+		const bestFacility = this.computeBestWorst(facilitiesByUptime, 'upTime', 'best');
+		const worstFacility = this.computeBestWorst(facilitiesByUptime, 'upTime', 'worst');
+		const bestAlgo = this.computeBestWorst(algosBreakdown, 'totalNet', 'best');
+		const worstAlgo = this.computeBestWorst(algosBreakdown, 'totalNet', 'worst');
+		const bestMiner = this.computeBestWorst(minersBreakdown, 'totalNet', 'best');
+		const worstMiner = this.computeBestWorst(minersBreakdown, 'totalNet', 'worst');
+		const coinCharts = this.computeCoinCharts(coins);
+		const facilityCharts = this.computeFacilityCharts(facilities);
+		const algoCharts = this.computeAlgoCharts(algos);
+
 		const next = new PoolAllPackagesState();
 		next.totals = {
 			totalGross: totalsAgg.gross,
@@ -978,6 +1267,7 @@ export class PoolAllPackagesService {
 		next.revenueSeries = revenueSeries.revenueSeries;
 		next.costSeries = revenueSeries.costSeries;
 		next.profitSeries = revenueSeries.profitSeries;
+		next.ma7fiatSeries = revenueSeries.ma7fiatSeries;
 		next.coins = coinsBreakdown;
 		next.algos = algosBreakdown;
 		next.facilities = facilitiesBreakdown;
@@ -988,6 +1278,18 @@ export class PoolAllPackagesService {
 		next.revenueByFacility = this.toPie(facilitiesBreakdown, 'totalGross', 6);
 		next.productionByFacility = this.toPie(facilitiesBreakdown, 'production', 6);
 		next.packages = packagesDecorated;
+
+		// Set computed chart data
+		next.facilitiesByUptime = facilitiesByUptime;
+		next.bestFacility = bestFacility;
+		next.worstFacility = worstFacility;
+		next.bestAlgo = bestAlgo;
+		next.worstAlgo = worstAlgo;
+		next.bestMiner = bestMiner;
+		next.worstMiner = worstMiner;
+		next.coinCharts = coinCharts;
+		next.facilityCharts = facilityCharts;
+		next.algoCharts = algoCharts;
 
 		await storeUpdate(PoolAllPackagesStore, next, { replace: true });
 		await PoolAllPackagesUIStoreUpdate({ timeRangeChangeKey: Date.now() }, { replace: false });
