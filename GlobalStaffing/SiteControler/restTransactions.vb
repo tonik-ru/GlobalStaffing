@@ -1591,7 +1591,9 @@ Public Class restTransactions
         Dim output As New AvailableExchangeProvidersResult With {.exchangeTypes = New List(Of LookupItem2), .directRoute = False}
         Dim ActiveCustomer = SessionBasket.Visitor.ActiveCustomer
 
-        output.exchangeProviders = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
+        Dim exchanges As String() = New String() {eExchangeType.Binance, eExchangeType.Coinbase, eExchangeType.OKX, eExchangeType.GateIo, eExchangeType.Kraken}
+
+        output.exchangeProviders = SessionBasket.Apps.Select($"exchangeID in({Join(exchanges, ",")})").Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
 
         Dim Profile As ProfileView1
         Dim fromCoinCode As String

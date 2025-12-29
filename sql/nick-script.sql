@@ -18454,13 +18454,13 @@ and (@name is null or c.name like @name +'%')
 and (@tag is null or c.tag like @tag +'%')
 go
 
-create or alter proc spSaveCustomerForCompliance 
+create or ALTER proc [dbo].[spSaveCustomerForCompliance] 
 @id int,
 @name nvarchar(50),
 @feeReplenishMin decimal(38,8),
 @feeExchangeSpread decimal(38,8),
 @activeStatus int,
-@tag nvarchar(50),
+@tag nvarchar(50)=null,
 @tierID int,
 @allowSystemExchange bit,
 @allowGasReplenish bit,
