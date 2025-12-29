@@ -19,25 +19,22 @@ export class PoolService {
 	RECURRING_MODALS = new RecurringModals();
 
 	parseWatcherInfo = async () => {
-		const _accountInformation = get(accountInformation);
 		const url_viewKey = getParam('viewKey');
 		const url_poolID = getParam('poolId');
 		const url_userID = getParam('userID');
-		// if (_accountInformation.isLoggedIn && url_viewKey) {
-		// 	// deleteParams(['viewKey', 'poolId', 'userID']);
-		// 	goto('/mining/pool', { replaceState: true, noScroll: true });
-		// 	debugger;
-		// 	return;
-		// }
 		const _PoolStore = get(PoolStore);
 		_PoolStore.watcherInfo = {
 			viewKey: url_viewKey || '',
 			poolID: url_poolID || '',
 			userID: url_userID || ''
 		};
-		_PoolStore.watcher = true;
+		if (_PoolStore.watcherInfo.viewKey && _PoolStore.watcherInfo.poolID && _PoolStore.watcherInfo.userID) {
+			_PoolStore.watcher = true;
+		} else {
+			_PoolStore.watcher = false;
+		}
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
-		return _PoolStore.watcherInfo;
+		return _PoolStore.watcher;
 	};
 
 	initDefaultDateRange = async () => {
