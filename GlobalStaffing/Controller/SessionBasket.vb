@@ -3242,7 +3242,7 @@ Public Class SessionBasket
                         .Exchange = app.exchangeID,
                         .Credentials = New ExchangeService.ExchangeApi() With {
                             .ApiKey = app.apiKey,
-                            .ApiSecret = app.SignerKey
+                            .ApiSecret = app.SecretKey
                         },
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                         .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
