@@ -2147,11 +2147,12 @@ declare global {
 		coinPerU: number;
 		costPerU: number;
 		netPerU: number;
-		production: number;
+		production?: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
 		unit: string;
+		ma7fiat: number;
 	}
 	interface iPoolPackagesDashboardCoins {
 		name: string;
@@ -2162,11 +2163,14 @@ declare global {
 		coinPerU: number;
 		costPerU: number;
 		netPerU: number;
-		production: number;
+		production?: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
 		unit: string;
+		difficulty: number;
+		dm?: string | null;
+		expectCoinPerU: number;
 	}
 	interface iPoolPackagesDashboardAlgos {
 		name: string;
@@ -2177,11 +2181,12 @@ declare global {
 		coinPerU: number;
 		costPerU: number;
 		netPerU: number;
-		production: number;
+		production?: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
 		unit: string;
+		difficulties?: iDataItem[] | null;
 	}
 	interface iPoolPackagesDashboardFacilities {
 		name: string;
@@ -2192,11 +2197,15 @@ declare global {
 		coinPerU: number;
 		costPerU: number;
 		netPerU: number;
-		production: number;
+		production?: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
 		unit: string;
+		upTime: number;
+		activeMiners: number;
+		totalMiners: number;
+		downMiners: number;
 	}
 	interface iPoolPackagesDashboardMiners {
 		name: string;
@@ -2207,7 +2216,7 @@ declare global {
 		coinPerU: number;
 		costPerU: number;
 		netPerU: number;
-		production: number;
+		production?: number;
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
@@ -2289,17 +2298,17 @@ declare global {
 	}
 
 	interface Pools {
-		accessKey: string | null;
-		accountName: string | null;
-		apiKey: string | null;
-		coinCode: string;
-		hashrateDividePower: number;
-		hashratePresentation: string;
-		minimalPaymentAmount: string;
-		poolURL: string;
 		url: string;
 		type: number;
-		userID: number | null;
+		coinCode: string;
+		minimalPaymentAmount: string;
+		accessKey?: string | null;
+		accountName?: string | null;
+		apiKey?: string | null;
+		hashratePresentation?: string;
+		hashrateDividePower?: number;
+		poolURL?: string;
+		userID?: number | null;
 	}
 
 	interface PoolWallet {

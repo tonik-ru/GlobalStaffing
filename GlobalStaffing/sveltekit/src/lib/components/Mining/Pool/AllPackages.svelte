@@ -20,7 +20,7 @@
 	const uiData = new PoolAllPackagesUIData();
 
 	let timeRange: '7d' | '30d' | '90d' | 'all' | 'custom' = '90d';
-	let activeTab: 'overview' | 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' = 'overview';
+	let activeTab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' = 'coins';
 	let lastPoolPackages: iPoolPackagesResult | undefined = undefined;
 	let chartType: 'revenue' | 'cost' | 'profit' = 'revenue';
 	let showCustomDateRange = false;
@@ -38,12 +38,6 @@
 
 	onMount(async () => {
 		await poolAllPackagesService.init();
-		// if ($PoolAllPackagesUIStore.timeRange === 'custom' && $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate) {
-		// timeRange = 'custom';
-		// customStartDate = formatDateForDisplay($PoolAllPackagesUIStore.customStartDate);
-		// customEndDate = formatDateForDisplay($PoolAllPackagesUIStore.customEndDate);
-		// }
-		// await poolAllPackagesService.setTimeRange(timeRange);
 	});
 
 	onDestroy(() => {
@@ -54,16 +48,6 @@
 		lastPoolPackages = $PoolStore.poolPackages;
 		poolAllPackagesService.recompute();
 	}
-	// $: timeRangeLabel = () => {
-	// 	if (timeRange === '7d') return 'Last 7 days';
-	// 	if (timeRange === '30d') return 'Last 30 days';
-	// 	if (timeRange === '90d') return 'Last 90 days';
-	// 	if (timeRange === 'custom' && $PoolAllPackagesStore.customStartDate && $PoolAllPackagesStore.customEndDate) {
-	// 		const days = $PoolAllPackagesStore.customRangeDays;
-	// 		return days > 0 ? `${days} days` : 'Custom range';
-	// 	}
-	// 	return 'All time';
-	// };
 
 	const parseDate = (dateStr: string | any): Date => {
 		if (!dateStr || typeof dateStr !== 'string') return new Date();
@@ -73,54 +57,6 @@
 		}
 		return new Date(dateStr);
 	};
-
-	const formatDateForAPI = (dateStr: string): string => {
-		if (!dateStr || typeof dateStr !== 'string') return '';
-		const date = parseDate(dateStr);
-		const month = String(date.getMonth() + 1).padStart(2, '0');
-		const day = String(date.getDate()).padStart(2, '0');
-		const year = date.getFullYear();
-		return `${year}-${month}-${day}`;
-	};
-
-	const calculateDays = (start: string | any, end: string | any): number => {
-		if (!start || !end || typeof start !== 'string' || typeof end !== 'string') return 0;
-		const startDate = parseDate(start);
-		const endDate = parseDate(end);
-		const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-		return isNaN(days) ? 0 : days;
-	};
-
-	// const handleCustomDateChange = async () => {
-	// 	if (customStartDate && customEndDate && typeof customStartDate === 'string' && typeof customEndDate === 'string') {
-	// 		const days = calculateDays(customStartDate, customEndDate);
-
-	// 		if (days > 365) {
-	// 			const startDate = parseDate(customStartDate);
-	// 			const maxEndDate = new Date(startDate);
-	// 			maxEndDate.setDate(maxEndDate.getDate() + 364);
-	// 			const mm = String(maxEndDate.getMonth() + 1).padStart(2, '0');
-	// 			const dd = String(maxEndDate.getDate()).padStart(2, '0');
-	// 			customEndDate = `${mm}/${dd}/${maxEndDate.getFullYear()}`;
-	// 		}
-
-	// 		if (days > 0 && days <= 365) {
-	// 			const formattedStart = formatDateForAPI(customStartDate);
-	// 			const formattedEnd = formatDateForAPI(customEndDate);
-	// 			if (formattedStart && formattedEnd) {
-	// 				await poolAllPackagesService.setCustomDateRange(formattedStart, formattedEnd);
-	// 				timeRange = 'custom';
-	// 			}
-	// 		}
-	// 	}
-	// };
-
-	// const closeCustomDateRange = async () => {
-	// 	showCustomDateRange = false;
-	// 	if ($PoolAllPackagesStore.customStartDate && $PoolAllPackagesStore.customEndDate) {
-	// 		await handleCustomDateChange();
-	// 	}
-	// };
 
 	$: bestFacility =
 		$PoolAllPackagesStore.facilities.length > 0 ? $PoolAllPackagesStore.facilities.reduce((best, f) => (f.totalNet > best.totalNet ? f : best), $PoolAllPackagesStore.facilities[0]) : null;
@@ -293,7 +229,7 @@
 				<div class="bg-frame ss b-r flex w-full! flex-col items-end gap-4 p-3 md:flex-row md:gap-8">
 					<div class="flex flex-1 flex-col gap-1">
 						<span class="fs100 t-6 lh-1">Packages Overview</span>
-						<span class="fs90 t-6 text-neutral">
+						<span class="fs85 t-5 text-neutral">
 							{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
 								{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)
 							{:else}
@@ -392,7 +328,7 @@
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestFacility.name}</span>
-										<span class="fs80 t-4 {bestFacility.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm"
+										<span class="fs80 t-4 {bestFacility.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency(bestFacility.totalNet)} ({Number(bestFacility.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -402,8 +338,8 @@
 								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger lh-sm">{worstFacility.name}</span>
-										<span class="fs80 t-4 {worstFacility.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm"
+										<span class="fs85 t-6 text-danger-orange lh-sm">{worstFacility.name}</span>
+										<span class="fs80 t-4 {worstFacility.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency(worstFacility.totalNet)} ({Number(worstFacility.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -420,7 +356,9 @@
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestAlgo.name}</span>
-										<span class="fs80 t-4 {bestAlgo.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm">{FormatString.Currency(bestAlgo.totalNet)} ({Number(bestAlgo.marginPct).toFixed(1)}%)</span>
+										<span class="fs80 t-4 {bestAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
+											>{FormatString.Currency(bestAlgo.totalNet)} ({Number(bestAlgo.marginPct).toFixed(1)}%)</span
+										>
 									</div>
 								</div>
 							{/if}
@@ -428,8 +366,8 @@
 								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger lh-sm">{worstAlgo.name}</span>
-										<span class="fs80 t-4 {worstAlgo.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm"
+										<span class="fs85 t-6 text-danger-orange lh-sm">{worstAlgo.name}</span>
+										<span class="fs80 t-4 {worstAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency(worstAlgo.totalNet)} ({Number(worstAlgo.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -446,7 +384,7 @@
 									<Label text="Best" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
 										<span class="fs85 t-6 text-success lh-sm">{bestMiner.name}</span>
-										<span class="fs80 t-4 {bestMiner.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm"
+										<span class="fs80 t-4 {bestMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency(bestMiner.totalNet)} ({Number(bestMiner.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -456,8 +394,8 @@
 								<div class="flex flex-1 flex-col">
 									<Label text="Worst" className="fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger lh-sm">{worstMiner.name}</span>
-										<span class="fs80 t-4 {worstMiner.totalNet >= 0 ? 'text-success' : 'text-danger'} lh-sm"
+										<span class="fs85 t-6 text-danger-orange lh-sm">{worstMiner.name}</span>
+										<span class="fs80 t-4 {worstMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency(worstMiner.totalNet)} ({Number(worstMiner.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -474,7 +412,7 @@
 				wideLayout={false}
 				full={false}
 				tabs={[
-					{ title: 'Overview', name: 'overview' },
+					// { title: 'Overview', name: 'overview' },
 					{ title: 'Coins', name: 'coins' },
 					{ title: 'Algos', name: 'algos' },
 					{ title: 'Facilities', name: 'facilities' },
@@ -486,64 +424,7 @@
 			/>
 		</div>
 
-		{#if activeTab === 'overview'}
-			<div class="grid w-full! grid-cols-1 gap-4 lg:grid-cols-2">
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.coins}
-						headerItems={uiData.breakdownHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Coins" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.facilities}
-						headerItems={uiData.breakdownHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Facilities" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			</div>
-		{:else if activeTab === 'coins'}
+		{#if activeTab === 'coins'}
 			<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
 				<GridVirtualUnframed
 					search
@@ -562,9 +443,9 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'net'}
-							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
+							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 						{:else if header?.customCellID === 'margin'}
-							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
+							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 						{:else if header?.customCellID === 'hashrate'}
 							<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
 						{/if}
@@ -590,9 +471,9 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'net'}
-							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
+							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 						{:else if header?.customCellID === 'margin'}
-							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
+							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 						{:else if header?.customCellID === 'hashrate'}
 							<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
 						{/if}
@@ -618,9 +499,9 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'net'}
-							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
+							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 						{:else if header?.customCellID === 'margin'}
-							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
+							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 						{:else if header?.customCellID === 'production'}
 							<span>{Number(item.production).toFixed(1)}%</span>
 						{:else if header?.customCellID === 'hashrate'}
@@ -648,9 +529,9 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'net'}
-							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger'}>{FormatString.Currency(item.totalNet)}</span>
+							<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 						{:else if header?.customCellID === 'margin'}
-							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger'}>{Number(item.marginPct).toFixed(1)}%</span>
+							<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 						{:else if header?.customCellID === 'hashrate'}
 							<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
 						{/if}
@@ -677,7 +558,7 @@
 					</div>
 					<div slot="customCell" let:item let:header>
 						{#if header?.customCellID === 'down'}
-							<span class={item?.statusDown > 0 ? 'text-danger' : 'text-success'}>{item?.statusDown}</span>
+							<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
 						{:else if header?.customCellID === 'hashrate'}
 							<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
 						{/if}

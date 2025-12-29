@@ -819,7 +819,7 @@ export class PoolAllPackagesService {
 		return totalProduction / data.length;
 	}
 
-	private aggregateBreakdown<T extends { name: string; totalFiatGross: number; totalFiatCost: number; totalFiatNET: number; kwUsed: number; avghashrate: number; unit: string; production: number }>(
+	private aggregateBreakdown<T extends { name: string; totalFiatGross: number; totalFiatCost: number; totalFiatNET: number; kwUsed: number; avghashrate: number; unit: string; production?: number }>(
 		data: T[]
 	): PoolAllPackagesBreakdownRow[] {
 		const grouped = data.reduce(

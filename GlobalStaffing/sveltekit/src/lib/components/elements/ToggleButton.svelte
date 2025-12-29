@@ -207,6 +207,15 @@
 			}
 		}
 
+		// if selectedValue is something but not in items, then look for if items contain "custom" value and set it as selectedValue
+		if (selectedValue && !items.some((i: any) => i.value === selectedValue)) {
+			let customItem = items.find((i: any) => i.value === 'custom');
+			if (customItem) {
+				// selectedValue = customItem[itemValueKey];
+				customItem._active = true;
+			}
+		}
+
 		items = items;
 	};
 
@@ -496,6 +505,15 @@
 			}
 		}
 
+		//currentItems each items text compare to items text is different
+		// if (currentItems.some((i: any) => i.text !== items.find((j: any) => j.value === i.value)?.text)) {
+		// 	itemsChanged = true;
+		// 	setTimeout(() => {
+		// 		navBGSet(selectedValue);
+		// 		console.log('navBGSet', selectedValue, currentItems, items);
+		// 	}, 100);
+		// }
+
 		currentItems = items;
 
 		// reset userInteraction
@@ -628,9 +646,6 @@
 		updateActive('416');
 	};
 
-	// $: console.log(selectedValue);
-
-	// let lastSelectDispactValue: string | number | boolean | undefined = undefined;
 	const dispatchSelect = (type: string = 'click') => {
 		// console.log(selectedValue,  lastSelectDispactValue);
 		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled) || !ref) return;
@@ -642,11 +657,6 @@
 			dispatch('select', { value: selectedValue, type });
 			ready = true;
 		}
-
-		// setTimeout(() => {
-		// 	// time out to prevent issues where selectValue change is binded from services ex with permissions not allowing toggle value and points back to allowed toggle
-		// 	lastSelectDispactValue = selectedValue;
-		// }, 100);
 	};
 
 	const runItemsConstructor = () => {
@@ -703,23 +713,6 @@
 			initClass = false;
 		}, 150);
 	});
-
-	// onDestroy(() => {
-	// 	// Properly clean up all selections and state
-	// 	selectedValue = undefined;
-	// 	selectedValue2 = undefined;
-	// 	selectedValueArray = [];
-	// 	checked = false;
-
-	// 	// Make sure the active state of items is cleared
-	// 	if (items && items.length) {
-	// 		for (let item of items) {
-	// 			if (item._active) {
-	// 				item._active = false;
-	// 			}
-	// 		}
-	// 	}
-	// });
 
 	const animate = (node: any = '', args: any) => (args.animateCondition ? fly(node, args) : fly(node, { duration: 0 }));
 

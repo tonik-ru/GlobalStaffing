@@ -208,8 +208,6 @@
 					!!target.closest('.litepicker');
 
 				const isOutsideClick = !isInsidePicker;
-
-				console.log(isOutsideClick, target, target?.closest('div[class*="container__"]'));
 				if (isOutsideClick) {
 					litePicker.emit('button:apply');
 				}
@@ -541,7 +539,6 @@
 					}
 				});
 				picker.on('hide', (event) => {
-					console.log(event);
 					removeInputClass();
 				});
 				picker.on('button:apply', () => {
