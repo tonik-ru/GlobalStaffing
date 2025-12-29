@@ -100,7 +100,7 @@ Public Class NftHarvestStatsHandler
 
                                                                            If hfd.WorkerData?.Count > 0 Then
                                                                                Dim workerNames = String.Join(",", hfd.WorkerData.Where(Function(x) Not String.IsNullOrWhiteSpace(x.name) AndAlso x.dayHashrate > 0).Select(Function(x) x.name))
-                                                                               Await ProcessMissedWorkers(GlobalStaffing.Common.ConvertInteger(rNFT("id")), workerNames, H.poolURL)
+                                                                               Await ProcessMissedWorkers(GlobalStaffing.Common.ConvertInteger(rNFT("id")), workerNames, H.poolURLinternal)
                                                                            End If
 
                                                                            If hfd.TotalUnits > 0 Then

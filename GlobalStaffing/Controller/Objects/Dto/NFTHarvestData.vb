@@ -69,6 +69,28 @@
             End If
         End Get
     End Property
+
+    Public ReadOnly Property poolURLinternal As String
+        Get
+            'used in harvester handler
+
+            If type = Models.eNftContractType.viaBTC Then
+                Return $"https://www.viabtc.net/observer/worker?access_key={accessKey}&coin={coinCode}"
+            ElseIf type = Models.eNftContractType.eZil Then
+                Return $"https://ezil.me/personal_stats?wallet={accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
+            ElseIf type = Models.eNftContractType.Antpool Then
+                Return $"https://www.antpool.com/observer?accessKey={accountName}&coinType={coinCode}&observerUserId={userID}"
+            ElseIf type = Models.eNftContractType.F2Pool Then
+                Return $"https://www.f2pool.com/mining-user/{accessKey}?user_name={userID}"
+            ElseIf type = Models.eNftContractType.emcd Then
+                Return $"https://emcd.io/pool/watcher/en/{accessKey}"
+            ElseIf type = Models.eNftContractType.TeaPool Then
+                Return $"http://66.216.18.211:3750/api/Observer/Workers?viewKey={accessKey}&poolId={coinCode}"
+            Else
+                Throw New Exception("type is not defined")
+            End If
+        End Get
+    End Property
 End Class
 
 Public Enum eNFTHarvestDataType

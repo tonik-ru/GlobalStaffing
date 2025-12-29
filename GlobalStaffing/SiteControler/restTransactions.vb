@@ -1055,7 +1055,7 @@ Public Class restTransactions
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
         ElseIf usdcAmount <= 20 AndAlso (CoinTo.CoinCode = "XRP" OrElse CoinTo.CoinCode = "LTC" OrElse CoinTo.CoinCode = "DOGE") Then 'no reserve needs exchange
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
-        ElseIf usdcAmount < 50 AndAlso CoinFrom.CoinCode <> "KAS" Then
+        ElseIf usdcAmount < 10 AndAlso CoinFrom.CoinCode <> "KAS" Then
             If (CoinFrom.isBBNetwork AndAlso CoinTo.isBBNetwork) OrElse
                 (CoinFrom.CoinCode = CoinTo.CoinCode AndAlso
                     CoinFrom.Network = CoinTo.Network AndAlso
