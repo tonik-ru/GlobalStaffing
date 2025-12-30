@@ -6,6 +6,7 @@
 	import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
 	import Link from '$lib/components/elements/Link.svelte';
 	import { device } from '$lib/services/utilities/general';
+	import { calculatePercentage } from '$lib/services/utilities/math';
 
 	export let data: getPoolPayoutOrigin;
 
@@ -34,6 +35,16 @@
 	$: blocks = Object.values(earningsByBlock || {});
 	$: payouts = data?.minerPayouts || [];
 	$: payoutInfo = data?.payoutInfo;
+	$: payoutsTotalAmount = payouts?.reduce((sum, p) => sum + (p?.amount || 0), 0) || 0;
+	// Percent-of-total should reflect the DEPOSITS list (payout destinations).
+	// Fallback to payoutInfo.amount only if deposits total isn't available yet.
+	$: totalForPercent = payoutsTotalAmount > 0 ? payoutsTotalAmount : payoutInfo?.amount || 0;
+
+	const formatPercentBadge = (amount: number, total: number) => {
+		const pct = calculatePercentage(amount, total, 2);
+		const safe = Math.max(0, Number.isFinite(pct) ? pct : 0);
+		return `${safe.toFixed(2)}%`;
+	};
 
 	const truncateHash = (hash: string, chars: number = 8) => {
 		if (!hash || hash.length <= chars * 2) return hash;
@@ -212,9 +223,9 @@
 					<span class="column-label">DEPOSITS</span>
 					<div class="nodes-list">
 						{#each payouts as payout, i}
-							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-frame">
-								<div class="node-icon">
-									<SvgIcon icon="/outline/wallet" size={14} />
+							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-frame max-w-[300px]!">
+								<div class="b-r b-1 b-light p-2">
+									<span class="fs85 t-6">{formatPercentBadge(payout.amount, totalForPercent)}</span>
 								</div>
 								<div class="node-content">
 									<span class="fs70 text-muted t-6">{getMinerTypeLabel(payout.minerType).toUpperCase()}</span>
@@ -288,7 +299,9 @@
 					{#each payouts as payout, i}
 						<div class="mobile-card b-1 b-r ss bg-white">
 							<div class="mobile-row">
-								<SvgIcon icon="/outline/wallet" size={14} />
+								<div class="b-r b-1 b-light p-2">
+									<span class="fs85 t-6">{formatPercentBadge(payout.amount, totalForPercent)}</span>
+								</div>
 								<div class="mobile-info">
 									<span class="fs70 text-muted t-6">{getMinerTypeLabel(payout.minerType).toUpperCase()}</span>
 									<WalletAddress address={payout.address} coinCode={payout.coin} network="" shorten={true} className="fs85" iconSize={10} />
@@ -399,6 +412,20 @@
 		background: rgba(0, 0, 0, 0.04);
 		border-radius: 8px;
 		flex-shrink: 0;
+	}
+
+	.pct-icon {
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--text, #111827);
+		letter-spacing: -0.2px;
+		line-height: 1;
+	}
+
+	.mobile-node-icon {
+		width: 26px;
+		height: 26px;
+		border-radius: 7px;
 	}
 
 	.node-content {

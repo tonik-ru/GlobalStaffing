@@ -914,9 +914,9 @@
 
 							<div class="flex flex-row items-center gap-2">
 								<ToggleButton
-									pill
+									nav
 									kind="default"
-									size="xs"
+									size={$device.desktop ? 'sm' : 'xs'}
 									buttonClass="fs70"
 									items={[
 										{ text: '7D', value: '7d' },
@@ -928,7 +928,7 @@
 									on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
 								/>
 								{#if !$PoolStore.watcher}
-									<Button text="Export" iconSize={10} size="xs" kind="default" className="fs75" onClick={() => poolService.exportCharts()} />
+									<Button text="Export" iconSize={10} size={$device.desktop ? 'sm' : 'xs'} kind="default" className="fs75 h-a " onClick={() => poolService.exportCharts()} />
 								{/if}
 							</div>
 						</div>
@@ -940,9 +940,9 @@
 										<div class="flex w-full flex-row items-center justify-between gap-2">
 											<span class="fs85 t-5 text-neutral md:fs90">Daily Income</span>
 											<ToggleButton
-												pill
+												nav
 												kind="default"
-												size="xs"
+												size={$device.desktop ? 'xs' : 'xs'}
 												buttonClass="fs70"
 												items={[
 													{ text: 'Profit', value: 0 },

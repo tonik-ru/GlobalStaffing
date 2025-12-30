@@ -4,11 +4,15 @@ export function calculateOriginalNumber(deductedNumber: number, percentageDeduct
 	return originalNumber;
 }
 
-export function calculatePercentage(amount, total, round = 0) {
-	if (total === 0) {
+export function calculatePercentage(amount: number, total: number, round = 0) {
+	const a = Number(amount);
+	const t = Number(total);
+	if (!Number.isFinite(a) || !Number.isFinite(t) || t === 0) {
 		return 0;
 	}
-	return Number(Math.round((amount / total) * 100).toFixed(round));
+	const pct = (a / t) * 100;
+	const r = Number(pct.toFixed(round));
+	return Number.isFinite(r) ? r : 0;
 }
 
 export function calculatePercentDifference(previousValue, currentValue, round = 0) {
