@@ -2,6 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { storeUpdate } from '$services/utilities/stores';
 	import { FormatString } from '$services/utilities/format';
+	import { device } from '$lib/services/utilities/general';
 	import Charts from '$components/elements/Charts.svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
 	import Label from '$components/elements/Label.svelte';
@@ -46,15 +47,41 @@
 </script>
 
 {#if $PoolStore.poolPackages?.dashboard}
-	<div class="flex w-full! flex-col gap-4">
-		<div class="grid w-full! grid-cols-1 items-start gap-4 xl:grid-cols-12">
-			<div class="flex w-full! flex-col gap-4 xl:col-span-8">
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<div class="flex flex-row items-center justify-between gap-2">
+	<div class="flex w-full! flex-col gap-3 md:gap-4">
+		<!-- Mobile-only control bar (desktop layout remains unchanged) -->
+		{#if !$device.desktop}
+			<div class="bg-frame ss b-r flex w-full! flex-col items-start gap-3 p-2">
+				<div class="flex w-full! flex-col gap-1">
+					<span class="fs90 t-6 lh-1">Packages Overview</span>
+					<span class="fs80 t-5 text-neutral">
+						{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+							{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)
+						{:else}
+							{$PoolAllPackagesUIStore.customRangeDays} days
+						{/if}
+					</span>
+				</div>
+				<DaysSelect
+					bind:customStartDate={$PoolAllPackagesUIStore.customStartDate}
+					bind:customEndDate={$PoolAllPackagesUIStore.customEndDate}
+					bind:isCustomSelected={$PoolAllPackagesUIStore.isCustomSelected}
+					selectedValue={$PoolAllPackagesUIStore.customRangeDays}
+					bind:rangeDays={$PoolAllPackagesUIStore.customRangeDays}
+					className="w-full!"
+					on:select={() => {
+						poolAllPackagesService.init();
+					}}
+				/>
+			</div>
+		{/if}
+		<div class="grid w-full! grid-cols-1 items-start gap-0 md:gap-4 xl:grid-cols-12">
+			<div class="flex w-full! flex-col gap-3 md:gap-4 xl:col-span-8">
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
+					<div class="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
 						<div class="flex flex-row items-center gap-2">
-							<Label text={chartData.label} className="fs100 m0" />
+							<Label text={chartData.label} className="fs90 md:fs100 m0" />
 							<span
-								class="fs110 t-6"
+								class="fs100 md:fs110 t-6"
 								class:text-success={$PoolAllPackagesUIStore.chartType === 'profit' && chartData.total >= 0}
 								class:text-danger={$PoolAllPackagesUIStore.chartType === 'profit' && chartData.total < 0}
 							>
@@ -63,7 +90,7 @@
 						</div>
 						<ToggleButton
 							nav
-							size="sm"
+							size={$device.desktop ? 'sm' : 'xs'}
 							items={[
 								{ text: 'Revenue', value: 'revenue' },
 								{ text: 'Cost', value: 'cost' },
@@ -75,7 +102,7 @@
 					{#key `${$PoolAllPackagesUIStore.timeRangeChangeKey}-${$PoolAllPackagesUIStore.chartType}`}
 						<Charts
 							id="miningpoolallpckgs-01"
-							height={260}
+							height={$device.desktop ? 260 : 320}
 							width="100%"
 							responsive={true}
 							showXScale={false}
@@ -89,100 +116,102 @@
 						/>
 					{/key}
 				</div>
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-3 p-3">
-					<div class="grid w-full! grid-cols-2 gap-4 md:grid-cols-5">
-						<div class="flex flex-col gap-2">
-							<Label text="Revenue by Coin" className="fs90 m0" />
-							<div class="flex w-full! justify-center">
-								<div class="h-[150px] w-[150px] overflow-hidden">
-									<ChartsPie
-										type="doughnut"
-										data={$PoolAllPackagesStore.revenueByCoin.data}
-										labels={$PoolAllPackagesStore.revenueByCoin.labels}
-										height={150}
-										width={150}
-										cutout={30}
-										gradients={false}
-										seriesDisplayFormat="currency"
-										dataColors="primaryBigMonochromeOther"
-									/>
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-3 p-2 md:p-3">
+					<div class="w-full! overflow-x-auto md:overflow-visible">
+						<div class="flex w-max flex-row gap-3 md:grid md:w-full! md:grid-cols-5 md:gap-4">
+							<div class="flex min-w-[150px] flex-col gap-2">
+								<Label text="Revenue by Coin" className="fs80 md:fs90 m0" />
+								<div class="flex w-full! justify-center">
+									<div class="h-[110px] w-[110px] overflow-hidden md:h-[150px] md:w-[150px]">
+										<ChartsPie
+											type="doughnut"
+											data={$PoolAllPackagesStore.revenueByCoin.data}
+											labels={$PoolAllPackagesStore.revenueByCoin.labels}
+											height={$device.desktop ? 150 : 110}
+											width={$device.desktop ? 150 : 110}
+											cutout={$device.desktop ? 30 : 20}
+											gradients={false}
+											seriesDisplayFormat="currency"
+											dataColors="primaryBigMonochromeOther"
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
 
-						<div class="flex flex-col gap-2">
-							<Label text="Cost by Coin" className="fs90 m0" />
-							<div class="flex w-full! justify-center">
-								<div class="h-[150px] w-[150px] overflow-hidden">
-									<ChartsPie
-										type="doughnut"
-										data={$PoolAllPackagesStore.costByCoin.data}
-										labels={$PoolAllPackagesStore.costByCoin.labels}
-										height={150}
-										width={150}
-										cutout={30}
-										gradients={false}
-										seriesDisplayFormat="currency"
-										dataColors="primaryBigMonochromeOther"
-									/>
+							<div class="flex min-w-[150px] flex-col gap-2">
+								<Label text="Cost by Coin" className="fs80 md:fs90 m0" />
+								<div class="flex w-full! justify-center">
+									<div class="h-[110px] w-[110px] overflow-hidden md:h-[150px] md:w-[150px]">
+										<ChartsPie
+											type="doughnut"
+											data={$PoolAllPackagesStore.costByCoin.data}
+											labels={$PoolAllPackagesStore.costByCoin.labels}
+											height={$device.desktop ? 150 : 110}
+											width={$device.desktop ? 150 : 110}
+											cutout={$device.desktop ? 30 : 20}
+											gradients={false}
+											seriesDisplayFormat="currency"
+											dataColors="primaryBigMonochromeOther"
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
 
-						<div class="flex flex-col gap-2">
-							<Label text="Cost by Facility" className="fs90 m0" />
-							<div class="flex w-full! justify-center">
-								<div class="h-[150px] w-[150px] overflow-hidden">
-									<ChartsPie
-										type="doughnut"
-										data={$PoolAllPackagesStore.costByFacility.data}
-										labels={$PoolAllPackagesStore.costByFacility.labels}
-										height={150}
-										width={150}
-										cutout={30}
-										gradients={false}
-										seriesDisplayFormat="currency"
-										dataColors="primaryBigMonochromeOther"
-									/>
+							<div class="flex min-w-[150px] flex-col gap-2">
+								<Label text="Cost by Facility" className="fs80 md:fs90 m0" />
+								<div class="flex w-full! justify-center">
+									<div class="h-[110px] w-[110px] overflow-hidden md:h-[150px] md:w-[150px]">
+										<ChartsPie
+											type="doughnut"
+											data={$PoolAllPackagesStore.costByFacility.data}
+											labels={$PoolAllPackagesStore.costByFacility.labels}
+											height={$device.desktop ? 150 : 110}
+											width={$device.desktop ? 150 : 110}
+											cutout={$device.desktop ? 30 : 20}
+											gradients={false}
+											seriesDisplayFormat="currency"
+											dataColors="primaryBigMonochromeOther"
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
 
-						<div class="flex flex-col gap-2">
-							<Label text="Revenue by Facility" className="fs90 m0" />
-							<div class="flex w-full! justify-center">
-								<div class="h-[150px] w-[150px] overflow-hidden">
-									<ChartsPie
-										type="doughnut"
-										data={$PoolAllPackagesStore.revenueByFacility.data}
-										labels={$PoolAllPackagesStore.revenueByFacility.labels}
-										height={150}
-										width={150}
-										cutout={30}
-										gradients={false}
-										seriesDisplayFormat="currency"
-										dataColors="primaryBigMonochromeOther"
-									/>
+							<div class="flex min-w-[150px] flex-col gap-2">
+								<Label text="Revenue by Facility" className="fs80 md:fs90 m0" />
+								<div class="flex w-full! justify-center">
+									<div class="h-[110px] w-[110px] overflow-hidden md:h-[150px] md:w-[150px]">
+										<ChartsPie
+											type="doughnut"
+											data={$PoolAllPackagesStore.revenueByFacility.data}
+											labels={$PoolAllPackagesStore.revenueByFacility.labels}
+											height={$device.desktop ? 150 : 110}
+											width={$device.desktop ? 150 : 110}
+											cutout={$device.desktop ? 30 : 20}
+											gradients={false}
+											seriesDisplayFormat="currency"
+											dataColors="primaryBigMonochromeOther"
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
 
-						<div class="flex flex-col gap-2">
-							<Label text="Production by Facility" className="fs90 m0" />
-							<div class="flex w-full! justify-center">
-								<div class="h-[150px] w-[150px] overflow-hidden">
-									<ChartsPie
-										type="doughnut"
-										data={$PoolAllPackagesStore.productionByFacility.data}
-										labels={$PoolAllPackagesStore.productionByFacility.labels}
-										height={150}
-										width={150}
-										cutout={30}
-										gradients={false}
-										seriesDisplayFormat="number"
-										dataSuffix="%"
-										dataColors="primaryBigMonochromeOther"
-									/>
+							<div class="flex min-w-[150px] flex-col gap-2 md:col-span-1">
+								<Label text="Production by Facility" className="fs80 md:fs90 m0" />
+								<div class="flex w-full! justify-center">
+									<div class="h-[110px] w-[110px] overflow-hidden md:h-[150px] md:w-[150px]">
+										<ChartsPie
+											type="doughnut"
+											data={$PoolAllPackagesStore.productionByFacility.data}
+											labels={$PoolAllPackagesStore.productionByFacility.labels}
+											height={$device.desktop ? 150 : 110}
+											width={$device.desktop ? 150 : 110}
+											cutout={$device.desktop ? 30 : 20}
+											gradients={false}
+											seriesDisplayFormat="number"
+											dataSuffix="%"
+											dataColors="primaryBigMonochromeOther"
+										/>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -190,105 +219,107 @@
 				</div>
 			</div>
 
-			<div class="col-span-4 grid w-full! gap-4">
-				<div class="bg-frame ss b-r flex w-full! flex-col items-end gap-4 p-3 md:flex-row md:gap-8">
-					<div class="flex flex-1 flex-col gap-1">
-						<span class="fs100 t-6 lh-1">Packages Overview</span>
-						<span class="fs85 t-5 text-neutral">
-							{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
-								{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)
-							{:else}
-								{$PoolAllPackagesUIStore.customRangeDays} days
-							{/if}
-						</span>
+			<div class="col-span-4 grid w-full! gap-3 md:gap-4">
+				<!-- Desktop/tablet control bar (original placement) -->
+				{#if $device.desktop}
+					<div class="bg-frame ss b-r flex w-full! flex-col items-start gap-3 p-2 md:flex-row md:items-end md:gap-8 md:p-3">
+						<div class="flex flex-1 flex-col gap-1">
+							<span class="fs90 md:fs100 t-6 lh-1">Packages Overview</span>
+							<span class="fs80 md:fs85 t-5 text-neutral">
+								{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+									{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)
+								{:else}
+									{$PoolAllPackagesUIStore.customRangeDays} days
+								{/if}
+							</span>
+						</div>
+						<DaysSelect
+							bind:customStartDate={$PoolAllPackagesUIStore.customStartDate}
+							bind:customEndDate={$PoolAllPackagesUIStore.customEndDate}
+							bind:isCustomSelected={$PoolAllPackagesUIStore.isCustomSelected}
+							selectedValue={$PoolAllPackagesUIStore.customRangeDays}
+							bind:rangeDays={$PoolAllPackagesUIStore.customRangeDays}
+							on:select={() => {
+								poolAllPackagesService.init();
+							}}
+						/>
 					</div>
-					<DaysSelect
-						bind:customStartDate={$PoolAllPackagesUIStore.customStartDate}
-						bind:customEndDate={$PoolAllPackagesUIStore.customEndDate}
-						bind:isCustomSelected={$PoolAllPackagesUIStore.isCustomSelected}
-						selectedValue={$PoolAllPackagesUIStore.customRangeDays}
-						bind:rangeDays={$PoolAllPackagesUIStore.customRangeDays}
-						on:select={() => {
-							poolAllPackagesService.init();
-						}}
-					/>
-				</div>
-
-				<div class="grid w-full! grid-cols-2 gap-4">
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
-						<Label text="Net" className="fs90 text-neutral m0" />
-						<span class="fs110 t-6 {($PoolAllPackagesStore.totals.totalNet ?? 0) >= 0 ? 'text-success' : 'text-danger'}">
+				{/if}
+				<div class="grid w-full! grid-cols-2 gap-2 md:gap-4">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Net" className="fs80 md:fs90 text-neutral m0" />
+						<span class="fs100 md:fs110 t-6 {($PoolAllPackagesStore.totals.totalNet ?? 0) >= 0 ? 'text-success' : 'text-danger'}">
 							{FormatString.Currency($PoolAllPackagesStore.totals.totalNet)}
 						</span>
-						<span class="fs85 t-4 text-neutral">{Number($PoolAllPackagesStore.totals.marginPct).toFixed(1)}%</span>
+						<span class="fs80 md:fs85 t-4 text-neutral">{Number($PoolAllPackagesStore.totals.marginPct).toFixed(1)}%</span>
 					</div>
 
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
-						<Label text="Cost" className="fs90 text-neutral m0" />
-						<span class="fs110 t-6">{FormatString.Currency($PoolAllPackagesStore.totals.totalCost)}</span>
-						<span class="fs85 t-4 text-neutral">{FormatString.Number($PoolAllPackagesStore.totals.totalKwh)} kWh</span>
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Cost" className="fs80 md:fs90 text-neutral m0" />
+						<span class="fs100 md:fs110 t-6">{FormatString.Currency($PoolAllPackagesStore.totals.totalCost)}</span>
+						<span class="fs80 md:fs85 t-4 text-neutral">{FormatString.Number($PoolAllPackagesStore.totals.totalKwh)} kWh</span>
 					</div>
 
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
-						<Label text="Workers" className="fs90 text-neutral m0" />
-						<span class="fs110 t-6">{FormatString.Number($PoolAllPackagesStore.totals.workers.total)}</span>
-						<div class="flex flex-row gap-3">
-							<span class="fs85 t-4 text-neutral">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Workers" className="fs80 md:fs90 text-neutral m0" />
+						<span class="fs100 md:fs110 t-6">{FormatString.Number($PoolAllPackagesStore.totals.workers.total)}</span>
+						<div class="flex flex-row flex-wrap gap-2 md:gap-3">
+							<span class="fs75 md:fs85 t-4 text-neutral">
 								<span class="text-success">{FormatString.Number($PoolAllPackagesStore.totals.workers.active)}</span>
 								<span> ACTIVE</span>
 							</span>
-							<span class="fs85 t-4 text-neutral">
+							<span class="fs75 md:fs85 t-4 text-neutral">
 								<span class="text-warning">{FormatString.Number($PoolAllPackagesStore.totals.workers.partial)}</span>
 								<span> PARTIAL</span>
 							</span>
-							<span class="fs85 t-4 text-neutral">
+							<span class="fs75 md:fs85 t-4 text-neutral">
 								<span class="text-danger">{FormatString.Number($PoolAllPackagesStore.totals.workers.down)}</span>
 								<span> DOWN</span>
 							</span>
 						</div>
 					</div>
 
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
-						<Label text="Hashrate" className="fs90 text-neutral m0" />
-						<span class="fs110 t-6">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Hashrate" className="fs80 md:fs90 text-neutral m0" />
+						<span class="fs100 md:fs110 t-6">
 							{Number($PoolAllPackagesStore.totals.avgHashrate).toFixed(2)}
 							{$PoolAllPackagesStore.totals.unit}H/s
 						</span>
 					</div>
 
-					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-3">
-						<Label text="Facility Uptime" className="fs90 text-neutral m0" />
-						<div class="flex flex-row gap-6">
+					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Facility Uptime" className="fs80 md:fs90 text-neutral m0" />
+						<div class="flex flex-row gap-3">
 							{#if $PoolAllPackagesStore.bestFacility}
 								<div class="flex flex-1 flex-col">
-									<Label text="Best" className="fs75 m-0 p-0" />
+									<Label text="Best" className="fs70 md:fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestFacility.name}</span>
-										<span class="fs80 t-4 text-success lh-sm">{Number($PoolAllPackagesStore.bestFacility.upTime).toFixed(1)}%</span>
+										<span class="fs80 md:fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestFacility.name}</span>
+										<span class="fs75 md:fs80 t-4 text-success lh-sm">{Number($PoolAllPackagesStore.bestFacility.upTime).toFixed(1)}%</span>
 									</div>
 								</div>
 							{/if}
 							{#if $PoolAllPackagesStore.worstFacility}
 								<div class="flex flex-1 flex-col">
-									<Label text="Worst" className="fs75 m-0 p-0" />
+									<Label text="Worst" className="fs70 md:fs75 m-0 p-0" />
 									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstFacility.name}</span>
-										<span class="fs80 t-4 text-danger-orange lh-sm">{Number($PoolAllPackagesStore.worstFacility.upTime).toFixed(1)}%</span>
+										<span class="fs80 md:fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstFacility.name}</span>
+										<span class="fs75 md:fs80 t-4 text-danger-orange lh-sm">{Number($PoolAllPackagesStore.worstFacility.upTime).toFixed(1)}%</span>
 									</div>
 								</div>
 							{/if}
 						</div>
 					</div>
 
-					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-3">
-						<Label text="Algorithm Performance" className="fs90 text-neutral m0" />
-						<div class="flex flex-row gap-6">
+					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Algorithm Performance" className="fs80 md:fs90 text-neutral m0" />
+						<div class="flex flex-row gap-3">
 							{#if $PoolAllPackagesStore.bestAlgo}
 								<div class="flex flex-1 flex-col">
-									<Label text="Best" className="fs75 m-0 p-0" />
-									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestAlgo.name}</span>
-										<span class="fs80 t-4 {$PoolAllPackagesStore.bestAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
+									<Label text="Best" className="fs70 md:fs75 m-0 p-0" />
+									<div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+										<span class="fs80 md:fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestAlgo.name}</span>
+										<span class="fs75 md:fs80 t-4 {$PoolAllPackagesStore.bestAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency($PoolAllPackagesStore.bestAlgo.totalNet)} ({Number($PoolAllPackagesStore.bestAlgo.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -296,10 +327,10 @@
 							{/if}
 							{#if $PoolAllPackagesStore.worstAlgo}
 								<div class="flex flex-1 flex-col">
-									<Label text="Worst" className="fs75 m-0 p-0" />
-									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstAlgo.name}</span>
-										<span class="fs80 t-4 {$PoolAllPackagesStore.worstAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
+									<Label text="Worst" className="fs70 md:fs75 m-0 p-0" />
+									<div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+										<span class="fs80 md:fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstAlgo.name}</span>
+										<span class="fs75 md:fs80 t-4 {$PoolAllPackagesStore.worstAlgo.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency($PoolAllPackagesStore.worstAlgo.totalNet)} ({Number($PoolAllPackagesStore.worstAlgo.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -308,15 +339,15 @@
 						</div>
 					</div>
 
-					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-3">
-						<Label text="Hardware Performance" className="fs90 text-neutral m0" />
-						<div class="flex flex-row gap-6">
+					<div class="bg-frame ss b-r col-span-2 flex w-full! flex-col gap-1 p-2 md:p-3">
+						<Label text="Hardware Performance" className="fs80 md:fs90 text-neutral m0" />
+						<div class="flex flex-row gap-3">
 							{#if $PoolAllPackagesStore.bestMiner}
 								<div class="flex flex-1 flex-col">
-									<Label text="Best" className="fs75 m-0 p-0" />
-									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestMiner.name}</span>
-										<span class="fs80 t-4 {$PoolAllPackagesStore.bestMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
+									<Label text="Best" className="fs70 md:fs75 m-0 p-0" />
+									<div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+										<span class="fs80 md:fs85 t-6 text-success lh-sm">{$PoolAllPackagesStore.bestMiner.name}</span>
+										<span class="fs75 md:fs80 t-4 {$PoolAllPackagesStore.bestMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency($PoolAllPackagesStore.bestMiner.totalNet)} ({Number($PoolAllPackagesStore.bestMiner.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -324,10 +355,10 @@
 							{/if}
 							{#if $PoolAllPackagesStore.worstMiner}
 								<div class="flex flex-1 flex-col">
-									<Label text="Worst" className="fs75 m-0 p-0" />
-									<div class="flex flex-row items-center gap-2">
-										<span class="fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstMiner.name}</span>
-										<span class="fs80 t-4 {$PoolAllPackagesStore.worstMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
+									<Label text="Worst" className="fs70 md:fs75 m-0 p-0" />
+									<div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+										<span class="fs80 md:fs85 t-6 text-danger-orange lh-sm">{$PoolAllPackagesStore.worstMiner.name}</span>
+										<span class="fs75 md:fs80 t-4 {$PoolAllPackagesStore.worstMiner.totalNet >= 0 ? 'text-success' : 'text-danger-orange'} lh-sm"
 											>{FormatString.Currency($PoolAllPackagesStore.worstMiner.totalNet)} ({Number($PoolAllPackagesStore.worstMiner.marginPct).toFixed(1)}%)</span
 										>
 									</div>
@@ -345,7 +376,6 @@
 					wideLayout={false}
 					full={false}
 					tabs={[
-						// { title: 'Overview', name: 'overview' },
 						{ title: 'Coins', name: 'coins' },
 						{ title: 'Algos', name: 'algos' },
 						{ title: 'Facilities', name: 'facilities' },
@@ -359,8 +389,8 @@
 
 			{#key $PoolAllPackagesUIStore.timeRangeChangeKey}
 				{#if $PoolAllPackagesUIStore.activeTab === 'coins'}
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-						<div class="mb-1 flex w-auto items-end justify-end md:w-full">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
+						<div class="mb-1 flex w-full items-end justify-end">
 							<ToggleButton
 								nav
 								size="sm"
@@ -371,14 +401,14 @@
 								bind:selectedValue={$PoolAllPackagesUIStore.showDifficultyType}
 							/>
 						</div>
-						<div class="mb-1 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+						<div class="mb-1 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
 							{#each $PoolAllPackagesStore.coinCharts as coin, index}
-								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
-									<Label text="{coin.name} Metrics" className="fs100 m0" />
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-2 md:p-3">
+									<Label text="{coin.name} Metrics" className="fs90 md:fs100 m0" />
 									{#if $PoolAllPackagesUIStore.showDifficultyType === 1}
 										<Charts
 											id="miningpoolallpckgs-02-{coin.name || index}"
-											height={200}
+											height={$device.desktop ? 200 : 160}
 											categories={coin.categories}
 											showXScale={false}
 											series={{
@@ -404,7 +434,7 @@
 									{:else}
 										<Charts
 											id="miningpoolallpckgs-03"
-											height={200}
+											height={$device.desktop ? 200 : 160}
 											categories={coin.categories}
 											showXScale={false}
 											series={{
@@ -433,7 +463,7 @@
 
 						<GridVirtualUnframed
 							search
-							itemRowClassName="fs90"
+							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.coins}
 							headerItems={uiData.breakdownHeaders}
 							showCheckboxes={false}
@@ -444,7 +474,7 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Coins" className="fs100 m0" />
+								<Label text="Coins" className="fs90 md:fs100 m0" />
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -458,14 +488,14 @@
 						</GridVirtualUnframed>
 					</div>
 				{:else if $PoolAllPackagesUIStore.activeTab === 'algos'}
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-						<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
+						<div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
 							{#each $PoolAllPackagesStore.algoCharts as algo}
-								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
-									<Label text="{algo.name} Difficulty" className="fs100 m0" />
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-2 md:p-3">
+									<Label text="{algo.name} Difficulty" className="fs90 md:fs100 m0" />
 									<Charts
 										id="miningpoolallpckgs-04"
-										height={200}
+										height={$device.desktop ? 200 : 160}
 										categories={algo.categories}
 										singleScale
 										showXScale={false}
@@ -480,7 +510,7 @@
 
 						<GridVirtualUnframed
 							search
-							itemRowClassName="fs90"
+							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.algos}
 							headerItems={uiData.breakdownHeaders}
 							showCheckboxes={false}
@@ -491,7 +521,7 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Algorithms" className="fs100 m0" />
+								<Label text="Algorithms" className="fs90 md:fs100 m0" />
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -505,8 +535,8 @@
 						</GridVirtualUnframed>
 					</div>
 				{:else if $PoolAllPackagesUIStore.activeTab === 'facilities'}
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-						<div class="mb-1 flex w-auto items-end justify-end md:w-full">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
+						<div class="mb-1 flex w-full items-end justify-end">
 							<ToggleButton
 								nav
 								size="sm"
@@ -522,18 +552,18 @@
 						{#if $PoolAllPackagesStore.facilityCharts.length > 0}
 							{@const consolidatedChart = poolAllPackagesService.getConsolidatedFacilityChart($PoolAllPackagesUIStore.facilityChartType)}
 							{#key $PoolAllPackagesUIStore.facilityChartType}
-								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-2 md:p-3">
 									<Label
 										text="Facilities - {$PoolAllPackagesUIStore.facilityChartType === 'percentage'
 											? 'Active Miners %'
 											: $PoolAllPackagesUIStore.facilityChartType === 'active'
 												? 'Active Miners'
 												: 'Down Miners'}"
-										className="fs100 m0"
+										className="fs90 md:fs100 m0"
 									/>
 									<Charts
 										id="miningpoolallpckgs-05"
-										height={330}
+										height={$device.desktop ? 330 : 220}
 										showLegend="bottom"
 										categories={consolidatedChart.categories}
 										seriesDisplayFormat={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? 'percentage' : 'number'}
@@ -550,7 +580,7 @@
 
 						<GridVirtualUnframed
 							search
-							itemRowClassName="fs90"
+							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.facilities}
 							headerItems={uiData.breakdownFacilitiesHeaders}
 							showCheckboxes={false}
@@ -561,7 +591,7 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Facilities" className="fs100 m0" />
+								<Label text="Facilities" className="fs90 md:fs100 m0" />
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -577,10 +607,10 @@
 						</GridVirtualUnframed>
 					</div>
 				{:else if $PoolAllPackagesUIStore.activeTab === 'miners'}
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
 						<GridVirtualUnframed
 							search
-							itemRowClassName="fs90"
+							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.miners}
 							headerItems={uiData.breakdownHeaders}
 							showCheckboxes={false}
@@ -591,7 +621,7 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Hardware models" className="fs100 m0" />
+								<Label text="Hardware models" className="fs90 md:fs100 m0" />
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -605,10 +635,10 @@
 						</GridVirtualUnframed>
 					</div>
 				{:else if $PoolAllPackagesUIStore.activeTab === 'packages'}
-					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
 						<GridVirtualUnframed
 							search
-							itemRowClassName="fs90"
+							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.packages}
 							headerItems={uiData.packagesHeaders}
 							showCheckboxes={false}
@@ -620,7 +650,7 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Packages" className="fs100 m0" />
+								<Label text="Packages" className="fs90 md:fs100 m0" />
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'down'}

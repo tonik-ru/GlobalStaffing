@@ -22,7 +22,8 @@ export const load = (async ({ url, parent }) => {
 		permissions: _permissions,
 		wide: true,
 		title: '',
-		background: false
+		background: false,
+		contentPadding: 3
 		// allowScroll: false,
 		// contentPadding: 0
 	};

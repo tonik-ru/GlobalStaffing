@@ -2651,6 +2651,9 @@ html[data-theme='dark'] .bg-frame-alt {
 	background-size: 20px 20px;
 	background-position: -19px -19px;
 }
+[data-theme='dark'] .bg-default-dotted {
+	background-color: rgb(18 18 19);
+}
 
 body .bg-blur {
 	background: rgba(255, 255, 255, 0.7) !important;

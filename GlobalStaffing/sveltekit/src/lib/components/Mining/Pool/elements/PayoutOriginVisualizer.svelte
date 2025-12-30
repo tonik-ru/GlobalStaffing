@@ -164,7 +164,7 @@
 					<span class="column-label">BLOCK EARNINGS</span>
 					<div class="nodes-list">
 						{#each blocks as block, i}
-							<div bind:this={blockRefs[i]} class="node-card b-1 b-r ss bg-white">
+							<div bind:this={blockRefs[i]} class="node-card b-1 b-r ss bg-frame">
 								<div class="node-icon">
 									<SvgIcon icon="cube" size={16} />
 								</div>
@@ -188,7 +188,7 @@
 				<div class="flow-column payout-column">
 					<span class="column-label">POOL PAYOUT</span>
 					<div class="nodes-list center-list">
-						<div bind:this={payoutRef} class="node-card b-1 b-r ss bg-white">
+						<div bind:this={payoutRef} class="node-card b-1 b-r ss bg-frame">
 							<div class="node-icon">
 								<SvgIcon icon="exchange" size={14} />
 							</div>
@@ -212,7 +212,7 @@
 					<span class="column-label">DEPOSITS</span>
 					<div class="nodes-list">
 						{#each payouts as payout, i}
-							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-white">
+							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-frame">
 								<div class="node-icon">
 									<SvgIcon icon="/outline/wallet" size={14} />
 								</div>
@@ -340,7 +340,7 @@
 
 	.connection-path {
 		fill: none;
-		stroke: rgba(0, 0, 0, 0.15);
+		stroke: var(--border-color);
 		stroke-width: 2;
 	}
 

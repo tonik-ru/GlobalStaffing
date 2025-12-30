@@ -226,17 +226,17 @@
 </script>
 
 {#if isMounted}
-	<div class="bg-frame ss b-r mb-4 flex w-full! flex-col items-end gap-6 p-3 md:flex-row">
+	<div class="bg-frame ss b-r mb-4 flex w-full! flex-col items-end gap-4 p-3 md:flex-row md:gap-6">
 		{#if $accountInformation.isLoggedIn}
-			<div class="flex flex-row items-end gap-1">
-				<div class="flex flex-col">
+			<div class="flex w-full flex-row items-end gap-1 md:w-auto">
+				<div class="flex flex-1 flex-col md:flex-initial">
 					<Label text="Package *" className="fs80" />
 					{#if $PoolUIStore.loadingPackagesInit}
 						<ContentLoader width={$device.desktop ? 200 : '100%'} height={38} />
 					{:else}
 						<Dropdown
 							width={$device.desktop ? 200 : undefined}
-							dropdownMinWidth={500}
+							dropdownMinWidth={$device.desktop ? 500 : 320}
 							required
 							search
 							size="sm"
@@ -257,7 +257,7 @@
 												<span class="fs75 t-5">Location: {item.location} | {item.algorithm} </span>
 											{/if}
 										</div>
-										<div class="fs90 flex flex-row gap-2" style="width:200px;">
+										<div class="fs90 hidden flex-row gap-2 md:flex" style="width:200px;">
 											{#if item.id > 0}
 												<div class="lh-sm flex flex-1 flex-col items-center gap-1">
 													<span class="text-default">{item.countAll}</span>
@@ -275,11 +275,6 @@
 													<span class={item.countAll - item.countActive - item.countPartial > 0 ? 'text-danger' : 'text-default'}>{item.countAll - item.countActive - item.countPartial}</span>
 													<span class="fs70 text-muted t-4">Down</span>
 												</div>
-											{:else}
-												<!-- <div class="lh-sm flex flex-1 flex-col items-center gap-1">
-												<span class="text-default">{item.countAll}</span>
-												<span class="fs70 text-muted t-4">Workers</span>
-											</div> -->
 											{/if}
 										</div>
 									</div>
@@ -288,8 +283,8 @@
 						</Dropdown>
 					{/if}
 				</div>
-				{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment)}
-					<Button text="Manage" size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
+				{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher}
+					<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
 				{/if}
 			</div>
 		{/if}
@@ -297,132 +292,131 @@
 			{#if $accountInformation.isLoggedIn}
 				<div class="separator-vertical hidden md:block" style="height:38px;"></div>
 			{/if}
-			<div class="ms-auto flex w-full! flex-col self-end">
+			<div class="ms-auto flex w-full! flex-col self-end overflow-x-auto">
 				<!-- <Label text="Hashrate" className="fs80" /> -->
-				<div class="flex w-full! flex-row gap-2">
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+				<div class="flex w-full! flex-row gap-3 md:gap-2">
+					<div class="min-w-[70px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{totalWorkers}
 							{/if}
 						</span>
-						<Label text="Total Workers" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Total Workers" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="min-w-[90px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.currentHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="Current Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Current Hashrate" className="fs70 md:fs75 m0 nowrap" />
 					</div>
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="min-w-[90px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.hourHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="1H Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="1H Hashrate" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="hidden min-w-[90px] flex-shrink-0 sm:block md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{Number($PoolStore.selectedPackage?.dailyHashrate).toFixed(2)} {$PoolStore.selectedPackage?.hashratePresentation}H/s
 							{/if}
 						</span>
-						<Label text="1D Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="1D Hashrate" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 					<div class="hidden flex-1 xl:block" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{$PoolStore.selectedPackage?.algorithm ?? '--'}
 							{/if}
 						</span>
-						<Label text="Algorithm" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Algorithm" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
+					<div class="hidden flex-1 lg:block" style="max-width:180px;">
 						<span class="fs90 t-6 lh-sm nowrap">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{$PoolStore.selectedPackage?.currentPool && $PoolStore.selectedPackage?.currentPool > 0 ? eNftContractType[$PoolStore.selectedPackage?.currentPool] : '--'}
 							{/if}
 						</span>
-						<Label text="Pool" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Pool" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 				</div>
 			</div>
-			<!-- <div class="separator-vertical" style="max-height:40px;"></div> -->
 		{:else if $PoolStore.selectedPackageID === 0}
 			<div class="separator-vertical hidden md:block" style="height:38px;"></div>
-			<div class="ms-auto flex w-full! flex-col self-end">
-				<div class="flex w-full! flex-row gap-2">
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+			<div class="ms-auto flex w-full! flex-col self-end overflow-x-auto">
+				<div class="flex w-full! flex-row gap-3 md:gap-2">
+					<div class="min-w-[80px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{$PoolAllPackagesStore.totalsCurrent.avgProduction.toFixed(1)}%
 							{/if}
 						</span>
-						<Label text="Miners Performance" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Miners Performance" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="min-w-[60px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{FormatString.Number($PoolAllPackagesStore.totalsCurrent.totalPackages)}
 							{/if}
 						</span>
-						<Label text="Packages" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Packages" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="hidden min-w-[70px] flex-shrink-0 sm:block md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{formatPower($PoolAllPackagesStore.totalsCurrent.totalKwh)}
 							{/if}
 						</span>
-						<Label text="Power Usage" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Power Usage" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="min-w-[60px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{FormatString.Number($PoolAllPackagesStore.totalsCurrent.workers.total)}
 							{/if}
 						</span>
-						<Label text="Workers" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Workers" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 
-					<div class="flex-1" style="max-width:180px;">
-						<span class="{$device.deviceSizeID > 4 ? 'fs100' : 'fs90'} t-6 lh-sm">
+					<div class="min-w-[80px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
+						<span class="fs85 md:fs100 t-6 lh-sm">
 							{#if $PoolUIStore.loadingPackages}
-								<ContentLoader width={90} height={14} />
+								<ContentLoader width={70} height={14} />
 							{:else}
 								{Number($PoolAllPackagesStore.totalsCurrent.avgHashrate).toFixed(2)} {$PoolAllPackagesStore.totalsCurrent.unit}H/s
 							{/if}
 						</span>
-						<Label text="Hashrate" className="{$device.deviceSizeID > 4 ? 'fs75' : 'fs70'} m0 nowrap" />
+						<Label text="Hashrate" className="fs70 md:fs75 m0 nowrap" />
 					</div>
 				</div>
 			</div>
@@ -430,18 +424,17 @@
 	</div>
 
 	{#if $PoolStore.selectedPackageID}
-		<div class="mb-4 flex flex-col-reverse gap-6 md:flex-row">
-			<div class="flex w-full! flex-col gap-6">
+		<div class="mb-4 flex flex-col-reverse gap-4 md:flex-row md:gap-6">
+			<div class="flex w-full! flex-col gap-4 md:gap-6">
 				<div class="bg-frame ss b-r flex w-full! flex-1 flex-col">
-					<div class="flex w-full! flex-col gap-2 p-3">
-						<div class="mb-1 flex w-full! flex-row items-center justify-between">
-							<span class="fs110 t-6">Hashrate</span>
+					<div class="flex w-full! flex-col gap-2 p-2 md:p-3">
+						<div class="mb-1 flex w-full! flex-row items-center justify-between gap-2">
+							<span class="fs100 md:fs110 t-6">Hashrate</span>
 							<div>
 								<ToggleButton
 									nav
-									size="sm"
+									size={$device.desktop ? 'sm' : 'xs'}
 									items={[
-										// { text: '10-Min', value: '10' },
 										{ text: 'Hourly', value: eGetNFTStatsType.Hourly },
 										{ text: 'Daily', value: eGetNFTStatsType.Daily }
 									]}
@@ -451,13 +444,13 @@
 							</div>
 						</div>
 						{#if $PoolUIStore.loadingPackages || $PoolUIStore.loadingNftStats}
-							<ChartLoader height={262} />
+							<ChartLoader height={$device.desktop ? 262 : 200} />
 						{:else}
 							{#key $PoolUIStore.nftStatsKey}
-								<div class="relative mt-0 flex w-full md:-mt-11">
+								<div class="relative mt-0 flex w-full lg:-mt-11">
 									<Charts
 										id="miningpooldash-01"
-										height={282}
+										height={$device.desktop ? 282 : 220}
 										width="100%"
 										borderColors={['#040b27de', '#2563eb', '#ff9d00e3']}
 										responsive={true}
@@ -492,10 +485,10 @@
 					</div>
 				</div>
 			</div>
-			<div id="poolDash_WE_panel" class="flex w-full! flex-col items-start gap-6">
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-3">
-					<div class="mt-2 mb-2 flex flex-row items-center gap-1">
-						<span class="fs90 t-6 lh-1">Workers Status</span>
+			<div id="poolDash_WE_panel" class="flex w-full! flex-col items-start gap-4 md:gap-6">
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
+					<div class="mt-1 mb-2 flex flex-row items-center gap-1 md:mt-2">
+						<span class="fs85 md:fs90 t-6 lh-1">Workers Status</span>
 						<!-- {#if $PoolUIStore.loadingPackages}
 							<ContentLoader width={40} height={12} />
 						{:else}
@@ -504,13 +497,13 @@
 					</div>
 					<div class="workerStatusBarContainer br-100 c-p flex w-full!" style="height: 20px;">
 						{#if $PoolUIStore.loadingPackages}
-							<span class="workerStatusBar relative flex !h-full w-full! flex-col items-center">
+							<span class="workerStatusBar relative flex h-full! w-full! flex-col items-center">
 								<ContentLoader width="100%" height={8} className="my-auto" />
 							</span>
 						{:else}
 							{#if onlineWorkers > 0}
 								<div
-									class="workerStatusBar relative flex !h-full flex-col items-center"
+									class="workerStatusBar relative flex h-full! flex-col items-center"
 									data-tip="Online {onlineWorkers}"
 									style="width: {(onlineWorkers / totalWorkers) * 100}%;"
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -520,7 +513,7 @@
 							{/if}
 							{#if partialOnlineWorkers > 0}
 								<div
-									class="workerStatusBar relative flex !h-full flex-col items-center"
+									class="workerStatusBar relative flex h-full! flex-col items-center"
 									data-tip="Offline {downWorkers}"
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -530,7 +523,7 @@
 							{/if}
 							{#if downWorkers > 0}
 								<div
-									class="workerStatusBar relative flex !h-full flex-col items-center"
+									class="workerStatusBar relative flex h-full! flex-col items-center"
 									data-tip="Down {downWorkers}"
 									style="width: {(downWorkers / totalWorkers) * 100}%; "
 									use:hover={{ enabled: true, delayIn: 0, delayOut: 0 }}
@@ -569,22 +562,21 @@
 					</div>
 				</div>
 
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-6 p-3">
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-4 p-2 md:gap-6 md:p-3">
 					<div class="flex flex-row items-center justify-between gap-2">
-						<h6 class="m0 p0 lh-1">Balances</h6>
-						<!-- <Button text="Earnings History" size="xs" kind="default" iconSize={11} icon="outline/coins" className="lh-1 py-1.5 ha fs80 t-6" onClick={handleEarningsHistoryClick} /> -->
+						<h6 class="m0 p0 lh-1 fs90 md:fs100">Balances</h6>
 					</div>
 
 					{#if $PoolUIStore.loadingPackages}
 						<GridLoader columns={3} rows={5} height="130px" />
 					{:else}
 						<Grid
-							className="mb-0 m0 fs90"
-							height={130}
+							className="mb-0 m0 fs85 md:fs90"
+							height={$device.desktop ? 130 : 110}
 							stickyHeader
 							items={$PoolStore.selectedPackage?.coinCodes ?? []}
 							headerItems={poolUIData.earningsQuickViewTableHeaders}
-							allowHorizontalScroll={false}
+							allowHorizontalScroll={true}
 							zeroValues={false}
 						>
 							<div slot="customCell" let:item let:header>
@@ -610,7 +602,7 @@
 				</div>
 			</div>
 		</div>
-		<div bind:this={tabs} class="mt-2 flex w-full! flex-col gap-0">
+		<div bind:this={tabs} class="mt-4 flex w-full! flex-col gap-0 md:mt-2">
 			<div class="z2 relative flex flex-col items-start justify-start gap-1">
 				<Tabs
 					wideLayout={false}
@@ -630,11 +622,11 @@
 						},
 						{
 							title: 'Manage',
-							icon: 'outline/wand',
-							iconSize: 12,
 							name: 'manage',
-							classNames: 'ms-auto ',
-							visibility: $permissions.isLoggedIn && !$PoolStore.watcher
+							visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher,
+							icon: $device.desktop ? 'outline/wand' : undefined,
+							iconSize: 12,
+							classNames: $device.desktop ? 'ms-auto' : ''
 						}
 					]}
 					bind:activeComponent={$PoolUIStore.view}
@@ -642,7 +634,7 @@
 					on:select={() => poolService.viewInit(true, { tabSwitch: true })}
 				/>
 			</div>
-			<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-0" class:ps-2={$PoolStore.watcher} class:px-3={!$PoolStore.watcher} style="min-height:80vh;">
+			<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-0 px-0 md:px-3" class:ps-2={$PoolStore.watcher && $device.desktop} style="min-height:80vh;">
 				{#if $PoolUIStore.loadingAssets}
 					<GridLoader rows={30} />
 				{:else if $PoolUIStore.view === 'workers'}
@@ -660,31 +652,40 @@
 						customCellData={{ poolMode: true }}
 						rowClick={(item) => ($PoolStore.watcher ? undefined : handleRowClick(item))}
 						tableClassName="bg-frame ss b-r"
+						toolbarClassName="flex-col items-stretch gap-2 md:flex-row md:items-end"
 					>
 						<div slot="toolbar-left">
-							<div class="flex flex-row items-center gap-2">
-								<ToggleButton
-									nav
-									size="sm"
-									buttonClass="fs85"
-									forceInitialRun={false}
-									iconSize={6}
-									items={[
-										{ text: `All (${totalWorkers})`, value: 'all' },
-										{ text: `Active (${onlineWorkers})`, value: 'online', icon: 'dot', iconClass: 'text-success' },
-										{ text: `Partial (${partialOnlineWorkers})`, value: 'partial', icon: 'dot', iconClass: 'text-warning' },
-										{ text: `Down (${downWorkers})`, value: 'inactive', icon: 'dot', iconClass: 'text-danger' }
-									]}
-									bind:selectedValue={$PoolStore.assetsFilters.activeStatus}
-									on:select={() => handleAssets()}
-								/>
-								<Checkbox pill size="xs" text="High Reject Rate" name="highRejectRate" bind:value={$PoolStore.assetsFilters.highRejectRate} on:change={() => handleAssets()} />
-								<Checkbox pill size="xs" text="High Reconnects" name="highReconnects" bind:value={$PoolStore.assetsFilters.highReconnects} on:change={() => handleAssets()} />
+							<div class="flex w-full! flex-col items-start gap-2 md:w-auto md:flex-row md:items-center">
+								<div class="w-full! md:w-auto">
+									<ToggleButton
+										nav
+										size="sm"
+										className="w-full! md:w-auto"
+										buttonClass="fs75 md:fs85"
+										forceInitialRun={false}
+										iconSize={6}
+										items={[
+											{ text: `All (${totalWorkers})`, value: 'all' },
+											{ text: `Active (${onlineWorkers})`, value: 'online', icon: 'dot', iconClass: 'text-success' },
+											{ text: `Partial (${partialOnlineWorkers})`, value: 'partial', icon: 'dot', iconClass: 'text-warning' },
+											{ text: `Down (${downWorkers})`, value: 'inactive', icon: 'dot', iconClass: 'text-danger' }
+										]}
+										bind:selectedValue={$PoolStore.assetsFilters.activeStatus}
+										on:select={() => handleAssets()}
+									/>
+								</div>
+
+								<div class="grid w-full! grid-cols-2 gap-2 md:flex md:w-auto md:grid-cols-none md:flex-row md:gap-2">
+									<Checkbox className="w-full!" pill size="xs" text="High Reject Rate" name="highRejectRate" bind:value={$PoolStore.assetsFilters.highRejectRate} on:change={() => handleAssets()} />
+									<Checkbox className="w-full!" pill size="xs" text="High Reconnects" name="highReconnects" bind:value={$PoolStore.assetsFilters.highReconnects} on:change={() => handleAssets()} />
+								</div>
 							</div>
 						</div>
 						<div slot="toolbar-search-right">
 							{#if !$PoolStore.watcher}
-								<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
+								<div class="flex w-full! justify-end md:w-auto">
+									<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
+								</div>
 							{/if}
 						</div>
 						<div slot="customCell" let:item let:header>
@@ -733,7 +734,7 @@
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'earnings'}
 					{#if $accountInformation.isLoggedIn && !$PoolStore.watcher}
-						<div class="mb-2 flex w-full! flex-row items-center gap-2">
+						<div class="mb-2 flex w-full! flex-row flex-wrap items-center gap-2">
 							<ToggleButton
 								pill
 								kind="default"
@@ -754,13 +755,13 @@
 								on:select={() => poolService.viewInit(true)}
 							/>
 						</div>
-						<div class="bg-frame ss b-r mb-2 flex w-full! flex-row gap-12 p-3 pt-3!">
+						<div class="bg-frame ss b-r mb-2 flex w-full! flex-col gap-6 p-2 pt-2! md:flex-row md:gap-12 md:p-3 md:pt-3!">
 							{#key $PoolUIStore.blockchainStatsKey}
-								<div class="flex flex-1 flex-col gap-6">
+								<div class="flex flex-1 flex-col gap-4 md:gap-6">
 									<Label text="Daily Profit" className="fs90 m-0! p-0!" />
 									<Charts
 										id="miningpooldash-02"
-										height={220}
+										height={$device.desktop ? 220 : 180}
 										width="100%"
 										dataColors="primaryBigMonochromeOther"
 										responsive={true}
@@ -773,11 +774,11 @@
 										seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
 									/>
 								</div>
-								<div class="flex flex-1 flex-col gap-6">
+								<div class="flex flex-1 flex-col gap-4 md:gap-6">
 									<div class="flex flex-row items-center justify-between gap-1">
 										<Label text="Difficulty" className="fs90 m-0! p-0!" />
 										{#if $PoolStore.filterCoinCode !== 'all'}
-											<span class="fs90 t-5">
+											<span class="fs75 md:fs90 t-5">
 												Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
 												{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
 											</span>
@@ -785,7 +786,7 @@
 									</div>
 									<Charts
 										id="miningpooldash-03"
-										height={220}
+										height={$device.desktop ? 220 : 180}
 										width="100%"
 										dataColors="primaryBigMonochromeOther"
 										responsive={true}
@@ -851,7 +852,7 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'payments'}
-					<div class="mb-2 flex w-full! flex-row items-center gap-1">
+					<div class="mb-3 flex flex-row flex-wrap items-center gap-1 md:mb-2">
 						<ToggleButton
 							pill
 							kind="default"
@@ -873,11 +874,11 @@
 						/>
 					</div>
 
-					<div class="bg-frame ss b-r mb-2 flex w-full! flex-col items-start">
-						<div class="bb-1 b-light flex w-full! flex-row items-center justify-between gap-6 p-3 pb-2">
+					<div class="bg-frame ss b-r mb-3 flex w-full! flex-col items-start md:mb-2">
+						<div class="bb-1 b-light flex w-full! flex-col items-start justify-between gap-4 p-3 md:flex-row md:items-center md:gap-6">
 							<div class="flex flex-row items-center gap-6">
 								<div class="lh-1 flex flex-col gap-1">
-									<span class="fs100 t-6">
+									<span class="fs90 md:fs100 t-6">
 										{#if $PoolStore.filterCoinCode === 'all'}
 											{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earning30fiat, 0) ?? 0) ?? 0}
 										{:else}
@@ -891,10 +892,10 @@
 											</span>
 										{/if}
 									</span>
-									<Label text="30D Earnings" className="fs90 " />
+									<Label text="30D Earnings" className="fs80 md:fs90" />
 								</div>
 								<div class="lh-1 flex flex-col gap-1">
-									<span class="fs90 t-6">
+									<span class="fs85 md:fs90 t-6">
 										{#if $PoolStore.filterCoinCode === 'all'}
 											{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earningLifefiat, 0) ?? 0) ?? 0}
 										{:else}
@@ -907,14 +908,16 @@
 											</span>
 										{/if}
 									</span>
-									<Label text="Lifetime Earnings" className="fs90 " />
+									<Label text="Lifetime Earnings" className="fs80 md:fs90" />
 								</div>
 							</div>
 
 							<div class="flex flex-row items-center gap-2">
 								<ToggleButton
-									nav
+									pill
+									kind="default"
 									size="xs"
+									buttonClass="fs70"
 									items={[
 										{ text: '7D', value: '7d' },
 										{ text: '30D', value: '30d' },
@@ -925,20 +928,22 @@
 									on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
 								/>
 								{#if !$PoolStore.watcher}
-									<Button text="Export" iconSize={12} size={29} kind="default" className="px-3 t-6 fs75 px-2!" onClick={() => poolService.exportCharts()} />
+									<Button text="Export" iconSize={10} size="xs" kind="default" className="fs75" onClick={() => poolService.exportCharts()} />
 								{/if}
 							</div>
 						</div>
 
-						<div class="flex w-full! flex-row gap-12 p-3">
+						<div class="flex w-full! flex-col gap-4 p-3 md:flex-row md:gap-12">
 							{#key `${$PoolUIStore.payoutsKey}-${$PoolUIStore.payoutsTimeRangeChangeKey}`}
-								<div class="flex w-full flex-1 flex-row gap-6">
-									<div class="flex flex-1 flex-col gap-1">
+								<div class="flex w-full flex-1 flex-col gap-4 md:flex-row md:gap-6">
+									<div class="flex flex-1 flex-col gap-2">
 										<div class="flex w-full flex-row items-center justify-between gap-2">
-											<Label text="Daily Income" className="fs90" />
+											<span class="fs85 t-5 text-neutral md:fs90">Daily Income</span>
 											<ToggleButton
-												nav
+												pill
+												kind="default"
 												size="xs"
+												buttonClass="fs70"
 												items={[
 													{ text: 'Profit', value: 0 },
 													{ text: 'Breakdown', value: 1 }
@@ -950,7 +955,7 @@
 										{#if payouts_dailyIncomeChartType === 0}
 											<Charts
 												id="miningpooldash-04"
-												height={230}
+												height={$device.desktop ? 220 : 160}
 												width="100%"
 												responsive={true}
 												showXScale={false}
@@ -967,7 +972,7 @@
 										{:else}
 											<Charts
 												id="miningpooldash-05"
-												height={230}
+												height={$device.desktop ? 220 : 160}
 												width="100%"
 												responsive={true}
 												showXScale={false}
@@ -984,13 +989,11 @@
 											/>
 										{/if}
 									</div>
-									<div class="flex flex-1 flex-col gap-1">
-										<div class="flex flex-row items-center justify-between gap-2">
-											<Label text={`Daily Coin per ${filteredPayouts?.unit ?? 'G'}`} className="fs90 m-0! p-0!" />
-										</div>
+									<div class="flex flex-1 flex-col gap-2">
+										<span class="fs85 t-5 text-neutral md:fs90">Daily Coin per {filteredPayouts?.unit ?? 'G'}</span>
 										<Charts
 											id="miningpooldash-06"
-											height={230}
+											height={$device.desktop ? 220 : 160}
 											width="100%"
 											responsive={true}
 											showXScale={false}
@@ -1020,7 +1023,7 @@
 						items={filteredPayouts?.payouts ?? []}
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
-						rowClick={(item) => poolService.getPoolPayoutOrigin(item)}
+						rowClick={(item) => ($PoolStore.watcher ? undefined : poolService.getPoolPayoutOrigin(item))}
 					>
 						<div slot="toolbar-search-right">
 							{#if !$PoolStore.watcher}
@@ -1035,11 +1038,11 @@
 						</div>
 					</GridVirtualUnframed>
 				{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher}
-					<div class="mt-2 flex flex-col gap-6">
+					<div class="mt-2 flex flex-col gap-4 md:gap-6">
 						<div class="row">
-							<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
+							<div class="col-lg-5 col-xl-4 col-12 mb-4 flex flex-col gap-2 md:mb-0">
 								<h7>Information</h7>
-								<Grid className="ss bg-frame b-r b-1 b-light fs90 w-full! m0 p0">
+								<Grid className="ss bg-frame b-r b-1 b-light fs85 md:fs90 w-full! m0 p0">
 									{#if $PoolStore.mode === 0}
 										<Row>
 											<Cell className="w25">Client</Cell>
@@ -1091,7 +1094,7 @@
 							{#if Array.isArray($PoolStore.selectedPackage.pools) && $PoolStore.selectedPackage.pools.length > 0}
 								<div class="col-lg-5 col-xl-4 col-12 flex flex-col gap-2">
 									<h7>Pools</h7>
-									<Grid className="ss bg-frame b-r b-1 b-light fs90 w-full! m0 p0">
+									<Grid className="ss bg-frame b-r b-1 b-light fs85 md:fs90 w-full! m0 p0">
 										<Row isHeader>
 											<Cell className="w20">Type</Cell>
 											<Cell className="w20">Coin</Cell>
@@ -1304,9 +1307,21 @@
 		min-width: 10px;
 	}
 
-	#scrollablePane {
-		overflow-y: auto;
-		min-height: 250px;
+	/* removed unused #scrollablePane */
+
+	/* mobile only */
+	@media (max-width: 767px) {
+		#poolDash_WE_panel {
+			width: 100% !important;
+		}
+	}
+
+	/* tablet */
+	@media (min-width: 768px) and (max-width: 991px) {
+		#poolDash_WE_panel {
+			min-width: 320px;
+			max-width: 380px;
+		}
 	}
 
 	/* desktop only */

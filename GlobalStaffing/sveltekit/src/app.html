@@ -63,6 +63,7 @@
 
 	<style>
 		:root {
+			--body-bg: #fcfcfc;
 			--loader-color: rgb(150, 150, 150);
 			--loader-bg: rgba(255, 255, 255, 0.7);
 			--loaderSpinnerC1: #000;
@@ -83,6 +84,7 @@
 		}
 
 		[data-theme='dark'] {
+			--body-bg: #1b1b1e;
 			--loader-color: rgb(138, 138, 138);
 			--loader-bg: rgba(0, 0, 0, 0.692);
 			--loaderSpinnerC1: #fff;
@@ -97,6 +99,16 @@
 			--orbintro-c2: oklch(0.72 0.13 238.45 / 0.59);
 		}
 
+		/* mobile only  */
+		@media (max-width: 768px) {
+			:root {
+				--body-bg: #f8f8f8;
+			}
+			[data-theme='dark'] {
+				--body-bg: #1b1b1e;
+			}
+		}
+
 		body {
 			margin: 0;
 		}
@@ -104,13 +116,13 @@
 		html[data-theme='dark'],
 		[data-theme='dark'] body,
 		[data-theme='light'] body:not([data-page='/login']) #bbAppShell {
-			background: #1b1b1e;
+			background: var(--body-bg);
 			color: #dfe1e3d8;
 		}
 		html[data-theme='light'],
 		[data-theme='light'] body,
 		[data-theme='light'] body:not([data-page='/login']) #bbAppShell {
-			background: #fcfcfc;
+			background: var(--body-bg);
 			color: #1e1f21;
 		}
 

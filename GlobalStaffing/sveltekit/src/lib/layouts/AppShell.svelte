@@ -150,7 +150,7 @@
 			<app-shell-main
 				bind:this={appShellMain}
 				id="bbAppShellMain"
-				on:scroll={(e) => (allowScroll ? ($scrollY = e.target.scrollTop, $route.scrollY = e.target.scrollTop) : null)}
+				on:scroll={(e) => (allowScroll ? (($scrollY = e.target.scrollTop), ($route.scrollY = e.target.scrollTop)) : null)}
 				class="relative {allowScroll ? '' : 'flex flex-col'} pull-to-refresh-ios__main bba_content"
 				class:allowScroll
 				scroll-y
@@ -175,7 +175,7 @@
 		</div>
 	</div>
 {:else}
-	<div id="bbAppShellMobileNonPWA" class="w-full! flex flex-col">
+	<div id="bbAppShellMobileNonPWA" class="flex w-full! flex-col">
 		{#if $permissions.isLoggedIn && allowHeader}
 			<Header />
 		{/if}
