@@ -3178,8 +3178,8 @@ Public Class restNFT
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@coinCode", payoutDt))
-        params.Add(New SqlParameter("@dt", coinCode))
+        params.Add(New SqlParameter("@coinCode", coinCode))
+        params.Add(New SqlParameter("@dt", payoutDt))
 
         Dim DT = DB.ExecuteDT(CN, "spGetCoinRateHistory", params.ToArray)
         Dim rate = DT.Rows(0)("rate")

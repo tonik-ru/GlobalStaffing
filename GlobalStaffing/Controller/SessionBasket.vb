@@ -3281,7 +3281,7 @@ Public Class SessionBasket
         End If
 
         Dim feeExchangeSpread = Customer.feeExchangeSpread
-        If InputCoin.isStableCoin AndAlso OutputCoin.isStableCoin AndAlso InputCoin.Network = OutputCoin.Network Then
+        If RequestRequired = False Then
             feeExchangeSpread = 0
         End If
 

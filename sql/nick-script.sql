@@ -5579,7 +5579,7 @@ AS
 			getdate(),
 			2,
 			getdate(),
-			left(toWallet,50),
+			toWallet,
 			fromWallet,
 			toCoinCode,
 			fromCoinCode,
