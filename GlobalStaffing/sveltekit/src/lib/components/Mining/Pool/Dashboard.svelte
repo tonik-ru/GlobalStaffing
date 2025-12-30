@@ -47,6 +47,7 @@
 	import Link from '$components/elements/Link.svelte';
 	import AllPackages from './AllPackages.svelte';
 	import Clipboard from '$components/elements/Clipboard.svelte';
+	import PayoutOriginVisualizer from './elements/PayoutOriginVisualizer.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -1215,6 +1216,19 @@
 		<div class="flex flex-col gap-2">
 			<Daterange required label="Date Range of Export" bind:startDate={$PoolUIStore.exportDateFrom} bind:endDate={$PoolUIStore.exportDateTo} />
 		</div>
+	</Modal>
+{/if}
+
+{#if $PoolStore.payoutOriginShow}
+	<Modal bind:open={$PoolStore.payoutOriginShow} width={900} kind="crystal" message contentClass="p-0! b-1 b-light" hideAction on:close={() => poolService.closePayoutOrigin()}>
+		{#if $PoolStore.payoutOriginLoading}
+			<div class="bg-default-dotted b-r flex flex-col gap-3 p-4">
+				<ActivityLoader width="100%" height={200} />
+				<ActivityLoader width="100%" height={100} />
+			</div>
+		{:else}
+			<PayoutOriginVisualizer data={$PoolStore.payoutOriginData} />
+		{/if}
 	</Modal>
 {/if}
 

@@ -331,14 +331,22 @@ export class PoolService {
 	getPoolPayoutOrigin = async (item: iPoolPayout) => {
 		const _PoolStore = get(PoolStore);
 		const txID = item.txID;
+		_PoolStore.payoutOriginShow = true;
+		_PoolStore.payoutOriginLoading = true;
+		await storeUpdate(PoolStore, _PoolStore, { replace: true });
 		const request = await fetch.POSTJSONSILENT('getPoolPayoutOrigin', { nftID: _PoolStore.selectedPackageID, txID: txID }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (request.ok) {
 			const res: getPoolPayoutOrigin = await request.json();
 			_PoolStore.payoutOriginData = res;
 			_PoolStore.payoutOriginShow = true;
+			_PoolStore.payoutOriginLoading = false;
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 			return res;
 		}
+	};
+
+	closePayoutOrigin = async () => {
+		await storeUpdate(PoolStore, { payoutOriginShow: false, payoutOriginData: {} as getPoolPayoutOrigin }, { replace: false });
 	};
 
 	openAssetViewOnlyDetails = async (assetID: number) => {
@@ -528,6 +536,7 @@ export class PoolState {
 	assetViewOnlyStats: iGetNFTStatsResult = {} as iGetNFTStatsResult;
 
 	payoutOriginShow: boolean = false;
+	payoutOriginLoading: boolean = false;
 	payoutOriginData: getPoolPayoutOrigin = {} as getPoolPayoutOrigin;
 }
 export const PoolStore = writable<PoolState>(new PoolState());
