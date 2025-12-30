@@ -27,9 +27,19 @@
 	};
 </script>
 
-<div class="cLoad dt w-full! disabled relative">
+<div class="cLoad dt disabled relative w-full!">
 	<ContentLoader {height} width="100%" className="absolute opacity-100!" />
 	{#key tweenedSeries}
-		<Charts {height} width="100%" dataColors="primaryBigMonochromeOther" showXScale={false} singleScale responsive={true} series={tweenedSeries} categories={handleTimelineCategories()} />
+		<Charts
+			id="chartloader-01"
+			{height}
+			width="100%"
+			dataColors="primaryBigMonochromeOther"
+			showXScale={false}
+			singleScale
+			responsive={true}
+			series={tweenedSeries}
+			categories={handleTimelineCategories()}
+		/>
 	{/key}
 </div>

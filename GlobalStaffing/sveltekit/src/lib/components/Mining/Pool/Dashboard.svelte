@@ -455,6 +455,7 @@
 							{#key $PoolUIStore.nftStatsKey}
 								<div class="relative mt-0 flex w-full md:-mt-11">
 									<Charts
+										id="miningpooldash-01"
 										height={282}
 										width="100%"
 										borderColors={['#040b27de', '#2563eb', '#ff9d00e3']}
@@ -757,6 +758,7 @@
 								<div class="flex flex-1 flex-col gap-6">
 									<Label text="Daily Profit" className="fs90 m-0! p-0!" />
 									<Charts
+										id="miningpooldash-02"
 										height={220}
 										width="100%"
 										dataColors="primaryBigMonochromeOther"
@@ -781,6 +783,7 @@
 										{/if}
 									</div>
 									<Charts
+										id="miningpooldash-03"
 										height={220}
 										width="100%"
 										dataColors="primaryBigMonochromeOther"
@@ -945,6 +948,7 @@
 
 										{#if payouts_dailyIncomeChartType === 0}
 											<Charts
+												id="miningpooldash-04"
 												height={230}
 												width="100%"
 												responsive={true}
@@ -961,6 +965,7 @@
 											/>
 										{:else}
 											<Charts
+												id="miningpooldash-05"
 												height={230}
 												width="100%"
 												responsive={true}
@@ -983,6 +988,7 @@
 											<Label text={`Daily Coin per ${filteredPayouts?.unit ?? 'G'}`} className="fs90 m-0! p-0!" />
 										</div>
 										<Charts
+											id="miningpooldash-06"
 											height={230}
 											width="100%"
 											responsive={true}
@@ -1176,6 +1182,7 @@
 			</div>
 			{#key $PoolUIStore.assetViewOnlyStatsKey}
 				<Charts
+					id="miningpooldash-07"
 					height={300}
 					width="100%"
 					dataColors="primaryBigMonochromeOther"

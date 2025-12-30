@@ -30,19 +30,48 @@
 	let previousItemsLength = 0;
 	let horizontalScrollbarHeight = 0;
 
+	// Pre-calculate total height to prevent layout shifts
+	$: estimatedTotalHeight = (items?.length || 0) * (itemHeight || average_height || 30);
+	// Track if the grid has been scrolled into view to avoid initial jumps
+	let hasBeenInView = false;
+	let lastContainerOffset: number | null = null;
+	// Track render stability - only allow bottom to reach 0 after stable renders
+	let stableRenderCount = 0;
+	let lastBottom: number | null = null;
+	// Track scroll position to limit bottom changes based on scroll delta
+	let lastScrollTop: number = 0;
+
 	// Calculate container offset relative to the scrolling frame (bbAppShellMain)
+	// Cache the offset to prevent fluctuations during scroll
 	function getContainerOffsetTop() {
-		if (!viewport || !gridContainer) return 0;
+		if (!viewport || !gridContainer) return lastContainerOffset ?? 0;
 		const containerRect = gridContainer.getBoundingClientRect();
 		const viewportRect = viewport.getBoundingClientRect();
 		// Constant offset of container within the scrollable content
-		return viewport.scrollTop + (containerRect.top - viewportRect.top);
+		const offset = viewport.scrollTop + (containerRect.top - viewportRect.top);
+
+		// Cache the offset once the grid is in view to prevent recalculation jitter
+		if (lastContainerOffset === null || !hasBeenInView) {
+			lastContainerOffset = offset;
+		}
+
+		return lastContainerOffset;
 	}
 
 	function getAdjustedScrollTop() {
 		if (!viewport || !gridContainer) return 0;
-		const adjusted = viewport.scrollTop - getContainerOffsetTop();
+		const containerOffset = getContainerOffsetTop();
+		const adjusted = viewport.scrollTop - containerOffset;
 		return adjusted < 0 ? 0 : adjusted;
+	}
+
+	// Check if grid is in or near the viewport
+	function isInViewport(): boolean {
+		if (!viewport || !gridContainer) return false;
+		const containerRect = gridContainer.getBoundingClientRect();
+		const viewportRect = viewport.getBoundingClientRect();
+		// Consider it "in view" if it's within 200px of the viewport
+		return containerRect.bottom > viewportRect.top - 200 && containerRect.top < viewportRect.bottom + 200;
 	}
 
 	function updateViewportHeight() {
@@ -89,6 +118,12 @@
 	// whenever `items` changes, invalidate the current heightmap
 	// $: if (mounted) refresh(items, virtualHeightCombined, itemHeight);
 	$: if (mounted && items && items.length !== previousItemsLength) {
+		// Reset container offset cache on significant item changes
+		if (Math.abs(items.length - previousItemsLength) > 10) {
+			lastContainerOffset = null;
+		}
+		// Reset stability tracking when items change
+		stableRenderCount = 0;
 		refresh(items, virtualHeightCombined, itemHeight);
 		previousItemsLength = items.length;
 	}
@@ -128,7 +163,7 @@
 				row = rows[i - start];
 			}
 
-			const row_height = (height_map[i] = itemHeight || row.offsetHeight);
+			const row_height = (height_map[i] = itemHeight || row?.offsetHeight || 30);
 			content_height += row_height;
 			i += 1;
 		}
@@ -136,71 +171,166 @@
 		end = i;
 
 		const remaining = items.length - end;
-		average_height = (top + content_height) / end;
+		const newAverageHeight = end > 0 ? (top + content_height) / end : itemHeight || 30;
+
+		// Smoothly update average_height during refresh
+		if (average_height && hasBeenInView) {
+			average_height = average_height * 0.5 + newAverageHeight * 0.5;
+		} else {
+			average_height = newAverageHeight;
+		}
 
 		// Update horizontal scrollbar height
 		horizontalScrollbarHeight = getHorizontalScrollbarHeight();
-		bottom = Math.max(remaining * average_height, 0);
+
+		// Calculate new bottom padding
+		const calculatedBottom = Math.max(remaining * average_height, 0);
+
+		// Calculate safe minimum bottom
+		const renderedHeight = end * (average_height || itemHeight || 30);
+		const estimatedTotal = items.length * (average_height || itemHeight || 30);
+		const safeMinBottom = Math.max(0, estimatedTotal - renderedHeight - top);
+
+		let newBottom = calculatedBottom;
+
+		// During initial renders, use safe minimum to prevent jumps
+		if (!hasBeenInView) {
+			// Grid not in view yet - use estimated total
+			newBottom = Math.max(safeMinBottom, calculatedBottom);
+		} else if (calculatedBottom === 0 && stableRenderCount < 3 && items.length > end) {
+			// Don't trust bottom = 0 until stable
+			newBottom = Math.max(safeMinBottom, lastBottom || calculatedBottom);
+		} else if (lastBottom !== null && calculatedBottom < lastBottom) {
+			// Limit how fast bottom can decrease
+			const maxDecrease = Math.max(average_height || itemHeight || 30, viewport_height * 0.2);
+			newBottom = Math.max(calculatedBottom, lastBottom - maxDecrease);
+		}
+
+		// Never let bottom be exactly 0 - keep minimum 1px to prevent scroll anchoring issues
+		newBottom = Math.max(newBottom, 1);
+
+		lastBottom = newBottom;
+		bottom = newBottom;
 
 		height_map.length = items.length;
 	}
 
 	async function handle_scroll() {
-		// request animation
-		requestAnimationFrame(() => {
-			updateViewportHeight();
-			const adjustedScrollTop = getClampedAdjustedScrollTop(virtualHeightCombined);
+		// Check if the grid is now in view
+		const inView = isInViewport();
+		if (inView && !hasBeenInView) {
+			hasBeenInView = true;
+			// Recalculate container offset now that we're in view
+			lastContainerOffset = null;
+			getContainerOffsetTop();
+		}
 
-			const old_start = start;
+		// Skip processing if not in view to prevent unnecessary calculations
+		if (!inView && !hasBeenInView) {
+			return;
+		}
 
-			for (let v = 0; v < rows.length; v += 1) {
-				height_map[start + v] = itemHeight || rows[v].offsetHeight;
+		updateViewportHeight();
+		const adjustedScrollTop = getClampedAdjustedScrollTop(virtualHeightCombined);
+
+		// Calculate scroll delta to limit bottom changes proportionally
+		const currentScrollTop = viewport?.scrollTop || 0;
+		const scrollDelta = Math.abs(currentScrollTop - lastScrollTop);
+		lastScrollTop = currentScrollTop;
+
+		const old_start = start;
+
+		for (let v = 0; v < rows.length; v += 1) {
+			height_map[start + v] = itemHeight || rows[v].offsetHeight;
+		}
+
+		let i = 0;
+		let y = 0;
+
+		while (i < items.length) {
+			const row_height = height_map[i] || average_height || itemHeight;
+			if (y + row_height > adjustedScrollTop) {
+				start = i;
+				top = y;
+
+				break;
 			}
 
-			let i = 0;
-			let y = 0;
+			y += row_height;
+			i += 1;
+		}
 
-			while (i < items.length) {
-				const row_height = height_map[i] || average_height;
-				if (y + row_height > adjustedScrollTop) {
-					start = i;
-					top = y;
+		while (i < items.length) {
+			y += height_map[i] || average_height || itemHeight;
+			i += 1;
 
-					break;
-				}
-
-				y += row_height;
-				i += 1;
+			// Changed condition: Add one viewport height worth of items
+			if (y > adjustedScrollTop + virtualHeightCombined + (average_height || itemHeight)) {
+				break;
 			}
+		}
 
-			while (i < items.length) {
-				y += height_map[i] || average_height;
-				i += 1;
+		end = Math.min(i, items.length);
+		let remaining = items.length - end;
+		const newAverageHeight = end > 0 ? y / end : itemHeight || 30;
 
-				// Changed condition: Add one viewport height worth of items
-				if (y > adjustedScrollTop + virtualHeightCombined + average_height) {
-					break;
-				}
-			}
+		// Smoothly update average_height to prevent sudden changes
+		if (average_height) {
+			// Blend old and new to prevent jumps
+			average_height = average_height * 0.7 + newAverageHeight * 0.3;
+		} else {
+			average_height = newAverageHeight;
+		}
 
-			end = Math.min(i, items.length);
-			let remaining = items.length - end;
-			average_height = y / end;
-			if (remaining < 0) {
-				remaining = 0;
-			}
+		if (remaining < 0) {
+			remaining = 0;
+		}
 
-			while (i < items.length) height_map[i++] = average_height;
+		while (i < items.length) height_map[i++] = average_height;
 
-			// Update horizontal scrollbar height before calculating bottom padding
-			horizontalScrollbarHeight = getHorizontalScrollbarHeight();
-			const c = remaining * average_height;
-			bottom = Math.max(Math.ceil(c), 0);
+		// Update horizontal scrollbar height before calculating bottom padding
+		horizontalScrollbarHeight = getHorizontalScrollbarHeight();
+		const calculatedBottom = Math.max(Math.ceil(remaining * average_height), 0);
 
-			// TODO if we overestimated the space these
-			// rows would occupy we may need to add some
-			// more. maybe we can just call handle_scroll again?
-		});
+		// Track stability - only trust bottom = 0 after several consistent renders
+		if (calculatedBottom === 0) {
+			stableRenderCount++;
+		} else {
+			stableRenderCount = 0;
+		}
+
+		// Calculate safe minimum bottom based on estimated total height
+		// This prevents sudden drops to 0 during initial renders
+		const renderedHeight = end * (average_height || itemHeight || 30);
+		const estimatedTotal = items.length * (average_height || itemHeight || 30);
+		const safeMinBottom = Math.max(0, estimatedTotal - renderedHeight - top);
+
+		let newBottom = calculatedBottom;
+
+		// Only allow bottom to be 0 if we've had multiple stable renders
+		// or if we're genuinely at the end of a small list
+		if (calculatedBottom === 0 && stableRenderCount < 3 && items.length > end) {
+			// Don't trust this calculation yet - use safe minimum
+			newBottom = Math.max(safeMinBottom, lastBottom || 0);
+		}
+
+		// Prevent large sudden decreases in bottom padding
+		// Limit decrease based on scroll delta - bottom can't shrink faster than you scroll
+		if (lastBottom !== null && newBottom < lastBottom) {
+			// Max decrease is tied to scroll delta with a multiplier, plus a small base amount
+			// This ensures bottom changes proportionally to how much user scrolled
+			const baseDecrease = average_height || itemHeight || 30;
+			const scrollBasedDecrease = Math.max(scrollDelta * 1.5, baseDecrease);
+			const maxDecrease = Math.min(scrollBasedDecrease, lastBottom - calculatedBottom);
+			newBottom = Math.max(calculatedBottom, lastBottom - maxDecrease);
+		}
+
+		// Never let bottom be exactly 0 - keep minimum 1px to prevent scroll anchoring issues
+		// This tiny padding is invisible but prevents Firefox from recalculating scroll position
+		newBottom = Math.max(newBottom, 1);
+
+		lastBottom = newBottom;
+		bottom = newBottom;
 	}
 
 	export async function scrollToIndex(index, opts) {
@@ -229,28 +359,62 @@
 		}
 		rows = contents?.children ?? [];
 		mounted = true;
-		viewport.addEventListener('scroll', handle_scroll);
+
+		// Initialize average_height with itemHeight to prevent NaN calculations
+		if (!average_height && itemHeight) {
+			average_height = itemHeight;
+		}
+
+		// Pre-calculate initial bottom padding to prevent sudden changes when scrolling into view
+		if (items?.length) {
+			const estimatedHeight = itemHeight || 30;
+			const initialBottom = Math.max(items.length * estimatedHeight, 0);
+			bottom = initialBottom;
+			lastBottom = initialBottom;
+		}
+
+		// Initialize scroll tracking
+		lastScrollTop = viewport?.scrollTop || 0;
+
+		viewport.addEventListener('scroll', handle_scroll, { passive: true });
 
 		// Sync header horizontal scroll with body scroll
 		if (scrollContainer && headerScrollContainer) {
-			scrollContainer.addEventListener('scroll', () => {
-				headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
-			});
+			scrollContainer.addEventListener(
+				'scroll',
+				() => {
+					headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
+				},
+				{ passive: true }
+			);
 			// Also sync the reverse direction (in case user scrolls the header directly)
-			headerScrollContainer.addEventListener('scroll', () => {
-				scrollContainer.scrollLeft = headerScrollContainer.scrollLeft;
-			});
+			headerScrollContainer.addEventListener(
+				'scroll',
+				() => {
+					scrollContainer.scrollLeft = headerScrollContainer.scrollLeft;
+				},
+				{ passive: true }
+			);
 		}
 
 		// initialize viewport height metrics
 		updateViewportHeight();
+
+		// Check initial visibility
+		if (isInViewport()) {
+			hasBeenInView = true;
+			getContainerOffsetTop();
+		}
 
 		// observe size changes on viewport and container
 		try {
 			if (typeof ResizeObserver !== 'undefined') {
 				const ro = new ResizeObserver(() => {
 					updateViewportHeight();
-					handle_scroll();
+					// Only handle scroll if in view to prevent unnecessary recalculations
+					if (hasBeenInView || isInViewport()) {
+						handle_scroll();
+					}
 				});
 				if (viewport) ro.observe(viewport);
 				if (gridContainer) ro.observe(gridContainer);
@@ -300,7 +464,7 @@
 	<!-- Body scroll container -->
 	<div class="vl-scroll scrollbar-thin" bind:this={scrollContainer}>
 		{#if Array.isArray(items) && items.length}
-			<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%;">
+			<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%; min-height: {estimatedTotalHeight}px;">
 				{#each visible as row}
 					<!-- <vlr style="height:{itemHeight || average_height}px	"> -->
 					<slot name="item" item={row.data} index={row.index} style="height:{itemHeight || average_height}px;">--</slot>
@@ -321,12 +485,18 @@
 		overflow: visible;
 		display: block;
 		scrollbar-width: thin;
+		/* Prevent scroll anchoring issues in Firefox */
+		overflow-anchor: none;
+		/* Contain layout changes to prevent affecting parent scroll */
+		contain: layout style;
 	}
 
 	.vl-scroll,
 	.vl-header-scroll {
 		overflow-x: auto;
 		overflow-y: visible;
+		/* Disable scroll anchoring on scroll containers */
+		overflow-anchor: none;
 	}
 
 	.vl-header-scroll {
@@ -338,12 +508,16 @@
 	}
 
 	vlc {
-		will-change: padding;
-		transition: padding 0s;
+		/* Removed will-change: padding as it can cause rendering issues in Firefox */
+		/* Use transform for GPU acceleration instead */
 		transform: translateZ(0);
+		/* Prevent scroll anchoring on content container */
+		overflow-anchor: none;
 	}
 	:global(vlc > *) {
 		transform: translateZ(0);
+		/* Each row should not be an anchor */
+		overflow-anchor: none;
 	}
 
 	vlc,
@@ -353,5 +527,6 @@
 
 	vlr {
 		overflow: hidden;
+		overflow-anchor: none;
 	}
 </style>

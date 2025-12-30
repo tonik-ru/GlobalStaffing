@@ -126,22 +126,22 @@
 	let _baritem: any = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
 	let barMax = typeof series === 'object' && _baritem ? Math.max(..._baritem) : undefined;
 
-	const simpleHash = (str: string): string => {
-		let hash = 0;
-		for (let i = 0; i < str.length; i++) {
-			const char = str.charCodeAt(i);
-			hash = (hash << 5) - hash + char;
-			hash = hash & hash;
-		}
-		return Math.abs(hash).toString(36);
-	};
+	// const simpleHash = (str: string): string => {
+	// 	let hash = 0;
+	// 	for (let i = 0; i < str.length; i++) {
+	// 		const char = str.charCodeAt(i);
+	// 		hash = (hash << 5) - hash + char;
+	// 		hash = hash & hash;
+	// 	}
+	// 	return Math.abs(hash).toString(36);
+	// };
 
-	const generateChartID = (): string => {
-		const identifier = typeof series === 'object' && !Array.isArray(series) ? Object.keys(series).sort().join('-') : title || 'chart';
-		return `Chart-${simpleHash(String(identifier))}`;
-	};
+	// const generateChartID = (): string => {
+	// 	const identifier = typeof series === 'object' && !Array.isArray(series) ? Object.keys(series).sort().join('-') : title || 'chart';
+	// 	return `Chart-${simpleHash(String(identifier))}`;
+	// };
 
-	let ID = generateChartID();
+	export let id: string;
 
 	const CHARTS_COOKIE_NAME = 'charts_settings';
 
@@ -171,12 +171,12 @@
 
 	const loadSeriesKeysFromCookie = () => {
 		const allSettings = getAllChartsSettings();
-		return allSettings[ID] || null;
+		return allSettings[id] || null;
 	};
 
 	const saveSeriesKeysToCookie = () => {
 		const allSettings = getAllChartsSettings();
-		allSettings[ID] = seriesKeys;
+		allSettings[id] = seriesKeys;
 		saveAllChartsSettings(allSettings);
 	};
 
@@ -1114,7 +1114,7 @@
 </script>
 
 <div class="chart-container" style="position: relative !important; height:{typeof height === 'number' ? `${height}px` : height}; width:{typeof width === 'number' ? `${width}px` : width}">
-	<canvas bind:this={refCanvas} id={ID} class="bbCharts b-r {className}  {onChartClick ? 'c-p' : ''}" />
+	<canvas bind:this={refCanvas} {id} class="bbCharts b-r {className}  {onChartClick ? 'c-p' : ''}" />
 </div>
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">

@@ -120,7 +120,7 @@
 			{/if}
 		</div>
 
-		<div class="w-full! mb-3 flex items-center justify-between gap-6">
+		<div class="mb-3 flex w-full! items-center justify-between gap-6">
 			<ToggleButton
 				items={[
 					{ text: 'Hourly', value: eBalanceViewType.Hourly },
@@ -143,7 +143,7 @@
 	</div>
 
 	{#key data.key || pieSelectedLabel}
-		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 300 : 300} className="mb-2" showCheckboxes />
+		<Charts id="totalbalance-01" categories={data.labels} series={handleSeries()} height={$device.desktop ? 300 : 300} className="mb-2" showCheckboxes />
 	{/key}
 
 	<div class=" flex items-center justify-center gap-2 {$device.desktop ? '' : 'flex-col'}">

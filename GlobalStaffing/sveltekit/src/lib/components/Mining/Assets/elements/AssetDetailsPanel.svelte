@@ -302,14 +302,26 @@
 					{:else}
 						{#key $AssetDetailInterface.stats.data}
 							{#if Array.isArray($AssetDetailInterface.stats.data?.hashrateData) && $AssetDetailInterface.stats.data?.hashrateData.length}
-								<div class="w-full! mb-4 flex flex-col gap-2">
+								<div class="mb-4 flex w-full! flex-col gap-2">
 									<Label text="Active Units" />
 									<div class="flex-1">
-										<Charts categories={$AssetDetailInterface.stats.data?.categories} series={$AssetDetailInterface.stats.data?.activeMinerData} height={170} title="Active Units" />
+										<Charts
+											id="assetdetailspanel-01"
+											categories={$AssetDetailInterface.stats.data?.categories}
+											series={$AssetDetailInterface.stats.data?.activeMinerData}
+											height={170}
+											title="Active Units"
+										/>
 									</div>
 									<Label text="Average Hash Rate" />
 									<div class="flex-1">
-										<Charts categories={$AssetDetailInterface.stats.data?.categories} series={$AssetDetailInterface.stats.data?.hashrateData} height={170} title="Hash Rate" />
+										<Charts
+											id="assetdetailspanel-02"
+											categories={$AssetDetailInterface.stats.data?.categories}
+											series={$AssetDetailInterface.stats.data?.hashrateData}
+											height={170}
+											title="Hash Rate"
+										/>
 									</div>
 								</div>
 							{:else}
@@ -375,7 +387,7 @@
 							{#each $AssetDetailInterface.asset.history.filter((item) => (item.type !== 1 && item.type !== 2 && historyViewFilter === -1) || (historyViewFilter !== -1 && item.type === historyViewFilter)) as item}
 								<div class="bg-default b-r flex flex-col gap-1 p-2">
 									<div class="flex flex-row items-center justify-between gap-2">
-										<div class="lh-1 w-full! flex flex-row justify-between gap-2">
+										<div class="lh-1 flex w-full! flex-row justify-between gap-2">
 											<span class="fs90 t-6">
 												{#if item.type === 0}
 													Unknown operation

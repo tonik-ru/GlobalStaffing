@@ -158,7 +158,7 @@
 	{:else if $TransactionsInterface.debitTransactions.length === 0}
 		{#if $TransactionsInterface.debit.searched}
 			<div class="bg-frame b-r ss b-1 b-light flex flex-col items-center gap-1 p-4">
-				<h6 class="w-full! db fs110 m0 p0 text-center">{_.GetLabel('No records were found')}</h6>
+				<h6 class="db fs110 m0 p0 w-full! text-center">{_.GetLabel('No records were found')}</h6>
 			</div>
 		{/if}
 	{:else}
@@ -179,25 +179,25 @@
 			fixColWidths
 		>
 			<div slot="toolbar-left">
-				<div class="flex items-center gap-6">
+				<div class="flex flex-wrap items-center {$device.desktop ? 'gap-6' : 'gap-3'}">
 					<div class="flex flex-col items-center gap-1">
-						<Label text="Transactions" className="mb-0" />
-						<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
+						<Label text="Transactions" className="mb-0 {$device.desktop ? '' : 'fs85'}" />
+						<h5 class={$device.desktop ? '' : 'fs95'}>{$TransactionsInterface.debit.totalTransactions}</h5>
 					</div>
 					{#if $TransactionsInterface.debit.searchSource != 'all'}
 						<div class="flex flex-col items-center gap-1">
-							<Label text={_.GetLabel('Credits')} className="mb-0" />
-							<h5>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
+							<Label text={_.GetLabel('Credits')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
+							<h5 class={$device.desktop ? '' : 'fs95'}>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
 						</div>
 
 						<div class="flex flex-col items-center gap-1">
-							<Label text={_.GetLabel('Debits')} className="mb-0" />
-							<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
+							<Label text={_.GetLabel('Debits')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
+							<h5 class="trans_res_value {$device.desktop ? '' : 'fs95'}">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
 						</div>
 						{#if $TransactionsInterface.debit.pendingRefund}
 							<div class="flex flex-col items-center gap-1">
-								<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
-								<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
+								<Label text={_.GetLabel('Pending Refund')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
+								<h5 class="trans_res_value {$device.desktop ? '' : 'fs95'}">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
 							</div>
 						{/if}
 					{/if}
@@ -273,7 +273,7 @@
 						<!-- Status column -->
 						<div class="g-c trans_status">
 							<div class="flex flex-col">
-								<span class="w-full! flex items-center justify-between gap-1">
+								<span class="flex w-full! items-center justify-between gap-1">
 									{#if $device.desktop}
 										<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
 										{#if item.allowCancel}
@@ -357,7 +357,7 @@
 										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
 									]}
 								>
-									<span class="gs_cm_title w-full! flex items-center">Transaction ID: {item.id}</span>
+									<span class="gs_cm_title flex w-full! items-center">Transaction ID: {item.id}</span>
 								</Context>
 							</div>
 						</div>

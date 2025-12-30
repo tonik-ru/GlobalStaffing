@@ -680,6 +680,7 @@
 					<div class="col-md-6 col-12">
 						<span class="fs90 t-6 db mb-2">Income</span>
 						<Charts
+							id="generatedreport-01"
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_income_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_income_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
@@ -690,6 +691,7 @@
 					<div class="col-md-6 col-12">
 						<span class="fs90 t-6 db mb-2">Expenses</span>
 						<Charts
+							id="generatedreport-02"
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
@@ -700,6 +702,7 @@
 					<div class="col-md-6 dmt-4 col-12">
 						<span class="fs90 t-6 db mb-2">Profit</span>
 						<Charts
+							id="generatedreport-03"
 							height={$device.desktop ? 250 : 200}
 							series={reportPNL_net_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
 							categories={reportPNL_net_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
@@ -709,6 +712,6 @@
 			</div>
 		{/if}
 	{:else if passGenerateData}
-		<h4 class="w-full! db p-4 text-center">No Results</h4>
+		<h4 class="db w-full! p-4 text-center">No Results</h4>
 	{/if}
 {/if}

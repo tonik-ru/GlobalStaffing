@@ -200,6 +200,7 @@
 			{#if isMounted}
 				{#key $ActiveInvestmentsStore._timelineRefreshKey}
 					<Charts
+						id="activeinvestments-01"
 						height={210}
 						width="100%"
 						dataColors="primaryBigMonochromeOther"
@@ -652,6 +653,7 @@
 				{/if}
 				{#if $ActiveInvestmentsStore.viewPositionChart.series.length && Math.max(...$ActiveInvestmentsStore.viewPositionChart.series) > 0}
 					<Charts
+						id="activeinvestments-02"
 						showLabel={false}
 						showXScale={false}
 						showYScales={true}

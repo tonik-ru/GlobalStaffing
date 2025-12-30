@@ -1305,6 +1305,8 @@
 		margin-bottom: 0;
 		display: flex;
 		flex-direction: column;
+		/* Prevent Firefox scroll anchoring issues */
+		overflow-anchor: none;
 		/* border-width: 0px; */
 	}
 
@@ -1432,6 +1434,8 @@
 		/* border-right: 1px solid var(--border-color); */
 		transform: none !important;
 		overflow: visible;
+		/* Prevent Firefox scroll anchoring on individual rows */
+		overflow-anchor: none;
 	}
 
 	.grid-row:last-of-type {

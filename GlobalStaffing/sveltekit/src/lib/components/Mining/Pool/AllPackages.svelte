@@ -74,6 +74,7 @@
 					</div>
 					{#key `${$PoolAllPackagesUIStore.timeRangeChangeKey}-${$PoolAllPackagesUIStore.chartType}`}
 						<Charts
+							id="miningpoolallpckgs-01"
 							height={260}
 							width="100%"
 							responsive={true}
@@ -371,11 +372,12 @@
 							/>
 						</div>
 						<div class="mb-1 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-							{#each $PoolAllPackagesStore.coinCharts as coin}
+							{#each $PoolAllPackagesStore.coinCharts as coin, index}
 								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
 									<Label text="{coin.name} Metrics" className="fs100 m0" />
 									{#if $PoolAllPackagesUIStore.showDifficultyType === 1}
 										<Charts
+											id="miningpoolallpckgs-02-{coin.name || index}"
 											height={200}
 											categories={coin.categories}
 											showXScale={false}
@@ -384,6 +386,7 @@
 												'Expected Coin': coin.expectCoinPerU,
 												'Actual Coin': coin.coinPerU
 											}}
+											showLegend="bottom"
 											singleScale={false}
 											seriesDisplayFormatSuffix={[coin.dm, `/${coin.unit}`, `/${coin.unit}`]}
 											stacked={false}
@@ -400,6 +403,7 @@
 										/>
 									{:else}
 										<Charts
+											id="miningpoolallpckgs-03"
 											height={200}
 											categories={coin.categories}
 											showXScale={false}
@@ -459,7 +463,17 @@
 							{#each $PoolAllPackagesStore.algoCharts as algo}
 								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
 									<Label text="{algo.name} Difficulty" className="fs100 m0" />
-									<Charts height={200} categories={algo.categories} singleScale showXScale={false} series={algo.series} seriesDisplayFormatSuffix={algo.dm} stacked={false} fillLines={false} />
+									<Charts
+										id="miningpoolallpckgs-04"
+										height={200}
+										categories={algo.categories}
+										singleScale
+										showXScale={false}
+										series={algo.series}
+										seriesDisplayFormatSuffix={algo.dm}
+										stacked={false}
+										fillLines={false}
+									/>
 								</div>
 							{/each}
 						</div>
@@ -518,7 +532,9 @@
 										className="fs100 m0"
 									/>
 									<Charts
-										height={300}
+										id="miningpoolallpckgs-05"
+										height={330}
+										showLegend="bottom"
 										categories={consolidatedChart.categories}
 										seriesDisplayFormat={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? 'percentage' : 'number'}
 										showXScale={false}

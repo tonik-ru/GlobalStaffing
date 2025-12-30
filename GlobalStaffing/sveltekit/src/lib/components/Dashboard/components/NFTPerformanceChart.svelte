@@ -76,7 +76,7 @@
 
 {#if !hide}
 	{#if dataExists}
-		<span class="t-6 dt w-full! mb-2">Mining Performance</span>
+		<span class="t-6 dt mb-2 w-full!">Mining Performance</span>
 	{/if}
 	<!--bg-lightgrey-->
 	<div class="bg-frame-alt ss b-r w-full! p-0 pt-1 {className}" class:pt0={!$device.desktop}>
@@ -99,6 +99,7 @@
 						<Button icon="transfer" size="xs" kind="white" iconSize={8} tip="Fullscreen" onClick={() => (fullsize = !fullsize)} />
 					</div>
 					<Charts
+						id="nftperformance-01"
 						showLabel={false}
 						borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 						hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
@@ -147,6 +148,7 @@
 					<Button icon="minimize" size="xs" kind="white" iconSize={12} tip="Exit Fullscreen" onClick={() => (fullsize = !fullsize)} />
 				</div>
 				<Charts
+					id="nftperformance-02"
 					showLabel={true}
 					borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 					hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
