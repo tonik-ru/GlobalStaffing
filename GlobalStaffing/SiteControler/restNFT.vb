@@ -3173,7 +3173,7 @@ Public Class restNFT
             Throw New Exception(sr.ReadToEnd)
         End Try
 
-        Dim payoutDt = output.MinerPayouts.First.Created
+        Dim payoutDt = output.MinerPayouts.First.Created.UtcDateTime.ToLocalTime
         Dim coinCode = output.MinerPayouts.First.Coin
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
