@@ -48,27 +48,31 @@
 				</div>
 
 				<div class="flex flex-row items-start gap-1.5">
-					<div class="flex flex-row items-start gap-1.5 self-start">
-						<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate?.CoinFrom?.coinCode} />
-					</div>
+					{#if $PaymentsStore.estimate?.CoinFrom?.coinCode}
+						<div class="flex flex-row items-start gap-1.5 self-start">
+							<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate?.CoinFrom?.coinCode} />
+						</div>
+					{/if}
 					<span class="flex flex-col pt-0">
 						<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._fromAccount?.displayName}</span>
-						<span class="fs70 lh-md">{$PaymentsStore.estimate?.CoinFrom?.coinCode} - Network: {$PaymentsStore.estimate?.CoinFrom?.network}</span>
+						{#if $PaymentsStore.estimate?.CoinFrom?.coinCode && $PaymentsStore.estimate?.CoinFrom?.network}
+							<span class="fs70 lh-md">{$PaymentsStore.estimate?.CoinFrom?.coinCode} - Network: {$PaymentsStore.estimate?.CoinFrom?.network}</span>
+						{/if}
 					</span>
 
 					<div class="wb-word ms-auto flex flex-col text-right" style="min-width:100px;">
 						<span class="fs100 t-6 lh-sm">
-							{FormatString.Currency($PaymentsStore.estimate?.fromAmount, {
+							{FormatString.Currency($PaymentsStore.estimate?.fromAmount ?? 0, {
 								currency: $PaymentsStore.estimate?.CoinFrom?.coinCode,
 								forceCrypto: true
 							})}
 						</span>
 						{#if $PaymentsStore.transaction.direction === 1}
-							<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate?.fromAmountFiatTotal)}</span>
+							<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate?.fromAmountFiatTotal ?? 0)}</span>
 						{/if}
 
 						<span class="fs75 lh-md">
-							Fee: ≈{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat)}
+							Fee: ≈{FormatString.Currency($PaymentsStore.estimate?.fromFeesFiat ?? 0)}
 						</span>
 					</div>
 				</div>
@@ -88,24 +92,28 @@
 				{#if $PaymentsStore.estimate}
 					<div class="flex flex-row items-start gap-1.5">
 						{#if $PaymentsStore.ui.wizardType == 0}
-							<div class="flex flex-row items-start gap-1.5 self-start">
-								<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate.CoinTo?.coinCode} />
-							</div>
+							{#if $PaymentsStore.estimate?.CoinTo?.coinCode}
+								<div class="flex flex-row items-start gap-1.5 self-start">
+									<SvgIcon size={18} showCoinCode={false} coinCode={$PaymentsStore.estimate.CoinTo?.coinCode} />
+								</div>
+							{/if}
 							<span class="t-5 flex flex-col">
 								<span class="fs90 lh-sm wb-all">{$PaymentsStore.transaction._toAccount?.displayName}</span>
-								<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
+								{#if $PaymentsStore.estimate?.CoinTo?.coinCode && $PaymentsStore.estimate?.CoinTo?.network}
+									<span class="fs70 lh-md">{$PaymentsStore.estimate.CoinTo?.coinCode} - Network: {$PaymentsStore.estimate.CoinTo?.network}</span>
+								{/if}
 							</span>
 							<div class="wb-word ms-auto flex flex-col text-right" style="min-width:100px;">
 								<span class="fs100 t-6 lh-sm wb-word">
-									{FormatString.Currency($PaymentsStore.estimate.toAmount, {
+									{FormatString.Currency($PaymentsStore.estimate.toAmount ?? 0, {
 										currency: $PaymentsStore.estimate.CoinTo?.coinCode,
 										forceCrypto: true
 									})}
 								</span>
-								<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal)}</span>
+								<span class="fs90">≈{FormatString.Currency($PaymentsStore.estimate.toAmountFiatTotal ?? 0)}</span>
 
 								<span class="fs75 lh-md" style="margin-top:2px;">
-									Fee: ≈{FormatString.Currency($PaymentsStore.estimate.toFees)}
+									Fee: ≈{FormatString.Currency($PaymentsStore.estimate.toFees ?? 0)}
 									{#if $PaymentsStore.transaction.exchangeProviderType === eExchangeProviderType.Defi}
 										<Button
 											icon="refresh"

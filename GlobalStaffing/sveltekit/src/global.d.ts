@@ -2260,6 +2260,36 @@ declare global {
 		fiatAmount: number;
 	}
 
+	interface getPoolPayoutOrigin {
+		minerPayouts: Array<{
+			coin: string;
+			address: string;
+			amount: number;
+			amountFiat: number;
+			txId: string;
+			created: string;
+			minerType: number;
+		}>;
+		earningInfos: Array<{
+			coin: string;
+			amount: number;
+			amountFiat: number;
+			minerType: number;
+			blockHash: string;
+			blockUrl: string;
+			totalShares: number;
+			minerShares: string;
+		}>;
+		payoutInfo: {
+			created: string;
+			coin: string;
+			txId: string;
+			txUrl: string;
+			amount: number;
+			amountFiat: number;
+		};
+	}
+
 	interface iPoolPackage {
 		id: number;
 		name: string;

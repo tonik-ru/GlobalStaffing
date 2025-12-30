@@ -333,7 +333,10 @@ export class PoolService {
 		const txID = item.txID;
 		const request = await fetch.POSTJSONSILENT('getPoolPayoutOrigin', { nftID: _PoolStore.selectedPackageID, txID: txID }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (request.ok) {
-			const res = await request.json();
+			const res: getPoolPayoutOrigin = await request.json();
+			_PoolStore.payoutOriginData = res;
+			_PoolStore.payoutOriginShow = true;
+			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 			return res;
 		}
 	};
@@ -523,6 +526,9 @@ export class PoolState {
 	blockchainStats: iBlockchainStatsResult = {} as iBlockchainStatsResult;
 	filterCoinCode: string = '';
 	assetViewOnlyStats: iGetNFTStatsResult = {} as iGetNFTStatsResult;
+
+	payoutOriginShow: boolean = false;
+	payoutOriginData: getPoolPayoutOrigin = {} as getPoolPayoutOrigin;
 }
 export const PoolStore = writable<PoolState>(new PoolState());
 
