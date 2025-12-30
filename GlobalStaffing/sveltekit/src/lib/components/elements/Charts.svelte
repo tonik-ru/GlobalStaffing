@@ -203,6 +203,11 @@
 		init();
 	});
 
+	// Reactive statement to reinitialize chart when theme changes
+	$: if (chartJS && $device.darkMode !== undefined) {
+		init();
+	}
+
 	onDestroy(() => {
 		if (chartJS) chartJS.destroy();
 	});
@@ -755,6 +760,13 @@
 						chart._isHoveringLegend = true;
 						const hoveredIndex = legendItem.datasetIndex;
 
+						// ignore hover if legend item is hidden/disabled
+						const meta = chart.getDatasetMeta(hoveredIndex);
+						const isHidden = meta.hidden === true || (meta.hidden === null && chart.data.datasets[hoveredIndex].hidden);
+						if (isHidden) {
+							return;
+						}
+
 						// Dim all datasets except the hovered one
 						chart.data.datasets.forEach((dataset: any, index: number) => {
 							const meta = chart.getDatasetMeta(index);
@@ -786,12 +798,17 @@
 						const chart = legend.chart;
 						chart._isHoveringLegend = false;
 
-						// Restore all datasets to their original state
+						// Restore all datasets to their original state (except hidden ones)
 						chart.data.datasets.forEach((dataset: any, index: number) => {
-							if (dataset._originalBorderColor) {
-								dataset.borderColor = dataset._originalBorderColor;
+							const meta = chart.getDatasetMeta(index);
+							const isHidden = meta.hidden === true || (meta.hidden === null && dataset.hidden);
+
+							if (!isHidden) {
+								if (dataset._originalBorderColor) {
+									dataset.borderColor = dataset._originalBorderColor;
+								}
+								dataset.borderWidth = 1.3;
 							}
-							dataset.borderWidth = 1.3;
 						});
 
 						chart.update('none'); // Update without animation
@@ -812,6 +829,19 @@
 								saveSeriesKeysToCookie();
 							}
 						}
+
+						// Reset hover effects on all visible datasets after click
+						chart.data.datasets.forEach((dataset: any, datasetIndex: number) => {
+							const datasetMeta = chart.getDatasetMeta(datasetIndex);
+							const isHidden = datasetMeta.hidden === true || (datasetMeta.hidden === null && dataset.hidden);
+
+							if (!isHidden) {
+								if (dataset._originalBorderColor) {
+									dataset.borderColor = dataset._originalBorderColor;
+								}
+								dataset.borderWidth = 1.3;
+							}
+						});
 
 						chart.update();
 					}

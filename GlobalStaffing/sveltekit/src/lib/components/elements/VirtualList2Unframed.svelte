@@ -40,6 +40,10 @@
 	let lastBottom: number | null = null;
 	// Track scroll position to limit bottom changes based on scroll delta
 	let lastScrollTop: number = 0;
+	// Scroll reconciliation - ensures rows are rendered after fast scrolling
+	let scrollReconcileTimeout: ReturnType<typeof setTimeout> | null = null;
+	let isScrolling = false;
+	let pendingScrollUpdate = false;
 
 	// Calculate container offset relative to the scrolling frame (bbAppShellMain)
 	// Cache the offset to prevent fluctuations during scroll
@@ -215,20 +219,10 @@
 		height_map.length = items.length;
 	}
 
-	async function handle_scroll() {
-		// Check if the grid is now in view
-		const inView = isInViewport();
-		if (inView && !hasBeenInView) {
-			hasBeenInView = true;
-			// Recalculate container offset now that we're in view
-			lastContainerOffset = null;
-			getContainerOffsetTop();
-		}
-
-		// Skip processing if not in view to prevent unnecessary calculations
-		if (!inView && !hasBeenInView) {
-			return;
-		}
+	// Core scroll calculation logic - extracted for reuse
+	function calculateVisibleRange() {
+		// Always refresh rows reference before calculations
+		rows = contents?.children ?? [];
 
 		updateViewportHeight();
 		const adjustedScrollTop = getClampedAdjustedScrollTop(virtualHeightCombined);
@@ -238,36 +232,43 @@
 		const scrollDelta = Math.abs(currentScrollTop - lastScrollTop);
 		lastScrollTop = currentScrollTop;
 
-		const old_start = start;
-
-		for (let v = 0; v < rows.length; v += 1) {
-			height_map[start + v] = itemHeight || rows[v].offsetHeight;
+		// Update height map for currently rendered rows
+		if (rows && rows.length) {
+			for (let v = 0; v < rows.length; v += 1) {
+				if (rows[v]) {
+					height_map[start + v] = itemHeight || rows[v].offsetHeight;
+				}
+			}
 		}
 
 		let i = 0;
 		let y = 0;
 
+		// Find start index
 		while (i < items.length) {
-			const row_height = height_map[i] || average_height || itemHeight;
+			const row_height = height_map[i] || average_height || itemHeight || 30;
 			if (y + row_height > adjustedScrollTop) {
 				start = i;
 				top = y;
-
 				break;
 			}
-
 			y += row_height;
 			i += 1;
 		}
 
+		// Find end index - render extra rows for smoother scrolling
+		const overscan = Math.max(overscanRows, 3); // Minimum 3 rows overscan
+		let visibleEnd = i;
+
 		while (i < items.length) {
-			y += height_map[i] || average_height || itemHeight;
+			y += height_map[i] || average_height || itemHeight || 30;
 			i += 1;
 
-			// Changed condition: Add one viewport height worth of items
-			if (y > adjustedScrollTop + virtualHeightCombined + (average_height || itemHeight)) {
+			// Add overscan rows beyond viewport for smoother fast scrolling
+			if (y > adjustedScrollTop + virtualHeightCombined + (average_height || itemHeight || 30) * overscan) {
 				break;
 			}
+			visibleEnd = i;
 		}
 
 		end = Math.min(i, items.length);
@@ -276,7 +277,6 @@
 
 		// Smoothly update average_height to prevent sudden changes
 		if (average_height) {
-			// Blend old and new to prevent jumps
 			average_height = average_height * 0.7 + newAverageHeight * 0.3;
 		} else {
 			average_height = newAverageHeight;
@@ -286,6 +286,7 @@
 			remaining = 0;
 		}
 
+		// Fill remaining height_map entries
 		while (i < items.length) height_map[i++] = average_height;
 
 		// Update horizontal scrollbar height before calculating bottom padding
@@ -300,7 +301,6 @@
 		}
 
 		// Calculate safe minimum bottom based on estimated total height
-		// This prevents sudden drops to 0 during initial renders
 		const renderedHeight = end * (average_height || itemHeight || 30);
 		const estimatedTotal = items.length * (average_height || itemHeight || 30);
 		const safeMinBottom = Math.max(0, estimatedTotal - renderedHeight - top);
@@ -308,29 +308,87 @@
 		let newBottom = calculatedBottom;
 
 		// Only allow bottom to be 0 if we've had multiple stable renders
-		// or if we're genuinely at the end of a small list
 		if (calculatedBottom === 0 && stableRenderCount < 3 && items.length > end) {
-			// Don't trust this calculation yet - use safe minimum
 			newBottom = Math.max(safeMinBottom, lastBottom || 0);
 		}
 
 		// Prevent large sudden decreases in bottom padding
-		// Limit decrease based on scroll delta - bottom can't shrink faster than you scroll
 		if (lastBottom !== null && newBottom < lastBottom) {
-			// Max decrease is tied to scroll delta with a multiplier, plus a small base amount
-			// This ensures bottom changes proportionally to how much user scrolled
 			const baseDecrease = average_height || itemHeight || 30;
 			const scrollBasedDecrease = Math.max(scrollDelta * 1.5, baseDecrease);
 			const maxDecrease = Math.min(scrollBasedDecrease, lastBottom - calculatedBottom);
 			newBottom = Math.max(calculatedBottom, lastBottom - maxDecrease);
 		}
 
-		// Never let bottom be exactly 0 - keep minimum 1px to prevent scroll anchoring issues
-		// This tiny padding is invisible but prevents Firefox from recalculating scroll position
+		// Never let bottom be exactly 0 - keep minimum 1px
 		newBottom = Math.max(newBottom, 1);
 
 		lastBottom = newBottom;
 		bottom = newBottom;
+
+		return { adjustedScrollTop, scrollDelta };
+	}
+
+	// Schedule a reconciliation after scrolling stops
+	function scheduleReconcile() {
+		if (scrollReconcileTimeout) {
+			clearTimeout(scrollReconcileTimeout);
+		}
+
+		// After scrolling stops, do a final reconciliation to ensure all rows are rendered
+		scrollReconcileTimeout = setTimeout(() => {
+			isScrolling = false;
+			// Force recalculation to catch any missed rows
+			if (mounted && (hasBeenInView || isInViewport())) {
+				// First pass: recalculate range
+				calculateVisibleRange();
+				// Force Svelte reactivity update by reassigning visible
+				visible = items.slice(start, end).map((data, i) => ({ index: i + start, data }));
+
+				// Second pass after a short delay to catch any stragglers
+				// This handles cases where DOM wasn't ready on first pass
+				requestAnimationFrame(() => {
+					if (mounted) {
+						rows = contents?.children ?? [];
+						calculateVisibleRange();
+					}
+				});
+			}
+		}, 50); // 50ms after last scroll event - faster reconciliation
+	}
+
+	async function handle_scroll() {
+		// Check if the grid is now in view
+		const inView = isInViewport();
+		if (inView && !hasBeenInView) {
+			hasBeenInView = true;
+			lastContainerOffset = null;
+			getContainerOffsetTop();
+		}
+
+		// Skip processing if not in view to prevent unnecessary calculations
+		if (!inView && !hasBeenInView) {
+			return;
+		}
+
+		isScrolling = true;
+
+		// Always schedule reconciliation for after scroll stops
+		scheduleReconcile();
+
+		// Use requestAnimationFrame to batch scroll updates for performance
+		// Only schedule one RAF at a time, but always process the latest scroll position
+		if (!pendingScrollUpdate) {
+			pendingScrollUpdate = true;
+			requestAnimationFrame(() => {
+				pendingScrollUpdate = false;
+				if (mounted) {
+					calculateVisibleRange();
+					// Re-check rows reference after DOM might have updated
+					rows = contents?.children ?? [];
+				}
+			});
+		}
 	}
 
 	export async function scrollToIndex(index, opts) {
@@ -413,7 +471,7 @@
 					updateViewportHeight();
 					// Only handle scroll if in view to prevent unnecessary recalculations
 					if (hasBeenInView || isInViewport()) {
-						handle_scroll();
+						calculateVisibleRange();
 					}
 				});
 				if (viewport) ro.observe(viewport);
@@ -425,8 +483,14 @@
 	});
 
 	onDestroy(() => {
-		// Clean up keyboard listener
-		viewport.removeEventListener('scroll', handle_scroll);
+		// Clean up scroll listener
+		viewport?.removeEventListener('scroll', handle_scroll);
+
+		// Clean up reconciliation timeout
+		if (scrollReconcileTimeout) {
+			clearTimeout(scrollReconcileTimeout);
+		}
+
 		if (scrollContainer && headerScrollContainer) {
 			scrollContainer.removeEventListener('scroll', () => {
 				headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
@@ -438,7 +502,6 @@
 		try {
 			const ro: ResizeObserver | undefined = (gridContainer as any)?.__vl_ro;
 			ro?.disconnect();
-			// no-op
 		} catch {}
 	});
 

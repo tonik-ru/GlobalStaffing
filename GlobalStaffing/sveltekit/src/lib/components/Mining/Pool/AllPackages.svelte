@@ -538,6 +538,7 @@
 										categories={consolidatedChart.categories}
 										seriesDisplayFormat={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? 'percentage' : 'number'}
 										showXScale={false}
+										seriesDisplayFormatSuffix={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? '%' : ''}
 										singleScale
 										suggestedMin={0}
 										series={consolidatedChart.series}

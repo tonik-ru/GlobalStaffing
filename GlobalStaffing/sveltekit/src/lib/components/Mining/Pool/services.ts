@@ -328,6 +328,16 @@ export class PoolService {
 		this.ASSET_DETAILS.openDetailsFromThirdParty(assetID);
 	};
 
+	getPoolPayoutOrigin = async (item: iPoolPayout) => {
+		const _PoolStore = get(PoolStore);
+		const txID = item.txID;
+		const request = await fetch.POSTJSONSILENT('getPoolPayoutOrigin', { nftID: _PoolStore.selectedPackageID, txID: txID }, { cache: true, cacheMaxAgeSeconds: 60 });
+		if (request.ok) {
+			const res = await request.json();
+			return res;
+		}
+	};
+
 	openAssetViewOnlyDetails = async (assetID: number) => {
 		const _PoolStore = get(PoolStore);
 		const asset = _PoolStore.assets?.assets?.find((i: iAccountNFTAsset) => i.id == assetID);

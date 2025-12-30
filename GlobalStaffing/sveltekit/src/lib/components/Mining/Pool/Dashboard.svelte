@@ -1019,6 +1019,7 @@
 						items={filteredPayouts?.payouts ?? []}
 						tableClassName="bg-frame ss b-r"
 						itemRowClassName="fs90"
+						rowClick={(item) => poolService.getPoolPayoutOrigin(item)}
 					>
 						<div slot="toolbar-search-right">
 							{#if !$PoolStore.watcher}
