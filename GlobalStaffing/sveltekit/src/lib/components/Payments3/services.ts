@@ -352,6 +352,7 @@ export class PaymentsBase {
 			}
 		} else {
 			state.ui.settings.allowCreateTransaction = false;
+			state.estimate._key = new Date();
 			if (response.status !== 499 && state.estimate._loading) {
 				state.estimate._loading = false;
 			}

@@ -55,7 +55,7 @@
 	$: dexImpact = $PaymentsStore.estimate ? (($PaymentsStore.estimate.lossAmountFiat + $PaymentsStore.estimate.fromFeesFiat) * 100) / $PaymentsStore.estimate.fromAmountFiatTotal : 0;
 </script>
 
-{#if ($PaymentsStore.ui.wizardType !== eWizardType.Invoices && $PaymentsStore.estimate && $PaymentsStore.estimate.estimateID) || previousEstimate}
+{#if ($PaymentsStore.ui.wizardType !== eWizardType.Invoices && $PaymentsStore.estimate && $PaymentsStore.estimate._key) || previousEstimate}
 	{#if $PaymentsStore.estimate?.CoinTo?.coinCode === 'XRP' && $PaymentsStore.estimate?.CoinFrom?.coinCode === 'XRP'}
 		<div class="wiz_transfer_estimate_ft_nb">
 			<Note
@@ -67,8 +67,8 @@
 			/>
 		</div>
 	{:else}
-		<div class="w-full! flex flex-col gap-2">
-			<div class="w-full! flex flex-col gap-2 md:gap-1">
+		<div class="flex w-full! flex-col gap-2">
+			<div class="flex w-full! flex-col gap-2 md:gap-1">
 				{#if !$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length}
 					<div class="routeSettingItem flex flex-row">
 						<span class="fs75 lh-1 db t-6 text-default routeSettingItemLabel mb-2">Swapping Route</span>
@@ -107,7 +107,7 @@
 						</div>
 						<div class="routeSettingItem flex flex-row">
 							<span class="fs75 lh-1 db t-6 text-default routeSettingItemLabel mb-2">Allowed Retries</span>
-							<div class="w-full! flex flex-col gap-0">
+							<div class="flex w-full! flex-col gap-0">
 								<Dropdown
 									size={$device.desktop ? 'xs' : 'sm'}
 									items={$PaymentsStore.uiData.allowedRetries}
@@ -161,7 +161,7 @@
 								/>
 							</span>
 
-							<div class="w-full! flex flex-row items-center justify-start gap-6 pt-1">
+							<div class="flex w-full! flex-row items-center justify-start gap-6 pt-1">
 								<span class="fs90 t-6">
 									≈{FormatString.Currency($PaymentsStore.estimate?.lossAmountFiat)}
 								</span>

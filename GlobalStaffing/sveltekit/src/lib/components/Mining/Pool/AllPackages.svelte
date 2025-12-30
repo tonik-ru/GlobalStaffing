@@ -338,282 +338,284 @@
 			</div>
 		</div>
 
-		<div class="z2 relative mt-2 flex w-full! flex-col items-start justify-start gap-1">
-			<Tabs
-				wideLayout={false}
-				full={false}
-				tabs={[
-					// { title: 'Overview', name: 'overview' },
-					{ title: 'Coins', name: 'coins' },
-					{ title: 'Algos', name: 'algos' },
-					{ title: 'Facilities', name: 'facilities' },
-					{ title: 'Hardware', name: 'miners' },
-					{ title: 'Packages', name: 'packages' }
-				]}
-				bind:activeComponent={$PoolAllPackagesUIStore.activeTab}
-				bind:_activeInternal={$PoolAllPackagesUIStore.activeTab}
-			/>
-		</div>
+		<div class="flex min-h-[50vh] w-full! flex-col gap-0">
+			<div class="z2 relative mt-2 flex w-full! flex-col items-start justify-start gap-1">
+				<Tabs
+					wideLayout={false}
+					full={false}
+					tabs={[
+						// { title: 'Overview', name: 'overview' },
+						{ title: 'Coins', name: 'coins' },
+						{ title: 'Algos', name: 'algos' },
+						{ title: 'Facilities', name: 'facilities' },
+						{ title: 'Hardware', name: 'miners' },
+						{ title: 'Packages', name: 'packages' }
+					]}
+					bind:activeComponent={$PoolAllPackagesUIStore.activeTab}
+					bind:_activeInternal={$PoolAllPackagesUIStore.activeTab}
+				/>
+			</div>
 
-		{#key $PoolAllPackagesUIStore.timeRangeChangeKey}
-			{#if $PoolAllPackagesUIStore.activeTab === 'coins'}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<div class="mb-1 flex w-auto items-end justify-end md:w-full">
-						<ToggleButton
-							nav
-							size="sm"
-							items={[
-								{ text: 'Coin vs Difficulty', value: 1 },
-								{ text: 'Fiat vs Difficulty', value: 2 }
-							]}
-							bind:selectedValue={$PoolAllPackagesUIStore.showDifficultyType}
-						/>
-					</div>
-					<div class="mb-1 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-						{#each $PoolAllPackagesStore.coinCharts as coin}
-							<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
-								<Label text="{coin.name} Metrics" className="fs100 m0" />
-								{#if $PoolAllPackagesUIStore.showDifficultyType === 1}
-									<Charts
-										height={200}
-										categories={coin.categories}
-										showXScale={false}
-										series={{
-											Difficulty: coin.difficulty,
-											'Expected Coin': coin.expectCoinPerU,
-											'Actual Coin': coin.coinPerU
-										}}
-										singleScale={false}
-										seriesDisplayFormatSuffix={[coin.dm, `/${coin.unit}`, `/${coin.unit}`]}
-										stacked={false}
-										color={['#3b82f6', '#10b981']}
-										lineOptions={{
-											scales: {
-												y2: {
-													ticks: {
-														display: false
+			{#key $PoolAllPackagesUIStore.timeRangeChangeKey}
+				{#if $PoolAllPackagesUIStore.activeTab === 'coins'}
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+						<div class="mb-1 flex w-auto items-end justify-end md:w-full">
+							<ToggleButton
+								nav
+								size="sm"
+								items={[
+									{ text: 'Coin vs Difficulty', value: 1 },
+									{ text: 'Fiat vs Difficulty', value: 2 }
+								]}
+								bind:selectedValue={$PoolAllPackagesUIStore.showDifficultyType}
+							/>
+						</div>
+						<div class="mb-1 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+							{#each $PoolAllPackagesStore.coinCharts as coin}
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
+									<Label text="{coin.name} Metrics" className="fs100 m0" />
+									{#if $PoolAllPackagesUIStore.showDifficultyType === 1}
+										<Charts
+											height={200}
+											categories={coin.categories}
+											showXScale={false}
+											series={{
+												Difficulty: coin.difficulty,
+												'Expected Coin': coin.expectCoinPerU,
+												'Actual Coin': coin.coinPerU
+											}}
+											singleScale={false}
+											seriesDisplayFormatSuffix={[coin.dm, `/${coin.unit}`, `/${coin.unit}`]}
+											stacked={false}
+											color={['#3b82f6', '#10b981']}
+											lineOptions={{
+												scales: {
+													y2: {
+														ticks: {
+															display: false
+														}
 													}
 												}
-											}
-										}}
-									/>
-								{:else}
-									<Charts
-										height={200}
-										categories={coin.categories}
-										showXScale={false}
-										series={{
-											Difficulty: coin.difficulty,
-											'Fiat Gross': coin.totalFiatGross
-										}}
-										singleScale={false}
-										seriesDisplayFormatSuffix={[coin.dm, '']}
-										seriesDisplayFormat={['number', 'currency']}
-										stacked={false}
-										color={['#3b82f6', '#10b981']}
-										lineOptions={{
-											scales: {
-												y2: {
-													ticks: {
-														display: false
+											}}
+										/>
+									{:else}
+										<Charts
+											height={200}
+											categories={coin.categories}
+											showXScale={false}
+											series={{
+												Difficulty: coin.difficulty,
+												'Fiat Gross': coin.totalFiatGross
+											}}
+											singleScale={false}
+											seriesDisplayFormatSuffix={[coin.dm, '']}
+											seriesDisplayFormat={['number', 'currency']}
+											stacked={false}
+											color={['#3b82f6', '#10b981']}
+											lineOptions={{
+												scales: {
+													y2: {
+														ticks: {
+															display: false
+														}
 													}
 												}
-											}
-										}}
-									/>
+											}}
+										/>
+									{/if}
+								</div>
+							{/each}
+						</div>
+
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs90"
+							items={$PoolAllPackagesStore.coins}
+							headerItems={uiData.breakdownHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Coins" className="fs100 m0" />
+							</div>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'net'}
+									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
+								{:else if header?.customCellID === 'margin'}
+									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
 								{/if}
 							</div>
-						{/each}
+						</GridVirtualUnframed>
 					</div>
+				{:else if $PoolAllPackagesUIStore.activeTab === 'algos'}
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+							{#each $PoolAllPackagesStore.algoCharts as algo}
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
+									<Label text="{algo.name} Difficulty" className="fs100 m0" />
+									<Charts height={200} categories={algo.categories} singleScale showXScale={false} series={algo.series} seriesDisplayFormatSuffix={algo.dm} stacked={false} fillLines={false} />
+								</div>
+							{/each}
+						</div>
 
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.coins}
-						headerItems={uiData.breakdownHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Coins" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			{:else if $PoolAllPackagesUIStore.activeTab === 'algos'}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-						{#each $PoolAllPackagesStore.algoCharts as algo}
-							<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
-								<Label text="{algo.name} Difficulty" className="fs100 m0" />
-								<Charts height={200} categories={algo.categories} singleScale showXScale={false} series={algo.series} seriesDisplayFormatSuffix={algo.dm} stacked={false} fillLines={false} />
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs90"
+							items={$PoolAllPackagesStore.algos}
+							headerItems={uiData.breakdownHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Algorithms" className="fs100 m0" />
 							</div>
-						{/each}
-					</div>
-
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.algos}
-						headerItems={uiData.breakdownHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Algorithms" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			{:else if $PoolAllPackagesUIStore.activeTab === 'facilities'}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<div class="mb-1 flex w-auto items-end justify-end md:w-full">
-						<ToggleButton
-							nav
-							size="sm"
-							items={[
-								{ text: 'Percentage', value: 'percentage' },
-								{ text: 'Active', value: 'active' },
-								{ text: 'Down', value: 'down' }
-							]}
-							bind:selectedValue={$PoolAllPackagesUIStore.facilityChartType}
-						/>
-					</div>
-
-					{#if $PoolAllPackagesStore.facilityCharts.length > 0}
-						{@const consolidatedChart = poolAllPackagesService.getConsolidatedFacilityChart($PoolAllPackagesUIStore.facilityChartType)}
-						{#key $PoolAllPackagesUIStore.facilityChartType}
-							<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
-								<Label
-									text="Facilities - {$PoolAllPackagesUIStore.facilityChartType === 'percentage'
-										? 'Active Miners %'
-										: $PoolAllPackagesUIStore.facilityChartType === 'active'
-											? 'Active Miners'
-											: 'Down Miners'}"
-									className="fs100 m0"
-								/>
-								<Charts
-									height={300}
-									categories={consolidatedChart.categories}
-									seriesDisplayFormat={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? 'percentage' : 'number'}
-									showXScale={false}
-									singleScale
-									suggestedMin={0}
-									series={consolidatedChart.series}
-									fillLines={false}
-								/>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'net'}
+									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
+								{:else if header?.customCellID === 'margin'}
+									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+								{/if}
 							</div>
-						{/key}
-					{/if}
+						</GridVirtualUnframed>
+					</div>
+				{:else if $PoolAllPackagesUIStore.activeTab === 'facilities'}
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+						<div class="mb-1 flex w-auto items-end justify-end md:w-full">
+							<ToggleButton
+								nav
+								size="sm"
+								items={[
+									{ text: 'Percentage', value: 'percentage' },
+									{ text: 'Active', value: 'active' },
+									{ text: 'Down', value: 'down' }
+								]}
+								bind:selectedValue={$PoolAllPackagesUIStore.facilityChartType}
+							/>
+						</div>
 
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.facilities}
-						headerItems={uiData.breakdownFacilitiesHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Facilities" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'production'}
-								<span>{Number(item.production).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			{:else if $PoolAllPackagesUIStore.activeTab === 'miners'}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.miners}
-						headerItems={uiData.breakdownHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Hardware models" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'net'}
-								<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
-							{:else if header?.customCellID === 'margin'}
-								<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			{:else if $PoolAllPackagesUIStore.activeTab === 'packages'}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs90"
-						items={$PoolAllPackagesStore.packages}
-						headerItems={uiData.packagesHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						rowClick={(item) => openPackage(item)}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							<Label text="Packages" className="fs100 m0" />
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'down'}
-								<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
-			{/if}
-		{/key}
+						{#if $PoolAllPackagesStore.facilityCharts.length > 0}
+							{@const consolidatedChart = poolAllPackagesService.getConsolidatedFacilityChart($PoolAllPackagesUIStore.facilityChartType)}
+							{#key $PoolAllPackagesUIStore.facilityChartType}
+								<div class="bg-frame-alt b-r flex flex-col gap-2 p-3">
+									<Label
+										text="Facilities - {$PoolAllPackagesUIStore.facilityChartType === 'percentage'
+											? 'Active Miners %'
+											: $PoolAllPackagesUIStore.facilityChartType === 'active'
+												? 'Active Miners'
+												: 'Down Miners'}"
+										className="fs100 m0"
+									/>
+									<Charts
+										height={300}
+										categories={consolidatedChart.categories}
+										seriesDisplayFormat={$PoolAllPackagesUIStore.facilityChartType === 'percentage' ? 'percentage' : 'number'}
+										showXScale={false}
+										singleScale
+										suggestedMin={0}
+										series={consolidatedChart.series}
+										fillLines={false}
+									/>
+								</div>
+							{/key}
+						{/if}
+
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs90"
+							items={$PoolAllPackagesStore.facilities}
+							headerItems={uiData.breakdownFacilitiesHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Facilities" className="fs100 m0" />
+							</div>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'net'}
+									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
+								{:else if header?.customCellID === 'margin'}
+									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
+								{:else if header?.customCellID === 'production'}
+									<span>{Number(item.production).toFixed(1)}%</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+								{/if}
+							</div>
+						</GridVirtualUnframed>
+					</div>
+				{:else if $PoolAllPackagesUIStore.activeTab === 'miners'}
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs90"
+							items={$PoolAllPackagesStore.miners}
+							headerItems={uiData.breakdownHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Hardware models" className="fs100 m0" />
+							</div>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'net'}
+									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
+								{:else if header?.customCellID === 'margin'}
+									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+								{/if}
+							</div>
+						</GridVirtualUnframed>
+					</div>
+				{:else if $PoolAllPackagesUIStore.activeTab === 'packages'}
+					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-3">
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs90"
+							items={$PoolAllPackagesStore.packages}
+							headerItems={uiData.packagesHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							rowClick={(item) => openPackage(item)}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Packages" className="fs100 m0" />
+							</div>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'down'}
+									<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
+								{/if}
+							</div>
+						</GridVirtualUnframed>
+					</div>
+				{/if}
+			{/key}
+		</div>
 	</div>
 {/if}
