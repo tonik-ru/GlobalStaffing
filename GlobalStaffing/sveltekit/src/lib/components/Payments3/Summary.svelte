@@ -173,7 +173,7 @@
 													/>{#if $PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														<WalletSafeCheck
 															minimal
-															classname="ms-2"
+															className="ms-1"
 															address={$PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														/>
 													{/if}</span
@@ -194,7 +194,7 @@
 													/>{#if $PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														<WalletSafeCheck
 															minimal
-															classname="ms-2"
+															className="ms-1"
 															address={$PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														/>
 													{/if}</span
@@ -212,7 +212,7 @@
 													/>{#if $PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														<WalletSafeCheck
 															minimal
-															classname="ms-2"
+															className="ms-1"
 															address={$PaymentsStore.transaction._profile?.toAddress || $PaymentsStore.transaction?._profile?.toAddress || $NewProfile.toAddress}
 														/>
 													{/if}</span

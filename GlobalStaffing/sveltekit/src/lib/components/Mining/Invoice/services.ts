@@ -23,6 +23,11 @@ export class MiningInvoiceServices {
 		await this.presetInvoiceDates();
 	};
 
+	invoiceTotalFiat = (invoice?: iNftInvoice) => {
+		const items = invoice?.items ?? [];
+		return items.reduce((acc, groupItem) => acc + (Number(groupItem?.totalFiat ?? 0) || 0), 0);
+	};
+
 	nftInvoiceFilters = async (config?: { refresh?: boolean }) => {
 		const { refresh = false } = config ?? {};
 		await storeUpdate(MiningInvoiceUIStore, { loadingFilters: true }, { replace: false });
@@ -75,7 +80,7 @@ export class MiningInvoiceServices {
 	handleInvoiceAmount = async () => {
 		const _MiningInvoiceStore = get(MiningInvoiceStore);
 		const _invoices = _MiningInvoiceStore.invoices.filter((invoice) => invoice['_checked'] === true);
-		const amount = _invoices.reduce((acc, invoice) => acc + invoice.items[0].totalFiat, 0);
+		const amount = _invoices.reduce((acc, invoice) => acc + this.invoiceTotalFiat(invoice), 0);
 		await storeUpdate(MiningInvoiceStore, { invoiceAmount: amount }, { replace: false });
 	};
 

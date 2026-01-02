@@ -1122,12 +1122,12 @@
 	};
 </script>
 
-<div id={'bbI' + id} bind:this={refWrapper} class="bbInput w-full! relative flex flex-col {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput relative flex w-full! flex-col {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} />
 	{/if}
 
-	<div bind:this={refInnerWrapper} class="bbInput_i w-full! relative flex {elementClass}" class:isACMobile={acMobileModalComponent}>
+	<div bind:this={refInnerWrapper} class="bbInput_i relative flex w-full! {elementClass}" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
 			<div class="bbInput_icon absolute flex {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
@@ -1244,7 +1244,7 @@
 							{/if}
 							{#each acResults as acItem}
 								<span
-									class="gs_cm_item lg:py-2 lh-sm c-p wfc minW100 flex flex-col items-start justify-center gap-1 px-3 py-3"
+									class="gs_cm_item lh-sm c-p wfc minW100 flex flex-col items-start justify-center gap-1 px-3 py-3 lg:py-2"
 									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
 									on:keypress={() => handleAutoCompleteSelect(acItem)}
@@ -1252,7 +1252,7 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w-full! wfc minW100 flex flex-row items-center justify-start gap-2">
+									<div class="wfc minW100 flex w-full! flex-row items-center justify-start gap-2">
 										{#if acConstructor}
 											{acItem[acTextKey]}
 											{#if acItem[acValue2Key]}
@@ -1342,7 +1342,7 @@
 	{/if}
 
 	{#if errorMessage && error}
-		<span class="bbInputErr db w-full! text-danger fs80 or2 lh-sm">{errorMessage}</span>
+		<span class="bbInputErr db text-danger fs80 or2 lh-sm w-full!">{errorMessage}</span>
 	{/if}
 </div>
 

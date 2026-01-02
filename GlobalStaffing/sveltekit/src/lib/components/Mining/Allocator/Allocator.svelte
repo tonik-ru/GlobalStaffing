@@ -57,180 +57,6 @@
 	onMount(async () => {
 		await miningPrepaymentServices.init();
 		isMounted = true;
-		// $MiningPaymentTransactionProgressUIStore.transactions = [
-		// 	{
-		// 		transaction: {
-		// 			authentication: {
-		// 				twoFA: false,
-		// 				pin: false,
-		// 				sms: false,
-		// 				email: false,
-		// 				question: false,
-		// 				pass: false,
-		// 				questionList: null,
-		// 				agreementContent: null,
-		// 				eventID: 105712,
-		// 				success: true,
-		// 				errors: [],
-		// 				twoFAResult: true,
-		// 				pinResult: true,
-		// 				smsResult: true,
-		// 				emailResult: true,
-		// 				questionResult: true,
-		// 				passResult: true,
-		// 				attempts: 0
-		// 			},
-		// 			errors: [],
-		// 			transactionID: 345409,
-		// 			profile: null,
-		// 			sourcewallet: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-		// 			blockchain: 'https://explorer.zephyrmining.com:4000//transactions',
-		// 			neededApprovals: [
-		// 				{
-		// 					id: 5781,
-		// 					transactionID: 345409,
-		// 					customer: 'Skycore - Hwy 64 MDI',
-		// 					triggerBy: 'Nick Soshkin',
-		// 					amountFiat: 1776.1,
-		// 					amountCoin: 0.02012421,
-		// 					coinCode: 'WBTC',
-		// 					type: 'Transfer',
-		// 					detail: 'TransferIN to WBTC > Expense - MDI - Primary Gas Fee',
-		// 					createDate: '2025-11-24T18:59:35',
-		// 					confirmDate: '2025-11-24T18:59:34',
-		// 					userNote: null,
-		// 					customerID: 419,
-		// 					accountID: 5781,
-		// 					accountName: 'IN to WBTC',
-		// 					coldWallet: true,
-		// 					action: 2,
-		// 					thirdParty: false,
-		// 					recovery: null,
-		// 					parentID: 0
-		// 				}
-		// 			]
-		// 		},
-		// 		details: {
-		// 			transactions: [
-		// 				{
-		// 					scheduleID: 0,
-		// 					profileID: 7096,
-		// 					fromAddress: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-		// 					toAddress: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
-		// 					fromAmountCoinPrice: 88256.88,
-		// 					txID: '',
-		// 					createByName: 'Nick',
-		// 					typeName: 'Transfer',
-		// 					notes: '',
-		// 					externalPrivateInvoiceID: 163120487,
-		// 					externalPrivateInvoiceDetails: true,
-		// 					invoice: '',
-		// 					po: '',
-		// 					transactionSpeed: 0,
-		// 					allowedSlippage: 0,
-		// 					allowedFiatLoss: 0,
-		// 					allowedRetries: 0,
-		// 					maxAmountOverride: false,
-		// 					profileType: 1,
-		// 					estimateCoinAmount: 1776.1,
-		// 					exchangeProviderType: 2,
-		// 					exchangeTicketID: 0,
-		// 					WithdrawInvoiceID: '',
-		// 					exchangePauseReason: 0,
-		// 					estimateFee: 2.45,
-		// 					network: 'ETH',
-		// 					reserveCount: 0,
-		// 					reserveWallet: '',
-		// 					reserveTx: '',
-		// 					cancelBy: 0,
-		// 					fromWalletBB: '',
-		// 					toWalletBB: '0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1',
-		// 					txIDBB: '',
-		// 					confirmStatusBB: 0,
-		// 					detailError: '',
-		// 					withdrawBankName: '',
-		// 					exchangeData: '',
-		// 					timeToComplete: -17707157279,
-		// 					withdrawExchangeID: 0,
-		// 					agreement: '',
-		// 					subTotal: 1776.1,
-		// 					runningBalance: 300,
-		// 					toGroupID: 5769,
-		// 					fromGroupID: 5928,
-		// 					feeStatus: 0,
-		// 					gasStatus: 2,
-		// 					Account: {
-		// 						id: 5781,
-		// 						name: 'IN to WBTC',
-		// 						address: '0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-		// 						coins: [
-		// 							{
-		// 								coinCode: 'WBTC',
-		// 								network: 'ETH',
-		// 								bbCoinCode: 'BBWBTC',
-		// 								balanceCoin: 0,
-		// 								balanceFiat: 0,
-		// 								investedFiat: 0,
-		// 								investedEarnedFiat: 0,
-		// 								investedUnpaidFiat: 0,
-		// 								displayName: 'WBTC',
-		// 								coinCodeDisplay: 'WBTC'
-		// 							}
-		// 						],
-		// 						balanceFiat: 0,
-		// 						type: 2,
-		// 						nftStore: false,
-		// 						subAccount: false,
-		// 						parentAccountID: 0,
-		// 						multiCoin: false
-		// 					},
-		// 					etaText: null,
-		// 					allowCancel: true,
-		// 					allowExpedite: false,
-		// 					allowChangeSource: false,
-		// 					allowSlippage: false,
-		// 					inputNeeded: false,
-		// 					inputResetNeeded: false,
-		// 					blockchainURL: 'https://etherscan.io/tx/',
-		// 					sourceBlockchainURL: 'https://etherscan.io/address/0x88f8709312EC1B7447bdb05cDA60D311bf838FEb',
-		// 					destinationBlockchainURL: 'https://explorer.zephyrmining.com:4000/0xe8679e52E7F600c8B75790c3e82A186Efcb3B4d1/transactions',
-		// 					txBlockchainURL: null,
-		// 					approvals: null,
-		// 					id: 345409,
-		// 					type: 9,
-		// 					createDate: '2025-11-24T18:59:35.43',
-		// 					name: 'To',
-		// 					fromAccountID: 5781,
-		// 					fromAccountName: 'IN to WBTC',
-		// 					toAccountName: 'Expense - MDI - Primary Gas Fee',
-		// 					toAccountID: 5624,
-		// 					description: 'Expense - MDI - Primary Gas Fee',
-		// 					outgoing: false,
-		// 					confirmStatus: -2,
-		// 					confirmDate: '2025-11-24T18:59:34.99',
-		// 					lastError: null,
-		// 					fromAmountFiat: 1776.1,
-		// 					toAmountFiat: 1776.1,
-		// 					fromCoinCode: 'WBTC',
-		// 					toCoinCode: 'USDC',
-		// 					toAmount: 1776.1,
-		// 					fromAmount: 0.02012421,
-		// 					lastErrorSeverity: 0,
-		// 					processState: 0,
-		// 					processStateText: 'Waiting Signature',
-		// 					displayName: 'To Expense - MDI - Primary Gas Fee',
-		// 					displayAmountFiat: 1776.1,
-		// 					cancelling: false,
-		// 					completting: false
-		// 				}
-		// 			],
-		// 			pendingRefund: 0
-		// 		}
-		// 	},
-		// 	null
-		// ];
-		// console.log($MiningPaymentTransactionProgressUIStore.transactions);
-		// $MiningPaymentTransactionProgressUIStore.open = true;
 	});
 	onDestroy(async () => {});
 
@@ -240,7 +66,7 @@
 </script>
 
 {#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 w-full! !h-full flex items-center justify-center text-center">Staking is currently only available on desktop.</div>
+	<div class="fs150 t-6 flex !h-full w-full! items-center justify-center text-center">Staking is currently only available on desktop.</div>
 {/if}
 
 {#if $device.desktop || !isProduction}
@@ -254,10 +80,10 @@
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="w-full! flex flex-col items-start gap-6 pe-5">
+				<div id="payWrapContainerS1" class="flex w-full! flex-col items-start gap-6 pe-5">
 					{#if isMounted}
-						<div class="w-full! bg-frame b-r ss b-1 flex flex-row items-end justify-between gap-1 p-3">
-							<div id="payWrapContainerS1Filters" class="w-full! flex flex-row flex-wrap items-end justify-start gap-1">
+						<div class="bg-frame b-r ss b-1 flex w-full! flex-row items-end justify-between gap-1 p-3">
+							<div id="payWrapContainerS1Filters" class="flex w-full! flex-row flex-wrap items-end justify-start gap-1">
 								<Dropdown
 									label="Type"
 									size="sm"
@@ -331,7 +157,7 @@
 							>
 								<div slot="customCell" class="w-full!" let:item let:header let:hoverIndex let:index>
 									{#if header.id === 'memo'}
-										<div class="w-full! flex items-center justify-between">
+										<div class="flex w-full! items-center justify-between">
 											<span class="fs90 lh-sm">{item.memo}</span>
 											{#if hoverIndex === index}
 												<Button
@@ -350,7 +176,7 @@
 									{:else if header.id === 'typeID'}
 										<span class="fs90">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
 									{:else if header.id === 'amount'}
-										<span class="fs90">{FormatString.Currency(item?.items?.[0]?.totalFiat ?? 0)}</span>
+										<span class="fs90">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(item))}</span>
 									{:else if header.id === 'clientID'}
 										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
 									{:else if header.id === 'locationID'}
@@ -379,9 +205,9 @@
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 				style:top="calc(var(--app-header-height) - 1px)"
 			>
-				<div id="paymentsSummaryWrap" class="w-full! overflow-y-a scrollbar-thin flex flex-1 flex-col gap-6 py-4 pe-4">
+				<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4">
 					<div class="bg-frame ss b-r flex flex-col">
-						<span class="t-6 lh-sm fs110 w-full! bb-1 b-light mb-0 flex items-center justify-between gap-1 p-0 p-4 pb-3">
+						<span class="t-6 lh-sm fs110 bb-1 b-light mb-0 flex w-full! items-center justify-between gap-1 p-0 p-4 pb-3">
 							Allocator
 							<SvgIcon icon="outline/blocks" size={16} />
 						</span>
@@ -449,7 +275,7 @@
 					</div>
 				</div>
 
-				<div id="transactionMainAction" class="w-full! z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="z3 bg-blur-nobg br-100 bottom-0 mt-auto flex w-full! items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text="Confirm"
@@ -467,7 +293,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="w-full! sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
+			<div id="summaryWrap" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2">
 				<!-- <div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 						<span class="dot" class:active={mobileStep === 0}></span>
@@ -547,7 +373,9 @@
 							Editing Rule ID: {$MiningPrepaymentStore.paymentNewRule.id}
 						</span>
 					{/if}
-					<div class="w-full maxW100 bg-frame ss b-r b-1 b-light mb-3 p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-end overflow-visible">
+					<div
+						class="maxW100 bg-frame ss b-r b-1 b-light mb-3 grid w-full grid-cols-1 items-end gap-2 overflow-visible p-2 sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+					>
 						<div class="fs90 t-6 lh-sm">
 							<Dropdown
 								label="Type"
@@ -607,7 +435,7 @@
 								on:select={() => paymentsService.accountsInit(2)}
 							/>
 						</div>
-						<div class="flex flex-row gap-1 items-end whitespace-nowrap sm:col-span-2 lg:col-span-1 sm:justify-end">
+						<div class="flex flex-row items-end gap-1 whitespace-nowrap sm:col-span-2 sm:justify-end lg:col-span-1">
 							<Button text="Save" size="xs" kind="primary light" className="fs90" onClick={() => miningPrepaymentServices.savePaymentRules()} />
 							<Button icon="close" size="xs" iconSize={10} kind="default" className="fs90 text-default" onClick={() => miningPrepaymentServices.cancelNewPaymentRule()} />
 						</div>
@@ -627,7 +455,7 @@
 							className="mb-0"
 							searchClass="w-full! dw100"
 						>
-							<div slot="customCell" class="w-full! fs85" let:item let:header>
+							<div slot="customCell" class="fs85 w-full!" let:item let:header>
 								{#if header?.id === 'typeID'}
 									<span class="fs90 t-5">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
 								{:else if header?.id === 'locationID'}
@@ -650,7 +478,7 @@
 									</div>
 								{/if}
 							</div>
-							<div slot="actions" class="w-full! fs85 p0 m0" style="height: 40px;" let:item>
+							<div slot="actions" class="fs85 p0 m0 w-full!" style="height: 40px;" let:item>
 								<Button
 									icon="pencil-square-o"
 									iconSize={12}
@@ -773,7 +601,7 @@
 				{#if Array.isArray($MiningPaymentTransactionProgressUIStore?.transactions) && $MiningPaymentTransactionProgressUIStore?.transactions?.length > 0}
 					{#each $MiningPaymentTransactionProgressUIStore.transactions as item, index}
 						<div
-							class="w-full! maxW100 bg-blur ss b-r c-p h-default relative flex grow-0 flex-row items-center justify-between gap-2 p-3"
+							class="maxW100 bg-blur ss b-r c-p h-default relative flex w-full! grow-0 flex-row items-center justify-between gap-2 p-3"
 							on:click={() => item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							on:keyup={(e) => e.key === 'Enter' && item && item.transaction?.transactionID && miningPrepaymentServices.showTransactionDetails(item)}
 							role="button"

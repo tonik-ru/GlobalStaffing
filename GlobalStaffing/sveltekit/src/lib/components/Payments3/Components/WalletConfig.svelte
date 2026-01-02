@@ -170,7 +170,7 @@
 	{/if}
 
 	<div class="flex flex-col items-start justify-start gap-2">
-		<div class="w-full! flex flex-row items-center justify-between gap-1">
+		<div class="flex w-full! flex-row items-center justify-between gap-1">
 			<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" className="m0 p0" />
 			{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 				<ToggleSwitch
@@ -183,10 +183,10 @@
 			{/if}
 		</div>
 
-		<div class="w-full! relative flex-1">
+		<div class="relative flex w-full! flex-1 flex-row">
 			<Input
 				pattern={walletAddrPattern}
-				componentClass="fs95 mfs85 {allowWalletSafeCheck ? ($device.desktop ? 'pe-[4.5rem]' : 'pe-4') : ''} "
+				componentClass="fs90 mfs85"
 				required={!$NewProfile._dynamicWallet}
 				clearValueOnDisable={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
 				disabled={$NewProfile._dynamicWallet || $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit || !$NewProfile.toCoinCode || !$NewProfile.preferredNetwork}
@@ -199,13 +199,13 @@
 				loading={handleWalletAddressInputLoading || $walletDetailsListStore?.loading}
 			/>
 			{#if allowWalletSafeCheck}
-				<WalletSafeCheck />
+				<WalletSafeCheck className="" />
 			{/if}
 		</div>
 
 		{#if $PaymentsStore.ui.settings.paymentWizard.offerExistingProfile && $PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.Edit}
-			<div class="w-full! uedesbg b-r b-r relative flex flex-1 flex-row items-center justify-between gap-2 overflow-hidden p-3">
-				<div class="w-full! wb-all flex flex-1 flex-col items-start justify-center gap-1">
+			<div class="uedesbg b-r b-r relative flex w-full! flex-1 flex-row items-center justify-between gap-2 overflow-hidden p-3">
+				<div class="wb-all flex w-full! flex-1 flex-col items-start justify-center gap-1">
 					<span class="fs90 t-5 flex flex-row items-start justify-center gap-1">Destination with this address already exists. Use this instead?</span>
 					<span class="fs90 t-4 t-6 flex flex-col items-center justify-center gap-0">
 						<span class="db w-full!">

@@ -19,7 +19,7 @@
 	export let id = `bbSM-${randomID}`;
 	export let open = false;
 	export let title = '';
-	export let width = 550;
+	export let width = 600;
 	export let header = true;
 	export let action = true;
 	export let actionText = 'Save';
@@ -135,14 +135,14 @@
 			>
 				<div
 					in:fly|global={{ duration: $openNumber > 1 ? 0 : 200, x: 100, easing: quartInOut }}
-					class="sideModalInner full-height lg:p-4 flex flex-col items-start p-2"
+					class="sideModalInner full-height flex flex-col items-start p-2 lg:p-4"
 					on:click={stopPropagation}
 					style="width: {$device.desktop ? width + 'px' : '100%'}"
 				>
 					<div class="sideModalContent bg-frame br-15 shadow_l flex flex-col">
 						{#if header}
-							<div class="sideModalHeader w-full! bb-1 bg-blur br-15 flex items-center justify-between px-3 py-2" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
-								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 w-full! flex items-center gap-2">
+							<div class="sideModalHeader bb-1 bg-blur br-15 flex w-full! items-center justify-between px-3 py-2" style="border-bottom-left-radius:0; border-bottom-right-radius:0">
+								<div id="sideModalTitle-{id}" class="sideModalTitle t-6 fs110 lh-1 flex w-full! items-center gap-2">
 									{title}
 									<slot name="titleAdditional" />
 								</div>
@@ -155,7 +155,7 @@
 							<slot />
 						</div>
 						{#if action}
-							<div class="sideModalFooter jc-end w-full! bb-1 bg-blur br-15 flex items-center px-3 py-2 {footerClass}" style="">
+							<div class="sideModalFooter jc-end bb-1 bg-blur br-15 flex w-full! items-center px-3 py-2 {footerClass}" style="">
 								<slot name="actionButton" />
 								<Button kind="primary" className="w-full! {actionButtonClass}" validate={validateElement} text={actionText} on:submit={handleAction} />
 								{#if actionSecondary}
