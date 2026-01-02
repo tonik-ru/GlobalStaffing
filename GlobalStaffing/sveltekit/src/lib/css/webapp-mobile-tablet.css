@@ -10,7 +10,7 @@
 
 		--control-size-xxxs: calc(var(--control-size) * 0.5);
 		--control-size-xxs: calc(var(--control-size) * 0.55);
-		--control-size-xs: calc(var(--control-size) * 0.65);
+		--control-size-xs: calc(var(--control-size) * 0.6);
 		--control-size-sm: calc(var(--control-size) * 0.8);
 		--control-size-md: calc(var(--control-size) * 1);
 		--control-size-lg: calc(var(--control-size) * 1.1);

@@ -33,6 +33,7 @@
 	export let headerClassName = '';
 	export let itemRowClassName = '';
 	export let toolbarClassName = '';
+	export let toolBarSearchWrapperClassName = '';
 	export let showCheckboxes = true;
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
@@ -941,29 +942,32 @@
 		<div class="ms-auto">
 			<slot name="toolbar-right" />
 		</div>
-		{#if search}
-			<div class="dgSearch dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
-				<div class="z2 relative flex flex-1">
-					<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
-						{#if isSearching}
-							<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
-						{:else}
-							<SvgIcon icon="search-find" fill="grey" size={14} />
-						{/if}
-					</span>
-					<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-9" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
-					{#if searchString != ''}
-						<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-							<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
-								<SvgIcon icon="close" className="svg-10 p0 m0" />
-							</span>
+		<div class="dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1 {toolBarSearchWrapperClassName}" style={$device.desktop ? 'min-width: 150px; max-width: 230px;' : ''}>
+			{#if search}
+				<div class="dgSearch flex w-full! flex-shrink-1 flex-row gap-1" bind:this={refSearch}>
+					<div class="z2 relative flex flex-1">
+						<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
+							{#if isSearching}
+								<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" size={15} />
+							{:else}
+								<SvgIcon icon="search-find" fill="grey" size={14} />
+							{/if}
 						</span>
-					{/if}
+						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-9" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+
+						{#if searchString != ''}
+							<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+								<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
+									<SvgIcon icon="close" className="svg-10 p0 m0" />
+								</span>
+							</span>
+						{/if}
+					</div>
 				</div>
-			</div>
-		{/if}
-		<slot name="toolbar-search-right" />
+			{/if}
+			<slot name="toolbar-search-right" />
+		</div>
 	</div>
 {/if}
 

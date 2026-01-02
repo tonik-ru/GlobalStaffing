@@ -52,7 +52,7 @@
 	$: feeDeductionModeText = $PaymentsStore.ui.wizardStepsBar.transfer[$PaymentsStore.transaction.direction - 1]?.text || '';
 </script>
 
-<div class="w-full! flex flex-col" class:disabled={!$PaymentsStore.ui.settings.allowEstimate}>
+<div class="flex w-full! flex-col" class:disabled={!$PaymentsStore.ui.settings.allowEstimate}>
 	<div class="mb-1 flex flex-row items-start justify-start gap-1">
 		{#if $device.desktop}
 			<div class="text-muted ns flex flex-col gap-0">
@@ -116,7 +116,7 @@
 		</span>
 	{/if}
 
-	<div class="md:mb-0 mb-3 flex flex-row gap-0">
+	<div class="mb-3 flex flex-row gap-0 md:mb-0">
 		<Input
 			id="wiz_amount"
 			type="text"
@@ -175,7 +175,7 @@
 			</span>
 		{/if}
 		{#if $PaymentsStore.transaction.direction === 1 && $PaymentsStore.transaction.coinCurrency.coinCode === $PaymentsStore.transaction.fromCoin.coinCode}
-			<div class="mx-auto flex flex-row items-center justify-center gap-1">
+			<div class="ms-auto flex flex-row items-center justify-center gap-1 xl:mx-auto">
 				<Toggle
 					text="25%"
 					size={$device.desktop ? 'xs' : 'xs'}

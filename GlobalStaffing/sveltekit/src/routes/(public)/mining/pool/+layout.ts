@@ -23,7 +23,8 @@ export const load = (async ({ url, parent }) => {
 		wide: true,
 		title: '',
 		background: false,
-		contentPadding: 3
+		contentPadding: 0,
+		contentPaddingMobile: 0
 		// allowScroll: false,
 		// contentPadding: 0
 	};

@@ -34,7 +34,7 @@
 		itemsConstructor = '',
 		pill: boolean | undefined = undefined,
 		nav: boolean | undefined = undefined,
-		navPill: boolean = true,
+		navRounded: boolean = true,
 		light: boolean | undefined = undefined,
 		ticket: boolean | undefined = undefined,
 		kind: 'primary' | 'default' | 'success' | 'danger' | 'warning' | 'info' | 'primary light' | 'primary wire' | 'white' | 'white wire' | 'default wire' | '' = '',
@@ -766,7 +766,7 @@
 {#if items.length > 0}
 	<div
 		bind:this={ref}
-		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? 'w-full!' : ''} {className}"
+		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? 'w-full' : ''} ns {size} {className}"
 		class:nav
 		class:light
 		class:moreItemsTop
@@ -781,9 +781,11 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w-full!' : ''} {nav ? (navPill ? 'br-100' : 'b-r') : ''} {ticket
-				? 'ticket'
-				: ''} {componentClass}"
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a flex flex-{ticket ? 'col gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav w-full!' : ''} {nav
+				? navRounded && size != 'xs'
+					? 'br-100'
+					: 'b-r'
+				: ''} {ticket ? 'ticket' : ''} {componentClass}"
 			class:b-1={$device.darkMode && nav}
 			{...$$restProps}
 		>
@@ -901,7 +903,7 @@
 		border-radius: var(--border-radius);
 		background: var(--bg-white);
 		color: var(--text-color);
-		height: var(--control-size-md);
+		height: calc(var(--control-size-md) - 4px);
 	}
 
 	.bbTB_w {
@@ -923,17 +925,17 @@
 	}
 
 	.bbTB_b.sm:not(.btn) {
-		height: var(--control-size-sm);
+		height: calc(var(--control-size-sm) - 4px);
 		padding: 5px 10px;
 	}
 	.bbTB_b.md:not(.btn) {
-		height: var(--control-size-md);
+		height: calc(var(--control-size-md) - 4px);
 	}
 	.bbTB_b.lg:not(.btn) {
-		height: var(--control-size-lg);
+		height: calc(var(--control-size-lg) - 4px);
 	}
 	.bbTB_b.xl:not(.btn) {
-		height: var(--control-size-xl);
+		height: calc(var(--control-size-xl) - 4px);
 	}
 
 	.bbTB_b.icon {
@@ -971,19 +973,20 @@
 	}
 
 	.bbTB_w.nav .bbTB_b.xs {
-		height: 25px;
+		height: calc(var(--control-size-xs) - 4px);
 		padding: 3px 7px;
 		font-size: 10px;
+		flex-grow: 1;
+		border-radius: var(--border-radius) !important;
 	}
 
 	.bbTB_w.nav .bbTB_b.sm {
-		height: 31px;
+		height: calc(var(--control-size-sm) - 4px);
 		padding: 6px 12px;
 	}
 
 	.bbToggleButton.nav {
 		display: table;
-		width: auto;
 		position: relative;
 		flex-wrap: nowrap !important;
 		-ms-flex-wrap: nowrap !important;
@@ -1094,7 +1097,7 @@
    ========================================================================== */
 	@media (max-width: 992px) {
 		.bbTB_b:not(.btn) {
-			height: var(--control-size-lg);
+			height: calc(var(--control-size-lg) - 4px);
 			padding: 12px 15px;
 		}
 
@@ -1113,16 +1116,16 @@
 		}
 
 		.bbTB_w.nav .bbTB_b {
-			height: var(--control-size-lg);
+			height: calc(var(--control-size-lg) - 4px);
 			padding: 6px 11px;
 			min-width: 40px;
 		}
 		.bbTB_w.nav .bbTB_b.sm {
-			height: var(--control-size-sm);
+			height: calc(var(--control-size-sm) - 4px);
 			padding: 5px 8px;
 		}
 		.bbTB_w.nav .bbTB_b.xs {
-			height: var(--control-size-xs);
+			height: calc(var(--control-size-xs) - 4px);
 			padding: 3px 8px;
 		}
 	}

@@ -382,7 +382,7 @@
 {#if isMounted}
 	<div
 		bind:this={ref}
-		class="bbTabs w-full! ns relative flex {className}"
+		class="bbTabs ns relative flex w-full! {className}"
 		class:side
 		class:sub
 		class:full
@@ -587,7 +587,8 @@
 			text-align: center;
 			justify-content: center;
 			align-items: center;
-			padding: 20px 5px;
+			padding: 18px 3px;
+			font-size: 12px;
 		}
 
 		/* NAV MODE */

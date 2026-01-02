@@ -210,7 +210,7 @@
 
 					<!-- RECENT TRANSACTIONS -->
 					{#if $AccountsInterface.objects.transactions?.recent.length > 0}
-						<span class="t-6 dt w-full! mb-2">Recent Activity</span>
+						<span class="t-6 dt mb-2 w-full!">Recent Activity</span>
 						<div class="mb-4_5 flex flex-col gap-2">
 							{#each $AccountsInterface.objects.transactions.recent as p, i}
 								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'hidden' : 'flex'} data={p} {core} />
@@ -225,21 +225,21 @@
 						</div>
 					{/if}
 				{:else}
-					<span class="t-6 dt w-full! mb-2">Recent Activity</span>
-					<span class="shadow_s br-100 db w-full! p5 fs90 my-2 bg-white text-center">No Recent Transactions</span>
+					<span class="t-6 dt mb-2 w-full!">Recent Activity</span>
+					<span class="shadow_s br-100 db p5 fs90 my-2 w-full! bg-white text-center">No Recent Transactions</span>
 					<Button text="See All Transactions" size="md" kind="default round" className="w-full! mb-4_5" onClick={openTransactions} />
 				{/if}
 			{:else}
 				<ActivityLoader height="160" contentR={25} />
 			{/if}
 		{:else}
-			<span class="t-6 dt w-full! mb-2">Recent Activity</span>
-			<span class="shadow_s br-100 db w-full! p5 fs90 mt-2 mb-4 bg-white text-center">No Permissions to View Transactions</span>
+			<span class="t-6 dt mb-2 w-full!">Recent Activity</span>
+			<span class="shadow_s br-100 db p5 fs90 mt-2 mb-4 w-full! bg-white text-center">No Permissions to View Transactions</span>
 		{/if}
 
-		{#if miningComponent}
+		<!-- {#if miningComponent}
 			<svelte:component this={miningComponent} />
-		{/if}
+		{/if} -->
 	{:else}
 		<GridLoader columns={4} rows={4} className="mb-4" />
 		<ActivityLoader height="160" contentR={25} />
