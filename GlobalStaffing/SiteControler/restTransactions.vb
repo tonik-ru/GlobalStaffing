@@ -972,6 +972,13 @@ Public Class restTransactions
                 If Profile.Type <> eDestinationProfileType.BitPay AndAlso Profile.Type <> eDestinationProfileType.BitRefill AndAlso Profile.Type <> eDestinationProfileType.SpritzBill AndAlso Profile.Type <> eDestinationProfileType.SpritzBank Then
                     If req.toNetwork <> "" Then
                         Dim n = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = req.toNetwork)
+                        If n Is Nothing Then
+                            'try native coin instead of token
+                            n = SessionBasket.AvailableNetworks(req.toNetwork).FirstOrDefault
+                        End If
+                        If n Is Nothing Then
+                            Throw New gsException($"No network details available for {CoinTo.CoinCode}")
+                        End If
                         If Regex.IsMatch(req.toAddress, n.Value2) = False Then
                             output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
                         End If

@@ -1667,6 +1667,12 @@ Public Class restNFT
     End Function
 
     Public Shared Function SaveNFTAsset(Request As HttpRequestMessage, req As SaveNFTAssetInput) As HttpResponseMessage
+        Dim output = SaveNFTAsset(req)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function SaveNFTAsset(req As SaveNFTAssetInput) As SaveNFTAssetResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim resetCache As Boolean = False
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -1824,9 +1830,7 @@ Public Class restNFT
             SessionBasket.NFTTagsRaw(req.mode) = Nothing
         End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
+        Return output
     End Function
 
     Public Shared Function SaveNFTAssetBulk(Request As HttpRequestMessage, req As SaveNFTAssetBulkInput) As HttpResponseMessage
@@ -2102,9 +2106,9 @@ Public Class restNFT
                 End If
             Next
 
-            Dim saveRes = SaveNFTAsset(Request, New SaveNFTAssetInput With {.assets = subjects.Where(Function(x) x.id > 0).ToList})
-            If saveRes.StatusCode = Net.HttpStatusCode.Ambiguous Then
-                output.errors.AddRange(Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of DataItem))(saveRes.Content.ToString))
+            Dim saveRes = SaveNFTAsset(New SaveNFTAssetInput With {.assets = subjects.Where(Function(x) x.id > 0).ToList})
+            If saveRes.errors.Count > 0 Then
+                output.errors.AddRange(saveRes.errors)
             End If
 
             output.matchNotFound = subjects.Where(Function(x) x.id = 0).Select(Function(x) x.serialNumber).ToList

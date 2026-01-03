@@ -58,10 +58,11 @@ Public Class NftFeeHandler
                     'If rNFT("id") <> 207 Then
                     '    Continue For
                     'End If
-                    If rNFT("id") = 206 Then
-                        Await CreateInvoices(Coins, rNFT).ConfigureAwait(False)
-                        Continue For
-                    End If
+                    Select Case rNFT("id")
+                        Case 206, 217
+                            Await CreateInvoices(Coins, rNFT).ConfigureAwait(False)
+                            Continue For
+                    End Select
 
                     'skip NFT if no assets assigned to it
                     If assets.Count = 0 Then

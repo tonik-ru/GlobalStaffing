@@ -17963,28 +17963,33 @@ begin
 	ORDER BY
 		cast(createDate as date)
 
-
 	select top 1000
-		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
+		'label' = FORMAT(d.createDate, 'ddd MMM dd'),
 		'name' = '',
 		'fiatPerG' = avg(d.fiatPerG),
 		'coinPerG' = avg(d.coinPerG),
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = sum(kwUsed),
-		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
+		'costPerG' = sum(kwUsed) *  max(locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'fiatTotalCost' = sum(kwUsed) *  max(locationCost),
 		'ratio' = max(ratio),
 		'presentation' = max(presentation),
 		'ma7fiat' = avg(ma.fiatAmount)
-	from nftMining.dbo.poolDeposits d
-		inner join @ids as ids on d.nftID = ids.id
-		left join @movingAvg as ma on cast(d.createDate as date) = ma.dt 
-	where (@fromDt is null or d.createDate > @fromDt)
-		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
-		and avgHashrate > 0
-	group by cast(d.createDate as date)
-	order by cast(d.createDate as date)
+	from (
+			select 'createDate' = cast(d.createDate as date),
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,
+				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else kwUsed end
+
+			from nftMining.dbo.poolDeposits d
+				inner join @ids as ids on d.nftID = ids.id
+			where (@fromDt is null or d.createDate > @fromDt)
+				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+				and avgHashrate > 0
+		 ) as d
+		 left join @movingAvg as ma on cast(d.createDate as date) = ma.dt 
+	group by d.createDate, algo
+	order by d.createDate
 
 	select top 1000
 		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
@@ -18008,53 +18013,65 @@ begin
 	order by cast(d.createDate as date)
 
 	select top 1000
-		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
-		'name' = ids.algo,
+		'label' = FORMAT(d.createDate, 'ddd MMM dd'),
+		'name' = d.algo,
 		'fiatPerG' = avg(d.fiatPerG),
 		'coinPerG' = avg(d.coinPerG),
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = sum(kwUsed),
-		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
+		'costPerG' = sum(kwUsed) *  max(locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'fiatTotalCost' = sum(kwUsed) *  max(locationCost),
 		'ratio' = max(ratio),
 		'presentation' = max(presentation),
-		'dt' = cast(d.createDate as date)
-	from nftMining.dbo.poolDeposits d
-		inner join @ids as ids on d.nftID = ids.id
-	where (@fromDt is null or d.createDate > @fromDt)
-		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
-		and avgHashrate > 0
-	group by cast(d.createDate as date), ids.algo
-	order by cast(d.createDate as date)
+		'dt' = d.createDate
+	from (
+			select 'createDate' = cast(d.createDate as date),
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,
+				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else kwUsed end
+
+			from nftMining.dbo.poolDeposits d
+				inner join @ids as ids on d.nftID = ids.id
+			where (@fromDt is null or d.createDate > @fromDt)
+				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+				and avgHashrate > 0
+		 ) as d
+	group by d.createDate, algo
+	order by d.createDate
 
 	select top 1000
-		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
+		'label' = FORMAT(d.createDate, 'ddd MMM dd'),
 		l.name,
 		'fiatPerG' = avg(d.fiatPerG),
 		'coinPerG' = avg(d.coinPerG),
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = sum(kwUsed),
-		'costPerG' = sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate),
+		'costPerG' = sum(kwUsed) *  max(locationCost) / avg(avghashrate),
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = sum(kwUsed) *  max(ids.locationCost),
+		'fiatTotalCost' = sum(kwUsed) *  max(locationCost),
 		'ratio' = max(ratio),
 		'presentation' = max(presentation),
-		'totalMiners' = ids.totalMiners,
-		'activeMiners' = ids.activeMiners,
-		'production' = round(avg(avghashrate) /  (ids.maxOutput * (cast(ids.activeMiners as decimal(38,2)))  / ids.activeMiners) / 10,2),
-		'upTime' = ids.activeMiners * 100 / ids.totalMiners
-	from nftMining.dbo.poolDeposits d
-		inner join @ids as ids on d.nftID = ids.id
-		inner join customerNftLocation l on ids.locationID = l.id 
-	where (@fromDt is null or d.createDate > @fromDt)
-		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
-		and avgHashrate > 0
-	group by cast(d.createDate as date), l.id,l.name, ids.maxOutput,ids.totalMiners,ids.activeMiners 
-	order by cast(d.createDate as date)
+		'totalMiners' = totalMiners,
+		'activeMiners' = activeMiners,
+		'production' = round(avg(avghashrate) /  (maxOutput * (cast(activeMiners as decimal(38,2)))  / activeMiners) / 10,2),
+		'upTime' = activeMiners * 100 / totalMiners
+	from (
+			select 'createDate' = cast(d.createDate as date),
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,locationID,ids.maxOutput,ids.totalMiners,ids.activeMiners,
+				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else kwUsed end
+
+			from nftMining.dbo.poolDeposits d
+				inner join @ids as ids on d.nftID = ids.id
+			where (@fromDt is null or d.createDate > @fromDt)
+				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+				and avgHashrate > 0
+		 ) as d
+		inner join customerNftLocation l on locationID = l.id 
+	group by d.createDate, l.id,l.name, maxOutput,totalMiners,activeMiners 
+	order by d.createDate
 
 	select top 1000
-		'label' = FORMAT(cast(d.createDate as date), 'ddd MMM dd'),
+		'label' = FORMAT(d.createDate, 'ddd MMM dd'),
 		aa.name,
 		'fiatPerG' = 0,
 		'coinPerG' = 0,
@@ -18062,22 +18079,28 @@ begin
 		'kwUsed' = 0,
 		'costPerG' = 0,
 		'fiatTotalGross' = (avg(aa.pw) * 100 / sum(kwUsed)) * sum(d.fiatAmount) / 100,
-		'fiatTotalCost' = (avg(aa.pw) * 100 / (sum(kwUsed) * max(ids.locationCost))) * sum(d.fiatAmount) / 100,
+		'fiatTotalCost' =  (avg(aa.pw) * 100 / sum(kwUsed)) * (sum(kwUsed) *  max(locationCost)) / 100  ,
 		'ratio' = max(ratio),
 		'presentation' = max(presentation)
-	from nftMining.dbo.poolDeposits d
-		inner join @ids as ids on d.nftID = ids.id
+	from (
+			select 'createDate' = cast(d.createDate as date),ids.id,
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,locationID,ids.maxOutput,ids.totalMiners,ids.activeMiners,
+				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0.01 else kwUsed end
+
+			from nftMining.dbo.poolDeposits d
+				inner join @ids as ids on d.nftID = ids.id
+			where (@fromDt is null or d.createDate > @fromDt)
+				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+				and avgHashrate > 0
+		 ) as d
 		inner join (
 			select ids.id, name, 'pw' = avg(power) 
 			from customerNftAsset a
 				inner join @ids as ids on a.nftID = ids.id
 			where a.deleteDate is null group by ids.id,name
-		) as aa on aa.id = ids.id
-	where (@fromDt is null or d.createDate > @fromDt)
-		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
-		and avgHashrate > 0
-	group by cast(d.createDate as date), aa.name
-	order by cast(d.createDate as date)
+		) as aa on aa.id = d.id
+	group by d.createDate, aa.name
+	order by d.createDate
 
 end
 GO
