@@ -13,4 +13,5 @@
     Consolidation = 11
     ForwardIncoming = 12
     AccountClosing = 13
+    SystemHidden = 14
 End Enum

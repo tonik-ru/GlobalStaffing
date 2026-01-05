@@ -1307,23 +1307,23 @@ BEGIN
 		if (@coinCode = 'USDC' or @coinCode = '')
 		begin
 			select @amountCoin =
-			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14  ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 		
 			set @amountFiat = FLOOR(@amountCoin * 100) / 100
 		end
 		else
 		begin
 			select @amountCoin =
-			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode  and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode  and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 
 			select @amountFiat =
-			(select isnull((select 'amount' = sum(toAmountFiat) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmountFiat) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 
 			set @amountFiat = FLOOR(@amountFiat * 100) / 100
 		end
@@ -1336,11 +1336,11 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8,10) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8,10) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and [type] != 14  
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3,10)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3,10)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and [type] != 14 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -1472,17 +1472,17 @@ BEGIN
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0)),
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8,10)) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8,10)) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode and [type] != 14 
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and toCoinCode = @coinCode
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and toCoinCode = @coinCode and [type] != 14
 
 			if @includePending = 2
 			select
 				@amountCoin = @amountCoin + 
 				 isnull((select sum(isnull(fromAmount,0))
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,-2) and fromCoinCode = @coinCode),0) 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,-2) and fromCoinCode = @coinCode and [type] != 14),0) 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -1525,7 +1525,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,10) or @includePending=2 and confirmStatus not in (-2,-1,2,3,10)) and fromCoinCode = @coinCode and [type] != 14 
 	end
 	else
 	begin
@@ -1629,9 +1629,9 @@ BEGIN
 		else
 		begin
 			select @amount =
-			(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and (toWallet = @walletAddress or @groupID = toGroupID) and toCoinCode = @coinCode and confirmStatus in (2,3,8) and (@uptoID = 0 or id < @upToID)  ),0))
+			(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and (toWallet = @walletAddress or @groupID = toGroupID) and toCoinCode = @coinCode and confirmStatus in (2,3,8) and [type] != 14 and (@uptoID = 0 or id < @upToID)  ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and (fromWallet = @walletAddress or @groupID = fromGroupID) and fromCoinCode = @coinCode and (@uptoID = 0 or id < @upToID) ),0))
+			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and (fromWallet = @walletAddress or @groupID = fromGroupID) and fromCoinCode = @coinCode and [type] != 14 and (@uptoID = 0 or id < @upToID) ),0))
 
 			set @amount = FLOOR(@amount * 100) / 100
 		end
