@@ -101,31 +101,35 @@ onDestroyURLParameter={{ m: 'h' }} -->
 		on:close={handleClose}
 		footClass={!$device.desktop ? 'dn-i' : ''}
 		className={!$device.desktop ? '' : ''}
+		contentClass="p-0!"
 	>
-		<div class="ns hamNav">
-			{#if $device.mobile}
-				<div class="fl cl ms-1 mt-2 flex flex-row items-center gap-2">
-					<div class="flex flex-col gap-x-2">
-						<span class="t-6">{$accountInformation?.firstName}</span>
-						<span class="fs70 db w-full! text-muted lh-1 text-left">{$accountInformation?.customerName}</span>
+		<div class="ns hamNav px-4">
+			{#if !$device.desktop}
+				<div class="bg-blur sticky-container b-r top-0 block w-full! p-3 py-2">
+					<div class="fl cl ms-1 flex flex-row items-center gap-2">
+						<div class="flex flex-col gap-x-2">
+							<span class="t-6">{$accountInformation?.firstName}</span>
+							<span class="fs70 db text-muted lh-1 w-full! text-left">{$accountInformation?.customerName}</span>
+						</div>
+						<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
 					</div>
-					<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
-				</div>
 
-				<div class="fr cr clearfix z10 sticky mt-2 flex flex-row" style="top:2px">
-					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => handleGoTo('/settings/personal/appearance')} />
-					<Button
-						icon="gear-full"
-						kind="transparent"
-						className="btn-circle"
-						iconSize={18}
-						onClick={() => {
-							handleGoTo('/settings');
-							// hamburgerActive = false;
-						}}
-					/>
+					<div class="fr cr clearfix z10 flex flex-row">
+						<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="" size="sm" iconSize={18} onClick={() => handleGoTo('/settings/personal/appearance')} />
+						<Button
+							icon="gear-full"
+							kind="transparent"
+							className=""
+							size="sm"
+							iconSize={18}
+							onClick={() => {
+								handleGoTo('/settings');
+								// hamburgerActive = false;
+							}}
+						/>
+					</div>
+					<div class="dt w-full!" style="height:1px;" />
 				</div>
-				<div class="dt w-full! my-4" />
 			{/if}
 
 			<Label text="General" className="w-full! mt-4 dti" />

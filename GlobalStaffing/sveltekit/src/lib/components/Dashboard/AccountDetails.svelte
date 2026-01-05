@@ -204,7 +204,7 @@
 											<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} className="mt-1 pt-1" size={$device.desktop ? 32 : 42} />
 										</span>
 									{/if}
-									<div class="flex flex-col items-start gap-1 lg:items-start lg:gap-0">
+									<div class="flex flex-col items-center gap-1 md:items-start lg:gap-0">
 										<h5 class="m0 p0 mfs110">{account.displayName}</h5>
 
 										{#if singleAssetWallet}

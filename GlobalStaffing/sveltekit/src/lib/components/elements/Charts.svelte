@@ -260,7 +260,7 @@
 
 		// Normalize series lengths when dealing with multiple series - MUST happen before data object creation
 		if (typeof series === 'object' && !Array.isArray(series)) {
-			const maxLength = categories.length;
+			const maxLength = categories?.length ?? 0;
 
 			// Ensure all series arrays match the categories length
 			// This handles cases where data points are missing for some series

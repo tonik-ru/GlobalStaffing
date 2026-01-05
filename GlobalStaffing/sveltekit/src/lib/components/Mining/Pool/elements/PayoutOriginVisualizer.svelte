@@ -171,29 +171,31 @@
 				</svg>
 
 				<!-- Left Column: Block Earnings -->
-				<div class="flow-column blocks-column">
-					<span class="column-label">BLOCK EARNINGS</span>
-					<div class="nodes-list">
-						{#each blocks as block, i}
-							<div bind:this={blockRefs[i]} class="node-card b-1 b-r ss bg-frame">
-								<div class="node-icon">
-									<SvgIcon icon="cube" size={16} />
+				{#if blocks.length > 0}
+					<div class="flow-column blocks-column">
+						<span class="column-label">BLOCK EARNINGS</span>
+						<div class="nodes-list">
+							{#each blocks as block, i}
+								<div bind:this={blockRefs[i]} class="node-card b-1 b-r ss bg-frame">
+									<div class="node-icon">
+										<SvgIcon icon="cube" size={16} />
+									</div>
+									<div class="node-content">
+										<span class="fs70 text-muted t-6">BLOCK</span>
+										<a href={block.blockUrl} target="_blank" rel="noopener noreferrer" class="bbLink fs90">
+											{truncateHash(block.blockHash, 6)}
+										</a>
+										<span class="fs105 t-6 lh-1 mt-1">
+											{FormatString.Number(block.totalAmount)}
+											<span class="fs90 t-5">{block.coin}</span>
+										</span>
+										<span class="fs80 text-muted">≈ {FormatString.Currency(block.totalAmountFiat)}</span>
+									</div>
 								</div>
-								<div class="node-content">
-									<span class="fs70 text-muted t-6">BLOCK</span>
-									<a href={block.blockUrl} target="_blank" rel="noopener noreferrer" class="bbLink fs90">
-										{truncateHash(block.blockHash, 6)}
-									</a>
-									<span class="fs105 t-6 lh-1 mt-1">
-										{FormatString.Number(block.totalAmount)}
-										<span class="fs90 t-5">{block.coin}</span>
-									</span>
-									<span class="fs80 text-muted">≈ {FormatString.Currency(block.totalAmountFiat)}</span>
-								</div>
-							</div>
-						{/each}
+							{/each}
+						</div>
 					</div>
-				</div>
+				{/if}
 
 				<!-- Middle Column: Pool Payout Transaction -->
 				<div class="flow-column payout-column">
@@ -245,31 +247,33 @@
 			<!-- Mobile Vertical View -->
 			<div class="mobile-flow">
 				<!-- Blocks -->
-				<div class="bg-blur-lighter b-r flex flex-col p-3">
-					<span class="section-label">BLOCK EARNINGS</span>
-					{#each blocks as block, i}
-						<div class="mobile-card b-1 b-r ss bg-white">
-							<div class="mobile-row">
-								<SvgIcon icon="cube" size={14} />
-								<div class="mobile-info">
-									<span class="fs70 text-muted t-6">BLOCK</span>
-									<a href={block.blockUrl} target="_blank" rel="noopener noreferrer" class="bbLink fs85">{truncateHash(block.blockHash, 8)}</a>
-								</div>
-								<div class="mobile-amount">
-									<span class="t-6 fs95">{FormatString.Number(block.totalAmount)} {block.coin}</span>
-									<span class="fs75 text-muted">≈ {FormatString.Currency(block.totalAmountFiat)}</span>
+				{#if blocks.length > 0}
+					<div class="bg-blur-lighter b-r flex flex-col p-3">
+						<span class="section-label">BLOCK EARNINGS</span>
+						{#each blocks as block, i}
+							<div class="mobile-card b-1 b-r ss bg-white">
+								<div class="mobile-row">
+									<SvgIcon icon="cube" size={14} />
+									<div class="mobile-info">
+										<span class="fs70 text-muted t-6">BLOCK</span>
+										<a href={block.blockUrl} target="_blank" rel="noopener noreferrer" class="bbLink fs85">{truncateHash(block.blockHash, 8)}</a>
+									</div>
+									<div class="mobile-amount">
+										<span class="t-6 fs95">{FormatString.Number(block.totalAmount)} {block.coin}</span>
+										<span class="fs75 text-muted">≈ {FormatString.Currency(block.totalAmountFiat)}</span>
+									</div>
 								</div>
 							</div>
-						</div>
-						{#if i < blocks.length - 1}
-							<div class="mobile-connector-line short"></div>
-						{/if}
-					{/each}
-				</div>
+							{#if i < blocks.length - 1}
+								<div class="mobile-connector-line short"></div>
+							{/if}
+						{/each}
+					</div>
 
-				<div class="mobile-connector-line"></div>
-				<div class="mobile-arrow">▼</div>
-				<div class="mobile-connector-line"></div>
+					<div class="mobile-connector-line"></div>
+					<div class="mobile-arrow">▼</div>
+					<div class="mobile-connector-line"></div>
+				{/if}
 
 				<!-- Payout -->
 				<div class="bg-blur-lighter b-r flex flex-col p-3">

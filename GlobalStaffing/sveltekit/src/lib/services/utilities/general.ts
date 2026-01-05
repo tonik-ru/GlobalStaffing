@@ -57,7 +57,7 @@ class DeviceMethods {
 	width = 0;
 	widthDebounced = 0;
 	height = 0;
-	pwa_standalone = true;
+	pwa_standalone = false;
 	UAParse = {} as IResult;
 	darkMode = false;
 	browserSupport = {
@@ -143,7 +143,11 @@ export const checkDevice = (resize = false) => {
 			// _DeviceMethods.tablet = false;
 		}
 
-		if (window.matchMedia('(display-mode: standalone)').matches) {
+		if (
+			window.matchMedia('(display-mode: standalone)').matches ||
+			window.matchMedia('(display-mode: fullscreen)').matches ||
+			(typeof window.navigator !== 'undefined' && (window.navigator as any).standalone === true)
+		) {
 			_DeviceMethods.pwa_standalone = true;
 		}
 

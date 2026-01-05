@@ -85,7 +85,7 @@
 			class:c-p={account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 		>
 			<div
-				class="account_i w-full! w-full! flex flex-row items-center justify-between gap-2 {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
+				class="account_i flex w-full! flex-row items-center justify-between gap-2 {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
 				on:click={(e) => {
 					handleClick(e, account);
 					!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false);
@@ -167,7 +167,7 @@
 								{/if}
 							</span>
 						{/if}
-						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name w-full! relative flex items-center gap-1">
+						<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name relative flex w-full! items-center gap-1">
 							{account.displayNameDashboard}
 							{#if $device.desktop}
 								<SvgIcon icon="arrow-right" className="accNameArrow" size={10} />
@@ -260,12 +260,12 @@
 			{#if account.subAccounts && account.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 				<div class="mw_wrp algn-self-center AlignCenter b-r mt--1 relative mb-2 flex flex-col items-center justify-between gap-2 text-left" class:active={account.showSubAccounts}>
 					{#if account.showSubAccounts}
-						<div class="w-full! flex flex-col gap-1">
+						<div class="flex w-full! flex-col gap-1">
 							{#each account.subAccounts as sub, i}
 								{#if sub.coins && sub.coins.length}
 									<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 									<div
-										class="mw_i dt bg-frame ss b-r w-full! c-p py-1 ps-2 pe-1"
+										class="mw_i dt bg-frame ss b-r c-p w-full! py-1 ps-2 pe-1"
 										on:click={(e) => handleClick(e, sub)}
 										on:keypress={(e) => e.key === 'Enter' && handleClick(e, sub)}
 										role="button"
@@ -343,7 +343,7 @@
 					{/if}
 
 					<span
-						class="mw_exp w-full! db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
+						class="mw_exp db fs75 t-6 text-muted-light ns c-p ac-c flex w-full! justify-center gap-2 text-center"
 						on:click={() => (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
 						on:keypress={(e) => e.key === 'Enter' && (!account.showSubAccounts ? (account.showSubAccounts = true) : (account.showSubAccounts = false))}
 						role="button"
@@ -358,13 +358,13 @@
 		<div
 			in:animateWallet
 			data-id={account.id}
-			class=" account_w bg-lightgrey bb-1 b-light flex flex-col type-{account.typeAccount} account-item lg:mb-0 relative mb-1"
+			class=" account_w bg-lightgrey bb-1 b-light flex flex-col type-{account.typeAccount} account-item relative mb-1 lg:mb-0"
 			on:click={(e) => accountClick(e, account)}
 			on:keypress={(e) => e.key === 'Enter' && accountClick(e, account)}
 			role="button"
 			tabindex="0"
 		>
-			<div class="account_i w-full! w-full! flex flex-row items-center justify-between gap-2">
+			<div class="account_i flex w-full! flex-row items-center justify-between gap-2">
 				<div class="acc_tl flex flex-row items-center gap-2 py-3">
 					<div class="acc_i">
 						<div class="acc_i_c disabled br-100 ms-lg-0 ms-1 flex items-center justify-center" style={$device.desktop ? 'width:30px; height:30px;' : 'width:30px; height:30px;'}>

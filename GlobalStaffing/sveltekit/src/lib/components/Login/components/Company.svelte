@@ -8,6 +8,7 @@
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import SpinLoader from '$lib/components/loaders/SpinLoader.svelte';
+	import { goto } from '$app/navigation';
 
 	export let core: Login;
 
@@ -29,17 +30,17 @@
 </script>
 
 {#if isMounted}
-	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company ac-c w-full! bg-blur-thin b-r flex flex-col items-center">
-		<div class="c_head w-full! p20 bg-blur b-r z10 flex flex-col items-center justify-center" class:sticky-container={!$device.desktop}>
+	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company ac-c bg-blur-thin b-r flex w-full! flex-col items-center">
+		<div class="c_head p20 bg-blur b-r z10 flex w-full! flex-col items-center justify-center" class:sticky-container={!$device.desktop}>
 			<h6 class="mb0">Choose a Customer</h6>
-			<div class="w-full! mt-3 flex gap-2">
+			<div class="mt-3 flex w-full! gap-2">
 				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
 				<Dropdown placeholder="Filter" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
 			{/if} -->
 				<Search element="companyList" size="lg" className="w-full!" child="company_btn" />
 			</div>
 		</div>
-		<div id="companyList" class="companyList w-full! p20 shadow-normal" style="overscroll-behavior: contain;">
+		<div id="companyList" class="companyList p20 shadow-normal w-full!" style="overscroll-behavior: contain;">
 			{#if $LoginInterface.objects.companyList['pinned'].length > 0}
 				<ul>
 					{#each $LoginInterface.objects.companyList['pinned'] as company, i}
@@ -52,7 +53,7 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w-full! db company_btn_i flex flex-col items-center justify-center">
+									<div class="db company_btn_i flex w-full! flex-col items-center justify-center">
 										<Link
 											icon="pin-unset"
 											className="text-muted absolute l0 l-l c_pin pin-unset active flex justify-center items-center"
@@ -61,7 +62,7 @@
 										/>
 										{#if !pinprocess}
 											<span class="tag db t-6 fs80 text-muted w-full!">{company['tag'] ? company['tag'] : ''}</span>
-											<span class="name db t-6 w-full! text-muted">{company['name']}</span>
+											<span class="name db t-6 text-muted w-full!">{company['name']}</span>
 										{:else}
 											<SpinLoader delay={false} className="AlignCenter my-2" />
 										{/if}
@@ -87,11 +88,11 @@
 									role="button"
 									tabindex="0"
 								>
-									<div class="w-full! db company_btn_i flex flex-col items-center justify-center">
+									<div class="db company_btn_i flex w-full! flex-col items-center justify-center">
 										<Link icon="pin-set" className="text-muted absolute l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
 										{#if !pinprocess}
 											<span class="tag db t-6 fs80 text-muted w-full!">{company['tag']}</span>
-											<span class="name db t-6 w-full! text-muted">{company['name']}</span>
+											<span class="name db t-6 text-muted w-full!">{company['name']}</span>
 										{:else}
 											<SpinLoader delay={false} className="AlignCenter my-2" />
 										{/if}
@@ -104,14 +105,14 @@
 			{/if}
 		</div>
 	</div>
-	<div class="w-full! p20">
+	<div class="p20 w-full!">
 		<Button
 			text="Logoff"
 			size="sm"
 			kind="default"
 			className="btn-w1 AlignCenter"
-			onClick={() => {
-				forceuserLogoff();
+			onClick={async () => {
+				await forceuserLogoff();
 				window.location.reload();
 			}}
 		/>

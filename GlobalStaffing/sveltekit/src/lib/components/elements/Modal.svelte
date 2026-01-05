@@ -777,7 +777,7 @@
 						<!-- OB TITLE AND ICON -->
 
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar safe-area-top z10 sticky-container bg-blur w-full! top-0 left-0 flex flex-row items-center justify-center gap-1">
+							<div class="mobileNavBar safe-area-top z10 sticky-container bg-blur-nobg top-0 left-0 flex w-full! flex-row items-center justify-center gap-1">
 								{#if mobileBarClose || mobileBarBack}
 									<div
 										class="m_n_b_bb absolute flex items-center justify-center"
@@ -793,7 +793,7 @@
 										{/if}
 									</div>
 								{/if}
-								<div class="m_n_b_title t-6 fs110 w-full! flex items-center justify-center">
+								<div class="m_n_b_title t-6 fs110 flex w-full! items-center justify-center">
 									{#if mobileBarTitle}
 										<span class="lh-1 maxW70 flex flex-col flex-row items-center justify-center gap-1 text-center">
 											{#if !mobileNavBarTitleSwap}
@@ -896,7 +896,9 @@
 						{#if showFooter}
 							<div
 								in:animateContent|global
-								class="OBFoot df w-full! b-r-b-l b-r-b-r items-center justify-center {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'lg:px-6 lg:py-4 mt-auto px-2 py-4' : ''} {footClass}"
+								class="OBFoot df b-r-b-l b-r-b-r w-full! items-center justify-center {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop
+									? 'mt-auto px-2 py-4 lg:px-6 lg:py-4'
+									: ''} {footClass}"
 								class:mt-3={fullSize && $device.desktop && !hideContent}
 								class:bg-blur-nobg={fullSize && !$device.desktop}
 								class:sticky-container={fullSize && !$device.desktop}
@@ -1099,10 +1101,6 @@
 		padding-top: 0;
 	}
 
-	.OBoxWrapper.full .OBFoot {
-		padding-bottom: 50px;
-	}
-
 	:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
 		width: 100%;
 	}
@@ -1147,6 +1145,10 @@
 		}
 		.OBoxWrapper.full {
 			overflow-y: scroll;
+		}
+
+		.OBoxWrapper.full .OBFoot {
+			padding-bottom: 50px;
 		}
 	}
 
@@ -1210,6 +1212,7 @@
 		.OBoxWrapper.full .OBFoot {
 			/* position: sticky;
 			z-index: 1000; */
+			padding-bottom: var(--sab);
 			bottom: 0;
 		}
 	}

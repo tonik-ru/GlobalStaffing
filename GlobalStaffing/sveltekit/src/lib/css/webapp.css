@@ -167,6 +167,7 @@ body > form {
 	--status-error-text: rgba(192, 2, 2, 0.87);
 
 	--sat: env(safe-area-inset-top);
+	--sab: env(safe-area-inset-bottom);
 
 	--litepicker-is-start-color-bg: var(--bs-blue) !important;
 	--litepicker-is-end-color-bg: var(--bs-blue) !important;

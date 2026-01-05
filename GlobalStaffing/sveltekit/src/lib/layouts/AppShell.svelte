@@ -169,7 +169,7 @@
 					<slot data-sveltekit-noscroll />
 				</div>
 			</app-shell-main>
-			{#if !$device.desktop && $device.pwa_standalone && (!isProduction || $accountInformation.uid === 37)}
+			{#if !$device.desktop && $device.pwa_standalone}
 				<MobileBottomNavigation floating={allowScroll} />
 			{/if}
 		</div>

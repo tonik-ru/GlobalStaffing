@@ -34,10 +34,14 @@ export const initViewportHeight = () => {
 			// Get safe area insets
 			const safeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0');
 			const envSafeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)') || '0');
+			const safeAreaBottom = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab') || '0');
+			const envSafeAreaBottom = parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)') || '0');
 
 			// Use the larger value between calculated safe area and env safe area
 			const finalSafeArea = Math.max(safeAreaTop, envSafeAreaTop);
 			document.documentElement.style.setProperty('--sat', `${finalSafeArea}px`);
+			const finalSafeAreaBottom = Math.max(safeAreaBottom, envSafeAreaBottom);
+			document.documentElement.style.setProperty('--sab', `${finalSafeAreaBottom}px`);
 		};
 
 		// Initial update

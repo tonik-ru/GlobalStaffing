@@ -148,17 +148,17 @@
 {$viewportSize.width} -->
 <div
 	id="bbHeader"
-	class="wide w-full! flex {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'}"
+	class="wide flex w-full! {$device.desktop ? 'bg-blur-gray' : $route.isDashboard ? 'bg-none' : 'bg-blur'} safe-area-top"
 	class:hidden={!$device.desktop && (($route.isDashboard && $device.pwa_standalone) || !$route.mobile.header)}
 	class:dashboard={$route.isDashboard}
 	bind:this={ref}
 >
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
-			<div class="hdrPh w-full! z1 relative"></div>
+			<div class="hdrPh z1 relative w-full!"></div>
 		{/if}
 		{#if $device.desktop}
-			<header class="w-full! flex flex-1 items-center" bind:this={refHeader}>
+			<header class="flex w-full! flex-1 items-center" bind:this={refHeader}>
 				<div class="ms-auto flex flex-row gap-6" style="height:100%;">
 					<div class="flex items-center">
 						<Announcements />
@@ -170,7 +170,7 @@
 				</div>
 			</header>
 		{:else if (!$page.data.isDashboard && $device.pwa_standalone) || !$device.pwa_standalone}
-			<div class="hdr_ham_title w-full! relative flex items-center justify-center">
+			<div class="hdr_ham_title relative flex w-full! items-center justify-center">
 				<div class="l-l hdr_ham_tb absolute flex items-center justify-center">
 					{#if $route.data?.mobileUI?.headerBackButton && typeof $route.data.mobileUI.headerBackButton === 'function'}
 						<div in:fly={{ y: -20, delay: 50 }} class="flex items-center justify-center">
@@ -200,7 +200,7 @@
 	{/if}
 </div>
 {#if !$device.desktop && ($route.isDashboard || !$route.mobile.header)}
-	<div class="safe-area-top w-full! flex items-center justify-center"></div>
+	<div class="safe-area-top flex w-full! items-center justify-center"></div>
 {/if}
 
 {#if isMounted && $tempStore.openWizard}

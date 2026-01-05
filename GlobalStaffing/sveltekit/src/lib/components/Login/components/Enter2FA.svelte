@@ -31,10 +31,10 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa ac-c w-full! bg-blur b-r ss flex flex-col items-center">
+	<div class="_2fa ac-c bg-blur b-r ss flex w-full! flex-col items-center">
 		<h5 class="db p30 mb-0 text-center">Two-Factor Authentication</h5>
-		<hr class="w-full! m0 p0" />
-		<div class="w-full! p30">
+		<hr class="m0 p0 w-full!" />
+		<div class="p30 w-full!">
 			<h6 class="AlignCenter">Enter Your Token</h6>
 			<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 			<div class="_2faTokenB AlignCenter dt">

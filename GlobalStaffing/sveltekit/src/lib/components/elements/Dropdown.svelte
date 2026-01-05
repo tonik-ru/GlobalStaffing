@@ -1165,12 +1165,12 @@
 				{#if !minimal}
 					{#if truncate}
 						<span
-							class="wb-all fs90 w-full! block overflow-hidden"
+							class="wb-all fs90 block w-full! overflow-hidden"
 							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
 							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
 						/>
 					{:else}
-						<span class="wb-all fs90 w-full! block truncate" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
+						<span class="wb-all fs90 block w-full! truncate" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
 							{selectedItem[itemTextKey] ?? placeholder ?? ''}
 						</span>
 					{/if}
@@ -1182,7 +1182,7 @@
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					{#if minimal}
 						<span
-							class="wb-all fs90 w-full! block overflow-hidden"
+							class="wb-all fs90 block w-full! overflow-hidden"
 							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
 							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
 						/>
@@ -1253,12 +1253,12 @@
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
 					{#if search && items.length > 5}
-						<div class="w-full! flex flex-row items-center gap-2 p-3">
+						<div class="flex w-full! flex-row items-center gap-2 p-3">
 							<Search element={portalToBody ? id + '_portal' : id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="w-full!" />
 							<slot name="searchRightSlot" />
 						</div>
 					{/if}
-					<div class="gs_cmw_i w-full! !h-full c-p py-0" class:p0={accounts.length > 0 || search} use:createScrollBar>
+					<div class="gs_cmw_i c-p !h-full w-full! py-0" class:p0={accounts.length > 0 || search} use:createScrollBar>
 						<DropdownContent
 							{items}
 							{id}
@@ -1316,7 +1316,7 @@
 	{#if !$device.desktop}
 		<BottomSheet {id} bind:open parentElement="body" bind:isInitializing {search}>
 			{#if search && items.length > 5}
-				<div class="w-full! mb-3 flex flex-row items-center gap-2 px-3">
+				<div class="mb-3 flex w-full! flex-row items-center gap-2 px-3">
 					<Search element={id} size="xl" child="gs_cm_item" className="w-full!" />
 				</div>
 			{/if}
@@ -1467,9 +1467,9 @@
 	}
 
 	:global(.fflag) {
-		width: 24px;
-		height: 16px;
-		min-width: 24px;
+		width: 22px;
+		height: 14px;
+		min-width: 22px;
 	}
 
 	div[slot='dropdownItem'] {
