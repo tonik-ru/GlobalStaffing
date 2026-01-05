@@ -6138,6 +6138,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		from transactions t WITH(NOLOCK)
 		where t.customerid = @P_customerID
 		and (t.createDate >= @fromDt or confirmStatus in(-2,-1,1,4,5,6,7,8,9) )
+		and [type] != 14
 		order by case when confirmStatus in (0,2,3) then 0
 					when t.lastError is null then 1
 					else isnull((select max(lvl) + 1 from @errorLevel where CHARINDEX (txt,t.lastError)>0),4)
@@ -6175,6 +6176,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
 			and (@ids is null or t.id in (select id from @idTable))
 			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
+			and (@webCall is null or [type] != 14)
 
 	if @webCall = 1 and @recentOnly is null
 		insert into @invoices 
