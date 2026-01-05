@@ -12,7 +12,7 @@ Public Class EtherscanClient
     Protected Shared ReadOnly _timeConstraint As RateLimiter.TimeLimiter
 
     Shared Sub New()
-        _timeConstraint = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(5, TimeSpan.FromSeconds(1))
+        _timeConstraint = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(3, TimeSpan.FromMilliseconds(900))
     End Sub
 
     Sub New(baseUrl As String, apiKey As String, Optional webclient As HttpClient = Nothing)
