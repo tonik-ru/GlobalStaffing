@@ -24,12 +24,16 @@ export const load = (async ({ parent, url }) => {
 		recurringModals.hellobar_error({ open: true, type: 'error', message: `Your account is not active. Please contact support.`, timeout: 2500 });
 		throw redirect(302, '/');
 	}
-
+	const _device = get(device);
 	return {
 		// wide: true,
 		title: 'Staking',
 		titleDesktop: false,
 		background: false,
+		contentPadding: 6,
+		contentPaddingMobile: 0,
+		allowScroll: _device.desktop ? true : false,
+		customPull: _device.desktop ? false : true,
 		// allowScroll: false,
 		action: [
 			{

@@ -106,13 +106,13 @@
 	}
 </script>
 
-<div id="successMessage" class="md:justify-center w-full! md:flex-none flex flex-1 flex-col justify-start gap-6">
+<div id="successMessage" class="flex w-full! flex-1 flex-col justify-start gap-6 pt-6 md:flex-none md:justify-center md:pt-0">
 	{#if isMounted}
 		{#if txDetails?.id}
-			<div class="md:mb-4 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
+			<div class="mb-0 flex flex-col items-center justify-start gap-6 md:mb-4 md:flex-row">
 				<!-- <SvgIcon icon="/nopack/animated-success" size={$device.desktop ? 40 : 70} className="" /> -->
-				<div class="w-full! flex flex-col items-center justify-between gap-1 md:flex-row">
-					<div class="md:items-start flex flex-col items-center justify-center gap-1">
+				<div class="flex w-full! flex-col items-center justify-between gap-1 md:flex-row">
+					<div class="flex flex-col items-center justify-center gap-1 md:items-start">
 						<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 						{#if txDetails?.id}
 							<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
@@ -121,8 +121,8 @@
 						{/if}
 					</div>
 
-					<span class="fs80 t-6 md:mt-0 mt-3">
-						<span class="fs85 t-4 lh-md db md:text-right mb-1 text-center">Transaction Status</span>
+					<span class="fs80 t-6 mt-3 md:mt-0">
+						<span class="fs85 t-4 lh-md db mb-1 text-center md:text-right">Transaction Status</span>
 						{#if txDetails?.id}
 							<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center md:justify-end" />
 						{:else}
@@ -132,8 +132,8 @@
 				</div>
 			</div>
 
-			<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0">
-				<table class="w-full! confirmTable fs90">
+			<div class="bg-frame b-r ss b-1 flex w-full! p-0">
+				<table class="confirmTable fs90 w-full!">
 					<tr>
 						<td class="text-neutral">Transaction Type</td>
 						<td class="t-6">Stake</td>
@@ -268,7 +268,7 @@
 				{#if findMatchApproval()}
 					<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
 						<span
-							class="fs85 t-6 lh-md b-r w-full! AlignCenter w-full! bbl0 bbr0 flex flex-row items-center justify-center gap-2 px-2"
+							class="fs85 t-6 lh-md b-r AlignCenter bbl0 bbr0 flex w-full! flex-row items-center justify-center gap-2 px-2"
 							style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
 						>
 							<SvgIcon icon="outline/user-check" size={12} className="relative" />
@@ -282,11 +282,11 @@
 				{/if}
 			{/key}
 
-			<div class="w-full! mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
+			<div class="mt-3 flex w-full! flex-col items-center justify-center gap-6 md:gap-2">
 				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/earn')} />
 			</div>
 		{:else}
-			<div class="w-full! mt-3 flex flex-col items-center justify-center gap-1">
+			<div class="mt-3 flex w-full! flex-col items-center justify-center gap-1">
 				<span class="fs110 t-6 mb-2">Transaction Not Found</span>
 				<span class="fs90 t-4">Transaction ID {txID ? txID : ''} does not exist, or has been cancelled.</span>
 				<span class="fs90 t-4 mb-4">If you believe this is an error, please contact support.</span>

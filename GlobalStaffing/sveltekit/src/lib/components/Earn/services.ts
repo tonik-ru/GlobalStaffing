@@ -267,7 +267,7 @@ export class InvestmentsServices {
 	createTransaction = async (authed: boolean) => {
 		const state = get(InvestmentsUIStore);
 		if (!state.estimate) {
-			return;
+			return { success: false, txID: 0 };
 		}
 		if (!authed) {
 			state.transaction = new Transaction();
@@ -275,7 +275,7 @@ export class InvestmentsServices {
 
 		const profile = await this.handleRecipient({ silent: false });
 		if (!profile) {
-			return;
+			return { success: false, txID: 0 };
 		}
 		state.transaction.toProfileID = profile.id;
 
@@ -320,7 +320,7 @@ export class InvestmentsServices {
 					//const type = getParam('type') as eInvestmentsType;
 					//await this.initNewInvestment(type);
 				}
-				return success;
+				return { success, txID: res.transactionID };
 			} else if (response !== undefined) {
 				const res: iCreateTransactionResult = await response?.json();
 				if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
@@ -350,7 +350,7 @@ export class InvestmentsServices {
 				} else {
 					await this.recurringModals.hellobar_success({ open: true, type: 'error', title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}
-				return success;
+				return { success, txID: res.transactionID };
 			}
 		} catch (error) {
 			// await this.updateState($payments);
@@ -389,10 +389,10 @@ export class InvestmentsServices {
 	async invest() {
 		const state = get(InvestmentsUIStore);
 		// const transaction = await this.estimateTransaction();
-		const success = await this.createTransaction(false);
-		// if (transaction) {
-		// 	// await this.executeTransaction(transaction);
-		// }
+		const result = await this.createTransaction(false);
+		if (!result) return { success: false, txID: 0 };
+		const { success, txID } = result;
+		return result;
 	}
 
 	async withdrawInit(position: Investments.InvestPositionView1) {

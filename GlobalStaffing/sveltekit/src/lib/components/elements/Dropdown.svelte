@@ -992,101 +992,102 @@
 	};
 
 	const truncateMiddle = (node: HTMLElement, text: string) => {
-		setTimeout(() => {
-			if (typeof text !== 'string') return;
-			// if (!truncate) return text;
-			if (!truncate && !accounts.length) {
-				node.textContent = text;
+		if (typeof text !== 'string') text = '';
+		if (!truncate && !accounts.length) {
+			node.textContent = text;
+			return { update() {}, destroy() {} };
+		}
+
+		let canvas: HTMLCanvasElement | null = null;
+		let observer: ResizeObserver | null = null;
+		let currentText = text;
+
+		const getCtx = () => {
+			if (!canvas) {
+				canvas = document.createElement('canvas');
+			}
+			return canvas.getContext('2d');
+		};
+
+		const doUpdate = () => {
+			const width = node.offsetWidth;
+			if (!width) return;
+
+			const style = window.getComputedStyle(node);
+			const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+			const availWidth = width - padding;
+
+			const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const ctx = getCtx();
+			if (!ctx) return;
+			ctx.font = font;
+
+			const fullWidth = ctx.measureText(currentText).width;
+			if (fullWidth <= availWidth) {
+				node.textContent = currentText;
+				node.title = '';
 				return;
 			}
 
-			let canvas: HTMLCanvasElement | null = null;
+			node.title = currentText;
 
-			const getCtx = () => {
-				if (!canvas) {
-					canvas = document.createElement('canvas');
+			const suffixLen = 6;
+			if (currentText.length <= suffixLen) {
+				node.textContent = currentText;
+				return;
+			}
+
+			const ellipsis = '...';
+			const suffix = currentText.slice(-suffixLen);
+
+			const suffixW = ctx.measureText(suffix).width;
+			const ellipsisW = ctx.measureText(ellipsis).width;
+			const remainingW = availWidth - suffixW - ellipsisW;
+
+			if (remainingW <= 0) {
+				node.textContent = ellipsis + suffix;
+				return;
+			}
+
+			const avgCharW = fullWidth / currentText.length;
+			let fitLen = Math.floor(remainingW / avgCharW);
+
+			if (fitLen >= currentText.length - suffixLen) fitLen = currentText.length - suffixLen - 1;
+
+			let currentW = ctx.measureText(currentText.slice(0, fitLen)).width;
+
+			if (currentW > remainingW) {
+				for (let i = 0; i < 20; i++) {
+					if (currentW <= remainingW) break;
+					fitLen--;
+					currentW = ctx.measureText(currentText.slice(0, fitLen)).width;
 				}
-				return canvas.getContext('2d');
-			};
-
-			const update = () => {
-				const width = node.offsetWidth;
-				if (!width) return;
-
-				const style = window.getComputedStyle(node);
-				const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-				const availWidth = width - padding;
-
-				const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-				const ctx = getCtx();
-				if (!ctx) return;
-				ctx.font = font;
-
-				const fullWidth = ctx.measureText(text).width;
-				if (fullWidth <= availWidth) {
-					node.textContent = text;
-					node.title = '';
-					return;
+			} else {
+				for (let i = 0; i < 20; i++) {
+					const nextW = ctx.measureText(currentText.slice(0, fitLen + 1)).width;
+					if (nextW > remainingW) break;
+					fitLen++;
 				}
+			}
 
-				node.title = text;
+			node.textContent = currentText.slice(0, Math.max(0, fitLen)) + ellipsis + suffix;
+		};
 
-				const suffixLen = 6;
-				if (text.length <= suffixLen) {
-					node.textContent = text;
-					return;
-				}
-
-				const ellipsis = '...';
-				const suffix = text.slice(-suffixLen);
-
-				const suffixW = ctx.measureText(suffix).width;
-				const ellipsisW = ctx.measureText(ellipsis).width;
-				const remainingW = availWidth - suffixW - ellipsisW;
-
-				if (remainingW <= 0) {
-					node.textContent = ellipsis + suffix;
-					return;
-				}
-
-				const avgCharW = fullWidth / text.length;
-				let fitLen = Math.floor(remainingW / avgCharW);
-
-				if (fitLen >= text.length - suffixLen) fitLen = text.length - suffixLen - 1;
-
-				let currentW = ctx.measureText(text.slice(0, fitLen)).width;
-
-				if (currentW > remainingW) {
-					for (let i = 0; i < 20; i++) {
-						if (currentW <= remainingW) break;
-						fitLen--;
-						currentW = ctx.measureText(text.slice(0, fitLen)).width;
-					}
-				} else {
-					for (let i = 0; i < 20; i++) {
-						const nextW = ctx.measureText(text.slice(0, fitLen + 1)).width;
-						if (nextW > remainingW) break;
-						fitLen++;
-					}
-				}
-
-				node.textContent = text.slice(0, Math.max(0, fitLen)) + ellipsis + suffix;
-			};
-
-			const observer = new ResizeObserver(update);
+		setTimeout(() => {
+			observer = new ResizeObserver(doUpdate);
 			observer.observe(node);
-			update();
-
-			return {
-				update(newText: string) {
-					text = newText;
-					update();
-				},
-				destroy() {
-					observer.disconnect();
-				}
-			};
+			doUpdate();
 		}, 1);
+
+		return {
+			update(newText: string) {
+				currentText = typeof newText === 'string' ? newText : '';
+				doUpdate();
+			},
+			destroy() {
+				observer?.disconnect();
+			}
+		};
 	};
 </script>
 

@@ -22,17 +22,17 @@
 
 		const absValue = Math.abs(value);
 
+		// For very small numbers (< 0.01), preserve significant figures - must check BEFORE whole number check
+		if (absValue > 0 && absValue < 0.01) {
+			const magnitude = Math.floor(Math.log10(absValue));
+			const decimals = Math.min(Math.abs(magnitude) + 2, 10);
+			const rounded = parseFloat(value.toFixed(decimals));
+			return rounded.toLocaleString(undefined, { maximumFractionDigits: decimals });
+		}
+
 		// Check if number is essentially whole (within tolerance)
 		if (Math.abs(value - Math.round(value)) < 0.0001) {
 			return Math.round(value).toLocaleString();
-		}
-
-		// For very small numbers (< 0.01), preserve significant figures
-		if (absValue > 0 && absValue < 0.01) {
-			const magnitude = Math.floor(Math.log10(absValue));
-			const decimals = Math.min(Math.abs(magnitude) + 1, 8);
-			const rounded = parseFloat(value.toFixed(decimals));
-			return rounded.toLocaleString(undefined, { maximumFractionDigits: decimals });
 		}
 
 		// For numbers < 1, use up to 2-4 decimal places as needed
@@ -402,6 +402,28 @@
 		} else if (typeof series === 'object') {
 			const array = Object.keys(series);
 
+			const isScaleHiddenByLineOptions = (scaleId: string): boolean => {
+				return lineOptions?.scales?.[scaleId]?.ticks?.display === false;
+			};
+
+			const getSeriesSuffix = (index: number): string => {
+				return Array.isArray(seriesDisplayFormatSuffix) ? String(seriesDisplayFormatSuffix[index] ?? '') : String(seriesDisplayFormatSuffix ?? '');
+			};
+
+			const findVisibleScaleWithSameSuffix = (myIndex: number, mySuffix: string): string | null => {
+				for (let j = 0; j < array.length; j++) {
+					if (j === myIndex) continue;
+					const otherSuffix = getSeriesSuffix(j);
+					if (otherSuffix === mySuffix) {
+						const otherScaleId = j === 0 ? 'y0' : `y${j}`;
+						if (!isScaleHiddenByLineOptions(otherScaleId) && seriesKeys[array[j]] !== false) {
+							return otherScaleId;
+						}
+					}
+				}
+				return null;
+			};
+
 			let i = -1;
 			for (let s of array) {
 				let type = 'line';
@@ -412,6 +434,10 @@
 				let seriesData = series[s];
 				i += 1;
 				seriesKeys[s] = seriesKeys[s] ?? true;
+
+				if (!Array.isArray(seriesData)) {
+					continue;
+				}
 
 				if (kalmanDataset.length && kalmanDataset[i]) {
 					var kalmanFilter = new KalmanFilter(kalmanDataset[i] ?? { R: 0.01, Q: 10 });
@@ -431,6 +457,24 @@
 						: generateGradient(currentBorderColor);
 
 					const hasFill = fillLines && currentGradients.gradientAbove && currentGradients.gradientBelow;
+
+					let assignedYAxisID: string;
+					if (singleScale) {
+						assignedYAxisID = 'y0';
+					} else if (chartDataset.length === 0) {
+						assignedYAxisID = 'y0';
+					} else if (type === 'bar') {
+						assignedYAxisID = 'bar';
+					} else {
+						const myScaleId = `y${i}`;
+						if (isScaleHiddenByLineOptions(myScaleId)) {
+							const mySuffix = getSeriesSuffix(i);
+							const fallbackScale = findVisibleScaleWithSameSuffix(i, mySuffix);
+							assignedYAxisID = fallbackScale ?? myScaleId;
+						} else {
+							assignedYAxisID = myScaleId;
+						}
+					}
 
 					chartDataset.push({
 						label: s && s !== 'false' ? s.split('_')[0] : '',
@@ -461,7 +505,8 @@
 						tension: 0.3,
 						backgroundColor: type === 'bar' ? normalizedBorderColors[i] : undefined,
 						hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
-						yAxisID: singleScale ? 'y0' : chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
+						yAxisID: assignedYAxisID,
+						originalScaleId: `y${i}`,
 						showYScales: singleScale ? false : true,
 						pointRadius: 0,
 						pointHoverRadius: 6,
@@ -470,6 +515,81 @@
 				}
 			}
 		}
+
+		const getVisibleSeriesMinMax = (yAxisID: string): { min: number | undefined; max: number | undefined } => {
+			if (Array.isArray(series)) {
+				const nums = series.filter((n): n is number => typeof n === 'number' && isFinite(n));
+				if (nums.length === 0) return { min: undefined, max: undefined };
+				const min = Math.min(...nums);
+				const max = Math.max(...nums);
+				return { min: min >= 0 ? 0 : min, max };
+			}
+			const visibleData: number[] = [];
+			chartDataset.forEach((dataset: any) => {
+				if (!dataset.hidden && dataset.yAxisID === yAxisID && Array.isArray(dataset.data)) {
+					visibleData.push(...(dataset.data.filter((n: any) => typeof n === 'number' && isFinite(n)) as number[]));
+				}
+			});
+			if (visibleData.length === 0) return { min: undefined, max: undefined };
+			const min = Math.min(...visibleData);
+			const max = Math.max(...visibleData);
+			const range = max - min;
+			const topPadding = range > 0 ? range * 0.1 : Math.abs(max) * 0.1 || 0.1;
+			const calculatedMin = min >= 0 ? 0 : min - (range > 0 ? range * 0.1 : Math.abs(min) * 0.1);
+			return { min: calculatedMin, max: max + topPadding };
+		};
+
+		const hasVisibleDataOnScale = (yAxisID: string): boolean => {
+			return chartDataset.some((dataset: any) => !dataset.hidden && dataset.yAxisID === yAxisID);
+		};
+
+		const hasVisibleDataOriginallyOnScale = (scaleId: string): boolean => {
+			return chartDataset.some((dataset: any) => !dataset.hidden && dataset.originalScaleId === scaleId);
+		};
+
+		const anyVisibleNonHiddenScaleHasOriginalData = (excludeScaleId: string): boolean => {
+			const scales = ['y0', 'y1', 'y2'];
+			for (const s of scales) {
+				if (s === excludeScaleId) continue;
+				const hiddenByOpts = lineOptions?.scales?.[s]?.ticks?.display === false;
+				if (!hiddenByOpts && hasVisibleDataOriginallyOnScale(s)) {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		const prepareScaleVisibility = () => {
+			const hiddenScales = ['y0', 'y1', 'y2'].filter((s) => lineOptions?.scales?.[s]?.ticks?.display === false);
+			for (const hiddenScale of hiddenScales) {
+				if (hasVisibleDataOriginallyOnScale(hiddenScale) && !anyVisibleNonHiddenScaleHasOriginalData(hiddenScale)) {
+					chartDataset.forEach((dataset: any) => {
+						if (!dataset.hidden && dataset.originalScaleId === hiddenScale) {
+							dataset.yAxisID = hiddenScale;
+						}
+					});
+				}
+			}
+		};
+
+		prepareScaleVisibility();
+
+		const shouldShowScale = (scaleId: string): boolean => {
+			const isHiddenByLineOptions = lineOptions?.scales?.[scaleId]?.ticks?.display === false;
+			const hasData = hasVisibleDataOnScale(scaleId);
+
+			if (!hasData) return false;
+
+			if (isHiddenByLineOptions) {
+				return !anyVisibleNonHiddenScaleHasOriginalData(scaleId);
+			}
+			return true;
+		};
+
+		let y0ShouldShow = true;
+		let y1ShouldShow: boolean | undefined = undefined;
+		let y2ShouldShow: boolean | undefined = undefined;
+		let barShouldShow: boolean | undefined = undefined;
 
 		let setScales: ChartOptions['scales'] = {
 			x: {
@@ -486,10 +606,12 @@
 		};
 		if (chartDataset.length > 1 && !singleScale) {
 			showLabel = showLabel;
+			const y0Bounds = getVisibleSeriesMinMax('y0');
+			y0ShouldShow = shouldShowScale('y0');
 			setScales.y0 = {
-				display: lineOptions?.scales?.y0?.ticks?.display === false ? false : true,
+				display: y0ShouldShow,
 				border: {
-					display: lineOptions?.scales?.y0?.ticks?.display === false ? false : true
+					display: y0ShouldShow
 				},
 				ticks: {
 					precision: 4,
@@ -497,7 +619,7 @@
 					font: {
 						size: 9
 					},
-					padding: lineOptions?.scales?.y0?.ticks?.display === false ? 0 : 5,
+					padding: y0ShouldShow ? 5 : 0,
 					callback: function (label, index, labels) {
 						if (typeof label !== 'number' || !isFinite(label)) return label;
 						let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[0] : seriesDisplayFormat;
@@ -511,21 +633,18 @@
 						}
 					}
 				},
-				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[0]) ?? undefined),
-				suggestedMax:
-					$$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[0])
-						? ($$props.suggestedMax?.[0] ?? $$props.suggestedMax)
-						: series[0]?.length > 0
-							? Math.max(...series[0].flat().filter((n): n is number => typeof n === 'number')) * 1.1
-							: undefined,
+				min: $$props.suggestedMin !== undefined ? $$props.suggestedMin : y0Bounds.min,
+				max: $$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[0]) ? ($$props.suggestedMax?.[0] ?? $$props.suggestedMax) : y0Bounds.max,
 				grid: { display: showGrid, drawOnChartArea: showGrid, color: $device.darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)' }
 			};
 			if (Object.keys(seriesKeys).length > 1) {
+				const y1Bounds = getVisibleSeriesMinMax('y1');
+				y1ShouldShow = shouldShowScale('y1');
 				setScales.y1 = {
 					type: 'linear',
-					display: lineOptions?.scales?.y1?.ticks?.display === false ? false : true,
+					display: y1ShouldShow,
 					border: {
-						display: lineOptions?.scales?.y1?.ticks?.display === false ? false : true
+						display: y1ShouldShow
 					},
 					position: 'right',
 					ticks: {
@@ -534,7 +653,7 @@
 						font: {
 							size: 9
 						},
-						padding: lineOptions?.scales?.y1?.ticks?.display === false ? 0 : 5,
+						padding: y1ShouldShow ? 5 : 0,
 						callback: function (label, index, labels) {
 							if (typeof label !== 'number' || !isFinite(label)) return label;
 							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[1] : seriesDisplayFormat;
@@ -548,25 +667,21 @@
 							}
 						}
 					},
-					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
-					suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[1]) ?? undefined),
-					suggestedMax:
-						$$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[1])
-							? ($$props.suggestedMax?.[1] ?? $$props.suggestedMax)
-							: series[1]?.length > 0
-								? Math.max(...series[1].flat().filter((n): n is number => typeof n === 'number')) * 1.1
-								: undefined,
+					min: $$props.suggestedMin !== undefined ? $$props.suggestedMin : y1Bounds.min,
+					max: $$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[1]) ? ($$props.suggestedMax?.[1] ?? $$props.suggestedMax) : y1Bounds.max,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
 						color: $device.darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'
 					}
 				};
+				const y2Bounds = getVisibleSeriesMinMax('y2');
+				y2ShouldShow = shouldShowScale('y2');
 				setScales.y2 = {
 					type: 'linear',
-					display: lineOptions?.scales?.y2?.ticks?.display === false ? false : showYScales && Boolean(Object.values(seriesKeys)[2]),
+					display: y2ShouldShow,
 					border: {
-						display: lineOptions?.scales?.y2?.ticks?.display === false ? false : true
+						display: y2ShouldShow
 					},
 					position: 'left',
 					ticks: {
@@ -575,7 +690,7 @@
 						font: {
 							size: 9
 						},
-						padding: lineOptions?.scales?.y2?.ticks?.display === false ? 0 : 5,
+						padding: y2ShouldShow ? 5 : 0,
 						callback: function (label, index, labels) {
 							if (typeof label !== 'number' || !isFinite(label)) return label;
 							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[2] : seriesDisplayFormat;
@@ -589,14 +704,8 @@
 							}
 						}
 					},
-					// max: series[1]?.length > 0 ? Math.max(...series[1]) : undefined,
-					suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[2]) ?? undefined),
-					suggestedMax:
-						$$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2])
-							? ($$props.suggestedMax?.[2] ?? $$props.suggestedMax)
-							: series[2]?.length > 0
-								? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1
-								: undefined,
+					min: $$props.suggestedMin !== undefined ? $$props.suggestedMin : y2Bounds.min,
+					max: $$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2]) ? ($$props.suggestedMax?.[2] ?? $$props.suggestedMax) : y2Bounds.max,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
@@ -605,12 +714,14 @@
 				};
 			}
 			if (Object.keys(series).some((key) => key.includes('_bar'))) {
+				const barBounds = getVisibleSeriesMinMax('bar');
+				barShouldShow = shouldShowScale('bar');
 				setScales.bar = {
 					type: 'linear',
-					display: lineOptions?.scales?.bar?.ticks?.display === false ? false : showYScales && Boolean(Object.values(seriesKeys)[2]),
+					display: barShouldShow,
 					position: 'right',
 					border: {
-						display: lineOptions?.scales?.bar?.ticks?.display === false ? false : true
+						display: barShouldShow
 					},
 					ticks: {
 						precision: 4,
@@ -618,7 +729,7 @@
 						font: {
 							size: 9
 						},
-						padding: lineOptions?.scales?.bar?.ticks?.display === false ? 0 : 5,
+						padding: barShouldShow ? 5 : 0,
 						callback: function (label, index, labels) {
 							if (typeof label !== 'number' || !isFinite(label)) return label;
 							let _seriesDisplayFormat = Array.isArray(seriesDisplayFormat) ? seriesDisplayFormat[2] : seriesDisplayFormat;
@@ -632,13 +743,8 @@
 							}
 						}
 					},
-					suggestedMax:
-						$$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2])
-							? ($$props.suggestedMax?.[2] ?? $$props.suggestedMax)
-							: series[2]?.length > 0
-								? Math.max(...series[2].flat().filter((n): n is number => typeof n === 'number')) * 1.1
-								: undefined,
-					suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[2]) ?? undefined),
+					min: $$props.suggestedMin !== undefined ? $$props.suggestedMin : barBounds.min,
+					max: $$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[2]) ? ($$props.suggestedMax?.[2] ?? $$props.suggestedMax) : barBounds.max,
 					grid: {
 						display: showGrid,
 						drawOnChartArea: false,
@@ -649,6 +755,7 @@
 		} else {
 			showLabel = showLabel;
 
+			const y0Bounds = getVisibleSeriesMinMax('y0');
 			setScales.y0 = {
 				display: showYScales,
 				position: 'right',
@@ -671,13 +778,8 @@
 						}
 					}
 				},
-				suggestedMin: $$props.suggestedMin !== undefined ? $$props.suggestedMin : (Math.min(Array.isArray(series) ? series : series[3]) ?? undefined),
-				suggestedMax:
-					$$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[3])
-						? ($$props.suggestedMax?.[3] ?? $$props.suggestedMax)
-						: series[3]?.length > 0
-							? Math.max(...series[3].flat().filter((n): n is number => typeof n === 'number')) * 1.1
-							: undefined,
+				min: $$props.suggestedMin !== undefined ? $$props.suggestedMin : y0Bounds.min,
+				max: $$props.suggestedMax !== undefined || (Array.isArray($$props.suggestedMax) && $$props.suggestedMax[3]) ? ($$props.suggestedMax?.[3] ?? $$props.suggestedMax) : y0Bounds.max,
 				grid: {
 					display: showGrid,
 					drawOnChartArea: true,
@@ -687,6 +789,24 @@
 		}
 
 		// console.log(lineOptions);
+		const normalizedLineOptions = lineOptions ? JSON.parse(JSON.stringify(lineOptions)) : {};
+		const applyScaleVisibility = (scaleId: string, shouldShow: boolean) => {
+			if (!normalizedLineOptions?.scales) normalizedLineOptions.scales = {};
+			if (!normalizedLineOptions.scales[scaleId]) normalizedLineOptions.scales[scaleId] = {};
+			if (!normalizedLineOptions.scales[scaleId].ticks) normalizedLineOptions.scales[scaleId].ticks = {};
+			normalizedLineOptions.scales[scaleId].ticks.display = shouldShow;
+		};
+		if (chartDataset.length > 1 && !singleScale) {
+			applyScaleVisibility('y0', y0ShouldShow);
+			applyScaleVisibility('y1', y1ShouldShow ?? false);
+			applyScaleVisibility('y2', y2ShouldShow ?? false);
+			if (Object.keys(series).some((key) => key.includes('_bar'))) {
+				applyScaleVisibility('bar', barShouldShow ?? false);
+			}
+		} else {
+			applyScaleVisibility('y0', true);
+		}
+
 		let chartOptions: any = {
 			// responsive: canvas100WidthHeight ? false : true,
 			responsive: responsive,
@@ -819,31 +939,17 @@
 						const meta = chart.getDatasetMeta(index);
 
 						const isCurrentlyHidden = meta.hidden === true || (meta.hidden === null && chart.data.datasets[index].hidden);
-						meta.hidden = !isCurrentlyHidden;
 
 						const seriesName = chart.data.datasets[index].label;
 						if (typeof series === 'object' && !Array.isArray(series)) {
 							const fullKey = Object.keys(series).find((key) => key.split('_')[0] === seriesName);
 							if (fullKey) {
-								seriesKeys[fullKey] = !meta.hidden;
+								seriesKeys[fullKey] = isCurrentlyHidden;
 								saveSeriesKeysToCookie();
 							}
 						}
 
-						// Reset hover effects on all visible datasets after click
-						chart.data.datasets.forEach((dataset: any, datasetIndex: number) => {
-							const datasetMeta = chart.getDatasetMeta(datasetIndex);
-							const isHidden = datasetMeta.hidden === true || (datasetMeta.hidden === null && dataset.hidden);
-
-							if (!isHidden) {
-								if (dataset._originalBorderColor) {
-									dataset.borderColor = dataset._originalBorderColor;
-								}
-								dataset.borderWidth = 1.3;
-							}
-						});
-
-						chart.update();
+						requestAnimationFrame(() => init());
 					}
 				},
 				tooltip: {
@@ -1012,7 +1118,7 @@
 
 		chartJS = new Chart(refCanvas, {
 			type: 'line',
-			options: deepMerge(chartOptions, lineOptions),
+			options: deepMerge(chartOptions, normalizedLineOptions),
 			data: {
 				labels: categories,
 				datasets: chartDataset

@@ -162,7 +162,7 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket b-r p-3 ss w-full! {className} {size}"
+	class="bbTicket b-r ss w-full! p-3 {className} {size}"
 	class:ns={!allowTextSelection && selectable}
 	class:p-3={size === '' || size === 'lg'}
 	class:py-2={size === 'sm'}

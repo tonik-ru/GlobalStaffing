@@ -569,9 +569,9 @@
 		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern' && required !== false) {
 			error = false;
 			errorMessage = '';
-		} else if (typeof value === 'string' && value.includes('  ')) {
-			error = true;
-			errorMessage = 'Multiple spaces are not allowed';
+			// } else if (typeof value === 'string' && value.includes('  ')) {
+			// 	error = true;
+			// 	errorMessage = 'Multiple spaces are not allowed';
 		} else if (pattern && value && !value.match(pattern) && required !== 'ignorePattern') {
 			error = true;
 			badFormat = true; // setting format error if pattern is not match even its not required field

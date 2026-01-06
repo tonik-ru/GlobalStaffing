@@ -449,8 +449,8 @@
 		dispatch('checkUpdate', { items: items });
 	};
 
-	const handleCheckboxClick = (index: number, checked: boolean) => {
-		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
+	const handleCheckboxClick = (index: number, checked: boolean, event?: MouseEvent | KeyboardEvent) => {
+		if (event?.shiftKey && lastClickedCheckbox !== undefined) {
 			const start = Math.min(lastClickedCheckbox, index);
 			const end = Math.max(lastClickedCheckbox, index);
 			const rangeToUpdate = items.slice(start, end + 1);
@@ -1172,19 +1172,24 @@
 				{:else}
 					<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
 						{#if showCheckboxes}
-							<div class="grid-tick ns">
+							<div
+								class="grid-tick ns"
+								on:click|stopPropagation={(e) => {
+									items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
+									handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
+								}}
+								on:keyup|stopPropagation={(e) => {
+									if (e.key === 'Enter') {
+										items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
+										handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
+									}
+								}}
+								role="checkbox"
+								tabindex="0"
+								aria-checked={items[rowIndex][checkedKey]}
+							>
 								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
-									<Checkbox
-										size="sm"
-										checked={items[rowIndex][checkedKey]}
-										on:change={() => {
-											items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
-											handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false);
-											// Update checkedRows after checkbox change
-											// checkedRows = items.filter(item => item[checkedKey]);
-											// dispatch('selectionChange', { selectedItems: checkedRows });
-										}}
-									/>
+									<Checkbox size="sm" checked={items[rowIndex][checkedKey]} />
 								{:else}
 									<span class="text-muted-light fs90">{rowIndex + 1}</span>
 								{/if}

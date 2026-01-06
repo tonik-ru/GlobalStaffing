@@ -174,7 +174,7 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
 		const isManager = _PoolStore.selectedPackage.managerID;
 		const mode = isManager ? 0 : 1;
-		const search: Partial<AssetsManagementInterfaceSearch> = { mode: mode, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID } };
+		const search: Partial<AssetsManagementInterfaceSearch> = { mode: mode, apiParameters: { itemPerPage: 100000, nftId: _PoolStore.selectedPackageID, workerStats: true } };
 		if (_PoolStore.watcher) {
 			search.watcherInfo = {
 				viewKey: _PoolStore.watcherInfo.viewKey,
@@ -600,7 +600,7 @@ export class PoolUIData {
 	workersTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Worker', id: 'internalName', sortable: true },
 		{ text: 'Status', id: 'activeStatus', sortable: true, maxWidth: 100 },
-		{ text: 'Address', id: 'address', sortable: true, linkBindKey: 'url', dataType: 'link', clipboard: true },
+		{ text: 'Address', id: 'address', sortable: true },
 		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, customCellID: 'currentHashrate' },
 		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, tooltip: 'Rolling 24 hours/EST timezone' },
 		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
@@ -660,7 +660,8 @@ export type PoolAllPackagesTotals = {
 	totalKwh: number;
 	marginPct: number;
 	avgHashrate: number;
-	unit: string;
+	unit: PoolAllPackagesUnit;
+	hashrateUnit?: PoolAllPackagesUnit;
 	avgProduction: number;
 	totalPackages: number;
 	workers: {
@@ -673,12 +674,15 @@ export type PoolAllPackagesTotals = {
 
 export type PoolAllPackagesBreakdownRow = {
 	name: string;
+	avgWorkingMiners: number;
+	avgUptime: number;
 	totalGross: number;
 	totalCost: number;
 	totalNet: number;
 	totalKwh: number;
 	avgHashrate: number;
-	unit: string;
+	unit: PoolAllPackagesUnit;
+	hashrateUnit?: PoolAllPackagesUnit;
 	marginPct: number;
 	production: number;
 };
@@ -734,7 +738,8 @@ export class PoolAllPackagesState {
 		totalKwh: 0,
 		marginPct: 0,
 		avgHashrate: 0,
-		unit: '',
+		unit: '' as PoolAllPackagesUnit,
+		hashrateUnit: '' as PoolAllPackagesUnit,
 		avgProduction: 0,
 		totalPackages: 0,
 		workers: { total: 0, active: 0, partial: 0, down: 0 }
@@ -747,7 +752,8 @@ export class PoolAllPackagesState {
 		totalKwh: 0,
 		marginPct: 0,
 		avgHashrate: 0,
-		unit: '',
+		unit: '' as PoolAllPackagesUnit,
+		hashrateUnit: '' as PoolAllPackagesUnit,
 		avgProduction: 0,
 		totalPackages: 0,
 		workers: { total: 0, active: 0, partial: 0, down: 0 }
@@ -819,18 +825,29 @@ export class PoolAllPackagesUIData {
 		{ text: 'Cost', id: 'totalCost', dataType: 'currency', sortable: true, align: 'end' },
 		{ text: 'Net', id: 'totalNet', dataType: 'currency', sortable: true, align: 'end', customCellID: 'net' },
 		{ text: 'Margin', id: 'marginPct', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'margin' },
-		{ text: 'kWh', id: 'totalKwh', dataType: 'numberFormatted', sortable: true, align: 'end' },
+		{ text: 'Total kWh', id: 'totalKwh', dataType: 'numberFormatted', sortable: true, align: 'end' },
+		{ text: 'Avg Hashrate', id: 'avgHashrate', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'hashrate' }
+	];
+
+	breakdownHardwareHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Name', id: 'name', sortable: true },
+		{ text: 'Working Miners (Avg)', id: 'workingMiners', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'workingMiners' },
+		{ text: 'Total Revenue', id: 'totalGross', dataType: 'currency', sortable: true, align: 'end' },
+		{ text: 'Cost', id: 'totalCost', dataType: 'currency', sortable: true, align: 'end' },
+		{ text: 'Net', id: 'totalNet', dataType: 'currency', sortable: true, align: 'end', customCellID: 'net' },
+		{ text: 'Margin', id: 'marginPct', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'margin' },
 		{ text: 'Avg Hashrate', id: 'avgHashrate', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'hashrate' }
 	];
 
 	breakdownFacilitiesHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', sortable: true },
+		{ text: 'Uptime', id: 'upTime', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'uptime' },
 		{ text: 'Production', id: 'production', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'production' },
 		{ text: 'Revenue', id: 'totalGross', dataType: 'currency', sortable: true, align: 'end' },
 		{ text: 'Cost', id: 'totalCost', dataType: 'currency', sortable: true, align: 'end' },
 		{ text: 'Net', id: 'totalNet', dataType: 'currency', sortable: true, align: 'end', customCellID: 'net' },
 		{ text: 'Margin', id: 'marginPct', dataType: 'number', sortable: true, align: 'end', suffix: '%', customCellID: 'margin' },
-		{ text: 'kWh', id: 'totalKwh', dataType: 'numberFormatted', sortable: true, align: 'end' },
+		{ text: 'Total kWh', id: 'totalKwh', dataType: 'numberFormatted', sortable: true, align: 'end' },
 		{ text: 'Avg Hashrate', id: 'avgHashrate', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'hashrate' }
 	];
 
@@ -876,7 +893,15 @@ export class PoolAllPackagesService {
 		return labels;
 	}
 
-	private sumTotals(data: iPoolPackagesDashboardRevenue[]): { gross: number; cost: number; net: number; kwh: number; avgHashrate: number; unit: string } {
+	private sumTotals(data: iPoolPackagesDashboardRevenue[]): {
+		gross: number;
+		cost: number;
+		net: number;
+		kwh: number;
+		avgHashrate: number;
+		unit: PoolAllPackagesUnit;
+		hashrateUnit: PoolAllPackagesUnit;
+	} {
 		const agg = data.reduce(
 			(acc, item) => {
 				acc.gross += item.totalFiatGross || 0;
@@ -886,9 +911,10 @@ export class PoolAllPackagesService {
 				acc.avgHashrateSum += item.avghashrate || 0;
 				acc.count++;
 				acc.unit = item.unit || acc.unit;
+				acc.hashrateUnit = item.hashrateUnit || acc.hashrateUnit;
 				return acc;
 			},
-			{ gross: 0, cost: 0, net: 0, kwh: 0, avgHashrateSum: 0, count: 0, unit: '' }
+			{ gross: 0, cost: 0, net: 0, kwh: 0, avgHashrateSum: 0, count: 0, unit: '' as PoolAllPackagesUnit, hashrateUnit: '' as PoolAllPackagesUnit }
 		);
 		return {
 			gross: agg.gross,
@@ -896,7 +922,8 @@ export class PoolAllPackagesService {
 			net: agg.net,
 			kwh: agg.kwh,
 			avgHashrate: agg.count ? agg.avgHashrateSum / agg.count : 0,
-			unit: agg.unit
+			unit: agg.unit,
+			hashrateUnit: agg.hashrateUnit
 		};
 	}
 
@@ -906,25 +933,69 @@ export class PoolAllPackagesService {
 		return totalProduction / data.length;
 	}
 
-	private aggregateBreakdown<T extends { name: string; totalFiatGross: number; totalFiatCost: number; totalFiatNET: number; kwUsed: number; avghashrate: number; unit: string; production?: number }>(
-		data: T[]
-	): PoolAllPackagesBreakdownRow[] {
+	private aggregateBreakdown<
+		T extends {
+			name: string;
+			totalFiatGross: number;
+			totalFiatCost: number;
+			totalFiatNET: number;
+			kwUsed: number;
+			avghashrate: number;
+			unit: PoolAllPackagesUnit;
+			hashrateUnit?: PoolAllPackagesUnit;
+			production?: number;
+			upTime?: number;
+			workingMiners?: number;
+		}
+	>(data: T[]): PoolAllPackagesBreakdownRow[] {
 		const grouped = data.reduce(
 			(acc, item) => {
 				const name = item.name || 'Unknown';
 				if (!acc[name]) {
-					acc[name] = { name, totalGross: 0, totalCost: 0, totalNet: 0, totalKwh: 0, avgHashrate: 0, production: 0, count: 0, unit: item.unit || '' };
+					acc[name] = {
+						name,
+						totalGross: 0,
+						totalCost: 0,
+						totalNet: 0,
+						totalKwh: 0,
+						avgHashrate: 0,
+						production: 0,
+						upTime: 0,
+						workingMiners: 0,
+						count: 0,
+						unit: item.unit || ('' as PoolAllPackagesUnit),
+						hashrateUnit: item.hashrateUnit || item.unit || ('' as PoolAllPackagesUnit)
+					};
 				}
 				acc[name].totalGross += item.totalFiatGross || 0;
 				acc[name].totalCost += item.totalFiatCost || 0;
 				acc[name].totalNet += item.totalFiatNET || 0;
 				acc[name].totalKwh += item.kwUsed || 0;
 				acc[name].avgHashrate += item.avghashrate || 0;
+				acc[name].workingMiners += item.workingMiners || 0;
 				acc[name].production += item.production || 0;
+				acc[name].upTime += item.upTime || 0;
+				acc[name].hashrateUnit = item.hashrateUnit || item.unit || acc[name].hashrateUnit;
 				acc[name].count++;
 				return acc;
 			},
-			{} as Record<string, { name: string; totalGross: number; totalCost: number; totalNet: number; totalKwh: number; avgHashrate: number; production: number; count: number; unit: string }>
+			{} as Record<
+				string,
+				{
+					name: string;
+					totalGross: number;
+					totalCost: number;
+					totalNet: number;
+					totalKwh: number;
+					avgHashrate: number;
+					production: number;
+					upTime: number;
+					workingMiners: number;
+					count: number;
+					unit: PoolAllPackagesUnit;
+					hashrateUnit?: PoolAllPackagesUnit;
+				}
+			>
 		);
 
 		return Object.values(grouped)
@@ -935,7 +1006,10 @@ export class PoolAllPackagesService {
 				totalNet: g.totalNet,
 				totalKwh: g.totalKwh,
 				avgHashrate: g.count ? g.avgHashrate / g.count : 0,
+				avgUptime: g.count ? g.upTime / g.count : 0,
+				avgWorkingMiners: g.count ? g.workingMiners / g.count : 0,
 				unit: g.unit,
+				hashrateUnit: g.hashrateUnit,
 				marginPct: g.totalGross ? (g.totalNet / g.totalGross) * 100 : 0,
 				production: g.count ? g.production / g.count : 0
 			}))
@@ -1030,18 +1104,17 @@ export class PoolAllPackagesService {
 		);
 
 		return Object.entries(coinsByName).map(([name, coins]) => {
-			const sorted = coins.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
-			const unit = sorted[0]?.unit || '';
-			const dm = sorted[0]?.dm || '';
+			const unit = coins[0]?.unit || '';
+			const dm = coins[0]?.dm || '';
 			return {
 				name,
 				unit,
 				dm,
-				coinPerU: sorted.map((c) => c.coinPerU || 0),
-				categories: sorted.map((c) => c.label),
-				difficulty: sorted.map((c) => c.difficulty || 0),
-				totalFiatGross: sorted.map((c) => c.totalFiatGross || 0),
-				expectCoinPerU: sorted.map((c) => c.expectCoinPerU || 0)
+				coinPerU: coins.map((c) => c.coinPerU || 0),
+				categories: coins.map((c) => c.label),
+				difficulty: coins.map((c) => c.difficulty || 0),
+				totalFiatGross: coins.map((c) => c.totalFiatGross || 0),
+				expectCoinPerU: coins.map((c) => c.expectCoinPerU || 0)
 			};
 		});
 	}
@@ -1057,13 +1130,12 @@ export class PoolAllPackagesService {
 		);
 
 		return Object.entries(facilitiesByName).map(([name, facilities]) => {
-			const sorted = facilities.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
 			return {
 				name,
-				categories: sorted.map((f) => f.label),
-				activeMiners: sorted.map((f) => f.activeMiners || 0),
-				totalMiners: sorted.map((f) => f.totalMiners || 0),
-				downMiners: sorted.map((f) => f.downMiners || 0)
+				categories: facilities.map((f) => f.label),
+				activeMiners: facilities.map((f) => f.activeMiners || 0),
+				totalMiners: facilities.map((f) => f.totalMiners || 0),
+				downMiners: facilities.map((f) => f.downMiners || 0)
 			};
 		});
 	}
@@ -1080,10 +1152,17 @@ export class PoolAllPackagesService {
 			};
 		}
 
-		// Use categories from the first facility (they should all have the same categories)
-		const categories = facilities[0]?.categories || [];
+		const allCategories: string[] = [];
+		const seen = new Set<string>();
+		facilities.forEach((facility) => {
+			facility.categories.forEach((cat) => {
+				if (!seen.has(cat)) {
+					seen.add(cat);
+					allCategories.push(cat);
+				}
+			});
+		});
 
-		// Generate a color for each facility
 		const colorPalette = [
 			'#10b981', // green
 			'#3b82f6', // blue
@@ -1104,21 +1183,31 @@ export class PoolAllPackagesService {
 			const color = colorPalette[index % colorPalette.length];
 			borderColors.push(color);
 
-			if (chartType === 'percentage') {
-				// Calculate percentage of active miners
-				series[facility.name] = facility.activeMiners.map((active, idx) => {
-					const total = facility.totalMiners[idx];
-					return total > 0 ? Math.round((active / total) * 100) : 0;
+			const dataMap = new Map<string, { active: number; total: number; down: number }>();
+			facility.categories.forEach((cat, idx) => {
+				dataMap.set(cat, {
+					active: facility.activeMiners[idx] || 0,
+					total: facility.totalMiners[idx] || 0,
+					down: facility.downMiners[idx] || 0
 				});
-			} else if (chartType === 'active') {
-				series[facility.name] = facility.activeMiners;
-			} else if (chartType === 'down') {
-				series[facility.name] = facility.downMiners;
-			}
+			});
+
+			series[facility.name] = allCategories.map((cat) => {
+				const data = dataMap.get(cat);
+				if (!data) return 0;
+
+				if (chartType === 'percentage') {
+					return data.total > 0 ? Math.round((data.active / data.total) * 100) : 0;
+				} else if (chartType === 'active') {
+					return data.active;
+				} else {
+					return data.down;
+				}
+			});
 		});
 
 		return {
-			categories,
+			categories: allCategories,
 			series,
 			borderColors
 		};
@@ -1136,10 +1225,8 @@ export class PoolAllPackagesService {
 
 		return Object.entries(algosByName)
 			.map(([name, algos]) => {
-				const sorted = algos.sort((a, b) => new Date(a.label).getTime() - new Date(b.label).getTime());
-
 				const allCoins = new Set<string>();
-				sorted.forEach((algo) => {
+				algos.forEach((algo) => {
 					algo.difficulties?.forEach((diff: { ID?: string }) => {
 						if (diff.ID) allCoins.add(diff.ID);
 					});
@@ -1149,18 +1236,18 @@ export class PoolAllPackagesService {
 				const series: Record<string, number[]> = {};
 
 				coinsList.forEach((coin) => {
-					series[coin] = sorted.map((algo) => {
+					series[coin] = algos.map((algo) => {
 						const diff = algo.difficulties?.find((d: { ID?: string }) => d.ID === coin);
 						return parseFloat((diff as { Value?: string })?.Value || '0');
 					});
 				});
 
-				const dm = (sorted[0]?.difficulties?.[0] as { Value2?: string })?.Value2 || '';
+				const dm = (algos[0]?.difficulties?.[0] as { Value2?: string })?.Value2 || '';
 
 				return {
 					name,
 					dm,
-					categories: sorted.map((a) => a.label),
+					categories: algos.map((a) => a.label),
 					series
 				};
 			})
@@ -1272,6 +1359,7 @@ export class PoolAllPackagesService {
 			marginPct,
 			avgHashrate: totalsAgg.avgHashrate,
 			unit: totalsAgg.unit,
+			hashrateUnit: totalsAgg.hashrateUnit,
 			avgProduction: avgProduction,
 			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }

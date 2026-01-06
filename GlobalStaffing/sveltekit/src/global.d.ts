@@ -1881,6 +1881,7 @@ declare global {
 		endDate: string;
 		items: iNftInvoiceGroup[];
 		ruleID: number;
+		_checked?: boolean;
 	}
 
 	interface iNftInvoiceGroup {
@@ -2138,6 +2139,8 @@ declare global {
 		watcherInfo?: watcherInfo;
 	}
 
+	type PoolAllPackagesUnit = 'M' | 'K' | 'G' | 'T' | 'P' | '';
+
 	interface iPoolPackagesDashboardRevenue {
 		name: string;
 		label: string;
@@ -2151,7 +2154,8 @@ declare global {
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
-		unit: string;
+		unit: PoolAllPackagesUnit;
+		hashrateUnit?: PoolAllPackagesUnit;
 		ma7fiat: number;
 	}
 	interface iPoolPackagesDashboardCoins {
@@ -2167,7 +2171,8 @@ declare global {
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
-		unit: string;
+		unit: PoolAllPackagesUnit;
+		hashrateUnit?: PoolAllPackagesUnit;
 		difficulty: number;
 		dm?: string | null;
 		expectCoinPerU: number;
@@ -2185,8 +2190,9 @@ declare global {
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
-		unit: string;
+		unit: PoolAllPackagesUnit;
 		difficulties?: iDataItem[] | null;
+		hashrateUnit: PoolAllPackagesUnit;
 	}
 	interface iPoolPackagesDashboardFacilities {
 		name: string;
@@ -2201,7 +2207,8 @@ declare global {
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
-		unit: string;
+		unit: PoolAllPackagesUnit;
+		hashrateUnit?: PoolAllPackagesUnit;
 		upTime: number;
 		activeMiners: number;
 		totalMiners: number;
@@ -2220,13 +2227,15 @@ declare global {
 		totalFiatGross: number;
 		totalFiatCost: number;
 		totalFiatNET: number;
-		unit: string;
+		unit: PoolAllPackagesUnit;
+		hashrateUnit?: PoolAllPackagesUnit;
+		workingMiners: number;
 	}
 
 	interface iPoolPayoutResult {
 		payouts: iPoolPayout[];
 		candles: iPoolPayoutCandle[];
-		unit: string;
+		unit: PoolAllPackagesUnit;
 	}
 
 	interface iPoolPayoutCandle {

@@ -69,7 +69,7 @@
 	{:else}
 		<div class="flex w-full! flex-col gap-2">
 			<div class="flex w-full! flex-col gap-2 md:gap-1">
-				{#if !$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length}
+				{#if !$PaymentsStore.uiData.exchange.directRoute && $PaymentsStore.uiData.exchange.exchangeTypes.length && $PaymentsStore.ui.wizardType !== eWizardType.Invoices}
 					<div class="routeSettingItem flex flex-row">
 						<span class="fs75 lh-1 db t-6 text-default routeSettingItemLabel mb-2">Swapping Route</span>
 						<Dropdown

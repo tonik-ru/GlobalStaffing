@@ -155,7 +155,7 @@
 	let preventWithdraw = false;
 </script>
 
-<div class="mb-4 flex w-full! flex-col gap-6">
+<div class="mb-4 flex w-full! flex-col gap-6 p-4 md:p-0">
 	<div class="flex w-full! flex-row items-center justify-between gap-2">
 		<div class="flex flex-col gap-1">
 			<span class="t-6 fs140 lh-1">
@@ -167,7 +167,7 @@
 			</span>
 			<span class="t-5 text-neutral lh-1 fs80">Total Balance</span>
 		</div>
-		{#if isMounted && $ActiveInvestmentsStore.positions.length > 0 && $device.desktop}
+		{#if isMounted && $ActiveInvestmentsStore.positions.length > 0}
 			<Button kind="primary" text="New Position" size="sm" className="t-6 fs90 z2 relative mt-auto" onClick={() => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })} />
 		{/if}
 	</div>
@@ -257,7 +257,7 @@
 	</div>
 </div>
 
-<div class=" b-r ss mb-5 flex w-full! flex-col gap-2" class:p-4={$device.desktop} class:bg-frame={$device.desktop}>
+<div class=" b-r ss mb-5 flex w-full! flex-col gap-2 p-4" class:bg-frame={$device.desktop}>
 	{#if isMounted}
 		{#if $ActiveInvestmentsStore.positions.length > 0}
 			<Grid

@@ -262,9 +262,9 @@ const imaskCurrencyFormat = (ref: any, format?: '' | String | 'currency' | '%' |
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
 	let isStable = true;
-	let peggedCurrencyFormat = "$x";
+	let peggedCurrencyFormat = '$x';
 	if (String(format).toLowerCase().includes('eur')) {
-		peggedCurrencyFormat = "x€";
+		peggedCurrencyFormat = 'x€';
 	}
 	if (format && typeof format == 'string') {
 		forcedCurrency = handleForceCurrency(format, false) || '';
@@ -468,18 +468,51 @@ export class FormatString {
 		return str + '%';
 	}
 
-	static Number(string: number) {
-		const accLocale = get(accountLocale);
-		const locale = accLocale?.locale;
-		const decimalLength = string.toString().split('.')[1]?.length || 2;
-		const minDecimal = 2;
-		let r = string.toLocaleString(locale, { minimumFractionDigits: minDecimal, maximumFractionDigits: decimalLength });
-		//if decimal are all 0, remove them regex
-		r = r.replace(/\.0+$/, '.00');
-		if (r.endsWith('.00')) {
-			r = r.slice(0, -3);
+	static Number(string: number, decimalLength?: number) {
+		try {
+			if (!isFinite(string) || isNaN(string)) return '0';
+
+			const accLocale = get(accountLocale);
+			const locale = accLocale?.locale;
+			const len = Math.min(20, Math.max(0, Math.floor(decimalLength ?? 2)));
+			const minLen = Math.min(len, 2);
+			let r = string.toLocaleString(locale, { minimumFractionDigits: minLen, maximumFractionDigits: len });
+			if (r.endsWith('.00')) {
+				r = r.slice(0, -3);
+			}
+			return r;
+		} catch {
+			return String(string);
 		}
-		return r;
+	}
+
+	static Energy(value: number, decimalLength: number = 2, inputPresentation?: PoolAllPackagesUnit) {
+		const units = ['Wh', 'kWh', 'MWh', 'GWh', 'TWh', 'PWh'];
+		const startIndex = inputPresentation ? { K: 1, M: 2, G: 3, T: 4, P: 5 }[inputPresentation] || 0 : 0;
+
+		let unitIndex = startIndex;
+
+		while (value >= 1000 && unitIndex < units.length - 1) {
+			value /= 1000;
+			unitIndex++;
+		}
+
+		return this.Number(value, decimalLength) + ' ' + units[unitIndex];
+	}
+
+	static NumberToHashrate(number: number, numberHashPresentation?: PoolAllPackagesUnit, decimalLength?: number) {
+		const units = ['H/s', 'KH/s', 'MH/s', 'GH/s', 'TH/s', 'PH/s'];
+		const startIndex = numberHashPresentation ? { K: 1, M: 2, G: 3, T: 4, P: 5 }[numberHashPresentation] || 0 : 0;
+
+		let unitIndex = startIndex;
+		let value = number;
+
+		while (value >= 1000 && unitIndex < units.length - 1) {
+			value /= 1000;
+			unitIndex++;
+		}
+
+		return this.Number(value, decimalLength) + ' ' + units[unitIndex];
 	}
 }
 

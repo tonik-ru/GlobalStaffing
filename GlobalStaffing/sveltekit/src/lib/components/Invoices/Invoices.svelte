@@ -57,8 +57,8 @@
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}
 			{#if $InvoicesInterface.objects.incomingInvoices.length}
-				<h6 class="lg:mb-4 mb-0">Pending Payment Requests</h6>
-				<div class="dt w-full! mb-4">
+				<h6 class="mb-0 lg:mb-4">Pending Payment Requests</h6>
+				<div class="dt mb-4 w-full!">
 					<Grid search sortable>
 						{#if $device.desktop}
 							<div class="g-h">
@@ -81,7 +81,7 @@
 								</div>
 								<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 								<div class="g-c mor2 mfs110 mw100 mt-6">
-									<span class="db w-full! lh-1">{invoice['toCustomer']['company']}</span>
+									<span class="db lh-1 w-full!">{invoice['toCustomer']['company']}</span>
 									{#if invoice.memo}
 										<span class="dib lh-1 fs75 text-muted mt-1" data-tip={invoice.memo}>
 											{#if invoice.memo.length > 50}
@@ -124,7 +124,7 @@
 			{/if}
 
 			{#if $InvoicesInterface.objects.outgoingInvoices.length}
-				<h6 class="lg:mb-4 mb-0">Outgoing Requests</h6>
+				<h6 class="mb-0 lg:mb-4">Outgoing Requests</h6>
 				<Grid search sortable modeMobile="table" mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
@@ -146,8 +146,8 @@
 							</div>
 							<div class="g-c mor5 flex-1">
 								<Link kind="default" className="flex items-center fs80 fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}>
-									<InvoiceStatus status={invoice['invoiceStatus']} />{eInvoiceStatus[invoice['invoiceStatus']]}</Link
-								>
+									<InvoiceStatus status={invoice['invoiceStatus']} />
+								</Link>
 							</div>
 							<div class="g-c action">
 								<div class="flex justify-end gap-1">
@@ -181,18 +181,18 @@
 		{/key}
 
 		{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}
-			<ModalHandler kind="crystal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}>
+			<ModalHandler kind="crystal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen} message>
 				<Label text="Recipient Information" />
 				<div class="row g-3 mb-4">
 					<div class="col-lg-6 col-12">
-						<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods['recipient'].company}</span>
-						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].address1}</span>
+						<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods['recipient'].company ?? ''}</span>
+						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].address1 ?? ''}</span>
 						<span class="db"
-							>{$InvoicesInterface.objects.paymentMethods['recipient'].city}
-							{$InvoicesInterface.objects.paymentMethods['recipient'].state}
-							{$InvoicesInterface.objects.paymentMethods['recipient'].zip}</span
+							>{$InvoicesInterface.objects.paymentMethods['recipient'].city ?? ''}
+							{$InvoicesInterface.objects.paymentMethods['recipient'].state ?? ''}
+							{$InvoicesInterface.objects.paymentMethods['recipient'].zip ?? ''}</span
 						>
-						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].emailAddress}</span>
+						<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].emailAddress ?? ''}</span>
 					</div>
 					<div class="col-lg-6 col-12 text-right">
 						<span class="fs100 t-6 mb-1 flex justify-end">

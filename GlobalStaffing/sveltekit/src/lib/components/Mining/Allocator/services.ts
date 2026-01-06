@@ -218,7 +218,6 @@ export class MiningPrepaymentServices {
 			currentTransactions[index] = { transaction: res, details: txDetails ?? undefined, group: group };
 			await storeUpdate(MiningPaymentTransactionProgressUIStore, { transactions: currentTransactions }, { replace: false });
 			console.log(res);
-			debugger;
 			if (array.length === 1 && res.transactionID) {
 				goto('/payments/status?id=' + res.transactionID);
 			}
@@ -229,7 +228,6 @@ export class MiningPrepaymentServices {
 			while (true && get(MiningPaymentTransactionProgressUIStore).open && maxTries > 0) {
 				maxTries--;
 				await new Promise((resolve) => setTimeout(resolve, 1000 * 10));
-				debugger;
 				const _MiningPaymentTransactionProgressUIStore = get(MiningPaymentTransactionProgressUIStore);
 				const mapNonCompletedTransactions =
 					_MiningPaymentTransactionProgressUIStore?.transactions?.filter(

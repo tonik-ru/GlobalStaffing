@@ -260,7 +260,7 @@
 						<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
 							<Label text="Cost" className="fs80 md:fs90 text-neutral m0" />
 							<span class="fs100 md:fs110 t-6">{FormatString.Currency($PoolAllPackagesStore.totals.totalCost)}</span>
-							<span class="fs80 md:fs85 t-4 text-neutral">{FormatString.Number($PoolAllPackagesStore.totals.totalKwh)} kWh</span>
+							<span class="fs80 md:fs85 t-4 text-neutral">{FormatString.Energy($PoolAllPackagesStore.totals.totalKwh, 2, 'K')}</span>
 						</div>
 
 						<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
@@ -285,8 +285,8 @@
 						<div class="bg-frame ss b-r flex w-full! flex-col gap-1 p-2 md:p-3">
 							<Label text="Hashrate" className="fs80 md:fs90 text-neutral m0" />
 							<span class="fs100 md:fs110 t-6">
-								{Number($PoolAllPackagesStore.totals.avgHashrate).toFixed(2)}
-								{$PoolAllPackagesStore.totals.unit}H/s
+								<!-- {FormatString.Number($PoolAllPackagesStore.totals.avgHashrate, 2)} -->
+								{FormatString.NumberToHashrate($PoolAllPackagesStore.totals.avgHashrate, $PoolAllPackagesStore.totals.unit, 2)}
 							</span>
 						</div>
 
@@ -478,7 +478,20 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Coins" className="fs90 md:fs100 m0" />
+								<div class="flex flex-col items-start">
+									<Label text="Coins" className="fs90 md:fs100 m0" />
+									<span class="fs80 md:fs85 t-4 text-neutral">
+										Data sums and averages for period of
+
+										{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+											<span class="t-6"
+												>{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)</span
+											>
+										{:else}
+											last <span class="t-6">{$PoolAllPackagesUIStore.customRangeDays} days</span>
+										{/if}
+									</span>
+								</div>
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -486,7 +499,7 @@
 								{:else if header?.customCellID === 'margin'}
 									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 								{:else if header?.customCellID === 'hashrate'}
-									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+									<span>{FormatString.Number(item.avgHashrate, 2)} {item.unit}H/s</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -525,7 +538,20 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Algorithms" className="fs90 md:fs100 m0" />
+								<div class="flex flex-col items-start">
+									<Label text="Algorithms" className="fs90 md:fs100 m0" />
+									<span class="fs80 md:fs85 t-4 text-neutral">
+										Data sums and averages for period of
+
+										{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+											<span class="t-6"
+												>{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)</span
+											>
+										{:else}
+											last <span class="t-6">{$PoolAllPackagesUIStore.customRangeDays} days</span>
+										{/if}
+									</span>
+								</div>
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'net'}
@@ -533,7 +559,7 @@
 								{:else if header?.customCellID === 'margin'}
 									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 								{:else if header?.customCellID === 'hashrate'}
-									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+									<span>{Number(item.avgHashrate).toFixed(2)} {item.hashrateUnit}H/s</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -555,7 +581,7 @@
 
 						{#if $PoolAllPackagesStore.facilityCharts.length > 0}
 							{@const consolidatedChart = poolAllPackagesService.getConsolidatedFacilityChart($PoolAllPackagesUIStore.facilityChartType)}
-							{#key $PoolAllPackagesUIStore.facilityChartType}
+							{#key `${$PoolAllPackagesUIStore.facilityChartType}-${consolidatedChart.categories?.length}`}
 								<div class="bg-frame-alt b-r flex flex-col gap-2 p-2 md:p-3">
 									<Label
 										text="Facilities - {$PoolAllPackagesUIStore.facilityChartType === 'percentage'
@@ -595,17 +621,32 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Facilities" className="fs90 md:fs100 m0" />
+								<div class="flex flex-col items-start">
+									<Label text="Facilities" className="fs90 md:fs100 m0" />
+									<span class="fs80 md:fs85 t-4 text-neutral">
+										Data sums and averages for period of
+
+										{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+											<span class="t-6"
+												>{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)</span
+											>
+										{:else}
+											last <span class="t-6">{$PoolAllPackagesUIStore.customRangeDays} days</span>
+										{/if}
+									</span>
+								</div>
 							</div>
 							<div slot="customCell" let:item let:header>
-								{#if header?.customCellID === 'net'}
+								{#if header?.customCellID === 'uptime'}
+									<span>{FormatString.Number(item.avgUptime, 0)}%</span>
+								{:else if header?.customCellID === 'net'}
 									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 								{:else if header?.customCellID === 'margin'}
 									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 								{:else if header?.customCellID === 'production'}
 									<span>{Number(item.production).toFixed(1)}%</span>
 								{:else if header?.customCellID === 'hashrate'}
-									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+									<span>{FormatString.Number(item.avgHashrate, 2)} {item.unit}H/s</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -616,7 +657,7 @@
 							search
 							itemRowClassName="fs85 md:fs90"
 							items={$PoolAllPackagesStore.miners}
-							headerItems={uiData.breakdownHeaders}
+							headerItems={uiData.breakdownHardwareHeaders}
 							showCheckboxes={false}
 							enableReordering={false}
 							showActionsColumn={false}
@@ -625,15 +666,30 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Hardware models" className="fs90 md:fs100 m0" />
+								<div class="flex flex-col items-start">
+									<Label text="Hardware" className="fs90 md:fs100 m0" />
+									<span class="fs80 md:fs85 t-4 text-neutral">
+										Data sums and averages for period of
+
+										{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+											<span class="t-6"
+												>{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)</span
+											>
+										{:else}
+											last <span class="t-6">{$PoolAllPackagesUIStore.customRangeDays} days</span>
+										{/if}
+									</span>
+								</div>
 							</div>
 							<div slot="customCell" let:item let:header>
-								{#if header?.customCellID === 'net'}
+								{#if header?.customCellID === 'workingMiners'}
+									<span>{FormatString.Number(item.avgWorkingMiners, 0)}</span>
+								{:else if header?.customCellID === 'net'}
 									<span class={item?.totalNet >= 0 ? 'text-success' : 'text-danger-orange'}>{FormatString.Currency(item.totalNet)}</span>
 								{:else if header?.customCellID === 'margin'}
 									<span class={item?.marginPct >= 0 ? 'text-success' : 'text-danger-orange'}>{Number(item.marginPct).toFixed(1)}%</span>
 								{:else if header?.customCellID === 'hashrate'}
-									<span>{Number(item.avgHashrate).toFixed(2)} {item.unit}H/s</span>
+									<span>{FormatString.Number(item.avgHashrate, 2)} {item.hashrateUnit}H/s</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -654,7 +710,20 @@
 							toolbarClassName="items-center!"
 						>
 							<div slot="toolbar-left">
-								<Label text="Packages" className="fs90 md:fs100 m0" />
+								<div class="flex flex-col items-start">
+									<Label text="Packages" className="fs90 md:fs100 m0" />
+									<span class="fs80 md:fs85 t-4 text-neutral">
+										Data sums and averages for period of
+
+										{#if $PoolAllPackagesUIStore.customStartDate && $PoolAllPackagesUIStore.customEndDate && $PoolAllPackagesUIStore.isCustomSelected}
+											<span class="t-6"
+												>{FormatString.Date($PoolAllPackagesUIStore.customStartDate)} - {FormatString.Date($PoolAllPackagesUIStore.customEndDate)} ({$PoolAllPackagesUIStore.customRangeDays} days)</span
+											>
+										{:else}
+											last <span class="t-6">{$PoolAllPackagesUIStore.customRangeDays} days</span>
+										{/if}
+									</span>
+								</div>
 							</div>
 							<div slot="customCell" let:item let:header>
 								{#if header?.customCellID === 'down'}

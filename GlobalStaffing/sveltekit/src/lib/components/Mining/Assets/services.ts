@@ -288,6 +288,7 @@ export class AssetsManagementInterfaceApiParameters {
 	itemPerPage: number = 1000;
 	pageNumber?: number | undefined = undefined;
 	lockState?: number[] = []; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
+	workerStats?: boolean = false;
 }
 export class AssetsManagementInterfaceSearch {
 	userTags: [] = [];

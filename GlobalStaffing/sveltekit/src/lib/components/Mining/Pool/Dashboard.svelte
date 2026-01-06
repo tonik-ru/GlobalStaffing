@@ -55,15 +55,6 @@
 		await poolService.init();
 	});
 
-	const formatPower = (kw: number): string => {
-		if (kw >= 1000000) {
-			return `${FormatString.Number(kw / 1000000)} GW`;
-		} else if (kw >= 1000) {
-			return `${FormatString.Number(kw / 1000)} MW`;
-		}
-		return `${FormatString.Number(kw)} kW`;
-	};
-
 	$: totalWorkers = $PoolStore?.selectedPackage?.countAll || 0;
 	$: onlineWorkers = $PoolStore?.selectedPackage?.countActive || 0;
 	$: partialOnlineWorkers = $PoolStore?.selectedPackage?.countPartial || 0;
@@ -376,7 +367,7 @@
 										{FormatString.Number($PoolAllPackagesStore.totalsCurrent.totalPackages)}
 									{/if}
 								</span>
-								<Label text="Packages" className="fs70 md:fs75 m0 nowrap" />
+								<Label text="Total Packages" className="fs70 md:fs75 m0 nowrap" />
 							</div>
 
 							<div class="hidden min-w-[70px] flex-shrink-0 sm:block md:min-w-0 md:flex-1" style="max-width:180px;">
@@ -384,10 +375,10 @@
 									{#if $PoolUIStore.loadingPackages}
 										<ContentLoader width={70} height={14} />
 									{:else}
-										{formatPower($PoolAllPackagesStore.totalsCurrent.totalKwh)}
+										{FormatString.Energy($PoolAllPackagesStore.totalsCurrent.totalKwh, 2, 'K')}
 									{/if}
 								</span>
-								<Label text="Power Usage" className="fs70 md:fs75 m0 nowrap" />
+								<Label text="Total Power Usage" className="fs70 md:fs75 m0 nowrap" />
 							</div>
 
 							<div class="min-w-[60px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
@@ -398,7 +389,7 @@
 										{FormatString.Number($PoolAllPackagesStore.totalsCurrent.workers.total)}
 									{/if}
 								</span>
-								<Label text="Workers" className="fs70 md:fs75 m0 nowrap" />
+								<Label text="Total Workers" className="fs70 md:fs75 m0 nowrap" />
 							</div>
 
 							<div class="min-w-[80px] flex-shrink-0 md:min-w-0 md:flex-1" style="max-width:180px;">
@@ -406,10 +397,10 @@
 									{#if $PoolUIStore.loadingPackages}
 										<ContentLoader width={70} height={14} />
 									{:else}
-										{Number($PoolAllPackagesStore.totalsCurrent.avgHashrate).toFixed(2)} {$PoolAllPackagesStore.totalsCurrent.unit}H/s
+										{FormatString.NumberToHashrate($PoolAllPackagesStore.totalsCurrent.avgHashrate, $PoolAllPackagesStore.totalsCurrent.unit, 2)}
 									{/if}
 								</span>
-								<Label text="Hashrate" className="fs70 md:fs75 m0 nowrap" />
+								<Label text="Hashrate (Avg)" className="fs70 md:fs75 m0 nowrap" />
 							</div>
 						</div>
 					</div>
@@ -699,7 +690,7 @@
 											<div class="flex flex-col">
 												{#if item?.lastShare.startsWith('000')}
 													<span class="lh-1">--</span>
-												{:else}
+												{:else if !String(item?.lastShare).startsWith('000')}
 													<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
 													{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
 														<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>

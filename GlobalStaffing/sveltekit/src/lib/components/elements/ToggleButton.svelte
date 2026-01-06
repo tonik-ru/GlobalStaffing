@@ -208,7 +208,7 @@
 		}
 
 		// if selectedValue is something but not in items, then look for if items contain "custom" value and set it as selectedValue
-		if (selectedValue && !items.some((i: any) => i.value === selectedValue)) {
+		if (selectedValue && !items.some((i: any) => i?.value && i.value === selectedValue)) {
 			let customItem = items.find((i: any) => i.value === 'custom');
 			if (customItem) {
 				// selectedValue = customItem[itemValueKey];

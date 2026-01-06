@@ -62,7 +62,7 @@
 				{#each $PaymentsStore.invoices.incomingInvoices as item}
 					{#if item}
 						<div
-							class="w-full! b-1 b-r h-primary-light c-p flex flex-row items-center justify-between gap-2 overflow-hidden px-3 py-2"
+							class="b-1 b-r h-primary-light c-p flex w-full! flex-row items-center justify-between gap-2 overflow-hidden px-3 py-2"
 							class:active={$PaymentsStore.transaction.invoicePublicURL === item.publicURL}
 							on:click={() => handleSelectInvoice(item)}
 							on:keydown={(e) => {
@@ -73,7 +73,7 @@
 							role="button"
 							tabindex="0"
 						>
-							<div class="w-full! flex flex-row items-center justify-start gap-2 truncate overflow-hidden">
+							<div class="flex w-full! flex-row items-center justify-start gap-2 truncate overflow-hidden">
 								<div class="fs90 flex flex-col" style="width: 25%; max-width: 80px;">
 									<span class="fs85">
 										{FormatString.Date(item.invoiceDate)}
@@ -96,7 +96,7 @@
 
 								<div class="text-default ms-auto flex flex-shrink-0 flex-col items-end justify-center" style="min-width:25%;">
 									<span class="fs90 t-6">
-										{FormatString.Currency(item.totalValue, { forceCrypto: true, currency: item.toCustonmerCoinCode })}
+										{FormatString.Currency(item.totalValue)}
 									</span>
 									<InvoiceStatus className="fs90 db" status={item.invoiceStatus} size={12} />
 								</div>
@@ -105,8 +105,8 @@
 					{/if}
 				{/each}
 			{:else}
-				<div class="w-full! flex flex-row items-center justify-between gap-2 overflow-hidden">
-					<div class="w-full! flex flex-row items-center justify-start gap-2 truncate overflow-hidden">
+				<div class="flex w-full! flex-row items-center justify-between gap-2 overflow-hidden">
+					<div class="flex w-full! flex-row items-center justify-start gap-2 truncate overflow-hidden">
 						<div class="fs90 flex flex-col">
 							<span class="fs85">No Pending Invoices</span>
 						</div>

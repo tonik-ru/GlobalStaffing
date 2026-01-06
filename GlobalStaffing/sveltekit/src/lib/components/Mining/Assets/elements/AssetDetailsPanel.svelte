@@ -110,8 +110,8 @@
 	}
 
 	$: assetLocked = $AssetDetailInterface?.asset?.lock?.LockBy ? true : false;
-	$: assetLockedByOtherUser = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid !== Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
-	$: assetLockedByMe = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid === Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
+	$: assetLockedByOtherUser = ($AssetDetailInterface.asset?.lock?.LockBy && $accountInformation?.uid !== Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
+	$: assetLockedByMe = ($AssetDetailInterface.asset?.lock?.LockBy && $accountInformation?.uid === Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
 	$: historyViewFilter = -1;
 	$: overviewItemsByGroup = $AssetsManagementInterface.headerAllItems.reduce((acc, item) => {
 		if (item.group) {
