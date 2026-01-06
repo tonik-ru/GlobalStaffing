@@ -1183,6 +1183,7 @@ Namespace BlockchainAccess.Bitcoin
             Dim r1 = builder.Verify(tmpTx)
 
             te.SignStatus = eSignTransactionStatus.FullSigned
+            te.TxID = tmpTx.GetHash().ToString()
             te.RawTx = tmpTx.ToHex()
         End Function
 
