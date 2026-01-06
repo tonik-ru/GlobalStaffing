@@ -447,6 +447,16 @@ Public Class restTransactions
         If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "USDT" Then
             coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDT, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
         End If
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "DOGE" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.DOGE, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
+        End If
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "LTC" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.LTC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
+        End If
+
+        If coins.Count = 0 Then
+            Throw New gsException($"Coin {payFromAccount.CoinCode} is not supported at this time")
+        End If
 
         Dim xx As New ExchangeService.CreateExchangeTaskForInvoiceRequest With {
             .ExchangeRequest = r,
@@ -489,6 +499,10 @@ Public Class restTransactions
                                                         Return z.CoinCode = "USDC" AndAlso z.Network = "ETH"
                                                     Case ExchangeService.Asset.USDT
                                                         Return z.CoinCode = "USDT" AndAlso z.Network = "ETH"
+                                                    Case ExchangeService.Asset.DOGE
+                                                        Return z.CoinCode = "DOGE" AndAlso z.Network = "DOGE"
+                                                    Case ExchangeService.Asset.LTC
+                                                        Return z.CoinCode = "LTC" AndAlso z.Network = "LTC"
                                                     Case Else
                                                         Return False
                                                 End Select

@@ -417,8 +417,8 @@ Public Class restSettings
             'End If
             params.Add(New SqlParameter("@tempWalletAgreementHook", customer.tempWalletAgreementHook.Trim))
             params.Add(New SqlParameter("@tempWalletRightSignatureAPI", customer.tempWalletRightSignatureAPI.Trim))
-            params.Add(New SqlParameter("@serviceWallet", customer.serviceWallet.Trim))  'TODO: validate wallet type
-            params.Add(New SqlParameter("@feeServiceWallet", customer.feeServiceWallet.Trim))
+            'params.Add(New SqlParameter("@serviceWallet", customer.serviceWallet.Trim))  'TODO: validate wallet type
+            'params.Add(New SqlParameter("@feeServiceWallet", customer.feeServiceWallet.Trim))
             params.Add(New SqlParameter("@serviceFee", customer.serviceFee))
             params.Add(New SqlParameter("@taxFee", customer.taxFee))
             params.Add(New SqlParameter("@exchangeFee", customer.exchangeFee))

@@ -903,17 +903,20 @@ Public Class NftFeeHandler
 
                                         Dim cost = CDec(locCost + rNFT("baseCost"))
                                         Dim groupName As String
+                                        Dim description As String
                                         If costKey > eNFTInvoiceCostType.None Then
                                             groupName = $"{costKey.ToString} {newdt.ToShortDateString}"
+                                            description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(costKey.ToString)
                                         Else
                                             groupName = $"Hosting {newdt.ToShortDateString}"
+                                            description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)
                                         End If
 
                                         D = New NFTFeeDetail With {
                                                .groupName = groupName,
                                                .dt = newdt,
                                                .hr = hour,
-                                               .Description = $"{CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)} {kwUsed}kW  @{FormatCurrency(cost, 3)}",
+                                               .Description = $"{description} {kwUsed}kW @{FormatCurrency(cost, 3)}",
                                                .flatHarvestDriven = X.flatHarvestDriven,
                                                .units = Math.Ceiling(kwUsed),
                                                .valueF = cost,

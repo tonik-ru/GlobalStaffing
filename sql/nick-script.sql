@@ -12315,10 +12315,14 @@ as
 				left join (select distinct aNft.customerID, 'accID' = accNft.id, accNft.appGroupID
 							from customerAppNft aNft inner join customerAccount accNft on accNft.id = aNft.preferredFeeAccountID
 							where aNft.preferredFeeAccountID is not null) as bills on r.appGroupID = bills.appGroupID  
+				left join (select distinct fromGroupID 
+							from transactions 
+							where confirmStatus in (-2,-1, 1)) as trans on a.groupID = trans.fromGroupID 
 		where r.deleteDate is null
 			and dateadd(hour,1,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
 			and r.appGroupID not in (select distinct fromGroupID from transactions WITH (NOLOCK) where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,9) and fromGroupID is not null)
 			and (isnull(minBalanceFiat,0) = 0 or r.appGroupID not in (select toGroupID from transactions WITH (NOLOCK) where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
+			and trans.fromGroupID is null --ignore rule if there are pending transaction from source wallet waiting signature
 
 
 	select 
@@ -17873,10 +17877,9 @@ as
 
 declare @ids table (id int, managerID int, clientID int, locationID int, locationCost money, 
 					algo varchar(20), assetCount int, maxOutput decimal(12,6), maxPower decimal(38,6),
-					ratio numeric(38,0), presentation char(1),
-					totalMiners int, activeMiners int)
+					ratio numeric(38,0), presentation char(1))
 
-insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxOutput,maxPower,ratio,presentation,totalMiners,activeMiners)
+insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxOutput,maxPower,ratio,presentation)
 select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost, 
 	asset.algorithm, asset.ct, asset.output,asset.power,
 	'ratio' = case 
@@ -17892,24 +17895,19 @@ select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost,
 					when asset.algorithm = 'KHeavyHash' then 'T'
 					when asset.algorithm = 'Etchash' then 'M'
 					when asset.algorithm = 'Kadena' then 'T'
-			end,
-	production.total, production.active 
+			end
 from customerNft n
 	inner join customerAppNft app on n.id = app.nftID 
 	inner join (select nftId, 'output' = sum(a.output), 'power' = sum(a.power), 'algorithm' = max(a.algorithm) , 'ct' = count(a.id) 
 					from customerNftAsset a where a.deleteDate is null 
 					group by nftID
 				) as asset on asset.nftID = n.id 
-	left join (select nftID, 'total' = floor(avg(totalMiners)), 'active' = floor(avg(activeMiners)) 
-					from nftMining.dbo.nftMiningStats where (@fromDt is null or createDate > @fromDt) and (@toDt is null or createDate < dateadd(day,1,@toDt))
-					group by nftID
-				) as production on production.nftid = n.id 
 where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
 and (
 		(@nftID is not null and n.id = @nftID)
 		or (@nftID is null and (n.customerID = @customerID or app.customerID = @customerID))
     )
-group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power,production.total, production.active 
+group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power 
 
 
 select top 1000 
@@ -18055,15 +18053,19 @@ begin
 		'presentation' = max(presentation),
 		'totalMiners' = totalMiners,
 		'activeMiners' = activeMiners,
-		'production' = round(avg(avghashrate) /  (maxOutput * (cast(activeMiners as decimal(38,2)))  / activeMiners) / 10,2),
-		'upTime' = activeMiners * 100 / totalMiners
+		'production' = case when isnull(activeMiners,0) = 0 or isnull(maxOutput,0) = 0 then 0 else round(avg(avghashrate) /  (maxOutput * (cast(activeMiners as decimal(38,2)))  / activeMiners) / 10,2) end,
+		'upTime' = case when isnull(totalMiners,0) = 0 then 0 else activeMiners * 100 / totalMiners end
 	from (
 			select 'createDate' = cast(d.createDate as date),
-				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,locationID,ids.maxOutput,ids.totalMiners,ids.activeMiners,
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,locationID,ids.maxOutput,totalMiners,activeMiners,
 				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else kwUsed end
 
 			from nftMining.dbo.poolDeposits d
 				inner join @ids as ids on d.nftID = ids.id
+				left join (select nftID, 'createDate' = cast(createDate as date), 'totalMiners' = floor(avg(totalMiners)), 'activeMiners' = floor(avg(activeMiners)) 
+							from nftMining.dbo.nftMiningStats where (@fromDt is null or createDate > @fromDt) and (@toDt is null or createDate < dateadd(day,1,@toDt))
+							group by nftID, cast(createDate as date)
+						) as production on production.nftid = d.nftID and production.createDate = cast(d.createDate as date)
 			where (@fromDt is null or d.createDate > @fromDt)
 				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
 				and avgHashrate > 0
@@ -18083,10 +18085,11 @@ begin
 		'fiatTotalGross' = (avg(aa.pw) * 100 / sum(kwUsed)) * sum(d.fiatAmount) / 100,
 		'fiatTotalCost' =  (avg(aa.pw) * 100 / sum(kwUsed)) * (sum(kwUsed) *  max(locationCost)) / 100  ,
 		'ratio' = max(ratio),
-		'presentation' = max(presentation)
+		'presentation' = max(presentation),
+		'workingMiners' = floor(sum(kwUsed) / 24 / avg(aa.pw))
 	from (
 			select 'createDate' = cast(d.createDate as date),ids.id,
-				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,locationID,ids.maxOutput,ids.totalMiners,ids.activeMiners,
+				ids.algo,d.fiatPerG,d.coinPerG,avghashrate,fiatAmount,ratio,presentation,locationCost,
 				'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0.01 else kwUsed end
 
 			from nftMining.dbo.poolDeposits d

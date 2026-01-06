@@ -38,7 +38,7 @@ Public Class NftInvoice
     Public Property managerID As Integer
     Public Property locationID As Integer
     Public Property nftID As Integer
-    Public Property typeID As Integer
+    Public Property typeID As Integer '0 - client / 1 - hosting / 2 - onsite / 3 - remote / 4 - admin
     Public Property memo As String
     Public Property createDate As DateTime
     Public Property approveDate As DateTime

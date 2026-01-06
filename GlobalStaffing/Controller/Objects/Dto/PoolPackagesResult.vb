@@ -242,7 +242,7 @@ Public Class PoolPackagesResult
         Public Property coins As List(Of candleCoin)
         Public Property algos As List(Of candleAlgo)
         Public Property facilities As List(Of candleFacility)
-        Public Property miners As List(Of candle)
+        Public Property miners As List(Of candleMiner)
 
         Public Sub New()
         End Sub
@@ -277,7 +277,7 @@ Public Class PoolPackagesResult
             Next
 
             rows = DS.Tables("dashMiner").Select
-            miners = rows.Select(Function(x) New PoolPackagesResult.candle(x)).ToList
+            miners = rows.Select(Function(x) New PoolPackagesResult.candleMiner(x)).ToList
             For Each grp In miners.GroupBy(Function(x) x.name)
                 avgHashrate = grp.Average(Function(x) x.avghashrate)
                 grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
@@ -301,25 +301,28 @@ Public Class PoolPackagesResult
             fiatPerU = Common.ConvertDecimal(R("fiatPerG"))
             coinPerU = Common.ConvertDecimal(R("coinPerG"))
             costPerU = Common.ConvertDecimal(R("costPerG"))
+
+            unit = R("presentation").ToString
+            multiplier = Common.ConvertDecimal(R("ratio"))
+
         End Sub
 
         Public Overridable Sub ReCalculateCosts(midHash As Decimal)
-            Dim multiplier As Decimal
-            If midHash > 0 AndAlso midHash < 1000 Then
-                'present as Gigahash
-                multiplier = 1
-                unit = "G"
-            ElseIf midHash > 0 AndAlso midHash < 1000000 Then
-                'present as Terahash
-                multiplier = 0.001D
-                unit = "T"
-            Else
-                'present as Petahash
-                multiplier = 0.000001D
-                unit = "P"
-            End If
+            'If midHash > 0 AndAlso midHash < 1000 Then
+            '    'present as Gigahash
+            '    multiplier = 1
+            '    unit = "G"
+            'ElseIf midHash > 0 AndAlso midHash < 1000000 Then
+            '    'present as Terahash
+            '    multiplier = 0.001D
+            '    unit = "T"
+            'Else
+            '    'present as Petahash
+            '    multiplier = 0.000001D
+            '    unit = "P"
+            'End If
 
-            avghashrate *= multiplier
+            avghashrate /= multiplier
             fiatPerU /= multiplier
             coinPerU /= multiplier
             costPerU /= multiplier
@@ -343,6 +346,8 @@ Public Class PoolPackagesResult
         Public Property totalFiatNET As Decimal
 
         Public Property unit As String
+
+        <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property multiplier As Decimal
     End Class
 
     Public Class candleRevenue
@@ -429,6 +434,7 @@ Public Class PoolPackagesResult
         Inherits candle
 
         Public Property difficulties As New List(Of DataItem)
+        Public Property hashrateUnit As String
 
         Public Sub New()
         End Sub
@@ -456,6 +462,29 @@ Public Class PoolPackagesResult
                 Next
             End If
         End Sub
+
+        Public Overrides Sub ReCalculateCosts(midHash As Decimal)
+            MyBase.ReCalculateCosts(midHash)
+
+            If midHash > 1000 Then
+                If unit = "G" AndAlso midHash > 10000000 Then
+                    hashrateUnit = "P"
+                    avghashrate /= 10000000
+                ElseIf unit = "G" AndAlso midHash > 1000 Then
+                    hashrateUnit = "T"
+                    avghashrate /= 1000
+                ElseIf unit = "T" AndAlso midHash > 1000 Then
+                    hashrateUnit = "P"
+                    avghashrate /= 1000
+                Else
+                    hashrateUnit = unit
+                End If
+            Else
+                hashrateUnit = unit
+            End If
+
+
+        End Sub
     End Class
 
     Public Class candleFacility
@@ -476,6 +505,19 @@ Public Class PoolPackagesResult
             activeMiners = R("activeMiners")
             totalMiners = R("totalMiners")
             downMiners = totalMiners - activeMiners
+        End Sub
+    End Class
+
+    Public Class candleMiner
+        Inherits candle
+
+        Public Property workingMiners As Integer
+
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            MyBase.New(R)
+            workingMiners = R("workingMiners")
         End Sub
     End Class
 End Class

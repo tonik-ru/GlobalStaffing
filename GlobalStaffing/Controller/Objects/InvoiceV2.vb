@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports GlobalStaffingCrypto.BlockchainAccess.Dogecoin
 
 Public Class InvoiceV2
     Inherits InvoiceBase
@@ -222,6 +223,10 @@ Public Class InvoiceV2
                 Return ExchangeService.Asset.BTC
             Case "ETH"
                 Return ExchangeService.Asset.ETH
+            Case "DOGE"
+                Return ExchangeService.Asset.DOGE
+            Case "LTC"
+                Return ExchangeService.Asset.LTC
             Case Else
                 Throw New Exception("Coincode not supported")
         End Select
