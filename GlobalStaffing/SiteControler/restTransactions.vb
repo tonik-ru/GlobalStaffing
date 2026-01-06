@@ -1072,11 +1072,7 @@ Public Class restTransactions
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount < 1 Then
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-        ElseIf usdcAmount <= 10 AndAlso (CoinFrom.CoinCode = "KAS") Then 'no reserve needs exchange
-            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
-        ElseIf usdcAmount <= 20 AndAlso (CoinTo.CoinCode = "XRP" OrElse CoinTo.CoinCode = "LTC" OrElse CoinTo.CoinCode = "DOGE") Then 'no reserve needs exchange
-            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
-        ElseIf usdcAmount < 10 AndAlso CoinFrom.CoinCode <> "KAS" Then
+        ElseIf usdcAmount < 5 AndAlso CoinFrom.CoinCode <> "KAS" Then
             If (CoinFrom.isBBNetwork AndAlso CoinTo.isBBNetwork) OrElse
                 (CoinFrom.CoinCode = CoinTo.CoinCode AndAlso
                     CoinFrom.Network = CoinTo.Network AndAlso
@@ -1087,6 +1083,10 @@ Public Class restTransactions
             Else
                 output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
             End If
+        ElseIf usdcAmount <= 5 AndAlso (CoinFrom.CoinCode = "KAS") Then 'no reserve needs exchange
+            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
+        ElseIf usdcAmount <= 5 AndAlso (CoinTo.CoinCode = "XRP" OrElse CoinTo.CoinCode = "LTC" OrElse CoinTo.CoinCode = "DOGE") Then 'no reserve needs exchange
+            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
         ElseIf output.errors.Count = 0 Then
             If Profile IsNot Nothing Then
                 If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
