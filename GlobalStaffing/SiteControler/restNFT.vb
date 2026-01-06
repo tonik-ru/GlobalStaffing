@@ -3,6 +3,7 @@ Imports System.ComponentModel.DataAnnotations
 Imports System.Data.SqlClient
 Imports System.Globalization
 Imports System.Net.Http
+Imports System.Threading.Tasks
 Imports System.Xml
 Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
@@ -2173,6 +2174,7 @@ Public Class restNFT
                 Throw New gsException("Not allowed")
             End If
             req.clientID = watcher.clientID
+            req.workerStats = False
         End If
 
         Dim customerID As Integer = req.clientID
@@ -2181,11 +2183,11 @@ Public Class restNFT
         End If
         'Threading.Thread.Sleep(3000)
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, customerID, (watcher Is Nothing), (watcher Is Nothing))), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFTAsset(req, customerID, (watcher Is Nothing))), Encoding.UTF8, "application/json")
 
         Return res
     End Function
-    Public Shared Function GetNFtAsset(req As GetNFTAssetInput, activeCustomerID As Integer, FullLoad As Boolean, RealTimeStats As Boolean) As GetNFTAssetResult
+    Public Shared Function GetNFtAsset(req As GetNFTAssetInput, activeCustomerID As Integer, FullLoad As Boolean) As GetNFTAssetResult
         Dim DS As DataSet
         Dim basket As AccountNFTBasket = Nothing
         Dim output As New GetNFTAssetResult With {.searchID = If(req.searchID <> "", req.searchID, Guid.NewGuid.ToString)}
@@ -2228,12 +2230,31 @@ Public Class restNFT
             End If
         End If
 
-        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True, FullLoad)).ToList
-        Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
+        Dim allNfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True, FullLoad)).ToList
+        Dim assets = allNfts.SelectMany(Function(x) x.assets).ToList
+        Dim nftIDs = assets.Select(Function(x) x.nftID).Distinct.ToList
+        Dim nfts = allNfts.Where(Function(x) nftIDs.Contains(x.id)).ToList
         'Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
 
-        If RealTimeStats Then
+        If req.workerStats Then
+            Dim client = New MiningcoreClient.Client()
+            For Each N In nfts
+                Dim h As NFTHarvestData = N.harvestList.FirstOrDefault(Function(x) x.type = eNFTHarvestDataType.Miningcore)
+                If h Is Nothing Then
+                    Continue For
+                End If
 
+                Dim workers = SessionBasket.GetTeaPoolStats(N)
+
+                workers.ForEach(Sub(w)
+                                    Dim a = assets.FirstOrDefault(Function(x) x.nftID = N.id AndAlso String.Compare(x.internalName, w.Worker, True) = 0)
+                                    If a Is Nothing Then
+                                        Exit Sub
+                                    End If
+
+                                    a.SetRealtimeStats(w)
+                                End Sub)
+            Next
         End If
 
         If req.sortDecending = False Then
@@ -2243,8 +2264,7 @@ Public Class restNFT
         End If
 
 
-        Dim nftIDs = output.assets.Select(Function(x) x.nftID).Distinct.ToList
-        output.nfts = nfts.Where(Function(x) nftIDs.Contains(x.id)).ToList
+        output.nfts = nfts
         output.nfts.ForEach(Function(x)
                                 x.assets.Clear()
                                 Return Nothing

@@ -823,6 +823,38 @@ Public Class SessionBasket
         End Using
     End Function
 
+    Public Shared Function GetTeaPoolStats(N As AccountNFT) As List(Of MiningcoreClient.WorkerDetail)
+        Return _cache.GetOrAddWithPolling($"poolStats-{N.id}", Function()
+                                                                   Dim client = New MiningcoreClient.Client()
+                                                                   Dim workers As New List(Of MiningcoreClient.WorkerDetail)
+                                                                   Dim pageNum = 0
+                                                                   Dim itemsPerPage = 1000
+                                                                   Dim h As NFTHarvestData = N.harvestList.FirstOrDefault(Function(x) x.type = eNFTHarvestDataType.Miningcore)
+                                                                   While True
+                                                                       Dim workersResp As MiningcoreClient.WorkerDetailsResponse = Nothing
+                                                                       For tryCount = 1 To 3
+                                                                           Try
+                                                                               workersResp = client.WorkersAsync(h.accessKey, h.coinCode, pageNum, itemsPerPage).GetAwaiter.GetResult
+                                                                               workers.AddRange(workersResp.Workers)
+
+                                                                               If Not workersResp.HasMore Then Exit While
+                                                                               pageNum += 1
+                                                                               Exit For
+                                                                           Catch ex As TaskCanceledException
+                                                                               'try again
+                                                                           End Try
+
+                                                                           If tryCount = 3 Then
+                                                                               Throw New TaskCanceledException($"Failed to get Pool Workers stats {N.id.ToString}")
+                                                                           End If
+                                                                           Task.Delay(300)
+                                                                       Next
+                                                                   End While
+
+                                                                   Return workers
+                                                               End Function, 2)
+    End Function
+
     Public Shared Property NFTs(includeAssset As Boolean, ID As Integer) As List(Of AccountNFT)
         Get
             Dim ActiveCustomer = CurrentVisitor.ActiveCustomer

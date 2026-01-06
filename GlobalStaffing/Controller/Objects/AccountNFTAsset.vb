@@ -68,6 +68,8 @@
     Public Property locationName As String
     Public Property clientName As String
 
+    Public Property realTimeStat As Boolean
+
     Public Sub New()
     End Sub
 
@@ -161,6 +163,25 @@
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
             .status = eStatus.Existing
         End With
+    End Sub
+
+    Public Sub SetRealtimeStats(w As MiningcoreClient.WorkerDetail)
+        Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        realTimeStat = True
+
+        If activeStatus = AccountNFTAsset.eActiveStatus.Active AndAlso w.Status.ToLower = "offline" Then
+            activeStatus = AccountNFTAsset.eActiveStatus.Interruption
+            upTimeMinutes = 0
+        ElseIf activeStatus <> AccountNFTAsset.eActiveStatus.Active AndAlso w.Status.ToLower = "online" Then
+            activeStatus = AccountNFTAsset.eActiveStatus.Active
+            upTimeMinutes = 1
+        End If
+
+        upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
+        currentHashrate = Math.Round(w.RecentHashrate / Math.Pow(10, hashrateDividePower), If(hashrateDividePower < 9, 4, 2))
+        lastShare = epoch.AddSeconds(w.LastActive).ToLocalTime()
+        reconnects = CInt(w.ConnectionsCount24hrs)
+        rejectRate = w.RejectionPercent
     End Sub
 
     Public Function CompareValue(sortColumn As GetNFTAssetInput.eSearchType) As Object

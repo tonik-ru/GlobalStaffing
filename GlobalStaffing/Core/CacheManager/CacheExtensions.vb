@@ -128,7 +128,7 @@ Namespace Core.CacheManager
             Catch ex As Soss.Client.ObjectExistsException
                 res = cache.PollForCachedObj(Of T)(key)
             Catch ex As Exception
-                Throw New ApplicationException("Populate Cache Error [" & key & "]", ex)
+                Throw New ApplicationException($"Populate Cache Error [{key}] - {ex.Message}", ex)
             Finally
                 If lockAcquired Then cache.Remove($"lock-{key}")
             End Try
