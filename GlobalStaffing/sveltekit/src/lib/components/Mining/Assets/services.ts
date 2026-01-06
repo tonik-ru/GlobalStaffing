@@ -1654,7 +1654,7 @@ export class AssetDetails {
 		data: iGetNFTStatsResult | undefined;
 		loading: boolean;
 	} = {
-		type: 1,
+		type: 2,
 		data: undefined,
 		loading: false
 	};

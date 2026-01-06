@@ -192,8 +192,15 @@
 									<span class="fs110 t-6">{$AssetDetailInterface.asset.name}</span>
 									<span class="fs85 text-muted">Current Output: {$AssetDetailInterface.asset.currentHashrate} {$AssetDetailInterface.asset.hashratePresentation}</span>
 								</div>
-								<div>
-									<ActiveStatus className="flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} isInGrid={false} />
+								<div class="ms-auto flex flex-row items-center gap-5">
+									<div class="lh-1 flex flex-col gap-1">
+										<span class="fs100 t-6 lh-md">{$AssetDetailInterface.asset.upTime}</span>
+										<span class="fs85 text-muted">Uptime</span>
+									</div>
+									<div class="flex flex-col items-center">
+										<ActiveStatus className="flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} isInGrid={false} />
+										<span class="fs85 text-muted">Status</span>
+									</div>
 								</div>
 							</div>
 						{/if}
@@ -303,14 +310,15 @@
 						{#key $AssetDetailInterface.stats.data}
 							{#if Array.isArray($AssetDetailInterface.stats.data?.hashrateData) && $AssetDetailInterface.stats.data?.hashrateData.length}
 								<div class="mb-4 flex w-full! flex-col gap-2">
-									<Label text="Active Units" />
+									<Label text="Active (Daily)" />
 									<div class="flex-1">
 										<Charts
 											id="assetdetailspanel-01"
 											categories={$AssetDetailInterface.stats.data?.categories}
 											series={$AssetDetailInterface.stats.data?.activeMinerData}
 											height={170}
-											title="Active Units"
+											title="Active (Daily)"
+											showXScale={false}
 										/>
 									</div>
 									<Label text="Average Hash Rate" />
@@ -321,6 +329,9 @@
 											series={$AssetDetailInterface.stats.data?.hashrateData}
 											height={170}
 											title="Hash Rate"
+											seriesDisplayFormat="number"
+											seriesDisplayFormatSuffix="{$AssetDetailInterface.stats.data?.hashratePresentation}H/s"
+											showXScale={false}
 										/>
 									</div>
 								</div>

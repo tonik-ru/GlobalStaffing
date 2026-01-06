@@ -601,8 +601,9 @@ export class PoolUIData {
 		{ text: 'Worker', id: 'internalName', sortable: true },
 		{ text: 'Status', id: 'activeStatus', sortable: true, maxWidth: 100 },
 		{ text: 'Address', id: 'address', sortable: true },
-		{ text: '1H Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, customCellID: 'currentHashrate' },
+		{ text: 'Current Hashrate', id: 'currentHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, customCellID: 'currentHashrate' },
 		{ text: '1D Hashrate', id: 'avgHashrate', format: '~x~ ~hashratePresentation~', suffix: 'H/S', sortable: true, tooltip: 'Rolling 24 hours/EST timezone' },
+		{ text: 'Uptime', id: 'upTime', sortable: true },
 		{ text: 'Rejection Rate', id: 'rejectRate', sortable: true },
 		{ text: 'Last Submit', customCellID: 'lastShare', id: 'lastShare', dataType: 'datetime', cellClass: 'fs80', sortable: true },
 		{ text: 'Reconnects', customCellID: 'reconnects', id: 'reconnects', sortable: true }
