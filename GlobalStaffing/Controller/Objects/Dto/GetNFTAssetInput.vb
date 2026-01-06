@@ -19,6 +19,7 @@
     Public Property activeStatus As List(Of Integer)
     Public Property taskState As AccountNFTAsset.eTaskState
     Public Property includeStats As Boolean
+    Public Property workerStats As Boolean
 
     Public Property sortColumn As eSearchType
     Public Property sortDecending As Boolean

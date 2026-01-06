@@ -17947,9 +17947,9 @@ begin
 	
 	insert into @movingAvg
 	SELECT
-		cast(createDate as date) as dt,
+		createDate as dt,
 		AVG(fiatAmount) OVER (
-			ORDER BY cast(createDate as date)
+			ORDER BY createDate
 			ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
 		) AS moving_avg_7day
 	FROM
@@ -17957,20 +17957,20 @@ begin
 			'fiatAmount' = sum(fiatAmount)
 			from  nftMining.dbo.poolDeposits d
 				inner join @ids as ids on d.nftID = ids.id
-			where (@fromDt is null or d.createDate > @fromDt)
+			where (@fromDt is null or d.createDate > dateadd(day,-7,@fromDt))
 				and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
 			group by cast(createDate as date)) as p
 	ORDER BY
-		cast(createDate as date)
+		createDate
 
 	select top 1000
 		'label' = FORMAT(d.createDate, 'ddd MMM dd'),
 		'name' = '',
-		'fiatPerG' = avg(d.fiatPerG),
-		'coinPerG' = avg(d.coinPerG),
+		'fiatPerG' = 0,
+		'coinPerG' = 0,
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = sum(kwUsed),
-		'costPerG' = sum(kwUsed) *  max(locationCost) / avg(avghashrate),
+		'costPerG' = 0,
 		'fiatTotalGross' = sum(d.fiatAmount),
 		'fiatTotalCost' = sum(kwUsed) *  max(locationCost),
 		'ratio' = max(ratio),
@@ -17988,7 +17988,7 @@ begin
 				and avgHashrate > 0
 		 ) as d
 		 left join @movingAvg as ma on cast(d.createDate as date) = ma.dt 
-	group by d.createDate, algo
+	group by d.createDate
 	order by d.createDate
 
 	select top 1000

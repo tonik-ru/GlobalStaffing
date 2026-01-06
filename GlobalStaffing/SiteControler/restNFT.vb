@@ -2181,11 +2181,11 @@ Public Class restNFT
         End If
         'Threading.Thread.Sleep(3000)
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, customerID, (watcher Is Nothing))), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, customerID, (watcher Is Nothing), (watcher Is Nothing))), Encoding.UTF8, "application/json")
 
         Return res
     End Function
-    Public Shared Function GetNFtAsset(req As GetNFTAssetInput, activeCustomerID As Integer, FullLoad As Boolean) As GetNFTAssetResult
+    Public Shared Function GetNFtAsset(req As GetNFTAssetInput, activeCustomerID As Integer, FullLoad As Boolean, RealTimeStats As Boolean) As GetNFTAssetResult
         Dim DS As DataSet
         Dim basket As AccountNFTBasket = Nothing
         Dim output As New GetNFTAssetResult With {.searchID = If(req.searchID <> "", req.searchID, Guid.NewGuid.ToString)}
@@ -2231,6 +2231,10 @@ Public Class restNFT
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True, FullLoad)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
         'Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
+
+        If RealTimeStats Then
+
+        End If
 
         If req.sortDecending = False Then
             output.assets = assets.OrderBy(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList

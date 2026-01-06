@@ -323,9 +323,9 @@ Public Class PoolPackagesResult
             'End If
 
             avghashrate /= multiplier
-            fiatPerU /= multiplier
-            coinPerU /= multiplier
-            costPerU /= multiplier
+            fiatPerU *= multiplier
+            coinPerU *= multiplier
+            costPerU *= multiplier
 
 
             netPerU = fiatPerU - costPerU
