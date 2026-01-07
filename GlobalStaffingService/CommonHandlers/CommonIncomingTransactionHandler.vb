@@ -249,6 +249,9 @@ Public Class CommonIncomingTransactionHandler
         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
         pList.Add(New SqlParameter("@createDate", T.BlockDate))
         pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
+        If fromAmountFiat < 1 Then
+            pList.Add(New SqlParameter("@notVisible", 1))
+        End If
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
         dt = DS.Tables(0)
         Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
