@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
+
 	export let size = 0.22;
 	export let speed = '';
 	export let height = 100;
 	export let width = 86;
 </script>
 
-<div class="cubeLoader ns ni" {...$$restProps}>
+<div class="cubeLoader ns ni" class:reduced-motion={$reducedMotionStore} {...$$restProps}>
 	<div class="cubeLoaderCont" style="transform: scale({size});height:{height}px;width:{width}px;">
 		<div class="h1Container">
 			<div class="cl_cube _h1 _w1 _l1" style="animation-duration: {speed ? speed : '4s'};">
@@ -1139,5 +1141,9 @@
 		100% {
 			transform: translate(0%, 100%);
 		}
+	}
+
+	.cubeLoader.reduced-motion .cl_cube {
+		animation: none;
 	}
 </style>
