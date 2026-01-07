@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
+
 	function uid() {
 		return Math.random().toString(36).substring(2);
 	}
@@ -18,6 +20,7 @@
 
 	$: idClip = uniqueKey ? `${uniqueKey}-idClip` : uid();
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();
+	$: shouldAnimate = animate && !$reducedMotionStore;
 </script>
 
 <svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw {className}" {...$$restProps}>
@@ -33,17 +36,17 @@
 		</clipPath>
 		<linearGradient id={idGradient}>
 			<stop stop-color={primaryColor} stop-opacity={primaryOpacity} offset="0%">
-				{#if animate}
+				{#if shouldAnimate}
 					<animate dur="{speed}s" values="-2; 1" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>
 			<stop stop-color={secondaryColor} stop-opacity={secondaryOpacity} offset="50%">
-				{#if animate}
+				{#if shouldAnimate}
 					<animate dur="{speed}s" values="-1.5; 1.5" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>
 			<stop stop-color={primaryColor} stop-opacity={primaryOpacity} offset="100%">
-				{#if animate}
+				{#if shouldAnimate}
 					<animate dur="{speed}s" values="-1; 2" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>

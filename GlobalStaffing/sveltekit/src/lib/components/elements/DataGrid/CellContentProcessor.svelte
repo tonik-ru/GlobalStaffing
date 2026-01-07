@@ -22,6 +22,7 @@
 
 	let popover: HTMLDivElement | null = null;
 	let hoverTimeout: ReturnType<typeof setTimeout>;
+	let hideTimeout: ReturnType<typeof setTimeout>;
 
 	const handleMouseEnter = (event: MouseEvent) => {
 		let showTip = header?.tooltip ?? originalValue;
@@ -35,6 +36,7 @@
 		const target = event.currentTarget as HTMLElement;
 		const rect = target.getBoundingClientRect();
 
+		clearTimeout(hideTimeout);
 		hoverTimeout = setTimeout(() => {
 			if (popover) popover.remove();
 			popover = document.createElement('div');
@@ -53,18 +55,25 @@
 				zIndex: '99999',
 				wordBreak: 'break-word',
 				boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-				pointerEvents: 'none'
+				pointerEvents: 'auto',
+				userSelect: 'text'
 			});
+			popover.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+			popover.addEventListener('mouseleave', removePopover);
 			document.body.appendChild(popover);
 		}, 150);
 	};
 
-	const handleMouseLeave = () => {
-		clearTimeout(hoverTimeout);
+	const removePopover = () => {
 		if (popover) {
 			popover.remove();
 			popover = null;
 		}
+	};
+
+	const handleMouseLeave = () => {
+		clearTimeout(hoverTimeout);
+		hideTimeout = setTimeout(removePopover, 100);
 	};
 
 	onDestroy(handleMouseLeave);

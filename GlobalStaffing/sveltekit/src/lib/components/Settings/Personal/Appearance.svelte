@@ -21,13 +21,17 @@
 	import { readColorScheme } from './readColorScheme';
 	import { onMount } from 'svelte';
 	import { storage } from '$components/Login/services';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 
 	let isMounted = false;
 	let displayBalances = true;
+	let reducedMotion = false;
 
 	onMount(async () => {
 		schemeMode.set(_Storage.getCookie('dark'));
 		displayBalances = _Storage.getCookie('displayBalances') === '0' ? false : true;
+		reducedMotion = _Storage.getCookie('reducedMotion') === '1' ? true : false;
+		reducedMotionStore.set(reducedMotion);
 		isMounted = true;
 	});
 
@@ -47,6 +51,14 @@
 		setTimeout(() => {
 			location.reload();
 		}, 300);
+	};
+	const handleReducedMotion = () => {
+		if (reducedMotion) {
+			_Storage.setCookie('reducedMotion', '1', 60 * 60 * 24 * 365);
+		} else {
+			_Storage.deleteCookie('reducedMotion');
+		}
+		reducedMotionStore.set(reducedMotion);
 	};
 </script>
 
@@ -74,6 +86,9 @@
 		<h6 class="mt-5">Other Settings</h6>
 		<div class="col-12">
 			<ToggleSwitch label="Display Balances" bind:checked={displayBalances} on:change={handleDisplayBalances} />
+		</div>
+		<div class="col-12">
+			<ToggleSwitch label="Reduced Motion" bind:checked={reducedMotion} on:change={handleReducedMotion} />
 		</div>
 	</div>
 {/if}

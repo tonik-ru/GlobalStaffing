@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
-	// import { tweened } from 'svelte/motion';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 
 	export let height: number = 3,
 		min = 0,
@@ -16,6 +16,8 @@
 
 	export let background: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' | 'white' = 'white';
 	export let kind: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' = 'primary';
+
+	$: shouldAnimate = animated && !$reducedMotionStore;
 
 	if (progress === 100) {
 		animated = false;
@@ -51,13 +53,13 @@
 		class="progress bg-{background} bbProgress w-full! b-r {className}"
 		class:error
 		style="height: {height}px;"
-		class:animated={animated && progress < 100}
+		class:animated={shouldAnimate && progress < 100}
 		data-required={required}
 		data-reached={progress}
 		data-minrequired={minRequiredAmount}
 	>
 		<div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} data-valuemin={min} data-valuemax={max} />
-		{#if animated && progress < 100}
+		{#if shouldAnimate && progress < 100}
 			<div class="progress-animation force-gpu b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s" />
 		{/if}
 	</div>

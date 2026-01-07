@@ -70,6 +70,7 @@
 
 	import type { LayoutData } from './$types';
 	import { ErrorModalAdd } from '$components/elements/services';
+	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	export let data: LayoutData;
 	const storage = new Storage();
 	const DashboardAccountsService = new DashboardAccounts();

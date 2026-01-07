@@ -75,6 +75,8 @@
 	import { eTestingLevel } from '$lib/services/misc/types';
 	import { page } from '$app/stores';
 	import CanvasOrbLoader from './CanvasOrbLoader.svelte';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
+	import SpinLoader from './SpinLoader.svelte';
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 
 	export let forceVisible = false;
@@ -88,7 +90,11 @@
 		class="loadingAnimation full-height ns flex w-full! items-center justify-center {preventUserInteraction ? '' : 'ni'}"
 	>
 		<div class="canvasOrbLoader">
-			<CanvasOrbLoader size={100} />
+			{#if $reducedMotionStore}
+				<SpinLoader size={60} />
+			{:else}
+				<CanvasOrbLoader size={100} />
+			{/if}
 		</div>
 		{#if $bbaLoader.config.showMessage && !forceVisible}
 			<span class="message" in:fade|global={{ delay: 800, duration: 300 }}>

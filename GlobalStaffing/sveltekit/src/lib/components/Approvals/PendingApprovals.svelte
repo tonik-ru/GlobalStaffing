@@ -35,6 +35,7 @@
 		$pendingApprovalsInterface.checked_pendingTransactionApprovals = items?.filter((i: any) => i._checked) ?? [];
 		if ($pendingApprovalsInterface.key && !searchString) {
 			items = $pendingApprovalsInterface.pendingTransactionApprovals;
+			items = [...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items];
 		}
 	}
 </script>
@@ -99,7 +100,7 @@
 						</span>
 					{:else if header.id === 'transactionID'}
 						<div
-							class="fs80 text-primary text-decoration-underline"
+							class="fs95 text-primary text-decoration-underline flex items-center gap-1"
 							on:click={() => {
 								transactionDetailsInit(item.transactionID, { approval: item });
 							}}
@@ -112,6 +113,7 @@
 							tabindex="0"
 						>
 							{item.transactionID}
+							<SvgIcon icon="outline/square-rounded-arrow-right" className="text-neutral" size={12} />
 						</div>
 					{:else if header.id === 'amountFiat'}
 						<span class="t-6 nowrap lh-sm flex flex-col items-start">

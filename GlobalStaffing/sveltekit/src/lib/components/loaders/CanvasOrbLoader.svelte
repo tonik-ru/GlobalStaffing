@@ -3,6 +3,7 @@
 	import { tweened } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 	export let size = 150;
 	export let delayIn = 200;
 	export let className = '';
@@ -12,7 +13,10 @@
 	const speedc = tweened(6);
 
 	onMount(() => {
-		// change --orb-duratio to 30
+		if ($reducedMotionStore) {
+			speedc.set(0, { duration: 0 });
+			return;
+		}
 		setTimeout(() => {
 			speedc.set(5, { duration: 6000, easing: cubicOut });
 			setTimeout(() => {
@@ -24,15 +28,20 @@
 		}, 400);
 		document.documentElement.style.setProperty('--orb-speed', `${speed}s`);
 	});
+
+	$: if (!$reducedMotionStore) {
+		speedc.set(3, { duration: 0 });
+		document.documentElement.style.setProperty('--orb-speed', `${speed}s`);
+	}
 </script>
 
 <div
-	in:scale|local={{ start: 0.7, duration: 1200, easing: cubicOut, delay: delayIn }}
+	in:scale|local={{ start: 0.7, duration: $reducedMotionStore ? 0 : 1200, easing: cubicOut, delay: $reducedMotionStore ? 0 : delayIn }}
 	class="orb-container {className}"
 	style="width: {size}px; height: {size}px; opacity: {opacity}; {$$restProps.style ?? ''}"
 >
 	<div class="orb-container" style="--orb-size: {size}px; width: {size}px; height: {size}px; --orb-speedmultiplier: {$speedc};">
-		<div class="orb"></div>
+		<div class="orb" class:reduced-motion={$reducedMotionStore}></div>
 	</div>
 </div>
 
@@ -112,6 +121,10 @@
 		transition: all 1s ease-in-out;
 		animation: rotate var(--orb-speed) linear infinite;
 		opacity: var(--orb-opacity) !important;
+	}
+
+	.orb.reduced-motion::before {
+		animation: none;
 	}
 
 	.orb::after {

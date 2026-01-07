@@ -76,6 +76,7 @@
     <TypeScriptCompile Include="src\lib\services\misc\Boundary\DefaultBoundary.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\getCountriesStates.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\placesAutocomplete.ts" />
+    <TypeScriptCompile Include="src\lib\services\misc\reducedMotion.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\statusBarColor.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\tagsColors.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\themes.ts" />

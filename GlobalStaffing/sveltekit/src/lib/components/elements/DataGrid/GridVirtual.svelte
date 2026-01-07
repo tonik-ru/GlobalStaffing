@@ -974,7 +974,7 @@
 	{/if}
 	{#if isMounted && items.length}
 		<VirtualList2 {items} {itemHeight}>
-			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
+			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName} bg-blur">
 				<div class="pinned-columns">
 					{#if showCheckboxes}
 						<div class="grid-tick ns flex items-center justify-center">
@@ -985,7 +985,7 @@
 						{#if header.visible !== false}
 							<div
 								data-key={header.id}
-								class="grid-cell bg-blur"
+								class="grid-cell"
 								class:data-icon-only={header.format === '~icon~'}
 								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
 							>
@@ -1008,6 +1008,7 @@
 									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
+											blurBackdrop={false}
 											size="xxs"
 											icon="arrow-down"
 											iconSize={10}
@@ -1027,7 +1028,7 @@
 						{#if header.visible !== false}
 							<div
 								data-key={header.id}
-								class="grid-cell bg-blur"
+								class="grid-cell"
 								class:data-icon-only={header.format === '~icon~'}
 								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
 							>
@@ -1050,6 +1051,7 @@
 									<span class="t-4 cursor-pointer">
 										<Context
 											items={headerContextItems(header)}
+											blurBackdrop={false}
 											size="xxs"
 											icon="arrow-down"
 											iconSize={10}
@@ -1339,7 +1341,7 @@
 	.unpinned-columns {
 		overflow-x: visible;
 		flex: 1;
-		width: 100%;
+		min-width: fit-content;
 	}
 
 	.right-pinned-columns {
@@ -1582,6 +1584,8 @@
 
 	.unpinned-columns .grid-cell:last-child {
 		border-right: none;
+		flex: 1;
+		max-width: none !important;
 	}
 
 	/* desktop only */

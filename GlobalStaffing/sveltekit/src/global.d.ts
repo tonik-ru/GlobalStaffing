@@ -982,6 +982,9 @@ declare global {
 				accountID: number;
 				coldWallet: boolean;
 				coldStorageID: string;
+				classification: string;
+				destination: string;
+				source: string;
 
 				// _coldStorage: string;
 				_coldKeyAvailable: boolean;

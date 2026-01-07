@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import InView from '$components/elements/InView.svelte';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 
 	export let width: number | string = 100;
 	export let height: number | string = 100;
@@ -177,6 +178,11 @@
 			return;
 		}
 
+		if ($reducedMotionStore) {
+			isAnimating = false;
+			return;
+		}
+
 		animationId = window.requestAnimationFrame(render);
 		if (timestamp - lastTimestamp < 1000 / FPS) return;
 
@@ -203,8 +209,31 @@
 	function startAnimation() {
 		if (isAnimating) return;
 
+		if ($reducedMotionStore) {
+			renderStaticFrame();
+			return;
+		}
+
 		isAnimating = true;
 		animationId = window.requestAnimationFrame(render);
+	}
+
+	function renderStaticFrame() {
+		if (!mounted || !canvas || !ctx) return;
+
+		const canvasWidth = canvas.width;
+		const canvasHeight = canvas.height;
+
+		if (canvasWidth === 0 || canvasHeight === 0) return;
+
+		ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+		blobArray.forEach((blob) => {
+			ctx.save();
+			ctx.translate(blob.dx, blob.dy);
+			blob.draw();
+			ctx.restore();
+		});
 	}
 
 	function initCanvas() {
@@ -339,9 +368,20 @@
 		updateBlobSpeed(speed);
 	}
 
-	const handleInView = () => {
+	$: if ($reducedMotionStore) {
+		stopAnimation();
+		renderStaticFrame();
+	} else if (mounted && canvas && ctx) {
 		startAnimation();
-		updateBlobSpeed(speed);
+	}
+
+	const handleInView = () => {
+		if ($reducedMotionStore) {
+			renderStaticFrame();
+		} else {
+			startAnimation();
+			updateBlobSpeed(speed);
+		}
 	};
 
 	const handleOutView = () => {

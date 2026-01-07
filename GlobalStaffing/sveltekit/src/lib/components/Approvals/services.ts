@@ -234,7 +234,14 @@ export class PendingApprovals {
 			},
 			{
 				text: 'From',
-				id: 'id',
+				id: 'source',
+				visible: true,
+				sortable: true,
+				width: 170
+			},
+			{
+				text: 'To',
+				id: 'destination',
 				visible: true,
 				sortable: true,
 				width: 170
@@ -253,19 +260,26 @@ export class PendingApprovals {
 				sortable: true,
 				width: 120
 			},
+			// {
+			// 	text: 'Details',
+			// 	id: 'detail',
+			// 	visible: true,
+			// 	sortable: true
+			// },
 			{
-				text: 'Details',
-				id: 'detail',
-				visible: true,
-				sortable: true
-			},
-			{
-				text: 'Note',
-				id: 'type',
+				text: 'Classification',
+				id: 'classification',
 				visible: true,
 				sortable: true,
 				width: 120
 			}
+			// {
+			// 	text: 'Note',
+			// 	id: 'type',
+			// 	visible: true,
+			// 	sortable: true,
+			// 	width: 120
+			// }
 		];
 		return this.headers;
 	};

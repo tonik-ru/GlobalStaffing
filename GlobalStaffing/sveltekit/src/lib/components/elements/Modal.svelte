@@ -40,6 +40,7 @@
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
 	import { preventBrowserHistorySwipeGestures, destroyBrowserHistorySwipeGestures } from '$lib/services/utilities/mobileUX';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -655,6 +656,9 @@
 	};
 
 	const animate = (node: any) => {
+		if ($reducedMotionStore) {
+			return {};
+		}
 		if (!$device.desktop) {
 			return fullSize
 				? scale(node, {
@@ -676,6 +680,9 @@
 	};
 
 	const animateContent = (node: any) => {
+		if ($reducedMotionStore) {
+			return {};
+		}
 		if (fullSize && $device.desktop) {
 			return fly(node, {
 				y: 50,
@@ -688,6 +695,9 @@
 	};
 
 	const animateBG = (node: any) => {
+		if ($reducedMotionStore) {
+			return {};
+		}
 		return fade(node, { delay: 0, duration: 150, easing: quartInOut });
 	};
 
