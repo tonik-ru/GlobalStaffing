@@ -47,13 +47,14 @@
 				bind:searchString
 				bind:itemsOrder={$itemsOrder}
 				enableReordering={false}
+				itemHeight={36}
 				checkedKey="_checked"
 				headerItems={$pendingApprovalsInterface.headers.transactions}
-				itemRowClassName="fs90"
+				itemRowClassName="fs85"
 				toolbarClassName="px-3 py-2"
 			>
 				<div slot="toolbar-left" class="w-full!">
-					<div class="titleBar w-full! flex flex-row items-center justify-between gap-2">
+					<div class="titleBar flex w-full! flex-row items-center justify-between gap-2">
 						<div class="relative flex flex-col">
 							<h7 class="m0 p0 jc-sb flex flex-row items-center gap-2">
 								<span> Transactions </span>
@@ -122,11 +123,12 @@
 							{item.transactionID}
 						</div>
 					{:else if header.id === 'amountFiat'}
-						<span class="t-6 nowrap">
+						<span class="t-6 nowrap lh-sm flex flex-col items-start">
 							{#if item.amountCoin < 0}
 								DUST
 							{:else}
-								{FormatString.Currency(item.amountCoin, { currency: item.coinCode, forceCrypto: true })} <span class="t-4 text-muted fs90">(≈{FormatString.Currency(item.amountFiat)})</span>
+								{FormatString.Currency(item.amountCoin, { currency: item.coinCode, forceCrypto: true })}
+								<span class="t-4 text-muted fs90">≈{FormatString.Currency(item.amountFiat)}</span>
 							{/if}
 						</span>
 					{:else}

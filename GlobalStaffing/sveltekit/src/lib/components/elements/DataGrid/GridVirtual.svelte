@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
+	import { onMount, createEventDispatcher, onDestroy, tick } from 'svelte';
 	import { SvgIcon, Dropdown, CheckboxBasic } from '$lib/services/elements';
 	import { device, src, assets } from '$lib/services/utilities/general';
 	import { sortTable, filterTable } from '$lib/services/utilities/tablehandler';
@@ -98,6 +98,7 @@
 	// Header management
 	const handleHeaderResize = () => {
 		if (!gridContainer || !isMounted) return;
+		if (skipAutoWidthRecalc) return;
 
 		const virtualListComp: HTMLElement = document.querySelector('vlh') as HTMLElement;
 		let virtualListScrollbarWidth = 30;
@@ -113,21 +114,109 @@
 		// Get headers with explicit width
 		const headerItemsWithWidth = headerItems.filter((header) => header.width);
 
-		// Calculate total width of fixed-width columns
-		const totalWidth =
+		// Calculate total width of fixed-width columns (respecting maxWidth)
+		const fixedWidthTotal =
 			headerItemsWithWidth.reduce((acc, header) => {
-				const width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+				let width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10) || 0;
+				// Apply maxWidth constraint to fixed-width columns
+				if (header.maxWidth) {
+					const maxW = typeof header.maxWidth === 'number' ? header.maxWidth : parseInt(header.maxWidth as string, 10);
+					width = Math.min(width, maxW);
+				}
 				return acc + width;
 			}, 0) + staticColsWidth;
-		// Calculate remaining width for auto-width columns
-		const remainingWidth = Math.max(0, gridWidth - totalWidth);
-		const remainingHeaders = headerItems.filter((header) => !header.width);
-		const widthPerHeader = remainingHeaders.length ? remainingWidth / remainingHeaders.length : 0;
 
-		// Apply auto width to columns without explicit width
+		// Calculate remaining width for auto-width columns
+		let remainingWidth = Math.max(0, gridWidth - fixedWidthTotal);
+		const remainingHeaders = headerItems.filter((header) => !header.width);
+
+		if (remainingHeaders.length === 0) {
+			// Force reactivity
+			headerItems = [...headerItems];
+			dispatch('headerUpdate', { headers: headerItems });
+			if (isMounted) {
+				ensureGridWidths();
+			}
+			return;
+		}
+
+		// Initialize column widths map
+		const columnWidths = new Map<any, number>();
+		const finalizedColumns = new Set<any>();
+
+		// Helper to get maxWidth value
+		const getMaxWidth = (header: any): number | null => {
+			if (!header.maxWidth) return null;
+			return typeof header.maxWidth === 'number' ? header.maxWidth : parseInt(header.maxWidth as string, 10);
+		};
+
+		// Iteratively distribute width, respecting maxWidth constraints
+		const maxIterations = 100;
+		let iterations = 0;
+
+		while (iterations < maxIterations) {
+			iterations++;
+			const unfinalisedHeaders = remainingHeaders.filter((h) => !finalizedColumns.has(h));
+
+			if (unfinalisedHeaders.length === 0) break;
+
+			const widthPerHeader = remainingWidth / unfinalisedHeaders.length;
+			let excessWidth = 0;
+
+			for (const header of unfinalisedHeaders) {
+				let calculatedWidth = Math.max(100, Math.floor(widthPerHeader));
+				const maxW = getMaxWidth(header);
+
+				if (maxW !== null && calculatedWidth > maxW) {
+					calculatedWidth = maxW;
+					finalizedColumns.add(header);
+					excessWidth += widthPerHeader - maxW;
+				}
+
+				columnWidths.set(header, calculatedWidth);
+			}
+
+			// If no excess width, we're done
+			if (Math.abs(excessWidth) < 0.01) break;
+
+			// Redistribute excess width
+			remainingWidth = Math.floor(excessWidth);
+		}
+
+		// Apply calculated widths to headers
 		remainingHeaders.forEach((header) => {
-			header._autoWidth = Math.max(100, Math.floor(widthPerHeader)); // Floor to ensure pixel precision
+			header._autoWidth = columnWidths.get(header) || 100;
 		});
+
+		// Verify total width matches gridWidth (adjust if needed due to rounding)
+		const totalCalculatedWidth = fixedWidthTotal + remainingHeaders.reduce((sum, header) => sum + (header._autoWidth || 100), 0);
+		const widthDifference = gridWidth - totalCalculatedWidth;
+
+		// Distribute any rounding difference to unfinalized columns
+		if (Math.abs(widthDifference) > 0 && widthDifference !== 0) {
+			const adjustableHeaders = remainingHeaders.filter((h) => {
+				const maxW = getMaxWidth(h);
+				if (maxW === null) return true;
+				return (h._autoWidth || 100) < maxW;
+			});
+
+			if (adjustableHeaders.length > 0) {
+				const adjustment = Math.floor(widthDifference / adjustableHeaders.length);
+				const remainder = widthDifference % adjustableHeaders.length;
+
+				adjustableHeaders.forEach((header, index) => {
+					const maxW = getMaxWidth(header);
+					const currentWidth = header._autoWidth || 100;
+					let newWidth = currentWidth + adjustment + (index === 0 ? remainder : 0);
+
+					if (maxW !== null) {
+						newWidth = Math.min(newWidth, maxW);
+					}
+
+					header._autoWidth = Math.max(100, newWidth);
+				});
+			}
+		}
 
 		// Force reactivity
 		headerItems = [...headerItems];
@@ -437,6 +526,7 @@
 	let resizeIndicatorPosition = 0;
 	let showResizeIndicator = false;
 	let initialIndicatorPosition = 0;
+	let skipAutoWidthRecalc = false;
 
 	function handleResizeStart(e: MouseEvent, header: iDataGridDynamicHeader) {
 		e.stopPropagation();
@@ -497,55 +587,42 @@
 		resizeIndicatorPosition = Math.max(minPosition, newPosition);
 	}
 
-	function handleResizeEnd() {
+	async function handleResizeEnd() {
 		if (resizing && resizeHeader) {
 			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
 
 			// Apply the exact width (round to whole pixels for consistency)
-			let newWidth = Math.max(100, Math.round(startWidth + widthDiff));
-			if (Math.round(startWidth + widthDiff) < 100) {
-				newWidth = Math.round(startWidth + widthDiff) > 70 ? Math.round(startWidth + widthDiff) : 70;
-			}
+			let newWidth = Math.max(70, Math.round(startWidth + widthDiff));
 
 			// Set explicit width and clear auto width
 			resizeHeader.width = newWidth;
 			resizeHeader._autoWidth = undefined;
 
-			// Force reactivity
-			headerItems = [...headerItems];
+			// Prevent auto-width recalculation from ResizeObserver
+			skipAutoWidthRecalc = true;
+			setTimeout(() => {
+				skipAutoWidthRecalc = false;
+			}, 100);
 
-			// After changing one column width, recalculate all other columns' auto widths
-			handleHeaderResize();
+			// Force reactivity first
+			headerItems = [...headerItems];
+			items = [...items]; // Trigger VirtualList re-render
+
+			// Wait for Svelte to update DOM
+			await tick();
+
+			// Apply width directly to all cells with this header's key
+			const widthPx = `${newWidth}px`;
+			const allCells = document.querySelectorAll(`[data-key="${resizeHeader.id}"]`);
+			allCells.forEach((cell) => {
+				const el = cell as HTMLElement;
+				el.style.width = widthPx;
+				el.style.minWidth = widthPx;
+				el.style.maxWidth = widthPx;
+			});
 
 			// Notify parent component
 			dispatch('headerUpdate', { headers: headerItems });
-
-			// Ensure layout is synchronized with new widths
-			// Force immediate recalculation to prevent auto-width redistribution issues
-			requestAnimationFrame(() => {
-				// Recalculate widths for all columns since auto-width may have changed
-				handleHeaderResize();
-
-				// Then force all cells to match their header-computed widths
-				requestAnimationFrame(() => {
-					const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter((h) => h && h.visible !== false);
-
-					allHeaders.forEach((h) => {
-						const computedWidth = getCellWidth(h);
-						const allCells = document.querySelectorAll(`[data-key="${h.id}"]`);
-
-						allCells.forEach((cell) => {
-							const el = cell as HTMLElement;
-							el.style.width = computedWidth;
-							el.style.minWidth = computedWidth;
-							el.style.maxWidth = computedWidth;
-						});
-					});
-
-					syncGridLayout();
-					ensureInitialWidths();
-				});
-			});
 		}
 
 		// Clean up
@@ -715,6 +792,7 @@
 	// Helper function to calculate consistent cell width
 	function getCellWidth(header: iDataGridDynamicHeader): string {
 		let width: number;
+
 		if (header.width) {
 			width = typeof header.width === 'number' ? header.width : parseInt(header.width as string, 10);
 		} else if (header._autoWidth) {
@@ -723,13 +801,14 @@
 			width = header.minWidth ? (typeof header.minWidth === 'number' ? header.minWidth : parseInt(header.minWidth as string, 10)) : 100;
 		}
 
-		// Ensure we have a valid number
-		return `${Math.max(width || 100, 100)}px`;
+		let r = width ? width : 70;
+
+		return `${r}px`;
 	}
 
 	// Helper function to set minimum width for a cell
 	function getCellMinWidth(header: iDataGridDynamicHeader): string {
-		return `${header.minWidth || 100}px`;
+		return `${header.minWidth || 70}px`;
 	}
 
 	// Add function to ensure initial widths are applied correctly
@@ -897,9 +976,19 @@
 		<VirtualList2 {items} {itemHeight}>
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
+					{#if showCheckboxes}
+						<div class="grid-tick ns flex items-center justify-center">
+							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
+						</div>
+					{/if}
 					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div
+								data-key={header.id}
+								class="grid-cell bg-blur"
+								class:data-icon-only={header.format === '~icon~'}
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
+							>
 								<div
 									class="headerCellText lh-1 flex-1 truncate"
 									draggable={enableReordering ? 'true' : 'false'}
@@ -936,7 +1025,12 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
 						{#if header.visible !== false}
-							<div class="grid-cell bg-blur" class:data-icon-only={header.format === '~icon~'} style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};">
+							<div
+								data-key={header.id}
+								class="grid-cell bg-blur"
+								class:data-icon-only={header.format === '~icon~'}
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
+							>
 								<div
 									class="headerCellText flex-1"
 									class:sortable={header.sortable}
@@ -1057,7 +1151,7 @@
 									data-key={header.id}
 									class="grid-cell"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
 									role="cell"
 									tabindex="0"
 								>
@@ -1087,7 +1181,7 @@
 									data-key={header.id}
 									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''}"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)};"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellWidth(header)};"
 									role="cell"
 									tabindex="0"
 								>
@@ -1188,6 +1282,7 @@
 		z-index: 3;
 		/* background: var(--bg-frame); */
 		border-left: 1px solid var(--border-color);
+		border-bottom: 1px solid var(--border-color);
 		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
 		height: 100%;
 	}
@@ -1198,6 +1293,7 @@
 		border-right: none;
 		height: 100%;
 		border-right: 1px solid transparent;
+		border-bottom: 1px solid var(--border-color);
 		padding: 0px;
 	}
 	.wgl .grid-header .grid-cell {
@@ -1219,6 +1315,8 @@
 		min-width: 30px !important;
 		max-width: 30px !important;
 		border-right: none;
+		/* border-bottom: 1px solid var(--border-color); */
+		flex: none;
 	}
 	.wgl .grid-header .grid-tick {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
@@ -1228,18 +1326,20 @@
 	.unpinned-columns {
 		display: flex;
 		overflow-x: visible;
-		width: 100%;
 	}
 
 	.pinned-columns {
 		position: sticky;
 		left: 0;
 		z-index: 3;
+		width: fit-content;
+		flex: none;
 	}
 
 	.unpinned-columns {
 		overflow-x: visible;
 		flex: 1;
+		width: 100%;
 	}
 
 	.right-pinned-columns {
@@ -1288,6 +1388,7 @@
 		min-width: 100px;
 		position: relative;
 		padding: 0 8px;
+		flex: none;
 	}
 	.wgl .grid-cell {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
@@ -1312,6 +1413,7 @@
 		line-height: 12px;
 		background: var(--table-td-bg);
 		border-right: none;
+		flex: none;
 	}
 	.wgl .grid-tick {
 		border-right: 1px solid var(--border-color-light, rgba(0, 0, 0, 0.05));
@@ -1339,9 +1441,9 @@
 		border-bottom: 1px solid var(--primary-light-border);
 	}
 
-	.grid-header:hover .grid-cell {
+	/* .grid-header:hover .grid-cell {
 		outline: 1px solid var(--border-color);
-	}
+	} */
 
 	.grid-cell.focused {
 		outline: 2px solid #2196f3;
@@ -1474,9 +1576,9 @@
 		background-color: var(--primary-light);
 	}
 
-	.grid-header:hover .grid-cell {
+	/* .grid-header:hover .grid-cell {
 		outline: 1px solid var(--border-color);
-	}
+	} */
 
 	.unpinned-columns .grid-cell:last-child {
 		border-right: none;
@@ -1484,10 +1586,9 @@
 
 	/* desktop only */
 	@media (min-width: 992px) {
-		.grid-header:hover .grid-cell {
+		/* .grid-header:hover .grid-cell {
 			border-right: 1px solid var(--border-color);
-			/* outline: 1px solid var(--border-color); */
-		}
+		} */
 		.headerCellText.sortable:hover {
 			background: #0707070a;
 		}

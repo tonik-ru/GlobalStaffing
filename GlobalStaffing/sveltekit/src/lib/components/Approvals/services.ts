@@ -213,19 +213,27 @@ export class PendingApprovals {
 				visible: true,
 				dataType: 'datetime',
 				pin: false,
-				width: 140,
+				width: 110,
 				sortable: true
 			},
 			{
 				text: 'Transaction',
 				id: 'transactionID',
 				visible: true,
-				width: 110,
+				width: 90,
 				pin: false,
 				sortable: true
 			},
 			{
-				text: 'Paying Wallet',
+				text: 'Amount',
+				id: 'amountFiat',
+				visible: true,
+				dataType: 'currency',
+				sortable: true,
+				width: 140
+			},
+			{
+				text: 'From',
 				id: 'id',
 				visible: true,
 				sortable: true
@@ -252,13 +260,6 @@ export class PendingApprovals {
 				text: 'Note',
 				id: 'type',
 				visible: true,
-				sortable: true
-			},
-			{
-				text: 'Amount',
-				id: 'amountFiat',
-				visible: true,
-				dataType: 'currency',
 				sortable: true
 			}
 		];
