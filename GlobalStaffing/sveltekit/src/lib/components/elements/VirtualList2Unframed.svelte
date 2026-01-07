@@ -559,6 +559,7 @@
 		overflow-x: auto;
 		overflow-y: visible;
 		/* Disable scroll anchoring on scroll containers */
+		width: calc(100% - 1px);
 		overflow-anchor: none;
 	}
 
