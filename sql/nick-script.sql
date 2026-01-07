@@ -14852,7 +14852,8 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
-			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest Position'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Stake Open Position'
+			when t.type = 9 and t.toWallet like 'invest:%' then 'Stake Close Postion'
 			when t.type = 9 then 'Transfer' 
 			when t.type != 9 and p.profileType in (1) then 'Payment' 
 			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
@@ -14862,9 +14863,10 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
 						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
 	,'destination' = case when t.type = 10 then ' Replenishment'
-				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type != 9 then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
+				when t.type = 9 and t.toWallet like 'invest:%' then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
 				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -14905,7 +14907,8 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
-			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Stake Open Position'
+			when t.type = 9 and t.toWallet like 'invest:%' then 'Stake Close Postion'
 			when t.type = 9 then 'Transfer' 
 			when t.type != 9 and p.profileType in (1) then 'Payment' 
 			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
@@ -14915,9 +14918,10 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
 						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
 	,'destination' = case when t.type = 10 then ' Replenishment'
-				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type != 9 then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
+				when t.type = 9 and t.toWallet like 'invest:%' then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
 				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -16106,7 +16110,8 @@ select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
 	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
-			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest Position'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Stake Close Position'
+			when t.type = 9 and t.toWallet like 'invest:%' then 'Stake Open Postion'
 			when t.type = 9 then 'Transfer' 
 			when t.type != 9 and p.profileType in (1) then 'Payment' 
 			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
@@ -16116,9 +16121,10 @@ select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
 	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
 						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
 	,'destination' = case when t.type = 10 then ' Replenishment'
-				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type != 9 then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
+				when t.type = 9 and t.toWallet like 'invest:%' then case when isnull(p.description,'') = '' then p.name else left(p.description,20) end
 				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy
