@@ -35,7 +35,6 @@
 		$pendingApprovalsInterface.checked_pendingTransactionApprovals = items?.filter((i: any) => i._checked) ?? [];
 		if ($pendingApprovalsInterface.key && !searchString) {
 			items = $pendingApprovalsInterface.pendingTransactionApprovals;
-			items = [...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items, ...items];
 		}
 	}
 </script>
