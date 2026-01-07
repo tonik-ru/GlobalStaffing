@@ -17,6 +17,7 @@
 	import GridVirtualCell from '$elements/DataGrid/GridVirtualCell.svelte';
 	import MPCBulkSigningLoader from '$components/MPC/MPCBulkSigningLoader.svelte';
 	import Button from '$elements/Button.svelte';
+	import CellContentProcessor from '$elements/DataGrid/CellContentProcessor.svelte';
 
 	const core = new PendingApprovals();
 	let isMounted = false;
@@ -52,6 +53,7 @@
 				headerItems={$pendingApprovalsInterface.headers.transactions}
 				itemRowClassName="fs85"
 				toolbarClassName="px-3 py-2"
+				actionsColumnWidth={50}
 			>
 				<div slot="toolbar-left" class="w-full!">
 					<div class="titleBar flex w-full! flex-row items-center justify-between gap-2">
@@ -71,37 +73,26 @@
 						<div class="flex flex-row items-center gap-2">
 							{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
 								<div class="ms-auto flex items-center justify-center gap-1">
-									<!-- <Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={[{text:'Approve',onClick:()=>core.approveBulkInit()},{text:'Reject',onClick:()=>core.approveBulk(false)}]}
-									><div slot="customButton" class="t-6 flex items-center justify-center gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
-								> -->
 									<Button text="Approve" kind="primary" size="xs" className="" onClick={() => core.approveBulkInit()} />
 									<Button text="Reject" kind="default wire" size="xs" className="" onClick={() => core.approveBulk(false)} />
 								</div>
 							{/if}
-							<!-- <Search
-							size="sm"
-							items={$pendingApprovalsInterface.pendingTransactionApprovals}
-							on:clear={() => {
-								items = $pendingApprovalsInterface.pendingTransactionApprovals;
-							}}
-							on:filtered={(e) => {
-								items = e.detail.items;
-							}}
-						/> -->
 						</div>
 					</div>
 				</div>
 
 				<svelte:fragment slot="cell" let:header let:item>
 					{#if header.id === 'id'}
-						<div class="flex flex-row items-center gap-1 truncate">
-							{#if item.coldWallet}
-								<SvgIcon icon="outline/key" className="text-danger" data-tippy="Requires Key: {item.accountID}-{item.accountName}" size={10} />
-							{/if}
-							<span>
-								{item._accountDisplayName ?? item.accountName}
-							</span>
-						</div>
+						<CellContentProcessor {item}>
+							<div class="flex flex-row items-center gap-1 truncate">
+								{#if item.coldWallet}
+									<SvgIcon icon="outline/key" className="text-danger" data-tippy="Requires Key: {item.accountID}-{item.accountName}" size={10} />
+								{/if}
+								<span>
+									{item._accountDisplayName ?? item.accountName}
+								</span>
+							</div>
+						</CellContentProcessor>
 					{:else if header.id === 'createDate'}
 						<span class="text-muted fs90 nowrap">
 							{FormatString.DateWithTime(item.createDate)}
@@ -136,9 +127,6 @@
 					{/if}
 				</svelte:fragment>
 				<svelte:fragment slot="actions" let:item>
-					<!-- {#if item.thirdParty && item.coldWallet}
-						<SvgIcon icon="warning-black" className="svg-warning" data-tippy="MPC signature of this transaction is possible only from {item.customer} customer account." size={14} />
-					{/if} -->
 					<Context
 						sizeX={30}
 						sizeY={20}

@@ -220,7 +220,7 @@ export class PendingApprovals {
 				text: 'Transaction',
 				id: 'transactionID',
 				visible: true,
-				width: 90,
+				width: 100,
 				pin: false,
 				sortable: true
 			},
@@ -236,19 +236,22 @@ export class PendingApprovals {
 				text: 'From',
 				id: 'id',
 				visible: true,
-				sortable: true
+				sortable: true,
+				width: 170
 			},
 			{
 				text: 'Customer',
 				id: 'customer',
 				visible: true,
-				sortable: true
+				sortable: true,
+				width: 130
 			},
 			{
 				text: 'Trigger By',
 				id: 'triggerBy',
 				visible: true,
-				sortable: true
+				sortable: true,
+				width: 120
 			},
 			{
 				text: 'Details',
@@ -260,7 +263,8 @@ export class PendingApprovals {
 				text: 'Note',
 				id: 'type',
 				visible: true,
-				sortable: true
+				sortable: true,
+				width: 120
 			}
 		];
 		return this.headers;

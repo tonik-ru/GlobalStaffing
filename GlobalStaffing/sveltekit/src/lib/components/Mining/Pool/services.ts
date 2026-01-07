@@ -625,9 +625,9 @@ export class PoolUIData {
 		{ text: 'Amount', id: 'coinAmount', dataType: 'numberFormatted', sortable: true },
 		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
 		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
-		{ text: 'From', id: 'fromWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'fromWalletURL', dataType: 'link' },
-		{ text: 'To', id: 'toWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'toWalletURL', dataType: 'link' },
-		{ text: 'Transaction ID', id: 'txID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'txURL', dataType: 'link' }
+		{ text: 'From', id: 'fromWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'fromWalletURL', dataType: 'link', cellClass: 'fs80' },
+		{ text: 'To', id: 'toWallet', clipboard: true, maxCharacters: 15, truncate: 'center', sortable: true, linkBindKey: 'toWalletURL', dataType: 'link', cellClass: 'fs80' },
+		{ text: 'Transaction ID', id: 'txID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'txURL', dataType: 'link', cellClass: 'fs80' }
 	];
 
 	earningsTableHeaders: iDataGridDynamicHeader[] = [
@@ -637,12 +637,12 @@ export class PoolUIData {
 		{ text: 'Coin Price', id: 'coinPrice', dataType: 'number', sortable: true },
 		{ text: 'Fiat Value', prefix: '≈', id: 'fiatAmount', dataType: 'currency', sortable: true, tooltip: 'Approximate fiat value at the time of the payout' },
 		{ text: 'Pool', id: 'poolTypeID', sortable: true, customCellID: 'poolTypeID' },
-		{ text: 'Transaction ID', id: 'blockTxID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'blockTxURL', dataType: 'link' }
+		{ text: 'Transaction ID', id: 'blockTxID', clipboard: true, maxCharacters: 20, truncate: 'center', sortable: true, linkBindKey: 'blockTxURL', dataType: 'link', cellClass: 'fs80' }
 	];
 
 	depositWalletsTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Coin', id: 'coinCode', maxWidth: 150, sortable: true, width: 100 },
-		{ text: 'Address', id: 'address', sortable: true, width: 350, linkBindKey: 'url', dataType: 'link', clipboard: true },
+		{ text: 'Address', id: 'address', sortable: true, width: 350, linkBindKey: 'url', dataType: 'link', clipboard: true, cellClass: 'fs80' },
 		{ text: 'Create Date', id: 'createDate', dataType: 'date', sortable: true },
 		{ text: 'Last Amount', id: 'lastAmount', dataType: 'numberFormatted', sortable: true },
 		{ text: 'Last Transaction', id: 'lastTransaction', dataType: 'date', sortable: true },

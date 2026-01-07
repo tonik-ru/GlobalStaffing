@@ -763,7 +763,7 @@
 	};
 </script>
 
-{#if items.length > 0}
+{#if items?.length > 0}
 	<div
 		bind:this={ref}
 		class="bbToggleButton scrollbar-thin relative {!$device.desktop && nav ? 'w-full' : ''} ns {size} {className}"

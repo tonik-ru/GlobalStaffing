@@ -1266,7 +1266,7 @@
 		/* background: var(--bg-frame); */
 		z-index: 2;
 		min-width: 100%;
-		border-bottom: 1px solid var(--border-color);
+		/* border-bottom: 1px solid var(--border-color); */
 		border-top: 1px solid var(--border-color);
 		width: fit-content;
 		font-size: 0.7rem;
@@ -1282,7 +1282,7 @@
 		z-index: 3;
 		/* background: var(--bg-frame); */
 		border-left: 1px solid var(--border-color);
-		border-bottom: 1px solid var(--border-color);
+		/* border-bottom: 1px solid var(--border-color); */
 		/* box-shadow: -3px 0 5px -3px rgba(0, 0, 0, 0.15); */
 		height: 100%;
 	}
@@ -1315,7 +1315,7 @@
 		min-width: 30px !important;
 		max-width: 30px !important;
 		border-right: none;
-		/* border-bottom: 1px solid var(--border-color); */
+		border-bottom: 1px solid var(--border-color);
 		flex: none;
 	}
 	.wgl .grid-header .grid-tick {
