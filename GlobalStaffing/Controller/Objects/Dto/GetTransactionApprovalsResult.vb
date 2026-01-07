@@ -14,20 +14,26 @@ Public Class TransactionApproval
     Public Property amountFiat As Decimal
     Public Property amountCoin As Decimal
     Public Property coinCode As String
-    Public Property type As String
-    Public Property detail As String
     Public Property createDate As DateTime
     Public Property confirmDate As DateTime
     Public Property userNote As String
     Public Property customerID As Integer
     Public Property accountID As Integer
-    Public Property accountName As String
     Public Property coldWallet As Boolean
     Public Property coldStorageID As String
     Public Property action As Integer
     Public Property thirdParty As Boolean
     Public Property recovery As mpcRecoveryDetails
     Public Property parentID As Integer
+
+    Public Property classification As String
+    Public Property source As String
+    Public Property destination As String
+
+
+    Public Property type As String
+    Public Property detail As String
+    Public Property accountName As String
 
     Enum eAction
         None = 0
@@ -43,6 +49,14 @@ Public Class TransactionApproval
 
     Public Sub New(R As DataRow, Action As eAction, User As User, Customer As Customer)
         Me.id = R("id")
+        Me.classification = R("classification").ToString
+        Me.source = R("source").ToString
+        Me.destination = R("destination").ToString
+
+        Me.customer = R("name").ToString
+        Me.triggerBy = R("user").ToString
+        Me.createDate = R("createDate").ToString
+
         Select Case Action
             Case eAction.AdminApprove, eAction.AdminRecovery, eAction.Sign
                 Me.transactionID = Common.ConvertInteger(R("transactionID"))
@@ -52,7 +66,6 @@ Public Class TransactionApproval
                 Me.coinCode = R("fromCoinCode").ToString
                 Me.customerID = Common.ConvertInteger(R("customerID"))
                 Me.accountID = Common.ConvertInteger(R("accountID"))
-                Me.accountName = R("accountName").ToString
                 Me.coldWallet = Common.ConvertBoolean(R("coldWallet"))
                 Me.coldStorageID = R("coldStorageID").ToString
             Case eAction.TransferRule, eAction.Wallet
@@ -60,11 +73,9 @@ Public Class TransactionApproval
                 Me.parentID = Common.ConvertInteger(R("parentID"))
         End Select
 
-        Me.customer = R("name").ToString
-        Me.triggerBy = R("user").ToString
-        Me.type = R("type").ToString
-        Me.detail = R("detail").ToString
-        Me.createDate = R("createDate").ToString
+        Me.type = Me.classification
+        Me.detail = Me.classification & " " & Me.destination
+        Me.accountName = Me.source
 
         Me.action = Action
 

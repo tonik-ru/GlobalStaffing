@@ -7083,7 +7083,8 @@ ALTER proc [dbo].[spInsertIncomingTransaction]
 	@confirmStatusBB int=null,
 	@invoiceID int=null,
 	@logIndex int=null,
-	@blockHash nvarchar(128)=null
+	@blockHash nvarchar(128)=null,
+	@notVisible bit=null
 AS
 	if @id<=0 and @fromWallet = @toWallet 
 	begin
@@ -7256,7 +7257,8 @@ AS
 			confirmStatusBB,
 			externalPrivateInvoiceID,
 			logIndex,
-			blockHash
+			blockHash,
+			notVisible
 			)
 		select @customerID,
 			@profileID,
@@ -7284,7 +7286,8 @@ AS
 			@confirmStatusBB,
 			@invoiceID,
 		   	@logIndex,
-			@blockHash
+			@blockHash,
+			@notVisible
 
 		select @newid = SCOPE_IDENTITY()
 
@@ -14846,26 +14849,22 @@ as
 
 --transaction admin approval
 select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
-	,'type' = case when t.type = 2 then 'Service Fee'
+	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest Position'
 			when t.type = 9 then 'Transfer' 
-			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
-			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			when t.type != 9 and p.profileType in (1) then 'Payment' 
+			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
+			when t.type != 9 and p.profileType in (2,4,6,7,8,9) then 'Offramp' 
 			else 'unknown'
 		end
-	,'detail' = case when t.type = 2 then 'Service Fee'
-				when t.type = 3 then 'Tax Fee'
-				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
-				when t.type = 10 then 'Fee Escrow'
-				when t.type != 9 then p.name 
-				when t.type = 9 then 'Transfer'
-				else 'unknown'
-			end + 
-			case when t.type = 10 then ' Replenishment'
+	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
+	,'destination' = case when t.type = 10 then ' Replenishment'
 				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
-				when t.type = 9 and t.fromWallet like 'invest:%' then ' Invest Position > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -14875,8 +14874,6 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,'customerID' = t.customerID 
 	,'accountID' = case when t.fromWallet not like 'invest:%' then isnull(ca1.id,'')
 						else isnull(ca2.id,'') end
-	,'accountName' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name,'')
-						else isnull(ca2.name,'') end
 	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
 						else 0 end
@@ -14905,25 +14902,22 @@ where (
 
 -- transaction cold wallet recovery by admin
 select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
-	,'type' = case when t.type = 2 then 'Service Fee'
+	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest'
 			when t.type = 9 then 'Transfer' 
-			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
-			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			when t.type != 9 and p.profileType in (1) then 'Payment' 
+			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
+			when t.type != 9 and p.profileType in (2,4,6,7,8,9) then 'Offramp' 
 			else 'unknown'
 		end
-	,'detail' = case when t.type = 2 then 'Service Fee'
-				when t.type = 3 then 'Tax Fee'
-				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
-				when t.type = 10 then 'Fee Escrow'
-				when t.type != 9 then p.name 
-				when t.type = 9 then 'Transfer'
-				else 'unknown'
-			end + 
-			case when t.type = 10 then ' Replenishment'
+	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
+	,'destination' = case when t.type = 10 then ' Replenishment'
 				when t.type != 9 then ' ' + left(p.description,20)
-				when t.type = 9 then ' ' + isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -14932,7 +14926,6 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,app.secretKeyID
 	,'userNote' = null
 	,'customerID' = t.customerID 
-	,'accountName' = ca1.name 
 	,'coldWallet' = case when w1.coldStorageID != '' then 1 else 0 end
 from transactionsRecovery r inner join transactions t on t.id = r.transactionID  
 	inner join customer c on c.id = t.customerID
@@ -14952,11 +14945,12 @@ where (
 
 --wallet creation
 select a.id, 'parentID'= a.appID, 'object' = 'wallet', c.name, u.fname + ' ' + u.lname 'user'   
-	,'type' = app.name 
-	,'detail' = app.bankName
+	,'classification' = app.name 
+	,'source' = app.bankName
 	,'createBy' = app.updateBy
 	,'createDate' = isnull(app.updateDate,app.createDate)
 	,a.userNote 
+	,'destination' =''
 from transactionsApproval a 
 	inner join vCustomerApp app on app.id = a.appID 
 	inner join customer c on c.id = app.customerID
@@ -14973,11 +14967,12 @@ UNION
 
 --transfer rules
 select a.id, 'parentID' = r.id, 'object' = 'transferRule', c.name, u.fname + ' ' + u.lname 'user'   
-	,'type' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
-	,'detail' = 'from ' + app.name + ' (' + app.bankName + ')' 
+	,'classification' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
+	,'source' = app.name + ' (' + app.bankName + ')' 
 	,'createBy' = r.createBy
 	,'createDate' = isnull(r.updatedate, r.createDate )
 	,a.userNote 
+	,'destination' =''
 from transactionsApproval a 
 	inner join customerTransferRule r on r.id = a.transferRuleID  
 	inner join customer c on c.id = r.customerID
@@ -16108,38 +16103,30 @@ as
 select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
 				else isnull(ca2.id,0) end
 	,'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
-	,'type' = case when t.type = 2 then 'Service Fee'
+	,'classification' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 and t.fromWallet like 'invest:%' then 'Invest Position'
 			when t.type = 9 then 'Transfer' 
-			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
-			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			when t.type != 9 and p.profileType in (1) then 'Payment' 
+			when t.type != 9 and p.profileType in (5) then 'Withdraw' 
+			when t.type != 9 and p.profileType in (2,4,6,7,8,9) then 'Offramp' 
 			else 'unknown'
 		end
-	,'detail' = 
-			isnull(
-			case when t.type = 2 then 'Service Fee'
-				when t.type = 3 then 'Tax Fee'
-				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
-				when t.type = 10 then 'Fee Escrow'
-				when t.type != 9 then p.name 
-				when t.type = 9 then 'Transfer'
-				else 'unknown'
-			end + 
-			case when t.type = 10 then 'Replenishment'
-				when t.type != 9 then left(p.description,20)
-				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
-				when t.type = 9 and t.fromWallet like 'invest:%' then ' Invest Position > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+	,'source' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+						else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4))) end
+	,'destination' = case when t.type = 10 then ' Replenishment'
+				when t.type != 9 then ' ' + left(p.description,20)
+				when t.type = 9 and t.fromWallet not like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				when t.type = 9 and t.fromWallet like 'invest:%' then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
-			end,'')
+			end
 	,t.createBy
 	,t.createDate
 	,t.confirmDate 
 	,'customerID' = t.customerID 
 	,'accountID' = case when t.fromWallet not like 'invest:%' then isnull(ca1.id,'')
 						else isnull(ca2.id,'') end
-	,'accountName' = case when t.fromWallet not like 'invest:%' then isnull(ca1.name,'')
-						else isnull(ca2.name,'') end
 	,'coldWallet' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != ''then 1
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != ''then 1
 						else 0 end

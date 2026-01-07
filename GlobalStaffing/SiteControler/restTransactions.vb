@@ -1068,26 +1068,21 @@ Public Class restTransactions
                 output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
             End If
         End If
+
         If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
-        ElseIf usdcAmount < 1 Then
-            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-        ElseIf usdcAmount < 5 AndAlso CoinFrom.CoinCode <> "KAS" Then
-            If (CoinFrom.isBBNetwork AndAlso CoinTo.isBBNetwork) OrElse
-                (CoinFrom.CoinCode = CoinTo.CoinCode AndAlso
-                    CoinFrom.Network = CoinTo.Network AndAlso
-                    (Profile Is Nothing OrElse Profile.Anonymous = eAnonymousType.None)) OrElse
-                (CoinTo.Network <> "ETH" AndAlso CoinTo.Network <> "BTC") Then
+            'ElseIf usdcAmount < 1 Then
+            '    output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
+        ElseIf (CoinFrom.CoinCode = CoinTo.CoinCode AndAlso
+                CoinFrom.Network = CoinTo.Network AndAlso
+                (Profile Is Nothing OrElse Profile.Anonymous = eAnonymousType.None)) Then
 
-                'no limit if bypassing binance exchange
-            Else
-                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
-            End If
-        ElseIf usdcAmount <= 5 AndAlso (CoinFrom.CoinCode = "KAS") Then 'no reserve needs exchange
+            'no limit for sending same coin
+        ElseIf usdcAmount <= 20 Then 'needs exchange
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
-        ElseIf usdcAmount <= 5 AndAlso (CoinTo.CoinCode = "XRP" OrElse CoinTo.CoinCode = "LTC" OrElse CoinTo.CoinCode = "DOGE") Then 'no reserve needs exchange
-            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
-        ElseIf output.errors.Count = 0 Then
+        End If
+
+        If output.errors.Count = 0 Then
             If Profile IsNot Nothing Then
                 If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", Profile.ID)})
@@ -1158,8 +1153,8 @@ Public Class restTransactions
 
             If output.errors.Count = 0 AndAlso req.startRecovery = False Then
                 Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
-                                                                                                    New SqlParameter("@customerID", ActiveCustomer.ID),
-                                                                                                    New SqlParameter("@amount", usdcAmount)})
+                                                                                                        New SqlParameter("@customerID", ActiveCustomer.ID),
+                                                                                                        New SqlParameter("@amount", usdcAmount)})
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
                     Dim requestLimit As String = ""
                     If ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then

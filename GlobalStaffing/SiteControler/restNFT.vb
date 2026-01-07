@@ -1493,11 +1493,11 @@ Public Class restNFT
 
         Dim chartRows = DT.Select.ToList
         Dim multiplier As Decimal
-        If chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000) IsNot Nothing Then
+        If chartRows.FirstOrDefault(Function(x) Common.ConvertDecimal(x("hashrate")) > 0 AndAlso x("hashrate") < 1000) IsNot Nothing Then
             'present as Gigahash
             multiplier = 1
             output.hashratePresentation = "G"
-        ElseIf chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000000) IsNot Nothing Then
+        ElseIf chartRows.FirstOrDefault(Function(x) Common.ConvertDecimal(x("hashrate")) > 0 AndAlso x("hashrate") < 1000000) IsNot Nothing Then
             'present as Terahash
             multiplier = 0.001D
             output.hashratePresentation = "T"
@@ -1514,10 +1514,10 @@ Public Class restNFT
                 output.categories.Add(CDate(R("stamp")).ToString("ddd HH tt"))
             End If
 
-            output.hashrateData.Add(Math.Round(R("hashrate") * multiplier, 2))
-            output.activeMinerData.Add(R("activeMiners"))
-            output.rejectRateData.Add(R("rejectRate"))
-            output.kWUsed.Add(R("kWused"))
+            output.hashrateData.Add(Math.Round(Common.ConvertDecimal(R("hashrate")) * multiplier, 2))
+            output.activeMinerData.Add(Common.ConvertDecimal(R("activeMiners")))
+            output.rejectRateData.Add(Common.ConvertDecimal(R("rejectRate")))
+            output.kWUsed.Add(Common.ConvertInteger(R("kWused")))
         Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
