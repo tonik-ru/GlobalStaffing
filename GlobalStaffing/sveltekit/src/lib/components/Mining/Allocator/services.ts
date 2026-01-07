@@ -385,7 +385,7 @@ export class MiningPrepaymentUIData {
 		{ text: 'ID', id: 'id', sortable: true, width: 50, minWidth: 50, maxWidth: 50, cellClass: 'fs85' },
 		{ text: 'Date', id: 'createDate', maxWidth: 80, sortable: true, dataType: 'date', cellClass: 'fs90' },
 		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true, maxWidth: 80 },
-		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true },
+		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true, minWidth: 160 },
 		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
 		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 220 },
 		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },

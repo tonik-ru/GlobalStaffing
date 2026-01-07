@@ -17,6 +17,12 @@
 	let gridContainer: HTMLElement;
 	let scrollContainer: HTMLDivElement;
 	let headerScrollContainer: HTMLDivElement;
+	let stickyScrollbar: HTMLDivElement;
+	let stickyScrollbarInner: HTMLDivElement;
+	let showStickyScrollbar = false;
+	let stickyScrollbarWidth = 0;
+	let stickyScrollbarLeft = 0;
+	let stickyScrollbarContainerWidth = 0;
 	$: viewport_height = 0;
 	let visible;
 	let mounted;
@@ -117,6 +123,40 @@
 
 		// Get the height of the horizontal scrollbar
 		return viewport.offsetHeight - viewport.clientHeight;
+	}
+
+	function updateStickyScrollbar() {
+		if (!scrollContainer) return;
+		const hasHorizontalScroll = scrollContainer.scrollWidth > scrollContainer.clientWidth;
+		if (!hasHorizontalScroll) {
+			showStickyScrollbar = false;
+			return;
+		}
+		const scrollContainerRect = scrollContainer.getBoundingClientRect();
+		stickyScrollbarWidth = scrollContainer.scrollWidth;
+		stickyScrollbarLeft = scrollContainerRect.left;
+		stickyScrollbarContainerWidth = scrollContainerRect.width;
+		const windowHeight = window.innerHeight;
+		const wasHidden = !showStickyScrollbar;
+		showStickyScrollbar = scrollContainerRect.bottom > windowHeight + 10;
+		if (wasHidden && showStickyScrollbar && stickyScrollbar) {
+			requestAnimationFrame(() => {
+				if (stickyScrollbar) stickyScrollbar.scrollLeft = scrollContainer.scrollLeft;
+			});
+		}
+	}
+
+	function syncStickyToMain() {
+		if (!scrollContainer || !stickyScrollbar) return;
+		stickyScrollbar.scrollLeft = scrollContainer.scrollLeft;
+	}
+
+	function syncMainToSticky() {
+		if (!scrollContainer || !stickyScrollbar) return;
+		scrollContainer.scrollLeft = stickyScrollbar.scrollLeft;
+		if (headerScrollContainer) {
+			headerScrollContainer.scrollLeft = stickyScrollbar.scrollLeft;
+		}
 	}
 
 	// whenever `items` changes, invalidate the current heightmap
@@ -372,6 +412,7 @@
 		}
 
 		isScrolling = true;
+		updateStickyScrollbar();
 
 		// Always schedule reconciliation for after scroll stops
 		scheduleReconcile();
@@ -442,6 +483,7 @@
 				'scroll',
 				() => {
 					headerScrollContainer.scrollLeft = scrollContainer.scrollLeft;
+					syncStickyToMain();
 				},
 				{ passive: true }
 			);
@@ -454,6 +496,10 @@
 				{ passive: true }
 			);
 		}
+
+		window.addEventListener('scroll', updateStickyScrollbar, { passive: true });
+		window.addEventListener('resize', updateStickyScrollbar, { passive: true });
+		setTimeout(updateStickyScrollbar, 200);
 
 		// initialize viewport height metrics
 		updateViewportHeight();
@@ -469,6 +515,7 @@
 			if (typeof ResizeObserver !== 'undefined') {
 				const ro = new ResizeObserver(() => {
 					updateViewportHeight();
+					updateStickyScrollbar();
 					// Only handle scroll if in view to prevent unnecessary recalculations
 					if (hasBeenInView || isInViewport()) {
 						calculateVisibleRange();
@@ -476,6 +523,7 @@
 				});
 				if (viewport) ro.observe(viewport);
 				if (gridContainer) ro.observe(gridContainer);
+				if (scrollContainer) ro.observe(scrollContainer);
 				// store on element to clean up later
 				(gridContainer as any).__vl_ro = ro;
 			}
@@ -499,6 +547,10 @@
 				scrollContainer.scrollLeft = headerScrollContainer.scrollLeft;
 			});
 		}
+
+		window.removeEventListener('scroll', updateStickyScrollbar);
+		window.removeEventListener('resize', updateStickyScrollbar);
+
 		try {
 			const ro: ResizeObserver | undefined = (gridContainer as any)?.__vl_ro;
 			ro?.disconnect();
@@ -542,6 +594,12 @@
 	</div>
 </svelte-virtual-list-viewport>
 
+{#if showStickyScrollbar}
+	<div class="vl-sticky-scrollbar scrollbar-thin" bind:this={stickyScrollbar} on:scroll={syncMainToSticky} style="left: {stickyScrollbarLeft}px; width: {stickyScrollbarContainerWidth}px;">
+		<div bind:this={stickyScrollbarInner} class="vl-sticky-scrollbar-inner" style="width: {stickyScrollbarWidth}px;"></div>
+	</div>
+{/if}
+
 <style>
 	svelte-virtual-list-viewport {
 		position: relative;
@@ -557,8 +615,7 @@
 	.vl-scroll,
 	.vl-header-scroll {
 		overflow-x: auto;
-		overflow-y: visible;
-		/* Disable scroll anchoring on scroll containers */
+		overflow-y: hidden;
 		width: calc(100% - 1px);
 		overflow-anchor: none;
 	}
@@ -569,6 +626,22 @@
 
 	.vl-header-scroll::-webkit-scrollbar {
 		display: none; /* Hide scrollbar on header for webkit browsers */
+	}
+
+	.vl-sticky-scrollbar {
+		position: fixed;
+		bottom: 0;
+		z-index: 10;
+		overflow-x: auto;
+		overflow-y: hidden;
+		background: var(--bg-frame, #fff);
+		border-top: 1px solid var(--border-color, #e0e0e0);
+		scrollbar-width: thin;
+		height: 17px;
+	}
+
+	.vl-sticky-scrollbar-inner {
+		height: 17px;
 	}
 
 	vlc {
