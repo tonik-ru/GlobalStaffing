@@ -45,7 +45,7 @@
 	{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
 		<div class="mb-4 flex items-center justify-center">
 			<div class="flex flex-col items-center justify-center gap-2">
-				<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2} />
+				<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2 ?? ''} />
 				<span class="t-6 fs90 lh-1">{$SpritzApp.spritzConstructor.institutionSelected.Value}</span>
 			</div>
 		</div>

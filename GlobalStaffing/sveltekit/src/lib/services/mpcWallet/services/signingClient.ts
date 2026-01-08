@@ -7,7 +7,6 @@ import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
 import { ECtoHex } from './misc';
 import { BNtoBigInt, hexToBN, uint8ArrayToBigint } from '$lib/services/utilities/converter';
-import { signVerify0List, signVerifyList, signVerify1List, signVerify2List } from '../services';
 import { get } from 'svelte/store';
 import { BNtoHex } from '../../utilities/converter';
 import { SignKeysService } from './signKeysService';
@@ -68,7 +67,7 @@ export class SigningClient {
 				}, 25 * 1000);
 
 				// await sleep(30000); // dev test
-				MPCSignProgressUIActivateStep(1);
+				MPCSignProgressUIActivateStep(1, smInput._messageIndex);
 				const round0_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid, keypair.PartyNum);
 				if (round0_broadcast instanceof Response && round0_broadcast.error) {
 					return round0_broadcast;
@@ -123,7 +122,7 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				MPCSignProgressUIActivateStep(2);
+				MPCSignProgressUIActivateStep(2, smInput._messageIndex);
 				const round1_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round1', this.signupData.SessionUuid, this.signupData.PartyUuid, bcd);
 				if (round1_broadcast instanceof Response && round1_broadcast.error) {
 					return round1_broadcast;
@@ -139,16 +138,6 @@ export class SigningClient {
 					return round1_ans_vec;
 				}
 
-				let round1_ans_vecComb: any = get(signVerify0List);
-				const merged0List: any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, this.signupData.PartyNum);
-				signVerify0List.set(merged0List);
-				// while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-				while (Object.keys(round1_ans_vecComb).length < 1) {
-					await sleep(500);
-					round1_ans_vecComb = get(signVerify0List);
-				}
-
-				// TEST OK
 				j = 0;
 				const bc1_vec: MpcWallet.Model.SignBroadcastPhase1[] = [];
 				const m_a_vec: MpcWallet.Model.MessageA[] = [];
@@ -160,9 +149,7 @@ export class SigningClient {
 						g_w_i_vec.push(resStage1.signKeys.g_w_i);
 						m_a_vec.push(resStage1.ma.A);
 					} else {
-						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === (this.signupData.PartyNum?.toString() ?? ''));
-						const pbcd: MpcWallet.Model.SignStage1BCData = round1_ans_vecComb[round1_ans_vecCombFindNonIndex[0]][0];
-						// const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
+						const pbcd: MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
 						bc1_vec.push(pbcd.Bc1);
 						const pk = this.baseCurve.keyFromPublic(pbcd.g_w_i, 'hex').getPublic();
 						g_w_i_vec.push(pk);
@@ -197,7 +184,7 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				MPCSignProgressUIActivateStep(3);
+				MPCSignProgressUIActivateStep(3, smInput._messageIndex);
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
@@ -222,15 +209,6 @@ export class SigningClient {
 					j++;
 				}
 				const round2_ans_vec: any[] = await bs.pollForP2P(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', this.signupData.PartyUuid, this.signupData.SessionUuid, undefined);
-
-				let round2_ans_vecComb: any = get(signVerifyList);
-				const mergedList: any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, this.signupData.PartyNum);
-				signVerifyList.set(mergedList);
-				// while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-				while (Object.keys(round2_ans_vecComb).length < 1) {
-					await sleep(500);
-					round2_ans_vecComb = get(signVerifyList);
-				}
 
 				const m_b_gamma_rec_vec: MpcWallet.Model.MessageB[] = [];
 				const m_b_w_rec_vec: MpcWallet.Model.MessageB[] = [];
@@ -300,7 +278,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 4}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep(4);
+				MPCSignProgressUIActivateStep(4, smInput._messageIndex);
 
 				const round4_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round4', this.signupData.SessionUuid, this.signupData.PartyUuid, bcData);
 				if (round4_broadcast instanceof Response) {
@@ -315,15 +293,6 @@ export class SigningClient {
 				);
 				if (round4_ans_vec instanceof Response) {
 					return round4_ans_vec;
-				}
-				// DO WHILE HERE
-				let round4_ans_vecComb: any = get(signVerify1List);
-				const merged1List: any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, this.signupData.PartyNum);
-				signVerify1List.set(merged1List);
-				// while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-				while (Object.keys(round4_ans_vecComb).length < 1) {
-					await sleep(500);
-					round4_ans_vecComb = get(signVerify1List);
 				}
 
 				const delta_i_vec: BN[] = [];
@@ -354,7 +323,6 @@ export class SigningClient {
 					SSTag: signers_vec.length
 				};
 
-				signVerifyList.set({});
 				const resStage5 = await this.signStage5(inputStage5);
 
 				const resStage5Send = {
@@ -367,7 +335,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 5}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep(5);
+				MPCSignProgressUIActivateStep(5, smInput._messageIndex);
 
 				const round5_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage5Send);
 				if (round5_broadcast instanceof Response) {
@@ -376,17 +344,6 @@ export class SigningClient {
 				const round5_ans_vec = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round5_ans_vec instanceof Response) {
 					return round5_ans_vec;
-				}
-
-				// DO WHILE HERE
-				let round5_ans_vecComb: any = get(signVerifyList);
-				const mergedList2: any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, this.signupData.PartyNum);
-				signVerifyList.set(mergedList2);
-
-				// while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-				while (Object.keys(round5_ans_vecComb).length < 1) {
-					await sleep(500);
-					round5_ans_vecComb = get(signVerifyList);
 				}
 
 				const r_vec: EC[] = [];
@@ -439,7 +396,7 @@ export class SigningClient {
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = `Validating Signature ${smInput._messageIndex * 6 + 6}/${6 * smInput._messages.length}`;
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep(6);
+				MPCSignProgressUIActivateStep(6, smInput._messageIndex);
 
 				const round6_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round6', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage6Send);
 				if (round6_broadcast instanceof Response) {
@@ -451,22 +408,12 @@ export class SigningClient {
 				}
 				const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
 
-				let round6_ans_vecComb: any = get(signVerify2List);
-				const mergedList3: any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, this.signupData.PartyNum);
-				signVerify2List.set(mergedList3);
-
-				// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-				while (Object.keys(round6_ans_vecComb).length < 1) {
-					await sleep(500);
-					round6_ans_vecComb = get(signVerify2List);
-				}
-
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 8;
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = 'Signing Transaction';
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-				MPCSignProgressUIActivateStep(7);
+				MPCSignProgressUIActivateStep(7, smInput._messageIndex);
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
@@ -688,19 +635,4 @@ export class SigningClient {
 		}
 		// TEST OK !!!
 	};
-}
-
-// function mergeUniqueItems(target, itemsToAdd) {
-//     if (!target.includes(itemsToAdd)) {
-// 		target.push(itemsToAdd);
-// 	}
-// 	return target;
-// }
-
-function mergeUniqueVerifyLI(target: any, itemsToAdd: any[], partyNum) {
-	const list: any = target;
-	if (!list[partyNum]) {
-		list[partyNum] = itemsToAdd;
-	}
-	return list;
 }

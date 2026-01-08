@@ -97,16 +97,25 @@ export const MPCSignProgressUIInsertSteps = (
 		);
 	}
 
-	const step: mpcSignStep = { title: '', step: 1, description: '', completed: false, active: false };
 	const steps: mpcSignStep[] = [];
-	let title = 'Initiating secure signature broadcast';
-	for (let i = 0; i < 6; i++) {
-		if (i > 0) {
-			title = i === 5 ? 'Finalizing signature' : `Signature broadcast round ${i}`;
+	const messageCount = details?.MessagesToSign?.length || 1;
+
+	for (let msgIdx = 0; msgIdx < messageCount; msgIdx++) {
+		const msgPrefix = messageCount > 1 ? `Msg ${msgIdx + 1}/${messageCount}: ` : '';
+		for (let i = 0; i < 6; i++) {
+			let title = 'Initiating secure signature broadcast';
+			if (i > 0) {
+				title = i === 5 ? 'Finalizing signature' : `Signature broadcast round ${i}`;
+			}
+			steps.push({
+				title: `${msgPrefix}${title}`,
+				step: msgIdx * 6 + i + 1,
+				description: '',
+				completed: false,
+				active: false
+			});
 		}
-		steps.push({ title: `${title}`, step: i + 1, description: '', completed: false, active: false });
 	}
-	// store.signatures.push({ id: id ?? '', details, steps: steps });
 	store.signatures = [{ id: id ?? '', details, steps: steps }];
 	if (store.multipleSignatures && !multipleSignatures && (store.txID === details?.TransactionId || store.txID === txID)) {
 		multipleSignatures = true;
@@ -115,18 +124,19 @@ export const MPCSignProgressUIInsertSteps = (
 	store.eventKey++;
 	storeUpdate(MPCOperationalAdvancedStepsInterface, store, { replace: true });
 };
-export const MPCSignProgressUIActivateStep = (step: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) => {
+export const MPCSignProgressUIActivateStep = (step: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, messageIndex: number = 0) => {
 	const store = get(MPCOperationalAdvancedStepsInterface);
 	const incompleteSignatures = store.signatures.find((s) => !s.steps.every((step) => step.completed));
 	if (incompleteSignatures) {
+		const adjustedStep = messageIndex * 6 + step;
 		for (let i = 0; i < incompleteSignatures.steps.length; i++) {
 			if (!incompleteSignatures.steps[i]) {
 				break;
 			}
-			if (i < step - 1) {
+			if (i < adjustedStep - 1) {
 				incompleteSignatures.steps[i].active = false;
 				incompleteSignatures.steps[i].completed = true;
-			} else if (i === step - 1) {
+			} else if (i === adjustedStep - 1) {
 				incompleteSignatures.steps[i].active = true;
 				incompleteSignatures.steps[i].completed = false;
 			} else {

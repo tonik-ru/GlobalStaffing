@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy, beforeUpdate } from 'svelte';
+	import type { LayoutData } from './$types';
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar, SvgIcon } from '$lib/services/elements';
@@ -68,9 +69,6 @@
 	import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
 	import { GlobalCommands } from '$lib/services/utilities/global';
 
-	import type { LayoutData } from './$types';
-	import { ErrorModalAdd } from '$components/elements/services';
-	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	export let data: LayoutData;
 	const storage = new Storage();
 	const DashboardAccountsService = new DashboardAccounts();

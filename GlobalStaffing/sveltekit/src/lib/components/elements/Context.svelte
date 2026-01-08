@@ -171,16 +171,19 @@
 	};
 
 	const handleContextRefPosition = () => {
-		let left = ref?.getBoundingClientRect().left ?? 0;
-		// if context goes over the screen, move it to the right
-		if (left + (contextRef?.getBoundingClientRect().width ?? 0) > window.innerWidth) {
-			left = window.innerWidth - (contextRef?.getBoundingClientRect().width ?? 0);
+		if (!contextRef || !ref) return;
+		const triggerRect = ref.getBoundingClientRect();
+		const menuWidth = contextRef.getBoundingClientRect().width || 300;
+		let left = triggerRect.left - menuWidth;
+		if (left < 0) {
+			left = triggerRect.right;
 		}
-		if (contextRef) {
-			contextRef.style.position = 'fixed';
-			contextRef.style.left = left + 'px';
-			contextRef.style.top = ref?.getBoundingClientRect().top + 'px';
+		if (left + menuWidth > window.innerWidth) {
+			left = window.innerWidth - menuWidth;
 		}
+		contextRef.style.position = 'fixed';
+		contextRef.style.left = left + 'px';
+		contextRef.style.top = triggerRect.top + 'px';
 	};
 
 	// const setMenuTopPosition = (context: HTMLElement, position: number) => {
@@ -219,49 +222,33 @@
 	const handleOpen = (target: EventTarget | null) => {
 		open = ref?.contains(target as Node) ? !open : false;
 		if (!open) {
-			// if (body) {
-			// 	body.classList.add('sheetOpen');
-			// }
-
 			return;
 		}
 		document.addEventListener('click', documentClick, true);
 
 		if ($device.desktop) {
-			setTimeout(() => {
+			requestAnimationFrame(() => {
 				let context: HTMLElement | null = (target as Element).querySelector('.gs_cmw');
-				if (!context) return;
-				let contextPosition = context?.getBoundingClientRect();
-
-				let parent: Window | HTMLElement = viewport;
-				const parentElement =
-					document.getElementById('bbGridMin') || document.getElementById('gridVirtual') || (Array.from(document.querySelectorAll('[id^="dg-"]')).find((el) => el) as HTMLElement) || viewport;
-				if (parentElement) parent = parentElement as HTMLElement;
-				const { left, top, bottom, right } = getRelativePosition(context, parent);
-
-				if (bottom < 0) {
-					context.style.top = Number(context.style.top) + bottom + 'px';
-				}
-				if (left < 0) {
-					context.style.right = 'auto';
-					context.style.left = (ref?.offsetWidth ?? 0) + 'px';
-				}
-
-				// const parentHeight: number = Number(parentElement ? parent.offsetHeight : (parent as Window).innerHeight);
-				// const parentWidth: number = Number(parentElement ? parent.offsetWidth : (parent as Window).innerWidth);
-				// const parentPositionLeft: number = Number(parentElement ? parent.offsetLeft : 0);
-				// const parentPositionTop: number = Number(parentElement ? parent.offsetTop : 0);
-				// if (contextPosition && context.offsetHeight && parentHeight < contextPosition.top + context.offsetHeight) {
-				// 	let topPosition = parentHeight - (contextPosition.top + context.offsetHeight);
-				// 	setMenuTopPosition(context, topPosition);
-				// }
-				// debugger;
-				// console.log('%csrclibcomponentselementsContext.svelte:158 context.offsetLeft', 'color: #007acc;', context.offsetLeft);
-				// if (contextPosition && context.offsetLeft < 0) {
-				// 	// let rightPosition = parentWidth - (contextPosition.left + context.offsetWidth);
-				// 	setMenuLeftPosition(context, ref?.offsetWidth ?? 0);
-				// }
-			}, 2);
+				if (!context || !ref) return;
+				context.style.visibility = 'hidden';
+				requestAnimationFrame(() => {
+					if (!context || !ref) return;
+					const contextRect = context.getBoundingClientRect();
+					const container = document.getElementById('bbAppShellMain')?.getBoundingClientRect() ?? { left: 0, right: window.innerWidth, bottom: window.innerHeight };
+					if (contextRect.left < container.left) {
+						context.style.right = 'auto';
+						context.style.left = ref.offsetWidth + 'px';
+					} else if (contextRect.right > container.right) {
+						context.style.left = 'auto';
+						context.style.right = ref.offsetWidth + 'px';
+					}
+					if (contextRect.bottom > container.bottom) {
+						const overflow = contextRect.bottom - container.bottom;
+						context.style.top = -overflow + 'px';
+					}
+					context.style.visibility = 'visible';
+				});
+			});
 		} else {
 			handleBSOpen();
 		}
