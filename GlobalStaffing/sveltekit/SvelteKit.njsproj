@@ -1513,6 +1513,10 @@
     <Content Include="src\assets\content\icons\icons\outline\invoice.svg" />
     <Content Include="src\assets\content\icons\icons\outline\key.svg" />
     <Content Include="src\assets\content\icons\icons\outline\layers.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\login-2.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\login.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\logout-2.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\logout.svg" />
     <Content Include="src\assets\content\icons\icons\outline\notification-off.svg" />
     <Content Include="src\assets\content\icons\icons\outline\notification.svg" />
     <Content Include="src\assets\content\icons\icons\outline\plug-connected.svg" />
@@ -1638,6 +1642,7 @@
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
     <Content Include="src\lib\components\CustomerBackoffice\CustomerBackoffice.svelte" />
     <Content Include="src\lib\components\elements\DaysSelect.svelte" />
+    <Content Include="src\lib\components\Header\HeaderSessionless.svelte" />
     <Content Include="src\lib\components\Invoices\new.svelte" />
     <Content Include="src\lib\components\loaders\components\ChartLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\GridLoader.svelte" />

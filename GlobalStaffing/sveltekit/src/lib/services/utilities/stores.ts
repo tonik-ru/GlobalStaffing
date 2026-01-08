@@ -273,7 +273,8 @@ class routeObject {
 	isDashboard = false;
 	travelling = false;
 	params: Record<string, number | string> = {};
-	isPublic = false;
+	isPublicRoute = false;
+	isSessionCreatingRoute = false;
 	page: null | undefined | string = '';
 	allowScroll = true;
 	scrollY = 0;

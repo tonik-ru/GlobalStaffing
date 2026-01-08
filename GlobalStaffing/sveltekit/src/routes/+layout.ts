@@ -14,7 +14,7 @@ import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams } from '$lib/services/utilities/urls';
-import { goto } from '$app/navigation';
+import { redirect } from '@sveltejs/kit';
 import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
 
 export const ssr = false;
@@ -39,16 +39,15 @@ let prevUrl: URL;
 let initialized = writable(0);
 
 export const load = (async ({ url, parent, route: routeStore }) => {
-	const r = await handleRedirect({ url });
-	if (r !== undefined) {
-		return;
-	}
+	handleRedirect({ url });
 	await parent();
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
 	const isPublic = routeStore?.id?.includes('/(public)') ?? false;
+	const isSessionCreating = (routeStore?.id?.includes('/(login)') || routeStore?.id?.includes('/(register)') || routeStore?.id?.includes('/(kyc)')) ?? false;
 	_route.params = await updateRouteParams(location.search, false);
-	_route.isPublic = isPublic;
+	_route.isPublicRoute = isPublic;
+	_route.isSessionCreatingRoute = isSessionCreating ? true : false;
 	route.set(_route);
 	if (!prevUrl || (prevUrl && prevUrl.pathname !== url.pathname)) {
 		const _initialized = get(initialized);
@@ -70,8 +69,7 @@ export const load = (async ({ url, parent, route: routeStore }) => {
 		_accountsIncludingSub = get(accountsIncludingSub);
 	} else {
 		if (!url.pathname.toLowerCase().startsWith('/login') && !url.pathname.toLowerCase().startsWith('/register') && !isPublic) {
-			console.log('gotoLogin layout.ts 73');
-			return goto('/login');
+			throw redirect(302, '/login');
 		}
 	}
 	if (htmlTag) {
@@ -93,10 +91,10 @@ export const load = (async ({ url, parent, route: routeStore }) => {
 	};
 }) satisfies LayoutLoad;
 
-const handleRedirect = async ({ url }) => {
+const handleRedirect = ({ url }) => {
 	if (url.pathname.toLowerCase() === '/backoffice/mining') {
-		return await goto('/mining/dashboard');
+		throw redirect(302, '/mining/dashboard');
 	} else if (url.pathname.toLowerCase() === '/backoffice/mining/assets') {
-		return await goto('/mining/assets');
+		throw redirect(302, '/mining/assets');
 	}
 };

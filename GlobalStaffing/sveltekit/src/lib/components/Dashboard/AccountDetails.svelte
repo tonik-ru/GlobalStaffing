@@ -14,6 +14,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountEdit } from '$lib/components/Accounts/services';
 	import { MPCKeyValidationStore } from '$lib/components/MPC/services';
+	import { goto } from '$app/navigation';
 
 	import NFTType from './NFTType.svelte';
 	import PageEmpty from '../modals/PageEmpty.svelte';
@@ -818,7 +819,16 @@
 											{#if activities.recent.length > 10 && !showingMore}
 												<Button text="Show More" size="sm" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
 											{:else if $permissions.activity}
-												<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
+												<Button
+													text="View All Transactions"
+													size="md"
+													icon="graph"
+													kind="default round btn-w1 mt-2 dAlignCenter"
+													onClick={async () => {
+														await goto(`/activity?id=${accountAddress}`);
+														open = false;
+													}}
+												/>
 											{/if}
 										</div>
 									{:else}
@@ -831,7 +841,10 @@
 													className="btn-lg-sm mt-2"
 													icon="graph"
 													kind="white round btn-w1"
-													onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })}
+													onClick={async () => {
+														await goto(`/activity?id=${accountAddress}`);
+														open = false;
+													}}
 												/>
 											{/if}
 										</div>

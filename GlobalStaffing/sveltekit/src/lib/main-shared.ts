@@ -2,7 +2,7 @@
 import Data from '$lib/services/utilities/data';
 import fetch from '$lib/services/utilities/fetch';
 import { get } from 'svelte/store';
-import { getParam, resolveDomain } from '$lib/services/utilities/urls';
+import { getParam, resolveDomain, allowSessionless } from '$lib/services/utilities/urls';
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
 import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices, updateAccountInformation, accountInformation } from '$lib/services/utilities/stores';
@@ -11,7 +11,6 @@ import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
 import { eLoginStatus } from './services/misc/types';
-import { page } from '$app/stores';
 import { dateConvertToUTC, dateConvertToUTCString, dateNowUTC } from '$lib/services/utilities/dates';
 
 const storage = new Storage();
@@ -77,7 +76,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					clearInterval(refreshTmr);
 					startSessionUpdateStarted = false;
 					userLogoff({ auto: autoLogoff, allowPublic: true });
-				} else {
+				} else if (!allowSessionless()) {
 					await getToken();
 				}
 			}
@@ -222,26 +221,4 @@ const tabBlurStartTimerToLogoff = () => {
 		},
 		15 * 60 * 1000
 	);
-};
-
-export const allowSessionless = () => {
-	const _page = get(page);
-	let allow = false;
-	if (_page?.route?.id?.includes('/(login)')) {
-		allow = true;
-	} else if (_page?.route?.id?.includes('/(register)')) {
-		allow = true;
-	} else if (_page?.route?.id?.includes('/(public)/mining/pool')) {
-		const viewKey = getParam('viewKey');
-		const poolID = getParam('poolId');
-		const userID = getParam('userID');
-		if (viewKey && poolID && userID) {
-			allow = true;
-		} else {
-			allow = false;
-		}
-	} else if (_page?.route?.id?.includes('/(public)')) {
-		allow = true;
-	}
-	return allow;
 };

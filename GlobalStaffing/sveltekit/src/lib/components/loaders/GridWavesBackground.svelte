@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 
 	export let width: string | number = 600;
 	export let height: string | number = 600;
@@ -265,6 +266,11 @@
 		// Note: Trail dots rendering removed to eliminate ripple effect
 	}
 
+	function renderStaticFrame() {
+		if (!canvas || !ctx) return;
+		render();
+	}
+
 	// Main loop
 	function animate(): void {
 		render();
@@ -275,12 +281,23 @@
 		if (animationId) {
 			cancelAnimationFrame(animationId);
 		}
+		if ($reducedMotionStore) {
+			renderStaticFrame();
+			return;
+		}
 		animationId = requestAnimationFrame(animate);
+	}
+
+	function stopAnimation() {
+		if (animationId) {
+			cancelAnimationFrame(animationId);
+			animationId = 0;
+		}
 	}
 
 	// Mouse interaction handlers
 	function handleMouseMove(event: MouseEvent) {
-		if (!canvas) return;
+		if (!canvas || $reducedMotionStore) return;
 		const rect = canvas.getBoundingClientRect();
 		const newMouseX = event.clientX - rect.left;
 		const newMouseY = event.clientY - rect.top;
@@ -307,6 +324,7 @@
 	}
 
 	function handleMouseLeave() {
+		if ($reducedMotionStore) return;
 		// Mark mouse as off canvas but don't instantly change position
 		isMouseOnCanvas = false;
 
@@ -315,6 +333,7 @@
 	}
 
 	function handleMouseEnter() {
+		if ($reducedMotionStore) return;
 		isMouseOnCanvas = true;
 	}
 
@@ -327,6 +346,13 @@
 			}
 		};
 	});
+
+	$: if ($reducedMotionStore) {
+		stopAnimation();
+		renderStaticFrame();
+	} else if (canvas && ctx) {
+		startAnimation();
+	}
 </script>
 
 <canvas

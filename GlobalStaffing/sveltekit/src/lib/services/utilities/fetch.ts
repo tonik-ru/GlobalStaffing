@@ -3,7 +3,7 @@ import { writable, get, type Writable } from 'svelte/store';
 import topPageLoader from '$lib/components/loaders/topPageLoader';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import Storage from './storage';
-import { LOCATION_API } from './urls';
+import { LOCATION_API, allowSessionless } from './urls';
 import { userLogoff } from '$lib/components/Login/services';
 import { isProduction, sleep } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
@@ -165,7 +165,7 @@ export class BaseFetch {
 				WINDOW.sid = sid;
 			}
 			return;
-		} else {
+		} else if (!allowSessionless()) {
 			return await getToken();
 		}
 	}

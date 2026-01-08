@@ -17,6 +17,7 @@
 	import PullToRefresh, { pullManage } from '$lib/components/elements/PullToRefresh.svelte';
 
 	import Header from '$lib/components/Header/Header.svelte';
+	import HeaderSessionless from '$lib/components/Header/HeaderSessionless.svelte';
 	import Navigation from '$lib/components/Header/Navigation.svelte';
 	import MobileBottomNavigation from '$lib/components/Header/MobileBottomNavigation.svelte';
 
@@ -155,11 +156,13 @@
 				class:allowScroll
 				scroll-y
 			>
-				{#if $permissions.isLoggedIn && allowHeader}
-					<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'relative'} flex flex-row">
+				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'relative'} flex flex-row">
+					{#if $permissions.isLoggedIn && allowHeader}
 						<Header />
-					</div>
-				{/if}
+					{:else if !$route.isSessionCreatingRoute}
+						<HeaderSessionless />
+					{/if}
+				</div>
 				<div
 					id="bba"
 					class="device_{deviceName} pull-to-refresh-ios relative flex flex-col opacity-0 {!allowScroll && $device.desktop ? '!h-full' : ''} {$device.desktop ? '' : 'full-content-height'}"
@@ -178,6 +181,8 @@
 	<div id="bbAppShellMobileNonPWA" class="flex w-full! flex-col">
 		{#if $permissions.isLoggedIn && allowHeader}
 			<Header />
+		{:else if !$route.isSessionCreatingRoute}
+			<HeaderSessionless />
 		{/if}
 		<slot data-sveltekit-noscroll />
 	</div>

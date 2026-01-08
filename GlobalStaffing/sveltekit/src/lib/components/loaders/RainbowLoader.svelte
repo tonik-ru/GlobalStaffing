@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
 	export let width: number | string = 500;
 	export let height: number | string = 100;
 	export let className: string = '';
@@ -28,7 +29,7 @@
 	}
 </script>
 
-<div bind:this={container} class="rainbowLoader kind-{kind} {className}" {...$$restProps} style:opacity={opacity || undefined}>
+<div bind:this={container} class="rainbowLoader kind-{kind} {className}" class:reduced-motion={$reducedMotionStore} {...$$restProps} style:opacity={opacity || undefined}>
 	<div class="rainbowLoader-mask">
 		<div class="gradient-bg"></div>
 		<div class="magenta-blob"></div>
@@ -88,6 +89,10 @@
 		animation: morph1 20s infinite ease-in-out alternate;
 	}
 
+	.reduced-motion .magenta-blob {
+		animation: none;
+	}
+
 	:global(.kind-blue .magenta-blob) {
 		background: radial-gradient(circle at center, rgba(64, 50, 255, 0.9) 0%, rgba(10, 145, 223, 0.6) 40%, transparent 70%);
 	}
@@ -104,6 +109,10 @@
 		animation: morph2 22s infinite ease-in-out alternate;
 	}
 
+	.reduced-motion .blue-blob {
+		animation: none;
+	}
+
 	.purple-blob {
 		position: absolute;
 		bottom: -30%;
@@ -114,6 +123,10 @@
 		mix-blend-mode: screen;
 		filter: blur(35px);
 		animation: morph3 24s infinite ease-in-out alternate;
+	}
+
+	.reduced-motion .purple-blob {
+		animation: none;
 	}
 
 	:global(.kind-blue .purple-blob) {
@@ -133,6 +146,10 @@
 		opacity: 0.6;
 	}
 
+	.reduced-motion .orange-blob {
+		animation: none;
+	}
+
 	:global(.kind-blue .orange-blob) {
 		background: radial-gradient(circle at center, rgba(6, 64, 255, 0.8) 0%, rgba(30, 199, 255, 0.3) 0%, transparent 80%);
 	}
@@ -150,6 +167,10 @@
 		opacity: 0.4;
 	}
 
+	.reduced-motion .light-blob {
+		animation: none;
+	}
+
 	.deep-blue-blob {
 		position: absolute;
 		bottom: 0%;
@@ -160,6 +181,10 @@
 		mix-blend-mode: screen;
 		filter: blur(40px);
 		animation: morph6 26s infinite ease-in-out alternate;
+	}
+
+	.reduced-motion .deep-blue-blob {
+		animation: none;
 	}
 
 	@keyframes morph1 {

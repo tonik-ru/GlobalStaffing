@@ -1,5 +1,6 @@
 import { isProduction, isServerMode } from '$lib/services/utilities/general';
 import { goto, pushState } from '$app/navigation';
+import { page } from '$app/stores';
 import { themeData, themeID, domains, route } from './stores';
 import Theme from '../misc/themes';
 import { updateStatusBarColor } from '../misc/statusBarColor';
@@ -433,4 +434,26 @@ export const reservedURLParameters = {
 	accounts_wizard_value: { wallet: 'wallet' },
 
 	account_id_key: 'aid'
+};
+
+export const allowSessionless = () => {
+	const _page = get(page);
+	let allow = false;
+	if (_page?.route?.id?.includes('/(login)')) {
+		allow = true;
+	} else if (_page?.route?.id?.includes('/(register)')) {
+		allow = true;
+	} else if (_page?.route?.id?.includes('/(public)/mining/pool')) {
+		const viewKey = getParam('viewKey');
+		const poolID = getParam('poolId');
+		const userID = getParam('userID');
+		if (viewKey && poolID && userID) {
+			allow = true;
+		} else {
+			allow = false;
+		}
+	} else if (_page?.route?.id?.includes('/(public)')) {
+		allow = true;
+	}
+	return allow;
 };

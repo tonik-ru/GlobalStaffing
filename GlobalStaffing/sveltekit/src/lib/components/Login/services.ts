@@ -7,8 +7,8 @@ import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
-import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';
-import { allowSessionless, getSessionSettings, handleInit } from '$lib/main-shared';
+import { LOCATION_ORIGIN, allowSessionless } from '$lib/services/utilities/urls';
+import { getSessionSettings, handleInit } from '$lib/main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation, route } from '$lib/services/utilities/stores';
@@ -131,7 +131,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (config.allowPublic && _allowSessionless) {
 		// fullPageLoader(false);
 		await bbaLoaderComponent({ open: false, identifier: 'logoff' });
-		if (_route.isPublic) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+		if (_route.isPublicRoute) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 	}
 
 	if (_accountInformation && _accountInformation.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
