@@ -269,12 +269,12 @@
 			</div>
 		{/if}
 
-		{#if !$PaymentsStore.uiData.exchange.directRoute && !$PaymentsStore.uiData.exchange.exchangeTypes.length}
+		<!-- {#if !$PaymentsStore.uiData.exchange.directRoute && !$PaymentsStore.uiData.exchange.exchangeTypes.length}
 			<div class="js-c flex items-center justify-center gap-2">
 				<SvgIcon icon="warning-red" />
 				<span class="t-6 fs110">Exchange provider is not available</span>
 			</div>
-		{/if}
+		{/if} -->
 
 		{#if defiTradingWalletInfoModal}
 			<DefiTradingWalletInfoModal bind:open={defiTradingWalletInfoModal} />

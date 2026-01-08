@@ -101,11 +101,11 @@ export const MPCSignProgressUIInsertSteps = (
 	const messageCount = details?.MessagesToSign?.length || 1;
 
 	for (let msgIdx = 0; msgIdx < messageCount; msgIdx++) {
-		const msgPrefix = messageCount > 1 ? `Msg ${msgIdx + 1}/${messageCount}: ` : '';
+		const msgPrefix = messageCount > 1 ? `Broadcast ${msgIdx + 1}/${messageCount} - ` : '';
 		for (let i = 0; i < 6; i++) {
 			let title = 'Initiating secure signature broadcast';
 			if (i > 0) {
-				title = i === 5 ? 'Finalizing signature' : `Signature broadcast round ${i}`;
+				title = i === 5 ? 'Finalizing signature' : `Signing round ${i}`;
 			}
 			steps.push({
 				title: `${msgPrefix}${title}`,
