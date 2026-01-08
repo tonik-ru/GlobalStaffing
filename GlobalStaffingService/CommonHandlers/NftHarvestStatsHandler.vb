@@ -38,14 +38,22 @@ Public Class NftHarvestStatsHandler
         Try
             Dim alerts As New List(Of alert)
 
+            Dim runID = Logger.newID()
+            Dim whereStr = "NftHarvestStatsHandler.RunAsync"
+            Logger.Info(whereStr, $"{runID} started", True)
+
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
             DS.Tables(0).TableName = "nft"
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
+            Logger.Info(whereStr, $"{runID} spGetNFTHarvestData processed", True)
+
             Dim testWhere As String = ""
 
             For Each rNFT As DataRow In DS.Tables("nft").Select(testWhere).ToList
+                Logger.Info(whereStr, $"{runID} nftId - {rNFT("id")} started", True)
+
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -71,6 +79,9 @@ Public Class NftHarvestStatsHandler
 
                     tasks = harvestList.Select(Function(H)
                                                    Return Task.Run(Async Function()
+                                                                       Dim tmpsw = New Stopwatch()
+                                                                       tmpsw.Start()
+                                                                       Logger.Info(whereStr, $"{runID} {eNFTHarvestDataType.viaBTC} [{rNFT("id")}] started", True)
                                                                        Try
                                                                            Dim hfd = New HarvesterFullData() With {.PoolTypeId = CInt(H.type)}
                                                                            Select Case H.type
@@ -116,6 +127,7 @@ Public Class NftHarvestStatsHandler
                                                                        Catch ex As Exception
                                                                            Throw New Exception($"Error collecting Pool Stats nftid: {rNFT("id").ToString} pool: {[Enum].GetName(GetType(eNFTHarvestDataType), H.type)} err: {ex.Message}", ex)
                                                                        End Try
+                                                                       Logger.Info(whereStr, $"{runID} {eNFTHarvestDataType.viaBTC} [{rNFT("id")}] ended in {tmpsw.Elapsed}", True)
                                                                    End Function)
                                                End Function).ToList
 
@@ -130,6 +142,7 @@ Public Class NftHarvestStatsHandler
                     Continue For
                 End Try
 
+                Logger.Info(whereStr, $"{runID} nftId - {rNFT("id")} saving", True)
 
                 If data.Count > 1 Then
                     Dim newHfd = New HarvesterFullData()
@@ -198,6 +211,7 @@ Public Class NftHarvestStatsHandler
                     newHfd.DownUnits.AddRange(newHfd.WorkerData.Where(Function(x) x.minHashrate <= 0).Select(Function(x) x.name))
                     newHfd.ActiveUnits = newHfd.WorkerData.Where(Function(x) x.minHashrate > 0).Count
                     newHfd.TotalUnits = totalUnits + otherActiveUnits
+                    newHfd.RunId = runID
 
                     Await SaveUnitData(rNFT, newHfd, alerts)
                 Else
@@ -205,21 +219,23 @@ Public Class NftHarvestStatsHandler
                         For Each dp In data(0).Datapoints
                             dp.poolTypeId = data(0).PoolTypeId
                         Next
+                        data(0).RunId = runID
                         Await SaveUnitData(rNFT, data(0), alerts)
                     End If
                 End If
+                Logger.Info(whereStr, $"{runID} nftId - {rNFT("id")} saved and ended", True)
             Next
 
             If alerts.Count > 0 Then
                 ProcessAlerts(alerts)
             End If
-
+            Logger.Info(whereStr, $"{runID} processed alerts", True)
             Try
                 Await CollectBlockchainStats().ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error collecting Blockchain Stats", ex))
             End Try
-
+            Logger.Info(whereStr, $"{runID} CollectBlockchainStats and ended", True)
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)
         End Try
@@ -455,7 +471,8 @@ Public Class NftHarvestStatsHandler
         If hfd.DownUnits.Count > 0 Then pList.Add("@inactiveWorkers", Join(hfd.DownUnits.ToArray, ","))
 
         Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray, 360).ConfigureAwait(False)
-
+        Dim whereStr = "NftHarvestStatsHandler.SaveUnitData"
+        Logger.Info(whereStr, $"{hfd.RunId} nftId - {rNft("id")} spSaveNFTMiningStat ended", True)
 
         'alert operator about unit down
         If DTStat.Rows.Count > 0 Then
@@ -489,6 +506,7 @@ Public Class NftHarvestStatsHandler
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSavePoolEarnings", pListEarning.ToArray, 180).ConfigureAwait(False)
             Next
         Next
+        Logger.Info(whereStr, $"{hfd.RunId} nftId - {rNft("id")} PoolEarnings ended", True)
 
         'pending balances
         For Each item In hfd.PendingBalances
@@ -501,6 +519,7 @@ Public Class NftHarvestStatsHandler
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray, 180).ConfigureAwait(False)
         Next
+        Logger.Info(whereStr, $"{hfd.RunId} nftId - {rNft("id")} PendingBalances ended", True)
     End Function
 
     Private Sub ProcessAlerts(alerts As List(Of alert))
@@ -1697,6 +1716,7 @@ Public Class NftHarvestStatsHandler
 
     Private Class HarvesterFullData
         Implements IComparer(Of HarvesterFullData)
+        Public Property RunId As String
         Public Property PoolTypeId As Integer
 
         Public Property TotalUnits As Integer
