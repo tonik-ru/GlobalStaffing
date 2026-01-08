@@ -1130,7 +1130,7 @@ Namespace BlockchainAccess.Bitcoin
             Dim s1 = uuid.Substring(0, uuid.Length - 2)
             Dim lb = Convert.ToByte(uuid.Substring(uuid.Length - 2, 2), 16)
             Dim suff = CByte(lb + msgIdx)
-            Return $"{s1}{suff:x}"
+            Return $"{s1}{suff:x2}"
         End Function
 
 
@@ -1193,7 +1193,7 @@ Namespace BlockchainAccess.Bitcoin
             If mpcSd Is Nothing Then
                 Dim uuid = Guid.NewGuid().ToString()
                 uuid = uuid.Substring(0, uuid.Length - 2) & "00"
-                Dim msgs = Await GetMessagesToSign(te, uuid)
+                Dim msgs = Await GetMessagesToSign(te, uuid).ConfigureAwait(False)
                 mpcSd = New MpcSignatureData With {.TransactionId = te.TransactionId.Value, .MessagesToSign = msgs, .SessionUuid = uuid, .CreateDate = DateTime.Now}
                 Dim normAmount = te.Amount / CDec(Math.Pow(10, te.Coin.Decimals))
                 mpcSd.Details = ObjectMapper.Stringify(New With {.From = te.From, .To = te.To, .Amount = normAmount, .Coin = te.Coin.CoinCode, .RawTx = te.RawTx})
