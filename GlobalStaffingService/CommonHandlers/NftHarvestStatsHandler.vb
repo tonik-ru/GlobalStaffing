@@ -81,7 +81,7 @@ Public Class NftHarvestStatsHandler
                                                    Return Task.Run(Async Function()
                                                                        Dim tmpsw = New Stopwatch()
                                                                        tmpsw.Start()
-                                                                       Logger.Info(whereStr, $"{runID} {eNFTHarvestDataType.viaBTC} [{rNFT("id")}] started", True)
+                                                                       Logger.Info(whereStr, $"{runID} {H.type} [{rNFT("id")}] started", True)
                                                                        Try
                                                                            Dim hfd = New HarvesterFullData() With {.PoolTypeId = CInt(H.type)}
                                                                            Select Case H.type
