@@ -3127,6 +3127,11 @@ Public Class restNFT
         ElseIf req.approved = eChoice.No Then
             params.Add(New SqlParameter("@approved", 0))
         End If
+        If req.processed = eChoice.Yes Then
+            params.Add(New SqlParameter("@processed", 1))
+        ElseIf req.approved = eChoice.No Then
+            params.Add(New SqlParameter("@processed", 0))
+        End If
 
         Dim DS = DB.ExecuteDS(CN, "spGetCustomerNftInvoice", params.ToArray, True)
         DS.Tables(0).TableName = "Invoice"
