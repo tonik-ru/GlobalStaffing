@@ -14,10 +14,10 @@ export const load = (async ({ url, parent }) => {
 		contentPaddingMobile: 0,
 		allowScroll: false,
 		allowScrollMobile: true,
-		action: [_permissions?.isMasterUser ? { text: 'Approval Rules', kind: 'default', callback: () => goto('/settings/security/approval') } : null],
-		tabs: [
-			{ name: 'Transactions', route: '/approvals', routeName: 'transactions', title: 'Transaction Approvals' },
-			{ name: 'Others', route: '/approvals/others', routeName: 'others', title: 'Other Approvals' }
-		]
+		action: [_permissions?.isMasterUser ? { text: 'Approval Rules', kind: 'default', callback: () => goto('/settings/security/approval') } : null]
+		// tabs: [
+		// 	{ name: 'Transactions', route: '/approvals', routeName: 'transactions', title: 'Transaction Approvals' },
+		// 	{ name: 'Others', route: '/approvals/others', routeName: 'others', title: 'Other Approvals' }
+		// ]
 	};
 }) satisfies LayoutLoad;

@@ -936,6 +936,7 @@
 		</div>
 		{#if search}
 			<div class="dgSearch dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1 {searchWrapperClassName}" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+				<slot name="toolbar-search-above" />
 				<div class="z2 relative flex flex-1">
 					<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
 						{#if isSearching}

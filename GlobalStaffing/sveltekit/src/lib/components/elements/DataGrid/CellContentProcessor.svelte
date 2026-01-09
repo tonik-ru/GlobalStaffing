@@ -91,9 +91,17 @@
 				{:else if header.dataType === 'numberFormatted'}
 					{FormatString.Number(value)}
 				{:else if header.dataType === 'datetime'}
-					{FormatString.DateWithTime(value)}
+					{#if value && !String(value).startsWith('000')}
+						{FormatString.DateWithTime(value)}
+					{:else}
+						--
+					{/if}
 				{:else if header.dataType === 'date'}
-					{FormatString.Date(value)}
+					{#if value && !String(value).startsWith('000')}
+						{FormatString.Date(value)}
+					{:else}
+						--
+					{/if}
 				{:else if header.dataType === 'timeAgo'}
 					{Dates.TimeAgo(value)}
 				{:else if header.dataType === 'timeSince'}

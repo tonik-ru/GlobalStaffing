@@ -68,7 +68,7 @@
 			{#if $device.desktop}
 				<GridVirtual
 					search
-					searchWrapperClassName="self-end"
+					searchWrapperClassName="self-end flex flex-col! items-end gap-1"
 					bind:items
 					bind:searchString
 					bind:itemsOrder={$itemsOrder}
@@ -92,17 +92,9 @@
 											</span>
 										{/if}
 									</h7>
-									{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
+									<!-- {#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
 										<span class="fs80 lh-1">Selected: {$pendingApprovalsInterface.checked_pendingTransactionApprovals.length}</span>
-									{/if}
-								</div>
-								<div class="flex flex-row items-center gap-2">
-									{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
-										<div class="ms-auto flex items-center justify-center gap-1">
-											<Button text="Approve" kind="primary" size="xs" className="" onClick={() => core.approveBulkInit()} />
-											<Button text="Reject" kind="default wire" size="xs" className="" onClick={() => core.approveBulk(false)} />
-										</div>
-									{/if}
+									{/if} -->
 								</div>
 							</div>
 							{#if Object.keys($pendingApprovalsInterface.filters).length > 0}
@@ -122,6 +114,23 @@
 											on:select={applyFilters}
 										/>
 									{/each}
+								</div>
+							{/if}
+						</div>
+					</div>
+
+					<div slot="toolbar-search-above">
+						<div class="flex flex-row items-center gap-2">
+							{#if $pendingApprovalsInterface.checked_pendingTransactionApprovals.length}
+								<div class="ms-auto flex items-center justify-center gap-1">
+									<Button text="Approve ({$pendingApprovalsInterface.checked_pendingTransactionApprovals.length})" kind="primary" size="xs" className="btn-w2" onClick={() => core.approveBulkInit()} />
+									<Button
+										text="Reject ({$pendingApprovalsInterface.checked_pendingTransactionApprovals.length})"
+										kind="default wire"
+										size="xs"
+										className="btn-w2"
+										onClick={() => core.approveBulk(false)}
+									/>
 								</div>
 							{/if}
 						</div>
