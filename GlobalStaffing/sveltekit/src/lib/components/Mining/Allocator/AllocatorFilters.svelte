@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { eChoice } from '$lib/services/misc/types';
 	import { MiningPrepaymentStore, MiningPrepaymentUIStore, MiningPrepaymentUIData, MiningPrepaymentServices } from './services';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Button from '$elements/Button.svelte';
+	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import Daterange from '$components/elements/Daterange.svelte';
 	import { device } from '$lib/services/utilities/general';
+	import Label from '$elements/Label.svelte';
 
 	export let validateId = 'payWrapContainerS1Filters';
 
@@ -52,27 +53,23 @@
 			label="Date Range"
 			size="sm"
 			width={$device.desktop ? 180 : '100%'}
+			preset="last 30 days"
 			componentClass="fs80"
 			labelClass="fs80 mb-1"
 			bind:startDate={$MiningPrepaymentStore.selectedFilters.fromDt}
 			bind:endDate={$MiningPrepaymentStore.selectedFilters.toDt}
 		/>
-		<Dropdown
-			label="Processed"
-			size="sm"
-			width={$device.desktop ? 90 : '100%'}
-			className="t-5 processed-filter"
-			elementClass="fs90"
-			items={[
-				{ text: 'Any', value: eChoice.Auto },
-				{ text: 'Yes', value: eChoice.Yes },
-				{ text: 'No', value: eChoice.No }
-			]}
-			bind:selectedValue={$MiningPrepaymentStore.selectedFilters.processed}
-		/>
+		<div class="me-2 flex flex-col items-start gap-2">
+			<Label text="Approved" className="fs80" />
+			<ToggleSwitch bind:checked={$MiningPrepaymentStore.selectedFilters.approved} />
+		</div>
+		<div class="flex flex-col items-start gap-2">
+			<Label text="Processed" className="fs80" />
+			<ToggleSwitch bind:checked={$MiningPrepaymentStore.selectedFilters.processed} />
+		</div>
 	</div>
 
-	<div class="allocator-filters-actions flex flex-row items-center gap-2 self-end justify-self-end md:gap-1.5">
+	<div class="allocator-filters-actions mt-3 flex w-full flex-row items-center gap-2 self-end justify-self-end md:gap-1.5 lg:mt-0 lg:w-auto">
 		<Button
 			text="Rules"
 			size={$device.desktop ? 'xs' : 'md'}

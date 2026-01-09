@@ -26,11 +26,23 @@
 
 	const handleMouseEnter = (event: MouseEvent) => {
 		let showTip = header?.tooltip ?? originalValue;
-		if (!showTip) showTip = (event?.currentTarget as HTMLElement)?.textContent;
+		if (!showTip) {
+			const el = event?.currentTarget as HTMLElement;
+			const slotContent = el?.firstElementChild as HTMLElement;
+			const isFlexCol = slotContent?.classList?.contains('flex-col');
+			if (isFlexCol && slotContent?.children?.length > 1) {
+				showTip = Array.from(slotContent.children)
+					.map((c) => c.textContent?.trim())
+					.filter(Boolean)
+					.join(' | ');
+			} else {
+				showTip = el?.textContent;
+			}
+		}
 		const parent_cell_text = (event?.currentTarget as HTMLElement)?.closest('.grid-cell') as HTMLElement;
 		const this_nowrap = (event?.currentTarget as HTMLElement)?.closest('.nowrap') as HTMLElement;
 		const this_nowrap_isTruncated = this_nowrap?.innerHTML?.includes('...');
-		let contentWider = parent_cell_text && this_nowrap && this_nowrap?.offsetWidth > parent_cell_text.offsetWidth;
+		let contentWider = parent_cell_text && this_nowrap && this_nowrap?.offsetWidth > parent_cell_text.offsetWidth - 21;
 		if (!contentWider && this_nowrap_isTruncated) contentWider = true;
 		if (!contentWider) return;
 		const target = event.currentTarget as HTMLElement;
@@ -140,7 +152,7 @@
 		<Clipboard clipboard={originalValue} tooltip={false} size={12} iconSize={10} className="mt-auto mb-auto ms-[-7px] relative z3" />
 	{/if}
 {:else}
-	<span class="ccp_cell nowrap">
+	<span class="ccp_cell nowrap truncate">
 		<span class="nowrap" role="cell" tabindex="-1" on:mouseenter={$device.desktop ? handleMouseEnter : undefined} on:mouseleave={$device.desktop ? handleMouseLeave : undefined}>
 			<slot />
 		</span>

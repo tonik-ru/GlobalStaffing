@@ -5,6 +5,8 @@
 	import Button from '$elements/Button.svelte';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import Daterange from '$components/elements/Daterange.svelte';
+	import Label from '$elements/Label.svelte';
+	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
 	import { device } from '$lib/services/utilities/general';
 
 	export let validateId = 'invoiceFiltersWrap';
@@ -51,22 +53,17 @@
 			bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
 			bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
 		/>
-		<Dropdown
-			label="Processed"
-			size="sm"
-			width={$device.desktop ? 90 : '100%'}
-			className="t-5"
-			elementClass="fs90"
-			items={[
-				{ text: 'Any', value: eChoice.Auto },
-				{ text: 'Yes', value: eChoice.Yes },
-				{ text: 'No', value: eChoice.No }
-			]}
-			bind:selectedValue={$MiningInvoiceStore.selectedFilters.processed}
-		/>
+		<div class="flex flex-col items-start gap-2">
+			<Label text="Approved" className="fs80" />
+			<ToggleSwitch bind:checked={$MiningInvoiceStore.selectedFilters.processed} />
+		</div>
+		<div class="me-2 flex flex-col items-start gap-2">
+			<Label text="Settled" className="fs80" />
+			<ToggleSwitch bind:checked={$MiningInvoiceStore.selectedFilters.approved} />
+		</div>
 	</div>
 
-	<div class="invoice-filters-actions flex flex-row items-center gap-2 self-end justify-self-end md:gap-1.5">
+	<div class="invoice-filters-actions mt-2 flex w-full flex-row items-center gap-2 self-end justify-self-end md:gap-1.5 lg:mt-0 lg:w-auto">
 		<Button text="Search" size={$device.desktop ? 'xs' : 'md'} kind="primary" className="fs90 px-3 w-full md:w-auto" validate={validateId} on:submit={() => miningInvoiceServices.getInvoices()} />
 	</div>
 </div>

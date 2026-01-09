@@ -51,7 +51,8 @@ import {
 	eActiveStatus,
 	eNftContractType,
 	eNFTInvoiceCostType,
-	eGetNFTStatsType
+	eGetNFTStatsType,
+	eNftInvoiceStatus
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -985,6 +986,7 @@ declare global {
 				classification: string;
 				destination: string;
 				source: string;
+				sourceBalanceFiat: number;
 
 				// _coldStorage: string;
 				_coldKeyAvailable: boolean;
@@ -1887,6 +1889,8 @@ declare global {
 		payInvoiceID: number;
 		settleDate: string;
 		transactionID: number;
+		status: eNftInvoiceStatus;
+		approvedBy: string;
 		_checked?: boolean;
 	}
 

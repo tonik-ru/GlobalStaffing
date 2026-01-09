@@ -4,6 +4,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import { device } from '$services/utilities/general';
 	import { transactionDetailsInit } from '$components/Transactions/services';
+	import { accountsIncludingSub } from '$services/utilities/stores';
 
 	import ActivityLoader from '$components/loaders/ActivityLoader.svelte';
 	import SvgIcon from '$elements/SvgIcon.svelte';
@@ -135,6 +136,22 @@
 							{/if}
 						</div>
 					</div>
+
+					<svelte:fragment slot="customCell" let:header let:item>
+						{#if header.customCellID === 'from'}
+							<CellContentProcessor {item}>
+								<div class="flex flex-col items-start justify-start overflow-visible">
+									<div class="lh-sm flex w-full! items-center gap-1">
+										{#if item.coldWallet}
+											<SvgIcon icon="outline/key" className="text-danger flex-shrink-0" data-tippy="Requires Key: {item.accountID}-{item.accountName}" size={10} />
+										{/if}
+										<span class="truncate">{item._accountDisplayName ?? item.accountName}</span>
+									</div>
+									<span class="fs85 text-neutral">Balance: {FormatString.Currency(item.sourceBalanceFiat, { approximate: true })}</span>
+								</div>
+							</CellContentProcessor>
+						{/if}
+					</svelte:fragment>
 
 					<svelte:fragment slot="cell" let:header let:item>
 						{#if header.id === 'id'}

@@ -598,3 +598,10 @@ export enum eNFTInvoiceCostType {
 	Admin = 4,
 	Any = 5
 }
+
+export enum eNftInvoiceStatus {
+	None = 0,
+	Pending = 1,
+	Approved = 2,
+	Processed = 3
+}

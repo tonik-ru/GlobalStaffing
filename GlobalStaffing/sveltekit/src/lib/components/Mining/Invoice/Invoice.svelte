@@ -41,6 +41,17 @@
 	let wrapEl: HTMLDivElement;
 	let summaryWrapHeight: number;
 	let summaryWrapEl: HTMLDivElement;
+	let filtersHeight = 0;
+	let filtersEl: HTMLDivElement;
+	let scrolledPastFilters = false;
+	let scrollContainer: HTMLElement;
+
+	const handleScroll = () => {
+		if (!filtersEl) return;
+		const filtersBottom = filtersEl.getBoundingClientRect().bottom;
+		const headerHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--app-header-height')) || 0;
+		scrolledPastFilters = filtersBottom <= headerHeight;
+	};
 
 	let mobileStep = 0;
 	const numSlides = 2;
@@ -64,11 +75,14 @@
 	}
 
 	onMount(async () => {
+		scrollContainer = document.getElementById('bbAppShellMain') as HTMLElement;
+		scrollContainer?.addEventListener('scroll', handleScroll);
 		await miningInvoiceServices.init();
 		isMounted = true;
 	});
 
 	onDestroy(() => {
+		scrollContainer?.removeEventListener('scroll', handleScroll);
 		mobileStep = 0;
 		$route.data.title = undefined;
 		$route.data.mobileUI.headerBackButton = undefined;
@@ -88,7 +102,7 @@
 </script>
 
 {#if $device.desktop}
-	<div class="flex p-4">
+	<div class="flex p-4 pb-0" bind:this={filtersEl} bind:clientHeight={filtersHeight}>
 		<InvoiceFilters />
 	</div>
 {/if}
@@ -161,7 +175,7 @@
 			<!-- ====== MOBILE VIEW (SLIDER) ====== -->
 			<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="invoiceUISlideWrapper" let:isSwiping>
 				<Slide index={0} slideWidthPercent={100 / numSlides}>
-					<div class="mt-3 mb-4 flex flex-col items-start gap-4 p-4">
+					<div class="mt-0 mb-4 flex flex-col items-start gap-4 p-4">
 						<InvoiceFilters validateId="invoiceUISlideWrapper" />
 
 						{#if isMounted}
@@ -279,9 +293,10 @@
 		<div
 			id="summaryWrap"
 			bind:this={summaryWrapEl}
-			class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
+			class="mW100 sticky-container flex flex-col items-start self-stretch pb-3"
 			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 			style:top="calc(var(--app-header-height) - 1px)"
+			style:height={scrolledPastFilters ? 'calc(100dvh - var(--app-header-height))' : `calc((var(--app-content-height) * 100) - ${filtersHeight}px)`}
 		>
 			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4">
 				<span class="t-6 lh-sm fs110 mb-0 flex w-full! items-center justify-start gap-2 p-0">
@@ -456,6 +471,10 @@
 {/if}
 
 <style>
+	#summaryWrap {
+		transition: height 0.3s ease;
+	}
+
 	@media (max-width: 992px) {
 		#payWrapContainer {
 			flex-grow: 1;

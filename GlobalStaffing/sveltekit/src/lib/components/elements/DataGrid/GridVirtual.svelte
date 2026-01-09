@@ -1159,21 +1159,24 @@
 									role="cell"
 									tabindex="0"
 								>
-									<slot name="cell" {header} item={items[rowIndex]}>
-										{#if customCellComponent}
-											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-										{:else if header.component}
-											<!-- Only render component if it's a valid component -->
-											{@const component = header.component}
-											{#if typeof component === 'function' || typeof component === 'object'}
-												<svelte:component this={component} {header} item={items[rowIndex]} />
+									{#if header && header.customCellID}
+										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
+									{:else}
+										<slot name="cell" {header} item={items[rowIndex]}>
+											{#if customCellComponent}
+												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+											{:else if header.component}
+												{@const component = header.component}
+												{#if typeof component === 'function' || typeof component === 'object'}
+													<svelte:component this={component} {header} item={items[rowIndex]} />
+												{:else}
+													<span class="cell-text">Invalid component</span>
+												{/if}
 											{:else}
-												<span class="cell-text">Invalid component</span>
+												<GridVirtualCell item={items[rowIndex]} {header} />
 											{/if}
-										{:else}
-											<GridVirtualCell item={items[rowIndex]} {header} />
-										{/if}
-									</slot>
+										</slot>
+									{/if}
 								</div>
 							{/if}
 						{/each}
@@ -1189,21 +1192,24 @@
 									role="cell"
 									tabindex="0"
 								>
-									<slot name="cell" {header} item={items[rowIndex]}>
-										{#if customCellComponent}
-											<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
-										{:else if header.component}
-											<!-- Only render component if it's a valid component -->
-											{@const component = header.component}
-											{#if typeof component === 'function' || typeof component === 'object'}
-												<svelte:component this={component} {header} item={items[rowIndex]} />
+									{#if header && header.customCellID}
+										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
+									{:else}
+										<slot name="cell" {header} item={items[rowIndex]}>
+											{#if customCellComponent}
+												<svelte:component this={customCellComponent} {header} item={items[rowIndex]} />
+											{:else if header.component}
+												{@const component = header.component}
+												{#if typeof component === 'function' || typeof component === 'object'}
+													<svelte:component this={component} {header} item={items[rowIndex]} />
+												{:else}
+													<span class="cell-text">Invalid component</span>
+												{/if}
 											{:else}
-												<span class="cell-text">Invalid component</span>
+												<GridVirtualCell item={items[rowIndex]} {header} />
 											{/if}
-										{:else}
-											<GridVirtualCell item={items[rowIndex]} {header} />
-										{/if}
-									</slot>
+										</slot>
+									{/if}
 								</div>
 							{/if}
 						{/each}

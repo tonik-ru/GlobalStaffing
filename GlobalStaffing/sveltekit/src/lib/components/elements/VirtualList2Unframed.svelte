@@ -631,7 +631,7 @@
 	.vl-sticky-scrollbar {
 		position: fixed;
 		bottom: 0;
-		z-index: 10;
+		z-index: 3;
 		overflow-x: auto;
 		overflow-y: hidden;
 		background: var(--bg-frame, #fff);

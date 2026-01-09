@@ -253,9 +253,9 @@ export class MiningInvoiceUIData {
 		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, width: 140 },
 		{ text: 'Location', id: 'locationID', customCellID: 'locationID', sortable: true, width: 140 },
 		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 130 },
-		{ text: 'Pay Invoice ID', id: 'payInvoiceID', sortable: true, cellClass: 'fs85', minWidth: 120 },
-		{ text: 'Settle Date', id: 'settleDate', sortable: true, dataType: 'date', cellClass: 'fs90' },
-		{ text: 'TX ID', id: 'transactionID', customCellID: 'transactionID', sortable: true, width: 70, minWidth: 70, maxWidth: 70, cellClass: 'fs85' }
+		{ text: 'Pay Invoice ID', id: 'payInvoiceID', sortable: true, cellClass: 'fs85', minWidth: 90, width: 100 },
+		{ text: 'Settle Date', id: 'settleDate', sortable: true, dataType: 'date', cellClass: 'fs90', width: 100, minWidth: 90 },
+		{ text: 'TX ID', id: 'transactionID', customCellID: 'transactionID', sortable: true, width: 80, minWidth: 80, maxWidth: 80, cellClass: 'fs85' }
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [

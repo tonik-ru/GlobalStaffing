@@ -242,7 +242,8 @@ export class PendingApprovals {
 				id: 'source',
 				visible: true,
 				sortable: true,
-				width: 170
+				width: 190,
+				customCellID: 'from'
 			},
 			{
 				text: 'To',

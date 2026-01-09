@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { eNFTInvoiceCostType, eTransactionStatus } from '$lib/services/misc/types';
+	import { eNFTInvoiceCostType, eTransactionStatus, eNftInvoiceStatus } from '$lib/services/misc/types';
 	import { cancelFetch } from '$lib/services/utilities/fetch';
 	import { MiningPrepaymentStore, MiningPrepaymentUIStore, MiningPrepaymentUIData, MiningPrepaymentServices, MiningPaymentTransactionProgressUIStore } from './services';
 	import { accounts, accountsIncludingSub, storeUpdate } from '$services/utilities/stores';
@@ -35,6 +35,7 @@
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Checkbox from '$elements/Checkbox.svelte';
 	import AllocatorFilters from './AllocatorFilters.svelte';
+	import Status from '$components/elements/Status.svelte';
 	const miningPrepaymentUIData = new MiningPrepaymentUIData();
 	const miningPrepaymentServices = new MiningPrepaymentServices();
 	const paymentsService = new Payments();
@@ -43,6 +44,28 @@
 	let wrapEl: HTMLDivElement;
 	let summaryWrapHeight: number;
 	let summaryWrapEl: HTMLDivElement;
+	let filtersHeight = 0;
+	let filtersEl: HTMLDivElement;
+	let scrolledPastFilters = false;
+	let scrollContainer: HTMLElement;
+
+	const handleScroll = () => {
+		if (!filtersEl) return;
+		const filtersBottom = filtersEl.getBoundingClientRect().bottom;
+		const headerHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--app-header-height')) || 0;
+		scrolledPastFilters = filtersBottom <= headerHeight;
+	};
+
+	onMount(async () => {
+		scrollContainer = document.getElementById('bbAppShellMain') as HTMLElement;
+		scrollContainer?.addEventListener('scroll', handleScroll);
+		await miningPrepaymentServices.init();
+		isMounted = true;
+	});
+	onDestroy(async () => {
+		scrollContainer?.removeEventListener('scroll', handleScroll);
+		mobileStep = 0;
+	});
 
 	$: _UIMobile = ($device.width <= 992 && $navigationInterface.navigationFull) || ($device.width <= 992 && !$navigationInterface.navigationFull) ? true : false;
 	$: mainActionDisabled = true;
@@ -64,14 +87,6 @@
 	$: hasSelectedInvoices = ($MiningPrepaymentStore.invoices ?? []).some((inv) => inv._checked);
 	$: mainActionText = mobileStep === 0 ? 'Continue' : 'Confirm';
 
-	onMount(async () => {
-		await miningPrepaymentServices.init();
-		isMounted = true;
-	});
-	onDestroy(async () => {
-		mobileStep = 0;
-	});
-
 	const handleCheckUpdate = async () => {
 		await miningPrepaymentServices.handleInvoiceAmount();
 	};
@@ -86,7 +101,7 @@
 </script>
 
 {#if $device.desktop}
-	<div class="flex p-4">
+	<div class="flex p-4 pb-0" bind:this={filtersEl} bind:clientHeight={filtersHeight}>
 		<AllocatorFilters />
 	</div>
 {/if}
@@ -131,6 +146,10 @@
 											<Button text="" size={14} kind="primary light wire " icon="eye" iconSize={11} className="fs80 ps-1 t-6 pe-1" onClick={() => miningPrepaymentServices.showInvoiceDetails(item)} />
 										{/if}
 									</div>
+								{:else if header.id === 'status'}
+									<Status className="inline-flex wfc" kind={item.status === eNftInvoiceStatus.Approved ? 'success' : item.status === eNftInvoiceStatus.Processed ? 'info' : 'default'}
+										>{eNftInvoiceStatus[item.status] ?? '--'}</Status
+									>
 								{:else if header.id === 'nftID'}
 									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
 								{:else if header.id === 'typeID'}
@@ -238,11 +257,12 @@
 		<div
 			id="summaryWrap"
 			bind:this={summaryWrapEl}
-			class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
+			class="mW100 sticky-container flex flex-col items-start self-stretch pb-3"
 			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
 			style:top="calc(var(--app-header-height) - 1px)"
+			style:height={scrolledPastFilters ? 'calc(100dvh - var(--app-header-height))' : `calc((var(--app-content-height) * 100) - ${filtersHeight}px)`}
 		>
-			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4">
+			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4 pt-0">
 				<div class="bg-frame ss b-r flex flex-col">
 					<span class="t-6 lh-sm fs110 bb-1 b-light mb-0 flex w-full! items-center justify-between gap-1 p-0 p-4 pb-3">
 						Allocator
@@ -278,36 +298,6 @@
 					</div>
 				</div>
 				<div class="flex flex-col gap-6">
-					<!-- {#if $MiningPrepaymentUIStore.loadingWallets}
-							<ContentLoader height={45} />
-						{:else}
-							<Dropdown
-								label="Source Wallet"
-								placeholder="Select a source wallet"
-								portalToBody
-								search
-								accounts={$PaymentsStore.accounts.fromList}
-								required
-								dropdownMinWidth={400}
-								bind:selectedValue={$PaymentsStore.transaction.fromAccountID}
-								on:select={() => paymentsService.accountsInit(1)}
-							/>
-						{/if}
-						{#if $MiningPrepaymentUIStore.loadingWallets}
-							<ContentLoader height={45} />
-						{:else}
-							<Dropdown
-								label="Destination Wallet"
-								portalToBody
-								search
-								accounts={$PaymentsStore.accounts.toList}
-								placeholder="Select a destination wallet"
-								required
-								bind:selectedValue={$PaymentsStore.transaction.toAccountID}
-								on:select={() => paymentsService.accountsInit(2)}
-							/>
-						{/if} -->
-
 					<Input label="Amount" format="currency" readonly bind:valueUnmasked={$MiningPrepaymentStore.invoiceAmount} />
 				</div>
 			</div>
@@ -732,6 +722,10 @@
 <style>
 	.ruleCard {
 		transition: border-color 0.2s ease;
+	}
+
+	#summaryWrap {
+		transition: height 0.3s ease;
 	}
 
 	@media (min-width: 992px) {

@@ -383,16 +383,17 @@ export class MiningPrepaymentUIData {
 
 	invoiceTableHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'ID', id: 'id', sortable: true, width: 50, minWidth: 50, maxWidth: 50, cellClass: 'fs85' },
+		{ text: 'Status', id: 'status', customCellID: 'status', sortable: true, cellClass: 'fs95', width: 100 },
 		{ text: 'Date', id: 'createDate', maxWidth: 80, sortable: true, dataType: 'date', cellClass: 'fs90' },
 		{ text: 'Type', id: 'typeID', customCellID: 'typeID', sortable: true, maxWidth: 80 },
 		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true, minWidth: 160 },
 		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
 		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 220 },
 		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },
-		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 },
-		{ text: 'Pay Invoice ID', id: 'payInvoiceID', sortable: true, cellClass: 'fs85', minWidth: 100 },
-		{ text: 'Settle Date', id: 'settleDate', sortable: true, dataType: 'date', cellClass: 'fs90' },
-		{ text: 'TX ID', id: 'transactionID', customCellID: 'transactionID', sortable: true, cellClass: 'fs85' }
+		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 }
+		// { text: 'Pay Invoice ID', id: 'payInvoiceID', sortable: true, cellClass: 'fs85', minWidth: 80 },
+		// { text: 'Settle Date', id: 'settleDate', sortable: true, dataType: 'date', cellClass: 'fs90' },
+		// { text: 'TX ID', id: 'transactionID', customCellID: 'transactionID', sortable: true, cellClass: 'fs85' }
 	];
 
 	invoiceTableDetailsHeaders: iDataGridDynamicHeader[] = [
