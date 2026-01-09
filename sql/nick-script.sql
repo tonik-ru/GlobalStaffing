@@ -18375,26 +18375,31 @@ create or ALTER proc [dbo].[spGetCustomerNftInvoice]
 @nftID int = null,
 @fromDt datetime = null,
 @toDt datetime = null,
-@approved bit = null
+@approved bit = null,
+@processed bit = null
 as
 
-declare @ids table (id int)
+declare @ids table (id int, invoiceID int, settleDate datetime, transactionID int)
 
 insert @ids
-select id
-from customernftinvoice
+select i.id, inv.id, inv.settleDate, t.id
+from customernftinvoice i
+	left join payoutInvoice inv on i.payoutInvoiceID = inv.id  and inv.deleteDate is null
+	left join transactions t on t.externalPrivateInvoiceID = inv.id and t.type != 1 and t.confirmStatus !=3
 where managerID = @managerID 
-and deleteDate is null
-and payoutInvoiceID is null
+and i.deleteDate is null
+--and payoutInvoiceID is null
 and (@typeID is null or typeID = @typeID or (@typeID = 5 and typeID !=0))
 and (@locationID is null or locationID = @locationID)
 and (@clientID is null or clientID = @clientID)
 and (@nftID is null or nftID = @nftID)
 and (@fromDt is null or startDate >= @fromDt)
 and (@toDt is null or startDate < @toDt)
-and (@approved is null or (@approved = 0 and approveDate is null) or (@approved = 1 and approveDate is not null))
+and (@approved is null or (@approved = 0 and i.approveDate is null) or (@approved = 1 and i.approveDate is not null))
+and (@processed is null or (@processed = 0 and i.typeID = 0 and inv.settleDate is null) or (@processed = 0 and i.typeID > 0 and t.id is null) or (@processed = 1 and (inv.settleDate is not null or t.id is not null)))
 
 select i.*, r.id 'ruleID'
+	, invoiceID, settleDate, transactionID
 from customernftinvoice i
 	inner join @ids ids on i.id = ids.id 
 	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 
