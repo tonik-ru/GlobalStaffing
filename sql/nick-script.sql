@@ -14881,6 +14881,18 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 						else 0 end
 	,'coldStorageID' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != '' then w1.coldStorageID
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != '' then w2.coldStorageID
+						else '' end,
+	'appID' = case when t.fromWallet not like 'invest:%' then w1.id
+						when t.fromWallet like 'invest:%' then w2.id
+						else '' end,
+	'bankID' = case when t.fromWallet not like 'invest:%' then w1.bankID 
+						when t.fromWallet like 'invest:%' then w2.bankID 
+						else '' end,
+	'bankName' = case when t.fromWallet not like 'invest:%' then w1.bankName  
+						when t.fromWallet like 'invest:%' then w2.bankName 
+						else '' end,
+	'network' = case when t.fromWallet not like 'invest:%' then w1.network   
+						when t.fromWallet like 'invest:%' then w2.network 
 						else '' end
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
@@ -16138,6 +16150,18 @@ select 'id'=case when t.fromWallet not like 'invest:%' then isnull(ca1.id,0)
 						else 0 end
 	,'coldStorageID' = case when t.fromWallet not like 'invest:%' and w1.coldStorageID != '' then w1.coldStorageID
 						when t.fromWallet like 'invest:%' and w2.coldStorageID != '' then w2.coldStorageID
+						else '' end,
+	'appID' = case when t.fromWallet not like 'invest:%' then w1.id
+						when t.fromWallet like 'invest:%' then w2.id
+						else '' end,
+	'bankID' = case when t.fromWallet not like 'invest:%' then w1.bankID 
+						when t.fromWallet like 'invest:%' then w2.bankID 
+						else '' end,
+	'bankName' = case when t.fromWallet not like 'invest:%' then w1.bankName  
+						when t.fromWallet like 'invest:%' then w2.bankName 
+						else '' end,
+	'network' = case when t.fromWallet not like 'invest:%' then w1.network   
+						when t.fromWallet like 'invest:%' then w2.network 
 						else '' end
 from transactions t
 	inner join customer c on c.id = t.customerID 
@@ -18356,53 +18380,15 @@ and (@toDt is null or startDate < @toDt)
 and (@approved is null or (@approved = 0 and i.approveDate is null) or (@approved = 1 and i.approveDate is not null))
 and (@processed is null or (@processed = 0 and i.typeID = 0 and inv.settleDate is null) or (@processed = 0 and i.typeID > 0 and t.id is null) or (@processed = 1 and (inv.settleDate is not null or t.id is not null)))
 
-select i.*, r.id 'ruleID'
+select i.id,i.clientID,i.managerID,i.locationID,i.nftID,i.typeID,i.memo,i.createDate
+	,approveDate, 'approveBy' = u.fname + ' ' + u.lname 
+	,startDate,endDate
+	, 'ruleID' = r.id 
 	, invoiceID, settleDate, transactionID
 from customernftinvoice i
 	inner join @ids ids on i.id = ids.id 
 	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 
-
-select i.* 
-from customernftinvoiceitem i
-	inner join @ids ids on i.nftInvoiceID = ids.id 
-GO
-
-create or ALTER proc [dbo].[spGetCustomerNftInvoice]
-@managerID int,
-@typeID int = null,
-@locationID int = null,
-@clientID int = null,
-@nftID int = null,
-@fromDt datetime = null,
-@toDt datetime = null,
-@approved bit = null,
-@processed bit = null
-as
-
-declare @ids table (id int, invoiceID int, settleDate datetime, transactionID int)
-
-insert @ids
-select i.id, inv.id, inv.settleDate, t.id
-from customernftinvoice i
-	left join payoutInvoice inv on i.payoutInvoiceID = inv.id  and inv.deleteDate is null
-	left join transactions t on t.externalPrivateInvoiceID = inv.id and t.type != 1 and t.confirmStatus !=3
-where managerID = @managerID 
-and i.deleteDate is null
---and payoutInvoiceID is null
-and (@typeID is null or typeID = @typeID or (@typeID = 5 and typeID !=0))
-and (@locationID is null or locationID = @locationID)
-and (@clientID is null or clientID = @clientID)
-and (@nftID is null or nftID = @nftID)
-and (@fromDt is null or startDate >= @fromDt)
-and (@toDt is null or startDate < @toDt)
-and (@approved is null or (@approved = 0 and i.approveDate is null) or (@approved = 1 and i.approveDate is not null))
-and (@processed is null or (@processed = 0 and i.typeID = 0 and inv.settleDate is null) or (@processed = 0 and i.typeID > 0 and t.id is null) or (@processed = 1 and (inv.settleDate is not null or t.id is not null)))
-
-select i.*, r.id 'ruleID'
-	, invoiceID, settleDate, transactionID
-from customernftinvoice i
-	inner join @ids ids on i.id = ids.id 
-	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 
+	left join users u on u.id = i.approveBy
 
 select i.* 
 from customernftinvoiceitem i

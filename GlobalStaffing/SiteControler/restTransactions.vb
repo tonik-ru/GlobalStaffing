@@ -1123,6 +1123,22 @@ Public Class restTransactions
                         End If
                     End If
                 End If
+
+                If output.errors.Count > 0 AndAlso req.rule IsNot Nothing AndAlso req.rule.nftInvoiceIDs?.Count > 0 Then
+                    'approve nftInvoices even though not enough balance to create transaction
+                    If req.rule.nftInvoiceIDs IsNot Nothing Then
+                        Dim userid = SessionBasket.CurrentVisitor.User.ID
+
+                        For Each id In req.rule.nftInvoiceIDs
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@id", id))
+                            params.Add(New SqlParameter("@payoutInvoiceID", DBNull.Value))
+                            params.Add(New SqlParameter("@approveBy", userid))
+                            params.Add(New SqlParameter("@approveDate", Now))
+                            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftInvoice", params.ToArray)
+                        Next
+                    End If
+                End If
             End If
 
             If CoinFrom.CoinCode.ToLower = "btc" AndAlso req.prefill <> 100 Then

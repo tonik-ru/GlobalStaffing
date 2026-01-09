@@ -29,6 +29,7 @@ Public Class TransactionApproval
     Public Property classification As String
     Public Property source As String
     Public Property destination As String
+    Public Property sourceBalanceFiat As Decimal
 
 
     Public Property type As String
@@ -43,6 +44,7 @@ Public Class TransactionApproval
         Wallet = 4
         TransferRule = 5
     End Enum
+
 
     Public Sub New()
     End Sub
@@ -68,6 +70,7 @@ Public Class TransactionApproval
                 Me.accountID = Common.ConvertInteger(R("accountID"))
                 Me.coldWallet = Common.ConvertBoolean(R("coldWallet"))
                 Me.coldStorageID = R("coldStorageID").ToString
+                Me.sourceBalanceFiat = SessionBasket.AvailableFunds(R("customerID"), R("bankid").ToString, R("bankName").ToString).availableFiat
             Case eAction.TransferRule, eAction.Wallet
                 Me.userNote = R("userNote").ToString
                 Me.parentID = Common.ConvertInteger(R("parentID"))

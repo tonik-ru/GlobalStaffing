@@ -1,4 +1,5 @@
 ﻿Imports System.ServiceModel.Configuration
+Imports Microsoft.Ajax.Utilities
 Imports WyreApi.Model
 
 Public Class NftInvoice
@@ -14,12 +15,21 @@ Public Class NftInvoice
         Me.memo = R("memo").ToString
         Me.createDate = R("createDate")
         Me.approveDate = Common.ConvertDate(R("approveDate"))
+        Me.approveBy = R("approveBy").ToString
         Me.startDate = Common.ConvertDate(R("startDate"))
         Me.endDate = Common.ConvertDate(R("endDate"))
         Me.ruleID = Common.ConvertInteger(R("ruleID"))
         Me.payInvoiceID = Common.ConvertInteger(R("invoiceID"))
         Me.settleDate = Common.ConvertDate(R("settleDate"))
         Me.transactionID = Common.ConvertInteger(R("transactionID"))
+
+        If transactionID > 0 OrElse settleDate > #1/1/2000# Then
+            status = eStatus.Processed
+        ElseIf approveDate > #1/1/2000# Then
+            status = eStatus.Approved
+        Else
+            status = eStatus.Pending
+        End If
 
         Dim allitems = R.GetChildRows("Items").Select(Function(x) New NftInvoiceItem(x)).ToList
 
@@ -41,17 +51,34 @@ Public Class NftInvoice
     Public Property managerID As Integer
     Public Property locationID As Integer
     Public Property nftID As Integer
-    Public Property typeID As Integer '0 - client / 1 - hosting / 2 - onsite / 3 - remote / 4 - admin
+    Public Property typeID As eType
+    Public Property status As eStatus
     Public Property memo As String
     Public Property createDate As DateTime
     Public Property approveDate As DateTime
+    Public Property approveBy As String
     Public Property startDate As DateTime
     Public Property endDate As DateTime
     Public Property ruleID As Integer
 
+
     Public Property payInvoiceID As Integer
     Public Property settleDate As DateTime
     Public Property transactionID As Integer
+
+    Enum eType
+        ClientInvoice = 0
+        Hosting = 1
+        Onsite = 2
+        Remote = 3
+        Admin = 4
+    End Enum
+    Enum eStatus
+        None = 0
+        Pending = 1
+        Approved = 2
+        Processed = 3
+    End Enum
 
     Public Property items As New List(Of NftInvoiceGroup)
 
