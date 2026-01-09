@@ -218,14 +218,14 @@ export class PendingApprovals {
 				visible: true,
 				dataType: 'datetime',
 				pin: false,
-				width: 110,
+				maxWidth: 110,
 				sortable: true
 			},
 			{
 				text: 'Transaction',
 				id: 'transactionID',
 				visible: true,
-				width: 100,
+				maxWidth: 100,
 				pin: false,
 				sortable: true
 			},
@@ -235,36 +235,32 @@ export class PendingApprovals {
 				visible: true,
 				dataType: 'currency',
 				sortable: true,
-				width: 140
+				maxWidth: 160
 			},
 			{
 				text: 'From',
 				id: 'source',
 				visible: true,
 				sortable: true,
-				width: 190,
 				customCellID: 'from'
 			},
 			{
 				text: 'To',
 				id: 'destination',
 				visible: true,
-				sortable: true,
-				width: 170
+				sortable: true
 			},
 			{
 				text: 'Customer',
 				id: 'customer',
 				visible: true,
-				sortable: true,
-				width: 130
+				sortable: true
 			},
 			{
 				text: 'Trigger By',
 				id: 'triggerBy',
 				visible: true,
-				sortable: true,
-				width: 120
+				sortable: true
 			},
 			// {
 			// 	text: 'Details',
@@ -276,8 +272,7 @@ export class PendingApprovals {
 				text: 'Classification',
 				id: 'classification',
 				visible: true,
-				sortable: true,
-				width: 120
+				sortable: true
 			}
 			// {
 			// 	text: 'Note',

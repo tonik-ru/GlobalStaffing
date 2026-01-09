@@ -367,7 +367,7 @@
 		</div>
 	{:else}
 		<!-- ====== MOBILE ACTION BUTTON ====== -->
-		<div id="summaryWrap" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2">
+		<div id="summaryWrap" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2" style:bottom="calc(var(--app-mobile-bottom-navigation-height) + 1px)">
 			<div class="dots-indicator AlignCenter">
 				<span class="dot" class:active={mobileStep === 0}></span>
 				<span class="dot" class:active={mobileStep === 1}></span>

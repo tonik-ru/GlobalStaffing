@@ -32,7 +32,8 @@ export const load = (async ({ parent, url }) => {
 		background: false,
 		contentPadding: 6,
 		contentPaddingMobile: 0,
-		allowScroll: _device.desktop ? true : false,
+		allowScroll: true,
+		allowScrollMobile: false,
 		customPull: _device.desktop ? false : true,
 		// allowScroll: false,
 		action: [

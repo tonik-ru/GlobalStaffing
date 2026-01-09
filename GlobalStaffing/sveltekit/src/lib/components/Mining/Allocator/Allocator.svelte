@@ -147,9 +147,11 @@
 										{/if}
 									</div>
 								{:else if header.id === 'status'}
-									<Status className="inline-flex wfc" kind={item.status === eNftInvoiceStatus.Approved ? 'success' : item.status === eNftInvoiceStatus.Processed ? 'info' : 'default'}
-										>{eNftInvoiceStatus[item.status] ?? '--'}</Status
-									>
+									<div class="flex items-center justify-center" data-tippy={item.approvedBy ? `Approved by ${item.approvedBy}` : undefined}>
+										<Status className="inline-flex wfc" kind={item.status === eNftInvoiceStatus.Approved ? 'success' : item.status === eNftInvoiceStatus.Processed ? 'info' : 'default'}
+											>{eNftInvoiceStatus[item.status] ?? '--'}</Status
+										>
+									</div>
 								{:else if header.id === 'nftID'}
 									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
 								{:else if header.id === 'typeID'}
@@ -320,7 +322,7 @@
 		</div>
 	{:else}
 		<!-- ====== MOBILE ACTION BUTTON ====== -->
-		<div id="summaryWrapMobile" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2">
+		<div id="summaryWrapMobile" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2" style:bottom="calc(var(--app-mobile-bottom-navigation-height) + 1px)">
 			<div class="dots-indicator mb-2 flex w-full! items-center justify-center gap-2">
 				<span class="dot" class:active={mobileStep === 0}></span>
 				<span class="dot" class:active={mobileStep === 1}></span>

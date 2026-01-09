@@ -29,7 +29,8 @@ export const load = (async ({ parent, url }) => {
 		contentPadding: 6,
 		contentPaddingMobile: 0,
 		background: false,
-		allowScroll: _device.desktop ? true : false,
+		allowScroll: true,
+		allowScrollMobile: false,
 		customPull: _device.desktop ? false : true
 	};
 }) satisfies LayoutLoad;

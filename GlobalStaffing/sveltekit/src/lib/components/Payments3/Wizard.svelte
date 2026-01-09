@@ -153,8 +153,8 @@
 		>
 			{#if $device.desktop}
 				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="w-full! flex flex-col items-start gap-6">
-					<div class=" mw100 w-full! mb-2">
+				<div id="payWrapContainerS1" class="flex w-full! flex-col items-start gap-6">
+					<div class=" mw100 mb-2 w-full!">
 						<ToggleButton
 							nav
 							className="w-full!"
@@ -172,14 +172,14 @@
 					</div>
 
 					{#if $PaymentsStore.ui.wizardTypeLoading}
-						<div class="w-full! flex flex-col gap-2">
+						<div class="flex w-full! flex-col gap-2">
 							<ContentLoader height="20" />
 							<ContentLoader height="50" width="100%" />
 							<ContentLoader height="20" className="mt-2" />
 							<ContentLoader height="50" width="100%" />
 						</div>
 					{:else}
-						<div class="w-full! mb-3 flex flex-col gap-6">
+						<div class="mb-3 flex w-full! flex-col gap-6">
 							{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 								<Transfer />
 							{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
@@ -199,7 +199,7 @@
 				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="payUISlideWrapper" let:isSwiping>
 					<Slide index={0} slideWidthPercent={100 / numSlides}>
 						<div class="mt-3 mb-4 flex flex-col items-start gap-6 p-3">
-							<div class="mw100 w-full! mb-2">
+							<div class="mw100 mb-2 w-full!">
 								<ToggleButton
 									nav
 									className="w-full!"
@@ -216,14 +216,14 @@
 							</div>
 
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="w-full! flex flex-col gap-2">
+								<div class="flex w-full! flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
 									<ContentLoader height="50" width="100%" />
 								</div>
 							{:else}
-								<div class="w-full! mb-3 flex flex-col gap-6">
+								<div class="mb-3 flex w-full! flex-col gap-6">
 									{#if $PaymentsStore.ui.wizardType === eWizardType.Transfer}
 										<Transfer />
 									{:else if $PaymentsStore.ui.wizardType === eWizardType.Pay}
@@ -237,9 +237,9 @@
 					</Slide>
 
 					<Slide index={1} slideWidthPercent={100 / numSlides}>
-						<div class="!h-full flex flex-col items-start gap-6 p-3">
+						<div class="flex !h-full flex-col items-start gap-6 p-3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="w-full! flex flex-col gap-2">
+								<div class="flex w-full! flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -252,9 +252,9 @@
 					</Slide>
 
 					<Slide index={2} slideWidthPercent={100 / numSlides} className="relative" let:active>
-						<div class="!h-full z3 relative flex flex-col items-start gap-6 p-3">
+						<div class="z3 relative flex !h-full flex-col items-start gap-6 p-3">
 							{#if $PaymentsStore.ui.wizardTypeLoading}
-								<div class="w-full! flex flex-col gap-2">
+								<div class="flex w-full! flex-col gap-2">
 									<ContentLoader height="20" />
 									<ContentLoader height="50" width="100%" />
 									<ContentLoader height="20" className="mt-2" />
@@ -282,7 +282,7 @@
 				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; min-height: ${summaryWrapHeight}px;`}
 			>
 				<Summary device="desktop" className="summaryContent relative " />
-				<div id="transactionMainAction" class="w-full! z3 bg-blur-nobg br-100 bottom-0 mt-auto flex items-center justify-center" class:sticky-container={!mainActionDisabled}>
+				<div id="transactionMainAction" class="z3 bg-blur-nobg br-100 bottom-0 mt-auto flex w-full! items-center justify-center" class:sticky-container={!mainActionDisabled}>
 					<Button
 						disabled={mainActionDisabled}
 						text={mainActionText}
@@ -300,7 +300,7 @@
 			</div>
 		{:else}
 			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrap" class="w-full! sticky-container bg-blur-nobg bottom-0 flex flex-col items-start px-3 py-2">
+			<div id="summaryWrap" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2" style:bottom="calc(var(--app-mobile-bottom-navigation-height) + 1px)">
 				<!-- Dots Indicator -->
 				<div class="dots-indicator AlignCenter">
 					{#if $PaymentsStore.ui.wizardType !== eWizardType.Invoices}

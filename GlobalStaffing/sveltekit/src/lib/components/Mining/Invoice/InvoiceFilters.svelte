@@ -53,8 +53,8 @@
 			bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
 			bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
 		/>
-		<div class="flex flex-col items-start gap-2">
-			<Label text="Approved" className="fs80" />
+		<div class="me-2 flex flex-col items-start gap-2">
+			<Label text="Approved" className="fs80 " />
 			<ToggleSwitch bind:checked={$MiningInvoiceStore.selectedFilters.processed} />
 		</div>
 		<div class="me-2 flex flex-col items-start gap-2">

@@ -25,6 +25,7 @@ export const initViewportHeight = () => {
 			const panelContent = document.querySelector('#panel-content');
 			const panelContentPadding = panelContent ? (parseInt(getComputedStyle(panelContent).padding) ?? 0) : 0; // number only
 
+			debugger;
 			const vhcotent = (window.innerHeight - headerHeight - mobileBottomNavigationHeight - panelContentPadding) * 0.01;
 			document.documentElement.style.setProperty('--app-height', `${vh}px`);
 			document.documentElement.style.setProperty('--app-content-height', `${vhcotent}px`);
