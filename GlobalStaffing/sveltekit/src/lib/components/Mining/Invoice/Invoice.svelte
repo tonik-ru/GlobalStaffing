@@ -32,6 +32,7 @@
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	import Checkbox from '$elements/Checkbox.svelte';
 	import { fade } from 'svelte/transition';
+	import InvoiceFilters from './InvoiceFilters.svelte';
 
 	const miningInvoiceUIData = new MiningInvoiceUIData();
 	const miningInvoiceServices = new MiningInvoiceServices();
@@ -84,14 +85,13 @@
 	const handleCheckUpdate = async () => {
 		await miningInvoiceServices.handleInvoiceAmount();
 	};
-
-	const handleFilterSelect = async (filter: iAccountNFTAssetTagCategory) => {
-		if (filter.Name === 'Client') {
-			await miningInvoiceServices.clientSelection();
-		}
-	};
 </script>
 
+{#if $device.desktop}
+	<div class="flex p-4">
+		<InvoiceFilters />
+	</div>
+{/if}
 <div id="payWrapSlot" class="w-full! {_UIMobile ? 'h-full!' : 'flex flex-col items-start gap-0 md:flex-row '}">
 	<div
 		id="payWrapContainer"
@@ -103,46 +103,6 @@
 		{#if $device.desktop}
 			<!-- ====== DESKTOP VIEW ====== -->
 			<div id="payWrapContainerS1" class="flex w-full! flex-col items-start gap-6 pe-5">
-				<div class="bg-frame b-r ss b-1 flex w-full! flex-row items-end justify-between gap-1 p-3">
-					<div id="payWrapContainerS1Filters" class="flex w-full! flex-row flex-wrap items-end justify-start gap-2">
-						{#if $MiningInvoiceUIStore.loadingFilters}
-							<ContentLoader width={140} height={30} />
-							<ContentLoader width={140} height={30} />
-							<ContentLoader width={140} height={30} />
-						{:else}
-							{#each $MiningInvoiceStore.filters ?? [] as filter}
-								<Dropdown
-									label={filter.Name}
-									size="sm"
-									className="t-5 "
-									width={140}
-									dropdownMinWidth={250}
-									elementClass="fs90"
-									placeholder="Select {filter.Name}"
-									items={filter.Tags}
-									itemsConstructor="text:tag, value:id"
-									required={filter.Name === 'Client'}
-									bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
-									on:select={(e) => handleFilterSelect(filter)}
-								/>
-							{/each}
-						{/if}
-						<Daterange
-							label="Date Range"
-							size="sm"
-							width={155}
-							componentClass="fs80"
-							labelClass="fs80"
-							bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
-							bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
-						/>
-					</div>
-
-					<div class="">
-						<Button text="Search" size="xs" kind="primary" className="fs90 px-3" validate="payWrapContainerS1Filters" on:submit={() => miningInvoiceServices.getInvoices()} />
-					</div>
-				</div>
-
 				{#if isMounted}
 					{#if $MiningInvoiceUIStore.loadingInvoices}
 						<GridLoader />
@@ -187,6 +147,9 @@
 								{#if header.id === 'amount'}
 									<span class="fs90 t-5">{FormatString.Currency(miningInvoiceServices.invoiceTotalFiat(item))}</span>
 								{/if}
+								{#if header.id === 'transactionID'}
+									<span class="fs90 t-5">{item.transactionID > 0 ? item.transactionID : '--'}</span>
+								{/if}
 							</div>
 						</GridVirtualUnframed>
 					{/if}
@@ -199,37 +162,7 @@
 			<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="invoiceUISlideWrapper" let:isSwiping>
 				<Slide index={0} slideWidthPercent={100 / numSlides}>
 					<div class="mt-3 mb-4 flex flex-col items-start gap-4 p-4">
-						<div id="mobileFilters" class="flex w-full! flex-col gap-3">
-							{#if $MiningInvoiceUIStore.loadingFilters}
-								<ContentLoader width="100%" height={45} />
-								<ContentLoader width="100%" height={45} />
-							{:else}
-								{#each $MiningInvoiceStore.filters ?? [] as filter}
-									<Dropdown
-										label={filter.Name}
-										size="md"
-										className="t-5"
-										dropdownMinWidth={250}
-										elementClass="fs90"
-										placeholder="Select {filter.Name}"
-										items={filter.Tags}
-										itemsConstructor="text:tag, value:id"
-										required={filter.Name === 'Client'}
-										bind:selectedValue={$MiningInvoiceStore.selectedFilters[filter.Name]}
-										on:select={(e) => handleFilterSelect(filter)}
-									/>
-								{/each}
-								<Daterange
-									label="Date Range"
-									size="md"
-									componentClass="fs90"
-									labelClass="fs90"
-									bind:startDate={$MiningInvoiceStore.selectedFilters.fromDt}
-									bind:endDate={$MiningInvoiceStore.selectedFilters.toDt}
-								/>
-								<Button text="Search Invoices" size="md" kind="primary" className="w-full!" validate="mobileFilters" on:submit={() => miningInvoiceServices.getInvoices()} />
-							{/if}
-						</div>
+						<InvoiceFilters validateId="invoiceUISlideWrapper" />
 
 						{#if isMounted}
 							{#if $MiningInvoiceUIStore.loadingInvoices}

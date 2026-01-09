@@ -47,6 +47,7 @@
 			tabs={$page.data.tabs ?? []}
 			autoScale={$page.data.autoScale ?? true}
 			allowScroll={$page.data.allowScroll ?? true}
+			allowScrollMobile={$page.data.allowScrollMobile ?? true}
 		>
 			<slot />
 		</BackofficeContentShell>
@@ -73,6 +74,7 @@
 		tabs={$page.data.tabs ?? []}
 		autoScale={$page.data.autoScale ?? true}
 		allowScroll={$page.data.allowScroll ?? true}
+		allowScrollMobile={$page.data.allowScrollMobile ?? true}
 	>
 		<ActivityLoader />
 	</BackofficeContentShell>

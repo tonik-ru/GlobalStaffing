@@ -32,7 +32,7 @@
 		maxDate: any = '',
 		maxYear: number = 0,
 		size: string = 'md', // lg, md
-		width: number | undefined = undefined,
+		width: number | string | undefined = undefined,
 		preset: 'today' | 'yesterday' | 'last 7 days' | 'last 30 days' | 'this month' | 'last month' | 'this year' | 'last year' | string | number | null = null,
 		autoShow: boolean = false,
 		onClose: (() => void) | undefined = undefined;
@@ -683,7 +683,7 @@
 	tabindex="0"
 	role="button"
 	class="bbDaterange flex flex-col {className} {error ? 'error' : ''}"
-	style="width: {width ? width + 'px' : 'auto'};"
+	style="width: {width ? (typeof width === 'number' ? width + 'px' : width) : 'auto'};"
 	data-required={required}
 	data-filled={startDate && endDate ? 'true' : 'false'}
 >

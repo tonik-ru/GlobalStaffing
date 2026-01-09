@@ -1,0 +1,87 @@
+<script lang="ts">
+	import { eChoice } from '$lib/services/misc/types';
+	import { MiningPrepaymentStore, MiningPrepaymentUIStore, MiningPrepaymentUIData, MiningPrepaymentServices } from './services';
+	import Dropdown from '$elements/Dropdown.svelte';
+	import Button from '$elements/Button.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
+	import Daterange from '$components/elements/Daterange.svelte';
+	import { device } from '$lib/services/utilities/general';
+
+	export let validateId = 'payWrapContainerS1Filters';
+
+	const miningPrepaymentUIData = new MiningPrepaymentUIData();
+	const miningPrepaymentServices = new MiningPrepaymentServices();
+</script>
+
+<div class="allocator-filters bg-frame b-r ss b-1 flex w-full! flex-col gap-2 p-3 lg:flex-row">
+	<div id={validateId} class="allocator-filters-fields flex w-full! flex-wrap items-end justify-start gap-2">
+		<Dropdown
+			label="Type"
+			size="sm"
+			className="t-5"
+			elementClass="fs90"
+			items={miningPrepaymentUIData.typeOptions}
+			dropdownMinWidth={250}
+			width={$device.desktop ? 90 : '100%'}
+			itemsConstructor="text:Value, value:ID"
+			bind:selectedValue={$MiningPrepaymentStore.selectedFilters.typeID}
+		/>
+		{#if $MiningPrepaymentUIStore.loadingFilters}
+			<ContentLoader width={140} height={30} />
+			<ContentLoader width={140} height={30} />
+			<ContentLoader width={140} height={30} />
+		{:else}
+			{#each $MiningPrepaymentStore.filters as filter}
+				<Dropdown
+					label={filter.Name}
+					size="sm"
+					className="t-5"
+					width={$device.desktop ? 140 : '100%'}
+					search
+					dropdownMinWidth={250}
+					elementClass="fs90"
+					placeholder="Select {filter.Name}"
+					items={filter.Tags}
+					itemsConstructor="text:tag, value:id"
+					forceDefault={[{ tag: 'Any', id: 0 }]}
+					bind:selectedValue={$MiningPrepaymentStore.selectedFilters[filter.Name]}
+				/>
+			{/each}
+		{/if}
+		<Daterange
+			label="Date Range"
+			size="sm"
+			width={$device.desktop ? 180 : '100%'}
+			componentClass="fs80"
+			labelClass="fs80 mb-1"
+			bind:startDate={$MiningPrepaymentStore.selectedFilters.fromDt}
+			bind:endDate={$MiningPrepaymentStore.selectedFilters.toDt}
+		/>
+		<Dropdown
+			label="Processed"
+			size="sm"
+			width={$device.desktop ? 90 : '100%'}
+			className="t-5 processed-filter"
+			elementClass="fs90"
+			items={[
+				{ text: 'Any', value: eChoice.Auto },
+				{ text: 'Yes', value: eChoice.Yes },
+				{ text: 'No', value: eChoice.No }
+			]}
+			bind:selectedValue={$MiningPrepaymentStore.selectedFilters.processed}
+		/>
+	</div>
+
+	<div class="allocator-filters-actions flex flex-row items-center gap-2 self-end justify-self-end md:gap-1.5">
+		<Button
+			text="Rules"
+			size={$device.desktop ? 'xs' : 'md'}
+			kind="default"
+			icon="pencil-square-o"
+			iconSize={12}
+			className="fs90 px-2 w-full md:w-auto"
+			onClick={() => miningPrepaymentServices.showPaymentRules()}
+		/>
+		<Button text="Search" size={$device.desktop ? 'xs' : 'md'} kind="primary" className="fs90 px-3 w-full md:w-auto" validate={validateId} on:submit={() => miningPrepaymentServices.getInvoices()} />
+	</div>
+</div>

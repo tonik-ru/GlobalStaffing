@@ -22,6 +22,7 @@
 	import MobileBottomNavigation from '$lib/components/Header/MobileBottomNavigation.svelte';
 
 	export let allowScroll = true;
+	export let allowScrollMobile = true;
 	export let allowHeader = true;
 
 	const storage = new Storage();
@@ -30,6 +31,7 @@
 	$: sideWidth = 250;
 	$navigationInterface.navigationFull = $device.widthDebounced >= breakPointNavNumber && storage.getCookie('navexp') ? true : false;
 	$: hoverNav = false;
+	$: scrollingAllowed = $device.desktop ? allowScroll : allowScrollMobile;
 	let navWrap: HTMLDivElement;
 	let navigation: HTMLDivElement;
 	let scrollBar: any;
@@ -151,12 +153,12 @@
 			<app-shell-main
 				bind:this={appShellMain}
 				id="bbAppShellMain"
-				on:scroll={(e) => (allowScroll ? (($scrollY = e.target.scrollTop), ($route.scrollY = e.target.scrollTop)) : null)}
-				class="relative {allowScroll ? '' : 'flex flex-col'} pull-to-refresh-ios__main bba_content"
-				class:allowScroll
+				on:scroll={(e) => (scrollingAllowed ? (($scrollY = e.target.scrollTop), ($route.scrollY = e.target.scrollTop)) : null)}
+				class="relative {scrollingAllowed ? '' : 'flex flex-col'} pull-to-refresh-ios__main bba_content"
+				class:allowScroll={scrollingAllowed}
 				scroll-y
 			>
-				<div id="bbHeaderShell" class="{allowScroll || !$device.desktop ? 'sticky-container' : 'relative'} flex flex-row">
+				<div id="bbHeaderShell" class="{scrollingAllowed || !$device.desktop ? 'sticky-container' : 'relative'} flex flex-row">
 					{#if $permissions.isLoggedIn && allowHeader}
 						<Header />
 					{:else if !$route.isSessionCreatingRoute && !$permissions.isLoggedIn && !$route.travelling}
@@ -165,7 +167,7 @@
 				</div>
 				<div
 					id="bba"
-					class="device_{deviceName} pull-to-refresh-ios relative flex flex-col opacity-0 {!allowScroll && $device.desktop ? '!h-full' : ''} {$device.desktop ? '' : 'full-content-height'}"
+					class="device_{deviceName} pull-to-refresh-ios relative flex flex-col opacity-0 {!scrollingAllowed && $device.desktop ? '!h-full' : ''} {$device.desktop ? '' : 'full-content-height'}"
 					class:z2={$route.modalComponent.fullscreenModals === 0}
 					class:pwa_sa={$device.pwa_standalone}
 				>
@@ -173,7 +175,7 @@
 				</div>
 			</app-shell-main>
 			{#if !$device.desktop && $device.pwa_standalone}
-				<MobileBottomNavigation floating={allowScroll} />
+				<MobileBottomNavigation floating={scrollingAllowed} />
 			{/if}
 		</div>
 	</div>

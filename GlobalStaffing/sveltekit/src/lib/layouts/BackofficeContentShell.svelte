@@ -19,6 +19,7 @@
 	export let autoScale = true;
 	export let background = true;
 	export let allowScroll = true;
+	export let allowScrollMobile = true;
 
 	let activePath: string;
 	let isMounted = false;
@@ -41,14 +42,16 @@
 	const handleTabNav = () => {
 		goto(activePath);
 	};
+
+	$: scrollingAllowed = $device.desktop ? allowScroll : allowScrollMobile;
 </script>
 
 {#if isMounted}
 	<div
 		class="bbContentShell fullWidth relative flex flex-1 flex-col"
 		class:bg-frame-alt={title && background !== false}
-		class:overflow-visible={!allowScroll}
-		class:!h-full={!allowScroll}
+		class:overflow-visible={!scrollingAllowed}
+		class:!h-full={!scrollingAllowed}
 		{...$$restProps}
 	>
 		{#if titleBar}
@@ -85,18 +88,18 @@
 
 		<div
 			id="panel-content"
-			class="bbContentPanel {background ? 'bg-frame-alt' : ''} {allowScroll ? 'allowScroll' : ''} b-r flex flex-col {allowScroll ? '' : 'flex-1 grow-1'} relative !h-full p-{$device.desktop
+			class="bbContentPanel {background ? 'bg-frame-alt' : ''} {scrollingAllowed ? 'allowScroll' : ''} b-r flex flex-col {scrollingAllowed ? '' : 'flex-1 grow-1'} relative !h-full p-{$device.desktop
 				? contentPadding
 				: contentPaddingMobile} {fullWidth || (autoScale && $device.width < 1250) ? 'fullWidth' : background ? '' : ''}"
 		>
 			{#if !$device.desktop && $route.travelling && $route.navigation?.from?.route?.id !== $route.navigation?.to?.route?.id}
-				<div class="travelling w-full! full-height fixed flex flex-col" style=" top:0; left: 0; right: 0; bottom: 0; z-index: 5;">
+				<div class="travelling full-height fixed flex w-full! flex-col" style=" top:0; left: 0; right: 0; bottom: 0; z-index: 5;">
 					{#if $route.page === '/(dashboard)'}
-						<div class="w-full! !h-full p-3">
+						<div class="!h-full w-full! p-3">
 							<DashboardLoader />
 						</div>
 					{:else}
-						<div class="w-full! !h-full p-4 pt-5">
+						<div class="!h-full w-full! p-4 pt-5">
 							<ActivityLoader width="100%" />
 						</div>
 					{/if}

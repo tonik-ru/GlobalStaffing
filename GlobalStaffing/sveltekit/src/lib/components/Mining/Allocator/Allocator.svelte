@@ -34,6 +34,7 @@
 	import SlideWrapper from '$elements/MobileSlidePages/SlideWrapper.svelte';
 	import Slide from '$elements/MobileSlidePages/Slide.svelte';
 	import Checkbox from '$elements/Checkbox.svelte';
+	import AllocatorFilters from './AllocatorFilters.svelte';
 	const miningPrepaymentUIData = new MiningPrepaymentUIData();
 	const miningPrepaymentServices = new MiningPrepaymentServices();
 	const paymentsService = new Payments();
@@ -84,300 +85,200 @@
 	};
 </script>
 
-{#if !$device.desktop && isProduction}
-	<div class="fs150 t-6 flex !h-full w-full! items-center justify-center text-center">Staking is currently only available on desktop.</div>
+{#if $device.desktop}
+	<div class="flex p-4">
+		<AllocatorFilters />
+	</div>
 {/if}
-
-{#if $device.desktop || !isProduction}
-	<div id="payWrapSlot" class="w-full! {_UIMobile ? '!h-full' : 'flex flex-col items-start gap-0 md:flex-row '}">
-		<div
-			id="payWrapContainer"
-			bind:this={wrapEl}
-			class="flex flex-col {_UIMobile ? 'full-content-height p-0' : 'p-4 pe-0'}  "
-			style="max-width:100%; width: calc(100% - {summaryWrapElWidth}px)"
-			bind:clientHeight={summaryWrapHeight}
-		>
-			{#if $device.desktop}
-				<!-- ====== DESKTOP VIEW ====== -->
-				<div id="payWrapContainerS1" class="flex w-full! flex-col items-start gap-6 pe-5">
-					{#if isMounted}
-						<div class="bg-frame b-r ss b-1 flex w-full! flex-row items-end justify-between gap-1 p-3">
-							<div id="payWrapContainerS1Filters" class="flex w-full! flex-row flex-wrap items-end justify-start gap-1">
-								<Dropdown
-									label="Type"
-									size="sm"
-									className="t-5 "
-									elementClass="fs90"
-									items={miningPrepaymentUIData.typeOptions}
-									dropdownMinWidth={250}
-									width={90}
-									itemsConstructor="text:Value, value:ID"
-									bind:selectedValue={$MiningPrepaymentStore.selectedFilters.typeID}
-								/>
-								{#if $MiningPrepaymentUIStore.loadingFilters}
-									<ContentLoader width={140} height={30} />
-									<ContentLoader width={140} height={30} />
-									<ContentLoader width={140} height={30} />
-								{:else}
-									{#each $MiningPrepaymentStore.filters as filter}
-										<Dropdown
-											label={filter.Name}
-											size="sm"
-											className="t-5 "
-											width={140}
-											search
-											dropdownMinWidth={250}
-											elementClass="fs90"
-											placeholder="Select {filter.Name}"
-											items={filter.Tags}
-											itemsConstructor="text:tag, value:id"
-											forceDefault={[{ tag: 'Any', id: 0 }]}
-											bind:selectedValue={$MiningPrepaymentStore.selectedFilters[filter.Name]}
-										/>
-									{/each}
-								{/if}
-								<Daterange
-									label="Date Range"
-									size="sm"
-									width={180}
-									componentClass="fs80"
-									labelClass="fs80 mb-1"
-									bind:startDate={$MiningPrepaymentStore.selectedFilters.fromDt}
-									bind:endDate={$MiningPrepaymentStore.selectedFilters.toDt}
-								/>
-							</div>
-
-							<div class="flex flex-row items-center gap-1.5">
-								<Button text="Rules" size="xs" kind="default" icon="pencil-square-o" iconSize={12} className="fs90 px-2" onClick={() => miningPrepaymentServices.showPaymentRules()} />
-								<Button text="Search" size="xs" kind="primary" className="fs90 px-3" validate="payWrapContainerS1Filters" on:submit={() => miningPrepaymentServices.getInvoices()} />
-							</div>
-						</div>
-
-						{#if $MiningInvoiceUIStore.loadingInvoices}
-							<GridLoader />
-						{:else}
-							<GridVirtualUnframed
-								tableClassName="w-full! mb0"
-								items={$MiningPrepaymentStore.invoices ?? []}
-								headerItems={$MiningPrepaymentStore.dynamicInvoiceTableHeaders}
-								itemHeight={40}
-								enableReordering={false}
-								showActionsColumn={false}
-								showGridLines={false}
-								showCheckboxes={true}
-								rowSelectable={false}
-								itemRowClassName="fs90"
-								overscanRows={5}
-								search={false}
-								checkedKey="_checked"
-								on:checkUpdate={handleCheckUpdate}
-								noDataMessage={$MiningInvoiceUIStore.invoicesKey === 0 ? 'Please apply filters to search for invoices' : 'No invoices found'}
-								rowClick={(item) => miningPrepaymentServices.showInvoiceDetails(item)}
-							>
-								<div slot="customCell" class="w-full!" let:item let:header let:hoverIndex let:index>
-									{#if header.id === 'memo'}
-										<div class="flex w-full! items-center justify-between">
-											<span class="fs90 lh-sm">{item.memo}</span>
-											{#if hoverIndex === index}
-												<Button
-													text=""
-													size={14}
-													kind="primary light wire "
-													icon="eye"
-													iconSize={11}
-													className="fs80 ps-1 t-6 pe-1"
-													onClick={() => miningPrepaymentServices.showInvoiceDetails(item)}
-												/>
-											{/if}
-										</div>
-									{:else if header.id === 'nftID'}
-										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
-									{:else if header.id === 'typeID'}
-										<span class="fs90">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
-									{:else if header.id === 'amount'}
-										<span class="fs90">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(item))}</span>
-									{:else if header.id === 'clientID'}
-										<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
-									{:else if header.id === 'locationID'}
-										<span class="fs90 flex items-center justify-start gap-1">
-											{#if !item.ruleID}
-												<SvgIcon icon="warning-black" size={12} className="fs90 text-warning" data-tip="No payment rule applied" />
-											{/if}
-											{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}
-										</span>
-									{/if}
-								</div>
-							</GridVirtualUnframed>
-						{/if}
-					{:else}
-						<GridLoader />
-					{/if}
-				</div>
-			{:else}
-				<!-- ====== MOBILE VIEW (SLIDER) ====== -->
-				<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="allocatorUISlideWrapper" let:isSwiping>
-					<Slide index={0} slideWidthPercent={100 / numSlides}>
-						<div class="flex w-full! flex-col gap-3 p-4">
-							<div class="bg-frame b-r ss b-1 flex w-full! flex-col gap-2 p-3">
-								<Dropdown
-									label="Type"
-									size="sm"
-									className="t-5"
-									elementClass="fs90"
-									items={miningPrepaymentUIData.typeOptions}
-									dropdownMinWidth={250}
-									itemsConstructor="text:Value, value:ID"
-									bind:selectedValue={$MiningPrepaymentStore.selectedFilters.typeID}
-								/>
-								{#if $MiningPrepaymentUIStore.loadingFilters}
-									<ContentLoader width="100%" height={30} />
-								{:else}
-									{#each $MiningPrepaymentStore.filters as filter}
-										<Dropdown
-											label={filter.Name}
-											size="sm"
-											className="t-5"
-											search
-											dropdownMinWidth={250}
-											elementClass="fs90"
-											placeholder="Select {filter.Name}"
-											items={filter.Tags}
-											itemsConstructor="text:tag, value:id"
-											forceDefault={[{ tag: 'Any', id: 0 }]}
-											bind:selectedValue={$MiningPrepaymentStore.selectedFilters[filter.Name]}
-										/>
-									{/each}
-								{/if}
-								<Daterange
-									label="Date Range"
-									size="sm"
-									componentClass="fs80"
-									labelClass="fs80 mb-1"
-									bind:startDate={$MiningPrepaymentStore.selectedFilters.fromDt}
-									bind:endDate={$MiningPrepaymentStore.selectedFilters.toDt}
-								/>
-								<div class="mt-2 flex flex-row items-center gap-2">
-									<Button text="Rules" size="sm" kind="default" icon="pencil-square-o" iconSize={12} className="fs90 flex-1" onClick={() => miningPrepaymentServices.showPaymentRules()} />
-									<Button text="Search" size="sm" kind="primary" className="fs90 flex-1" validate="allocatorUISlideWrapper" on:submit={() => miningPrepaymentServices.getInvoices()} />
-								</div>
-							</div>
-
-							{#if isMounted}
-								{#if $MiningInvoiceUIStore.loadingInvoices}
-									<GridLoader />
-								{:else if ($MiningPrepaymentStore.invoices ?? []).length > 0}
-									<div class="flex w-full! flex-col gap-2">
-										{#each $MiningPrepaymentStore.invoices ?? [] as invoice, i}
-											<button
-												class="allocatorCard bg-frame b-1 b-r flex w-full! flex-row items-start gap-3 p-3 text-left"
-												class:selected={invoice._checked}
-												on:click={() => {
-													invoice._checked = !invoice._checked;
-													handleCheckUpdate();
-												}}
-											>
-												<Checkbox checked={invoice._checked} size="sm" />
-												<div class="flex w-full! flex-col gap-2">
-													<div class="flex w-full! items-center justify-between gap-2">
-														<span class="fs95 t-6 flex-1">{invoice.memo}</span>
-														<span class="fs90 t-6">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(invoice))}</span>
-														<button class="detailsBtn b-r flex items-center justify-center p-2.5" on:click|stopPropagation={() => miningPrepaymentServices.showInvoiceDetails(invoice)}>
-															<SvgIcon icon="eye" size={18} />
-														</button>
-													</div>
-													<div class="flex w-full! items-center justify-between gap-2">
-														<span class="fs80 text-neutral flex items-center gap-1">
-															{#if !invoice.ruleID}
-																<SvgIcon icon="warning-black" size={12} className="text-warning" data-tip="No payment rule applied" />
-															{/if}
-															{$MiningPrepaymentStore.filters.find((f) => f.Name === 'Package')?.Tags.find((t) => t.id === String(invoice.nftID))?.tag ?? '--'}
-														</span>
-														<span class="fs80 text-neutral">{miningPrepaymentUIData.typeOptions.find((o) => o.value === invoice.typeID)?.text ?? '--'}</span>
-													</div>
-												</div>
-											</button>
-										{/each}
-									</div>
-								{:else}
-									<div class="flex w-full! flex-col items-center justify-center gap-2 p-6">
-										<span class="fs90 text-neutral">{$MiningInvoiceUIStore.invoicesKey === 0 ? 'Apply filters to search' : 'No invoices found'}</span>
-									</div>
-								{/if}
-							{:else}
-								<GridLoader />
-							{/if}
-						</div>
-					</Slide>
-
-					<Slide index={1} slideWidthPercent={100 / numSlides} className="relative">
-						<div class="z3 relative flex h-full! flex-col items-start gap-5 p-4">
-							<div class="bg-frame ss b-r flex w-full! flex-col p-3">
-								<span class="t-6 lh-sm fs100 mb-3 flex w-full! items-center justify-start gap-2">
-									<SvgIcon icon="outline/blocks" size={14} />
-									Allocator Summary
-								</span>
-								<div class="flex flex-col gap-1">
-									<div class="flex items-center justify-between">
-										<span class="fs85 text-neutral">Selected Items</span>
-										<span class="fs90 t-6">{($MiningPrepaymentStore.invoices ?? []).filter((i) => i._checked).length}</span>
-									</div>
-									<div class="flex items-center justify-between">
-										<span class="fs85 text-neutral">Total Amount</span>
-										<span class="fs100 t-6">{FormatString.Currency($MiningPrepaymentStore.invoiceAmount ?? 0)}</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</Slide>
-				</SlideWrapper>
-			{/if}
-		</div>
-
+<div id="payWrapSlot" class="w-full! {_UIMobile ? '!h-full' : 'flex flex-col items-start gap-0 md:flex-row '}">
+	<div
+		id="payWrapContainer"
+		bind:this={wrapEl}
+		class="flex flex-col {_UIMobile ? 'full-content-height p-0' : 'p-4 pe-0'}  "
+		style="max-width:100%; width: calc(100% - {summaryWrapElWidth}px)"
+		bind:clientHeight={summaryWrapHeight}
+	>
 		{#if $device.desktop}
-			<div
-				id="summaryWrap"
-				bind:this={summaryWrapEl}
-				class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
-				style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
-				style:top="calc(var(--app-header-height) - 1px)"
-			>
-				<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4">
-					<div class="bg-frame ss b-r flex flex-col">
-						<span class="t-6 lh-sm fs110 bb-1 b-light mb-0 flex w-full! items-center justify-between gap-1 p-0 p-4 pb-3">
-							Allocator
-							<SvgIcon icon="outline/blocks" size={16} />
-						</span>
-						<div class="fs95 t-4 flex flex-col gap-1 p-4 pt-4">
-							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
-								{#if $MiningPrepaymentStore.invoiceAmount > 0}
-									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
-								{:else}
-									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">1</span>
+			<!-- ====== DESKTOP VIEW ====== -->
+			<div id="payWrapContainerS1" class="flex w-full! flex-col items-start gap-6 pe-5">
+				{#if isMounted}
+					{#if $MiningInvoiceUIStore.loadingInvoices}
+						<GridLoader />
+					{:else}
+						<GridVirtualUnframed
+							tableClassName="w-full! mb0"
+							items={$MiningPrepaymentStore.invoices ?? []}
+							headerItems={$MiningPrepaymentStore.dynamicInvoiceTableHeaders}
+							itemHeight={40}
+							enableReordering={false}
+							showActionsColumn={false}
+							showGridLines={false}
+							showCheckboxes={true}
+							rowSelectable={false}
+							itemRowClassName="fs90"
+							overscanRows={5}
+							search={false}
+							checkedKey="_checked"
+							on:checkUpdate={handleCheckUpdate}
+							noDataMessage={$MiningInvoiceUIStore.invoicesKey === 0 ? 'Please apply filters to search for invoices' : 'No invoices found'}
+							rowClick={(item) => miningPrepaymentServices.showInvoiceDetails(item)}
+						>
+							<div slot="customCell" class="w-full!" let:item let:header let:hoverIndex let:index>
+								{#if header.id === 'memo'}
+									<div class="flex w-full! items-center justify-between">
+										<span class="fs90 lh-sm">{item.memo}</span>
+										{#if hoverIndex === index}
+											<Button text="" size={14} kind="primary light wire " icon="eye" iconSize={11} className="fs80 ps-1 t-6 pe-1" onClick={() => miningPrepaymentServices.showInvoiceDetails(item)} />
+										{/if}
+									</div>
+								{:else if header.id === 'nftID'}
+									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
+								{:else if header.id === 'typeID'}
+									<span class="fs90">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
+								{:else if header.id === 'amount'}
+									<span class="fs90">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(item))}</span>
+								{:else if header.id === 'clientID'}
+									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
+								{:else if header.id === 'locationID'}
+									<span class="fs90 flex items-center justify-start gap-1">
+										{#if !item.ruleID}
+											<SvgIcon icon="warning-black" size={12} className="fs90 text-warning" data-tip="No payment rule applied" />
+										{/if}
+										{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}
+									</span>
+								{:else if header.id === 'transactionID'}
+									<span class="fs90">{item.transactionID > 0 ? item.transactionID : '--'}</span>
 								{/if}
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select items from the list</span>
+							</div>
+						</GridVirtualUnframed>
+					{/if}
+				{:else}
+					<GridLoader />
+				{/if}
+			</div>
+		{:else}
+			<!-- ====== MOBILE VIEW (SLIDER) ====== -->
+			<SlideWrapper bind:activeSlide={mobileStep} {numSlides} validate className="allocatorUISlideWrapper" let:isSwiping>
+				<Slide index={0} slideWidthPercent={100 / numSlides}>
+					<div class="flex w-full! flex-col gap-3 p-4">
+						<AllocatorFilters validateId="allocatorUISlideWrapper" />
+
+						{#if isMounted}
+							{#if $MiningInvoiceUIStore.loadingInvoices}
+								<GridLoader />
+							{:else if ($MiningPrepaymentStore.invoices ?? []).length > 0}
+								<div class="flex w-full! flex-col gap-2">
+									{#each $MiningPrepaymentStore.invoices ?? [] as invoice, i}
+										<button
+											class="allocatorCard bg-frame b-1 b-r flex w-full! flex-row items-start gap-3 p-3 text-left"
+											class:selected={invoice._checked}
+											on:click={() => {
+												invoice._checked = !invoice._checked;
+												handleCheckUpdate();
+											}}
+										>
+											<Checkbox checked={invoice._checked} size="sm" />
+											<div class="flex w-full! flex-col gap-2">
+												<div class="flex w-full! items-center justify-between gap-2">
+													<span class="fs95 t-6 flex-1">{invoice.memo}</span>
+													<span class="fs90 t-6">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(invoice))}</span>
+													<button class="detailsBtn b-r flex items-center justify-center p-2.5" on:click|stopPropagation={() => miningPrepaymentServices.showInvoiceDetails(invoice)}>
+														<SvgIcon icon="eye" size={18} />
+													</button>
+												</div>
+												<div class="flex w-full! items-center justify-between gap-2">
+													<span class="fs80 text-neutral flex items-center gap-1">
+														{#if !invoice.ruleID}
+															<SvgIcon icon="warning-black" size={12} className="text-warning" data-tip="No payment rule applied" />
+														{/if}
+														{$MiningPrepaymentStore.filters.find((f) => f.Name === 'Package')?.Tags.find((t) => t.id === String(invoice.nftID))?.tag ?? '--'}
+													</span>
+													<span class="fs80 text-neutral">{miningPrepaymentUIData.typeOptions.find((o) => o.value === invoice.typeID)?.text ?? '--'}</span>
+												</div>
+											</div>
+										</button>
+									{/each}
+								</div>
+							{:else}
+								<div class="flex w-full! flex-col items-center justify-center gap-2 p-6">
+									<span class="fs90 text-neutral">{$MiningInvoiceUIStore.invoicesKey === 0 ? 'Apply filters to search' : 'No invoices found'}</span>
+								</div>
+							{/if}
+						{:else}
+							<GridLoader />
+						{/if}
+					</div>
+				</Slide>
+
+				<Slide index={1} slideWidthPercent={100 / numSlides} className="relative">
+					<div class="z3 relative flex h-full! flex-col items-start gap-5 p-4">
+						<div class="bg-frame ss b-r flex w-full! flex-col p-3">
+							<span class="t-6 lh-sm fs100 mb-3 flex w-full! items-center justify-start gap-2">
+								<SvgIcon icon="outline/blocks" size={14} />
+								Allocator Summary
 							</span>
-							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
-								{#if $MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).length > 0 && $MiningPrepaymentStore.invoices
-										?.filter((invoice) => invoice['_checked'] === true)
-										.every((invoice) => invoice.ruleID > 0)}
-									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
-								{:else}
-									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">2</span>
-								{/if}
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Mapped to payment rules</span>
-							</span>
-							<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
-								{#if $MiningPrepaymentStore.invoiceAmount > 0}
-									<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
-								{:else}
-									<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">3</span>
-								{/if}
-								<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount automatically calculated</span>
-							</span>
+							<div class="flex flex-col gap-1">
+								<div class="flex items-center justify-between">
+									<span class="fs85 text-neutral">Selected Items</span>
+									<span class="fs90 t-6">{($MiningPrepaymentStore.invoices ?? []).filter((i) => i._checked).length}</span>
+								</div>
+								<div class="flex items-center justify-between">
+									<span class="fs85 text-neutral">Total Amount</span>
+									<span class="fs100 t-6">{FormatString.Currency($MiningPrepaymentStore.invoiceAmount ?? 0)}</span>
+								</div>
+							</div>
 						</div>
 					</div>
-					<div class="flex flex-col gap-6">
-						<!-- {#if $MiningPrepaymentUIStore.loadingWallets}
+				</Slide>
+			</SlideWrapper>
+		{/if}
+	</div>
+
+	{#if $device.desktop}
+		<div
+			id="summaryWrap"
+			bind:this={summaryWrapEl}
+			class="mW100 full-content-height sticky-container flex flex-col items-start self-stretch pb-3"
+			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
+			style:top="calc(var(--app-header-height) - 1px)"
+		>
+			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4">
+				<div class="bg-frame ss b-r flex flex-col">
+					<span class="t-6 lh-sm fs110 bb-1 b-light mb-0 flex w-full! items-center justify-between gap-1 p-0 p-4 pb-3">
+						Allocator
+						<SvgIcon icon="outline/blocks" size={16} />
+					</span>
+					<div class="fs95 t-4 flex flex-col gap-1 p-4 pt-4">
+						<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
+							{#if $MiningPrepaymentStore.invoiceAmount > 0}
+								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+							{:else}
+								<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">1</span>
+							{/if}
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Select items from the list</span>
+						</span>
+						<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
+							{#if $MiningPrepaymentStore.invoices?.filter((invoice) => invoice['_checked'] === true).length > 0 && $MiningPrepaymentStore.invoices
+									?.filter((invoice) => invoice['_checked'] === true)
+									.every((invoice) => invoice.ruleID > 0)}
+								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+							{:else}
+								<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">2</span>
+							{/if}
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Mapped to payment rules</span>
+						</span>
+						<span class="lh-sm mb-1 flex items-start justify-start gap-2 p-0">
+							{#if $MiningPrepaymentStore.invoiceAmount > 0}
+								<SvgIcon icon="check-circle-green" size={20} className="svg-success" />
+							{:else}
+								<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">3</span>
+							{/if}
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount automatically calculated</span>
+						</span>
+					</div>
+				</div>
+				<div class="flex flex-col gap-6">
+					<!-- {#if $MiningPrepaymentUIStore.loadingWallets}
 							<ContentLoader height={45} />
 						{:else}
 							<Dropdown
@@ -407,50 +308,49 @@
 							/>
 						{/if} -->
 
-						<Input label="Amount" format="currency" readonly bind:valueUnmasked={$MiningPrepaymentStore.invoiceAmount} />
-					</div>
-				</div>
-
-				<div id="transactionMainAction" class="z3 bg-blur-nobg br-100 bottom-0 mt-auto flex w-full! items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
-					<Button
-						disabled={mainActionDisabled}
-						text="Confirm"
-						validate="payWrapSlot"
-						kind="primary round"
-						size="xl"
-						className="w-full!"
-						icon="arrow-right"
-						iconAlign="right"
-						iconSize={6}
-						iconClass="ms-4"
-						on:submit={() => miningPrepaymentServices.createTransaction()}
-					/>
+					<Input label="Amount" format="currency" readonly bind:valueUnmasked={$MiningPrepaymentStore.invoiceAmount} />
 				</div>
 			</div>
-		{:else}
-			<!-- ====== MOBILE ACTION BUTTON ====== -->
-			<div id="summaryWrapMobile" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2">
-				<div class="dots-indicator mb-2 flex w-full! items-center justify-center gap-2">
-					<span class="dot" class:active={mobileStep === 0}></span>
-					<span class="dot" class:active={mobileStep === 1}></span>
-				</div>
+
+			<div id="transactionMainAction" class="z3 bg-blur-nobg br-100 bottom-0 mt-auto flex w-full! items-center justify-center gap-2 pe-4" class:sticky-container={!mainActionDisabled}>
 				<Button
-					disabled={mobileStep === 0 ? !hasSelectedInvoices : mainActionDisabled}
-					text={mainActionText}
-					validate="allocatorUISlideWrapper"
+					disabled={mainActionDisabled}
+					text="Confirm"
+					validate="payWrapSlot"
 					kind="primary round"
 					size="xl"
-					className="w-full! mb-2"
-					icon={mobileStep === 0 ? 'arrow-right' : undefined}
+					className="w-full!"
+					icon="arrow-right"
 					iconAlign="right"
 					iconSize={6}
 					iconClass="ms-4"
-					on:submit={handleMobileSubmit}
+					on:submit={() => miningPrepaymentServices.createTransaction()}
 				/>
 			</div>
-		{/if}
-	</div>
-{/if}
+		</div>
+	{:else}
+		<!-- ====== MOBILE ACTION BUTTON ====== -->
+		<div id="summaryWrapMobile" class="sticky-container bg-blur-nobg bottom-0 flex w-full! flex-col items-start px-3 py-2">
+			<div class="dots-indicator mb-2 flex w-full! items-center justify-center gap-2">
+				<span class="dot" class:active={mobileStep === 0}></span>
+				<span class="dot" class:active={mobileStep === 1}></span>
+			</div>
+			<Button
+				disabled={mobileStep === 0 ? !hasSelectedInvoices : mainActionDisabled}
+				text={mainActionText}
+				validate="allocatorUISlideWrapper"
+				kind="primary round"
+				size="xl"
+				className="w-full! mb-2"
+				icon={mobileStep === 0 ? 'arrow-right' : undefined}
+				iconAlign="right"
+				iconSize={6}
+				iconClass="ms-4"
+				on:submit={handleMobileSubmit}
+			/>
+		</div>
+	{/if}
+</div>
 
 {#if $MiningPrepaymentUIStore.showInvoiceDetails}
 	<Modal bind:open={$MiningPrepaymentUIStore.showInvoiceDetails} kind="crystal" message width={900}>

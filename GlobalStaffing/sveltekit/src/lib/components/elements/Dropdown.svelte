@@ -81,7 +81,7 @@
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		dropdownMinWidth: number | undefined = undefined,
 		minWidth: number | string | undefined = undefined,
-		width: number | undefined = undefined,
+		width: number | string | undefined = undefined,
 		truncate: boolean = false,
 		portalToBody = false,
 		/* End element options */
@@ -1120,7 +1120,7 @@
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		role="listbox"
-		style="{minWidth ? 'min-width:' + minWidth + 'px;' : ''} {width ? 'width:' + width + 'px;' : ''}"
+		style="{minWidth ? 'min-width:' + minWidth + 'px;' : ''} {width ? 'width:' + (typeof width === 'number' ? width + 'px' : width) : ''}"
 		{...$$restProps}
 	>
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->

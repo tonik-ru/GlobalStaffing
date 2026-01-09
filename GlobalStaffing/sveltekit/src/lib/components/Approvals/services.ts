@@ -23,12 +23,16 @@ export class PendingApprovals {
 		others: [] as iDataGridDynamicHeader[]
 	};
 
+	filters: Record<string, { text: string; value: string }[]> = {};
+	selectedFilters: Record<string, string> = {};
+
 	init = async () => {
 		const _approvals = new Approvals();
 		const pendingApprovals = await _approvals.getApprovals(true);
 		this.pendingApprovals = pendingApprovals;
 		this.pendingTransactionApprovals = await this.prepareApprovalItems(pendingApprovals);
 		this.headers = this.constructHeaders();
+		this.filters = this.collectFilters(this.pendingTransactionApprovals, this.headers.transactions);
 		this.key += 1;
 		await storeUpdate(pendingApprovalsInterface, this, { replace: true });
 	};
@@ -40,6 +44,7 @@ export class PendingApprovals {
 		_pendingApprovalsInterface.pendingApprovals = pendingApprovals;
 		_pendingApprovalsInterface.pendingTransactionApprovals = await this.prepareApprovalItems(pendingApprovals);
 		_pendingApprovalsInterface.headers = this.constructHeaders();
+		_pendingApprovalsInterface.filters = this.collectFilters(_pendingApprovalsInterface.pendingTransactionApprovals, _pendingApprovalsInterface.headers.transactions);
 		_pendingApprovalsInterface.key += 1;
 		const _itemsOrder = get(itemsOrder);
 		const currentState = structuredClone({
@@ -282,6 +287,31 @@ export class PendingApprovals {
 			// }
 		];
 		return this.headers;
+	};
+
+	collectFilters = (items: ServerAPI.Transactions.processTransactionSignatureResponse[], headers: iDataGridDynamicHeader[]) => {
+		const skipTypes = ['datetime', 'date', 'currency'];
+		const skipIds = ['transactionID', 'id'];
+		const filterableHeaders = headers.filter((h) => h.id && !skipTypes.includes(h.dataType ?? '') && !skipIds.includes(String(h.id)));
+
+		const filters: Record<string, { text: string; value: string }[]> = {};
+		for (const header of filterableHeaders) {
+			if (!header.id) continue;
+			const uniqueValues = [...new Set(items.map((item) => item[header.id as keyof typeof item]).filter(Boolean))];
+			filters[header.id] = [{ text: 'All', value: '' }, ...uniqueValues.map((v) => ({ text: String(v), value: String(v) }))];
+		}
+		return filters;
+	};
+
+	applyFilters = () => {
+		const _pendingApprovalsInterface = get(pendingApprovalsInterface);
+		let filtered = [..._pendingApprovalsInterface.pendingTransactionApprovals];
+		for (const [key, value] of Object.entries(_pendingApprovalsInterface.selectedFilters)) {
+			if (value) {
+				filtered = filtered.filter((item) => String(item[key as keyof typeof item]) === value);
+			}
+		}
+		return filtered;
 	};
 }
 

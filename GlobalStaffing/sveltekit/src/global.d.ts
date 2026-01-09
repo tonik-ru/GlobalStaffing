@@ -1884,6 +1884,9 @@ declare global {
 		endDate: string;
 		items: iNftInvoiceGroup[];
 		ruleID: number;
+		payInvoiceID: number;
+		settleDate: string;
+		transactionID: number;
 		_checked?: boolean;
 	}
 
@@ -2087,6 +2090,7 @@ declare global {
 		fromDt?: string;
 		toDt?: string;
 		approved?: eChoice;
+		processed?: eChoice;
 	}
 
 	interface SaveNftInvoiceRuleInput {

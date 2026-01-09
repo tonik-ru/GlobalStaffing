@@ -1646,6 +1646,7 @@
     <Content Include="src\lib\components\Invoices\new.svelte" />
     <Content Include="src\lib\components\loaders\components\ChartLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\GridLoader.svelte" />
+    <Content Include="src\lib\components\Mining\Allocator\AllocatorFilters.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\ActiveStatus.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\AssetDetailsPanel.svelte" />
     <Content Include="src\lib\components\Mining\Assets\elements\CustomizePanel.svelte" />
@@ -1696,6 +1697,7 @@
     <Content Include="src\lib\components\loaders\Wires.svelte" />
     <Content Include="src\lib\components\Mining\Invoice\Invoice.svelte" />
     <Content Include="src\lib\components\Mining\Allocator\Allocator.svelte" />
+    <Content Include="src\lib\components\Mining\Invoice\InvoiceFilters.svelte" />
     <Content Include="src\lib\components\Mining\Pool\AllPackages.svelte" />
     <Content Include="src\lib\components\Mining\Pool\elements\PayoutOriginVisualizer.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />

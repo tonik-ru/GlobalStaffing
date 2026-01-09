@@ -23,6 +23,7 @@
 	export let tableClassName = '';
 	export let headerClassName = '';
 	export let itemRowClassName = '';
+	export let searchWrapperClassName = '';
 	export let showCheckboxes = true;
 	export let activeRowId: number | string | null = null;
 	export let idField = 'id';
@@ -934,7 +935,7 @@
 			<slot name="toolbar-right" />
 		</div>
 		{#if search}
-			<div class="dgSearch dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
+			<div class="dgSearch dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1 {searchWrapperClassName}" bind:this={refSearch} style={$device.desktop ? 'min-width: 130px; max-width: 200px;' : ''}>
 				<div class="z2 relative flex flex-1">
 					<span class="z3 translate-middle-y absolute top-1/2 ms-2" style="height:14px">
 						{#if isSearching}
