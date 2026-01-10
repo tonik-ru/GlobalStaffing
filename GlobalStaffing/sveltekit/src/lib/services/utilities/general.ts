@@ -57,7 +57,7 @@ class DeviceMethods {
 	width = 0;
 	widthDebounced = 0;
 	height = 0;
-	pwa_standalone = true;
+	pwa_standalone = false;
 	UAParse = {} as IResult;
 	darkMode = false;
 	browserSupport = {
@@ -149,6 +149,8 @@ export const checkDevice = (resize = false) => {
 			(typeof window.navigator !== 'undefined' && (window.navigator as any).standalone === true)
 		) {
 			_DeviceMethods.pwa_standalone = true;
+		} else if (isProduction) {
+			_DeviceMethods.pwa_standalone = false;
 		}
 
 		if (!resize) {
