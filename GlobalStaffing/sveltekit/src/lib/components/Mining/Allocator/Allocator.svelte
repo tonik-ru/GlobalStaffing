@@ -147,7 +147,7 @@
 										{/if}
 									</div>
 								{:else if header.id === 'status'}
-									<div class="flex items-center justify-center" data-tippy={item.approvedBy ? `Approved by ${item.approvedBy}` : undefined}>
+									<div class="flex items-center justify-start" data-tippy={item.approvedBy ? `Approved by ${item.approvedBy}` : undefined}>
 										<Status className="inline-flex wfc" kind={item.status === eNftInvoiceStatus.Approved ? 'success' : item.status === eNftInvoiceStatus.Processed ? 'info' : 'default'}
 											>{eNftInvoiceStatus[item.status] ?? '--'}</Status
 										>
