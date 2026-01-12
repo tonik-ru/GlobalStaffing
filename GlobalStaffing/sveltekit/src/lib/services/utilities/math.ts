@@ -28,14 +28,19 @@ export function calculatePercentDifference(previousValue, currentValue, round = 
 }
 
 export function numberSetDecimals(num, decimals) {
-	// First, ensure num is a Number to handle any string inputs
 	num = Number(num);
-
-	// Check if the number is already an integer or has fewer decimals than requested
 	if (Number.isInteger(num) || num.toFixed(decimals).replace(/0+$/, '').replace(/\.$/, '') === num.toString()) {
 		return num;
 	}
-
-	// Otherwise, round to the specified number of decimal places
 	return parseFloat(num.toFixed(decimals));
+}
+
+export function numberFormatDecimals(num: number, minDecimals = 2, maxDecimals = 4): string {
+	num = Number(num);
+	if (!Number.isFinite(num)) return '0.00';
+	return num.toLocaleString('en-US', {
+		minimumFractionDigits: minDecimals,
+		maximumFractionDigits: maxDecimals,
+		useGrouping: false
+	});
 }

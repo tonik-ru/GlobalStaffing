@@ -605,3 +605,10 @@ export enum eNftInvoiceStatus {
 	Approved = 2,
 	Processed = 3
 }
+
+export enum eNftMinerType {
+	None = 0,
+	User = 1,
+	Pool = 2,
+	Others = 3
+}

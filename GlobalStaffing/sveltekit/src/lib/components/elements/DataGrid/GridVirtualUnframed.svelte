@@ -113,7 +113,9 @@
 			virtualListScrollbarWidth = gridContainer.offsetWidth - virtualListComp.offsetWidth;
 			virtualListScrollbarWidth = virtualListScrollbarWidth < 30 ? virtualListScrollbarWidth : 30;
 		}
-		const gridWidth = gridContainer.clientWidth - virtualListScrollbarWidth;
+		const parentRect = gridContainer.parentElement?.getBoundingClientRect();
+		const parentWidth = parentRect?.width || window.innerWidth;
+		const gridWidth = Math.min(parentWidth, gridContainer.clientWidth) - virtualListScrollbarWidth;
 		if (gridWidth <= 0) return; // Skip if grid is not visible yet
 		// Include checkbox column width and actions column width in static columns calculation
 		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0);
@@ -258,7 +260,13 @@
 		clearTimeout(resizeTimeout);
 		resizeTimeout = setTimeout(() => {
 			if (gridContainer && document.body.contains(gridContainer)) {
-				requestAnimationFrame(handleHeaderResize);
+				const autoHeaders = headerItems.filter((h) => !h.width);
+				autoHeaders.forEach((h) => (h._autoWidth = 100));
+				headerItems = [...headerItems];
+				requestAnimationFrame(() => {
+					void gridContainer.offsetWidth;
+					handleHeaderResize();
+				});
 			}
 		}, 10);
 	};
@@ -637,13 +645,15 @@
 	function syncGridLayout() {
 		if (!gridContainer || !gridHeader) return;
 
-		// Ensure all headers have their widths correctly applied
 		headerItems.forEach((header) => {
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
+			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
 
 			headerCells.forEach((cell) => {
-				(cell as HTMLElement).style.width = width;
+				const el = cell as HTMLElement;
+				el.style.width = width;
+				el.style.maxWidth = maxW;
 			});
 		});
 	}
@@ -805,45 +815,48 @@
 		return `${r}px`;
 	}
 
-	// Helper function to set minimum width for a cell
 	function getCellMinWidth(header: iDataGridDynamicHeader): string {
 		return `${header.minWidth || 70}px`;
+	}
+
+	function getCellMaxWidth(header: iDataGridDynamicHeader): string {
+		if (header.maxWidth) {
+			return `${header.maxWidth}px`;
+		}
+		return getCellWidth(header);
 	}
 
 	// Add function to ensure initial widths are applied correctly
 	function ensureInitialWidths() {
 		if (!gridContainer || !gridHeader) return;
 
-		// First, get all header cells
 		const allHeaders = [...pinnedHeaders, ...unpinnedHeaders].filter((h) => h.visible !== false);
 
-		// Process in two passes - first set all widths
 		allHeaders.forEach((header) => {
-			// Calculate cell width before assignment
 			const width = getCellWidth(header);
-
-			// Get all cells with this header's key
+			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
 
-			// Set width on all matching cells (both header and data cells)
 			headerCells.forEach((cell) => {
-				(cell as HTMLElement).style.width = width;
+				const el = cell as HTMLElement;
+				el.style.width = width;
+				el.style.maxWidth = maxW;
 			});
 		});
 
-		// Second pass - force reflows to ensure widths are applied
 		allHeaders.forEach((header) => {
 			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
+			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
 
 			headerCells.forEach((cell) => {
-				// Force a reflow
 				void (cell as HTMLElement).offsetWidth;
-				(cell as HTMLElement).style.width = width;
+				const el = cell as HTMLElement;
+				el.style.width = width;
+				el.style.maxWidth = maxW;
 			});
 		});
 
-		// Force a final container reflow
 		void gridContainer.offsetWidth;
 	}
 
@@ -986,7 +999,7 @@
 								data-key={header.id}
 								class="grid-cell bg-blur"
 								class:data-icon-only={header.format === '~icon~'}
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
 							>
 								<div
 									class="headerCellText lh-1 flex-1 truncate"
@@ -1046,7 +1059,7 @@
 								data-key={header.id}
 								class="grid-cell"
 								class:data-icon-only={header.format === '~icon~'}
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
 							>
 								<div
 									class="headerCellText lh-1 flex-1 truncate"
@@ -1189,7 +1202,7 @@
 									data-key={header.id}
 									class="grid-cell {header.cellClass ?? ''}"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
 									role="cell"
 									tabindex="0"
 								>
@@ -1223,7 +1236,7 @@
 									data-key={header.id}
 									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''} {header.cellClass ?? ''}"
 									class:data-icon-only={header.format === '~icon~'}
-									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; {header.maxWidth ? `max-width: ${header.maxWidth}px;` : ''}"
+									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
 									role="cell"
 									tabindex="0"
 								>
@@ -1292,6 +1305,7 @@
 		position: relative;
 		overflow: visible;
 		min-width: 0;
+		max-width: 100%;
 		width: 100%;
 		height: auto;
 		border-left: 1px solid var(--border-color);

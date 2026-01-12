@@ -4,7 +4,7 @@ import { accountInformation, accountsIncludingSub, authenticateInit, authenticat
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { getParam, gotoAdvanced } from '$services/utilities/urls';
-import { calculatePercentDifference } from '$services/utilities/math';
+import { calculatePercentDifference, numberSetDecimals } from '$services/utilities/math';
 import { Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
@@ -25,7 +25,8 @@ export class MiningInvoiceServices {
 
 	invoiceTotalFiat = (invoice?: iNftInvoice) => {
 		const items = invoice?.items ?? [];
-		return items.reduce((acc, groupItem) => acc + (Number(groupItem?.totalFiat ?? 0) || 0), 0);
+		const total = items.reduce((acc, groupItem) => acc + (Number(groupItem?.totalFiat ?? 0) || 0), 0);
+		return numberSetDecimals(total, 4);
 	};
 
 	nftInvoiceFilters = async (config?: { refresh?: boolean }) => {
@@ -222,7 +223,10 @@ export class MiningInvoiceServices {
 
 export class MiningInvoiceState {
 	filters: iAccountNFTAssetTagCategory[] = [];
-	selectedFilters: { [key: string]: any } = {};
+	selectedFilters: { [key: string]: any } = {
+		approved: eChoice.No,
+		processed: eChoice.No
+	};
 	invoices: iNftInvoice[] = [];
 	recipients: iAddress[] = [];
 

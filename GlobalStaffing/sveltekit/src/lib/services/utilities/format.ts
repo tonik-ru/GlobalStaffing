@@ -365,7 +365,8 @@ export class FormatString {
 		if (minDecimal > getCoinDecimals) {
 			getCoinDecimals = minDecimal;
 		}
-		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimals });
+		const useMinDecimal = config.minDecimals !== undefined || isStable || !config.currency;
+		string = string.toLocaleString(locale, { minimumFractionDigits: useMinDecimal ? minDecimal : 0, maximumFractionDigits: getCoinDecimals });
 		let negative = false;
 		if (string.startsWith('-')) {
 			negative = true;

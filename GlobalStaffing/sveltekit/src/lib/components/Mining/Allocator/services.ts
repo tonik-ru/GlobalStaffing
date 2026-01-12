@@ -1,11 +1,11 @@
 import { get, writable } from 'svelte/store';
-import { eNFTInvoiceCostType, eTransactionStatus } from '$services/misc/types';
+import { eChoice, eNFTInvoiceCostType, eTransactionStatus } from '$services/misc/types';
 import fetch from '$services/utilities/fetch';
 import { accountInformation, accountsIncludingSub, authenticateInit, authenticateReset, authenticateRead, storeUpdate } from '$services/utilities/stores';
 import { permissions } from '$services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { getParam, gotoAdvanced } from '$services/utilities/urls';
-import { calculatePercentDifference } from '$services/utilities/math';
+import { calculatePercentDifference, numberSetDecimals } from '$services/utilities/math';
 import { PaymentsStore, Transaction } from '$lib/components/Payments3/services';
 import { NewProfileObject, NewRecipientObject, profileSave, recipientSave, recipientsGet } from '$components/AddressBook/services';
 import { RecurringModals } from '$components/modals/recurringModals';
@@ -72,7 +72,7 @@ export class MiningPrepaymentServices {
 		const _MiningPrepaymentStore = get(MiningPrepaymentStore);
 		const _invoices = _MiningPrepaymentStore.invoices.filter((invoice) => invoice['_checked'] === true);
 		const amount = _invoices.reduce((acc, invoice) => acc + this.invoiceTotalFiat(invoice), 0);
-		await storeUpdate(MiningPrepaymentStore, { invoiceAmount: amount }, { replace: false });
+		await storeUpdate(MiningPrepaymentStore, { invoiceAmount: numberSetDecimals(amount, 4) }, { replace: false });
 	};
 
 	estimateAmount = async () => {
@@ -353,7 +353,9 @@ export class MiningPrepaymentServices {
 export class MiningPrepaymentState {
 	filters: iAccountNFTAssetTagCategory[] = [];
 	selectedFilters: { [key: string]: any } = {
-		typeID: eNFTInvoiceCostType.Any
+		typeID: eNFTInvoiceCostType.Any,
+		approved: eChoice.No,
+		processed: eChoice.No
 	};
 	invoices: iNftInvoice[] = [];
 	recipients: iAddress[] = [];
@@ -389,8 +391,8 @@ export class MiningPrepaymentUIData {
 		{ text: 'Facility', id: 'locationID', customCellID: 'locationID', sortable: true, minWidth: 160 },
 		{ text: 'Client', id: 'clientID', customCellID: 'clientID', sortable: true, maxWidth: 120 },
 		{ text: 'Item', id: 'memo', customCellID: 'memo', sortable: true, minWidth: 220 },
-		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 },
-		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 }
+		{ text: 'Amount', id: 'amount', customCellID: 'amount', sortable: true, width: 100 },
+		{ text: 'Package', id: 'nftID', customCellID: 'nftID', sortable: true, maxWidth: 120 }
 		// { text: 'Pay Invoice ID', id: 'payInvoiceID', sortable: true, cellClass: 'fs85', minWidth: 80 },
 		// { text: 'Settle Date', id: 'settleDate', sortable: true, dataType: 'date', cellClass: 'fs90' },
 		// { text: 'TX ID', id: 'transactionID', customCellID: 'transactionID', sortable: true, cellClass: 'fs85' }

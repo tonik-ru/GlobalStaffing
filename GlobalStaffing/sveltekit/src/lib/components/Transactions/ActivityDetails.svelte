@@ -537,9 +537,9 @@
 							{/if}
 
 							<div class="flex flex-col items-start gap-1">
-								{#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
+								<!-- {#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
 									<Label text="Transaction Actions" />
-								{/if}
+								{/if} -->
 
 								<div class="flex flex-row flex-wrap gap-1">
 									{#if $TransactionDetailsInterface.transaction.allowExpedite}

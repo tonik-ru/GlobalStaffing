@@ -76,6 +76,13 @@ export const debounce = (func: any, time = 100) => {
 	};
 };
 
+export const isProduction: boolean = process.env.PRODUCTION ? true : false;
+export const isStaging: boolean = process.env.STAGING ? true : false;
+export const isServerMode: boolean = process.env.SERVERMODE ? true : false;
+export const src = isProduction ? '' : '';
+export const assets = isProduction ? '/assets' : '/src/assets';
+export const contentTheme = isProduction ? '/ContentTheme' : '/src/assets/ContentTheme';
+
 let widthDebouncedTMR: NodeJS.Timeout;
 export const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
@@ -180,12 +187,6 @@ if (typeof WINDOW !== 'undefined') {
 	);
 }
 
-export const isProduction: boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
-export const isStaging: boolean = process.env.STAGING ? true : false;
-export const isServerMode: boolean = process.env.SERVERMODE ? true : false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com
-export const src = isProduction ? '' : '';
-export const assets = isProduction ? '/assets' : '/src/assets';
-export const contentTheme = isProduction ? '/ContentTheme' : '/src/assets/ContentTheme';
 
 // Improved TypeScript type definitions
 type ScrollToConfig = {

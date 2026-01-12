@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { MiningPrepaymentStore, MiningPrepaymentUIStore, MiningPrepaymentUIData, MiningPrepaymentServices } from './services';
+	import { eChoice } from '$services/misc/types';
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Button from '$elements/Button.svelte';
 	import ToggleSwitch from '$elements/ToggleSwitch.svelte';
@@ -12,9 +13,12 @@
 
 	const miningPrepaymentUIData = new MiningPrepaymentUIData();
 	const miningPrepaymentServices = new MiningPrepaymentServices();
+
+	$: approvedChecked = $MiningPrepaymentStore.selectedFilters.approved === eChoice.Yes;
+	$: processedChecked = $MiningPrepaymentStore.selectedFilters.processed === eChoice.Yes;
 </script>
 
-<div class="allocator-filters bg-frame b-r ss b-1 flex w-full! flex-col gap-2 p-3 lg:flex-row">
+<div class="allocator-filters bg-frame b-r ss b-1 b-light flex w-full! flex-col gap-2 p-3 lg:flex-row">
 	<div id={validateId} class="allocator-filters-fields flex w-full! flex-wrap items-end justify-start gap-2">
 		<Dropdown
 			label="Type"
@@ -61,11 +65,19 @@
 		/>
 		<div class="me-2 flex flex-col items-start gap-2">
 			<Label text="Approved" className="fs80" />
-			<ToggleSwitch bind:checked={$MiningPrepaymentStore.selectedFilters.approved} />
+			<ToggleSwitch
+				checked={approvedChecked}
+				on:check={() => ($MiningPrepaymentStore.selectedFilters.approved = eChoice.Yes)}
+				on:uncheck={() => ($MiningPrepaymentStore.selectedFilters.approved = eChoice.No)}
+			/>
 		</div>
 		<div class="flex flex-col items-start gap-2">
 			<Label text="Processed" className="fs80" />
-			<ToggleSwitch bind:checked={$MiningPrepaymentStore.selectedFilters.processed} />
+			<ToggleSwitch
+				checked={processedChecked}
+				on:check={() => ($MiningPrepaymentStore.selectedFilters.processed = eChoice.Yes)}
+				on:uncheck={() => ($MiningPrepaymentStore.selectedFilters.processed = eChoice.No)}
+			/>
 		</div>
 	</div>
 

@@ -147,7 +147,7 @@
 										{/if}
 									</div>
 								{:else if header.id === 'status'}
-									<div class="flex items-center justify-start" data-tippy={item.approvedBy ? `Approved by ${item.approvedBy}` : undefined}>
+									<div class="flex items-center justify-start" data-tippy={item.approvedBy ? `Approved by ${item.approvedBy} | ${FormatString.Date(item.approveDate)}` : undefined}>
 										<Status className="inline-flex wfc" kind={item.status === eNftInvoiceStatus.Approved ? 'success' : item.status === eNftInvoiceStatus.Processed ? 'info' : 'default'}
 											>{eNftInvoiceStatus[item.status] ?? '--'}</Status
 										>
@@ -264,8 +264,8 @@
 			style:top="calc(var(--app-header-height) - 1px)"
 			style:height={scrolledPastFilters ? 'calc(100dvh - var(--app-header-height))' : `calc((var(--app-content-height) * 100) - ${filtersHeight}px)`}
 		>
-			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 pe-4 pt-0">
-				<div class="bg-frame ss b-r flex flex-col">
+			<div id="paymentsSummaryWrap" class="overflow-y-a scrollbar-thin flex w-full! flex-1 flex-col gap-6 py-4 {scrolledPastFilters ? 'pt-0' : 'pt-4'} pe-4">
+				<div class="bg-frame ss b-r b-light b-1 flex flex-col">
 					<span class="t-6 lh-sm fs110 bb-1 b-light mb-0 flex w-full! items-center justify-between gap-1 p-0 p-4 pb-3">
 						Allocator
 						<SvgIcon icon="outline/blocks" size={16} />
@@ -352,7 +352,15 @@
 				<span class="fs90 t-6 lh-sm"
 					>{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String($MiningPrepaymentUIStore.invoiceDetails.nftID))?.tag ?? '--'}</span
 				>
+				<div class="mt-1 flex flex-col gap-1">
+					<span class="fs85 t-4 lh-sm">Status: {eNftInvoiceStatus[$MiningPrepaymentUIStore.invoiceDetails.status]}</span>
+					{#if $MiningPrepaymentUIStore.invoiceDetails.approvedBy && $MiningPrepaymentUIStore.invoiceDetails.approveDate}
+						<span class="fs85 t-4 lh-sm">Approved by: {$MiningPrepaymentUIStore.invoiceDetails.approvedBy}</span>
+						<span class="fs85 t-4 lh-sm">Approved on: {$MiningPrepaymentUIStore.invoiceDetails.approveDate}</span>
+					{/if}
+				</div>
 			</div>
+
 			<Grid
 				items={$MiningPrepaymentUIStore.invoiceDetails.items.every((item) => item.items.length > 0)
 					? $MiningPrepaymentUIStore.invoiceDetails.items.flatMap((item) => item.items)

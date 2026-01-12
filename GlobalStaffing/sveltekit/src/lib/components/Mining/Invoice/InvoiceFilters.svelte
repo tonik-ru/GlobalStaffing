@@ -18,9 +18,12 @@
 			await miningInvoiceServices.clientSelection();
 		}
 	};
+
+	$: approvedChecked = $MiningInvoiceStore.selectedFilters.approved === eChoice.Yes;
+	$: processedChecked = $MiningInvoiceStore.selectedFilters.processed === eChoice.Yes;
 </script>
 
-<div class="invoice-filters bg-frame b-r ss b-1 flex w-full! flex-col gap-2 p-3 lg:flex-row">
+<div class="invoice-filters bg-frame b-r ss b-1 b-light flex w-full! flex-col gap-2 p-3 lg:flex-row">
 	<div id={validateId} class="invoice-filters-fields flex w-full! flex-wrap items-end justify-start gap-2">
 		{#if $MiningInvoiceUIStore.loadingFilters}
 			<ContentLoader width={140} height={30} />
@@ -55,11 +58,19 @@
 		/>
 		<div class="me-2 flex flex-col items-start gap-2">
 			<Label text="Approved" className="fs80 " />
-			<ToggleSwitch bind:checked={$MiningInvoiceStore.selectedFilters.processed} />
+			<ToggleSwitch
+				checked={processedChecked}
+				on:check={() => ($MiningInvoiceStore.selectedFilters.processed = eChoice.Yes)}
+				on:uncheck={() => ($MiningInvoiceStore.selectedFilters.processed = eChoice.No)}
+			/>
 		</div>
 		<div class="me-2 flex flex-col items-start gap-2">
 			<Label text="Settled" className="fs80" />
-			<ToggleSwitch bind:checked={$MiningInvoiceStore.selectedFilters.approved} />
+			<ToggleSwitch
+				checked={approvedChecked}
+				on:check={() => ($MiningInvoiceStore.selectedFilters.approved = eChoice.Yes)}
+				on:uncheck={() => ($MiningInvoiceStore.selectedFilters.approved = eChoice.No)}
+			/>
 		</div>
 	</div>
 

@@ -848,7 +848,7 @@
 								</div>
 							</GridVirtualUnframed>
 						{:else if $PoolUIStore.view === 'payments'}
-							<div class="mb-3 flex flex-row flex-wrap items-center gap-1 md:mb-2">
+							<div class="mb-3 flex w-full! flex-row flex-wrap items-center gap-1 md:mb-2">
 								<ToggleButton
 									pill
 									kind="default"
@@ -868,6 +868,24 @@
 									bind:selectedValue={$PoolStore.filterCoinCode}
 									on:select={() => poolService.viewInit(true)}
 								/>
+
+								<div class="ms-auto self-end justify-self-end">
+									<ToggleButton
+										nav
+										kind="default"
+										size={$device.desktop ? 'xs' : 'xs'}
+										buttonClass="fs70"
+										className="w-full md:w-auto flex-1 md:flex-none!"
+										items={[
+											{ text: '7D', value: '7d' },
+											{ text: '30D', value: '30d' },
+											{ text: '90D', value: '90d' },
+											{ text: '180D', value: '180d' }
+										]}
+										bind:selectedValue={$PoolUIStore.payoutsTimeRange}
+										on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
+									/>
+								</div>
 							</div>
 
 							<div class="bg-frame ss b-r mb-3 flex w-full! flex-col items-start md:mb-2">
@@ -909,21 +927,6 @@
 									</div>
 
 									<div class="flex w-full flex-row items-center gap-2 md:w-auto">
-										<ToggleButton
-											nav
-											kind="default"
-											size={$device.desktop ? 'xs' : 'xs'}
-											buttonClass="fs70"
-											className="w-full md:w-auto flex-1 md:flex-none!"
-											items={[
-												{ text: '7D', value: '7d' },
-												{ text: '30D', value: '30d' },
-												{ text: '90D', value: '90d' },
-												{ text: '180D', value: '180d' }
-											]}
-											bind:selectedValue={$PoolUIStore.payoutsTimeRange}
-											on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
-										/>
 										{#if !$PoolStore.watcher}
 											<Button
 												icon="outline/file-download"
@@ -1231,7 +1234,7 @@
 {/if}
 
 {#if $PoolStore.payoutOriginShow}
-	<Modal bind:open={$PoolStore.payoutOriginShow} width={900} kind="crystal" message contentClass="p-0! b-1 b-light" hideAction on:close={() => poolService.closePayoutOrigin()}>
+	<Modal bind:open={$PoolStore.payoutOriginShow} width={1100} kind="crystal" message contentClass="p-0! b-1 b-light" hideAction on:close={() => poolService.closePayoutOrigin()}>
 		{#if $PoolStore.payoutOriginLoading}
 			<div class="bg-default-dotted b-r flex flex-col gap-3 p-4">
 				<ActivityLoader width="100%" height={200} />
