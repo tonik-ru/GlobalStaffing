@@ -9085,7 +9085,7 @@ as
 	order by isnull(active,1) desc
 GO
 
-ALTER   PROCEDURE [dbo].[spFindUnclaimedTransactionsForInvoice] @invoiceId AS INT
+ALTER PROCEDURE [dbo].[spFindUnclaimedTransactionsForInvoice] @invoiceId AS INT
    ,@deviationPercent FLOAT = 10
 AS
 BEGIN
@@ -9093,11 +9093,23 @@ BEGIN
        ,@endDate DATETIME
        ,@invoiceDate DATETIME
        ,@customerId INT
-       ,@sumFiat MONEY
+       ,@sumFiat MONEY = null
        ,@destinationWallet NVARCHAR(64);
 
 	IF EXISTS (SELECT * FROM dbo.transactions tx WHERE tx.externalPrivateInvoiceID = @invoiceId)
-		THROW 55001, 'UVE:Invoice already paid', 1;
+	begin
+		declare @subTotalFiat money, @totalFiat money, @paidAmount decimal(38,18), @paidAmountFiat money
+		select @subTotalFiat = subTotalFiat,
+			@totalFiat =totalFiat,
+			@paidAmount = paidAmount,
+			@paidAmountFiat = paidAmountFiat
+		from ftInvoiceTotal(@invoiceID)
+
+		if @totalFiat <= @paidAmountFiat
+			THROW 55001, 'UVE:Invoice already paid', 1;
+		else
+			select @sumFiat = @totalFiat - @paidAmountFiat;
+	end
 	IF NOT EXISTS (SELECT * FROM dbo.payoutInvoice p WHERE p.id = @invoiceId)
 		THROW 55001, 'UVE:Invoice not found', 1;
 
@@ -9114,9 +9126,9 @@ BEGIN
         INNER JOIN customer c ON c.id = a.customerID
     WHERE i.id = @invoiceId;
 
-    SELECT @sumFiat = SUM(pii.amountFiat * pii.qty)
-    FROM dbo.payoutInvoiceItem pii
-    WHERE pii.invoiceID = @invoiceId;
+	if @sumFiat is null
+		select @sumFiat = @totalFiat 
+		from ftInvoiceTotal(@invoiceID);
 
     --take transactions without last 4 digits
     INSERT INTO @foundTransactions (matchPercent, id)
@@ -9153,9 +9165,11 @@ BEGIN
        ,tx.fromCoinCode AS CoinCode
        ,tx.network
        ,tx.toAmount AS Amount
-       ,tx.toAmountFiat AS AmountFiat
+       ,tx.toAmountFiat AS AmountFiat,@sumFiat
     FROM @foundTransactions f
-        INNER JOIN dbo.transactions tx ON tx.id = f.id;
+        INNER JOIN dbo.transactions tx ON tx.id = f.id
+	where tx.externalPrivateInvoiceID != @invoiceId;
+
 END;
 GO
 

@@ -63,7 +63,7 @@ Public Class TransactionApproval
             Case eAction.AdminApprove, eAction.AdminRecovery, eAction.Sign
                 Me.transactionID = Common.ConvertInteger(R("transactionID"))
                 Me.amountFiat = Common.ConvertNumeric(R("fromAmountFiat"))
-                Me.confirmDate = R("confirmDate").ToString
+                Me.confirmDate = Common.ConvertDate(R("confirmDate"))
                 Me.amountCoin = Common.ConvertNumeric(R("fromAmount"))
                 Me.coinCode = R("fromCoinCode").ToString
                 Me.customerID = Common.ConvertInteger(R("customerID"))

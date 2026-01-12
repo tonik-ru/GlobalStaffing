@@ -2759,7 +2759,7 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("TotalFiatGross", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatCost", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("TotalFiatNet", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("Unit", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Unit", GetType(String)))
 
         For Each C In payout.candles
             Dim R = DT.NewRow

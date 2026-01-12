@@ -2263,10 +2263,13 @@ Public Class restTransactions
             })
             Next
         Catch ex As Exception When ex.Message.Contains("not found")
-            'do nothing
+            Throw New gsException("No Transactions found")
         End Try
 
         txs = txs.OrderByDescending(Function(x) x.matchPercent).ToList()
+        If txs.Count = 0 Then
+            Throw New gsException("No Transactions found")
+        End If
         Return Request.CreateResponse(txs)
     End Function
 
