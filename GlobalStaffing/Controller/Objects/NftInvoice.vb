@@ -22,6 +22,7 @@ Public Class NftInvoice
         Me.payInvoiceID = Common.ConvertInteger(R("invoiceID"))
         Me.settleDate = Common.ConvertDate(R("settleDate"))
         Me.transactionID = Common.ConvertInteger(R("transactionID"))
+        Me.transactionDate = Common.ConvertDate(R("transactionDate"))
 
         If transactionID > 0 OrElse settleDate > #1/1/2000# Then
             status = eStatus.Processed
@@ -65,6 +66,7 @@ Public Class NftInvoice
     Public Property payInvoiceID As Integer
     Public Property settleDate As DateTime
     Public Property transactionID As Integer
+    Public Property transactionDate As DateTime
 
     Enum eType
         ClientInvoice = 0

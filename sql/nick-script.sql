@@ -18361,10 +18361,10 @@ create or ALTER proc [dbo].[spGetCustomerNftInvoice]
 @processed bit = null
 as
 
-declare @ids table (id int, invoiceID int, settleDate datetime, transactionID int)
+declare @ids table (id int, invoiceID int, settleDate datetime, transactionID int, transactionDate datetime)
 
 insert @ids
-select i.id, inv.id, inv.settleDate, t.id
+select i.id, inv.id, inv.settleDate, t.id, t.createDate 
 from customernftinvoice i
 	left join payoutInvoice inv on i.payoutInvoiceID = inv.id  and inv.deleteDate is null
 	left join transactions t on t.externalPrivateInvoiceID = inv.id and t.type != 1 and t.confirmStatus !=3
@@ -18384,7 +18384,7 @@ select i.id,i.clientID,i.managerID,i.locationID,i.nftID,i.typeID,i.memo,i.create
 	,approveDate, 'approveBy' = u.fname + ' ' + u.lname 
 	,startDate,endDate
 	, 'ruleID' = r.id 
-	, invoiceID, settleDate, transactionID
+	, invoiceID, settleDate, transactionID,transactionDate
 from customernftinvoice i
 	inner join @ids ids on i.id = ids.id 
 	left join customerNftInvoiceRule r on i.managerID = r.customerID and i.typeID = r.typeID and i.locationID = r.locationID 

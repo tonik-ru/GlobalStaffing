@@ -3122,15 +3122,16 @@ Public Class restNFT
         If req.nftID > 0 Then params.Add(New SqlParameter("@nftID", req.nftID))
         If req.fromDt > #1/1/2020# Then params.Add(New SqlParameter("@fromDt", req.fromDt))
         If req.toDt > #1/1/2020# Then params.Add(New SqlParameter("@toDt", req.toDt))
-        If req.approved = eChoice.Yes Then
-            params.Add(New SqlParameter("@approved", 1))
-        ElseIf req.approved = eChoice.No Then
-            params.Add(New SqlParameter("@approved", 0))
-        End If
         If req.processed = eChoice.Yes Then
             params.Add(New SqlParameter("@processed", 1))
-        ElseIf req.approved = eChoice.No Then
+        ElseIf req.processed = eChoice.No Then
             params.Add(New SqlParameter("@processed", 0))
+
+            If req.approved = eChoice.Yes Then
+                params.Add(New SqlParameter("@approved", 1))
+            ElseIf req.approved = eChoice.No Then
+                params.Add(New SqlParameter("@approved", 0))
+            End If
         End If
 
         Dim DS = DB.ExecuteDS(CN, "spGetCustomerNftInvoice", params.ToArray, True)
