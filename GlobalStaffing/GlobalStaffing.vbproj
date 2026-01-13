@@ -835,7 +835,6 @@
     <Compile Include="Controller\Objects\InvoicePaymentMethod.vb" />
     <Compile Include="Controller\Objects\InvoiceTransaction.vb" />
     <Compile Include="Controller\Objects\InvoiceV2.vb" />
-    <Compile Include="Controller\Objects\InvoiceV2Item.vb" />
     <Compile Include="Controller\Objects\KYC.vb" />
     <Compile Include="Controller\Objects\KYCdoc.vb" />
     <Compile Include="Controller\LabelMgr.vb" />

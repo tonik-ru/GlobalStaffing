@@ -11,7 +11,7 @@ Public Class InvoiceV2
     Public Property toAccountID As Integer
     Public Property paymentMethods As List(Of InvoicePaymentMethod)
     Public Property payments As List(Of InvoiceTransaction)
-    Public Overloads Property items As List(Of InvoiceV2Item)
+    'Public Overloads Property items As List(Of InvoiceV2Item)
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property publicInvoiceID As String
     Public Property publicURL As String
     Public Property invoiceStatus As eInvoiceStatus
@@ -73,13 +73,13 @@ Public Class InvoiceV2
             isOwner = True
 
             payments = New List(Of InvoiceTransaction)
-            items = New List(Of InvoiceV2Item)
+            items = New List(Of InvoiceItem)
 
-            items.Add(New InvoiceV2Item() With {.id = -1,
+            items.Add(New InvoiceItem() With {.ID = -1,
                                                 .status = eStatus.NewAdded,
-                                                .item = "",
-                                                .description = "",
-                                                .qty = 1})
+                                                .Item = "",
+                                                .Description = "",
+                                                .Qty = 1})
             id = -1
             status = eStatus.NewAdded
         End If
@@ -170,9 +170,9 @@ Public Class InvoiceV2
         End If
 
         If LoadFull Then
-            Me.items = New List(Of InvoiceV2Item)
+            Me.items = New List(Of InvoiceItem)
             For Each RI As DataRow In R.GetChildRows("Items")
-                Dim item As New InvoiceV2Item
+                Dim item As New InvoiceItem
                 item.id = RI("id")
                 item.item = RI("description").ToString
                 item.qty = Common.ConvertInteger(RI("qty").ToString)

@@ -244,32 +244,32 @@ Public Class restTransactions
             End If
 
             If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
-                For Each item As InvoiceV2Item In Invoice.items.ToArray
+                For Each item As InvoiceItem In Invoice.items.ToArray
                     If item.status = eStatus.NewAdded Then
-                        item.id = -1
+                        item.ID = -1
                     End If
 
                     If item.status = eStatus.Deleted Then
                         params = New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", item.id))
+                        params.Add(New SqlParameter("@id", item.ID))
                         params.Add(New SqlParameter("@invoiceID", -1))
                         DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
 
                         Invoice.items.Remove(item)
                     ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
                         Dim itmPrice As Double
-                        item.price = If(Double.TryParse(item.price, itmPrice), item.price, siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True))
+                        item.Price = If(Double.TryParse(item.Price, itmPrice), item.Price, siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.Price, True))
                         params = New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", item.id))
+                        params.Add(New SqlParameter("@id", item.ID))
                         params.Add(New SqlParameter("@invoiceID", Invoice.id))
-                        params.Add(New SqlParameter("@description", item.item))
-                        params.Add(New SqlParameter("@qty", item.qty))
-                        params.Add(New SqlParameter("@note", Common.ConvertString(item.description)))
-                        params.Add(New SqlParameter("@amountFiat", Val(item.price)))
-                        If item.groupName <> "" Then params.Add(New SqlParameter("@groupName", item.groupName))
+                        params.Add(New SqlParameter("@description", item.Item))
+                        params.Add(New SqlParameter("@qty", item.Qty))
+                        params.Add(New SqlParameter("@note", Common.ConvertString(item.Description)))
+                        params.Add(New SqlParameter("@amountFiat", Val(item.Price)))
+                        If item.GroupName <> "" Then params.Add(New SqlParameter("@groupName", item.GroupName))
 
                         Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
-                        item.id = DT.Rows(0).Item("id")
+                        item.ID = DT.Rows(0).Item("id")
                         item.status = eStatus.Existing
                     End If
                 Next
@@ -1455,6 +1455,9 @@ Public Class restTransactions
             End If
             Dim ToAmount As Decimal = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamount").Value
             params.Add(New SqlParameter("@estimateCoinAmount", ToAmount))
+            If req.receiptID > 0 Then
+                params.Add(New SqlParameter("@externalPrivateInvoiceID", req.receiptID)) 'map outgoing transaction to existing invoice, when setting invoice through wizard
+            End If
 
             Dim transactionID As Integer = 0
             If req.largeAmountDirective = eLargeAmountDirective.Split Then
@@ -1549,7 +1552,7 @@ Public Class restTransactions
             output.sourcewallet = WalletFrom.Address
             output.blockchain = restCommon.BlockchainURL(WalletFrom, WalletFrom.Type, 0)
 
-            If req.receipt IsNot Nothing AndAlso req.receipt.Count > 0 Then
+            If req.receiptID = 0 AndAlso req.receipt IsNot Nothing AndAlso req.receipt.Count > 0 Then
                 Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
                 PrivateInvoice.items = req.receipt.Select(Function(x) New InvoiceItem With {.Description = x.description,
                                                                                             .Item = x.item,

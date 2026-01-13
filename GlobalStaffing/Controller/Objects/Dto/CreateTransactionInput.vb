@@ -28,7 +28,8 @@
     Public Property feeType As eFeeType
     'Public Property newFromAmount As Decimal
 
-    Public Property receipt As List(Of InvoiceV2Item)
+    Public Property receipt As List(Of InvoiceItem)
+    Public Property receiptID As Integer 'used when paying invoice through wizard
     Public Property invoicePublicURL As String
     Public Property wireNote As String
     Public Property frequency As eScheduleFrequency

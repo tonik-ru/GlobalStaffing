@@ -161,19 +161,29 @@ Public Class restBilling
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", Customer.ID))
                 params.Add(New SqlParameter("@fromWallet", Account.Address))
-                params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
+                If req.dedicatedGasWallet <> "" Then
+                    params.Add(New SqlParameter("@toWallet", req.dedicatedGasWallet))
+                    params.Add(New SqlParameter("@toCoinCode", "ETH"))
+                    params.Add(New SqlParameter("@network", "ETH"))
+                Else
+                    params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
+                    params.Add(New SqlParameter("@toCoinCode", "USDC"))
+                    params.Add(New SqlParameter("@network", "ETH"))
+                End If
                 params.Add(New SqlParameter("@fromCoinCode", Account.CoinCode))
-                params.Add(New SqlParameter("@toCoinCode", "USDC"))
                 params.Add(New SqlParameter("@fromAmount", req.replenishAmount))
                 params.Add(New SqlParameter("@fromAmountFiat", req.replenishAmount))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
-                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                If Account.isColdStorage Then
+                    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
+                Else
+                    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                End If
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
                 params.Add(New SqlParameter("@fromNetwork", Account.Network))
-                params.Add(New SqlParameter("@network", "ETH"))
                 params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                 params.Add(New SqlParameter("@destinationProfileID", profileID))
 

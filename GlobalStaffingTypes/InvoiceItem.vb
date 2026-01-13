@@ -14,6 +14,8 @@ Public Class InvoiceItem
     Public Property indexValue3 As Decimal
     Public Property indexValue4 As Decimal
 
+    Public Property status As eStatus
+
     Public Overrides Function ToString() As String
         Return Item & " - " & Qty & " - " & Price
     End Function

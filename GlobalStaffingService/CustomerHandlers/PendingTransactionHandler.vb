@@ -2023,7 +2023,11 @@ ContinueWhile:
             Return False
         End If
         If Customer.allowHotWallet = False AndAlso tPath.Path = eTransactionPath.Intermediate Then
-            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Swap requires intermediate wallet. Hot wallets restricted", True).ConfigureAwait(False)
+            If Wfrom.App.ColdStorageID <> "" Then
+                Await CancelPendingTransaction(T, P, Wfrom, Wto, "Source Wallet is not DeFi Optimized. Swap requires intermediate wallet. Hot wallets restricted", True).ConfigureAwait(False)
+            Else
+                Await CancelPendingTransaction(T, P, Wfrom, Wto, "Swap requires intermediate wallet. Hot wallets restricted", True).ConfigureAwait(False)
+            End If
             Return False
         End If
         'If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
