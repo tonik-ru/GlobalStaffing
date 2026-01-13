@@ -169,7 +169,7 @@ Public Class restTransactions
             If Invoice.items Is Nothing OrElse Invoice.items.Count = 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Items missing"})
             Else
-                Dim badItems = Invoice.items.Where(Function(x) x.qty = 0 Or x.item.Trim = "")
+                Dim badItems = Invoice.items.Where(Function(x) x.qty = 0 OrElse x.item.Trim = "")
                 If badItems.Count > 0 Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = badItems.Count & " item(s) are not valid"})
                 ElseIf totalFiat = 0 Then
@@ -244,7 +244,7 @@ Public Class restTransactions
             End If
 
             If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
-                For Each item As InvoiceItem In Invoice.items.ToArray
+                For Each item As InvoiceV2Item In Invoice.items.ToArray
                     If item.status = eStatus.NewAdded Then
                         item.ID = -1
                     End If

@@ -293,20 +293,20 @@ Public Class QbTransactionHandler
                                     Dim lines = invoice.Line.Where(Function(x) x.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail).ToList
                                     If lines.FirstOrDefault(Function(x) x.AnyIntuitObject.Qty <> CInt(x.AnyIntuitObject.Qty)) IsNot Nothing Then
                                         'invoice with decimal qty that can't be detailed
-                                        inv.items.Add(New GlobalStaffing.InvoiceItem With {
-                                                         .Price = invoice.Balance,
-                                                         .Item = $"invoice {invoice.DocNumber}",
-                                                         .Description = $"invoice {invoice.DocNumber}",
-                                                         .Qty = 1,
+                                        inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
+                                                         .price = invoice.Balance,
+                                                         .item = $"invoice {invoice.DocNumber}",
+                                                         .description = $"invoice {invoice.DocNumber}",
+                                                         .qty = 1,
                                                          .status = GlobalStaffing.eStatus.NewAdded
                                                          })
                                     Else
                                         For Each line As Intuit.Ipp.Data.Line In lines
-                                            inv.items.Add(New GlobalStaffing.InvoiceItem With {
-                                                         .Price = line.AnyIntuitObject.AnyIntuitObject,
-                                                         .Item = line.AnyIntuitObject.ItemRef.name,
-                                                         .Description = line.Description,
-                                                         .Qty = line.AnyIntuitObject.Qty,
+                                            inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
+                                                         .price = line.AnyIntuitObject.AnyIntuitObject,
+                                                         .item = line.AnyIntuitObject.ItemRef.name,
+                                                         .description = line.Description,
+                                                         .qty = line.AnyIntuitObject.Qty,
                                                          .status = GlobalStaffing.eStatus.NewAdded
                                                          })
                                         Next
@@ -360,14 +360,14 @@ Public Class QbTransactionHandler
 
                             ' need to check (expirationDate) 
                             ' need to check (status) 
-                            Dim invoiceItems As List(Of GlobalStaffing.InvoiceItem) = New List(Of GlobalStaffing.InvoiceItem)
+                            Dim invoiceItems As List(Of GlobalStaffing.InvoiceV2Item) = New List(Of GlobalStaffing.InvoiceV2Item)
                             For Each line As Intuit.Ipp.Data.Line In invoice.Line
                                 If line.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail Then
-                                    invoiceItems.Add(New GlobalStaffing.InvoiceItem With {
-                                                     .Price = line.AnyIntuitObject.AnyIntuitObject,
-                                                     .Item = line.AnyIntuitObject.ItemRef.name,
-                                                     .Description = line.Description,
-                                                     .Qty = line.AnyIntuitObject.Qty,
+                                    invoiceItems.Add(New GlobalStaffing.InvoiceV2Item With {
+                                                     .price = line.AnyIntuitObject.AnyIntuitObject,
+                                                     .item = line.AnyIntuitObject.ItemRef.name,
+                                                     .description = line.Description,
+                                                     .qty = line.AnyIntuitObject.Qty,
                                                      .status = GlobalStaffing.eStatus.NewAdded
                                                      })
                                 End If
