@@ -1082,7 +1082,7 @@ namespace MiningcoreClient
         [Newtonsoft.Json.JsonProperty("earningInfos", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<EarningInfo> EarningInfos { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("payoutInfo", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("payoutInfo", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PayoutInfo PayoutInfo { get; set; }
 
     }
