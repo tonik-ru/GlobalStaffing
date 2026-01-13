@@ -9152,7 +9152,7 @@ BEGIN
     FROM dbo.transactions tx
     WHERE tx.createDate > @startDate
           AND tx.createDate < @endDate
-          AND (tx.externalPublicInvoiceID IS NULL or exists(select 1 from payoutInvoice where id = tx.externalPublicInvoiceID and publicInvoiceID is null))
+          AND (tx.externalPrivateInvoiceID IS NULL or exists(select 1 from payoutInvoice where id = tx.externalPrivateInvoiceID and publicInvoiceID is null))
           AND tx.type = 1
           AND tx.toWallet = @destinationWallet
           AND tx.toAmountFiat > @sumFiat * (100 - @deviationPercent) / 100

@@ -1,11 +1,11 @@
 ﻿<Serializable>
 Public Class InvoiceItem
-    Public Property ID As Integer
-    Public Property Item As String
-    Public Property Price As Decimal
-    Public Property Qty As Integer
-    Public Property Description As String
-    Public Property GroupName As String
+    Public Property id As Integer
+    Public Property item As String
+    Public Property price As Decimal
+    Public Property qty As Integer
+    Public Property description As String
+    Public Property groupName As String
 
     Public Property startDate As DateTime
     Public Property endDate As DateTime
