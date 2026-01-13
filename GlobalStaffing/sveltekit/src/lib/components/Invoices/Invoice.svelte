@@ -94,7 +94,7 @@
 	<div id="invoice" class="container">
 		{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0]}
 			{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus === 6}
-				<div class="b-1 b-light b-r w-full! bg-default mb-4 flex flex-col items-center justify-start gap-6 justify-self-start p-3 md:gap-1 lg:flex-row">
+				<div class="b-1 b-light b-r bg-default mb-4 flex w-full! flex-col items-center justify-start gap-6 justify-self-start p-3 md:gap-1 lg:flex-row">
 					<div class="flex items-start gap-1">
 						<SvgIcon icon="warning-black" className="text-warning" size={22} />
 						<span class="t-6 db lh-sm">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
@@ -188,7 +188,7 @@
 								{#if item && item.status != 4}
 									<!--4 means deleted-->
 									<div class="bg-frame b-r mb-3 flex flex-row gap-0">
-										<div class="w-full! flex">
+										<div class="flex w-full!">
 											<div class="flex-1">
 												<div class="row g-0">
 													<div class="col-md-8">
@@ -220,6 +220,7 @@
 																// await coreInvoices.calcItemTotal(item.qty, item.price);
 																await coreInvoices.calcTotalAll();
 															}}
+															on:input={() => coreInvoices.calcTotalAll()}
 														/>
 													</div>
 												</div>
@@ -274,6 +275,18 @@
 					<div class="col-md-7 col-12">
 						<div class="row">
 							<div class="col-12">
+								<!-- <table class="ms-auto w-[250px]">
+									<tr>
+										<td class="label"> Discount: </td>
+										<td class="value">
+											<Input placeholder="Discount" format="currency" bind:valueUnmasked={$InvoicesInterface.data.workingData['invoices'][0]['discount']} size="xs" />
+										</td>
+									</tr>
+									<tr>
+										<td class="label">{_.GetLabel('Total')}:</td>
+										<td class="value t-6 fs110">{$itemsTotal}</td>
+									</tr>
+								</table> -->
 								<span class="fr cr t-6">{_.GetLabel('Total')}: {$itemsTotal}</span>
 								<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
 								{#if $InvoicesInterface.states.warnEditAwaitPayment}
@@ -334,6 +347,16 @@
 {/if}
 
 <style>
+	table tr td {
+		padding: 5px;
+	}
+
+	.label {
+		width: 100px;
+		font-weight: 600;
+		font-size: 14px;
+	}
+
 	:global(.invoiceStatus) {
 		font-size: 18px;
 		line-height: 18px;

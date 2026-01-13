@@ -155,7 +155,7 @@
 										<div class="opacity0 flex items-center gap-1">
 											<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 											<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
-											{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
+											{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6 && invoice['invoiceStatus'] != 4}
 												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => goto('/invoices/edit?id=' + invoice['id'])} />
 												<!--invoices.loadInvoice(invoice)-->
 											{/if}
@@ -163,9 +163,10 @@
 									{/if}
 									<Context
 										items={[
-											invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
+											invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 4 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
 											{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
 											{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
+											{ text: 'Settled Invoice', onClick: () => invoices.markSettled(invoice) },
 											{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
 										]}
 									/>

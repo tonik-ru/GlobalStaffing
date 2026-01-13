@@ -6,12 +6,14 @@ import { Unformat, FormatString, number } from '$lib/services/utilities/format';
 import { Regex } from '$lib/services/utilities/regex';
 import { ModalCreate } from '../modals/modalHandler';
 import { goto } from '$app/navigation';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { eStatus } from '$services/misc/types';
 export const itemsTotal: any = writable(FormatString.Currency(0));
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
-
+const recurringModals = new RecurringModals();
 const InvoicesMethods: iInvoicesInterface = {
 	states: {
 		missingData: false,
@@ -329,10 +331,12 @@ export class Invoices {
 
 	payInvoicePaymentByInvoice = async (invoice: iInvoiceV2 | undefined, deleteAll: boolean) => {
 		if (!invoice) return;
+		const amountToPay = invoice.totalValue - invoice.totalPaid;
+		if (amountToPay <= 0) return [];
 		const response = await fetch.POSTJSON('RequestInvoicePayment', {
 			id: invoice.id,
 			publicID: invoice.publicURL,
-			amountFiat: invoice.totalValue,
+			amountFiat: amountToPay,
 			deleteAll: deleteAll
 		});
 		let payObject: iInvoiceCoin[] = [];
@@ -428,9 +432,10 @@ export class Invoices {
 			const res: iUnclaimedTransactionDto[] = await response.json();
 
 			if (res && res.length == 0) {
-				modal.modalTitle = 'Invoice not found.';
-				modal.modalText = `Invoice ID ${InvoiceId} was not found in our system.`;
+				modal.modalTitle = 'Mapping Not Possible';
+				modal.modalText = `Invoice ID ${InvoiceId} cannot be mapped.`;
 				modal.modalOpen = true;
+				modal.modalKind = 'message';
 				modal.create();
 			} else if (res && res.length > 0) {
 				const currentInvoice = _InvoicesInterface.objects.outgoingInvoices.filter((i: any) => i.id == InvoiceId);
@@ -477,6 +482,26 @@ export class Invoices {
 			multiUpdateStore.update();
 
 			this.loadInvoices();
+		}
+	};
+
+	markSettled = async (invoice: iInvoiceV2) => {
+		if (!invoice) return;
+		const discount = invoice.totalValue - invoice.totalPaid - invoice.totalSent;
+		if (discount > invoice.totalValue || discount <= 0) {
+			recurringModals.error({ title: 'Invoice was not settled', text: 'Due to pending payments to this invoice, it cannot be settled.' });
+			return;
+		}
+		const payloadInvoice = invoice;
+		payloadInvoice.discount = discount;
+		payloadInvoice.status = eStatus.Updated;
+
+		const save = await fetch.POSTJSON('transactionsSaveInvoiceV2', {
+			invoice: payloadInvoice
+		});
+		if (save.ok) {
+			recurringModals.hellobar_success({ open: true, message: 'Invoice was settled successfully.', type: 'success' });
+			await this.loadInvoices({ forceNewCache: true });
 		}
 	};
 }

@@ -196,6 +196,7 @@ export class Transaction implements iCreateTransactionPayload {
 	fees = 0;
 	feeType = undefined;
 	receipt = [] as iInvoiceV2Item[];
+	receiptID = null as number | null;
 	invoicePublicURL = '';
 	wireNote = '';
 	frequency = undefined;
@@ -492,7 +493,7 @@ class InvoicePayments extends PaymentsBase {
 		const invoices = await this.InvoicesService.loadInvoices({ cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
 		if (invoices) {
 			state.invoices.invoices = invoices;
-			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && i.invoiceStatus === 2).sort((a, b) => b.id - a.id) ?? [];
+			state.invoices.incomingInvoices = invoices.invoices.filter((i: any) => !i.isOwner && (i.invoiceStatus === 2 || i.invoiceStatus === 4)).sort((a, b) => b.id - a.id) ?? [];
 		}
 		if (!config.state) {
 			await this.updateState(state);
@@ -976,6 +977,7 @@ export class Payments extends PaymentsBase {
 				$payments = r.state;
 				$payments.transaction.exchangeProviderType = eExchangeProviderType.SystemExchange;
 				$payments.transaction.receipt = $payments.invoices.selectedInvoice?.items ?? [];
+				$payments.transaction.receiptID = $payments.invoices.selectedInvoice?.id ?? null;
 			} else {
 				await this.InvoicePaymentsService.invoiceReset($payments.invoices.selectedInvoice);
 				return recurringModals.error({ title: 'Invoice Payment Failed', text: 'Please verify that the invoice is still valid and the source wallet has enough funds.' });
@@ -1060,6 +1062,7 @@ export class Payments extends PaymentsBase {
 				return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
 			}
 		}
+		debugger;
 		const response = await fetch.POSTJSON('CreateTransaction', $payments.transaction, { cache: false, errorHandler: { customErrorHandler: true } });
 		let success = false;
 

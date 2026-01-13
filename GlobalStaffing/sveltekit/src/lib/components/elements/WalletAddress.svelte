@@ -53,13 +53,15 @@
 			minW = ref.clientWidth;
 			minH = ref.clientHeight;
 			copied = true;
-			_helloBar.open({
-				open: true,
-				title: 'Address Copied',
-				message: browserClipboardReadSupport ? 'Running validation checks...' : 'Make sure to double check the address before sending funds.',
-				type: 'success',
-				timeout: 8000
-			});
+			if (browserClipboardReadSupport) {
+				_helloBar.open({
+					open: true,
+					title: 'Address Copied',
+					message: browserClipboardReadSupport ? 'Running validation checks...' : 'Make sure to double check the address before sending funds.',
+					type: 'success',
+					timeout: 8000
+				});
+			}
 
 			clearTimeout(hbsTmr);
 			hbsTmr = setTimeout(async () => {
@@ -82,22 +84,22 @@
 						} else if (text && address) {
 							_helloBar.open({
 								open: true,
-								title: 'Clipboard has detected suspicious activity',
-								message: `Double check the address before sending funds and run antivirus on your device.`,
+								title: 'Clipboard checker detected suspicious activity',
+								message: `Double check the address before sending funds.`,
 								type: 'error',
 								timeout: 8000
 							});
 						}
 					}
 				} catch (e) {
-					console.log(e);
-					_helloBar.open({
-						open: true,
-						title: 'Validation Failed',
-						message: `${(e as Error)?.message ?? 'Clipboard read access not allowed. Make sure to double check the address before sending funds.'}`,
-						type: 'error',
-						timeout: 8000
-					});
+					// console.log(e);
+					// _helloBar.open({
+					// 	open: true,
+					// 	title: 'Validation Failed',
+					// 	message: `${(e as Error)?.message ?? 'Clipboard read access not allowed. Make sure to double check the address before sending funds.'}`,
+					// 	type: 'error',
+					// 	timeout: 8000
+					// });
 				}
 			}, 1255 + randomms);
 		});

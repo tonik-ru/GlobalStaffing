@@ -137,12 +137,13 @@
 							checkedKey="_checked"
 							on:checkUpdate={handleCheckUpdate}
 							noDataMessage={$MiningInvoiceUIStore.invoicesKey === 0 ? 'Please apply filters to search for invoices' : 'No invoices found'}
+							rowClick={(item) => miningInvoiceServices.showInvoiceDetails(item)}
 						>
 							<div slot="customCell" class="w-full!" let:item let:header let:hoverIndex let:index>
 								{#if header.id === 'memo'}
-									<div class="flex w-full! items-center justify-between">
-										<span class="fs90 t-5">{item.memo}</span>
-										{#if hoverIndex === index}
+									<div class="fs95 lh-sm flex w-full! items-center justify-between">
+										<span class=" t-5">{item.memo}</span>
+										<!-- {#if hoverIndex === index}
 											<Button
 												text="Details"
 												size={14}
@@ -152,17 +153,17 @@
 												className="fs80 ps-2 t-6"
 												onClick={() => miningInvoiceServices.showInvoiceDetails(item)}
 											/>
-										{/if}
+										{/if} -->
 									</div>
 								{/if}
 								{#if header.id === 'nftID'}
-									<span class="fs90 t-5">{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
+									<span class=" t-5">{$MiningInvoiceStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
 								{/if}
 								{#if header.id === 'amount'}
-									<span class="fs90 t-5">{FormatString.Currency(miningInvoiceServices.invoiceTotalFiat(item))}</span>
+									<span class=" t-5">{FormatString.Currency(miningInvoiceServices.invoiceTotalFiat(item))}</span>
 								{/if}
 								{#if header.id === 'transactionID'}
-									<span class="fs90 t-5">{item.transactionID > 0 ? item.transactionID : '--'}</span>
+									<span class=" t-5">{item.transactionID > 0 ? item.transactionID : '--'}</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -294,7 +295,7 @@
 			id="summaryWrap"
 			bind:this={summaryWrapEl}
 			class="mW100 sticky-container flex flex-col items-start self-stretch pb-3"
-			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
+			style={_UIMobile ? 'width:100%;' : `width:350px; min-width:350px; max-width:350px; `}
 			style:top="calc(var(--app-header-height) - 1px)"
 			style:height={scrolledPastFilters ? 'calc(100dvh - var(--app-header-height))' : `calc((var(--app-content-height) * 100) - ${filtersHeight}px)`}
 		>

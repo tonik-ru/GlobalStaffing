@@ -465,7 +465,7 @@
 
 	<div id="paymentsSummaryError" class="mt-auto flex w-full! flex-col gap-1 p-0">
 		<div class="flex w-full! flex-col gap-2 p-0">
-			{#if ($PaymentsStore.estimate?.fromAmount && $PaymentsStore.transaction._fromAccount?.coins?.[0] && $PaymentsStore.estimate.fromAmount > $PaymentsStore.transaction._fromAccount.coins[0].balanceCoin) || ($PaymentsStore.ui.wizardType === eWizardType.Invoices && $PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue > $PaymentsStore.transaction._fromAccount?.balanceFiat)}
+			{#if ($PaymentsStore.estimate?.fromAmount && $PaymentsStore.transaction._fromAccount?.coins?.[0] && $PaymentsStore.estimate.fromAmount > $PaymentsStore.transaction._fromAccount.coins[0].balanceCoin) || ($PaymentsStore.ui.wizardType === eWizardType.Invoices && $PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue - $PaymentsStore.invoices.selectedInvoice.totalPaid > $PaymentsStore.transaction._fromAccount?.balanceFiat)}
 				<span class="fs90 lh-sm wb-all">Insufficient Funds</span>
 				<span class="fs70 lh-md">The selected source wallet does not have enough funds to complete the transaction.</span>
 			{/if}

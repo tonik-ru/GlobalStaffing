@@ -31,6 +31,7 @@
 	import { Dates } from '$services/utilities/dates';
 	import Checkbox from '$components/elements/Checkbox.svelte';
 	import Daterange from '$components/elements/Daterange.svelte';
+	import DaysSelect from '$components/elements/DaysSelect.svelte';
 	import SvgIcon from '$components/elements/SvgIcon.svelte';
 	import Row from '$components/elements/DataGrid/Row.svelte';
 	import Cell from '$components/elements/DataGrid/Cell.svelte';
@@ -204,7 +205,12 @@
 
 	let payouts_dailyIncomeChartType: number = 0;
 
-	$: filteredPayouts = poolService.filterPayoutsByTimeRange($PoolStore.payouts, $PoolUIStore.payoutsTimeRange);
+	$: filteredPayouts =
+		($PoolUIStore.payoutsCustomRangeDays,
+		$PoolUIStore.payoutsCustomStartDate,
+		$PoolUIStore.payoutsCustomEndDate,
+		$PoolUIStore.payoutsIsCustomSelected,
+		poolService.filterPayoutsByTimeRange($PoolStore.payouts));
 </script>
 
 <div class="flex h-full w-full! flex-col p-0 md:p-3">
@@ -622,112 +628,122 @@
 						/>
 					</div>
 					<div class="z1 relative mt-2 flex w-full! flex-1 flex-col p-2 md:px-0" class:ps-2={$PoolStore.watcher && $device.desktop} style="min-height:80vh;">
-						{#if $PoolUIStore.loadingAssets}
-							<GridLoader rows={30} />
-						{:else if $PoolUIStore.view === 'workers'}
-							<GridVirtualUnframed
-								search
-								headerItems={$PoolStore.watcher ? poolUIData.WATCHER_workersTableHeaders : poolUIData.workersTableHeaders}
-								showCheckboxes={false}
-								enableReordering={false}
-								showActionsColumn={false}
-								enableResizing={false}
-								showGridLines={false}
-								items={viewingAssets || $PoolStore.assets?.assets || []}
-								customCellComponent={WorkersGridCellItem}
-								customCellValueKey="id"
-								customCellData={{ poolMode: true }}
-								rowClick={(item) => ($PoolStore.watcher ? undefined : handleRowClick(item))}
-								tableClassName="bg-frame ss b-r"
-								toolbarClassName="flex-col items-stretch gap-2 md:flex-row md:items-end"
-								toolBarSearchWrapperClassName="flex flex-row gap-2"
-							>
-								<div slot="toolbar-left">
-									<div class="flex w-full! flex-col items-start gap-2 md:w-auto md:flex-row md:items-center">
-										<div class="w-full! md:w-auto">
-											<ToggleButton
-												nav
-												size="sm"
-												className="w-full! md:w-auto"
-												buttonClass="fs75 md:fs85"
-												forceInitialRun={false}
-												iconSize={6}
-												items={[
-													{ text: `All (${totalWorkers})`, value: 'all' },
-													{ text: `Active (${onlineWorkers})`, value: 'online', icon: 'dot', iconClass: 'text-success' },
-													{ text: `Partial (${partialOnlineWorkers})`, value: 'partial', icon: 'dot', iconClass: 'text-warning' },
-													{ text: `Down (${downWorkers})`, value: 'inactive', icon: 'dot', iconClass: 'text-danger' }
-												]}
-												bind:selectedValue={$PoolStore.assetsFilters.activeStatus}
-												on:select={() => handleAssets()}
-											/>
-										</div>
+						{#if $PoolUIStore.view === 'workers'}
+							{#if $PoolUIStore.loadingAssets}
+								<GridLoader rows={30} />
+							{:else}
+								<GridVirtualUnframed
+									search
+									headerItems={$PoolStore.watcher ? poolUIData.WATCHER_workersTableHeaders : poolUIData.workersTableHeaders}
+									showCheckboxes={false}
+									enableReordering={false}
+									showActionsColumn={false}
+									enableResizing={false}
+									showGridLines={false}
+									items={viewingAssets || $PoolStore.assets?.assets || []}
+									customCellComponent={WorkersGridCellItem}
+									customCellValueKey="id"
+									customCellData={{ poolMode: true }}
+									rowClick={(item) => ($PoolStore.watcher ? undefined : handleRowClick(item))}
+									tableClassName="bg-frame ss b-r"
+									toolbarClassName="flex-col items-stretch gap-2 md:flex-row md:items-end"
+									toolBarSearchWrapperClassName="flex flex-row gap-2"
+								>
+									<div slot="toolbar-left">
+										<div class="flex w-full! flex-col items-start gap-2 md:w-auto md:flex-row md:items-center">
+											<div class="w-full! md:w-auto">
+												<ToggleButton
+													nav
+													size="sm"
+													className="w-full! md:w-auto"
+													buttonClass="fs75 md:fs85"
+													forceInitialRun={false}
+													iconSize={6}
+													items={[
+														{ text: `All (${totalWorkers})`, value: 'all' },
+														{ text: `Active (${onlineWorkers})`, value: 'online', icon: 'dot', iconClass: 'text-success' },
+														{ text: `Partial (${partialOnlineWorkers})`, value: 'partial', icon: 'dot', iconClass: 'text-warning' },
+														{ text: `Down (${downWorkers})`, value: 'inactive', icon: 'dot', iconClass: 'text-danger' }
+													]}
+													bind:selectedValue={$PoolStore.assetsFilters.activeStatus}
+													on:select={() => handleAssets()}
+												/>
+											</div>
 
-										<div class="grid w-full! grid-cols-2 gap-2 md:flex md:w-auto md:grid-cols-none md:flex-row md:gap-2">
-											<Checkbox
-												className="w-full!"
-												pill
-												size="xs"
-												text="High Reject Rate"
-												name="highRejectRate"
-												bind:value={$PoolStore.assetsFilters.highRejectRate}
-												on:change={() => handleAssets()}
-											/>
-											<Checkbox className="w-full!" pill size="xs" text="High Reconnects" name="highReconnects" bind:value={$PoolStore.assetsFilters.highReconnects} on:change={() => handleAssets()} />
+											<div class="grid w-full! grid-cols-2 gap-2 md:flex md:w-auto md:grid-cols-none md:flex-row md:gap-2">
+												<Checkbox
+													className="w-full!"
+													pill
+													size="xs"
+													text="High Reject Rate"
+													name="highRejectRate"
+													bind:value={$PoolStore.assetsFilters.highRejectRate}
+													on:change={() => handleAssets()}
+												/>
+												<Checkbox
+													className="w-full!"
+													pill
+													size="xs"
+													text="High Reconnects"
+													name="highReconnects"
+													bind:value={$PoolStore.assetsFilters.highReconnects}
+													on:change={() => handleAssets()}
+												/>
+											</div>
 										</div>
 									</div>
-								</div>
-								<div slot="toolbar-search-right">
-									{#if !$PoolStore.watcher}
-										<div class="flex w-full! justify-end md:w-auto">
-											<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
-										</div>
-									{/if}
-								</div>
-								<div slot="customCell" let:item let:header>
-									{#if item}
-										{#if header?.customCellID === 'lastShare'}
-											<div class="flex flex-col">
-												{#if item?.lastShare.startsWith('000')}
-													<span class="lh-1">--</span>
-												{:else if !String(item?.lastShare).startsWith('000')}
-													<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
-													{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
-														<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
-													{/if}
-												{/if}
-											</div>
-										{:else if header?.customCellID === 'currentHashrate'}
-											<div class="fs85 flex flex-row items-center gap-1">
-												<span>
-													{item?.currentHashrate}
-													<span class="fs85">
-														{item?.hashratePresentation}H/s
-													</span>
-												</span>
-												{#if Math.abs(calculatePercentDifference(item?.avgHashrate, item?.currentHashrate)) > 15}
-													{#if calculatePercentDifference(item?.avgHashrate, item?.currentHashrate) > 0}
-														<SvgIcon icon="outline/trending-up" className="text-success" size={12} />
-													{:else}
-														<SvgIcon icon="outline/trending-down" className="text-danger" size={12} />
-													{/if}
-												{/if}
-											</div>
-										{:else if header?.customCellID === 'reconnects'}
-											<div class="fs85 flex flex-col">
-												<span
-													class="lh-1 {item?.reconnects > 3 && item?.reconnects <= 4
-														? 'bg-warning b-r t-6 bg-warning-text px-1 py-1 text-center'
-														: item?.reconnects > 4
-															? 'bg-danger b-r t-6 bg-danger-text px-1 py-1 text-center'
-															: ''}  "
-													style="min-width:30px;">{item?.reconnects}</span
-												>
+									<div slot="toolbar-search-right">
+										{#if !$PoolStore.watcher}
+											<div class="flex w-full! justify-end md:w-auto">
+												<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('workers')} />
 											</div>
 										{/if}
-									{/if}
-								</div>
-							</GridVirtualUnframed>
+									</div>
+									<div slot="customCell" let:item let:header>
+										{#if item}
+											{#if header?.customCellID === 'lastShare'}
+												<div class="flex flex-col">
+													{#if item?.lastShare.startsWith('000')}
+														<span class="lh-1">--</span>
+													{:else if !String(item?.lastShare).startsWith('000')}
+														<span class="lh-1">{FormatString.DateWithTime(item?.lastShare)}</span>
+														{#if item?.lastShare && !String(item?.lastShare).startsWith('000') && Dates.HoursAgo(item?.lastShare) > 1.5}
+															<span class="fs85 lh-sm text-danger">{Dates.TimeAgo(item?.lastShare)}</span>
+														{/if}
+													{/if}
+												</div>
+											{:else if header?.customCellID === 'currentHashrate'}
+												<div class="fs85 flex flex-row items-center gap-1">
+													<span>
+														{item?.currentHashrate}
+														<span class="fs85">
+															{item?.hashratePresentation}H/s
+														</span>
+													</span>
+													{#if Math.abs(calculatePercentDifference(item?.avgHashrate, item?.currentHashrate)) > 15}
+														{#if calculatePercentDifference(item?.avgHashrate, item?.currentHashrate) > 0}
+															<SvgIcon icon="outline/trending-up" className="text-success" size={12} />
+														{:else}
+															<SvgIcon icon="outline/trending-down" className="text-danger" size={12} />
+														{/if}
+													{/if}
+												</div>
+											{:else if header?.customCellID === 'reconnects'}
+												<div class="fs85 flex flex-col">
+													<span
+														class="lh-1 {item?.reconnects > 3 && item?.reconnects <= 4
+															? 'bg-warning b-r t-6 bg-warning-text px-1 py-1 text-center'
+															: item?.reconnects > 4
+																? 'bg-danger b-r t-6 bg-danger-text px-1 py-1 text-center'
+																: ''}  "
+														style="min-width:30px;">{item?.reconnects}</span
+													>
+												</div>
+											{/if}
+										{/if}
+									</div>
+								</GridVirtualUnframed>
+							{/if}
 						{:else if $PoolUIStore.view === 'earnings'}
 							{#if $accountInformation.isLoggedIn && !$PoolStore.watcher}
 								<div class="mb-2 flex w-full! flex-row flex-wrap items-center gap-2">
@@ -746,107 +762,135 @@
 										coins
 										size="xs"
 										forceInitialRun={false}
-										items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+										items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode })) || []}
 										bind:selectedValue={$PoolStore.filterCoinCode}
 										on:select={() => poolService.viewInit(true)}
 									/>
+									<DaysSelect
+										range={[7, 30, 90]}
+										bind:customStartDate={$PoolUIStore.earningsCustomStartDate}
+										bind:customEndDate={$PoolUIStore.earningsCustomEndDate}
+										bind:isCustomSelected={$PoolUIStore.earningsIsCustomSelected}
+										selectedValue={$PoolUIStore.earningsCustomRangeDays}
+										bind:rangeDays={$PoolUIStore.earningsCustomRangeDays}
+										className="ms-auto"
+										on:select={() => poolService.setEarningsTimeRange()}
+									/>
 								</div>
-								<div class="bg-frame ss b-r mb-2 flex w-full! flex-col gap-6 p-2 pt-2! md:flex-row md:gap-12 md:p-3 md:pt-3!">
-									{#key $PoolUIStore.blockchainStatsKey}
-										<div class="flex flex-1 flex-col gap-4 md:gap-6">
-											<Label text="Daily Profit" className="fs90 m-0! p-0!" />
-											<Charts
-												id="miningpooldash-02"
-												height={$device.desktop ? 220 : 180}
-												width="100%"
-												dataColors="primaryBigMonochromeOther"
-												responsive={true}
-												showXScale={false}
-												singleScale
-												showCheckboxes
-												series={dailyProfitChartSeries($PoolStore.blockchainStats?.candles)}
-												categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
-												seriesDisplayFormat="currency"
-												seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
-											/>
-										</div>
-										<div class="flex flex-1 flex-col gap-4 md:gap-6">
-											<div class="flex flex-row items-center justify-between gap-1">
-												<Label text="Difficulty" className="fs90 m-0! p-0!" />
-												{#if $PoolStore.filterCoinCode !== 'all'}
-													<span class="fs75 md:fs90 t-5">
-														Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
-														{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
-													</span>
-												{/if}
+								{#if $PoolUIStore.loadingAssets}
+									<ChartLoader height={$device.desktop ? 240 : 200} />
+								{:else}
+									<div class="bg-frame ss b-r mb-2 flex w-full! flex-col gap-6 p-2 pt-2! md:flex-row md:gap-12 md:p-3 md:pt-3!">
+										{#key $PoolUIStore.blockchainStatsKey}
+											<div class="flex flex-1 flex-col gap-4 md:gap-6">
+												<Label text="Daily Profit" className="fs90 m-0! p-0!" />
+												<Charts
+													id="miningpooldash-02"
+													height={$device.desktop ? 220 : 180}
+													width="100%"
+													dataColors="primaryBigMonochromeOther"
+													responsive={true}
+													showXScale={false}
+													singleScale
+													showCheckboxes
+													series={dailyProfitChartSeries($PoolStore.blockchainStats?.candles)}
+													categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
+													seriesDisplayFormat="currency"
+													seriesDisplayFormatSuffix={dailyProfitChartSuffixes($PoolStore.blockchainStats?.candles)}
+												/>
 											</div>
-											<Charts
-												id="miningpooldash-03"
-												height={$device.desktop ? 220 : 180}
-												width="100%"
-												dataColors="primaryBigMonochromeOther"
-												responsive={true}
-												showXScale={false}
-												singleScale
-												showCheckboxes
-												series={dailyDifficultyChartSeries($PoolStore.blockchainStats?.candles)}
-												categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
-												seriesDisplayFormat="number"
-												seriesDisplayFormatSuffix={dailyDifficultyChartSuffixes($PoolStore.blockchainStats?.candles)}
-											/>
-										</div>
-									{/key}
-								</div>
+											<div class="flex flex-1 flex-col gap-4 md:gap-6">
+												<div class="flex flex-row items-center justify-between gap-1">
+													<Label text="Difficulty" className="fs90 m-0! p-0!" />
+													{#if $PoolStore.filterCoinCode !== 'all'}
+														<span class="fs75 md:fs90 t-5">
+															Current Difficulty: {Number($PoolStore.blockchainStats?.candles?.[$PoolStore.blockchainStats?.candles?.length - 1]?.difficulty).toFixed(2) ?? 0}
+															{$PoolStore.blockchainStats?.candles?.[0]?.dm ?? 'G'}
+														</span>
+													{/if}
+												</div>
+												<Charts
+													id="miningpooldash-03"
+													height={$device.desktop ? 220 : 180}
+													width="100%"
+													dataColors="primaryBigMonochromeOther"
+													responsive={true}
+													showXScale={false}
+													singleScale
+													showCheckboxes
+													series={dailyDifficultyChartSeries($PoolStore.blockchainStats?.candles)}
+													categories={dailyProfitChartCategories($PoolStore.blockchainStats?.candles)}
+													seriesDisplayFormat="number"
+													seriesDisplayFormatSuffix={dailyDifficultyChartSuffixes($PoolStore.blockchainStats?.candles)}
+												/>
+											</div>
+										{/key}
+									</div>
+								{/if}
 							{/if}
 
-							<GridVirtualUnframed
-								search
-								headerItems={poolUIData.earningsTableHeaders}
-								showCheckboxes={false}
-								enableReordering={false}
-								showActionsColumn={false}
-								enableResizing={false}
-								showGridLines={false}
-								items={$PoolStore.earnings?.earnings ?? []}
-								tableClassName="bg-frame ss b-r"
-								itemRowClassName="fs90"
-							>
-								<div slot="toolbar-left">
-									{#if $PoolStore.watcher}
-										<div class="flex w-full! flex-row items-center gap-2">
-											<ToggleButton
-												pill
-												kind="default"
-												size="xs"
-												forceInitialRun={false}
-												items={[{ text: 'All Coins', value: 'all' }]}
-												bind:selectedValue={$PoolStore.filterCoinCode}
-												on:select={() => poolService.viewInit(true)}
-											/>
-											<ToggleButton
-												pill
-												kind="default"
-												coins
-												size="xs"
-												forceInitialRun={false}
-												items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
-												bind:selectedValue={$PoolStore.filterCoinCode}
-												on:select={() => poolService.viewInit(true)}
-											/>
-										</div>
-									{/if}
-								</div>
-								<div slot="toolbar-search-right">
-									{#if !$PoolStore.watcher}
-										<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssetsAssistant('earnings')} />
-									{/if}
-								</div>
-								<div slot="customCell" let:item let:header>
-									{#if header?.customCellID === 'poolTypeID'}
-										<span class="">{eNftContractType[item.poolTypeID] ?? 'Unknown Pool'}</span>
-									{/if}
-								</div>
-							</GridVirtualUnframed>
+							{#if $PoolUIStore.loadingAssets}
+								<GridLoader rows={15} />
+							{:else}
+								<GridVirtualUnframed
+									search
+									headerItems={poolUIData.earningsTableHeaders}
+									showCheckboxes={false}
+									enableReordering={false}
+									showActionsColumn={false}
+									enableResizing={false}
+									showGridLines={false}
+									items={$PoolStore.earnings?.earnings ?? []}
+									tableClassName="bg-frame ss b-r"
+									itemRowClassName="fs90"
+								>
+									<div slot="toolbar-left">
+										{#if $PoolStore.watcher}
+											<div class="flex w-full! flex-row flex-wrap items-center gap-2">
+												<ToggleButton
+													pill
+													kind="default"
+													size="xs"
+													forceInitialRun={false}
+													items={[{ text: 'All Coins', value: 'all' }]}
+													bind:selectedValue={$PoolStore.filterCoinCode}
+													on:select={() => poolService.viewInit(true)}
+												/>
+												<ToggleButton
+													pill
+													kind="default"
+													coins
+													size="xs"
+													forceInitialRun={false}
+													items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode })) || []}
+													bind:selectedValue={$PoolStore.filterCoinCode}
+													on:select={() => poolService.viewInit(true)}
+												/>
+												<DaysSelect
+													range={[7, 30, 90]}
+													bind:customStartDate={$PoolUIStore.earningsCustomStartDate}
+													bind:customEndDate={$PoolUIStore.earningsCustomEndDate}
+													bind:isCustomSelected={$PoolUIStore.earningsIsCustomSelected}
+													selectedValue={$PoolUIStore.earningsCustomRangeDays}
+													bind:rangeDays={$PoolUIStore.earningsCustomRangeDays}
+													className="ms-auto"
+													on:select={() => poolService.setEarningsTimeRange()}
+												/>
+											</div>
+										{/if}
+									</div>
+									<div slot="toolbar-search-right">
+										{#if !$PoolStore.watcher}
+											<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('earnings')} />
+										{/if}
+									</div>
+									<div slot="customCell" let:item let:header>
+										{#if header?.customCellID === 'poolTypeID'}
+											<span class="">{eNftContractType[item.poolTypeID] ?? 'Unknown Pool'}</span>
+										{/if}
+									</div>
+								</GridVirtualUnframed>
+							{/if}
 						{:else if $PoolUIStore.view === 'payments'}
 							<div class="mb-3 flex w-full! flex-row flex-wrap items-center gap-1 md:mb-2">
 								<ToggleButton
@@ -864,188 +908,192 @@
 									coins
 									size="xs"
 									forceInitialRun={false}
-									items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+									items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode })) || []}
 									bind:selectedValue={$PoolStore.filterCoinCode}
 									on:select={() => poolService.viewInit(true)}
 								/>
 
-								<div class="ms-auto self-end justify-self-end">
-									<ToggleButton
-										nav
-										kind="default"
-										size={$device.desktop ? 'xs' : 'xs'}
-										buttonClass="fs70"
-										className="w-full md:w-auto flex-1 md:flex-none!"
-										items={[
-											{ text: '7D', value: '7d' },
-											{ text: '30D', value: '30d' },
-											{ text: '90D', value: '90d' },
-											{ text: '180D', value: '180d' }
-										]}
-										bind:selectedValue={$PoolUIStore.payoutsTimeRange}
-										on:select={(e) => poolService.setPayoutsTimeRange(e.detail.value)}
-									/>
-								</div>
+								<DaysSelect
+									range={[7, 30, 90]}
+									bind:customStartDate={$PoolUIStore.payoutsCustomStartDate}
+									bind:customEndDate={$PoolUIStore.payoutsCustomEndDate}
+									bind:isCustomSelected={$PoolUIStore.payoutsIsCustomSelected}
+									selectedValue={$PoolUIStore.payoutsCustomRangeDays}
+									bind:rangeDays={$PoolUIStore.payoutsCustomRangeDays}
+									className="ms-auto"
+									on:select={() => poolService.setPayoutsTimeRange()}
+								/>
 							</div>
 
-							<div class="bg-frame ss b-r mb-3 flex w-full! flex-col items-start md:mb-2">
-								<div class="bb-1 b-light flex w-full! flex-col items-start justify-between gap-4 p-3 md:flex-row md:items-center md:gap-6">
-									<div class="flex flex-row items-center gap-6">
-										<div class="lh-1 flex flex-col gap-1">
-											<span class="fs90 md:fs100 t-6">
-												{#if $PoolStore.filterCoinCode === 'all'}
-													{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earning30fiat, 0) ?? 0) ?? 0}
-												{:else}
-													{FormatString.Number($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin ?? 0) ?? 0}
-													{$PoolStore.filterCoinCode}
-												{/if}
-
-												{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin}
-													<span class="text-neutral t-4">
-														{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat ?? 0, { approximate: true })}
-													</span>
-												{/if}
-											</span>
-											<Label text="30D Earnings" className="fs80 md:fs90" />
-										</div>
-										<div class="lh-1 flex flex-col gap-1">
-											<span class="fs85 md:fs90 t-6">
-												{#if $PoolStore.filterCoinCode === 'all'}
-													{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earningLifefiat, 0) ?? 0) ?? 0}
-												{:else}
-													{FormatString.Number($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifecoin ?? 0) ?? 0}
-													{$PoolStore.filterCoinCode}
-												{/if}
-												{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifecoin}
-													<span class="text-neutral t-4">
-														{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifefiat ?? 0, { approximate: true })}
-													</span>
-												{/if}
-											</span>
-											<Label text="Lifetime Earnings" className="fs80 md:fs90" />
-										</div>
-									</div>
-
-									<div class="flex w-full flex-row items-center gap-2 md:w-auto">
-										{#if !$PoolStore.watcher}
-											<Button
-												icon="outline/file-download"
-												text="Export Charts"
-												iconSize={10}
-												size={$device.desktop ? 'xs' : 'xs'}
-												kind="default"
-												className="fs75 h-a "
-												onClick={() => poolService.exportCharts()}
-											/>
-										{/if}
-									</div>
+							{#if $PoolUIStore.loadingAssets}
+								<div class="bg-frame ss b-r mb-3 flex w-full! flex-col items-start p-3 md:mb-2">
+									<ChartLoader height={$device.desktop ? 240 : 200} />
 								</div>
+							{:else}
+								<div class="bg-frame ss b-r mb-3 flex w-full! flex-col items-start md:mb-2">
+									<div class="bb-1 b-light flex w-full! flex-col items-start justify-between gap-4 p-3 md:flex-row md:items-center md:gap-6">
+										<div class="flex flex-row items-center gap-6">
+											<div class="lh-1 flex flex-col gap-1">
+												<span class="fs90 md:fs100 t-6">
+													{#if $PoolStore.filterCoinCode === 'all'}
+														{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earning30fiat, 0) ?? 0) ?? 0}
+													{:else}
+														{FormatString.Number($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin ?? 0) ?? 0}
+														{$PoolStore.filterCoinCode}
+													{/if}
 
-								<div class="flex w-full! flex-col gap-4 p-3 md:flex-row md:gap-12">
-									{#key `${$PoolUIStore.payoutsKey}-${$PoolUIStore.payoutsTimeRangeChangeKey}`}
-										<div class="flex w-full flex-1 flex-col gap-4 md:flex-row md:gap-6">
-											<div class="flex flex-1 flex-col gap-2">
-												<div class="flex w-full flex-row items-center justify-between gap-2">
-													<span class="fs85 t-5 text-neutral md:fs90">Daily Income</span>
-													<ToggleButton
-														nav
-														kind="default"
-														size={$device.desktop ? 'xs' : 'xs'}
-														buttonClass="fs70"
-														className="ms-auto w-auto!"
-														items={[
-															{ text: 'Profit', value: 0 },
-															{ text: 'Breakdown', value: 1 }
-														]}
-														bind:selectedValue={payouts_dailyIncomeChartType}
+													{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30coin}
+														<span class="text-neutral t-4">
+															{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earning30fiat ?? 0, { approximate: true })}
+														</span>
+													{/if}
+												</span>
+												<Label text="30D Earnings" className="fs80 md:fs90" />
+											</div>
+											<div class="lh-1 flex flex-col gap-1">
+												<span class="fs85 md:fs90 t-6">
+													{#if $PoolStore.filterCoinCode === 'all'}
+														{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.reduce((acc, coin) => acc + coin.earningLifefiat, 0) ?? 0) ?? 0}
+													{:else}
+														{FormatString.Number($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifecoin ?? 0) ?? 0}
+														{$PoolStore.filterCoinCode}
+													{/if}
+													{#if $PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifecoin}
+														<span class="text-neutral t-4">
+															{FormatString.Currency($PoolStore.selectedPackage?.coinCodes?.find((coin) => coin.coinCode === $PoolStore.filterCoinCode)?.earningLifefiat ?? 0, { approximate: true })}
+														</span>
+													{/if}
+												</span>
+												<Label text="Lifetime Earnings" className="fs80 md:fs90" />
+											</div>
+										</div>
+
+										<div class="flex w-full flex-row items-center gap-2 md:w-auto">
+											{#if !$PoolStore.watcher}
+												<Button
+													icon="outline/file-download"
+													text="Export Charts"
+													iconSize={10}
+													size={$device.desktop ? 'xs' : 'xs'}
+													kind="default"
+													className="fs75 h-a "
+													onClick={() => poolService.exportCharts()}
+												/>
+											{/if}
+										</div>
+									</div>
+
+									<div class="flex w-full! flex-col gap-4 p-3 md:flex-row md:gap-12">
+										{#key `${$PoolUIStore.payoutsKey}-${$PoolUIStore.payoutsTimeRangeChangeKey}`}
+											<div class="flex w-full flex-1 flex-col gap-4 md:flex-row md:gap-6">
+												<div class="flex flex-1 flex-col gap-2">
+													<div class="flex w-full flex-row items-center justify-between gap-2">
+														<span class="fs85 t-5 text-neutral md:fs90">Daily Income</span>
+														<ToggleButton
+															nav
+															kind="default"
+															size={$device.desktop ? 'xs' : 'xs'}
+															buttonClass="fs70"
+															className="ms-auto w-auto!"
+															items={[
+																{ text: 'Profit', value: 0 },
+																{ text: 'Breakdown', value: 1 }
+															]}
+															bind:selectedValue={payouts_dailyIncomeChartType}
+														/>
+													</div>
+
+													{#if payouts_dailyIncomeChartType === 0}
+														<Charts
+															id="miningpooldash-04"
+															height={$device.desktop ? 220 : 160}
+															width="100%"
+															responsive={true}
+															showXScale={false}
+															showLegend={false}
+															singleScale={true}
+															series={{
+																Profit: filteredPayouts?.candles?.map((candle) => candle.totalFiatNET)
+															}}
+															categories={filteredPayouts?.candles?.map((candle) => candle.label)}
+															seriesDisplayFormat={['currency']}
+															seriesDisplayFormatPrefix={['$']}
+															borderColors={['profit']}
+														/>
+													{:else}
+														<Charts
+															id="miningpooldash-05"
+															height={$device.desktop ? 220 : 160}
+															width="100%"
+															responsive={true}
+															showXScale={false}
+															showLegend={false}
+															singleScale={true}
+															series={{
+																Income_bar: filteredPayouts?.candles?.map((candle) => candle.totalFiatGross),
+																Expense_bar: filteredPayouts?.candles?.map((candle) => candle.totalFiatCost)
+															}}
+															categories={filteredPayouts?.candles?.map((candle) => candle.label)}
+															seriesDisplayFormat={['currency', 'currency']}
+															seriesDisplayFormatPrefix={['$', '$']}
+															borderColors={['#0e7fffa1', '#FFC908A5']}
+														/>
+													{/if}
+												</div>
+												<div class="flex flex-1 flex-col gap-2">
+													<span class="fs85 t-5 text-neutral md:fs90">Daily Coin per {filteredPayouts?.unit ?? 'G'}</span>
+													<Charts
+														id="miningpooldash-06"
+														height={$device.desktop ? 220 : 160}
+														width="100%"
+														responsive={true}
+														showXScale={false}
+														showLegend={false}
+														singleScale={false}
+														series={{
+															...($PoolStore.filterCoinCode !== 'all' ? { [`Coin per ${filteredPayouts?.unit ?? 'G'}`]: filteredPayouts?.candles?.map((candle) => candle.coinPerU) } : {}),
+															[`Fiat per ${filteredPayouts?.unit ?? 'G'}`]: filteredPayouts?.candles?.map((candle) => candle.fiatPerU)
+														}}
+														categories={filteredPayouts?.candles?.map((candle) => candle.label)}
+														seriesDisplayFormat={['number', 'currency']}
+														seriesDisplayFormatPrefix={['', '$']}
 													/>
 												</div>
-
-												{#if payouts_dailyIncomeChartType === 0}
-													<Charts
-														id="miningpooldash-04"
-														height={$device.desktop ? 220 : 160}
-														width="100%"
-														responsive={true}
-														showXScale={false}
-														showLegend={false}
-														singleScale={true}
-														series={{
-															Profit: filteredPayouts?.candles?.map((candle) => candle.totalFiatNET)
-														}}
-														categories={filteredPayouts?.candles?.map((candle) => candle.label)}
-														seriesDisplayFormat={['currency']}
-														seriesDisplayFormatPrefix={['$']}
-														borderColors={['profit']}
-													/>
-												{:else}
-													<Charts
-														id="miningpooldash-05"
-														height={$device.desktop ? 220 : 160}
-														width="100%"
-														responsive={true}
-														showXScale={false}
-														showLegend={false}
-														singleScale={true}
-														series={{
-															Income_bar: filteredPayouts?.candles?.map((candle) => candle.totalFiatGross),
-															Expense_bar: filteredPayouts?.candles?.map((candle) => candle.totalFiatCost)
-														}}
-														categories={filteredPayouts?.candles?.map((candle) => candle.label)}
-														seriesDisplayFormat={['currency', 'currency']}
-														seriesDisplayFormatPrefix={['$', '$']}
-														borderColors={['#0e7fffa1', '#FFC908A5']}
-													/>
-												{/if}
 											</div>
-											<div class="flex flex-1 flex-col gap-2">
-												<span class="fs85 t-5 text-neutral md:fs90">Daily Coin per {filteredPayouts?.unit ?? 'G'}</span>
-												<Charts
-													id="miningpooldash-06"
-													height={$device.desktop ? 220 : 160}
-													width="100%"
-													responsive={true}
-													showXScale={false}
-													showLegend={false}
-													singleScale={false}
-													series={{
-														...($PoolStore.filterCoinCode !== 'all' ? { [`Coin per ${filteredPayouts?.unit ?? 'G'}`]: filteredPayouts?.candles?.map((candle) => candle.coinPerU) } : {}),
-														[`Fiat per ${filteredPayouts?.unit ?? 'G'}`]: filteredPayouts?.candles?.map((candle) => candle.fiatPerU)
-													}}
-													categories={filteredPayouts?.candles?.map((candle) => candle.label)}
-													seriesDisplayFormat={['number', 'currency']}
-													seriesDisplayFormatPrefix={['', '$']}
-												/>
-											</div>
-										</div>
-									{/key}
+										{/key}
+									</div>
 								</div>
-							</div>
-							<GridVirtualUnframed
-								search
-								headerItems={poolUIData.paymentsTableHeaders}
-								showCheckboxes={false}
-								enableReordering={false}
-								showActionsColumn={false}
-								enableResizing={false}
-								showGridLines={false}
-								items={filteredPayouts?.payouts ?? []}
-								tableClassName="bg-frame ss b-r"
-								itemRowClassName="fs90"
-								rowClick={(item) => ($PoolStore.watcher ? undefined : poolService.getPoolPayoutOrigin(item))}
-							>
-								<div slot="toolbar-search-right">
-									{#if !$PoolStore.watcher}
-										<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('payments')} />
-									{/if}
-								</div>
+							{/if}
 
-								<div slot="customCell" let:item let:header>
-									{#if header?.customCellID === 'poolTypeID'}
-										<span class="">{eNftContractType[item.poolTypeID] ?? 'Unknown Pool'}</span>
-									{/if}
-								</div>
-							</GridVirtualUnframed>
+							{#if $PoolUIStore.loadingAssets}
+								<GridLoader rows={15} />
+							{:else}
+								<GridVirtualUnframed
+									search
+									headerItems={poolUIData.paymentsTableHeaders}
+									showCheckboxes={false}
+									enableReordering={false}
+									showActionsColumn={false}
+									enableResizing={false}
+									showGridLines={false}
+									items={filteredPayouts?.payouts ?? []}
+									tableClassName="bg-frame ss b-r"
+									itemRowClassName="fs90"
+									rowClick={(item) => ($PoolStore.watcher ? undefined : poolService.getPoolPayoutOrigin(item))}
+								>
+									<div slot="toolbar-search-right">
+										{#if !$PoolStore.watcher}
+											<Button text="Export" icon="outline/file-download" iconSize={9} size="xs" kind="default" className="" onClick={() => poolService.exportAssets('payments')} />
+										{/if}
+									</div>
+
+									<div slot="customCell" let:item let:header>
+										{#if header?.customCellID === 'poolTypeID'}
+											<span class="">{eNftContractType[item.poolTypeID] ?? 'Unknown Pool'}</span>
+										{/if}
+									</div>
+								</GridVirtualUnframed>
+							{/if}
 						{:else if $PoolUIStore.view === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher}
 							<div class="mt-2 flex flex-col gap-4 md:gap-6">
 								<div class="row">
@@ -1262,7 +1310,7 @@
 				label="Coin"
 				preselectItem
 				required
-				items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode }))}
+				items={$PoolStore.selectedPackage?.coinCodes?.map((coin) => ({ text: coin.coinCode, value: coin.coinCode })) || []}
 				coins
 				bind:selectedValue={$PoolUIStore.addDepositWalletCoinCode}
 			/>

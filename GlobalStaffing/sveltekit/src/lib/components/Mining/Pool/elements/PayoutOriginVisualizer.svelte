@@ -333,7 +333,7 @@
 					<span class="column-label">DEPOSITS</span>
 					<div class="nodes-list">
 						{#each payouts as payout, i}
-							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-frame">
+							<div bind:this={depositRefs[i]} class="node-card b-1 b-r ss bg-frame" data-miner-type={payout.minerType}>
 								<div class="flex w-[200px]! flex-col items-start justify-between">
 									<div class="bb-1 b-light flex w-full flex-col items-center gap-2 p-2">
 										<div class="flex w-full flex-row items-center justify-between gap-2">
@@ -442,7 +442,7 @@
 				<div class="bg-blur-lighter b-r flex flex-col p-3">
 					<span class="section-label">DEPOSITS</span>
 					{#each payouts as payout, i}
-						<div class="mobile-card b-1 b-r ss bg-white">
+						<div class="mobile-card b-1 b-r ss bg-white" data-miner-type={payout.minerType}>
 							<div class="mobile-row">
 								<div class="b-r b-1 b-light p-2">
 									<span class="fs85 t-6">{formatPercentBadge(payout.amount, totalForPercent)}</span>
@@ -542,6 +542,37 @@
 		flex-direction: column;
 		align-items: flex-start;
 		padding: 0px;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.node-card[data-miner-type] > * {
+		position: relative;
+		z-index: 2;
+	}
+
+	.node-card[data-miner-type]::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 1;
+		border-radius: inherit;
+	}
+
+	.node-card[data-miner-type='1']::after {
+		background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, transparent 100%);
+	}
+
+	.node-card[data-miner-type='2']::after {
+		background: linear-gradient(135deg, rgba(251, 146, 60, 0.12) 0%, transparent 100%);
+	}
+
+	.node-card[data-miner-type='3']::after,
+	.node-card:not([data-miner-type='1']):not([data-miner-type='2'])::after {
+		background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, transparent 100%);
 	}
 
 	/* Mobile Layout */
@@ -562,6 +593,37 @@
 
 	.mobile-card {
 		padding: 10px 12px;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.mobile-card[data-miner-type] > * {
+		position: relative;
+		z-index: 2;
+	}
+
+	.mobile-card[data-miner-type]::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 1;
+		border-radius: inherit;
+	}
+
+	.mobile-card[data-miner-type='1']::after {
+		background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, transparent 100%);
+	}
+
+	.mobile-card[data-miner-type='2']::after {
+		background: linear-gradient(135deg, rgba(251, 146, 60, 0.12) 0%, transparent 100%);
+	}
+
+	.mobile-card[data-miner-type='3']::after,
+	.mobile-card:not([data-miner-type='1']):not([data-miner-type='2'])::after {
+		background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, transparent 100%);
 	}
 
 	.mobile-row {

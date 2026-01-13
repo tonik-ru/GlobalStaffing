@@ -169,7 +169,7 @@
 		on:open={() => accounts.init()}
 		on:close={async () => await accounts.resetWizard()}
 	>
-		<div slot="subtitle" class="w-full! mt-2 flex flex-col">
+		<div slot="subtitle" class="mt-2 flex w-full! flex-col">
 			<div class="flex items-center justify-center gap-1">
 				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
@@ -418,18 +418,18 @@
 					{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 						<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
 						<div class="col-12 mt-3 flex flex-col gap-1">
-							{#if $permissions.settingsData.customer.allowReserve}
-								<ToggleSwitch
-									disabled={isBBWallet && $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
-									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
-									label="DeFi Optimize"
-									bind:checked={$AccountsInterface.account.autoReplenish}
-									on:check={() => {
-										isBBWallet = false;
-									}}
-									onDestroySetCheckedTo={false}
-								/>
-							{/if}
+							<!-- {#if $permissions.settingsData.customer.allowReserve} -->
+							<ToggleSwitch
+								disabled={isBBWallet && $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
+								data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
+								label="DeFi Optimize"
+								bind:checked={$AccountsInterface.account.autoReplenish}
+								on:check={() => {
+									isBBWallet = false;
+								}}
+								onDestroySetCheckedTo={false}
+							/>
+							<!-- {/if} -->
 							{#if $AccountsInterface.account.autoReplenish}
 								<Note
 									kind="info"

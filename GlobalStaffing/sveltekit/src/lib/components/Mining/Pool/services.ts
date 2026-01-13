@@ -198,9 +198,12 @@ export class PoolService {
 		}
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
 		const coinCode = _PoolStore.filterCoinCode === 'all' ? undefined : _PoolStore.filterCoinCode;
+		const { fromDt, toDt } = this.getEarningsDateRange();
 		const payload: PoolEarningsInput = {
 			nftID: _PoolStore.selectedPackageID,
 			coinCode: coinCode ?? '',
+			fromDt,
+			toDt,
 			watcherInfo: _PoolStore.watcher
 				? {
 						viewKey: _PoolStore.watcherInfo.viewKey,
@@ -222,7 +225,8 @@ export class PoolService {
 		}
 		if (!_PoolStore.watcher) {
 			const coinCodes = _PoolStore.filterCoinCode === 'all' ? _PoolStore.selectedPackage?.coinCodes?.map((coin) => coin.coinCode) || [] : [_PoolStore.filterCoinCode];
-			const response = await fetch.POSTJSON('blockchainStats', { coinCodes: coinCodes } as iBlockchainStatsInput, { cache: true, cacheMaxAgeSeconds: 60 });
+			const { fromDt, toDt } = this.getEarningsDateRange();
+			const response = await fetch.POSTJSON('blockchainStats', { coinCodes: coinCodes, fromDt, toDt }, { cache: true, cacheMaxAgeSeconds: 60 });
 			let res: iBlockchainStatsResult | undefined = undefined;
 			if (response.ok) {
 				res = await response.json();
@@ -250,9 +254,12 @@ export class PoolService {
 			sendCoinCode = _PoolStore.filterCoinCode;
 		}
 		await PoolUIStoreUpdate({ loadingAssets: true }, { replace: false });
+		const { fromDt, toDt } = this.getPayoutsDateRange();
 		const payload: PoolPayoutInput = {
 			nftID: _PoolStore.selectedPackageID,
 			coinCode: sendCoinCode,
+			fromDt,
+			toDt,
 			watcherInfo: _PoolStore.watcher
 				? {
 						viewKey: _PoolStore.watcherInfo.viewKey,
@@ -283,39 +290,86 @@ export class PoolService {
 		await PoolUIStoreUpdate({ loadingNftStats: false, nftStatsKey: new Date().getTime() });
 	};
 
-	async setPayoutsTimeRange(timeRange: '7d' | '30d' | '90d' | '180d' | 'all') {
-		await PoolUIStoreUpdate({ payoutsTimeRange: timeRange }, { replace: false });
+	async setPayoutsTimeRange() {
 		await PoolUIStoreUpdate({ payoutsTimeRangeChangeKey: Date.now() }, { replace: false });
+		await this.paymentsInit();
 	}
 
-	filterPayoutsByTimeRange(payouts: iPoolPayoutResult, timeRange: '7d' | '30d' | '90d' | '180d' | 'all'): iPoolPayoutResult {
-		if (!payouts || timeRange === 'all') return payouts;
-		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 180;
-		const candles = payouts.candles?.slice(-days) || [];
+	async setEarningsTimeRange() {
+		await this.earningsInit();
+	}
 
+	getEarningsDateRange(): { fromDt: string; toDt: string } {
+		const _PoolUIStore = get(PoolUIStore);
+		if (_PoolUIStore.earningsIsCustomSelected && _PoolUIStore.earningsCustomStartDate && _PoolUIStore.earningsCustomEndDate) {
+			const startDate = this.parsePayoutsDate(_PoolUIStore.earningsCustomStartDate);
+			const endDate = this.parsePayoutsDate(_PoolUIStore.earningsCustomEndDate);
+			const fromDt = startDate.toISOString().split('T')[0];
+			const toDt = endDate.toISOString().split('T')[0];
+			return { fromDt, toDt };
+		}
+		const days = _PoolUIStore.earningsCustomRangeDays || 90;
+		const today = new Date();
+		const fromDate = new Date(today);
+		fromDate.setDate(today.getDate() - days);
+		const toDt = today.toISOString().split('T')[0];
+		const fromDt = fromDate.toISOString().split('T')[0];
+		return { fromDt, toDt };
+	}
+
+	filterPayoutsByTimeRange(payouts: iPoolPayoutResult): iPoolPayoutResult {
+		if (!payouts) return payouts;
+		const _PoolUIStore = get(PoolUIStore);
+		const days = _PoolUIStore.payoutsCustomRangeDays || 90;
+		if (_PoolUIStore.payoutsIsCustomSelected && _PoolUIStore.payoutsCustomStartDate && _PoolUIStore.payoutsCustomEndDate) {
+			const startDate = this.parsePayoutsDate(_PoolUIStore.payoutsCustomStartDate);
+			const endDate = this.parsePayoutsDate(_PoolUIStore.payoutsCustomEndDate);
+			endDate.setHours(23, 59, 59, 999);
+			const filteredCandles =
+				payouts.candles?.filter((candle) => {
+					const candleDate = new Date(candle.label);
+					return candleDate >= startDate && candleDate <= endDate;
+				}) || [];
+			const filteredPayouts =
+				payouts.payouts?.filter((payout) => {
+					if (!payout.transactionDate) return false;
+					const payoutDate = new Date(payout.transactionDate);
+					return payoutDate >= startDate && payoutDate <= endDate;
+				}) || [];
+			return { ...payouts, candles: filteredCandles, payouts: filteredPayouts };
+		}
+		const candles = payouts.candles?.slice(-days) || [];
 		const cutoffDate = new Date();
 		cutoffDate.setDate(cutoffDate.getDate() - days);
 		const cutoffTime = cutoffDate.getTime();
-
 		const filteredPayouts =
 			payouts.payouts?.filter((payout) => {
 				if (!payout.transactionDate) return false;
 				const payoutDate = new Date(payout.transactionDate);
 				return payoutDate.getTime() >= cutoffTime;
 			}) || [];
-
-		return {
-			...payouts,
-			candles,
-			payouts: filteredPayouts
-		};
+		return { ...payouts, candles, payouts: filteredPayouts };
 	}
 
-	getPayoutsDateRange(timeRange: '7d' | '30d' | '90d' | '180d' | 'all'): { fromDt: string; toDt: string } {
-		if (timeRange === 'all') {
-			return { fromDt: '', toDt: '' };
+	private parsePayoutsDate(dateStr: string): Date {
+		if (!dateStr || typeof dateStr !== 'string') return new Date();
+		if (dateStr.includes('/')) {
+			const parts = dateStr.split('/');
+			return new Date(Number(parts[2]), Number(parts[0]) - 1, Number(parts[1]));
 		}
-		const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 180;
+		return new Date(dateStr);
+	}
+
+	getPayoutsDateRange(): { fromDt: string; toDt: string } {
+		const _PoolUIStore = get(PoolUIStore);
+		if (_PoolUIStore.payoutsIsCustomSelected && _PoolUIStore.payoutsCustomStartDate && _PoolUIStore.payoutsCustomEndDate) {
+			const startDate = this.parsePayoutsDate(_PoolUIStore.payoutsCustomStartDate);
+			const endDate = this.parsePayoutsDate(_PoolUIStore.payoutsCustomEndDate);
+			const fromDt = startDate.toISOString().split('T')[0];
+			const toDt = endDate.toISOString().split('T')[0];
+			return { fromDt, toDt };
+		}
+		const days = _PoolUIStore.payoutsCustomRangeDays || 90;
 		const today = new Date();
 		const fromDate = new Date(today);
 		fromDate.setDate(today.getDate() - days);
@@ -342,6 +396,11 @@ export class PoolService {
 			_PoolStore.payoutOriginLoading = false;
 			await storeUpdate(PoolStore, _PoolStore, { replace: true });
 			return res;
+		} else {
+			_PoolStore.payoutOriginShow = false;
+			_PoolStore.payoutOriginLoading = false;
+			await storeUpdate(PoolStore, _PoolStore, { replace: true });
+			return {} as getPoolPayoutOrigin;
 		}
 	};
 
@@ -388,13 +447,13 @@ export class PoolService {
 		let toDt = _PoolUIStore.exportDateTo || undefined;
 
 		if (type === 'payments') {
-			const { fromDt: rangeFromDt, toDt: rangeToDt } = this.getPayoutsDateRange(_PoolUIStore.payoutsTimeRange);
+			const { fromDt: rangeFromDt, toDt: rangeToDt } = this.getPayoutsDateRange();
 			fromDt = rangeFromDt || undefined;
 			toDt = rangeToDt || undefined;
-		} else if (type !== 'workers') {
-			if (!fromDt || !toDt) {
-				return;
-			}
+		} else if (type === 'earnings') {
+			const { fromDt: rangeFromDt, toDt: rangeToDt } = this.getEarningsDateRange();
+			fromDt = rangeFromDt || undefined;
+			toDt = rangeToDt || undefined;
 		}
 
 		const request = await fetch.POSTJSONSILENT(
@@ -439,7 +498,7 @@ export class PoolService {
 	exportCharts = async () => {
 		const _PoolStore = get(PoolStore);
 		const _PoolUIStore = get(PoolUIStore);
-		const { fromDt, toDt } = this.getPayoutsDateRange(_PoolUIStore.payoutsTimeRange);
+		const { fromDt, toDt } = this.getPayoutsDateRange();
 		const payload: PoolPayoutInput = {
 			nftID: _PoolStore.selectedPackageID,
 			coinCode: _PoolStore.filterCoinCode === 'all' ? '' : _PoolStore.filterCoinCode,
@@ -578,6 +637,15 @@ export class PoolUIState {
 
 	payoutsTimeRange: '7d' | '30d' | '90d' | '180d' | 'all' = '30d';
 	payoutsTimeRangeChangeKey: number = 0;
+	payoutsCustomStartDate: string = '';
+	payoutsCustomEndDate: string = '';
+	payoutsCustomRangeDays: number = 90;
+	payoutsIsCustomSelected: boolean = false;
+
+	earningsCustomStartDate: string = '';
+	earningsCustomEndDate: string = '';
+	earningsCustomRangeDays: number = 90;
+	earningsIsCustomSelected: boolean = false;
 }
 export const PoolUIStore = writable<PoolUIState>(new PoolUIState());
 export const PoolUIStoreUpdate = async (state: Partial<PoolUIState>, suConfig = { replace: false }): Promise<PoolUIState> => {

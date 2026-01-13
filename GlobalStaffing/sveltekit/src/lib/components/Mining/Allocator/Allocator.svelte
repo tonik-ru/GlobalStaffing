@@ -141,7 +141,7 @@
 							<div slot="customCell" class="w-full!" let:item let:header let:hoverIndex let:index>
 								{#if header.id === 'memo'}
 									<div class="flex w-full! items-center justify-between">
-										<span class="fs90 lh-sm">{item.memo}</span>
+										<span class=" lh-sm">{item.memo}</span>
 										{#if hoverIndex === index}
 											<Button text="" size={14} kind="primary light wire " icon="eye" iconSize={11} className="fs80 ps-1 t-6 pe-1" onClick={() => miningPrepaymentServices.showInvoiceDetails(item)} />
 										{/if}
@@ -153,22 +153,22 @@
 										>
 									</div>
 								{:else if header.id === 'nftID'}
-									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
+									<span class="">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Package')?.Tags.find((tag) => tag.id === String(item.nftID))?.tag ?? '--'}</span>
 								{:else if header.id === 'typeID'}
-									<span class="fs90">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
+									<span class="">{miningPrepaymentUIData.typeOptions.find((option) => option.value === item.typeID)?.text ?? '--'}</span>
 								{:else if header.id === 'amount'}
-									<span class="fs90">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(item))}</span>
+									<span class="">{FormatString.Currency(miningPrepaymentServices.invoiceTotalFiat(item))}</span>
 								{:else if header.id === 'clientID'}
-									<span class="fs90">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
+									<span class="">{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Client')?.Tags.find((tag) => tag.id === String(item.clientID))?.tag ?? '--'}</span>
 								{:else if header.id === 'locationID'}
-									<span class="fs90 flex items-center justify-start gap-1">
+									<span class=" flex items-center justify-start gap-1">
 										{#if !item.ruleID}
 											<SvgIcon icon="warning-black" size={12} className="fs90 text-warning" data-tip="No payment rule applied" />
 										{/if}
 										{$MiningPrepaymentStore.filters.find((filter) => filter.Name === 'Facility')?.Tags.find((tag) => tag.id === String(item.locationID))?.tag ?? '--'}
 									</span>
 								{:else if header.id === 'transactionID'}
-									<span class="fs90">{item.transactionID > 0 ? item.transactionID : '--'}</span>
+									<span class="">{item.transactionID > 0 ? item.transactionID : '--'}</span>
 								{/if}
 							</div>
 						</GridVirtualUnframed>
@@ -260,7 +260,7 @@
 			id="summaryWrap"
 			bind:this={summaryWrapEl}
 			class="mW100 sticky-container flex flex-col items-start self-stretch pb-3"
-			style={_UIMobile ? 'width:100%;' : `width:380px; min-width:380px; max-width:380px; `}
+			style={_UIMobile ? 'width:100%;' : `width:310px; min-width:310px; max-width:310px; `}
 			style:top="calc(var(--app-header-height) - 1px)"
 			style:height={scrolledPastFilters ? 'calc(100dvh - var(--app-header-height))' : `calc((var(--app-content-height) * 100) - ${filtersHeight}px)`}
 		>
@@ -295,7 +295,7 @@
 							{:else}
 								<span class=" lh-1 br-100 fs90 t-6 text-neutral bg-default flex items-center justify-center" style="width:20px; height:20px;">3</span>
 							{/if}
-							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount automatically calculated</span>
+							<span class="lh-sm text-neutral fs90 t-5" style="padding-top:2px;">Total amount (automatic calculation)</span>
 						</span>
 					</div>
 				</div>

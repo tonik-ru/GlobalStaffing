@@ -2675,6 +2675,7 @@ declare global {
 		fees: number;
 		feeType: number | undefined;
 		receipt: iInvoiceV2Item[];
+		receiptID: number | null;
 		invoicePublicURL: string;
 		wireNote: string;
 		frequency: number | undefined;

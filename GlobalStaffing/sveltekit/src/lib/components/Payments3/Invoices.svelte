@@ -96,7 +96,11 @@
 
 								<div class="text-default ms-auto flex flex-shrink-0 flex-col items-end justify-center" style="min-width:25%;">
 									<span class="fs90 t-6">
-										{FormatString.Currency(item.totalValue)}
+										{#if item.invoiceStatus === 4}
+											Due: {FormatString.Currency(item.totalValue - item.totalPaid)}
+										{:else}
+											{FormatString.Currency(item.totalValue)}
+										{/if}
 									</span>
 									<InvoiceStatus className="fs90 db" status={item.invoiceStatus} size={12} />
 								</div>
