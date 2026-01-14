@@ -3207,24 +3207,26 @@ Public Class restNFT
             Throw New Exception(sr.ReadToEnd)
         End Try
 
-        Dim payoutDt = output.MinerPayouts.First.Created.UtcDateTime.ToLocalTime
-        Dim coinCode = output.MinerPayouts.First.Coin
+        If output.MinerPayouts?.Any() = True Then
+            Dim payoutDt = output.MinerPayouts.First.Created.UtcDateTime.ToLocalTime
+            Dim coinCode = output.MinerPayouts.First.Coin
 
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@coinCode", coinCode))
-        params.Add(New SqlParameter("@dt", payoutDt))
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@coinCode", coinCode))
+            params.Add(New SqlParameter("@dt", payoutDt))
 
-        Dim DT = DB.ExecuteDT(CN, "spGetCoinRateHistory", params.ToArray)
-        Dim rate = DT.Rows(0)("rate")
+            Dim DT = DB.ExecuteDT(CN, "spGetCoinRateHistory", params.ToArray)
+            Dim rate = DT.Rows(0)("rate")
 
-        output.MinerPayouts.ForEach(Sub(x)
-                                        x.AmountFiat = x.Amount * rate
-                                    End Sub)
-        output.EarningInfos.ForEach(Sub(x)
-                                        x.AmountFiat = x.Amount * rate
-                                    End Sub)
-        output.PayoutInfo.AmountFiat *= rate
+            output.MinerPayouts.ForEach(Sub(x)
+                                            x.AmountFiat = x.Amount * rate
+                                        End Sub)
+            output.EarningInfos.ForEach(Sub(x)
+                                            x.AmountFiat = x.Amount * rate
+                                        End Sub)
+            output.PayoutInfo.AmountFiat *= rate
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
