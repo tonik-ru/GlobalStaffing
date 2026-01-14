@@ -11,6 +11,7 @@ Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
+Imports QbOnline.DataItems.QBO
 Imports Soss.Client
 Imports Twilio.Http
 
@@ -161,7 +162,7 @@ Public Class restTransactions
         If Invoice.status = eStatus.NewAdded Then
             Invoice.id = -1
         End If
-        If Invoice.status <> eStatus.Deleted Then
+        If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
             totalFiat = Invoice.items.Sum(Function(x) x.price * x.qty)
         End If
 
@@ -187,11 +188,13 @@ Public Class restTransactions
                 If Invoice.expirationDate < Today Then
                     errors.Add(New DataItem With {.ID = "expirationDate", .Value = "Invalid Expiration Date"})
                 End If
-                If Invoice.toAccountID <= 0 Then
-                    errors.Add(New DataItem With {.ID = "toAccountID", .Value = "Destination Account is required"})
-                End If
-                If Invoice.addressID <= 0 Then
-                    errors.Add(New DataItem With {.ID = "addressID", .Value = "Recipient is required"})
+                If Invoice.status = eStatus.NewAdded Then
+                    If Invoice.toAccountID <= 0 Then
+                        errors.Add(New DataItem With {.ID = "toAccountID", .Value = "Destination Account is required"})
+                    End If
+                    If Invoice.addressID <= 0 Then
+                        errors.Add(New DataItem With {.ID = "addressID", .Value = "Recipient is required"})
+                    End If
                 End If
                 If Invoice.dueDate < #1/1/2000# Then
                     errors.Add(New DataItem With {.ID = "dueDate", .Value = "Due Date is required"})
@@ -225,13 +228,13 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@dueDate", Invoice.dueDate))
                 params.Add(New SqlParameter("@invoiceDate", Invoice.invoiceDate))
                 params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
-                params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
+                If Invoice.toAccountID > 0 Then params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
                 params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
                 If Invoice.status = eStatus.NewAdded Then
                     Invoice.publicInvoiceID = Common.Decrypt(HttpUtility.UrlDecode(Invoice.publicURL))
                 End If
                 If Invoice.publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
-                params.Add(New SqlParameter("@addressID", Invoice.addressID))
+                If Invoice.addressID > 0 Then params.Add(New SqlParameter("@addressID", Invoice.addressID))
 
                 If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
                 If Invoice.accountingID > 0 Then params.Add(New SqlParameter("@accountingID", Invoice.accountingID))
