@@ -142,7 +142,11 @@
 							<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 							<div class="g-c mor2 mfs110 mw100 mt-6">{invoice['recipient']['company']}</div>
 							<div class="g-c mor4 flex-1">
-								{FormatString.Currency(invoice['totalValue'])}
+								{#if !invoice['totalValue'] && invoice['discount']}
+									{FormatString.Currency(invoice['discount'])}
+								{:else}
+									{FormatString.Currency(invoice['totalValue'])}
+								{/if}
 							</div>
 							<div class="g-c mor5 flex-1">
 								<Link kind="default" className="flex items-center fs80 fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}>

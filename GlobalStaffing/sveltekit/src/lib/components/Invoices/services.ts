@@ -316,10 +316,12 @@ export class Invoices {
 
 	payInvoicePayment = async (invoice: iGetInvoicesResult | undefined, deleteAll: boolean) => {
 		if (!invoice) return;
+		const amountToPay = invoice.invoices[0].totalValue - invoice.invoices[0].totalPaid;
+		if (amountToPay <= 0) return [];
 		const response = await fetch.POSTJSON('RequestInvoicePayment', {
 			id: invoice.invoices[0].id,
 			publicID: invoice.invoices[0].publicURL,
-			amountFiat: invoice.invoices[0].totalValue,
+			amountFiat: amountToPay,
 			deleteAll: deleteAll
 		});
 		let payObject: iInvoiceCoin[] = [];
@@ -487,7 +489,6 @@ export class Invoices {
 
 	markSettled = async (invoiceID: number) => {
 		if (!invoiceID) return;
-		// pull a full invoice based on invoiceID
 		const invoice = await this.loadInvoice(invoiceID);
 		if (!invoice) return;
 		const discount = invoice.totalValue - invoice.totalPaid - invoice.totalSent;

@@ -145,7 +145,11 @@ export class MiningPrepaymentServices {
 				price: item.amountFiat.toString(),
 				description: item.description,
 				groupName: item['_groupName'] ?? '',
-				status: eStatus.Existing
+				status: eStatus.Existing,
+				indexValue: item.kWused,
+				indexValue2: item.hashrateUsed,
+				indexValue3: item.kwSpec,
+				indexValue4: item.hashrateSpec
 				// groupName: item._groupName
 			}));
 

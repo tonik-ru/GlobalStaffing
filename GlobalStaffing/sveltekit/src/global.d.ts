@@ -2922,6 +2922,12 @@ declare global {
 		description: string;
 		groupName: string;
 		status: eStatus;
+		startDate?: string;
+		endDate?: string;
+		indexValue: number; // Me.kWused = Common.ConvertDecimal(R("indexValue"))
+		indexValue2: number; // Me.hashrateUsed = Common.ConvertDecimal(R("indexValue2"))
+		indexValue3: number; // Me.kwSpec = Common.ConvertDecimal(R("indexValue3"))
+		indexValue4: number; // Me.hashrateSpec = Common.ConvertDecimal(R("indexValue4"))
 
 		_total?: number;
 	}

@@ -3,6 +3,11 @@
 	import { device, contentTheme } from '$lib/services/utilities/general';
 	import { goto } from '$app/navigation';
 	import Button from '$lib/components/elements/Button.svelte';
+
+	const handleLogin = async () => {
+		await goto('/login', { invalidateAll: true });
+		window.location.reload();
+	};
 </script>
 
 <div id="bbHeader" class="wide bg-blur-gray safe-area-top flex w-full!">
@@ -10,7 +15,7 @@
 		<a href="/" class="flex items-center" data-sveltekit-preload-data="tap">
 			<img class="bbLogo c-p" height="25" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} style="min-width:20px;" />
 		</a>
-		<Button kind="transparent" size="xs" onClick={() => goto('/login')} icon="outline/login-2" className="t-6 h-full! br-0 btn-w2" iconClass="me-1!">Login</Button>
+		<Button kind="transparent" size="xs" onClick={handleLogin} icon="outline/login-2" className="t-6 h-full! br-0 btn-w2" iconClass="me-1!">Login</Button>
 	</header>
 </div>
 

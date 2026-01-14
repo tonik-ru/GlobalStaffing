@@ -172,6 +172,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		fees: 0,
 		feeType: undefined,
 		receipt: [] as iInvoiceV2Item[],
+		receiptID: null,
 		invoicePublicURL: '',
 		wireNote: '',
 		frequency: undefined,

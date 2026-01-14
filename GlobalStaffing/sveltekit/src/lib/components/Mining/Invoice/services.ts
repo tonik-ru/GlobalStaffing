@@ -102,7 +102,11 @@ export class MiningInvoiceServices {
 						price: childItem.amountFiat.toString(),
 						qty: childItem.qty,
 						description: childItem.description,
-						groupName: groupItem.name
+						groupName: groupItem.name,
+						indexValue: childItem.kWused,
+						indexValue2: childItem.hashrateUsed,
+						indexValue3: childItem.kwSpec,
+						indexValue4: childItem.hashrateSpec
 					});
 				}
 			}
