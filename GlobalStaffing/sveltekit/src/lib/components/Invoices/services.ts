@@ -485,7 +485,10 @@ export class Invoices {
 		}
 	};
 
-	markSettled = async (invoice: iInvoiceV2) => {
+	markSettled = async (invoiceID: number) => {
+		if (!invoiceID) return;
+		// pull a full invoice based on invoiceID
+		const invoice = await this.loadInvoice(invoiceID);
 		if (!invoice) return;
 		const discount = invoice.totalValue - invoice.totalPaid - invoice.totalSent;
 		if (discount > invoice.totalValue || discount <= 0) {

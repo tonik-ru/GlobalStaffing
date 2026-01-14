@@ -166,7 +166,7 @@
 											invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 4 ? { text: 'Edit Invoice', onClick: () => goto('/invoices/edit?id=' + invoice['id']) } : null,
 											{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
 											{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
-											{ text: 'Settled Invoice', onClick: () => invoices.markSettled(invoice) },
+											{ text: 'Settle Invoice', onClick: () => invoices.markSettled(invoice['id']) },
 											{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
 										]}
 									/>
