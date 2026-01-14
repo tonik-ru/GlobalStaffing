@@ -2629,10 +2629,10 @@ Public Class restNFT
 
         Dim DS As DataSet
         If watcher Is Nothing Then
-            DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.clientID)
             output.packages = DS.Tables("nft").Select.Select(Function(x) New PoolPackagesResult.package(x, True)).ToList
         Else
-            DS = SessionBasket.PoolPackages(watcher.clientID)
+            DS = SessionBasket.PoolPackages(watcher.clientID, watcher.clientID)
             output.packages = DS.Tables("nft").Select($"id={watcher.nftID}").Select(Function(x) New PoolPackagesResult.package(x, False)).ToList
             output.watcher = True
         End If
@@ -3194,7 +3194,7 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetPoolPayoutOrigin(Request As HttpRequestMessage, req As GetPoolPayoutOriginInput) As HttpResponseMessage
-        Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0)
         Dim package = DS.Tables("nft").Select($"id={req.nftID}").Select(Function(x) New PoolPackagesResult.package(x, True))(0)
 
         Dim minincoreClient As New MiningcoreClient.Client()

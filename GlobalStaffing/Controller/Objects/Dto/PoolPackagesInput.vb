@@ -3,6 +3,7 @@
 Public Class PoolPackagesInput
     Public Property fromDt As DateTime
     Public Property toDt As DateTime
+    Public Property clientID As Integer
 
     Public Property watcherInfo As watcherData
 End Class

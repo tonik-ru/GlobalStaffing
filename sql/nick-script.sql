@@ -17780,7 +17780,8 @@ order by o.id, t.createDate
 GO
 
 create or ALTER proc [dbo].[spGetPoolPackages]
-@customerID int
+@customerID int,
+@filterClientID int
 as
 
 declare @ids table (id int, managerID int, clientID int, managerName nvarchar(50), clientName nvarchar(50))
@@ -17793,6 +17794,7 @@ from customerNft n
 	inner join customer cM on n.customerID = cM.id
 where n.startDate <= getdate() and n.harvestData is not null and n.pauseDate is null
 and (n.customerID = @customerID or app.customerID = @customerID)
+and (@filterClientID = 0 or app.customerID = @filterClientID)
 group by n.id,n.customerID 
 
 select n.id 'nftID', max(w.createDate) 'dt', stat.poolTypeID  
