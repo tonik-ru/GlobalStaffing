@@ -1705,7 +1705,7 @@ Public Class restAccounts
             SessionBasket.Visitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.CurrentVisitor
 
-            SessionBasket.PoolPackages(activeCustomer.ID) = Nothing
+            SessionBasket.PoolPackages(activeCustomer.ID, 0) = Nothing
         End If
 
         Dim app = SessionBasket.GetAppById(req.appID)
