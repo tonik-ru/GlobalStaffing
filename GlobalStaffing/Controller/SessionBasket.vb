@@ -5773,6 +5773,7 @@ Public Class SessionBasket
                                                            ds.Tables(4).TableName = "dashAlgo"
                                                            ds.Tables(5).TableName = "dashFacility"
                                                            ds.Tables(6).TableName = "dashMiner"
+                                                           ds.Tables(7).TableName = "dashHashrate"
                                                        End If
                                                        ds.RemotingFormat = SerializationFormat.Binary
 

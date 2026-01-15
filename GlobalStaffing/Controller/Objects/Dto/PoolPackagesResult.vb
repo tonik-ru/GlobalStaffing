@@ -256,11 +256,6 @@ Public Class PoolPackagesResult
             avgHashrate = rows.Average(Function(x) Common.ConvertDecimal(x("avghashrate")))
             revenue = rows.Select(Function(x) New PoolPackagesResult.candleRevenue(x)).ToList
             revenue.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
-            If revenue.Count > 0 Then
-                Me.avgHashrate = Math.Round(revenue.Average(Function(x) x.avghashrate), 4)
-                Me.unit = revenue.First.unit
-            End If
-
 
             rows = DS.Tables("dashCoin").Select
             coins = rows.Select(Function(x) New PoolPackagesResult.candleCoin(x, statsDT)).ToList
@@ -289,6 +284,13 @@ Public Class PoolPackagesResult
                 avgHashrate = grp.Average(Function(x) x.avghashrate)
                 grp.ForEach(Sub(z) z.ReCalculateCosts(avgHashrate))
             Next
+
+
+            Dim row = DS.Tables("dashHashrate").Select.FirstOrDefault
+            If row IsNot Nothing Then
+                Me.avgHashrate = Math.Round(row("avgHashrate"), 4)
+                Me.unit = row("presentation").ToString
+            End If
 
         End Sub
     End Class
@@ -366,27 +368,6 @@ Public Class PoolPackagesResult
         Public Sub New(R As DataRow)
             MyBase.New(R)
             ma7fiat = Math.Round(Common.ConvertDecimal(R("ma7fiat")), 2)
-        End Sub
-
-        Public Overrides Sub ReCalculateCosts(midHash As Decimal)
-            MyBase.ReCalculateCosts(midHash)
-
-            If midHash > 1000 Then
-                If unit = "G" AndAlso midHash > 10000000 Then
-                    unit = "P"
-                    avghashrate /= 10000000
-                ElseIf unit = "G" AndAlso midHash > 1000 Then
-                    unit = "T"
-                    avghashrate /= 1000
-                ElseIf unit = "T" AndAlso midHash > 1000 Then
-                    unit = "P"
-                    avghashrate /= 1000
-                Else
-                    unit = unit
-                End If
-            Else
-                unit = unit
-            End If
         End Sub
     End Class
 

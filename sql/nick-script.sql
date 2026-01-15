@@ -14,6 +14,13 @@ if  COL_LENGTH('nftMining.dbo.poolDeposits', 'ma7fiat') IS NULL
 	ALTER TABLE nftMining.dbo.poolDeposits ADD ma7fiat money NULL
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAccountBalance') and name = 'balanceFiat')
+begin
+	EXEC sp_rename 'customerAccountBalance.balance',  'balanceFiat', 'COLUMN'; 
+	alter table customerAccountBalance add balanceCoin decimal(38,18) null;
+END
+GO
+
 if not exists(select top 1 1 from sys.tables where name='blockInfo')
 	CREATE TABLE dbo.blockInfo(
 		network nvarchar(20) NOT NULL,
@@ -1726,7 +1733,6 @@ BEGIN
 END
 GO
 
-
 create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
@@ -1739,7 +1745,7 @@ BEGIN
 
 	declare @depositWalletID int = null, @depositTypeID int = NULL, @depositAppId INT
 	DECLARE @withdrawWalletID int = null, @withdrawTypeID int = NULL, @withdrawAppId INT
-	DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
+	DECLARE @availableBalanceDeposit DECIMAL(38,18), @availableBalanceWithdraw DECIMAL(38, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
 
 	
 	/* declare variables */
@@ -1779,9 +1785,9 @@ BEGIN
 		SELECT @withdrawAppId = (select top 1 a.id from customerApp a with (nolock) WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
 
 		IF @depositAppId IS NOT NULL
-			SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode,0) b
+			SELECT @availableBalanceDeposit = b.amountCoin - b.amountCoinPending, @availableBalanceFiatDeposit = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @toWallet, @id+1, @toCoinCode,0) b
 		IF @withdrawAppId IS NOT NULL
-			SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @fromCoinCode,0) b
+			SELECT @availableBalanceWithdraw = b.amountCoin - b.amountCoinPending, @availableBalanceFiatWithdraw = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, @id+1, @fromCoinCode,0) b
 
 		IF @depositAppId IS NOT NULL
 			EXEC dbo.spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
@@ -1795,19 +1801,19 @@ BEGIN
 			begin
 				if @depositTypeID in (1,2,7) 
 					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @depositWalletID and transactionid = @id)
-						insert into customerAccountBalance (accountID,transactionID,balance)
-						select @depositWalletID,@id, @availableBalanceFiatDeposit 
+						insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
+						select @depositWalletID,@id, @availableBalanceFiatDeposit,@availableBalanceDeposit
 					else
-						update customerAccountBalance set balance = @availableBalanceFiatDeposit where accountid = @depositWalletID and transactionid = @id
+						update customerAccountBalance set balanceFiat = @availableBalanceFiatDeposit, balanceCoin = @availableBalanceDeposit where accountid = @depositWalletID and transactionid = @id
 			end
 			if @withdrawWalletID is not null
 			begin
 				if @withdrawTypeID in (1,2,7) 
 					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @withdrawWalletID and transactionid = @id)
-						insert into customerAccountBalance (accountID,transactionID,balance)
-						select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
+						insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
+						select @withdrawWalletID,@id, @availableBalanceFiatWithdraw,@availableBalanceWithdraw 
 					else
-						update customerAccountBalance set balance = @availableBalanceFiatWithdraw where accountid = @withdrawWalletID and transactionid = @id
+						update customerAccountBalance set balanceFiat = @availableBalanceFiatWithdraw, balanceCoin = @availableBalanceWithdraw where accountid = @withdrawWalletID and transactionid = @id
 			end
 		end
 
@@ -6412,7 +6418,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		  ,t.exchangePauseReason 
 		  ,t.exchangeData 
 		  ,t.agreementID
-		  ,'runningBalance' = b.balance 
+		  ,'runningBalance' = b.balanceFiat
 		  ,t.timeToComplete
 		  ,t.replenishAmountFiat
 		  ,'lastError' = left(t.lastError,300)
@@ -18140,6 +18146,20 @@ begin
 	group by d.createDate, aa.name
 	order by d.createDate
 
+	select 'avgHashrate' = case 
+							when avg(avgHashrate) > 1000000 then avg(avgHashrate) / 1000000
+							when avg(avgHashrate) > 1000 then avg(avgHashrate) / 1000
+							else avg(avgHashrate)
+							end,
+			'presentation' = case 
+							when avg(avgHashrate) > 1000000 then 'P'
+							when avg(avgHashrate) > 1000 then 'T'
+							else 'G'
+							end
+	from nftMining.dbo.poolDeposits d
+	where (@fromDt is null or d.createDate > @fromDt)
+		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
+		and avgHashrate > 0
 end
 GO
 

@@ -2589,10 +2589,12 @@ Public Class restUsers
     End Function
 
     Private Shared Function CheckEmail(EmailAddress As String) As String
+        Return Nothing
+
         Using client = New Net.Http.HttpClient
             Dim req As New List(Of KeyValuePair(Of String, String))
             req.Add(New KeyValuePair(Of String, String)("user-id", "TeaSoft"))
-            req.Add(New KeyValuePair(Of String, String)("api-key", "JOPMrs4GDQMqPyOP03dZLQktrboaeVyELRnZp21hoCyjQIkB"))
+            req.Add(New KeyValuePair(Of String, String)("api-key", "mFuKNLTlW4qGrGEQim8moCRtptP4mSXNTJM5STYzF1qIMf0d"))
             req.Add(New KeyValuePair(Of String, String)("email", EmailAddress))
 
             Dim content = New Net.Http.FormUrlEncodedContent(req)
