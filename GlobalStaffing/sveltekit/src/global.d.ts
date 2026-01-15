@@ -2126,6 +2126,8 @@ declare global {
 			algos: iPoolPackagesDashboardAlgos[];
 			facilities: iPoolPackagesDashboardFacilities[];
 			miners: iPoolPackagesDashboardMiners[];
+			avgHashrate: number;
+			unit: PoolAllPackagesUnit;
 		};
 		packages: iPoolPackage[];
 		watcher: boolean;
@@ -2135,6 +2137,7 @@ declare global {
 		fromDt?: string;
 		toDt?: string;
 		watcherInfo?: watcherInfo;
+		clientID?: number;
 	}
 
 	interface watcherInfo {

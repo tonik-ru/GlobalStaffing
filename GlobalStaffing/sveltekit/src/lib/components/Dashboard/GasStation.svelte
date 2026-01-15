@@ -79,7 +79,7 @@
 
 <!-- {#if allowGasUI} -->
 <div class="mb-4_5 flex flex-col gap-2">
-	<span class="flex-break t-6 dt w-full! mb-1 flex items-center gap-1">
+	<span class="flex-break t-6 dt mb-1 flex w-full! items-center gap-1">
 		Fees Center
 		<Tip title="Fees Center" text="Fees Center provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 db mb-2">Blockchain Gas Prices</span>
@@ -104,30 +104,44 @@
 	{#if isMounted && $permissions.payment}
 		<div class="mp0 mb-3 flex flex-row">
 			<div class="col flex items-center justify-start gap-5">
-				{#if $permissions.settingsData.customer.allowGasReplenish}
-					<div class="flex items-center justify-start gap-1.5">
-						<span class="flex items-center justify-center bg-frame b-1 b-light ss br-100" style="width:26px; height:26px">
-							<SvgIcon icon="outline/file-invoice" size={12} className="" />
-						</span>
-						<span class="flex flex-col">
-							<span class="t-6 fs100 lh-1">
-								{FormatString.Currency($escrow)}</span>
-							<span class="t-4 text-neutral fs70 lh-sm t-5">
-								Fees Wallet</span>
-						</span>
-
-					</div>
-				{/if}
-				<div class="flex items-center justify-start gap-1.5">
-					<span class="flex items-center justify-center bg-frame b-1 b-light ss br-100" style="width:26px; height:26px">
+				<!-- {#if $permissions.settingsData.customer.allowGasReplenish} -->
+				<div
+					class="h-primary-text flex items-center justify-start gap-1.5"
+					on:click={() => gotoBilling()}
+					role="button"
+					tabindex={0}
+					on:keydown={(e) => {
+						if (e.key === 'Enter') {
+							gotoBilling();
+						}
+					}}
+				>
+					<span class="bg-frame b-1 b-light ss br-100 flex items-center justify-center" style="width:26px; height:26px">
+						<SvgIcon icon="outline/file-invoice" size={12} className="" />
+					</span>
+					<span class="flex flex-col">
+						<span class="t-6 fs100 lh-1"> {FormatString.Currency($escrow)}</span>
+						<span class="t-4 text-neutral fs70 lh-sm t-5"> Fees Wallet</span>
+					</span>
+				</div>
+				<!-- {/if} -->
+				<div
+					class="h-primary-text flex items-center justify-start gap-1.5"
+					on:click={() => gotoBilling()}
+					role="button"
+					tabindex={0}
+					on:keydown={(e) => {
+						if (e.key === 'Enter') {
+							gotoBilling();
+						}
+					}}
+				>
+					<span class="bg-frame b-1 b-light ss br-100 flex items-center justify-center" style="width:26px; height:26px">
 						<SvgIcon icon="gas" size={11} className="" />
 					</span>
 					<span class="flex flex-col">
-						<span class="t-6 fs100 lh-1">
-							{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
-						<span class="t-4 text-neutral fs70 lh-sm t-5">
-							
-							Gas Wallet</span>
+						<span class="t-6 fs100 lh-1"> {FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
+						<span class="t-4 text-neutral fs70 lh-sm t-5"> Gas Wallet</span>
 					</span>
 				</div>
 				<span class="ms-auto flex gap-1">

@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
-	import { PoolUIData, PoolService, PoolStore, PoolUIStore, PoolAllPackagesStore } from './services';
+	import { PoolUIData, PoolService, PoolStore, PoolUIStore, PoolAllPackagesStore, PoolAllPackagesUIStore } from './services';
 	import { AssetDetailInterface } from '../Assets/services';
 	import { accountInformation, accountsIncludingSub } from '$services/utilities/stores';
 	import { permissions } from '$services/utilities/permissions';
@@ -216,9 +216,20 @@
 <div class="flex h-full w-full! flex-col p-0 md:p-3">
 	{#if isMounted}
 		<div class="flex w-full! flex-col px-3 pt-3 pb-1 md:p-0">
-			<div class="bg-frame ss b-r mb-0 flex w-full! flex-col items-end gap-0 p-3 md:mb-4 md:flex-row md:gap-6">
+			<div class="bg-frame ss b-r mb-0 flex w-full! flex-col items-end gap-0 p-3 md:mb-4 md:flex-row md:gap-5">
 				{#if $accountInformation.isLoggedIn}
 					<div class="mb-3 flex w-full flex-row items-end gap-1 md:mb-0 md:w-auto">
+						{#if $PoolAllPackagesUIStore.clientItems.length > 2}
+							<Dropdown
+								label="Clients"
+								size="sm"
+								className="me-1"
+								minWidth={150}
+								items={$PoolAllPackagesUIStore.clientItems}
+								bind:selectedValue={$PoolAllPackagesUIStore.selectedClientID}
+								on:select={() => poolService.selectClient($PoolAllPackagesUIStore.selectedClientID)}
+							/>
+						{/if}
 						<div class="flex flex-1 flex-col md:flex-initial">
 							<Label text="Package *" className="fs80" />
 							{#if $PoolUIStore.loadingPackagesInit}
@@ -276,6 +287,7 @@
 						{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.poolPackages?.packages?.length}
 							<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
 						{/if}
+						<!-- <div class="separator-vertical mx-3 hidden md:block" style="height:38px;"></div> -->
 					</div>
 				{/if}
 				{#if $PoolStore.selectedPackageID && $PoolStore.poolPackages?.packages?.length}

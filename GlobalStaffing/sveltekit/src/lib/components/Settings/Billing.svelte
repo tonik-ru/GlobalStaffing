@@ -50,10 +50,6 @@
 	const downloadHistory = async () => {
 		if (df && de) {
 			await reportsGasExternalDownload(df, de);
-			// let date = df + '-' + de;
-			// // let url = window.location.href + "?date=" + date;
-			// let url = LOCATION_ORIGIN + '/v0/Billing?date=' + encodeURIComponent(date);
-			// window.open(url, '_blank');
 		}
 	};
 
@@ -90,9 +86,8 @@
 
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	{#if $permissions.payment}
-		<div class="w-full! relative mb-3 flex flex-col gap-6 md:flex-row">
-			{#if $permissions.settingsData.customer.allowGasReplenish}
-				<!-- {#if warningAutoReplenish}
+		<div class="relative mb-10 flex w-full! flex-col gap-6 md:flex-row">
+			<!-- {#if warningAutoReplenish}
 					<div
 						class="bg-default b-r c-p h-default-hover relative flex flex-row items-center justify-center gap-1 p-2 text-center"
 						on:click={() => handleFundPrimaryAccount(primaryAccount.id)}
@@ -112,38 +107,39 @@
 					</div>
 				{/if} -->
 
-				<div class="ss b-r w-full! bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
-					<div
-						class="w-full! bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
+			<div class="ss b-r bg-frame relative flex w-full! flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div
+					class="bb-1 b-light z2 bg-blur-thin ss relative flex w-full! items-center justify-between gap-1 p-3
 					"
-					>
-						<span class="fs110 t-6">Fees</span>
-						<div class="flex">
-							<Button
-								text="What is fee wallet?"
-								tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
-								size={20}
-								kind="default"
-								className="round px-2 py-1 ha lh-lg fs70"
-								iconSize={10}
-								icon="info"
-							/>
+				>
+					<span class="fs110 t-6">Fees</span>
+					<div class="flex">
+						<Button
+							text="What is fee wallet?"
+							tip="In order not to delay settlement of transactions, system needs to have available funds in Fees Wallet. Otherwise your transaction will take longer to complete."
+							size={20}
+							kind="default"
+							className="round px-2 py-1 ha lh-lg fs70"
+							iconSize={10}
+							icon="info"
+						/>
+					</div>
+				</div>
+
+				<div class="flex w-full! flex-col items-center justify-between gap-6 p-3 py-5 md:flex-row md:gap-1">
+					<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
+						<div class="flex flex-col items-start gap-1">
+							<span class="h5 t-6 t-5 lh-1 mb-0">
+								<span>{FormatString.Currency($escrow)}</span>
+							</span>
+							<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
 						</div>
 					</div>
 
-					<div class="w-full! flex flex-col items-center justify-between gap-6 p-3 md:flex-row md:gap-1">
-						<div class="w-full! z2 relative flex flex-col items-start" style="z-index: 2;">
-							<div class="flex flex-col items-start gap-1">
-								<span class="h5 t-6 t-5 lh-1 mb-0">
-									<span>{FormatString.Currency($escrow)}</span>
-								</span>
-								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
-							</div>
-						</div>
-
-						<div class="w-full! z2 relative flex flex-col gap-2">
-							<div class="relative flex flex-row items-end gap-6">
-								<div class="w-full! flex flex-col gap-2">
+					<div class="z2 relative flex w-full! flex-col gap-2">
+						<div class="relative flex flex-row items-end gap-6">
+							{#if $permissions.settingsData.customer.allowGasReplenish}
+								<div class="flex w-full! flex-col gap-2">
 									{#if $SettingsInterface.data.customer}
 										<Dropdown
 											portalToBody
@@ -168,17 +164,19 @@
 								</div>
 								<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
 								<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
-							</div>
+							{:else}
+								<Button text="Fund Fees Wallet" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 ms-auto" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+							{/if}
 						</div>
 					</div>
-					<CanvasBlobBackground blur={4} speed={0.35} className="w-full! !h-full absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 				</div>
-			{/if}
+				<CanvasBlobBackground blur={4} speed={0.35} className="w-full! !h-full absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
+			</div>
 
 			{#if $accountInformation.replenishGasWallet}
-				<div class="ss b-r w-full! bg-frame relative flex flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
+				<div class="ss b-r bg-frame relative flex w-full! flex-1 flex-col overflow-hidden" style={$device.desktop ? 'max-width:50%' : ''}>
 					<div
-						class="w-full! bb-1 b-light z2 bg-blur-thin ss relative flex items-center justify-between gap-1 p-3
+						class="bb-1 b-light z2 bg-blur-thin ss relative flex w-full! items-center justify-between gap-1 p-3
 				"
 					>
 						<span class="fs110 t-6">Gas</span>
@@ -195,8 +193,8 @@
 						</div>
 					</div>
 
-					<div class="w-full! flex flex-row items-center justify-end p-3 h-full!">
-						<div class="w-full! z2 relative flex flex-col items-start" style="z-index: 2;">
+					<div class="flex h-full! w-full! flex-row items-center justify-end p-3">
+						<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
 									<span>{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
@@ -205,9 +203,9 @@
 							</div>
 						</div>
 
-						<div class="w-full! z2 relative flex flex-col justify-end gap-2">
+						<div class="z2 relative flex w-full! flex-col justify-end gap-2">
 							<div class="flex flex-row items-center justify-end gap-6">
-								<Button text="Fund" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundGas')} />
+								<Button text="Fund Gas Wallet" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 ms-auto" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundGas')} />
 							</div>
 						</div>
 					</div>
@@ -217,7 +215,7 @@
 		</div>
 	{/if}
 
-	<div class="w-full! mb-2 flex flex-row justify-between gap-1">
+	<div class=" mb-2 flex w-full! flex-row justify-between gap-1">
 		<h6 class="mh5 mfl mmt-1 mh5 mb-0">Transaction History</h6>
 		<div class="float-end">
 			<button
@@ -317,12 +315,30 @@
 		actionText="Replenish"
 	>
 		{#if $accountInformation.incomingGasWallet}
-			<div class="bg-default b-r mb-4 p-3">
-				<span class="mb-1 block"> Deposit funds to your fee account using the wallet address below </span>
-				<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6 p-1 bg-frame b-r" iconSize={12} />
-				<span class="fs80 t-4 lh-sm mt-2"
-					>Deposit only <span class="text-default t-6 text-decoration-underline">USDC</span> on <span class="text-default t-6 text-decoration-underline">Ethereum</span> network!</span
-				>
+			<div class="bg-default b-r relative mb-4 overflow-hidden p-4">
+				<div class="mb-3 flex items-center gap-2">
+					<div class="bg-primary-soft b-r flex items-center justify-center p-2">
+						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
+					</div>
+					<div class="flex flex-col">
+						<span class="t-6 font-semibold">Direct Deposit</span>
+					</div>
+				</div>
+
+				<div class="bg-frame b-r mb-3 p-3">
+					<span class="fs80 t-5 db mb-2">Deposit Address</span>
+					<div class="flex items-center gap-1.5">
+						<SvgIcon coinCode="USDC" size={18} className="text-primary" showCoinCode={false} />
+						<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
+					</div>
+				</div>
+
+				<div class="bg-warning-soft b-r flex items-center gap-2 p-2">
+					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
+					<span class="fs75 t-5 lh-sm">
+						Only send <span class="t-6 font-semibold">USDC</span> on the <span class="t-6 font-semibold">Ethereum</span> network. Sending other assets may result in permanent loss.
+					</span>
+				</div>
 			</div>
 			<span class="horizontal-separator mb-4"><span>OR</span></span>
 		{/if}
@@ -425,9 +441,9 @@
 	<ModalHandler title="Fund Gas Wallet" kind="crystal" message bind:open={$SettingsInterface.modal.open}>
 		<div class="flex flex-col gap-6">
 			<!-- Option 1: Direct Deposit -->
-			<div class="bg-default b-r p-4 relative overflow-hidden">
-				<div class="flex items-center gap-2 mb-3">
-					<div class="bg-primary-soft b-r p-2 flex items-center justify-center">
+			<div class="bg-default b-r relative overflow-hidden p-4">
+				<div class="mb-3 flex items-center gap-2">
+					<div class="bg-primary-soft b-r flex items-center justify-center p-2">
 						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
 					</div>
 					<div class="flex flex-col">
@@ -435,20 +451,19 @@
 						<span class="fs75 t-4">Send ETH to your gas wallet</span>
 					</div>
 				</div>
-				
-				<div class="bg-frame b-r p-3 mb-3">
+
+				<div class="bg-frame b-r mb-3 p-3">
 					<span class="fs80 t-5 db mb-2">Deposit Address</span>
 					<div class="flex items-center gap-1.5">
 						<SvgIcon coinCode="ETH" size={18} className="text-primary" showCoinCode={false} />
 						<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="ETH" network="ETH" className="fs100 t-6" iconSize={14} />
-
 					</div>
 				</div>
-				
-				<div class="bg-warning-soft b-r p-2 flex items-center gap-2">
+
+				<div class="bg-warning-soft b-r flex items-center gap-2 p-2">
 					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
 					<span class="fs75 t-5 lh-sm">
-						Only send <span class="font-semibold t-6">ETH</span> on the <span class="font-semibold t-6">Ethereum</span> network. Sending other assets may result in permanent loss.
+						Only send <span class="t-6 font-semibold">ETH</span> on the <span class="t-6 font-semibold">Ethereum</span> network. Sending other assets may result in permanent loss.
 					</span>
 				</div>
 			</div>
@@ -457,8 +472,8 @@
 
 			<!-- Option 2: Fund via Payments -->
 			<div class="bg-default b-r p-4 opacity-60">
-				<div class="flex items-center gap-2 mb-3">
-					<div class="bg-neutral-soft b-r p-2 flex items-center justify-center">
+				<div class="mb-3 flex items-center gap-2">
+					<div class="bg-neutral-soft b-r flex items-center justify-center p-2">
 						<SvgIcon icon="bolt" size={18} className="t-4" />
 					</div>
 					<div class="flex flex-col">
@@ -466,17 +481,9 @@
 						<span class="fs75 t-4">Transfer from your existing wallets</span>
 					</div>
 				</div>
-				
-				<Button 
-					text="Fund from Wallets" 
-					icon="outline/arrow-right" 
-					iconSize={12} 
-					className="w-full! justify-center" 
-					kind="default" 
-					size="md" 
-					disabled={true}
-				/>
-				<span class="fs70 t-4 mt-2 db text-center">Coming soon</span>
+
+				<Button text="Fund from Wallets" icon="outline/arrow-right" iconSize={12} className="w-full! justify-center" kind="default" size="md" disabled={true} />
+				<span class="fs70 t-4 db mt-2 text-center">Coming soon</span>
 			</div>
 		</div>
 	</ModalHandler>

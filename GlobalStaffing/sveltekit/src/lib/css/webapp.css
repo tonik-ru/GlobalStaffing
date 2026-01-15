@@ -3690,16 +3690,17 @@ table.pr0 th:last-of-type {
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
-	background: var(--bg-default);
+	background: var(--bg-frame);
+	border: 2px solid var(--border-color);
 	padding: 0px;
-	width: 18px;
-	height: 18px;
+	width: 22px;
+	height: 22px;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--text-neutral);
-	font-size: 8px;
+	color: var(--text-muted-light);
+	font-size: 9px;
 	font-weight: 600;
 	line-height: 1;
 }

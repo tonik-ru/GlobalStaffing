@@ -10,6 +10,7 @@
 	import Tabs from '$components/elements/Tabs.svelte';
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	import DaysSelect from '$components/elements/DaysSelect.svelte';
+	import Dropdown from '$components/elements/Dropdown.svelte';
 
 	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore } from './services';
 	import Toggle from '$components/elements/Toggle.svelte';
@@ -77,8 +78,8 @@
 			</div>
 		{/if}
 		<div class="flex w-full! flex-col px-3 py-1 md:p-0">
-			<div class="grid w-full! grid-cols-1 items-start gap-0 md:gap-4 xl:grid-cols-12">
-				<div class="flex w-full! flex-col gap-3 md:gap-4 xl:col-span-8">
+			<div class="grid w-full! grid-cols-1 items-start gap-0 md:gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+				<div class="flex w-full! flex-col gap-3 md:gap-4 xl:min-w-0">
 					<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
 						<div class="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
 							<div class="flex flex-row items-center gap-2">
@@ -120,7 +121,7 @@
 						{/key}
 					</div>
 					<div class="bg-frame ss b-r mb-2 flex w-full! flex-col gap-3 p-2 md:mb-0 md:p-3">
-						<div class="w-full! overflow-x-auto md:overflow-visible">
+						<div class="scrollbar-thin w-full! overflow-x-auto md:overflow-auto">
 							<div class=" flex w-max flex-row gap-3 md:grid md:w-full! md:grid-cols-5 md:gap-4">
 								<div class="flex min-w-[150px] flex-col gap-2">
 									<Label text="Revenue by Coin" className="fs80 md:fs90 m0" />
@@ -222,7 +223,7 @@
 					</div>
 				</div>
 
-				<div class="col-span-4 grid w-full! gap-3 md:gap-4">
+				<div class="grid w-full! gap-3 md:gap-4 xl:min-w-0">
 					<!-- Desktop/tablet control bar (original placement) -->
 					{#if $device.desktop}
 						<div class="bg-frame ss b-r flex w-full! flex-col items-start gap-3 p-2 md:flex-row md:items-end md:gap-8 md:p-3">
@@ -286,7 +287,13 @@
 							<Label text="Hashrate" className="fs80 md:fs90 text-neutral m0" />
 							<span class="fs100 md:fs110 t-6">
 								<!-- {FormatString.Number($PoolAllPackagesStore.totals.avgHashrate, 2)} -->
-								{FormatString.NumberToHashrate($PoolAllPackagesStore.totals.avgHashrate, $PoolAllPackagesStore.totals.unit, 2)}
+								{FormatString.Number($PoolAllPackagesStore.totals.avgHashrate, 2)}
+								{$PoolAllPackagesStore.totals.unit}H/s <span class="fs70 md:fs85 t-5 text-neutral">Average</span>
+							</span>
+							<span class="fs100 md:fs110 t-6">
+								<!-- {FormatString.Number($PoolAllPackagesStore.totals.avgHashrate, 2)} -->
+								{FormatString.Number($PoolAllPackagesStore.totals.currentHashrate, 2)}
+								{$PoolAllPackagesStore.totals.hashrateUnit}H/s <span class="fs70 md:fs85 t-5 text-neutral">Current</span>
 							</span>
 						</div>
 

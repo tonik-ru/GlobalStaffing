@@ -84,6 +84,7 @@ export class PoolService {
 		const payload: PoolPackagesInput = {
 			fromDt: _PoolAllPackagesUIStore.customStartDate ? _PoolAllPackagesUIStore.customStartDate : undefined,
 			toDt: _PoolAllPackagesUIStore.customEndDate ? _PoolAllPackagesUIStore.customEndDate : undefined,
+			clientID: _PoolAllPackagesUIStore.selectedClientID === 0 ? undefined : _PoolAllPackagesUIStore.selectedClientID,
 			watcherInfo: _accountInformation.isLoggedIn
 				? undefined
 				: {
@@ -96,10 +97,13 @@ export class PoolService {
 		if (request.ok) {
 			this.POOL_PACKAGES = await request.json();
 			if (!isProduction) {
-				this.POOL_PACKAGES.dashboard = seed_poolPackages.dashboard;
+				this.POOL_PACKAGES = seed_poolPackages;
 			}
 			console.log('poolPackages', this.POOL_PACKAGES);
 			await storeUpdate(PoolStore, { poolPackages: this.POOL_PACKAGES }, { replace: false });
+			if (init) {
+				await this.buildClientItems();
+			}
 			await PoolUIStoreUpdate({ loadingPackages: false, loadingPackagesInit: false }, { replace: false });
 			return this.POOL_PACKAGES;
 		} else {
@@ -110,6 +114,27 @@ export class PoolService {
 			await PoolUIStoreUpdate({ loadingPackages: false, loadingPackagesInit: false }, { replace: false });
 		}
 		return undefined;
+	};
+
+	buildClientItems = async () => {
+		const packages = this.POOL_PACKAGES?.packages || [];
+		const clientMap = new Map<number, string>();
+		for (const pkg of packages) {
+			if (pkg.clientID && !clientMap.has(pkg.clientID)) {
+				clientMap.set(pkg.clientID, pkg.clientNamte || `Client ${pkg.clientID}`);
+			}
+		}
+		const items: ClientDropdownItem[] = [{ text: 'All Clients', value: 0 }];
+		clientMap.forEach((name, id) => {
+			items.push({ text: name, value: id });
+		});
+		await PoolAllPackagesUIStoreUpdate({ clientItems: items }, { replace: false });
+	};
+
+	selectClient = async (clientID: number) => {
+		await PoolAllPackagesUIStoreUpdate({ selectedClientID: clientID }, { replace: false });
+		await this.poolPackages(true, false);
+		await this.init();
 	};
 
 	getNFTStats = async (nftID: number, type: eGetNFTStatsType) => {
@@ -729,6 +754,7 @@ export type PoolAllPackagesTotals = {
 	totalKwh: number;
 	marginPct: number;
 	avgHashrate: number;
+	currentHashrate: number;
 	unit: PoolAllPackagesUnit;
 	hashrateUnit?: PoolAllPackagesUnit;
 	avgProduction: number;
@@ -807,6 +833,7 @@ export class PoolAllPackagesState {
 		totalKwh: 0,
 		marginPct: 0,
 		avgHashrate: 0,
+		currentHashrate: 0,
 		unit: '' as PoolAllPackagesUnit,
 		hashrateUnit: '' as PoolAllPackagesUnit,
 		avgProduction: 0,
@@ -821,6 +848,7 @@ export class PoolAllPackagesState {
 		totalKwh: 0,
 		marginPct: 0,
 		avgHashrate: 0,
+		currentHashrate: 0,
 		unit: '' as PoolAllPackagesUnit,
 		hashrateUnit: '' as PoolAllPackagesUnit,
 		avgProduction: 0,
@@ -863,10 +891,11 @@ export const PoolAllPackagesStore = writable<PoolAllPackagesState>(new PoolAllPa
 
 export type PoolAllPackagesChartType = 'revenue' | 'cost' | 'profit';
 
+export type ClientDropdownItem = { text: string; value: number };
+
 export class PoolAllPackagesUIState {
 	tab: PoolAllPackagesTab = 'overview';
 	breakdown: PoolAllPackagesBreakdownType = 'coins';
-	// timeRange: PoolAllPackagesTimeRange = '30d';
 	customStartDate: string = '';
 	customEndDate: string = '';
 	customRangeDays: number = 90;
@@ -874,11 +903,13 @@ export class PoolAllPackagesUIState {
 
 	timeRangeChangeKey: number = 0;
 
-	// Chart display options
 	chartType: PoolAllPackagesChartType = 'revenue';
 	showDifficultyType: 1 | 2 = 1;
 	facilityChartType: 'percentage' | 'active' | 'down' = 'percentage';
 	activeTab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' = 'coins';
+
+	selectedClientID: number = 0;
+	clientItems: ClientDropdownItem[] = [];
 }
 export const PoolAllPackagesUIStore = writable<PoolAllPackagesUIState>(new PoolAllPackagesUIState());
 
@@ -969,7 +1000,6 @@ export class PoolAllPackagesService {
 		kwh: number;
 		avgHashrate: number;
 		unit: PoolAllPackagesUnit;
-		hashrateUnit: PoolAllPackagesUnit;
 	} {
 		const agg = data.reduce(
 			(acc, item) => {
@@ -980,10 +1010,9 @@ export class PoolAllPackagesService {
 				acc.avgHashrateSum += item.avghashrate || 0;
 				acc.count++;
 				acc.unit = item.unit || acc.unit;
-				acc.hashrateUnit = item.hashrateUnit || acc.hashrateUnit;
 				return acc;
 			},
-			{ gross: 0, cost: 0, net: 0, kwh: 0, avgHashrateSum: 0, count: 0, unit: '' as PoolAllPackagesUnit, hashrateUnit: '' as PoolAllPackagesUnit }
+			{ gross: 0, cost: 0, net: 0, kwh: 0, avgHashrateSum: 0, count: 0, unit: '' as PoolAllPackagesUnit }
 		);
 		return {
 			gross: agg.gross,
@@ -991,8 +1020,7 @@ export class PoolAllPackagesService {
 			net: agg.net,
 			kwh: agg.kwh,
 			avgHashrate: agg.count ? agg.avgHashrateSum / agg.count : 0,
-			unit: agg.unit,
-			hashrateUnit: agg.hashrateUnit
+			unit: agg.unit
 		};
 	}
 
@@ -1000,6 +1028,29 @@ export class PoolAllPackagesService {
 		if (!data || data.length === 0) return 0;
 		const totalProduction = data.reduce((sum, item) => sum + (item.production || 0), 0);
 		return totalProduction / data.length;
+	}
+
+	private getHashrateMultiplier(unit: string): number {
+		const multipliers: Record<string, number> = { H: 1, K: 1e3, M: 1e6, G: 1e9, T: 1e12, P: 1e15, E: 1e18 };
+		return multipliers[unit?.toUpperCase()] || 1;
+	}
+
+	private normalizeHashrate(totalH: number): { value: number; unit: PoolAllPackagesUnit } {
+		if (!totalH) return { value: 0, unit: '' as PoolAllPackagesUnit };
+		const units: PoolAllPackagesUnit[] = ['', 'K', 'M', 'G', 'T', 'P'];
+		let idx = 0;
+		let val = totalH;
+		while (val >= 1000 && idx < units.length - 1) {
+			val /= 1000;
+			idx++;
+		}
+		return { value: val, unit: units[idx] };
+	}
+
+	private sumPackageHashrate(packages: iPoolPackage[], field: 'currentHashrate' | 'dailyHashrate'): { value: number; unit: PoolAllPackagesUnit } {
+		if (!packages?.length) return { value: 0, unit: '' as PoolAllPackagesUnit };
+		const totalH = packages.reduce((sum, p) => sum + (p[field] || 0) * this.getHashrateMultiplier(p.hashratePresentation), 0);
+		return this.normalizeHashrate(totalH);
 	}
 
 	private aggregateBreakdown<
@@ -1382,6 +1433,11 @@ export class PoolAllPackagesService {
 		const totalsAgg = this.sumTotals(revenue);
 		const marginPct = totalsAgg.gross ? (totalsAgg.net / totalsAgg.gross) * 100 : 0;
 		const avgProduction = this.calculateAvgProduction(facilities);
+		const avgHashrate = dashboard.avgHashrate || 0;
+		const avgHashrateUnit = dashboard.unit || ('' as PoolAllPackagesUnit);
+		const latestRevenue = revenue[revenue.length - 1];
+		const currentHashrate = latestRevenue?.avghashrate || 0;
+		const currentHashrateUnit = latestRevenue?.unit || avgHashrateUnit;
 
 		const workers = packages.reduce(
 			(acc, p) => {
@@ -1426,9 +1482,10 @@ export class PoolAllPackagesService {
 			totalNet: totalsAgg.net,
 			totalKwh: totalsAgg.kwh,
 			marginPct,
-			avgHashrate: totalsAgg.avgHashrate,
-			unit: totalsAgg.unit,
-			hashrateUnit: totalsAgg.hashrateUnit,
+			avgHashrate: avgHashrate,
+			currentHashrate: currentHashrate,
+			unit: avgHashrateUnit,
+			hashrateUnit: currentHashrateUnit,
 			avgProduction: avgProduction,
 			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
@@ -1439,8 +1496,10 @@ export class PoolAllPackagesService {
 			totalNet: totalsAgg.net,
 			totalKwh: totalsAgg.kwh,
 			marginPct: marginPct,
-			avgHashrate: totalsAgg.avgHashrate,
-			unit: totalsAgg.unit,
+			avgHashrate: avgHashrate,
+			currentHashrate: currentHashrate,
+			unit: avgHashrateUnit,
+			hashrateUnit: currentHashrateUnit,
 			avgProduction: avgProduction,
 			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
