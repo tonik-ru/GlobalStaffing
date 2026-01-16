@@ -3769,7 +3769,7 @@ Public Class SessionBasket
             gasPrice = 5 - fees
         End If
 
-        If Customer.IsMasterCustomer = False AndAlso availableForFee - fees - gasPrice < Customer.feeReplenishMin Then
+        If Customer.IsMasterCustomer = False AndAlso availableForFee - fees - gasPrice < 0 Then
             If Customer.feeReplenishMin < 0 Then 'post-pay
                 If Customer.feeReplenishAmount <= 0 OrElse Customer.feeReplenishAmount + availableForFee - fees < 0 Then
                     need = Math.Ceiling((fees + gasPrice + -availableForFee) * 100) / 100

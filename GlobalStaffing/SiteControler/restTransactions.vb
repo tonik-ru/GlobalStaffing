@@ -1107,11 +1107,11 @@ Public Class restTransactions
                     If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso req.fees > 0 Then
                         If WalletFrom.CoinCode.ToLower <> "btc" Then
                             Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
-                            If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
+                            If avail - req.fees <= 0 Then
                                 If ActiveCustomer.allowLevel2 Then
                                     avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
                                 End If
-                                If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
+                                If avail <= 0 Then
                                     output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
                                 End If
                             End If
