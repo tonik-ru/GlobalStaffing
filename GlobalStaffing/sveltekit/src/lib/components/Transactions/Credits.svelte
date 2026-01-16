@@ -116,21 +116,28 @@
 					>
 						<svelte:fragment slot="dropdownItem" let:item>
 							{#if item}
-								<div class="flex flex-row items-center gap-1">
+								<div class="flex flex-col items-start gap-1">
 									<div class="fs90 flex w-full! flex-1 flex-row items-center justify-start gap-1">
 										{item.name}
 									</div>
-									{#if item && 'toAddress' in item ? item.toAddress : false}
-										<div class="fs75 t-5 ms-auto flex flex-row items-center justify-start gap-1">
-											<span class="b-r bg-default b-1 b-light lh-1 p-1">
-												**{item['toAddress']?.slice(-4)}
-											</span>
+									{#if item['profilesFull'] && Array.isArray(item['profilesFull']) && item['profilesFull'].length > 0}
+										<div class="flex flex-row items-center justify-start gap-1">
+											{#each item['profilesFull'] as profile}
+												{#if profile.active && profile.toAddress}
+													<div class="fs75 t-5 flex flex-row items-start justify-start gap-1">
+														<span class="b-r bg-default b-1 b-light lh-1 flex flex-row items-center justify-start gap-1 p-1">
+															<SvgIcon size={9} showCoinCode={false} coinCode={profile.toCoinCode} />
+															{profile?.toAddress?.slice(-4)}
+														</span>
+													</div>
+													<span class="fs75 hidden">
+														{item['toAddress']}
+													</span>
+												{/if}
+											{/each}
 										</div>
 									{/if}
 								</div>
-								<span class="fs75 hidden">
-									{item['toAddress']}
-								</span>
 							{/if}
 						</svelte:fragment>
 					</Dropdown>
