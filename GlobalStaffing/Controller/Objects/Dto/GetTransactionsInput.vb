@@ -14,6 +14,7 @@
     Public Property fromDate As DateTime
     Public Property toDate As DateTime
     Public Property profileID As Integer
+    Public Property receipientID As Integer
     Public Property status As eSearchStatus
     Public Property invoice As String
     Public Property id As Integer

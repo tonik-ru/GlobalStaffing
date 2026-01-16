@@ -2721,9 +2721,9 @@ Public Class restTransactions
                 Select Case req.type
                     Case GetTransactionsInput.eSearchType.Incoming : types = eTransactionType.Incoming
                     Case GetTransactionsInput.eSearchType.Refund : types = eTransactionType.Refund
-                    Case GetTransactionsInput.eSearchType.System : types = $"{ eTransactionType.ServiceTax},{eTransactionType.ExchangeFee},{eTransactionType.ServiceFee},{eTransactionType.ServiceReplenish}"
+                    Case GetTransactionsInput.eSearchType.System : types = String.Join(",", New Integer() {eTransactionType.ServiceTax, eTransactionType.ExchangeFee, eTransactionType.ServiceFee, eTransactionType.ServiceReplenish})
                     Case GetTransactionsInput.eSearchType.Transfer : types = eTransactionType.Transfer
-                    Case GetTransactionsInput.eSearchType.Vendor : types = $"{eTransactionType.Vendor},{eTransactionType.VendorAutoPay}"
+                    Case GetTransactionsInput.eSearchType.Vendor : types = String.Join(",", New Integer() {eTransactionType.Vendor, eTransactionType.VendorAutoPay})
                 End Select
                 params.Add(New SqlParameter("@searchTypes", types))
             End If
@@ -2745,12 +2745,14 @@ Public Class restTransactions
                     Case GetTransactionsInput.eSearchStatus.Cancellled : status = eTransactionStatus.Cancelled
                     Case GetTransactionsInput.eSearchStatus.Complete : status = eTransactionStatus.Complete
                     Case GetTransactionsInput.eSearchStatus.InQueue : status = eTransactionStatus.Pending
-                    Case GetTransactionsInput.eSearchStatus.Processing : status = $"{eTransactionStatus.bbBurn},{eTransactionStatus.Processing},{eTransactionStatus.ProcessingInt},{eTransactionStatus.SentToDestination},{eTransactionStatus.Step6},{eTransactionStatus.Step7}"
-                    Case GetTransactionsInput.eSearchStatus.Waiting : status = $"{eTransactionStatus.AdminConfirmation},{eTransactionStatus.mpcSign }"
+                    Case GetTransactionsInput.eSearchStatus.Processing : status = String.Join(",", New Integer() {eTransactionStatus.bbBurn, eTransactionStatus.Processing, eTransactionStatus.ProcessingInt, eTransactionStatus.SentToDestination, eTransactionStatus.Step6, eTransactionStatus.Step7})
+                    Case GetTransactionsInput.eSearchStatus.Waiting : status = String.Join(",", New Integer() {eTransactionStatus.AdminConfirmation, eTransactionStatus.mpcSign})
                 End Select
                 params.Add(New SqlParameter("@status", status))
             End If
-
+            If req.receipientID > 0 Then
+                params.Add(New SqlParameter("@profileIDs", String.Join(",", SessionBasket.Profiles.Select($"addressID={req.receipientID}").Select(Function(x) x("id").ToString).ToArray)))
+            End If
         End If
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
@@ -2759,7 +2761,7 @@ Public Class restTransactions
         'Try
         '    DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
         'Catch ex As Exception
-        '    Throw New Exception("error executing " & DB.ConvertToString("spGetTransactions", params.ToArray), ex)
+        '    Throw New Exception("Error executing " & DB.ConvertToString("spGetTransactions", params.ToArray), ex)
         'End Try
 
 
@@ -2907,7 +2909,7 @@ Public Class restTransactions
             Next
         Catch ex As Exception
             If ex.ToString.Contains("PRODUCT_NOT_READY") Then
-                Throw New Exception("Connection with your bank being prepared.  Please try again in few min")
+                Throw New Exception("Connection With your bank being prepared.  Please Try again In few min")
             Else
                 Throw
             End If

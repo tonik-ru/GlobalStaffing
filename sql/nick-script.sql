@@ -6035,6 +6035,7 @@ ALTER proc [dbo].[spGetTransactions]
 @fromDt datetime = null,
 @toDt datetime = null,
 @profileID int = null,
+@profileIDs nvarchar(max) = null,
 @status nvarchar(max) = null,
 @invoice int = null,
 @scheduleID int = null,
@@ -6167,6 +6168,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
 			and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
 			and (@profileID is null or t.destinationProfileID = @profileID)
+			and (@profileIDs is null or t.destinationProfileID in (select cast(value as int) from string_split(@profileIDs,',')))
 			and (@status is null or (@status <> '-1' and t.confirmStatus in (select status from @statuses)) or (@status = '-1' 
 																						and t.confirmStatus in(1,4,5,6,7,8,9) 
 																						))
