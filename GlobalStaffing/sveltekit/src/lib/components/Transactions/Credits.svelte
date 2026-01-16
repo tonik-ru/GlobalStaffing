@@ -1,17 +1,19 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, Daterange, VirtualList } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, AmountRange, VirtualList } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
 	import { Transactions, TransactionsInterface, transactionDetailsInit } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Regex } from '$lib/services/utilities/regex';
-	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
+	import { cTransactionType, eAccountType, eSearchStatus, eSearchType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
 	import { validateClickableTargets } from '$lib/services/utilities/validate';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import TransactionStatus from './elements/TransactionStatus.svelte';
+	import WalletsDropDown from './elements/WalletsDropDown.svelte';
+	import Daterange from '../elements/Daterange.svelte';
 	// import ActivityCreditsGrid from '$lib/components/Transactions/elements/ActivityCreditsGrid.svelte';
 	const core = new Transactions();
 
@@ -44,101 +46,97 @@
 	} else {
 		items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
 	}
+
+	const searchStatusItems = [
+		{ text: 'Any', value: eSearchStatus.None },
+		...Object.entries(eSearchStatus)
+			.filter(([, value]) => typeof value === 'number' && value !== eSearchStatus.None)
+			.map(([key, value]) => ({
+				text: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+				value: String(value)
+			}))
+	];
+
+	const searchTypeItems = [
+		{ text: 'Any', value: '' },
+		...Object.entries(eSearchType)
+			.filter(([, value]) => typeof value === 'number' && value !== eSearchType.None)
+			.map(([key, value]) => ({
+				text: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+				value: String(value)
+			}))
+	];
 </script>
 
-<div class="w-full!" style="max-width:1000px;">
+<div class="mb-4 w-full!" style="max-width:1000px;">
 	<div class="row g-2">
-		<div class="col col-lg-4 col-12 mb-2">
-			<Dropdown
-				label={_.GetLabel('Type')}
-				search
-				items={[
-					{ text: 'Any', value: '' },
-					{ text: 'Incoming', value: '1' },
-					{ text: 'Non Taxable', value: '7' },
-					{ text: 'Refund', value: '8' },
-					{ text: 'Service Fee', value: '2' },
-					{ text: 'Service Tax', value: '3' },
-					{ text: 'System Fee', value: '4' },
-					{ text: 'AutoPay', value: '6' },
-					{ text: 'Transfer', value: '9' },
-					{ text: 'Unknown', value: '0' },
-					{ text: 'Vendor', value: '5' }
-				]}
-				bind:selectedValue={$TransactionsInterface.ui.cboType}
-			/>
+		<div class="col col-lg-4 col-12">
+			<Dropdown label={_.GetLabel('Type')} size="sm" search items={searchTypeItems} bind:selectedValue={$TransactionsInterface.ui.cboType} />
 		</div>
-		<div class="col col-lg-4 col-12 mb-2">
-			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
+		<div class="col col-lg-4 col-12">
+			<Daterange label="Date Range" size="sm" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 		</div>
 
-		<div class="col col-lg-4 col-12 mb-2">
-			<Input
-				type="text"
-				preventPattern={Regex.digitsOnly()}
-				inputmode="numeric"
-				id="txtID"
-				label={_.GetLabel('ID')}
-				autocomplete="off"
-				placeholder={_.GetLabel('pTranID')}
-				bind:value={$TransactionsInterface.ui.txtID}
-				on:enterKey={() => core.search(2)}
+		<div class="col col-lg-4 col-12">
+			<AmountRange
+				label="Amount Range"
+				size="sm"
+				format="currency"
+				selectAllOnFocus
+				bind:startAmount={$TransactionsInterface.ui.minFiatAmount}
+				bind:endAmount={$TransactionsInterface.ui.maxFiatAmount}
 			/>
 		</div>
+		<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
+			<div class="row g-2">
+				<div class="col col-lg-4 col-12">
+					<Input
+						size="sm"
+						type="text"
+						preventPattern={Regex.digitsOnly()}
+						inputmode="numeric"
+						id="txtID"
+						label={_.GetLabel('ID')}
+						autocomplete="off"
+						placeholder={_.GetLabel('pTranID')}
+						bind:value={$TransactionsInterface.ui.txtID}
+						on:enterKey={() => core.search(2)}
+					/>
+				</div>
+				<div class="col col-lg-4 col-12">
+					<Dropdown
+						label={_.GetLabel('Vendor')}
+						size="sm"
+						id="cboProfile"
+						search
+						itemsConstructor="text:name,value:id"
+						items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.profiles.filter((p) => p.active)]}
+						bind:selectedValue={$TransactionsInterface.ui.cboProfile}
+					/>
+				</div>
+				<div class="col col-lg-4 col-12">
+					<Dropdown label={_.GetLabel('Status')} size="sm" id="cboStatus" search items={searchStatusItems} bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
+				</div>
+				<!-- <div class="col col-lg-4 col-12 mb-2">
+							<Dropdown
+								label={_.GetLabel('Invoice')}
+								id="cboInvoice"
+								items={[
+									{ text: 'Any', value: '' },
+									{ text: 'Attached All', value: '1' },
+									{ text: 'Attached Internal', value: '2' },
+									{ text: 'Attached Private', value: '4' },
+									{ text: 'Attached Public', value: '3' },
+									{ text: 'Pending Internal', value: '5' },
+									{ text: 'Pending Private', value: '7' },
+									{ text: 'Pending Public', value: '6' }
+								]}
+								bind:selectedValue={$TransactionsInterface.ui.cboInvoice}
+							/>
+						</div> -->
+			</div>
+		</SectionReveal>
 	</div>
-	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
-		<div class="row g-2">
-			<div class="col col-lg-4 col-12 mb-2">
-				<Dropdown
-					label={_.GetLabel('Vendor')}
-					id="cboProfile"
-					search
-					itemsConstructor="text:name,value:id"
-					items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.profiles]}
-					bind:selectedValue={$TransactionsInterface.ui.cboProfile}
-				/>
-			</div>
-			<div class="col col-lg-4 col-12 mb-2">
-				<Dropdown
-					label={_.GetLabel('Status')}
-					id="cboStatus"
-					search
-					items={[
-						{ text: 'Any', value: '' },
-						{ text: 'Almost Complete', value: '8' },
-						{ text: 'Cancelled', value: '3' },
-						{ text: 'Cleanup', value: '9' },
-						{ text: 'Complete', value: '2' },
-						{ text: 'Pending', value: '1' },
-						{ text: 'Preparing Reserve', value: '6' },
-						{ text: 'Processing', value: '4' },
-						{ text: 'Processing', value: '7' },
-						{ text: 'Processing Int', value: '5' },
-						{ text: 'Unknown', value: '0' },
-						{ text: 'Waiting admin confirmation', value: '-1' }
-					]}
-					bind:selectedValue={$TransactionsInterface.ui.cboStatus}
-				/>
-			</div>
-			<div class="col col-lg-4 col-12 mb-2">
-				<Dropdown
-					label={_.GetLabel('Invoice')}
-					id="cboInvoice"
-					items={[
-						{ text: 'Any', value: '' },
-						{ text: 'Attached All', value: '1' },
-						{ text: 'Attached Internal', value: '2' },
-						{ text: 'Attached Private', value: '4' },
-						{ text: 'Attached Public', value: '3' },
-						{ text: 'Pending Internal', value: '5' },
-						{ text: 'Pending Private', value: '7' },
-						{ text: 'Pending Public', value: '6' }
-					]}
-					bind:selectedValue={$TransactionsInterface.ui.cboInvoice}
-				/>
-			</div>
-		</div>
-	</SectionReveal>
 </div>
 
 <div>

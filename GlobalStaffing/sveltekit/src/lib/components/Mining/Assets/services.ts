@@ -1,4 +1,4 @@
-import { eNFTHarvestDataType, eViewType, eSearchType, eDetailType, eSort } from '$lib/services/misc/types';
+import { eNFTHarvestDataType, eViewType, eAssetsSearchType, eDetailType, eSort } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { cancelFetch, purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
@@ -294,17 +294,17 @@ export class AssetsManagementInterfaceSearch {
 	userTags: [] = [];
 	tags: [] = [];
 	categories = [
-		{ text: 'Name', value: eSearchType.Name },
-		{ text: 'Output', value: eSearchType.OutputTH },
-		{ text: 'Address', value: eSearchType.Address },
-		{ text: 'IP', value: eSearchType.IP },
-		{ text: 'Internal Name', value: eSearchType.InternalName },
-		{ text: 'Serial Number', value: eSearchType.Serial },
-		{ text: 'Current TH', value: eSearchType.CurrentTH },
-		{ text: 'Daily TH', value: eSearchType.DailyTH },
-		{ text: 'Uptime', value: eSearchType.Uptime },
-		{ text: 'PO', value: eSearchType.PO },
-		{ text: 'SO', value: eSearchType.SO }
+		{ text: 'Name', value: eAssetsSearchType.Name },
+		{ text: 'Output', value: eAssetsSearchType.OutputTH },
+		{ text: 'Address', value: eAssetsSearchType.Address },
+		{ text: 'IP', value: eAssetsSearchType.IP },
+		{ text: 'Internal Name', value: eAssetsSearchType.InternalName },
+		{ text: 'Serial Number', value: eAssetsSearchType.Serial },
+		{ text: 'Current TH', value: eAssetsSearchType.CurrentTH },
+		{ text: 'Daily TH', value: eAssetsSearchType.DailyTH },
+		{ text: 'Uptime', value: eAssetsSearchType.Uptime },
+		{ text: 'PO', value: eAssetsSearchType.PO },
+		{ text: 'SO', value: eAssetsSearchType.SO }
 	];
 	apiParameters = new AssetsManagementInterfaceApiParameters();
 	mode: 0 | 1 = 0;

@@ -49,6 +49,25 @@ export const eTransactionStatuses = {
 	'8': 'Completing',
 	'9': 'Completing' //Cleanup
 };
+
+export enum eSearchStatus {
+	None = 0,
+	Waiting = 1,
+	InQueue = 2,
+	Processing = 3,
+	Complete = 4,
+	Cancellled = 5
+}
+
+export enum eSearchType {
+	None = 0,
+	Incoming = 1,
+	Refund = 2,
+	System = 3,
+	Transfer = 4,
+	Vendor = 5
+}
+
 export enum eTransactionStatus {
 	AdminConfirmation = -1,
 	MPCSignature = -2,
@@ -530,7 +549,7 @@ export enum eDetailType {
 	Tag = 3
 }
 
-export enum eSearchType {
+export enum eAssetsSearchType {
 	Any = 0,
 	Name = 1,
 	OutputTH = 2,

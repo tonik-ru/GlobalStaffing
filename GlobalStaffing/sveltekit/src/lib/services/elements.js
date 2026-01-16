@@ -40,6 +40,7 @@ import Image from '$lib/components/elements/Image.svelte';
 import ImageZoom from '$lib/components/elements/ImageZoom.svelte';
 import Progress from '$lib/components/elements/Progress.svelte';
 import Daterange from '$lib/components/elements/Daterange.svelte';
+import AmountRange from '$lib/components/elements/AmountRange.svelte';
 import BottomSheet from '$lib/components/elements/BottomSheet.svelte';
 import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
 import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
@@ -144,6 +145,7 @@ export {
 	ImageZoom,
 	Progress,
 	Daterange,
+	AmountRange,
 	BottomSheet,
 	WalletAddress,
 	ModalHandler,

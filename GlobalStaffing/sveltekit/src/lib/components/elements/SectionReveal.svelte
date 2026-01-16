@@ -18,7 +18,7 @@
 	export let displayMode = false;
 </script>
 
-<div class="BBSR ac-c w-full! flex flex-col justify-center gap-6 {className} size-{size}">
+<div class="BBSR ac-c flex w-full flex-col justify-center gap-6 {className} size-{size}">
 	{#if reveal || displayMode}
 		<div in:fly={{ y: -50, duration: 250 }} class="w-full! {displayMode && !reveal ? 'dn-i' : ''}">
 			<slot />

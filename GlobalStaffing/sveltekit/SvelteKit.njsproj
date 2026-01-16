@@ -1641,6 +1641,7 @@
     <Content Include="src\lib\components\Approvals\OtherApprovalDetails.svelte" />
     <Content Include="src\lib\components\Approvals\PendingApprovals.svelte" />
     <Content Include="src\lib\components\CustomerBackoffice\CustomerBackoffice.svelte" />
+    <Content Include="src\lib\components\elements\AmountRange.svelte" />
     <Content Include="src\lib\components\elements\DaysSelect.svelte" />
     <Content Include="src\lib\components\Header\HeaderSessionless.svelte" />
     <Content Include="src\lib\components\Invoices\new.svelte" />

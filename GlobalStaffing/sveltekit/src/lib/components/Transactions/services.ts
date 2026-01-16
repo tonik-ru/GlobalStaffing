@@ -1,4 +1,4 @@
-import { eAccountType } from '$lib/services/misc/types';
+import { eAccountType, eSearchStatus } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate, route, accountInformation } from '$lib/services/utilities/stores';
@@ -100,10 +100,12 @@ class TransactionMethods {
 		cboType: '',
 		txtID: '',
 		cboProfile: '',
-		cboStatus: '',
+		cboStatus: eSearchStatus.None,
 		cboInvoice: '',
 		minTxtDebitDate: '01/01/2018',
 		maxTxtDebitDate: new Date(),
+		minFiatAmount: undefined,
+		maxFiatAmount: undefined,
 		minTxtScheduleDate: '',
 		maxTxtScheduleDate: '',
 		choScheduleProfile: '',
@@ -117,7 +119,7 @@ class TransactionMethods {
 	};
 
 	hasAid = false;
-	profiles: any[] = [];
+	profiles: tProfiles = [];
 
 	scheduled = {
 		searched: false,
@@ -277,14 +279,14 @@ export class Transactions {
 		sendObj['qboSyncStatus'] = -1; // always null unless type 3
 		sendObj['accountID'] = _TransactionsInterface.ui.accountID && _TransactionsInterface.ui.accountID !== 'all' ? _TransactionsInterface.ui.accountID : '';
 		if (type === 1) {
-			_TransactionsInterface.scheduled.searched = false;
-			_TransactionsInterface.scheduledTransactions = [];
-			_TransactionsInterface.scheduled.totalTransactions = 0;
-			_TransactionsInterface.scheduled.totalMoney = 0;
-			sendObj['scheduleOnly'] = true;
-			sendObj['fromDate'] = _TransactionsInterface.ui.minTxtScheduleDate;
-			sendObj['toDate'] = _TransactionsInterface.ui.maxTxtScheduleDate;
-			sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
+			// _TransactionsInterface.scheduled.searched = false;
+			// _TransactionsInterface.scheduledTransactions = [];
+			// _TransactionsInterface.scheduled.totalTransactions = 0;
+			// _TransactionsInterface.scheduled.totalMoney = 0;
+			// sendObj['scheduleOnly'] = true;
+			// sendObj['fromDate'] = _TransactionsInterface.ui.minTxtScheduleDate;
+			// sendObj['toDate'] = _TransactionsInterface.ui.maxTxtScheduleDate;
+			// sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
 		} else if (type === 2) {
 			// credits/debits activity
 			_TransactionsInterface.debit.searched = false;
@@ -293,9 +295,12 @@ export class Transactions {
 			_TransactionsInterface.debit.totalTransactions = 0;
 			_TransactionsInterface.debit.totalCredits = 0;
 			_TransactionsInterface.debit.totalDebits = 0;
+			sendObj['status'] = _TransactionsInterface.ui.cboStatus || undefined;
 			sendObj['id'] = _TransactionsInterface.ui.txtID;
 			sendObj['fromDate'] = _TransactionsInterface.ui.minTxtDebitDate;
 			sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
+			sendObj['minFiatAmount'] = _TransactionsInterface.ui.minFiatAmount;
+			sendObj['maxFiatAmount'] = _TransactionsInterface.ui.maxFiatAmount;
 			if (_TransactionsInterface.ui.txtID) {
 				// search by ID should check all dates
 				sendObj['fromDate'] = '1/1/2018';
@@ -318,11 +323,11 @@ export class Transactions {
 			}
 			_TransactionsInterface.debit.searchSource = source;
 		} else if (type === 3) {
-			_TransactionsInterface.quickBooks.searched = false;
-			_TransactionsInterface.quickBooksTransactions = [];
-			_TransactionsInterface.quickBooksCheckedRows = [];
-			_TransactionsInterface.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
-			sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
+			// _TransactionsInterface.quickBooks.searched = false;
+			// _TransactionsInterface.quickBooksTransactions = [];
+			// _TransactionsInterface.quickBooksCheckedRows = [];
+			// _TransactionsInterface.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
+			// sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
 		}
 
 		_TransactionsInterface.ui.resultsLoading = true;
@@ -490,7 +495,7 @@ export class Transactions {
 		const statusIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e: any) => {
 			return e.name == 'Status';
 		});
-		_ReportsInterface.reports.buildUI.creterias[statusIndex].value = _TransactionsInterface.ui.cboStatus == '' ? '0' : String(_TransactionsInterface.ui.cboStatus);
+		_ReportsInterface.reports.buildUI.creterias[statusIndex].value = _TransactionsInterface.ui.cboStatus == eSearchStatus.None ? '0' : String(_TransactionsInterface.ui.cboStatus);
 
 		const transactionID = _ReportsInterface.reports.buildUI.creterias.findIndex((e: any) => {
 			return e.name == 'Transaction ID';
