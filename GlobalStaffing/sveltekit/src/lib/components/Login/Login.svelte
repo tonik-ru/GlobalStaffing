@@ -126,7 +126,7 @@
 		style="justify-content: safe center; "
 	>
 		<div class="logo_w z2 maxW100 flex flex-col items-center justify-center {$device.desktop ? '' : 'pb-1'}">
-			<img class="logo {$device.mobile ? 'mb-2' : 'mb-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
+			<img class="logo {$device.mobile ? 'mb-6' : 'mb-6'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
@@ -213,13 +213,15 @@
 						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={async () => await loginStateSwitch(eLoginStates.KycComplete)} />
 					{/if}
 				</div>
-				{#if $LoginInterface.screens.register}
-					<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="mt-3" onClick={() => handleCancel('register')} />
-				{:else if $LoginInterface.screens.kyc}
-					{#if $LoginInterface.state !== eLoginStates.KycComplete}
-						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="mt-3" onClick={() => handleCancel('kyc')} />
+				<div class="flex w-full items-center justify-center py-4">
+					{#if $LoginInterface.screens.register && !$RegisterInterface.states.regCompleted}
+						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="" onClick={() => handleCancel('register')} />
+					{:else if $LoginInterface.screens.kyc}
+						{#if $LoginInterface.state !== eLoginStates.KycComplete}
+							<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="" onClick={() => handleCancel('kyc')} />
+						{/if}
 					{/if}
-				{/if}
+				</div>
 			</div>
 		{/if}
 
@@ -357,7 +359,7 @@
 	/* desktop only */
 	@media only screen and (min-width: 992px) {
 		.logo {
-			max-width: 200px;
+			max-width: 150px;
 			max-height: 35px;
 		}
 	}

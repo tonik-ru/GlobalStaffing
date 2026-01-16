@@ -503,6 +503,10 @@
 		background: var(--color-danger) !important;
 		color: var(--bg-danger-text) !important;
 	}
+	.h-danger-hover:hover {
+		background: var(--color-danger-hover) !important;
+		color: var(--bg-danger-text) !important;
+	}
 
 	.h-link-text:hover {
 		color: var(--link-color);

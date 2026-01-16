@@ -91,6 +91,7 @@ body > form {
 	--link-hover-color: #0056b3;
 	--color-primary: #214ee2;
 	--color-danger: #dc3545;
+	--color-danger-hover: rgb(155 27 40);
 	--color-danger-orange: #c04c29;
 	--color-success: #28a745;
 	--color-warning: #ffc107;

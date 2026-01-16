@@ -68,6 +68,43 @@
 		goto('/settings/gas');
 	};
 
+	const walletWarningThreshold = 10;
+
+	const getWalletWarning = (value?: number | string | null) => {
+		const parsedValue = typeof value === 'string' ? Number(value) : value;
+		if (typeof parsedValue !== 'number' || Number.isNaN(parsedValue)) {
+			return '';
+		}
+		if (parsedValue === 0) {
+			return 'Balance is $0. Please replenish.';
+		}
+		if (parsedValue < 0) {
+			return 'Balance is negative. Please replenish.';
+		}
+		if (parsedValue <= walletWarningThreshold) {
+			return 'Balance is low. Please replenish soon.';
+		}
+		return '';
+	};
+
+	const handleBillingClick = () => {
+		gotoBilling();
+	};
+
+	const handleBillingKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'Enter') {
+			gotoBilling();
+		}
+	};
+
+	const handleGasPricesClick = () => {
+		getGas('ETH');
+	};
+
+	const handleManageClick = () => {
+		gotoBilling();
+	};
+
 	const handleKeyUp = (e: UI.keyboardEventH) => {
 		runA11yKeyup(e, gotoBilling);
 	};
@@ -102,20 +139,10 @@
 	<!-- <span class="flex-break t-6 mb-1 dt w-full! muted fs90">Blockchain Gas Prices</span> -->
 
 	{#if isMounted && $permissions.payment}
-		<div class="mp0 mb-3 flex flex-row">
+		<div class="mp0 mb-3 flex flex-col gap-2">
 			<div class="col flex items-center justify-start gap-5">
 				<!-- {#if $permissions.settingsData.customer.allowGasReplenish} -->
-				<div
-					class="h-primary-text flex items-center justify-start gap-1.5"
-					on:click={() => gotoBilling()}
-					role="button"
-					tabindex={0}
-					on:keydown={(e) => {
-						if (e.key === 'Enter') {
-							gotoBilling();
-						}
-					}}
-				>
+				<div class="h-primary-text flex items-center justify-start gap-1.5" on:click={handleBillingClick} role="button" tabindex={0} on:keydown={handleBillingKeyDown}>
 					<span class="bg-frame b-1 b-light ss br-100 flex items-center justify-center" style="width:26px; height:26px">
 						<SvgIcon icon="outline/file-invoice" size={12} className="" />
 					</span>
@@ -125,17 +152,7 @@
 					</span>
 				</div>
 				<!-- {/if} -->
-				<div
-					class="h-primary-text flex items-center justify-start gap-1.5"
-					on:click={() => gotoBilling()}
-					role="button"
-					tabindex={0}
-					on:keydown={(e) => {
-						if (e.key === 'Enter') {
-							gotoBilling();
-						}
-					}}
-				>
+				<div class="h-primary-text flex items-center justify-start gap-1.5" on:click={handleBillingClick} role="button" tabindex={0} on:keydown={handleBillingKeyDown}>
 					<span class="bg-frame b-1 b-light ss br-100 flex items-center justify-center" style="width:26px; height:26px">
 						<SvgIcon icon="gas" size={11} className="" />
 					</span>
@@ -145,10 +162,24 @@
 					</span>
 				</div>
 				<span class="ms-auto flex gap-1">
-					<Button onClick={() => getGas('ETH')} text="Gas Prices" kind="default" size="xs" className="round fs80" />
-					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="xs" className="round fs80" />
+					<Button onClick={handleGasPricesClick} text="Gas Prices" kind="default" size="xs" className="round fs80" />
+					<Button onClick={handleManageClick} text="Manage" kind="default" size="xs" className="round fs80" />
 				</span>
 			</div>
+			{#if getWalletWarning($escrow) || getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+				<div class="flex flex-row gap-1">
+					{#if getWalletWarning($escrow)}
+						<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+							{getWalletWarning($escrow)}
+						</span>
+					{/if}
+					{#if getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+						<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+							{getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+						</span>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	{:else}
 		<Lineloader height="50" contentR={25} />

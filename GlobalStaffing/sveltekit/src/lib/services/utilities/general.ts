@@ -78,6 +78,7 @@ export const debounce = (func: any, time = 100) => {
 
 export const isProduction: boolean = process.env.PRODUCTION ? true : false;
 export const isStaging: boolean = process.env.STAGING ? true : false;
+export const isDevelopment: boolean = process.env.DEVELOPMENT ? true : false;
 export const isServerMode: boolean = process.env.SERVERMODE ? true : false;
 export const src = isProduction ? '' : '';
 export const assets = isProduction ? '/assets' : '/src/assets';
@@ -186,7 +187,6 @@ if (typeof WINDOW !== 'undefined') {
 		}, 1)
 	);
 }
-
 
 // Improved TypeScript type definitions
 type ScrollToConfig = {

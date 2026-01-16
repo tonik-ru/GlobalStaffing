@@ -46,6 +46,7 @@ const ICONSSPRITESVERSION = await calculateIconsHash();
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion !== undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
+let development = process.env.NODE_ENV === 'development';
 const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined';
 let serverMode = false;
 let branchName = production && process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME : '';
@@ -346,6 +347,7 @@ export default defineConfig({
 		'process.env.NODE_ENV': JSON.stringify('development'),
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
+		'process.env.DEVELOPMENT': development,
 		'process.env.SERVERMODE': serverMode,
 		'process.env.__AppVersion__': JSON.stringify(appVersionND),
 		'process.env.__AppVersionView__': JSON.stringify(appVersion),
