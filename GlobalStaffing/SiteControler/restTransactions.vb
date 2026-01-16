@@ -2715,7 +2715,18 @@ Public Class restTransactions
             params.Add(New SqlParameter("@recentOnly", 1))
 
         ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
-            params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
+            params.Add(New SqlParameter("@type", -1))
+            If req.type > GetTransactionsInput.eSearchType.None Then
+                Dim types As String = ""
+                Select Case req.type
+                    Case GetTransactionsInput.eSearchType.Incoming : types = eTransactionType.Incoming
+                    Case GetTransactionsInput.eSearchType.Refund : types = eTransactionType.Refund
+                    Case GetTransactionsInput.eSearchType.System : types = $"{ eTransactionType.ServiceTax},{eTransactionType.ExchangeFee},{eTransactionType.ServiceFee},{eTransactionType.ServiceReplenish}"
+                    Case GetTransactionsInput.eSearchType.Transfer : types = eTransactionType.Transfer
+                    Case GetTransactionsInput.eSearchType.Vendor : types = $"{eTransactionType.Vendor},{eTransactionType.VendorAutoPay}"
+                End Select
+                params.Add(New SqlParameter("@searchTypes", types))
+            End If
             If req.walletAddress <> "" AndAlso req.walletAddress.ToString.ToLower <> "all" Then
                 params.Add(New SqlParameter("@walletAddress", req.walletAddress))
                 If req.coinCode <> "" Then params.Add(New SqlParameter("@coinCode", req.coinCode))
@@ -2724,9 +2735,22 @@ Public Class restTransactions
             If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
             If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
             If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
-            If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
             If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
             If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
+            If req.minFiatAmount > 0 Then params.Add(New SqlParameter("@minFiatAmount", req.minFiatAmount))
+            If req.maxFiatAmount > 0 Then params.Add(New SqlParameter("@maxFiatAmount", req.maxFiatAmount))
+            If req.status > 0 Then
+                Dim status As String = ""
+                Select Case req.status
+                    Case GetTransactionsInput.eSearchStatus.Cancellled : status = eTransactionStatus.Cancelled
+                    Case GetTransactionsInput.eSearchStatus.Complete : status = eTransactionStatus.Complete
+                    Case GetTransactionsInput.eSearchStatus.InQueue : status = eTransactionStatus.Pending
+                    Case GetTransactionsInput.eSearchStatus.Processing : status = $"{eTransactionStatus.bbBurn},{eTransactionStatus.Processing},{eTransactionStatus.ProcessingInt},{eTransactionStatus.SentToDestination},{eTransactionStatus.Step6},{eTransactionStatus.Step7}"
+                    Case GetTransactionsInput.eSearchStatus.Waiting : status = $"{eTransactionStatus.AdminConfirmation},{eTransactionStatus.mpcSign }"
+                End Select
+                params.Add(New SqlParameter("@status", status))
+            End If
+
         End If
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)

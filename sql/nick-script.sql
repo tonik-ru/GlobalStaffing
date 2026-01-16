@@ -6031,6 +6031,7 @@ GO
 ALTER proc [dbo].[spGetTransactions]
 @customerID int,
 @type int,
+@searchTypes nvarchar(100) = null,
 @fromDt datetime = null,
 @toDt datetime = null,
 @profileID int = null,
@@ -6046,6 +6047,8 @@ ALTER proc [dbo].[spGetTransactions]
 @coinCode nvarchar(30) = null,
 @multiCoin bit = null,
 @ids nvarchar(max) = null,
+@minFiatAmount money = null,
+@maxFiatAmount money = null,
 @recCount int = null,
 @recentOnly bit = null,
 @webCall bit = null,
@@ -6092,6 +6095,9 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 	
 	declare @statuses table (status int)
 	insert into @statuses select cast(value as int) from string_split(@status,',')
+
+	declare @types table (type int)
+	insert into @types select cast(value as int) from string_split(@searchTypes,',')
 
 	if @recCount is null and @recentOnly = 1
 		select @recCount = 30
@@ -6164,6 +6170,7 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			and (@status is null or (@status <> '-1' and t.confirmStatus in (select status from @statuses)) or (@status = '-1' 
 																						and t.confirmStatus in(1,4,5,6,7,8,9) 
 																						))
+			and (@searchTypes is null or t.type in (select type from @types))
 			and (@scheduleID is null or t.scheduleID = @scheduleID) 
 			and (@parentTransactionID is null or t.parentTransactionID = @parentTransactionID)
 			and (@exchangeTicketID is null or t.exchangeTicketID = @exchangeTicketID)
@@ -6182,6 +6189,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 			and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
 			and (@ids is null or t.id in (select id from @idTable))
 			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
+			and (@minFiatAmount is null or t.fromAmountFiat >= @minFiatAmount or t.toAmountFiat >= @minFiatAmount)
+			and (@maxFiatAmount is null or t.fromAmountFiat < @maxFiatAmount or t.toAmountFiat < @maxFiatAmount)
 			and (@webCall is null or [type] != 14)
 
 	if @webCall = 1 and @recentOnly is null
@@ -9887,17 +9896,18 @@ GO
 ALTER proc [dbo].[spGetProfiles]
 @customerID int
 as
-	declare @subject table(ID int primary key)
+	declare @subject table(ID int primary key, addressName nvarchar(100))
 
-	insert @subject select id
-	from destinationProfile 
-	where deleteDate is null and customerID = @customerID 
+	insert @subject select p.id, apr.name 
+	from destinationProfile p
+		inner join customerAddress aPr on apr.id = p.addressID
+	where p.deleteDate is null and p.customerID = @customerID and aPr.deleteDate is null
 
 	SELECT p.id
       ,[addressID]
 	  ,[publicAddressID]
-	  ,'addressName' = aPr.name 
-	  ,'publicAddressName' = aPu.name
+	  ,'addressName' = s.addressName  
+	  ,'publicAddressName' = '' --obsoleote
       ,profileType 'type'
       ,p.[name]
 	  ,[description]
@@ -9957,8 +9967,6 @@ as
 				group by destinationProfileID) as schedules on p.id = schedules.destinationProfileID 
 	left join transactions t on t.id = trans.id
 	left join proxyZoneItem ziSale on ziSale.id = p.accountingCompanySaleProxyID 
-	left join customerAddress aPr on apr.id = p.addressID 
-	left join customerAddress aPu on apu.id = p.publicAddressID 
 	order by  isnull([active],1) desc, p.name
 GO
 
