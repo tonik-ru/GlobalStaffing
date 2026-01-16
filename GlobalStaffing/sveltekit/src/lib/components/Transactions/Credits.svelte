@@ -108,11 +108,32 @@
 						label={_.GetLabel('Vendor')}
 						size="sm"
 						id="cboProfile"
+						dropdownMinWidth={400}
 						search
 						itemsConstructor="text:name,value:id"
-						items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.profiles.filter((p) => p.active)]}
-						bind:selectedValue={$TransactionsInterface.ui.cboProfile}
-					/>
+						items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.recipients.filter((p) => !p._hidden)]}
+						bind:selectedValue={$TransactionsInterface.ui.receipientID}
+					>
+						<svelte:fragment slot="dropdownItem" let:item>
+							{#if item}
+								<div class="flex flex-row items-center gap-1">
+									<div class="fs90 flex w-full! flex-1 flex-row items-center justify-start gap-1">
+										{item.name}
+									</div>
+									{#if item && 'toAddress' in item ? item.toAddress : false}
+										<div class="fs75 t-5 ms-auto flex flex-row items-center justify-start gap-1">
+											<span class="b-r bg-default b-1 b-light lh-1 p-1">
+												**{item['toAddress']?.slice(-4)}
+											</span>
+										</div>
+									{/if}
+								</div>
+								<span class="fs75 hidden">
+									{item['toAddress']}
+								</span>
+							{/if}
+						</svelte:fragment>
+					</Dropdown>
 				</div>
 				<div class="col col-lg-4 col-12">
 					<Dropdown label={_.GetLabel('Status')} size="sm" id="cboStatus" search items={searchStatusItems} bind:selectedValue={$TransactionsInterface.ui.cboStatus} />

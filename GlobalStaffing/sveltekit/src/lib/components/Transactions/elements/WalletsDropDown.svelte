@@ -29,11 +29,12 @@ bind:selectedValues={dataStore.ui.walletAddresses} -->
 		<MultiSelect
 			label={label && required ? label + ' *' : label}
 			className=""
+			elementClass="fs95"
 			search
 			{required}
 			{size}
 			{items}
-			config={{ itemTextKey: 'displayNameShort', itemValueKey: 'address' }}
+			config={{ itemTextKey: 'displayNameDashboard', itemValueKey: 'address' }}
 			bind:selectedArray={dataStore.ui.walletAddresses}
 		/>
 	{:else}

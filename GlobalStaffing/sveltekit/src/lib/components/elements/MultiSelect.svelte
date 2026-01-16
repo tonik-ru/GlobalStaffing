@@ -262,6 +262,101 @@
 
 	const errorHandler = () => {};
 
+	const truncateMiddle = (node: HTMLElement, text: string) => {
+		if (typeof text !== 'string') text = '';
+
+		let canvas: HTMLCanvasElement | null = null;
+		let observer: ResizeObserver | null = null;
+		let currentText = text;
+
+		const getCtx = () => {
+			if (!canvas) {
+				canvas = document.createElement('canvas');
+			}
+			return canvas.getContext('2d');
+		};
+
+		const doUpdate = () => {
+			const width = node.offsetWidth;
+			if (!width) return;
+
+			const style = window.getComputedStyle(node);
+			const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+			const availWidth = width - padding;
+
+			const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const ctx = getCtx();
+			if (!ctx) return;
+			ctx.font = font;
+
+			const fullWidth = ctx.measureText(currentText).width;
+			if (fullWidth <= availWidth) {
+				node.textContent = currentText;
+				node.title = '';
+				return;
+			}
+
+			node.title = currentText;
+
+			const suffixLen = 6;
+			if (currentText.length <= suffixLen) {
+				node.textContent = currentText;
+				return;
+			}
+
+			const ellipsis = '...';
+			const suffix = currentText.slice(-suffixLen);
+
+			const suffixW = ctx.measureText(suffix).width;
+			const ellipsisW = ctx.measureText(ellipsis).width;
+			const remainingW = availWidth - suffixW - ellipsisW;
+
+			if (remainingW <= 0) {
+				node.textContent = ellipsis + suffix;
+				return;
+			}
+
+			const avgCharW = fullWidth / currentText.length;
+			let fitLen = Math.floor(remainingW / avgCharW);
+
+			if (fitLen >= currentText.length - suffixLen) fitLen = currentText.length - suffixLen - 1;
+
+			let currentW = ctx.measureText(currentText.slice(0, fitLen)).width;
+
+			if (currentW > remainingW) {
+				for (let i = 0; i < 20; i++) {
+					if (currentW <= remainingW) break;
+					fitLen--;
+					currentW = ctx.measureText(currentText.slice(0, fitLen)).width;
+				}
+			} else {
+				for (let i = 0; i < 20; i++) {
+					const nextW = ctx.measureText(currentText.slice(0, fitLen + 1)).width;
+					if (nextW > remainingW) break;
+					fitLen++;
+				}
+			}
+
+			node.textContent = currentText.slice(0, Math.max(0, fitLen)) + ellipsis + suffix;
+		};
+
+		setTimeout(() => {
+			observer = new ResizeObserver(doUpdate);
+			observer.observe(node);
+			doUpdate();
+		}, 1);
+
+		return {
+			update(newText: string) {
+				currentText = typeof newText === 'string' ? newText : '';
+				doUpdate();
+			},
+			destroy() {
+				observer?.disconnect();
+			}
+		};
+	};
+
 	// const scrollBarClick = (event: any) => {
 	// 	if (event.target.classList.contains('scrollbar-thumb')) {
 	// 		scrollBarClicked = true;
@@ -284,6 +379,7 @@
 	$: renderSelectedItems = (selectedItems) => {
 		const mapNames = selectedItems.map((i) => i[config.itemTextKey]);
 		const mapJoined = mapNames.join(', ');
+		if (mapNames.length === 1) return mapJoined;
 		const replacement = `${mapNames.length} Items Selected`;
 		const count = ref ? ref.clientWidth / 10 : 30;
 
@@ -364,14 +460,22 @@
 					role="link"
 					tabindex="0"
 				>
-					<span class=" nowrap" style="overflow: hidden;white-space: pre-wrap;">
-						{#if placeholder && !selectedArray.length}
-							{placeholder}
-						{:else}
-							{renderSelectedItems(selectedItems)}
-						{/if}
-						<!-- {selectedArray.join(', ')} -->
-					</span>
+					{#if selectedItems.length === 1}
+						<span
+							class="wb-all fs90 block w-full! overflow-hidden pe-8"
+							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
+							use:truncateMiddle={selectedItems[0]?.[config.itemTextKey] ?? ''}
+						/>
+					{:else}
+						<span class=" nowrap" style="overflow: hidden;white-space: pre-wrap;">
+							{#if placeholder && !selectedArray.length}
+								{placeholder}
+							{:else}
+								{renderSelectedItems(selectedItems)}
+							{/if}
+						</span>
+					{/if}
+					<!-- {selectedArray.join(', ')} -->
 
 					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
@@ -410,7 +514,7 @@
 								<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 							</div>
 						{/if}
-						<div class="gs_cmw_i w-full! !h-full c-p py-2 columns-{columns}" use:createScrollBar>
+						<div class="gs_cmw_i c-p !h-full w-full! py-2 columns-{columns}" use:createScrollBar>
 							{#if items.length > 1}
 								<span class="gs_cm_item minW100 lh-sm flex flex-row items-center justify-start gap-2 px-3 {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
 									<span class="msItemCheckBox checked flex items-center justify-center">

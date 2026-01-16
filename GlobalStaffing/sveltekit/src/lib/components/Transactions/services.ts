@@ -9,6 +9,7 @@ import _ from '$lib/services/utilities/languages';
 import { AccountsInterface, Transactions as DashboardTransactions, getAccounts } from '../Dashboard/services';
 import { page } from '$app/stores';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
+import { recipientsGet } from '../AddressBook/services';
 
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '$lib/services/utilities/urls';
@@ -111,6 +112,7 @@ class TransactionMethods {
 		choScheduleProfile: '',
 		cboQBStatus: 0,
 		txtIDMobile: '',
+		receipientID: '',
 		walletAddresses: [] as string[],
 		accountID: '',
 		accountType: 1,
@@ -120,6 +122,7 @@ class TransactionMethods {
 
 	hasAid = false;
 	profiles: tProfiles = [];
+	recipients: iAddress[] = [];
 
 	scheduled = {
 		searched: false,
@@ -261,16 +264,25 @@ export class Transactions {
 		await updateStore.update();
 	};
 
-	getProfiles = async () => {
-		const response = await fetch.POSTJSONSILENT('getProfiles', {}, { cache: true, cacheMaxAgeSeconds: 30 });
-		if (response.ok) {
-			const data = await response.json();
-			updateStore.store = TransactionsInterface;
-			updateStore.object = 'profiles';
-			updateStore.value = data.profiles;
-			updateStore.update();
+	getRecipients = async () => {
+		const recipients = await recipientsGet();
+		const _TransactionsInterface = get(TransactionsInterface);
+		if (recipients && recipients.recipients && recipients.recipients.length) {
+			_TransactionsInterface.recipients = recipients.recipients;
 		}
+		await storeUpdate(TransactionsInterface, { recipients: _TransactionsInterface.recipients }, { replace: false });
 	};
+
+	// getProfiles = async () => {
+	// 	const response = await fetch.POSTJSONSILENT('getProfiles', {}, { cache: true, cacheMaxAgeSeconds: 30 });
+	// 	if (response.ok) {
+	// 		const data = await response.json();
+	// 		updateStore.store = TransactionsInterface;
+	// 		updateStore.object = 'profiles';
+	// 		updateStore.value = data.profiles;
+	// 		updateStore.update();
+	// 	}
+	// };
 
 	search = async (type: number) => {
 		const _TransactionsInterface = get(TransactionsInterface);
@@ -301,6 +313,7 @@ export class Transactions {
 			sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
 			sendObj['minFiatAmount'] = _TransactionsInterface.ui.minFiatAmount;
 			sendObj['maxFiatAmount'] = _TransactionsInterface.ui.maxFiatAmount;
+			sendObj['recipientID'] = _TransactionsInterface.ui.receipientID;
 			if (_TransactionsInterface.ui.txtID) {
 				// search by ID should check all dates
 				sendObj['fromDate'] = '1/1/2018';

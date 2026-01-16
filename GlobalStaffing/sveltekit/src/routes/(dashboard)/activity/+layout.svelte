@@ -17,7 +17,8 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await core.getProfiles();
+		// await core.getProfiles();
+		await core.getRecipients();
 		await core.initData();
 		isMounted = true;
 	});

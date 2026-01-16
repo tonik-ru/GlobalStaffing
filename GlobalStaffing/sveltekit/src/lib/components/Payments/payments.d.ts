@@ -132,6 +132,7 @@ declare global {
 
 		addressName: string;
 		publicAddressName: string;
+		toAddress: null | string;
 
 		withdrawExchangeID: number;
 		withdrawBankID: string;
