@@ -320,7 +320,7 @@ export class Transactions {
 				sendObj['toDate'] = '';
 			}
 			sendObj['type'] = _TransactionsInterface.ui.cboType;
-			sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
+			// sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
 			// sendObj['status'] = _TransactionsInterface.ui.cboStatus;
 			sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
 
