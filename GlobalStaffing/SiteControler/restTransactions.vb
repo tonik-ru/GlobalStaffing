@@ -2750,8 +2750,8 @@ Public Class restTransactions
                 End Select
                 params.Add(New SqlParameter("@status", status))
             End If
-            If req.receipientID > 0 Then
-                params.Add(New SqlParameter("@profileIDs", String.Join(",", SessionBasket.Profiles.Select($"addressID={req.receipientID}").Select(Function(x) x("id").ToString).ToArray)))
+            If req.recipientID > 0 Then
+                params.Add(New SqlParameter("@profileIDs", String.Join(",", SessionBasket.Profiles.Select($"addressID={req.recipientID}").Select(Function(x) x("id").ToString).ToArray)))
             End If
         End If
 
