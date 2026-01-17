@@ -505,7 +505,7 @@
 				</span>
 			{/if}
 			{#if open && $device.desktop}
-				<div class="gs_cmw wfc flex flex-col" class:search={search && items.length > 8} style={dropdownMinWidth ? 'min-width:' + dropdownMinWidth + 'px' : ''}>
+				<div class="gs_cmw wfc flex flex-col" class:search={search && items.length > 8} style={dropdownMinWidth ? 'min-width:' + dropdownMinWidth + 'px' : 'min-width:100%;'}>
 					{#if loading}
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:else}

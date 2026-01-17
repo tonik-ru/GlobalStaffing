@@ -120,8 +120,11 @@
 		// Include checkbox column width and actions column width in static columns calculation
 		const staticColsWidth = (showCheckboxes ? 30 : 0) + (showActionsColumn ? actionsColumnWidth : 0);
 
+		// Get visible headers only
+		const visibleHeaders = headerItems.filter((header) => header.visible !== false);
+
 		// Get headers with explicit width
-		const headerItemsWithWidth = headerItems.filter((header) => header.width);
+		const headerItemsWithWidth = visibleHeaders.filter((header) => header.width);
 
 		// Calculate total width of fixed-width columns (respecting maxWidth)
 		const fixedWidthTotal =
@@ -137,7 +140,7 @@
 
 		// Calculate remaining width for auto-width columns
 		let remainingWidth = Math.max(0, gridWidth - fixedWidthTotal);
-		const remainingHeaders = headerItems.filter((header) => !header.width);
+		const remainingHeaders = visibleHeaders.filter((header) => !header.width);
 
 		if (remainingHeaders.length === 0) {
 			// Force reactivity
@@ -941,7 +944,7 @@
 			<slot name="toolbar-right" />
 		</div>
 
-		<div class="dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1 {toolBarSearchWrapperClassName}" style={$device.desktop ? 'min-width: 150px; max-width: 230px;' : ''}>
+		<div class="dw25 ms-auto flex w-full! flex-shrink-1 flex-row gap-1 {toolBarSearchWrapperClassName}" style={$device.desktop ? 'min-width: 240px;' : ''}>
 			{#if search}
 				<slot name="toolbar-search-above" />
 				<div class="dgSearch flex w-full! flex-shrink-1 flex-row gap-1" bind:this={refSearch}>
@@ -956,7 +959,14 @@
 						<input type="text" id="recSearchA" class="recSearch form-control {searchSize} pl30 fs90 pe-9" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 						{#if searchString != ''}
-							<span class="z3 translate-middle-y absolute top-1/2" style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+							<span
+								class="z3 translate-middle-y absolute top-1/2"
+								style="right: 10px; cursor: pointer;"
+								on:click={clearSearch}
+								role="button"
+								tabindex="0"
+								on:keyup={(e) => e.key === 'Enter' && clearSearch()}
+							>
 								<span class="bg-default p5 br-100 flex items-center justify-center" style="width:24px; height:24px;">
 									<SvgIcon icon="close" className="svg-10 p0 m0" />
 								</span>
@@ -970,260 +980,123 @@
 	</div>
 {/if}
 
-<div
-	bind:this={gridContainer}
-	{id}
-	class="gridVirtual grid-container {tableClassName}"
-	class:reorderable={enableReordering}
-	class:wgl={showGridLines}
-	tabindex="0"
-	role="grid"
-	class:haspinnedcolumns={pinnedHeaders.length > 0 || showCheckboxes}
-	style="--actions-width: {actionsColumnWidth}px;"
->
-	{#if showResizeIndicator && enableResizing}
-		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
-	{/if}
-	{#if isMounted}
-		<VirtualList2Unframed {items} {itemHeight} {overscanRows} {noDataMessage}>
-			<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
-				<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
-					{#if showCheckboxes}
-						<div class="grid-tick ns flex items-center justify-center">
-							<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
-						</div>
-					{/if}
-					{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
-						{#if header.visible !== false}
-							<div
-								data-key={header.id}
-								class="grid-cell bg-blur"
-								class:data-icon-only={header.format === '~icon~'}
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
-							>
-								<div
-									class="headerCellText lh-1 flex-1 truncate"
-									class:sortable={header.sortable}
-									draggable={enableReordering ? 'true' : 'false'}
-									on:dragstart={(e) => handleDragStart(e, header)}
-									on:dragover={(e) => handleDragOver(e, header)}
-									on:dragleave={(e) => handleDragLeave(e, header)}
-									on:dragend={handleDragEnd}
-									on:click={() => handleSort(header)}
-									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
-									role="cell"
-									tabindex="0"
-									data-tip={header.tooltip ?? undefined}
-								>
-									{header.text}
-									{#if header.tooltip}
-										<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
-											<SvgIcon icon="info" className="text-muted-light" size={10} />
-										</span>
-									{/if}
-									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
-										<SvgIcon
-											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
-											className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
-											size={10}
-										/>
-									</span>
-								</div>
-								<div class="header-actions">
-									<span class="t-4 cursor-pointer">
-										<Context
-											items={headerContextItems(header)}
-											portalToBody
-											sizeY={22}
-											sizeX={22}
-											icon="arrow-down"
-											round
-											iconSize={10}
-											itemsIconSize={14}
-											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
-											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
-										/>
-									</span>
-								</div>
-								{#if enableResizing}
-									<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-								{/if}
+<!-- Mobile Card Mode -->
+{#if !$device.desktop && $$slots['mobileCard']}
+	<div bind:this={gridContainer} {id} class="gridVirtual grid-container mobile-card-mode {tableClassName}" role="list">
+		{#if isMounted}
+			<VirtualList2Unframed {items} {itemHeight} {overscanRows} {noDataMessage}>
+				<div slot="header" class="hidden"></div>
+				<div
+					data-index={rowIndex}
+					slot="item"
+					let:index={rowIndex}
+					let:item={rowData}
+					let:style
+					{style}
+					class="mobile-card-row {itemRowClassName}"
+					class:c-p={rowClick !== undefined}
+					on:click={(e) => handleRowClick(e, rowIndex)}
+					on:keyup={(e) => e.key === 'Enter' && handleRowClick(e, rowIndex)}
+					role="button"
+					tabindex={0}
+				>
+					<div class="mobile-card-wrapper pb-1">
+						{#if $$slots['actions'] && showActionsColumn}
+							<div class="mobile-card-actions">
+								<slot name="actions" item={items[rowIndex]} index={rowIndex} />
 							</div>
 						{/if}
-					{/each}
-				</div>
-				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
-						{#if header.visible !== false}
-							<div
-								data-key={header.id}
-								class="grid-cell"
-								class:data-icon-only={header.format === '~icon~'}
-								style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
-							>
-								<div
-									class="headerCellText lh-1 flex-1 truncate"
-									class:sortable={header.sortable}
-									draggable={enableReordering ? 'true' : 'false'}
-									on:dragstart={(e) => handleDragStart(e, header)}
-									on:dragover={(e) => handleDragOver(e, header)}
-									on:dragleave={(e) => handleDragLeave(e, header)}
-									on:dragend={handleDragEnd}
-									on:click={() => handleSort(header)}
-									on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
-									role="cell"
-									tabindex="0"
-									data-tip={header.tooltip ?? undefined}
-								>
-									{header.text}
-									{#if header.tooltip}
-										<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
-											<SvgIcon icon="info" className="text-muted-light" size={10} />
-										</span>
-									{/if}
-									<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
-										<SvgIcon
-											icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
-											className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
-											size={10}
-										/>
-									</span>
-								</div>
-								<div class="header-actions">
-									<span class="t-4 cursor-pointer">
-										<Context
-											items={headerContextItems(header)}
-											portalToBody
-											sizeY={22}
-											sizeX={22}
-											round
-											icon="arrow-down"
-											iconSize={10}
-											itemsIconSize={14}
-											allowItemsIcon
-											className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
-											kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
-										/>
-									</span>
-								</div>
-								{#if enableResizing}
-									<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-								{/if}
-							</div>
-						{/if}
-					{/each}
-				</div>
-				{#if showActionsColumn}
-					<div class="right-pinned-columns">
-						<div
-							class="grid-cell actions-cell"
-							style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
-							data-key="actions-column"
-						>
-							<div class="headerCellText flex-1" style="pointer-events: none;">
-								<!-- Empty header for actions column -->
-							</div>
+						<div class="bg-frame b-r b-1 b-light flex h-full w-full p-3">
+							<slot name="mobileCard" item={items[rowIndex]} index={rowIndex} />
 						</div>
 					</div>
-				{/if}
+				</div>
+			</VirtualList2Unframed>
+		{:else}
+			<div class="flex flex-col items-center justify-center gap-2 p-3">
+				<span class="text-muted">Loading...</span>
 			</div>
-
-			<div
-				data-index={rowIndex}
-				slot="item"
-				let:index={rowIndex}
-				let:item={rowData}
-				let:style
-				{style}
-				class="grid-row {itemRowClassName}"
-				class:c-p={rowSelectable || rowClick !== undefined}
-				use:hoverElement={{ enabled: true, delay: 0 }}
-				class:rowActive={rowSelectable && selectedItemID && rowData?.id === selectedItemID}
-				on:mouseenter={() => (hoverIndex = rowIndex)}
-				on:mouseleave={() => (hoverIndex = -1)}
-				on:click={(e) => handleRowClick(e, rowIndex)}
-				on:keyup={(e) => e.key === 'Enter' && handleRowClick(e, rowIndex)}
-				role="row"
-				tabindex={0}
-			>
-				{#if items[rowIndex] && items[rowIndex]['_loading']}
-					<div class="unpinned-columns">
-						<div class="grid-tick ns relative" style="z-index: 2; background:none !important;">
-							<span class="text-muted-light fs90">{rowIndex + 1}</span>
-						</div>
-						<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
-							<span class="text-muted-light fs90">Loading...</span>
-						</div>
-						<div class="translate-middle-y z1 absolute start-0 w-full!" style="top: 50%;">
-							<!-- Loading indicator -->
-							<div class="content-loader"></div>
-						</div>
-					</div>
-					{#if showActionsColumn}
-						<div class="right-pinned-columns">
-							<div
-								class="grid-cell actions-cell"
-								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
-								data-key="actions-column"
-							>
-								<!-- Empty during loading -->
-							</div>
-						</div>
-					{/if}
-				{:else}
+		{/if}
+	</div>
+{:else}
+	<!-- Desktop Grid Mode -->
+	<div
+		bind:this={gridContainer}
+		{id}
+		class="gridVirtual grid-container {tableClassName}"
+		class:reorderable={enableReordering}
+		class:wgl={showGridLines}
+		tabindex="0"
+		role="grid"
+		class:haspinnedcolumns={pinnedHeaders.length > 0 || showCheckboxes}
+		style="--actions-width: {actionsColumnWidth}px;"
+	>
+		{#if showResizeIndicator && enableResizing}
+			<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
+		{/if}
+		{#if isMounted}
+			<VirtualList2Unframed {items} {itemHeight} {overscanRows} {noDataMessage}>
+				<div slot="header" bind:this={gridHeader} class="grid-header bg-blur {headerClassName}">
 					<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
 						{#if showCheckboxes}
-							<div
-								class="grid-tick ns"
-								on:click|stopPropagation={(e) => {
-									items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
-									handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
-								}}
-								on:keyup|stopPropagation={(e) => {
-									if (e.key === 'Enter') {
-										items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
-										handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
-									}
-								}}
-								role="checkbox"
-								tabindex="0"
-								aria-checked={items[rowIndex][checkedKey]}
-							>
-								{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
-									<Checkbox size="sm" checked={items[rowIndex][checkedKey]} />
-								{:else}
-									<span class="text-muted-light fs90">{rowIndex + 1}</span>
-								{/if}
+							<div class="grid-tick ns flex items-center justify-center">
+								<Checkbox size="sm" checked={items.length > 0 && items.every((item) => item[checkedKey])} on:change={() => handleCheckboxClickAll()} />
 							</div>
 						{/if}
 						{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
 							{#if header.visible !== false}
 								<div
 									data-key={header.id}
-									class="grid-cell {header.cellClass ?? ''}"
+									class="grid-cell bg-blur"
 									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
-									role="cell"
-									tabindex="0"
 								>
-									{#if header && header.customCellID}
-										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
-									{:else}
-										<slot name="cell" {header} item={items[rowIndex]}>
-											{#if customCellComponent}
-												<svelte:component this={customCellComponent} {header} valueKey={customCellValueKey} data={customCellData} item={items[rowIndex]} />
-											{:else if header.component}
-												<!-- Only render component if it's a valid component -->
-												{@const component = header.component}
-												{#if typeof component === 'function' || typeof component === 'object'}
-													<svelte:component this={component} {header} item={items[rowIndex]} />
-												{:else}
-													<span class="cell-text">Invalid component</span>
-												{/if}
-											{:else}
-												<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
-											{/if}
-										</slot>
+									<div
+										class="headerCellText lh-1 flex-1 truncate"
+										class:sortable={header.sortable}
+										draggable={enableReordering ? 'true' : 'false'}
+										on:dragstart={(e) => handleDragStart(e, header)}
+										on:dragover={(e) => handleDragOver(e, header)}
+										on:dragleave={(e) => handleDragLeave(e, header)}
+										on:dragend={handleDragEnd}
+										on:click={() => handleSort(header)}
+										on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
+										role="cell"
+										tabindex="0"
+										data-tip={header.tooltip ?? undefined}
+									>
+										{header.text}
+										{#if header.tooltip}
+											<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
+												<SvgIcon icon="info" className="text-muted-light" size={10} />
+											</span>
+										{/if}
+										<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
+											<SvgIcon
+												icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
+												className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
+												size={10}
+											/>
+										</span>
+									</div>
+									<div class="header-actions">
+										<span class="t-4 cursor-pointer">
+											<Context
+												items={headerContextItems(header)}
+												portalToBody
+												sizeY={22}
+												sizeX={22}
+												icon="arrow-down"
+												round
+												iconSize={10}
+												itemsIconSize={14}
+												className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
+												kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
+											/>
+										</span>
+									</div>
+									{#if enableResizing}
+										<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 									{/if}
 								</div>
 							{/if}
@@ -1234,33 +1107,57 @@
 							{#if header.visible !== false}
 								<div
 									data-key={header.id}
-									class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''} {header.cellClass ?? ''}"
+									class="grid-cell"
 									class:data-icon-only={header.format === '~icon~'}
 									style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
-									role="cell"
-									tabindex="0"
 								>
-									{#if header && header.customCellID}
-										<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
-									{:else if header.dataType}
-										<CellContentProcessor rowHover={hoverIndex === rowIndex} {header} item={items[rowIndex]} />
-									{:else}
-										<slot name="cell" {header} item={items[rowIndex]}>
-											{#if customCellComponent}
-												<svelte:component this={customCellComponent} valueKey={customCellValueKey} data={customCellData} {header} item={items[rowIndex]} />
-											{:else if header.component}
-												<!-- Only render component if it's a valid component -->
-												{@const component = header.component}
-												{#if typeof component === 'function' || typeof component === 'object'}
-													<svelte:component this={component} {header} item={items[rowIndex]} />
-												{:else}
-													<span class="cell-text">Invalid component</span>
-												{/if}
-											{:else}
-												<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
-												<!-- <CellContentProcessor {header} item={items[rowIndex]} /> -->
-											{/if}
-										</slot>
+									<div
+										class="headerCellText lh-1 flex-1 truncate"
+										class:sortable={header.sortable}
+										draggable={enableReordering ? 'true' : 'false'}
+										on:dragstart={(e) => handleDragStart(e, header)}
+										on:dragover={(e) => handleDragOver(e, header)}
+										on:dragleave={(e) => handleDragLeave(e, header)}
+										on:dragend={handleDragEnd}
+										on:click={() => handleSort(header)}
+										on:keyup={(e) => e.key === 'Enter' && handleSort(header)}
+										role="cell"
+										tabindex="0"
+										data-tip={header.tooltip ?? undefined}
+									>
+										{header.text}
+										{#if header.tooltip}
+											<span class="grid-hdr-cell-sorticon relative ps-1" style="margin-top:-1px;">
+												<SvgIcon icon="info" className="text-muted-light" size={10} />
+											</span>
+										{/if}
+										<span class="grid-hdr-cell-sorticon ps-1" class:invisible={header._sort === undefined || header._sort === 0}>
+											<SvgIcon
+												icon={header._sort === 1 ? 'sort-amount-asc' : 'sort-amount-desc'}
+												className={header._sort !== undefined && header._sort !== 0 ? 'text-primary' : 'text-muted-light'}
+												size={10}
+											/>
+										</span>
+									</div>
+									<div class="header-actions">
+										<span class="t-4 cursor-pointer">
+											<Context
+												items={headerContextItems(header)}
+												portalToBody
+												sizeY={22}
+												sizeX={22}
+												round
+												icon="arrow-down"
+												iconSize={10}
+												itemsIconSize={14}
+												allowItemsIcon
+												className={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'bg-transparent'}
+												kind={header._sort !== undefined && header._sort !== 0 ? 'primary light' : 'transparent'}
+											/>
+										</span>
+									</div>
+									{#if enableResizing}
+										<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 									{/if}
 								</div>
 							{/if}
@@ -1272,24 +1169,180 @@
 								class="grid-cell actions-cell"
 								style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
 								data-key="actions-column"
-								role="cell"
-								tabindex="0"
 							>
-								<slot name="actions" item={items[rowIndex]} {rowIndex}>
-									<!-- Default empty actions column -->
-								</slot>
+								<div class="headerCellText flex-1" style="pointer-events: none;">
+									<!-- Empty header for actions column -->
+								</div>
 							</div>
 						</div>
 					{/if}
-				{/if}
+				</div>
+
+				<div
+					data-index={rowIndex}
+					slot="item"
+					let:index={rowIndex}
+					let:item={rowData}
+					let:style
+					{style}
+					class="grid-row {itemRowClassName}"
+					class:c-p={rowSelectable || rowClick !== undefined}
+					use:hoverElement={{ enabled: true, delay: 0 }}
+					class:rowActive={rowSelectable && selectedItemID && rowData?.id === selectedItemID}
+					on:mouseenter={() => (hoverIndex = rowIndex)}
+					on:mouseleave={() => (hoverIndex = -1)}
+					on:click={(e) => handleRowClick(e, rowIndex)}
+					on:keyup={(e) => e.key === 'Enter' && handleRowClick(e, rowIndex)}
+					role="row"
+					tabindex={0}
+				>
+					{#if items[rowIndex] && items[rowIndex]['_loading']}
+						<div class="unpinned-columns">
+							<div class="grid-tick ns relative" style="z-index: 2; background:none !important;">
+								<span class="text-muted-light fs90">{rowIndex + 1}</span>
+							</div>
+							<div class="grid-cell relative ps-2" style="width: 200px; z-index: 2; background:none !important;">
+								<span class="text-muted-light fs90">Loading...</span>
+							</div>
+							<div class="translate-middle-y z1 absolute start-0 w-full!" style="top: 50%;">
+								<!-- Loading indicator -->
+								<div class="content-loader"></div>
+							</div>
+						</div>
+						{#if showActionsColumn}
+							<div class="right-pinned-columns">
+								<div
+									class="grid-cell actions-cell"
+									style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
+									data-key="actions-column"
+								>
+									<!-- Empty during loading -->
+								</div>
+							</div>
+						{/if}
+					{:else}
+						<div class="pinned-columns" class:hidden={pinnedHeaders.length === 0 && !showCheckboxes}>
+							{#if showCheckboxes}
+								<div
+									class="grid-tick ns"
+									on:click|stopPropagation={(e) => {
+										items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
+										handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
+									}}
+									on:keyup|stopPropagation={(e) => {
+										if (e.key === 'Enter') {
+											items[rowIndex][checkedKey] = !items[rowIndex][checkedKey];
+											handleCheckboxClick(rowIndex, items[rowIndex][checkedKey] ?? false, e);
+										}
+									}}
+									role="checkbox"
+									tabindex="0"
+									aria-checked={items[rowIndex][checkedKey]}
+								>
+									{#if hoverIndex === rowIndex || items[rowIndex][checkedKey]}
+										<Checkbox size="sm" checked={items[rowIndex][checkedKey]} />
+									{:else}
+										<span class="text-muted-light fs90">{rowIndex + 1}</span>
+									{/if}
+								</div>
+							{/if}
+							{#each pinnedHeaders as header, headerIndex (header.id || `pinned-${headerIndex}`)}
+								{#if header.visible !== false}
+									<div
+										data-key={header.id}
+										class="grid-cell {header.cellClass ?? ''}"
+										class:data-icon-only={header.format === '~icon~'}
+										style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
+										role="cell"
+										tabindex="0"
+									>
+										{#if header && header.customCellID}
+											<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
+										{:else}
+											<slot name="cell" {header} item={items[rowIndex]}>
+												{#if customCellComponent}
+													<svelte:component this={customCellComponent} {header} valueKey={customCellValueKey} data={customCellData} item={items[rowIndex]} />
+												{:else if header.component}
+													<!-- Only render component if it's a valid component -->
+													{@const component = header.component}
+													{#if typeof component === 'function' || typeof component === 'object'}
+														<svelte:component this={component} {header} item={items[rowIndex]} />
+													{:else}
+														<span class="cell-text">Invalid component</span>
+													{/if}
+												{:else}
+													<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
+												{/if}
+											</slot>
+										{/if}
+									</div>
+								{/if}
+							{/each}
+						</div>
+						<div class="unpinned-columns">
+							{#each unpinnedHeaders as header, headerIndex (header.id || `unpinned-${headerIndex}`)}
+								{#if header.visible !== false}
+									<div
+										data-key={header.id}
+										class="grid-cell {focusedCell.row === rowIndex && focusedCell.cellKey === header.id ? 'focused' : ''} {header.cellClass ?? ''}"
+										class:data-icon-only={header.format === '~icon~'}
+										style="width: {getCellWidth(header)}; min-width: {getCellMinWidth(header)}; max-width: {getCellMaxWidth(header)};"
+										role="cell"
+										tabindex="0"
+									>
+										{#if header && header.customCellID}
+											<slot name="customCell" item={items[rowIndex]} {header} {hoverIndex} index={rowIndex} />
+										{:else if header.dataType}
+											<CellContentProcessor rowHover={hoverIndex === rowIndex} {header} item={items[rowIndex]} />
+										{:else}
+											<slot name="cell" {header} item={items[rowIndex]}>
+												{#if customCellComponent}
+													<svelte:component this={customCellComponent} valueKey={customCellValueKey} data={customCellData} {header} item={items[rowIndex]} />
+												{:else if header.component}
+													<!-- Only render component if it's a valid component -->
+													{@const component = header.component}
+													{#if typeof component === 'function' || typeof component === 'object'}
+														<svelte:component this={component} {header} item={items[rowIndex]} />
+													{:else}
+														<span class="cell-text">Invalid component</span>
+													{/if}
+												{:else}
+													<GridVirtualCell rowHover={hoverIndex === rowIndex} item={items[rowIndex]} {header} />
+													<!-- <CellContentProcessor {header} item={items[rowIndex]} /> -->
+												{/if}
+											</slot>
+										{/if}
+									</div>
+								{/if}
+							{/each}
+						</div>
+						{#if showActionsColumn}
+							<div class="right-pinned-columns">
+								<div
+									class="grid-cell actions-cell"
+									style="width: {actionsColumnWidth}px; min-width: {actionsColumnWidth}px; max-width: {actionsColumnWidth}px; overflow: visible; border-right: none;"
+									data-key="actions-column"
+									role="cell"
+									tabindex="0"
+								>
+									{#if $$slots['actions']}
+										<slot name="actions" item={items[rowIndex]} {rowIndex}>
+											<!-- Default empty actions column -->
+										</slot>
+									{/if}
+								</div>
+							</div>
+						{/if}
+					{/if}
+				</div>
+			</VirtualList2Unframed>
+		{:else}
+			<div class="flex flex-col items-center justify-center gap-2 p-3">
+				<span class="text-muted">Loading...</span>
 			</div>
-		</VirtualList2Unframed>
-	{:else}
-		<div class="flex flex-col items-center justify-center gap-2 p-3">
-			<span class="text-muted">Loading...</span>
-		</div>
-	{/if}
-</div>
+		{/if}
+	</div>
+{/if}
 
 <svelte:window on:resize={handleHeaderResizeCaller} />
 
@@ -1321,6 +1374,36 @@
 		/* border-width: 0px; */
 	}
 
+	.grid-container.mobile-card-mode {
+		border: none;
+		background: transparent;
+	}
+
+	.mobile-card-row {
+		width: 100%;
+	}
+
+	.mobile-card-wrapper {
+		position: relative;
+		width: 100%;
+		max-height: 100%;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.mobile-card-actions {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		z-index: 2;
+	}
+	:global(div[slot='mobileCard']) {
+		width: 100%;
+		max-height: 100%;
+		height: 100%;
+		overflow: hidden;
+	}
+
 	.grid-header {
 		display: flex;
 		position: sticky;
@@ -1333,7 +1416,7 @@
 		/* border-top: 1px solid var(--border-color); */
 		/* border-top-left-radius: var(--border-radius);
 		border-top-right-radius: var(--border-radius); */
-		border-right: 1px solid var(--border-color);
+		/* border-right: 1px solid var(--border-color); */
 		width: fit-content;
 		font-size: 0.7rem;
 		font-weight: 600;
@@ -1453,6 +1536,9 @@
 		overflow: visible;
 		/* Prevent Firefox scroll anchoring on individual rows */
 		overflow-anchor: none;
+	}
+	.grid-row:last-of-type {
+		border-bottom: none;
 	}
 
 	.grid-row:last-of-type {

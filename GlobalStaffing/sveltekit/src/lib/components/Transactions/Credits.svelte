@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, AmountRange, VirtualList } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, TicketsGrid, SectionReveal, Label, Text, Currency, AmountRange } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -9,16 +9,20 @@
 	import { cTransactionType, eAccountType, eSearchStatus, eSearchType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
-	import { validateClickableTargets } from '$lib/services/utilities/validate';
 	import SvgIcon from '$elements/SvgIcon.svelte';
 	import TransactionStatus from './elements/TransactionStatus.svelte';
 	import WalletsDropDown from './elements/WalletsDropDown.svelte';
 	import Daterange from '../elements/Daterange.svelte';
+	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	// import ActivityCreditsGrid from '$lib/components/Transactions/elements/ActivityCreditsGrid.svelte';
 	const core = new Transactions();
 
-	let vl;
 	$: vlItemSize = $device.desktop ? 50 : 100;
+	$: isStandardGrid =
+		!$TransactionsInterface.debit.gridByAccountType ||
+		$TransactionsInterface.debit.gridByAccountType == 1 ||
+		$TransactionsInterface.debit.gridByAccountType == 2 ||
+		$TransactionsInterface.debit.gridByAccountType == 3;
 
 	let advanced = $device.desktop ? true : false;
 	const _eAccountType = eAccountType;
@@ -26,26 +30,18 @@
 		return cTransactionType[item.type as Transactions.cTransactionTypeKeys];
 	};
 
-	const handleActivityDetails = (transaction, node) => {
-		const target = node.target;
-
-		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn') || !validateClickableTargets(target)) return;
+	$: items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
+	const handleActivityDetails = (transaction) => {
 		transactionDetailsInit(transaction.id);
 	};
-
-	const handleVLItemClick = (index) => {
-		vl?.onClick(index);
-	};
-
-	let searchString = '';
-	let isSearching = false;
-	$: items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
-	$: searchFiltered = [] as any[];
-	$: if (searchString && !isSearching) {
-		items = searchFiltered;
-	} else {
-		items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
-	}
+	const getActionItems = (item) => [
+		{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.id, item.notes) },
+		item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
+		item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
+		item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
+		item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
+		item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
+	];
 
 	const searchStatusItems = [
 		{ text: 'Any', value: eSearchStatus.None },
@@ -188,74 +184,105 @@
 			</div>
 		{/if}
 	{:else}
-		<Grid
+		<GridVirtualUnframed
 			search
-			searchItems={$TransactionsInterface.debitTransactions}
 			searchSize="sm"
-			bind:searchResultItems={searchFiltered}
-			bind:searchString
-			bind:isSearching
+			{items}
 			headerItems={$TransactionsInterface.debitGridHeaders}
-			componentClass={$device.desktop ? 'tlf' : ''}
-			modeMobile="table"
-			tabletColumnsIndex="0,1,2,3,4,5,11"
-			mobileColumnsIndex="0,1,2,11"
-			allowToggle={false}
-			highlightSameValueOnHover
-			fixColWidths
+			itemHeight={$device.desktop ? vlItemSize : 85}
+			showCheckboxes={false}
+			enableReordering={false}
+			enableResizing={false}
+			sortable={true}
+			showActionsColumn={isStandardGrid}
+			actionsColumnWidth={50}
+			rowClick={handleActivityDetails}
+			toolbarClassName={$device.desktop ? '' : 'flex-col items-stretch'}
+			toolBarSearchWrapperClassName={$device.desktop ? '' : 'w-full! max-w-full!'}
 		>
 			<div slot="toolbar-left">
-				<div class="flex flex-wrap items-center {$device.desktop ? 'gap-6' : 'gap-3'}">
+				<div class="flex {$device.desktop ? 'flex-wrap' : 'w-full! justify-between'} items-center {$device.desktop ? 'gap-6' : 'gap-2'}">
 					<div class="flex flex-col items-center gap-1">
-						<Label text="Transactions" className="mb-0 {$device.desktop ? '' : 'fs85'}" />
-						<h5 class={$device.desktop ? '' : 'fs95'}>{$TransactionsInterface.debit.totalTransactions}</h5>
+						<Label text="Transactions" className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+						<h5 class={$device.desktop ? '' : 'fs85'}>{$TransactionsInterface.debit.totalTransactions}</h5>
 					</div>
 					{#if $TransactionsInterface.debit.searchSource != 'all'}
 						<div class="flex flex-col items-center gap-1">
-							<Label text={_.GetLabel('Credits')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
-							<h5 class={$device.desktop ? '' : 'fs95'}>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
+							<Label text={_.GetLabel('Credits')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+							<h5 class={$device.desktop ? '' : 'fs85'}>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
 						</div>
 
 						<div class="flex flex-col items-center gap-1">
-							<Label text={_.GetLabel('Debits')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
-							<h5 class="trans_res_value {$device.desktop ? '' : 'fs95'}">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
+							<Label text={_.GetLabel('Debits')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+							<h5 class="trans_res_value {$device.desktop ? '' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
 						</div>
 						{#if $TransactionsInterface.debit.pendingRefund}
 							<div class="flex flex-col items-center gap-1">
-								<Label text={_.GetLabel('Pending Refund')} className="mb-0 {$device.desktop ? '' : 'fs85'}" />
-								<h5 class="trans_res_value {$device.desktop ? '' : 'fs95'}">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
+								<Label text={_.GetLabel('Pending Refund')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+								<h5 class="trans_res_value {$device.desktop ? '' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
 							</div>
 						{/if}
 					{/if}
 				</div>
 			</div>
-			<div slot="toolbar-right">
+			<div slot="toolbar-search-right">
 				{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
 					<div class="ms-auto flex items-end gap-1">
-						<!-- <Dropdown
-								className="wfc"
-								bind:selectedValue={$ReportsInterface.reports.downloadType}
-								items={[
-									{ text: 'CSV', value: 3 },
-									{ text: 'PDF', value: 2 },
-									{ text: 'Tab', value: 4 },
-									{ text: 'Excel', value: 5 }
-								]}
-							/>
-							<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
-						<Button text="Go to reports" kind="default" size="sm" className="fs80 t-6" onClick={() => goto('/backoffice/reports')} />
+						<Button
+							text={$device.desktop ? 'Go to reports' : 'Reports'}
+							kind="default"
+							size={$device.desktop ? 'sm' : 'xs'}
+							className="{$device.desktop ? 'fs80 t-6' : 'fs75 t-5'} shrink-0"
+							onClick={() => goto('/backoffice/reports')}
+						/>
 					</div>
 				{/if}
 			</div>
-			<VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
-				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => node.key === 'Enter' && handleActivityDetails(item, node)}>
-					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						<div class="g-c trans_name fs90">
-							<div class="fs80">
-								{FormatString.DateWithTime(item.createDate)}
-							</div>
+			<div slot="mobileCard" let:item>
+				{#if item}
+					<div class="flex w-full! flex-col gap-1">
+						<div class="flex w-full! items-center justify-between gap-3">
+							<span class="fs80 text-neutral nowrap min-w-[110px]">{FormatString.DateWithTime(item.createDate || item.dt)}</span>
+							<TransactionStatus iconSize={12} textClass="fs80" transaction={item} mode="grid" className="min-w-0" minimal={true} />
+						</div>
+						<div class="flex w-full! items-start justify-between gap-2">
+							<span class="fs90 min-w-0 flex-1 truncate">
+								{#if item.description !== ''}
+									{#if item.agreement !== ''}
+										{item.name}
+										<span class="muted smaller">{item.description}</span>
+										<span class="muted smaller">{item.agreement}</span>
+									{:else}
+										{item.name}
+										<span class="muted smaller">{item.description}</span>
+									{/if}
+								{:else if item.agreement !== ''}
+									{item.name}
+									<span class="muted smaller">{item.agreement}</span>
+								{:else}
+									{item.name}
+								{/if}
 
-							<span class="lh-sm db">
+								{#if item.notes}
+									<div class="trans_note fs90">Note: <Text text={item.notes} cutAt={11} /></div>
+								{/if}
+							</span>
+							{#if item.fromAmount}
+								<span class="fs100 t-6 lh-sm ms-auto flex shrink-0 flex-col items-end">
+									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
+									<span class="fs80 t-4 text-neutral">{FormatString.Currency(item.fromAmountFiat, { approximate: true })}</span>
+								</span>
+							{/if}
+						</div>
+					</div>
+				{/if}
+			</div>
+			<div slot="customCell" class="max-w-full" let:item let:header>
+				{#if item}
+					{#if header?.customCellID === 'type'}
+						<div class="fs90 flex flex-col">
+							<div class="fs80">{FormatString.DateWithTime(item.createDate)}</div>
+							<span class="lh-sm">
 								{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 									{getETransactionType(item)} ({item.toWalletBB.slice(-4)})
 								{:else}
@@ -263,16 +290,12 @@
 								{/if}
 							</span>
 						</div>
-
-						{#if $TransactionsInterface.debit.headerRules.showInvoice}
-							<div class="g-c trans_invoice">{item.invoice}</div>
-						{/if}
-						{#if $TransactionsInterface.debit.headerRules.showPO}
-							<div class="g-c trans_po">{item.po}</div>
-						{/if}
-
-						<!-- Description column -->
-						<div class="g-c trans_desc fs90">
+					{:else if header?.customCellID === 'invoice'}
+						<div class="trans_invoice">{item.invoice}</div>
+					{:else if header?.customCellID === 'po'}
+						<div class="trans_po">{item.po}</div>
+					{:else if header?.customCellID === 'destination'}
+						<div class="trans_desc fs90">
 							<div class="lh-sm flex flex-col" style="max-width: 250px;">
 								{#if item.description !== ''}
 									{#if item.agreement !== ''}
@@ -295,49 +318,29 @@
 								{/if}
 							</div>
 						</div>
-
-						<!-- Status column -->
-						<div class="g-c trans_status">
-							<div class="flex flex-col">
-								<span class="flex w-full! items-center justify-between gap-1">
-									{#if $device.desktop}
-										<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" />
-										{#if item.allowCancel}
-											<Button
-												kind="default wire"
-												tip="Cancel TX {item.id}"
-												size={18}
-												className="inline-flex self-start ha px-1 py-2"
-												icon="close"
-												iconSize={11}
-												onClick={() => core.cancelTransaction(item.id)}
-											/>
-										{/if}
-									{:else if item.processState != 2 && item.processState != 3}
-										<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
+					{:else if header?.customCellID === 'status'}
+						<div class="flex min-w-0 flex-col overflow-hidden">
+							<span class="flex w-full! min-w-0 items-center justify-between gap-1">
+								{#if $device.desktop}
+									<TransactionStatus iconSize={14} textClass="fs80" transaction={item} mode="grid" className="min-w-0 overflow-hidden" />
+									{#if item.allowCancel}
+										<Button
+											kind="default wire"
+											tip="Cancel TX {item.id}"
+											size={18}
+											className="inline-flex self-start ha px-1 py-2"
+											icon="close"
+											iconSize={11}
+											onClick={() => core.cancelTransaction(item.id)}
+										/>
 									{/if}
-								</span>
-
-								<!-- {#if item.processState != 2 && item.processState != 3}
+								{:else if item.processState != 2 && item.processState != 3}
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
-								{/if} -->
-								<!-- {#if item.allowCancel}
-									<Button
-										text="Cancel"
-										kind="default wire"
-										size={16}
-										className="inline-flex self-start mt-1 ha px-1 py-2 fs85 t-5"
-										icon="close"
-										iconSize={8}
-										iconSizeH={6}
-										onClick={() => core.cancelTransaction(item.id)}
-									/>
-								{/if} -->
-							</div>
+								{/if}
+							</span>
 						</div>
-
-						<!-- From Amount column -->
-						<div class="g-c trans_fromFiat">
+					{:else if header?.customCellID === 'sent'}
+						<div class="trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
 									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
@@ -349,9 +352,8 @@
 								--
 							{/if}
 						</div>
-
-						<!-- To Amount column -->
-						<div class="g-c trans_toFiat">
+					{:else if header?.customCellID === 'received'}
+						<div class="trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
 									<Currency amount={item.toAmount} coinCode={item.toCoinCode} />
@@ -363,39 +365,38 @@
 								--
 							{/if}
 						</div>
-
-						<!-- Balance column -->
-						<div class="g-c trans_balance fs90">
+					{:else if header?.customCellID === 'balance'}
+						<div class="trans_balance fs90">
 							{FormatString.Currency(item.runningBalance)}
 						</div>
-
-						<!-- Actions column -->
-						<div class="g-c action text-right">
-							<div class="flex items-center justify-end">
-								<Context
-									className="hasTitle"
-									items={[
-										{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.id, item.notes) },
-										item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
-										item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
-										item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
-										item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
-										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
-									]}
-								>
-									<span class="gs_cm_title flex w-full! items-center">Transaction ID: {item.id}</span>
-								</Context>
-							</div>
-						</div>
-					{:else if $TransactionsInterface.debit.gridByAccountType == 6}
-						<div class="g-c">{FormatString.Date(item.dt)}</div>
-						<div class="g-c">{item.type}</div>
-						<div class="g-c">{item.merchantName}</div>
-						<div class="g-c">{item.desciption}</div>
-						<div class="g-c">{FormatString.Currency(item.amount)}</div>
+					{:else if header?.customCellID === 'bankDate'}
+						<div>{FormatString.Date(item.dt)}</div>
+					{:else if header?.customCellID === 'bankType'}
+						<div>{item.type}</div>
+					{:else if header?.customCellID === 'bankName'}
+						<div>{item.merchantName}</div>
+					{:else if header?.customCellID === 'bankDescription'}
+						<div>{item.desciption}</div>
+					{:else if header?.customCellID === 'cardDate'}
+						<div>{FormatString.Date(item.dt)}</div>
+					{:else if header?.customCellID === 'cardType'}
+						<div>{item.type}</div>
+					{:else if header?.customCellID === 'cardName'}
+						<div>{item.merchantName}</div>
+					{:else if header?.customCellID === 'cardDescription'}
+						<div>{item.desciption}</div>
+					{:else if header?.customCellID === 'cardAmount'}
+						<div>{FormatString.Currency(item.amount)}</div>
 					{/if}
-				</div>
-			</VirtualList>
-		</Grid>
+				{/if}
+			</div>
+			<div slot="actions" let:item>
+				{#if $device.desktop}
+					<div class="flex items-center justify-end">
+						<Context className="hasTitle" title={_.GetLabel('Transaction ID') + ': ' + item.id} size={$device.desktop ? 'xs' : 'sm'} items={getActionItems(item)}></Context>
+					</div>
+				{/if}
+			</div>
+		</GridVirtualUnframed>
 	{/if}
 </div>

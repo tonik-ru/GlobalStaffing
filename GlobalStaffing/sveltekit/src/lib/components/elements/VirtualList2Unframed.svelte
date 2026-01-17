@@ -26,6 +26,27 @@
 	$: viewport_height = 0;
 	let visible;
 	let mounted;
+	let isMobileBodyScroll = false;
+
+	function getScrollTop(): number {
+		if (isMobileBodyScroll) {
+			return window.scrollY || document.documentElement.scrollTop || 0;
+		}
+		return viewport?.scrollTop || 0;
+	}
+
+	function getViewportRect(): { top: number; bottom: number; height: number } {
+		if (isMobileBodyScroll) {
+			return {
+				top: 0,
+				bottom: window.innerHeight,
+				height: window.innerHeight
+			};
+		}
+		if (!viewport) return { top: 0, bottom: 0, height: 0 };
+		const rect = viewport.getBoundingClientRect();
+		return { top: rect.top, bottom: rect.bottom, height: rect.height };
+	}
 
 	let top = 0;
 	let bottom = 0;
@@ -51,14 +72,15 @@
 	let isScrolling = false;
 	let pendingScrollUpdate = false;
 
-	// Calculate container offset relative to the scrolling frame (bbAppShellMain)
+	// Calculate container offset relative to the scrolling frame (bbAppShellMain or window)
 	// Cache the offset to prevent fluctuations during scroll
 	function getContainerOffsetTop() {
-		if (!viewport || !gridContainer) return lastContainerOffset ?? 0;
+		if (!gridContainer) return lastContainerOffset ?? 0;
 		const containerRect = gridContainer.getBoundingClientRect();
-		const viewportRect = viewport.getBoundingClientRect();
+		const viewportRect = getViewportRect();
+		const scrollTop = getScrollTop();
 		// Constant offset of container within the scrollable content
-		const offset = viewport.scrollTop + (containerRect.top - viewportRect.top);
+		const offset = scrollTop + (containerRect.top - viewportRect.top);
 
 		// Cache the offset once the grid is in view to prevent recalculation jitter
 		if (lastContainerOffset === null || !hasBeenInView) {
@@ -69,24 +91,25 @@
 	}
 
 	function getAdjustedScrollTop() {
-		if (!viewport || !gridContainer) return 0;
+		if (!gridContainer) return 0;
 		const containerOffset = getContainerOffsetTop();
-		const adjusted = viewport.scrollTop - containerOffset;
+		const scrollTop = getScrollTop();
+		const adjusted = scrollTop - containerOffset;
 		return adjusted < 0 ? 0 : adjusted;
 	}
 
 	// Check if grid is in or near the viewport
 	function isInViewport(): boolean {
-		if (!viewport || !gridContainer) return false;
+		if (!gridContainer) return false;
 		const containerRect = gridContainer.getBoundingClientRect();
-		const viewportRect = viewport.getBoundingClientRect();
+		const viewportRect = getViewportRect();
 		// Consider it "in view" if it's within 200px of the viewport
 		return containerRect.bottom > viewportRect.top - 200 && containerRect.top < viewportRect.bottom + 200;
 	}
 
 	function updateViewportHeight() {
-		if (!viewport || !gridContainer) return;
-		const vr = viewport.getBoundingClientRect();
+		if (!gridContainer) return;
+		const vr = getViewportRect();
 		const cr = gridContainer.getBoundingClientRect();
 		// Use the visible space from the container's top within the viewport down to the viewport bottom.
 		// This avoids initial clipping when the container hasn't grown with padding yet.
@@ -268,7 +291,7 @@
 		const adjustedScrollTop = getClampedAdjustedScrollTop(virtualHeightCombined);
 
 		// Calculate scroll delta to limit bottom changes proportionally
-		const currentScrollTop = viewport?.scrollTop || 0;
+		const currentScrollTop = getScrollTop();
 		const scrollDelta = Math.abs(currentScrollTop - lastScrollTop);
 		lastScrollTop = currentScrollTop;
 
@@ -433,7 +456,7 @@
 	}
 
 	export async function scrollToIndex(index, opts) {
-		const { scrollLeft } = viewport;
+		const scrollLeft = isMobileBodyScroll ? window.scrollX : viewport?.scrollLeft || 0;
 		const itemsDelta = index - start;
 		const _itemHeight = itemHeight || average_height;
 		const distance = itemsDelta * _itemHeight;
@@ -444,7 +467,11 @@
 			behavior: 'smooth',
 			...opts
 		};
-		viewport.scrollTo(opts);
+		if (isMobileBodyScroll) {
+			window.scrollTo(opts);
+		} else {
+			viewport.scrollTo(opts);
+		}
 		handle_scroll();
 	}
 
@@ -453,8 +480,10 @@
 	onMount(() => {
 		if ($device.desktop || $device.pwa_standalone) {
 			viewport = document.getElementById('bbAppShellMain') as HTMLElement;
+			isMobileBodyScroll = false;
 		} else {
 			viewport = document.body;
+			isMobileBodyScroll = true;
 		}
 		rows = contents?.children ?? [];
 		mounted = true;
@@ -473,9 +502,14 @@
 		}
 
 		// Initialize scroll tracking
-		lastScrollTop = viewport?.scrollTop || 0;
+		lastScrollTop = getScrollTop();
 
-		viewport.addEventListener('scroll', handle_scroll, { passive: true });
+		// Attach scroll listener to window on mobile (body scroll), viewport element on desktop
+		if (isMobileBodyScroll) {
+			window.addEventListener('scroll', handle_scroll, { passive: true });
+		} else {
+			viewport.addEventListener('scroll', handle_scroll, { passive: true });
+		}
 
 		// Sync header horizontal scroll with body scroll
 		if (scrollContainer && headerScrollContainer) {
@@ -531,8 +565,12 @@
 	});
 
 	onDestroy(() => {
-		// Clean up scroll listener
-		viewport?.removeEventListener('scroll', handle_scroll);
+		// Clean up scroll listener based on mode
+		if (isMobileBodyScroll) {
+			window.removeEventListener('scroll', handle_scroll);
+		} else {
+			viewport?.removeEventListener('scroll', handle_scroll);
+		}
 
 		// Clean up reconciliation timeout
 		if (scrollReconcileTimeout) {

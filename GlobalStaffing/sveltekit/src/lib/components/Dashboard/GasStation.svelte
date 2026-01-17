@@ -10,7 +10,7 @@
 	import Button from '$elements/Button.svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import { getSessionSettings } from '$lib/main-shared';
-	import { runA11yKeyup } from '$lib/services/utilities/general';
+	import { isProduction, runA11yKeyup } from '$lib/services/utilities/general';
 	import { goto } from '$app/navigation';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -166,19 +166,21 @@
 					<Button onClick={handleManageClick} text="Manage" kind="default" size="xs" className="round fs80" />
 				</span>
 			</div>
-			{#if getWalletWarning($escrow) || getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-				<div class="flex flex-row gap-1">
-					{#if getWalletWarning($escrow)}
-						<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
-							{getWalletWarning($escrow)}
-						</span>
-					{/if}
-					{#if getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-						<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
-							{getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-						</span>
-					{/if}
-				</div>
+			{#if !isProduction}
+				{#if getWalletWarning($escrow) || getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+					<div class="flex flex-row gap-1">
+						{#if getWalletWarning($escrow)}
+							<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+								{getWalletWarning($escrow)}
+							</span>
+						{/if}
+						{#if getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+							<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+								{getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
+							</span>
+						{/if}
+					</div>
+				{/if}
 			{/if}
 		</div>
 	{:else}

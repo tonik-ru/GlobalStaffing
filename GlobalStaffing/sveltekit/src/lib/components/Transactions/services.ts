@@ -546,24 +546,32 @@ export class Transactions {
 			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
 			_TransactionsInterface.debitGridHeaders = [
-				{ text: _.GetLabel('Type'), mobileWidth: '15%' },
-				{ text: 'Destination', width: '23%', mobileWidth: '30%' },
-				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
-				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
-				{ text: _.GetLabel('Status'), class: 'w15' },
-				{ text: 'Sent' },
-				{ text: 'Received' },
-
-				{ text: _.GetLabel('Balance') },
-				// _TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
-				{ text: '', class: 'action w3' }
+				{ text: _.GetLabel('Type'), id: 'type', customCellID: 'type', sortable: true, maxWidth: 220 },
+				{ text: 'Destination', id: 'destination', customCellID: 'destination', sortable: true },
+				{ text: _.GetLabel('Invoice'), id: 'invoice', customCellID: 'invoice', visible: _TransactionsInterface.debit.headerRules.showInvoice, sortable: true },
+				{ text: _.GetLabel('PO'), id: 'po', customCellID: 'po', visible: _TransactionsInterface.debit.headerRules.showPO, sortable: true },
+				{ text: _.GetLabel('Status'), id: 'status', customCellID: 'status', sortable: true },
+				{ text: 'Sent', id: 'sent', customCellID: 'sent', maxWidth: 150, sortable: true },
+				{ text: 'Received', id: 'received', customCellID: 'received', maxWidth: 150, sortable: true },
+				{ text: _.GetLabel('Balance'), id: 'balance', customCellID: 'balance', maxWidth: 150, sortable: true }
 			];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.Bank) {
 			// bank
-			_TransactionsInterface.debitGridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }];
+			_TransactionsInterface.debitGridHeaders = [
+				{ text: _.GetLabel('Date'), id: 'bankDate', customCellID: 'bankDate', sortable: true },
+				{ text: _.GetLabel('Type'), id: 'bankType', customCellID: 'bankType', sortable: true },
+				{ text: 'Name', id: 'bankName', customCellID: 'bankName', sortable: true },
+				{ text: 'Description', id: 'bankDescription', customCellID: 'bankDescription', sortable: true }
+			];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.DebitCard) {
 			// DebitCard
-			_TransactionsInterface.debitGridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }, { text: 'Amount' }];
+			_TransactionsInterface.debitGridHeaders = [
+				{ text: _.GetLabel('Date'), id: 'cardDate', customCellID: 'cardDate', sortable: true },
+				{ text: _.GetLabel('Type'), id: 'cardType', customCellID: 'cardType', sortable: true },
+				{ text: 'Name', id: 'cardName', customCellID: 'cardName', sortable: true },
+				{ text: 'Description', id: 'cardDescription', customCellID: 'cardDescription', sortable: true },
+				{ text: 'Amount', id: 'cardAmount', customCellID: 'cardAmount', sortable: true }
+			];
 		}
 
 		let param = '';

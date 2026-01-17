@@ -12,6 +12,7 @@
 	export let mode: 'list' | 'grid' = 'list';
 	export let loaderPosition: 'left' | 'right' = 'left';
 	export let strongVisuals: boolean = false;
+	export let minimal: boolean = false;
 
 	$: if (transaction) {
 		if (transaction.confirmStatus === eTransactionStatus.Cancelled) {
@@ -31,8 +32,12 @@
 	$: statusBorderClass = returnStatusType === 'complete' ? 'b-success b-2' : returnStatusType === 'cancelled' ? 'b-warning b-2' : returnStatusType === 'error' ? 'b-danger b-2' : 'b-2 b-transparent';
 </script>
 
-<div class="lh-sm ns relative flex flex-row items-center overflow-hidden {mode === 'grid' ? 'w-full! maxW100' : ''} {className} {strongVisuals ? statusBorderClass : ''} {strongVisuals ? 'b-r p-2' : ''}">
-	<div class="z2 w-full! relative flex flex-row items-center gap-1.5 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
+<div
+	class="lh-sm ns relative flex min-w-0 flex-row items-center overflow-hidden {mode === 'grid' ? 'maxW100 w-full!' : ''} {className} {strongVisuals ? statusBorderClass : ''} {strongVisuals
+		? 'b-r p-2'
+		: ''}"
+>
+	<div class="z2 relative flex w-full! min-w-0 flex-row items-center gap-1.5 {loaderPosition === 'right' ? 'flex-row-reverse' : ''}">
 		{#if returnStatusType !== 'error'}
 			{#if returnStatusType === 'cancelled' && mode === 'list'}
 				<SvgIcon icon="warning-black" className="text-warning" size={iconSize} />
@@ -47,12 +52,12 @@
 		{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
 			<SvgIcon icon="warning-black" className="text-muted text-warning" size={iconSize} />
 		{/if}
-		<span class="lh-sm {textClass} w-full! flex flex-col" style={mode === 'grid' ? 'max-width: 95%;' : ''}>
+		<span class="lh-sm {textClass} flex min-w-0 flex-1 flex-col overflow-hidden">
 			<span>
 				{transaction.processStateText ?? 'Preparing Transaction'}
 			</span>
-			{#if transaction.lastError && mode === 'grid'}
-				<span class="block text-muted fs90 lh-sm w-full! nowrap text-capitalize truncate overflow-hidden" data-tip={transaction.lastError}>
+			{#if transaction.lastError && mode === 'grid' && !minimal}
+				<span class="text-muted fs90 lh-sm text-capitalize block truncate" data-tip={transaction.lastError}>
 					{transaction.lastError}
 				</span>
 			{/if}
