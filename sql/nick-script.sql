@@ -18578,3 +18578,13 @@ and baseAsset = @coinCode
 and dt <= @dt 
 order by dt desc
 GO
+
+ALTER proc [spCleanExpiredTransactions]
+as
+	update transactions set
+		confirmStatus = 1,
+		cancelBy = 1,
+		lastError = 'Expired Transaction',
+		exchangeState = 202
+	where confirmStatus = -1 and dateadd(day,7,createDate) < getdate() 
+GO
