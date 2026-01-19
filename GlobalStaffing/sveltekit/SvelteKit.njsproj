@@ -395,7 +395,6 @@
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
-    <Folder Include="src\routes\%28dashboard%29\pay\" />
     <Folder Include="src\routes\%28public%29\mining\" />
     <Folder Include="src\routes\%28public%29\mining\pool\" />
     <Folder Include="src\routes\%28dashboard%29\sequencer\" />
@@ -419,9 +418,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\security\devices\" />
     <Folder Include="src\routes\%28dashboard%29\settings\transferrules\" />
     <Folder Include="src\routes\%28dashboard%29\settings\users\" />
-    <Folder Include="src\routes\%28dashboard%29\transfer\" />
     <Folder Include="src\routes\%28dashboard%29\uitest\" />
-    <Folder Include="src\routes\%28dashboard%29\withdraw\" />
     <Folder Include="src\routes\%28login%29\" />
     <Folder Include="src\routes\%28login%29\login\" />
     <Folder Include="src\routes\%28login%29\register\" />
@@ -2065,7 +2062,6 @@
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
     <Content Include="src\routes\%28public%29\mining\pool\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\sequencer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />
@@ -2091,9 +2087,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\security\devices\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\transferrules\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\users\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\transfer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\uitest\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\withdraw\+page.svelte" />
     <Content Include="src\routes\%28login%29\login\+layout.svelte" />
     <Content Include="src\routes\%28login%29\login\+page.svelte" />
     <Content Include="src\routes\%28login%29\register\+layout.svelte" />
