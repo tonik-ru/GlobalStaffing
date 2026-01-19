@@ -9,7 +9,7 @@
 	},
 	{
 		"id": 2,
-		"domain": "http://192.168.185.14:5555",
+		"domain": "https://www.globaltest.com",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
 		"cf": "local",
@@ -29,70 +29,6 @@
 		"name": "STAGE ZM",
 		"api": "https://api.zephyrmining.com",
 		"cf": "zephyr",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "https://localhost:5555",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "https://www.globaltest.com",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "http://www.globaltest.com",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "http://localhost:3000",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "https://localhost:44339",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "http://localhost:44339",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "http://10.0.2.2:5001",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
-		"domain": "http://127.0.0.1:5555",
-		"name": "DEV EZB",
-		"api": "https://www.globaltest.com",
-		"cf": "local",
 		"meta_content": "Demo meta content text..."
 	},
 	{
