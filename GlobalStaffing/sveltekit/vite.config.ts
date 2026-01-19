@@ -314,7 +314,9 @@ export default defineConfig({
 	build: {
 		emptyOutDir: true,
 		chunkSizeWarningLimit: 1000,
-		sourcemap: true
+		sourcemap: 'hidden',
+		minify: 'esbuild',
+		target: 'es2020'
 	},
 	plugins: [
 		deleteViteConfigBackups(),
