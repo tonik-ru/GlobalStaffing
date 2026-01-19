@@ -204,24 +204,35 @@
 				<div class="flex {$device.desktop ? 'flex-wrap' : 'w-full! justify-between'} items-center {$device.desktop ? 'gap-6' : 'gap-2'}">
 					<div class="flex flex-col items-center gap-1">
 						<Label text="Transactions" className="mb-0 {$device.desktop ? '' : 'fs75'}" />
-						<h5 class={$device.desktop ? '' : 'fs85'}>{$TransactionsInterface.debit.totalTransactions}</h5>
+						<h5 class={$device.desktop ? 'fs110' : 'fs85'}>{$TransactionsInterface.debit.totalTransactions}</h5>
 					</div>
 					{#if $TransactionsInterface.debit.searchSource != 'all'}
+						
+
 						<div class="flex flex-col items-center gap-1">
 							<Label text={_.GetLabel('Credits')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
-							<h5 class={$device.desktop ? '' : 'fs85'}>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
+							<h5 class={$device.desktop ? 'fs110' : 'fs85'}>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
 						</div>
 
 						<div class="flex flex-col items-center gap-1">
 							<Label text={_.GetLabel('Debits')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
-							<h5 class="trans_res_value {$device.desktop ? '' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
+							<h5 class="trans_res_value {$device.desktop ? 'fs110' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
 						</div>
 						{#if $TransactionsInterface.debit.pendingRefund}
 							<div class="flex flex-col items-center gap-1">
 								<Label text={_.GetLabel('Pending Refund')} className="mb-0 {$device.desktop ? '' : 'fs75'}" />
-								<h5 class="trans_res_value {$device.desktop ? '' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
+								<h5 class="trans_res_value {$device.desktop ? 'fs110' : 'fs85'}">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
 							</div>
 						{/if}
+
+						<div class="flex flex-col items-center gap-1">
+							<Label text="Start Balance" className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+							<h5 class={$device.desktop ? 'fs110' : 'fs85'}>{FormatString.Currency($TransactionsInterface.debit.startBalance)}</h5>
+						</div>
+						<div class="flex flex-col items-center gap-1">
+							<Label text="End Balance" className="mb-0 {$device.desktop ? '' : 'fs75'}" />
+							<h5 class={$device.desktop ? 'fs110' : 'fs85'}>{FormatString.Currency($TransactionsInterface.debit.endBalance)}</h5>
+						</div>
 					{/if}
 				</div>
 			</div>
@@ -231,7 +242,7 @@
 						<Button
 							text={$device.desktop ? 'Go to reports' : 'Reports'}
 							kind="default"
-							size={$device.desktop ? 'sm' : 'xs'}
+							size={$device.desktop ? 'sm' : 'sm'}
 							className="{$device.desktop ? 'fs80 t-6' : 'fs75 t-5'} shrink-0"
 							onClick={() => goto('/backoffice/reports')}
 						/>
@@ -281,7 +292,7 @@
 				{#if item}
 					{#if header?.customCellID === 'type'}
 						<div class="fs90 flex flex-col">
-							<div class="fs80">{FormatString.DateWithTime(item.createDate)}</div>
+							<div class="fs80 text-neutral">{FormatString.DateWithTime(item.createDate)} | ID: {item.id}</div>
 							<span class="lh-sm">
 								{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 									{getETransactionType(item)} ({item.toWalletBB.slice(-4)})
@@ -393,7 +404,7 @@
 			<div slot="actions" let:item>
 				{#if $device.desktop}
 					<div class="flex items-center justify-end">
-						<Context className="hasTitle" title={_.GetLabel('Transaction ID') + ': ' + item.id} size={$device.desktop ? 'xs' : 'sm'} items={getActionItems(item)}></Context>
+						<Context className="hasTitle" title="{'Transaction ID: ' + item.id}" size={$device.desktop ? 'xs' : 'sm'} items={getActionItems(item)}></Context>
 					</div>
 				{/if}
 			</div>

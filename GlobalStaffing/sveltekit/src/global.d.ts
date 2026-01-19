@@ -529,6 +529,10 @@ declare global {
 		interface iGetTransactionsResult {
 			transactions: Transactions.iTransactionView1[];
 			pendingRefund: number;
+			credits:number;
+			debits:number;
+			startBalance:number;
+			endBalance: number;
 		}
 
 		interface TransactionViewBase {

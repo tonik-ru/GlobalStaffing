@@ -2,6 +2,11 @@ on:
   push:
     branches:
       - production
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,110 +16,49 @@ jobs:
     name: Build Dashboard
     steps:
       - name: Checkout
-        uses: actions/checkout@main
+        uses: actions/checkout@v4
 
-      - name: Build Dashboard
-        run: |
-          npm cache clean --force
-          rm -rf node_modules package-lock.json
-          npm install
-          npm run build
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-      # Save build output as artifact
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
       - name: Archive production artifacts
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@v4
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-  deploy-1:
-    name: Deploy MD
+  deploy:
+    name: Deploy to Cloudflare
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read
       deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@main
+        uses: actions/download-artifact@v4
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-      - name: Publish MD
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.MD_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.MD_CF_ID }}
+      - name: Install wrangler
+        run: npm install -g wrangler
 
-  deploy-2:
-    name: Deploy ZEPHYRMINING
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - name: Download built assets
-        uses: actions/download-artifact@main
-        with:
-          name: built-assets
-          path: .svelte-kit/cloudflare
-
-      - name: Publish ZEPHYRMINING
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ZEPHYRMINING_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ZEPHYRMINING_CF_ID }}
-
-  deploy-3:
-    name: Deploy EZB
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - name: Download built assets
-        uses: actions/download-artifact@main
-        with:
-          name: built-assets
-          path: .svelte-kit/cloudflare
-
-      - name: Publish EZB
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.EZB_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.EZB_CF_ID }}
-
-  deploy-4:
-    name: Deploy ALPHABCS
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - name: Download built assets
-        uses: actions/download-artifact@main
-        with:
-          name: built-assets
-          path: .svelte-kit/cloudflare
-
-      - name: Publish AD
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ALPHABCS_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ALPHABCS_CF_ID }}
+      - name: Deploy to all accounts (parallel)
+        run: |
+          CLOUDFLARE_API_TOKEN="${{ secrets.MD_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.MD_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
+          CLOUDFLARE_API_TOKEN="${{ secrets.ZEPHYRMINING_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.ZEPHYRMINING_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
+          CLOUDFLARE_API_TOKEN="${{ secrets.EZB_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.EZB_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
+          CLOUDFLARE_API_TOKEN="${{ secrets.ALPHABCS_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.ALPHABCS_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
+          wait

@@ -144,7 +144,9 @@ class TransactionMethods {
 		pendingRefund: 0,
 		totalTransactions: 0,
 		totalCredits: 0,
-		totalDebits: 0
+		totalDebits: 0,
+		startBalance: 0,
+		endBalance: 0
 	};
 	debitGridHeaders: iDataGridDynamicHeader[] = [];
 	debitTransactions: Transactions.iTransactionView1[] = [];
@@ -307,6 +309,8 @@ export class Transactions {
 			_TransactionsInterface.debit.totalTransactions = 0;
 			_TransactionsInterface.debit.totalCredits = 0;
 			_TransactionsInterface.debit.totalDebits = 0;
+			_TransactionsInterface.debit.startBalance = 0;
+			_TransactionsInterface.debit.endBalance = 0;
 			sendObj['status'] = _TransactionsInterface.ui.cboStatus || undefined;
 			sendObj['id'] = _TransactionsInterface.ui.txtID;
 			sendObj['fromDate'] = _TransactionsInterface.ui.minTxtDebitDate;
@@ -382,9 +386,6 @@ export class Transactions {
 				_TransactionsInterface.scheduled.totalTransactions = totalTransactions;
 				_TransactionsInterface.scheduled.totalMoney = totalMoney;
 			} else if (type == 2) {
-				let totalTransactions = 0,
-					totalCredits = 0,
-					totalDebits = 0;
 				if (transactions && transactions.length > 0) {
 					transactions = transactions.filter((item: any) => item.type !== 9 || _TransactionsInterface.ui.txtID !== '' || item.fromAmountFiat !== 0);
 					transactions.forEach((item: any) => {
@@ -397,29 +398,15 @@ export class Transactions {
 						if (!headerRulesPO && item.notes) {
 							headerRulesNote = true;
 						}
-						if (Array.isArray(data)) {
-							totalTransactions++;
-							totalCredits += Number(item.type == 'Credit' ? item.amount : 0);
-							totalDebits += Number(item.type == 'Debit' ? item.amount : 0);
-						} else {
-							if (item.confirmStatus === 2) {
-								totalTransactions++;
-								if (item.debit || (item.fromWalletBB && item.fromWalletBB === item.toWalletBB)) {
-									totalDebits += item.fromAmountFiat;
-								}
-								if (!item.debit || (item.fromWalletBB && item.fromWalletBB === item.toWalletBB)) {
-									totalCredits += item.toAmountFiat;
-								}
-								// NOTE: item.fromWalletBB && item.fromWalletBB === item.toWalletBB IS A SPECIAL CASE WHEN FUNDS ARE TRANSFERRED WITHIN A MULTIWALLET AND IT SHOULD COUNT AS IN AND OUT
-							}
-						}
 					});
 				}
 				_TransactionsInterface.debitTransactions = transactions;
 				_TransactionsInterface.debit.pendingRefund = round(pendingRefund, 2);
-				_TransactionsInterface.debit.totalTransactions = totalTransactions;
-				_TransactionsInterface.debit.totalCredits = round(totalCredits, 2);
-				_TransactionsInterface.debit.totalDebits = round(totalDebits, 2);
+				_TransactionsInterface.debit.totalTransactions = transactions.length;
+				_TransactionsInterface.debit.totalCredits = round(data.credits || 0, 2);
+				_TransactionsInterface.debit.totalDebits = round(data.debits || 0, 2);
+				_TransactionsInterface.debit.startBalance = round(data.startBalance || 0, 2);
+				_TransactionsInterface.debit.endBalance = round(data.endBalance || 0, 2);
 
 				_TransactionsInterface.debit.headerRules.showPO = headerRulesPO;
 				_TransactionsInterface.debit.headerRules.showInvoice = headerRulesInvoice;

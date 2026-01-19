@@ -3,6 +3,11 @@ on:
     branches:
       - stage
       - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,64 +17,47 @@ jobs:
     name: Build Stage
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
-      - name: Build Stage
-        run: |
-          npm cache clean --force
-          rm -rf node_modules package-lock.json
-          npm install
-          npm run build
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-      # Save build output as artifact
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
       - name: Archive production artifacts
         uses: actions/upload-artifact@v4
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-  deploy-1:
-    name: Deploy Stage
+  deploy:
+    name: Deploy to Cloudflare
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read
       deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v4
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-      - name: 🚀 Deploy to Cloudflare Pages
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name stage
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ZEPHYRMINING_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ZEPHYRMINING_CF_ID }}
+      - name: Install wrangler
+        run: npm install -g wrangler
 
-  deploy-2:
-    name: Deploy Stage
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - name: Download built assets
-        uses: actions/download-artifact@v5
-        with:
-          name: built-assets
-          path: .svelte-kit/cloudflare
-
-      - name: 🚀 Deploy to Cloudflare Pages
-        run: npx wrangler pages deploy .svelte-kit/cloudflare --project-name stage
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.TEA_CF_API }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEA_CF_ID }}
+      - name: Deploy to all accounts (parallel)
+        run: |
+          CLOUDFLARE_API_TOKEN="${{ secrets.ZEPHYRMINING_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.ZEPHYRMINING_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name stage &
+          CLOUDFLARE_API_TOKEN="${{ secrets.TEA_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.TEA_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name stage &
+          wait

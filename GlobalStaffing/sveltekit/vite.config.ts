@@ -51,6 +51,7 @@ const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof pro
 let serverMode = false;
 let branchName = production && process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME : '';
 let stagingMode = production ? (branchName.includes('production') ? false : true) : false;
+let spritesGenerated = false;
 
 console.log('stagingMode', stagingMode);
 
@@ -323,16 +324,19 @@ export default defineConfig({
 		// ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap'], { injectAsStyleTag: true, async: true }),
 		viteCommonjs(),
 		viteStaticCopy({ targets: viteStaticCopyTargets }),
-		{
-			name: 'postbuild-commands',
-			closeBundle: async () => {
-				// Generate icon sprites after everything else is done
-				const iconSpritePlugin = await IconSpritePlugin();
-				if (iconSpritePlugin) {
-					await iconSpritePlugin.closeBundle();
+		production
+			? {
+					name: 'postbuild-commands',
+					closeBundle: async () => {
+						if (spritesGenerated) return;
+						spritesGenerated = true;
+						const iconSpritePlugin = await IconSpritePlugin();
+						if (iconSpritePlugin) {
+							await iconSpritePlugin.closeBundle();
+						}
+					}
 				}
-			}
-		},
+			: null,
 		production && cloudflareMode
 			? sentryVitePlugin({
 					org: 'minting-dome',
